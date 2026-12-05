@@ -87,11 +87,13 @@ function levelMult(name, tutorRow) {
 /* AN EXTRA SEAT COSTS AT MOST THE FIRST STUDENT (620) — the server's `SEAT_RATE_MAX`, as a share of the rate. */
 /* THE MOST AN EXTRA SEAT MAY BE, AS A SHARE OF THE RATE: kinds.json's `extra_seat_rate` max (askProps_, form.js), read when asked. */
 const STAFF_SEAT_MAX_ = () => askProps_('extra_seat_rate').max;
-/* THE EXTRA SEAT IS THE TUTOR'S OWN FIELD ONLY (owner, 28 Nov): their `extra_seat_rate`, a share of their rate, blank = 1, never above 1.
+/* THE EXTRA SEAT IS THE TUTOR'S OWN FIELD ONLY (owner, 28 Nov): their `extra_seat_rate`, a share of their rate, blank = 0.5 (owner, 5 Dec), never above 1.
    No site-wide `c` and no `B`; the extra-seat money goes up the manager chain (`chainShares_`). */
+/* K FOR A TUTOR WHO HAS NOT SET ONE (owner, 5 Dec): half the rate for each extra child. */
+const SEAT_SHARE_BLANK_ = 0.5;
 function seatShare_(tutorRow) {
   const seatOwn = !!tutorRow && Number(tutorRow.extraSeat) > 0;
-  const cRaw = seatOwn ? Number(tutorRow.extraSeat) : 1;
+  const cRaw = seatOwn ? Number(tutorRow.extraSeat) : SEAT_SHARE_BLANK_;
   const cUsed = Math.min(cRaw, STAFF_SEAT_MAX_(), 1);
   return { cRaw, seatOwn, cUsed };
 }
@@ -134,8 +136,11 @@ function bookMoney_(m) {
 
 /* ---------- WHO SHARES A TUTOR'S EXTRA-SEAT MONEY (history 1217): the tutor half; each manager up half of what is left; the admin the rest.
    A blank, missing or looping `manager` ends the walk at the admin. */
-const CHAIN_GIVE = 0.5;
+/* P, THE BUSINESS SHARE OF EACH EXTRA SEAT (owner, 5 Dec): one site-wide config row `P` (blank = 0.5); the tutor keeps 1 − P of it. */
+const businessShare_ = () => { const v = Number((((typeof DATA !== 'undefined' && DATA && DATA.constants) || {}).vars || {}).P);
+  return isFinite(v) && v >= 0 && v <= 1 && String((((DATA || {}).constants || {}).vars || {}).P).trim() !== '' ? v : 0.5; };
 function chainShares_(tutorId, people) {
+  const CHAIN_GIVE = businessShare_();
   const byId = {};
   (people || []).forEach(p => { if (p && p.personId) byId[String(p.personId)] = p; });
   const boss = p => !!p && p.keeper === true; // the relation (answers for the site), never a label
@@ -260,7 +265,6 @@ function priceRates_(spec, q, knobs) {
   const chargeRate = Math.max(0, tutorRate);
   const usingTutorRate = tutorRate > 0;
   const M = tutorRate || cv('M');   // tutor's £/hr
-  const wMul = cvD('w', 1, 'wage multiplier', 'W', 'λ', 'lambda');  // wage multiplier (default 1)
   const L = tutorRow ? levelMult(q.level, tutorRow) : sur('levels', q.level);   // level multiplier: 1.1 is "10% more", whoever teaches it
   /* With several days and times in one booking, the DEAREST applies. Averaging would let a cheap
      Monday offset a Sunday, so a booking that includes the expensive slot would cost less than one
@@ -279,14 +283,12 @@ function priceRates_(spec, q, knobs) {
   // dear subject among three carries a third of its weight. No subjects chosen means no effect.
   const avgSubject = subjAdds.length ? subjAdds.reduce((x, y) => x + y, 0) / k : 1;
 
-  // --- Rates (0 switches the effect off) ---
-  const s = cv('s');  // 1 + s(k−1)
-  const b = cv('b');  // 1 − b(W−1)
-  const a = cv('a');// 1 − a(A−1)
+
+  const s = cv('s');  // F = 1 + s(k−1): the share each extra subject adds (a site setting)
 
   /* No fallback. An unchosen length is 0, not the configured default — a default here put 'x 2 hrs' on the card beside a control still reading '———', which is the § */
   const h = num(spec.hours) > 0 ? num(spec.hours) : 0;
-  return { venueRate, V, tutorRow, chargeRate, usingTutorRate, M, wMul, L, D, T, k, avgSubject, s, b, a, h };
+  return { venueRate, V, tutorRow, chargeRate, usingTutorRate, M, L, D, T, k, avgSubject, s, h };
 }
 
 /* The real session dates across every run and term window, and the counts billed from them. */
@@ -321,6 +323,15 @@ function priceDates_(spec, q) {
   const firstDate = sessionDates[0] || null;
   const A = firstDate ? Math.max(0, Math.floor((firstDate - new Date()) / (7 * 864e5))) : 0;
   return { runList, bookedDays, sessionDates, slots, weeksLeft, W, firstDate, A };
+}
+
+/* THE SEATS CHARGED, n IN THE FORMULA (owner, 5 Dec), the one rule price and booking both read: at the client's home (a place whose row
+   `takes_all_seats`) the tutor's max; elsewhere the children booked, at least the tutor's min; never above the tutor's max (blank max = none).
+   `over` is a booking of more children than the tutor's max, which no booking may seat. because: keeper */
+function seatsCharged_(tutorRow, children, home) {
+  const t = tutorRow || {}, lo = Number(t.minStudents) || 1, hi = Number(t.maxStudents) || 0, c = Math.max(1, parseInt(children) || 1);
+  const want = home ? (hi || c) : Math.max(c, lo);
+  return { n: hi > 0 ? Math.min(want, hi) : want, over: hi > 0 && c > hi, home: !!home, max: hi };
 }
 
 /* Each extra seat's fraction: the tutor's own (blank = 1, at most 1), named by where it came from for the admin view. */
@@ -375,8 +386,10 @@ function priceFrom(spec) {
   }
   const q = priceSpec_(spec);
   const { subjects, n, weeks, interval, endDate, startDate, lastSun, loc, day, time, level, tutor, splitOthers, i, hosting } = q;
-  const { venueRate, V, tutorRow, chargeRate, usingTutorRate, M, wMul, L, D, T, k, avgSubject, s, b, a, h } = priceRates_(spec, q, knobs);
+  const { venueRate, V, tutorRow, chargeRate, usingTutorRate, M, L, D, T, k, avgSubject, s, h } = priceRates_(spec, q, knobs);
   const { runList, bookedDays, sessionDates, slots, weeksLeft, W, firstDate, A } = priceDates_(spec, q);
+  const place = (DATA.venues || []).find(x => norm(x.title) === norm(loc));
+  const seats = seatsCharged_(tutorRow, n, !!(place && place.takesAllSeats));
 
   // --- The parts ------------------------------------------------------------------------------
   // Subjects and seats are FRACTIONS of the base rate, not flat amounts. A flat £5 for a second
@@ -390,8 +403,10 @@ function priceFrom(spec) {
   // surcharge no longer has to be re-tuned when a tutor's rate moves, because 1.1 means "10% more"
   // whoever is teaching, where £1 meant 3.6% on one rate and 2.0% on another.
   const baseHourly = chargeRate * avgSubject * L * D * T;
-  const fSubjects  = 1 + s * (k - 1);                     // each extra subject adds a fraction
-  const { cUsed, seatSource, fSeats } = priceSeats_(tutorRow, n);
+  /* THE ONE FORMULA (owner, 5 Dec): X = R × S × L × D × T (S the subjects' mean), F = 1 + s(k−1); family X·F(1+(n−1)K)d + venue,
+     tutor X·F(1+(n−1)K(1−P))d, business X·F(n−1)KPd; K the tutor's extra_seat_rate, P `businessShare_`, d every discount multiplier. */
+  const fSubjects  = 1 + s * (k - 1);
+  const { cUsed, seatSource, fSeats } = priceSeats_(tutorRow, seats.n);
   /* Both discounts count units BEYOND the first: § */
   /* Three discounts, all counting units BEYOND the first, all clamped at zero — a discount that goes negative becomes a surcharge, which is how booking for this § */
   /* Both neutral. The coefficients are still read from config so nothing downstream breaks, but
@@ -410,15 +425,15 @@ function priceFrom(spec) {
   const addChildren = R * (fSeats - 1);                    // what the extra seats added, in £
   const fSubjectCount = fSubjects, fChildrenAll = fSeats;
 
-  const promoAdj = activePromoFactor({ subjects, n, weeks: W, day, time, level,
+  const promoAdj = activePromoFactor({ subjects, n: seats.n, weeks: W, day, time, level,
                                        lessonCount: spec.lessonCount || 1 });
   const { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel, lessons,
           cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount } = priceMoney_(spec, knobs,
     { R, fSeats, discountFactor, promoAdj, V, splitOthers, bookedDays, sessionDates, slots,
       chargeRate, avgSubject, L, D, T, fSubjects, cUsed, M, tutorRow, online: placeOnline_((DATA.venues || []).find(x => norm(x.title) === norm(loc))),
-      rows: { chargeRate, avgSubject, fSubjectCount: fSubjects, L, D, T, fChildrenAll: fSeats, n } });
+      rows: { chargeRate, avgSubject, fSubjectCount: fSubjects, L, D, T, fChildrenAll: fSeats, n: seats.n } });
   return {
-    i, total, weeks, slots, n, V, loc, day, time, level, subjects, tutor, interval, endDate, startDate, lastSun,
+    i, total, weeks, slots, n, seats, V, loc, day, time, level, subjects, tutor, interval, endDate, startDate, lastSun,
     // True once we know the real dates; a term-based estimate still shows, marked as provisional.
     slotsKnown: spec.slotsKnown !== false && slots > 0,
     // Weeks remaining in the chosen interval — reportable, never counted from.
@@ -438,7 +453,7 @@ function priceFrom(spec) {
     // so showing them is showing the client exactly what they're paying for, not a summary of it.
     sessionDates, firstDate,
     // every factor exposed so the breakdown can explain the price
-    M, wMul, L, D, T, avgSubject, k, s, b, a, h, A, W, cUsed,
+    M, L, D, T, avgSubject, k, s, h, A, W, cUsed,
     usingTutorRate,
     perChildHourly, addSubjects, addChildren, fSubjectCount, fChildrenAll, fBulk, fAdvance,
     discountFactor, discountFloored, F, R,

@@ -5,6 +5,8 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 5 Dec (Mark 2, 6): one price formula. X = R × average subject multiplier × L × D × T; F = 1 + s × (k − 1) (s a site setting, now 0); family per hour = X × F × (1 + (n−1) × K) × d + venue; tutor per hour = X × F × (1 + (n−1) × K × (1−P)) × d; business per hour = X × F × (n−1) × K × P × d; total = per hour × hours × sessions, the three shares adding up exactly before venue. K per tutor, P site-wide 0.5, d every discount multiplier (missing = 1). A one-child lesson earns the business nothing, by intent.
+- [ ] 5 Dec (Mark 2, 6): seats. n is the seats charged: at the client's home the tutor's max; elsewhere max(children booked, tutor's min), capped at the tutor's max; a booking never seats more children than max; one function both price and booking read; the seats shown in the booking flow ("Home books all 4 seats"), never to children if it carries a price.
 - [ ] 5 Dec: three done states: not done, part done, done. The one `done_` record holds how much is done, 0 to 1 (a tick 1; marks scored/available; a reading or prayer 1 once read); the card's circle empty, half or full; part done stays under To do until 1; one rule in the core for every screen; old done records migrated to 1 (backed up).
 - [ ] 5 Dec (Mark 2, 36): a migrate_ job file deleted by itself once proven in events_log and its backup expired; only the runner and pending jobs kept.
 - [ ] 5 Dec (Mark 2, 37): one reader and one writer per Ledger tab, each knowing its columns; every backend file goes through them.

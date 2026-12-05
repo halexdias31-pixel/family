@@ -219,9 +219,12 @@ const CONFIG_DEFAULTS = [
   // in the code. No preference is the cheapest tutor who could take it (owner, 28 Nov), which
   // core-price.js reads for No preference bookings and waitlist seats alike.
   ['s', 0, 'each extra subject adds this FRACTION of the base rate. 0.15 = +15%'],
-  ['b', 0, 'bulk discount taken off per session AFTER THE FIRST. 0.01 is about 9% off a 10-session term. 0 = off'],
-
-  ['a', 0, 'advance discount taken off per week ahead AFTER THE FIRST. 0 = off'],
+  /* THE ONE PRICE FORMULA, IN THE OWNER'S WORDS (5 Dec): config() skips formula_* rows, so they only explain; P is read (js/core-price.js businessShare_). */
+  ['P', 0.5, 'the business share of each extra seat (the tutor keeps the rest). 0.5 = half'],
+  ['formula_family_hour', '', 'family per hour = X × F × (1 + (n−1) × K) × d + venue, where X = R × average subject multiplier × L × D × T, F = 1 + s × (k − 1), k subjects, n children, K the tutor\'s extra-child share, d every discount multiplier (missing = 1)'],
+  ['formula_tutor_hour', '', 'tutor per hour = X × F × (1 + (n−1) × K × (1−P)) × d'],
+  ['formula_business_hour', '', 'business per hour = X × F × (n−1) × K × P × d'],
+  ['formula_total', '', 'total = per hour × hours × sessions; the three shares add up exactly, before venue'],
   ['h', 2, 'hours per session'],
   ['max_students_per_job', 4, 'seat cap when neither the tutor nor the venue sets one'],
   /* ---------- A VISIT TO SOMEBODY'S HOUSE HAS A FLOOR, AND IT IS EDITORIAL § */
