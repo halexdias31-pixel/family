@@ -41,6 +41,19 @@ function tdYear_(y, country) {
   });
   return out;
 }
+/* THE LAST DAY OF THE SCHOOL TERM A DAY IS IN (owner, 5 Dec: every lesson finishes at the end of the term, none goes beyond it): the day before
+   the first holiday (not a half-term) that starts after it, from the mainstream dates (SHARED_SETTINGS.termDates, as tdYear_ reads them);
+   '' when the councils have not published it (no guessed date). Pure; a yyyy-mm-dd in and out. because: persons (the term dates most places in one law say) */
+function tdTermEnd_(day, country) {
+  const C = ((SHARED_SETTINGS.termDates || {}).countries || {})[country || 'E'] || { years: {} }, hols = SHARED_SETTINGS.calendar.breaks, d = String(day || '').slice(0, 10);
+  if (!/^\d{4}-\d\d-\d\d$/.test(d)) return '';
+  const y = +d.slice(0, 4);
+  for (const k of [y - 1, y]) {
+    const b = (C.years[k] || []).find((x, i) => hols[i] && hols[i].kind === 'holiday' && x[0] > d);
+    if (b) { const [yy, mm, dd] = b[0].split('-').map(Number), e = new Date(Date.UTC(yy, mm - 1, dd - 1)); return e.toISOString().slice(0, 10); }
+  }
+  return '';
+}
 function num(raw) {
   if (typeof raw === 'number') return raw;
   const t = String(raw == null ? '' : raw).trim().replace(/[£$,\s]/g, '');

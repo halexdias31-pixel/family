@@ -59,12 +59,14 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
   const total = Math.round(N(P.price) * 100);
   return { totalPence: total, perLessonPence: Math.round(total / dates.length), tutorPayPence: Math.round(N(P.tutorPay) * 100) };
 }
-/* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; '' when a repeat has no end (open-ended, owner 29 Nov). */
+/* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; a repeat with no
+   end ends with the school term its first lesson is in (owner, 5 Dec: no lesson goes beyond the end of the term; js/shared-terms.js tdTermEnd_),
+   '' only when that term's dates are not yet published (open-ended, owner 29 Nov). */
 function lessonEnd_(body, it) {
   const asked = S(body.end || body.endDate).slice(0, ISO_DAY_LEN), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule)); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   if (/^\d{4}-\d\d-\d\d$/.test(asked)) return asked;
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
-  return S(it.rrule) ? '' : S(it.start).slice(0, ISO_DAY_LEN);
+  return S(it.rrule) ? tdTermEnd_(S(it.start).slice(0, ISO_DAY_LEN)) : S(it.start).slice(0, ISO_DAY_LEN);
 }
 /* THE CLASH CHECK AND THE ONE WRITE, under the lock: the lesson into its learner's cell; `also` (in the same lock) e.g. takes the item off a Docket. */
 function lessonKeep_(got, also) {
