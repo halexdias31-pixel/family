@@ -846,11 +846,24 @@ function backupsExpire_() {
   const done = m => all['MIGRATED_' + m.id] && !all['FAILED_' + m.id] && (m.proof ? all['PROVEN_' + m.id] : all['VERIFIED_' + m.id]);
   const ss = read(TAB.people).sheet.getParent(), named = {}, live = [BOOKING_INBOX_BACKUP, DOCKET_INBOX_BACKUP];
   MIGRATIONS.forEach(m => (m.backups || []).forEach(name => { named[name] = m; }));
+  /* A BACKUP LASTS AT LEAST safety.backupKeepDays (refactor round 1, 5 Dec: one went minutes after its job was proven): its age is from
+     the job's first `migrated` events_log row; a backup whose age cannot be read is kept. */
+  const ran = backupJobRanAt_(), old = name => { const at = named[name] && ran[named[name].id];
+    return !!at && Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * 864e5; };
   ss.getSheets().map(sh => sh.getName()).filter(name => /^backup_/.test(name) && live.indexOf(name) === -1)
-    /* a backup no job names any more is of a job already stripped or retired: expired too. */
-    .filter(name => !named[name] || done(named[name]))
+    /* a backup no job names any more is of a job already stripped or retired: its age is unknown, so it is kept. */
+    .filter(name => named[name] && done(named[name]) && old(name))
     .forEach(name => { if (tabDrop_(ss, name)) gone.push(name); });
   return { deleted: gone };
+}
+/* job id -> ms of its first `migrated` events_log row (recordJob_). */
+function backupJobRanAt_() {
+  const at = {};
+  storeImg_(TAB.events_log, ['migrate']).rows.filter(r => S(r.kind) === 'migrate' && S(r.what) === 'migrated').forEach(r => {
+    const t = new Date(r.at).getTime(), id = S(r.item);
+    if (t && (!at[id] || t < at[id])) at[id] = t;
+  });
+  return at;
 }
 function setupOnAdminLoad_() {
   try {
