@@ -40,6 +40,7 @@ const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], sai
   typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
   row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
+  slot: ['span', { class: 'slot' }], body: ['div'], title: ['p', { class: 'item' }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], /* the one card's parts (itemCard_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
@@ -57,6 +58,15 @@ function pill_(is, o) {
   if (d[0] === 'button' && !String(inner).replace(/<[^>]*>|&nbsp;/g, '').trim() && !a['aria-label']) return '';
   return '<' + d[0] + at + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + inner + '</' + d[0] + '>');
 }
+/* THE ONE CARD (owner, item 20, 5 Dec: the Docket and Learn alike): a left slot (a time, a question's number, a paper's code), the body
+   (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
+   task the circle is the one tap that says I did it (o.tick: its key and action); elsewhere it only shows. A done card greys; a lesson is
+   the site's one colour turned green. No screen has a card of its own. because: should.once+site.form+persons (see clearly only what stands out) */
+const itemCard_ = o => { const s = o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0)), full = s >= 1, half = s > 0 && s < 1;
+  const ring = s == null ? '' : o.tick ? pill_('ring-do', { do: 'tick', on: donePressed_(s), label: { w: full ? 'done' : 'dk-did' }, data: Object.assign({ share: half ? 'half' : null }, o.tick) })
+    : pill_('ring', { on: full || null, data: { share: half ? 'half' : null } });
+  return pill_('card', { attrs: { 'data-state': full ? 'done' : null, 'data-lesson': o.lesson ? 'true' : null }, join: '',
+    html: [o.slot || ring ? pill_('slot', { text: o.slot || '' }) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
@@ -115,7 +125,7 @@ function nextFacets(items) {
   const own = lk && new Set([].concat(...lk.map(k => ((KINDS_()[k] || {}).find || {}).facets || [])));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
-    if ((own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && asked.indexOf(facet.under) === -1)) return;
+    if ((own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && !STUFF.filters.some(f => f.field === facet.under && f.value !== ANY_))) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);

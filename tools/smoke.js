@@ -84,17 +84,17 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   await mk.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
-  const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim() === t || b.textContent.trim() === t + ' \u00b7 1 of 1');
+  const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => (b.closest('.card').querySelector('.item') || {}).textContent === t); /* the one card's circle is its tick (item 20) */
     return b ? b.getAttribute('aria-pressed') + '/' + b.dataset.item : ''; }, t);
   if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
   await kid.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="tick"]'), null, { timeout: 30000 }).catch(() => {});
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   /* A TICK KEEPS THE LIST (owner, 5 Dec): the paint right after the tap still holds every card. */
   const kept = await kid.evaluate(t => { const L = () => document.querySelectorAll('#s-stuff [data-do="tick"]').length, n = L();
-    const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim().indexOf(t) === 0); if (b) b.click(); paint(); return [n, L()]; }, task);
+    const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => (b.closest('.card').querySelector('.item') || {}).textContent === t); if (b) b.click(); paint(); return [n, L()]; }, task);
   if (!kept[0] || kept[1] !== kept[0]) bad.push('Docket: a tick blanked the list, cards ' + JSON.stringify(kept));
   await kid.waitForTimeout(300);
-  if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it as 1 of 1: ' + JSON.stringify(await tickOf(task)));
+  if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill its circle: ' + JSON.stringify(await tickOf(task)));
   /* DONE · UNDO (owner, 4 Dec): for five seconds after a tick the one reply pill takes it back. */
   const undo = await kid.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="undo"], #topbar [data-do="undo"], [data-do="undo"]'); if (b) b.click(); return b ? b.textContent.trim() : ''; });
   if (undo !== 'Done \u00b7 Undo') bad.push('Docket: no "Done \u00b7 Undo" pill after a tick, got ' + JSON.stringify(undo));
