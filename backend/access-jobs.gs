@@ -29,6 +29,10 @@ const MIGRATIONS = [
   { id: 'reading-cycles-5dec', proof: () => proofReadingCycles_(), backups: ['backup_reading_cycles_5dec'], retry: true,
     what: "the owner's Bible, Wisdom and Fathers plans made the day's chapter of each cycle from data/texts (Fathers in order of writing), read in every part of the day (backup first)",
     change: () => readingCyclesJob_() },
+  /* ONE WAY IN (Mark 2, 14): the old inbox tabs' waiting rows copied into inbox things; the runs then read the things only (tabs kept). */
+  { id: 'inbox-tabs-5dec', proof: () => proofInboxTabs_(), backups: ['backup_inbox_tabs_5dec'], retry: true,
+    what: 'every row still waiting in docket_inbox and booking_inbox copied into an inbox thing and proven there; the runs then read the things only (the tabs kept; backup first)',
+    change: () => inboxTabsJob_() },
   /* THE THINGS TAB TIDIED (owner, 4 Dec): exact copies, dead option lists and price rules gone; misspellings and lower-case names fixed. */
   { id: 'things-tidy-4dec', proof: () => proofThingsTidy_(), backups: ['backup_things_tidy_4dec'], retry: true,
     what: 'every things row that copies one above it, every dead option list and price rule deleted; misspelt words and lower-case names fixed (backup first)',

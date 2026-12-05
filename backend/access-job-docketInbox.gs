@@ -31,7 +31,7 @@ function docketInboxCell_(F, raw) {
 function docketInboxRun_() {
   const t = read(TAB.people), ss = t.sheet && t.sheet.getParent(), ib = ss && ss.getSheetByName(DOCKET_INBOX_TAB);
   const out = [];
-  if (ib && ib.getLastRow() > 1) {
+  if (!inboxTabsRetired_() && ib && ib.getLastRow() > 1) { /* the old tab only until its rows are things (access-job-inboxTabs5Dec.gs) */
     let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
     if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
     const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues(); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)

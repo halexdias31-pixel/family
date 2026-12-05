@@ -5,6 +5,7 @@
    code (tools/one-change.js --prove). because: should.oneway+should.safe
 
    A job: { tab, kinds?, from, to, write?, make?, said? } or { parts: [{ tab, kinds?, from, to, write?, make? }], said? }
+     read()         the tab's rows when it is not one read() knows (an old tab outside WHERE)
      from(t)        the rows of t to change (t = read(tab), or storeImg_(tab, kinds) for stored kinds)
      to(row, t)     { field: value } to set (undefined removes the field); null deletes the row; {} leaves it
      write(row, set, t)  how the set is written when it is not cell by cell (a lessons cell, a stored JSON cell): '' or why not
@@ -21,7 +22,7 @@ function migrate_(job) {
   clearCache();
   const parts = job.parts || [job], list = [];
   parts.forEach(p => {
-    const t = p.kinds ? storeImg_(p.tab, p.kinds) : read(p.tab);
+    const t = p.read ? p.read() : p.kinds ? storeImg_(p.tab, p.kinds) : read(p.tab);
     (p.from(t) || []).forEach(row => {
       if (p.make) { list.push({ p, t, row, make: true }); return; }
       const set = p.to(row, t);
@@ -62,7 +63,7 @@ function migrate_(job) {
   clearCache();
   /* READ BACK: every cell set holds what was written. because: should.safe */
   parts.forEach(p => {
-    const t = p.kinds ? storeImg_(p.tab, p.kinds) : read(p.tab);
+    const t = p.read ? p.read() : p.kinds ? storeImg_(p.tab, p.kinds) : read(p.tab);
     list.filter(x => x.p === p && x.set && !p.write).forEach(x => {
       const back = (t.rows || []).find(r => r._row === x.row._row);
       x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!back || S(back[k]) !== S(x.set[k])) throw new Error('the ' + k + ' cell did not read back'); }); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
