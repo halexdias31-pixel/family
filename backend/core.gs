@@ -131,6 +131,7 @@ function storeIsEvents_(kinds) { const s = ITEM_STORE_KINDS.kinds[kinds[0]].shee
 /* ---------- ONLY THE ROWS A REQUEST ASKS FOR (17 Nov): the items and events tabs are read as their `kind` column first, */
 /* then just the runs of rows of the kinds asked, so a request that wants the venues never reads the health log. One image */
 /* per tab per request, in the request cache (`clearCache` drops it); writes go through it as through any table. */
+const STORE_GAP_ = 40;
 function storeImg_(tab, kinds) {
   const ck = '~img:' + tab;
   let img = _cache[ck];
@@ -147,11 +148,15 @@ function storeImg_(tab, kinds) {
   }
   const need = [];
   img.kindOf.forEach((k, i) => { if (kinds.indexOf(k) !== -1 && !img.loaded[i + 2]) need.push(i + 2); });
+  /* ONE CALL PER SPAN, NOT PER RUN (5 Dec): rows of a kind scattered by later appends (a Docket's rows) are read as one span when the */
+  /* gaps between them are short, the rows between passed over, so a request pays a few sheet calls rather than one per run. */
+  const wanted = {}; need.forEach(r => { wanted[r] = true; });
   for (let a = 0; a < need.length;) {
     let b = a;
-    while (b + 1 < need.length && need[b + 1] === need[b] + 1) b++;
-    const vals = tabRows_(img.sheet, need[a], b - a + 1, img.headers.length);
+    while (b + 1 < need.length && need[b + 1] - need[b] <= STORE_GAP_) b++;
+    const vals = tabRows_(img.sheet, need[a], need[b] - need[a] + 1, img.headers.length);
     vals.forEach((v, j) => {
+      if (!wanted[need[a] + j]) return;
       const o = { _row: need[a] + j };
       img.headers.forEach((h, c) => { if (h) o[h] = v[c]; });
       img.loaded[o._row] = o;
