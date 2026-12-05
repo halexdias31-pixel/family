@@ -12,7 +12,7 @@ const CELL = () => ({ v: 1, plans: [{ id: 'bible-year', from: '2026-12-05', part
     { title: 'Reply to Alex (babysitting)', doneOn: '2026-12-04' }, { title: 'Buy Christmas presents for cousins' }, { title: 'Write out business plan and all things involved lego circuit. lego contraptions' },
     { title: 'Fix the site' }, { title: 'Portfolio Part 1: Reference focus\nCourse XYZ1234' }, { title: 'Portfolio Part 2: Essay\nCourse XYZ1234' }, { title: 'Portfolio Part 2: Essay', link: 'https://x.invalid/' },
     { title: 'Essay: one' }, { title: 'Essay: two' }, { title: 'Essay: three' }, { title: 'Reply to Sam' }, { title: 'Book Brazil flights for January (London → Goiânia)\nreturn in May' },
-    { title: 'Use ai for organising bedroom, and organising todos' }, { title: 'Book dentist' }, { title: 'Read a book' }, { title: 'Stock up: rice' },
+    { title: 'Use ai for organising bedroom, and organising todos' }, { title: 'Book dentist' }, { title: 'Read a book' }, { title: 'Stock up: rice' }, { title: 'Check all four tyre pressures against the door-frame sticker' }, { title: 'Look at each tyre for bulges, cuts or uneven wear' },
     { title: 'Uni assignment', date: '2027-01-07', time: '23:59' }, { title: 'Pay bills' }, { title: 'Pay rent' }, { title: 'Build the 3D printer' }, { title: 'Tool: an old idea' }] }] });
 function faults(plant) {
   const out = [], bk = V().book();
@@ -40,7 +40,7 @@ function faults(plant) {
     'Docket/Book Brazil flights for April (London \u2192 Goi\u00e2nia)\nreturn in May',
     'Docket/Tool: AI bedroom and to-do organiser', 'Docket/Book dentist', 'Docket/Read a book', 'Docket/Stock up: rice',
     'Docket/Uni assignment', 'Docket/Pay bills', 'Docket/Pay rent', 'Docket/Build the 3D printer', 'Docket/Tool: an old idea',
-    'Docket/Tool: compile information from an outside organisation (e.g. a university) into one place', 'Docket/Lego circuit', 'Docket/Catechumen class\nJoin link: in Gmail that morning'];
+    'Docket/Tool: compile information from an outside organisation (e.g. a university) into one place', 'Docket/Lego circuit', 'Docket/Catechumen class\nJoin link: in Gmail that morning', "Docket/Tell T. I've pumped up the car tyres"];
   if (JSON.stringify(titles) !== JSON.stringify(want)) out.push('the titles after the job: ' + JSON.stringify(titles));
   const P = n => ((g && g.plans) || []).find(p => p.id === n) || {};
   if (P('bible-year').from !== '2026-12-04' || P('wisdom').from !== '2026-12-05' || P('fathers').from !== '2026-12-05') out.push('the plans: ' + JSON.stringify(g && g.plans));
@@ -54,7 +54,7 @@ function faults(plant) {
   /* a cell missing an asked title: the job stops and nothing changes. */
   const cl = it('Catechumen class'); if (cl.rrule !== 'FREQ=WEEKLY;BYDAY=TU' || !/T19:30$/.test(cl.start || '')) out.push('the class not weekly Tuesday 19:30: ' + JSON.stringify(cl));
   /* a cell where the rest of the tidy is already in place (-b or -c ran, the reply renamed): only the class added and the reply deleted. */
-  if (!plant) { const half = g; half.lists[0].items = half.lists[0].items.filter(x => !/^Catechumen/.test(x.title)); half.lists[0].items.push({ title: 'Reply to Sam to meet up' });
+  if (!plant) { const half = g; half.lists[0].items = half.lists[0].items.filter(x => !/^Catechumen/.test(x.title)); half.lists[0].items = half.lists[0].items.filter(x => !/^Tell T\./.test(x.title)); half.lists[0].items.push({ title: 'Reply to Sam to meet up' }); ["Check all four tyre pressures against the door-frame sticker", "Look at each tyre for bulges, cuts or uneven wear"].forEach(t => half.lists[0].items.push({ title: t }));
     const f = faults({ cell: half, quiet: true, only: true }); f.forEach(x => out.push('after -b: ' + x)); }
   if (plant && plant.only) return out;
   if (!plant) { const bad = CELL(); bad.lists[0].items = bad.lists[0].items.filter(x => x.title !== 'Fix the site');

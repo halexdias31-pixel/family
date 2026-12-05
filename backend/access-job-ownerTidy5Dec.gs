@@ -40,17 +40,28 @@ function ownerTidyDone_(got) {
    that line less " to meet up" (an earlier run may have renamed it). */
 const ownerTidyReplyOf_ = got => ownerTidyAll_(got).filter(a => a.x && [ownerTidyHead_(a.x.title), ownerTidyHead_(a.x.title).replace(/\s+to meet up$/i, '')]
   .some(t => ownerTidyHash_(t) === ownerTidyHashes_().renameReply));
+/* THE TYRES (owner, 5 Dec; -d): both checks done, so deleted (exactly one each); and a one-off, no date, to tell a person. That person is
+   named only by an initial here (no real name in the repository); the owner can write the name in. */
+const OWNER_TIDY_TYRE_DROP_ = ['Check all four tyre pressures against the door-frame sticker', 'Look at each tyre for bulges, cuts or uneven wear'];
+const OWNER_TIDY_TELL_ = "Tell T. I've pumped up the car tyres";
+const ownerTidyCount_ = (got, t) => ownerTidyAll_(got).filter(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(t));
+/* the -d changes, after the counts hold: the tyre checks out, the one-off in. Throws (nothing changed) on any other count. */
+function ownerTidyTyres_(got, L) {
+  const d = OWNER_TIDY_TYRE_DROP_.map(t => { const f = ownerTidyCount_(got, t); if (f.length !== 1) throw new Error(f.length + ' "' + t + '" task(s) in the owner\'s todo, not 1 - nothing changed'); return f[0]; });
+  const n = ownerTidyCount_(got, OWNER_TIDY_TELL_).length; if (n !== 0) throw new Error(n + ' "' + OWNER_TIDY_TELL_ + '" task(s) in the owner\'s todo, not 0 - nothing changed');
+  return () => { d.forEach(a => a.L.items.splice(a.L.items.indexOf(a.x), 1)); L.items.push({ title: OWNER_TIDY_TELL_ }); };
+}
 const ownerTidyClassIn_ = got => ownerTidyAll_(got).filter(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(OWNER_TIDY_CLASS_.title)).length === 1;
 const ownerTidyClassAdd_ = L => L.items.push(JSON.parse(JSON.stringify(OWNER_TIDY_CLASS_)));
 /* the whole end state: the tidy and the class, once. */
-const ownerTidyAllDone_ = got => ownerTidyDone_(got) && ownerTidyClassIn_(got) && !ownerTidyReplyOf_(got).length;
+const ownerTidyAllDone_ = got => ownerTidyDone_(got) && ownerTidyClassIn_(got) && !ownerTidyReplyOf_(got).length && ownerTidyCount_(got, OWNER_TIDY_TELL_).length === 1 && OWNER_TIDY_TYRE_DROP_.every(t => !ownerTidyCount_(got, t).length);
 /* pure: the cell's object tidied, or null when already so; throws (nothing changed) when a title is not found as often as said. */
 function ownerTidyPure_(got) {
   if (ownerTidyAllDone_(got)) return null;
   if (ownerTidyDone_(got)) { const all0 = ownerTidyAll_(got), n = all0.filter(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(OWNER_TIDY_CLASS_.title)).length, r = ownerTidyReplyOf_(got);
     if (n > 1 || !all0.length) throw new Error(n + ' "Catechumen class" task(s) in the owner\'s todo, not 0 or 1 - nothing changed');
     if (r.length > 1) throw new Error(r.length + ' reply task(s) in the owner\'s todo, not 0 or 1 - nothing changed');
-    r.forEach(a => a.L.items.splice(a.L.items.indexOf(a.x), 1)); if (!n) ownerTidyClassAdd_(all0[0].L); return got; }
+    const ty = ownerTidyTyres_(got, all0[0].L); r.forEach(a => a.L.items.splice(a.L.items.indexOf(a.x), 1)); if (!n) ownerTidyClassAdd_(all0[0].L); ty(); return got; }
   const all = ownerTidyAll_(got), find = (t, start) => all.filter(a => a.x && (start ? ownerTidyKey_(a.x.title).indexOf(ownerTidyKey_(t)) === 0 : ownerTidyKey_(a.x.title) === ownerTidyKey_(t)));
   const byHash = h => all.filter(a => a.x && ownerTidyHash_(a.x.title) === h);
   const wantHash = (h, what) => { const f = byHash(h); if (f.length !== 1) throw new Error(f.length + ' ' + what + ' task(s) in the owner\'s todo, not 1 - nothing changed'); return f[0]; };
@@ -60,6 +71,7 @@ function ownerTidyPure_(got) {
   const H = ownerTidyHashes_();
   const drop = [].concat(...OWNER_TIDY_DROP_.map(([t, n]) => want(t, n)), ...OWNER_TIDY_DROP_START_.map(([t, n]) => want(t, n, true)), [wantHash(H.dropReply, 'done reply')], [wantHash(H.renameReply, 'reply')]);
   const ren = OWNER_TIDY_RENAME_.map(([a, b]) => [want(a, 1)[0], b]), cyc = OWNER_TIDY_CYCLE_.map(t => want(t, 1)[0]), mv = want(OWNER_TIDY_TOOL_MOVE_[0], 1)[0];
+  const ty = ownerTidyTyres_(got, mv.L);
   P.from = OWNER_TIDY_BIBLE_.from;
   ren.forEach(([a, b]) => { a.x.title = ownerTidyRetitle_(a.x.title, b); });
   cyc.forEach(a => { delete a.x.time; delete a.x.repeat; delete a.x.rrule; a.x.every = 1; });
@@ -70,6 +82,7 @@ function ownerTidyPure_(got) {
   if (!find(OWNER_TIDY_TOOL_NEW_).length) dk.items.push({ title: OWNER_TIDY_TOOL_NEW_ });
   if (!find(OWNER_TIDY_ADD_).length) dk.items.push({ title: OWNER_TIDY_ADD_ });
   if (!find(OWNER_TIDY_CLASS_.title).length) ownerTidyClassAdd_(dk);
+  ty();
   return got;
 }
 function proofOwnerTidy_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
