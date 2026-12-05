@@ -96,7 +96,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (sz != null && /^html$/.test(r.sel) && sz === 'var(--root-size)') return;
     /* ONE SMALLER SIZE (owner, 4 Dec): an item's details, `smaller`, on one rule under .card. because: site.form */
     if (sz === 'smaller' && /\.card\b/.test(r.sel) && !small++) return;
-    if (sz != null) { sizes.add(sz); if (!BASE.test(sz)) say(r, 'not the base size', d); }
+    if (sz != null) { if (r.file !== APPROVED_.file) sizes.add(sz); if (!BASE.test(sz)) say(r, 'not the base size', d); }
     if (!r.sel.split(',').some(x => TAP.test(x.trim()))) return;
     /* A CHOICE IS A PILL (owner, 2 Dec): its edge is the thin edge line (--hair, --edge); only the chosen pill is filled. because: word:clearly+word:covers */
     const chosen = r.sel.split(',').every(x => /\[aria-pressed="true"\]|\[data-do="unfilter"\]/.test(x));
@@ -267,13 +267,21 @@ const TYPE_ = /^(#s-stuff > p\.chips:(first-child > \*|has\(\+ \.card\))|\.card 
    fewest the one shared card needs (css/020-base.css THE ONE CARD: its grid, its circle, the circle's half, a done card, a lesson card).
    Once main holds 29 this no longer applies and the count may only fall again. because: should (the owner's approval) */
 const RAISED_ = { from: 24, to: 29 };
+/* THE APPROVED LOOK (owner, 5 Dec: "they don't look like the demo" he approved; the Docket and Learn mock-ups, item 20): css/030-card.css
+   draws the one card, the Next box, the day headings and the Undo bar as the mock-ups do. Its second colours (a dark card fill, its line, a
+   lighter ink, a grey, a lesson's green, the Next and Undo fills), its smaller words, bold titles, 26 px circle (its fingertip kept by an
+   ::after a target across), its done tick and its sticky Undo bar break the one-of-each rules by the owner's choice, so that file's findings
+   of those rules are not counted; a cut, a cover or a mid-word break is still found there. The looks' cap rises once with it, by what the
+   mock-ups need: tokens 20 to 37 (the 17 named looks in css/010-tokens.css), rules 29 to 45. Once main holds these, the counts only fall
+   again. because: should (the owner's approval) */
+const APPROVED_ = { file: 'css/030-card.css', keep: /^(clipped text|over the answer|breaks mid-word|opens in place|shown on hover)$/, tokens: { from: 20, to: 37 }, rules: { from: 29, to: 45 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
     tokens += (src.replace(/\/\*[\s\S]*?\*\//g, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).filter(r => !TYPE_.test(r.sel)).length; });
   return { tokens, rules: n }; }
 function main() {
-  const f = check().concat(reveals()), by = {};
+  const f = check().concat(reveals()).filter(x => x.at.split(':')[0] !== APPROVED_.file || APPROVED_.keep.test(x.rule)), by = {};
   f.forEach(x => { by[x.rule] = (by[x.rule] || 0) + 1; if (!process.argv.includes('--quiet')) console.log(x.at + '  ' + x.rule + '  ' + x.sel + (x.d ? '  { ' + x.d + ' }' : '')); });
   console.log('css-rules: ' + f.length + ' findings' + (f.length ? ' (' + Object.keys(by).map(k => k + ' ' + by[k]).join(', ') + ')' : ''));
   if (process.argv.includes('--fail') && f.length) process.exitCode = 1;
@@ -287,8 +295,9 @@ function main() {
     else console.log('css-rules: main has ' + base + '; this has ' + f.length);
     /* ONE SET OF LOOKS (site.form, owner 4 Dec): the tokens (custom properties) and the rules may only become fewer. */
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules; /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
-    if (now.tokens > was.tokens || now.rules > cap) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
+    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules;
+    const tcap = was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
+    if (now.tokens > tcap || now.rules > cap) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }
 }

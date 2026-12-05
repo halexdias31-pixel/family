@@ -26,6 +26,25 @@
   --fill-hue: 1;
   --act: var(--fill-dark);
   --edge: var(--act);
+  /* THE ONE CARD'S LOOKS (owner approved the Docket and Learn mock-ups, 5 Dec: item 20): a filled dark card, its hairline, its slot's ink,
+     its grey subline, a lesson's green, the Next box's fill, a done circle's fill, the Undo bar's fill. because: should (the owner's approval) */
+  --card-fill: #07111d;
+  --card-line: #1d3a5c;
+  --ink-2: #9ec9ff;
+  --ink-mute: #8fa3ba;
+  --ink-bright: #ffffff;
+  --lesson: #7ee0a8;
+  --next-fill: #0a1a2c;
+  --done-fill: #2b3a4c;
+  --bar-fill: #13243a;
+  --card-radius: 16px;
+  --slot-w: 54px;
+  --ring-w: 28px;
+  --ring: 26px;
+  --lesson-edge: 4px;
+  --fs-small: .875rem;
+  --fs-tag: .75rem;
+  --fs-day: 1.0625rem;
   --safe-top: env(safe-area-inset-top, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-right: env(safe-area-inset-right, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* because: persons (clear of the phone's own bars) */
