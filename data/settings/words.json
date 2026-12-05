@@ -659,6 +659,8 @@
   "dk-to-do": "To do",
   "dk-any-time": "Any time",
   "dk-from": "From {at}",
+  "dk-birthday": "{name}'s birthday",
+  "dk-birthday-age": "{name}'s birthday ({age})",
   "dk-task": "Task",
   "dk-say-now": "{name}: {first} next, {left} left.",
   "dk-say-over": "{name}: all done.",
