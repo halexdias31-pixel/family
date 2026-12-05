@@ -163,6 +163,11 @@ function storeImg_(tab, kinds) {
   }
   return img;
 }
+/* A STORED TAB'S OWN COLUMNS: SCHEMA's, else its kind's kinds.json `sheet.columns`. */
+function storeBase_(name, kinds) {
+  const own = kinds.map(k => ITEM_STORE_KINDS.kinds[k].sheet.columns).find(Boolean) || [];
+  return (typeof SCHEMA === 'object' && SCHEMA[name]) || own;
+}
 function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), th = !ev, col = 'data';
   /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its fields joined back from its parts. */
@@ -181,8 +186,8 @@ function storeRead_(name, kinds) {
   }
   /* NO MARKER AND NO ROWS: still the store's (the fallback to the old tab is gone, 17 Nov), with SCHEMA's columns for a first row, */
   /* else the kind's own kinds.json `sheet.columns` (a kind new to the store, with no old tab: the owner's partners, food, tasks, 17 Nov). */
-  const own = kinds.map(k => ITEM_STORE_KINDS.kinds[k].sheet.columns).find(Boolean) || [];
-  const headers = (!mine.length && !marks.length) ? ((typeof SCHEMA === 'object' && SCHEMA[name]) || own).slice() : [], rows = [];
+  /* A KIND WITH NO MARKER (owner, 5 Dec: the marks retired, job marks-gone-5dec) starts from those same columns, so a header never hangs on a marker row. */
+  const headers = marks.length ? [] : storeBase_(name, kinds).slice(), rows = [];
   marks.forEach(r => { const d = dOf(r); (d._headers || []).forEach(h => { if (h && headers.indexOf(h) < 0) headers.push(h); }); });
   mine.forEach((r, i) => {
     const d = dOf(r);
@@ -236,7 +241,7 @@ function storeSchema_(name, cols) {
   const t = read(name);
   if (!t.moved) return 'moved, but the items tab has none of it yet';
   const mark = (t.moved.marks || [])[0];
-  if (!mark) return 'moved, with no marker row: run the migration for it';
+  if (!mark) { const gap = (cols || []).filter(c => t.headers.indexOf(c) === -1); return gap.length ? 'in the store, lacking ' + gap.join(', ') : 'in the store, up to date'; }
   const col = 'data';
   let d = {};
   if (t.moved.th) d = thingFields_(thingShape_(S(mark.kind)), mark);
