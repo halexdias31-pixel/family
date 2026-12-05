@@ -119,6 +119,9 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
       # THE ONE LIVE WALK: live must name this commit and this stamp, and the home and Guest › Learn › Maths must paint with no page error; red otherwise.
       - name: Live is this deploy
+        env:
+          TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
+          TEST_PIN: ${{ secrets.TEST_PIN }}
         run: node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)"
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'

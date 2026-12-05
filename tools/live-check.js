@@ -27,7 +27,28 @@ async function served() {
 /* A CLOSED WALK'S LEFTOVER TICKS (a promise the page started, run after w.close()) are that walk's past, not a fault of the next. */
 let CLOSED = 0;
 process.on('uncaughtException', e => { if (CLOSED && /bundle\/|\bjs\//.test(String(e && e.stack))) return; console.error(e); process.exit(1); });
-async function walk(path) {
+/* SIGNED IN (item 41): by the site's own name box and digit keys, as the test account (repository secrets TEST_HANDLE, TEST_PIN: a made-up
+   account, never the owner's). The PIN is typed into the page only; nothing here prints it or the handle. */
+const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN || '' };
+async function signIn(w) {
+  const d = w.document, keys = () => [...d.querySelectorAll('[data-do="sign-digit"]')];
+  const until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
+  const box = await until(() => d.getElementById('in-name'), 60);
+  if (!box) return 'sign-in: no name box';
+  box.value = TEST.handle; box.dispatchEvent(new w.Event('change', { bubbles: true }));
+  if (!await until(() => keys().length, 40)) return 'sign-in: no digit keys after the name';
+  await wait(2500);
+  for (const k of TEST.pin) {
+    const b = await until(() => keys().find(x => x.textContent.trim() === k), 20);
+    if (!b) return 'sign-in: a digit key went missing';
+    b.click(); await wait(400);
+  }
+  if (!await until(() => w.eval('typeof USER !== "undefined" && !!USER && !!window.PAYLOAD_IN'), 60))
+    return 'sign-in: the test account was not signed in (' + JSON.stringify(w.eval('typeof SIGN === "object" ? SIGN.said : ""')) + ')';
+  await wait(3000);
+  return '';
+}
+async function walk(path, signed) {
   const errors = [], vc = new VirtualConsole(); let first = null;
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => { w.fetch = (u, o) => fetch(new URL(u, w.location.href), o);
@@ -37,7 +58,8 @@ async function walk(path) {
   w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   for (let i = 0; i < 40 && !(w.document.getElementById('s-stuff') || {}).innerHTML; i++) await wait(500);
   await wait(3000);
-  const at = (path || []).length ? ' (' + ['home'].concat(path).join(' › ') + ')' : '', missed = [];
+  const at = (signed || (path || []).length) ? ' (' + [signed ? 'signed in' : 'home'].concat(path).join(' › ') + ')' : '', missed = [];
+  if (signed) { const no = await signIn(w); if (no) { CLOSED++; w.close(); return [no]; } }
   for (const t of path || []) {
     let b = null;
     for (let i = 0; i < 40 && !b; i++) { b = [...w.document.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t); if (!b) await wait(500); }
@@ -55,11 +77,13 @@ async function walk(path) {
 (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [await served()].filter(Boolean);
-  /* THE WALKS: signed out, the home and Learn › Maths. Signed in (the Docket, and Learn as a learner) needs a test account, never the owner's:
-     none exists yet, so those walks wait for one (owner queue, 41) and are said to be skipped, not passed. */
+  /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
+     so, when the secrets are absent). */
   if (!bad.length) for (const p of [[], ['Guest', 'Learn', 'Maths']]) bad.push(...await walk(p));
-  if (!bad.length) console.log('live-check: signed-in Docket and Learn not walked: no test account yet');
+  const both = !!(TEST.handle && TEST.pin);
+  if (!bad.length && both) for (const p of [['Docket'], ['Learn'], ['Learn', 'Maths']]) bad.push(...await walk(p, true));
+  if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
-  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Guest › Learn › Maths paint'));
+  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Guest › Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));
   process.exit(bad.length ? 1 : 0);
 })();
