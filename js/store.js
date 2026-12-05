@@ -35,17 +35,19 @@ function guestUnkept_(b) {
 /* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does a thing a person asked for (a request sent from a tap, Enter or
    change), one more pill, not filled, stands at the end of the path, in the facts' word for it; no other pill changes what it says or does;
    it goes when the thing is done. WAIT.n counts those requests; WAIT.asked is set only while a person's own act runs. because: site.form+world (change takes time) */
-const WAIT = { n: 0, asked: false, due: false, since: 0 }; /* the dots only after 500 ms: a quick answer shows no wait at all (owner, 4 Dec). because: persons (noticing takes time) */
+const WAIT = { n: 0, shown: 0, asked: false, due: false, since: 0 }; /* the dots only after 500 ms: a quick answer shows no wait at all (owner, 4 Dec). because: persons (noticing takes time) */
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-const waitPill_ = () => (WAIT.n && Date.now() - WAIT.since >= 500) || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : SAVE.undo && Date.now() < SAVE.until ? pill_('choice', { do: 'undo', text: { w: 'done-undo' } }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
+const waitPill_ = () => (WAIT.n > WAIT.shown && Date.now() - WAIT.since >= 500) || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : SAVE.undo && Date.now() < SAVE.until ? pill_('choice', { do: 'undo', text: { w: 'done-undo' } }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
 /* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
    back (undo) and the one reply pill says "No connection · tap to retry", which runs the tap again (again). FOR FIVE SECONDS AFTER (owner, 4 Dec)
    the one reply pill is "Done · Undo", which takes the tap back (back). because: should.now+world (change takes time) */
 const SAVE = { again: null, undo: null, until: 0 };
+/* A SAVE ALREADY SHOWN IS NO WAIT (owner, 5 Dec: a tick blanked the Docket): its request counts in WAIT.shown, so the screen stays and no dots show. because: should.now */
 const saved_ = (p, o = {}) => { if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + 5000; setTimeout(waitPaint_, 5050); }
-  return Promise.resolve(p).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
+  const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
+  return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
   .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
