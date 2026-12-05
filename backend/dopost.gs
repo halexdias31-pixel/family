@@ -266,7 +266,7 @@ function submissionsAppend_(pid, items, sent) {
   /* THE WHOLE OF A ROW ALREADY WRITTEN, read only when a retry needs its verdict and its time. */
   const whole = r => {
     if (r.key !== undefined) return r;
-    const v = t.sheet.getRange(r._row, 1, 1, t.headers.length).getValues()[0] || [];
+    const v = tabRows_(t.sheet, r._row, 1, t.headers.length)[0] || [];
     t.headers.forEach((h, i) => { if (h) r[h] = v[i]; });
     return r;
   };

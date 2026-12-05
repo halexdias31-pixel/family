@@ -14,14 +14,18 @@ const thingShape_ = k => thingShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 function thingPut_(img, item, kind, d) { setCells(img, item, thingCells_(thingShape_(kind), d)); }
 /* THE THINGS TAB, made with its columns if the Ledger has none yet (beside the items tab). */
 function thingsSheet_() {
-  const have = findSheet_(sheetFor_(TAB.things));
+  const have = tabSheet_(TAB.things);
   if (have) return have;
   /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
-  const items = findSheet_(sheetFor_(TAB.items));
-  if (!items) throw new Error('no items tab'); 
-  const sh = items.getParent().insertSheet(TAB.things);
-  sh.getRange(1, 1, 1, THINGS_COLS.length).setValues([THINGS_COLS]);
-  return sh;
+  if (!tabSheet_(TAB.items)) throw new Error('no items tab'); 
+  return tabSheet_(TAB.things, THINGS_COLS);
+}
+/* ROWS ADDED TO THINGS, each { column: value } (or a list in THINGS_COLS order), placed by the tab's own header, kept as text. */
+function thingsAppend_(rows) {
+  const sh = thingsSheet_(), H = tabHead_(sh);
+  const out = rows.map(r => (Array.isArray(r) ? (o => { THINGS_COLS.forEach((c, i) => { o[c] = r[i]; }); return o; })({}) : r)).map(r => H.map(h => (r[h] === undefined ? '' : r[h])));
+  tabAppend_(sh, out, true);
+  return out.length;
 }
 
 /* ---------- THE MOVE OF ONE KIND (a MIGRATIONS job): copy, read back, prove. Never deletes or changes an items row. */
@@ -29,7 +33,7 @@ function thingsBoth_(kind) {
   clearCache();
   const it = storeImg_(TAB.items, [kind]).rows.filter(r => S(r.kind) === kind)
     .map(r => ({ id: S(r.id), d: thingJson_(r.data_1) || {} }));
-  const sh = findSheet_(sheetFor_(TAB.things));
+  const sh = tabSheet_(TAB.things);
   const all = sh ? storeImg_(TAB.things, [kind]).rows.filter(r => S(r.kind) === kind).map(r => ({ id: S(r.id), d: thingFields_(thingShape_(S(r.kind)), r) })) : [];
   /* ONE ROW PER ID, as the read path takes them (thingsOnce_). */
   const once = thingsOnce_(all, x => x.id, (x, y) => thingKey_(x.id, x.d) === thingKey_(y.id, y.d));
@@ -74,15 +78,12 @@ function thingsFlush_(kind) {
   clearCache();
   /* because: should.safe (a move that could lose data stops) */
   if (thingsBoth_(kind).raw) throw new Error('things already holds ' + kind + ' rows: nothing copied');
-  const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
-  const at = THINGS_COLS.map(c => H.indexOf(c));
   /* because: should.safe (a move that could lose data stops) */
-  if (at.some(x => x < 0)) throw new Error('the things tab lacks a column: nothing copied');
-  const out = rows.map(r => { const v = H.map(() => ''); at.forEach((c, i) => { v[c] = r[i]; }); return v; });
-  withWriteLock_(() => sh.getRange(sh.getLastRow() + 1, 1, out.length, H.length).setNumberFormat('@').setValues(out), { block: true, wait: 30000 });
+  if (THINGS_COLS.some(c => tabHead_(thingsSheet_()).indexOf(c) < 0)) throw new Error('the things tab lacks a column: nothing copied');
+  const n = withWriteLock_(() => thingsAppend_(rows), { block: true, wait: 30000 });
   POST_WROTE = true;
   clearCache();
-  return out.length + ' ' + kind + ' row(s) copied into things (items kept)';
+  return n + ' ' + kind + ' row(s) copied into things (items kept)';
 }
 /* ---------- ROWS LOST IN THE COPY (4 Dec): two runs at once wrote over each other's rows in things (the inner lock let the outer go). Each
    items row whose id things lacks, and which nobody deleted since (no `delete` record of it in events_log), is copied again; nothing is
@@ -95,7 +96,7 @@ function thingsDeleted_() {
   return THINGS_GONE_;
 }
 function thingsLost_(kind, t) {
-  const sh = findSheet_(sheetFor_(TAB.things));
+  const sh = tabSheet_(TAB.things);
   if (!sh) return [];
   const have = {}, gone = thingsDeleted_();
   storeImg_(TAB.things, [kind]).rows.forEach(r => { if (S(r.kind) === kind) have[S(r.id)] = 1; });
@@ -111,11 +112,9 @@ function thingsAgainFlush_() {
   const rows = THINGS_AGAIN_.splice(0);
   /* because: should.safe (what is known, kept) */
   if (!rows.length) return 'nothing to copy again';
-  const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim()), at = THINGS_COLS.map(c => H.indexOf(c));
   /* because: should.safe (a move that could lose data stops) */
-  if (at.some(x => x < 0)) throw new Error('the things tab lacks a column: nothing copied');
-  withWriteLock_(() => sh.getRange(sh.getLastRow() + 1, 1, rows.length, H.length).setNumberFormat('@')
-    .setValues(rows.map(r => { const v = H.map(() => ''); at.forEach((c, i) => { v[c] = r[i]; }); return v; })), { block: true, wait: 30000 });
+  if (THINGS_COLS.some(c => tabHead_(thingsSheet_()).indexOf(c) < 0)) throw new Error('the things tab lacks a column: nothing copied');
+  withWriteLock_(() => thingsAppend_(rows), { block: true, wait: 30000 });
   POST_WROTE = true;
   clearCache();
   return rows.length + ' row(s) copied into things again (lost in the first copy; items kept)';
@@ -126,7 +125,7 @@ function thingsAgainFlush_() {
 /* because: site.holds+keeper (the words the keeper reads on an inbox thing) */
 const INBOX_KIND = 'inbox', INBOX_WAITING = 'not yet applied', INBOX_APPLIED = 'applied';
 function inboxThings_(to) {
-  const sh = findSheet_(sheetFor_(TAB.things));
+  const sh = tabSheet_(TAB.things);
   if (!sh) return { H: [], rows: [] };
   const img = storeImg_(TAB.things, [INBOX_KIND]), its = [], H = ['result'];
   img.rows.filter(r => S(r.kind) === INBOX_KIND).forEach(r => {
@@ -146,8 +145,8 @@ function thingWrite_(img, c) {
   const have = img.rows.find(r => S(r.kind) === c.kind && S(r.id) === c.id);
   const cells = { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields };
   if (have) { setCells(img, have, cells); return; }
-  const sh = img.sheet, H = img.headers;
-  sh.getRange(sh.getLastRow() + 1, 1, 1, H.length).setNumberFormat('@').setValues([H.map(h => (h === 'id' ? c.id : h === 'kind' ? c.kind : cells[h] === undefined ? '' : cells[h]))]);
+  const H = img.headers;
+  tabAppend_(img.sheet, [H.map(h => (h === 'id' ? c.id : h === 'kind' ? c.kind : cells[h] === undefined ? '' : cells[h]))], true);
   POST_WROTE = true;
   clearCache();
 }

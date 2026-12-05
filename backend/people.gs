@@ -542,7 +542,7 @@ function ensurePersonIds_() {
   /* Batched for the same reason the resources are. Fifteen people is not four hundred rows, but a
      write per row is a round trip per row whatever the count, and this runs on the first request
      after every deploy now. */
-  const ids = t.sheet.getRange(2, c + 1, last - 1, 1).getValues();
+  const ids = tabRows_(t.sheet, 2, last - 1, 1, c + 1);
   const stamp = Date.now();
   let added = 0;
   for (let i = 0; i < ids.length; i++) {
@@ -550,7 +550,7 @@ function ensurePersonIds_() {
     ids[i][0] = 'P' + stamp + '-' + i;
     added++;
   }
-  if (added) t.sheet.getRange(2, c + 1, last - 1, 1).setValues(ids);
+  if (added) tabPut_(t.sheet, 2, c + 1, ids);
   clearCache();
   return added;
 }

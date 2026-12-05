@@ -32,6 +32,6 @@ const namesToIdsJob_ = () => {
   return { said: l => l.length + ' row(s) with name copies replaced by ids or emptied', parts: [TAB.family, TAB.receipts, TAB.events].map(tab => ({ tab, from: rows(tab), to: set(tab) })).concat([ // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
     { tab: TAB.items, kinds: ['session'], from: () => todo().filter(x => x.item).map(x => Object.assign(x.item, { _d: x.d, who: S(x.d.who), learners: S(x.d.learners) })),
       to: r => { const x = todo().find(y => y.item && S(y.item.id) === S(r.id)); return x ? x.set : {}; },
-      write: (r, set) => { Object.assign(r._d, set); storeImg_(TAB.items, ['session']).sheet.getRange(r._row, 3).setValue(JSON.stringify(r._d)); return ''; } }]) }; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+      write: (r, set) => { Object.assign(r._d, set); tabPut_(storeImg_(TAB.items, ['session']).sheet, r._row, 3, [[JSON.stringify(r._d)]]); return ''; } }]) }; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
 };
 function proofNamesToIds_() { const n = namesToIdsTodo_().length; return n ? n + ' name copies left' : ''; }

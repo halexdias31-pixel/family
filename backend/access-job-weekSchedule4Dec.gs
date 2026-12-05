@@ -96,8 +96,7 @@ const weekScheduleJob_ = () => {
       to: row => ({ words: JSON.stringify(WK4_NAMES_.find(n => n.toLowerCase() === thingJson_(row.words))) }) },
     ownerTodoJob_(wk4Docket_)],
     said: l => { const rows = WK4_BUF_.splice(0);
-      if (rows.length) { const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
-        sh.getRange(sh.getLastRow() + 1, 1, rows.length, H.length).setNumberFormat('@').setValues(rows.map(r => H.map(h => (r[h] === undefined ? '' : r[h]))));
+      if (rows.length) { thingsAppend_(rows);
         POST_WROTE = true; clearCache(); }
       return rows.length + ' place(s) added, ' + (l.length - rows.length) + ' row(s) set as stated (lessons, names, the Sunday task)'; } };
 };

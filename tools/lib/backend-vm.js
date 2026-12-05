@@ -55,6 +55,7 @@ function book() {
     const v = vals || [];
     return {
       name, v,
+      getName: () => name,
       getParent: () => ss,
       getLastRow: () => v.length,
       getLastColumn: () => v.reduce((m, r) => Math.max(m, r.length), 0),
@@ -67,6 +68,7 @@ function book() {
         setValues: rows => rows.forEach((row, i) => { const at = r - 1 + i; while (v.length <= at) v.push([]); row.forEach((x, j) => { v[at][c - 1 + j] = x; }); }),
       }; return g; },
       deleteRows: (r, n) => { v.splice(r - 1, n); },
+      deleteRow: r => { v.splice(r - 1, 1); },
       appendRow: row => { v.push(row.slice()); },
     };
   }

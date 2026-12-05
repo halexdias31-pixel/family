@@ -296,25 +296,20 @@ function ensureSchema_() {
       return;
     }
     /* ---------- `at.tab` HAS NEVER EXISTED § */
-    let sh = null;
-    for (let i = 0; i < at.names.length && !sh; i++) sh = ss.getSheetByName(at.names[i]);
+    let sh = tabFind_(ss, at.names);
     if (!sh) {
-      sh = ss.insertSheet(at.make);
-      sh.appendRow(SCHEMA[name]);
-      sh.setFrozenRows(1);
+      sh = tabMake_(ss, at.make, SCHEMA[name]);
       report[name] = 'tab created' + (at.away ? ' in ' + at.away : '');
       return;
     }
     const lastCol = Math.max(1, sh.getLastColumn());
-    const have = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim());
+    const have = tabRows_(sh, 1, 1, lastCol)[0].map(h => String(h).trim());
     const missing = SCHEMA[name].filter(h => have.indexOf(h) === -1);
     if (missing.length) {
       // Appended at the end, never inserted — inserting would shift every cell to its right and
       // silently move your data under the wrong headers.
       /* ---------- A TAB IS AS WIDE AS ITS GRID, AND THE GRID IS NOT AS WIDE AS SCHEMA § */
-      const need = have.length + missing.length;
-      if (sh.getMaxColumns() < need) sh.insertColumnsAfter(sh.getMaxColumns(), need - sh.getMaxColumns());
-      sh.getRange(1, have.length + 1, 1, missing.length).setValues([missing]);
+      tabWiden_(sh, have, missing);
       report[name] = 'added ' + missing.length + ' column(s): ' + missing.join(', ');
     } else {
       report[name] = 'up to date';
@@ -509,7 +504,7 @@ Object.keys(TAB).filter(k => !storeMoved_(TAB[k])).forEach(k => {
   let sheet = null;
   try {
     const ss2 = SpreadsheetApp.openById(at.id);
-    for (let i = 0; i < at.names.length && !sheet; i++) sheet = ss2.getSheetByName(at.names[i]);
+    sheet = tabFind_(ss2, at.names);
   } catch (err) { /* an unopenable spreadsheet is reported missing below */ }
   if (!sheet) { say('  ✗ ' + TAB[k] + '  MISSING — open the site once as an admin'); return; }
   const rows = Math.max(0, sheet.getLastRow() - 1);
@@ -705,11 +700,11 @@ function schemaGaps() {
     let sh = null;
     try {
       const ss = SpreadsheetApp.openById(at.id);
-      for (let i = 0; i < at.names.length && !sh; i++) sh = ss.getSheetByName(at.names[i]);
+      sh = tabFind_(ss, at.names);
     } catch (err) { gaps[name] = ['(cannot open that file)']; return; }
     if (!sh) { gaps[name] = ['(the whole tab)']; return; }
     const lastCol = Math.max(1, sh.getLastColumn());
-    const have = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim());
+    const have = tabRows_(sh, 1, 1, lastCol)[0].map(h => String(h).trim());
     const missing = SCHEMA[name].filter(h => have.indexOf(h) === -1);
     if (missing.length) gaps[name] = missing;
   });
@@ -838,7 +833,7 @@ const SETUP_RUN_FN = 'setupRun';
 function jobsProven_() {
   const all = PropertiesService.getScriptProperties().getProperties(), ss = read(TAB.people).sheet.getParent();
   return { proven: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])
-    && (m.backups || []).every(name => !ss.getSheetByName(name))).map(m => m.id) };
+    && (m.backups || []).every(name => !tabFind_(ss, [name]))).map(m => m.id) };
 }
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
@@ -854,7 +849,7 @@ function backupsExpire_() {
   ss.getSheets().map(sh => sh.getName()).filter(name => /^backup_/.test(name) && live.indexOf(name) === -1)
     /* a backup no job names any more is of a job already stripped or retired: expired too. */
     .filter(name => !named[name] || done(named[name]))
-    .forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
+    .forEach(name => { if (tabDrop_(ss, name)) gone.push(name); });
   return { deleted: gone };
 }
 function setupOnAdminLoad_() {
