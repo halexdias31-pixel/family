@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE TAB MOVE FINISHED (owner, 5 Dec): the things `~moved` marker rows go where the tab keeps every column without them (backup first). */
+  { id: 'marks-gone-5dec', proof: () => proofMarksGone_(), backups: ['backup_marks_gone_5dec'], retry: true,
+    what: 'the ~moved marker rows deleted from things, each only where its columns are kept without it (backup first)',
+    change: () => marksGoneJob_() },
   /* THREE NEW TASKS (owner, 5 Dec): Uni assignment due 7 Jan 23:59, Pay bills each 25th, Pay rent each last day; only his todo cell (backup first). */
   { id: 'owner-add-5dec', proof: () => proofOwnerAdd_(), backups: ['backup_owner_add_5dec'], retry: true,
     what: "the owner's todo given Uni assignment (due 2027-01-07 23:59), Pay bills (monthly on the 25th) and Pay rent (monthly on the last day) and Build the 3D printer (Prusa MK4S kit), no date (backup first)",
