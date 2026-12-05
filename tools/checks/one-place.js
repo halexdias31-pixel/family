@@ -12,7 +12,8 @@ function faults(plant) {
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
   bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
-  const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
+  /* no venues tab, and none made (as live: the venue rows were in things). */
+  const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { if (n === 'venues') return null; ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const cols = JSON.parse($('return JSON.stringify(SCHEMA.venues);'));
   const blank = Object.fromEntries(cols.filter(h => h !== 'name').map(h => [h, '']));
@@ -35,6 +36,7 @@ function faults(plant) {
   mk('rooms', [['room_id', 'venue', 'name', 'rate_per_hour', 'concession_rate', 'min_capacity', 'max_capacity', 'availability', 'notes', 'active'],
     ['R1', 'Colliers Wood Library', 'Small room 1', 12, 8, 1, 3, 'm09', '', true]]);
   if (plant && plant.venue) $('venueRowPure_ = ' + plant.venue + ';');
+  if (plant && plant.missing) $('tabsMissing_ = ' + plant.missing + ';');
   const ask = 'clearCache(); const t = placesTab_(); return JSON.stringify({'
     + ' rows: t.rows.map(r => Object.fromEntries(Object.keys(r).filter(k => k !== "_row").map(k => [k, r[k]]))), headers: t.headers.slice().sort(),'
     + ' price: priceData_(), space: ["Colliers Wood Library", "Colliers Wood Library — Small room 1", "Client House", "Nowhere"].map(l => [spaceOf_(l).terms, capacityFor("venue", l), takesAllSeats_(l)]),'
@@ -48,12 +50,15 @@ function faults(plant) {
   if (typeof Z.payload === 'string') out.push('the payload stopped: ' + Z.payload);
   ['rows', 'headers', 'price', 'space', 'payload'].forEach(k => { if (process.env.ONE_PLACE_SHOW) console.log(k, JSON.stringify(A[k]).slice(0, 1500), '\n', JSON.stringify(Z[k]).slice(0, 1500)); if (JSON.stringify(A[k]) !== JSON.stringify(Z[k])) out.push(k + ' differs: ' + JSON.stringify(A[k]).slice(0, 300) + ' | ' + JSON.stringify(Z[k]).slice(0, 300)); });
   if (A.rows.some(r => r.venue_id === 'PL-home')) out.push('a home place read as a venue');
+  /* DOGET'S REQUIRED TABS: the venues there while the place things are (#1537 asked for a venues sheet and every doGet was refused). */
+  const miss = $('clearCache(); return JSON.stringify(tabsMissing_([TAB.venues], {}));');
+  if (miss !== '[]') out.push('doGet would refuse for want of venues: ' + miss);
   /* THE ONE WRITE: a venues cell onto its place thing, read back. */
   const set = $('const t = placesTab_(), r = t.rows.find(x => x.venue_id === "V4"); const c = placeSet_(t, r, { lat: 51.5, tutors_happy_here: "PT" }); clearCache(); const b = placesTab_().rows.find(x => x.venue_id === "V4"); return c.join(",") + " " + b.lat + " " + b.tutors_happy_here;');
   if (set !== 'lat,tutors_happy_here 51.5 PT') out.push('placeSet_ did not write the place: ' + set);
   return out;
 }
-module.exports = { run: (text, tracked, plant) => faults(plant), breaks: [{ what: 'a number read as text', venue: '(p, cols) => { const r = {}; cols.forEach(h => { r[h] = ""; }); Object.keys(p).filter(k => k !== "venue").forEach(k => { r[({ id: "venue_id", address: "town", meet: "link" })[k] || k] = p[k]; }); return r; }' }] };
+module.exports = { run: (text, tracked, plant) => faults(plant), breaks: [{ what: 'the venues asked of a sheet', missing: '(names) => names.filter(n => !read(n).sheet)' }, { what: 'a number read as text', venue: '(p, cols) => { const r = {}; cols.forEach(h => { r[h] = ""; }); Object.keys(p).filter(k => k !== "venue").forEach(k => { r[({ id: "venue_id", address: "town", meet: "link" })[k] || k] = p[k]; }); return r; }' }] };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('one-place: ' + x));
   console.log('one-place: ' + (f.length ? 'FAIL' : 'the venues readers read the place things: rows, priceData_, spaceOf_/capacityFor and the guest payload byte-identical'));
