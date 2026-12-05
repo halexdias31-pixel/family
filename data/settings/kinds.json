@@ -4054,7 +4054,7 @@
      "active": true
     }
    ],
-   "source": "Ledger venues + rooms tabs (data/settings/venues.json)",
+   "source": "Ledger venues + rooms tabs",
    "loader": "payload -> find-aloud.js",
    "sample": "check/fixture.json venues",
    "sheet": {
