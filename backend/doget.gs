@@ -205,9 +205,8 @@ function getKeepAndSend_(payload, cacheKey) {
     /* THROUGH THE NET BEFORE IT IS KEPT, because the kept body goes out by `jsonRaw_` and never meets
        `jsonOut` (`kidNamesOff_`, people.gs — no child's surname leaves). The fresh half meets it in
        `freshFor_`. */
-    try { kidNamesOff_(payload); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
-    /* AND NO PRICE TO A CHILD (398) — kept per viewer, so a child's kept body is a child's. */
-    try { kidPricesOff_(payload); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
+    /* AND NO PRICE TO A CHILD (398) — kept per viewer, so a child's kept body is a child's: the one net (people.gs viewerNet_). */
+    viewerNet_(payload);
     const fresh = {};
     /* what freshFor_ makes per viewer, never kept in a body a role shares. because: should.private */
     ['submissions', 'favLinks', 'setup', 'claudeNotes'].forEach(k => { fresh[k] = payload[k]; delete payload[k]; });
@@ -273,8 +272,8 @@ function freshFor_(viewer) {
     try { out.setup = setupStatus_(); } catch (err) { out.setup = { error: String(err && err.message || err) }; }
     try { out.claudeNotes = claudeNotesOpen_(); } catch (err) { out.claudeNotes = []; }
   }
-  /* THE NET, for the half laid on a kept body — which goes out through `jsonRaw_`, not `jsonOut`. */
-  try { kidNamesOff_(out); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
+  /* THE NET, for the half laid on a kept body — which goes out through `jsonRaw_`, not `jsonOut`: the one net (people.gs viewerNet_). */
+  viewerNet_(out);
   return out;
 }
 function payloadWithFresh_(body, fresh, cached) {

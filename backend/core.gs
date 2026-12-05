@@ -539,9 +539,8 @@ function jsonOut(obj) {
     }
   }
   /* NO CHILD'S SURNAME LEAVES BY THIS DOOR — the owner, 10 Oct: § */
-  try { if (obj && typeof obj === 'object') kidNamesOff_(obj); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
-  /* AND NO PRICE TO A CHILD (398, `kidPricesOff_`, people.gs). */
-  try { if (obj && typeof obj === 'object') kidPricesOff_(obj); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
+  /* AND NO PRICE TO A CHILD (398): both by the one net (people.gs viewerNet_). */
+  viewerNet_(obj);
   const body = JSON.stringify(obj);
   /* WRAPPED AND SERVED AS A SCRIPT, when a callback was asked for. § */
   if (JSONP_CB && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(JSONP_CB)) {
