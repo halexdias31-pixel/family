@@ -1,0 +1,3 @@
+# BUILT ON DEPLOY (Mark 2 item 17: a generated question is made, never stored): tools/gen-questions.js writes each set's words here on every build
+*
+!.gitignore
