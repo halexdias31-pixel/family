@@ -26,7 +26,7 @@ if (process.argv[2] === '--rule') { process.stdout.write('\n@@' + JSON.stringify
 const { spawn } = require('child_process'), WIDE = Math.max(2, Math.min(8, require('os').cpus().length));
 const child = (args, quiet) => new Promise(done => { let out = '', err = ''; const c = spawn(process.execPath, args, { stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit' });
   if (quiet) { c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; }); } c.on('close', code => done({ code, out, err })); });
-const walks = Promise.all([child([path.join(__dirname, 'smoke.js')]), child([path.join(__dirname, 'path-walk.js')]), child([path.join(__dirname, 'path-walk.js'), '--breaks'])]);
+const walks = Promise.all([child([path.join(__dirname, 'smoke.js')]), child([path.join(__dirname, 'path-walk.js')]), child([path.join(__dirname, 'path-walk.js'), '--breaks']), child([path.join(__dirname, 'path-walk.js'), '--fixed'])]);
 const results = new Array(RULES.length); let next = 0;
 const worker = async () => { while (next < RULES.length) { const i = next++, r = await child([__filename, '--rule', RULES[i]], true);
   const at = r.out.lastIndexOf('\n@@'); let o; try { o = JSON.parse(r.out.slice(at + 3)); } catch (e) { o = { name: RULES[i].slice(0, -3), s: '?', bad: ['the rule did not finish: ' + (r.err || r.out).slice(-400)] }; }
