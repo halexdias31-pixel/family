@@ -38,6 +38,7 @@ function doGet(e) {
     };
 
     const caught = getCatchUp_(p, askedBy_), behind = caught.behind, migrated = caught.migrated;
+    mark('catchUp');
 
     const routed = getRouted_(p, migrated, askedBy_);
     if (routed) return routed;
@@ -47,11 +48,14 @@ function doGet(e) {
     // separate features broke rather than one line being wrong.
     /* Only the tabs the site genuinely can't run without. § */
     /* `resources` IS NO LONGER ON THIS LIST, because the tab is no longer in the spreadsheet. § */
+    mark('routed');
     const cached = getCached_(p, askedBy_, mark), cacheKey = cached.cacheKey;
+    mark('cacheAsked');
     if (cached.hit) return getAsks_(cached.hit, p, askedBy_);
 
     const tabsNo = getRequiredTabs_();
     if (tabsNo) return tabsNo;
+    mark('tabs');
 
     const built = getBuild_(p, behind, migrated, askedBy_, mark);
     const payload = built.payload, people = built.people, placesTab = built.placesTab, jobsTab = built.jobsTab;
@@ -122,6 +126,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   /* WHO IS LOOKING, asked ONCE. § */
   /* AND ASKED OF THE TOKEN rather than of `?name=`. § */
   const meAsked = askedBy_();
+  mark('who');
   const meAskedName = meAsked ? personDisplayName(meAsked) : '';
   /* `?person=` IS NO LONGER READ FOR IDENTITY ANYWHERE IN THIS FUNCTION. § */
   const meAskedId = meAsked ? S(meAsked.person_id) : '';
@@ -130,8 +135,8 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   netViewerSet_(meAsked);
   /* WHO THEY MAY SEE (386, `seesWhom_`): null for nobody or an admin; else the ids a child, parent or tutor is shown. */
   const vis = seesWhom_(meAsked);
-
-  const cfg = config(), opts = allOptions(), sur = surcharges();
+  mark('sees');
+  const cfg = config(); mark('configTab'); const opts = allOptions(); mark('options'); const sur = surcharges();
   mark('config');
 
 
