@@ -70,9 +70,9 @@ function signRow_(answering) {
   const me = USER && handleSay_(USER);
   const dots = from => SIGN.pin.map((x, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
   const said = SIGN.said ? [pill_('said', { text: SIGN.said })] : [];
-  if (USER && SIGN.me && SIGN.step === 'change') return pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), pill_('choice', { do: 'sign-pin-change', on: true, text: { w: 'change-pin' } })]
+  if (USER && SIGN.me && SIGN.step === 'change') return pill_('row', { html: [pill_('choice', { do: 'sign-name', on: true, text: me }), pill_('choice', { do: 'sign-pin-change', on: true, text: { w: 'change-pin' } })]
     .concat(dots(0), dots(SIGN_PIN_LEN), [waitPill_()], said) }) + ROW_END_ + signKeys_(); /* … › Change PIN › • • • • › • • • • (owner, 4 Dec). because: site.form */
-  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), pill_('choice', { do: 'sign-unme', on: true, text: { w: 'me' } }) /* ME ON THE PATH (owner, 5 Dec): drawn as every screen, its pill filled */, waitPill_()].concat(said) }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } }), pill_('choice', { do: 'sign-pin-change', text: { w: 'change-pin' } })] }) + ROW_END_ + mePart_()
+  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-name', on: true, text: me }), pill_('choice', { do: 'sign-unme', on: true, text: { w: 'me' } }) /* ME ON THE PATH (owner, 5 Dec): drawn as every screen, its pill filled */, waitPill_()].concat(said) }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } }), pill_('choice', { do: 'sign-pin-change', text: { w: 'change-pin' } })] }) + ROW_END_ + mePart_()
     : ''; /* the handle is a path pill (shell.js paint), never a next choice. because: site.form */
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   /* A GUEST (form: one path): the guest pill is chosen, and the next row holds the pills a person can choose. because: site.form */
