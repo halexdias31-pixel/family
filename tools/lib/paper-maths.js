@@ -315,8 +315,15 @@ function applyInline(rows, found, rowAt) {
    draws (each table below was read off the glyphs themselves, once, from the font, not from any one paper). */
 const FONT_MAPS = [
   { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ' } },
-  /* Advent 3B2's maths font: its ToUnicode and /Differences name these glyphs wrongly ("onequarter" for the equals sign it draws) */
-  { family: /AdvP4C4E74/i, map: { '\u0002': '\u2212', '\u0003': '\u2264', '\u0004': '\u2261', '\u00bc': '=', '\u00fe': '+', 'p': '\u221a', '!': '\u2192', '1': '\u221e' } }
+  /* Advent 3B2's maths fonts: a subset numbers its codes afresh in each paper and its ToUnicode repeats the code, so the glyph is known by
+     its /Differences name (tools/lib/pdf-encodings.js), which is the full font's: "onequarter" is where that font keeps its equals sign */
+  { family: /AdvP4C4E74/i, names: { C0: '−', C2: '×', C3: '∗', C6: '±', C8: '⊕', C10: '⊗', C12: '⊙', C17: '≡',
+    C20: '≤', C21: '≥', C24: '∼', C25: '≈', onequarter: '=', thorn: '+', p: '√', exclam: '→', one: '∞',
+    comma: '⇔', parenright: '⇒', two: '∈', zero: '′', f: '{', g: '}', h: '⟨', i: '⟩', j: '|' } },
+  { family: /AdvP4C4E46/i, names: { C2: '[', C3: ']', C20: '[', C21: ']', C16: '(', C17: ')', C18: '(', C19: ')', C26: '(', C27: ')', C12: '|', eth: '∫' } },
+  { family: /AdvP4C4E51/i, names: { C25: 'π' } },
+  { family: /AdvP4C4E59/i, names: { C22: 'ℏ' } },
+  { family: /AdvPS0601/i, names: { C176: '°' } }
 ];
 /* pdftohtml -xml's text pieces: page, line top, font family, words */
 function fontPieces(xml) {
@@ -327,11 +334,19 @@ function fontPieces(xml) {
 }
 /* a document's text with each such font's codes read as its letters: a code no other font prints (a control code, or every one of its
    uses is that font's) everywhere; a code other fonts print too ("1", "!") only where that font prints it, found by the words beside it */
-function fontFix(text, pieces) {
+function fontFix(text, pieces, encodings) {
   if (!pieces || !pieces.length) return text;
   let pages = String(text).split('\f');
-  FONT_MAPS.forEach(F => {
-    const mine = pieces.filter(x => F.family.test(x.family)); if (!mine.length) return;
+  FONT_MAPS.forEach(F0 => {
+    const mine = pieces.filter(x => F0.family.test(x.family)); if (!mine.length) return;
+    /* a font known by its glyph names: this paper's codes for them, from its /Differences (a code named two ways in two subsets is left) */
+    let F = F0;
+    if (F0.names) { const map = {}, clash = new Set();
+      (encodings || []).filter(e => F0.family.test(e.family)).forEach(e => Object.keys(e.map).forEach(code => { const u = F0.names[e.map[code]], ch = String.fromCharCode(+code);
+        /* a code the text layer keeps as a space, tab, line or page break is never remapped (the layout is built of them) */
+        if (/[\s]/.test(ch)) return;
+        if (u === undefined) { if (map[ch]) clash.add(ch); return; } if (map[ch] && map[ch] !== u) clash.add(ch); map[ch] = u; }));
+      clash.forEach(ch => delete map[ch]); F = { family: F0.family, map }; }
     Object.keys(F.map).forEach(c => {
       const all = pages.join('\f').split(c).length - 1; if (!all) return;
       const own = mine.reduce((n, x) => n + x.t.split(c).length - 1, 0), others = pieces.filter(x => !F.family.test(x.family)).reduce((n, x) => n + x.t.split(c).length - 1, 0);
@@ -379,10 +394,11 @@ function page(text, words, segs) {
   if (d) rows = applyRoots(rows, d, true);
   /* last, the powers the layout kept on their base's row (none a bar's) */
   if (words && words.length) rows = applyInline(rows, inlinePowers(words.filter(w => !barWords.has(w))), d && d.rowAt);
-  return rows.map(leftovers).join('\n');
+  /* a barcode's font read as text (a run of backspaces and replacement marks) is page furniture; a control code no font's map read is dropped */
+  return rows.map(r => leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, '')).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
-const layout = (text, geo) => fontFix(text, geo && geo.pieces).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
+const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
 
 /* ---------- MARKERS TO THE SITE'S MARKUP (on escaped text) ---------- */
 const STACK = 'display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em';
