@@ -5,6 +5,7 @@
    itemPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
 'use strict';
 const SB = require('./lib/site-browser.js');
+const { cardShapes } = require('./lib/empty-shape.js');
 const text = pg => pg.evaluate(() => (document.getElementById('s-stuff') || {}).textContent || '');
 const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
 (async () => {
@@ -84,8 +85,6 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   await mk.close();
   /* A SIGNED-IN OPEN IS NEVER ONLY EMPTY CARDS (owner, 5 Dec: 6-10 s of shapes on his phone). The backend stalled: with this person's last
      payload kept (store.js dataKeep_), their screen is drawn from it at once; with none, today's date stands before the shapes. A child's is never kept. */
-  /* a card in words counts, the one that says the screen is coming among them (owner's demo, 6 Dec); an empty shape never does. */
-  const realCard = () => [...document.querySelectorAll('#s-stuff article, #s-stuff .card')].some(a => a.textContent.trim());
   const ad = await SB.open({ as: 'admin' });
   const keptCopy = await ad.evaluate(() => localStorage.getItem('familyData'));
   await ad.close();
@@ -104,7 +103,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (told.length !== 1 || !/boom-test/.test(told[0].what || '')) bad.push('failed load: not told to the log once (clientError): ' + told.length);
   await bad1.close();
   const cold = await SB.open({ as: 'admin', stall: true, ready: false, settle: 1500 });
-  if (!(await cold.evaluate(realCard))) bad.push('first open: signed in with nothing kept and the backend stalled, only empty card shapes were drawn');
+  if (!(await cold.evaluate(cardShapes)).worded) /* the one rule (tools/lib/empty-shape.js) */ bad.push('first open: signed in with nothing kept and the backend stalled, only empty card shapes were drawn');
   await cold.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });

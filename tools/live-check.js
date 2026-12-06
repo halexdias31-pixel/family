@@ -6,6 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
+const { cardShapes } = require('./lib/empty-shape.js');
 const ROOT = path.join(__dirname, '..');
 const SITE = process.env.LIVE_SITE || ('https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/'); /* LIVE_SITE: the same checks against a local server */
 const [sha, stamp] = process.argv.slice(2);
@@ -101,7 +102,7 @@ async function coldOpen() {
   const w = dom.window;
   w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   await wait(10000);
-  const s = w.document.getElementById('s-stuff'), ghosts = s ? s.querySelectorAll('article[aria-busy]').length : 0;
+  const s = w.document.getElementById('s-stuff'), ghosts = s ? cardShapes(s).empty : 0; /* the one rule (tools/lib/empty-shape.js): the loading card in words is no shape */
   const out = [].concat(errors.map(e => 'cold open page error: ' + e), ghosts ? ['cold open: ' + ghosts + ' empty card shape(s) still shown after 10 s'] : [],
     !w.localStorage.getItem('familyUser') ? ['cold open: the session ended'] : []);
   CLOSED++; w.close();
