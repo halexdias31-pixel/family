@@ -21,7 +21,7 @@ function faults(plant) {
     Object.assign({}, blank, { venue_id: 'V2', postcode: 'N/A', cost_per_hour: 1, max_students: 4, min_students: 4, tutors_happy_here: 'PT', takes_all_seats: true }),
     Object.assign({}, blank, { venue_id: 'V3', link: 'https://meet.google.com/abc-defg-hij', cost_per_hour: 0, max_students: 4, min_students: 1, availability: 'm09', tutors_happy_here: 'PT' })];
   const names = { V1: 'Colliers Wood Library', V2: 'Client House', V3: 'Online', V9: 'No Place Yet' };
-  const places = JSON.parse($('return JSON.stringify(' + JSON.stringify(venues) + '.map(v => placeThingPure_(venuePlacePure_(Object.assign({ name: ' + JSON.stringify(names) + '[v.venue_id] }, v), lessonMeet_), "PK")));'));
+  const places = JSON.parse($('return JSON.stringify(' + JSON.stringify(venues) + '.map(v => placeItemPure_(venuePlacePure_(Object.assign({ name: ' + JSON.stringify(names) + '[v.venue_id] }, v), lessonMeet_), "PK")));'));
   if (!Array.isArray(places)) { out.push('the place things not made: ' + places); return out; }
   const tRow = c => [c.id, c.kind, c.words, c.goal, c.set, c.time, c.fields];
   const vRow = v => [v.venue_id, 'venue', JSON.stringify(names[v.venue_id]), 'teaching', '', '', JSON.stringify(v)];

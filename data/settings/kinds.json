@@ -6027,11 +6027,11 @@
     "label": "when",
     "read": {
      "by": "fn",
-     "col": "thingWhen_.when"
+     "col": "itemWhen_.when"
     },
     "sort_order": 131,
     "because": "should.now",
-    "note": "TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's own time (its thing shape's time part) is the pills Today, This week and its date, chosen in narrowing like any other; no calendar screen (js/shared-things.js thingWhen_)",
+    "note": "TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's own time (its thing shape's time part) is the pills Today, This week and its date, chosen in narrowing like any other; no calendar screen (js/shared-things.js itemWhen_)",
     "active": true
    },
    {

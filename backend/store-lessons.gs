@@ -11,11 +11,11 @@
    reads back and proves; the cells are never deleted. because: site.holds+should.once */
 /* THE IDS OF ONE AGREEMENT: its lesson's, prefixed. */
 const agreementIdOf_ = lessonId => 'A-' + S(lessonId);
-const jsonOr_ = (v, d) => { const x = thingJson_(v); return x === undefined ? d : x; };
+const jsonOr_ = (v, d) => { const x = itemJson_(v); return x === undefined ? d : x; };
 
 /* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
 /* `ls` a lesson as the site uses it; `set` the ids of its set. [lessonCells, agreementCells?], each { id, kind, words, goal, set, time, fields }. */
-function lessonThingsPure_(ls, set) {
+function lessonItemsPure_(ls, set) {
   const { subject, start, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
   const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
   const every = lessonEveryPure_(o.rrule); if (every) { time.every = every; delete o.rrule; }
@@ -46,7 +46,7 @@ function lessonEveryPure_(rrule) {
 }
 /* a lesson row (and its agreement row, or null) back as the lesson. */
 function lessonJoinPure_(r, a) {
-  const o = jsonOr_(r.fields, {}), w = thingJson_(r.words), t = jsonOr_(r.time, {});
+  const o = jsonOr_(r.fields, {}), w = itemJson_(r.words), t = jsonOr_(r.time, {});
   if (w !== undefined) o.subject = w;
   if (t.start !== undefined) o.start = t.start;
   if (t.minutes !== undefined) o.minutes = t.minutes;
@@ -61,11 +61,11 @@ function lessonJoinPure_(r, a) {
   return o;
 }
 /* one place, kept by `owner`, as its things row; and back. */
-function placeThingPure_(p, owner) {
+function placeItemPure_(p, owner) {
   const o = Object.assign({}, p), name = o.name; delete o.name; delete o.lead;
   return { id: S(p.id), kind: 'place', words: name === undefined ? '' : JSON.stringify(name), goal: 'place', set: JSON.stringify(owner ? [S(owner)] : []), time: '', fields: JSON.stringify(o) };
 }
-function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = thingJson_(r.words); if (w !== undefined) o.name = w; return o; }
+function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = itemJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
    Meet link as `meet` (online when it has one; any other link kept as `link`), every other cell under its own name, blanks left out. Pure. */
 const VENUE_AS_PLACE = { venue_id: 'id', town: 'address' }; // because: site.holds (the venues columns said in the place words)
@@ -79,7 +79,7 @@ function venuePlacePure_(v, meetOf) {
 const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops)
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
-const LESSON_KINDS = lessonThingsPure_({ agreement: {} }, []).concat([placeThingPure_({})]).map(c => c.kind);
+const LESSON_KINDS = lessonItemsPure_({ agreement: {} }, []).concat([placeItemPure_({})]).map(c => c.kind);
 /* ---------- WHERE THEY ARE READ: things only (the move lessons-things-4dec proven 4 Dec; the old cells are read by no code). */
 function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
@@ -101,7 +101,7 @@ function allLessons_() {
 function lessonFind_(id) { const x = allLessons_().find(y => S(y.ls.id) === S(id)); return x ? x.ls : null; }
 /* THE ONE WRITE OF A LESSON (callers hold the lock): '' or why not. */
 function lessonPut_(ls) {
-  lessonThingsPure_(ls, lessonSetOf_(ls)).forEach(c => thingWrite_(lessonImg_(), c));
+  lessonItemsPure_(ls, lessonSetOf_(ls)).forEach(c => storeItemWrite_(lessonImg_(), c));
   return '';
 }
 /* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
@@ -130,7 +130,7 @@ function placeSet_(t, row, values) {
     if (v === '') delete p[k]; else p[k] = v;
     row[f] = storeCellOut_(v); changed.push(f);
   });
-  if (changed.length) { const c = placeThingPure_(p, ''); c.set = S(h.set); thingWrite_(img, c); }
+  if (changed.length) { const c = placeItemPure_(p, ''); c.set = S(h.set); storeItemWrite_(img, c); }
   return changed;
 }
 /* THE PLACES ONE PERSON KEEPS. */

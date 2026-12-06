@@ -524,7 +524,7 @@ function itemTimeline_(body, v) {
   const who = v.admin && S(body.who) ? S(body.who) : v.id;
   const all = storeImg_(TAB.events_log, []), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
   const rows = storeImg_(TAB.events_log, kinds).rows.filter(r => key(r.who) === key(who))
-    .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), item: S(r.item), data: thingJson_(r.data) || {} }))
+    .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), item: S(r.item), data: itemJson_(r.data) || {} }))
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)); // because: should.now (the newest first: what is true now)
   return { ok: true, who, rows };
 }

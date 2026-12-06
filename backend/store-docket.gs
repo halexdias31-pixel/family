@@ -43,7 +43,7 @@ function docketFieldsOf_(pid, it, n) {
   if (tid) { d.title = docketTexts_()[tid].say; d.text_id = tid; }
   d.list = DOCKET_LIST; d.person_id = pid; d.order = n;
   if (!Object.prototype.hasOwnProperty.call(d, '~raw')) {
-    const T = thingShape_('task'), back = docketItemOf_(thingFields_(T, thingCells_(T, d)));
+    const T = storeItemShape_('task'), back = docketItemOf_(itemFields_(T, itemCells_(T, d)));
     if (Object.keys(back).join('\u0001') !== Object.keys(it).join('\u0001')) d.keys = Object.keys(it);
   }
   return d;
@@ -84,11 +84,11 @@ function docketCellOf_(head, rows) {
 }
 /* EVERY PERSON'S HEADER AND ROWS: { pid: { head: {r, d} | null, rows: [{r, d}] } }. */
 function docketAll_(img) {
-  const T = thingShape_('task'), H = thingShape_(DOCKET_KIND), by = {};
+  const T = storeItemShape_('task'), H = storeItemShape_(DOCKET_KIND), by = {};
   const of = pid => (by[pid] = by[pid] || { head: null, rows: [] });
   img.rows.forEach(r => {
-    if (S(r.kind) === DOCKET_KIND) { of(S(r.id)).head = { r: r, d: thingFields_(H, r) }; return; }
-    if (docketIsRow_(r)) { const d = thingFields_(T, r); of(S(d.person_id)).rows.push({ r: r, d: d }); }
+    if (S(r.kind) === DOCKET_KIND) { of(S(r.id)).head = { r: r, d: itemFields_(H, r) }; return; }
+    if (docketIsRow_(r)) { const d = itemFields_(T, r); of(S(d.person_id)).rows.push({ r: r, d: d }); }
   });
   Object.keys(by).forEach(k => by[k].rows.sort((a, b) => Number(a.d.order) - Number(b.d.order)));
   return by;
@@ -118,11 +118,11 @@ function docketRead_(t) {
 function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
   if (!b.head && !b.rows.length && S(value) === '') return '';
-  const T = thingShape_('task'), want = w.items.map((it, i) => docketFieldsOf_(pid, it, i));
+  const T = storeItemShape_('task'), want = w.items.map((it, i) => docketFieldsOf_(pid, it, i));
   const old = b.rows.map(x => ({ x: x, key: JSON.stringify(docketItemOf_(x.d)), used: false })), at = want.map(() => null);
   want.forEach((d, i) => { const k = JSON.stringify(docketItemOf_(d)), o = old.find(y => !y.used && y.key === k); if (o) { o.used = true; at[i] = o; } });
   want.forEach((d, i) => { if (at[i]) return; const o = old.find(y => !y.used); if (o) { o.used = true; at[i] = o; } });
-  const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, thingCells_(Tk, d));
+  const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, itemCells_(Tk, d));
   const same = (r, c) => ['words', 'goal', 'set', 'time', 'fields'].every(h => S(r[h]) === S(c[h]));
   const adds = [];
   want.forEach((d, i) => {
@@ -130,7 +130,7 @@ function docketWrite_(pid, value, also) {
     const c = cellsOf(S(at[i].x.r.id), 'task', T, d);
     if (!same(at[i].x.r, c)) setCells(img, at[i].x.r, { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields });
   });
-  const hc = cellsOf(pid, DOCKET_KIND, thingShape_(DOCKET_KIND), w.head);
+  const hc = cellsOf(pid, DOCKET_KIND, storeItemShape_(DOCKET_KIND), w.head);
   if (b.head) { if (!same(b.head.r, hc)) setCells(img, b.head.r, { words: hc.words, goal: hc.goal, set: hc.set, time: hc.time, fields: hc.fields }); }
   else adds.unshift(hc);
   if (adds.length) { const H = tabHead_(img.sheet); tabAppend_(img.sheet, adds.map(c => H.map(h => (c[h] === undefined ? '' : c[h]))), true); }
@@ -197,27 +197,27 @@ const docketHeld_ = t => (t && t.moved && t.moved.items && t.moved.items.rows) |
    on its first line, keeps the name as its title and points at the chapter (`text_id`); its text must be the work's exactly, else the job
    stops and nothing changes. A re-run with every prayer pointed at is "nothing to do". because: should.once+should.safe */
 function docketTextsJob_() {
-  const T = () => thingShape_('task');
-  const named = r => { const d = thingFields_(T(), r); return d.text_id != null ? [] : docketTextNamed_(d.title); };
+  const T = () => storeItemShape_('task');
+  const named = r => { const d = itemFields_(T(), r); return d.text_id != null ? [] : docketTextNamed_(d.title); };
   return { tab: TAB.things, kinds: ['task'],
     from: t => t.rows.filter(r => docketIsRow_(r) && named(r).length).map(r => {
-      const d = thingFields_(T(), r), ids = named(r), id = docketTextOf_(d.title);
+      const d = itemFields_(T(), r), ids = named(r), id = docketTextOf_(d.title);
       if (ids.length !== 1 || !id) throw new Error('the Docket row ' + S(r.id) + ' is named as a prayer but its text is not the work\'s - nothing changed');
       return r;
     }),
     to: r => {
-      const d = thingFields_(T(), r), id = docketTextOf_(d.title), was = docketItemOf_(d);
-      const n = Object.assign({}, d, { title: docketTexts_()[id].say, text_id: id }), c = thingCells_(T(), n);
-      if (!sameDeepPure_(docketItemOf_(thingFields_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
+      const d = itemFields_(T(), r), id = docketTextOf_(d.title), was = docketItemOf_(d);
+      const n = Object.assign({}, d, { title: docketTexts_()[id].say, text_id: id }), c = itemCells_(T(), n);
+      if (!sameDeepPure_(docketItemOf_(itemFields_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
       return { words: c.words, fields: c.fields };
     },
     said: l => l.length + ' prayer(s) in the Docket now point at the work Prayers' };
 }
 /* '' when no Docket row holds a prayer's text in its title and every row's `text_id` is a chapter of the work. */
 function proofDocketTexts_() {
-  const T = thingShape_('task'), bad = [];
+  const T = storeItemShape_('task'), bad = [];
   docketImg_().rows.filter(docketIsRow_).forEach(r => {
-    const d = thingFields_(T, r);
+    const d = itemFields_(T, r);
     if (d.text_id != null) { if (!docketTexts_()[S(d.text_id)]) bad.push(S(r.id) + ' points at no chapter (' + S(d.text_id) + ')'); }
     else if (docketTextNamed_(d.title).length) bad.push(S(r.id) + ' still holds its prayer text');
   });

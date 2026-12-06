@@ -2,7 +2,7 @@
    time if it has one): each kind's four parts are read from its own declarations (tools/lib/thing.js, as ITEM_STORE_KINDS `thing`), and a new
    row is refused without its words (items.gs itemWrite_). Old rows stay as they are, readable; this job proves each one has its words and
    names any that does not by its kind and id, writing nothing (the words are a fact the person alone can give). because: site.holds */
-function thingShapeTodo_() {
+function itemShapeTodo_() {
   const K = ITEM_STORE_KINDS.kinds, out = [];
   Object.keys(K).forEach(k => {
     const s = K[k], w = s && s.thing && s.thing.words, sh = s && s.sheet;

@@ -15,8 +15,8 @@ function marksGonePure_(rows, tabs) {
     if (!marks.length) return;
     const keep = {};
     storeBase_(name, kinds).forEach(h => { keep[h] = 1; });
-    mine.filter(r => S(r.id) !== STORE_MARK).forEach(r => Object.keys(thingFields_(thingShape_(S(r.kind)), r)).forEach(h => { keep[h] = 1; }));
-    const lost = [].concat(...marks.map(r => thingFields_(thingShape_(S(r.kind)), r)._headers || [])).filter(h => h && !keep[h]);
+    mine.filter(r => S(r.id) !== STORE_MARK).forEach(r => Object.keys(itemFields_(storeItemShape_(S(r.kind)), r)).forEach(h => { keep[h] = 1; }));
+    const lost = [].concat(...marks.map(r => itemFields_(storeItemShape_(S(r.kind)), r)._headers || [])).filter(h => h && !keep[h]);
     if (!lost.length) out.push(...marks);
   });
   return out;

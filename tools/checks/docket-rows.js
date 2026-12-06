@@ -45,7 +45,7 @@ function faults(plant) {
   if (cellA() !== JSON.stringify(OWN)) out.push("a write after the move changed the cell");
   /* THE HEADER ROW AS kinds.json DECLARES IT (docket.header): its fields, and no thing shape. */
   const HD = (require('../../data/settings/kinds.json').kinds.docket || {}).header || {}, F = HD.fields || [];
-  const heads = JSON.parse(s('return JSON.stringify([docketHeadOf_("P", ' + JSON.stringify(JSON.stringify(OWN)) + ').head, docketHeadOf_("P", "x").head, thingShape_(DOCKET_KIND)]);') || '[{},{},{}]');
+  const heads = JSON.parse(s('return JSON.stringify([docketHeadOf_("P", ' + JSON.stringify(JSON.stringify(OWN)) + ').head, docketHeadOf_("P", "x").head, storeItemShape_(DOCKET_KIND)]);') || '[{},{},{}]');
   heads.slice(0, 2).forEach(h => Object.keys(h).forEach(k => { if (F.indexOf(k) < 0) out.push('the Docket header row has a field kinds.json docket.header does not declare: ' + k); }));
   if (HD.in !== 'things' || HD.id !== 'person_id') out.push('kinds.json docket.header is not a things row by person_id');
   if (JSON.stringify(heads[2]) !== JSON.stringify({ words: '', goal: '', set: [], time: '' })) out.push('the Docket header row gained a thing shape: ' + JSON.stringify(heads[2]));
