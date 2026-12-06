@@ -645,6 +645,8 @@
   "err-no-people-tab": "no people tab",
   "err-not-in-session": "You are not part of this lesson.",
   "dk-part": "Day part",
+  "dk-part-n": "part {n}",
+  "dk-share": "shared",
   "rep-hours": "Every {n} hours",
   "rep-daily": "Daily",
   "rep-days": "Every {n} days",

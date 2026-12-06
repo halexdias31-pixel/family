@@ -56,7 +56,22 @@ function tickEach_(x) {
   return [x];
 }
 /* the site's draw only (js/view.js kindAsks_): never a cell written, so nothing new is stored */
-const tickEachAll_ = items => [].concat(...(Array.isArray(items) ? items : []).map(tickEach_));
+const tickEachAll_ = items => { const out = [].concat(...(Array.isArray(items) ? items : []).map(tickEach_));
+  /* each pick knows its siblings (never stored, never sent: not enumerable), so its shared choice is read as the line chose it (tickShare_). */
+  out.forEach(x => { if (x && x.rotate && x.line != null) Object.defineProperty(x, '_each', { value: out, enumerable: false, configurable: true }); });
+  return out; };
+/* THE CHOICE A LINE'S PICKS SHARE, DERIVED (owner, 6 Dec: [Meal: bowl], [Workout: part 2]): a pick of a rotating line is said with what all
+   its picks share, the line's own name and, where its list shares a style (kinds.json docket list.rotate `share`), the style the lead chose
+   (tickRot_), else the part of the day they are for. Read at each draw from the line, the pools and the time; nothing is stored. because: should.once+persons */
+function tickShare_(x, now) {
+  if (!x || !x.rotate || x.line == null || typeof TICK_POOLS !== 'object' || !TICK_POOLS[x.rotate]) return '';
+  const P = TICK_POOLS[x.rotate], S = P.spec || {}, by = S.by || 'group';
+  const sib = Array.isArray(x._each) && x._each.indexOf(x) !== -1 ? x._each
+    : [...new Set((P.rows || []).filter(r => r && r.name && r[by]).map(r => String(r[by])))].map(g => (String(g) === String(x.of) ? x : Object.assign({}, x, { of: g })));
+  const name = String(x.title || '').split(' · ')[0];
+  const v = S.share ? ((tickRot_(sib, sib.indexOf(x), now) || {}).style || '') : text_('dk-part-n', { n: String(tickOn_(now)).split('/').pop() });
+  return name && v ? name + ': ' + v : '';
+}
 function tickFlat_(items) {
   return [].concat(...(Array.isArray(items) ? items : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
