@@ -225,7 +225,6 @@ const RULES_KEY = 'rules';
 /* THE IDS AND THE LOCKED ONES ARE settings.json `siteRules` (SHARED_SETTINGS); tools/shared-lists.js holds js/rules.js to them. */
 const RULE_IDS = SHARED_SETTINGS.siteRules.ids;
 const RULES_LOCKED = SHARED_SETTINGS.siteRules.locked;
-const RULES_HIST_MAX = SHARED_SETTINGS.limits.rulesHistMax;
 /* The rules row's longest (it once shared the layout's cap). */
 const RULES_MAX = SHARED_SETTINGS.limits.rulesMax;
 /* THE SITE'S OWN WORDS (497): one config row of {key: text} an admin types in place over the code's; a piece's longest, and the whole row's. */
