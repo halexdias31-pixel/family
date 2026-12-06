@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path'), https = require('https'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const CACHE = path.join(ROOT, '.cache', 'papers');
-const MATHS = require('../lib/paper-maths.js');
+const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
@@ -20,6 +20,7 @@ const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if 
 
 function fetchTo(url, file) {
   if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
+  if (/^file:/.test(url)) { const from = new URL(url).pathname; if (!fs.existsSync(from)) return Promise.reject(new Error('gone: ' + url)); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.copyFileSync(from, file); return Promise.resolve(file); }
   return new Promise((ok, bad) => {
     const go = (u, n) => https.get(u, { headers: { 'User-Agent': 'family-papers/1' } }, res => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 5) { res.resume(); return go(new URL(res.headers.location, u).href, n + 1); }
@@ -34,9 +35,10 @@ function fetchTo(url, file) {
    A crawled file only adds a paper_id/role the chain lacks; a chain entry is never replaced, so every id stays as it is. */
 function chainOf(country) {
   const dir = path.join(ROOT, 'data/settings/curriculum', country), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
-  const f = path.join(dir, 'crawled.json'); if (!fs.existsSync(f)) return chain;
+  /* and what an uploaded folder gave (tools/drive-papers.js drive.json, git-ignored): the same entries, read the same way */
+  const found = ['crawled.json', 'drive.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) return chain;
   const have = new Set(chain.papers.map(x => x.paper_id + '|' + x.role)), add = [];
-  (JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }); } });
+  found.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }); } });
   return Object.assign({}, chain, { papers: chain.papers.concat(add) });
 }
 const letter = n => String.fromCharCode(96 + n);
@@ -193,6 +195,9 @@ async function read(chain, pid) {
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
+  got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
+  fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
   const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   const first = p => at.has(p + 'ii') && !at.has(p + 'i') ? p + 'i' : p;
@@ -208,6 +213,7 @@ async function read(chain, pid) {
       if (to > from) x.answer = words(msLines.slice(from, to).join('\n')); });
   }
   [...ans.keys()].forEach(p => { const f = p + 'i'; if (at.has(p + 'ii') && !ans.has(f)) { const g = got.find(x => x.place === f); if (g && !g.answer) g.answer = ans.get(p); } });
+  got.forEach(x => Object.assign(x, EXTRACT.marking(x.answer)));
   return got;
 }
 

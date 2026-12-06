@@ -1,0 +1,3 @@
+# tools/drive-papers.js: names local PDFs downloaded from a private folder. Never commit.
+drive.json
+crawled.json
