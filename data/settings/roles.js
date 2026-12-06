@@ -63,4 +63,3 @@ function viewerOf_(rel) {
   return { see, part: ({ [SEE_ROLES[3]]: 'admin', [SEE_ROLES[2]]: 'tutor', [SEE_ROLES[0]]: 'student', [SEE_ROLES[1]]: 'client' })[see] || '',
     admin: !!x && !!x.keeper, noMoney: !!x && (!!x.child || !!x.noMoney) };
 }
-const partOf_ = rel => viewerOf_(rel).part;
