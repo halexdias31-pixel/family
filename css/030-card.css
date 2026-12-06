@@ -18,7 +18,7 @@ article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-co
 .card[data-state="done"] .item { text-decoration: line-through; color: var(--ink-mute); }
 .card[data-state="done"] .ring { background: var(--done-fill); border-color: var(--done-fill); color: var(--ink-2); display: grid; place-items: center; font-size: var(--fs-small); }
 .card[data-state="done"] .ring::before { content: "\2713"; }
-.card[data-lesson] { border-left: var(--lesson-edge) solid var(--lesson); }
+.card[data-lesson], .card[data-lesson][data-next] { border-left: var(--lesson-edge) solid var(--lesson); } /* a lesson in the Next box keeps its green edge (the demo) */
 .card[data-lesson]:not([data-state="done"]) .item { color: var(--lesson); }
 .card[data-lesson] a[href] { background: var(--lesson); color: var(--bg); border-color: var(--lesson); font-weight: 600; font-size: var(--fs-small); margin-top: var(--space); }
 .card[data-next] { border: calc(var(--hair) * 2) solid var(--act); background: var(--next-fill); padding: calc(var(--space) * 1.75) calc(var(--space) * 2); margin-bottom: calc(var(--space) * 1.25); }

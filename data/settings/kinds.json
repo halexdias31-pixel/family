@@ -1189,6 +1189,9 @@
       "also": [
        [
         "birthdays"
+       ],
+       [
+        "dated"
        ]
       ],
       "flat": true
@@ -7147,6 +7150,16 @@
     "name": "libImportMachine",
     "handler": "postLibImportMachine_",
     "roles": "tiers"
+   },
+   {
+    "name": "lessonPaid",
+    "handler": "postLessonPaid_",
+    "roles": ["admin"]
+   },
+   {
+    "name": "videoPart",
+    "handler": "postVideoPart_",
+    "roles": "grownUp"
    },
    {
     "name": "ensureSchema",
