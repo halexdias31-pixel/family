@@ -3,6 +3,8 @@
    Where they come from is each kind's own fact (kinds.json `sheet.lib`): the index (question `slices`, built by tools/split-library.js) when
    the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
+/* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `w_work`), said in their published case (view.js sayCase_). because: word:word */
+const WORK_TITLES_ = new Set();
 const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
@@ -36,7 +38,7 @@ function learnLoad_() {
     LEARN.index = ix;
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
-      if (k && Array.isArray(rows)) LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); })));
+      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } })));
   }).then(() => paint());
 }
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
