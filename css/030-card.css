@@ -17,9 +17,7 @@ article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-co
 .card[data-state="done"] .item { text-decoration: line-through; color: var(--ink-mute); }
 .card[data-state="done"] .ring { background: var(--done-fill); border-color: var(--done-fill); color: var(--ink-2); display: grid; place-items: center; font-size: var(--fs-small); }
 .card[data-state="done"] .ring::before { content: "\2713"; }
-.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-2); font-size: var(--fs-small); }
-.day > span:first-child:not(:only-child) { color: var(--ink-bright); font-weight: bold; font-size: calc(var(--fs-text) * var(--ratio)); }
-.day > span:only-child { color: var(--ink-mute); }
+.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-mute); font-size: var(--fs-small); }
 [data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink-bright); font-size: var(--fs-small); }
 [data-do="undo"] > span:last-child { color: var(--act); font-weight: 600; }
 /* EVERY TAPPABLE THING FEELS THE TAP (owner, 5 Dec: the animation rule lifted; minimal, but responsive): a hand cursor, a hover where there
@@ -42,7 +40,9 @@ button:active, a[href]:active { transform: scale(.96); }
 .card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--space)); justify-content: center; }
 /* the path's pills a step smaller than the words under them (still a fingertip tall) */
 #s-stuff > p.chips:first-child > * { font-size: var(--fs-small); }
-.words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin: var(--space) 0 calc(var(--space) / 2); } /* the one body's heading (view.js textBody_) */
-.words > .head:first-child { margin-top: 0; }
-.words > p + p { margin-top: calc(var(--space) / 2); } /* its paragraphs apart, from the one space */
+.words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin: 0; } /* the one body's heading (view.js textBody_) */
+.words > * + * { margin-top: calc(var(--space) / 2); } /* its headings and paragraphs apart, from the one space */
 .card > div > .item > button[aria-pressed="true"] { color: var(--bg); border-color: var(--act); } /* a chosen pill in a card row reads on its fill */
+.frac, .vec { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; } /* a fraction over its line, a column vector (js/shared-typeset.js) */
+.frac-s { font-size: 0; border-top: var(--hair) solid currentColor; } /* the slash kept for copying and reading aloud, drawn as the fraction's line */
+.vec { border-left: var(--hair) solid currentColor; border-right: var(--hair) solid currentColor; border-radius: var(--space); padding: 0 calc(var(--space) / 2); }
