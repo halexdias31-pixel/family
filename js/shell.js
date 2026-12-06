@@ -223,8 +223,9 @@ const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).line
    pill that narrows the Finder to it (the same `filter` tap as the Finder's own pill, so the same address); once the path fixes a facet its
    pill is gone from every card. A question's place says Q1, its marks "2 marks". tools/checks/card-tags.js. because: should.once+site.form */
 const CARD_PILL_SAY_ = { qNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
-const cardTags_ = (x, L, all, view) => { const fixed = new Set(STUFF.filters.filter(c => c.value !== ANY_).map(c => c.field));
-  return facetOrder_().filter(f => !fixed.has(f.field) && !/^kind(Label|End)$/.test(f.field) && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).map(f => {
+const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
+const cardTags_ = (x, L, all, view) => { const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
+  return facetOrder_().filter(f => open.has(f.field) && !/^kind(Label|End)$/.test(f.field) && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).map(f => {
     const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return '';
     if (view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return ''; /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     const say = CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);

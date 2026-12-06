@@ -1,7 +1,7 @@
 /* @family. — tools/checks/docket-one-list.js THE DOCKET IS ONE LIST (owner, 6 Dec): on a made-up owner's Docket (tools/lib/site-browser.js,
    jsdom; every item below made up), every item is drawn exactly once by the one card (the next lesson too: no Next box beside it), under the
    three labels Now, Today, Later only, in time order within each; a task ticked done stays drawn in its place, done, and a second tap takes it
-   back; no To do / Done / All chips. Planted: a done item hidden, and the next lesson drawn twice. because: should.once+word:time+persons */
+   back; no To do / Done / All chips; every detail a pill, each once, no left slot. Planted: a done item hidden, and the next lesson drawn twice. because: should.once+word:time+persons */
 'use strict';
 const { spawnSync } = require('child_process');
 const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
@@ -25,7 +25,7 @@ async function page(plant) {
   await pg.waitForTimeout(2000);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
-      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '' }; }).filter(Boolean);
+      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) b.click(); return !!b; });
@@ -46,6 +46,7 @@ function faults(plant) {
     const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');
     v.labels.forEach(l => { if (LAB.indexOf(l) === -1) out.push(when + ': a heading that is not Now, Today or Later: ' + l); });
     if (v.chips.some(c => /^(To do|Done|All)$/.test(c))) out.push(when + ': To do / Done / All chips are drawn');
+    v.rows.forEach(x => { if (new Set(x.pills).size !== x.pills.length) out.push(when + ': a card says a fact twice: ' + JSON.stringify(x.pills)); if (x.slot) out.push(when + ': a card has a left slot'); });
     LAB.forEach(l => { const at = v.rows.filter(x => x.lab === l).map(x => (x.at === '' ? Infinity : +x.at)); if (at.some((a, i) => i && a < at[i - 1])) out.push(when + ': ' + l + ' is not in time order: ' + at.join(',')); }); });
   const pos = v => v.rows.findIndex(x => x.text.indexOf('Mend the gate') !== -1);
   if (!g.tapped) out.push('no circle to tick on "Mend the gate"');
