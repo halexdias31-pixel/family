@@ -26,7 +26,9 @@ let _open = {};
 function openCached_(id) {
   if (_open[id] !== undefined) return _open[id];
   let ss = null;
+  const o0 = Date.now();
   try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; }
+  if (typeof READ_LOG_ !== 'undefined' && READ_LOG_) READ_LOG_.push(['(open)', Date.now() - o0]);
   return (_open[id] = ss);
 }
 
@@ -136,7 +138,8 @@ function storeImg_(tab, kinds) {
   const ck = '~img:' + tab;
   let img = _cache[ck];
   if (!img) {
-    const sheet = findSheet_(sheetFor_(tab));
+    const f0 = Date.now(), sheet = findSheet_(sheetFor_(tab));
+    if (READ_LOG_) READ_LOG_.push(['(find ' + tab + ')', Date.now() - f0]);
     img = { sheet: sheet, headers: [], rows: [], kindOf: [], loaded: {} };
     const lr = sheet ? sheet.getLastRow() : 0, lc = sheet ? sheet.getLastColumn() : 0;
     if (lr && lc) {
