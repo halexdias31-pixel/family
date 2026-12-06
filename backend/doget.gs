@@ -400,7 +400,10 @@ function submissionsFor_(me, isAdmin) {
 
 /* THE REQUIRED TABS NOT THERE: a kept settings tab counts, the venues are the place things (store-lessons.gs placesTab_), any other its sheet.
    tools/checks/one-place.js runs it on a book(). because: should.safe */
+/* A TAB IS THERE IF ITS SHEET IS (6 Dec: every required tab was read whole only to see it was there, about a second of every load before the
+   first record): a tab already read is asked of what was read; any other only by its sheet's name, and a kind kept in the things tab by the
+   things tab's (its rows are built when a part of the page needs them, not to see they could be). */
 function tabsMissing_(names, kept) {
   return names.filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
-    && (name === TAB.venues ? !placesTab_().rows.length : !read(name).sheet));
+    && (name === TAB.venues ? !placesTab_().rows.length : !(_cache[name] ? _cache[name].sheet : findSheet_(sheetFor_(storeMoved_(name).length ? TAB.things : name)))));
 }
