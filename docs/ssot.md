@@ -16,7 +16,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | choices | root (ways); each `value` points to its home, never a copy | checked by tools/choices.js |
 | sources | root | |
 | calendar | root for names and kinds; its dates are term-dates.json's (D3 removed the typed `starts`) | |
-| levels | **duplicate (D4)** with data/settings/isced.json: two level/stage tables (the library's ladder and ISCED stage words) | |
+| levels | root for tiers, other spellings and the levels off the school ladder; the school levels' rungs and stages are derived from isced.json (D4) | |
 | configSeeds | root for the config tab's first rows; **duplicate (D2)**: `google_client_id` also in brand.json; the four `formula_*` rows are empty wording seeds (price-formula-5dec), the formula itself is js/core-price.js | |
 
 ## Other data/settings files
@@ -49,4 +49,4 @@ The Ledger (spreadsheets) is the root for records; config-tab rows seeded from c
 1. **D1 colours: checked, no duplicate.** `--fill-dark` is generated from `--hue-1`; brand.json's palette is the print one, read by no code; email-look.json is the mail design. Nothing to remove.
 2. **D2 google_client_id: done.** One place, the Ledger's config row (what the backend reads, seeded blank by configSeeds); brand.json's unread copy removed; tools/checks/one-client-id.js holds it.
 3. **D3 break dates: done.** calendar keeps names and kinds; the typed usual start dates (read by no code) are gone; the dates are term-dates.json's. Proven byte-identical: lesson-dates, term-end, dated-items.
-4. **D4 levels**: one level table; the other derived from it. Proven by the Learn path walk and the library checks.
+4. **D4 levels: done.** The rung and key stages of each level the school years name (SATs, KS3, GCSE, A-Level) are derived from isced.json school.uk at build (tools/cards-gen.js); settings.json levels keeps what is its own (tiers, other spellings, the levels off the school ladder). Byte-identical (tools/checks/levels-derived.js, tools/fixtures/levels.sha256).
