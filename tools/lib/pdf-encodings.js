@@ -87,7 +87,9 @@ const CAMBRIA_GLYPHS = { '0D45': '+', '0D46': '−', '0D4C': '=', '0D4F': '<', '
   '0DA5': '√', '0DA7': '√', '0DA8': '√', '0DB1': '∫', '0DCD': '∑',
   /* larger sizes of the same: ( ) [ ] { } in three steps, and the tall upright bar */
   '1240': '(', '1241': ')', '1242': '[', '1243': ']', '1244': '{', '1245': '}', '1246': '(', '1247': ')', '1248': '[', '1249': ']',
-  '124A': '{', '124B': '}', '124C': '(', '124D': ')', '124E': '[', '124F': ']', '125A': '|', '1264': '|', '0E2D': '|' };
+  '124A': '{', '124B': '}', '124C': '(', '124D': ')', '124E': '[', '124F': ']', '125A': '|', '1264': '|', '0E2D': '|',
+  /* and the last four seen in AQA's mark schemes: a tall solidus, a tall bar, an arrow over a vector, a bar over a mean */
+  '0D57': '/', '0E2B': '|', '122C': '\u20d7', '0D25': '\u0305' };
 const hex4 = s => [...s].map(ch => { const c = ch.codePointAt(0); return c > 0xffff ? String.fromCharCode(0xd800 + ((c - 0x10000) >> 10), 0xdc00 + ((c - 0x10000) & 1023)) : ch; }).join('').split('').map(c => c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')).join('');
 function cmapFix(text, glyphs) {
   let changed = false;
@@ -97,7 +99,15 @@ function cmapFix(text, glyphs) {
     /* a math letter written twice (two surrogate pairs alike, D835...) is one letter */
     if (D.length === 16 && D.slice(0, 8) === D.slice(8) && /^D835/.test(D)) { changed = true; return '<' + C + '> <' + D.slice(0, 8) + '>'; }
     return m; });
-  return changed ? out : null;
+  if (!glyphs || !Object.keys(glyphs).length) return changed ? out : null;
+  /* TWO GLYPHS, ONE LETTER: Word names some of Cambria Math's italic letters by a neighbour's name (its n as l, its A, t and x as d). The
+     italic letters lie in glyph order in runs, one glyph number per letter, so a glyph in a run is its run's letter whatever the map says.
+     The runs (first glyph, last, the letter of the first) were read off the glyphs once: Latin italic in three sets, Greek italic in one. */
+  const RUNS = [[0x0723, 0x0756, 0x1d440 - 0x072f], [0x0bba, 0x0bed, 0x1d434 - 0x0bba], [0x0cbe, 0x0cf1, 0x1d443 - 0x0cc1], [0x0c08, 0x0c20, 0x1d6fc - 0x0c08]];
+  const fixed = out.replace(/<([0-9A-Fa-f]{4})>(\s*)<(D835[0-9A-Fa-f]{4})>/g, (m, cid, sp, d) => { const n = parseInt(cid, 16), run = RUNS.find(r => n >= r[0] && n <= r[1]); if (!run) return m;
+    const want = n + run[2], cp = 0x10000 + ((0xd835 - 0xd800) << 10) + (parseInt(d.slice(4), 16) - 0xdc00); if (cp === want) return m;
+    changed = true; return '<' + cid + '>' + sp + '<' + hex4(String.fromCodePoint(want)) + '>'; });
+  return changed ? fixed : null;
 }
 function repairToUnicode(buf) {
   const s = buf.toString('latin1'), obj = objects(buf), dec = decrypter(s), fixes = [];
