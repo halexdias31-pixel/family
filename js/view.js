@@ -79,7 +79,7 @@ const itemCard_ = o => { const head = headPills_(o.slot || ''), s = o.done == nu
   const slot = head ? 'Q' + QNUM_.exec(String(o.slot))[1] : o.slot || '';
   /* NEXT (o.tag): the same card, in the Next box, its small solid tag above it. because: should.now */
   return pill_('card', { attrs: { 'data-state': full ? 'done' : null, 'data-lesson': o.lesson ? 'true' : null, 'data-next': o.tag ? 'true' : null }, join: '',
-    html: [o.tag ? pill_('tag', { text: o.tag }) : '', slot || ring ? pill_('slot', { text: slot }) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [head ? pill_('title', { html: head + (o.title ? ' ' + (marksSaid_(o.title) ? pill_('said', { text: o.title }) : o.title) : '') }) : o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
+    html: [o.tag ? pill_('tag', { text: o.tag }) : '', o.badge ? pill_('slot', { html: pill_('said', { text: o.badge }) }) : slot || ring ? pill_('slot', { text: slot }) : '', /* a person's initial, a small round pill in the slot (the demo's tutor card). because: should (the owner's approval) */ /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [head ? pill_('title', { html: head + (o.title ? ' ' + (marksSaid_(o.title) ? pill_('said', { text: o.title }) : o.title) : '') }) : o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
