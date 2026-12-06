@@ -115,11 +115,13 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
   const shaped = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok));
   if (shaped.length !== 1 || !/(^|,)\s*button\b/.test(shaped[0].sel) || !/\.pill\b/.test(shaped[0].sel)) shaped.slice(1).concat(shaped.length ? [] : [{ file: 'css/', line: 0, sel: '(none)' }]).forEach(r => say(r, 'a second pill shape', { p: 'border-radius', v: 'one rule, on button and .pill' }));
   /* THE SIX SEEN RULES (owner, 4 Dec): how every person sees each pill the site shows. because: site.form
-     a second scheme  no light theme: no prefers-color-scheme and no light token (dark only)
+     a second scheme  one light screen only (owner, 6 Dec: light and dark), in css/010-tokens.css, every value in it derived: no literal colour, and no
+                      second prefers-color-scheme block
      not at the left  nothing centred or pushed right: no text-align, justify, place or align-self of center/right/end, no auto margin but the body's
      stays put        no sticky or fixed part but the one path row (#s-stuff > p.chips:first-child)
      a second slant   no italic but a title (cite) or Greek or Hebrew in Latin letters ([lang$="-Latn"]); no weight but inherit (above) */
-  if (/prefers-color-scheme|--fill-light\s*:/.test(all.map(r => r.sel).join('\n') + files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/', line: 0, sel: '@media' }, 'a second scheme', null);
+  { const src = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''), blocks = src.match(/@media[^{]*prefers-color-scheme[^{]*\{[^{}]*\{[^{}]*\}\s*\}/g) || [];
+    if ((src.match(/prefers-color-scheme/g) || []).length > 1 || blocks.some(b => /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i.test(b))) say({ file: 'css/', line: 0, sel: '@media' }, 'a second scheme', null); }
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
     if ((/^(text-align|justify-content|justify-items|justify-self|place-content|place-items|place-self|align-self|text-align-last)$/.test(d.p) && /center|right|end\b/.test(d.v) && !/flex-start|start/.test(d.v)) || (/^margin(-left|-inline-start|-inline)?$/.test(d.p) && /\bauto\b/.test(d.v) && !/^body$/.test(r.sel.trim()))) say(r, 'not at the left', d);
     if (d.p === 'position' && /sticky|fixed/.test(d.v) && r.sel.trim() !== '#s-stuff > p.chips:first-child') say(r, 'stays put', d);
@@ -282,6 +284,9 @@ const FEEL_ = { tokens: { from: 37, to: 39 }, rules: { from: 45, to: 53 } };
 const EVERY_CARD_ = { rules: { from: 53, to: 54 } };
 /* THE FOURTH (owner, 5 Dec: a question's topic the grey line under its bold words, as the mock-up's subline). */
 const TOPIC_LINE_ = { rules: { from: 54, to: 55 } };
+/* THE DEMO'S LAST (owner, 6 Dec, "do what you must"): three rules (a tutor's initial, the PIN's equal keys, the light screen's :root) and eight
+   tokens (the dark and light roots, the generated fill on the light page, a lesson's hue as a root, and the four the light screen swaps); every value derived (tools/checks/derived.js). */
+const DEMO_ = { tokens: { from: 39, to: 47 }, rules: { from: 55, to: 58 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
@@ -302,8 +307,8 @@ function main() {
     else console.log('css-rules: main has ' + base + '; this has ' + f.length);
     /* ONE SET OF LOOKS (site.form, owner 4 Dec): the tokens (custom properties) and the rules may only become fewer. */
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules;
-    const tcap = was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
+    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules === DEMO_.rules.from ? DEMO_.rules.to : was.rules;
+    const tcap = was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
     if (now.tokens > tcap || now.rules > cap) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }

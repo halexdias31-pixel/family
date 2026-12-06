@@ -49,7 +49,8 @@ function writePng(w, h, rgb) {
 }
 /* THE BACKGROUND TOKEN, read from the tokens file (a hex colour). */
 function bgToken() {
-  const m = /--bg:\s*(#[0-9a-f]{6})\b/i.exec(fs.readFileSync(path.join(ROOT, 'css/010-tokens.css'), 'utf8'));
+  const t = fs.readFileSync(path.join(ROOT, 'css/010-tokens.css'), 'utf8'), v = (/--bg:\s*var\((--[\w-]+)\)/.exec(t) || [])[1]; /* --bg is a root ink by name (--dark) */
+  const m = new RegExp((v || '--bg') + ':\\s*(#[0-9a-f]{6})\\b', 'i').exec(t);
   if (!m) throw new Error('app-icons: no hex --bg in css/010-tokens.css');
   return { hex: m[1].toLowerCase(), rgb: [1, 3, 5].map(i => parseInt(m[1].slice(i, i + 2), 16)) };
 }

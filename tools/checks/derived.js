@@ -3,7 +3,7 @@
    the word size, a fingertip, a hair, the column, the page, the fill's hue, the brightest ink, a lesson's hue, the scale's ratio); every other
    size, space, radius, type step and colour is calc() or color-mix() of those. A rule of tools/ci.js. */
 'use strict';
-const ROOTS = ['--space', '--fs-text', '--target', '--hair', '--measure', '--bg', '--hue-1', '--fill-dark', '--ink-bright', '--lesson', '--ratio'];
+const ROOTS = ['--space', '--fs-text', '--target', '--hair', '--measure', '--dark', '--light', '--hue-1', '--fill-dark', '--fill-light', '--lesson-hue', '--ratio'];
 const LIT = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|(?:^|[^\w.-])\d*\.?\d+(?:px|rem|em)\b/;
 function run(text, tracked, plant) {
   const files = plant ? plant.files : null, bad = [];
