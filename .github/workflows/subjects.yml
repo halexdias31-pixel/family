@@ -33,4 +33,5 @@ jobs:
           git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/dialling-codes.json data/science js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Subjects: Ofqual's register, weekly (tools/subjects.js)"
-          git push
+          # MAIN MAY HAVE MOVED WHILE THE FETCH RAN (6 Dec: a run's push was rejected): put this one commit on top of it, then push.
+          git pull --rebase -q origin main && git push
