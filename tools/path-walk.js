@@ -13,6 +13,7 @@ const STEPS = +(process.env.PATH_STEPS || 8);
 const PLANTS = {
   'taking off a pill takes off another': t => t.replace('base.splice(i, n);', 'base.splice(Math.max(0, i - 1), n);'),
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
+  'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-unme'"),
   'slices only for rows in hand': t => t.replace(/probe = typeof kept_ === 'function' \? kept_\(/, 'probe = false ? kept_('),
 };
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
@@ -26,7 +27,7 @@ const settle = pg => pg.waitForTimeout(1200);
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'back not read from the address': 'choose=Learn,choose=Maths,back',
+const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'back not read from the address': 'choose=Learn,choose=Maths,back',
   'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Edexcel,choose=A-Level,choose=2024' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
@@ -34,7 +35,7 @@ if (process.argv[2] === '--breaks') {
   Promise.all(Object.keys(BREAKS).map(k => new Promise(done => { let out = '', err = '';
     const c = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { PATH_PLANT: k, PATH_SCRIPT: BREAKS[k], PATH_SEED: '1' }) });
     c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
-    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body)/.test(err);
+    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body|signed in, but)/.test(err);
       if (caught) console.log('path-walk --breaks: caught: ' + k); else console.error('path-walk --breaks: a planted break was not caught: ' + k + '\n' + (out + err).slice(-600));
       done(caught); }); }))).then(r => process.exit(r.every(Boolean) ? 0 : 1));
 } else
@@ -50,8 +51,13 @@ if (process.argv[2] === '--breaks') {
   const pathLen = () => pg.evaluate(() => STUFF.base.filter(f => f.value !== ANY_).length);
   const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : null;
   for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {
-    const want = SCRIPT && SCRIPT[i].indexOf('=') > 0 ? SCRIPT[i].split('=')[1] : '', n = SCRIPT ? { choose: 0, off: 5, clear: 7, back: 8, forward: 9, reload: 10, out: 11, in: 12 }[SCRIPT[i].split('=')[0]] : rnd(13);
-    if (n < 5) { /* a next choice: any filter pill in the rows under the path */
+    const want = SCRIPT && SCRIPT[i].indexOf('=') > 0 ? SCRIPT[i].split('=')[1] : '', n = SCRIPT ? { choose: 0, off: 5, clear: 7, back: 8, forward: 9, reload: 10, out: 11, in: 12, name: 13 }[SCRIPT[i].split('=')[0]] : rnd(14);
+    if (n === 13) { /* THE PERSON'S OWN PILL (owner, 6 Dec): taken off like any path pill, it steps back past them: signed out, the screen a guest's at
+                       the same address (the fresh load below, as nobody); no confirm, no undo */
+      const t = await pg.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="sign-name"]'); if (b) b.click(); return b ? b.textContent.trim() : ''; });
+      did.push('take off name ' + JSON.stringify(t)); before.length = 0;
+      if (t) user = 'none'; else if (await pg.evaluate(() => !!USER && !SIGN.me)) bad.push('signed in, but the person\'s own pill is no pill to take off (do="sign-name") after: ' + did.join(' › '));
+    } else if (n < 5) { /* a next choice: any filter pill in the rows under the path */
       const was = { screen: await screen(pg), len: await pathLen() };
       const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const b = want ? c.find(x => x.textContent.trim() === want) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
       if (/^f:/.test(t)) before.push(was); else before.length = 0;

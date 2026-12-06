@@ -40,9 +40,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     if (!ok) { bad.push('sign-in: no digit ' + (i + 1) + ' choice'); break; }
     if (i < SI.pin.length - 1 && (await dots()) !== i + 1) bad.push('sign-in: after ' + (i + 1) + ' digit(s) the path holds ' + (await dots()) + ' dot(s)');
   }
-  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-unme"]'), null, { timeout: 2000 }).catch(() => bad.push('sign-in: the 4th digit left the PIN screen standing (no handle on the path within 2s)'));
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 2000 }).catch(() => bad.push('sign-in: the 4th digit left the PIN screen standing (no handle on the path within 2s)'));
   await inn.waitForFunction(() => /Docket/.test((document.getElementById('s-stuff') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
-  const home = await inn.evaluate(() => ({ me: !!document.querySelector('#s-stuff [data-do="sign-unme"]'), t: (document.getElementById('s-stuff') || {}).textContent || '' }));
+  const home = await inn.evaluate(() => ({ me: !!document.querySelector('#s-stuff [data-do="sign-name"]'), t: (document.getElementById('s-stuff') || {}).textContent || '' }));
   if (!home.me || !/Learn/.test(home.t) || !/Docket/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
   bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
   await inn.close();
@@ -64,11 +64,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (await tap('#s-stuff [data-do="sign-create"]')) {
     if (!(await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-create"][aria-pressed="true"], #s-stuff [data-do="sign-create"].on')))) bad.push('create: Create account did not go up into the path');
     if (!(await digits(NA.pin))) bad.push('create: no digit keys after Create account');
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-unme"]'), null, { timeout: 3000 }).catch(() => bad.push('create: the 4th digit did not land on the signed-in home'));
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 3000 }).catch(() => bad.push('create: the 4th digit did not land on the signed-in home'));
     if (sent[0] !== 'register') bad.push('create: no register call, sent ' + JSON.stringify(sent));
-    /* THE HANDLE PILL GOES HOME, NEVER SIGNS OUT (owner, 4 Dec); Me, a tap on the home row, is their own card. */
-    await tap('#s-stuff [data-do="sign-unme"]'); await mk.waitForTimeout(200);
-    if (!(await mk.evaluate(() => !!USER))) bad.push('handle pill: tapping it signed the person out');
+    /* Me, a tap on the home row, is their own card (the handle pill steps back past the person, signing out: owner, 6 Dec; tools/path-walk.js holds it). */
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-me"]'), null, { timeout: 15000 }).catch(() => bad.push('Me: no Me choice on the signed-in home row'));
     await tap('#s-stuff [data-do="sign-me"]');
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('Me: no Sign out on Me'));

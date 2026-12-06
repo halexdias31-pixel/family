@@ -23,7 +23,7 @@ function run(text, tracked, plant) {
     [].concat(x.actions || []).forEach(a => { if (!a || !a.route || !a.word) bad.push('an action of ' + k + ' names no route or word'); if (a && a.who) bad.push('an action of ' + k + ' says `who`: its route\'s roles decide'); }); });
   /* NO STRAY BUTTONS: a data-do in js/ is a way round the site (the path, choosing, signing in, the reply) or the kind's action row; the item
      buttons not yet moved into `actions` are named here, and this list may only shrink. */
-  const WAYS = new Set(['filter', 'unfilter', 'sign-unme', 'sign-restart', 'sign-me', 'sign-guest', 'sign-digit', 'sign-undigit', 'sign-create', 'sign-pin-change', 'signout', 'undo', 'retry', 'make', 'unmake', 'change', 'tick']);
+  const WAYS = new Set(['filter', 'unfilter', 'sign-name', 'sign-unme', 'sign-restart', 'sign-me', 'sign-guest', 'sign-digit', 'sign-undigit', 'sign-create', 'sign-pin-change', 'signout', 'undo', 'retry', 'make', 'unmake', 'change', 'tick']);
   /* a pill an action's `tap` names is the one row's (view.js ACT_TAP_); `link` opens an address (no post); `allow` is a carer's choice on the
      path about what a child may see, not an action on an item. */
   let EVERY = []; try { EVERY = (JSON.parse(kj).actions || {}).value || []; } catch (e) { EVERY = []; }
