@@ -240,7 +240,7 @@ function learnPad_(x, t, done) {
 function learnHabit_(x) {
   const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title;
   if (!id || learnAsk_(x)) return null;
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = tickMin_(now), s = tickMin_(x.start);
+  const now = localMinIso_().replace(' ', 'T'), m = tickMin_(now), s = tickMin_(x.start);
   let occ = null;
   /* NO END (owner, 3 Dec; kinds.json docket `again`): the body needs it again and again with no end, so its answer never closes it: each answer is kept
      (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
@@ -361,7 +361,7 @@ function tickChapterOf_(file, c) {
 function tickReadText_(x) {
   if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
   const cell = tickCellOf_(); tickCycleSet_(cell);
-  const R = tickReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell), out = [];
+  const R = tickReadings_(x, localMinIso_(), cell), out = [];
   R.forEach(r => {
     if (!r.known) return; /* NOTHING IS NO WORDS (form). because: site.form */
     if (r.done) return out.push(sayRaw_({ w: 'dk-plan-read', vars: { what: r.name } }));
@@ -422,14 +422,14 @@ const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.is
 const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); return ((len >= TICK_DAY_MIN ? Math.floor(len / TICK_DAY_MIN) + ' d ' : '') + (len % TICK_DAY_MIN >= 60 ? Math.floor(len % TICK_DAY_MIN / 60) + ' h ' : '') + (len % 60 ? (len % 60) + ' min' : '')).trim(); };
 /* ONE DONE DISPLAY (owner, 4 Dec): a task done is its fill, a reading says "read"; a question says "x of y" (learnGotSay_). because: should.once */
 const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
-const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
+const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = localMinIso_();
   return t ? tickPills_(x, t, [x], now).join('') : ''; };
 function tickListPart_(items) {
   tickCycleSet_(tickCellOf_());
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = tickOn_(now), g = tickSort_(items, now, []), got = [];
+  const now = localMinIso_(), block = tickOn_(now), g = tickSort_(items, now, []), got = [];
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
-    if (!hold && tr && !(tr.at && tickOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
+    if (!hold && tr && !(tr.at && tickOn_(localMinIso_(tr.at)) === block)) return; /* said before this block: done */
     got.push({ x, t, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1, pills: tickPills_(x, t, items, now) }); });
   /* BY DATE (owner, 4 Dec, like Google Tasks): under plain small date labels, in time order, the undated last; each day its own row of toggles. because: word:time+persons */
   const d0 = Math.floor(tickMin_(now.replace(' ', 'T')) / TICK_DAY_MIN), day = o => (o.m == null ? null : Math.floor(o.m / TICK_DAY_MIN)), heads = [];
