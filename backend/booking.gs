@@ -462,16 +462,6 @@ function spaceBusy(label, from, to) {
 /* ---------- THE BACKFILL: EVERY OLD JOB GETS ITS slot_codes (434) ---------- */
 
 
-/* THE LIFE OF A WAITLIST THE NUMBERS ARE HERE AND NOWHERE ELSE. § */
-const WAIT = {
-  /* ENOUGH TO RUN. Once this many have paid it is a session. */
-  RUNS_AT: 3,
-  /* HOW LONG BEFORE THE START IT SHUTS. Three weeks: a room has to be booked, a tutor found and
-     four families told, and a list still taking names inside that is a list making promises the
-     calendar cannot keep. */
-  SHUTS_DAYS_BEFORE: 21
-};
-
 
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
@@ -493,22 +483,7 @@ function closeFinishedJobs() {
 }
 /* SIGNING IN: HASHING, SESSIONS, AND NOT LETTING SOMEBODY GUESS THREE THINGS WERE WRONG AND THEY ARE THE THREE THINGS EVERY LOGIN GETS WRONG. § */
 /* ---------- THE SIMPLE VERSION: ONE `pin` CELL, AND NOTHING ELSE ON THE ROW § */
-const AUTH = {
-  SESSION_DAYS: 30,      // signed in for a month, then the PIN again
-  FREE_TRIES: 10,        // nothing happens at all until the eleventh wrong answer
-  WAITS: [1, 2, 5, 15, 60],  // minutes: one rung per wrong answer after that, then the last for ever
-  /* A DAY WITH NO WRONG ANSWER STARTS THE COUNT AGAIN. § */
-  QUIET_HOURS: 24,
-  /* A PIN SENT BY "Forgotten your PIN?" § */
-  RESET_HOURS: 24,
-  RESET_GAP_MINS: 15,
-  RESET_MISSES: 5,
-  /* "SEND THE LINK AGAIN" — see `resendLink` in dopost.gs. § */
-  LINK_GAP_MINS: 15,
-  /* A NEW ADDRESS WAITING TO BE PROVED — see `authMove*_`. The link that moves it works for a week, and
-     only where the account is signed in; after that the change is forgotten and the old address stays. */
-  MOVE_DAYS: 7
-};
+/* THE NUMBERS ARE DATA: data/settings/settings.json `signIn`, as AUTH in constants.gs (loaded first). */
 
 function authProps_() { return PropertiesService.getScriptProperties(); }
 
