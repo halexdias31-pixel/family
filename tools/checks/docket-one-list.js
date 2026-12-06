@@ -1,0 +1,69 @@
+/* @family. — tools/checks/docket-one-list.js THE DOCKET IS ONE LIST (owner, 6 Dec): on a made-up owner's Docket (tools/lib/site-browser.js,
+   jsdom; every item below made up), every item is drawn exactly once by the one card (the next lesson too: no Next box beside it), under the
+   three labels Now, Today, Later only, in time order within each; a task ticked done stays drawn in its place, done, and a second tap takes it
+   back; no To do / Done / All chips. Planted: a done item hidden, and the next lesson drawn twice. because: should.once+word:time+persons */
+'use strict';
+const { spawnSync } = require('child_process');
+const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
+  { id: 'a1', title: 'Water the plants', every: 1, start: day(-3) + 'T00:00' },
+  { id: 'a2', title: 'Pay the window cleaner', date: day(0), time: '23:50' },
+  { id: 'a3', title: 'Post the parcel', date: day(2), time: '10:00' },
+  { id: 'a4', title: 'Mend the gate' },
+  { id: 'a5', title: 'Birthday of Pat Made-up', start: '2001-' + day(0).slice(5) + 'T00:00', rrule: 'FREQ=YEARLY', ahead: 0 },
+  { id: 'a6', title: 'Book the boiler check', date: day(1), time: '09:00' }] }] });
+const TITLES = ['Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths'];
+const PLANTS = {
+  hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
+  twice: t => t.replace("return heads.filter(h => h.rows.length)", "if (nx) heads[0].rows.unshift(...tickPills_(nx.x, nx.t, items, now, null, { data: { k: nx.t } })); return heads.filter(h => h.rows.length)"),
+};
+async function page(plant) {
+  const SB = require('../lib/site-browser.js');
+  const lesson = () => { const at = day(1) + 'T18:00'; return { success: true, lessons: [{ id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: day(1), end: day(1), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
+  const answer = q => (q.action === 'docketImport' ? { success: true, todo: JSON.stringify(TODO()) } : q.action === 'lessons' ? lesson() : /tick|done|try|answer|submit/i.test(q.action || '') ? { success: true } : null);
+  const pg = await SB.open({ as: 'admin', at: '#kindLabel=Docket', answer, js: plant ? PLANTS[plant] : undefined, timeout: 60000 });
+  await pg.waitForTimeout(2000);
+  const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
+    const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
+      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '' }; }).filter(Boolean);
+    return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
+  const first = await read();
+  const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) b.click(); return !!b; });
+  await pg.waitForTimeout(1500);
+  const done = await read();
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) b.click(); });
+  await pg.waitForTimeout(1500);
+  const back = await read();
+  await pg.close(); SB.closeAll && SB.closeAll();
+  return { first, tapped, done, back };
+}
+function faults(plant) {
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.js }), encoding: 'utf8', timeout: 170000 });
+  let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const out = [], LAB = ['Now', 'Today', 'Later'];
+  [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].forEach(([when, v]) => {
+    TITLES.forEach(t => { const n = v.rows.filter(x => x.text.indexOf(t) !== -1).length; if (n !== 1) out.push(when + ': "' + t + '" is drawn ' + n + ' times'); });
+    const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');
+    v.labels.forEach(l => { if (LAB.indexOf(l) === -1) out.push(when + ': a heading that is not Now, Today or Later: ' + l); });
+    if (v.chips.some(c => /^(To do|Done|All)$/.test(c))) out.push(when + ': To do / Done / All chips are drawn');
+    LAB.forEach(l => { const at = v.rows.filter(x => x.lab === l).map(x => (x.at === '' ? Infinity : +x.at)); if (at.some((a, i) => i && a < at[i - 1])) out.push(when + ': ' + l + ' is not in time order: ' + at.join(',')); }); });
+  const pos = v => v.rows.findIndex(x => x.text.indexOf('Mend the gate') !== -1);
+  if (!g.tapped) out.push('no circle to tick on "Mend the gate"');
+  else { const d = g.done.rows[pos(g.done)];
+    if (!d || !d.done) out.push('a ticked item is not drawn as done in the list');
+    else if (pos(g.done) !== pos(g.first)) out.push('a ticked item moved from its place');
+    const b = g.back.rows[pos(g.back)]; if (!b || b.done) out.push('a second tap did not take the done back'); }
+  return out;
+}
+module.exports = {
+  fail: 'the Docket is not one list of every item once', pass: 'the Docket is one time-ordered list (Now, Today, Later): every item once, a done one in its place, no chips',
+  run: (text, tracked, plant) => faults(plant),
+  breaks: [{ what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice' }],
+};
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) {
+  const f = faults(); f.forEach(x => console.error('docket-one-list: ' + x));
+  const caught = module.exports.breaks.every(b => faults(b).length > 0); if (!caught) console.error('docket-one-list: a planted break was not caught');
+  console.log('docket-one-list: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0);
+}

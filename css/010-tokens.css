@@ -39,7 +39,6 @@
   --ink-bright: var(--light);
   --lesson-hue: #7ee0a8; /* ROOT: the second hue, a lesson's */
   --lesson: var(--lesson-hue);
-  --next-fill: color-mix(in srgb, var(--act) 13%, var(--bg));
   --done-fill: color-mix(in srgb, var(--ink-mute) 30%, var(--bg));
   --bar-fill: color-mix(in srgb, var(--act) 18%, var(--bg));
   --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));
