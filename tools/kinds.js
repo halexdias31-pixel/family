@@ -26,7 +26,9 @@ function cardFields(j) {
    - own: its rows hold a person's id (`person_id`, `personId`, `authorId`): what is known about a person belongs to them;
    - site: it has no rows but the site's own code (its source a js/ file or tiers.json): the site itself, used in the fewest steps (`should`);
    - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: should.private+world+persons (keep helping: the site must last, so it pays for itself and obeys the law) */
-const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
+/* THE ENDS IN ORDER, DERIVED (derive: the main menu from the data's goals, 6 Dec): the goals the kinds hold, those `should` words (settings
+   endSay) in its order, then each other goal by the first rule above that gives it. No list of ends is typed: a new goal is an entry. */
+const endRank_ = (say, ruleAt) => e => (Object.keys(say).indexOf(e) !== -1 ? Object.keys(say).indexOf(e) : 1000 + (ruleAt[e] == null ? 999 : ruleAt[e]));
 /* EACH FIELD'S END, DERIVED (consequence pass, 1 Dec: a viewer sees only the fields that serve their part). No field types its end; by the
    first rule that holds:
    - '' (who it is, every viewer): the row's id or owner columns, a `*_id`, or a column another kind of the same tab shows to anyone (the
@@ -67,27 +69,28 @@ function endsOf(K) {
   const F = k => { const v = K[k] || {}, sh = v.sheet || {};
     return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.find || {}).facets || [], (v.facets || []).map(f => f.field))); };
   const has = (k, ws) => ws.some(w => F(k).has(w)), aud = k => [].concat((K[k] || {}).audience || []);
-  const end = {}, why = {};
-  const set = (k, e, r) => { if (!end[k]) { end[k] = e; why[k] = r; } };
+  const end = {}, why = {}, ruleAt = {}, rank = endRank_(endSay(), ruleAt);
+  const set = (k, e, r, i) => { if (!end[k]) { end[k] = e; why[k] = r; } if (ruleAt[e] == null || i < ruleAt[e]) ruleAt[e] = i; };
   Object.keys(K).forEach(k => {
-    if (has(k, ['tutor']) && has(k, ['client', 'learners'])) set(k, 'teaching', 'links a teacher and a learner');
-    else if (aud(k).indexOf('anyone') === -1 && has(k, ['repeat', 'due', 'rrule', 'minutes', 'meal'])) set(k, 'again', 'someone\'s own time items');
-    else if (has(k, ['subject', 'topic', 'level', 'keystage', 'paperId', 'specTopic'])) set(k, 'knowing', 'links a subject, topic or level');
+    if (has(k, ['tutor']) && has(k, ['client', 'learners'])) set(k, 'teaching', 'links a teacher and a learner', 0);
+    else if (aud(k).indexOf('anyone') === -1 && has(k, ['repeat', 'due', 'rrule', 'minutes', 'meal'])) set(k, 'again', 'someone\'s own time items', 1);
+    else if (has(k, ['subject', 'topic', 'level', 'keystage', 'paperId', 'specTopic'])) set(k, 'knowing', 'links a subject, topic or level', 2);
   });
-  const byEnd = () => Object.keys(K).filter(k => end[k]).sort((a, b) => ENDS.indexOf(end[a]) - ENDS.indexOf(end[b]) || (a < b ? -1 : 1));
+  const byEnd = () => Object.keys(K).filter(k => end[k]).sort((a, b) => rank(end[a]) - rank(end[b]) || (a < b ? -1 : 1));
   for (let pass = 0; pass < 3; pass++) {
-    byEnd().forEach(k => [...F(k)].concat(Object.keys((K[k].list || {}).rotate || {})).forEach(t => { if (K[t] && t !== k) set(t, end[k], 'named by ' + k); }));
-    Object.keys(K).filter(k => !end[k]).forEach(k => { const t = [].concat(Object.keys(K[k].forms || {})).find(f => K[f] && end[f]); if (t) set(k, end[t], 'its form makes a ' + t); });
+    byEnd().forEach(k => [...F(k)].concat(Object.keys((K[k].list || {}).rotate || {})).forEach(t => { if (K[t] && t !== k) set(t, end[k], 'named by ' + k, 3); }));
+    Object.keys(K).filter(k => !end[k]).forEach(k => { const t = [].concat(Object.keys(K[k].forms || {})).find(f => K[f] && end[f]); if (t) set(k, end[t], 'its form makes a ' + t, 4); });
   }
   const door = {}; Object.keys(K).filter(k => end[k]).forEach(k => { const l = (K[k].find || {}).label; if (l && !door[l]) door[l] = k; });
-  Object.keys(K).forEach(k => { const l = (K[k].find || {}).label; if (!end[k] && l && door[l]) set(k, end[door[l]], 'shares the door of ' + door[l]); });
+  Object.keys(K).forEach(k => { const l = (K[k].find || {}).label; if (!end[k] && l && door[l]) set(k, end[door[l]], 'shares the door of ' + door[l], 5); });
   Object.keys(K).forEach(k => {
-    if (has(k, ['person_id', 'personId', 'authorId'])) set(k, 'own', 'holds a person\'s id');
-    else if (/^(js\/|tiers\.json)/.test(String(K[k].source || '')) && !(K[k].sheet || {}).tab) set(k, 'site', 'the site\'s own code');
-    else if (!aud(k).length) set(k, 'business', 'for the admins alone');
+    if (has(k, ['person_id', 'personId', 'authorId'])) set(k, 'own', 'holds a person\'s id', 6);
+    else if (/^(js\/|tiers\.json)/.test(String(K[k].source || '')) && !(K[k].sheet || {}).tab) set(k, 'site', 'the site\'s own code', 7);
+    else if (!aud(k).length) set(k, 'business', 'for the admins alone', 8);
   });
   const none = Object.keys(K).filter(k => !end[k]).sort();
-  return { end, why, none };
+  const ends = [...new Set(Object.values(end))].sort((a, b) => rank(a) - rank(b));
+  return { end, why, none, ends };
 }
 /* THE PERSON FACTS THAT SERVE THE TEACHING (owner, 3 Dec; should: those who teach a person see only what serves the teaching): every fact
    about the learner's learning (what, at what stage, towards which exam or grade, with which texts, at which school, with what needs). The
@@ -106,6 +109,7 @@ function factsTeaching(K) {
    agree in return for something; `should`); `offer` (a public price) is every adult's, a role that is not a child (`roles.guest.as`
    names the child see role; a child cannot agree). The owner is sent all (no list). No list is typed. */
 function servesOf(K, end, roles) {
+  const ENDS = endsOf(K).ends;
   const ali = {}; Object.keys(roles.ids).forEach(r => { ali[r] = r; (roles.ids[r].aliases || []).forEach(a => { ali[a] = r; }); });
   const seeOf = w => w === 'self' ? 'child' : roles.see.words[ali[w] || w];
   const owner = roles.see.roles[roles.see.roles.length - 1], person = roles.see.words[Object.keys(roles.see.words)[0]];
@@ -155,7 +159,7 @@ function run() {
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: ENDS, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns) }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns) }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions
@@ -169,7 +173,7 @@ function run() {
   if (have !== want) fs.writeFileSync(file, want);
   return have !== want;
 }
-module.exports = { run, holdsKinds, endsOf, fieldEndsOf, servesOf, factsTeaching, ENDS };
+module.exports = { run, holdsKinds, endsOf, fieldEndsOf, servesOf, factsTeaching };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};
