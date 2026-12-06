@@ -328,6 +328,8 @@ async function words_main(argv) {
     const byPaper = new Map(); made_rows.forEach(r => { const pid = paperOf.get(r.id); (byPaper.get(pid) || byPaper.set(pid, []).get(pid)).push(r); });
     const hashOf = rs => require('crypto').createHash('sha256').update(JSON.stringify(rs)).digest('hex');
     const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h);
+    /* a paper sent before whose words changed (a parser fix) goes ahead of new papers, so a correction never waits behind a crawl's backlog */
+    todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
     minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
     console.log('paper-parse --words: ' + (byPaper.size - todo.length) + ' papers sent before, unchanged; ' + todo.length + ' to send');
     const packs = []; let cur = [], keys = {};
