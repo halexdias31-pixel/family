@@ -1,6 +1,7 @@
 {
  "_about": "THE ONE SETTINGS FILE (owner, 16 Nov: single source of truth): values the site and the backend must agree on. tools/cards-gen.js --write copies it as SHARED_SETTINGS into js/core.js and backend/constants.gs; edit here, never there. Never an id, a secret or anybody's data.",
  "tz": {"value":"Europe/London","unit":"IANA time zone","limits":"one zone of the IANA tz database","because":"keeper","uses":"SHARED_SETTINGS.tz"},
+ "dbsYears": {"value":3,"unit":"year","limits":"a whole number of years","because":"keeper","uses":"SHARED_SETTINGS.dbsYears (backend/post-account.gs datedItemsPure_: a tutor's DBS renewal on the Docket)"},
  "currency": {"value":"GBP","unit":"ISO 4217 currency code","limits":"one code of ISO 4217","because":"keeper","uses":"SHARED_SETTINGS.currency"},
  "units": {"value":{"Gb":"gigabyte","Mb":"megabyte","Kb":"kilobyte","Minutes":"minute","Km":"kilometer"},"unit":"a field name's last word: its CLDR simple unit","limits":"units ECMA-402 Intl.NumberFormat formats","because":"world:standards","uses":"SHARED_SETTINGS.units"},
  "days": {"value":[["m","Monday"],["tu","Tuesday"],["w","Wednesday"],["th","Thursday"],["f","Friday"],["sa","Saturday"],["su","Sunday"]],"unit":"day of the week (id, name)","limits":"the 7 days, Monday first (ISO 8601)","because":"world:standards","uses":"SHARED_SETTINGS.days"},
