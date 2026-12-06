@@ -281,6 +281,8 @@ const STORE_TRIM_AT = SHARED_SETTINGS.storeTrim;
 
 /* READS TIMED WHEN ASKED (`debugTiming` on a POST, dopost.gs): each tab first read in the request, and how long it took. */
 var READ_LOG_ = null;
+/* A STEP TIMED BESIDE THE READS when `debugTiming` asks (a write, a check): its name and milliseconds. */
+function timed_(name, fn) { if (!READ_LOG_) return fn(); const a = Date.now(); try { return fn(); } finally { READ_LOG_.push(['(' + name + ')', Date.now() - a]); } }
 function read(name) {
   const hit = !!_cache[name], r0 = Date.now();
   const t = readTab_(name);
