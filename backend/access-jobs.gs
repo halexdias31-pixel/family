@@ -24,6 +24,10 @@ const MIGRATIONS = [
   { id: 'term-end-5dec', proof: () => proofTermEnd_(), backups: ['backup_term_end_5dec'], retry: true,
     what: 'every repeating lesson that runs past the end of the school term its next session is in ends on the last day of that term (England: 2026-12-18); its booked dates past it dropped, prices unchanged (backup first)',
     change: () => termEndJob_() },
+  /* THE OWNER'S TAX PAPERS (owner, 6 Dec): Info dump tool idea gains tax; HSBC statements and PayPal activity one-offs; only his todo cell (backup first). */
+  { id: 'owner-taxdocs-6dec', proof: () => proofOwnerTaxDocs_(), backups: ['backup_owner_taxdocs_6dec'], retry: true,
+    what: 'the owner\'s todo: the Info dump tool idea retitled to add "tax (income, costs, statements)"; "Tax: get HSBC statements" and "Tax: download PayPal activity" added as one-offs; titles matched on their first line (backup first)',
+    change: () => ownerTaxDocsJob_() },
   /* THE OWNER'S DOCKET, 5 Dec: car records, prep, Philosophise, Instruments 8-hourly, old tool ideas out, new ones and two tax tasks in; only his todo cell (backup first). */
   { id: 'owner-car-5dec', proof: () => proofOwnerCar_(), backups: ['backup_owner_car_5dec'], retry: true,
     what: 'the owner\'s todo: "Compile car records", 8 tool and Docket ideas and 2 tax tasks added (one-offs); "Prep next week\'s lessons" (60 min) and "Philosophise" (15 min) every 8 hours; "Instruments" every 8 hours, 15 min; Spirit/Site, Learning + Philosophy?/Inst, the tool review and every older tool idea deleted (backup first)',
