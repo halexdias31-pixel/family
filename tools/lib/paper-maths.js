@@ -35,6 +35,8 @@ const SYMBOL = { 0x20: ' ', 0x22: '∀', 0x24: '∃', 0x27: '∋', 0x2a: '∗', 
   0xb5: '∝', 0xb6: '∂', 0xb7: '•', 0xb8: '÷', 0xb9: '≠', 0xba: '≡', 0xbb: '≈', 0xbc: '…', 0xc6: '∅', 0xc7: '∩',
   0xc8: '∪', 0xc9: '⊃', 0xca: '⊇', 0xcc: '⊂', 0xcd: '⊆', 0xce: '∈', 0xcf: '∉', 0xd0: '∠', 0xd6: '√', 0xd7: '⋅',
   0xd8: '¬', 0xd9: '∧', 0xda: '∨', 0xdb: '⇔', 0xde: '⇒', 0xe1: '\u2329', 0xe5: '\u2211', 0xf1: '\u232a', 0xf2: '\u222b',
+  0x21: '!', 0x23: '#', 0x25: '%', 0x2c: ',', 0x2e: '.', 0x2f: '/', 0x3a: ':', 0x3b: ';', 0x3f: '?', 0x5f: '_',
+  0x30: '0', 0x31: '1', 0x32: '2', 0x33: '3', 0x34: '4', 0x35: '5', 0x36: '6', 0x37: '7', 0x38: '8', 0x39: '9',
   0x28: '(', 0x29: ')', 0x5b: '[', 0x5d: ']', 0x5c: '\u2234', 0x4b: '\u039a', 0x55: '\u03a5', 0xa1: '\u03d2', 0xc4: '\u2297', 0xc5: '\u2295', 0xdf: '\u21d3', 0xe0: '\u25ca',
   /* Symbol's omicron, printed raised, is the degree sign the paper means */
   0x6f: '\u00b0',
@@ -277,6 +279,47 @@ function applyRaised(rows, d) {
   return rows;
 }
 
+/* ---------- FONTS WHOSE CODES ARE NOT THEIR LETTERS ---------- */
+/* Some maths fonts carry no true map from their codes to letters: MT Extra prints its ellipsis at Symbol's private code U+F026, and the
+   Advent 3B2 maths font (AdvP4C4E74) names its glyphs wrongly in both its ToUnicode and its /Differences ("onequarter" where it draws
+   "="). A font is known by its family name in the PDF's font dictionary (pdftohtml -xml's fontspec), and its codes are read by the glyphs it
+   draws (each table below was read off the glyphs themselves, once, from the font, not from any one paper). */
+const FONT_MAPS = [
+  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ' } }
+];
+/* pdftohtml -xml's text pieces: page, line top, font family, words */
+function fontPieces(xml) {
+  const fam = {}, out = []; let m; const fs = /<fontspec id="(\d+)"[^>]*family="([^"]*)"/g; while ((m = fs.exec(xml))) fam[m[1]] = m[2];
+  String(xml).split(/<page\b/).slice(1).forEach((p, pg) => { const re = /<text top="(\d+)" left="(\d+)"[^>]*font="(\d+)"[^>]*>([\s\S]*?)<\/text>/g; let t;
+    while ((t = re.exec(p))) out.push({ pg, top: +t[1], left: +t[2], family: fam[t[3]] || '', t: t[4].replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') }); });
+  return out;
+}
+/* a document's text with each such font's codes read as its letters: a code no other font prints (a control code, or every one of its
+   uses is that font's) everywhere; a code other fonts print too ("1", "!") only where that font prints it, found by the words beside it */
+function fontFix(text, pieces) {
+  if (!pieces || !pieces.length) return text;
+  let pages = String(text).split('\f');
+  FONT_MAPS.forEach(F => {
+    const mine = pieces.filter(x => F.family.test(x.family)); if (!mine.length) return;
+    Object.keys(F.map).forEach(c => {
+      const all = pages.join('\f').split(c).length - 1; if (!all) return;
+      const own = mine.reduce((n, x) => n + x.t.split(c).length - 1, 0), others = pieces.filter(x => !F.family.test(x.family)).reduce((n, x) => n + x.t.split(c).length - 1, 0);
+      if (c.charCodeAt(0) < 0x20 || (own && !others)) { pages = pages.map(p => p.split(c).join(F.map[c])); return; }
+      /* shared with other fonts: each of this font's uses, between the words printed just before and after it on its line */
+      mine.filter(x => x.t.indexOf(c) !== -1).forEach(x => {
+        const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x).sort((a, b) => a.left - b.left);
+        const prev = line.filter(y => y.left < x.left).pop(), next = line.find(y => y.left > x.left);
+        const pw = prev && prev.t.trim().split(/\s+/).pop(), nw = next && next.t.trim().split(/\s+/)[0]; if (!pw && !nw) return;
+        const re = new RegExp((pw ? reEsc(pw) + '\\s*' : '') + reEsc(x.t.trim()) + (nw ? '(?=\\s*' + reEsc(nw) + ')' : ''));
+        const p = pages[x.pg]; if (p === undefined) return; const m = re.exec(p); if (!m) return;
+        const at = m.index + m[0].length - x.t.trim().length;
+        pages[x.pg] = p.slice(0, at) + x.t.trim().split(c).join(F.map[c]) + p.slice(at + x.t.trim().length);
+      });
+    });
+  });
+  return pages.join('\f');
+}
+
 /* ---------- THE WHOLE PASS ---------- */
 /* what no rule rebuilt: a bracket piece becomes its Unicode piece, a Symbol letter its character; any other private-use glyph is left, so the site's guard still withholds it */
 const leftovers = s => s.replace(/[\ue000-\uf8ff]/g, ch => PIECE[ch] || (ch.charCodeAt(0) >= 0xf020 && ch.charCodeAt(0) <= 0xf0ff && SYMBOL[ch.charCodeAt(0) - 0xf000]) || ch);
@@ -297,7 +340,7 @@ function page(text, words, segs) {
   return rows.map(leftovers).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
-const layout = (text, geo) => String(text).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
+const layout = (text, geo) => fontFix(text, geo && geo.pieces).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
 
 /* ---------- MARKERS TO THE SITE'S MARKUP (on escaped text) ---------- */
 const STACK = 'display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em';
@@ -319,4 +362,4 @@ function toHtml1(s) {
 const toPlain = s => String(s).replace(/⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g, (all, k, body) => { const p = body.split(SEP);
   return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
