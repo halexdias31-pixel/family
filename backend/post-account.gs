@@ -531,7 +531,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = S(me.person_id);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [] });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [] });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -548,6 +548,21 @@ function docketBirthdays_(me) {
   const ps = birthdayPeoplePure_(read(TAB.people).rows, acceptedLinks(), me, isOwner_(me));
   return birthdayItemsPure_(ps.map(p => ({ id: S(p.person_id), first: S(p.first_name).trim(), dob: isoDate_(p.date_of_birth) })),
     docketNow_().slice(0, ISO_DAY_LEN));
+}
+/* DATED FACTS AS DOCKET ITEMS (owner, 6 Dec, round 2: a person's or a place's dates are Docket items, birthdays the model): worked out from
+   the fields each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
+   lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
+function docketDated_() {
+  const people = read(TAB.people).rows, named = id => { const p = findPerson('', S(id)); return p ? S(p.first_name).trim() || fmtName_(p) : ''; };
+  return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: S(r.person_id), first: S(r.first_name).trim(), dbs: isoDate_(r.dbs_checked_on) })),
+    allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN));
+}
+/* Pure. A date `n` years on (29 February to 1 March in a common year, as a birthday). */
+const yearsOnPure_ = (iso, n) => { const y = +iso.slice(0, 4) + n, m = +iso.slice(5, 7), d = +iso.slice(8, 10); return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, ISO_DAY_LEN); };
+function datedItemsPure_(tutors, lessons, today) {
+  const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => /^\d{4}-\d\d-\d\d$/.test(S(v)) && S(v) !== '2000-01-01';
+  return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => ({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }), start: yearsOnPure_(t.dbs, Y) })) : [])
+    .concat((lessons || []).filter(l => l && l.id && l.what && day(l.end) && l.end >= today).map(l => ({ id: 'ends-' + l.id, title: text_('dk-agreement-ends', { what: l.what }), start: l.end })));
 }
 /* WHOSE BIRTHDAYS: the rows of `rows` whose birthdays `me` sees, never `me`. The owner: every tutor, child (student) and parent (client),
    and his family links; anyone else: their family links only. */
