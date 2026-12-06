@@ -12,7 +12,7 @@ const MATHS = require('../lib/paper-maths.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
-const MATHS_MARK = '\u2063maths-19116\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-19118\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 const isMaths = file => mathsPapers.has(pidOf(file));
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;
@@ -128,28 +128,35 @@ const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').
 /* its text is kept beside it as <file>.txt, so the papers cache holds text only (the workflow drops the PDFs before saving) */
 const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return out.startsWith(MATHS_MARK) ? out.slice(MATHS_MARK.length) : out; };
 /* a maths paper's text with its maths: the page's words with their positions (pdftotext -bbox) and its drawn lines (pdftocairo -svg) read with the layout */
-const withMaths = (file, t) => { if (!isMaths(file)) return t;
-  let geo = null; try { geo = { words: MATHS.bboxPages(execFileSync('pdftotext', ['-bbox', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 28 })),
-    segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
+const withMaths = (file, t, src) => { if (!isMaths(file)) return t; src = src || file;
+  let geo = null; try { geo = { words: MATHS.bboxPages(execFileSync('pdftotext', ['-bbox', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 28 })),
+    segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
   /* each piece of text with its font's family (pdftohtml -xml), so a font whose codes are not its letters is read by its own map */
   /* and each font's glyph names behind its codes (its /Differences) */
-  try { (geo = geo || {}).encodings = require('../lib/pdf-encodings.js').fontEncodings(fs.readFileSync(file)); } catch (e) { /* none */ }
-  try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', file], { encoding: 'utf8', maxBuffer: 1 << 28 })); } catch (e) { /* none */ }
+  try { (geo = geo || {}).encodings = require('../lib/pdf-encodings.js').fontEncodings(fs.readFileSync(src)); } catch (e) { /* none */ }
+  try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', src], { encoding: 'utf8', maxBuffer: 1 << 28 })); } catch (e) { /* none */ }
   return MATHS_MARK + MATHS.layout(t, geo); };
+/* a maths paper is read from a copy whose fonts' ToUnicode is mended where it says nothing true (tools/lib/pdf-encodings.js repairToUnicode) */
+const mended = file => { if (!isMaths(file)) return file; try { const fixed = require('../lib/pdf-encodings.js').repairToUnicode(fs.readFileSync(file));
+  if (!fixed) return file; const f = file + '.mended.pdf'; fs.writeFileSync(f, fixed); return f; } catch (e) { return file; } };
 const pdfText = file => {
   if (keptFresh(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); return k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k; }
-  const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }), pages = t.split('\f');
+  const src = mended(file);
+  try { return pdfTextOf(file, src); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
+};
+const pdfTextOf = (file, src) => {
+  const t = execFileSync('pdftotext', ['-layout', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }), pages = t.split('\f');
   const seen = new Map(); pages.forEach(p => new Set(p.split('\n').map(l => l.trim()).filter(Boolean)).forEach(l => seen.set(l, (seen.get(l) || 0) + 1)));
   const own = p => words(p).split('\n').filter(l => l && (seen.get(l) || 0) < Math.max(3, pages.length / 2) && !/^[\[(]?\d{0,3}\s*marks?\]?$|^(?:either|or)$/i.test(l));
   const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length);
-  if (!bare.some(Boolean)) return keep(file, withMaths(file, t));
-  const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return keep(file, withMaths(file, fs.readFileSync(ocr, 'utf8')));
+  if (!bare.some(Boolean)) return keep(file, withMaths(file, t, src));
+  const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return keep(file, withMaths(file, fs.readFileSync(ocr, 'utf8'), src));
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
   try {
     const out = pages.map((p, i) => { if (!bare[i]) return p;
       execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', '-f', String(i + 1), '-l', String(i + 1), '-singlefile', file, path.join(tmp, 'p')]);
       return execFileSync('tesseract', [path.join(tmp, 'p.png'), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 }); }).join('\f');
-    return keep(file, withMaths(file, out)); /* whole or not at all: a run stopped mid-write leaves no half file */
+    return keep(file, withMaths(file, out, src)); /* whole or not at all: a run stopped mid-write leaves no half file */
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
 

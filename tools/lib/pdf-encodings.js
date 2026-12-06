@@ -29,10 +29,16 @@ function decrypter(s) {
   let k = crypto.createHash('md5').update(Buffer.concat([PAD, O.slice(0, 32), p, id].concat(R >= 4 && /\/EncryptMetadata\s+false/.test(d) ? [Buffer.from([255, 255, 255, 255])] : []))).digest();
   if (R >= 3) for (let i = 0; i < 50; i++) k = crypto.createHash('md5').update(k.slice(0, n)).digest();
   k = k.slice(0, n);
-  return (num, buf) => { const ob = Buffer.from([num & 255, (num >> 8) & 255, (num >> 16) & 255, 0, 0]);
-    const ok = crypto.createHash('md5').update(Buffer.concat([k, ob].concat(aes ? [Buffer.from('sAlT')] : []))).digest().slice(0, Math.min(n + 5, 16));
+  const keyOf = num => { const ob = Buffer.from([num & 255, (num >> 8) & 255, (num >> 16) & 255, 0, 0]);
+    return crypto.createHash('md5').update(Buffer.concat([k, ob].concat(aes ? [Buffer.from('sAlT')] : []))).digest().slice(0, Math.min(n + 5, 16)); };
+  const dec = (num, buf) => { const ok = keyOf(num);
     if (aes) { if (buf.length < 32) return buf; const dc = crypto.createDecipheriv('aes-128-cbc', ok, buf.slice(0, 16)); return Buffer.concat([dc.update(buf.slice(16)), dc.final()]); }
     const dc = crypto.createDecipheriv('rc4', ok, null); return Buffer.concat([dc.update(buf), dc.final()]); };
+  /* and the other way, for a revision this file is given */
+  dec.encrypt = (num, buf) => { const ok = keyOf(num);
+    if (aes) { const iv = crypto.randomBytes(16), c = crypto.createCipheriv('aes-128-cbc', ok, iv); return Buffer.concat([iv, c.update(buf), c.final()]); }
+    const c = crypto.createCipheriv('rc4', ok, null); return Buffer.concat([c.update(buf), c.final()]); };
+  return dec;
 }
 /* every object's text by number: plain "n 0 obj ... endobj", and those packed in /Type /ObjStm streams */
 function objects(buf) {
@@ -70,4 +76,61 @@ function fontEncodings(buf) {
   }
   return out;
 }
-module.exports = { objects, fontEncodings, decrypter };
+
+/* A FONT WHOSE ToUnicode SAYS NOTHING TRUE, MENDED IN A COPY (owner, 6 Dec). Word's Cambria Math writes its stretchy glyphs (tall brackets,
+   integral, sum, radical) as <cid> <FFFD>, and each math letter twice (<cid> <𝑥𝑥>). Under Identity-H a cid is the full font's glyph number,
+   so a glyph is known by it in every paper: the map below was read off the glyphs once. The copy carries a new ToUnicode for each such font
+   as an incremental update (the file untouched, a revision appended, encrypted with the file's own key), so every reader of the copy
+   (pdftotext, pdftohtml) reads the true letters. */
+const CAMBRIA_GLYPHS = { '0D45': '+', '0D46': '−', '0D4C': '=', '0D4F': '<', '0D50': '>', '0D63': '[', '0D64': '[', '0D65': '[', '0D66': '[',
+  '0D67': ']', '0D68': ']', '0D69': ']', '0D6A': ']', '0D6B': '(', '0D6C': '(', '0D6D': '(', '0D6F': ')', '0D70': ')', '0D71': ')',
+  '0DA5': '√', '0DA7': '√', '0DA8': '√', '0DB1': '∫', '0DCD': '∑',
+  /* larger sizes of the same: ( ) [ ] { } in three steps, and the tall upright bar */
+  '1240': '(', '1241': ')', '1242': '[', '1243': ']', '1244': '{', '1245': '}', '1246': '(', '1247': ')', '1248': '[', '1249': ']',
+  '124A': '{', '124B': '}', '124C': '(', '124D': ')', '124E': '[', '124F': ']', '125A': '|', '1264': '|', '0E2D': '|' };
+const hex4 = s => [...s].map(ch => { const c = ch.codePointAt(0); return c > 0xffff ? String.fromCharCode(0xd800 + ((c - 0x10000) >> 10), 0xdc00 + ((c - 0x10000) & 1023)) : ch; }).join('').split('').map(c => c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')).join('');
+function cmapFix(text, glyphs) {
+  let changed = false;
+  const out = text.replace(/<([0-9A-Fa-f]{4})>\s*<([0-9A-Fa-f]+)>/g, (m, cid, dst) => {
+    const D = dst.toUpperCase(), C = cid.toUpperCase();
+    if (D === 'FFFD' && glyphs[C]) { changed = true; return '<' + C + '> <' + hex4(glyphs[C]) + '>'; }
+    /* a math letter written twice (two surrogate pairs alike, D835...) is one letter */
+    if (D.length === 16 && D.slice(0, 8) === D.slice(8) && /^D835/.test(D)) { changed = true; return '<' + C + '> <' + D.slice(0, 8) + '>'; }
+    return m; });
+  return changed ? out : null;
+}
+function repairToUnicode(buf) {
+  const s = buf.toString('latin1'), obj = objects(buf), dec = decrypter(s), fixes = [];
+  for (const [, body] of obj) {
+    /* any font may write a math letter twice; only Cambria Math's glyph numbers are known */
+    const bf = /\/BaseFont\s*\/([^\s/<>\[\]]+)/.exec(body); if (!bf) continue; const cambria = /^(?:[A-Z]{6}\+)?CambriaMath\b/.test(bf[1]) && /\/Type0/.test(body);
+    const tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body); if (!tu) continue;
+    const num = +tu[1], raw = rawStream(s, num); if (!raw) continue;
+    let bytes = Buffer.from(raw.data, 'latin1'); if (dec) bytes = dec(num, bytes);
+    let text; try { text = /FlateDecode/.test(raw.dict) ? zlib.inflateSync(bytes, { finishFlush: zlib.constants.Z_SYNC_FLUSH }).toString('latin1') : bytes.toString('latin1'); } catch (e) { continue; }
+    const fixed = cmapFix(text, cambria ? CAMBRIA_GLYPHS : {}); if (fixed) fixes.push([num, fixed]);
+  }
+  if (!fixes.length) return null;
+  const enc = dec && dec.encrypt, prevX = +((/startxref\s+(\d+)\s*%%EOF\s*$/.exec(s) || [])[1]);
+  if (!prevX && prevX !== 0) return null;
+  const trailerInfo = s.slice(prevX, prevX + 3000), size = +((/\/Size\s+(\d+)/.exec(trailerInfo) || [])[1]);
+  const keep = k => (new RegExp('/' + k + '\\s*(\\d+\\s+0\\s+R|\\[[^\\]]*\\])').exec(trailerInfo) || [])[0] || '';
+  let tail = '\n', offs = [];
+  fixes.forEach(([num, text]) => { let data = Buffer.from(text, 'latin1'); if (enc) data = enc(num, data);
+    offs.push([num, buf.length + Buffer.byteLength(tail, 'latin1')]);
+    tail += num + ' 0 obj\n<< /Length ' + data.length + ' >>\nstream\n' + data.toString('latin1') + '\nendstream\nendobj\n'; });
+  const xref = buf.length + Buffer.byteLength(tail, 'latin1');
+  tail += 'xref\n' + offs.map(([n, o]) => n + ' 1\n' + String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+    'trailer\n<< /Size ' + size + ' /Prev ' + prevX + ' ' + ['Root', 'Info', 'Encrypt', 'ID'].map(keep).filter(Boolean).join(' ') + ' >>\nstartxref\n' + xref + '\n%%EOF\n';
+  return Buffer.concat([buf, Buffer.from(tail, 'latin1')]);
+}
+/* one stream object's dictionary and raw bytes, by number (a plain object; a stream is never inside an object stream) */
+function rawStream(s, num) {
+  const re = new RegExp('(?:^|[^0-9])' + num + '\\s+0\\s+obj\\b', 'g'); let m, last = null;
+  while ((m = re.exec(s))) last = m; if (!last) return null;
+  const at = last.index + last[0].length, st = /^([\s\S]*?)stream\r?\n/.exec(s.slice(at, at + 4000)); if (!st) return null;
+  const len = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(st[1]); if (!len) return null;
+  const from = at + st[0].length; return { dict: st[1], data: s.slice(from, from + +len[1]) };
+}
+
+module.exports = { objects, fontEncodings, decrypter, repairToUnicode, cmapFix, CAMBRIA_GLYPHS };
