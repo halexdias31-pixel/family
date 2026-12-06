@@ -126,7 +126,19 @@ let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one p
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'kindLabel' || !Object.keys(LEARN.tried).length) return false; const k = spellKey_(v);
   if (!DONE_KEPT_ || DONE_KEPT_.all !== all || DONE_KEPT_.at !== JSON.stringify(STUFF.filters)) DONE_KEPT_ = { all, at: JSON.stringify(STUFF.filters), xs: kept_(all) };
   const xs = DONE_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && learnDone_(x, learnWire_(x)) >= 1); };
-const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || chipName_(all, f, v) });
+/* A PAPER IS A CARD, NOT A PILL (the owner's demo, 6 Dec, screen 3): its code in the slot (1H), its name, its kind (Non-calculator) the line
+   under, and its circle filled as far as its questions are answered; tapped, it is chosen as a pill is. Drawn above the row (paint). because: should (the owner's approval) */
+let PAPER_KEPT_ = null;
+const paperCard_ = (all, f, v) => { const k = spellKey_(v); if (!PAPER_KEPT_ || PAPER_KEPT_.all !== all || PAPER_KEPT_.at !== JSON.stringify(STUFF.filters)) PAPER_KEPT_ = { all, at: JSON.stringify(STUFF.filters), xs: kept_(all) };
+  const xs = PAPER_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)), name = String(partName_(f, v) || chipName_(all, f, v)),
+    codes = [...new Set(xs.map(x => x.paper_code ? String(x.paper_code).split('/').pop() : (/-(\d{1,2}[A-Z]{0,2})$/.exec(String(x.paper_id || '')) || [])[1]
+      || (/^\d{1,2}$/.test(String(x.paper || '')) ? x.paper + (x.tier ? String(x.tier).charAt(0).toUpperCase() : '') : '')).filter(Boolean))], /* its code (1H): the paper's code, its id's end, or its number and tier. */
+    code = codes.length === 1 ? codes[0] : '';
+  const asked = typeof learnWire_ === 'function' ? xs.filter(x => learnAsk_(x)) : [], got = asked.filter(x => learnDone_(x, learnWire_(x)) >= 1).length;
+  const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(name);
+  return itemCard_({ code: code.length <= 4 ? code : '', title: esc(m ? m[1] : name), done: asked.length ? got / asked.length : 0, do: 'filter', data: { f: f.field, v }, html: m ? [pill_('line', { text: m[2] })] : [] }); };
+const PAPER_CARD_ = /^<article\b[^>]*data-do="filter"/;
+const filterPill_ = (all, f, v) => f.field === 'paperId' ? paperCard_(all, f, v) : pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || chipName_(all, f, v) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
 const partName_ = (f, v) => (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.' + v
   : f.field === 'marks' && /^\d+$/.test(String(v)) ? { w: 'n-marks', vars: { n: v } } : ''); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
@@ -142,7 +154,7 @@ const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && 
 const rowReal_ = (all, items, f) => { const vs = nextFacets(items).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values));
   return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.length; };
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
-  const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
+  const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
   next.forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < 2) return; /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
     if (facet.field !== 'kindLabel' && facet.field !== 'kindEnd') putAny(g.end, facet); vs.forEach(v => put(g.end, filterPill_(all, facet, v))); }));
@@ -295,11 +307,12 @@ function paint() {
      path or menu drawn and then taken back (owner, item 42). because: should.now (all shown is true now: it is replaced the moment the fresh one is in) */
   if (busy && !WAIT.n && s.hasAttribute('data-was')) return;
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
-  const row = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
+  const row0 = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     .concat(USER && !mine && !STUFF.filters.length && !STUFF.make ? [pill_('choice', { do: 'sign-me', text: { w: 'me' } })] : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
-  const parts = busy ? [] : (listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
+  const row = row0.filter(h => !PAPER_CARD_.test(h)), papers = row0.filter(h => PAPER_CARD_.test(h)); /* the papers, cards under the row (paperCard_). because: should (the owner's approval) */
+  const parts = busy ? [] : papers.concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
     .concat(coming || STUFF.make ? [] : [leftOff_(all, shown, f)].concat(shown.map(x => card_(x, same, false))));
