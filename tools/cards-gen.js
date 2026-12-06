@@ -82,18 +82,6 @@ function formGapParts() {
   Object.values(kinds).forEach(k => Object.entries(k.forms || {}).forEach(([id, f]) => { if (f.gaps) out[id] = f.gaps; }));
   return '/* from data/settings/kinds.json forms.<id>.gaps */\nconst FORM_GAPS = ' + JSON.stringify(out) + ';';
 }
-/* THE FORM SPECS (data/settings/kinds.json formSpecs kinds, rules, cards) as FORM_SPECS in js/form.js: no hand copy to drift. */
-const FORMS_RE = /\/\* FORMS:BEGIN[\s\S]*?\/\* FORMS:END \*\//;
-function formsBlock() {
-  const j = require('./lib/kinds-src.js').kindsJson().formSpecs;
-  return '/* FORMS:BEGIN — data/settings/kinds.json formSpecs, written by `node tools/build.js` (tools/cards-gen.js); edit the json, never this. */\n'
-    + 'const FORM_SPECS = ' + JSON.stringify({ kinds: j.kinds, rules: j.rules, cards: j.cards }) + ';\n/* FORMS:END */';
-}
-function formsInto(file) {
-  const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  if (!FORMS_RE.test(src)) throw new Error(file + ' has no FORMS block');
-  fs.writeFileSync(path.join(ROOT, file), src.replace(FORMS_RE, () => formsBlock()));
-}
 /* THE ONE LIBRARY IMPORTER'S FILES (kinds.json `sheet.lib`, rule 1.80): `libImport_` takes a file or a kind by these. */
 function libParts() {
   return '/* from data/settings/kinds.json sheet.lib (tools/lib/lib-files.js) */\nconst LIB_FILES = ' + JSON.stringify(require('./lib/lib-files.js').libFiles()) + ';';
@@ -209,7 +197,7 @@ function run() {
   fs.writeFileSync(OUT, body + '/* the code\'s own version (tools/cards-gen.js) */\nconst BACKEND_VERSION = "v-' + h.digest('hex').slice(0, 12) + '";\n');
   console.log('cards-gen: backend/cards-gen.gs written (' + TAKE.reduce((n, t) => n + t[1].length, 0) + ' names)');
 }
-module.exports = { cardTags, run, build, formsBlock, FORMS_RE, inkOf };
+module.exports = { cardTags, run, build, inkOf };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/**", "data/specs.json", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/predicates-fig.js"], "writes": ["js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
