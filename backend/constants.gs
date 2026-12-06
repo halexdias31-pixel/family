@@ -237,11 +237,7 @@ const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes /
 
 
 /* The option lists the CODE owns. § */
-const OPTION_DEFAULTS = {
-  /* `focus` (Academic, Sporty, Other) went (owner, 3 Dec): what a tutor teaches or a venue suits is a choice of the subjects themselves (core.gs OPTION_DERIVED_). because: should.still (every choice is about the things themselves) */
-  // First wave sits in May/June, second in November for resits and absentees.
-  exam_wave: ['First wave', 'Second wave'],
-};
+const OPTION_DEFAULTS = SHARED_SETTINGS.optionSeeds; /* data/settings/settings.json `optionSeeds` */
 
 /* ---------- THE CHEAT SHEET COMPONENTS, AS ROWS § */
 
@@ -473,12 +469,7 @@ const HANDLE_BLOCKED = KIND_PAGES.person.groups.handleBlocked;
 /* ---------- AND THE INNOCENT WORDS THOSE STRINGS ARE INSIDE § */
 const HANDLE_ALLOWED = KIND_PAGES.person.groups.handleAllowed;
 
-const ROOM_GROUPS = {
-  'Room':     ['venue', 'name'],
-  'Rates':    ['rate_per_hour', 'concession_rate'],
-  'Capacity': ['min_capacity', 'max_capacity'],
-  'Admin':    ['active', 'notes'],
-};
+const ROOM_GROUPS = SHARED_SETTINGS.roomGroups; /* data/settings/settings.json `roomGroups` */
 const ROOM_EDITABLE = flat(ROOM_GROUPS);
 
 
