@@ -102,8 +102,8 @@ async function coldOpen() {
   const w = dom.window;
   w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   await wait(10000);
-  const s = w.document.getElementById('s-stuff'), ghosts = s ? cardShapes(s).empty : 0; /* the one rule (tools/lib/empty-shape.js): the loading card in words is no shape */
-  const out = [].concat(errors.map(e => 'cold open page error: ' + e), ghosts ? ['cold open: ' + ghosts + ' empty card shape(s) still shown after 10 s'] : [],
+  const s = w.document.getElementById('s-stuff'), shape = s ? cardShapes(s) : { empty: 0, drawn: false }, ghosts = shape.empty; /* the one rule (tools/lib/empty-shape.js): the path alone is a loading state, an empty shape never */
+  const out = [].concat(errors.map(e => 'cold open page error: ' + e), ghosts ? ['cold open: ' + ghosts + ' empty card shape(s) still shown after 10 s'] : [], !shape.drawn ? ['cold open: a blank screen, no path, after 10 s'] : [],
     !w.localStorage.getItem('familyUser') ? ['cold open: the session ended'] : []);
   CLOSED++; w.close();
   return out;

@@ -294,7 +294,7 @@ function paintPath_() {
   if (!asking) { learnLoad_(); learnSeed_(); }
   /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
-  const all = asking || door ? [] : stuffItemsBuild_().filter(x => kindOf_(x).label), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door ? [] : stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
@@ -340,23 +340,19 @@ function paintPath_() {
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
     .concat(coming || STUFF.make ? [] : [leftOff_(all, shown, f)].concat(shown.map(x => card_(x, same, false))));
   /* NEVER AN EMPTY BODY (owner, 5 Dec: removing pills down to his handle left nothing until he tapped it again): whatever the path ends on,
-     something is drawn under it: its next choices, its things, the waiting shapes, or the one empty look. because: should.now+persons */
+     something is drawn under it once in: its next choices, its things, or the one empty look; while it loads, the path alone. because: should.now+persons */
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');
   if (!busy && !said && !mine) parts.push(itemCard_({ title: say_({ w: 'nothing-here-yet' }) }));
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'signout', text: { w: 'sign-in-again' } })); /* Me's own rows ride on its path (signRow_) */
-  const html = screen_(path, row, parts.length || !busy ? parts.concat(busy ? [] : [undoPill_()]) : [ghost_()]); /* choices:panes */
+  const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a reply) does not move. because: persons */
   if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
+  if (busy) s.setAttribute('aria-busy', 'true'); else s.removeAttribute('aria-busy'); /* the path alone, its body on its way. because: persons */
   if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-/* EMPTY CARD SHAPES in place of a screen not yet in (item 42); index.html draws the same before the code arrives. because: persons (a person notices change) */
-/* NEVER ONLY SHAPES SIGNED IN (owner, 5 Dec: 6-10 s of empty cards after signing in): while a signed-in person's payload is on its way, today's
-   date stands first, real at once, the shapes after it (index.html draws the same before the code comes). because: should.now+persons */
-const ghostDay_ = () => { try { return new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: SHARED_SETTINGS.tz }); } catch (e) { return ''; } };
-const ghost_ = () => { const day = USER ? ghostDay_() : '';
-  return (day ? pill_('day', { join: '', html: [pill_('day-name', { text: { w: 'today' } }), pill_('day-side', { text: day })] }) : '') + pill_('card', { attrs: { 'aria-busy': 'true' }, html: pill_('title', { text: { w: 'loading' } }) }); }; /* ONE CARD THAT SAYS IT IS COMING, never empty shapes (owner's demo, 6 Dec): the day heading, then the one card in words. because: persons */
+/* WHILE IT LOADS, THE PATH ALONE (owner, 6 Dec): nothing under it until the real content comes; no loading card, no date heading. because: persons */
 /* THE LAST SCREEN A SIGNED-IN PERSON SAW, at its address, kept on this device only for the next first paint (index.html); gone at sign-out
    (store.js saveUser_). because: persons (shown only to them) */
 let LAST_T_ = 0;
