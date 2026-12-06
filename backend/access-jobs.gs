@@ -36,6 +36,10 @@ const MIGRATIONS = [
   { id: 'owner-bins-6dec', proof: () => proofOwnerBins_(), backups: ['backup_owner_bins_6dec'], retry: true,
     what: 'the owner\'s todo: "Clear bins" added every 8 hours, 5 min, at home (like "10-minute tidy"), only if missing; titles matched on their first line (backup first)',
     change: () => ownerBinsJob_() },
+  /* THE OWNER'S TRASH (owner, 6 Dec): "Clear bins" renamed "Throw trash away", every 8 hours, 5 min, home kept; only his todo cell (backup first). */
+  { id: 'owner-trash-6dec', proof: () => proofOwnerTrash_(), backups: ['backup_owner_trash_6dec'], retry: true,
+    what: 'the owner\'s todo: "Clear bins" renamed "Throw trash away" (every 8 hours, 5 min, at home kept); titles matched on their first line (backup first)',
+    change: () => ownerTrashJob_() },
   /* THE OWNER'S BUTTER (owner, 6 Dec): "Feed Butter" (his cat) every 8 hours, 5 min, home, added only if missing; only his todo cell (backup first). */
   { id: 'owner-butter-6dec', proof: () => proofOwnerButter_(), backups: ['backup_owner_butter_6dec'], retry: true,
     what: 'the owner\'s todo: "Feed Butter" added every 8 hours, 5 min, at home, only if missing; titles matched on their first line (backup first)',
