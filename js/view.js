@@ -284,11 +284,14 @@ document.addEventListener('change', e => actGo_(e.target && e.target.form));
 const askField_ = q => pill_('typed', { attrs: { name: q.f, type: q.input || 'text', step: q.unit === 'pence' ? 'any' : null }, hint: q.label || q.f, label: q.label || q.f });
 /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind's `actions` in kinds.json, in their order (the first the main one), each a route of posts.actions;
    who may take it is that route's roles (ITEM_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
-const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {}).actions || []);
-const routeMay_ = r => { const roles = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.routes) || {})[r]; return Array.isArray(roles) ? roles.indexOf(roleFor_()) !== -1 : roles != null && may_(roles); }; /* a list names tiers; a word is a may-word (ROLES_.may) */
+const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
+/* AN ACTION THAT IS A TOGGLE (`tap`): the one row draws its pill by the function named here, never a screen by hand (learn.js). */
+const ACT_TAP_ = { 'dk-item': x => tickItemPill_(x), 'item-set': x => itemPills_(x) };
+const routeMay_ = r => { const roles = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.routes) || {})[r]; return Array.isArray(roles) ? roles.indexOf(roleFor_()) !== -1 : roles === 'tiers' ? true : roles != null && may_(roles); }; /* 'tiers' is every tier (tools/permissions.js) */ /* a list names tiers; a word is a may-word (ROLES_.may) */
 function actsPart_(x) {
   return kindActs_(x).map((a, i) => {
     if (!USER || (a.when && !x[a.when]) || [].concat(a.unless || []).some(f => x[f]) || !routeMay_(a.route)) return '';
+    if (a.tap) return ACT_TAP_[a.tap] ? ACT_TAP_[a.tap](x) : '';
     const key = x.kind + ':' + i + ':' + (x.id || x.title); ACT_ROWS_[key] = x;
     const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
       return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, ACT_CHOSEN_[key + ':' + q.f] || '')) : askField_(q); };

@@ -19,12 +19,15 @@ function run(text, tracked, plant) {
   /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind offers actions only as `actions` [{route, word, when?}], who may take one its route's roles;
      never the old `do` list, never a `who` beside it. */
   let K = {}; try { K = JSON.parse(kj).kinds || {}; } catch (e) { K = {}; }
-  Object.keys(K).forEach(k => { const x = K[k] || {}; if (x.do) bad.push('the kind ' + k + ' still lists `do`: its actions go in `actions`');
+  Object.keys(K).concat('*').forEach(k => { const x = k === '*' ? { actions: (() => { try { return (JSON.parse(kj).actions || {}).value || []; } catch (e) { return []; } })() } : K[k] || {}; if (x.do) bad.push('the kind ' + k + ' still lists `do`: its actions go in `actions`');
     [].concat(x.actions || []).forEach(a => { if (!a || !a.route || !a.word) bad.push('an action of ' + k + ' names no route or word'); if (a && a.who) bad.push('an action of ' + k + ' says `who`: its route\'s roles decide'); }); });
   /* NO STRAY BUTTONS: a data-do in js/ is a way round the site (the path, choosing, signing in, the reply) or the kind's action row; the item
      buttons not yet moved into `actions` are named here, and this list may only shrink. */
   const WAYS = new Set(['filter', 'unfilter', 'sign-unme', 'sign-restart', 'sign-me', 'sign-guest', 'sign-digit', 'sign-undigit', 'sign-create', 'sign-pin-change', 'signout', 'undo', 'retry', 'make', 'unmake', 'change', 'tick']);
-  const NOT_YET = new Set(['dk-item', 'item-set', 'link', 'allow']);
+  /* a pill an action's `tap` names is the one row's (view.js ACT_TAP_); `link` opens an address (no post); `allow` is a carer's choice on the
+     path about what a child may see, not an action on an item. */
+  let EVERY = []; try { EVERY = (JSON.parse(kj).actions || {}).value || []; } catch (e) { EVERY = []; }
+  const NOT_YET = new Set(['link', 'allow'].concat([].concat(EVERY, ...Object.values(K).map(x => (x && x.actions) || [])).map(a => a && a.tap).filter(Boolean)));
   jsList.forEach(f => (read(f).match(/\bdo:\s*'[a-z][\w-]*'/g) || []).map(m => m.replace(/.*'([\w-]+)'$/, '$1'))
     .forEach(d => { if (!WAYS.has(d) && !NOT_YET.has(d)) bad.push(f + ': a hand-placed button `' + d + '`: make it one of its kind\'s `actions`'); }));
   jsList.forEach(f => (read(f).match(/\baction:\s*'[A-Za-z]\w*'/g) || []).forEach(m => sent.add(m.replace(/.*'(\w+)'$/, '$1'))));

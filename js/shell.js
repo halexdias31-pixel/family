@@ -207,7 +207,7 @@ const tutorTeaches_ = x => { const by = new Map(); [].concat(x.teachesSpec || []
   return [...by].slice(0, 3).map(([sub, ls]) => sub.replace(/\s*&\s*/g, ' and ') + (ls.length ? ' ' + ls.sort((a, b) => TIDY_LEVELS_.indexOf(a) - TIDY_LEVELS_.indexOf(b)).join('/') : '')).join(' \u00b7 '); };
 const tidyFace_ = x => x.kind === 'tutor' ? { badge: String(x.title || x.handle || '?').trim().charAt(0).toUpperCase(), title: String(x.title || x.handle || '').trim().split(/\s+/)[0], lines: [tutorTeaches_(x), x.town || x.subtitle || ''] }
   : x.kind === 'venue' ? { slot: (/^[A-Z]{1,2}\d[A-Z\d]?\b/i.exec(String(x.postcode || '').trim()) || [''])[0].toUpperCase(), title: x.title || '', lines: [x.borough || x.city || ''] } : null;
-const tidyCard_ = (x, t) => itemCard_({ badge: t.badge, slot: t.slot, title: esc(t.title), html: [t.lines.filter(Boolean).length ? pill_('reading', { join: '', html: t.lines.filter(Boolean).map(l => pill_('line', { text: l })) }) : '', actsPart_(x), tickItemPill_(x), itemPills_(x)] }); /* its Docket toggle as on every card (round 2: a person or place set onto a Docket as a question is) */
+const tidyCard_ = (x, t) => itemCard_({ badge: t.badge, slot: t.slot, title: esc(t.title), html: [t.lines.filter(Boolean).length ? pill_('reading', { join: '', html: t.lines.filter(Boolean).map(l => pill_('line', { text: l })) }) : '', actsPart_(x)] }); /* its Docket toggle as on every card (round 2: a person or place set onto a Docket as a question is) */
 const card_ = (x, same, bare) => { const tidy = tidyFace_(x); if (tidy) return tidyCard_(x, tidy); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), rest = L ? cardDetail_(x, L) : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
@@ -220,7 +220,7 @@ const card_ = (x, same, bare) => { const tidy = tidyFace_(x); if (tidy) return t
   return itemCard_({ slot: L ? cardNumber_(x, L) : '', title: bare ? '' : L ? esc(cardMarks_(x, L)) : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || (!bare && rest.length) ? pill_('reading', { join: '', html: P.words.concat(bare ? [] : detailLines_(rest).map(t => pill_('line', { text: t }))) }) : '',
-    P.parts, actsPart_(x), P.last, tickDidPill_(x), tickItemPill_(x), itemPills_(x)] }); };
+    P.parts, P.last, tickDidPill_(x), actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* WHERE YOU LEFT OFF, PINNED FIRST (item 20): in a paper with something answered, the first question after the last one answered that is not
    yet answered; its number in the slot and the choice that narrows to it. Nothing answered, or all of it, no box. because: should.now */
 const leftOff_ = (all, shown, f) => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
