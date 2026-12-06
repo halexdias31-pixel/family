@@ -454,26 +454,9 @@ const ANSWER_TEXT_MAX = SHARED_SETTINGS.limits.cellMax;
 const ANSWER_PAD_MAX = 40000;
 
 
-const DIGEST_TZ = SHARED_SETTINGS.tz;
 const DIGEST_RUN = 'weeklyDigestRun';
 /* `DIGEST_BOOKED`: the hour `installWeeklyDigest` booked the email at, kept in Script Properties. § */
 const DIGEST_BOOKED = 'DIGEST_BOOKED_HOUR';
-/* THE SHAPE OF A LIBRARY KEY: § */
-const DIGEST_KEY_SHAPE = /^[a-z]{1,4}:[A-Za-z0-9][A-Za-z0-9()_-]{0,100}$/;
-
-/* `digestWordsSafe_` (digest.gs): § */
-const DIGEST_WORDS_REFUSE = [
-  /:\/\/|\bwww\.|@/i,
-  /\b[a-z0-9-]+\.[a-z]{2,}\b/i,
-  /[A-Za-z0-9][\uFF0E\u3002\uFF61\u2024][A-Za-z]/,
-  /(?:\+44\s?7\d{3}|\b07\d{3})\s?\d{3}\s?\d{3}\b/,
-  /* A LANDLINE AS IT IS WRITTEN: `020 7946 0018`, London's 3-4-4, passed the 4-3-4 this was, and so did
-     `+44 20 7946 0018`. Still not one library question refused (check-digest.js measures it). */
-  /(?:\+44\s?|\b0)[12]\d{1,3}\s?\d{3,4}\s?\d{3,4}\b/,
-  /\b\d{8,}\b/,
-  /\b\d\d-\d\d-\d\d\b/,
-];
-
 /* THE MOST THE SHARED <style> BLOCK MAY GROW BY (`digestSlim_`): Gmail drops a <style> past 16 KB whole, and every colour with it. */
 const DIGEST_STYLE_MAX = 9000;
 
