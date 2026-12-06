@@ -88,8 +88,8 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | Hand-picked value | Where | Root it should come from | Status |
 |---|---|---|---|
 | The day's parts (3; 00:00, 08:00, 16:00) | settings.json ownerDay | the owner's cycle length, cycleHours (8) | done (#1634); 7 h cycles next |
-| The main menu (Learn, Docket, Tutoring…) | kinds.json kinds' `find` labels | the data's `goal` values | next |
-| The subject list and its order | js/shared.js SUBJECTS, facets | Ofqual's register (subjects-register.json) and the DfE curriculum | next |
+| The main menu (Learn, Docket, Tutoring…) | kinds.json kinds' `find` labels | the data's `goal` values | done (#1665: tools/kinds.js endsOf; check menu-goals) |
+| The subject list and its order | js/shared.js SUBJECTS, facets | Ofqual's register (subjects-register.json) and the DfE curriculum | done (tools/subjects.js, A–Z; check subjects-derived) |
 | The Finder's step order | kinds.json site.facets `sort_order` (typed numbers) | a rule over the facets (what each narrows, coarsest first) | next |
 | Required tabs | settings.json requiredTabs | kinds.json ledger (the tabs the payload reads) | to do |
 | A paper's tier | the Ledger's typed tier | the paper's code (1H, 2F) | done (#1625) |
