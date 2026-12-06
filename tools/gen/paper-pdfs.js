@@ -12,7 +12,7 @@ const MATHS = require('../lib/paper-maths.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
-const MATHS_MARK = '\u2063maths-1111111119119\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-1111111111119119\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 const isMaths = file => mathsPapers.has(pidOf(file));
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;

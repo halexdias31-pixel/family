@@ -431,7 +431,11 @@ function page(text, words, segs) {
   /* last, the powers the layout kept on their base's row (none a bar's) */
   if (words && words.length) rows = applyInline(rows, inlinePowers(words.filter(w => !barWords.has(w))), d && d.rowAt);
   /* a barcode's font read as text (a run of backspaces and replacement marks) is page furniture; a control code no font's map read is dropped */
-  return rows.map(r => leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, '')).join('\n');
+  /* a mean's bar a mark scheme sets before its letter (read ahead of x) goes after it: a combining mark follows its base. (A vector's
+     arrow is drawn over a pair of letters on a row of its own, so where it belongs is not read from the text; it is left.) */
+  /* (a stretched accent comes as its pieces: one mark is one) */
+  const marks = r => r.replace(/([\u0300-\u036f\u20d0-\u20ff])\1+/g, '$1').replace(/(^|[\s(|=])([\u0304\u0305]) ?(\p{L})/gu, (m, pre, acc, letter) => pre + letter + acc);
+  return rows.map(r => marks(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, ''))).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
 const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
