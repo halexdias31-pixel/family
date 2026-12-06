@@ -263,7 +263,13 @@ const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y 
    inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
 const ACT_ROWS_ = {}, ACT_POOLS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
-const nameOf_ = r => r.name || r.title || r.handle || '';
+/* WHAT ONE ROOT FIELD GIVES (kinds.json `derive`, owner 6 Dec): an item holding a rule's field (a LEGO set's `set_number`) is named by the
+   world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the item. because: word:derive */
+const itemDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.derive) || [];
+  const d = r ? D.find(x => r[x.field] != null && String(r[x.field]).trim() !== '') : null; if (!d) return null;
+  const v = String(r[d.field]).trim(), n = (d.names || {})[v] || {};
+  return { name: n.name || '', theme: n.theme || '', word: d.word, link: String(d.link).replace('{' + d.field + '}', encodeURIComponent(v)) }; };
+const nameOf_ = r => ((itemDerived_(r) || {}).name) || r.name || r.title || r.handle || '';
 /* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, filled; tapped again it is not chosen; the hidden box carries its value. because: word:choice */
 function actChips_(key, q, v) {
   const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ({ choose: true, 'act-key': key, f: q.f, v: r ? r[q.value] : '' });

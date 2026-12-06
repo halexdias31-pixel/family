@@ -33,6 +33,7 @@
    "say": "Ids of other items it points at (a manuscript's writings, an event's figures)."
   }
  },
+ "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "actions": {"_about": "THE ACTIONS EVERY KIND OFFERS (owner, 6 Dec: one list, one row), after a kind's own `actions`: each a route of posts.actions (whose roles say who may), its word, and `tap`, the pill the one row draws for it (js/view.js ACT_TAP_).", "value": [{"route": "item", "word": "docket", "tap": "dk-item"}, {"route": "item", "word": "share", "tap": "item-set"}]},
   "kinds": {
   "answer": {
