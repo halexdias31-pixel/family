@@ -3,6 +3,7 @@
 :root {
   /* generated:scale (node tools/bundle.js writes this block from --fill-hue; do not edit) */
   --fill-dark: #6cb6ff;
+  --fill-light: #487aab;
   /* end generated:scale */
 
   /* ONE GAP: the area next to each pill and in it around its marks, one part of the word size, one or more times. because: site.form */
@@ -21,7 +22,9 @@
   /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */
   --measure: 390px; /* because: persons (a phone a person can have with them) */
   /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the keeper's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
-  --bg: #000000; /* (person) because: persons (no light outside a pill) */ /* choices:colours */
+  --dark: #000000; /* ROOT: the darkest ink */ /* choices:colours */
+  --light: #ffffff; /* ROOT: the lightest ink */
+  --bg: var(--dark); /* (person) because: persons (no light outside a pill) */
   --hue-1: #6cb6ff; /* because: keeper (the fill's hue) */
   --fill-hue: 1;
   --act: var(--fill-dark);
@@ -34,8 +37,9 @@
   --card-line: color-mix(in srgb, var(--act) 32%, var(--bg));
   --ink-2: color-mix(in srgb, var(--act) 60%, var(--ink-bright));
   --ink-mute: color-mix(in srgb, var(--ink-2) 75%, var(--bg));
-  --ink-bright: #ffffff; /* ROOT: the brightest ink, as --bg is the darkest */
-  --lesson: #7ee0a8; /* ROOT: the second hue, a lesson's */
+  --ink-bright: var(--light);
+  --lesson-hue: #7ee0a8; /* ROOT: the second hue, a lesson's */
+  --lesson: var(--lesson-hue);
   --next-fill: color-mix(in srgb, var(--act) 13%, var(--bg));
   --done-fill: color-mix(in srgb, var(--ink-mute) 30%, var(--bg));
   --bar-fill: color-mix(in srgb, var(--act) 18%, var(--bg));
@@ -54,3 +58,6 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-left: env(safe-area-inset-left, 0px); /* because: persons (clear of the phone's own bars) */
 }
+/* A LIGHT SCREEN (owner, 6 Dec) by one rule: the page and the bright ink swap, and each hue darkens by the same mix toward the dark ink so it
+   stands on the light page; every other colour follows from these, as on the dark screen. because: persons (the reader's own setting) */
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: var(--light); --ink-bright: var(--dark); --act: var(--fill-light); --lesson: color-mix(in srgb, var(--lesson-hue) 60%, var(--dark)); } }

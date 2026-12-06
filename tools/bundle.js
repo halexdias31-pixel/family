@@ -115,7 +115,7 @@ function fills(src) {
   const n = (src.match(/--fill-hue:\s*(\d+)\s*;/) || [])[1]; if (n == null) return [];
   const hex = k => { const m = src.match(new RegExp('--' + k + ':\\s*#([0-9a-fA-F]{6})\\s*;')); if (!m) throw new Error('style.css has no --' + k + ': #rrggbb'); return m[1].toLowerCase(); };
   const hue = hex('hue-' + n);
-  return ['  --fill-dark: #' + fillOf_(hue, hex('bg')) + ';'];
+  return ['  --fill-dark: #' + fillOf_(hue, hex('dark')) + ';', '  --fill-light: #' + fillOf_(hue, hex('light')) + ';']; /* the fill on each root page: the dark screen's and the light one's */
 }
 function scale() {
   const src = CSS.cssSrc();
