@@ -1,9 +1,9 @@
 /* @family. — tools/checks/adult-money.js NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: a child is under the age
-   the law where they are sets; `keeper`: no child is in the set of money). Whose age is unknown is kept out of money's set until known to be an
+   the law where they are sets; `owner`: no child is in the set of money). Whose age is unknown is kept out of money's set until known to be an
    adult: a date of birth at or over that age, or answering for the site, teaching, looking after a child (a carer: the adults the law names), or paying in an agreement (provenAdultPure_). One who
    signed up as learning is kept a child by the fact `said_child` (register) until a date of birth says otherwise (relOfRow_). Run in the
    backend as it runs (tools/lib/backend-vm.js), every person shape below: none without proven adulthood is ever sent a price
-   (moneyBarred_ → kidPricesOff_, itemHidden_, agreementSet_). Each break is planted and must be caught. because: keeper+persons */
+   (moneyBarred_ → kidPricesOff_, itemHidden_, agreementSet_). Each break is planted and must be caught. because: owner+persons */
 'use strict';
 let B;
 const { PEOPLE } = require('../fixtures/made-up.js');
@@ -34,7 +34,7 @@ module.exports = {
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
     { what: 'unknown age counts as adult', proven: f => !f.child },
-    { what: 'a carer is not known to be an adult', proven: f => !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.payer) },
+    { what: 'a carer is not known to be an adult', proven: f => !!f && !f.child && (f.adultAge === true || !!f.owner || !!f.teaches || !!f.payer) },
     { what: 'said_child ignored', rel: 'moneyUnproven_()' },
     { what: 'proof ignores money', rel: "age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'" },
     { what: 'replies stripped only for children', people: 'if (!netViewerIsChild_() || !obj' },

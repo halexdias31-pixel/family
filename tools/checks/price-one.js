@@ -3,7 +3,7 @@
    lengths in turn), run as the backend runs it (tools/lib/backend-vm.js): serverPrice_ (a booking), lessonPrice_ (a lesson's pence) and
    lessonMoneyOf_ (a lesson priced seat by seat). The lines must hash to tools/fixtures/prices.sha256, worked out on the path before S4a, so no
    amount moves. And no backend file works pounds into pence or splits a price itself: js/core-price.js does (lessonPence_, seatPence_).
-   `node tools/checks/price-one.js --lines` prints the lines, to compare two trees. because: keeper (one formula, the owner's, 5 Dec) */
+   `node tools/checks/price-one.js --lines` prints the lines, to compare two trees. because: owner (one formula, the owner's, 5 Dec) */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { PRICE } = require('../fixtures/made-up.js');
@@ -14,7 +14,7 @@ let B;
 function siteData(set) {
   const subjects = [].concat(...PRICE.subjects).filter((x, i, a) => a.indexOf(x) === i);
   return {
-    tutors: PRICE.tutors.map(t => Object.assign({ role: 'Tutor', keeper: false, teaches: subjects, avail: {}, lengths: [], busy: {}, venues: PRICE.venues.map(v => v.title) }, t)),
+    tutors: PRICE.tutors.map(t => Object.assign({ role: 'Tutor', owner: false, teaches: subjects, avail: {}, lengths: [], busy: {}, venues: PRICE.venues.map(v => v.title) }, t)),
     venues: PRICE.venues, multipliers: { levels: { GCSE: 1.05 }, subjects: { Physics: 1.1 }, subjectsEta: { Physics: 1.1 }, days: { Saturday: 1.2 }, times: { '09:00': 1.1 } },
     constants: { vars: set }, promotions: [],
   };

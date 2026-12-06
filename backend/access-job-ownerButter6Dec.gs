@@ -1,6 +1,6 @@
 /* THE OWNER'S BUTTER, 6 DEC (owner-butter-6dec): one migrate_ job on his todo cell alone, backup first. "Feed Butter" added every 8 hours, 5 min, at
    home (Butter is his cat), only if missing: titles matched on their first line, trimmed, case and spaces aside, so a re-run is
-   "nothing to do". Proven on a book() by tools/checks/owner-butter.js. because: keeper */
+   "nothing to do". Proven on a book() by tools/checks/owner-butter.js. because: owner */
 const OWNER_BUTTER_ADD_ = { title: 'Feed Butter', every: 1, minutes: 5, place: 'home' };
 /* pure: the cell changed, or null when already so. */
 function ownerButterPure_(got) {

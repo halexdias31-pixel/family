@@ -42,5 +42,5 @@ function removeWeeklyDigest() {
   try { PropertiesService.getScriptProperties().deleteProperty(DIGEST_BOOKED); } catch (err) { /* best-effort; the next load tries again */ }
   return { removed: n };
 }
-/* A SUNDAY TRIGGER STILL BOOKED (the email retired, 1 Dec) removes itself when it fires. because: word:keeper (the keeper answers for the site and is a person it should help) */
+/* A SUNDAY TRIGGER STILL BOOKED (the email retired, 1 Dec) removes itself when it fires. because: word:owner (the owner answers for the site and is a person it should help) */
 function weeklyDigestRun() { removeWeeklyDigest(); }

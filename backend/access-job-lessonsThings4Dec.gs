@@ -37,11 +37,11 @@ function proofLessonsItems_() {
   read(TAB.people).rows.forEach(r => {
     const c = lessonsCellAll_(r);
     (Array.isArray(c.lessons) ? c.lessons : []).forEach(ls => { const h = lessonsHeld_(img, { kind: 'lesson', id: S(ls.id) });
-      if (!h || !sameDeepPure_(lessonJoinPure_(h, ag[agreementIdOf_(ls.id)] || null), ls)) bad.push('lesson ' + S(ls.id)); }); // because: should.safe (the proof's words the keeper reads)
+      if (!h || !sameDeepPure_(lessonJoinPure_(h, ag[agreementIdOf_(ls.id)] || null), ls)) bad.push('lesson ' + S(ls.id)); }); // because: should.safe (the proof's words the owner reads)
     (Array.isArray(c.places) ? c.places : []).forEach(p => { const h = lessonsHeld_(img, { kind: 'place', id: S(p.id) }), o = Object.assign({}, p); delete o.lead;
-      if (!h || !sameDeepPure_(placeJoinPure_(h), o)) bad.push('place ' + S(p.id)); }); // because: should.safe (the proof's words the keeper reads)
+      if (!h || !sameDeepPure_(placeJoinPure_(h), o)) bad.push('place ' + S(p.id)); }); // because: should.safe (the proof's words the owner reads)
   });
-  return bad.length ? bad.length + ' not the same in things: ' + bad.slice(0, 5).join(', ') : ''; // because: should.safe+persons (the keeper reads a few at once)
+  return bad.length ? bad.length + ' not the same in things: ' + bad.slice(0, 5).join(', ') : ''; // because: should.safe+persons (the owner reads a few at once)
 }
 const LESSONS_BUF_ = [];
 const lessonsItemsJob_ = () => {

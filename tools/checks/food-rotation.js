@@ -3,7 +3,7 @@
    owner's shape: food and exercise rows as things of their kind, his todo cell with the Food line (rotate food, of *), the Exercise line and a
    "Glass of water" task. The water job (backend/access-job-foodWater5Dec.gs) runs through migrate_ (backup first, a re-run nothing to do);
    then the pools are read (post-account.gs docketPools_) and tickRot_ is asked at several times today: the Food line names one row of each of
-   the seven groups, Water among them, and the Exercise line one push, one pull, one legs and one core. because: should.safe+keeper */
+   the seven groups, Water among them, and the Exercise line one push, one pull, one legs and one core. because: should.safe+owner */
 'use strict';
 const V = () => require('../lib/backend-vm.js');
 const FOOD = [['Eggs', 'Protein', 'breakfast,any'], ['Chicken', 'Protein', 'any'], ['Rice', 'Carbs', 'any'], ['Oats', 'Carbs', 'breakfast'], ['Broccoli', 'Veg', 'any'],

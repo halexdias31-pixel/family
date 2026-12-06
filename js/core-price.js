@@ -143,7 +143,7 @@ function chainShares_(tutorId, people) {
   const CHAIN_GIVE = businessShare_();
   const byId = {};
   (people || []).forEach(p => { if (p && p.personId) byId[String(p.personId)] = p; });
-  const boss = p => !!p && p.keeper === true; // the relation (answers for the site), never a label
+  const boss = p => !!p && p.owner === true; // the relation (answers for the site), never a label
   const me = byId[String(tutorId || '')];
   if (boss(me)) return { tutor: 1, managers: [], admin: 0 };
   const managers = [], seen = {};
@@ -216,7 +216,7 @@ function priceKnobs_() {
     return (isNaN(x) || x <= 0) ? 1 : x;
   };
   /* THE TRAVEL FEE (owner, 28 Nov): one config row, £ per whole in-person lesson (default 5). */
-  /* the keeper's settled way (data/settings/settings.json choices): choices:travel. because: keeper */
+  /* the owner's settled way (data/settings/settings.json choices): choices:travel. because: owner */
   const travelFee = () => cvD('travel_fee', 5);
   return { cv, cvD, sur, travelFee };
 }
@@ -281,7 +281,7 @@ function priceRates_(spec, q, knobs) {
      that is only the expensive slot. */
   const worstOf = (group, csv) => String(csv || '').split(',').map(x => x.trim()).filter(Boolean)
     /* Starts at 1 rather than 0 now that `sur` is neutral there — the `|| 1` on the end was the patch that hid this fault for days and times, and a patch that is no § */
-    .reduce((hi, one) => Math.max(hi, tutorRow ? tutorMult_(tutorRow[group === 'days' ? 'dayMult' : 'timeMult'], one) : sur(group, one)), 1); /* a named tutor's own day and time multipliers (missing = 1), as their subject and level. because: keeper */
+    .reduce((hi, one) => Math.max(hi, tutorRow ? tutorMult_(tutorRow[group === 'days' ? 'dayMult' : 'timeMult'], one) : sur(group, one)), 1); /* a named tutor's own day and time multipliers (missing = 1), as their subject and level. because: owner */
   const D = worstOf('days',  q.day);
   const T = worstOf('times', q.time);
 
@@ -337,7 +337,7 @@ function priceDates_(spec, q) {
 
 /* THE SEATS CHARGED, n IN THE FORMULA (owner, 5 Dec), the one rule price and booking both read: at the client's home (a place whose row
    `takes_all_seats`) the tutor's max; elsewhere the children booked, at least the tutor's min; never above the tutor's max (blank max = none).
-   `over` is a booking of more children than the tutor's max, which no booking may seat. because: keeper */
+   `over` is a booking of more children than the tutor's max, which no booking may seat. because: owner */
 function seatsCharged_(tutorRow, children, home) {
   const t = tutorRow || {}, lo = Number(t.minStudents) || 1, hi = Number(t.maxStudents) || 0, c = Math.max(1, parseInt(children) || 1);
   const want = home ? (hi || c) : Math.max(c, lo);

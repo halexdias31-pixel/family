@@ -19,7 +19,7 @@ function pathGo_(act) { const r = pathReduce_({ base: STUFF.base, make: STUFF.ma
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
    a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should.now+persons */
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
-/* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
+/* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   const mo = v => MONTH_NAMES.indexOf(String(v)); /* months in the calendar's order (May before June). because: world */
   /* A THING'S PLACE IN ITS SOURCE (owner, 6 Dec: Letters before Chapter 1, a prologue before Act 1): a record that carries `_at`, its place in

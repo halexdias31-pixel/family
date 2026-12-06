@@ -1,7 +1,7 @@
 /* @family. — access-migrate.gs ONE SAFE CHANGE (owner, 4 Dec: one way for each kind of work; a new thing of that kind is data, not new code).
    Every one-off job that changes stored facts is a data entry in MIGRATIONS (backend/access-jobs.gs) with `change: () => <job>` and one
    `backups` tab, run by migrate_: the old values backed up in that tab, read back, then written, then read back; the backup expires by itself
-   once the job is proven (setup.gs backupsExpire_). A re-run with nothing left says "nothing to do". No access-job file has its own backup or expiry // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+   once the job is proven (setup.gs backupsExpire_). A re-run with nothing left says "nothing to do". No access-job file has its own backup or expiry // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
    code (tools/one-change.js --prove). because: should.oneway+should.safe
 
    A job: { tab, kinds?, from, to, write?, make?, said? } or { parts: [{ tab, kinds?, from, to, write?, make? }], said? }
@@ -31,19 +31,19 @@ function migrate_(job) {
       if (f.length) list.push({ p, t, row, set, f });
     });
   });
-  if (!list.length) return 'nothing to do'; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+  if (!list.length) return 'nothing to do'; // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
   /* THE BACKUP FIRST: one line per old value (tab, id, field, was); a line already held is not added again; nothing changes until all read back. because: should.safe */
   const H = ['tab', 'id', 'field', 'was'], bk = tabSheet_(job.backup, H);
   const lines = [].concat(...list.map(x => (x.drop || x.make ? [[x.p.tab, migrateKey_(x.row), '*', migrateCells_(x.t, x.row)]]
     : x.f.map(k => [x.p.tab, migrateKey_(x.row), k, S(x.row[k])]))));
-  const keyOf = v => v.map(S).join('\u0001'), held = () => { const n = bk.getLastRow(); return tabRows_(bk, 2, n - 1, H.length).map(keyOf); }; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+  const keyOf = v => v.map(S).join('\u0001'), held = () => { const n = bk.getLastRow(); return tabRows_(bk, 2, n - 1, H.length).map(keyOf); }; // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
   const have = held(), add = lines.filter(v => have.indexOf(keyOf(v)) === -1);
   if (add.length) tabPut_(bk, bk.getLastRow() + 1, 1, add);
   const now = held();
-  if (!lines.every(v => now.indexOf(keyOf(v)) !== -1)) throw new Error('the backup did not read back - nothing changed'); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+  if (!lines.every(v => now.indexOf(keyOf(v)) !== -1)) throw new Error('the backup did not read back - nothing changed'); // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
   if (list.some(x => x.drop && x.t.moved && !(x.row._item && x.row._item._row > 1))) throw new Error('a moved row has no store row - nothing changed'); // because: should.safe
   const cap = MIGRATE_CAP_(), left = [];
-  list.forEach(x => (x.f || []).forEach(k => { if (cap[k] && S(x.set[k]).length > cap[k]) throw new Error('a ' + k + ' cell would be over ' + cap[k] + ' characters - nothing was saved'); })); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+  list.forEach(x => (x.f || []).forEach(k => { if (cap[k] && S(x.set[k]).length > cap[k]) throw new Error('a ' + k + ' cell would be over ' + cap[k] + ' characters - nothing was saved'); })); // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
   /* THE WRITE, under the lock. */
   /* WHAT IS MADE FROM A ROW goes through the site's own path, which takes the lock itself. */
   list.filter(x => x.make).forEach(x => { const why = x.p.make(x.row); if (why) left.push(migrateKey_(x.row) + ': ' + why); });
@@ -51,7 +51,7 @@ function migrate_(job) {
     list.filter(x => x.set).forEach(x => {
       if (x.p.write) { const why = x.p.write(x.row, x.set, x.t); if (why) throw new Error(why); return; }
       const gone = x.f.filter(k => x.set[k] === undefined);
-      x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!setCell(x.t, x.row, k, x.set[k])) throw new Error('the ' + x.p.tab + ' tab has no ' + k + ' column - nothing was saved'); }); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+      x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!setCell(x.t, x.row, k, x.set[k])) throw new Error('the ' + x.p.tab + ' tab has no ' + k + ' column - nothing was saved'); }); // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
       if (gone.length) { gone.forEach(k => { delete x.row[k]; }); storeSave_(x.t, x.row); }
     });
     const drops = list.filter(x => x.drop);
@@ -71,7 +71,7 @@ function migrate_(job) {
     list.filter(x => x.p === p && x.set && !p.write).forEach(x => {
       /* THE SAME ROW BY ITS KEY (a drop in the same job moves the row numbers below it). because: should.safe */
       const back = (t.rows || []).find(r => migrateKey_(r) === migrateKey_(x.row));
-      x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!back || S(back[k]) !== S(x.set[k])) throw new Error('the ' + k + ' cell did not read back'); }); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+      x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!back || S(back[k]) !== S(x.set[k])) throw new Error('the ' + k + ' cell did not read back'); }); // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
     });
   });
   const said = job.said ? job.said(list) : list.length + ' change(s)';

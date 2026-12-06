@@ -2,7 +2,7 @@
    titles on the site; their names carried quote marks). The pools are read as the backend reads them (backend/post-account.gs docketPools_,
    in tools/lib/backend-vm.js) from rows whose words are JSON-encoded, as the things tab stores them, and one Water row stored plain; that
    answer is the Docket read a made-up child's page gets (tools/lib/site-browser.js, jsdom), and her Docket must say a rotated food and
-   exercise, never the bare titles, never a quote mark. The page runs in a child process (the runner is synchronous). because: should.now+keeper */
+   exercise, never the bare titles, never a quote mark. The page runs in a child process (the runner is synchronous). because: should.now+owner */
 'use strict';
 const path = require('path'), { spawnSync } = require('child_process');
 const FOOD = [['Eggs', 'Protein'], ['Rice', 'Carbs'], ['Broccoli', 'Veg']], EX = [['Push-ups', 'Push'], ['Squats', 'Legs']];

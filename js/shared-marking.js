@@ -26,7 +26,7 @@ function verdictOf_(v) {
 }
 /* HOW MUCH IS DONE (owner, 5 Dec: not done, part done, done), the one rule every screen and the backend read: a stored verdict as 0 to 1. A tick,
    a reading or a prayer said (`sent`) and a right answer are 1; marks are scored over available (1 of 2 is 0.5); taken back, forgotten, wrong or
-   nothing is 0. The done record holds the verdict; this is what it means, said once. because: should.once+keeper */
+   nothing is 0. The done record holds the verdict; this is what it means, said once. because: should.once+owner */
 function doneShare_(v) {
   const t = String(v == null ? '' : v);
   if (t === 'right' || t === 'sent') return 1;
@@ -122,7 +122,7 @@ function choicePicks_(x, typed) {
 /* ---------- A TYPED ANSWER AGAINST ITS KEY AND ACCEPTS (owner, 4 Dec: "6.93 cm (√48)" was marked 0 of 3): each form the scheme gives (the key's
    own parts, its value and the exact form in brackets, and each accept) is looked for in the answer, units aside: a number equal to it, a
    number inside a `rule: … each over A, each under B` range, or an exact form (√48, 4√3) standing on its own anywhere, brackets too. Right or
-   wrong only: no method marks. because: keeper */
+   wrong only: no method marks. because: owner */
 const MARK_UNIT = /(\d)\s*(?:mm|cm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p)(?:\^[23])?(?![a-z0-9])/g;
 const markBare_ = s => markNorm_(s).replace(MARK_UNIT, '$1').replace(/\s+/g, ' ').trim();
 /* the plain numbers an answer says, not a part of a root, power, fraction, ratio or list of digits. */

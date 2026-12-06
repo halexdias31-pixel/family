@@ -671,7 +671,7 @@ function docketAddress_(p) {
   const leads = docketLeads_(items, docketNow_());
   Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
-     keeper is in every set): planned with his own items, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
+     owner is in every set): planned with his own items, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
   const shared = docketSharedOf_(me), r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items));
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
@@ -683,7 +683,7 @@ function docketAddress_(p) {
   }
   return say(r.say);
 }
-/* EVERY LESSON `me` IS IN THE SET OF (booking.gs lessonViewAs_: learner, payer, carer, tutor, the keeper), as that viewer may see it, headed as postLessons_ heads it. */
+/* EVERY LESSON `me` IS IN THE SET OF (booking.gs lessonViewAs_: learner, payer, carer, tutor, the owner), as that viewer may see it, headed as postLessons_ heads it. */
 function docketSharedOf_(me) {
   const out = [];
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;

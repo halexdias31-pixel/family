@@ -11,7 +11,7 @@ const FORM_TESTS = {
   pics: v => [].concat(v || []).some(x => /^data:image\//i.test(String(x || ''))),
   yes: v => v === true || /^true$/i.test(String(v || '')),
   yesno: v => /^(yes|no)$/i.test(String(v || '').trim()),
-  rate: v => Number(v) > 0 && isFinite(Number(v)), /* because: keeper (a positive amount of money, nothing more) */
+  rate: v => Number(v) > 0 && isFinite(Number(v)), /* because: owner (a positive amount of money, nothing more) */
 };
 function formGaps_(gaps, body) {
   const ok = t => { const [f, test] = t.split(':'); return FORM_TESTS[test](body[f]); };

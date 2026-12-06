@@ -48,7 +48,7 @@ function pill_(is, o) {
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
   if (o.do) a['data-do'] = o.do;
   Object.keys(o.data || {}).forEach(k => { a['data-' + k] = o.data[k]; });
-  if (o.on != null) a['aria-pressed'] = o.on === 'mixed' ? 'mixed' : String(!!o.on); /* part done is half (ARIA mixed). because: keeper */
+  if (o.on != null) a['aria-pressed'] = o.on === 'mixed' ? 'mixed' : String(!!o.on); /* part done is half (ARIA mixed). because: owner */
   if (o.label != null) a['aria-label'] = sayRaw_(o.label);
   if (o.hint != null) a.placeholder = sayRaw_(o.hint);
   const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');
@@ -428,7 +428,7 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };
-/* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
+/* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 /* THE ONE ITEM (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
    scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
    choices its items share, never items. because: should.once */

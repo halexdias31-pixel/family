@@ -1,7 +1,7 @@
 /* TWO SELF ASSESSMENT TASKS AND TWO ACCOUNT DELETIONS ON THE OWNER'S DOCKET (owner, 5 Dec): "Self Assessment: file 2025/26 tax return and pay (HMRC online)" due
    2027-01-31 23:59, and "Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026)" with no date; and two one-offs, no date: "Delete the LinkedIn account that keeps emailing (uni email)" and "Delete Facebook account". Added to his todo cell only;
    a task already there, matched on its title's first line, is left as it is; a migrate_ job, backup first; a re-run is "nothing to do".
-   Proven on a book() by tools/checks/owner-tax.js. because: keeper+word:time */
+   Proven on a book() by tools/checks/owner-tax.js. because: owner+word:time */
 const OWNER_TAX_ = [
   { title: 'Self Assessment: file 2025/26 tax return and pay (HMRC online)', date: '2027-01-31', time: '23:59' },
   { title: 'Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026)' },

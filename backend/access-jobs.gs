@@ -107,7 +107,7 @@ const MIGRATIONS = [
     change: () => lessonsItemsJob_() },
   /* ONE KIND OF STORED ROW (owner, 4 Dec): each moved kind's items rows copied into the things tab, read back and proven the same; only then
      is it read there (every kind now read there only, core.gs storeRead_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
-  /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+  /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
   /* ROWS LOST IN THE THINGS COPY (4 Dec): two runs at once wrote over each other's rows; each items row things lacks, never deleted since, copied again. */
   { id: 'things-again-4dec', proof: () => itemsMove_().map(k => { const n = itemsLost_(k).length; return n ? k + ' ' + n : ''; }).filter(Boolean).join(', '), backups: ['backup_things_again_4dec'], retry: true,
     what: 'every items row the things copy lost (two runs at once) copied into things again; nothing deleted',
@@ -195,12 +195,12 @@ const MIGRATIONS = [
     retry: true,
     what: 'every person\'s rank, read from their relations (answers for the site, teaches, looks after, is looked after, signs in), matches their role cell; nothing written',
     run: () => relationsDiffer_().length + ' row(s) differ' },
-  /* ROLE WORDS ARE THE FACTS' (owner, 3 Dec): each role cell's old id words rewritten as keeper, teacher, look after, child, person (backup tab first, read back; a re-run a no-op). */
+  /* ROLE WORDS ARE THE FACTS' (owner, 3 Dec): each role cell's old id words rewritten as owner, teacher, look after, child, person (backup tab first, read back; a re-run a no-op). */
   { id: 'roles-words-3dec',
     proof: () => { const n = rolesWordsTodo_().length; return n ? n + ' role cell(s) still hold an old word' : ''; },
     backups: ['backup_people_role_3dec'],
     retry: true,
-    what: "every role cell written in the facts' own words (keeper, teacher, carer, child, person), the old cells kept in backup_people_role_3dec first",
+    what: "every role cell written in the facts' own words (owner, teacher, carer, child, person), the old cells kept in backup_people_role_3dec first",
     change: () => rolesWordsJob_(rolesWordsTodo_) },
   /* THE CARER'S WORD (owner, 3 Dec): role cells written "look after" become "carer" (backup tab first; a re-run a no-op). */
   { id: 'roles-carer-3dec',
@@ -219,13 +219,20 @@ const MIGRATIONS = [
     change: bookAtOnceJob_ },
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
   /* Ran and cut so their kinds move to things (4 Dec): options-focus-3dec, drop-foods-terms-1dec, options-derived-30nov. */
-  /* HIS DAY PARTS FROM THE KEEPER SETTING (owner, 3 Dec: three equal parts from 05:00; docket-cycle-1dec's 06:00, 12:00, 18:00 replaced). */
+  /* HIS DAY PARTS FROM THE OWNER SETTING (owner, 3 Dec: three equal parts from 05:00; docket-cycle-1dec's 06:00, 12:00, 18:00 replaced). */
   { id: 'keeper-day-3dec',
     proof: () => proofOwnerDay_(),
     retry: true,
-    what: "the owner's day parts read from the keeper setting (three equal parts from 00:00), his cell's cycle a pointer to it (backup tab first)",
+    what: "the owner's day parts read from the owner setting (three equal parts from 00:00), his cell's cycle a pointer to it (backup tab first)",
     backups: ['backup_keeper_day_3dec'],
     change: ownerDayJob_ },
+  /* THE OWNER'S WORD (owner, 6 Dec): his todo cell's cycle id 'keeper' written 'owner' (backup tab first; a re-run a no-op). */
+  { id: 'owner-words-6dec',
+    proof: () => proofOwnerWords_(),
+    retry: true,
+    what: "the owner's day parts pointer written in the owner's word ('keeper' becomes 'owner'), the old cell kept in backup_owner_words_6dec first",
+    backups: ['backup_owner_words_6dec'],
+    change: ownerWordsJob_ },
   /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
   { id: 'docket-one-rule-30nov',
     proof: () => proofDocketOneRule_(),

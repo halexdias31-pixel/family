@@ -2,7 +2,7 @@
    `bible-year` Genesis to Revelation; `wisdom` Job, Psalms, Proverbs, Ecclesiastes, Song of Songs, Wisdom of Solomon, Sirach; `fathers` the
    Fathers in the order they were written (index.json `written`, earliest first; Paradise waits for its text). Each loops, from 2026-12-05, one
    chapter a day (js/shared-time.js tickPlanN_); its reading task carries them in every part of the day. The texts are read from the site
-   (index.json), never copied here. A migrate_ job on the owner's todo cell: backup first; a re-run with the plans in place is "nothing to do". because: keeper+should.once */
+   (index.json), never copied here. A migrate_ job on the owner's todo cell: backup first; a re-run with the plans in place is "nothing to do". because: owner+should.once */
 const READ_FROM_ = '2026-12-05', READ_IDS_ = ['bible-year', 'wisdom', 'fathers'];
 const READ_WISDOM_ = ['Job', 'Psalms', 'Proverbs', 'Ecclesiastes', 'Song of Solomon', 'Wisdom of Solomon', 'Sirach'];
 const READ_FATHERS_ = ['fathers-en', 'justin-en', 'confessions', 'desert-en'];
@@ -28,7 +28,7 @@ const readingCyclesJob_ = () => ownerTodoJob_(got => {
   const plans = readingCyclesPure_(JSON.parse(res.getContentText()));
   if (plans.some(p => !p.parts.length)) throw new Error('a reading cycle came out empty - nothing changed');
   got.plans = (Array.isArray(got.plans) ? got.plans : []).filter(p => !p || READ_IDS_.indexOf(p.id) < 0).concat(plans);
-  /* the task that reads them, in every part of the keeper's day. */
+  /* the task that reads them, in every part of the owner's day. */
   const bounds = SHARED_SETTINGS.ownerDay.bounds || ['00:00'];
   (got.lists || []).forEach(L => (L && L.items || []).forEach(x => {
     const tr = Array.isArray(x && x.tracks) ? x.tracks : [];
