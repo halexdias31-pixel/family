@@ -219,11 +219,17 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* only a laid-out line (an object, the question's); `lines: true` (card-gen's flag, tutor, task, venue...) is no title (hotfix 5 Dec: their cards drew empty). */
 const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).lines; return l && typeof l === 'object' ? l : null; };
 /* THE ITEM'S OWN SHORT NAME (owner, 4 Dec: "1(a) · 3 marks"): its number, each part in brackets, then its marks. because: should.word */
-/* A CARD'S TAGS ARE DERIVED FROM THE PATH (owner, 6 Dec): the facets the path left as "Does not matter", in the facet order, each the value's
-   name; then the card's own place (Q1(b)) and marks. What the path fixed is never said again on a card, and no fact twice (slot, tag, title).
-   tools/checks/card-tags.js. because: should.once+site.form */
-const cardTags_ = (x, L, all) => facetOrder_().filter(f => STUFF.filters.some(c => c.field === f.field && c.value === ANY_)).map(f => { const v = facetOwn_(f, x)[0]; return v == null || v === '' ? '' : chipName_(all || stuffItemsBuild_(), f, v); })
-  .concat(L ? [cardNumber_(x, L) ? 'Q' + cardNumber_(x, L) : '', cardMarks_(x, L)] : []).filter(Boolean);
+/* A CARD'S PILLS ARE THE FACETS THE PATH LEFT OPEN (owner, 6 Dec): every facet of the thing the path has not fixed, in the facet order, each a
+   pill that narrows the Finder to it (the same `filter` tap as the Finder's own pill, so the same address); once the path fixes a facet its
+   pill is gone from every card. A question's place says Q1, its marks "2 marks". tools/checks/card-tags.js. because: should.once+site.form */
+const CARD_PILL_SAY_ = { qNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
+const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
+const cardTags_ = (x, L, all, view) => { const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
+  return facetOrder_().filter(f => open.has(f.field) && !/^kind(Label|End)$/.test(f.field) && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).map(f => {
+    const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return '';
+    if (view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return ''; /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
+    const say = CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
+    return pill_('choice', { do: 'filter', data: { f: f.field, v }, html: esc(say) }); /* as it is: a name keeps its capitals */ }).filter((h, i, a) => h && a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i); }; /* two facets of one value (a source that is its board) said once */
 const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolean).join(' \u00b7 ');
 /* ITS NUMBER ("1(a)"), the one card's slot (view.js itemCard_), and ITS MARKS, its title line. because: should.word */
 const cardNumber_ = (x, L) => { const T = L.title || {}; return String(x[T.number] == null ? '' : x[T.number]) + (T.parts || []).map(p => (x[p] == null || x[p] === '' ? '' : '(' + x[p] + ')')).join(''); };
@@ -241,7 +247,7 @@ const tutorTeaches_ = x => { const by = new Map(); [].concat(x.teachesSpec || []
 const tidyFace_ = x => x.kind === 'tutor' ? { badge: String(x.title || x.handle || '?').trim().charAt(0).toUpperCase(), title: String(x.title || x.handle || '').trim().split(/\s+/)[0], lines: [tutorTeaches_(x), x.town || x.subtitle || ''] }
   : x.kind === 'venue' ? { slot: (/^[A-Z]{1,2}\d[A-Z\d]?\b/i.exec(String(x.postcode || '').trim()) || [''])[0].toUpperCase(), title: x.title || '', lines: [x.borough || x.city || ''] } : null;
 const tidyCard_ = (x, t) => itemCard_({ badge: t.badge, slot: t.slot, title: esc(t.title), html: [t.lines.filter(Boolean).length ? pill_('reading', { join: '', html: t.lines.filter(Boolean).map(l => pill_('line', { text: l })) }) : '', actsPart_(x)] }); /* its Docket toggle as on every card (round 2: a person or place set onto a Docket as a question is) */
-const card_ = (x, same, bare, all) => { const tidy = tidyFace_(x); if (tidy) return tidyCard_(x, tidy); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+const card_ = (x, same, bare, all, view) => { const tidy = tidyFace_(x); if (tidy) return tidyCard_(x, tidy); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), rest = L ? cardDetail_(x, L) : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
@@ -250,7 +256,7 @@ const card_ = (x, same, bare, all) => { const tidy = tidyFace_(x); if (tidy) ret
   /* THE ONE CARD (view.js itemCard_, item 20): a question's number in the slot, its marks the title; its circle as far as its marks were got
      (learnDone_), shown on what is answered or ticked. Its answer is typed inside it. because: should.once+site.form */
   const asked = !!learnAsk_(x) || itemAct_(x) === 'tick';
-  return itemCard_({ tags: bare ? [] : cardTags_(x, L, all), title: bare ? '' : L ? '' : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
+  return itemCard_({ tags: bare ? [] : cardTags_(x, L, all, view), title: bare ? '' : L ? '' : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || (!bare && rest.length) ? pill_('reading', { join: '', html: P.words.concat(bare ? [] : detailLines_(rest).map(t => pill_('line', { text: t }))) }) : '',
     P.parts, P.last, tickDidPill_(x), actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
@@ -260,7 +266,7 @@ const leftOff_ = (all, shown, f) => { const L = shown.length > 1 && cardLines_(s
   const last = L ? shown.map(tried).lastIndexOf(true) : -1, x = last === -1 ? null : shown.slice(last + 1).concat(shown.slice(0, last)).find(y => !tried(y) && learnAsk_(y));
   if (!x) return ''; const v = f && facetOwn_(f, x)[0];
   /* CARRY ON (mock-up, 5 Dec): the Next box, its tag how far through the paper. because: should.now */
-  return itemCard_({ tags: cardTags_(x, cardLines_(x), all).filter(t => t !== cardMarks_(x, cardLines_(x) || {})), tag: { w: 'learn-carry-on', vars: { done: shown.filter(tried).length, all: shown.length } }, title: say_({ w: 'learn-left-off' }), html: [cardMarks_(x, cardLines_(x) || {}) ? pill_('line', { text: cardMarks_(x, cardLines_(x) || {}) }) : '', v != null ? pill_('row', { html: [filterPill_(all, f, v)] }) : ''] }); };
+  return itemCard_({ tags: cardTags_(x, cardLines_(x), all, shown), tag: { w: 'learn-carry-on', vars: { done: shown.filter(tried).length, all: shown.length } }, title: say_({ w: 'learn-left-off' }), html: [cardMarks_(x, cardLines_(x) || {}) ? pill_('line', { text: cardMarks_(x, cardLines_(x) || {}) }) : '', v != null ? pill_('row', { html: [filterPill_(all, f, v)] }) : ''] }); };
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.map(t => sayLines_(t).join(' \u00b7 ')).join(' \u00b7 ')); /* a list value's items, " · " between. because: site.form */
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
@@ -353,7 +359,7 @@ function paintPath_() {
   const parts = busy ? [] : papers.concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
-    .concat(coming || STUFF.make ? [] : [leftOff_(all, shown, f)].concat(shown.map(x => card_(x, same, false, all))));
+    .concat(coming || STUFF.make ? [] : [leftOff_(all, shown, f)].concat(shown.map(x => card_(x, same, false, all, shown))));
   /* NEVER AN EMPTY BODY (owner, 5 Dec: removing pills down to his handle left nothing until he tapped it again): whatever the path ends on,
      something is drawn under it once in: its next choices, its things, or the one empty look; while it loads, the path alone. because: should.now+persons */
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');

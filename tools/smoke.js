@@ -107,21 +107,21 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   if (await kid.evaluate(() => localStorage.getItem('familyData'))) bad.push('kept payload: a child\'s payload was kept (no copy is kept for one who may not see prices)');
-  const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => (b.closest('.card').querySelector('.item') || {}).textContent === t); /* the one card's circle is its tick (item 20) */
+  const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => String((b.closest('.card').querySelector('.item') || {}).textContent || '').indexOf(t) !== -1); /* the one card's circle is its tick (item 20) */
     return b ? b.getAttribute('aria-pressed') + '/' + b.dataset.item : ''; }, t);
   if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
   await kid.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="tick"]'), null, { timeout: 30000 }).catch(() => {});
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   /* A TICK KEEPS THE LIST (owner, 5 Dec): the paint right after the tap still holds every card. */
   const kept = await kid.evaluate(t => { const L = () => document.querySelectorAll('#s-stuff [data-do="tick"]').length, n = L();
-    const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => (b.closest('.card').querySelector('.item') || {}).textContent === t); if (b) b.click(); paint(); return [n, L()]; }, task);
+    const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => String((b.closest('.card').querySelector('.item') || {}).textContent || '').indexOf(t) !== -1); if (b) b.click(); paint(); return [n, L()]; }, task);
   if (!kept[0] || kept[1] !== kept[0]) bad.push('Docket: a tick blanked the list, cards ' + JSON.stringify(kept));
   await kid.waitForTimeout(300);
   if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill its circle: ' + JSON.stringify(await tickOf(task)));
   /* DONE · UNDO (owner, 4 Dec): for five seconds after a tick the one reply pill takes it back. */
   const undo = await kid.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="undo"], #topbar [data-do="undo"], [data-do="undo"]'); if (b) b.click(); return b ? (b.getAttribute('aria-label') || b.textContent.trim()) : ''; });
   if (undo !== 'Done \u00b7 Undo') bad.push('Docket: no "Done \u00b7 Undo" pill after a tick, got ' + JSON.stringify(undo));
-  else { await kid.waitForTimeout(300); if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: Undo did not take the tick back: ' + JSON.stringify(await tickOf(task))); await pick(kid, task); await kid.waitForTimeout(300); }
+  else { await kid.waitForTimeout(300); if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: Undo did not take the tick back: ' + JSON.stringify(await tickOf(task))); await kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => String((b.closest('.card').querySelector('.item') || {}).textContent || '').indexOf(t) !== -1); if (b) b.click(); }, task); /* its circle again, never its name pill (that narrows the Finder) */ await kid.waitForTimeout(300); }
   /* ONE LIST (owner, 6 Dec): her Docket is under the three labels Now, Today, Later only (tools/checks/docket-one-list.js). */
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p.day')].map(p => (p.firstElementChild || p).textContent.trim().replace(/ \u00b7 \d+$/, '')));
   if (!heads.length || heads.some(h => !/^(Now|Today|Later)$/.test(h))) bad.push('Docket: not under Now, Today, Later, got ' + JSON.stringify(heads));

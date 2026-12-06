@@ -29,7 +29,7 @@
   --act: var(--fill-dark);
   --edge: var(--act);
   /* THE ONE CARD'S LOOKS (owner approved the Docket and Learn mock-ups, 5 Dec: item 20): a filled dark card, its hairline, its slot's ink,
-     its grey subline, a lesson's green, the Next box's fill, a done circle's fill, the Undo bar's fill. because: should (the owner's approval) */
+     its grey subline, a done circle's fill, the Undo bar's fill. because: should (the owner's approval) */
   /* EVERYTHING ELSE DERIVED (owner, 6 Dec: no arbitrary values): colours mixed from the fill (--act), the page (--bg) and the brightest
      ink; sizes from --space; type steps from --ratio. tools/checks/derived.js fails a literal outside the roots. */
   --card-fill: color-mix(in srgb, var(--act) 9%, var(--bg));
@@ -37,8 +37,6 @@
   --ink-2: color-mix(in srgb, var(--act) 60%, var(--ink-bright));
   --ink-mute: color-mix(in srgb, var(--ink-2) 75%, var(--bg));
   --ink-bright: var(--light);
-  --lesson-hue: #7ee0a8; /* ROOT: the second hue, a lesson's */
-  --lesson: var(--lesson-hue);
   --done-fill: color-mix(in srgb, var(--ink-mute) 30%, var(--bg));
   --bar-fill: color-mix(in srgb, var(--act) 18%, var(--bg));
   --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));
@@ -53,4 +51,4 @@
 }
 /* A LIGHT SCREEN (owner, 6 Dec) by one rule: the page and the bright ink swap, and each hue darkens by the same mix toward the dark ink so it
    stands on the light page; every other colour follows from these, as on the dark screen. because: persons (the reader's own setting) */
-@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: var(--light); --ink-bright: var(--dark); --act: var(--fill-light); --lesson: color-mix(in srgb, var(--lesson-hue) 60%, var(--dark)); } }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: var(--light); --ink-bright: var(--dark); --act: var(--fill-light); } }
