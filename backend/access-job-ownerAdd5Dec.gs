@@ -1,7 +1,7 @@
 /* FOUR NEW TASKS ON THE OWNER'S DOCKET (owner, 5 Dec): "Uni assignment" due 2027-01-07 23:59; "Pay bills" monthly on the 25th; "Pay rent"
    monthly on the last day of the month, and the one-off "Build the 3D printer (Prusa MK4S kit)" with no date (RFC 5545 BYMONTHDAY=-1: 28 or 29 February too; js/shared-time.js tickOccur_ MONTHLY). Added to his
    todo cell only, a task already there by its title left as it is; a migrate_ job, backup first; a re-run with all four there is "nothing
-   to do". Proven on a book() by tools/checks/owner-add.js. because: keeper+word:time */
+   to do". Proven on a book() by tools/checks/owner-add.js. because: owner+word:time */
 const OWNER_ADD_ = [
   { title: 'Uni assignment', date: '2027-01-07', time: '23:59' },
   { title: 'Pay bills', start: '2026-12-25T00:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=25' },

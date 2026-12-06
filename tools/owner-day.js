@@ -3,7 +3,7 @@
    time, owner, 3 Dec: the day has equal parts). data/settings/settings.json ownerDay holds only { parts }; the one start is
    DAY_START (00:00, from the persons fact), the bounds are 24 h ÷ parts from it, and the night is the part 00:00 falls in (the first). tools/cards-gen.js puts the derived { bounds, night } into
    SHARED_SETTINGS.ownerDay; the Docket (js/shared-time.js) and the nightly jobs (backend/nightly.gs) read them; nothing types a bound.
-   --prove: breaks the derivation each way and fails unless each break is caught. because: keeper+persons (his night is one of his day parts) */
+   --prove: breaks the derivation each way and fails unless each break is caught. because: owner+persons (his night is one of his day parts) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

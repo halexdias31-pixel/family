@@ -1,13 +1,13 @@
-/* @family. — tools/checks/one-viewer.js ONE PERMISSION RULE FOR WHO SEES WHAT (Mark 2, 38): child, parent, tutor and keeper from their
+/* @family. — tools/checks/one-viewer.js ONE PERMISSION RULE FOR WHO SEES WHAT (Mark 2, 38): child, parent, tutor and owner from their
    relations alone, by roles.js viewerOf_, which the site (js/access.js) and the backend (items.gs, people.gs) both ask; every reply goes out
    through the one net (people.gs viewerNet_) at each door, and nothing else strips a reply by hand. Run in the backend as it runs
    (tools/lib/backend-vm.js): each relation shape is the role it should be, and a child, or one not known to be an adult, is never sent a
-   price. Each break is planted and must be caught. because: should.private+keeper */
+   price. Each break is planted and must be caught. because: should.private+owner */
 'use strict';
 let B;
 const SHAPES = [
   [null, '', false, false],
-  [{ keeper: true }, 'admin', true, false],
+  [{ owner: true }, 'admin', true, false],
   [{ teaches: true }, 'tutor', false, false],
   [{ cares: true }, 'family', false, false],
   [{}, 'family', false, false],
@@ -42,10 +42,10 @@ function faults(text, plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
-    { what: 'a child counts as a parent', viewerOf: r => ({ see: r ? (r.keeper ? 'admin' : r.teaches ? 'tutor' : 'family') : '', admin: !!(r && r.keeper), noMoney: !!(r && (r.child || r.noMoney)) }) },
-    { what: 'a child may be sent a price', viewerOf: r => ({ see: !r ? '' : r.keeper ? 'admin' : r.teaches ? 'tutor' : r.child ? 'child' : 'family', admin: !!(r && r.keeper), noMoney: !!(r && r.noMoney) }) },
+    { what: 'a child counts as a parent', viewerOf: r => ({ see: r ? (r.owner ? 'admin' : r.teaches ? 'tutor' : 'family') : '', admin: !!(r && r.owner), noMoney: !!(r && (r.child || r.noMoney)) }) },
+    { what: 'a child may be sent a price', viewerOf: r => ({ see: !r ? '' : r.owner ? 'admin' : r.teaches ? 'tutor' : r.child ? 'child' : 'family', admin: !!(r && r.owner), noMoney: !!(r && r.noMoney) }) },
     { what: 'jsonOut skips the net', 'backend/core.gs': 'function jsonOut(obj) { return obj; }' },
     { what: 'a door strips by hand', 'backend/items.gs': 'viewerOf_(x); kidPricesOff_(x);' }],
   fail: 'send every reply through the one net, by the one rule',
-  pass: 'child, parent, tutor and keeper each see by one rule'
+  pass: 'child, parent, tutor and owner each see by one rule'
 };

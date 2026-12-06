@@ -4,7 +4,7 @@
 name: subjects
 on:
   schedule:
-    # the keeper's settled way (data/settings/settings.json choices): choices:refetch. because: keeper
+    # the owner's settled way (data/settings/settings.json choices): choices:refetch. because: owner
     - cron: '41 3 * * 1'
   push:
     branches: [main]

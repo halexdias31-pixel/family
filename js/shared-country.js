@@ -52,10 +52,10 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. A price shown at all is the caller's may_('prices'). */
 /* THE PLACE'S OWN FORMAT (owner queue 29 Nov, 10): a person's or place's country (settings.json schoolYear.country when none) names the Intl locale every date, time, count and sum is said in. */
 /* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons+should.private): a teacher what serves the teaching, a carer (a family
-   member, a child) what looking after needs, the keeper (an admin) everything keeping needs: roles.serves, by role id, derived at build
+   member, a child) what looking after needs, the owner (an admin) everything keeping needs: roles.serves, by role id, derived at build
    from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A field's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
 /* WHO MAY SEE THIS FIELD (Mark 2 step 4: one privacy check, run by the phone and the backend alike): a kind's `see.hide` lists the fields
-   kept from one who may not see money (`prices`) and from all but the keeper (`admin`). because: should.private+keeper */
+   kept from one who may not see money (`prices`) and from all but the owner (`admin`). because: should.private+owner */
 const seeHides_ = (hide, admin, noMoney) => ((noMoney && (hide || {}).prices) || []).concat((!admin && (hide || {}).admin) || []);
 const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f] : (spec || {}).end || ''; };
 const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.roles.serves || {})[part || 'guest'];

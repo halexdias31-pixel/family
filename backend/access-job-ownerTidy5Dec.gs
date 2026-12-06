@@ -6,7 +6,7 @@
    job stops and nothing changes. A rename changes only the first line and keeps the lines after it. Re-run as owner-tidy-5dec-b, then -c with the Catechumen class (the first
    run matched whole titles and stopped, nothing changed). A re-run with all in place is "nothing to do". Pure part: ownerTidyPure_ (tools/checks/owner-tidy.js on a book()).
    Not here, said in the PR: water as a Food group (the food rows' list is no kind any more, so there is no Food pool to add a group to; the
-   "Glass of water" task stays until there is), and the stock-up parent (the site has no parent-and-steps form since 4 Dec: tickUnparent_). because: keeper */
+   "Glass of water" task stays until there is), and the stock-up parent (the site has no parent-and-steps form since 4 Dec: tickUnparent_). because: owner */
 const OWNER_TIDY_BIBLE_ = { id: 'bible-year', from: '2026-12-04' };
 /* TITLES THAT NAME A PERSON are never written here (CLAUDE.md: no real name in the repository): such a task is found by its title's hash
    (ownerTidyHash_, FNV-1a of the tidied title), and its new title made from its own. */

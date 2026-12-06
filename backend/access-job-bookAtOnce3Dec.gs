@@ -1,7 +1,7 @@
 /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec, book-at-once): every events-log row with an old booking move becomes Book or Cancel (Request,
    Accept, Pay and Confirm put their actor on; Withdraw takes its actor off; Decline its target; Edit is a note), and every job still marked
    unconfirmed that has someone on it is active. Each old value is kept in a backup tab and read back first; nothing is deleted; a re-run a no-op. */
-/* THE OLD MOVES, each to what it now is. because: keeper (the site keeps a booking as soon as one is made; it stops only when taken away) */
+/* THE OLD MOVES, each to what it now is. because: owner (the site keeps a booking as soon as one is made; it stops only when taken away) */
 const BOOK_NOW_OLD = () => ({ Request: EV_BOOK, Accept: EV_BOOK, Pay: EV_BOOK, Confirm: EV_BOOK, Withdraw: EV_CANCEL, Decline: EV_CANCEL, Edit: EV_SAY });
 function bookNowTodo_() {
   const out = [];

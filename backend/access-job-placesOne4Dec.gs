@@ -20,7 +20,7 @@ function proofPlacesOne_() {
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS), same = Object.keys(placesSamePure_(img.rows)), ids = img.rows.filter(r => S(r.kind) === 'place').map(r => S(r.id));
   const lost = img.rows.filter(r => S(r.kind) === 'lesson').map(r => S(jsonOr_(r.fields, {}).placeId)).filter(p => p && ids.indexOf(p) < 0);
-  return (same.length ? same.length + ' place(s) share a name: ' + same.join(', ') + '. ' : '') + (lost.length ? 'lessons name gone places: ' + lost.join(', ') : ''); // because: should.safe (the proof's words the keeper reads)
+  return (same.length ? same.length + ' place(s) share a name: ' + same.join(', ') + '. ' : '') + (lost.length ? 'lessons name gone places: ' + lost.join(', ') : ''); // because: should.safe (the proof's words the owner reads)
 }
 const PLACES_CELLS_ = ['todo', 'lessons'];
 const placesOneJob_ = () => {

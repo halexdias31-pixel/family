@@ -29,7 +29,7 @@ function lessonShape_(me, body, it, opts) {
   if (!tutor || !(hasRole(tutor, 'tutor') || rankAtLeast_(tutor, 'admin'))) return { error: text_('msg-choose-a-tutor') };
   if (S(tutor.person_id) === S(learner.person_id)) return { error: text_('msg-a-tutor-cannot-book-a-lesson') };
   const minutes = Math.round(N(body.minutes || it.minutes) || 60);
-  /* NO SHORTEST OR LONGEST LESSON (owner, 2 Dec: no limits but the world's): only that it takes some time. because: keeper+world (change takes time) */
+  /* NO SHORTEST OR LONGEST LESSON (owner, 2 Dec: no limits but the world's): only that it takes some time. because: owner+world (change takes time) */
   if (!(minutes > 0)) return { error: text_('msg-how-long-is-the-lesson') };
   if (lsMin_(it.start) == null) return { error: text_('msg-when-is-the-first-lesson') };
   if (it.rrule && !/^(RRULE:)?FREQ=(WEEKLY|DAILY)(;[A-Z]+=[A-Z0-9,]+)*$/i.test(it.rrule)) return { error: text_('msg-that-repeat-is-not-one-the') };
@@ -44,12 +44,12 @@ function lessonShape_(me, body, it, opts) {
   const dates = plan.dates.filter(d => d > now);
   if (!plan.term || !dates.length) return { error: text_('msg-no-lesson-falls-between-the-start') };
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
-  /* WHO CAN TAKE IT (canTakePure_): what they teach, and no other lesson of theirs at the same time (tutorBusy_). because: keeper+should.now */
+  /* WHO CAN TAKE IT (canTakePure_): what they teach, and no other lesson of theirs at the same time (tutorBusy_). because: owner+should.now */
   /* A STANDING ARRANGEMENT (`opts.standing`, server-side only: the regular clients' sessions moved in, owner 29 Nov) is a fact already
      agreed, not a request: who-can-take is not asked of it (the owner's Docket holds those same lessons as events, so it read as busy). */
   const cant = opts && opts.standing ? '' : canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, tutorBusy_(tutor, dates[dates.length - 1]));
   if (cant === 'subject') return { error: personDisplayName(tutor) + ' does not teach that subject at that level.', why: 'not-theirs' };
-  if (cant) return { error: personDisplayName(tutor) + ' already teaches another lesson at that time: choose a time that does not overlap it.', why: 'clash' }; // because: keeper+should.now+persons (the only refusal the world makes: one person in two lessons at once)
+  if (cant) return { error: personDisplayName(tutor) + ' already teaches another lesson at that time: choose a time that does not overlap it.', why: 'clash' }; // because: owner+should.now+persons (the only refusal the world makes: one person in two lessons at once)
   /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */
   /* THE VENUE IS THE PLACE'S, by `placeId` (worked out when shown); typed only when there is no place. */
   const lsPlace = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
@@ -75,7 +75,7 @@ function lessonShape_(me, body, it, opts) {
     subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
     venue: lsPlace, room: lsRoom, meet,
     paid: {}, bookedAt: now }, seat || {});
-  /* ITS MONEY IS ITS AGREEMENT'S (booking.gs agreementMoney_): set to those who agreed, never a child. because: site.holds+keeper */
+  /* ITS MONEY IS ITS AGREEMENT'S (booking.gs agreementMoney_): set to those who agreed, never a child. because: site.holds+owner */
   if (ours) ls.agreement = Object.assign({ set: agreementSet_(ls), totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence }, money);
   if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, LINE_MAX); // because: should.now (a title only as long as a line needs)
   return { ls, tutor, learner };

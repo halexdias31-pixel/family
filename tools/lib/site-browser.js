@@ -15,8 +15,8 @@ const PAYLOAD = () => fs.readFileSync(process.env.SITE_PAYLOAD || path.join(ROOT
 const { USERS, REACH } = require('../fixtures/made-up.js');
 const KINDS = () => { const s = fs.readFileSync(path.join(ROOT, 'js/kinds.js'), 'utf8'), a = s.indexOf('{'); return JSON.parse(s.slice(a, s.indexOf('\n', a)).replace(/;\s*$/, '')).kinds; };
 /* THE PAYLOAD AS THE BACKEND SENDS IT TO ONE VIEWER (backend/items.gs itemMaySee_, the one set rule): a kind's rows go to a viewer its `see.who`
-   opens to (anyone, signedIn), else only the rows about a person in the viewer's set by a named relation (self, family, staff); the keeper
-   gets all. Every role was once handed the keeper's whole payload, so a child's home showed the keeper's choices. because: should.private */
+   opens to (anyone, signedIn), else only the rows about a person in the viewer's set by a named relation (self, family, staff); the owner
+   gets all. Every role was once handed the owner's whole payload, so a child's home showed the owner's choices. because: should.private */
 function shaped(body, user) {
   if (!user || user.rank === 'admin') return body;
   const K = KINDS(), p = JSON.parse(body), reach = REACH[user.personId] || { [user.personId]: ['self'] };
@@ -28,7 +28,7 @@ function shaped(body, user) {
   return JSON.stringify(p);
 }
 /* EACH VIEWER'S OWN DOCKET AND THE LESSON THEY SHARE (backend postLessons_, docketImport): one lesson, tomorrow 18:00, the child P-E1 learning,
-   P002 teaching, P-E2 paying, the keeper in every set; a child is sent no price. One own task each. The keeper's own Docket stays empty here
+   P002 teaching, P-E2 paying, the owner in every set; a child is sent no price. One own task each. The owner's own Docket stays empty here
    (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
 function fixtureAnswer(q, user) {
   if (!user || user.rank === 'admin') return null;

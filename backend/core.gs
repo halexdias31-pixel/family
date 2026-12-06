@@ -94,7 +94,7 @@ function tabCut_(sh, at) {
 /* ---------- THE ONE STORE (owner, 17 Nov): a tab whose kind kinds.json `ledger.moved` lists is read from, and written to, the items tab. */
 /* Every reader still asks `read(tab)` and gets { sheet, headers, rows } shaped as the tab was; setCell/setCells/addRow/delRow see `t.moved`. */
 /* A moved kind is the store's alone: its old tab is locked and never read or written again. */
-/* the keeper's settled way (data/settings/settings.json choices): choices:records. because: keeper */
+/* the owner's settled way (data/settings/settings.json choices): choices:records. because: owner */
 function storeMoved_(name) {
   const K = ITEM_STORE_KINDS, out = [];
   (K.moved || []).forEach(k => { const s = K.kinds[k] && K.kinds[k].sheet; if (s && s.tab === name && !s.blob) out.push(k); });
@@ -266,7 +266,7 @@ function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
   if (!img.sheet || img.headers.indexOf('data') < 0) return { kept: keep, deleted: 0 };
-  /* because: should.private (old event rows trimmed after the keeper's keep days, settings.json safety.keepDays) */
+  /* because: should.private (old event rows trimmed after the owner's keep days, settings.json safety.keepDays) */
   const at = r => { const v = storeCell_((() => { try { return JSON.parse(S(r.data) || '{}'); } catch (err) { return {}; } })()[STORE_TRIM_AT[S(r.kind)]]); return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); };
   const gone = img.rows.filter(r => STORE_TRIM_KINDS.indexOf(S(r.kind)) !== -1 && S(r.what) !== STORE_MARK && at(r) && at(r) < cut)
     .map(r => r._row).sort((a, b) => b - a);
@@ -351,8 +351,8 @@ function recordEvent_(who, kind, what, item, data) {
     tabAppend_(ev.sheet, [ev.headers.map(h => (cells[h] === undefined ? '' : cells[h]))]);
   } catch (err) { /* the record is extra; what it records has happened */ }
 }
-/* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
-   write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+site.holds */
+/* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the owner, through the same write path a signed-in person uses, so each
+   write lands in events_log too. `fn` runs with the owner as the viewer; the viewer before it is put back. because: should.private+site.holds */
 function asOwner_(fn) {
   const was = NET_VIEWER_;
   try { const t = read(TAB.people), me = t.rows.find(r => isOwner_(r)); if (me) netViewerSet_(me); return fn(); }

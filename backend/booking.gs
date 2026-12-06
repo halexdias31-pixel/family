@@ -168,7 +168,7 @@ function availFromGapsPure_(items, lessons, nowIso) {
   return out.join(',');
 }
 /* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
-   day (no cap: owner, 2 Dec, because: keeper (a teacher can be given any money; no cap)). `codes` as availFromGapsPure_ gives. Pure. */
+   day (no cap: owner, 2 Dec, because: owner (a teacher can be given any money; no cap)). `codes` as availFromGapsPure_ gives. Pure. */
 function lessonLengthsPure_(codes) {
   const have = availSet(codes);
   let best = 0;
@@ -191,9 +191,9 @@ function lessonClashPure_(dates, minutes, others) {
   return '';
 }
 /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec; fact `site`: an agreement is a thing with those who agreed to it as its set, and the money
-   agreed in it is one of its parts; fact `keeper`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
+   agreed in it is one of its parts; fact `owner`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
    perLessonPence, tutorPayPence, seatPence, seatPayPence }, its set the payer and the tutor who agreed, never a child (agreementSet_). The old
-   form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+keeper */
+   form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+owner */
 const agreementMoney_ = () => KIND_PAGES.lessons.groups.agreement; /* read when asked: cards-gen.gs loads after this file */
 /* THE AGREEMENT'S SET: those who agreed (the payer, the tutor), no child among them. `isKid` tells a child by id. Pure. */
 const agreementSetPure_ = (ls, isKid) => [S(ls && ls.payerId), S(ls && ls.tutorId)].filter((x, i, a) => x && a.indexOf(x) === i && !(isKid && isKid(x)));
@@ -205,7 +205,7 @@ function lessonFlatPure_(ls) {
   agreementMoney_().forEach(k => { if (ls.agreement[k] !== undefined) o[k] = ls.agreement[k]; });
   return o;
 }
-/* the agreement's set, a child never in it, nor one not known to be an adult (moneyBarred_; its own payer is known by paying). because: keeper+persons */
+/* the agreement's set, a child never in it, nor one not known to be an adult (moneyBarred_; its own payer is known by paying). because: owner+persons */
 const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && (isChild_(p) || (id !== S(ls.payerId) && moneyBarred_(p))); });
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's

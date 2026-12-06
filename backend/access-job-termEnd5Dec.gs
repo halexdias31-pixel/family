@@ -2,7 +2,7 @@
    sessions run past the end of the school term its next session is in (js/shared-terms.js tdTermEnd_, the mainstream dates) is given that
    day as its `end`; its booked `dates` past it go too. Nothing else changes: the per-session price, its other fields and the one-off lessons
    stay as they are. A migrate_ job, backup first; a re-run is "nothing to do". Its report lists each lesson id with its old and new last
-   session and how many sessions it now has. Proven on a book() by tools/checks/term-end.js. because: keeper+word:time */
+   session and how many sessions it now has. Proven on a book() by tools/checks/term-end.js. because: owner+word:time */
 const termEndToday_ = () => tickIso_(Math.floor(Date.now() / 6e4)).slice(0, ISO_DAY_LEN);
 /* pure: the lesson as `ls`, today a yyyy-mm-dd; { end, dates } to write, or null when it already ends by the end of its term. */
 function termEndPure_(ls, today) {

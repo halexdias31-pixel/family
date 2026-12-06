@@ -25,7 +25,7 @@ function docketOneRulePure_(items) {
 }
 const docketOneRuleJob_ = () => Object.assign(ownerTodoJob_(got => { if (!Array.isArray(got.lists)) return null; let n = 0;
   got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketOneRulePure_(L.items); L.items = p.items; n += p.changed; });
-  return n ? got : null; }, true), { said: () => 'Docket lines made one rule per rotating list, the old slot field gone' }); /* a migrate_ job. because: persons (the keeper reads what the job did; sheet rows count from the header, 1) */
+  return n ? got : null; }, true), { said: () => 'Docket lines made one rule per rotating list, the old slot field gone' }); /* a migrate_ job. because: persons (the owner reads what the job did; sheet rows count from the header, 1) */
 function proofDocketOneRule_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }

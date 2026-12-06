@@ -23,12 +23,12 @@ const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). bec
 const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners) || !!i.tutorId);
 const tickEnd_ = i => { if (tickLesson_(i)) return null; const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : /^\d{4}-\d\d-\d\d$/.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')); return e != null && t != null && t > e; };
-/* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's is the id 'keeper', his three equal parts from
+/* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the owner's is the id 'owner', his three equal parts from
    00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.ownerDay, derived by tools/owner-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
    None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
 const TICK_CYCLE = ['00:00'];
 /* because: persons (each person's day has the parts they choose, read from their own record, said once there) */
-const tickCycleSet_ = cell => { const c = (cell && cell.cycle === 'keeper' ? SHARED_SETTINGS.ownerDay.bounds : cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); TICK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => TICK_CYCLE.push(x)); };
+const tickCycleSet_ = cell => { const c = (cell && (cell.cycle === 'owner' || cell.cycle === 'keeper' /* the old id, until owner-words-6dec has rewritten it */) ? SHARED_SETTINGS.ownerDay.bounds : cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); TICK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => TICK_CYCLE.push(x)); };
 const tickOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = TICK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (TICK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + TICK_CYCLE.length; };
 const tickTrackOf_ = (it, on) => { const hm = TICK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
@@ -334,7 +334,7 @@ function tickSay_(m) {
 }
 /* ONE TASK KIND, TYPED FIELDS (owner, 3 Dec): every task, private or shared (a lesson), has the same fields, each of one type, entered by
    picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
-   a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the keeper sees every
+   a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
 const tickTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */

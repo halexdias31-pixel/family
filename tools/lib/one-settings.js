@@ -1,6 +1,6 @@
 /* @family. — tools/lib/one-settings.js THE ONE SETTINGS FILE, READ ONE WAY (owner, 4 Dec): every number and choice, and every outside
    source's card, is an entry of data/settings/settings.json ({value, unit, limits, because, uses}); tools read its parts only here. `read`
-   is a path → text function (a checkout or a commit); a commit from before the one file still reads its own old files. because: keeper */
+   is a path → text function (a checkout or a commit); a commit from before the one file still reads its own old files. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
