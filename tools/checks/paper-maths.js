@@ -27,16 +27,23 @@ function fixture(plant) {
     '                                 3       4',
     '                    1',
     '6      Find',
-    '                    4'];
+    '                    4',
+    '                    3',
+    '7      Find',
+    '                    2'];
   const words = [], at = (t, col, row, o) => words.push(Object.assign({ t, x0: col * 6, x1: (col + t.length) * 6, y0: row * 14, y1: row * 14 + 12 }, o || {}));
-  rows.forEach((r, i) => { if ([4, 6, 8, 10, 14, 16].includes(i)) return; const re = /\S+/g; let m; while ((m = re.exec(r))) at(m[0], m.index, i); });
+  rows.forEach((r, i) => { if ([4, 6, 8, 10, 14, 16, 17, 19].includes(i)) return; const re = /\S+/g; let m; while ((m = re.exec(r))) at(m[0], m.index, i); });
   at('7', 37, 4, { y0: 60, y1: 70 }); at('8', 37, 6, { y0: 72, y1: 82 });
   const pc = rows[8].indexOf('2'); at('2', pc, 8, { y0: 122, y1: 131 });
   ['4', 'Work', 'out'].forEach((t, k) => at(t, [0, 7, 12][k], 10));
   words.push({ t: '3', x0: 120, x1: 125, y0: 140, y1: 148 }, { t: '27', x0: 132, x1: 144, y0: 140, y1: 152 }, { t: '+', x0: 150, x1: 156, y0: 140, y1: 152 }, { t: '1', x0: 162, x1: 168, y0: 140, y1: 152 });
   /* a square root over a fraction: its bar, the fraction's bar, the stroke */
   at('1', 20, 14, { y0: 196, y1: 208 }); at('4', 20, 16, { y0: 214, y1: 224 });
-  const segs = [{ x0: 114, y0: 238, x1: 117, y1: 194 }, { x0: 117, y0: 194, x1: 129, y1: 194 }, { x0: 119, y0: 212, x1: 127, y1: 212 }, { x0: 127, y0: 152, x1: 130, y1: 139 }, { x0: 130, y0: 139, x1: 145, y1: 139 }];
+  const segs0 = [{ x0: 119, y0: 250, x1: 127, y1: 250 }];
+  /* a fraction whose numerator is a root (the square root of 3, over 2) */
+  at('3', 20, 17, { y0: 238, y1: 248 }); at('2', 20, 19, { y0: 252, y1: 262 });
+  if (!(plant && plant.rootless)) segs0.push({ x0: 116, y0: 249, x1: 119, y1: 236 }, { x0: 119, y0: 236, x1: 127, y1: 236 });
+  const segs = segs0.concat([{ x0: 114, y0: 238, x1: 117, y1: 194 }, { x0: 117, y0: 194, x1: 129, y1: 194 }, { x0: 119, y0: 212, x1: 127, y1: 212 }, { x0: 127, y0: 152, x1: 130, y1: 139 }, { x0: 130, y0: 139, x1: 145, y1: 139 }]);
   if (!(plant && plant.nobar)) segs.push({ x0: 221, y0: 71, x1: 229, y1: 71 });
   /* a table's rule under its heading: words over and under it, but no fraction */
   segs.push({ x0: 190, y0: 165, x1: 260, y1: 165 });
@@ -46,7 +53,7 @@ function faults(plant) {
   const out = [], M = require(path.join(ROOT, 'tools/lib/paper-maths.js')), html = require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html;
   const f = fixture(plant), got = M.layout(f.text, f.geo), rows = got.split('\n');
   const want = [[1, '1      The vector \u27e6v:\u22124\u241f5\u27e7 moves P to Q.', 'the column vector'],
-    [5, '\u27e6f:7\u241f8\u27e7', 'the fraction 7 over 8'], [9, '(x + 1)\u27e6p:2\u27e7', 'the power of (x + 1)'], [10, '\u27e6r:3\u241f27\u27e7 + 1', 'the cube root of 27'], [15, '\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7', 'the square root of a quarter']];
+    [5, '\u27e6f:7\u241f8\u27e7', 'the fraction 7 over 8'], [9, '(x + 1)\u27e6p:2\u27e7', 'the power of (x + 1)'], [10, '\u27e6r:3\u241f27\u27e7 + 1', 'the cube root of 27'], [15, '\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7', 'the square root of a quarter'], [18, '\u27e6f:\u27e6s:3\u27e7\u241f2\u27e7', 'the square root of 3 over 2']];
   want.forEach(([r, w, what]) => { if ((rows[r] || '').indexOf(w) === -1) out.push(what + ' was not read: row ' + r + ' is ' + JSON.stringify(rows[r])); });
   if (/[\ue000-\uf8ff]/.test(got)) out.push('a private-use glyph is left in the text');
   if (/\u27e6f:/.test(rows.slice(11, 14).join('\n'))) out.push('a table\'s column was read as a fraction');
@@ -64,7 +71,7 @@ function faults(plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
-  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
+  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
     { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
 };
 if (require.main === module) {

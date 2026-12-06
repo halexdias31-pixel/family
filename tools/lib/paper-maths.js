@@ -99,6 +99,9 @@ function vectors(rows, bars) {
 const runs = s => { const out = [], re = /\S+(?: {1,2}\S+)*/g; let m; while ((m = re.exec(s))) out.push({ from: m.index, to: m.index + m[0].length, t: m[0] }); return out; };
 /* a run of maths: short, of figures, letters and signs; a marker already written in it counts as its content */
 const mathy = t0 => { const t = String(t0).replace(/\u27e6[a-z]:([^\u27e6\u27e7]*)\u27e7/g, (m, b) => b.split(SEP).join('')); return t.length <= 14 && /^[0-9A-Za-z.,+\u2212\-()\u00d7\u00f7 \u03b8\u03c0\u221a]+$/.test(t) && !/[A-Za-z]{4,}/.test(t) && t.indexOf(OPEN) === -1; };
+/* a run's centre as printed: a marker counts as its content's width (a root written over "3" is still one figure wide) */
+const printedW = t => { let u = String(t); for (let k = 0; k < 4; k++) u = u.replace(/\u27e6([a-z]):([^\u27e6\u27e7]*)\u27e7/g, (m, kd, b) => (kd === 's' || kd === 'r' ? ' ' : '') + b.split(SEP).join(' ')); return u.length; };
+const cen = x => x.from + printedW(x.t) / 2;
 const blank = (s, a, b) => s.slice(a, b).trim() === '';
 const put = (s, a, b, text) => { s = s.padEnd(b); return s.slice(0, a) + text + s.slice(b); };
 function fractions(rows, bars) {
@@ -108,7 +111,7 @@ function fractions(rows, bars) {
     const up = runs(rows[r - 1]).filter(x => mathy(x.t)), down = runs(rows[r + 1]).filter(x => mathy(x.t));
     const done = [];
     up.sort((a, b) => b.from - a.from).forEach(n => {
-      const nc = (n.from + n.to) / 2, d = down.find(d => !done.includes(d) && Math.abs((d.from + d.to) / 2 - nc) <= Math.max(2, Math.max(n.t.length, d.t.length) / 2));
+      const nc = cen(n), d = down.find(d => !done.includes(d) && Math.abs(cen(d) - nc) <= Math.max(2, Math.max(printedW(n.t), printedW(d.t)) / 2));
       if (!d) return;
       const a = Math.min(n.from, d.from), b = Math.max(n.to, d.to);
       /* the row between is blank there, and holds words elsewhere: the fraction belongs to it */
@@ -129,7 +132,7 @@ function fractions(rows, bars) {
   if (bars) for (let r = 0; r + 1 < rows.length; r++) {
     runs(rows[r]).filter(x => mathy(x.t)).sort((a, b) => b.from - a.from).forEach(n => {
       const k = rows[r + 1] !== undefined && !rows[r + 1].slice(Math.max(0, n.from - 2), n.to + 2).trim() && rows[r + 2] !== undefined ? r + 2 : r + 1;
-      const nc = (n.from + n.to) / 2, d = runs(rows[k]).find(d => mathy(d.t) && (Math.abs((d.from + d.to) / 2 - nc) <= Math.max(2, Math.max(n.t.length, d.t.length) / 2) || (d.t.indexOf(OPEN) !== -1 && Math.abs(d.from - n.from) <= 3)));
+      const nc = cen(n), d = runs(rows[k]).find(d => mathy(d.t) && (Math.abs(cen(d) - nc) <= Math.max(2, Math.max(printedW(n.t), printedW(d.t)) / 2) || (d.t.indexOf(OPEN) !== -1 && Math.abs(d.from - n.from) <= 3)));
       if (!d || !bars.some(x => flat(x.n) === flatM(n.t) && flat(x.d) === flatM(d.t))) return;
       const a = Math.min(n.from, d.from), b = Math.max(n.to, d.to);
       rows[r] = put(rows[r], n.from, n.to, ' '.repeat(n.to - n.from));
@@ -236,7 +239,7 @@ function drawn(words, segs) {
     const idx = words.filter(w => w.x1 <= h.x0 + 1.5 && w.x0 >= foot.x - 14 && w.y1 < foot.y - 1 && w.y1 > h.y - 6 && !inside.includes(w) && (w.y1 - w.y0) < 0.8 * (base.y1 - base.y0)).sort((a, b) => b.x1 - a.x1)[0];
     const [before, after] = ctx(idx || base, lastW, inside);
     const inFraction = bars.some(b => b.words.some(w => inside.includes(w) || w === idx) && !fr.includes(b));
-    roots.push({ inFraction, index: idx ? idx.t : '', under: items.map(x => x.t), before: idx && before === idx.t ? '' : before, after, line: lineOf(base).map(w => w.t) }); });
+    roots.push({ y: base.y1, inFraction, index: idx ? idx.t : '', under: items.map(x => x.t), before: idx && before === idx.t ? '' : before, after, line: lineOf(base).map(w => w.t) }); });
   return { roots, bars };
 }
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -250,7 +253,9 @@ function applyRoots(rows, d, late) {
     const score = s => r.line.filter(t => s.indexOf(t) !== -1).length;
     /* never a part's number: a match at a row's margin (four columns or less in) is a label, not the root */
     const ok = (re, s) => { const m = re.exec(s); return !!m && !(!r.before && /^\s{0,4}$/.test(s.slice(0, m.index + m[1].length))); };
-    const find = re => rows.reduce((best, s, i) => (ok(re, s) && (best < 0 || score(s) > score(rows[best])) ? i : best), -1);
+    /* the row holding most of its line's words; between equals, the one the page's positions put it on (d.rowAt) */
+    const want = d.rowAt ? d.rowAt(r.y) : null, better = (i, b) => (score(rows[i]) !== score(rows[b]) ? score(rows[i]) > score(rows[b]) : want != null && Math.abs(i - want) < Math.abs(b - want));
+    const find = re => rows.reduce((best, s, i) => (ok(re, s) && (best < 0 || better(i, best)) ? i : best), -1);
     const around = core => new RegExp((r.before ? '((?:^|\\s)' + reEsc(r.before) + '\\s+)' : '(^|\\s)') + core + (r.after ? '(?=\\s*' + reEsc(r.after) + ')' : '(?=\\s|$)'));
     const said = mark(r.index ? 'r' : 's', r.index ? [r.index, under.join(' ')] : [under.join(' ')]);
     /* its index on the same row ("3 64"), or on a row of its own just above (a small 4 over "b") */
@@ -332,6 +337,13 @@ function page(text, words, segs) {
   /* Symbol's letters first (a vector's "\uf02d 3" is "−3"), its bracket pieces kept for the vector rule */
   let rows = String(text).split('\n').map(r => r.replace(/[\uf020-\uf0e5\uf0ff]/g, ch => SYMBOL[ch.charCodeAt(0) - 0xf000] || ch));
   const d = words && words.length && segs ? drawn(words, segs) : null;
+  /* the layout row of a height on the page: fitted from the words that occur once on the page and once in its rows */
+  if (d) { const count = {}; rows.forEach(r => r.split(/\s+/).filter(Boolean).forEach(t => { count[t] = (count[t] || 0) + 1; }));
+    const wc = {}; words.forEach(w => { wc[w.t] = (wc[w.t] || 0) + 1; });
+    const pts = words.filter(w => w.t.length >= 3 && count[w.t] === 1 && wc[w.t] === 1).map(w => [w.y1, rows.findIndex(r => r.split(/\s+/).includes(w.t))]);
+    if (pts.length >= 3) { const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+      const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0);
+      if (sxx > 0) { const k = sxy / sxx; d.rowAt = y => my + k * (y - mx); } } }
   if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars);
   /* columns first (stacked rows read by column), then what is found by its words */
   /* a word over or under a drawn bar is a fraction's, never a power */
