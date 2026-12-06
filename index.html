@@ -235,7 +235,9 @@
     try { u = JSON.parse(localStorage.getItem('familyUser') || 'null'); l = JSON.parse(localStorage.getItem('familyLast') || 'null'); } catch (e) {}
     var h = u && l && l.p === (u.personId || '') && l.s ? l.s[location.hash] : '';
     if (h) { s.innerHTML = h; s.setAttribute('data-was', '1'); var m = document.querySelector('#topbar .logo'); if (m) m.hidden = true; return; }
-    /* NOTHING UNDER THE PATH UNTIL IT IS IN (owner, 6 Dec): with no kept screen, the body stays empty; the code draws the path at once (shell.js). */
+    /* NOTHING UNDER THE PATH UNTIL IT IS IN (owner, 6 Dec): with no kept screen, the path's root alone (the site's mark, as shell.js draws it
+       first on every path), nothing under it; the code draws the whole path at once. tools/lib/empty-shape.js is the one rule. */
+    var m2 = document.querySelector('#topbar .logo'); s.innerHTML = '<p class="chips">' + (m2 ? m2.outerHTML : '') + '</p>'; if (m2) m2.hidden = true;
   })();
 </script>
 
