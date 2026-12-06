@@ -9,25 +9,34 @@ const ROOT = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(R
 const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f)));
 const DIR = path.join(__dirname, 'checks');
 const RULES = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).sort();
-let failed = 0;
-for (const f of RULES) {
-  const name = f.slice(0, -3), t = Date.now(), bad = [];
-  let rule;
+/* ONE RULE, in its own process (`--rule <file>`): its faults and its planted breaks, said on stdout as JSON. */
+function one(f) {
+  const t = Date.now(), bad = []; let rule;
   try {
     rule = require(path.join(DIR, f));
     if (typeof rule.run !== 'function') throw new Error('exports no run');
     [].concat(rule.run(read, tracked, null) || []).forEach(x => bad.push(x));
     (rule.breaks || []).forEach(b => { let got; try { got = rule.run(read, tracked, b); } catch (e) { got = [e.message]; } if (!got || !got.length) bad.push('a planted break was not caught: ' + b.what); });
   } catch (e) { bad.push(e && e.message || String(e)); }
-  const s = ((Date.now() - t) / 1000).toFixed(1) + 's';
-  if (bad.length) { failed++; console.error('ci: ' + name + ' FAILED (' + s + ')' + (rule && rule.fail ? ': ' + rule.fail : '')); bad.forEach(b => console.error('  ' + b)); }
-  else console.log('ci: ' + name + ' (' + s + ')' + (rule && rule.pass ? ': ' + rule.pass : ''));
+  return { name: f.slice(0, -3), s: ((Date.now() - t) / 1000).toFixed(1) + 's', bad, fail: rule && rule.fail, pass: rule && rule.pass };
 }
-if (failed) { console.error('ci: ' + failed + ' of ' + RULES.length + ' rules failed'); process.exit(1); }
-console.log('ci: ' + RULES.length + ' rules held');
-/* then the path walk (tools/path-walk.js: the screen a pure function of address and data, the body never empty, a pill taken off the screen before it). */
-/* and its planted breaks (path-walk --breaks: each a code change the walk must catch), beside it. */
-const smoke = spawnSync(process.execPath, [path.join(__dirname, 'smoke.js')], { stdio: 'inherit' }).status;
-if (smoke) process.exit(smoke);
-const run = a => new Promise(done => require('child_process').spawn(process.execPath, [path.join(__dirname, 'path-walk.js')].concat(a), { stdio: 'inherit' }).on('close', done));
-Promise.all([run([]), run(['--breaks'])]).then(c => process.exit(c.find(Boolean) || 0));
+if (process.argv[2] === '--rule') { process.stdout.write('\n@@' + JSON.stringify(one(process.argv[3]))); process.exit(0); }
+/* ALL AT ONCE (CLAUDE.md: the one check under 3 minutes): every rule its own process, a few at a time, beside the smoke test and the path
+   walk with its planted breaks; nothing is skipped or weakened, each still runs whole. Said in the rules' order once all are in. */
+const { spawn } = require('child_process'), WIDE = Math.max(2, Math.min(8, require('os').cpus().length));
+const child = (args, quiet) => new Promise(done => { let out = '', err = ''; const c = spawn(process.execPath, args, { stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit' });
+  if (quiet) { c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; }); } c.on('close', code => done({ code, out, err })); });
+const walks = Promise.all([child([path.join(__dirname, 'smoke.js')]), child([path.join(__dirname, 'path-walk.js')]), child([path.join(__dirname, 'path-walk.js'), '--breaks'])]);
+const results = new Array(RULES.length); let next = 0;
+const worker = async () => { while (next < RULES.length) { const i = next++, r = await child([__filename, '--rule', RULES[i]], true);
+  const at = r.out.lastIndexOf('\n@@'); let o; try { o = JSON.parse(r.out.slice(at + 3)); } catch (e) { o = { name: RULES[i].slice(0, -3), s: '?', bad: ['the rule did not finish: ' + (r.err || r.out).slice(-400)] }; }
+  o.log = (at >= 0 ? r.out.slice(0, at) : r.out).trim(); results[i] = o; } };
+Promise.all(Array.from({ length: WIDE }, worker)).then(async () => {
+  let failed = 0;
+  results.forEach(o => { if (o.log) console.log(o.log);
+    if (o.bad.length) { failed++; console.error('ci: ' + o.name + ' FAILED (' + o.s + ')' + (o.fail ? ': ' + o.fail : '')); o.bad.forEach(b => console.error('  ' + b)); }
+    else console.log('ci: ' + o.name + ' (' + o.s + ')' + (o.pass ? ': ' + o.pass : '')); });
+  if (failed) console.error('ci: ' + failed + ' of ' + RULES.length + ' rules failed'); else console.log('ci: ' + RULES.length + ' rules held');
+  const w = await walks;
+  process.exit(failed ? 1 : (w.find(x => x.code) || { code: 0 }).code);
+});
