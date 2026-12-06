@@ -56,7 +56,7 @@ async function walk(path, signed) {
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => { w.fetch = (u, o) => fetch(new URL(u, w.location.href), o);
     /* THE FIRST PAINT IS NEVER EMPTY (item 42): when parsing ends, before any deferred code runs, the body already holds the last screen or card shapes. */
-    w.document.addEventListener('readystatechange', () => { if (w.document.readyState === 'interactive') { const f = w.document.getElementById('s-stuff'); first = !!(f && f.innerHTML.trim()); } }); } });
+    w.document.addEventListener('readystatechange', () => { if (w.document.readyState === 'interactive') { const f = w.document.getElementById('s-stuff'); first = !!f && (sh => sh.drawn && sh.path)(cardShapes(f)); } /* the one rule (tools/lib/empty-shape.js): its path, no empty shape */ }); } });
   const w = dom.window;
   w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   for (let i = 0; i < 40 && !(w.document.getElementById('s-stuff') || {}).innerHTML; i++) await wait(500);
@@ -81,7 +81,7 @@ async function walk(path, signed) {
   /* NO EMPTY CARD (hotfix 5 Dec: every tutor card drew empty): a card with no words, once the screen is in, is a fault. */
   const blank = [...w.document.querySelectorAll('#s-stuff article.card:not([aria-busy])')].filter(e => !e.textContent.trim() && !e.querySelector('img, svg, input, textarea')).length;
   const s = w.document.getElementById('s-stuff'), trouble = w.document.getElementById('boot-trouble');
-  const out = [].concat(missed, errors.map(e => 'page error' + at + ': ' + e), first === false ? ['the first paint has an empty body'] : [], bare ? [bare + ' pill(s) with no words' + at] : [], blank ? [blank + ' empty card(s)' + at] : [], !s || !s.innerHTML.trim() ? ['the screen drew nothing' + at] : [],
+  const out = [].concat(missed, errors.map(e => 'page error' + at + ': ' + e), first === false ? ['the first paint has no path, or an empty card shape'] : [], bare ? [bare + ' pill(s) with no words' + at] : [], blank ? [blank + ' empty card(s)' + at] : [], !s || !s.innerHTML.trim() ? ['the screen drew nothing' + at] : [],
     trouble ? ['the page says' + at + ': ' + trouble.textContent.trim().slice(0, 200)] : []);
   CLOSED++; w.close();
   return out;
