@@ -555,7 +555,21 @@ function docketBirthdays_(me) {
 function docketDated_() {
   const people = read(TAB.people).rows, named = id => { const p = findPerson('', S(id)); return p ? S(p.first_name).trim() || fmtName_(p) : ''; };
   return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: S(r.person_id), first: S(r.first_name).trim(), dbs: isoDate_(r.dbs_checked_on) })),
-    allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN));
+    allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN))
+    .concat(docketBookings_());
+}
+/* BOOKING A PLACE BEFORE A LESSON (owner, 6 Dec, round 2): a place whose own fields hold `book_days` (no column of its own) is booked that
+   many days before the next lesson there; the item is that day, worked out on each read, never stored. because: persons+word:time */
+function docketBookings_() {
+  const places = allPlaces_(), now = docketNow_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN);
+  return bookItemsPure_(allLessons_().map(x => { const pl = x.ls.placeId ? placeFindPure_(places, S(x.ls.placeId), '') : null;
+    return pl ? { id: S(x.ls.id), place: placeNameOf_(pl), days: pl.book_days, next: (lessonOccurPure_(x.ls, S(x.ls.end) || far).find(a => S(a).slice(0, ISO_MIN_LEN) >= now.slice(0, ISO_MIN_LEN).replace(' ', 'T')) || '').slice(0, ISO_DAY_LEN) } : null; }).filter(Boolean), today);
+}
+/* Pure. One item per lesson whose place says `book_days` (a whole number of days, 1 or more) and which has a next one: `days` before it. */
+function bookItemsPure_(lessons, today) {
+  return (lessons || []).filter(l => l && l.id && l.place && Math.floor(+l.days) >= 1 && /^\d{4}-\d\d-\d\d$/.test(S(l.next)) && l.next >= today).map(l => {
+    const d = new Date(Date.UTC(+l.next.slice(0, 4), +l.next.slice(5, 7) - 1, +l.next.slice(8, 10) - Math.floor(+l.days))).toISOString().slice(0, ISO_DAY_LEN);
+    return { id: 'book-' + l.id + '-' + l.next, title: text_('dk-book-place', { place: l.place, day: fmtDate(l.next) }), start: d }; });
 }
 /* Pure. A date `n` years on (29 February to 1 March in a common year, as a birthday). */
 const yearsOnPure_ = (iso, n) => { const y = +iso.slice(0, 4) + n, m = +iso.slice(5, 7), d = +iso.slice(8, 10); return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, ISO_DAY_LEN); };
