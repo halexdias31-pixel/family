@@ -14,11 +14,12 @@ const KID = { success: true, name: 'Test Student', handle: 'testkid', personId: 
 const PIN = '1357';
 async function scenes(plant) {
   const SB = require('../lib/site-browser.js'), out = {}, wait = ms => new Promise(r => setTimeout(r, ms));
-  const js = t => {
+  /* THE LOAD LIMIT IS THE CHECK'S, never the site's 20 s: ten minutes for every scene (a slow machine never trips it), 200 ms for the cold one. */
+  const js = (t, limit) => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = ' + (limit || 600000));
     if (plant && plant.race) t = t.replace(/const got = window\.BOOT_GET \? ([\s\S]*?\{ cache: 'no-store' \}\));/, (m, x) => 'const got = Promise.race([new Promise(r => setTimeout(() => r(null), LOAD_WAIT_MS)), window.BOOT_GET ? ' + x + ']);');
     if (plant && plant.who) t = t.replace("if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;", 'if (false) return;');
     return t; };
-  const state = pg => pg.evaluate(() => ({ user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
+  const state = pg => pg.evaluate(() => ({ limit: typeof LOAD_WAIT_MS === 'number' ? LOAD_WAIT_MS : 0, user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
     keys: document.querySelectorAll('#s-stuff [data-do="sign-digit"]').length, again: !!document.querySelector('[data-do="signout"]'), family: (DATA.familyFor || ''),
     text: ((document.getElementById('s-stuff') || {}).textContent || '').replace(/\s+/g, ' ').slice(0, 240) }));
   const signIn = async (pg, who, pin) => { await pg.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, who);
@@ -37,7 +38,7 @@ async function scenes(plant) {
       out.error = await state(pg); await pg.close(); },
     cold: async () => { let release; const gate = new Promise(r => { release = r; });
       /* only here is the limit short, and the payload is held until the page has said it failed: the order is set, no timer races */
-      const pg = await SB.open({ as: 'child', js: t => js(t).replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = 200'), ready: false, timeout: 60000, hold: q => (!q.action ? gate : null) });
+      const pg = await SB.open({ as: 'child', js: t => js(t, 200), ready: false, timeout: 60000, hold: q => (!q.action ? gate : null) });
       await pg.waitForFunction(() => typeof window.LOAD_FAILED === 'string' && !!window.LOAD_FAILED, null, { timeout: 60000 }).catch(() => {}); out.coldEarly = await state(pg);
       release(); await pg.waitForFunction(() => typeof LOADS === 'object' && LOADS.applied > 0 && /Docket/.test(document.getElementById('s-stuff').textContent), null, { timeout: 60000 }).catch(() => {});
       out.cold = await state(pg); await pg.close(); },
@@ -64,6 +65,7 @@ function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant }), encoding: 'utf8', timeout: 170000 });
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 400)]; }
   const out = [], has = k => k in g, bad = (k, why) => out.push(k + ': ' + why + ' ' + JSON.stringify(g[k]));
+  if (has('ok') && g.ok.limit !== 600000) bad('ok', 'the check did not set the load limit (the site\'s own was used)');
   if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/Docket/.test(g.ok.text))) bad('ok', 'four digits did not sign in and draw the home');
   if (has('wrong') && (g.wrong.user || !/does not match/.test(g.wrong.said + g.wrong.text) || !g.wrong.keys)) bad('wrong', 'a wrong PIN was not said with the digits back');
   if (has('offline') && (g.offline.user || !/no-connection/.test(g.offline.store))) bad('offline', 'no network was not said');
