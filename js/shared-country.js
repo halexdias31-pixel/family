@@ -148,6 +148,12 @@ function todayIso_(at) {
   const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at));
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
+/* 'YYYY-MM-DD HH:MM' of that instant (now when none) on a London wall (settings `tz`), never UTC: the day's parts 00:00, 08:00, 16:00 stay right in summer time. */
+function localMinIso_(at) {
+  const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at)), p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+  return p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute;
+}
 /* ---------- ONE PERSON ROW, ONE TUTOR CARD (owner, 17 Nov): the server's `tutorOut_` and the site's `cardPatchTutor_` both read a row by this. */
 /* Shared with the backend (js/shared.js). A row (sheet or form) holds `jobs` as JSON and `photos` piped, as many as given (owner, 2 Dec: no limits). */
 /* because: world:isced (ages in their order) */
