@@ -17,7 +17,6 @@ article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-co
 .card[data-state="done"] .item { text-decoration: line-through; color: var(--ink-mute); }
 .card[data-state="done"] .ring { background: var(--done-fill); border-color: var(--done-fill); color: var(--ink-2); display: grid; place-items: center; font-size: var(--fs-small); }
 .card[data-state="done"] .ring::before { content: "\2713"; }
-.card > .tag { grid-column: 1 / -1; justify-self: start; min-height: 0; min-width: 0; padding: 0 var(--space); line-height: 1.5; font-size: calc(var(--fs-small) / var(--ratio)); background: var(--act); color: var(--bg); border-radius: var(--pill); margin-bottom: calc(var(--space) * .75); }
 .day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-2); font-size: var(--fs-small); }
 .day > span:first-child:not(:only-child) { color: var(--ink-bright); font-weight: bold; font-size: calc(var(--fs-text) * var(--ratio)); }
 .day > span:only-child { color: var(--ink-mute); }
