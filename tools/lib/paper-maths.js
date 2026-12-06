@@ -248,7 +248,8 @@ function applyRaised(rows, d) {
 const leftovers = s => s.replace(/[\ue000-\uf8ff]/g, ch => PIECE[ch] || (ch.charCodeAt(0) >= 0xf020 && ch.charCodeAt(0) <= 0xf0ff && SYMBOL[ch.charCodeAt(0) - 0xf000]) || ch);
 /* one page's layout text, and when known its words and drawn lines, to the same text with its maths as markers */
 function page(text, words, segs) {
-  let rows = String(text).split('\n');
+  /* Symbol's letters first (a vector's "\uf02d 3" is "−3"), its bracket pieces kept for the vector rule */
+  let rows = String(text).split('\n').map(r => r.replace(/[\uf020-\uf0e5\uf0ff]/g, ch => SYMBOL[ch.charCodeAt(0) - 0xf000] || ch));
   const d = words && words.length && segs ? drawn(words, segs) : null;
   if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars);
   /* columns first (stacked rows read by column), then what is found by its words */
