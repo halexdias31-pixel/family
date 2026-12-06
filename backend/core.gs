@@ -873,11 +873,14 @@ function fmtTime(v) { return fmtTime_(typeof v === 'number' ? String(v) : v); }
    Ledger by hand, onSheetChange) for at most SETTINGS_KEPT_TTL seconds; not the payload's, which a sign-in's own log row moves. A value a JSON
    copy would change (a date) is never kept. Same rows, same answer: only where they are read from. */
 const SETTINGS_TABS_ = ['config', 'options', 'pricing'];
+/* ASKED ONCE A REQUEST (6 Dec: config, options and pricing each asked the property store, three round trips before any record); a write
+   of the settings (settingsTouched_) or clearCache forgets it. */
 function settingsGen_() {
-  try { return PropertiesService.getScriptProperties().getProperty('SETTINGS_GEN') || '0'; } catch (err) { return String(Date.now()); }
+  if (_cache['~gen'] != null) return _cache['~gen'];
+  try { return (_cache['~gen'] = PropertiesService.getScriptProperties().getProperty('SETTINGS_GEN') || '0'); } catch (err) { return String(Date.now()); }
 }
 function settingsTouched_() {
-  SETTINGS_TABS_.forEach(n => { delete _cache['~kept:' + n]; });
+  SETTINGS_TABS_.forEach(n => { delete _cache['~kept:' + n]; }); delete _cache['~gen'];
   try { PropertiesService.getScriptProperties().setProperty('SETTINGS_GEN', String(Date.now())); } catch (err) { /* the TTL ends it */ }
 }
 let SETTINGS_KEPT_ON_ = false;
