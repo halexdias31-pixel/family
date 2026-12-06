@@ -78,7 +78,7 @@ async function shape(c, old) {
       if (b.every(([f, t]) => f && t && f.n >= MIN_ && t.n >= MIN_)) kept[ay] = b.map(([f, t]) => [f.v, t.v]);
     });
     if (!Object.keys(kept).length) console.warn('::warning::term-dates: no academic year for ' + cc + ' had ' + MIN_ + ' councils agreeing (' + per.length + ' of ' + pages.length + ' pages read); the kept dates stand');
-    const was = out.countries[cc] || { years: {} };
+    const was = (old.countries || {})[cc] || { years: {} }; /* the kept years, not the emptied `out` (6 Dec: years dropped run to run) */
     out.countries[cc] = Object.keys(kept).length ? { years: { ...was.years, ...kept } } : was;
     console.log('term-dates: ' + cc + ' ' + per.length + '/' + pages.length + ' council pages read; years ' + Object.keys(kept).join(', '));
   }
