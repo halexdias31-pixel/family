@@ -586,13 +586,13 @@ function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
 function authNewSession_(t, r) {
   const token = Utilities.getUuid() + Utilities.getUuid();
   const props = authProps_();
-  try {
+  timed_('sweep', () => { try {
     const all = props.getProperties(), now = Date.now();
     Object.keys(all).forEach(k => {
       if (k.indexOf('AUTH_S_') !== 0) return;
       try { if (N(JSON.parse(all[k]).until) < now) props.deleteProperty(k); } catch (err) { props.deleteProperty(k); }
     });
-  } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   props.setProperty(authSessionKey_(token),
     JSON.stringify({ id: S(r.person_id), until: Date.now() + AUTH.SESSION_DAYS * 864e5 }));
   authClearThrottle_(t, r);

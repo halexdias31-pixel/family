@@ -37,7 +37,7 @@ function signInRow_(t0, r, body, by, was) {
   }
   /* HASHED, AND OLD ROWS MOVED ACROSS AS THEY ARRIVE — see `authCheckPin_`. The emailed PIN is
      the second thing asked, and using it makes it the PIN. */
-  const pinOk = wait <= 0 && authCheckPin_(t0, r, body.pin);
+  const pinOk = wait <= 0 && timed_('pin', () => authCheckPin_(t0, r, body.pin));
   if (wait <= 0 && !pinOk) took = authResetUse_(t0, r, body.pin, false);
   if (wait <= 0 && !pinOk && !took) {
     authWrong_(t0, r);
@@ -72,8 +72,8 @@ function signInRow_(t0, r, body, by, was) {
     extra.message = [extra.message, 'Your handle is @' + S(r.handle) + ' now. @' + wasSaid
       + ' still signs you in, but use @' + S(r.handle) + ' from now on.'].filter(Boolean).join(' ');
   }
-  recordEvent_(S(r.person_id), 'sign-in', by || 'email', 'people:' + S(r.person_id), {});
-  try { return loginReplyFor_(r, authNewSession_(t0, r), Object.keys(extra).length ? extra : null); }
+  timed_('event', () => recordEvent_(S(r.person_id), 'sign-in', by || 'email', 'people:' + S(r.person_id), {}));
+  try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginReplyFor_(r, tok, Object.keys(extra).length ? extra : null)); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
       error: text_('msg-your-details-are-right-but-signing', { v1: String(err && err.message || err) })});
