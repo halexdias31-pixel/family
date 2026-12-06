@@ -28,6 +28,10 @@ const MIGRATIONS = [
   { id: 'owner-bins-6dec', proof: () => proofOwnerBins_(), backups: ['backup_owner_bins_6dec'], retry: true,
     what: 'the owner\'s todo: "Clear bins" added every 8 hours, 5 min, at home (like "10-minute tidy"), only if missing; titles matched on their first line (backup first)',
     change: () => ownerBinsJob_() },
+  /* THE OWNER'S BUTTER (owner, 6 Dec): "Feed Butter" (his cat) every 8 hours, 5 min, home, added only if missing; only his todo cell (backup first). */
+  { id: 'owner-butter-6dec', proof: () => proofOwnerButter_(), backups: ['backup_owner_butter_6dec'], retry: true,
+    what: 'the owner\'s todo: "Feed Butter" added every 8 hours, 5 min, at home, only if missing; titles matched on their first line (backup first)',
+    change: () => ownerButterJob_() },
   /* THE OWNER'S TAX PAPERS (owner, 6 Dec): Info dump tool idea gains tax; HSBC statements and PayPal activity one-offs; only his todo cell (backup first). */
   { id: 'owner-taxdocs-6dec', proof: () => proofOwnerTaxDocs_(), backups: ['backup_owner_taxdocs_6dec'], retry: true,
     what: 'the owner\'s todo: the Info dump tool idea retitled to add "tax (income, costs, statements)"; "Tax: get HSBC statements" and "Tax: download PayPal activity" added as one-offs; titles matched on their first line (backup first)',
