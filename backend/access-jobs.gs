@@ -205,11 +205,11 @@ const MIGRATIONS = [
   /* Ran and cut so their kinds move to things (4 Dec): options-focus-3dec, drop-foods-terms-1dec, options-derived-30nov. */
   /* HIS DAY PARTS FROM THE KEEPER SETTING (owner, 3 Dec: three equal parts from 05:00; docket-cycle-1dec's 06:00, 12:00, 18:00 replaced). */
   { id: 'keeper-day-3dec',
-    proof: () => proofKeeperDay_(),
+    proof: () => proofOwnerDay_(),
     retry: true,
     what: "the owner's day parts read from the keeper setting (three equal parts from 00:00), his cell's cycle a pointer to it (backup tab first)",
     backups: ['backup_keeper_day_3dec'],
-    change: keeperDayJob_ },
+    change: ownerDayJob_ },
   /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
   { id: 'docket-one-rule-30nov',
     proof: () => proofDocketOneRule_(),

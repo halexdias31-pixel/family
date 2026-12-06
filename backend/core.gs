@@ -352,7 +352,7 @@ function recordEvent_(who, kind, what, item, data) {
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
    write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+site.holds */
-function asKeeper_(fn) {
+function asOwner_(fn) {
   const was = NET_VIEWER_;
   try { const t = read(TAB.people), me = t.rows.find(r => isOwner_(r)); if (me) netViewerSet_(me); return fn(); }
   finally { NET_VIEWER_ = was; }

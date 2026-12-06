@@ -40,8 +40,8 @@ function faults(plant) {
   if (norm(items) !== norm(want)) out.push('the tasks after the job: ' + JSON.stringify(items));
   /* every 8 hours as the Docket reads it: one part of the keeper's day (three parts), the same unit as the rule table's `8h`. */
   const rr = ((require('../../data/settings/kinds.json').kinds || {}).docket || {}).list || {};
-  const parts = JSON.stringify([$('return SHARED_SETTINGS.keeperDay.bounds.join(" ");'), ((rr.repeatRule || {}).words || {})['8h']]);
-  if (parts !== '["00:00 08:00 16:00","part"]') out.push('a part of the day is not 8 hours (keeperDay parts and repeatRule 8h): ' + parts);
+  const parts = JSON.stringify([$('return SHARED_SETTINGS.ownerDay.bounds.join(" ");'), ((rr.repeatRule || {}).words || {})['8h']]);
+  if (parts !== '["00:00 08:00 16:00","part"]') out.push('a part of the day is not 8 hours (ownerDay parts and repeatRule 8h): ' + parts);
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
   if (!bk.tabs.backup_owner_car_5dec || bk.tabs.backup_owner_car_5dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');

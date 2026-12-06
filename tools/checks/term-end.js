@@ -23,7 +23,7 @@ function faults(plant) {
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
-  $('SHARED_SETTINGS.keeperDay = { bounds: [0, 480, 960] };');
+  $('SHARED_SETTINGS.ownerDay = { bounds: [0, 480, 960] };');
   if (plant && plant.pure) $('termEndPure_ = ' + plant.pure + ';');
   const te = $('return tdTermEnd_("2026-12-05") + " " + tdTermEnd_("2026-12-18") + " " + tdTermEnd_("2026-12-19");');
   if (!plant && te !== '2026-12-18 2026-12-18 2027-03-25') out.push('tdTermEnd_ (2026-12-05, 12-18, 12-19): ' + te);

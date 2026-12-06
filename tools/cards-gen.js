@@ -166,8 +166,8 @@ function sharedInto(file) {
   { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end, j.roles); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
-  /* AND THE KEEPER'S DAY PARTS (owner, 3 Dec; because: keeper): derived from settings.json keeperDay { first, parts } by tools/keeper-day.js, never typed. */
-  j.keeperDay = require('./keeper-day.js').derive(j.keeperDay);
+  /* AND THE KEEPER'S DAY PARTS (owner, 3 Dec; because: keeper): derived from settings.json ownerDay { first, parts } by tools/owner-day.js, never typed. */
+  j.ownerDay = require('./owner-day.js').derive(j.ownerDay);
   /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each laws.json entry with an `age` of majority, by country, never typed twice. */
   { const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/laws.json'), 'utf8')).laws, m = L.majority;
     if (!m || !Number.isInteger(m.age)) throw new Error('laws.json: no majority age'); j.majority = { age: { [m.country]: m.age }, source: m.law }; }

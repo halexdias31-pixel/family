@@ -410,8 +410,8 @@ const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.is
   const and = a => new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(a), tu = x.tutorId ? String(x.tutorId) : '';
   const kids = [].concat(x.learners || []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
   /* FROM THE VIEWER'S SIDE (owner, 4 Dec): the tutor sees the learners; the keeper, on another tutor's lesson, both; a learner or parent, the tutor. because: persons */
-  const keeperOf = tu && tu !== me && roleFor_() === 'admin' && kids.length && nm[tu], who = tu === me || !tu ? kids : nm[tu] ? [nm[tu]] : kids;
-  const subj = tickSentence_(String(x.subject || '').trim()), head = keeperOf ? sayRaw_({ w: 'dk-lesson-of', vars: { subject: subj || sayRaw_({ w: 'booking' }), who: and(kids), tutor: nm[tu] } })
+  const ownerOf = tu && tu !== me && roleFor_() === 'admin' && kids.length && nm[tu], who = tu === me || !tu ? kids : nm[tu] ? [nm[tu]] : kids;
+  const subj = tickSentence_(String(x.subject || '').trim()), head = ownerOf ? sayRaw_({ w: 'dk-lesson-of', vars: { subject: subj || sayRaw_({ w: 'booking' }), who: and(kids), tutor: nm[tu] } })
     : subj && who.length ? sayRaw_({ w: 'dk-lesson-with', vars: { subject: subj, who: and(who) } }) : subj || and(who) || sayRaw_({ w: 'booking' });
   /* UNDER ITS DATE HEADING, its start in the slot and its length here (owner, 4 Dec; item 20). because: should.once */
   const m = tickDueOf_(x, now), len = Math.round(Number(x.minutes) || 0);
