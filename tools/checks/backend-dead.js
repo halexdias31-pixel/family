@@ -1,5 +1,5 @@
 /* @family. — tools/checks/backend-dead.js NO DEAD BACKEND NAME (thin backend, 6 Dec): every private top-level name a backend/*.gs file
-   declares (ending `_`, comments aside) is said again somewhere: another backend file (the build's generated ones included), the site's js/,
+   declares (ending `_`, or an UPPER_CASE const; comments aside) is said again somewhere: another backend file (the build's generated ones included), the site's js/,
    tools/ (comments aside; js/kinds.js, kinds.json's copy, is not code) or kinds.json as a whole string (a handler's name; prose there
    is not a use). A name said only where it is declared is dead code and goes. A one-off job's own file (access-job-*.gs) is
    exempt: it leaves by itself once proven (tools/jobs-proven.js). */
@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
 const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
-const DECL = /^(?:async\s+)?function\s+([\w$]+_)\s*\(|^(?:const|let|var)\s+([\w$]+_)\s*=/gm;
+const DECL = /^(?:async\s+)?function\s+([\w$]+_)\s*\(|^(?:const|let|var)\s+([\w$]+_|[A-Z][A-Z0-9_]*)\s*=/gm;
 const walk = d => { try { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]); } catch (e) { return []; } };
 /* HANDLERS WITH NO DOOR, KEPT FOR A DECISION (6 Dec): kinds.json names the action (lessons' Paid button; the intro video upload) but posts.actions
    has no entry, so postActions_ never reaches them. Either the door is added or the handler goes; until then they are not called dead. */
@@ -31,5 +31,6 @@ function run(text, tracked, plant) {
   });
   return bad;
 }
-module.exports = { run, breaks: [{ what: 'an unused function', files: { 'backend/x.gs': 'function used_() { return 1; }\nfunction unusedOne_() { return used_(); }\n' } }],
+module.exports = { run, breaks: [{ what: 'an unused function', files: { 'backend/x.gs': 'function used_() { return 1; }\nfunction unusedOne_() { return used_(); }\n' } },
+  { what: 'an unused constant', files: { 'backend/y.gs': 'const USED_MAX = 3;\nconst UNUSED_MAX = USED_MAX;\n' } }],
   fail: 'delete the backend names nothing uses', pass: 'every private backend name is used' };
