@@ -1,9 +1,9 @@
 /* @family. — tools/checks/derived.js EVERY LOOK DERIVED (owner, 6 Dec: "a minimal look where everything is derived, with no arbitrary values"):
    a literal length (px, rem, em) or colour (#hex, rgb(), hsl()) in css/*.css stands only as a ROOT token in css/010-tokens.css (the one unit,
-   the word size, a fingertip, a hair, the column, the page, the fill's hue, the brightest ink, a lesson's hue, the scale's ratio); every other
+   the word size, a fingertip, a hair, the column, the page, the fill's hue, the brightest ink, the scale's ratio); every other
    size, space, radius, type step and colour is calc() or color-mix() of those. A rule of tools/ci.js. */
 'use strict';
-const ROOTS = ['--space', '--fs-text', '--target', '--hair', '--measure', '--dark', '--light', '--hue-1', '--fill-dark', '--fill-light', '--lesson-hue', '--ratio'];
+const ROOTS = ['--space', '--fs-text', '--target', '--hair', '--measure', '--dark', '--light', '--hue-1', '--fill-dark', '--fill-light', '--ratio'];
 const LIT = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|(?:^|[^\w.-])\d*\.?\d+(?:px|rem|em)\b/;
 function run(text, tracked, plant) {
   const files = plant ? plant.files : null, bad = [];

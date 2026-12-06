@@ -700,6 +700,84 @@
      },
      "sort_order": 20.6,
      "active": true
+    },
+    {
+     "field": "dkTitle",
+     "because": "site.form",
+     "label": "title",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.title"
+     },
+     "sort_order": 20.41,
+     "note": "THE ONE CARD IS PILLS (owner, 6 Dec): a Docket item's name, its day and time, length, how far off, repeat, place, people and subject are each a facet, drawn as the card's pills where the path left them open (js/shell.js cardTags_, js/learn.js tickFacet_)",
+     "active": true
+    },
+    {
+     "field": "dkWhen",
+     "because": "site.form",
+     "label": "when",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.when"
+     },
+     "sort_order": 20.42,
+     "active": true
+    },
+    {
+     "field": "dkLength",
+     "because": "site.form",
+     "label": "length",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.length"
+     },
+     "sort_order": 20.43,
+     "active": true
+    },
+    {
+     "field": "dkIn",
+     "because": "site.form",
+     "label": "dk-in-say",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.in"
+     },
+     "sort_order": 20.44,
+     "active": true
+    },
+    {
+     "field": "dkPlace",
+     "because": "site.form",
+     "label": "place",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.place"
+     },
+     "sort_order": 20.51,
+     "active": true
+    },
+    {
+     "field": "dkWho",
+     "because": "site.form",
+     "label": "who-with",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.who"
+     },
+     "sort_order": 20.52,
+     "active": true
+    },
+    {
+     "field": "dkSubject",
+     "because": "site.form",
+     "label": "subject",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.subject"
+     },
+     "sort_order": 20.53,
+     "active": true
     }
    ],
    "shape": "Card",

@@ -2,13 +2,12 @@
    headings and the Undo bar, drawn as the mock-ups draw them. Its colours and sizes are the tokens in css/010-tokens.css; tools/css-rules.js
    APPROVED_ lets this file alone hold the mock-ups' second colours, sizes and weights. because: should (the owner's approval) */
 /* THE ONE CARD (item 20; the owner approved the Docket and Learn redesign, 5 Dec, and the rules rising once for it: tools/css-rules.js RAISED_):
-   one card on every screen, never one per screen: a left slot (a time, a question's number), the body, and a right circle, a fingertip
+   one card on every screen, never one per screen: one row of pills (its time, its open facets), the body, and a right circle, a fingertip
    across, filled as far as the thing is done: none, half (a real half) or full (the chosen fill). A done card greys; a lesson is the site's
    its own green edge and title (the mock-up). The old per-screen looks went with it: the Docket's tappable card ([data-do="tick"]
    as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
 article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-color: var(--card-line); border-radius: calc(var(--space) * 2); background: var(--card-fill); color: var(--ink-mute); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
-.card:has(> .slot) { display: grid; grid-template-columns: calc(var(--space) * 7) minmax(0, 1fr) var(--ring); gap: 0 calc(var(--space) * 1.25); align-items: start; }
-.card > .slot { color: var(--ink-2); font-size: var(--fs-small); padding-top: calc(var(--hair) * 2); }
+.card:has(> .ring) { display: grid; grid-template-columns: minmax(0, 1fr) var(--ring); gap: 0 calc(var(--space) * 1.25); align-items: start; } /* the body and its circle: no left slot (owner, 6 Dec) */
 .card > div > .item { color: var(--ink-bright); font-weight: 600; margin: 0; }
 .card > div > .words, .card > div > p:not(.item) { color: var(--ink-mute); font-size: var(--fs-small); line-height: normal; margin: 0; }
 .ring { padding: 0; width: var(--ring); height: var(--ring); min-width: var(--ring); min-height: var(--ring); border-radius: 50%; border-width: calc(var(--hair) * 2); position: relative; }
@@ -18,9 +17,6 @@ article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-co
 .card[data-state="done"] .item { text-decoration: line-through; color: var(--ink-mute); }
 .card[data-state="done"] .ring { background: var(--done-fill); border-color: var(--done-fill); color: var(--ink-2); display: grid; place-items: center; font-size: var(--fs-small); }
 .card[data-state="done"] .ring::before { content: "\2713"; }
-.card[data-lesson] { border-left: calc(var(--space) / 2) solid var(--lesson); }
-.card[data-lesson]:not([data-state="done"]) .item { color: var(--lesson); }
-.card[data-lesson] a[href] { background: var(--lesson); color: var(--bg); border-color: var(--lesson); font-weight: 600; font-size: var(--fs-small); margin-top: var(--space); }
 .card > .tag { grid-column: 1 / -1; justify-self: start; min-height: 0; min-width: 0; padding: 0 var(--space); line-height: 1.5; font-size: calc(var(--fs-small) / var(--ratio)); background: var(--act); color: var(--bg); border-radius: var(--pill); margin-bottom: calc(var(--space) * .75); }
 .day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-2); font-size: var(--fs-small); }
 .day > span:first-child:not(:only-child) { color: var(--ink-bright); font-weight: bold; font-size: calc(var(--fs-text) * var(--ratio)); }
@@ -38,13 +34,15 @@ button:active, a[href]:active { transform: scale(.96); }
 #s-stuff > p.chips:first-child > :last-child:not(.pill.wait) { box-shadow: 0 0 0 calc(var(--hair) * 2) var(--bg), 0 0 0 calc(var(--hair) * 4) var(--ink-2); }
 /* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold
    white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. because: should (the owner's approval) */
-.card > div > .item > .pill { min-height: 0; min-width: 0; padding: 0 var(--space); line-height: 1.6; font-size: var(--fs-small); color: var(--ink-2); border-color: var(--card-line); }
+.card > div > .item > .pill, .card > div > .item > button { min-height: 0; min-width: 0; padding: 0 var(--space); line-height: 1.6; font-size: var(--fs-small); color: var(--ink-2); border-color: var(--card-line); }
 .card > div > .item:has(> .pill) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin-top: calc(var(--space) * .5); }
 .card > div > .item:has(> .pill) + .words > p { color: var(--ink-mute); font-size: var(--fs-small); font-weight: normal; } /* its topic, the grey line under its words */
 /* THE DEMO'S LAST THREE (owner, 6 Dec, "do what you must"): each one rule, its values derived. */
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
-.card > .slot > .pill { width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--card-line); color: var(--ink-bright); font-weight: bold; }
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */
 .card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--near)); justify-content: center; }
 /* the path's pills a step smaller than the words under them (still a fingertip tall) */
 #s-stuff > p.chips:first-child > * { font-size: var(--fs-small); }
+.words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin: var(--space) 0 calc(var(--space) / 2); } /* the one body's heading (view.js textBody_) */
+.words > .head:first-child { margin-top: 0; }
+.words > p + p { margin-top: calc(var(--space) / 2); } /* its paragraphs apart, from the one space */

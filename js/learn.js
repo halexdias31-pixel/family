@@ -359,75 +359,57 @@ const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf(
 const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
 function tickChapterOf_(file, c) {
   const F = TICK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
-  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.work || F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => tickWords_((i + 1) + ' ' + v)).join(' ') };
+  /* ITS STRUCTURE KEPT (owner, 6 Dec): a chapter of lines read by the one body (view.js textBlocks_): a verse numbered where the text is
+     numbered (a Bible's `testament`), else its headings and paragraphs as the source has them. because: persons */
+  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.work || F.book || '') + ' ' + c, blocks: textBlocks_(L[c - 1].map(tickWords_), !!F.testament) };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
+  return { say: s ? String(s.say || s.title || c) : String(c), blocks: w ? String(w).split(/\n+/).filter(Boolean).map(t => ({ p: tickWords_(t) })) : [] }; /* its own paragraphs (owner, 4 Dec). */
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
    text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
-function tickReadText_(x) {
-  if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
+function tickReadBlocks_(x) {
+  if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return [];
   const cell = tickCellOf_(); tickCycleSet_(cell);
   const R = tickReadings_(x, localMinIso_(), cell), out = [];
   R.forEach(r => {
     if (!r.known) return; /* NOTHING IS NO WORDS (form). because: site.form */
-    if (r.done) return out.push(sayRaw_({ w: 'dk-plan-read', vars: { what: r.name } }));
+    if (r.done) return out.push({ p: sayRaw_({ w: 'dk-plan-read', vars: { what: r.name } }) });
     r.at.forEach(([f, c]) => { const file = tickFileOf_(f); /* because: persons (a person reads best in their own language) */
       if (!(file in TICK_TEXT)) { TICK_TEXT[file] = undefined; learnGet_(file).then(d => { TICK_TEXT[file] = d || null; paint(); }); }
       if (TICK_TEXT[file] === undefined) return;
-      const ch = tickChapterOf_(file, c); out.push(ch.say + '\n' + (ch.text || sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }))); }); });
-  return out.join('\n');
+      const ch = tickChapterOf_(file, c); out.push({ h: ch.say }, ...(ch.blocks.length ? ch.blocks : [{ p: sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }) }])); }); });
+  return out;
 }
-
-/* ONE PERSON'S OWN LIST (kinds.json `list.order`: the Docket) IS ONE ROW OF PILLS (owner, 3 Dec; form): never asked about by a facet; in the
-   plan's order (js/shared-time.js tickSort_), every task one pill of one mould showing its full text (a reading task its passage for now), all in one
-   row, no headings, no marks, no words that change with the clock. One behaviour for every pill: a tap says it is done (kept with its time,
-   learnKeep_) and fills it where it stands; a tap on a filled pill takes it back (`back`). Nothing moves untapped. Said in an earlier block of
-   his day (tickOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
-   answer. because: site.form+persons+should.still */
+const tickReadText_ = x => tickReadBlocks_(x).map(b => b.h || b.p).join('\n');
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: TICK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
-    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
+    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
+    /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
+       place, people, subject; each read from the item, never stored. because: should.once+word:time */
+    ...tickFacetMore_(x) }; }
+function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now.replace(' ', 'T')), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
+  const day = m == null ? '' : Math.floor(m / TICK_DAY_MIN) === d0 ? '' : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+  const end = /^(\d\d):(\d\d)$/.exec(at) && len ? (e => String(Math.floor(e / 60) % 24).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'))(+at.slice(0, 2) * 60 + +at.slice(3) + len) : '';
+  const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
+  const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
+  const read = tickReadBlocks_(x).length, title = read || !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
+  return { title: x.rotate ? tickTitle_(x, now, [x]) : title, when: [day, at ? at + (end ? '\u2013' + end : '') : ''].filter(Boolean).join(' \u00b7 '), length: tickDur_(len),
+    in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : String(x.venue || x.place || ''),
+    who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-/* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
-/* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const tickPills_ = (x, t, items, now, tag, on) => { const lesson = !!tickLessonSay_(x, now), bare = Object.assign({}, x, { date: '', time: '' }); /* its day is its heading and its time the slot: said once. because: should.once */
-  const name = tickReadText_(x) || tickLessonSay_(x, now) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(bare, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
-  /* THE ONE CARD (view.js itemCard_): its time in the slot, its title and every line of its text, whole (a long prayer or reading too: nothing
-     folds), a lesson's Join its last line; the circle is the tap that says I did it. A done task's fill alone, never "1 of 1". because: site.form+persons */
-  const lines = String(name).split('\n'), head = lines.shift() + (LEARN.tried[t] && tickReadText_(x) ? ' · ' + sayRaw_(doneSay_(x, true)) : ''), rest = lines.join('\n').trim();
-  /* A REPEAT WITH NO TIME OF ITS OWN says how often in the slot (mock-up, 5 Dec: "Every 8 h"). because: word:time */
-  return [itemCard_({ slot: [(on || {}).dayAt, tickAt_(x, now)].filter(Boolean).join(' ') || (tickRep_(x) ? tickEverySay_(every_(x)) : ''), title: esc(head), html: [tickSub_(x, now, rest, lesson), tickJoinPill_(x)], done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, lesson, tag, data: (on || {}).data })]; };
-/* A CARD'S SMALL GREY SUBLINE (mock-up, 5 Dec: "09:00–11:00 · 2 h · Home"): a lesson's start to end, then its lines joined by " · "; a task's
-   own lines whole (a prayer in full: nothing folds). because: should.once+persons */
-const tickSub_ = (x, now, rest, lesson) => { const at = tickAt_(x, now), m = /^(\d\d):(\d\d)$/.exec(at), len = Math.round(Number(x.minutes) || 0);
-  const end = m && len ? (e => String(Math.floor(e / 60) % 24).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'))(+m[1] * 60 + +m[2] + len) : '';
-  const t = lesson ? [end ? at + '\u2013' + end : ''].concat(rest.split('\n')).filter(Boolean).join(' \u00b7 ') : rest;
-  return t ? pill_('reading', { text: t }) : ''; };
+const tickPills_ = (x, t, items, now, tag, on) => {
+  /* THE ONE CARD, PILLS ONLY (owner, 6 Dec): every detail of the item a pill in its one row (shell.js cardTags_ over kinds.json's Docket facets:
+     its name, day and time, length, how far off, repeat, place, people, subject, kind), each once and only where the path left it open; no slot,
+     no subline, no bubble, no colour per kind; then its body in full (a prayer's headings and paragraphs), a lesson's Join; the circle says I did it. because: site.form+persons */
+  const read = tickReadBlocks_(x);
+  return [itemCard_({ tags: cardTags_(x, null, null, items), html: [read.length ? textBody_(read) : '', tickJoinPill_(x)], done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data })]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
-/* A LESSON IS NAMED BY ITS SUBJECT AND ITS OTHER PEOPLE, then its next day and time (owner, 4 Dec: "Maths with Ernie", "Wed 9 Dec, 10:00");
-   names from the payload's family and tutors, never stored on the lesson. because: should.once+persons */
-const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.isArray(x.learners))) return '';
-  const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
-  const and = a => new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(a), tu = x.tutorId ? String(x.tutorId) : '';
-  const kids = [].concat(x.learners || []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
-  /* FROM THE VIEWER'S SIDE (owner, 4 Dec): the tutor sees the learners; the owner, on another tutor's lesson, both; a learner or parent, the tutor. because: persons */
-  const ownerOf = tu && tu !== me && roleFor_() === 'admin' && kids.length && nm[tu], who = tu === me || !tu ? kids : nm[tu] ? [nm[tu]] : kids;
-  const subj = tickSentence_(String(x.subject || '').trim()), head = ownerOf ? sayRaw_({ w: 'dk-lesson-of', vars: { subject: subj || sayRaw_({ w: 'booking' }), who: and(kids), tutor: nm[tu] } })
-    : subj && who.length ? sayRaw_({ w: 'dk-lesson-with', vars: { subject: subj, who: and(who) } }) : subj || and(who) || sayRaw_({ w: 'booking' });
-  /* UNDER ITS DATE HEADING, its start in the slot and its length here (owner, 4 Dec; item 20). because: should.once */
-  const m = tickDueOf_(x, now), len = Math.round(Number(x.minutes) || 0);
-  const dur = tickDur_(len);
-  const when = m == null ? '' : dur; /* its start is the card's slot (tickAt_): here its length alone. because: should.once */
-  return [head, when, tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue || ''].filter(Boolean).join('\n'); };
 /* A LENGTH OF TIME SAID ("1 h 20 min"), for a lesson's length and the time until the next thing. because: should.once */
 const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); return ((len >= TICK_DAY_MIN ? Math.floor(len / TICK_DAY_MIN) + ' d ' : '') + (len % TICK_DAY_MIN >= 60 ? Math.floor(len % TICK_DAY_MIN / 60) + ' h ' : '') + (len % 60 ? (len % 60) + ' min' : '')).trim(); };
-/* ONE DONE DISPLAY (owner, 4 Dec): a task done is its fill, a reading says "read"; a question says "x of y" (learnGotSay_). because: should.once */
-const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
 const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = localMinIso_();
   return t ? tickPills_(x, t, [x], now).join('') : ''; };
 /* THE DOCKET AS ONE LIST (owner, 6 Dec: "not a place for this, a place for that"): every item once, by the one card, in time order under three
@@ -442,13 +424,9 @@ function tickListPart_(items) {
     if (!hold && tr && !(tr.at && localMinIso_(tr.at).slice(0, ISO_DAY_LEN) === day0)) return; /* said before today: gone */
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
   const part = o => (o.m == null ? 2 : o.m <= t0 || Math.floor(o.m / TICK_DAY_MIN) < d0 ? 0 : Math.floor(o.m / TICK_DAY_MIN) === d0 ? 1 : 2);
-  const nx = got.filter(o => !o.done && o.m != null && o.m >= t0 && tickAt_(o.x, now)).sort((a, b) => a.m - b.m)[0];
   const heads = [{ w: 'dk-now' }, { w: 'today' }, { w: 'dk-later' }].map(w => ({ w, rows: [] }));
   got.map((o, n) => [o, n]).sort((a, b) => part(a[0]) - part(b[0]) || (a[0].m == null ? 1e12 : a[0].m) - (b[0].m == null ? 1e12 : b[0].m) || a[1] - b[1]).forEach(([o]) => {
-    const tag = o === nx && tickDur_(o.m - t0) ? { w: 'dk-in', vars: { in: tickDur_(o.m - t0) } } : null;
-    /* A LATER ROW SAYS ITS DAY in the slot (its own heading gone). because: word:time */
-    const dayAt = part(o) === 2 && o.m != null ? fmtWhen_(o.m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
-    heads[part(o)].rows.push(...tickPills_(o.x, o.t, items, now, tag, { dayAt, data: { at: o.m == null ? '' : o.m, k: o.t } })); });
+    heads[part(o)].rows.push(...tickPills_(o.x, o.t, items, now, null, { data: { at: o.m == null ? '' : o.m, k: o.t } })); });
   return heads.filter(h => h.rows.length).map(h => pill_('day', { html: [pill_('day-name', { text: h.w })] }) + h.rows.join('')).join('');
 }
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
