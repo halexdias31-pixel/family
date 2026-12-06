@@ -409,12 +409,6 @@ function attemptWords_(v) {
 /* `adminIds_` WAS HERE — every admin's person id, for `markDone` (the action `submitAnswer` replaced) to
    retire their payloads by key. Nothing is retired any more (see `submitAnswer`), so nothing asks. */
 
-/* THE LONDON DAY A REPORT WAS MADE ON — one a day per person per question; a cell typed as text reads as its own date. */
-function reportDay_(v) {
-  if (v instanceof Date && !isNaN(v)) return todayIso_(v);
-  const m = S(v).match(/^\d{4}-\d{2}-\d{2}/);
-  return m ? m[0] : '';
-}
 
 
 
