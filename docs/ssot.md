@@ -79,3 +79,22 @@ The Ledger (spreadsheets) is the root for records; config-tab rows seeded from c
 5. **D5, D6: done.** The two dead kinds.json sections (tiers, formSpecs) and formSpecs' dead copier removed.
 6. **D7: checked, no duplicate** (the stage order and ISCED numbers are said once).
 7. **D8: compared, no duplicate to remove.** For the AQA lines, board, subject and level agree with chain.json; deriving only those would leave two sources for one file. If the regulator chain later covers Edexcel and OCR, the three fields can come from it.
+
+## The derive inventory (6 Dec: "refactor and derive everything"; docs/derive.md)
+
+The roots are the outside world's facts, the learning web's premise, and the owner's own personal and business choices. Every other
+hand-picked value below is to be derived from its root, one per PR, each with a check that fails if the hand-picked value comes back.
+
+| Hand-picked value | Where | Root it should come from | Status |
+|---|---|---|---|
+| The day's parts (3; 00:00, 08:00, 16:00) | settings.json ownerDay | the owner's cycle length, cycleHours (8) | done (#1634); 7 h cycles next |
+| The main menu (Learn, Docket, Tutoring…) | kinds.json kinds' `find` labels | the data's `goal` values | next |
+| The subject list and its order | js/shared.js SUBJECTS, facets | Ofqual's register (subjects-register.json) and the DfE curriculum | next |
+| The Finder's step order | kinds.json site.facets `sort_order` (typed numbers) | a rule over the facets (what each narrows, coarsest first) | next |
+| Required tabs | settings.json requiredTabs | kinds.json ledger (the tabs the payload reads) | to do |
+| A paper's tier | the Ledger's typed tier | the paper's code (1H, 2F) | done (#1625) |
+| School levels' rungs and stages | settings.json levels | isced.json school years | done (D4) |
+| Break dates | settings.json calendar | term-dates.json (the councils) | done (D3) |
+| DBS renewal (3 years) | settings.json dbsYears | the owner's choice (a root) | kept |
+| Notify kinds, config seeds, store trim, safety | settings.json | the owner's choices (roots) | kept |
+| Limits, units, days, time zone, currency | settings.json | the outside world (each cites its source) | kept |
