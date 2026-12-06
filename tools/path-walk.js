@@ -15,8 +15,9 @@ const PLANTS = {
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
   'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-unme'"),
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0.filter(h => !PAPER_CARD_.test(h))', 'const row = row0.filter(h => !PAPER_CARD_.test(h) && !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h))'),
-  'slices only for rows in hand': t => t.replace(/probe = typeof kept_ === 'function' \? kept_\(/, 'probe = false ? kept_('),
+  'slices only for rows in hand': t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?'),
 };
+PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace('return !vs.length || vs.some(', 'return vs.some(');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
 let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
@@ -29,7 +30,9 @@ const settle = pg => pg.waitForTimeout(1200);
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
 const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=__paper', 'back not read from the address': 'choose=Learn,choose=Maths,back',
-  'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Edexcel,choose=A-Level,choose=2024' };
+  'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Edexcel,choose=A-Level,choose=2024',
+  /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
+  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=predators and prey.,choose=7' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
@@ -50,7 +53,7 @@ if (process.argv[2] === '--breaks') {
   /* WHAT EACH CHOICE TOOK OVER: the screen and path length before it, so taking it off can be held to them. */
   const before = [];
   const pathLen = () => pg.evaluate(() => STUFF.base.filter(f => f.value !== ANY_).length);
-  const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : null;
+  const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : process.argv[2] === '--fixed' ? BREAKS['a choice the paper card cannot answer puts it out'].split(',') : null; /* --fixed: that walk unplanted, in every run (tools/ci.js) */
   /* a script that starts `guest` walks as nobody signed in (the made-up child sees her own things, not the whole library) */
   if (SCRIPT && SCRIPT[0] === 'guest') { SCRIPT.shift(); await pg.close(); user = 'none'; pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); }
   for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {
