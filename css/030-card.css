@@ -7,7 +7,7 @@
    its own green edge and title (the mock-up). The old per-screen looks went with it: the Docket's tappable card ([data-do="tick"]
    as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
 article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-color: var(--card-line); border-radius: var(--card-radius); background: var(--card-fill); color: var(--ink-mute); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
-.card:has(> .slot) { display: grid; grid-template-columns: var(--slot-w) minmax(0, 1fr) var(--ring-w); gap: 0 calc(var(--space) * 1.25); align-items: start; }
+.card:has(> .slot) { display: grid; grid-template-columns: var(--slot-w) minmax(0, 1fr) var(--ring); gap: 0 calc(var(--space) * 1.25); align-items: start; }
 .card > .slot { color: var(--ink-2); font-size: var(--fs-small); padding-top: calc(var(--hair) * 2); }
 .card > div > .item { color: var(--ink-bright); font-weight: 600; margin: 0; }
 .card > div > .words, .card > div > p:not(.item) { color: var(--ink-mute); font-size: var(--fs-small); line-height: normal; margin: 0; }
@@ -23,7 +23,7 @@ article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-co
 .card[data-lesson] a[href] { background: var(--lesson); color: var(--bg); border-color: var(--lesson); font-weight: 600; font-size: var(--fs-small); margin-top: var(--space); }
 .card[data-next] { border: calc(var(--hair) * 2) solid var(--act); background: var(--next-fill); padding: calc(var(--space) * 1.75) calc(var(--space) * 2); margin-bottom: calc(var(--space) * 1.25); }
 .card > .tag { grid-column: 1 / -1; justify-self: start; min-height: 0; min-width: 0; padding: 0 var(--space); line-height: 1.5; font-size: var(--fs-tag); background: var(--act); color: var(--bg); border-radius: var(--pill); margin-bottom: calc(var(--space) * .75); }
-.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-2); font-size: .8125rem; }
+.day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-2); font-size: var(--fs-small); }
 .day > span:first-child:not(:only-child) { color: var(--ink-bright); font-weight: bold; font-size: var(--fs-day); }
 .day > span:only-child { color: var(--ink-mute); }
 [data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: var(--card-radius); color: var(--ink-bright); font-size: var(--fs-small); }
