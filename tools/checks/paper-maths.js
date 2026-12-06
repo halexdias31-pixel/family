@@ -53,12 +53,15 @@ function faults(plant) {
   const h = (plant && plant.html ? plant.html : html)(rows.filter(r => r.trim()).join('\n'));
   [['m-vec', 'a vector'], ['m-frac', 'a fraction'], ['<sup>2</sup>', 'a power'], ['<sup>3</sup>\u221a', 'a root'], ['\u221a<span style="border-top:1px solid currentColor"><span class="m-frac"', 'a root over a fraction']].forEach(([w, what]) => { if (h.indexOf(w) === -1) out.push(what + ' is not in the markup'); });
   if (/\u27e6|\u27e7/.test(h)) out.push('a marker is left in the markup');
+  /* a font read by its own map: MT Extra's ellipsis at U+F026 */
+  const pieces = [{ pg: 0, top: 10, left: 10, family: 'AB+Arial', t: 'accept' }, { pg: 0, top: 10, left: 50, family: plant && plant.font ? 'AB+Arial' : 'CD+MT-Extra', t: '\uf026' }];
+  if (M.fontFix('accept 6.53\uf026 ]', pieces) !== 'accept 6.53\u2026 ]') out.push('a font\'s own map was not read: ' + JSON.stringify(M.fontFix('accept 6.53\uf026 ]', pieces)));
   return out;
 }
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
-  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
+  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
     { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
 };
 if (require.main === module) {
