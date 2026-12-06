@@ -62,7 +62,7 @@ function signPath_() {
   return [waitPill_()]; /* the name, the PIN's boxes and what the site said are in the one sign-in card (signCard_). because: site.form */
 }
 /* THE DIGIT KEYS, and any pill beside them. */
-const signKeys_ = (more) => pill_('row', { html: '0123456789'.split('').map(d => pill_('choice', { do: 'sign-digit', data: { d }, text: d })).concat(more || []) });
+const signKeys_ = (more) => pill_('row', { html: '1234567890'.split('') /* a phone's keypad order (the owner's demo, 6 Dec) */.map(d => pill_('choice', { do: 'sign-digit', data: { d }, text: d })).concat(more || []) });
 /* THE SIGN-IN ROW AS HTML: Guest, the name box, or the PIN's keys. */
 function signRow_(answering) {
   /* SIGNED IN: the person's own handle is one of the first row's choices (J4, owner 3 Dec: no special entrance); chosen, it is the path, and
@@ -83,8 +83,9 @@ function signRow_(answering) {
   if (SIGN.step === 'pin') return signCard_([pill_('choice', { do: 'sign-restart', on: true, text: SIGN.who, label: { w: 'sign-name-label' } }),
     pill_('line', { text: { w: 'sign-pin-label' } }),
     pill_('row', { html: Array.from({ length: SIGN_PIN_LEN }, (x, i) => (i < SIGN.pin.length ? pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u25cf' }) : pill_('said', { text: '\u25cb' }))) }),
-    SIGN.said ? pill_('line', { text: SIGN.said }) : '']) + ROW_END_
-    + signKeys_((SIGN.known === false || SIGN.make) && !SIGN.pin.length ? [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'create-account' } })] : []);
+    SIGN.said ? pill_('line', { text: SIGN.said }) : '',
+    /* THE KEYS IN THE CARD (the owner's demo, 6 Dec): the name, the four boxes and the digits one card. because: should (the owner's approval) */
+    signKeys_((SIGN.known === false || SIGN.make) && !SIGN.pin.length ? [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'create-account' } })] : [])]);
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
      looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in
      their own settings. because: site.form (every thing the site shows is a pill) */
