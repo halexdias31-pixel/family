@@ -715,6 +715,18 @@
      "active": true
     },
     {
+     "field": "dkShare",
+     "because": "site.form",
+     "label": "dk-share",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.share"
+     },
+     "sort_order": 20.415,
+     "note": "WHAT A ROTATING LINE'S PICKS SHARE (owner, 6 Dec: [Meal: bowl], [Workout: part 2]): the line's name and the style its lead chose, else the day part (js/shared-time.js tickShare_); derived at each draw, never stored",
+     "active": true
+    },
+    {
      "field": "dkWhen",
      "because": "site.form",
      "label": "when",
