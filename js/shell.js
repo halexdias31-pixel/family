@@ -46,7 +46,7 @@ const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
     /* an own list with no rows yet (the Docket) stands at its kind's end too. because: persons+site.form */
     Object.keys(KINDS_()).forEach(k => { const v = kindSay_({ kind: k }), e = (ITEM_KINDS.endOf || {})[k]; if (!end[v] && e) { end[v] = e; (kinds[e] = kinds[e] || new Set()).add(v); } });
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
-  /* the ends in should's order (tools/kinds.js ENDS), each its own share. because: should.grow */
+  /* the ends in should's order (tools/kinds.js endsOf, derived from the kinds' goals), each its own share. because: should.grow */
   if (f.field === 'kindEnd') { const at = {}; items.forEach(x => { at[endName_(x)] = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); }); return v => (v in at ? { k: v, at: at[v], say: '' } : null); }
   /* A PART IN ITS PARENT'S ORDER (facets `at`: the column holding its place, a book's in its work). because: site.form */
   if (f.at) { const at = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const n = Number(x[f.at]); if (isFinite(n) && !(at.get(v) <= n)) at.set(v, n); }));
