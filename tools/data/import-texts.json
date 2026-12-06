@@ -1,0 +1,86 @@
+{
+  "about": "THE SOURCES tools/import-texts.js reads (owner, 6 Dec: AQA GCSE English Literature 8702 set texts, public domain only). Each group is one text of data/texts; each item names its Project Gutenberg etext and how it is cut (a play by act and scene, a novel by its chapter headings, a poem by its first and last lines). Nothing here is typed text; the words come from the etext. Withheld: set texts still in copyright, named only. Checked against AQA's 8702 specification, 3.1 and 3.2 (aqa.org.uk, 6 Dec 2026).",
+  "spec": { "board": "AQA", "level": "GCSE", "subject": "English Literature", "code": "8702", "url": "https://www.aqa.org.uk/subjects/english/gcse/english-literature-8702/specification/subject-content" },
+  "rule": { "copyrightYears": 70, "year": 2026, "says": "A work is public domain in the UK when its author died more than 70 years before the end of the year now (life + 70, CDPA 1988 s.12); Project Gutenberg's etexts are public domain in the US." },
+  "groups": [
+    {
+      "id": "aqa-shakespeare", "writing": "Shakespeare (AQA)", "set": "Shakespeare", "cut": "play", "unit": "Line",
+      "items": [
+        { "title": "Macbeth", "author": "William Shakespeare", "died": 1616, "pg": 1533 },
+        { "title": "Romeo and Juliet", "author": "William Shakespeare", "died": 1616, "pg": 1513 },
+        { "title": "The Tempest", "author": "William Shakespeare", "died": 1616, "pg": 1540 },
+        { "title": "The Merchant of Venice", "author": "William Shakespeare", "died": 1616, "pg": 1515 },
+        { "title": "Much Ado About Nothing", "author": "William Shakespeare", "died": 1616, "pg": 1519 },
+        { "title": "Julius Caesar", "author": "William Shakespeare", "died": 1616, "pg": 1522 }
+      ]
+    },
+    {
+      "id": "aqa-novels", "writing": "19th-century novels (AQA)", "set": "The 19th-century novel", "cut": "novel", "unit": "Paragraph",
+      "items": [
+        { "title": "The Strange Case of Dr Jekyll and Mr Hyde", "author": "Robert Louis Stevenson", "died": 1894, "pg": 43, "heading": "^(STORY OF THE DOOR|SEARCH FOR MR\\. HYDE|DR\\. JEKYLL WAS QUITE AT EASE|THE CAREW MURDER CASE|INCIDENT OF THE LETTER|INCIDENT OF DR\\. LANYON|INCIDENT AT THE WINDOW|THE LAST NIGHT|DR\\. LANYON[’']S NARRATIVE|HENRY JEKYLL[’']S FULL STATEMENT OF THE CASE)$", "say": "title" },
+        { "title": "A Christmas Carol", "author": "Charles Dickens", "died": 1870, "pg": 46, "heading": "^STAVE ([IVX]+)[:.]?\\s*(.*)$", "word": "Stave" },
+        { "title": "Great Expectations", "author": "Charles Dickens", "died": 1870, "pg": 1400, "heading": "^Chapter ([IVXL]+)\\.$", "word": "Chapter", "note": "AQA names the 1867 text; Project Gutenberg's etext does not say which edition it follows" },
+        { "title": "Jane Eyre", "author": "Charlotte Brontë", "died": 1855, "pg": 1260, "heading": "^CHAPTER ([IVXL]+)(?:[—-](.*))?$", "word": "Chapter" },
+        { "title": "Frankenstein", "author": "Mary Shelley", "died": 1851, "pg": 42324, "heading": "^(LETTER|CHAPTER) ([IVXL]+)\\.$", "edition": "1831 text, as AQA names" },
+        { "title": "Pride and Prejudice", "author": "Jane Austen", "died": 1817, "pg": 42671, "heading": "^CHAPTER ([IVXL]+)\\.$", "word": "Chapter", "volume": "^VOL\\. ([IVX]+)\\.$", "edition": "first edition text (1813)" },
+        { "title": "The Sign of Four", "author": "Arthur Conan Doyle", "died": 1930, "pg": 2097, "heading": "^Chapter ([IVXL]+)$", "word": "Chapter", "titleNext": true }
+      ]
+    },
+    {
+      "id": "aqa-poetry", "writing": "Poetry anthology (AQA)", "set": "Poetry anthology", "cut": "poem", "unit": "Line",
+      "clusters": ["Power and Conflict", "Love and Relationships"],
+      "items": [
+        { "cluster": "Power and Conflict", "title": "Ozymandias", "author": "Percy Bysshe Shelley", "died": 1822, "pg": 4798, "first": "I met a traveller from an antique land", "last": "The lone and level sands stretch far away." },
+        { "cluster": "Power and Conflict", "title": "London", "author": "William Blake", "died": 1827, "pg": 1934, "first": "I wander through each chartered street,", "last": "And blights with plagues the marriage hearse." },
+        { "cluster": "Power and Conflict", "title": "Extract from The Prelude", "author": "William Wordsworth", "died": 1850, "pg": 12383, "first": "One summer evening (led by her) I found", "last": "By day, and were a trouble to my dreams." },
+        { "cluster": "Power and Conflict", "title": "My Last Duchess", "author": "Robert Browning", "died": 1889, "pg": 50954, "first": "That's my last Duchess painted on the wall,", "last": "Which Claus of Innsbruck cast in bronze for me!" },
+        { "cluster": "Power and Conflict", "title": "The Charge of the Light Brigade", "author": "Alfred, Lord Tennyson", "died": 1892, "pg": 56913, "first": "Half a league, half a league,", "last": "Noble six hundred!" },
+        { "cluster": "Power and Conflict", "title": "Exposure", "author": "Wilfred Owen", "died": 1918, "pg": 1034, "first": "Our brains ache, in the merciless iced east winds that knife us . . .", "last": "But nothing happens." , "lastNth": 4 },
+        { "cluster": "Power and Conflict", "title": "Storm on the Island", "author": "Seamus Heaney", "died": 2013 },
+        { "cluster": "Power and Conflict", "title": "Bayonet Charge", "author": "Ted Hughes", "died": 1998 },
+        { "cluster": "Power and Conflict", "title": "Remains", "author": "Simon Armitage", "died": null },
+        { "cluster": "Power and Conflict", "title": "Poppies", "author": "Jane Weir", "died": null },
+        { "cluster": "Power and Conflict", "title": "War Photographer", "author": "Carol Ann Duffy", "died": null },
+        { "cluster": "Power and Conflict", "title": "Tissue", "author": "Imtiaz Dharker", "died": null },
+        { "cluster": "Power and Conflict", "title": "The Emigrée", "author": "Carol Rumens", "died": null },
+        { "cluster": "Power and Conflict", "title": "Checking Out Me History", "author": "John Agard", "died": null },
+        { "cluster": "Power and Conflict", "title": "Kamikaze", "author": "Beatrice Garland", "died": null },
+        { "cluster": "Love and Relationships", "title": "When We Two Parted", "author": "Lord Byron", "died": 1824, "pg": 21811, "first": "When we two parted", "last": "With silence and tears." },
+        { "cluster": "Love and Relationships", "title": "Love's Philosophy", "author": "Percy Bysshe Shelley", "died": 1822, "pg": 4798, "first": "The fountains mingle with the river", "last": "If thou kiss not me?" },
+        { "cluster": "Love and Relationships", "title": "Porphyria's Lover", "author": "Robert Browning", "died": 1889, "pg": 50954, "first": "The rain set early in to-night,", "last": "And yet God has not said a word!" },
+        { "cluster": "Love and Relationships", "title": "Sonnet 29: I think of thee!", "author": "Elizabeth Barrett Browning", "died": 1861, "pg": 2002, "first": "I think of thee!—my thoughts do twine and bud", "last": "I do not think of thee—I am too near thee." },
+        { "cluster": "Love and Relationships", "title": "Neutral Tones", "author": "Thomas Hardy", "died": 1928, "pg": 3167, "first": "We stood by a pond that winter day,", "last": "And a pond edged with grayish leaves." },
+        { "cluster": "Love and Relationships", "title": "Letters from Yorkshire", "author": "Maura Dooley", "died": null },
+        { "cluster": "Love and Relationships", "title": "The Farmer's Bride", "author": "Charlotte Mew", "died": 1928, "pg": 71305, "first": "Three Summers since I chose a maid,", "last": "The brown of her--her eyes, her hair, her hair!" },
+        { "cluster": "Love and Relationships", "title": "Walking Away", "author": "Cecil Day-Lewis", "died": 1972 },
+        { "cluster": "Love and Relationships", "title": "Eden Rock", "author": "Charles Causley", "died": 2003 },
+        { "cluster": "Love and Relationships", "title": "Follower", "author": "Seamus Heaney", "died": 2013 },
+        { "cluster": "Love and Relationships", "title": "Mother, any distance", "author": "Simon Armitage", "died": null },
+        { "cluster": "Love and Relationships", "title": "Before You Were Mine", "author": "Carol Ann Duffy", "died": null },
+        { "cluster": "Love and Relationships", "title": "Winter Swans", "author": "Owen Sheers", "died": null },
+        { "cluster": "Love and Relationships", "title": "Singh Song!", "author": "Daljit Nagra", "died": null },
+        { "cluster": "Love and Relationships", "title": "Climbing My Grandfather", "author": "Andrew Waterhouse", "died": 2001 }
+      ]
+    },
+    {
+      "id": "aqa-modern", "writing": "Modern texts (AQA)", "set": "Modern texts", "cut": "none",
+      "items": [
+        { "title": "An Inspector Calls", "author": "J. B. Priestley", "died": 1984 },
+        { "title": "Blood Brothers", "author": "Willy Russell", "died": null },
+        { "title": "The History Boys", "author": "Alan Bennett", "died": null },
+        { "title": "DNA", "author": "Dennis Kelly", "died": null },
+        { "title": "The Curious Incident of the Dog in the Night-Time (play)", "author": "Simon Stephens", "died": null },
+        { "title": "A Taste of Honey", "author": "Shelagh Delaney", "died": 2011 },
+        { "title": "Princess & The Hustler", "author": "Chinonyerem Odimba", "died": null },
+        { "title": "Leave Taking", "author": "Winsome Pinnock", "died": null },
+        { "title": "Lord of the Flies", "author": "William Golding", "died": 1993 },
+        { "title": "Telling Tales (AQA anthology)", "author": "Various", "died": null },
+        { "title": "Animal Farm", "author": "George Orwell", "died": 1950, "usOnly": "public domain in the UK since 2021 but in copyright in the US until 2041, so Project Gutenberg (US) has no etext; no source the rule accepts" },
+        { "title": "Never Let Me Go", "author": "Kazuo Ishiguro", "died": null },
+        { "title": "Anita and Me", "author": "Meera Syal", "died": null },
+        { "title": "Pigeon English", "author": "Stephen Kelman", "died": null },
+        { "title": "My Name is Leon", "author": "Kit de Waal", "died": null }
+      ]
+    }
+  ]
+}

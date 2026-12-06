@@ -58,3 +58,10 @@ prayers/       Prayers: standard Orthodox prayers in their traditional English w
                prayers of St Basil and St Antiochus, to the Guardian Angel and to the Theotokos), each centuries old and in
                the public domain. One chapter per prayer, its first line its name; a Docket item points at its chapter
                (tools/docket-texts.js).
+aqa-shakespeare/, aqa-novels/, aqa-poetry/
+               The AQA GCSE English Literature (8702) set texts that are public domain, written by tools/import-texts.js from
+               Project Gutenberg etexts (public domain in the UK and the US); the sources are data, tools/data/import-texts.json.
+               Each book in index.json names its etext's URL, "Public domain" and pd: true. The Gutenberg licence header and
+               footer, and editors' footnotes, line numbers and transcribers' notes, are removed by rule. Set texts whose
+               authors died within 70 years (and Animal Farm, in copyright in the US) are listed in index.json as withheld:
+               a title, an author and a reason only, never their words (tools/checks/set-texts.js).
