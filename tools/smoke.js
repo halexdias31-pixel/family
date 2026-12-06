@@ -125,12 +125,12 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   /* ONE LIST (owner, 6 Dec): her Docket is under the three labels Now, Today, Later only (tools/checks/docket-one-list.js). */
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p.day')].map(p => (p.firstElementChild || p).textContent.trim().replace(/ \u00b7 \d+$/, '')));
   if (!heads.length || heads.some(h => !/^(Now|Today|Later)$/.test(h))) bad.push('Docket: not under Now, Today, Later, got ' + JSON.stringify(heads));
-  /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): inside its card, the last line "Join meeting", a link that opens in a new tab. */
+  /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): a "Join meeting" pill in its card's one row, a link that opens in a new tab. */
   const join = await kid.evaluate(() => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
     const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = tickListPart_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.google.com/abc-defg-hij' }]);
     const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="https://meet.google.com/abc-defg-hij"][target="_blank"]');
-    return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card > div') && a.closest('.card > div').lastElementChild.contains(a)) }; });
-  if (!join.a || !join.card || join.line !== 'Join meeting') bad.push('Docket: a made-up online lesson shows no "Join meeting" link last in its card opening a new tab: ' + JSON.stringify(join));
+    return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card > div > .item')) }; }); /* a pill in the card's one row (owner, 6 Dec: every detail a pill) */
+  if (!join.a || !join.card || join.line !== 'Join meeting') bad.push('Docket: a made-up online lesson shows no "Join meeting" pill in its card row opening a new tab: ' + JSON.stringify(join));
   /* A LINK THAT IS NO MEETING (owner, 5 Dec: a Google Doc said "Join meeting"): its one link line is "Open <host>", in a new tab. */
   const doc = await kid.evaluate(() => { const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', u = 'https://docs.google.com/document/d/x1/edit';
     const t = document.createElement('template'); t.innerHTML = tickListPart_([{ id: 'T-doc', kind: k, title: 'Portfolio Part 2: Essay', link: u }]);

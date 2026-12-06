@@ -406,7 +406,7 @@ const tickPills_ = (x, t, items, now, tag, on) => {
      its name, day and time, length, how far off, repeat, place, people, subject, kind), each once and only where the path left it open; no slot,
      no subline, no bubble, no colour per kind; then its body in full (a prayer's headings and paragraphs), a lesson's Join; the circle says I did it. because: site.form+persons */
   const read = tickReadBlocks_(x);
-  return [itemCard_({ tags: cardTags_(x, null, null, items), html: [read.length ? textBody_(read) : '', tickJoinPill_(x)], done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data })]; };
+  return [itemCard_({ tags: cardTags_(x, null, null, items).concat(tickJoinPill_(x)), html: [read.length ? textBody_(read) : ''], /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data })]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
@@ -465,7 +465,7 @@ const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String
   const dv = itemDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the item's root (kinds.json `derive`). because: word:derive */
   return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
-  return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } }) }) : ''; };
+  return u ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
 /* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
 const TICK_ITEM = {};
