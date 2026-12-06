@@ -63,7 +63,7 @@ The Ledger (spreadsheets) is the root for records; config-tab rows seeded from c
 | ledger | root for every tab's columns; every `stored` tab is listed in `ledger.columns` (checked) | |
 | cells, site, tagSet, qengine, posts, cardFields | root, each read by its tool (cards-gen.js, kinds.js, permissions.js) | |
 | tiers | removed (D5: 275 file names of the old front end's tiers, 2 of which still existed, read by no code) | |
-| formSpecs | **dead (D6)**: copied only by `formsInto` into js/form.js, a function nothing calls and a file that is gone | |
+| formSpecs | removed (D6: copied only by `formsInto`, which nothing called, into js/form.js, which was gone; the dead copier went with it) | |
 
 ### The curriculum files
 
