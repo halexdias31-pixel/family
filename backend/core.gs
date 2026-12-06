@@ -260,7 +260,8 @@ function storeSchema_(name, cols) {
   clearCache();
   return 'in the store: added ' + missing.length + ' column(s): ' + missing.join(', ');
 }
-const STORE_TRIM_KINDS = ['health']; /* the site's own check rows only; a lens row is what a person did, kept for all time. because: site.holds */
+/* WHICH EVENT ROWS ARE TRIMMED, AND THE FIELD THAT DATES EACH: data/settings/settings.json `storeTrim`. because: site.holds */
+const STORE_TRIM_KINDS = Object.keys(SHARED_SETTINGS.storeTrim);
 function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
@@ -273,7 +274,7 @@ function storeTrim_(days) {
   if (gone.length) { POST_WROTE = true; clearCache(); }
   return { kept: keep, deleted: gone.length };
 }
-const STORE_TRIM_AT = { health: 'at' };
+const STORE_TRIM_AT = SHARED_SETTINGS.storeTrim;
 
 function read(name) {
   const t = readTab_(name);

@@ -225,7 +225,6 @@ const RULES_KEY = 'rules';
 /* THE IDS AND THE LOCKED ONES ARE settings.json `siteRules` (SHARED_SETTINGS); tools/shared-lists.js holds js/rules.js to them. */
 const RULE_IDS = SHARED_SETTINGS.siteRules.ids;
 const RULES_LOCKED = SHARED_SETTINGS.siteRules.locked;
-const RULES_HIST_MAX = SHARED_SETTINGS.limits.rulesHistMax;
 /* The rules row's longest (it once shared the layout's cap). */
 const RULES_MAX = SHARED_SETTINGS.limits.rulesMax;
 /* THE SITE'S OWN WORDS (497): one config row of {key: text} an admin types in place over the code's; a piece's longest, and the whole row's. */
@@ -237,11 +236,7 @@ const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes /
 
 
 /* The option lists the CODE owns. § */
-const OPTION_DEFAULTS = {
-  /* `focus` (Academic, Sporty, Other) went (owner, 3 Dec): what a tutor teaches or a venue suits is a choice of the subjects themselves (core.gs OPTION_DERIVED_). because: should.still (every choice is about the things themselves) */
-  // First wave sits in May/June, second in November for resits and absentees.
-  exam_wave: ['First wave', 'Second wave'],
-};
+const OPTION_DEFAULTS = SHARED_SETTINGS.optionSeeds; /* data/settings/settings.json `optionSeeds` */
 
 /* ---------- THE CHEAT SHEET COMPONENTS, AS ROWS § */
 
@@ -473,12 +468,7 @@ const HANDLE_BLOCKED = KIND_PAGES.person.groups.handleBlocked;
 /* ---------- AND THE INNOCENT WORDS THOSE STRINGS ARE INSIDE § */
 const HANDLE_ALLOWED = KIND_PAGES.person.groups.handleAllowed;
 
-const ROOM_GROUPS = {
-  'Room':     ['venue', 'name'],
-  'Rates':    ['rate_per_hour', 'concession_rate'],
-  'Capacity': ['min_capacity', 'max_capacity'],
-  'Admin':    ['active', 'notes'],
-};
+const ROOM_GROUPS = SHARED_SETTINGS.roomGroups; /* data/settings/settings.json `roomGroups` */
 const ROOM_EDITABLE = flat(ROOM_GROUPS);
 
 
