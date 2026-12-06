@@ -16,8 +16,20 @@ module.exports = {
   choices: read => part('choices', 'data/settings/choices.json', read),
 };
 /* THE VALUES ALONE: each entry's `value` (choices and sources stay whole cards), the shape the site's code reads as SHARED_SETTINGS. */
+/* THE SCHOOL LEVELS' RUNGS AND KEY STAGES, DERIVED (owner, 6 Dec, docs/ssot.md D4): a level the school years name (data/settings/isced.json
+   school.uk: an exam that ends a stage, or a stage with none) gets its stages and its rung on that ladder; every reader of `levels` (the build's
+   SHARED_SETTINGS, tools/content.js, the library schema, the paper fetcher) gets the same whole table from here. Pure. */
+module.exports.deriveLevels = (levels, school) => {
+  if (!levels || !Array.isArray(levels.list) || !school || !school.years) return levels;
+  const ladder = [];
+  school.years.forEach(y => { const l = (school.exams || {})[y.stage] || y.stage, g = ladder.find(x => x.level === l); if (g) { if (g.stages.indexOf(y.stage) === -1) g.stages.push(y.stage); } else ladder.push({ level: l, stages: [y.stage] }); });
+  return Object.assign({}, levels, { list: levels.list.map(e => { const i = ladder.findIndex(g => g.level === e.level);
+    if (i === -1 || e.rung !== undefined || e.stages !== undefined) return e;
+    const { level, ...rest } = e; return Object.assign({ level, rung: i + 1, stages: ladder[i].stages.slice() }, rest); }) });
+};
 module.exports.values = read => {
   const S = module.exports.settings(read), out = {};
   Object.keys(S).forEach(k => { const e = S[k]; out[k] = (e && typeof e === 'object' && !Array.isArray(e) && 'value' in e && k !== 'choices' && k !== 'sources') ? e.value : e; });
+  if (out.levels) out.levels = module.exports.deriveLevels(out.levels, (json((read || own)('data/settings/isced.json')).school || {}).uk);
   return out;
 };
