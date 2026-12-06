@@ -1258,12 +1258,11 @@
      "kind"
     ]
    },
-   "do": [
+   "actions": [
     {
      "say": "NO END, CHOSEN BY THE PERSON (owner, 3 Dec; because: persons, each adult chooses their own way): their own item, one with no time and not a lesson, made one done again and again with no end, or made to end again (backend postDocketAgain_).",
-     "action": "docketAgain",
-     "label": "No end",
-     "who": "signedIn",
+     "route": "docketAgain",
+     "word": "No end",
      "when": "id",
      "unless": [
       "again",
@@ -1280,9 +1279,8 @@
     },
     {
      "say": "IT ENDS AGAIN: the same, undone by the person (owner, 3 Dec; because: persons).",
-     "action": "docketAgain",
-     "label": "It ends",
-     "who": "signedIn",
+     "route": "docketAgain",
+     "word": "It ends",
      "when": "again",
      "send": {
       "itemId": "id"
@@ -1293,9 +1291,8 @@
     },
     {
      "say": "CHARGING (task, 1 Dec; because: should.once+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
-     "action": "lessonPaid",
-     "label": "Paid",
-     "who": "admin",
+     "route": "lessonPaid",
+     "word": "Paid",
      "when": "owesPence",
      "send": {
       "lessonId": "id"
@@ -1307,9 +1304,8 @@
     },
     {
      "say": "BOOK A LESSON FROM ONE'S OWN DOCKET (owner, 28 Nov; task, 1 Dec; because: world): an event of theirs (one with a time, not yet a lesson) becomes a lesson, one record linking learner, teacher, time and place or Meet link (postMakeLesson_; priced by the backend, a child never sent a price). Drawn and sent by js/view.js actsPart_.",
-     "action": "makeLesson",
-     "label": "Make it a lesson",
-     "who": "grownUp",
+     "route": "makeLesson",
+     "word": "Make it a lesson",
      "when": "start",
      "because": "world",
      "unless": [
@@ -1324,26 +1320,26 @@
      "ask": [
       {
        "f": "tutorId",
-       "label": "Teacher",
+       "word": "Teacher",
        "from": "tutor",
        "value": "personId"
       },
       {
        "f": "learner",
-       "label": "For (blank: you)"
+       "word": "For (blank: you)"
       },
       {
        "f": "minutes",
-       "label": "Minutes",
+       "word": "Minutes",
        "input": "number"
       },
       {
        "f": "place",
-       "label": "Place"
+       "word": "Place"
       },
       {
        "f": "meet",
-       "label": "Or online (Meet link)",
+       "word": "Or online (Meet link)",
        "input": "url"
       }
      ]
@@ -1692,73 +1688,6 @@
    "cardFields": {
     "notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"
    },
-   "actions": [
-    {
-     "name": "business-edit",
-     "icon": "edit",
-     "label": "Edit",
-     "note": "the business details",
-     "tone": "admin",
-     "audience": [
-      "admin"
-     ],
-     "data": {}
-    },
-    {
-     "name": "person-edit",
-     "icon": "edit",
-     "label": "Edit",
-     "note": "their details",
-     "tone": "admin",
-     "audience": [
-      "admin"
-     ],
-     "data": {
-      "id": "personId",
-      "name": "title"
-     }
-    },
-    {
-     "name": "person-del",
-     "icon": "bin",
-     "label": "Delete",
-     "note": "their account",
-     "tone": "danger",
-     "audience": [
-      "admin"
-     ],
-     "data": {
-      "id": "personId",
-      "name": "first"
-     }
-    },
-    {
-     "name": "pin-show",
-     "icon": "key",
-     "label": "Show PIN",
-     "note": "tap again to hide",
-     "tone": "admin",
-     "audience": [
-      "admin"
-     ],
-     "data": {
-      "id": "personId"
-     }
-    },
-    {
-     "name": "digest-send-now",
-     "icon": "send",
-     "label": "Send last week",
-     "note": "their child’s work, Mon–Sun",
-     "tone": "admin",
-     "audience": [
-      "admin"
-     ],
-     "data": {
-      "id": "personId"
-     }
-    }
-   ],
    "shape": "Card",
    "bodyAs": "person",
    "source": "Ledger people tab",
@@ -3012,60 +2941,6 @@
     "notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)",
     "own": true
    },
-   "actions": [
-    {
-     "name": "pad-undo",
-     "icon": "undo",
-     "label": "Undo",
-     "note": "the last stroke",
-     "cls": "qpad-undo",
-     "audience": [
-      "anyone"
-     ],
-     "offIf": "qKeyOff_",
-     "offNote": "not on an answer"
-    },
-    {
-     "name": "qt-pen",
-     "cls": "qt-t",
-     "icon": "pen",
-     "label": "Pen",
-     "note": "tap to draw; again to stop",
-     "audience": [
-      "anyone"
-     ]
-    },
-    {
-     "name": "qt-inst",
-     "cls": "qt-t",
-     "icon": "ruler",
-     "label": "Measure",
-     "note": "a ruler, then a protractor",
-     "audience": [
-      "anyone"
-     ]
-    },
-    {
-     "name": "read-aloud",
-     "cls": "qt-t",
-     "icon": "speak",
-     "label": "Read aloud",
-     "note": "reads the question out",
-     "audience": [
-      "anyone"
-     ]
-    },
-    {
-     "name": "qt-calc",
-     "cls": "qt-t",
-     "icon": "calc",
-     "label": "Calculator",
-     "note": "scientific",
-     "audience": [
-      "anyone"
-     ]
-    }
-   ],
    "facets": [
     {
      "field": "bandValue",
