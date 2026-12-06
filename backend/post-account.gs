@@ -593,17 +593,19 @@ function postDocketAgain_(body, action, began) {
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 /* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json docket.list.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from
    that list's own tab (food, exercise: the one source), for js/map.js tickRot_ (TICK_POOLS). Sent with the Docket's read; set before the address answers. */
+/* A ROW'S WORDS AS WORDS: a JSON-encoded cell decoded as itemJson_ reads it ("\"Eggs\"" is Eggs), a plain cell (the Water row) as it is. */
+function docketWords_(v) { const w = itemJson_(v); return typeof w === 'string' ? w : S(v); }
 function docketPools_() {
   const R = ((LIST_KINDS.docket || {}).rotate) || {}, out = {};
   Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
     /* A LIST WITH NO KIND OF ITS OWN (food, exercise: dropped as kinds, 1 Dec; their rows still things of that kind) is read from things (owner, 5 Dec: the Food and Exercise lines had no rows). */
-    const own = spec && typeof spec === 'object' && !L ? () => storeImg_(TAB.things, [spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: S(r.words) }, jsonOr_(r.fields, {}))) : null;
+    const own = spec && typeof spec === 'object' && !L ? () => storeImg_(TAB.things, [spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))) : null;
     if (!own && (!L || !L.store || !L.store.tab)) return;
     let rows = []; try { rows = own ? own() : read(L.store.tab).rows || []; } catch (e) { rows = []; }
     out[k] = { spec: spec, rows: rows.map(r => ({ name: S(r.name), group: S(r.group), styles: S(r.styles), place: S(r.place) })).filter(r => r.name) }; });
   return out;
 }
-const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(TICK_POOLS).forEach(k => delete TICK_POOLS[k]); Object.assign(TICK_POOLS, p); };
+const docketPoolsSet_ = () => tickPoolsSet_(docketPools_());
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
    { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves) {
