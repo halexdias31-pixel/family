@@ -15,24 +15,24 @@ body {
   overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
 img, svg { width: 100%; height: auto; } /* ONE PICTURE SIZE: the column's width at its own shape. the pills. because: site.form */
-p, ul, .card { margin: 0 0 var(--near); }
+p, ul, .card { margin: 0 0 var(--space); }
 .card > div > :last-child, .words > :last-child { margin-bottom: 0; }
 /* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--near); }
-form.act, .ans-draw { display: grid; gap: var(--near); margin: 0 0 var(--near); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space); margin: 0 0 var(--space); }
+form.act, .ans-draw { display: grid; gap: var(--space); margin: 0 0 var(--space); }
 .chips > *, form.act > *, button > *, .ans-draw > * { min-width: 0; }
 /* THE ONE PILL: every choice, typed place, reading, figure and drawing surface; its edge alone until chosen. because: site.form */
 button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, .ans-draw, .card {
   min-height: var(--target);
   min-width: var(--target);
-  padding: var(--near) calc(var(--space) * 3);
+  padding: var(--space) calc(var(--space) * 3);
   line-height: var(--pill-line);
   font-variant-numeric: tabular-nums; /* one width per figure. (pills) because: site.form */
-  border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
+  border: var(--hair) solid var(--act); border-radius: var(--pill); background: none; color: var(--act);
   text-decoration: none;
 }
 button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; } /* a text's own lines stay new lines in its one pill (owner, 4 Dec). because: site.form */
-input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--near); }
+input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--space); }
 textarea { field-sizing: content; resize: none; overflow: hidden; }
 /* FILLED: chosen, or said done. because: site.form */
 [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
@@ -41,13 +41,13 @@ textarea { field-sizing: content; resize: none; overflow: hidden; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* the pills. because: site.form */
 cite, [lang$="-Latn"] { font-style: italic; }
-#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 calc(var(--near) * 2); margin: 0 0 var(--near); z-index: 1; box-shadow: 0 var(--hair) 0 var(--edge); } /* solid, above what scrolls under it, a hair below (owner, 4 Dec) */ /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */
+#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 calc(var(--space) * 2); margin: 0 0 var(--space); z-index: 1; box-shadow: 0 var(--hair) 0 var(--act); } /* solid, above what scrolls under it, a hair below (owner, 4 Dec) */ /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */
 /* A DOCKET ITEM IS A FULL-WIDTH CARD (owner, 4 Dec: items told apart from the path, filled, and the choices, outlined); done, the fill
    alone (no "1 of 1"). because: site.form+persons (see clearly only what stands out) */
 /* THE FOUR TYPES, each told apart and the same within its type (owner, 4 Dec): the path, small filled pills; the choices, outlined pills;
    an item, a full-width card, its title bold and its details smaller; done, a tick and the fill. A little space after the path and the row. because: site.form+persons (see clearly only what stands out) */
-#s-stuff > p.chips:first-child > * { padding: 0 var(--near); }
-#s-stuff > p.chips:has(+ .card) { padding-bottom: var(--near); }
+#s-stuff > p.chips:first-child > * { padding: 0 var(--space); }
+#s-stuff > p.chips:has(+ .card) { padding-bottom: var(--space); }
 .card > div > .words { border: 0; padding: 0; min-height: 0; }
 .card > p:first-child, .item { font-weight: bold; }
 .card[aria-pressed="true"] > p:first-child::before, .item[aria-pressed="true"]::before, .card[aria-pressed="mixed"] > p:first-child::before, .item[aria-pressed="mixed"]::before { content: "\2713\00a0"; }
