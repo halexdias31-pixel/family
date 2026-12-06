@@ -433,8 +433,9 @@ function tickListPart_(items) {
     if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 7) * TICK_DAY_MIN, endS = String(x.end || '').slice(0, ISO_DAY_LEN), endM = /^\d{4}-\d\d-\d\d$/.test(endS) ? tickMin_(endS) + TICK_DAY_MIN - 1 : null;
       const ex = [].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN)));
       const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null);
-      const all = (listed.length ? listed : x.start != null ? tickOccur_(x, lo, hi) : []).filter(m => ex.indexOf(m) === -1 && (endM == null || m <= endM));
-      const occ = all.filter(m => m >= lo && m < hi).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
+      /* BOUNDED TO THE WEEK FIRST (live-check 6 Dec): a lesson may list a year of dates; only those in [lo, hi) get per-date work. */
+      const occ = (listed.length ? listed : x.start != null ? tickOccur_(x, lo, hi) : []).filter(m => m >= lo && m < hi)
+        .filter(m => ex.indexOf(m) === -1 && (endM == null || m <= endM)).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
       if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); return; }
       if (endM != null && endM < lo) return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
