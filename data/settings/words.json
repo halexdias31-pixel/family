@@ -664,6 +664,7 @@
   "dk-birthday-age": "{name}'s birthday ({age})",
   "dk-dbs-renew": "Renew {name}'s DBS check",
   "dk-agreement-ends": "{what}: last lesson",
+  "dk-book-place": "Book {place} for {day}",
   "dk-task": "Task",
   "dk-say-now": "{name}: {first} next, {left} left.",
   "dk-say-over": "{name}: all done.",

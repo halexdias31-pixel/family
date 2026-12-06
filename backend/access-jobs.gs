@@ -36,6 +36,10 @@ const MIGRATIONS = [
   { id: 'owner-tools-6dec', proof: () => proofOwnerTools_(), backups: ['backup_owner_tools_6dec'], retry: true,
     what: 'the owner\'s todo: twenty one-offs (thirteen tool, sync and business ideas; car tax by 2026-12-20, Zego use, timing belt and checks, oxygen sensor, old Halfords car, a Monzo tax pot, the hallway door) added only if missing; titles matched on their first line (backup first)',
     change: () => ownerToolsJob_() },
+  /* THE OWNER'S DATABASE PROVIDER (owner, 6 Dec): one one-off, switch the database provider after the refactor, added only if missing; only his todo cell (backup first). */
+  { id: 'owner-dbprovider-6dec', proof: () => proofOwnerDbProvider_(), backups: ['backup_owner_dbprovider_6dec'], retry: true,
+    what: 'the owner\'s todo: "Site: switch database provider (Google Sheets \u2192 e.g. Cloudflare D1), after the refactor" added as a one-off only if missing; titles matched on their first line (backup first)',
+    change: () => ownerDbProviderJob_() },
   /* THE OWNER'S TAX PAPERS (owner, 6 Dec): Info dump tool idea gains tax; HSBC statements and PayPal activity one-offs; only his todo cell (backup first). */
   { id: 'owner-taxdocs-6dec', proof: () => proofOwnerTaxDocs_(), backups: ['backup_owner_taxdocs_6dec'], retry: true,
     what: 'the owner\'s todo: the Info dump tool idea retitled to add "tax (income, costs, statements)"; "Tax: get HSBC statements" and "Tax: download PayPal activity" added as one-offs; titles matched on their first line (backup first)',
