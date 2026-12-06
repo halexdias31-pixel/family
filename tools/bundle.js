@@ -53,24 +53,31 @@ function text(files) {
 function mixCss(src) {
   const root = ((/:root\s*\{([\s\S]*?)\n\}/.exec(src) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, ''), decl = {};
   for (const m of root.matchAll(/--([\w-]+):\s*([^;]+);/g)) if (!(m[1] in decl)) decl[m[1]] = m[2].trim();
-  const rgb = (v, seen = 0) => {
+  const rgb = (v, seen = 0, D = decl) => {
     v = String(v || '').trim();
     if (v === 'transparent') return [0, 0, 0, 0];
     let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
     if (m) { const h = m[1].length === 3 ? m[1].replace(/./g, c => c + c) : m[1]; return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1); }
     m = /^var\(--([\w-]+)\)$/.exec(v);
-    return m && seen < 8 && decl[m[1]] ? rgb(decl[m[1]], seen + 1) : null;
+    return m && seen < 8 && D[m[1]] ? rgb(D[m[1]], seen + 1, D) : null;
   };
   const out = c => (c[3] >= 1 ? '#' + c.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, '0')).join('')
     : 'rgba(' + c.slice(0, 3).map(Math.round).join(',') + ',' + +c[3].toFixed(3) + ')');
   const RE = /color-mix\(in srgb,\s*((?:var\([^()]*(?:\([^()]*\))?[^()]*\)|[^,()]+))\s+(\d+(?:\.\d+)?)%,\s*((?:var\([^()]*(?:\([^()]*\))?[^()]*\)|[^,()]+))\)/g;
-  const fixed = src.replace(RE, (all, a, p, b) => {
-    const A = rgb(a), B = rgb(b), w = +p / 100;
+  const mix = D => (all, a, p, b) => {
+    const A = rgb(a, 0, D), B = rgb(b, 0, D), w = +p / 100;
     if (!A || !B) return all;
     const al = A[3] * w + B[3] * (1 - w);
     if (!al) return 'transparent';
     return out([0, 1, 2].map(i => (A[i] * A[3] * w + B[i] * B[3] * (1 - w)) / al).concat(al));
-  });
+  };
+  /* THE LIGHT SCREEN (css/010-tokens.css, owner 6 Dec): its :root swaps a few roots; every mixed token is written again inside it, worked out
+     from the light roots, so a flattened colour is never the dark screen's on a light page. */
+  src = src.replace(/(@media[^{]*prefers-color-scheme:\s*light[^{]*\{\s*:root\s*\{)([^{}]*)\}/, (all, head, body) => {
+    const D = Object.assign({}, decl); for (const m of body.matchAll(/--([\w-]+):\s*([^;]+);/g)) D[m[1]] = m[2].trim();
+    const more = Object.keys(decl).filter(k => !new RegExp('--' + k + '\\s*:').test(body) && /color-mix\(/.test(decl[k])).map(k => ' --' + k + ': ' + (D[k] = decl[k].replace(RE, mix(D))) + ';').join(''); /* in order, each mix after the ones it names */
+    return head + body.replace(RE, mix(D)).replace(/;?\s*$/, ';') + more + ' }'; });
+  const fixed = src.replace(RE, mix(decl));
   /* what is left needs the page: a plain declaration first, so an older iPad keeps the second colour */
   return fixed.replace(/([;{]\s*)([\w-]+)\s*:\s*([^;{}]*color-mix\([^;{}]*);/g, (all, pre, prop, val) =>
     pre + prop + ': ' + val.replace(RE, (m, a, p, b) => b) + '; ' + prop + ': ' + val + ';');
