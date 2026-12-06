@@ -1,10 +1,10 @@
 /* THE OWNER'S WEEK (owner, 4 Dec): each weekly lesson set as he said it, on its own record (no copies), its set worked out (lessonSetOf_,
-   and the payer); the two new places added as place things kept by the keeper; his own Sunday task on his Docket, shared with nobody; the
+   and the payer); the two new places added as place things kept by the owner; his own Sunday task on his Docket, shared with nobody; the
    ending family's weekday lesson given its last day (nothing deleted); two names written with their capital. People and places are read by
    id at run time; a tutor is found by id, else by name. A migrate_ job (access-migrate.gs): the backup tab first, a re-run "nothing to do".
-   because: keeper+should.once */
+   because: owner+should.once */
 const WK4_DAYS_ = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 }; // because: world:standards (RFC 5545 day names)
-const WK4_FROM_ = '2026-12-04'; // because: keeper (the day he said it)
+const WK4_FROM_ = '2026-12-04'; // because: owner (the day he said it)
 /* THE NEW PLACES, by fixed id so a re-run finds them. */
 const WK4_PLACES_ = [
   { id: 'PL-wk4-jt-home', name: "JP and Theo's home" },
@@ -82,7 +82,7 @@ function proofWeekSchedule_() {
   if (wk4NameRows_(img).length) bad.push('names');
   const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
   if (wk4Docket_(g)) bad.push(WK4_TASK_.id);
-  return bad.length ? 'not as stated: ' + bad.join(', ') : ''; // because: persons (the keeper reads what the job did)
+  return bad.length ? 'not as stated: ' + bad.join(', ') : ''; // because: persons (the owner reads what the job did)
 }
 const WK4_BUF_ = [];
 const weekScheduleJob_ = () => {

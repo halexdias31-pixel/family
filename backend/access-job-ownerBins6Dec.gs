@@ -1,6 +1,6 @@
 /* THE OWNER'S BINS, 6 DEC (owner-bins-6dec): one migrate_ job on his todo cell alone, backup first. "Clear bins" added every 8 hours, 5 min, at
    home (the shape of "10-minute tidy"), only if missing: titles matched on their first line, trimmed, case and spaces aside, so a re-run is
-   "nothing to do". Proven on a book() by tools/checks/owner-bins.js. because: keeper */
+   "nothing to do". Proven on a book() by tools/checks/owner-bins.js. because: owner */
 const OWNER_BINS_ADD_ = { title: 'Clear bins', every: 1, minutes: 5, place: 'home' };
 /* pure: the cell changed, or null when already so. */
 function ownerBinsPure_(got) {

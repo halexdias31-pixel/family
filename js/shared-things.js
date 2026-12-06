@@ -22,7 +22,7 @@ function itemFields_(T, r) {
   if (Array.isArray(s)) T.set.forEach((f, i) => { if (s[i] !== null && s[i] !== undefined) d[f] = s[i]; });
   return d;
 }
-/* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+/* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
 const itemKey_ = (id, d) => JSON.stringify([String(id ?? ''), Object.keys(d).sort().map(k => [k, d[k]])]);
 /* ONE ROW PER ID (owner, 4 Dec): rows of one kind with the same id are one thing; the first written wins, a later identical copy is passed
    over, and a later copy that differs is a clash (named, never chosen between). An empty id is never merged. `key(r)` is the row's id,

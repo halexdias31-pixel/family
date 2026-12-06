@@ -31,7 +31,7 @@ const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
    - offer: a money field of a kind whose rows name no party (no `sheet.owner` column, not kept in a person's own cell, `store`): a price
      offered, which anyone who could agree to it may see (`persons`: agree in return);
    - exchange: a money field of a kind whose rows name their parties (the kind's `see.hide.prices`): an agreement, its parties' and the
-     keeper's (`pays`). Which it is comes from the row's shape, never a list of kinds;
+     owner's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
    - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should.private */
 const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
@@ -95,23 +95,23 @@ function factsTeaching(K) {
   return (F.keys || []).filter(k => !out.has(k));
 }
 /* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should.private+persons). `should` names four
-   viewers: the person (all their own), those who look after them, those who teach them, the keeper. Each site role is the viewer its
-   see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the keeper); a role with no see
+   viewers: the person (all their own), those who look after them, those who teach them, the owner. Each site role is the viewer its
+   see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the owner); a role with no see
    role (the guest) is none of them. A viewer's ends are those of the kinds open to anyone, signed in, or to it by name (a kind's
    `audience` word, after the role aliases; `self` is the person); `own` is the person's alone (all their own); `exchange` (money) is
-   no viewer's on a row it is no party to: only the parties to the agreement (named in the row, partyTo_) and the keeper (`persons`:
+   no viewer's on a row it is no party to: only the parties to the agreement (named in the row, partyTo_) and the owner (`persons`:
    agree in return for something; `should`); `offer` (a public price) is every adult's, a role that is not a child (`roles.guest.as`
-   names the child see role; a child cannot agree). The keeper is sent all (no list). No list is typed. */
+   names the child see role; a child cannot agree). The owner is sent all (no list). No list is typed. */
 function servesOf(K, end, roles) {
   const ali = {}; Object.keys(roles.ids).forEach(r => { ali[r] = r; (roles.ids[r].aliases || []).forEach(a => { ali[a] = r; }); });
   const seeOf = w => w === 'self' ? 'child' : roles.see.words[ali[w] || w];
-  const keeper = roles.see.roles[roles.see.roles.length - 1], person = roles.see.words[Object.keys(roles.see.words)[0]];
+  const owner = roles.see.roles[roles.see.roles.length - 1], person = roles.see.words[Object.keys(roles.see.words)[0]];
   const endsFor = (see, signed) => { const s = new Set(); Object.keys(K).forEach(k => { const a = [].concat(K[k].audience || []);
     if (end[k] && a.some(w => w === 'anyone' || signed && w === 'signedIn' || see && seeOf(w) === see)) s.add(end[k]); });
     if (see !== person) s.delete('own'); return s; };
   const out = {};
   Object.keys(roles.ids).concat('guest').forEach(r => { const R = r === 'guest' ? roles.guest : roles.ids[r], see = r === 'guest' ? '' : roles.see.words[r];
-    if (see === keeper || R.signIn === false) return; const s = endsFor(see, r !== 'guest'); if (r !== 'guest' && see !== roles.guest.as) s.add('offer');
+    if (see === owner || R.signIn === false) return; const s = endsFor(see, r !== 'guest'); if (r !== 'guest' && see !== roles.guest.as) s.add('offer');
     out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
   return out;
 }

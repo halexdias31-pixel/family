@@ -3,7 +3,7 @@
 /* tools/word-freq.js — writes data/word-freq.json, the Rewrite coach's word ranks, counted from the public-domain texts in data/pdtexts (554). tools/build.js runs it. */
 'use strict';
 const fs = require('fs'), path = require('path');
-/* the keeper's settled way (data/settings/settings.json choices): choices:texts. because: keeper */
+/* the owner's settled way (data/settings/settings.json choices): choices:texts. because: owner */
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data/pdtexts'), OUT = path.join(ROOT, 'data/word-freq.json');
 const KEEP = 20000, MIN = 3;   // the ranks the coach grades by; a word seen fewer than MIN times is noise, not a rank
 

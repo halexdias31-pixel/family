@@ -16,9 +16,10 @@ const sayUnit_ = (n, u) => { try { return new Intl.NumberFormat(locale_(), { sty
    stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
    leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
    a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list field ("a|b|c") is never one
-   string: sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
+   string: a work's title (WORK_TITLES_, every `w_work` the library holds: The Sign of Four) keeps its published case. sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
 const SAY_SEP_ = '|';
 const sayCase_ = s => { const w = s.split(' '), big = w.filter(x => /^[A-Za-z]{4,}$/.test(x));
+  if (typeof WORK_TITLES_ === 'object' && [...WORK_TITLES_].some(t => s === t || s.indexOf(t + ',') === 0 || s.indexOf(t + ':') === 0)) return s; /* a work's published title keeps its case (owner, 6 Dec). because: word:word */
   if (w.length < 3 || !big.length || big.some(x => !/^[A-Z]/.test(x)) || (typeof SUBJECTS === 'object' && SUBJECTS.list.indexOf(s) !== -1)) return s;
   return w.map((x, i) => i && /^[A-Z][a-z]+$/.test(x) && typeof PLAIN === 'object' && PLAIN.has(x.toLowerCase()) ? x.toLowerCase() : x).join(' '); };
 const sayTidy_ = s => sayCase_(String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
@@ -47,7 +48,7 @@ function pill_(is, o) {
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
   if (o.do) a['data-do'] = o.do;
   Object.keys(o.data || {}).forEach(k => { a['data-' + k] = o.data[k]; });
-  if (o.on != null) a['aria-pressed'] = o.on === 'mixed' ? 'mixed' : String(!!o.on); /* part done is half (ARIA mixed). because: keeper */
+  if (o.on != null) a['aria-pressed'] = o.on === 'mixed' ? 'mixed' : String(!!o.on); /* part done is half (ARIA mixed). because: owner */
   if (o.label != null) a['aria-label'] = sayRaw_(o.label);
   if (o.hint != null) a.placeholder = sayRaw_(o.hint);
   const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');
@@ -430,7 +431,7 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };
-/* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
+/* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 /* THE ONE ITEM (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
    scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
    choices its items share, never items. because: should.once */

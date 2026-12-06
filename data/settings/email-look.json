@@ -1,5 +1,5 @@
 {
- "_about": "THE EMAIL LOOK (keeper): the colours and px sizes a mail client draws a digest with (no var() in mail). Its own source since the site CSS became one pill rule (4 Dec); read by tools/cards-gen.js inkOf.",
+ "_about": "THE EMAIL LOOK (owner): the colours and px sizes a mail client draws a digest with (no var() in mail). Its own source since the site CSS became one pill rule (4 Dec); read by tools/cards-gen.js inkOf.",
  "ink": {
   "page": "#000000",
   "pane": "#0f0f0f",

@@ -1,5 +1,5 @@
 {
- "about": "THE DEFINITIONS, ONE FILE BY AREA (Mark 2, 40; owner 1 Dec: each subject's web derived by code from its premise and definitions): `subjects` holds each subject's own (its `about`, `premise`, `defs`), found by key, no hand list (tools/lib/defs.js subjects). Hand-made by the keeper.",
+ "about": "THE DEFINITIONS, ONE FILE BY AREA (Mark 2, 40; owner 1 Dec: each subject's web derived by code from its premise and definitions): `subjects` holds each subject's own (its `about`, `premise`, `defs`), found by key, no hand list (tools/lib/defs.js subjects). Hand-made by the owner.",
  "subjects": {
   "english": {
    "about": "THE ENGLISH WEB'S ONE HAND-WRITTEN INPUT (owner, 1 Dec: the web is derived by code from premises, never from world sources). `premise`: the subject's one premise, in the owner's words. `defs`: each core concept (by id) with its name (the word statements use for it) and its parts (`of`, ids); `because` is the axiom (a child learns a thing's parts before the thing). tools/web-defs.js derives needs, order, groups and group names, and fails on a part that is no concept, a circle, or a concept the premise does not reach; tools/concept-web-subjects.js links each UK statement to the core concepts its words name (rule `names`).",

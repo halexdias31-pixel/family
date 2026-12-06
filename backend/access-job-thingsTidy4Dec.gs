@@ -1,6 +1,6 @@
 /* THE THINGS TAB TIDIED (owner, 4 Dec): a row the same in every cell as one above it goes (the films and notes copied twice); the
    option lists and price rules of features gone go (no code reads the option or price_rule kinds: prices are the agreement's, the
-   keeper's own); misspelt words are spelt right and a person's name starts with a capital. The `~moved` marks are left. A migrate_
+   owner's own); misspelt words are spelt right and a person's name starts with a capital. The `~moved` marks are left. A migrate_
    job (access-migrate.gs): every row in its backup tab first; a re-run a no-op. because: should.once+should.safe+persons (proper names) */
 const TIDY_DEAD_OPTIONS_ = ['job_status', 'job_lifecycle', 'tutor_status', 'possession', 'role', 'participant_status', 'action'];
 const TIDY_SPELL_ = [['Comunity', 'Community'], ['Englisht Literiture', 'English Literature'], ['Physical Educations', 'Physical Education'], ['Distinciton', 'Distinction']];

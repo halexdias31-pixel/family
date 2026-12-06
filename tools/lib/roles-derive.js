@@ -1,6 +1,6 @@
 /* @family. — tools/lib/roles-derive.js EACH ROLE'S PERMISSION TIER AND EACH `may` WORD'S RULE, FROM THE FACT IT IS (owner, 2 Dec: everything is made from the facts).
    settings.json `roles.ids` names each role's `fact`, a word of the brute facts (axioms.json, through tools/facts-gate.js words, as W_ does);
-   its `tier` is never typed: the keeper (should) holds the last tier; a child (persons: under laws.json's age of majority) the `child` tier;
+   its `tier` is never typed: the owner (should) holds the last tier; a child (persons: under laws.json's age of majority) the `child` tier;
    a person who never signs in the first; any other adult who signs in (one who looks after a child, a teacher: persons) the `member` tier.
    tools/roles-same.js proves the derived table grants exactly what the typed one did. because: should.private+persons+world:legislation */
 'use strict';
@@ -13,7 +13,7 @@ function derive(roles, factWords, majority) {
   const tierOf = (id, r) => {
     const f = W(r.fact);
     if (!f) throw new Error('roles-derive: role ' + id + ' fact "' + r.fact + '" is no word of the brute facts');
-    if (f === W('keeper')) return T[T.length - 1];
+    if (f === W('owner')) return T[T.length - 1];
     if (r.signIn === false) return T[0];
     if (f === W('child')) return W('child');
     return T.find(t => t !== T[0] && t !== W('child') && t !== T[T.length - 1]);
@@ -25,7 +25,7 @@ function derive(roles, factWords, majority) {
   const roleOf = f => roles.ids[Object.keys(roles.ids).find(id => roles.ids[id].fact === f)];
   const mayBeChild = [W('child'), T[0]], adults = T.filter(t => !mayBeChild.includes(t));
   const rule = {
-    [W('keeper')]: m => Object.assign({ tiers: [roleOf(W('keeper')).tier] }, m.one ? { owner: true } : {}),
+    [W('owner')]: m => Object.assign({ tiers: [roleOf(W('owner')).tier] }, m.one ? { owner: true } : {}),
     [W('teacher')]: () => ({ rank: roleOf(W('teacher')).rank }),
     [W('person')]: () => ({ notTiers: [T[0]] }),
     [W('adult')]: () => ({ tiers: adults }),

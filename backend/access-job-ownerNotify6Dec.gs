@@ -1,6 +1,6 @@
 /* THE OWNER'S NOTIFICATIONS ONE-OFF, 6 DEC (owner-notify-6dec): one migrate_ job on his todo cell alone, backup first. Two one-off tasks
    added to his Docket only if missing: titles matched on their first line, trimmed, case and spaces aside, so a re-run is "nothing to do".
-   Proven on a book() by tools/checks/owner-notify.js. because: keeper */
+   Proven on a book() by tools/checks/owner-notify.js. because: owner */
 const OWNER_NOTIFY_ADD_ = [
   { title: 'Site: Docket notifications on the Home Screen app (a ping before timed tasks, e.g. alarms/reminders)' },
   { title: 'Reorganise my Google Drive' }

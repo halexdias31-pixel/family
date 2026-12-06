@@ -1,5 +1,5 @@
 /* VENUES ARE OF THE ONE PLACE KIND (owner, 4 Dec; store-lessons.gs venuePlacePure_): each named venues row copied into a place thing whose
-   set is the keeper, its cells under the place words (town the address, a Meet link `meet`). A things row already the same is left, a
+   set is the owner, its cells under the place words (town the address, a Meet link `meet`). A things row already the same is left, a
    missing one added, a different one set again, the old row in the backup tab first. Proven when every named venues row reads back from
    its place thing the same; only then does allPlaces_ read things alone. No venues row, and no Ledger row, is changed or deleted.
    because: site.holds+should.once+should.safe */
@@ -14,7 +14,7 @@ function proofVenuesPlaces_() {
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS), bad = [];
   venuesWanted_().forEach(w => { const h = lessonsHeld_(img, w.c); if (!h || !sameDeepPure_(placeJoinPure_(h), w.was)) bad.push(w.c.id); });
-  return bad.length ? bad.length + ' venue(s) not the same in things: ' + bad.slice(0, 5).join(', ') : ''; // because: should.safe+persons (the keeper reads a few at once)
+  return bad.length ? bad.length + ' venue(s) not the same in things: ' + bad.slice(0, 5).join(', ') : ''; // because: should.safe+persons (the owner reads a few at once)
 }
 const VENUES_BUF_ = [];
 const venuesPlacesJob_ = () => {

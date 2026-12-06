@@ -1,7 +1,7 @@
-/* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec; facts `site` and `keeper`): every lesson whose money is still written on the lesson itself
+/* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec; facts `site` and `owner`): every lesson whose money is still written on the lesson itself
    (the old form) has it moved into its `agreement` { set, ...money }, its set the payer and the tutor, never a child (booking.gs
    agreementSet_). Each changed lessons cell is kept whole in a backup tab first and read back; the new cell read back; already moved is
-   "nothing to do". The old form still reads (lessonFlatPure_). because: site.holds+keeper */
+   "nothing to do". The old form still reads (lessonFlatPure_). because: site.holds+owner */
 /* each people row whose lessons cell holds a lesson with money on itself, not on its agreement. */
 function moneyAgreementTodo_(rows) {
   return (rows || read(TAB.people).rows).filter(r => lessonsCellOf_(r).some(ls => !ls.agreement && agreementMoney_().some(k => ls[k] !== undefined)));

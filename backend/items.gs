@@ -74,7 +74,7 @@ function itemHidden_(spec, v) {
 }
 /* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
 /* THE VIEWER BY THE ONE RULE (roles.js viewerOf_). */
-const itemSees_ = v => viewerOf_(v.row && { keeper: v.admin, teaches: v.staff, child: v.child, noMoney: v.noMoney });
+const itemSees_ = v => viewerOf_(v.row && { owner: v.admin, teaches: v.staff, child: v.child, noMoney: v.noMoney });
 const itemPart_ = v => itemSees_(v).part;
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
@@ -515,7 +515,7 @@ function itemSet_(body, v) {
   return itemWrite_({ kind, item }, v);
 }
 
-/* ---------- ONE HISTORY (owner, 4 Dec): everything a person did is one timeline, their own events_log rows, newest first; the keeper may
+/* ---------- ONE HISTORY (owner, 4 Dec): everything a person did is one timeline, their own events_log rows, newest first; the owner may
    ask for anyone's (`who`). No per-kind history and no "past answers" door. because: should.once+should.private */
 function itemTimeline_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
@@ -528,7 +528,7 @@ function itemTimeline_(body, v) {
 }
 
 /* ---------- ONE DO-LATER LIST (owner, 4 Dec): any thing (a question set, a reading, a lesson) is put on the person's Docket by one toggle on
-   it: a task whose `item_id` is that thing, in their set; toggled again, it comes off. A message is the same: asking the keeper or a tutor
+   it: a task whose `item_id` is that thing, in their set; toggled again, it comes off. A message is the same: asking the owner or a tutor
    is a task shared with them (mode `set` adds them), so it is in both Dockets; no separate messaging. because: should.once (the site does a thing in one way for all its parts) */
 function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');

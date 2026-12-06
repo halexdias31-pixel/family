@@ -1,6 +1,6 @@
 /* THE OWNER'S DATABASE-PROVIDER ONE-OFF, 6 DEC (owner-dbprovider-6dec): one migrate_ job on his todo cell alone, backup first. One one-off task
    added to his Docket only if missing: titles matched on their first line, trimmed, case and spaces aside, so a re-run is "nothing to do".
-   Proven on a book() by tools/checks/owner-dbprovider.js. because: keeper */
+   Proven on a book() by tools/checks/owner-dbprovider.js. because: owner */
 const OWNER_DBPROVIDER_ADD_ = [
   { title: 'Site: switch database provider (Google Sheets → e.g. Cloudflare D1), after the refactor' }
 ];

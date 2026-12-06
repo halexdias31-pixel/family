@@ -3,7 +3,7 @@
    tickOccur_), its EXDATE, moves and RDATE applied as before. Over a made-up set of lessons (every rule shape a lesson holds: one-off, daily,
    weekly, INTERVAL, BYDAY, COUNT, UNTIL, other FREQs said as one-offs, starts with seconds or a zone, removed, moved and added dates, each up
    to a day, a far day or no day), the dates must hash to tools/fixtures/lesson-dates.sha256, worked out by the old expander before the change,
-   so no lesson date moves (and with it no amount: tools/checks/price-one.js). `--lines` prints them. because: should.once+keeper */
+   so no lesson date moves (and with it no amount: tools/checks/price-one.js). `--lines` prints them. because: should.once+owner */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HASH = path.join(__dirname, '..', 'fixtures', 'lesson-dates.sha256');

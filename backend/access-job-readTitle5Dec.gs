@@ -1,7 +1,7 @@
 /* THE READING TASK'S NAME (owner, 5 Dec): his "Read 5 minutes" task, whose title was spoilt, named "Read 5 minutes: Bible, wisdom and Church
    Fathers". One item in one cell: the owner's todo cell, the one item whose title starts "Read 5 minutes" (any case); none or more than one
    stops the job, nothing changed. Only its title is set; every other field and item stays as it was. A migrate_ job: backup first; a re-run
-   with the name in place is "nothing to do". because: keeper */
+   with the name in place is "nothing to do". because: owner */
 const READ_TITLE_ = 'Read 5 minutes: Bible, wisdom and Church Fathers';
 const readTitleItems_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : [])))
   .filter(x => x && /^\s*read\s+5\s+minutes/i.test(String(x.title || '')));

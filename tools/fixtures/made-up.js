@@ -10,7 +10,7 @@ const USERS = {
   admin: { name: 'Test Admin', handle: 'testadmin', personId: 'P001', role: 'admin', roles: ['admin'], rank: 'admin', token: 'tok' },
 };
 
-/* WHOM EACH ACCOUNT LOOKS AFTER OR TEACHES (persons): the carer P-E2 looks after the child P-E1, the teacher P002 teaches her; the keeper is in every set. */
+/* WHOM EACH ACCOUNT LOOKS AFTER OR TEACHES (persons): the carer P-E2 looks after the child P-E1, the teacher P002 teaches her; the owner is in every set. */
 const REACH = { 'P-E1': { 'P-E1': ['self'], 'P-E2': ['family'] }, 'P-E2': { 'P-E2': ['self'], 'P-E1': ['family'] }, P002: { P002: ['self'], 'P-E1': ['staff'] } };
 /* every person shape: [what, row, payer?, adult?] */
 const PEOPLE = [
@@ -31,7 +31,7 @@ const PRICE = {
     { title: 'Ben Tutor', personId: 'P010', rate: 15, extraSeat: 1, manager: 'P002', minStudents: 1, maxStudents: 1, subjectMult: 'Maths=1.1', levelMult: 'GCSE=1.2', dayMult: 'Saturday=1.25', timeMult: '09:00=1.1' },
     { title: 'Cal Tutor', personId: 'P011', rate: 22.5, extraSeat: 0.3, manager: 'P010', minStudents: 2, maxStudents: 4, subjectMult: 'Physics=1.2, English=0.9', levelMult: 'A-level=1.3', dayMult: '', timeMult: '16:00=1.05' },
     { title: 'Dee Tutor', personId: 'P012', rate: 27, extraSeat: 0.45, manager: '', minStudents: 1, maxStudents: 0, subjectMult: 'Maths=1.15', levelMult: '', dayMult: 'Monday=0.95', timeMult: '' },
-    { title: 'Eve Keeper', personId: 'P001', rate: 40, extraSeat: 0.6, manager: '', minStudents: 1, maxStudents: 3, keeper: true, subjectMult: '', levelMult: 'GCSE=1.1', dayMult: '', timeMult: '' },
+    { title: 'Eve Keeper', personId: 'P001', rate: 40, extraSeat: 0.6, manager: '', minStudents: 1, maxStudents: 3, owner: true, subjectMult: '', levelMult: 'GCSE=1.1', dayMult: '', timeMult: '' },
   ],
   venues: [
     { title: 'Hall', bestRate: 10, postcode: 'ZZ1 1ZZ', takesAllSeats: false, minCapacity: 1, maxCapacity: 0, rooms: [] },

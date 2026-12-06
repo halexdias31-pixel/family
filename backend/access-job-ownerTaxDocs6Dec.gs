@@ -1,7 +1,7 @@
 /* THE OWNER'S TAX PAPERS, 6 DEC (owner-taxdocs-6dec): one migrate_ job on his todo cell alone, backup first. The Info dump tool idea gains "tax
    (income, costs, statements)" (its first line retitled, any note under it kept); two one-off tax tasks added (HSBC statements, PayPal activity).
    Titles are matched on their first line, trimmed, case and spaces aside; whatever is already in place is left, so a re-run is "nothing to do".
-   Proven on a book() by tools/checks/owner-taxdocs.js. because: keeper */
+   Proven on a book() by tools/checks/owner-taxdocs.js. because: owner */
 const OWNER_TAXDOCS_OLD_ = 'Tool: Info dump: lecture summariser, uni overview, outside-organisation info and notepad in one';
 const OWNER_TAXDOCS_NEW_ = 'Tool: Info dump: lecture summariser, uni overview, outside-organisation info, notepad and tax (income, costs, statements) in one';
 const OWNER_TAXDOCS_ADD_ = [
