@@ -88,7 +88,7 @@ const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot
   /* NO LEFT SLOT (owner, 6 Dec): a time, a paper's code, a question's place are pills in the one row above the body (o.slot, o.code, o.tags). */
   /* A CARD THAT IS A CHOICE (o.do: a paper in Learn, the demo's screen 3): the whole card is tapped, as a pill is. because: should.once */
   return pill_('card', { do: o.do, data: o.data, attrs: { role: o.do ? 'button' : null, tabindex: o.do ? '0' : null, 'data-state': full ? 'done' : null }, join: '',
-    html: [pill_('body', { join: '', html: [head ? pill_('title', { html: head }) : '', o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
+    html: [pill_('body', { join: '', html: [o.title ? pill_('title', { html: o.title }) : '', head ? pill_('title', { html: head }) : ''] /* its heading, then its pills (owner, 6 Dec) */.concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');

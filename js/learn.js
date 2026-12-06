@@ -409,8 +409,11 @@ const tickPills_ = (x, t, items, now, tag, on) => {
   /* THE ONE CARD, PILLS ONLY (owner, 6 Dec): every detail of the item a pill in its one row (shell.js cardTags_ over kinds.json's Docket facets:
      its name, day and time, length, how far off, repeat, place, people, subject, kind), each once and only where the path left it open; no slot,
      no subline, no bubble, no colour per kind; then its body in full (a prayer's headings and paragraphs), a lesson's Join; the circle says I did it. because: site.form+persons */
-  const read = tickReadBlocks_(x);
-  return [itemCard_({ tags: cardTags_(x, null, null, items).concat(tickJoinPill_(x)), html: [read.length ? textBody_(read) : ''], /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data })]; };
+  /* ONE BODY FOR EVERY TEXT (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its tracks) or a
+     prayer's words (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_), both by the
+     one body (view.js textBlocks_), headings and paragraphs kept; the name alone is the heading. because: should.once+persons */
+  const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
+  return [(sp => itemCard_({ title: esc(sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : ''], /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data }))(cardSplit_(x, null, Object.assign(items, { mixed: true }), items))]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };

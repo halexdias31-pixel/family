@@ -11,8 +11,9 @@ const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
   { id: 'a3', title: 'Post the parcel', date: day(2), time: '10:00' },
   { id: 'a4', title: 'Mend the gate' },
   { id: 'a5', title: 'Birthday of Pat Made-up', start: '2001-' + day(0).slice(5) + 'T00:00', rrule: 'FREQ=YEARLY', ahead: 0 },
-  { id: 'a6', title: 'Book the boiler check', date: day(1), time: '09:00' }] }] });
-const TITLES = ['Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths'];
+  { id: 'a6', title: 'Book the boiler check', date: day(1), time: '09:00' },
+  { id: 'a7', title: 'Opening prayer\nThe Trisagion Hymn\nHoly God, Holy Mighty, have mercy on us.\nThe Lord\'s Prayer\nOur Father, Who art in heaven, hallowed be Thy', every: 1, start: day(-3) + 'T00:00' }] }] });
+const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths'];
 const PLANTS = {
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
   twice: t => t.replace("return heads.filter(h => h.rows.length)", "if (nx) heads[0].rows.unshift(...tickPills_(nx.x, nx.t, items, now, null, { data: { k: nx.t } })); return heads.filter(h => h.rows.length)"),
@@ -25,7 +26,7 @@ async function page(plant) {
   await pg.waitForTimeout(2000);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
-      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
+      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.item') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) b.click(); return !!b; });
@@ -48,6 +49,10 @@ function faults(plant) {
     if (v.chips.some(c => /^(To do|Done|All)$/.test(c))) out.push(when + ': To do / Done / All chips are drawn');
     v.rows.forEach(x => { if (new Set(x.pills).size !== x.pills.length) out.push(when + ': a card says a fact twice: ' + JSON.stringify(x.pills)); if (x.slot) out.push(when + ': a card has a left slot'); });
     LAB.forEach(l => { const at = v.rows.filter(x => x.lab === l).map(x => (x.at === '' ? Infinity : +x.at)); if (at.some((a, i) => i && a < at[i - 1])) out.push(when + ': ' + l + ' is not in time order: ' + at.join(',')); }); });
+  /* ONE BODY: a prayer's words under its name, its headings kept; its name the heading, never a pill. */
+  const pr = g.first.rows.find(x => x.text.indexOf('Opening prayer') !== -1);
+  if (!pr || JSON.stringify(pr.heads) !== JSON.stringify(['The Trisagion Hymn', "The Lord's Prayer"])) out.push('a prayer is not drawn with its headings by the one body: ' + JSON.stringify(pr && pr.heads));
+  g.first.rows.forEach(x => { if (x.pills.some(p => x.named.toLowerCase().indexOf(p) === 0 && p.length > 3 && x.named.toLowerCase() === p)) out.push('a title drawn as a pill: ' + x.named); });
   const pos = v => v.rows.findIndex(x => x.text.indexOf('Mend the gate') !== -1);
   if (!g.tapped) out.push('no circle to tick on "Mend the gate"');
   else { const d = g.done.rows[pos(g.done)];
