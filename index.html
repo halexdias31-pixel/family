@@ -240,7 +240,7 @@
     var day = ''; try { day = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }); } catch (e) {}
     /* ONE CARD THAT SAYS IT IS COMING, never empty shapes (owner's demo, 6 Dec): the day heading, then the one card in words (shell.js ghost_ draws the same). */
     s.innerHTML = (u && day ? '<p class="day"><span>Today</span><span>' + day + '</span></p>' : '')
-      + '<article class="card" aria-busy="true"><p class="item">Getting your screen ready\u2026</p></article>';
+      + '<article class="card" aria-busy="true"><p class="item">Getting your screen ready\u2026</p></article>'; /* words.json `loading`, as written there: this first paint comes before any code (shell.js ghost_ reads the word) */
   })();
 </script>
 

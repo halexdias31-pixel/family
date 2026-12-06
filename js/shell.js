@@ -207,7 +207,7 @@ const tutorTeaches_ = x => { const by = new Map(); [].concat(x.teachesSpec || []
   return [...by].slice(0, 3).map(([sub, ls]) => sub.replace(/\s*&\s*/g, ' and ') + (ls.length ? ' ' + ls.sort((a, b) => TIDY_LEVELS_.indexOf(a) - TIDY_LEVELS_.indexOf(b)).join('/') : '')).join(' \u00b7 '); };
 const tidyFace_ = x => x.kind === 'tutor' ? { badge: String(x.title || x.handle || '?').trim().charAt(0).toUpperCase(), title: String(x.title || x.handle || '').trim().split(/\s+/)[0], lines: [tutorTeaches_(x), x.town || x.subtitle || ''] }
   : x.kind === 'venue' ? { slot: (/^[A-Z]{1,2}\d[A-Z\d]?\b/i.exec(String(x.postcode || '').trim()) || [''])[0].toUpperCase(), title: x.title || '', lines: [x.borough || x.city || ''] } : null;
-const tidyCard_ = (x, t) => itemCard_({ badge: t.badge, slot: t.slot, title: esc(t.title), html: [t.lines.filter(Boolean).length ? pill_('reading', { join: '', html: t.lines.filter(Boolean).map(l => pill_('line', { text: l })) }) : '', actsPart_(x), itemPills_(x)] });
+const tidyCard_ = (x, t) => itemCard_({ badge: t.badge, slot: t.slot, title: esc(t.title), html: [t.lines.filter(Boolean).length ? pill_('reading', { join: '', html: t.lines.filter(Boolean).map(l => pill_('line', { text: l })) }) : '', actsPart_(x), tickItemPill_(x), itemPills_(x)] }); /* its Docket toggle as on every card (round 2: a person or place set onto a Docket as a question is) */
 const card_ = (x, same, bare) => { const tidy = tidyFace_(x); if (tidy) return tidyCard_(x, tidy); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), rest = L ? cardDetail_(x, L) : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
@@ -282,11 +282,13 @@ function paint() {
     STUFF.filters.push({ field: f.field, value: ANY_ }); return paint(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
-     card there, together, in order. No one-at-a-time stepping, no list. because: should.now+persons */
+     card there, together, in order. No one-at-a-time stepping, no list. A SHELF SPLIT ONLY BY KIND (Tutoring: its tutors and places, owner 6 Dec)
+     is no menu that hides: its cards show under the kinds, kind by kind. because: should.now+persons */
+  const kindSplit = !!f && STUFF.filters.length > 0 && /^kind(Label|End|Is)$/.test(f.field);
   /* A PAPER CHOSEN SHOWS ALL ITS QUESTIONS (owner, 4 Dec): with a paper chosen and only a question's place left to choose, every question of it
      is drawn whole under that row; choosing a number narrows to it. because: should.now */
   const inPaper = !!f && /^(paperSection|qNumber|qPart|qSub|marks)$/.test(f.field) && new Set(items.map(x => x.paper_id).filter(v => v != null)).size === 1; /* one paper in view, however it was reached (a paper's name, a 5-a-day's day): its questions show. because: should.now */
-  const cards = (f && !inPaper) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
+  const cards = (f && !inPaper && !kindSplit) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown0 = cards.some || [], shown = kindSplit ? [...shown0].sort((a, b) => endAt_(a) - endAt_(b) || String(a.kind).localeCompare(String(b.kind)) || shown0.indexOf(a) - shown0.indexOf(b)) : shown0; /* kind by kind (tutors, then places) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
@@ -333,7 +335,7 @@ function paint() {
    date stands first, real at once, the shapes after it (index.html draws the same before the code comes). because: should.now+persons */
 const ghostDay_ = () => { try { return new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: SHARED_SETTINGS.tz }); } catch (e) { return ''; } };
 const ghost_ = () => { const day = USER ? ghostDay_() : '';
-  return (day ? pill_('day', { join: '', html: [pill_('day-name', { text: { w: 'today' } }), pill_('day-side', { text: day })] }) : '') + pill_('card', { attrs: { 'aria-busy': 'true' }, html: pill_('title', { text: 'Getting your screen ready\u2026' }) }); }; /* ONE CARD THAT SAYS IT IS COMING, never empty shapes (owner's demo, 6 Dec): the day heading, then the one card in words. because: persons */
+  return (day ? pill_('day', { join: '', html: [pill_('day-name', { text: { w: 'today' } }), pill_('day-side', { text: day })] }) : '') + pill_('card', { attrs: { 'aria-busy': 'true' }, html: pill_('title', { text: { w: 'loading' } }) }); }; /* ONE CARD THAT SAYS IT IS COMING, never empty shapes (owner's demo, 6 Dec): the day heading, then the one card in words. because: persons */
 /* THE LAST SCREEN A SIGNED-IN PERSON SAW, at its address, kept on this device only for the next first paint (index.html); gone at sign-out
    (store.js saveUser_). because: persons (shown only to them) */
 let LAST_T_ = 0;

@@ -3,6 +3,7 @@
 :root {
   /* generated:scale (node tools/bundle.js writes this block from --fill-hue; do not edit) */
   --fill-dark: #6cb6ff;
+  --fill-light: #487aab;
   /* end generated:scale */
 
   /* ONE GAP: the area next to each pill and in it around its marks, one part of the word size, one or more times. because: site.form */
@@ -21,34 +22,42 @@
   /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */
   --measure: 390px; /* because: persons (a phone a person can have with them) */
   /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the keeper's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
-  --bg: #000000; /* (person) because: persons (no light outside a pill) */ /* choices:colours */
+  --dark: #000000; /* ROOT: the darkest ink */ /* choices:colours */
+  --light: #ffffff; /* ROOT: the lightest ink */
+  --bg: var(--dark); /* (person) because: persons (no light outside a pill) */
   --hue-1: #6cb6ff; /* because: keeper (the fill's hue) */
   --fill-hue: 1;
   --act: var(--fill-dark);
   --edge: var(--act);
   /* THE ONE CARD'S LOOKS (owner approved the Docket and Learn mock-ups, 5 Dec: item 20): a filled dark card, its hairline, its slot's ink,
      its grey subline, a lesson's green, the Next box's fill, a done circle's fill, the Undo bar's fill. because: should (the owner's approval) */
-  --card-fill: #07111d;
-  --card-line: #1d3a5c;
-  --ink-2: #9ec9ff;
-  --ink-mute: #8fa3ba;
-  --ink-bright: #ffffff;
-  --lesson: #7ee0a8;
-  --next-fill: #0a1a2c;
-  --done-fill: #2b3a4c;
-  --bar-fill: #13243a;
-  --hover-fill: #0d2238;
+  /* EVERYTHING ELSE DERIVED (owner, 6 Dec: no arbitrary values): colours mixed from the fill (--act), the page (--bg) and the brightest
+     ink; sizes from --space; type steps from --ratio. tools/checks/derived.js fails a literal outside the roots. */
+  --card-fill: color-mix(in srgb, var(--act) 9%, var(--bg));
+  --card-line: color-mix(in srgb, var(--act) 32%, var(--bg));
+  --ink-2: color-mix(in srgb, var(--act) 60%, var(--ink-bright));
+  --ink-mute: color-mix(in srgb, var(--ink-2) 75%, var(--bg));
+  --ink-bright: var(--light);
+  --lesson-hue: #7ee0a8; /* ROOT: the second hue, a lesson's */
+  --lesson: var(--lesson-hue);
+  --next-fill: color-mix(in srgb, var(--act) 13%, var(--bg));
+  --done-fill: color-mix(in srgb, var(--ink-mute) 30%, var(--bg));
+  --bar-fill: color-mix(in srgb, var(--act) 18%, var(--bg));
+  --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));
   --quick: .15s;
-  --card-radius: 16px;
-  --slot-w: 54px;
-  --ring-w: 28px;
-  --ring: 26px;
-  --lesson-edge: 4px;
-  --fs-small: .875rem;
-  --fs-tag: .75rem;
-  --fs-day: 1.0625rem;
+  --card-radius: calc(var(--space) * 2);
+  --slot-w: calc(var(--space) * 7);
+  --ring: calc(var(--space) * 3.5);
+  --lesson-edge: calc(var(--space) / 2);
+  --ratio: 1.125; /* ROOT: one step of the type scale */
+  --fs-small: calc(var(--fs-text) / var(--ratio));
+  --fs-tag: calc(var(--fs-small) / var(--ratio));
+  --fs-day: calc(var(--fs-text) * var(--ratio));
   --safe-top: env(safe-area-inset-top, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-right: env(safe-area-inset-right, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-left: env(safe-area-inset-left, 0px); /* because: persons (clear of the phone's own bars) */
 }
+/* A LIGHT SCREEN (owner, 6 Dec) by one rule: the page and the bright ink swap, and each hue darkens by the same mix toward the dark ink so it
+   stands on the light page; every other colour follows from these, as on the dark screen. because: persons (the reader's own setting) */
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: var(--light); --ink-bright: var(--dark); --act: var(--fill-light); --lesson: color-mix(in srgb, var(--lesson-hue) 60%, var(--dark)); } }

@@ -19,6 +19,7 @@ To build after the refactor converges. One rule over all of them: **one way fits
 - **Clubs and teams** are a shared Docket: one item with members; what is put on it shows on every member's Docket; its thread is the group chat.
 - **Video calls inside items.** An online lesson or a club item carries its own call (embedded, e.g. Jitsi or Daily); several people can join (the Discord idea). Calls only inside lessons or clubs a parent can see; no recording without consent.
 - **Gmail sync.** Useful emails become Docket items (e.g. a class link, a statement, homework submitted).
+- **Notifications.** The Home Screen app pings before timed Docket items (reminders, alarm-like pings); a full alarm stays with the phone's Clock app.
 - **E-ink screen.** Shows what its owner chooses (by default their top 5 Docket tasks; or a question to practise) and stays in sync.
 - Dropped: calendar view, Google Tasks, Google Keep.
 
