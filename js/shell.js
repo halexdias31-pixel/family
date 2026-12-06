@@ -16,6 +16,15 @@ function pathReduce_(st, act) {
   else if (act.t === 'signout') { me = false; return { base, make, me, out: true }; }
   return { base, make, me };
 }
+/* WHAT THE PATH FIXED AND WHAT IT LEFT OPEN (owner, 6 Dec; read by the card's tags, js/view.js): `fixed` the facets chosen with a value,
+   `any` those chosen as Does not matter (kept in the address), `open` every facet the things in view still answer that no choice fixed
+   (Does not matter or not yet chosen). The one place the view asks. because: site.form */
+function pathFacets_(items) {
+  const fixed = STUFF.filters.filter(f => f.value !== ANY_).map(f => ({ field: f.field, value: f.value })), any = STUFF.filters.filter(f => f.value === ANY_).map(f => f.field);
+  const set = new Set(fixed.map(f => f.field));
+  const open = facetOrder_().map(f => f.field).filter(fd => !set.has(fd) && (items || []).some(x => facetOwn_(facetDef_(fd), x).length));
+  return { fixed, any, open };
+}
 function pathGo_(act) { const r = pathReduce_({ base: STUFF.base, make: STUFF.make, me: SIGN.me }, act); STUFF.base = r.base; STUFF.make = r.make; SIGN.me = r.me; if (r.out) return signOut_(); paint(); }
 /* A PERSON LOOKS OVER A SET IN TURNS (persons, refined 2 Dec: notices only a few things at once, and noticing takes time, so a person
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
@@ -310,10 +319,11 @@ function paintPath_() {
      card there, together, in order. No one-at-a-time stepping, no list. A SHELF SPLIT ONLY BY KIND (Tutoring: its tutors and places, owner 6 Dec)
      is no menu that hides: its cards show under the kinds, kind by kind. because: should.now+persons */
   const kindSplit = !!f && STUFF.filters.length > 0 && /^kind(Label|End|Is)$/.test(f.field);
-  /* A PAPER CHOSEN SHOWS ALL ITS QUESTIONS (owner, 4 Dec): with a paper chosen and only a question's place left to choose, every question of it
-     is drawn whole under that row; choosing a number narrows to it. because: should.now */
-  const inPaper = !!f && /^(paperSection|qNumber|qPart|qSub|marks)$/.test(f.field) && new Set(items.map(x => x.paper_id).filter(v => v != null)).size === 1; /* one paper in view, however it was reached (a paper's name, a 5-a-day's day): its questions show. because: should.now */
-  const cards = (f && !inPaper && !kindSplit) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown0 = cards.some || [], shown = kindSplit ? [...shown0].sort((a, b) => endAt_(a) - endAt_(b) || String(a.kind).localeCompare(String(b.kind)) || shown0.indexOf(a) - shown0.indexOf(b)) : shown0; /* kind by kind (tutors, then places) */
+  /* EVERY FACET IN TURN (owner, 6 Dec: the Finder uniform; this replaces "a paper chosen shows all its questions", 4 Dec): while any facet
+     still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
+     show only at the path's end. because: site.form */
+  const cards = (f && !kindSplit) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown0 = cards.some || [], shown = kindSplit ? [...shown0].sort((a, b) => endAt_(a) - endAt_(b) || String(a.kind).localeCompare(String(b.kind)) || shown0.indexOf(a) - shown0.indexOf(b)) : shown0; /* kind by kind (tutors, then places) */
+  STUFF.shown = shown.length; /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
@@ -338,8 +348,8 @@ function paintPath_() {
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     .concat(USER && !mine && !STUFF.filters.length && !STUFF.make ? [pill_('choice', { do: 'sign-me', text: { w: 'me' } })] : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
-  /* A PAPER'S QUESTIONS ALL SHOWN NEED NO ROW OF THEIR NUMBERS (owner, 6 Dec): each card's slot says its number already. because: word:notice */
-  const row = row0.filter(h => !PAPER_CARD_.test(h) && !(inPaper && /data-f="(?:paperSection|qNumber|qPart|qSub|marks)"/.test(h))), papers = row0.filter(h => PAPER_CARD_.test(h)); /* the papers, cards under the row (paperCard_). because: should (the owner's approval) */
+  /* THE PAPERS ARE CARDS UNDER THE ROW (paperCard_); every other row stays, a question's number, part and marks too (owner, 6 Dec: each facet in turn). */
+  const row = row0.filter(h => !PAPER_CARD_.test(h)), papers = row0.filter(h => PAPER_CARD_.test(h)); /* the papers, cards under the row (paperCard_). because: should (the owner's approval) */
   const parts = busy ? [] : papers.concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
@@ -417,12 +427,12 @@ document.addEventListener('click', e => { const el = e.target.closest && !e.targ
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (SIGN.me) p.set('_me', '1'); if (!USER && SIGN.step === 'guest') p.set('_guest', '1'); /* the Guest pill is on the path, so in the address */ const q = p.toString(); return q ? '#' + q : ''; }
 function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; try { if (USER) localStorage.setItem('familyPath', JSON.stringify({ p: USER.personId || '', a })); } catch (e) { /* no storage: this visit only */ } if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
-function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.make = ''; SIGN.me = false;
+function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.make = ''; SIGN.me = false; if (SIGN.step === 'guest') SIGN.step = '';
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') SIGN.me = true; else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
+  p.forEach((v, k) => { if (k === '_me') SIGN.me = true; else if (k === '_guest') { if (!USER) SIGN.step = 'guest'; } else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
 document.addEventListener('DOMContentLoaded', () => { let last = ''; try { const k = JSON.parse(localStorage.getItem('familyPath') || 'null'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); } catch (e) { /* none kept */ }
