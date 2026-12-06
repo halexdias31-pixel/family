@@ -276,8 +276,12 @@ function storeTrim_(days) {
 }
 const STORE_TRIM_AT = SHARED_SETTINGS.storeTrim;
 
+/* READS TIMED WHEN ASKED (`debugTiming` on a POST, dopost.gs): each tab first read in the request, and how long it took. */
+var READ_LOG_ = null;
 function read(name) {
+  const hit = !!_cache[name], r0 = Date.now();
   const t = readTab_(name);
+  if (READ_LOG_ && !hit) READ_LOG_.push([name, Date.now() - r0]);
   /* THE TAB'S NAME ON ITS RESULT, so a write knows whose rules it is under (writeGuard_). */
   if (t && !t.tab) Object.defineProperty(t, 'tab', { value: name, enumerable: false });
   /* EACH PERSON'S DOCKET FROM THEIR ROWS once they are the store (store-docket.gs). */

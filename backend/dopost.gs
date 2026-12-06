@@ -96,6 +96,7 @@ function doPost(e) {
     /* Nothing carried over from whoever asked last. Apps Script reuses an instance between
        requests, so a miss left in the list would be reported against the next person. */
     WRITE_MISSES = [];
+    READ_LOG_ = null;
     /* NOT SET HERE. It used to be, on the grounds that a POST is a write — and `messages` is a POST that reads an inbox, which meant opening that widget threw the § */
     POST_WROTE = false;
     /* A WRITE READS ITS SETTINGS FROM THE SHEET (core.gs settingsKept_). */
@@ -104,6 +105,9 @@ function doPost(e) {
     NET_VIEWER_ = null;
     const body = JSON.parse(e.postData.contents);
     var action = S(body.action);
+    /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its reply. */
+    if (body.debugTiming) { READ_LOG_ = []; const out = postRun_(body, action, began); const c = out && out.getContent ? S(out.getContent()) : '';
+      return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, reads: READ_LOG_, ok: /"success":true/.test(c) }); }
     return postRun_(body, action, began);
   } catch (err) {
     alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
