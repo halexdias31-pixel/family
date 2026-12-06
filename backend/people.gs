@@ -17,7 +17,10 @@ function roleWasRead_() {
   if (ROLE_WAS_READ_ === null) { try { ROLE_WAS_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-carer-3dec')); } catch (e) { ROLE_WAS_READ_ = true; } }
   return ROLE_WAS_READ_;
 }
-const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '') || (ROLE_WORD_WAS_[w] && !ROLE_BY_WORD_[w] && roleWasRead_() ? ROLE_WORD_WAS_[w] : '');
+/* THE OWNER'S OLD WORD (owner, 6 Dec: "keeper" became "owner"): a role cell still saying "keeper" is the admin role, read until the job
+   owner-words-6dec has rewritten every such cell (its proof). Without it the live owner held no admin rank (6 Dec, 06:55: "no owner found"). */
+const ROLE_FACT_WAS_ = { keeper: 'admin' }; // because: should.safe (the stored cells still read until rewritten)
+const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_FACT_WAS_[w] && !ROLE_BY_WORD_[w] ? ROLE_FACT_WAS_[w] : '') || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '') || (ROLE_WORD_WAS_[w] && !ROLE_BY_WORD_[w] && roleWasRead_() ? ROLE_WORD_WAS_[w] : '');
 /* A PERSON'S ROLES FROM THEIR RELATIONS, NEVER THE CELL'S LABEL (owner, 3 Dec: relations, not roles): once the job relations-same-3dec has
    proven every row's relations give the rank its cell gave, the cell is never read again (it stays in the Ledger, unused); until then the
    job file reads it (roleCellOf_), so the switch changes nobody's permissions. because: should.private+persons */

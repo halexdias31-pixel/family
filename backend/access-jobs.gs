@@ -230,7 +230,7 @@ const MIGRATIONS = [
   { id: 'owner-words-6dec',
     proof: () => proofOwnerWords_(),
     retry: true,
-    what: "the owner's day parts pointer written in the owner's word ('keeper' becomes 'owner'), the old cell kept in backup_owner_words_6dec first",
+    what: "role cells and the owner's day parts pointer written in the owner's word ('keeper' becomes 'owner'), the old cells kept in backup_owner_words_6dec first",
     backups: ['backup_owner_words_6dec'],
     change: ownerWordsJob_ },
   /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
