@@ -45,3 +45,4 @@ button:active, a[href]:active { transform: scale(.96); }
 .words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin: var(--space) 0 calc(var(--space) / 2); } /* the one body's heading (view.js textBody_) */
 .words > .head:first-child { margin-top: 0; }
 .words > p + p { margin-top: calc(var(--space) / 2); } /* its paragraphs apart, from the one space */
+.card > div > .item > button[aria-pressed="true"] { color: var(--bg); border-color: var(--act); } /* a chosen pill in a card row reads on its fill */
