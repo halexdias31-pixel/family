@@ -12,7 +12,7 @@ const MATHS = require('../lib/paper-maths.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
-const MATHS_MARK = '\u2063maths-8\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-9\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 const isMaths = file => mathsPapers.has(pidOf(file));
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;
@@ -65,7 +65,14 @@ function parts(text, paperId, loose, dotted) {
       if (q >= 1 && !(!loose && boxed && q < 10 && num[0] !== '0') && (q === last || q === last + 1) && (sub || /\./.test(num) || q === last + 1)) {
         if (boxed === undefined) boxed = num[0] === '0';
         last = q;
+        /* WHAT IS STACKED ON A LABEL'S LINE IS ITS OWN: short maths rows set right above it, touching it (a numerator, a power, a vector's
+           top row), past the label's column, belong to this part, not to the part before. Read by position, whatever the board. */
+        let above = '';
+        if (cur) { const L = cur.text.split('\n'); let k = L.length;
+          while (k > 1 && L[k - 1].trim() && L[k - 1].search(/\S/) > m[0].trimEnd().length && L[k - 1].replace(/\s+/g, '').length <= 12 && L[k - 1].trim().split(/\s+/).every(t => t.length <= 3 && !/[a-z]{2}/.test(t)) && /^[\s\d.,+\-\u2212a-z()\u239b-\u23ad\u2320\u2321\ue000-\uf8ff]*$/.test(L[k - 1])) k--;
+          if (k < L.length && k > 0 && L.length - k <= 2) { above = L.slice(k).join('\n') + '\n'; cur.text = L.slice(0, k).join('\n'); } }
         cur = { q: String(q), part: num.replace(/^\d+/, '') + sub, id: base + num.replace(/\./g, '') + sub, text: line.slice(m[0].length) };
+        if (above) cur.text = above.replace(/^/gm, '') + cur.text;
         out.push(cur); return;
       }
     }
