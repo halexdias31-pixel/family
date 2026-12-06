@@ -253,7 +253,9 @@ function learnHabit_(x) {
      (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
   if (tickEnded_(x, now)) return null; /* past its end date nothing is asked (Mark 2, item 7). because: word:time */
   if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
-  else if (s != null && x.rrule) { const o = tickOccur_(x, s, m); occ = o.length ? tickIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
+  /* A REPEAT NOT YET BEGUN (owner, 6 Dec: Monday's new lessons were missing from the Docket) is keyed by its first occurrence, the one its
+     tick will be for; once begun, by its last. because: word:time */
+  else if (s != null && x.rrule) { const o = tickOccur_(x, s, m), f = o.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; occ = o.length ? tickIso_(o[o.length - 1]) : f != null ? tickIso_(f) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
   else if (tickRep_(x)) { const N = every_(x); occ = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); } /* ONE REPEAT RULE, every N parts (every_), for tasks, lessons and reading plans alike (owner, Mark 1). because: should.once+persons */
   else if (tickListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
@@ -440,6 +442,13 @@ function tickListPart_(items) {
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && localMinIso_(tr.at).slice(0, ISO_DAY_LEN) === day0)) return; /* said before today: gone */
+    /* EVERY LESSON OF TODAY AND THE WEEK AHEAD (owner, 6 Dec: Monday's lessons, the daily sessions and Wednesday's were missing; a lesson showed
+       only one date): each occurrence from today's 00:00 to seven days on is its own row, keyed by that occurrence, so each is ticked alone;
+       a lesson with none in the week shows its next, as before. because: word:time+persons */
+    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 7) * TICK_DAY_MIN;
+      const occ = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).concat(x.start != null ? tickOccur_(x, lo, hi) : [])
+        .filter(m => m != null && m >= lo && m < hi).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
+      if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); return; } }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
   const part = o => (o.m == null ? 2 : o.m <= t0 || Math.floor(o.m / TICK_DAY_MIN) < d0 ? 0 : Math.floor(o.m / TICK_DAY_MIN) === d0 ? 1 : 2);
   const nx = got.filter(o => !o.done && o.m != null && o.m >= t0 && tickAt_(o.x, now)).sort((a, b) => a.m - b.m)[0];
