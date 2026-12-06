@@ -33,7 +33,7 @@ const SERIES = {
   'Foundation Plus': { code: 'FP', tier: 'Foundation Plus', level: 'GCSE', page: '/5-a-day/gcse/' },
   'Higher':          { code: 'H',  tier: 'Higher',          level: 'GCSE', page: '/5-a-day/gcse/' },
   'Higher Plus':     { code: 'HP', tier: 'Higher Plus',     level: 'GCSE', page: '/5-a-day/gcse/' },
-  'Further Maths':   { code: 'FM', tier: '',                level: 'GCSE', page: '/5-a-day/further-maths/', words: ['Questions'], answerWords: ['Answers'] },
+  'Further Maths':   { code: 'FM', tier: '',                level: 'GCSE', page: '/5-a-day/further-maths/', words: ['Questions', 'Further Maths'], answerWords: ['Answers'] },
   /* the old A*-G series (2013-14): one Answers link per day serves all three of its tiers */
   'A*-G Numeracy':   { code: 'GN', tier: 'Foundation',      level: 'GCSE', page: '/5-a-day/gcse1/', words: ['Numeracy'], answerWords: ['Answers'] },
   'A*-G Foundation': { code: 'GF', tier: 'Foundation',      level: 'GCSE', page: '/5-a-day/gcse1/', words: ['Foundation'], answerWords: ['Answers'] },
@@ -56,7 +56,8 @@ const DATE = new RegExp('(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + MON + ')\\b|\\b(' + 
 function readListing(html) {
   const out = [], tok = /<a\s[^>]*href="([^"]+\.pdf)"[^>]*>([\s\S]*?)<\/a>|([^<]+)/g;
   let day = null, m;
-  const body = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+  /* every tag but a link goes, so a date the page splits across spans ("1</span><span>8th August") reads whole */
+  const body = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<(?!\/?a[\s>])[^>]*>/g, '');
   while ((m = tok.exec(body))) {
     if (m[3]) { let d, last = null; DATE.lastIndex = 0; while ((d = DATE.exec(m[3]))) last = d; if (last) day = mmdd(last); continue; }
     const words = m[2].replace(/<[^>]+>/g, '').replace(/&#8211;|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
