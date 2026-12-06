@@ -176,16 +176,8 @@ function getCatchUp_(p, askedBy_) {
     try { const a = askedBy_(); if (a && whoMay_(a, 'admin')) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
   }
 
-  /* ---------- AND THE SHEET SAYS SO ITSELF, ONCE § */
-  if (behind && !p.run && !p.setup) {
-    try {
-      const gaps = schemaGaps();
-      if (!Object.keys(gaps).length) {
-        PropertiesService.getScriptProperties()
-          .setProperty('SCHEMA_VERSION', BACKEND_VERSION);
-      }
-    } catch (err) { /* it stays behind and says so, which is the safe way round */ }
-  }
+  /* THE SHEET SAYS SO ITSELF in setup (setup.gs setupWork_: after each deploy's ?ping=setup and on an admin's load, in its own trigger),
+     never here: reading every tab's headers on a person's request made the first open after a deploy slow (owner, 6 Dec: 20 s). */
   return { behind: behind, migrated: migrated };
 }
 
