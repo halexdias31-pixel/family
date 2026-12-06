@@ -1494,11 +1494,11 @@
   },
   "libcard": {
    "is": "thing",
-   "source": "THE BIBLE IN THE LIBRARY (owner, 4 Dec: one path, no reader of its own): one thing per chapter, read from data/texts (tools/lib/texts.js, the one reader; tools/lib/bible-rows.js; written beside the question index by tools/split-library.js: the chapters to data/q/bible.json, each book's words to data/q/bible/<n>.json). Found Library › Bible › book › chapter (facets wWork, wBook under it, wChapter under that); its verses are the one thing's words, a line each, with the one Docket toggle inside (js/learn.js tickItemPill_)",
-   "loader": "tools/split-library.js -> js/learn.js learnLoad_ (index.slim.bible) and learnWords_ (index.gen)",
+   "source": "THE BIBLE IN THE LIBRARY (owner, 4 Dec: one path, no reader of its own): one thing per chapter, read from data/texts (tools/lib/texts.js, the one reader; tools/lib/bible-rows.js; written beside the question index by tools/split-library.js: the chapters to data/q/texts.json, each book's words to data/q/texts/<book>.json; the set texts of a subject (tools/import-texts.js, tools/lib/text-rows.js) the same way, under their subject, board and level). Found Library › Bible › book › chapter (facets wWork, wBook under it, wChapter under that); its verses are the one thing's words, a line each, with the one Docket toggle inside (js/learn.js tickItemPill_)",
+   "loader": "tools/split-library.js -> js/learn.js learnLoad_ (index.slim.texts) and learnWords_ (index.gen)",
    "sheet": {
     "lib": {
-     "name": "bible",
+     "name": "texts",
      "prefix": "bib",
      "key": [
       "_in",

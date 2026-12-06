@@ -86,13 +86,15 @@ function run() {
   index.at = at;
   const genDir = path.join(ROOT, 'data/gen');
   index.gen = Object.fromEntries((fs.existsSync(genDir) ? fs.readdirSync(genDir) : []).filter(f => /\.json$/.test(f)).map(f => [f.slice(0, -5), 'data/gen/' + f]));
-  /* THE BIBLE (owner, 4 Dec: read by the one path): its chapters as records the boot reads (index.slim.bible), each book's words a file
-     fetched once a chapter of it is shown (index.gen, by the book's paper id). tools/lib/bible-rows.js. because: site.form */
-  const BR = require('./lib/bible-rows.js');
-  fs.writeFileSync(path.join(OUT, 'bible.json'), JSON.stringify(BR.rows()));
-  index.slim.bible = REL + 'bible.json';
-  fs.mkdirSync(path.join(OUT, 'bible'), { recursive: true });
-  BR.books().forEach(b => { const f = REL + 'bible/' + b.n + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(BR.words(b))); index.gen[BR.paperOf(b)] = f; });
+  /* THE TEXTS (owner, 4 Dec: the Bible read by the one path; 6 Dec: the set texts by the same): their chapters as records the boot reads
+     (index.slim.texts), each book's words a file fetched once a chapter of it is shown (index.gen, by the book's key). tools/lib/bible-rows.js,
+     tools/lib/text-rows.js. because: site.form */
+  const BR = require('./lib/bible-rows.js'), TR = require('./lib/text-rows.js');
+  fs.writeFileSync(path.join(OUT, 'texts.json'), JSON.stringify(BR.rows().concat(TR.rows())));
+  index.slim.texts = REL + 'texts.json';
+  fs.mkdirSync(path.join(OUT, 'texts'), { recursive: true });
+  BR.books().forEach(b => { const f = REL + 'texts/' + BR.paperOf(b) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(BR.words(b))); index.gen[BR.paperOf(b)] = f; });
+  TR.books().forEach(b => { const f = REL + 'texts/' + b.key + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(TR.words(b))); index.gen[b.key] = f; });
   fs.writeFileSync(path.join(ROOT, INDEX), JSON.stringify(index));
   const big = index.slices.reduce((m, s) => Math.max(m, s.bytes), 0);
   const noLv = cards.filter(c => !c.level).length, derived = cards.filter(c => c.level && !(rows.find(r => r.row_id === c.row_id) || {}).level).length;
@@ -100,5 +102,5 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 module.exports = { run, split, FACETS, slug };
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/isced.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/isced.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
