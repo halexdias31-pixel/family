@@ -250,13 +250,10 @@ function loginReplyFor_(r, token, extra) {
                 agreementSignedAt: S(r.agreement_signed_at), agreementVersion: S(r.agreement_version) };
   /* Their family, as agreed by both sides, and anything still waiting on them. § */
   Object.assign(out, familyNamesOf_(r));
-  const meId = S(r.person_id);
   /* ---------- `out.profile = {}` WAS HERE, AND IT THREW AWAY `profileOf_` TEN LINES AFTER USING IT § */
-  /* ---------- AND WHAT THE PAYLOAD WOULD HAVE BROUGHT FIFTEEN SECONDS LATER § */
-  try { out.submissions = submissionsFor_(r, whoMay_(r, 'admin')); } catch (err) { /* one missing section must not lose the rest of the reply */ }
-  try { out.favourites = favouritesOf_(r); } catch (err) { /* one missing section must not lose the rest of the reply */ }
-  try { const fam = familyOf_(r); out.family = fam.family; out.familyFor = fam.familyFor; } catch (err) { /* one missing section must not lose the rest of the reply */ }
-  try { out.answers = answersFor_(meId); } catch (err) { /* one missing section must not lose the rest of the reply */ }
+  /* NOT THE PAYLOAD'S PARTS (live-check, 6 Dec): submissions, favourites, family and answers were sent here too, three more tab reads before
+     the PIN was answered, and the site reads none of them off the reply (DATA, the payload asked for straight after, carries them). Sign-in
+     reads only what the person's own row and the settings form need; tools/checks/sign-in-reads.js holds it there. because: should.now */
   if (extra) Object.assign(out, extra);
   return jsonOut(out);
 }
@@ -376,23 +373,6 @@ function answersUpsert_(pid, items) {
     saved[k] = { v: v, at: at };
   });
   return { saved: saved };
-}
-
-/* EVERY ANSWER ONE PERSON HAS ON THE SHEET, `{ <key>: { v, at } }` — for `myAnswers` and the sign-in reply. § */
-function answersFor_(pid) {
-  const out = {};
-  if (!S(pid)) return out;
-  const t = read(TAB.answers);
-  if (!t.sheet) return out;
-  t.rows.forEach(r => {
-    if (key(r.person_id) !== key(pid)) return;
-    const k = S(r.answer_key);
-    if (!k) return;
-    const at = answerAtMs_(r.edited_at);
-    if (out[k] && out[k].at >= at) return;
-    out[k] = { v: S(r.value), at: at };
-  });
-  return out;
 }
 
 /* A QUESTION'S NAME AS A PARENT WILL READ IT, FROM WHATEVER THE PHONE SENT. § */
