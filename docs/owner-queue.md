@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [x] 6 Dec: "Feed Butter" (Butter is his cat) on his Docket every 8 hours, 5 min, at home, added only if missing; one backed-up job (backend/access-job-ownerButter6Dec.gs, id owner-butter-6dec, proven on a book() as cell and rows, re-run nothing to do, planted break caught, by tools/checks/owner-butter.js).
 - [x] 6 Dec: "Clear bins" on his Docket every 8 hours, 5 min, at home (like "10-minute tidy"), added only if missing; one backed-up job (backend/access-job-ownerBins6Dec.gs, id owner-bins-6dec, proven on a book() as cell and rows, re-run nothing to do, by tools/checks/owner-bins.js).
 - [x] 6 Dec: his tax papers: the Info dump tool idea gains "tax (income, costs, statements)"; "Tax: get HSBC statements" and "Tax: download PayPal activity" added as one-offs; one backed-up job (backend/access-job-ownerTaxDocs6Dec.gs, id owner-taxdocs-6dec, proven by tools/checks/owner-taxdocs.js).
 - [ ] 6 Dec (refactor round 1, approved): the 13 legacy venue rows (kind venue) and any ~moved venue marker deleted from things, one backed-up job (backend/access-job-venuesGone6Dec.gs, id venues-gone-6dec, proven on a book() by tools/checks/venues-gone.js): each only where its place thing is kept; Places reads the same.
