@@ -320,10 +320,12 @@ const FONT_MAPS = [
      its /Differences name (tools/lib/pdf-encodings.js), which is the full font's: "onequarter" is where that font keeps its equals sign */
   { family: /AdvP4C4E74/i, names: { C0: '−', C2: '×', C3: '∗', C6: '±', C8: '⊕', C10: '⊗', C12: '⊙', C17: '≡',
     C20: '≤', C21: '≥', C24: '∼', C25: '≈', onequarter: '=', thorn: '+', p: '√', exclam: '→', one: '∞',
-    comma: '⇔', parenright: '⇒', two: '∈', zero: '′', f: '{', g: '}', h: '⟨', i: '⟩', j: '|' } },
+    comma: '⇔', parenright: '⇒', two: '∈', zero: '′', f: '{', g: '}', h: '⟨', i: '⟩', j: '|' }, map: { '\ufb03': '' } },
   { family: /AdvP4C4E46/i, names: { C2: '[', C3: ']', C20: '[', C21: ']', C16: '(', C17: ')', C18: '(', C19: ')', C26: '(', C27: ')', C12: '|', eth: '∫',
     /* its tall summation, radical and integral, at their Latin letters */
-    P: '\u2211', X: '\u2211', p: '\u221a', q: '\u221a', n: '\u222b' } },
+    P: '\u2211', X: '\u2211', p: '\u221a', q: '\u221a', n: '\u222b' },
+    /* the radical's bar, drawn in pieces at the code its ToUnicode calls the ffi ligature: no letter */
+    map: { '\ufb03': '' } },
   { family: /AdvP4C4E51/i, names: { C25: 'π' } },
   { family: /AdvP4C4E59/i, names: { C22: 'ℏ' } },
   { family: /AdvPS0601/i, names: { C176: '°' } }
@@ -344,11 +346,27 @@ function fontFix(text, pieces, encodings) {
      named two ways in two subsets is left, and one the text keeps as a space, tab, line or page break is never remapped */
   const fonts = FONT_MAPS.map(F0 => { const mine = pieces.filter(x => F0.family.test(x.family)); if (!mine.length) return null;
     if (!F0.names) return { family: F0.family, map: F0.map, mine };
-    const map = {}, clash = new Set();
+    const map = Object.assign({}, F0.map), clash = new Set();
     (encodings || []).filter(e => F0.family.test(e.family)).forEach(e => Object.keys(e.map).forEach(code => { const u = F0.names[e.map[code]], ch = String.fromCharCode(+code);
       if (/[\s]/.test(ch)) return;
       if (u === undefined) { if (map[ch]) clash.add(ch); return; } if (map[ch] && map[ch] !== u) clash.add(ch); map[ch] = u; }));
     clash.forEach(ch => delete map[ch]); return { family: F0.family, map, mine }; }).filter(Boolean);
+  /* WHERE A PIECE IS ON ITS PAGE'S ROWS: a fit of row to height and column to left edge, from the pieces whose words occur once on the
+     page and once in its text; a piece with no words beside it (a lone ∞ over a ∑, a radical's sign) is read in place by them */
+  const fits = {};
+  const fitOf = pg => { if (fits[pg] !== undefined) return fits[pg]; const rows = (pages[pg] || '').split('\n'), seen = {};
+    pieces.filter(y => y.pg === pg).forEach(y => { const t = y.t.trim(); if (t.length >= 4) seen[t] = (seen[t] || 0) + 1; });
+    const pts = []; pieces.filter(y => y.pg === pg && seen[y.t.trim()] === 1).forEach(y => { const t = y.t.trim(), hits = rows.map((r, i) => [i, r.indexOf(t)]).filter(h => h[1] >= 0 && rows[h[0]].indexOf(t, h[1] + 1) < 0);
+      if (hits.length === 1) pts.push([y.top, hits[0][0], y.left, hits[0][1]]); });
+    const lin = (a, b) => { const n = pts.length, mx = pts.reduce((q, p) => q + p[a], 0) / n, my = pts.reduce((q, p) => q + p[b], 0) / n, sxx = pts.reduce((q, p) => q + (p[a] - mx) ** 2, 0);
+      if (!sxx) return null; const k = pts.reduce((q, p) => q + (p[a] - mx) * (p[b] - my), 0) / sxx; return v => my + k * (v - mx); };
+    return (fits[pg] = pts.length >= 4 ? { row: lin(0, 1), col: lin(2, 3) } : null); };
+  const place = (x, raw, out) => { const f = fitOf(x.pg); if (!f || !f.row || !f.col) return; const rows = pages[x.pg].split('\n');
+    const r0 = Math.round(f.row(x.top)), c0 = f.col(x.left); let best = null;
+    for (let r = r0 - 1; r <= r0 + 1; r++) { const row = rows[r]; if (row === undefined) continue; let i = -1;
+      while ((i = row.indexOf(raw, i + 1)) !== -1) { const d = Math.abs(i - c0) + Math.abs(r - r0) * 4; if (d <= 6 && (!best || d < best.d)) best = { r, i, d }; } }
+    if (!best) return; const row = rows[best.r]; rows[best.r] = row.slice(0, best.i) + out + row.slice(best.i + raw.length);
+    pages[x.pg] = rows.join('\n'); };
   /* a code more than one known font of this paper uses (a subset's \u0002 is ≤ in one font, ° in another) */
   const claims = {}; fonts.forEach(F => Object.keys(F.map).forEach(c => { claims[c] = (claims[c] || 0) + 1; }));
   fonts.forEach(F => {
@@ -362,13 +380,15 @@ function fontFix(text, pieces, encodings) {
          printed empty, so each empty piece of this font stands for it) */
       mine.filter(x => (control ? !x.t.trim() : x.t.indexOf(c) !== -1)).forEach(x => {
         const raw = control ? c : x.t.trim();
-        const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x && y.t.trim()).sort((a, b) => a.left - b.left);
+        /* its neighbours as they read once every known font is read (a neighbour that reads as nothing, a radical's bar, is passed over) */
+        const asRead = y => { const G = fonts.find(H => H.family.test(y.family)); return G && G !== F ? [...y.t].map(ch => (G.map[ch] !== undefined ? G.map[ch] : ch)).join('') : y.t; };
+        const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x && asRead(y).trim()).sort((a, b) => a.left - b.left);
         const prev = line.filter(y => y.left < x.left).pop(), next = line.find(y => y.left > x.left);
         /* the words beside it as they now read (a neighbour of the same font may be read already) */
-        const dec = y => (F.family.test(y.family) ? [...y.t].map(ch => (Object.keys(F.map).indexOf(ch) < Object.keys(F.map).indexOf(c) ? F.map[ch] || ch : ch)).join('') : y.t);
-        const pw = prev && dec(prev).trim().split(/\s+/).pop(), nw = next && next.t.trim().split(/\s+/)[0]; if (!pw && !nw) return;
+        const dec = y => (F.family.test(y.family) ? [...y.t].map(ch => (Object.keys(F.map).indexOf(ch) < Object.keys(F.map).indexOf(c) ? F.map[ch] || ch : ch)).join('') : asRead(y));
+        const pw = prev && dec(prev).trim().split(/\s+/).pop(), nw = next && asRead(next).trim().split(/\s+/)[0]; if (!pw && !nw) { place(x, raw, raw.split(c).join(F.map[c])); return; }
         const re = new RegExp((pw ? reEsc(pw) + '\\s*' : '') + reEsc(raw) + (nw ? '(?=\\s*' + reEsc(nw) + ')' : ''));
-        const p = pages[x.pg]; if (p === undefined) return; const m = re.exec(p); if (!m) return;
+        const p = pages[x.pg]; if (p === undefined) return; const m = re.exec(p); if (!m) { place(x, raw, raw.split(c).join(F.map[c])); return; }
         const at = m.index + m[0].length - raw.length;
         pages[x.pg] = p.slice(0, at) + raw.split(c).join(F.map[c]) + p.slice(at + raw.length);
       });

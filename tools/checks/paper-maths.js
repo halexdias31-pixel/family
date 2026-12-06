@@ -81,6 +81,13 @@ function faults(plant) {
     { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'x' }, { pg: 0, top: 30, left: 20, family: 'X+AdvP4C4E74', t: '' }, { pg: 0, top: 30, left: 40, family: 'X+Arial', t: 'y' }];
   const tw = M.fontFix('sin 30\u0002)\nx \u0002 y', tp, two);
   if (tw !== 'sin 30\u00b0)\nx \u2264 y') out.push('a code two fonts share was read as one: ' + JSON.stringify(tw));
+  /* a piece with no words beside it (∞ over a ∑) is read where the page's positions put it on its rows */
+  const lr = ['alpha     beta', 'gamma     delta', '          1', 'epsilon   zeta', 'theta     iota'], lp = [];
+  lr.forEach((r, i) => { const re = /\S+/g; let m; while ((m = re.exec(r))) if (m[0] !== '1') lp.push({ pg: 0, top: i * 20, left: m.index * 5, family: 'X+Arial', t: m[0] }); });
+  lp.push({ pg: 0, top: 100, left: 0, family: 'X+Arial', t: 'section 1' });
+  lp.push({ pg: 0, top: plant && plant.lone ? 80 : 40, left: 50, family: 'X+AdvP4C4E74', t: '1' });
+  const lone = M.fontFix(lr.join('\n') + '\nsection 1', lp, [{ family: 'AdvP4C4E74', map: { 49: 'one' } }]);
+  if (lone.split('\n')[2] !== '          \u221e' || !/section 1$/.test(lone)) out.push('a lone piece was not read in place: ' + JSON.stringify(lone));
   /* its codes by this paper's /Differences: 33 and 49 draw the glyphs the font names exclam and one (→ and ∞) */
   const ENC = [{ family: 'AdvP4C4E74', map: { 33: 'exclam', 49: 'one' } }];
   const adv = [{ pg: 0, top: 5, left: 5, family: 'X+Arial', t: 'as n' }, { pg: 0, top: 5, left: 40, family: 'X+AdvP4C4E74', t: '!' }, { pg: 0, top: 5, left: 60, family: plant && plant.font ? 'X+Arial' : 'X+AdvP4C4E74', t: '1' }, { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'part 1' }];
@@ -91,7 +98,7 @@ function faults(plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
-  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
+  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a lone piece set on another row', lone: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
     { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
 };
 if (require.main === module) {
