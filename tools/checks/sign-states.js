@@ -40,7 +40,8 @@ async function scenes(plant) {
       /* only here is the limit short, and the payload is held until the page has said it failed: the order is set, no timer races */
       const pg = await SB.open({ as: 'child', js: t => js(t, 200), ready: false, timeout: 60000, hold: q => (!q.action ? gate : null) });
       await pg.waitForFunction(() => typeof window.LOAD_FAILED === 'string' && !!window.LOAD_FAILED, null, { timeout: 60000 }).catch(() => {}); out.coldEarly = await state(pg);
-      release(); await pg.waitForFunction(() => typeof LOADS === 'object' && LOADS.applied > 0 && /Docket/.test(document.getElementById('s-stuff').textContent), null, { timeout: 60000 }).catch(() => {});
+      release(); await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {}); /* the released answer and all it asked for are in */
+      await pg.evaluate(() => new Promise(r => setTimeout(r, 0)));
       out.cold = await state(pg); await pg.close(); },
     race: async () => { const personOf = u => { try { return new URL(u).searchParams.get('person') || ''; } catch (e) { return ''; } };
       const OTHER = { success: true, name: 'Other Parent', handle: 'otherp', personId: 'P-E2', role: 'client', roles: ['client'], rank: 'client', token: 'tok2' };
@@ -58,12 +59,16 @@ async function scenes(plant) {
       await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {}); await pg.evaluate(() => new Promise(r => setTimeout(r, 0)));
       out.race = Object.assign(await state(pg), { n }); await pg.close(); },
   };
-  await Promise.all((plant && plant.only ? plant.only : Object.keys(S)).map(k => S[k]()));
+  await Promise.all((plant && plant.only ? plant.only : Object.keys(S)).map(k => { const t = Date.now(); return S[k]().then(() => { if (process.env.SIGN_TIMES) console.error(k, Date.now() - t); }); }));
   SB.closeAll && SB.closeAll(); return out;
 }
+/* THE CLEAN RUN AND EVERY PLANTED BREAK, AT ONCE: one child process walks them side by side (each its own pages), and each run() reads its own. */
+let ALL = null;
 function faults(plant) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant }), encoding: 'utf8', timeout: 170000 });
-  let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 400)]; }
+  if (!ALL) { const plants = [null].concat(module.exports.breaks);
+    const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plants }), encoding: 'utf8', timeout: 170000 });
+    try { ALL = JSON.parse(r.stdout); } catch (e) { return ['the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 400)]; } }
+  const g = ALL[plant ? 1 + module.exports.breaks.findIndex(b => b.what === plant.what) : 0];
   const out = [], has = k => k in g, bad = (k, why) => out.push(k + ': ' + why + ' ' + JSON.stringify(g[k]));
   if (has('ok') && g.ok.limit !== 600000) bad('ok', 'the check did not set the load limit (the site\'s own was used)');
   if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/Docket/.test(g.ok.text))) bad('ok', 'four digits did not sign in and draw the home');
@@ -84,5 +89,5 @@ module.exports = {
 if (require.main === module && process.argv[2] === '--page') {
   /* a page's own work still queued when the test closed it (its window gone) is no fault of the site: said, not fatal */
   process.on('uncaughtException', e => console.error('after close: ' + (e && e.message))); process.on('unhandledRejection', e => console.error('after close: ' + (e && e.message)));
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => scenes(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => Promise.all(JSON.parse(s).plants.map(scenes)).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('sign-states: ' + x)); console.log('sign-states: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
