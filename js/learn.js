@@ -131,6 +131,11 @@ function learnCheck_(x, given) {
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
   return keys.indexOf(learnPlain_(given)) !== -1 || markAccepts_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js). because: owner */
 }
+/* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
+   PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
+   is read again. tools/checks/lost-glyphs.js. because: should.true+persons */
+const LOST_GLYPH_ = /[\ue000-\uf8ff]/;
+const lostGlyphs_ = x => !!x && x.kind === 'question' && ['html', 'text', 'words', 'answer'].some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
