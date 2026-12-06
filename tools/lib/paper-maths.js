@@ -369,9 +369,10 @@ function fontFix(text, pieces, encodings) {
     pages[x.pg] = rows.join('\n'); };
   /* a code more than one known font of this paper uses (a subset's \u0002 is ≤ in one font, ° in another) */
   const claims = {}; fonts.forEach(F => Object.keys(F.map).forEach(c => { claims[c] = (claims[c] || 0) + 1; }));
-  fonts.forEach(F => {
+  /* letters first, in every font; what reads as nothing (a bar's pieces) last, so a sign beside it is still found by it */
+  [false, true].forEach(nothing => fonts.forEach(F => {
     const mine = F.mine;
-    Object.keys(F.map).forEach(c => {
+    Object.keys(F.map).filter(c => (F.map[c] === '') === nothing).forEach(c => {
       const all = pages.join('\f').split(c).length - 1; if (!all) return;
       const own = mine.reduce((n, x) => n + x.t.split(c).length - 1, 0), others = pieces.filter(x => !F.family.test(x.family)).reduce((n, x) => n + x.t.split(c).length - 1, 0);
       const control = c.charCodeAt(0) < 0x20;
@@ -381,8 +382,8 @@ function fontFix(text, pieces, encodings) {
       mine.filter(x => (control ? !x.t.trim() : x.t.indexOf(c) !== -1)).forEach(x => {
         const raw = control ? c : x.t.trim();
         /* its neighbours as they read once every known font is read (a neighbour that reads as nothing, a radical's bar, is passed over) */
-        const asRead = y => { const G = fonts.find(H => H.family.test(y.family)); return G && G !== F ? [...y.t].map(ch => (G.map[ch] !== undefined ? G.map[ch] : ch)).join('') : y.t; };
-        const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x && asRead(y).trim()).sort((a, b) => a.left - b.left);
+        const asRead = y => { const G = fonts.find(H => H.family.test(y.family)); return G && G !== F ? [...y.t].map(ch => (G.map[ch] ? G.map[ch] : ch)).join('') : y.t; };
+        const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x && y.t.trim()).sort((a, b) => a.left - b.left);
         const prev = line.filter(y => y.left < x.left).pop(), next = line.find(y => y.left > x.left);
         /* the words beside it as they now read (a neighbour of the same font may be read already) */
         const dec = y => (F.family.test(y.family) ? [...y.t].map(ch => (Object.keys(F.map).indexOf(ch) < Object.keys(F.map).indexOf(c) ? F.map[ch] || ch : ch)).join('') : asRead(y));
@@ -393,7 +394,7 @@ function fontFix(text, pieces, encodings) {
         pages[x.pg] = p.slice(0, at) + raw.split(c).join(F.map[c]) + p.slice(at + raw.length);
       });
     });
-  });
+  }));
   /* a shared control code no neighbour placed: read by the font that prints most such empty pieces on its page */
   Object.keys(claims).filter(c => claims[c] > 1 && c.charCodeAt(0) < 0x20).forEach(c => {
     pages = pages.map((p, pg) => { if (p.indexOf(c) === -1) return p;
