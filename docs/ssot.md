@@ -50,3 +50,32 @@ The Ledger (spreadsheets) is the root for records; config-tab rows seeded from c
 2. **D2 google_client_id: done.** One place, the Ledger's config row (what the backend reads, seeded blank by configSeeds); brand.json's unread copy removed; tools/checks/one-client-id.js holds it.
 3. **D3 break dates: done.** calendar keeps names and kinds; the typed usual start dates (read by no code) are gone; the dates are term-dates.json's. Proven byte-identical: lesson-dates, term-end, dated-items.
 4. **D4 levels: done.** The rung and key stages of each level the school years name (SATs, KS3, GCSE, A-Level) are derived from isced.json school.uk at build (tools/cards-gen.js); settings.json levels keeps what is its own (tiers, other spellings, the levels off the school ladder). Byte-identical (tools/checks/levels-derived.js, tools/fixtures/levels.sha256).
+
+## The deeper pass (6 Dec): kinds.json section by section, and the curriculum files
+
+### kinds.json
+
+| Section | Mark | Note |
+|---|---|---|
+| say, hooks, shape | root | |
+| kinds | root (each kind once: source, sheet, facets, card, list, see) | |
+| stored | root for the kinds that live in their own tab (33); no kind is in both `stored` and `kinds` with a sheet (checked) | |
+| ledger | root for every tab's columns; every `stored` tab is listed in `ledger.columns` (checked) | |
+| cells, site, tagSet, qengine, posts, cardFields | root, each read by its tool (cards-gen.js, kinds.js, permissions.js) | |
+| tiers | **dead (D5)**: 275 file names of the old front end's tiers, 2 of which still exist, read by no code | |
+| formSpecs | **dead (D6)**: copied only by `formsInto` into js/form.js, a function nothing calls and a file that is gone | |
+
+### The curriculum files
+
+| File | Mark |
+|---|---|
+| curriculum/uk/maths.json, science.json, english.json, headings.json | derived (tools/spec-tree.js, tools/spec-read.js from the stored government documents in curriculum/uk/sources) |
+| curriculum/england/chain.json | derived (tools/country-papers.js from countries.json and the regulator) |
+| curriculum/rules.json | root (statement → generator rules) |
+| isced.json `stages.uk` | **duplicate (D7)**: restates the stage words the uk country files use (GCSE Foundation, Combined, Higher, Separate…), held equal by tools/one-web.js; derivable from the country files' `levels` |
+| expected-papers.json | root for which papers the library expects; **possible duplicate (D8)**: each qualification's board, spec code and level may restate chain.json's regulator data (to be compared field by field before any change) |
+
+### Removal order, next
+5. **D5, D6**: remove the two dead kinds.json sections (no reader; proven by the build and CI).
+6. **D7**: derive isced.json `stages.uk` from the country files (proven by tools/one-web.js and the Learn walk).
+7. **D8**: compare expected-papers.json with chain.json; derive what chain.json already says, if anything.
