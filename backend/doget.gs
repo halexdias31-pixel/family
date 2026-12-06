@@ -210,15 +210,7 @@ function getRouted_(p, migrated, askedBy_) {
 /* THE TABS THE SITE CANNOT RUN WITHOUT: the answer that names the missing ones, or null. */
 function getRequiredTabs_() {
   /* ---------- THE TABS WHOSE ABSENCE MEANS THE DATABASE IS NOT CONNECTED § */
-  const REQUIRED_TABS = {
-    people:  'nobody can sign in, and every person-keyed screen is empty for everybody',
-    config:  'the switches and numbers the whole app reads through DATA.constants.vars',
-    pricing: 'quotePerHour has nothing to quote from, so a booking is priced at nought',
-    venues:  'the booking form has nowhere to offer, so nothing can be booked',
-    jobs:    "a family's sessions come back as none, which reads as them being cancelled",
-    events:  'the calendar is empty, which is not distinguishable from nothing being on',
-    options: 'every dropdown on every admin form comes back blank'
-  };
+  const REQUIRED_TABS = SHARED_SETTINGS.requiredTabs; /* data/settings/settings.json `requiredTabs` */
   /* A SETTINGS TAB KEPT (core.gs settingsKept_) was there when it was kept, and any change to the Ledger since is a new key. */
   const kept = { config: configRead_, pricing: surchargesRead_, options: allOptionsRead_ };
   const missingTabs = tabsMissing_(Object.keys(REQUIRED_TABS), kept);
