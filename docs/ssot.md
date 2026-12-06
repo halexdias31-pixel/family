@@ -26,8 +26,8 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | kinds.json | root (kinds, cells, ledger, site, formSpecs…); js/kinds.js, backend/cards-gen.gs, permissions.json, kinds.schema.json derived |
 | words.json | root; WORDS_FILE in js/core.js derived; words.pt-BR.json derived (Wikidata) |
 | term-dates.json | derived (councils' published dates, tools/gen.js), copied into SHARED_SETTINGS.termDates |
-| brand.json | root for name, slogan, site, phone, logos; **duplicate (D1)**: `ink`, `accent`, `ground` colours restate the css tokens; **duplicate (D2)**: `google_client_id` |
-| email-look.json | **duplicate (D1)**: a third colour and size table (mail cannot read var()); should be derived from css/010-tokens.css |
+| brand.json | root for the name, slogan, site, phone, logos and the print palette (`ink`, `accent`, `ground`: a flyer's colours, read by no code, not the site's); **duplicate (D2)**: `google_client_id` (the backend reads it from the Ledger's config row) |
+| email-look.json | root for the mail palette (D1 checked: a design of its own, mail cannot read var(); only its page black equals --dark, and its greys, gold, green and red have no site token) |
 | facts.json, premises.json, definitions.json, laws.json, countries.json, london-boroughs.json, dialling-codes.json, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, gallery-approved.json, default-pictures.json, curriculum/rules.json | root |
 | isced.json | root (UNESCO); see D4 |
 | concepts.json, views/uk.json, english-words.json, qgen-derived.json, qgen-english.json, qgen-facts.json, qgen-ranges.json, subjects-register.json, oldest-living.json, taxonomy.json | derived (each says GENERATED, by its tool) |
@@ -38,7 +38,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | Place | Mark |
 |---|---|
 | css/010-tokens.css :root | root for colour, space, type, radius |
-| `--hue-1: #6cb6ff` beside `--fill-dark: #6cb6ff` | **duplicate (D1)**: one literal twice |
+| `--hue-1` (the owner's hue) | root; `--fill-dark`/`--fill-light` are derived from it by tools/bundle.js (the generated:scale block), so the equal literal is a derivation, not a duplicate (D1 checked) |
 
 ## The Ledger
 
@@ -46,7 +46,7 @@ The Ledger (spreadsheets) is the root for records; config-tab rows seeded from c
 
 ## Order of removal
 
-1. **D1 colours**: one colour source, css/010-tokens.css; brand.json `ink/accent/ground` and email-look.json `ink` derived from it at build; `--hue-1` a var(). Not money or dates.
-2. **D2 google_client_id**: one place (brand.json, public by design); configSeeds stops seeding it.
+1. **D1 colours: checked, no duplicate.** `--fill-dark` is generated from `--hue-1`; brand.json's palette is the print one, read by no code; email-look.json is the mail design. Nothing to remove.
+2. **D2 google_client_id**: one place, the Ledger's config row (what the backend reads, seeded blank by configSeeds); brand.json's unread copy goes.
 3. **D3 break dates**: calendar keeps names and kinds; the usual start dates come from term-dates.json. Dates: proven byte-identical (lesson-dates, term-end, dated-items).
 4. **D4 levels**: one level table; the other derived from it. Proven by the Learn path walk and the library checks.
