@@ -265,7 +265,7 @@ function actChips_(key, q, v) {
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];
   if (!row || !x) return;
-  const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
+  const a = kindActs_(x)[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
   const form = row.closest('form');
   /* the choice kept by its form's key and the screen drawn again whole (one redraw); chosen, the form sends itself. because: site.form */
   if (q) { ACT_CHOSEN_[t.dataset.actKey + ':' + q.f] = t.dataset.v; paint(); if (t.dataset.v) actGo_(document.querySelector('form[data-act="' + CSS.escape(t.dataset.actKey) + '"]')); }
@@ -282,14 +282,17 @@ const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.d
 document.addEventListener('change', e => actGo_(e.target && e.target.form));
 /* A THING ASKED OF A PERSON: its typed place, saying in itself what to type. because: site.form */
 const askField_ = q => pill_('typed', { attrs: { name: q.f, type: q.input || 'text', step: q.unit === 'pence' ? 'any' : null }, hint: q.label || q.f, label: q.label || q.f });
+/* ONE LIST OF ACTIONS (owner, 6 Dec): a kind's `actions` in kinds.json, in their order (the first the main one), each a route of posts.actions;
+   who may take it is that route's roles (ITEM_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
+const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {}).actions || []);
+const routeMay_ = r => { const roles = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.routes) || {})[r]; return Array.isArray(roles) ? roles.indexOf(roleFor_()) !== -1 : roles != null && may_(roles); }; /* a list names tiers; a word is a may-word (ROLES_.may) */
 function actsPart_(x) {
-  const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
-  return [].concat(K.do || []).map((a, i) => {
-    if (!USER || !x[a.when] || [].concat(a.unless || []).some(f => x[f]) || (a.who && !may_(a.who))) return '';
+  return kindActs_(x).map((a, i) => {
+    if (!USER || (a.when && !x[a.when]) || [].concat(a.unless || []).some(f => x[f]) || !routeMay_(a.route)) return '';
     const key = x.kind + ':' + i + ':' + (x.id || x.title); ACT_ROWS_[key] = x;
     const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
       return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, ACT_CHOSEN_[key + ':' + q.f] || '')) : askField_(q); };
-    return pill_('form', { data: { act: key, i }, html: (a.ask || []).map(field).concat((a.ask || []).length ? actReply_() : actPill_(a.label || a.action)) });
+    return pill_('form', { data: { act: key, i }, html: (a.ask || []).map(field).concat((a.ask || []).length ? actReply_() : actPill_(a.word || a.route)) });
   }).join('');
 }
 /* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
@@ -305,7 +308,7 @@ document.addEventListener('submit', e => {
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
   e.preventDefault();
-  const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(form.dataset.i)], body = { action: a.action, personId: USER.personId || '' };
+  const a = kindActs_(x)[Number(form.dataset.i)], body = { action: a.route, personId: USER.personId || '' };
   Object.assign(body, a.set || {});
   Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });

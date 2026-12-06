@@ -15,7 +15,18 @@ function run(text, tracked, plant) {
   let routes = [];
   try { routes = JSON.parse(kj).posts.actions.filter(a => a && a.handler); } catch (e) { return ['kinds.json does not parse']; }
   const door = new Set(routes.map(a => a.name));
-  const sent = new Set((kj.match(/"action":\s*"[A-Za-z]\w*"/g) || []).map(m => m.replace(/.*"(\w+)"$/, '$1')));
+  const sent = new Set((kj.match(/"(?:action|route)":\s*"[A-Za-z]\w*"/g) || []).map(m => m.replace(/.*"(\w+)"$/, '$1')));
+  /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind offers actions only as `actions` [{route, word, when?}], who may take one its route's roles;
+     never the old `do` list, never a `who` beside it. */
+  let K = {}; try { K = JSON.parse(kj).kinds || {}; } catch (e) { K = {}; }
+  Object.keys(K).forEach(k => { const x = K[k] || {}; if (x.do) bad.push('the kind ' + k + ' still lists `do`: its actions go in `actions`');
+    [].concat(x.actions || []).forEach(a => { if (!a || !a.route || !a.word) bad.push('an action of ' + k + ' names no route or word'); if (a && a.who) bad.push('an action of ' + k + ' says `who`: its route\'s roles decide'); }); });
+  /* NO STRAY BUTTONS: a data-do in js/ is a way round the site (the path, choosing, signing in, the reply) or the kind's action row; the item
+     buttons not yet moved into `actions` are named here, and this list may only shrink. */
+  const WAYS = new Set(['filter', 'unfilter', 'sign-unme', 'sign-restart', 'sign-me', 'sign-guest', 'sign-digit', 'sign-undigit', 'sign-create', 'sign-pin-change', 'signout', 'undo', 'retry', 'make', 'unmake', 'change', 'tick']);
+  const NOT_YET = new Set(['dk-item', 'item-set', 'link', 'allow']);
+  jsList.forEach(f => (read(f).match(/\bdo:\s*'[a-z][\w-]*'/g) || []).map(m => m.replace(/.*'([\w-]+)'$/, '$1'))
+    .forEach(d => { if (!WAYS.has(d) && !NOT_YET.has(d)) bad.push(f + ': a hand-placed button `' + d + '`: make it one of its kind\'s `actions`'); }));
   jsList.forEach(f => (read(f).match(/\baction:\s*'[A-Za-z]\w*'/g) || []).forEach(m => sent.add(m.replace(/.*'(\w+)'$/, '$1'))));
   sent.forEach(a => { if (!door.has(a)) bad.push('the action ' + a + ' is sent but posts.actions has no handler for it'); });
   (kj.match(/"handler":\s*"[\w$]+"/g) || []).map(m => m.replace(/.*"([\w$]+)"$/, '$1'))
@@ -31,5 +42,7 @@ const KJ = a => JSON.stringify({ posts: { actions: a }, x: [{ action: 'paid' }] 
 module.exports = { run, breaks: [
   { what: 'an action with no door', files: { 'data/settings/kinds.json': KJ([]), 'backend/a.gs': '' } },
   { what: 'a handler no file declares', files: { 'data/settings/kinds.json': KJ([{ name: 'paid', handler: 'postGone_' }]), 'backend/a.gs': '' } },
+  { what: 'an old do list', files: { 'data/settings/kinds.json': JSON.stringify({ posts: { actions: [] }, kinds: { k: { do: [] } } }) } },
+  { what: 'a stray button', files: { 'data/settings/kinds.json': JSON.stringify({ posts: { actions: [] } }), 'js/x.js': "pill_('choice', { do: 'pay-now' })" } },
   { what: 'a handler with no action', files: { 'data/settings/kinds.json': JSON.stringify({ posts: { actions: [] } }), 'backend/a.gs': 'function postLost_(body, action, began) {\n}\n' } }],
   fail: 'route every action to a handler, and every handler from an action', pass: 'every action reaches its handler' };
