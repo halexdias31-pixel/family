@@ -8,9 +8,18 @@
 const fs = require('fs'), path = require('path'), https = require('https'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const CACHE = path.join(ROOT, '.cache', 'papers');
+const MATHS = require('../lib/paper-maths.js');
+/* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
+   text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
+   Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
+const MATHS_MARK = '\u2063maths-8\n', mathsPapers = new Set();
+const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
+const isMaths = file => mathsPapers.has(pidOf(file));
+const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;
+  const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
 function fetchTo(url, file) {
-  if (fs.existsSync(file) || fs.existsSync(file + '.txt')) return Promise.resolve(file);
+  if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
   return new Promise((ok, bad) => {
     const go = (u, n) => https.get(u, { headers: { 'User-Agent': 'family-papers/1' } }, res => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 5) { res.resume(); return go(new URL(res.headers.location, u).href, n + 1); }
@@ -105,25 +114,31 @@ const tag = l => /^\s{0,12}\(\d\d\)\s*$/.test(l);
 const marksEach = text => text.split('\n').map(l => !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l)).filter(Boolean).map(m => +m[1]);
 const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
+/* a line's maths markers become the site's markup after escaping (tools/lib/paper-maths.js toHtml) */
+const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').join('');
 /* A PAGE WITH NO TEXT OF ITS OWN (a scan, or words drawn as shapes) is read by OCR and parsed like the rest: a page is OCR'd when its
    text layer holds nothing but furniture -- page numbers, barcodes, marks, and lines every other page repeats. Cached beside the PDF. */
 /* its text is kept beside it as <file>.txt, so the papers cache holds text only (the workflow drops the PDFs before saving) */
-const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return out; };
+const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return out.startsWith(MATHS_MARK) ? out.slice(MATHS_MARK.length) : out; };
+/* a maths paper's text with its maths: the page's words with their positions (pdftotext -bbox) and its drawn lines (pdftocairo -svg) read with the layout */
+const withMaths = (file, t) => { if (!isMaths(file)) return t;
+  let geo = null; try { geo = { words: MATHS.bboxPages(execFileSync('pdftotext', ['-bbox', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 28 })),
+    segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
+  return MATHS_MARK + MATHS.layout(t, geo); };
 const pdfText = file => {
-  if (fs.existsSync(file + '.txt')) return fs.readFileSync(file + '.txt', 'utf8');
+  if (keptFresh(file)) { const k = fs.readFileSync(file + '.txt', 'utf8'); return k.startsWith(MATHS_MARK) ? k.slice(MATHS_MARK.length) : k; }
   const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }), pages = t.split('\f');
   const seen = new Map(); pages.forEach(p => new Set(p.split('\n').map(l => l.trim()).filter(Boolean)).forEach(l => seen.set(l, (seen.get(l) || 0) + 1)));
   const own = p => words(p).split('\n').filter(l => l && (seen.get(l) || 0) < Math.max(3, pages.length / 2) && !/^[\[(]?\d{0,3}\s*marks?\]?$|^(?:either|or)$/i.test(l));
   const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length);
-  if (!bare.some(Boolean)) return keep(file, t);
-  const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return keep(file, fs.readFileSync(ocr, 'utf8'));
+  if (!bare.some(Boolean)) return keep(file, withMaths(file, t));
+  const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return keep(file, withMaths(file, fs.readFileSync(ocr, 'utf8')));
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
   try {
     const out = pages.map((p, i) => { if (!bare[i]) return p;
       execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', '-f', String(i + 1), '-l', String(i + 1), '-singlefile', file, path.join(tmp, 'p')]);
       return execFileSync('tesseract', [path.join(tmp, 'p.png'), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 }); }).join('\f');
-    return keep(file, out); /* whole or not at all: a run stopped mid-write leaves no half file */
+    return keep(file, withMaths(file, out)); /* whole or not at all: a run stopped mid-write leaves no half file */
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
 
@@ -271,6 +286,7 @@ async function words_main(argv) {
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school || {}).uk);
   all.forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
+  all.forEach(r => { if (r.kind === 'document' && r.paper_id && /\bmath|statistic/i.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
     .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id) && chain.papers.some(y => y.paper_id === x.paper_id && y.role === 'ms')).map(x => x.paper_id))]);
@@ -361,4 +377,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo });
+module.exports = Object.assign(shape_, { parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });

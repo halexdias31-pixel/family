@@ -1,0 +1,280 @@
+/* @family. — tools/lib/paper-maths.js A PAPER'S MATHS, READ FROM WHERE IT IS PRINTED (owner, 6 Dec: past-paper maths broke at import -- a column
+   vector's brackets showed as boxes, a cube root read "3 64"). pdftotext -layout keeps each character where the page prints it, so what a
+   page stacks is still stacked in its text: these rules read that layout back into maths, the same for every board and paper, never per paper.
+   - BRACKET PIECES: Symbol and MT Extra draw a tall bracket from private-use pieces (U+F8EB top, F8EC middle, F8ED bottom ...). A top and
+     bottom piece in the same columns, a few rows apart, with their right-hand pieces, are a column vector (or a stacked bracket): its rows
+     are its entries, written on the row its middle sits on. Any piece left over becomes the Unicode bracket piece it draws (⎛ ⎜ ⎝ ...), and
+     Symbol's other private-use letters (U+F020-F0FF) their Unicode characters, so no private-use glyph reaches a page.
+   - FRACTIONS: a numerator printed on the row above a row of words and its denominator on the row below, centred on each other, with the
+     words' row blank between them, is one fraction on that row.
+   - POWERS: a row of nothing but short raised tokens, each just right of a term on the row below, is that row's powers.
+   - ROOTS (with the page's positions, pdftotext -bbox): a small figure set just left of a number and level with its top is a root's index
+     ("3 64" printed as the cube root of 64); the radical itself is a drawn line the text never holds.
+   Each is written as a marker (⟦f:3␟64⟧) that words keep as text; html() makes it the site's markup (inline-styled spans, <sup>), so it
+   survives the safe-HTML pass and needs no stylesheet. Checked by tools/checks/paper-maths.js. because: owner (nothing hand-typed: a rule) */
+'use strict';
+const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
+const mark = (k, parts) => OPEN + k + ':' + parts.join(SEP) + SHUT;
+
+/* THE PIECES: left/right x top/middle/bottom, and the Unicode piece each draws */
+const PIECE = { '\uf8eb': '⎛', '\uf8ec': '⎜', '\uf8ed': '⎝', '\uf8f6': '⎞', '\uf8f7': '⎟', '\uf8f8': '⎠',
+  '\uf8ee': '⎡', '\uf8ef': '⎢', '\uf8f0': '⎣', '\uf8f9': '⎤', '\uf8fa': '⎥', '\uf8fb': '⎦',
+  '\uf8f1': '⎧', '\uf8f2': '⎨', '\uf8f3': '⎩', '\uf8fc': '⎫', '\uf8fd': '⎬', '\uf8fe': '⎭', '\uf8f4': '⎪',
+  '\uf8e5': '⎷', '\uf8e6': '⏐', '\uf8e7': '⎯', '\uf8e8': '®', '\uf8e9': '©', '\uf8ea': '™', '\uf8f5': '⎮' };
+/* a left piece's family: [top, middle, bottom] and its right-hand partner's */
+/* (the same pieces as Symbol's own codes, U+F0E6..F0FE, where a PDF's font keeps them there) */
+const FAMILY = [['\uf8eb\uf8ec\uf8ed', '\uf8f6\uf8f7\uf8f8'], ['\uf8ee\uf8ef\uf8f0', '\uf8f9\uf8fa\uf8fb'], ['\uf8f1\uf8f2\uf8f3', '\uf8fc\uf8fd\uf8fe'],
+  ['\uf0e6\uf0e7\uf0e8', '\uf0f6\uf0f7\uf0f8'], ['\uf0e9\uf0ea\uf0eb', '\uf0f9\uf0fa\uf0fb'], ['\uf0ec\uf0ed\uf0ee', '\uf0fc\uf0fd\uf0fe']];
+/* Symbol font's private-use letters (U+F0xx = Symbol code xx): the ones a maths paper prints */
+const SYMBOL = { 0x20: ' ', 0x22: '∀', 0x24: '∃', 0x27: '∋', 0x2a: '∗', 0x2b: '+', 0x2d: '−', 0x3c: '<', 0x3d: '=', 0x3e: '>',
+  0x40: '≅', 0x44: 'Δ', 0x46: 'Φ', 0x47: 'Γ', 0x4c: 'Λ', 0x50: 'Π', 0x51: 'Θ', 0x53: 'Σ', 0x57: 'Ω', 0x5e: '⊥',
+  0x61: 'α', 0x62: 'β', 0x63: 'χ', 0x64: 'δ', 0x65: 'ε', 0x66: 'φ', 0x67: 'γ', 0x68: 'η', 0x69: 'ι', 0x6a: 'ϕ',
+  0x6b: 'κ', 0x6c: 'λ', 0x6d: 'μ', 0x6e: 'ν', 0x70: 'π', 0x71: 'θ', 0x72: 'ρ', 0x73: 'σ', 0x74: 'τ', 0x75: 'υ',
+  0x77: 'ω', 0x78: 'ξ', 0x79: 'ψ', 0x7a: 'ζ', 0x7c: '|', 0x7e: '∼', 0xa2: '′', 0xa3: '≤', 0xa5: '∞',
+  0xab: '↔', 0xac: '←', 0xad: '↑', 0xae: '→', 0xaf: '↓', 0xb0: '°', 0xb1: '±', 0xb2: '″', 0xb3: '≥', 0xb4: '×',
+  0xb5: '∝', 0xb6: '∂', 0xb7: '•', 0xb8: '÷', 0xb9: '≠', 0xba: '≡', 0xbb: '≈', 0xbc: '…', 0xc6: '∅', 0xc7: '∩',
+  0xc8: '∪', 0xc9: '⊃', 0xca: '⊇', 0xcc: '⊂', 0xcd: '⊆', 0xce: '∈', 0xcf: '∉', 0xd0: '∠', 0xd6: '√', 0xd7: '⋅',
+  0xd8: '¬', 0xd9: '∧', 0xda: '∨', 0xdb: '⇔', 0xde: '⇒', 0xe1: '\u2329', 0xe5: '\u2211', 0xf1: '\u232a', 0xf2: '\u222b',
+  0x28: '(', 0x29: ')', 0x5b: '[', 0x5d: ']', 0x5c: '\u2234', 0x4b: '\u039a', 0x55: '\u03a5', 0xa1: '\u03d2', 0xc4: '\u2297', 0xc5: '\u2295', 0xdf: '\u21d3', 0xe0: '\u25ca',
+  /* Symbol's omicron, printed raised, is the degree sign the paper means */
+  0x6f: '\u00b0',
+  0xe6: '\u239b', 0xe7: '\u239c', 0xe8: '\u239d', 0xe9: '\u23a1', 0xea: '\u23a2', 0xeb: '\u23a3', 0xec: '\u23a7', 0xed: '\u23a8', 0xee: '\u23a9', 0xef: '\u23aa',
+  0xf3: '\u2320', 0xf4: '\u23ae', 0xf5: '\u2321', 0xf6: '\u239e', 0xf7: '\u239f', 0xf8: '\u23a0', 0xf9: '\u23a4', 0xfa: '\u23a5', 0xfb: '\u23a6', 0xfc: '\u23ab', 0xfd: '\u23ac', 0xfe: '\u23ad' };
+const PUA = /[\ue000-\uf8ff]/, flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
+
+/* ---------- COLUMN VECTORS AND STACKED BRACKETS ---------- */
+function vectors(rows, bars) {
+  rows = rows.slice();
+  for (const [L, R] of FAMILY) {
+    for (let r = 0; r < rows.length; r++) {
+      /* right to left, so a vector rewritten on its row never moves the columns of one still to read */
+      let c = rows[r].length;
+      while (c >= 0 && (c = rows[r].lastIndexOf(L[0], c)) !== -1) {
+        const right = rows[r].indexOf(R[0], c + 1);
+        /* its bottom piece: the next rows, near the same column (layout may set it a column or two off) */
+        let b = -1, bc = -1;
+        for (let k = r + 1; k <= r + 5 && k < rows.length && b < 0; k++) {
+          for (let d = 0; d <= 3 && b < 0; d++) [c + d, c - d].forEach(x => { if (b < 0 && rows[k][x] === L[2]) { b = k; bc = x; } });
+          /* a row with none of the bracket's pieces near the column ends the search */
+          /* (a row the layout slipped in between, blank at the bracket, does not) */
+          if (b < 0 && ![...rows[k].slice(Math.max(0, c - 3), c + 4)].some(ch => ch === L[1]) && !blank(rows[k], Math.max(0, c - 1), c + 2)) break;
+        }
+        const bRight = b < 0 ? -1 : rows[b].indexOf(R[2], bc + 1);
+        if (right < 0 || b < 0 || bRight < 0) { c--; continue; }
+        /* the entries: what each row holds between its left and right pieces */
+        const seg = k => { const s = rows[k], from = k === r ? c : k === b ? bc : [...s].findIndex((ch, i) => i >= c - 3 && i <= c + 3 && L.includes(ch));
+          if (from < 0) return blank(s, Math.max(0, c - 1), c + 2) ? { from: c, to: c, inner: '' } : null; let to = from + 1; while (to < s.length && !R.includes(s[to])) to++;
+          if (to >= s.length) return null; let end = to; while (end + 1 < s.length && R.includes(s[end + 1])) end++;
+          return { from, to: end + 1, inner: s.slice(from, to).replace(new RegExp('[' + L + ']', 'g'), '').trim() }; };
+        const segs = []; for (let k = r; k <= b; k++) segs.push(seg(k));
+        if (segs.some(s => !s)) { c--; continue; }
+        const entries = segs.map(s => s.inner.replace(/\s*−\s*/g, '−').replace(/\s+/g, ' ')).filter(Boolean);
+        /* each entry one term ("−4", "2a", "0.5"): a bracket holding a sum or an equation is not rebuilt (its pieces become Unicode pieces) */
+        if (!entries.length || entries.some(e => !/^[\u2212\-+]?[0-9A-Za-z.\/\u03b8\u03c0]{1,8}$/.test(e))) { c--; continue; }
+        /* written where its middle sits; the other rows' pieces become blanks */
+        const host = r + Math.floor((b - r) / 2) + ((b - r) % 2 ? 1 : 0), kind = /[\uf8eb\uf0e6]/.test(L[0]) ? 'v' : /[\uf8ee\uf0e9]/.test(L[0]) ? 'm' : 'b';
+        /* a column is printed top to bottom: its first entry on the top piece's row and its last on the bottom's. A tall bracket whose words sit
+           on its middle row is a bracket around one line, with what its top row holds raised: "(2⁹)" */
+        /* two entries with a drawn bar between them are a fraction in brackets, not a vector: "(5/7)" */
+        const fr = bars && entries.length === 2 && bars.find(x => flatW(x.n) === flatW(entries[0]) && flatW(x.d) === flatW(entries[1]));
+        const one = !segs[0].inner || !segs[segs.length - 1].inner || fr, O = { v: '(', m: '[', b: '{' }[kind], C = { v: ')', m: ']', b: '}' }[kind];
+        /* a bracket's power: a short raised word on one of the two rows above it, just right of its top-right piece: "(5/7)⁻²" */
+        let pow = '';
+        if (one) for (let k = r - 1; k >= Math.max(0, r - 2) && !pow; k--) { const w = runs(rows[k]).find(x => x.from >= right + 1 && x.from <= right + 4 && /^[\u2212\-]?(?:\d{1,3}|[a-z])$/.test(x.t));
+          if (w && blank(rows[k], Math.max(0, right - 2), w.from)) { pow = mark('p', [w.t]); rows[k] = put(rows[k], w.from, w.to, ' '.repeat(w.to - w.from)); } }
+        const said = (fr ? '(' + mark('f', entries) + ')' : one ? O + segs.slice(1, -1).map(x => x.inner).filter(Boolean).join(' ') + (segs[0].inner ? mark('p', [segs[0].inner]) : '') + C : mark(kind, entries)) + pow;
+        for (let k = r; k <= b; k++) { const s = segs[k - r], text = k === host ? said : ' '.repeat(s.to - s.from);
+          rows[k] = rows[k].slice(0, s.from) + text + rows[k].slice(s.to); }
+        c--;
+      }
+    }
+  }
+  return rows;
+}
+
+/* ---------- FRACTIONS AND POWERS, from rows above and below ---------- */
+/* a row's runs of text: words set at most two spaces apart */
+const runs = s => { const out = [], re = /\S+(?: {1,2}\S+)*/g; let m; while ((m = re.exec(s))) out.push({ from: m.index, to: m.index + m[0].length, t: m[0] }); return out; };
+const mathy = t => t.length <= 14 && /^[0-9A-Za-z.,+−\-−()×÷ θπ√]+$/.test(t) && !/[A-Za-z]{4,}/.test(t) && !t.includes(OPEN);
+const blank = (s, a, b) => s.slice(a, b).trim() === '';
+const put = (s, a, b, text) => { s = s.padEnd(b); return s.slice(0, a) + text + s.slice(b); };
+function fractions(rows, bars) {
+  rows = rows.slice();
+  for (let r = 1; r + 1 < rows.length; r++) {
+    if (!rows[r].trim()) continue;
+    const up = runs(rows[r - 1]).filter(x => mathy(x.t)), down = runs(rows[r + 1]).filter(x => mathy(x.t));
+    const done = [];
+    up.sort((a, b) => b.from - a.from).forEach(n => {
+      const nc = (n.from + n.to) / 2, d = down.find(d => !done.includes(d) && Math.abs((d.from + d.to) / 2 - nc) <= Math.max(2, Math.max(n.t.length, d.t.length) / 2));
+      if (!d) return;
+      const a = Math.min(n.from, d.from), b = Math.max(n.to, d.to);
+      /* the row between is blank there, and holds words elsewhere: the fraction belongs to it */
+      if (!blank(rows[r], a, b) || !rows[r].trim()) return;
+      /* ... and near it: words twelve columns away or more are another line's (a page number over a power is not a fraction) */
+      if (!/\S/.test(rows[r].slice(Math.max(0, a - 12), a)) && !/\S/.test(rows[r].slice(b, b + 12))) return;
+      /* with the page's lines known, a fraction is drawn: a bar with these words over and under it */
+      if (bars && !bars.some(x => flat(x.n) === flat(n.t) && flat(x.d) === flat(d.t))) return;
+      /* a column of a table (the row above or below holds more than maths) is not a fraction */
+      if (runs(rows[r - 1]).length > up.length + 1 || runs(rows[r + 1]).length > down.length + 1) return;
+      done.push(d);
+      rows[r] = put(rows[r], a, b, mark('f', [n.t.replace(/\s+/g, ' '), d.t.replace(/\s+/g, ' ')]));
+      rows[r - 1] = put(rows[r - 1], n.from, n.to, ' '.repeat(n.to - n.from));
+      rows[r + 1] = put(rows[r + 1], d.from, d.to, ' '.repeat(d.to - d.from));
+    });
+  }
+  return rows;
+}
+function powers(rows, words) {
+  rows = rows.slice();
+  for (let r = 0; r + 1 < rows.length; r++) {
+    /* a power: a number of up to three figures, or one letter, either signed */
+    const ps = runs(rows[r]); if (!ps.length || ps.some(p => !/^[\u2212\-]?(?:\d{1,3}|[a-z])$/.test(p.t))) continue;
+    const below = rows[r + 1]; if (!below.trim() || runs(below).every(x => /^\d{1,3}$/.test(x.t))) continue;
+    /* with the page's positions, each power's base is read from them (a layout row may set a power a few columns off) */
+    let at = words && words.length ? powersAt(ps, below, words) : null;
+    /* with the page's positions, they alone decide */
+    if (words && words.length && !at) continue;
+    /* else: the term it raises ends just left of it on the row below */
+    if (!at) at = ps.map(p => { for (let x = p.from - 1; x >= Math.max(0, p.from - 5); x--) if (/[0-9A-Za-z)\u03b8\u03c0]/.test(below[x] || '')) return /[0-9A-Za-z]/.test(below[x + 1] || '') ? -1 : x; return -1; });
+    if (at.some(x => x < 0)) continue;
+    let s = below; ps.map((p, i) => [at[i], p.t]).sort((a, b) => b[0] - a[0]).forEach(([x, t]) => { s = s.slice(0, x + 1) + mark('p', [t]) + s.slice(x + 1); });
+    rows[r + 1] = s; rows[r] = '';
+  }
+  return rows;
+}
+/* THE POWERS OF A ROW, FROM POSITIONS: the page's words on one baseline whose letters are the row's, and the raised words above them whose
+   letters are the powers' row; each power follows the last word ending before it. The column after that word's last letter in the row. */
+function powersAt(ps, below, words) {
+  /* the row's letters outside markers (what an earlier rule already wrote is not on this line's words), brackets and private-use pieces aside */
+  const skip = ch => /[\s\ue000-\uf8ff]/.test(ch), lay = [];
+  for (let x = 0; x < below.length; x++) { if (below[x] === OPEN) { x = below.indexOf(SHUT, x); if (x < 0) break; continue; } if (!skip(below[x])) lay.push({ ch: below[x], col: x }); }
+  if (!lay.length) return null;
+  const up = ps.map(p => p.t.replace(/\s+/g, ''));
+  const lines = []; words.forEach(w => { const l = lines.find(l => Math.abs(l.y - w.y1) < 2); if (l) l.w.push(w); else lines.push({ y: w.y1, w: [w] }); });
+  for (const l of lines) {
+    const ws = l.w.slice().sort((a, b) => a.x0 - b.x0), h = Math.max(...ws.map(w => w.y1 - w.y0));
+    const chars = []; ws.forEach((w, i) => [...w.t].forEach(ch => { if (!skip(ch)) chars.push({ ch, w: i }); }));
+    if (!chars.length) continue;
+    /* the line's letters set against the row's (the longest common run): the row is this line when most of its letters are */
+    const n = chars.length, m = lay.length, D = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) D[i][j] = chars[i].ch === lay[j].ch ? D[i + 1][j + 1] + 1 : Math.max(D[i + 1][j], D[i][j + 1]);
+    if (D[0][0] < 0.8 * m || D[0][0] < 0.6 * n) continue;
+    const colOf = new Map(); for (let i = 0, j = 0; i < n && j < m;) { if (chars[i].ch === lay[j].ch && D[i][j] === D[i + 1][j + 1] + 1) { colOf.set(i, lay[j].col); i++; j++; } else if (D[i + 1][j] >= D[i][j + 1]) i++; else j++; }
+    /* its powers: the raised words over it, the row's tokens matched to them in order */
+    const raised = words.filter(w => w.y1 < l.y - h * 0.25 && w.y1 > l.y - h * 1.1 && w.y1 - w.y0 < h * 0.85 && w.x0 >= ws[0].x0 - 1 && w.x0 <= ws[ws.length - 1].x1 + 2).sort((a, b) => a.x0 - b.x0);
+    const got = []; let k = 0; raised.forEach(w => { if (k < up.length && w.t.replace(/\s+/g, '') === up[k]) { got.push(w); k++; } });
+    if (got.length !== up.length) continue;
+    return got.map(p => { let last = -1; ws.forEach((w, i) => { if (w.x1 <= p.x0 + 1.5) chars.forEach((c, ci) => { if (c.w === i) last = ci; }); });
+      return last < 0 || !colOf.has(last) ? -1 : colOf.get(last); });
+  }
+  return null;
+}
+
+/* ---------- WHAT THE PAGE DRAWS: roots and fraction bars, from positions (pdftotext -bbox) and drawn lines (pdftocairo -svg) ---------- */
+const flat = s => String(s).replace(/\s+/g, '');
+/* pdftotext -bbox's words, a list per page */
+function bboxPages(xhtml) {
+  return String(xhtml).split(/<page\b/).slice(1).map(p => { const out = [], re = /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g; let m;
+    while ((m = re.exec(p))) out.push({ x0: +m[1], y0: +m[2], x1: +m[3], y1: +m[4], t: m[5].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&') });
+    return out; });
+}
+/* pdftocairo -svg's stroked straight lines, a list per page, in the same points as the words */
+function svgPages(svg) {
+  return String(svg).split(/<page\b/).slice(1).map(p => { const out = [], re = /<path fill="none"[^>]*?d="([^"]*)"(?:[^>]*?transform="matrix\(([^)]*)\)")?/g; let m;
+    while ((m = re.exec(p))) { if (/[^MLml\s\d.eE+-]/.test(m[1])) continue;
+      const t = m[2] ? m[2].split(/[\s,]+/).map(Number) : [1, 0, 0, 1, 0, 0], pts = [], q = /[ML]\s*([-\d.e]+)\s+([-\d.e]+)/g; let k;
+      while ((k = q.exec(m[1]))) { const x = +k[1], y = +k[2]; pts.push([t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]); }
+      for (let i = 1; i < pts.length; i++) out.push({ x0: pts[i - 1][0], y0: pts[i - 1][1], x1: pts[i][0], y1: pts[i][1] }); }
+    return out; });
+}
+/* one page's drawn maths: radicals (a bar whose left end meets a stroke rising from below) and fraction bars (a bar with words just over and
+   under it, and no stroke at its end). Each said by its words, and the words just before and after on its line, to find it in the layout. */
+function drawn(words, segs) {
+  const H = segs.filter(s => Math.abs(s.y1 - s.y0) < 0.6 && Math.abs(s.x1 - s.x0) >= 3).map(s => ({ x0: Math.min(s.x0, s.x1), x1: Math.max(s.x0, s.x1), y: (s.y0 + s.y1) / 2 }));
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.6, roots = [], bars = [];
+  const lineOf = w => words.filter(v => v !== w && Math.abs(v.y1 - w.y1) < (w.y1 - w.y0) * 0.5).sort((a, b) => a.x0 - b.x0);
+  const ctx = (first, last) => { const l = lineOf(first).filter(v => v.x1 <= first.x0 + 0.5), r = lineOf(last).filter(v => v.x0 >= last.x1 - 0.5);
+    return [l.length && first.x0 - l[l.length - 1].x1 < 40 ? l[l.length - 1].t : '', r.length && r[0].x0 - last.x1 < 40 ? r[0].t : '']; };
+  H.forEach(h => {
+    /* the radical's stroke rises to the bar from below and to the left, slanted (a table's upright rule meeting its top rule is not one) */
+    const hook = segs.find(s => [[s.x0, s.y0], [s.x1, s.y1]].some((e, i, a) => near(e, [h.x0, h.y]) && a[1 - i][1] > h.y + 4 && h.x0 - a[1 - i][0] > 0.12 * (a[1 - i][1] - h.y)));
+    const under = words.filter(w => w.x0 >= h.x0 - 1 && w.x1 <= h.x1 + 1.5 && w.y0 >= h.y - 2.5 && w.y0 <= h.y + 7).sort((a, b) => a.x0 - b.x0);
+    if (hook && under.length) {
+      const base = under[0], foot = Math.min(hook.x0, hook.x1) - 3;
+      const idx = words.find(w => w.x1 <= h.x0 + 1 && w.x0 >= foot - 10 && w.y1 < base.y1 - 2 && (w.y1 - w.y0) < 0.8 * (base.y1 - base.y0));
+      const [before, after] = ctx(idx || base, under[under.length - 1]);
+      roots.push({ index: idx ? idx.t : '', under: under.map(w => w.t), before, after, line: lineOf(base).map(w => w.t) });
+      return;
+    }
+    if (hook) return;
+    const over = words.filter(w => w.x0 >= h.x0 - 1 && w.x1 <= h.x1 + 1 && w.y1 <= h.y + 1.5 && w.y1 >= h.y - 7).sort((a, b) => a.x0 - b.x0);
+    if (over.length && under.length) {
+      /* a raised fraction (a power): its denominator sits beside a larger word, on that word's line */
+      const d = under[0], big = words.filter(w => w.x1 <= d.x0 + 0.5 && d.x0 - w.x1 < 6 && (w.y1 - w.y0) > 1.25 * (d.y1 - d.y0) && w.y0 < d.y1 && w.y1 > h.y).sort((a, b) => b.x1 - a.x1)[0];
+      bars.push({ n: over.map(w => w.t).join(' '), d: under.map(w => w.t).join(' '), base: big ? big.t : '' });
+    }
+  });
+  return { roots, bars };
+}
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/* the drawn roots and raised fractions, found on the layout rows by their words and the words beside them */
+function applyRoots(rows, d) {
+  d.roots.forEach(r => {
+    /* a root over a fraction: the fraction is already written as one */
+    const bar = d.bars.find(b => flat(b.n + b.d) === flat(r.under.join('')) && !b.base), under = bar ? [mark('f', [bar.n, bar.d])] : r.under;
+    const core = (r.index ? reEsc(r.index) + '\\s{0,3}' : '') + under.map(reEsc).join('\\s{0,3}');
+    const re = new RegExp((r.before ? '((?:^|\\s)' + reEsc(r.before) + '\\s+)' : '(^|\\s)') + core + (r.after ? '(?=\\s*' + reEsc(r.after) + ')' : '(?=\\s|$)'));
+    /* the row it is on: of the rows that hold it, the one holding most of its line's other words */
+    const score = s => r.line.filter(t => s.indexOf(t) !== -1).length;
+    const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || score(s) > score(rows[best])) ? i : best), -1); if (k < 0) return;
+    rows[k] = rows[k].replace(re, (m, pre) => pre + (r.index ? mark('r', [r.index, under.join(' ')]) : mark('s', [under.join(' ')])));
+  });
+  return rows;
+}
+function applyRaised(rows, d) {
+  d.bars.filter(b => b.base).forEach(b => {
+    const re = new RegExp('(^|\\s)(' + reEsc(b.base) + ')\\s{0,3}' + reEsc(b.d) + '(?=\\s|$)'), k = rows.findIndex(s => re.test(s)); if (k < 1) return;
+    const m = re.exec(rows[k]), col = m.index + m[1].length + m[2].length;
+    /* its numerator: on the row above, the nearest run of the same words */
+    const up = runs(rows[k - 1]).filter(x => flat(x.t) === flat(b.n)).sort((x, y) => Math.abs(x.from - col) - Math.abs(y.from - col))[0]; if (!up || Math.abs(up.from - col) > 6) return;
+    rows[k - 1] = put(rows[k - 1], up.from, up.to, ' '.repeat(up.to - up.from));
+    rows[k] = rows[k].replace(re, (all, pre, base) => pre + base + mark('q', [b.n, b.d]));
+  });
+  return rows;
+}
+
+/* ---------- THE WHOLE PASS ---------- */
+/* what no rule rebuilt: a bracket piece becomes its Unicode piece, a Symbol letter its character; any other private-use glyph is left, so the site's guard still withholds it */
+const leftovers = s => s.replace(/[\ue000-\uf8ff]/g, ch => PIECE[ch] || (ch.charCodeAt(0) >= 0xf020 && ch.charCodeAt(0) <= 0xf0ff && SYMBOL[ch.charCodeAt(0) - 0xf000]) || ch);
+/* one page's layout text, and when known its words and drawn lines, to the same text with its maths as markers */
+function page(text, words, segs) {
+  let rows = String(text).split('\n');
+  const d = words && words.length && segs ? drawn(words, segs) : null;
+  if (rows.some(r => PUA.test(r))) rows = vectors(rows, d && d.bars);
+  /* columns first (stacked rows read by column), then what is found by its words */
+  rows = fractions(rows, d && d.bars);
+  if (d) rows = applyRaised(rows, d);
+  rows = powers(rows, words);
+  if (d) rows = applyRoots(rows, d);
+  return rows.map(leftovers).join('\n');
+}
+/* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
+const layout = (text, geo) => String(text).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
+
+/* ---------- MARKERS TO THE SITE'S MARKUP (on escaped text) ---------- */
+const STACK = 'display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em';
+function toHtml(s) {
+  return String(s).replace(/⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g, (all, k, body) => { const p = body.split(SEP);
+    if (k === 'f') return '<span class="m-frac" style="' + STACK + '"><span style="border-bottom:1px solid currentColor;padding:0 .2em">' + p[0] + '</span><span style="padding:0 .2em">' + p[1] + '</span></span>';
+    if (k === 'p') return '<sup>' + p[0] + '</sup>';
+    if (k === 'q') return '<sup><span class="m-frac" style="' + STACK + ';font-size:.85em"><span style="border-bottom:1px solid currentColor;padding:0 .1em">' + p[0] + '</span><span style="padding:0 .1em">' + p[1] + '</span></span></sup>';
+    if (k === 's') return '\u221a<span style="border-top:1px solid currentColor">' + p[0] + '</span>';
+    if (k === 'r') return '<sup>' + p[0] + '</sup>√<span style="border-top:1px solid currentColor">' + p[1] + '</span>';
+    const side = k === 'm' ? '1.5px solid currentColor' : '1.5px solid currentColor', round = k === 'v' ? 'border-radius:.7em' : k === 'm' ? 'border-radius:0' : 'border-radius:.7em';
+    return '<span class="m-vec" style="' + STACK + ';padding:0 .35em;border-left:' + side + ';border-right:' + side + ';' + round + '">' + p.map(x => '<span>' + x + '</span>').join('') + '</span>'; });
+}
+/* the same markers as plain words (an answer compared as text): a fraction "3/64", a vector "(−2, 3)", a power "^2", a root "3√64" */
+const toPlain = s => String(s).replace(/⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g, (all, k, body) => { const p = body.split(SEP);
+  return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
+
+module.exports = { layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
