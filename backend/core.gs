@@ -354,8 +354,7 @@ function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id)
    who, kind, what, item and data (ids and field names, never a secret). Nothing else writes a log. because: should+site.holds */
 function recordEvent_(who, kind, what, item, data) {
   try {
-    /* ITS HEADER ONLY (6 Dec, sign-in): an append needs the columns, not the log's whole kind column (storeImg_), 0.6 s on every sign-in. */
-    const ev = _cache['~img:' + TAB.events_log] || _cache['~evhead'] || (_cache['~evhead'] = (sh => ({ sheet: sh, headers: sh ? tabHead_(sh) : [] }))(findSheet_(sheetFor_(TAB.events_log))));
+    const ev = storeImg_(TAB.events_log, []);
     if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
     const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, item: S(item), data: JSON.stringify(data || {}) };
     tabAppend_(ev.sheet, [ev.headers.map(h => (cells[h] === undefined ? '' : cells[h]))]);
