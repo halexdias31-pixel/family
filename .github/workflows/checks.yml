@@ -28,7 +28,10 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Build (as pages.yml builds)
+      # THE COMMITTED OUTSIDE FACTS STAND (6 Dec: one run's build spent 260 s reading council pages and Wikidata, and Checks hit its limit):
+      # the checks test the code, so they build on the facts as committed (GEN_KEEP, as apps-script.yml does); pages.yml reads them live.
+      - name: Build (as pages.yml builds, outside facts as committed)
+        env: { GEN_KEEP: '1' }
         run: |
           mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
           node tools/build.js --fast

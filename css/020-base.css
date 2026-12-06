@@ -25,7 +25,7 @@ form.act, .ans-draw { display: grid; gap: var(--near); margin: 0 0 var(--near); 
 button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, .ans-draw, .card {
   min-height: var(--target);
   min-width: var(--target);
-  padding: var(--near) var(--pill-side);
+  padding: var(--near) calc(var(--space) * 3);
   line-height: var(--pill-line);
   font-variant-numeric: tabular-nums; /* one width per figure. (pills) because: site.form */
   border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
