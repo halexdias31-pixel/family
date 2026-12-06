@@ -310,7 +310,7 @@ function paint() {
    date stands first, real at once, the shapes after it (index.html draws the same before the code comes). because: should.now+persons */
 const ghostDay_ = () => { try { return new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: SHARED_SETTINGS.tz }); } catch (e) { return ''; } };
 const ghost_ = () => { const day = USER ? ghostDay_() : '';
-  return (day ? '<article class="card" data-first="day"><h2>' + day + '</h2></article>' : '') + new Array(day ? 4 : 5).join('<article class="card" aria-busy="true">\u00a0</article>'); };
+  return (day ? pill_('day', { join: '', html: [pill_('day-name', { text: { w: 'today' } }), pill_('day-side', { text: day })] }) : '') + pill_('card', { attrs: { 'aria-busy': 'true' }, html: pill_('title', { text: 'Getting your screen ready\u2026' }) }); }; /* ONE CARD THAT SAYS IT IS COMING, never empty shapes (owner's demo, 6 Dec): the day heading, then the one card in words. because: persons */
 /* THE LAST SCREEN A SIGNED-IN PERSON SAW, at its address, kept on this device only for the next first paint (index.html); gone at sign-out
    (store.js saveUser_). because: persons (shown only to them) */
 let LAST_T_ = 0;

@@ -32,6 +32,10 @@ const MIGRATIONS = [
   { id: 'owner-butter-6dec', proof: () => proofOwnerButter_(), backups: ['backup_owner_butter_6dec'], retry: true,
     what: 'the owner\'s todo: "Feed Butter" added every 8 hours, 5 min, at home, only if missing; titles matched on their first line (backup first)',
     change: () => ownerButterJob_() },
+  /* THE OWNER'S TOOL IDEAS (owner, 6 Dec): twenty one-offs (tool, sync, business, car, money, home ideas), each added only if missing; only his todo cell (backup first). */
+  { id: 'owner-tools-6dec', proof: () => proofOwnerTools_(), backups: ['backup_owner_tools_6dec'], retry: true,
+    what: 'the owner\'s todo: twenty one-offs (thirteen tool, sync and business ideas; car tax by 2026-12-20, Zego use, timing belt and checks, oxygen sensor, old Halfords car, a Monzo tax pot, the hallway door) added only if missing; titles matched on their first line (backup first)',
+    change: () => ownerToolsJob_() },
   /* THE OWNER'S TAX PAPERS (owner, 6 Dec): Info dump tool idea gains tax; HSBC statements and PayPal activity one-offs; only his todo cell (backup first). */
   { id: 'owner-taxdocs-6dec', proof: () => proofOwnerTaxDocs_(), backups: ['backup_owner_taxdocs_6dec'], retry: true,
     what: 'the owner\'s todo: the Info dump tool idea retitled to add "tax (income, costs, statements)"; "Tax: get HSBC statements" and "Tax: download PayPal activity" added as one-offs; titles matched on their first line (backup first)',
