@@ -11,9 +11,12 @@ function pathReduce_(st, act) {
   if (act.t === 'add') { make = ''; base.push({ field: String(act.field), value: String(act.value) }); }
   else if (act.t === 'remove') { make = ''; const i = Number(act.i); if (i >= 0 && i < base.length) { let n = 1; while (i + n < base.length && base[i + n].value === ANY_) n++; base.splice(i, n); } }
   else if (act.t === 'clear') { base.length = 0; make = ''; me = !!act.me; }
+  /* THE PERSON'S OWN PILL TAKEN OFF (owner, 6 Dec: every path pill the same): the path steps back past them, so they are no longer on it,
+     signed out; what follows it stays, as signing out changes only the data (pathGo_ does it; no confirm, no undo: owner, 6 Dec). */
+  else if (act.t === 'signout') { me = false; return { base, make, me, out: true }; }
   return { base, make, me };
 }
-function pathGo_(act) { const r = pathReduce_({ base: STUFF.base, make: STUFF.make, me: SIGN.me }, act); STUFF.base = r.base; STUFF.make = r.make; SIGN.me = r.me; paint(); }
+function pathGo_(act) { const r = pathReduce_({ base: STUFF.base, make: STUFF.make, me: SIGN.me }, act); STUFF.base = r.base; STUFF.make = r.make; SIGN.me = r.me; if (r.out) return signOut_(); paint(); }
 /* A PERSON LOOKS OVER A SET IN TURNS (persons, refined 2 Dec: notices only a few things at once, and noticing takes time, so a person
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
@@ -316,7 +319,7 @@ function paintPath_() {
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, back to that point (their home), as every path pill; sign-out is on Me alone. because: site.form */
-  const path = [MARK_(), guestPill_(), USER && !mine ? pill_('choice', { do: 'sign-unme', on: true, text: handleSay_(USER) }) : '']
+  const path = [MARK_(), guestPill_(), USER && !mine ? pill_('choice', { do: 'sign-name', on: true, text: handleSay_(USER) }) : '']
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? '' : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
@@ -385,13 +388,14 @@ const DO_ = {
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; pathGo_({ t: 'clear' }); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
+  'sign-name': () => pathGo_({ t: 'signout' }), /* the person's own pill: off the path, signed out, as any pill steps back. because: site.form */
   'sign-unme': () => { SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; pathGo_({ t: 'clear' }); }, /* the handle pill: back to the signed-in home. because: site.form */
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-create': () => signCreate_(),
   'sign-pin-change': () => signPinChange_(),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */
   allow: el => allowSet_(el),
-  signout: () => signOut_(),
+  signout: () => pathGo_({ t: 'signout' }), /* the one way to sign out (owner, 6 Dec) */
   filter: el => pathGo_({ t: 'add', field: el.dataset.f, value: el.dataset.v }),
   unfilter: el => pathGo_({ t: 'remove', i: Number(el.dataset.i) }),
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
