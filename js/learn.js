@@ -462,9 +462,10 @@ const tickHost_ = u => { try { return new URL(u).hostname.replace(/^www\./, '');
 const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test(tickHost_(u)) ? u : ''; };
 const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
   const pl = x && x.placeId ? [].concat(((typeof DATA === 'object' && DATA) || {}).places || [], stuffItemsBuild_()).find(p => p && String(p.id) === String(x.placeId) && p !== x) : null;
+  const dv = itemDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the item's root (kinds.json `derive`). because: word:derive */
   return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
-  return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } }) }) : ''; };
+  return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } }) }) : ''; };
 /* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
 const TICK_ITEM = {};
