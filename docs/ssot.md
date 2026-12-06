@@ -72,10 +72,10 @@ The Ledger (spreadsheets) is the root for records; config-tab rows seeded from c
 | curriculum/uk/maths.json, science.json, english.json, headings.json | derived (tools/spec-tree.js, tools/spec-read.js from the stored government documents in curriculum/uk/sources) |
 | curriculum/england/chain.json | derived (tools/country-papers.js from countries.json and the regulator) |
 | curriculum/rules.json | root (statement → generator rules) |
-| isced.json `stages.uk` | **duplicate (D7)**: restates the stage words the uk country files use (GCSE Foundation, Combined, Higher, Separate…), held equal by tools/one-web.js; derivable from the country files' `levels` |
-| expected-papers.json | root for which papers the library expects; **possible duplicate (D8)**: each qualification's board, spec code and level may restate chain.json's regulator data (to be compared field by field before any change) |
+| isced.json `stages.uk` | root (D7 checked, not a duplicate): the one ordered list of the UK stage words with each one's ISCED level; the country files name subsets of it (maths none, science 5, english 6, English's KS4 and GCSE Language/Literature not among them), so nothing restates its order or ISCED numbers |
+| expected-papers.json | root (D8 compared, not a duplicate): its 42 lines are which sittings the library expects (series, years, skips, papers per sitting), which no regulator file says; chain.json holds 374 qualifications and 8,894 paper files, but none for Edexcel, OCR or GCSE/A-level Maths matched by board, subject and level, so the board/subject/level of most lines cannot be derived from it |
 
 ### Removal order, next
-5. **D5, D6**: remove the two dead kinds.json sections (no reader; proven by the build and CI).
-6. **D7**: derive isced.json `stages.uk` from the country files (proven by tools/one-web.js and the Learn walk).
-7. **D8**: compare expected-papers.json with chain.json; derive what chain.json already says, if anything.
+5. **D5, D6: done.** The two dead kinds.json sections (tiers, formSpecs) and formSpecs' dead copier removed.
+6. **D7: checked, no duplicate** (the stage order and ISCED numbers are said once).
+7. **D8: compared, no duplicate to remove.** For the AQA lines, board, subject and level agree with chain.json; deriving only those would leave two sources for one file. If the regulator chain later covers Edexcel and OCR, the three fields can come from it.
