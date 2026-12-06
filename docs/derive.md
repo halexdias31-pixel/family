@@ -12,10 +12,20 @@ The owner's standing instruction: **refactor and derive everything**.
 
 Everything else is derived from these. Each derived thing names its root.
 
+## The target (owner's decisions, 6 Dec)
+Refactoring first is fine where it is the better order, as long as each step moves toward this:
+- **Subjects derive from root premises, one name each.** A subject is the set of concepts that reach the same root premise group in the learning web; exam-board subjects are views onto it. Its one label is the premise group's name (its Wikidata sense where one exists), so Maths/Mathematics-style duplicates go. Until a subject has a web, the Ofqual register view stands in for it.
+- **Premise layers for every subject**, cut to the most fundamental presuppositions, with as few roots as possible, and reviewed by the owner before any is wired into the live site (`docs/premises-draft.md`).
+- **The Finder is ordered fully by rule, every step including the first**: the choice worth most per pill read (the split's entropy over its count of answers) comes first; no step order is typed.
+- **Every menu is a Finder facet.**
+- **The one card**: the title is unique to an item; pills are shared facets; the body is the content.
+- **Tutoring is Places and Tutors. People includes oneself, and your own card is your settings.**
+- **The Ledger move is deferred** (owner: not yet); sign-in speed waits on it.
+
 ## Defaults until the owner says otherwise
 - **Main menu** (Learn · Docket · Tutoring): derived from the data's own `goal` values (knowing, again, teaching, own, business), so a new goal adds an entry and none is hand-placed. Long term the home page is simply the Finder's first choice.
-- **Subjects**: from the Ofqual register of what is examined; the learning web replaces this for maths first, then other subjects as the web grows.
-- **Order** (subjects, menu, Finder steps, pills): by rule, never by hand. The Finder offers the facet that splits the current set most evenly first; ties go by the learning web's build order.
+- **Subjects**: from root premises (see the target); the Ofqual register is the fallback view for a subject with no web yet, maths wired first.
+- **Order** (subjects, menu, Finder steps, pills): by rule, never by hand. The Finder offers the facet worth most per choice (entropy over its count of answers) first; ties go by the build order.
 - **Words and labels**: each word carries its Wikidata sense where one exists; a word without one is listed as a gap.
 - **Sizes and colours**: from the style roots by rule (`tools/checks/derived.js`).
 - **Card pills**: the facets the path did not fix, each once (the one card rule).
