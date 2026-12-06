@@ -22,7 +22,10 @@ const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), 
 /* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   const mo = v => MONTH_NAMES.indexOf(String(v)); /* months in the calendar's order (May before June). because: world */
-  return l.slice().sort((a, b) => (at(a) - at(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || byName_(say)(a, b) || 0); };
+  /* A THING'S PLACE IN ITS SOURCE (owner, 6 Dec: Letters before Chapter 1, a prologue before Act 1): a record that carries `_at`, its place in
+     the book it comes from, keeps the book's own order, never a sort by its name. because: site.form (its address is its parents) */
+  const src = v => (v && typeof v === 'object' && typeof v._at === 'number' ? v._at : Infinity);
+  return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */

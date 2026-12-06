@@ -16,9 +16,10 @@ const sayUnit_ = (n, u) => { try { return new Intl.NumberFormat(locale_(), { sty
    stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
    leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
    a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list field ("a|b|c") is never one
-   string: sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
+   string: a work's title (WORK_TITLES_, every `w_work` the library holds: The Sign of Four) keeps its published case. sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
 const SAY_SEP_ = '|';
 const sayCase_ = s => { const w = s.split(' '), big = w.filter(x => /^[A-Za-z]{4,}$/.test(x));
+  if (typeof WORK_TITLES_ === 'object' && [...WORK_TITLES_].some(t => s === t || s.indexOf(t + ',') === 0 || s.indexOf(t + ':') === 0)) return s; /* a work's published title keeps its case (owner, 6 Dec). because: word:word */
   if (w.length < 3 || !big.length || big.some(x => !/^[A-Z]/.test(x)) || (typeof SUBJECTS === 'object' && SUBJECTS.list.indexOf(s) !== -1)) return s;
   return w.map((x, i) => i && /^[A-Z][a-z]+$/.test(x) && typeof PLAIN === 'object' && PLAIN.has(x.toLowerCase()) ? x.toLowerCase() : x).join(' '); };
 const sayTidy_ = s => sayCase_(String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
