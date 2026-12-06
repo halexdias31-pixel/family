@@ -183,8 +183,9 @@ function powersAt(ps, below, words) {
     const raised = words.filter(w => w.y1 < l.y - h * 0.25 && w.y1 > l.y - h * 1.1 && w.y1 - w.y0 < h * 0.85 && w.x0 >= ws[0].x0 - 1 && w.x0 <= ws[ws.length - 1].x1 + 2).sort((a, b) => a.x0 - b.x0);
     const got = []; let k = 0; raised.forEach(w => { if (k < up.length && w.t.replace(/\s+/g, '') === up[k]) { got.push(w); k++; } });
     if (got.length !== up.length) continue;
-    return got.map(p => { let last = -1; ws.forEach((w, i) => { if (w.x1 <= p.x0 + 1.5) chars.forEach((c, ci) => { if (c.w === i) last = ci; }); });
-      return last < 0 || !colOf.has(last) ? -1 : colOf.get(last); });
+    /* and each power's run on the row above sits by its base's column (a denominator over another line's power is not that power) */
+    return got.map((p, i) => { let last = -1; ws.forEach((w, j) => { if (w.x1 <= p.x0 + 1.5) chars.forEach((c, ci) => { if (c.w === j) last = ci; }); });
+      if (last < 0 || !colOf.has(last)) return -1; const col = colOf.get(last); return Math.abs(ps[i].from - (col + 1)) <= 6 ? col : -1; });
   }
   return null;
 }
@@ -284,6 +285,29 @@ function applyRaised(rows, d) {
   return rows;
 }
 
+/* ---------- POWERS SET ON THEIR BASE'S ROW ("y = x2 + 1") ---------- */
+/* a small word raised against the word just before it (touching it, its foot above the base's by a quarter of the base's height) is that
+   word's power; where the layout kept it on the base's row, the two are found there by their letters and the words beside them */
+function inlinePowers(words) {
+  const out = [];
+  words.forEach(p => { const h = p.y1 - p.y0; if (!/^[−\-]?(?:\d{1,3}|[a-z])$/.test(p.t)) return;
+    const b = words.filter(w => w !== p && w.x1 <= p.x0 + 0.8 && p.x0 - w.x1 < 2 && (w.y1 - w.y0) > h * 1.15 && w.y1 - p.y1 > (w.y1 - w.y0) * 0.25 && p.y1 > w.y0).sort((a, c) => c.x1 - a.x1)[0];
+    if (!b || !/[0-9A-Za-z)]$/.test(b.t)) return;
+    const line = words.filter(w => w !== b && w !== p && Math.abs(w.y1 - b.y1) < (b.y1 - b.y0) * 0.4).sort((a, c) => a.x0 - c.x0);
+    const next = line.find(w => w.x0 >= p.x1 - 0.5);
+    out.push({ base: b.t, pow: p.t, next: next ? next.t : '', y: b.y1 }); });
+  return out;
+}
+function applyInline(rows, found, rowAt) {
+  found.forEach(f => {
+    const re = new RegExp('((?:^|[\\s(=+\\u2212\\u2013\\u00d7])' + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + '(?=' + (f.next ? '\\s*' + reEsc(f.next) : '\\s|$') + ')');
+    const want = rowAt ? rowAt(f.y) : null;
+    const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
+    rows[k] = rows[k].replace(re, (m, base) => base + mark('p', [f.pow]));
+  });
+  return rows;
+}
+
 /* ---------- FONTS WHOSE CODES ARE NOT THEIR LETTERS ---------- */
 /* Some maths fonts carry no true map from their codes to letters: MT Extra prints its ellipsis at Symbol's private code U+F026, and the
    Advent 3B2 maths font (AdvP4C4E74) names its glyphs wrongly in both its ToUnicode and its /Differences ("onequarter" where it draws
@@ -353,6 +377,8 @@ function page(text, words, segs) {
   rows = fractions(rows, d && d.bars);
   if (d) rows = applyRaised(rows, d);
   if (d) rows = applyRoots(rows, d, true);
+  /* last, the powers the layout kept on their base's row (none a bar's) */
+  if (words && words.length) rows = applyInline(rows, inlinePowers(words.filter(w => !barWords.has(w))), d && d.rowAt);
   return rows.map(leftovers).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
@@ -378,4 +404,4 @@ function toHtml1(s) {
 const toPlain = s => String(s).replace(/⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g, (all, k, body) => { const p = body.split(SEP);
   return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
-module.exports = { fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
+module.exports = { inlinePowers, applyInline, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };
