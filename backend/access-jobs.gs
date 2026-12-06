@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S ONE DIVINE LITURGY (owner, 6 Dec): "Divine Liturgy" was on his Docket twice; the weekly one kept, the duplicate deleted; only his todo cell (backup first). */
+  { id: 'owner-liturgy-6dec', proof: () => proofOwnerLiturgy_(), backups: ['backup_owner_liturgy_6dec'], retry: true,
+    what: 'the owner\'s todo: of the two "Divine Liturgy" items, the one that repeats once a week kept (his own when weekly, else wk4-liturgy) and the other deleted; titles matched on their first line (backup first)',
+    change: () => ownerLiturgyJob_() },
   /* THE OWNER'S TAX ONE-OFFS GONE (owner, 6 Dec): the Monzo statement, HSBC statements and PayPal activity tasks deleted from his Docket; only his todo cell (backup first). */
   { id: 'owner-taxgone-6dec', proof: () => proofOwnerTaxGone_(), backups: ['backup_owner_taxgone_6dec'], retry: true,
     what: 'the owner\'s todo: the one-offs "Tax: send Claude personal Monzo statement", "Tax: get HSBC statements" and "Tax: download PayPal activity" deleted; titles matched on their first line (backup first)',
