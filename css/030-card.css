@@ -39,7 +39,7 @@ button:active, a[href]:active { transform: scale(.96); }
 /* THE DEMO'S LAST THREE (owner, 6 Dec, "do what you must"): each one rule, its values derived. */
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */
-.card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--near)); justify-content: center; }
+.card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--space)); justify-content: center; }
 /* the path's pills a step smaller than the words under them (still a fingertip tall) */
 #s-stuff > p.chips:first-child > * { font-size: var(--fs-small); }
 .words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin: var(--space) 0 calc(var(--space) / 2); } /* the one body's heading (view.js textBody_) */

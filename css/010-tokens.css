@@ -8,16 +8,15 @@
 
   /* ONE GAP: the area next to each pill and in it around its marks, one part of the word size, one or more times. because: site.form */
   --space: .5rem; /* because: persons (a person touches with a fingertip) */ /* choices:spacing */
-  --near: var(--space);
   /* ONE WORD SIZE: the reader's own. (pills) because: site.form+persons */
   --fs-text: 1rem; /* (person) because: persons (the reader's own size) */ /* choices:type */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
   /* A FINGERTIP (WCAG 2.5.5: 44 CSS px). (person) because: persons+world:standards */
-  --target: 44px; /* (person) because: persons+world:standards (a fingertip) */
+  --target: calc(var(--space) * 5.5); /* 44 CSS px at the reader's 16 px: a fingertip from the one gap. because: persons+world:standards */
   --hair: 1px; /* because: persons (the least line a screen draws, seen clearly) */
   /* THE PILL: a one-line pill as tall as a fingertip, its ends round at every width. because: site.form */
   --pill-line: max(calc(var(--target) - var(--space) * 2), calc(1.45 * var(--fs-text)));
-  --pill: calc(var(--pill-line) / 2 + var(--near) + var(--hair)); /* choices:pill-shape */
+  --pill: calc(var(--pill-line) / 2 + var(--space) + var(--hair)); /* choices:pill-shape */
   /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */
   --measure: 390px; /* because: persons (a phone a person can have with them) */
   /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the owner's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
@@ -27,7 +26,6 @@
   --hue-1: #6cb6ff; /* because: owner (the fill's hue) */
   --fill-hue: 1;
   --act: var(--fill-dark);
-  --edge: var(--act);
   /* THE ONE CARD'S LOOKS (owner approved the Docket and Learn mock-ups, 5 Dec: item 20): a filled dark card, its hairline, its slot's ink,
      its grey subline, a done circle's fill, the Undo bar's fill. because: should (the owner's approval) */
   /* EVERYTHING ELSE DERIVED (owner, 6 Dec: no arbitrary values): colours mixed from the fill (--act), the page (--bg) and the brightest

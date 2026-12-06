@@ -42,6 +42,7 @@ function remOf(v, d = 0) {
   const w = /^var\((--[\w-]+)(?:,\s*([^)]*))?\)$/.exec(v); if (w) return remOf(tokens()[w[1]] != null ? tokens()[w[1]] : (w[2] || ''), d + 1);
   const n = /^(-?\d*\.?\d+)(rem|px)$/.exec(v); if (n) return n[2] === 'px' ? +n[1] / 16 : +n[1];
   const c = /^calc\(\s*(var\([^)]*\)|[\d.]+r?e?m?p?x?)\s*\/\s*([\d.]+)\s*\)$/.exec(v); if (c) return remOf(c[1], d + 1) / +c[2];
+  const t = /^calc\(\s*(var\([^)]*\)|[\d.]+r?e?m?p?x?)\s*\*\s*([\d.]+)\s*\)$/.exec(v); if (t) return remOf(t[1], d + 1) * +t[2]; /* a size as so many gaps (--target) */
   return NaN;
 }
 const huge = v => { const r = remOf(v.split(/\s+/)[0]); return r > 4; };
@@ -98,10 +99,10 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (sz === 'smaller' && /\.card\b/.test(r.sel) && !small++) return;
     if (sz != null) { if (r.file !== APPROVED_.file) sizes.add(sz); if (!BASE.test(sz)) say(r, 'not the base size', d); }
     if (!r.sel.split(',').some(x => TAP.test(x.trim()))) return;
-    /* A CHOICE IS A PILL (owner, 2 Dec): its edge is the thin edge line (--hair, --edge); only the chosen pill is filled. because: word:clearly+word:covers */
+    /* A CHOICE IS A PILL (owner, 2 Dec): its edge is the thin edge line (--hair, --act); only the chosen pill is filled. because: word:clearly+word:covers */
     const chosen = r.sel.split(',').every(x => /\[aria-pressed="true"\]|\[data-do="unfilter"\]/.test(x));
     if (/^background(-color|-image)?$/.test(d.p) && !/^(none|transparent|inherit)$/.test(d.v) && !(chosen && d.v === 'var(--act)')) say(r, 'fill on a tappable', d);
-    if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none|var\(--hair\) solid var\(--edge\))$/.test(d.v)) say(r, 'border on a tappable', d);
+    if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none|var\(--hair\) solid var\(--act\))$/.test(d.v)) say(r, 'border on a tappable', d);
   }));
   /* NO SHIFT (site.form, owner 4 Dec: nothing moves or changes size but on a choice): no transform, transition or animation but none. because: site.form */
   /* (the NO SHIFT rule is lifted: owner, 5 Dec, "no more rules about animations"; short, minimal motion is the press, the hover and a new screen coming in.) */
@@ -127,11 +128,11 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (d.p === 'position' && /sticky|fixed/.test(d.v) && r.sel.trim() !== '#s-stuff > p.chips:first-child') say(r, 'stays put', d);
     if (d.p === 'font-style' && /italic|oblique/.test(d.v) && !r.sel.split(',').every(x => /^(cite|\[lang\$="-Latn"\])$/.test(x.trim()))) say(r, 'a second slant', d); }));
   /* ONE GAP, ONE PAGE WIDTH, ONE LINE HEIGHT (owner, 4 Dec): how every person sees each pill the site shows. because: site.form
-     a second gap          a margin or gap other than 0 or --near (the body's auto centring apart)
+     a second gap          a margin or gap other than 0 or --space (the body's auto centring apart)
      a second page width   the column (--measure) a phone's width in CSS px (320-430), the body held to it
      a second line height  a line-height but the one pill rule's var(--pill-line), or that rule without it */
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
-    if (/^(margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && !(/^body$/.test(r.sel.trim()) && d.p === 'margin') && d.v.split(/\s+/).some(x => !/^(0|var\(--near\)|!important)$/.test(x))) say(r, 'a second gap', d);
+    if (/^(margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && !(/^body$/.test(r.sel.trim()) && d.p === 'margin') && d.v.split(/\s+/).some(x => !/^(0|var\(--space\)|!important)$/.test(x))) say(r, 'a second gap', d);
     if (/^body$/.test(r.sel.trim()) && /^(max-)?(width|inline-size)$/.test(d.p) && d.v !== 'var(--measure)') say(r, 'a second page width', d);
     if (d.p === 'line-height' && !(d.v === 'var(--pill-line)' && shapedOne(r))) say(r, 'a second line height', d); }));
   { const m = /^(\d+)px$/.exec(String(tokens()['--measure'] || '').trim()); if (!m || +m[1] < 320 || +m[1] > 430) say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'a second page width', { p: '--measure', v: String(tokens()['--measure']) }); }
@@ -144,7 +145,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (d.p === 'font-variant-numeric' && !(d.v === 'tabular-nums' && shapedOne(r))) say(r, 'a second figure width', d); }));
   files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } const re = /(^|[\s;{])--pill\s*:\s*([^;]+);/g; let m;
     while ((m = re.exec(src))) { const v = m[2].replace(/\/\*[\s\S]*$/, '').replace(/\s+/g, ' ').trim();
-      if (v !== 'calc(var(--pill-line) / 2 + var(--near) + var(--hair))') say({ file: 'css/' + f, line: src.slice(0, m.index).split('\n').length, sel: ':root' }, 'a second pill end', { p: '--pill', v }); } });
+      if (v !== 'calc(var(--pill-line) / 2 + var(--space) + var(--hair))') say({ file: 'css/' + f, line: src.slice(0, m.index).split('\n').length, sel: ':root' }, 'a second pill end', { p: '--pill', v }); } });
   { const one = all.filter(shapedOne); if (one.length === 1 && !one[0].decls.some(d => d.p === 'font-variant-numeric' && d.v === 'tabular-nums')) say(one[0], 'a second figure width', { p: 'font-variant-numeric', v: 'missing on the one pill rule' }); }
   /* EVERY THING SEEN IS THE ONE PILL (owner, 4 Dec: "why is writing my name in a rectangle?"): the one shaped rule draws each kind a person sees,
      the place they type in (input, textarea: every one the front end writes), the words they read (.words), a figure (figure) and the drawing
@@ -182,8 +183,8 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     const v = over['--act'] != null ? over['--act'] : tokens()['--act'];
     if (String(v).trim() !== 'var(' + f + ')' || tokens()['--fill-hue'] == null) say(at, 'fill not derived', { p: '--act' + w, v: String(v) }); });
   /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: word:clearly (smallest difference a person still sees clearly) */
-  if (tokens()['--edge'] != null) [{}].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
-    if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
+  if (tokens()['--act'] != null) [{}].forEach((over, i) => { const a = hex('var(--act)', over), b = hex('var(--bg)', over);
+    if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--act' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
   /* UNDER THE STATUS BAR (owner, 3 Dec: his @handle at the top showed faded): with viewport-fit=cover the page runs under the phone's status bar,
      where the browser fades what lies beneath, so the first thing shown must start below the safe area. because: persons (sees clearly only what stands out) */
   let page = ''; try { page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); } catch (e) {}
@@ -233,7 +234,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
 }
 /* AN ICON OR EMOJI: a bullet, a tick or cross, an arrow, a geometric or dingbat sign, a pictograph. because: site.form (every pill says what it is in words) */
 const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]|[\u{1F000}-\u{1FAFF}]/u;
-const SPACE = ['--space', '--near', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
+const SPACE = ['--space', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
 /* OFF THE ONE UNIT: anything left once 0, auto, env(), the spacing tokens, whole numbers and calc() are taken out. */
 function offUnit(v) {
   let w = v.replace(/env\([^()]*(\([^()]*\))?[^()]*\)/g, ' ').replace(/var\((--[\w-]+)\)/g, (m, t) => (SPACE.indexOf(t) !== -1 ? ' ' : ' BAD '));
