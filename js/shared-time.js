@@ -259,6 +259,8 @@ function tickLeaves_(items, now) {
   return out;
 }
 const TICK_POOLS = {};
+/* THE ONE WAY THE POOLS ARE SET (backend docketPoolsSet_ on the ?docket= route; the site from the Docket read's `pools`, js/view.js kindAsks_). */
+const tickPoolsSet_ = p => { Object.keys(TICK_POOLS).forEach(k => delete TICK_POOLS[k]); Object.assign(TICK_POOLS, p && typeof p === 'object' ? p : {}); };
 /* ONE RULE PER LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): a line with `of: "*"` is every group of its list at
    once, each group's row chosen exactly as a line of that group would be (the same lead and style), named together ("Eggs · Oats · …"); its
    each group's row by time (tickCount_). Out if any row is out. Pure. */
