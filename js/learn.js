@@ -433,8 +433,9 @@ function tickListPart_(items) {
     if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 7) * TICK_DAY_MIN, endS = String(x.end || '').slice(0, ISO_DAY_LEN), endM = /^\d{4}-\d\d-\d\d$/.test(endS) ? tickMin_(endS) + TICK_DAY_MIN - 1 : null;
       const ex = [].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN)));
       const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null);
-      const all = (listed.length ? listed : x.start != null ? tickOccur_(x, lo, hi) : []).filter(m => ex.indexOf(m) === -1 && (endM == null || m <= endM));
-      const occ = all.filter(m => m >= lo && m < hi).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
+      /* BOUNDED TO THE WEEK FIRST (live-check 6 Dec): a lesson may list a year of dates; only those in [lo, hi) get per-date work. */
+      const occ = (listed.length ? listed : x.start != null ? tickOccur_(x, lo, hi) : []).filter(m => m >= lo && m < hi)
+        .filter(m => ex.indexOf(m) === -1 && (endM == null || m <= endM)).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
       if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); return; }
       if (endM != null && endM < lo) return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
@@ -461,9 +462,10 @@ const tickHost_ = u => { try { return new URL(u).hostname.replace(/^www\./, '');
 const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test(tickHost_(u)) ? u : ''; };
 const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
   const pl = x && x.placeId ? [].concat(((typeof DATA === 'object' && DATA) || {}).places || [], stuffItemsBuild_()).find(p => p && String(p.id) === String(x.placeId) && p !== x) : null;
+  const dv = itemDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the item's root (kinds.json `derive`). because: word:derive */
   return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
-  return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } }) }) : ''; };
+  return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } }) }) : ''; };
 /* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
 const TICK_ITEM = {};

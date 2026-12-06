@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S ONE DIVINE LITURGY (owner, 6 Dec): "Divine Liturgy" was on his Docket twice; the weekly one kept, the duplicate deleted; only his todo cell (backup first). */
+  { id: 'owner-liturgy-6dec', proof: () => proofOwnerLiturgy_(), backups: ['backup_owner_liturgy_6dec'], retry: true,
+    what: 'the owner\'s todo: of the two "Divine Liturgy" items, the one that repeats once a week kept (his own when weekly, else wk4-liturgy) and the other deleted; titles matched on their first line (backup first)',
+    change: () => ownerLiturgyJob_() },
   /* THE OWNER'S TAX ONE-OFFS GONE (owner, 6 Dec): the Monzo statement, HSBC statements and PayPal activity tasks deleted from his Docket; only his todo cell (backup first). */
   { id: 'owner-taxgone-6dec', proof: () => proofOwnerTaxGone_(), backups: ['backup_owner_taxgone_6dec'], retry: true,
     what: 'the owner\'s todo: the one-offs "Tax: send Claude personal Monzo statement", "Tax: get HSBC statements" and "Tax: download PayPal activity" deleted; titles matched on their first line (backup first)',
@@ -52,6 +56,10 @@ const MIGRATIONS = [
   { id: 'owner-cgp-6dec', proof: () => proofOwnerCgp_(), backups: ['backup_owner_cgp_6dec'], retry: true,
     what: 'the owner\'s todo: "Recover my CGP account" added as a one-off only if missing; titles matched on their first line (backup first)',
     change: () => ownerCgpJob_() },
+  /* THE OWNER'S FIRST LEGO SET (owner, 6 Dec): the Technic set 42212 on his Docket by its number alone (name and Instructions link derived), added only if missing; only his todo cell (backup first). */
+  { id: 'owner-lego-6dec', proof: () => proofOwnerLego_(), backups: ['backup_owner_lego_6dec'], retry: true,
+    what: 'the owner\'s todo: the LEGO set 42212 added as an item holding only its set_number (its name and Instructions link derived on the site), only if no item holds that number (backup first)',
+    change: () => ownerLegoJob_() },
   /* THE OWNER'S DOCKET NOTIFICATIONS (owner, 6 Dec): two one-offs, Docket notifications on the Home Screen app and reorganise his Google Drive, added only if missing; only his todo cell (backup first). */
   { id: 'owner-notify-6dec', proof: () => proofOwnerNotify_(), backups: ['backup_owner_notify_6dec'], retry: true,
     what: 'the owner\'s todo: "Site: Docket notifications on the Home Screen app (a ping before timed tasks, e.g. alarms/reminders)" and "Reorganise my Google Drive" added as one-offs only if missing; titles matched on their first line (backup first)',
