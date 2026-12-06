@@ -576,7 +576,10 @@ const yearsOnPure_ = (iso, n) => { const y = +iso.slice(0, 4) + n, m = +iso.slic
 function datedItemsPure_(tutors, lessons, today) {
   const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => /^\d{4}-\d\d-\d\d$/.test(S(v)) && S(v) !== '2000-01-01';
   return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => ({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }), start: yearsOnPure_(t.dbs, Y) })) : [])
-    .concat((lessons || []).filter(l => l && l.id && l.what && day(l.end) && l.end >= today).map(l => ({ id: 'ends-' + l.id, title: text_('dk-agreement-ends', { what: l.what }), start: l.end })));
+    /* ONE LAST LESSON PER LEARNER, SUBJECT AND DAY (owner, 6 Dec: Theo's Monday and Tuesday Maths, both ending 18 Dec, said it twice): the
+       item says who and what ends, so two lessons that end together are one. */
+    .concat((lessons || []).filter(l => l && l.id && l.what && day(l.end) && l.end >= today).filter((l, k, a) => a.findIndex(o => o.what === l.what && o.end === l.end) === k)
+      .map(l => ({ id: 'ends-' + l.id, title: text_('dk-agreement-ends', { what: l.what }), start: l.end })));
 }
 /* WHOSE BIRTHDAYS: the rows of `rows` whose birthdays `me` sees, never `me`. The owner: every tutor, child (student) and parent (client),
    and his family links; anyone else: their family links only. */
