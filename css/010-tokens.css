@@ -9,7 +9,6 @@
   /* ONE GAP: the area next to each pill and in it around its marks, one part of the word size, one or more times. because: site.form */
   --space: .5rem; /* because: persons (a person touches with a fingertip) */ /* choices:spacing */
   --near: var(--space);
-  --pill-side: calc(var(--space) * 3);
   /* ONE WORD SIZE: the reader's own. (pills) because: site.form+persons */
   --fs-text: 1rem; /* (person) because: persons (the reader's own size) */ /* choices:type */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
@@ -45,14 +44,9 @@
   --bar-fill: color-mix(in srgb, var(--act) 18%, var(--bg));
   --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));
   --quick: .15s;
-  --card-radius: calc(var(--space) * 2);
-  --slot-w: calc(var(--space) * 7);
   --ring: calc(var(--space) * 3.5);
-  --lesson-edge: calc(var(--space) / 2);
   --ratio: 1.125; /* ROOT: one step of the type scale */
   --fs-small: calc(var(--fs-text) / var(--ratio));
-  --fs-tag: calc(var(--fs-small) / var(--ratio));
-  --fs-day: calc(var(--fs-text) * var(--ratio));
   --safe-top: env(safe-area-inset-top, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-right: env(safe-area-inset-right, 0px); /* because: persons (clear of the phone's own bars) */
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* because: persons (clear of the phone's own bars) */
