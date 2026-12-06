@@ -224,7 +224,9 @@ const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).line
    pill is gone from every card. A question's place says Q1, its marks "2 marks". tools/checks/card-tags.js. because: should.once+site.form */
 const CARD_PILL_SAY_ = { qNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
 const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
-const cardTags_ = (x, L, all, view) => { const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
+/* ONE CARD IN VIEW (owner, 6 Dec): only what tells it from its siblings, the things its path would show with its last choice left open. */
+const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; return last && all ? kept_(all, last.field).filter(y => y.kind === x.kind) : [x]; };
+const cardTags_ = (x, L, all, view) => { view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
   return facetOrder_().filter(f => open.has(f.field) && !/^kind(Label|End)$/.test(f.field) && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).map(f => {
     const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return '';
     if (view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return ''; /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
