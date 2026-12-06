@@ -7152,6 +7152,16 @@
     "roles": "tiers"
    },
    {
+    "name": "lessonPaid",
+    "handler": "postLessonPaid_",
+    "roles": ["admin"]
+   },
+   {
+    "name": "videoPart",
+    "handler": "postVideoPart_",
+    "roles": "grownUp"
+   },
+   {
     "name": "ensureSchema",
     "run": true,
     "handler": "runEnsureSchema_",
