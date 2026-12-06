@@ -313,7 +313,8 @@ function paint() {
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     .concat(USER && !mine && !STUFF.filters.length && !STUFF.make ? [pill_('choice', { do: 'sign-me', text: { w: 'me' } })] : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
-  const row = row0.filter(h => !PAPER_CARD_.test(h)), papers = row0.filter(h => PAPER_CARD_.test(h)); /* the papers, cards under the row (paperCard_). because: should (the owner's approval) */
+  /* A PAPER'S QUESTIONS ALL SHOWN NEED NO ROW OF THEIR NUMBERS (owner, 6 Dec): each card's slot says its number already. because: word:notice */
+  const row = row0.filter(h => !PAPER_CARD_.test(h) && !(inPaper && /data-f="(?:paperSection|qNumber|qPart|qSub|marks)"/.test(h))), papers = row0.filter(h => PAPER_CARD_.test(h)); /* the papers, cards under the row (paperCard_). because: should (the owner's approval) */
   const parts = busy ? [] : papers.concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
@@ -387,6 +388,8 @@ const DO_ = {
   'dk-item': el => tickItem_(el.dataset.k),
   'item-set': itemSetPerson_,
 };
+/* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
+document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });
 document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; asked_(() => DO_[el.dataset.do](el)); } });
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per thing): the pills chosen, after the site's pill, are the page's address;
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
