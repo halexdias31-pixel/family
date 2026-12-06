@@ -182,6 +182,10 @@ function cardChoices_(b) {
 }
 /* THE BODY BLOCKS, each with its one renderer. */
 const CARD_BLOCKS = {
+  /* AN INLINE GROUP (js/shared-typeset.js: a fraction, a power, a vector): one element of an allowed inline tag, its look its class, holding
+     its markup (`inner`, already safe), its blocks, or its words. It was asked for and never drawn, so every fraction came out empty. */
+  group: b => { const t = /^(span|sup|sub|b|i|em|strong)$/.test(b.tag || '') ? b.tag : 'span';
+    return `<${t}${b.look ? ` class="${esc(b.look)}"` : ''}>${b.inner != null ? b.inner : b.blocks ? cardBlocks_(b.blocks) : esc(b.text == null ? '' : String(b.text))}</${t}>`; },
   text: b => [].concat(b.paras || [b.text]).filter(p => p != null && p !== '').map(p => `<p class="kc-line${b.tone ? ' ' + esc('is-' + b.tone) : ''}${b.look ? ' ' + esc(b.look) : ''}"${
     b.act ? ` data-do="${esc(b.act)}"` : ''}>${cardRuns_(p)}</p>`).join(''),
   /* A ROW OF TAGS among the lines (a tutor's quals, jobs, places), its look naming its colour family. */
