@@ -14,6 +14,7 @@ const PLANTS = {
   'taking off a pill takes off another': t => t.replace('base.splice(i, n);', 'base.splice(Math.max(0, i - 1), n);'),
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
   'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-unme'"),
+  'a chosen paper\'s question row hidden': t => t.replace('const row = row0.filter(h => !PAPER_CARD_.test(h))', 'const row = row0.filter(h => !PAPER_CARD_.test(h) && !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h))'),
   'slices only for rows in hand': t => t.replace(/probe = typeof kept_ === 'function' \? kept_\(/, 'probe = false ? kept_('),
 };
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
@@ -27,7 +28,7 @@ const settle = pg => pg.waitForTimeout(1200);
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'back not read from the address': 'choose=Learn,choose=Maths,back',
+const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=__paper', 'back not read from the address': 'choose=Learn,choose=Maths,back',
   'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Edexcel,choose=A-Level,choose=2024' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
@@ -35,7 +36,7 @@ if (process.argv[2] === '--breaks') {
   Promise.all(Object.keys(BREAKS).map(k => new Promise(done => { let out = '', err = '';
     const c = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { PATH_PLANT: k, PATH_SCRIPT: BREAKS[k], PATH_SEED: '1' }) });
     c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
-    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body|signed in, but)/.test(err);
+    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body|signed in, but|a facet skipped)/.test(err);
       if (caught) console.log('path-walk --breaks: caught: ' + k); else console.error('path-walk --breaks: a planted break was not caught: ' + k + '\n' + (out + err).slice(-600));
       done(caught); }); }))).then(r => process.exit(r.every(Boolean) ? 0 : 1));
 } else
@@ -50,6 +51,8 @@ if (process.argv[2] === '--breaks') {
   const before = [];
   const pathLen = () => pg.evaluate(() => STUFF.base.filter(f => f.value !== ANY_).length);
   const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : null;
+  /* a script that starts `guest` walks as nobody signed in (the made-up child sees her own things, not the whole library) */
+  if (SCRIPT && SCRIPT[0] === 'guest') { SCRIPT.shift(); await pg.close(); user = 'none'; pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); }
   for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {
     const want = SCRIPT && SCRIPT[i].indexOf('=') > 0 ? SCRIPT[i].split('=')[1] : '', n = SCRIPT ? { choose: 0, off: 5, clear: 7, back: 8, forward: 9, reload: 10, out: 11, in: 12, name: 13 }[SCRIPT[i].split('=')[0]] : rnd(14);
     if (n === 13) { /* THE PERSON'S OWN PILL (owner, 6 Dec): taken off like any path pill, it steps back past them: signed out, the screen a guest's at
@@ -59,7 +62,7 @@ if (process.argv[2] === '--breaks') {
       if (t) user = 'none'; else if (await pg.evaluate(() => !!USER && !SIGN.me)) bad.push('signed in, but the person\'s own pill is no pill to take off (do="sign-name") after: ' + did.join(' › '));
     } else if (n < 5) { /* a next choice: any filter pill in the rows under the path */
       const was = { screen: await screen(pg), len: await pathLen() };
-      const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const b = want ? c.find(x => x.textContent.trim() === want) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
+      const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"], #s-stuff article[data-do="filter"]')]; const c2 = want ? c.concat([...document.querySelectorAll('#s-stuff [data-do]')]) : c; const b = want ? c2.find(x => x.textContent.trim() === want || x.dataset.v === want || (want === '__paper' && x.tagName === 'ARTICLE' && x.dataset.f === 'paperId')) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
       if (/^f:/.test(t)) before.push(was); else before.length = 0;
       did.push('choose ' + JSON.stringify(t.replace(/^f:/, '')));
     } else if (n < 7) { /* a path pill taken off: the last one is held to the screen before it was chosen */
@@ -86,6 +89,14 @@ if (process.argv[2] === '--breaks') {
     }
     await settle(pg);
     if (!(await under(pg))) bad.push('an empty body after: ' + did.join(' › '));
+    /* EVERY FACET IN TURN (owner, 6 Dec): no thing's card is drawn while a facet still splits what is in view; the cards are the path's end. */
+    const early = await pg.evaluate(() => { if (typeof nextFacet !== 'function' || SIGN.me) return '';
+      const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))), f = nextFacet(items);
+      const cards = STUFF.shown || 0;
+      if (!f || /^kind(Label|End|Is)$/.test(f.field)) return '';
+      if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
+      return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.field + '"]') ? '' : f.field + ' still splits ' + items.length + ' things, yet no row offers it'; });
+    if (early) bad.push('a facet skipped: ' + early + ' after: ' + did.join(' › '));
     const now = await screen(pg), again = await fresh();
     if (now !== again) bad.push('the screen differs from a fresh load of ' + JSON.stringify(await pg.evaluate(() => location.hash)) + ' after: ' + did.join(' › ') + '\n    walked: ' + now.slice(0, 300) + '\n    fresh:  ' + again.slice(0, 300));
   }

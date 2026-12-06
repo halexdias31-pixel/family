@@ -27,17 +27,21 @@ function levelOf(c) {
   const s = [...st][0], ex = SCHOOL.exams[s];
   return ex && STAGES.filter(x => SCHOOL.exams[x] === ex).length === 1 ? ex : s;
 }
+/* A PAPER'S TIER IS ITS CODE'S (owner, 6 Dec: tier its own step; the Ledger's cards said Foundation for every AQA Higher paper, so tier never
+   split and was never asked): a paper numbered with a tier letter (1H, 8300/2F) is that tier, whatever its row typed; any other keeps its own. */
+const TIER_LETTER = { F: 'Foundation', H: 'Higher' };
+const tierOf = c => { const m = /(?:^|\/)\d+([FH])$/i.exec(String(c.paper_code || c.paper || '').trim()); return m ? TIER_LETTER[m[1].toUpperCase()] : c.tier; };
 function split(rows, status) {
   const cards = new Map(), slices = {}, held = new Set(), tops = {};
-  rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? '' : levelOf(r);
-    cards.set(r.paper_id, lv ? Object.assign({}, r, { level: lv }) : r); });
+  rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? '' : levelOf(r), t = tierOf(r);
+    cards.set(r.paper_id, lv || (t && t !== r.tier) ? Object.assign({}, r, lv ? { level: lv } : {}, t ? { tier: t } : {}) : r); });
   rows.forEach(r => {
     if (!r || r.kind === 'document') return;
     const c = cards.get(r.paper_id) || {};
     const f = Object.fromEntries(Object.entries(FACETS).map(([k, of]) => [k, String(of(c))]));
     const key = [f.subject, f.level, f.source].map(slug).join('/');
     const s = slices[key] || (slices[key] = Object.assign({ file: REL + key + '.json', rows: [], status: {} }, f));
-    s.rows.push(r);
+    s.rows.push(c.tier && r.tier && r.tier !== c.tier && tierOf(c) === c.tier ? Object.assign({}, r, { tier: c.tier }) : r); /* its paper's tier, from the paper's code */
     if (status[r.row_id]) s.status[r.row_id] = status[r.row_id];
     if (String(r.active) === 'True' && r.kind === 'question') held.add(r.paper_id);
     /* A PAPER IS ABOUT ITS QUESTIONS' TOPICS (owner, 3 Dec: topic before paper): each card lists, as places in index.topics, the topic each
@@ -101,6 +105,6 @@ function run() {
   console.log('split-library: levels: ' + derived + ' derived from the papers\' own facts, ' + noLv + ' still none');
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
-module.exports = { run, split, FACETS, slug };
+module.exports = { run, split, FACETS, slug, tierOf };
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/isced.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
