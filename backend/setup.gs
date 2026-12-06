@@ -881,8 +881,17 @@ function setupRun() {
   setupWork_();
   quotaUse_('runMs', Date.now() - t0);
 }
+/* THE SHEET AGAINST THIS VERSION, off any request (it reads every tab's headers): stamped up to date when it has no gaps, else left behind
+   and said so (setup.gs 'the sheet is behind the code'). */
+function schemaStamp_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('SCHEMA_VERSION') === BACKEND_VERSION) return 'up to date';
+  if (Object.keys(schemaGaps()).length) return 'behind';
+  props.setProperty('SCHEMA_VERSION', BACKEND_VERSION); return 'stamped';
+}
 function setupWork_() {
   try { autoMigrate_(); } catch (err) { Logger.log('setup: ' + err); }
+  try { schemaStamp_(); } catch (err) { Logger.log('setup: schema ' + err); }
   try {
     const props = PropertiesService.getScriptProperties();
     const at = Number(props.getProperty('SETUP_CHECKED_AT') || 0), due = Date.now() - at >= SETUP_CHECK_MS;
