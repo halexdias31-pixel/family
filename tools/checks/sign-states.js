@@ -1,0 +1,75 @@
+/* @family. — tools/checks/sign-states.js EVERY SIGN-IN STATE IS DRAWN, AND NONE RACES (owner, 6 Dec: "the spine must never bug out"): on
+   made-up pages (tools/lib/site-browser.js, jsdom), name → PIN → token → payload → paint, each state checked on the screen:
+     ok        four digits sign in and the home is drawn;
+     wrong     a PIN not matched says so, the digits start again, nobody is signed in;
+     offline   no network says "No connection · tap to retry"; the tap sends it again, once, and signs in;
+     error     the backend's own error on the payload is drawn with Sign in again;
+     cold      the payload comes after the load limit (a backend's first answer after a deploy): "no connection" is said on time, and the late
+               answer is still drawn when it comes (the root of the walk's "not signed in" and the owner's failed first open);
+     race      a saved session's slow payload, then a fresh sign-in as another person before it lands: the screen is the new person's only.
+   The page runs in a child process (the runner is synchronous). because: should.now+persons */
+'use strict';
+const { spawnSync } = require('child_process');
+const KID = { success: true, name: 'Test Student', handle: 'testkid', personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' };
+const PIN = '1357';
+async function scenes(plant) {
+  const SB = require('../lib/site-browser.js'), out = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+  const js = t => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = 1500');
+    if (plant && plant.race) t = t.replace(/const got = window\.BOOT_GET \? ([\s\S]*?\{ cache: 'no-store' \}\));/, (m, x) => 'const got = Promise.race([new Promise(r => setTimeout(() => r(null), LOAD_WAIT_MS)), window.BOOT_GET ? ' + x + ']);');
+    if (plant && plant.who) t = t.replace("if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;", 'if (false) return;');
+    return t; };
+  const state = pg => pg.evaluate(() => ({ user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
+    keys: document.querySelectorAll('#s-stuff [data-do="sign-digit"]').length, again: !!document.querySelector('[data-do="signout"]'), family: (DATA.familyFor || ''),
+    text: ((document.getElementById('s-stuff') || {}).textContent || '').replace(/\s+/g, ' ').slice(0, 240) }));
+  const signIn = async (pg, who, pin) => { await pg.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, who);
+    await pg.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-digit"]'), null, { timeout: 15000 }).catch(() => {});
+    for (const d of pin) { await pg.evaluate(d => { const b = document.querySelector('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'); if (b) b.click(); }, d); await wait(60); } };
+  const verify = (n) => q => (q.action !== 'verifyLogin' ? null : q.probe ? { probe: true, known: true } : q.pin === PIN ? Object.assign({}, KID) : { success: false, error: 'That PIN does not match.' });
+  const open = o => SB.open(Object.assign({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000, js }, o));
+  const S = {
+    ok: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', PIN); await wait(2500); out.ok = await state(pg); await pg.close(); },
+    wrong: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', '2468'); await wait(1500); out.wrong = await state(pg); await pg.close(); },
+    offline: async () => { let down = true, sent = 0; const pg = await open({ answer: q => { if (q.action === 'verifyLogin' && !q.probe) sent++; return verify()(q); }, fail: q => down && q.action === 'verifyLogin' && !q.probe });
+      await signIn(pg, 'testkid', PIN); await wait(1200); out.offline = await state(pg); down = false; sent = 0;
+      await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-do]')].find(x => /retry/i.test(x.textContent)); if (b) { b.click(); b.click(); } }); await wait(2500);
+      out.retried = Object.assign(await state(pg), { sent }); await pg.close(); },
+    error: async () => { const pg = await SB.open({ as: 'child', js, ready: () => typeof DATA !== 'undefined', timeout: 60000, answer: q => (!q.action ? { success: false, error: 'The backend broke.' } : null) }); await wait(1500);
+      out.error = await state(pg); await pg.close(); },
+    cold: async () => { const pg = await SB.open({ as: 'child', js, ready: false, timeout: 60000, delay: q => (!q.action ? 4000 : 0) });
+      await pg.waitForFunction(() => typeof window.LOAD_FAILED === 'string' && !!window.LOAD_FAILED, null, { timeout: 15000 }).catch(() => {}); out.coldEarly = await state(pg);
+      await pg.waitForFunction(() => typeof LOADS === 'object' && LOADS.applied > 0, null, { timeout: 15000 }).catch(() => {}); await wait(1500); out.cold = await state(pg); await pg.close(); },
+    race: async () => { const personOf = u => { try { return new URL(u).searchParams.get('person') || ''; } catch (e) { return ''; } };
+      const OTHER = { success: true, name: 'Other Parent', handle: 'otherp', personId: 'P-E2', role: 'client', roles: ['client'], rank: 'client', token: 'tok2' };
+      const pg = await SB.open({ as: 'child', js, ready: false, timeout: 60000, payload: '{}',
+        answer: (q, u) => (q.action === 'verifyLogin' ? (q.probe ? { probe: true, known: true } : OTHER) : !q.action ? { success: true, familyFor: personOf(u), tutors: [] } : null),
+        delay: (q, u) => (!q.action && personOf(u) === 'P-E1' ? 5000 : 0) });
+      await pg.waitForFunction(() => typeof LOADS === 'object' && LOADS.asked > 0 && typeof signOut_ === 'function', null, { timeout: 15000 }).catch(() => {});
+      out.raceFirst = await pg.evaluate(() => LOADS.applied); await pg.evaluate(() => { signOut_(); }); await wait(200);
+      await pg.waitForFunction(() => !!document.querySelector('#in-name'), null, { timeout: 15000 }).catch(() => {});
+      await signIn(pg, 'otherp', PIN); await wait(6000); out.race = await state(pg); await pg.close(); },
+  };
+  await Promise.all((plant && plant.only ? plant.only : Object.keys(S)).map(k => S[k]()));
+  SB.closeAll && SB.closeAll(); return out;
+}
+function faults(plant) {
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant }), encoding: 'utf8', timeout: 170000 });
+  let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 400)]; }
+  const out = [], has = k => k in g, bad = (k, why) => out.push(k + ': ' + why + ' ' + JSON.stringify(g[k]));
+  if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/Docket/.test(g.ok.text))) bad('ok', 'four digits did not sign in and draw the home');
+  if (has('wrong') && (g.wrong.user || !/does not match/.test(g.wrong.said + g.wrong.text) || !g.wrong.keys)) bad('wrong', 'a wrong PIN was not said with the digits back');
+  if (has('offline') && (g.offline.user || !/no-connection/.test(g.offline.store))) bad('offline', 'no network was not said');
+  if (has('retried') && (g.retried.user !== 'P-E1' || g.retried.sent !== 1)) bad('retried', 'the retry did not sign in with one ask');
+  if (has('error') && (!g.error.failed || !g.error.again)) bad('error', 'the backend\'s error was not drawn with Sign in again');
+  if (has('coldEarly') && !g.coldEarly.failed) bad('coldEarly', 'the load limit passed and nothing was said');
+  if (has('cold') && (g.cold.failed || !/Docket/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
+  if (has('race') && (g.raceFirst !== 0 || g.race.user !== 'P-E2' || g.race.family !== 'P-E2')) bad('race', 'the saved session\'s late payload landed on the new person');
+  return out;
+}
+module.exports = {
+  fail: 'a sign-in state is not drawn, or two sign-ins race', pass: 'ok, wrong PIN, offline and one retry, backend error, cold start and a saved-session race each drawn right',
+  run: (text, tracked, plant) => faults(plant),
+  breaks: [{ what: 'a late payload thrown away', race: true, only: ['cold'] }, { what: 'a payload for the person signed out kept', who: true, only: ['race'] }],
+};
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => scenes(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) { const f = faults(); f.forEach(x => console.error('sign-states: ' + x)); console.log('sign-states: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
