@@ -37,6 +37,26 @@ const tickTrackOf_ = (it, on) => { const hm = TICK_CYCLE[+String(on || '').split
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
 /* A STEP'S OWN FIELDS: what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
 const TICK_OWN_ = ['id', 'title', 'tracks', 'doneOn', 'marks', 'markOn', 'before', 'note', 'course']; /* because: site.holds+persons (each person's thing, its words and time) */
+/* EACH PICK ITS OWN ITEM (owner, 6 Dec: like the reading tracks): a rotating line that names every group (`of: "*"`) is one item per group
+   of its list, in the pool's order, and an item with several reading tracks is one item per track; each keeps the line's id with its own
+   end, so each is ticked alone. Nothing is stored: the line stays one line in the cell. The picks are still chosen together (tickRot_ reads the
+   sibling items, the lead's style shared), exactly as the line chose them (tickRotAll_). The rule is the list's data (kinds.json docket
+   list.each: the kinds of expansion). because: should.once+persons */
+const TICK_EACH_ = () => { try { return (((KINDS_()['docket'] || {}).list || {}).each) || []; } catch (e) { return []; } };
+const tickSlug_ = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function tickEach_(x) {
+  const E = TICK_EACH_();
+  if (E.indexOf('rotate') !== -1 && x && x.rotate && String(x.of).trim() === '*' && typeof TICK_POOLS === 'object' && TICK_POOLS[x.rotate] && Array.isArray(TICK_POOLS[x.rotate].rows)) {
+    const P = TICK_POOLS[x.rotate], by = (P.spec || {}).by || 'group', groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
+    if (groups.length) return groups.map(g => Object.assign({}, x, { of: g, group: g, line: x.id != null ? String(x.id) : String(x.title || '') }, x.id != null ? { id: String(x.id) + '-' + tickSlug_(g) } : { title: String(x.title || '') + ' · ' + g }));
+  }
+  const T = Array.isArray(x && x.tracks) ? x.tracks.map(String) : [];
+  if (E.indexOf('tracks') !== -1 && T.length > 1 && !Array.isArray(x.steps))
+    return T.map((t, k) => Object.assign({}, x, { tracks: [t], line: x.id != null ? String(x.id) : String(x.title || '') }, x.id != null ? { id: String(x.id) + '-t' + (k + 1) } : { title: String(x.title || '') + ' · ' + (k + 1) }));
+  return [x];
+}
+/* the site's draw only (js/view.js kindAsks_): never a cell written, so nothing new is stored */
+const tickEachAll_ = items => [].concat(...(Array.isArray(items) ? items : []).map(tickEach_));
 function tickFlat_(items) {
   return [].concat(...(Array.isArray(items) ? items : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
