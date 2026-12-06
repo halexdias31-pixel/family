@@ -134,6 +134,9 @@ async function open(opts) {
       Object.defineProperty(w.HTMLElement.prototype, 'innerText', { configurable: true, get() { const c = this.cloneNode(true);
         c.querySelectorAll('script,style').forEach(x => x.remove()); return c.textContent; }, set(v) { this.textContent = v; } });
       w.matchMedia = w.matchMedia || (q => ({ matches: !!o.dark && /dark/.test(q), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+      /* `now`: THE PAGE'S CLOCK HELD AT ONE INSTANT (path-walk: two loads of one address a minute apart drew "17 h 59" and "17 h 58"; the screen is a
+         function of the address, the data and the time, so two screens are compared at the same time). The test's own waits are its own clock. */
+      if (o.now != null) { const R = w.Date, at = +o.now; class Held extends R { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } } w.Date = Held; }
       w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {};
       ['IntersectionObserver', 'ResizeObserver'].forEach(n => { if (!w[n]) w[n] = class { observe() {} unobserve() {} disconnect() {} }; });
       Object.defineProperty(w, 'innerWidth', { configurable: true, value: o.desk ? 1280 : 390 }); Object.defineProperty(w, 'innerHeight', { configurable: true, value: o.desk ? 800 : 844 });

@@ -78,7 +78,11 @@ const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet
 function learnWant_(items) {
   const ix = LEARN.index;
   if (!ix || !ix.at) return;
-  const want = [...new Set(items.map(x => ix.at[x.paper_id]).filter(i => i != null))].filter(i => !LEARN.slices[i]);
+  /* THE SLICES THE ADDRESS NEEDS, NOT ONLY THOSE OF THE ROWS IN HAND (path-walk seed 814108: a fresh load of Learn › Maths › Edexcel › A-Level ›
+     2024 showed nothing, the same address walked to showed its papers, because only a slice already in hand could put a 2024 paper in view):
+     every paper card of the index, active or not, that the path keeps names its slice too. So what is fetched is a function of the address. because: site.form */
+  const J = libOf_('question').joined || {}, probe = typeof kept_ === 'function' ? kept_((ix.cards || []).map(c => Object.assign({}, c, { kind: J.kind }))) : [];
+  const want = [...new Set(items.concat(probe).map(x => ix.at[x.paper_id]).filter(i => i != null))].filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = want.reduce((a, i) => a + ix.slices[i].bytes, 0);
   if (!want.length || sum > big) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
