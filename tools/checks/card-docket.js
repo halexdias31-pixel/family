@@ -7,7 +7,7 @@ const { spawnSync } = require('child_process');
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), asked = [];
   const answer = q => { if (q.action === 'item' && q.mode === 'docket') { asked.push(q); return { success: true }; } return null; };
-  const js = plant ? t => t.replace("actsPart_(x), tickItemPill_(x), itemPills_(x)] });", "actsPart_(x), itemPills_(x)] });") : undefined;
+  const js = plant ? t => t.replace("'dk-item': x => tickItemPill_(x), ", "") /* the one row's Docket toggle gone (view.js ACT_TAP_) */ : undefined;
   const out = {};
   for (const at of ['#kindLabel=Tutoring']) {
     const pg = await SB.open({ as: 'child', at, answer, js, timeout: 60000 });

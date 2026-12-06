@@ -33,7 +33,8 @@
    "say": "Ids of other items it points at (a manuscript's writings, an event's figures)."
   }
  },
- "kinds": {
+ "actions": {"_about": "THE ACTIONS EVERY KIND OFFERS (owner, 6 Dec: one list, one row), after a kind's own `actions`: each a route of posts.actions (whose roles say who may), its word, and `tap`, the pill the one row draws for it (js/view.js ACT_TAP_).", "value": [{"route": "item", "word": "docket", "tap": "dk-item"}, {"route": "item", "word": "share", "tap": "item-set"}]},
+  "kinds": {
   "answer": {
    "is": "record",
    "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
