@@ -1,5 +1,5 @@
 /* @family. — tools/checks/owner-notify.js THE OWNER'S NOTIFICATIONS ONE-OFF, PROVEN ON A BOOK() FIRST (owner, 6 Dec): backend/access-job-ownerNotify6Dec.gs
-   run through migrate_ on an in-memory Ledger with a made-up todo cell: backup first, only the owner's cell changed, the one 6 Dec one-off added last
+   run through migrate_ on an in-memory Ledger with a made-up todo cell: backup first, only the owner's cell changed, the two 6 Dec one-offs added last
    where missing (and, run again on a cell that already has it as "  site:  docket notifications ...\nnote", kept and not added), every other item as it was, on rows the docket header's ~n the task count, and a re-run "nothing to do".
    because: should.safe */
 'use strict';
@@ -14,7 +14,7 @@ function faults(plant, had) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
-  const start = [{ title: 'Book dentist' }, { title: '10-minute tidy', every: 1, minutes: 10, place: 'home' }, { title: 'Philosophise', every: 1, minutes: 15 }].concat(had ? [{ title: '  site:  docket notifications on the home screen app (a ping before timed tasks, e.g. alarms/reminders)\nnote' }] : []);
+  const start = [{ title: 'Book dentist' }, { title: '10-minute tidy', every: 1, minutes: 10, place: 'home' }, { title: 'Philosophise', every: 1, minutes: 15 }].concat(had ? [{ title: '  site:  docket notifications on the home screen app (a ping before timed tasks, e.g. alarms/reminders)\nnote' }, { title: 'reorganise  my google drive ' }] : []);
   mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', { v: 1, lists: [{ name: 'Docket', items: start }] }), person('B', 'POTHER', other)]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
@@ -34,7 +34,7 @@ function faults(plant, had) {
       .filter(r => (r.kind === 'docket' && r.id === 'POWN') || (r.kind === 'task' && r.id.indexOf('docket-POWN-') === 0));
     const head = rows.find(r => r.kind === 'docket'), tasks = rows.filter(r => r.kind === 'task').length;
     const n = head && head.f.cell && head.f.cell.lists && head.f.cell.lists[0].items && head.f.cell.lists[0].items['~n'];
-    const N = start.length + (had ? 0 : 1); if (n !== N || tasks !== N) out.push('the docket header ~n (' + n + ') and task rows (' + tasks + ') are not ' + N);
+    const N = start.length + (had ? 0 : 2); if (n !== N || tasks !== N) out.push('the docket header ~n (' + n + ') and task rows (' + tasks + ') are not ' + N);
   }
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
   if (!had && (!bk.tabs.backup_owner_notify_6dec || bk.tabs.backup_owner_notify_6dec.v.length < 2)) out.push('no backup written');
