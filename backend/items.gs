@@ -468,10 +468,8 @@ function itemPut_(kind, row, cells) {
   return '';
 }
 
-/* THE DOOR HANDLERS kinds.json `posts` names (`itemSave_`, `itemDelete_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
+/* THE DOOR HANDLERS kinds.json `posts` names (`itemSave_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
 function itemSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
-function itemDelete_(body, action, began) { return jsonOut(itemDeleteOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }
-
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */
 function itemEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
