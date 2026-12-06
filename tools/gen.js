@@ -60,6 +60,8 @@ function cards(S) {
 }
 async function run(files) {
   const C = cards(sources());
+  /* GEN_KEEP=1 (apps-script.yml): the build's live reads are skipped and the committed files stand, so the backend's hash moves only with a commit */
+  if (files === 'build' && process.env.GEN_KEEP === '1') { console.log('gen: GEN_KEEP, the committed files stand'); return; }
   for (const f of files === 'build' ? Object.keys(C).filter(k => C[k].every === 'build') : files.length ? files : Object.keys(C)) {
     const c = C[f];
     if (!c || !SHAPES[c.shape]) throw new Error('gen: no card with a known shape for ' + f);

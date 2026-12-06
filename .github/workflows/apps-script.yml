@@ -43,7 +43,7 @@ on:
   # live, in the same run. Unchanged pushed files skip (the hash check below), so only a change mints a version.
   # THE 200-VERSION CAP CANNOT BE AVOIDED BY CODE (3 Dec): the Apps Script API has versions create/get/list but no delete, and a web app
   # deployment serves a numbered version (HEAD serves only the /dev test URL). So versions are minted only on a real change, pushes coalesce
-  # (pages.yml's concurrency), and the version count warns from 150 and stops at 195 (the step below).
+  # (pages.yml's concurrency), and the version count warns from 150 and stops at 180 (tools/apps-script-gate.js).
   workflow_call:
     inputs:
       sha:
@@ -145,8 +145,11 @@ jobs:
       - name: Build (node tools/build.js)
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         # A runner has no data-private/ (LIB_PRIVATE=absent): the steps that read it skip; the generators (cards-gen.gs, the blocks) run.
+        # GEN_KEEP: the term dates are NOT re-read from the councils here (tools/gen.js): a live read differed run to run, so the
+        # backend's hash changed on every push and every push minted a version (195 of 200, 6 Dec). The committed file is pushed.
         env:
           LIB_PRIVATE: absent
+          GEN_KEEP: '1'
         run: |
           npm ci --no-audit --no-fund
           node tools/build.js --fast
@@ -178,42 +181,19 @@ jobs:
           ls backend/js
           test -s backend/cards-gen.gs && test -s js/qaliases.js
 
-      # ---------- A VERSION ONLY WHEN THE PUSHED FILES CHANGED --------------------------------------
-      # Apps Script keeps at most 200 versions and every `clasp deploy` makes one; at ~70 runs a day the
-      # limit came in three days (2 Dec). So the hash of exactly what clasp pushes (backend/ after the
-      # build, sorted by path) rides in the deployment's description as `h:<12 hex>`; an equal hash on the
-      # live deployment means nothing to push or deploy. Near the limit it stops BEFORE pushing, naming the fix.
+      # ---------- A VERSION ONLY WHEN THE PUSHED FILES CHANGED (tools/apps-script-gate.js) -----------
+      # Apps Script keeps at most 200 versions, every `clasp deploy` makes one, and the API cannot delete one (versions: get, list,
+      # create only). So the hash of exactly what clasp pushes (backend/ after the build, sorted by path) rides in the deployment's
+      # description as `h:<12 hex>`; an equal hash on the live deployment (projects.deployments.get) skips the push AND the version.
+      # Otherwise it counts versions (projects.versions.list): at 180 or more it stops BEFORE pushing, naming the fix (prune by hand in
+      # Project history); an unreadable count stops too. tools/checks/apps-script-gate.js dry-runs this on fake answers.
       - name: Compare with the live deployment, and check the version count
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         id: same
         env:
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
           DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
-        run: |
-          hash=$(node -e '
-            const fs=require("fs"),p=require("path"),h=require("crypto").createHash("sha256");
-            const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p.join(d,e.name)):[p.join(d,e.name)]);
-            walk("backend").sort().forEach(f=>{h.update(f+"\0");h.update(fs.readFileSync(f));h.update("\0")});
-            console.log(h.digest("hex").slice(0,12))')
-          echo "hash=$hash" >> "$GITHUB_OUTPUT"
-          if [ -n "$DEPLOYMENT_ID" ]; then
-            live=$(clasp deployments | grep -F "$DEPLOYMENT_ID" || true)
-            echo "live: $live"
-            if echo "$live" | grep -q "h:$hash"; then
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              echo "::notice::Skipped: the live deployment already runs these exact files (h:$hash)."
-              exit 0
-            fi
-          fi
-          echo "skip=false" >> "$GITHUB_OUTPUT"
-          n=$(clasp versions | grep -oE '[0-9]+ Versions?' | grep -oE '[0-9]+' | head -1 || true)
-          echo "versions: ${n:-unknown} of 200"
-          if [ -n "$n" ] && [ "$n" -ge 150 ] && [ "$n" -lt 195 ]; then
-            echo "::warning::Apps Script project has $n of 200 versions; at 195 deploys stop. Delete old versions in Project history (the API has no delete)."
-          fi
-          if [ -n "$n" ] && [ "$n" -ge 195 ]; then
-            echo "::error::Apps Script project has $n of 200 versions. One manual fix: open the project, Project history (clock icon), delete old versions (keep the one the Active deployment uses), then re-run this workflow."
-            exit 1
-          fi
+        run: node tools/apps-script-gate.js >> "$GITHUB_OUTPUT"
 
       - name: Push backend/ (and the shared js/ files) to Apps Script
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true' && steps.same.outputs.skip != 'true'
