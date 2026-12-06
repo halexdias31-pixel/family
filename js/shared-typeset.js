@@ -1,4 +1,9 @@
 /* @family. — js/shared-typeset.js TYPESETTING: FRACTIONS, POWERS, VECTORS AND MARKUP, for the site and the email (backend/files.json takes js/shared*.js). because: should.once (the glob finds each piece, not a person) */
+/* A COLUMN VECTOR (importer, 6 Dec: a paper's vector read as ⟮top, bottom⟯): its entries, split at a comma, semicolon or gap, one above the
+   other inside one group, drawn by the one block path as a fraction is (cardBlock_ group looks `vec`, `vec-e`). Unclosed, left as it is.
+   tools/checks/typeset-vec.js. because: should.once */
+const vecHtml_ = s => String(s).replace(/\u27ee([^\u27ee\u27ef]*)\u27ef/g, (m, in_) => { const es = in_.split(/\s*[,;]\s*|\s+/).map(t => t.trim()).filter(Boolean);
+  return es.length ? cardBlock_({ type: 'group', tag: 'span', look: 'vec', blocks: es.map(e => ({ type: 'group', tag: 'span', look: 'vec-e', inner: e })) }) : m; });
 /* `typeset_` — A FRACTION IS DRAWN OVER ITS LINE, AND A POWER IS RAISED. § */
 function typeset_(html) {
   let s = String(html == null ? '' : html);
