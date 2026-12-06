@@ -248,8 +248,9 @@ function loginReplyFor_(r, token, extra) {
                 /* THE TUTOR AGREEMENT — so the box draws ticked and locked on every phone the
                    person signs in on, not only the one they ticked it on. */
                 agreementSignedAt: S(r.agreement_signed_at), agreementVersion: S(r.agreement_version) };
-  /* Their family, as agreed by both sides, and anything still waiting on them. § */
-  Object.assign(out, familyNamesOf_(r));
+  /* NOT THEIR FAMILY'S NAMES (live-check, 6 Dec): familyNamesOf_ asks seesWhom_, which walks every job's participants through the whole
+     events log (3-5 s live) before the PIN was answered; the site reads none of parents/children/siblings/claims/kids off this reply, and
+     `myProfile` and the payload's `family` still carry them. */
   /* ---------- `out.profile = {}` WAS HERE, AND IT THREW AWAY `profileOf_` TEN LINES AFTER USING IT § */
   /* NOT THE PAYLOAD'S PARTS (live-check, 6 Dec): submissions, favourites, family and answers were sent here too, three more tab reads before
      the PIN was answered, and the site reads none of them off the reply (DATA, the payload asked for straight after, carries them). Sign-in

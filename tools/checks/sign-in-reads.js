@@ -2,7 +2,7 @@
    on a book(), the sign-in reply (backend/dopost.gs loginReplyFor_) reads no tab the payload brings straight after (submissions, favourites,
    answers) and at most MAX tabs in all. because: should.now */
 'use strict';
-const MAX = 6, NEVER = ['submissions', 'favourites', 'answers'];
+const MAX = 6, NEVER = ['submissions', 'favourites', 'answers', 'events', 'jobs'];
 function faults(plant) {
   const V = require('../lib/backend-vm.js'), bk = V.book();
   const B = V.load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
@@ -20,5 +20,5 @@ function faults(plant) {
 }
 module.exports = { fail: 'sign-in reads more than the person\'s own row needs', pass: 'sign-in answers from the person\'s row, reading none of the payload\'s tabs',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the sign-in reply carrying favourites again', code: 'const f0 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { favouritesOf_(r); return f0(r, t, e); };' }] };
+  breaks: [{ what: 'the sign-in reply naming the family again (the events log walked)', code: 'const f1 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { familyNamesOf_(r); return f1(r, t, e); };' }, { what: 'the sign-in reply carrying favourites again', code: 'const f0 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { favouritesOf_(r); return f0(r, t, e); };' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sign-in-reads: ' + x)); console.log('sign-in-reads: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
