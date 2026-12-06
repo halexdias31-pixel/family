@@ -164,11 +164,7 @@ function sharedInto(file) {
   j.school = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school;
   /* AND EACH SCHOOL LEVEL'S RUNG AND KEY STAGES (owner, 6 Dec: fewer sources of truth, docs/ssot.md D4): a level the school years name (an exam that
      ends a stage, or a stage with none) is not typed in settings.json levels; its stages are those it ends and its rung its place on that ladder. */
-  { const Y = j.school.uk, ladder = [];
-    Y.years.forEach(y => { const l = Y.exams[y.stage] || y.stage, g = ladder.find(x => x.level === l); if (g) { if (g.stages.indexOf(y.stage) === -1) g.stages.push(y.stage); } else ladder.push({ level: l, stages: [y.stage] }); });
-    j.levels.list = j.levels.list.map(e => { const i = ladder.findIndex(g => g.level === e.level);
-      if (i === -1 || e.rung !== undefined || e.stages !== undefined) return e;
-      const { level, ...rest } = e; return Object.assign({ level, rung: i + 1, stages: ladder[i].stages.slice() }, rest); }); }
+  j.levels = require('./lib/one-settings.js').deriveLevels(j.levels, j.school.uk);
   /* AND WHAT EACH ROLE IS SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): roles.serves, never typed. */
   { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end, j.roles); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
