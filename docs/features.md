@@ -1,4 +1,42 @@
-# Features
+# Features (owner workshop, 6 Dec 2026)
+
+To build after the refactor converges. One rule over all of them: **one way fits all** — everything is an item on a Docket, chosen by the Finder, drawn by the one row and card, saved by the one save. Nothing hand-typed or arbitrary that can be derived. See also `docs/print-post.md`.
+
+## Learning
+- **Learning web.** One premise (sequences of numbers); everything else derived from it, geometry through coordinates. No manual or arbitrary step after the first source of truth. Curricula are views of the web; progression is derived; questions are generated from each node's definition at chosen depth.
+- **Exam-board inserts and formula sheets** are not stored separately: each paper's insert is the set of web nodes its questions need, drawn from the web.
+- **Past papers and other publishers** (boards, Corbettmaths 5-a-day, worksheets): one repeatable importer (`tools/paper-parse.js`, generalised so a source is data) reads the PDFs; no hand entry. Mark schemes through the same parser.
+- **One way to answer.** Every question, whatever its source, is answered and marked through the same answer path (typed, chosen, drawn, worked), so new sources need no new answer code.
+- **Graded difficulty, diagrams, missing figures** come from the same importer and web.
+- **Progress (students).** Which papers, worksheets and questions they have done, and an estimated grade from their marks by topic against grade boundaries.
+- **Speed reader.** A way to view any text item (one word at a time in a fixed spot), next to read-aloud.
 
 ## Docket
+- **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; parents see it; answers are marked on the site.
+- **Messages are tasks with replies.** Any item can carry a thread; a message is a task addressed to someone, with its history underneath, like an email chain. Parents see threads involving their child.
+- **AI assistant** is messaged the same way: a thread with the AI, which replies.
+- **Posts and comments** (the social side) are items others can see, with a thread underneath; a feed is a Finder view of them.
+- **Clubs and teams** are a shared Docket: one item with members; what is put on it shows on every member's Docket; its thread is the group chat.
+- **Video calls inside items.** An online lesson or a club item carries its own call (embedded, e.g. Jitsi or Daily); several people can join (the Discord idea). Calls only inside lessons or clubs a parent can see; no recording without consent.
+- **Gmail sync.** Useful emails become Docket items (e.g. a class link, a statement, homework submitted).
 - **Notifications.** The Home Screen app pings before timed Docket items (reminders, alarm-like pings); a full alarm stays with the phone's Clock app.
+- **E-ink screen.** Shows what its owner chooses (by default their top 5 Docket tasks; or a question to practise) and stays in sync.
+- Dropped: calendar view, Google Tasks, Google Keep.
+
+## Media
+- **One media item.** Music, audio, video and reels are items with a file; one player plays them all; a feed is a Finder view.
+
+## Info dump (and Drive)
+- Version 1: drop anything in (text, notes, files). Text is kept as text; files (PDFs and others) go to the person's own folder in the owner's Google Drive. Sorting, summarising and reformatting come later (uni, organisations, tax, car).
+
+## Tools
+- **Games** (bring back the ones removed on 26 Nov): chess; word and party games (Imposter, Charades); quick arcade games (Flappy-Bird style, Times-Tables-style maths); emulators where players load their own game files; racer roads built from the player's real hometown or location.
+- **Room organiser.** From photos and 3D scans (Matterport-style). Details later.
+
+## Business
+- **Print and post** — `docs/print-post.md` (Lulu Print API).
+- **Shop items from Amazon** (e.g. lab kit). Amazon has no simple ordering API for this; start with Amazon Associates links on the item (the parent buys on Amazon; the site earns a commission).
+- **Lego trade-in.** Sets and minifigures are photographed (shake, photo, repeat); code counts the pieces against the set's known inventory to give a percentage complete; minifigures are checked for authenticity against the catalogue. Weighing against the set's known weight is a cheap cross-check.
+
+## Platform
+- **Database move** (e.g. Cloudflare) after the refactor, for sub-second loads.
