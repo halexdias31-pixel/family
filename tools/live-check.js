@@ -44,8 +44,15 @@ async function signIn(w) {
     if (!b) return 'sign-in: a digit key went missing';
     b.click(); await wait(400);
   }
-  if (!await until(() => w.eval('typeof USER !== "undefined" && !!USER && !!window.PAYLOAD_IN'), 60))
-    return 'sign-in: the test account was not signed in (' + JSON.stringify(w.eval('typeof SIGN === "object" ? SIGN.said : ""')) + ')';
+  /* WHERE THE TIME WENT (6 Dec: three runs said "not signed in" with the backend unchanged): the seconds until the PIN was answered and until
+     the payload came, said either way, so a slow run names its slow step. Never the handle or PIN. */
+  const t0 = Date.now(); let tUser = null, tIn = null;
+  const ok = await until(() => { const st = w.eval('JSON.stringify([typeof USER !== "undefined" && !!USER, !!window.PAYLOAD_IN])'); const [u, p] = JSON.parse(st);
+    if (u && tUser == null) tUser = Date.now(); if (u && p && tIn == null) tIn = Date.now(); return u && p; }, 60);
+  const sec = t => (t == null ? 'not yet' : ((t - t0) / 1000).toFixed(1) + ' s');
+  console.log('live-check: sign-in timing: PIN answered ' + sec(tUser) + ', payload in ' + sec(tIn) + ' after the fourth digit');
+  if (!ok)
+    return 'sign-in: the test account was not signed in (' + JSON.stringify(w.eval('typeof SIGN === "object" ? SIGN.said : ""')) + '; PIN answered ' + sec(tUser) + ', payload ' + sec(tIn) + ', load failed: ' + JSON.stringify(w.eval('window.LOAD_FAILED || ""')) + ')';
   await wait(3000);
   return '';
 }
