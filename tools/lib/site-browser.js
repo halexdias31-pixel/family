@@ -151,8 +151,12 @@ async function open(opts) {
         if (o.stall && /script\.google\.com/.test(url)) return new Promise(() => {});
         if (/script\.google\.com/.test(url)) { let a = null;
           let q = {}; try { q = JSON.parse((op && op.body) || '{}'); } catch (e) { q = {}; }
-          if (o.answer) try { a = o.answer(q); } catch (e) { a = null; }
+          if (o.answer) try { a = o.answer(q, url); } catch (e) { a = null; }
           if (!a && !o.payload) a = fixtureAnswer(q, user);
+          /* `fail`: this ask finds no network (it rejects, as fetch does offline); `delay`: its answer comes this many ms late (a cold backend). */
+          if (o.fail && o.fail(q, url)) { net.n--; return Promise.reject(new w.TypeError('Failed to fetch')); }
+          const late = o.delay ? +o.delay(q, url) || 0 : 0;
+          if (late) return new Promise(r => setTimeout(r, late)).then(() => fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } })));
           return Promise.resolve(fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } }))); }
         return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { net.n--; throw e; }); };
     },

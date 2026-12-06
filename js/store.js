@@ -105,11 +105,14 @@ function load() {
     else { try { if (typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } } }
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&asks=1&' : '?';
   /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
-  const got = Promise.race([(window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' })),
-    new Promise(res => setTimeout(() => res(null), LOAD_WAIT_MS))]);
+  /* A LATE ANSWER STILL COUNTS (owner, 6 Dec: his first open after a deploy failed; the backend's first answer after a new version takes longer
+     than LOAD_WAIT_MS): the limit below says "no connection" on time, but the answer is never thrown away; when it comes, it is drawn. */
+  const got = window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' });
   window.BOOT_GET = null;
   /* A HARD LIMIT (owner, 5 Dec): whatever hangs (the payload, the permissions, a throw), no payload in LOAD_WAIT_MS is said as a failure. */
-  setTimeout(() => { if (USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT && tag === LOADS.asked) loadFailed_('no-connection'); }, LOAD_WAIT_MS + 500);
+  setTimeout(() => { if (window.PAYLOAD_IN || tag !== LOADS.asked) return;
+    if (USER && !window.PAYLOAD_KEPT) loadFailed_('no-connection');
+    else if (!USER && !STORE.said) { STORE.said = { w: 'no-connection' }; try { paint(); } catch (e) { /* drawn at the next paint */ } } }, LOAD_WAIT_MS + 500);
   const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
   /* both answers in. because: should.now */
   return Promise.all([got, perms]).then(([d, p]) => {
@@ -124,6 +127,7 @@ function load() {
     if (!d && Object.keys(DATA).length) { paint(); return; }
     DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
     LOADS.applied = tag; LOADS.whoIn = who; window.PAYLOAD_IN = true; window.LOAD_FAILED = '';
+    if (d && STORE.said && STORE.said.w === 'no-connection') STORE.said = null; /* a late answer ends the timeout's words */
     if (USER && d) dataKeep_(d, DATA.permissions);
     /* ONE DRAW PER LOAD: a signed-in person's own rows are asked with it, and the screen is drawn once, when all are in. because: site.form */
     return USER && typeof kindAsks_ === 'function' ? kindAsks_(tag) : paint();
