@@ -109,6 +109,7 @@ function cmapFix(text, glyphs) {
     changed = true; return '<' + cid + '>' + sp + '<' + hex4(String.fromCodePoint(want)) + '>'; });
   return changed ? fixed : null;
 }
+const actualFix = text => text.replace(/\/Span\s*<<\s*\/ActualText\s*<FEFF(D835[0-9A-Fa-f]{4})\1>\s*>>\s*BDC/gi, '/Span <<>> BDC');
 function repairToUnicode(buf) {
   const s = buf.toString('latin1'), obj = objects(buf), dec = decrypter(s), fixes = [];
   for (const [, body] of obj) {
@@ -120,6 +121,18 @@ function repairToUnicode(buf) {
     let text; try { text = /FlateDecode/.test(raw.dict) ? zlib.inflateSync(bytes, { finishFlush: zlib.constants.Z_SYNC_FLUSH }).toString('latin1') : bytes.toString('latin1'); } catch (e) { continue; }
     const fixed = cmapFix(text, cambria ? CAMBRIA_GLYPHS : {}); if (fixed) fixes.push([num, fixed]);
   }
+  /* WORD'S ActualText OVER A MATH LETTER: Word wraps a math letter in an /ActualText span that names it as some other letter, twice
+     (<FEFF D835DC51 D835DC51> over the glyph of A), and readers take the span's text over the glyph's. Such a span is emptied, so the glyph
+     reads through its (mended) ToUnicode. Only a span whose text is one math letter written twice is touched. */
+  { const re = /(\d+)\s+0\s+obj\b/g; let m; const done = new Set();
+    while ((m = re.exec(s))) { const num = +m[1]; if (done.has(num)) continue; done.add(num);
+      const head = s.slice(re.lastIndex, re.lastIndex + 600); if (!/stream\r?\n/.test(head) || /\/Type\s*\/(?:ObjStm|XRef)|\/Subtype\s*\/Image|\/Length1/.test(head.split('stream')[0])) continue;
+      const raw = rawStream(s, num); if (!raw || !/FlateDecode/.test(raw.dict)) continue;
+      let bytes = Buffer.from(raw.data, 'latin1'); if (dec) { try { bytes = dec(num, bytes); } catch (e) { continue; } }
+      let text; try { text = zlib.inflateSync(bytes, { finishFlush: zlib.constants.Z_SYNC_FLUSH }).toString('latin1'); } catch (e) { continue; }
+      if (text.indexOf('ActualText') < 0) continue;
+      const out = actualFix(text);
+      if (out !== text) fixes.push([num, out]); } }
   if (!fixes.length) return null;
   const enc = dec && dec.encrypt, prevX = +((/startxref\s+(\d+)\s*%%EOF\s*$/.exec(s) || [])[1]);
   if (!prevX && prevX !== 0) return null;
@@ -143,4 +156,4 @@ function rawStream(s, num) {
   const from = at + st[0].length; return { dict: st[1], data: s.slice(from, from + +len[1]) };
 }
 
-module.exports = { objects, fontEncodings, decrypter, repairToUnicode, cmapFix, CAMBRIA_GLYPHS };
+module.exports = { actualFix, objects, fontEncodings, decrypter, repairToUnicode, cmapFix, CAMBRIA_GLYPHS };
