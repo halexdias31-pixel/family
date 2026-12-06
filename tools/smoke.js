@@ -84,7 +84,8 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   await mk.close();
   /* A SIGNED-IN OPEN IS NEVER ONLY EMPTY CARDS (owner, 5 Dec: 6-10 s of shapes on his phone). The backend stalled: with this person's last
      payload kept (store.js dataKeep_), their screen is drawn from it at once; with none, today's date stands before the shapes. A child's is never kept. */
-  const realCard = () => [...document.querySelectorAll('#s-stuff article, #s-stuff .card')].some(a => !a.hasAttribute('aria-busy') && a.textContent.trim());
+  /* a card in words counts, the one that says the screen is coming among them (owner's demo, 6 Dec); an empty shape never does. */
+  const realCard = () => [...document.querySelectorAll('#s-stuff article, #s-stuff .card')].some(a => a.textContent.trim());
   const ad = await SB.open({ as: 'admin' });
   const keptCopy = await ad.evaluate(() => localStorage.getItem('familyData'));
   await ad.close();
