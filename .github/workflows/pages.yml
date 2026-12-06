@@ -41,7 +41,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # NEWEST BY MAIN'S ORDER, not by finishing time (4 Dec: the latest-finished green run was an older commit).
-          green=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?branch=main&event=push&status=success&per_page=50" --jq '.workflow_runs[].head_sha')
+          # A GREEN RUN OF MAIN'S OWN CODE, pushed or started by hand (6 Dec: an API merge once started no push run, so the commit never deployed
+          # until the next merge; re-running Checks on main by hand now deploys it). Pull-request runs are never main's code, so they never count.
+          green=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?branch=main&status=success&per_page=50" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .head_sha')
           git fetch -q --depth=200 origin main
           sha=$(git rev-list origin/main | grep -m1 -xF -f <(echo "$green") || true)
           [ -n "$sha" ] || sha="${{ github.event.workflow_run.head_sha || github.sha }}"

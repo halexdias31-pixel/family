@@ -2,7 +2,7 @@
 
 
 /* A person may hold SEVERAL roles — a parent who also tutors, an admin who teaches. § */
-/* THE ROLE CELL HOLDS EACH ROLE'S FACT WORD (owner, 3 Dec: keeper, teacher, carer, child, person; should: one word, one sense);
+/* THE ROLE CELL HOLDS EACH ROLE'S FACT WORD (owner, 3 Dec: owner, teacher, carer, child, person; should: one word, one sense);
    the old id words are read only until the job roles-words-3dec is proven (setup.gs PROVEN_), then never. */
 const ROLE_BY_WORD_ = Object.fromEntries(ROLE_IDS.map(r => [norm(ROLES_.ids[r].fact), r]));
 let ROLE_OLD_READ_ = null;
@@ -17,7 +17,10 @@ function roleWasRead_() {
   if (ROLE_WAS_READ_ === null) { try { ROLE_WAS_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-carer-3dec')); } catch (e) { ROLE_WAS_READ_ = true; } }
   return ROLE_WAS_READ_;
 }
-const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '') || (ROLE_WORD_WAS_[w] && !ROLE_BY_WORD_[w] && roleWasRead_() ? ROLE_WORD_WAS_[w] : '');
+/* THE OWNER'S OLD WORD (owner, 6 Dec: "keeper" became "owner"): a role cell still saying "keeper" is the admin role, read until the job
+   owner-words-6dec has rewritten every such cell (its proof). Without it the live owner held no admin rank (6 Dec, 06:55: "no owner found"). */
+const ROLE_FACT_WAS_ = { keeper: 'admin' }; // because: should.safe (the stored cells still read until rewritten)
+const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_FACT_WAS_[w] && !ROLE_BY_WORD_[w] ? ROLE_FACT_WAS_[w] : '') || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '') || (ROLE_WORD_WAS_[w] && !ROLE_BY_WORD_[w] && roleWasRead_() ? ROLE_WORD_WAS_[w] : '');
 /* A PERSON'S ROLES FROM THEIR RELATIONS, NEVER THE CELL'S LABEL (owner, 3 Dec: relations, not roles): once the job relations-same-3dec has
    proven every row's relations give the rank its cell gave, the cell is never read again (it stays in the Ledger, unused); until then the
    job file reads it (roleCellOf_), so the switch changes nobody's permissions. because: should.private+persons */
@@ -431,7 +434,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   if (!pricingMoved_(me, fields).length) return '';   // nothing moved: not a change at all
   /* TWO SHAPES THE PRICE CANNOT USE, refused for an admin too. § */
   const got = f => Object.prototype.hasOwnProperty.call(fields, f) ? fields[f] : me[f];
-  /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: keeper). Blank stays allowed — it is the open rate. */
+  /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: owner). Blank stays allowed — it is the open rate. */
   const rate = S(got('rate_per_hour'));
   if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) > 0)) {
     return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should.now (a refused value only as long as a person needs)
@@ -645,7 +648,7 @@ function siblingsOf(personId) {
 
 /* ---------- WHO A SIGNED-IN PERSON MAY SEE (386; one set rule, owner 3 Dec): a person's record is in the set of each person who shares a
    lesson's set with them, from relations alone, never a rank: themself; the children they look after; in each booked lesson, its teachers see
-   its learners and their carers, and its learners and their carers see its teachers. null is no rule: nobody signed in, or the keeper (in
+   its learners and their carers, and its learners and their carers see its teachers. null is no rule: nobody signed in, or the owner (in
    every set). Otherwise a set of ids. because: should.private */
 function seesWhom_(me) {
   if (!me || !S(me.person_id)) return null;
@@ -713,7 +716,7 @@ function netViewerSet_(row) {
   if (!row) { NET_VIEWER_ = null; return NET_VIEWER_; }
   /* BY THE ONE RULE (roles.js viewerOf_): who they are to what they are sent. */
   const admin = whoMay_(row, 'admin'), child = isChild_(row);
-  const vw = viewerOf_({ keeper: admin, teaches: hasRole(row, 'tutor'), child, noMoney: moneyBarred_(row) });
+  const vw = viewerOf_({ owner: admin, teaches: hasRole(row, 'tutor'), child, noMoney: moneyBarred_(row) });
   NET_VIEWER_ = { id: key(row.person_id), admin, child, noMoney: vw.noMoney, see: vw.see };
   return NET_VIEWER_;
 }
@@ -730,7 +733,7 @@ const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to bo
 
 function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
 /* NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (moneyBarred_); a child is never known to be one, and nor is nobody signed in (owner, 5 Dec:
-   prices reach only signed-in adults). because: keeper+persons */
+   prices reach only signed-in adults). because: owner+persons */
 function netViewerNoMoney_() { return !NET_VIEWER_ || !!(NET_VIEWER_.child || NET_VIEWER_.noMoney); }
 
 /* EVERY REPLY THROUGH THE ONE NET (Mark 2, 38): the doors (core.gs jsonOut, doget.gs getKeepAndSend_ and freshFor_) call this and nothing else,
@@ -813,13 +816,13 @@ function mailViewer_(to) {
 function isChild_(r) {
   return !!r && rankOf(r) === relRank_({ cared: true });
 }
-/* KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: an adult is not a child; `keeper`: no child is in the set of money): a date of birth
+/* KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: an adult is not a child; `owner`: no child is in the set of money): a date of birth
    at or over the age the law where they are sets, or one who answers for the site, teaches, looks after a child (a carer: the adults the law names), or is the payer in an agreement; and never one
-   the relations make a child. Whose age is not known is not known to be an adult. Pure. because: keeper+persons */
+   the relations make a child. Whose age is not known is not known to be an adult. Pure. because: owner+persons */
 function provenAdultPure_(f) {
-  return !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.cares || !!f.payer);
+  return !!f && !f.child && (f.adultAge === true || !!f.owner || !!f.teaches || !!f.cares || !!f.payer);
 }
-/* THE PAYERS OF EVERY AGREEMENT, once per run. because: keeper */
+/* THE PAYERS OF EVERY AGREEMENT, once per run. because: owner */
 let PAYERS_ = null;
 function payerIds_() {
   if (PAYERS_) return PAYERS_;
@@ -827,11 +830,11 @@ function payerIds_() {
   try { allLessons_().forEach(x => { if (S(x.ls && x.ls.payerId)) PAYERS_[S(x.ls.payerId)] = true; }); } catch (err) { /* none known */ }
   return PAYERS_;
 }
-/* KEPT OUT OF MONEY'S SET (no price, no agreement, no receipt) until known to be an adult. because: keeper+persons */
+/* KEPT OUT OF MONEY'S SET (no price, no agreement, no receipt) until known to be an adult. because: owner+persons */
 function moneyBarred_(r) {
   if (!r) return true;
   const rel = relationsOf_(r);
-  return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, keeper: rel.keeper || whoMay_(r, 'admin'),
+  return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, owner: rel.owner || whoMay_(r, 'admin'),
     teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[S(r.person_id)] });
 }
 
@@ -1194,7 +1197,7 @@ function notifyOf_(r) {
 }
 
 /* ---------- AN ALERT IS A SHARED THING (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one thing of the
-   `alert` kind (kinds/alert.json), its set the person (the keeper's own alerts, sent to no row, his), so it is in their list with all the
+   `alert` kind (kinds/alert.json), its set the person (the owner's own alerts, sent to no row, his), so it is in their list with all the
    other things they see (items.gs itemMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
    how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
    and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
@@ -1204,7 +1207,7 @@ const NOTICE_LIST_ = 'notices';
 function alert_(person, kind, msg) {
   let p = null;
   try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
-  if (!p && S(kind) === 'keeper') try { p = read(TAB.people).rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
+  if (!p && S(kind) === 'owner') try { p = read(TAB.people).rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
   /* ONE LANGUAGE (owner, 4 Dec): an email or notice said as a function is said in the words of the person it reaches. because: persons */
   const say = x => (typeof x === 'function' ? inLang_(S(p && p.language), x) : x);
   msg = Object.assign({}, msg || {}, { email: say(msg && msg.email), push: say(msg && msg.push) });
@@ -1218,7 +1221,7 @@ function alert_(person, kind, msg) {
     } catch (err) { /* the list is best-effort here; the channel still carries it */ }
   }
   return channel_( // what makes it known to them, not a part of it. because: site.holds
-    p && S(kind) === 'keeper' && !person ? null : (p || person), kind, msg);
+    p && S(kind) === 'owner' && !person ? null : (p || person), kind, msg);
 }
 /* ---------- THE CHANNEL: HOW AN ALERT REACHES A PERSON, EMAIL OR PUSH: `channel_` (person, kind, msg) (17 Nov), called by alert_ alone ----------
    1. the kind, from `NOTIFY_KINDS` — an `always` kind is sent whatever the prefs say (a PIN, a link, a warning);

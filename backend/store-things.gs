@@ -16,7 +16,7 @@ function storeItemPut_(img, item, kind, d) { setCells(img, item, itemCells_(stor
 function itemsSheet_() {
   const have = tabSheet_(TAB.things);
   if (have) return have;
-  /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+  /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
   if (!tabSheet_(TAB.items)) throw new Error('no items tab'); 
   return tabSheet_(TAB.things, ITEMS_COLS);
 }
@@ -40,7 +40,7 @@ function itemsBoth_(kind) {
   return { it: it, th: once.rows, clash: once.clash, raw: all.length };
 }
 /* '' when the things tab holds every items row of the kind, in order, the same; else what differs. */
-/* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+/* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
 function proofItems_(kind) {
   const b = itemsBoth_(kind);
   if (b.clash.length) return 'things holds two different rows for ' + kind + ' ' + b.clash.join(', ') + ' (not chosen between)'; // because: should.safe
@@ -53,7 +53,7 @@ function proofItems_(kind) {
 function itemsFrom_(kind, t) {
   itemsSheet_();
   const b = itemsBoth_(kind);
-  /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+  /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
   if (b.raw) {
     if (!proofItems_(kind)) return [];
     throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched');
@@ -120,9 +120,9 @@ function itemsAgainFlush_() {
   return rows.length + ' row(s) copied into things again (lost in the first copy; items kept)';
 }
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its fields the inbox's columns, `to` (docket or booking)
-   and `status`: not yet applied until the one run applies it as the keeper, then applied; a refused row keeps its reason in `result`. No
-   separate tab: the old docket_inbox and booking_inbox were read only until inbox-tabs-5dec copied their waiting rows here; never deleted. because: site.holds+keeper */
-/* because: site.holds+keeper (the words the keeper reads on an inbox thing) */
+   and `status`: not yet applied until the one run applies it as the owner, then applied; a refused row keeps its reason in `result`. No
+   separate tab: the old docket_inbox and booking_inbox were read only until inbox-tabs-5dec copied their waiting rows here; never deleted. because: site.holds+owner */
+/* because: site.holds+owner (the words the owner reads on an inbox thing) */
 const INBOX_KIND = 'inbox', INBOX_WAITING = 'not yet applied', INBOX_APPLIED = 'applied';
 function inboxItems_(to) {
   const sh = tabSheet_(TAB.things);

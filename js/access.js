@@ -23,7 +23,7 @@ const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return r
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
 /* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
-const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? '' : viewerOf_({ keeper: may_('admin', u), teaches: may_('staff', u), child: !may_('grownUp', u) }).part;
+const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? '' : viewerOf_({ owner: may_('admin', u), teaches: may_('staff', u), child: !may_('grownUp', u) }).part;
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
   const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {} }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };

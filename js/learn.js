@@ -3,6 +3,8 @@
    Where they come from is each kind's own fact (kinds.json `sheet.lib`): the index (question `slices`, built by tools/split-library.js) when
    the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
+/* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `w_work`), said in their published case (view.js sayCase_). because: word:word */
+const WORK_TITLES_ = new Set();
 const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
@@ -36,7 +38,7 @@ function learnLoad_() {
     LEARN.index = ix;
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
-      if (k && Array.isArray(rows)) LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); })));
+      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } })));
   }).then(() => paint());
 }
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
@@ -123,11 +125,11 @@ function learnWords_(shown) {
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
 const learnAsk_ = x => (KINDS_()[x.kind] || {}).answer || null;
 const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim(); /* an answer compared as plain words. because: should.grow */
-/* the keeper's settled way (data/settings/settings.json choices): choices:marking. because: keeper */
+/* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
-  return keys.indexOf(learnPlain_(given)) !== -1 || markAccepts_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js). because: keeper */
+  return keys.indexOf(learnPlain_(given)) !== -1 || markAccepts_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js). because: owner */
 }
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
@@ -279,7 +281,7 @@ function learnAnswerPart_(x) {
     + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) + learnAlso_(x, A) })); /* the key shown once answered, with the other forms it accepts said, never a marking rule. because: should.grow */ /* the key shown once answered. because: should.grow */
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
-   question without marks says right or wrong, filled; one no code can mark says so. because: site.form+keeper */
+   question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
 /* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
@@ -306,11 +308,11 @@ function learnMarkOf_(x, given, verdict) {
   if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';
   if (!learnMarkable_(x)) return null;
   const g = String(given || ''), ink = g.split('\n').pop(), C = learnCriteria_(x, g);
-  if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: keeper */
+  if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
   return learnDrawKey_(x) ? /^\d+,\d+/.test(ink) && learnDrawOk_(x, ink) : !!g.trim() && learnCheck_(x, g.split('\n')[0]);
 }
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
-   that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: keeper */
+   that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: owner */
 function learnCriteria_(x, given) {
   const A = learnAsk_(x), key = A && x[A.key];
   if (key == null || learnDrawKey_(x)) return undefined;
@@ -409,7 +411,7 @@ const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.is
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const and = a => new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(a), tu = x.tutorId ? String(x.tutorId) : '';
   const kids = [].concat(x.learners || []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
-  /* FROM THE VIEWER'S SIDE (owner, 4 Dec): the tutor sees the learners; the keeper, on another tutor's lesson, both; a learner or parent, the tutor. because: persons */
+  /* FROM THE VIEWER'S SIDE (owner, 4 Dec): the tutor sees the learners; the owner, on another tutor's lesson, both; a learner or parent, the tutor. because: persons */
   const ownerOf = tu && tu !== me && roleFor_() === 'admin' && kids.length && nm[tu], who = tu === me || !tu ? kids : nm[tu] ? [nm[tu]] : kids;
   const subj = tickSentence_(String(x.subject || '').trim()), head = ownerOf ? sayRaw_({ w: 'dk-lesson-of', vars: { subject: subj || sayRaw_({ w: 'booking' }), who: and(kids), tutor: nm[tu] } })
     : subj && who.length ? sayRaw_({ w: 'dk-lesson-with', vars: { subject: subj, who: and(who) } }) : subj || and(who) || sayRaw_({ w: 'booking' });

@@ -124,10 +124,10 @@ const lsMin_ = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(S
 const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, ISO_DAY_LEN) : S(d).slice(0, ISO_DAY_LEN));
 /* EVERY OCCURRENCE from `start` to the day `untilDay` (yyyy-mm-dd), as .ics reads it: DTSTART, a weekly/daily RRULE (INTERVAL, BYDAY, COUNT, UNTIL),
    RDATE (a different first one: Sat 14:30 once, then Wed 18:00 weekly), EXDATE, and `moved` ('old=new', one occurrence moved). Pure.
-   A LESSON IS A DOCKET TASK (owner, 6 Dec): its rule is expanded by the Docket's one expander (js/shared-time.js tickOccur_); what is a
-   lesson's own is kept as it was: UNTIL is its whole last day, any other FREQ a one-off, a one-off kept past the day asked, a daily or weekly
-   rule with no day, UNTIL or COUNT none at all, and its removed, moved and added dates. Byte-identical to the old expander:
-   tools/checks/lesson-dates.js and tools/checks/price-one.js. */
+   A LESSON IS A DOCKET TASK (owner, 6 Dec): one path for its dates, the Docket's expander (js/shared-time.js tickOccur_), its removed, moved
+   and added dates too, in its `span: 'rule'` way (the window bounds the rule's own dates, a one-off is kept, an RDATE up to the bound); what
+   is a lesson's own is only how its rule is read: UNTIL is its whole last day, any other FREQ a one-off, a daily or weekly rule with no day,
+   UNTIL or COUNT none at all. Byte-identical to the old expander: tools/checks/lesson-dates.js and tools/checks/price-one.js. */
 function lessonOccurPure_(it, untilDay) {
   const s = lsMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : S(v) ? S(v).split(',') : []);
   if (s == null) return [];
@@ -135,15 +135,11 @@ function lessonOccurPure_(it, untilDay) {
   S(it.rrule).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const um = /^(\d{4})(\d\d)(\d\d)/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], 23, 59) / 6e4 : null;
   const bound = [last, until].filter(x => x != null), to = bound.length ? Math.min(...bound) : null;
-  const rep = r.FREQ === 'DAILY' || r.FREQ === 'WEEKLY', rule = rep ? S(it.rrule).replace(/(^|;)UNTIL=[^;]*/i, '') : '';
-  const ex = list(it.exdate).map(lsMin_), moved = {}, got = [];
-  list(it.moved).forEach(x => { const p = S(x).split('='), a = lsMin_(p[0]), b = lsMin_(p[1]); if (a != null && b != null) moved[a] = b; });
-  /* because: word:time (a lesson's occurrences, in time order) */
-  const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (got.indexOf(n) < 0) got.push(n); };
-  if (!(rep && to == null && !(Math.floor(+r.COUNT) > 0)))
-    tickOccur_({ start: tickIso_(s), rrule: rule }, s, to != null ? Math.max(to, s) : s + 20000 * 10080).filter(m => !rep || to == null || m <= to).forEach(keep); // because: world:standards (a week is 10080 minutes)
-  list(it.rdate).map(lsMin_).forEach(m => { if (m != null && (to == null || m <= to)) keep(m); });
-  return got.sort((a, b) => a - b).map(tickIso_); // because: word:time (occurrences in time order)
+  const rep = r.FREQ === 'DAILY' || r.FREQ === 'WEEKLY', none = rep && to == null && !(Math.floor(+r.COUNT) > 0); /* a rule with no bound and no COUNT has no last: none drawn */
+  const at = v => { const m = lsMin_(v); return m == null ? '' : tickIso_(m); };
+  const t = { start: tickIso_(s), rrule: rep ? S(it.rrule).replace(/(^|;)UNTIL=[^;]*/i, '') : '', exdate: list(it.exdate).map(at).filter(Boolean), rdate: list(it.rdate).map(at).filter(Boolean),
+    moved: list(it.moved).map(x => S(x).split('=')).filter(p => at(p[0]) && at(p[1])).map(p => at(p[0]) + '=' + at(p[1])) };
+  return tickOccur_(t, s, to != null ? Math.max(to, s) : s + 20000 * 10080, { span: 'rule', ruleTo: none ? s - 1 : to != null ? to : Infinity, rdateTo: to != null ? to : Infinity }).map(tickIso_); // because: world:standards (a week is 10080 minutes)
 }
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
@@ -172,7 +168,7 @@ function availFromGapsPure_(items, lessons, nowIso) {
   return out.join(',');
 }
 /* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
-   day (no cap: owner, 2 Dec, because: keeper (a teacher can be given any money; no cap)). `codes` as availFromGapsPure_ gives. Pure. */
+   day (no cap: owner, 2 Dec, because: owner (a teacher can be given any money; no cap)). `codes` as availFromGapsPure_ gives. Pure. */
 function lessonLengthsPure_(codes) {
   const have = availSet(codes);
   let best = 0;
@@ -195,9 +191,9 @@ function lessonClashPure_(dates, minutes, others) {
   return '';
 }
 /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec; fact `site`: an agreement is a thing with those who agreed to it as its set, and the money
-   agreed in it is one of its parts; fact `keeper`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
+   agreed in it is one of its parts; fact `owner`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
    perLessonPence, tutorPayPence, seatPence, seatPayPence }, its set the payer and the tutor who agreed, never a child (agreementSet_). The old
-   form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+keeper */
+   form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+owner */
 const agreementMoney_ = () => KIND_PAGES.lessons.groups.agreement; /* read when asked: cards-gen.gs loads after this file */
 /* THE AGREEMENT'S SET: those who agreed (the payer, the tutor), no child among them. `isKid` tells a child by id. Pure. */
 const agreementSetPure_ = (ls, isKid) => [S(ls && ls.payerId), S(ls && ls.tutorId)].filter((x, i, a) => x && a.indexOf(x) === i && !(isKid && isKid(x)));
@@ -209,7 +205,7 @@ function lessonFlatPure_(ls) {
   agreementMoney_().forEach(k => { if (ls.agreement[k] !== undefined) o[k] = ls.agreement[k]; });
   return o;
 }
-/* the agreement's set, a child never in it, nor one not known to be an adult (moneyBarred_; its own payer is known by paying). because: keeper+persons */
+/* the agreement's set, a child never in it, nor one not known to be an adult (moneyBarred_; its own payer is known by paying). because: owner+persons */
 const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && (isChild_(p) || (id !== S(ls.payerId) && moneyBarred_(p))); });
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's

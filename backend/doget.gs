@@ -38,6 +38,7 @@ function doGet(e) {
     };
 
     const caught = getCatchUp_(p, askedBy_), behind = caught.behind, migrated = caught.migrated;
+    mark('catchUp');
 
     const routed = getRouted_(p, migrated, askedBy_);
     if (routed) return routed;
@@ -47,11 +48,14 @@ function doGet(e) {
     // separate features broke rather than one line being wrong.
     /* Only the tabs the site genuinely can't run without. § */
     /* `resources` IS NO LONGER ON THIS LIST, because the tab is no longer in the spreadsheet. § */
+    mark('routed');
     const cached = getCached_(p, askedBy_, mark), cacheKey = cached.cacheKey;
+    mark('cacheAsked');
     if (cached.hit) return getAsks_(cached.hit, p, askedBy_);
 
     const tabsNo = getRequiredTabs_();
     if (tabsNo) return tabsNo;
+    mark('tabs');
 
     const built = getBuild_(p, behind, migrated, askedBy_, mark);
     const payload = built.payload, people = built.people, placesTab = built.placesTab, jobsTab = built.jobsTab;
@@ -122,6 +126,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   /* WHO IS LOOKING, asked ONCE. § */
   /* AND ASKED OF THE TOKEN rather than of `?name=`. § */
   const meAsked = askedBy_();
+  mark('who');
   const meAskedName = meAsked ? personDisplayName(meAsked) : '';
   /* `?person=` IS NO LONGER READ FOR IDENTITY ANYWHERE IN THIS FUNCTION. § */
   const meAskedId = meAsked ? S(meAsked.person_id) : '';
@@ -130,8 +135,8 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   netViewerSet_(meAsked);
   /* WHO THEY MAY SEE (386, `seesWhom_`): null for nobody or an admin; else the ids a child, parent or tutor is shown. */
   const vis = seesWhom_(meAsked);
-
-  const cfg = config(), opts = allOptions(), sur = surcharges();
+  mark('sees');
+  const cfg = config(); mark('configTab'); const opts = allOptions(); mark('options'); const sur = surcharges();
   mark('config');
 
 
@@ -176,16 +181,8 @@ function getCatchUp_(p, askedBy_) {
     try { const a = askedBy_(); if (a && whoMay_(a, 'admin')) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
   }
 
-  /* ---------- AND THE SHEET SAYS SO ITSELF, ONCE § */
-  if (behind && !p.run && !p.setup) {
-    try {
-      const gaps = schemaGaps();
-      if (!Object.keys(gaps).length) {
-        PropertiesService.getScriptProperties()
-          .setProperty('SCHEMA_VERSION', BACKEND_VERSION);
-      }
-    } catch (err) { /* it stays behind and says so, which is the safe way round */ }
-  }
+  /* THE SHEET SAYS SO ITSELF in setup (setup.gs setupWork_: after each deploy's ?ping=setup and on an admin's load, in its own trigger),
+     never here: reading every tab's headers on a person's request made the first open after a deploy slow (owner, 6 Dec: 20 s). */
   return { behind: behind, migrated: migrated };
 }
 
@@ -364,7 +361,7 @@ function submissionsBuild_(pid, people, kids) {
 function submissionsKidsOf_(me) {
   if (!me || isChild_(me)) return [];
   const meId = S(me.person_id), ids = {};
-  /* the keeper's settled way (data/settings/settings.json choices): choices:carer-answers. because: keeper */
+  /* the owner's settled way (data/settings/settings.json choices): choices:carer-answers. because: owner */
   try { acceptedChildren(meId).forEach(r => { ids[S(r.person_id)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
   try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(meId))) c.learn.forEach(x => { ids[S(x.person_id)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
   return Object.keys(ids).filter(id => id && key(id) !== key(meId));
@@ -403,7 +400,10 @@ function submissionsFor_(me, isAdmin) {
 
 /* THE REQUIRED TABS NOT THERE: a kept settings tab counts, the venues are the place things (store-lessons.gs placesTab_), any other its sheet.
    tools/checks/one-place.js runs it on a book(). because: should.safe */
+/* A TAB IS THERE IF ITS SHEET IS (6 Dec: every required tab was read whole only to see it was there, about a second of every load before the
+   first record): a tab already read is asked of what was read; any other only by its sheet's name, and a kind kept in the things tab by the
+   things tab's (its rows are built when a part of the page needs them, not to see they could be). */
 function tabsMissing_(names, kept) {
   return names.filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
-    && (name === TAB.venues ? !placesTab_().rows.length : !read(name).sheet));
+    && (name === TAB.venues ? !placesTab_().rows.length : !(_cache[name] ? _cache[name].sheet : findSheet_(sheetFor_(storeMoved_(name).length ? TAB.things : name)))));
 }

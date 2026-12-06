@@ -12,7 +12,7 @@ function proofPriceFormula_() {
 function priceFormulaOld_() { return read(TAB.config).rows.map(r => S(r.key).trim()).filter(k => PRICE_OLD_KEYS_.indexOf(k) !== -1); }
 /* THE OWNER'S FACTS FOR P003 (5 Dec): rate 15, one seat only, no discount; with them Lucca's 2-hour lesson is family £30, tutor £30,
    business £0, so the one stored agreement's amounts are set to that (the stored tutorPayPence 1400 was wrong). No amount is worked out
-   when read and no invoice item is made. because: keeper */
+   when read and no invoice item is made. because: owner */
 const PRICE_TUTOR_ID_ = 'P003', PRICE_TUTOR_SET_ = { rate_per_hour: 15, min_students: 1, max_students: 1 }, PRICE_AGREEMENT_ID_ = 'A-L-mx7v7sof08b5d';
 const PRICE_AGREEMENT_SET_ = { totalPence: 3000, perLessonPence: 3000, tutorPayPence: 3000 };
 const priceTutorRow_ = t => t.rows.filter(r => S(r.person_id) === PRICE_TUTOR_ID_);

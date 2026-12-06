@@ -1,7 +1,7 @@
 /* WATER, THE SEVENTH FOOD GROUP (owner, 5 Dec): a food row "Water" in group Water (any style) added to things, and his separate "Glass of
    water" task dropped from his todo cell, since the Food line now names a water each cycle. One migrate_ job, backup first: the owner's row
    is backed up whole before the food row is made from it (make) and before his cell changes. Exactly one "Glass of water" task, or the job
-   stops with nothing changed; a re-run with both in place is "nothing to do". Proven on a book() by tools/checks/food-rotation.js. because: keeper */
+   stops with nothing changed; a re-run with both in place is "nothing to do". Proven on a book() by tools/checks/food-rotation.js. because: owner */
 const FOOD_WATER_ = { id: 'FOOD-water', kind: 'food', words: 'Water', goal: '', set: '', time: '', fields: JSON.stringify({ name: 'Water', group: 'Water', styles: 'any', place: 'home' }) };
 const foodWaterHas_ = () => storeImg_(TAB.things, ['food']).rows.some(r => S(r.kind) === 'food' && S(r.id) === FOOD_WATER_.id);
 const glassItems_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])))

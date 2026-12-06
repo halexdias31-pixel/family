@@ -1,15 +1,31 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
    kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should.now */
-const STUFF = { filters: [], make: '' };
+/* `base`: the path as the address holds it (what the person chose); `filters`: the path the screen is drawn from, `base` and the passed rows
+   of one real choice (paint adds those each draw, never to the address), so the screen is a function of the address and the data. */
+const STUFF = { base: [], filters: [], make: '' };
+/* THE ONE REDUCER ON THE PATH (owner, 6 Dec: the spine never bugs out): every change to what is chosen (a choice added, a path pill taken off,
+   cleared, the handle's own page) is one action on { base, make, me }; back, forward and a reload read the address (addrRead_). Taking a pill
+   off is the path before it was chosen: it and the Does not matter rows chosen right after it go, nothing else. Pure. because: site.form */
+function pathReduce_(st, act) {
+  const base = (st.base || []).slice(); let make = st.make || '', me = !!st.me;
+  if (act.t === 'add') { make = ''; base.push({ field: String(act.field), value: String(act.value) }); }
+  else if (act.t === 'remove') { make = ''; const i = Number(act.i); if (i >= 0 && i < base.length) { let n = 1; while (i + n < base.length && base[i + n].value === ANY_) n++; base.splice(i, n); } }
+  else if (act.t === 'clear') { base.length = 0; make = ''; me = !!act.me; }
+  return { base, make, me };
+}
+function pathGo_(act) { const r = pathReduce_({ base: STUFF.base, make: STUFF.make, me: SIGN.me }, act); STUFF.base = r.base; STUFF.make = r.make; SIGN.me = r.me; paint(); }
 /* A PERSON LOOKS OVER A SET IN TURNS (persons, refined 2 Dec: notices only a few things at once, and noticing takes time, so a person
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
    a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should.now+persons */
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
-/* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
+/* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   const mo = v => MONTH_NAMES.indexOf(String(v)); /* months in the calendar's order (May before June). because: world */
-  return l.slice().sort((a, b) => (at(a) - at(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || byName_(say)(a, b) || 0); };
+  /* A THING'S PLACE IN ITS SOURCE (owner, 6 Dec: Letters before Chapter 1, a prologue before Act 1): a record that carries `_at`, its place in
+     the book it comes from, keeps the book's own order, never a sort by its name. because: site.form (its address is its parents) */
+  const src = v => (v && typeof v === 'object' && typeof v._at === 'number' ? v._at : Infinity);
+  return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
@@ -261,7 +277,8 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
 /* A THING'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name; 4 Dec: no "@family GCSE Foundation, …" before every topic): its own
    words alone, first letter capital; level, tier and subject join it (never the board: it is its own choice, owner 4 Dec) only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
-function paint() {
+function paint() { STUFF.filters = STUFF.base.slice(); return paintPath_(); }
+function paintPath_() {
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;
@@ -279,7 +296,7 @@ function paint() {
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
   if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !/^kind(Label|End)$/.test(f.field) && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
-    STUFF.filters.push({ field: f.field, value: ANY_ }); return paint(); }
+    STUFF.filters.push({ field: f.field, value: ANY_ }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list. A SHELF SPLIT ONLY BY KIND (Tutoring: its tutors and places, owner 6 Dec)
@@ -313,7 +330,8 @@ function paint() {
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     .concat(USER && !mine && !STUFF.filters.length && !STUFF.make ? [pill_('choice', { do: 'sign-me', text: { w: 'me' } })] : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
-  const row = row0.filter(h => !PAPER_CARD_.test(h)), papers = row0.filter(h => PAPER_CARD_.test(h)); /* the papers, cards under the row (paperCard_). because: should (the owner's approval) */
+  /* A PAPER'S QUESTIONS ALL SHOWN NEED NO ROW OF THEIR NUMBERS (owner, 6 Dec): each card's slot says its number already. because: word:notice */
+  const row = row0.filter(h => !PAPER_CARD_.test(h) && !(inPaper && /data-f="(?:paperSection|qNumber|qPart|qSub|marks)"/.test(h))), papers = row0.filter(h => PAPER_CARD_.test(h)); /* the papers, cards under the row (paperCard_). because: should (the owner's approval) */
   const parts = busy ? [] : papers.concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
@@ -365,17 +383,17 @@ const DO_ = {
   'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
-  'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
+  'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; pathGo_({ t: 'clear' }); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
-  'sign-unme': () => { SIGN.me = false; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; STUFF.filters = []; STUFF.make = ''; paint(); }, /* the handle pill: back to the signed-in home. because: site.form */
+  'sign-unme': () => { SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; pathGo_({ t: 'clear' }); }, /* the handle pill: back to the signed-in home. because: site.form */
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-create': () => signCreate_(),
   'sign-pin-change': () => signPinChange_(),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */
   allow: el => allowSet_(el),
   signout: () => signOut_(),
-  filter: el => { STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
-  unfilter: el => { STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
+  filter: el => pathGo_({ t: 'add', field: el.dataset.f, value: el.dataset.v }),
+  unfilter: el => pathGo_({ t: 'remove', i: Number(el.dataset.i) }),
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; const k = el.dataset.k, was = LEARN.tried[k]; LEARN.tried[k] = g;
@@ -387,17 +405,19 @@ const DO_ = {
   'dk-item': el => tickItem_(el.dataset.k),
   'item-set': itemSetPerson_,
 };
+/* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
+document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });
 document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; asked_(() => DO_[el.dataset.do](el)); } });
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per thing): the pills chosen, after the site's pill, are the page's address;
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
 function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; try { if (USER) localStorage.setItem('familyPath', JSON.stringify({ p: USER.personId || '', a })); } catch (e) { /* no storage: this visit only */ } if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
-function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.filters = []; STUFF.make = ''; SIGN.me = false;
+function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.make = ''; SIGN.me = false;
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') SIGN.me = true; else if (k === '_make') STUFF.make = v; else STUFF.filters.push({ field: k, value: v }); }); }
+  p.forEach((v, k) => { if (k === '_me') SIGN.me = true; else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
 document.addEventListener('DOMContentLoaded', () => { let last = ''; try { const k = JSON.parse(localStorage.getItem('familyPath') || 'null'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); } catch (e) { /* none kept */ }

@@ -162,11 +162,14 @@ function sharedInto(file) {
   /* AND OUR PICTURES' NAMES (owner, 20 Nov): data/settings/default-pictures.json, the one list, as `pictures` (PFP_PICTURES, PFP_ART's keys). */
   /* AND THE SCHOOL YEARS (owner, 30 Nov): data/settings/isced.json `school`, the one base fact the Level ladder is derived from. */
   j.school = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school;
+  /* AND EACH SCHOOL LEVEL'S RUNG AND KEY STAGES (owner, 6 Dec: fewer sources of truth, docs/ssot.md D4): a level the school years name (an exam that
+     ends a stage, or a stage with none) is not typed in settings.json levels; its stages are those it ends and its rung its place on that ladder. */
+  j.levels = require('./lib/one-settings.js').deriveLevels(j.levels, j.school.uk);
   /* AND WHAT EACH ROLE IS SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): roles.serves, never typed. */
   { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end, j.roles); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
-  /* AND THE KEEPER'S DAY PARTS (owner, 3 Dec; because: keeper): derived from settings.json ownerDay { first, parts } by tools/owner-day.js, never typed. */
+  /* AND THE OWNER'S DAY PARTS (owner, 3 Dec; because: owner): derived from settings.json ownerDay { first, parts } by tools/owner-day.js, never typed. */
   j.ownerDay = require('./owner-day.js').derive(j.ownerDay);
   /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each laws.json entry with an `age` of majority, by country, never typed twice. */
   { const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/laws.json'), 'utf8')).laws, m = L.majority;

@@ -3,7 +3,7 @@
 const sessionsToLessonsJob_ = () => ({ tab: TAB.items, kinds: ['session'], said: l => l.length + ' lesson(s) from the session rows (the rows kept)',
   from: img => { if (!img.sheet) throw new Error('no items tab'); const moved = {};
     read(TAB.people).rows.forEach(r => lessonsCellOf_(r).forEach(ls => { if (S(ls.fromSession)) moved[S(ls.fromSession)] = true; }));
-    return img.rows.filter(r => S(r.kind) === 'session' && S(r.id) !== STORE_MARK).sort((a, b) => a._row - b._row).filter(r => !moved[sessRowData_(r).sid]); }, // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+    return img.rows.filter(r => S(r.kind) === 'session' && S(r.id) !== STORE_MARK).sort((a, b) => a._row - b._row).filter(r => !moved[sessRowData_(r).sid]); }, // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
   make: r => sessionToLesson_(sessRowData_(r)) });
 function sessRowData_(r) { let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { d = {}; } const o = {}; Object.keys(d).forEach(k => { o[k] = storeCell_(d[k]); });
   return { d: o, sid: S(o.session_id) || S(r.id) || String(r._row) }; }

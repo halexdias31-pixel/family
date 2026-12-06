@@ -20,11 +20,11 @@
   --pill: calc(var(--pill-line) / 2 + var(--near) + var(--hair)); /* choices:pill-shape */
   /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */
   --measure: 390px; /* because: persons (a phone a person can have with them) */
-  /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the keeper's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
+  /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the owner's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
   --dark: #000000; /* ROOT: the darkest ink */ /* choices:colours */
   --light: #ffffff; /* ROOT: the lightest ink */
   --bg: var(--dark); /* (person) because: persons (no light outside a pill) */
-  --hue-1: #6cb6ff; /* because: keeper (the fill's hue) */
+  --hue-1: #6cb6ff; /* because: owner (the fill's hue) */
   --fill-hue: 1;
   --act: var(--fill-dark);
   --edge: var(--act);

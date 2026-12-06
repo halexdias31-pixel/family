@@ -6,6 +6,6 @@ const venuePhotosJob_ = () => ({ tab: TAB.venues, said: l => l.length + ' venue 
   from: t => (t.rows || []).filter(r => /^https?:\/\//i.test(S(r.photo)) && !/(?:drive|docs)\.google\.com|googleusercontent\.com/i.test(S(r.photo))),
   to: r => { try { const res = UrlFetchApp.fetch(S(r.photo), { muteHttpExceptions: true, followRedirects: true });
       const type = S(res.getHeaders()['Content-Type'] || res.getHeaders()['content-type']).split(';')[0];
-      if (res.getResponseCode() !== 200 || !/^image\//i.test(type)) return {}; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+      if (res.getResponseCode() !== 200 || !/^image\//i.test(type)) return {}; // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
       const url = driveKeep_(propFolder_(PHOTO_FOLDER_PROP, PHOTO_FOLDER_NAME), 'data:' + type + ';base64,' + Utilities.base64Encode(res.getContent()), 'venue-' + r._row);
       return url ? { photo: url } : {}; } catch (e) { return {}; } } });

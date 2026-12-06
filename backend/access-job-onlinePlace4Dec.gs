@@ -1,5 +1,5 @@
 /* ONE KIND OF PLACE (owner, 4 Dec): a place is one thing with an address, a link, or both; online is a place with a link and no address,
-   never a name. The venues row named Online gets the Meet link of the keeper's own Online place (a lessons cell's `places`) and loses its
+   never a name. The venues row named Online gets the Meet link of the owner's own Online place (a lessons cell's `places`) and loses its
    "N/A" postcode (no address). A migrate_ job (access-migrate.gs).
    because: site.holds+world */
 /* the Meet link of the private Online place, else ''. */

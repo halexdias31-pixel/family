@@ -28,7 +28,7 @@ const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[
 /* A LESSON'S MONEY, WORKED OUT, NEVER STORED (owner, 5 Dec, Mark 2 step 6): the tutor holds the rate, the charge per extra child and the
    subject, level, day and time multipliers; the agreement holds only who agreed; the amounts are the one price formula (priceFrom, through
    lessonPrice_) over the lesson as it stands, each time it is read. A lesson priced for 1, 2, ... learners when they vary. {} when it cannot be
-   priced or is not ours. because: should.once+keeper */
+   priced or is not ours. because: should.once+owner */
 function lessonMoneyOf_(ls) {
   if (!ls || !lessonOursPure_(ls)) return {};
   const tutor = findPerson('', S(ls.tutorId)), dates = Array.isArray(ls.dates) ? ls.dates : [], minutes = Math.round(N(ls.minutes) || 60);
@@ -88,7 +88,7 @@ function lessonTell_(saved, me, tutor) {
     dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: N(lessonFlatPure_(saved).totalPence) / 100, requestedTutor: personDisplayName(tutor) }), // because: word:agree (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
     personDisplayName(me), saved.id, true);
 }
-/* `quiet` (the booking inbox, owner 3 Dec): a booking the keeper enters through the inbox is told by the keeper himself, so nothing is sent. */
+/* `quiet` (the booking inbox, owner 3 Dec): a booking the owner enters through the inbox is told by the owner himself, so nothing is sent. */
 function postAddLesson_(body, action, began, quiet) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
@@ -225,7 +225,7 @@ function postLessonPaid_(body, action, began) {
 /* ONE RECORD OF WHAT A PERSON CHOSE ON A LESSON (owner, 4 Dec: a cancel or an end is a record its set sees): an events_log row
    { at, who, kind, what, item things:<id>, data }, one more, never in place of one. because: site.holds */
 /* --- ONE LESSON CANCELLED, IN ONE TAP (owner, 4 Dec): the occurrence at `date` joins the lesson's `exdate`; tapping it again (its pill filled)
-   takes it back. One events_log record each way; the lesson row's set (its tutor, learners, carers and the keeper) sees it, as they see
+   takes it back. One events_log record each way; the lesson row's set (its tutor, learners, carers and the owner) sees it, as they see
    the lesson. Who may: viewers.cancel (kinds.json cells.lessons). because: site.holds+site.form (no more wanted: choose its filled pill again) */
 /* --- A LESSON SERIES, AND SO ITS AGREEMENT, ENDS ON A DAY (owner, 4 Dec): `end` (yyyy-mm-dd) is the last day of the lesson's time; its
    agreement has no end of its own (it is the lesson's: said once). A blank `end` makes it open again. One events_log record. Who may:

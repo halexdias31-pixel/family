@@ -1,9 +1,9 @@
 /* THE OWNER'S DOCKET, 5 DEC (owner-car-5dec): one migrate_ job on his todo cell alone, backup first. Adds "Compile car records" (one-off, its
-   note on the line under the title); "Prep next week's lessons" (60 minutes, every 8 hours: `every: 1`, one part of his keeper day, the shape of
+   note on the line under the title); "Prep next week's lessons" (60 minutes, every 8 hours: `every: 1`, one part of his owner day, the shape of
    his other 8-hourly tasks); "Philosophise" (15 minutes, every 8 hours); the tool and Docket ideas and the two tax tasks as one-offs. "Instruments"
    becomes 15 minutes every 8 hours (its fixed time dropped). Deletes the listed tasks and every older tool idea ("Tool:", "Tools:", "tools:",
    "Reading aloud setting") that is not one of the new ones. Titles are matched on their first line, trimmed, case and spaces aside. Whatever is
-   already in place is left; a re-run is "nothing to do". Proven on a book() by tools/checks/owner-car.js. because: keeper */
+   already in place is left; a re-run is "nothing to do". Proven on a book() by tools/checks/owner-car.js. because: owner */
 const OWNER_CAR_ = [
   { title: 'Compile car records\nGather every car record in one place: repairs and parts paid for, garage receipts, MOT, insurance, tax, service history, dates and costs.' },
   { title: 'Prep next week\'s lessons\nFor each lesson next week: what we\'ll cover, questions or papers to set, print anything needed.', every: 1, minutes: 60 },

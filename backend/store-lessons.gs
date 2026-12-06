@@ -1,8 +1,8 @@
 /* @family. — store-lessons.gs LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec; fact `site`: a lesson is a task of a teacher and a
    person they teach, at a time; a place where lessons are is a thing; an agreement is a thing with those who agreed as its set, the money
    agreed one of its parts; no child is in money's set). Each is one row of the things tab:
-     lesson     words its subject; set its tutor, learner(s), their carers and the keeper; time { start, minutes, every, end }; its other fields (ids only)
-                every: done again after that number of the day parts of the keeper, as the `every` of a Docket task (a plain daily or weekly rrule
+     lesson     words its subject; set its tutor, learner(s), their carers and the owner; time { start, minutes, every, end }; its other fields (ids only)
+                every: done again after that number of the day parts of the owner, as the `every` of a Docket task (a plain daily or weekly rrule
                 only; any other rrule stays in its fields as said); end: the last day of it and of its agreement
      agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
      place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
@@ -31,7 +31,7 @@ function lessonItemsPure_(ls, set) {
   if (a) out.push(a);
   return out;
 }
-/* THE PARTS OF THE KEEPER'S DAY (settings.json ownerDay), the unit of `every`. because: site.holds (again after a number of parts of the day) */
+/* THE PARTS OF THE OWNER'S DAY (settings.json ownerDay), the unit of `every`. because: site.holds (again after a number of parts of the day) */
 const lessonParts_ = () => { try { return SHARED_SETTINGS.ownerDay.bounds.length || 1; } catch (e) { return 1; } };
 /* AGAIN AFTER N DAY PARTS <-> the plain rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
 function lessonRrulePure_(every) {
@@ -76,7 +76,7 @@ function venuePlacePure_(v, meetOf) {
   return o;
 }
 /* THE SAME, whatever the order of keys. */
-const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops)
+const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops)
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
 const LESSON_KINDS = lessonItemsPure_({ agreement: {} }, []).concat([placeItemPure_({})]).map(c => c.kind);
@@ -84,7 +84,7 @@ const LESSON_KINDS = lessonItemsPure_({ agreement: {} }, []).concat([placeItemPu
 function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 
-/* THE SET OF A LESSON: its tutor, everyone who comes, their carers and the keeper. because: should.persons (shown to them only) */
+/* THE SET OF A LESSON: its tutor, everyone who comes, their carers and the owner. because: should.persons (shown to them only) */
 function lessonSetOf_(ls) {
   const who = lessonAllWhoPure_(ls), out = [S(ls.tutorId)].concat(who);
   who.forEach(id => acceptedParents(id).forEach(p => out.push(S(p.person_id))));

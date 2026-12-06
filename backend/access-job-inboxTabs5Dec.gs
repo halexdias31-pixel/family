@@ -1,6 +1,6 @@
 /* ONE WAY IN (Mark 2, 14; owner, 4 Dec: the inbox is things): every row still waiting in the old docket_inbox and booking_inbox tabs copied into
    an inbox thing (kind `inbox`, `to` docket or booking, status not yet applied, its columns its fields), read back and proven; from then on the
-   runs read the inbox things only (inboxTabsRetired_). The tabs themselves are kept (never deleted: the keeper's data). A thing's id is the
+   runs read the inbox things only (inboxTabsRetired_). The tabs themselves are kept (never deleted: the owner's data). A thing's id is the
    row's cells, so a re-run finds every row already copied and says "nothing to do". because: should.once+site.holds */
 const INBOX_TABS_JOB = 'inbox-tabs-5dec';
 const INBOX_TABS_ = [{ tab: 'docket_inbox', to: 'docket' }, { tab: 'booking_inbox', to: 'booking' }];

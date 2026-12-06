@@ -2,7 +2,7 @@
    whose first line is "Shopping" titled just "Shopping", every line after the first dropped (no subline left). Every other item, and every
    field of the Shopping item but its title, stays exactly as it was. Matched on the FIRST LINE, trimmed: exactly one of each, else the job
    stops and nothing changes. A migrate_ job on his todo cell alone (ownerTodoJob_: the one todo write, setCell), backup first; a re-run with
-   both in place is "nothing to do". Proven on a book() by tools/checks/owner-tweak.js. because: keeper */
+   both in place is "nothing to do". Proven on a book() by tools/checks/owner-tweak.js. because: owner */
 const OWNER_TWEAK_TELL_ = 'Tell T.';
 const OWNER_TWEAK_SHOP_ = 'Shopping';
 const ownerTweakHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim();

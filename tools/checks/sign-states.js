@@ -14,11 +14,12 @@ const KID = { success: true, name: 'Test Student', handle: 'testkid', personId: 
 const PIN = '1357';
 async function scenes(plant) {
   const SB = require('../lib/site-browser.js'), out = {}, wait = ms => new Promise(r => setTimeout(r, ms));
-  const js = t => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = 1500');
+  /* THE LOAD LIMIT IS THE CHECK'S, never the site's 20 s: ten minutes for every scene (a slow machine never trips it), 200 ms for the cold one. */
+  const js = (t, limit) => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = ' + (limit || 600000));
     if (plant && plant.race) t = t.replace(/const got = window\.BOOT_GET \? ([\s\S]*?\{ cache: 'no-store' \}\));/, (m, x) => 'const got = Promise.race([new Promise(r => setTimeout(() => r(null), LOAD_WAIT_MS)), window.BOOT_GET ? ' + x + ']);');
     if (plant && plant.who) t = t.replace("if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;", 'if (false) return;');
     return t; };
-  const state = pg => pg.evaluate(() => ({ user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
+  const state = pg => pg.evaluate(() => ({ limit: typeof LOAD_WAIT_MS === 'number' ? LOAD_WAIT_MS : 0, user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
     keys: document.querySelectorAll('#s-stuff [data-do="sign-digit"]').length, again: !!document.querySelector('[data-do="signout"]'), family: (DATA.familyFor || ''),
     text: ((document.getElementById('s-stuff') || {}).textContent || '').replace(/\s+/g, ' ').slice(0, 240) }));
   const signIn = async (pg, who, pin) => { await pg.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, who);
@@ -27,34 +28,49 @@ async function scenes(plant) {
   const verify = (n) => q => (q.action !== 'verifyLogin' ? null : q.probe ? { probe: true, known: true } : q.pin === PIN ? Object.assign({}, KID) : { success: false, error: 'That PIN does not match.' });
   const open = o => SB.open(Object.assign({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000, js }, o));
   const S = {
-    ok: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', PIN); await wait(2500); out.ok = await state(pg); await pg.close(); },
-    wrong: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', '2468'); await wait(1500); out.wrong = await state(pg); await pg.close(); },
+    ok: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', PIN); await pg.waitForFunction(() => !!USER && LOADS.applied > 0 && /Docket/.test(document.getElementById('s-stuff').textContent), null, { timeout: 60000 }).catch(() => {}); out.ok = await state(pg); await pg.close(); },
+    wrong: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', '2468'); await pg.waitForFunction(() => !!SIGN.said && !SIGN.busy, null, { timeout: 60000 }).catch(() => {}); out.wrong = await state(pg); await pg.close(); },
     offline: async () => { let down = true, sent = 0; const pg = await open({ answer: q => { if (q.action === 'verifyLogin' && !q.probe) sent++; return verify()(q); }, fail: q => down && q.action === 'verifyLogin' && !q.probe });
-      await signIn(pg, 'testkid', PIN); await wait(1200); out.offline = await state(pg); down = false; sent = 0;
-      await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-do]')].find(x => /retry/i.test(x.textContent)); if (b) { b.click(); b.click(); } }); await wait(2500);
+      await signIn(pg, 'testkid', PIN); await pg.waitForFunction(() => !!STORE.said, null, { timeout: 60000 }).catch(() => {}); out.offline = await state(pg); down = false; sent = 0;
+      await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-do]')].find(x => /retry/i.test(x.textContent)); if (b) { b.click(); b.click(); } }); await pg.waitForFunction(() => !!USER && LOADS.applied > 0, null, { timeout: 60000 }).catch(() => {}); await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {});
       out.retried = Object.assign(await state(pg), { sent }); await pg.close(); },
-    error: async () => { const pg = await SB.open({ as: 'child', js, ready: () => typeof DATA !== 'undefined', timeout: 60000, answer: q => (!q.action ? { success: false, error: 'The backend broke.' } : null) }); await wait(1500);
+    error: async () => { const pg = await SB.open({ as: 'child', js, ready: () => typeof DATA !== 'undefined', timeout: 60000, answer: q => (!q.action ? { success: false, error: 'The backend broke.' } : null) }); await pg.waitForFunction(() => !!window.LOAD_FAILED, null, { timeout: 60000 }).catch(() => {});
       out.error = await state(pg); await pg.close(); },
-    cold: async () => { const pg = await SB.open({ as: 'child', js, ready: false, timeout: 60000, delay: q => (!q.action ? 4000 : 0) });
-      await pg.waitForFunction(() => typeof window.LOAD_FAILED === 'string' && !!window.LOAD_FAILED, null, { timeout: 15000 }).catch(() => {}); out.coldEarly = await state(pg);
-      await pg.waitForFunction(() => typeof LOADS === 'object' && LOADS.applied > 0, null, { timeout: 15000 }).catch(() => {}); await wait(1500); out.cold = await state(pg); await pg.close(); },
+    cold: async () => { let release; const gate = new Promise(r => { release = r; });
+      /* only here is the limit short, and the payload is held until the page has said it failed: the order is set, no timer races */
+      const pg = await SB.open({ as: 'child', js: t => js(t, 200), ready: false, timeout: 60000, hold: q => (!q.action ? gate : null) });
+      await pg.waitForFunction(() => typeof window.LOAD_FAILED === 'string' && !!window.LOAD_FAILED, null, { timeout: 60000 }).catch(() => {}); out.coldEarly = await state(pg);
+      release(); await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {}); /* the released answer and all it asked for are in */
+      await pg.evaluate(() => new Promise(r => setTimeout(r, 0)));
+      out.cold = await state(pg); await pg.close(); },
     race: async () => { const personOf = u => { try { return new URL(u).searchParams.get('person') || ''; } catch (e) { return ''; } };
       const OTHER = { success: true, name: 'Other Parent', handle: 'otherp', personId: 'P-E2', role: 'client', roles: ['client'], rank: 'client', token: 'tok2' };
+      let release; const gate = new Promise(r => { release = r; });
+      /* the saved child's payload is held until the other person's is in, then let go: it lands last, as a slow answer would */
       const pg = await SB.open({ as: 'child', js, ready: false, timeout: 60000, payload: '{}',
         answer: (q, u) => (q.action === 'verifyLogin' ? (q.probe ? { probe: true, known: true } : OTHER) : !q.action ? { success: true, familyFor: personOf(u), tutors: [] } : null),
-        delay: (q, u) => (!q.action && personOf(u) === 'P-E1' ? 5000 : 0) });
-      await pg.waitForFunction(() => typeof LOADS === 'object' && LOADS.asked > 0 && typeof signOut_ === 'function', null, { timeout: 15000 }).catch(() => {});
-      out.raceFirst = await pg.evaluate(() => LOADS.applied); await pg.evaluate(() => { signOut_(); }); await wait(200);
-      await pg.waitForFunction(() => !!document.querySelector('#in-name'), null, { timeout: 15000 }).catch(() => {});
-      await signIn(pg, 'otherp', PIN); await wait(6000); out.race = await state(pg); await pg.close(); },
+        hold: (q, u) => (!q.action && personOf(u) === 'P-E1' ? gate : null) });
+      await pg.waitForFunction(() => typeof LOADS === 'object' && LOADS.asked > 0 && typeof signOut_ === 'function', null, { timeout: 60000 }).catch(() => {});
+      out.raceFirst = await pg.evaluate(() => LOADS.applied); await pg.evaluate(() => { signOut_(); });
+      await pg.waitForFunction(() => !!document.querySelector('#in-name'), null, { timeout: 60000 }).catch(() => {});
+      await signIn(pg, 'otherp', PIN);
+      await pg.waitForFunction(() => LOADS.whoIn === 'P-E2', null, { timeout: 60000 }).catch(() => {});
+      const n = await pg.evaluate(() => LOADS.asked); release();
+      await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {}); await pg.evaluate(() => new Promise(r => setTimeout(r, 0)));
+      out.race = Object.assign(await state(pg), { n }); await pg.close(); },
   };
-  await Promise.all((plant && plant.only ? plant.only : Object.keys(S)).map(k => S[k]()));
+  await Promise.all((plant && plant.only ? plant.only : Object.keys(S)).map(k => { const t = Date.now(); return S[k]().then(() => { if (process.env.SIGN_TIMES) console.error(k, Date.now() - t); }); }));
   SB.closeAll && SB.closeAll(); return out;
 }
+/* THE CLEAN RUN AND EVERY PLANTED BREAK, AT ONCE: one child process walks them side by side (each its own pages), and each run() reads its own. */
+let ALL = null;
 function faults(plant) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant }), encoding: 'utf8', timeout: 170000 });
-  let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 400)]; }
+  if (!ALL) { const plants = [null].concat(module.exports.breaks);
+    const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plants }), encoding: 'utf8', timeout: 170000 });
+    try { ALL = JSON.parse(r.stdout); } catch (e) { return ['the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 400)]; } }
+  const g = ALL[plant ? 1 + module.exports.breaks.findIndex(b => b.what === plant.what) : 0];
   const out = [], has = k => k in g, bad = (k, why) => out.push(k + ': ' + why + ' ' + JSON.stringify(g[k]));
+  if (has('ok') && g.ok.limit !== 600000) bad('ok', 'the check did not set the load limit (the site\'s own was used)');
   if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/Docket/.test(g.ok.text))) bad('ok', 'four digits did not sign in and draw the home');
   if (has('wrong') && (g.wrong.user || !/does not match/.test(g.wrong.said + g.wrong.text) || !g.wrong.keys)) bad('wrong', 'a wrong PIN was not said with the digits back');
   if (has('offline') && (g.offline.user || !/no-connection/.test(g.offline.store))) bad('offline', 'no network was not said');
@@ -71,5 +87,7 @@ module.exports = {
   breaks: [{ what: 'a late payload thrown away', race: true, only: ['cold'] }, { what: 'a payload for the person signed out kept', who: true, only: ['race'] }],
 };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => scenes(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  /* a page's own work still queued when the test closed it (its window gone) is no fault of the site: said, not fatal */
+  process.on('uncaughtException', e => console.error('after close: ' + (e && e.message))); process.on('unhandledRejection', e => console.error('after close: ' + (e && e.message)));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => Promise.all(JSON.parse(s).plants.map(scenes)).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('sign-states: ' + x)); console.log('sign-states: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

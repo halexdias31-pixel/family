@@ -1,6 +1,6 @@
 /* THE OWNER'S TOOL IDEAS AND ONE-OFFS, 6 DEC (owner-tools-6dec): one migrate_ job on his todo cell alone, backup first. Twenty one-off tasks
    (tool, sync and business ideas; car, money and home jobs) added to his Docket, each only if missing: titles matched on their first line,
-   trimmed, case and spaces aside, so a re-run is "nothing to do". Proven on a book() by tools/checks/owner-tools.js. because: keeper */
+   trimmed, case and spaces aside, so a re-run is "nothing to do". Proven on a book() by tools/checks/owner-tools.js. because: owner */
 const OWNER_TOOLS_ADD_ = [
   { title: 'Tool: Calendar view of the Docket' },
   { title: 'Tool: Progress tracker (streaks, scores, history)' },
