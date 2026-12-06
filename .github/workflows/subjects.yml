@@ -15,7 +15,7 @@ permissions: { contents: write }
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +23,12 @@ jobs:
       - run: node tools/content.js gen data/settings/subjects-register.json && node tools/subjects.js
       - run: node tools/content.js gen data/settings/oldest-living.json && node tools/oldest-living.js
       - run: node tools/content.js gen data/settings/dialling-codes.json || echo 'dialling codes kept, Wikidata did not answer'
+      # ITS OWN TIME BUDGET (6 Dec): the tool stops fetching at SCIENCE_BUDGET_S and keeps the tables it did not reach; the step's own limit
+      # is the backstop, and the commit below runs whatever it did.
       - run: node tools/content.js gen 'data/science/*.json' || echo 'science tables kept, Wikidata did not answer'
+        env: { SCIENCE_BUDGET_S: '600' }
+        timeout-minutes: 13
+        continue-on-error: true
       - run: |
           git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/dialling-codes.json data/science js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
