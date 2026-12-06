@@ -427,10 +427,16 @@ function tickListPart_(items) {
     /* EVERY LESSON OF TODAY AND THE WEEK AHEAD (owner, 6 Dec: Monday's lessons, the daily sessions and Wednesday's were missing; a lesson showed
        only one date): each occurrence from today's 00:00 to seven days on is its own row, keyed by that occurrence, so each is ticked alone;
        a lesson with none in the week shows its next, as before. because: word:time+persons */
-    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 7) * TICK_DAY_MIN;
-      const occ = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).concat(x.start != null ? tickOccur_(x, lo, hi) : [])
-        .filter(m => m != null && m >= lo && m < hi).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
-      if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); return; } }
+    /* ITS DATES ARE ITS BOOKED DATES, TO ITS END (owner's lessons, 6 Dec): a lesson that lists its `dates` meets on those (a date moved from its
+       start, a cancelled one gone), never also on its rule; one with none meets by its rule; none after its `end` (the last day of it and its
+       agreement), and an ended lesson is not on the Docket at all. */
+    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 7) * TICK_DAY_MIN, endS = String(x.end || '').slice(0, ISO_DAY_LEN), endM = /^\d{4}-\d\d-\d\d$/.test(endS) ? tickMin_(endS) + TICK_DAY_MIN - 1 : null;
+      const ex = [].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN)));
+      const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null);
+      const all = (listed.length ? listed : x.start != null ? tickOccur_(x, lo, hi) : []).filter(m => ex.indexOf(m) === -1 && (endM == null || m <= endM));
+      const occ = all.filter(m => m >= lo && m < hi).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
+      if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); return; }
+      if (endM != null && endM < lo) return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
   const part = o => (o.m == null ? 2 : o.m <= t0 || Math.floor(o.m / TICK_DAY_MIN) < d0 ? 0 : Math.floor(o.m / TICK_DAY_MIN) === d0 ? 1 : 2);
   const heads = [{ w: 'dk-now' }, { w: 'today' }, { w: 'dk-later' }].map(w => ({ w, rows: [] }));
