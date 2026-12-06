@@ -471,37 +471,10 @@ const PRICING_COOLDOWN_DAYS = 30;
 const HANDLE_RESERVED = KIND_PAGES.person.groups.handleReserved;
 
 /* ---------- THE WORDS, AND WHAT THIS LIST IS AND IS NOT § */
-const HANDLE_BLOCKED = [
-  'anal', 'anus', 'arse', 'bastard', 'bitch', 'bollock', 'boner', 'clit', 'cock', 'coon', 'cum',
-  'cunt', 'dick', 'dildo', 'dyke', 'fag', 'fanny', 'fuck', 'gash', 'gook', 'incest', 'jizz',
-  'kike', 'knob', 'minge', 'nigg', 'nonce', 'paedo', 'pedo', 'penis', 'piss', 'porn', 'prick',
-  'pussy', 'queer', 'rape', 'retard', 'scrote', 'semen', 'sex', 'shag', 'shit', 'slag', 'slut',
-  'smeg', 'spastic', 'spic', 'sperm', 'tits', 'titty', 'tosser', 'tranny', 'twat', 'vagina',
-  'wank', 'whore', 'wog', 'nazi', 'hitler', 'kkk', 'isis', 'suicide', 'selfharm',
-];
+const HANDLE_BLOCKED = KIND_PAGES.person.groups.handleBlocked;
 
 /* ---------- AND THE INNOCENT WORDS THOSE STRINGS ARE INSIDE § */
-const HANDLE_ALLOWED = {
-  analysis:   'the school subject, and the commonest false positive on any list with "anal" in it',
-  analyst:    'a job',
-  analytic:   'and analytical, analytically',
-  canal:      'a canal',
-  cocktail:   'and cockatoo, cockerel, cockney — a rooster and a bird and a Londoner',
-  cockpit:    'an aeroplane',
-  peacock:    'a bird',
-  shitake:    'the mushroom, which people do spell without the second h',
-  sextet:     'and sextant, sextile — six of something, and an instrument',
-  middlesex:  'and Sussex, Essex, Wessex — English counties',
-  scunthorpe: 'the town this whole problem is named after',
-  penistone:  'a town in South Yorkshire',
-  therapist:  'a job, and the classic worked example of why substrings are dangerous',
-  assassin:   'a word, and a game children play',
-  bassist:    'and bass, basset — a fish, an instrument and a dog',
-  grassland:  'and grass, grasshopper',
-  classic:    'and class, classical, classroom — the word this whole site is about',
-  passage:    'and passenger, compass, embassy',
-  titan:      'and titanium, titanic — the moon, the metal and the ship',
-};
+const HANDLE_ALLOWED = KIND_PAGES.person.groups.handleAllowed;
 
 const ROOM_GROUPS = {
   'Room':     ['venue', 'name'],
