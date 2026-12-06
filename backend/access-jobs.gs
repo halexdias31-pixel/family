@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S TAX ONE-OFFS GONE (owner, 6 Dec): the Monzo statement, HSBC statements and PayPal activity tasks deleted from his Docket; only his todo cell (backup first). */
+  { id: 'owner-taxgone-6dec', proof: () => proofOwnerTaxGone_(), backups: ['backup_owner_taxgone_6dec'], retry: true,
+    what: 'the owner\'s todo: the one-offs "Tax: send Claude personal Monzo statement", "Tax: get HSBC statements" and "Tax: download PayPal activity" deleted; titles matched on their first line (backup first)',
+    change: () => ownerTaxGoneJob_() },
   /* THE VENUE ROWS GONE (owner, 6 Dec, refactor round 1): the venues are the place things (placesTab_); the legacy things rows of kind
      venue, and any ~moved venue marker, go, each only where its place thing is there (backup first). */
   { id: 'venues-gone-6dec', proof: () => proofVenuesGone_(), backups: ['backup_venues_gone_6dec'], retry: true,
