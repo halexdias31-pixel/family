@@ -55,6 +55,9 @@ function faults(plant) {
   if (/\u27e6|\u27e7/.test(h)) out.push('a marker is left in the markup');
   /* a font read by its own map: MT Extra's ellipsis at U+F026 */
   const pieces = [{ pg: 0, top: 10, left: 10, family: 'AB+Arial', t: 'accept' }, { pg: 0, top: 10, left: 50, family: plant && plant.font ? 'AB+Arial' : 'CD+MT-Extra', t: '\uf026' }];
+  /* and a code other fonts share ("1"), read only where that font prints it */
+  const adv = [{ pg: 0, top: 5, left: 5, family: 'X+Arial', t: 'as n' }, { pg: 0, top: 5, left: 40, family: 'X+AdvP4C4E74', t: '!' }, { pg: 0, top: 5, left: 60, family: plant && plant.font ? 'X+Arial' : 'X+AdvP4C4E74', t: '1' }, { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'part 1' }];
+  if (M.fontFix('as n ! 1\npart 1', adv) !== 'as n \u2192 \u221e\npart 1') out.push('a shared code was not read by its font: ' + JSON.stringify(M.fontFix('as n ! 1\npart 1', adv)));
   if (M.fontFix('accept 6.53\uf026 ]', pieces) !== 'accept 6.53\u2026 ]') out.push('a font\'s own map was not read: ' + JSON.stringify(M.fontFix('accept 6.53\uf026 ]', pieces)));
   return out;
 }

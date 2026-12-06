@@ -285,7 +285,9 @@ function applyRaised(rows, d) {
    "="). A font is known by its family name in the PDF's font dictionary (pdftohtml -xml's fontspec), and its codes are read by the glyphs it
    draws (each table below was read off the glyphs themselves, once, from the font, not from any one paper). */
 const FONT_MAPS = [
-  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ' } }
+  { family: /MT-?Extra/i, map: { '\uf026': '…', '\uf06c': 'ℓ' } },
+  /* Advent 3B2's maths font: its ToUnicode and /Differences name these glyphs wrongly ("onequarter" for the equals sign it draws) */
+  { family: /AdvP4C4E74/i, map: { '\u0002': '\u2212', '\u0003': '\u2264', '\u0004': '\u2261', '\u00bc': '=', '\u00fe': '+', 'p': '\u221a', '!': '\u2192', '1': '\u221e' } }
 ];
 /* pdftohtml -xml's text pieces: page, line top, font family, words */
 function fontPieces(xml) {
@@ -309,7 +311,9 @@ function fontFix(text, pieces) {
       mine.filter(x => x.t.indexOf(c) !== -1).forEach(x => {
         const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x).sort((a, b) => a.left - b.left);
         const prev = line.filter(y => y.left < x.left).pop(), next = line.find(y => y.left > x.left);
-        const pw = prev && prev.t.trim().split(/\s+/).pop(), nw = next && next.t.trim().split(/\s+/)[0]; if (!pw && !nw) return;
+        /* the words beside it as they now read (a neighbour of the same font may be read already) */
+        const dec = y => (F.family.test(y.family) ? [...y.t].map(ch => (Object.keys(F.map).indexOf(ch) < Object.keys(F.map).indexOf(c) ? F.map[ch] || ch : ch)).join('') : y.t);
+        const pw = prev && dec(prev).trim().split(/\s+/).pop(), nw = next && next.t.trim().split(/\s+/)[0]; if (!pw && !nw) return;
         const re = new RegExp((pw ? reEsc(pw) + '\\s*' : '') + reEsc(x.t.trim()) + (nw ? '(?=\\s*' + reEsc(nw) + ')' : ''));
         const p = pages[x.pg]; if (p === undefined) return; const m = re.exec(p); if (!m) return;
         const at = m.index + m[0].length - x.t.trim().length;
