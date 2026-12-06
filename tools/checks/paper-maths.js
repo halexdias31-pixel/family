@@ -1,0 +1,65 @@
+/* @family. — tools/checks/paper-maths.js A PAPER'S MATHS SURVIVES ITS IMPORT (owner, 6 Dec: a vector's brackets showed as boxes, a cube root
+   read "3 64"). A made-up page, as pdftotext -layout, -bbox and pdftocairo -svg give it (its rows, its words with positions, its drawn lines),
+   holding a column vector in Symbol's private-use bracket pieces, a fraction over a drawn bar, a power on the row above, and a cube root with
+   its drawn radical, is read by tools/lib/paper-maths.js; each must come out as its marker and then as the site's markup
+   (tools/gen/paper-pdfs.js html), with no private-use glyph left. Planted breaks: a lost bottom piece, a missing bar, a power set too far
+   off, a markup step that drops the markers. because: owner (nothing hand-typed: a rule, checked) */
+'use strict';
+const path = require('path');
+const ROOT = path.join(__dirname, '..', '..');
+const P = { tl: '\uf8eb', ml: '\uf8ec', bl: '\uf8ed', tr: '\uf8f6', mr: '\uf8f7', br: '\uf8f8' };
+/* the made-up page: one column is 6pt, one row 14pt, a word's box 12pt high from its row's top */
+function fixture(plant) {
+  const rows = [
+    '                   ' + P.tl + ' \u2212 4' + P.tr,
+    '1      The vector ' + P.ml + P.ml + ' ' + P.mr + P.mr + ' moves P to Q.',
+    '                   ' + (plant && plant.bottom ? ' ' : P.bl) + ' 5 ' + P.br,
+    '',
+    '                                     7',
+    '2      Work out the value of                 [1 mark]',
+    '                                     8',
+    '',
+    '                        ' + (plant && plant.far ? '        ' : '') + '2',
+    '3      Expand    (x + 1)',
+    '4      Work out      3 27 + 1',
+    '5      A table of values         x       y',
+    '                                 1       2',
+    '                                 3       4'];
+  const words = [], at = (t, col, row, o) => words.push(Object.assign({ t, x0: col * 6, x1: (col + t.length) * 6, y0: row * 14, y1: row * 14 + 12 }, o || {}));
+  rows.forEach((r, i) => { if (i === 8 || i === 4 || i === 6 || i === 10) return; const re = /\S+/g; let m; while ((m = re.exec(r))) at(m[0], m.index, i); });
+  at('7', 37, 4, { y0: 60, y1: 70 }); at('8', 37, 6, { y0: 72, y1: 82 });
+  const pc = rows[8].indexOf('2'); at('2', pc, 8, { y0: 122, y1: 131 });
+  ['4', 'Work', 'out'].forEach((t, k) => at(t, [0, 7, 12][k], 10));
+  words.push({ t: '3', x0: 120, x1: 125, y0: 140, y1: 148 }, { t: '27', x0: 132, x1: 144, y0: 140, y1: 152 }, { t: '+', x0: 150, x1: 156, y0: 140, y1: 152 }, { t: '1', x0: 162, x1: 168, y0: 140, y1: 152 });
+  const segs = [{ x0: 127, y0: 152, x1: 130, y1: 139 }, { x0: 130, y0: 139, x1: 145, y1: 139 }];
+  if (!(plant && plant.nobar)) segs.push({ x0: 221, y0: 71, x1: 229, y1: 71 });
+  /* a table's rule under its heading: words over and under it, but no fraction */
+  segs.push({ x0: 190, y0: 165, x1: 260, y1: 165 });
+  return { text: rows.join('\n'), geo: { words: [words], segs: [segs] } };
+}
+function faults(plant) {
+  const out = [], M = require(path.join(ROOT, 'tools/lib/paper-maths.js')), html = require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html;
+  const f = fixture(plant), got = M.layout(f.text, f.geo), rows = got.split('\n');
+  const want = [[1, '1      The vector \u27e6v:\u22124\u241f5\u27e7 moves P to Q.', 'the column vector'],
+    [5, '\u27e6f:7\u241f8\u27e7', 'the fraction 7 over 8'], [9, '(x + 1)\u27e6p:2\u27e7', 'the power of (x + 1)'], [10, '\u27e6r:3\u241f27\u27e7 + 1', 'the cube root of 27']];
+  want.forEach(([r, w, what]) => { if ((rows[r] || '').indexOf(w) === -1) out.push(what + ' was not read: row ' + r + ' is ' + JSON.stringify(rows[r])); });
+  if (/[\ue000-\uf8ff]/.test(got)) out.push('a private-use glyph is left in the text');
+  if (/\u27e6f:/.test(rows.slice(11).join('\n'))) out.push('a table\'s column was read as a fraction');
+  const h = (plant && plant.html ? plant.html : html)(rows.filter(r => r.trim()).join('\n'));
+  [['m-vec', 'a vector'], ['m-frac', 'a fraction'], ['<sup>2</sup>', 'a power'], ['<sup>3</sup>\u221a', 'a root']].forEach(([w, what]) => { if (h.indexOf(w) === -1) out.push(what + ' is not in the markup'); });
+  if (/\u27e6|\u27e7/.test(h)) out.push('a marker is left in the markup');
+  return out;
+}
+module.exports = {
+  run: (text, tracked, plant) => faults(plant),
+  fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
+  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true },
+    { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
+};
+if (require.main === module) {
+  const f = faults(); f.forEach(x => console.error('paper-maths: ' + x));
+  const missed = module.exports.breaks.filter(b => !faults(b).length).map(b => b.what);
+  missed.forEach(w => console.error('paper-maths: a planted break was not caught: ' + w));
+  console.log('paper-maths: ' + (f.length || missed.length ? 'FAIL' : 'vectors, fractions, powers and roots read; ' + module.exports.breaks.length + ' planted breaks caught'));
+  process.exit(f.length || missed.length ? 1 : 0);
+}
