@@ -687,7 +687,7 @@
       "col": "tickFacet_.part"
      },
      "sort_order": 20.5,
-     "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part, kind and done, each read from the task (js/learn.js tickFacet_)",
+     "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part and kind, each read from the task (js/learn.js tickFacet_)",
      "active": true
     },
     {
@@ -699,17 +699,6 @@
       "col": "tickFacet_.kind"
      },
      "sort_order": 20.6,
-     "active": true
-    },
-    {
-     "field": "dkDone",
-     "because": "site.form",
-     "label": "done",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.done"
-     },
-     "sort_order": 20.7,
      "active": true
     }
    ],

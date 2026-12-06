@@ -123,9 +123,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const undo = await kid.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="undo"], #topbar [data-do="undo"], [data-do="undo"]'); if (b) b.click(); return b ? (b.getAttribute('aria-label') || b.textContent.trim()) : ''; });
   if (undo !== 'Done \u00b7 Undo') bad.push('Docket: no "Done \u00b7 Undo" pill after a tick, got ' + JSON.stringify(undo));
   else { await kid.waitForTimeout(300); if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: Undo did not take the tick back: ' + JSON.stringify(await tickOf(task))); await pick(kid, task); await kid.waitForTimeout(300); }
-  /* BY DATE (owner, 4 Dec, like Google Tasks): her Docket is under plain date labels; the undated task under "No date". */
+  /* ONE LIST (owner, 6 Dec): her Docket is under the three labels Now, Today, Later only (tools/checks/docket-one-list.js). */
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p.day')].map(p => (p.firstElementChild || p).textContent.trim().replace(/ \u00b7 \d+$/, '')));
-  if (!heads.some(h => /^(Overdue|Today|Tomorrow|No date|[A-Z][a-z]+day|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2})$/.test(h))) bad.push('Docket: no date heading, got ' + JSON.stringify(heads));
+  if (!heads.length || heads.some(h => !/^(Now|Today|Later)$/.test(h))) bad.push('Docket: not under Now, Today, Later, got ' + JSON.stringify(heads));
   /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): inside its card, the last line "Join meeting", a link that opens in a new tab. */
   const join = await kid.evaluate(() => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
     const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = tickListPart_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.google.com/abc-defg-hij' }]);
@@ -160,6 +160,6 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
   await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
-  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints under date headings, an online lesson shows its Join link, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
+  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints as one list (Now, Today, Later), an online lesson shows its Join link, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error('smoke: ' + (e && e.stack || e)); process.exit(1); });

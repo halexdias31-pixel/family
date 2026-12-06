@@ -380,22 +380,21 @@ function tickReadText_(x) {
    learnKeep_) and fills it where it stands; a tap on a filled pill takes it back (`back`). Nothing moves untapped. Said in an earlier block of
    his day (tickOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
    answer. because: site.form+persons+should.still */
-/* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part, kind and done), read from the task itself. because: site.form+persons */
+/* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: TICK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
-    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
-    done: sayRaw_({ w: learnDone_(x, learnKeyOf_(x)) >= 1 ? 'done' : 'dk-to-do' }) }; } /* because: site.holds+persons (each person's thing, its words and time) */
+    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
 /* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const tickPills_ = (x, t, items, now, tag) => { const lesson = !!tickLessonSay_(x, now), bare = Object.assign({}, x, { date: '', time: '' }); /* its day is its heading and its time the slot: said once. because: should.once */
+const tickPills_ = (x, t, items, now, tag, on) => { const lesson = !!tickLessonSay_(x, now), bare = Object.assign({}, x, { date: '', time: '' }); /* its day is its heading and its time the slot: said once. because: should.once */
   const name = tickReadText_(x) || tickLessonSay_(x, now) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(bare, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
   /* THE ONE CARD (view.js itemCard_): its time in the slot, its title and every line of its text, whole (a long prayer or reading too: nothing
      folds), a lesson's Join its last line; the circle is the tap that says I did it. A done task's fill alone, never "1 of 1". because: site.form+persons */
   const lines = String(name).split('\n'), head = lines.shift() + (LEARN.tried[t] && tickReadText_(x) ? ' · ' + sayRaw_(doneSay_(x, true)) : ''), rest = lines.join('\n').trim();
   /* A REPEAT WITH NO TIME OF ITS OWN says how often in the slot (mock-up, 5 Dec: "Every 8 h"). because: word:time */
-  return [itemCard_({ slot: tickAt_(x, now) || (tickRep_(x) ? tickEverySay_(every_(x)) : ''), title: esc(head), html: [tickSub_(x, now, rest, lesson), tickJoinPill_(x)], done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, lesson, tag })]; };
+  return [itemCard_({ slot: [(on || {}).dayAt, tickAt_(x, now)].filter(Boolean).join(' ') || (tickRep_(x) ? tickEverySay_(every_(x)) : ''), title: esc(head), html: [tickSub_(x, now, rest, lesson), tickJoinPill_(x)], done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, lesson, tag, data: (on || {}).data })]; };
 /* A CARD'S SMALL GREY SUBLINE (mock-up, 5 Dec: "09:00–11:00 · 2 h · Home"): a lesson's start to end, then its lines joined by " · "; a task's
    own lines whole (a prayer in full: nothing folds). because: should.once+persons */
 const tickSub_ = (x, now, rest, lesson) => { const at = tickAt_(x, now), m = /^(\d\d):(\d\d)$/.exec(at), len = Math.round(Number(x.minutes) || 0);
@@ -426,29 +425,26 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
 const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
 const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = localMinIso_();
   return t ? tickPills_(x, t, [x], now).join('') : ''; };
+/* THE DOCKET AS ONE LIST (owner, 6 Dec: "not a place for this, a place for that"): every item once, by the one card, in time order under three
+   plain labels, Now (begun or overdue), Today, Later (the days after, the undated last). No box per kind, no Next box: the next timed item still
+   to do wears a small "in 1 h" tag on its own row. A DONE ITEM STAYS IN ITS PLACE (owner, 6 Dec), its circle filled; the same tap takes it back.
+   Only one said before today, and not come round again, has gone. tools/checks/docket-one-list.js. because: should.once+word:time+persons */
 function tickListPart_(items) {
   tickCycleSet_(tickCellOf_());
-  const now = localMinIso_(), block = tickOn_(now), g = tickSort_(items, now, []), got = [];
+  const now = localMinIso_(), g = tickSort_(items, now, []), got = [], t0 = tickMin_(now.replace(' ', 'T')), d0 = Math.floor(t0 / TICK_DAY_MIN), day0 = now.slice(0, ISO_DAY_LEN);
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
-    if (!hold && tr && !(tr.at && tickOn_(localMinIso_(tr.at)) === block)) return; /* said before this block: done */
-    got.push({ x, t, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1, pills: tickPills_(x, t, items, now) }); });
-  /* BY DATE (owner, 4 Dec, like Google Tasks): under plain small date labels, in time order, the undated last; each day its own row of toggles. because: word:time+persons */
-  const d0 = Math.floor(tickMin_(now.replace(' ', 'T')) / TICK_DAY_MIN), day = o => (o.m == null ? null : Math.floor(o.m / TICK_DAY_MIN)), heads = [];
-  const rank = o => (o.m == null ? 1e12 : Math.max(day(o), d0 - 1)); /* every overdue day is one group. because: should.now */
-  /* DONE SINKS (item 20): within its day a done card goes after those still to do, greyed (itemCard_). because: should.now */
-  got.map((o, n) => [o, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].done - b[0].done || (a[0].m == null || b[0].m == null ? 0 : a[0].m - b[0].m) || a[1] - b[1]).forEach(([o]) => {
-    const d = day(o), say = d == null ? { w: 'dk-day-none' } : d < d0 ? { w: 'dk-day-overdue' } : d === d0 ? { w: 'today' } : d === d0 + 1 ? { w: 'dk-day-tomorrow' }
-      : fmtWhen_(d * TICK_DAY_MIN * 6e4, { weekday: 'long', timeZone: 'UTC' }), k = sayRaw_(say), h = heads[heads.length - 1];
-    /* ITS DATE ON THE RIGHT (mock-up, 5 Dec: "Today" bold, "Sat 5 Dec · 7 left" grey). because: word:time */
-    const side = d == null || d < d0 ? '' : fmtWhen_(d * TICK_DAY_MIN * 6e4, d <= d0 + 1 ? { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' });
-    (h && h.k === k ? h : (heads.push({ k, side, d, none: d == null, rows: [], left: 0 }), heads[heads.length - 1])).rows.push(...o.pills); if (!o.done) heads[heads.length - 1].left++; });
-  /* NEXT, PINNED FIRST (item 20): the next lesson or timed task still to do, and how long until it starts; nothing timed ahead, no box. because: should.now */
-  const t0 = tickMin_(now.replace(' ', 'T')), nx = got.filter(o => !o.done && o.m != null && o.m >= t0 && tickAt_(o.x, now)).sort((a, b) => a.m - b.m)[0];
-  const next = nx ? tickPills_(nx.x, nx.t, items, now, tickDur_(nx.m - t0) ? { w: 'dk-next-in', vars: { in: tickDur_(nx.m - t0) } } : { w: 'dk-next-now' })[0] : '';
-  /* NO DATE LAST, WITH ITS COUNT (item 20). because: word:notice (a person sees how many before looking over them) */
-  return next + heads.map(h => pill_('day', { html: h.none ? [pill_('day-side', { text: h.k + ' \u00b7 ' + h.rows.length })]
-    : [pill_('day-name', { text: h.k }), h.side ? pill_('day-side', { text: h.d === d0 ? h.side + ' \u00b7 ' + sayRaw_({ w: 'dk-left', vars: { n: h.left } }) : h.side }) : ''] }) + h.rows.join('')).join(''); /* each item its full-width card, under its date. because: site.form */
+    if (!hold && tr && !(tr.at && localMinIso_(tr.at).slice(0, ISO_DAY_LEN) === day0)) return; /* said before today: gone */
+    got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
+  const part = o => (o.m == null ? 2 : o.m <= t0 || Math.floor(o.m / TICK_DAY_MIN) < d0 ? 0 : Math.floor(o.m / TICK_DAY_MIN) === d0 ? 1 : 2);
+  const nx = got.filter(o => !o.done && o.m != null && o.m >= t0 && tickAt_(o.x, now)).sort((a, b) => a.m - b.m)[0];
+  const heads = [{ w: 'dk-now' }, { w: 'today' }, { w: 'dk-later' }].map(w => ({ w, rows: [] }));
+  got.map((o, n) => [o, n]).sort((a, b) => part(a[0]) - part(b[0]) || (a[0].m == null ? 1e12 : a[0].m) - (b[0].m == null ? 1e12 : b[0].m) || a[1] - b[1]).forEach(([o]) => {
+    const tag = o === nx && tickDur_(o.m - t0) ? { w: 'dk-in', vars: { in: tickDur_(o.m - t0) } } : null;
+    /* A LATER ROW SAYS ITS DAY in the slot (its own heading gone). because: word:time */
+    const dayAt = part(o) === 2 && o.m != null ? fmtWhen_(o.m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
+    heads[part(o)].rows.push(...tickPills_(o.x, o.t, items, now, tag, { dayAt, data: { at: o.m == null ? '' : o.m, k: o.t } })); });
+  return heads.filter(h => h.rows.length).map(h => pill_('day', { html: [pill_('day-name', { text: h.w })] }) + h.rows.join('')).join('');
 }
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
 const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d\d)$/.exec(String(x.time || '')); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
