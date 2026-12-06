@@ -155,6 +155,9 @@ async function open(opts) {
           if (!a && !o.payload) a = fixtureAnswer(q, user);
           /* `fail`: this ask finds no network (it rejects, as fetch does offline); `delay`: its answer comes this many ms late (a cold backend). */
           if (o.fail && o.fail(q, url)) { net.n--; return Promise.reject(new w.TypeError('Failed to fetch')); }
+          /* `hold`: a promise the answer waits for (the test releases it when the page has reached a state), so an order of events is set, never a timer. */
+          const held = o.hold ? o.hold(q, url) : null;
+          if (held) return Promise.resolve(held).then(() => fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } })));
           const late = o.delay ? +o.delay(q, url) || 0 : 0;
           if (late) return new Promise(r => setTimeout(r, late)).then(() => fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } })));
           return Promise.resolve(fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } }))); }

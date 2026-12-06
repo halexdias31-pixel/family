@@ -1,12 +1,21 @@
 #!/usr/bin/env node
 /* @family. — tools/path-walk.js THE SCREEN IS A PURE FUNCTION OF (ADDRESS, DATA) (owner, 5 Dec: his five design rules, docs/owner-queue.md):
    a property check. A made-up child (tools/fixtures/made-up.js) walks a random sequence of steps: a next choice added to the path, a path
-   pill taken off, signing out, signing back in. After every step the body is never empty (something under the path), and the screen equals
-   a fresh load of the same address by the same person (signed in or out). The seed is printed, so a failure can be walked again:
+   pill taken off, the path cleared, back, forward, a reload, signing out, signing back in (owner, 6 Dec: the spine never bugs out). After every step the body is never empty (something under the path), and the screen equals
+   a fresh load of the same address by the same person (signed in or out), and
+   taking off the last pill chosen gives back exactly the screen before it was chosen. `--breaks` walks short fixed walks with each planted
+   break (tools/ci.js runs it), each of which must be caught. The seed is printed, so a failure can be walked again:
    PATH_SEED=<n> node tools/path-walk.js. Run by tools/ci.js after the smoke test. */
 'use strict';
 const SB = require('./lib/site-browser.js');
 const STEPS = +(process.env.PATH_STEPS || 8);
+/* PLANTED BREAKS: each a change to the page's code that the walk must catch. */
+const PLANTS = {
+  'taking off a pill takes off another': t => t.replace('base.splice(i, n);', 'base.splice(Math.max(0, i - 1), n);'),
+  'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
+  'slices only for rows in hand': t => t.replace(/probe = typeof kept_ === 'function' \? kept_\(/, 'probe = false ? kept_('),
+};
+const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
 let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 /* THE SCREEN, as compared: the visible words of each part, in order (a repaint's own attributes aside). */
@@ -16,26 +25,58 @@ const settle = pg => pg.waitForTimeout(1200);
 /* ONE INSTANT FOR EVERY PAGE (a countdown once differed by a minute between the walked screen and its fresh load): the walk compares screens
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
+/* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
+const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'back not read from the address': 'choose=Learn,choose=Maths,back',
+  'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Edexcel,choose=A-Level,choose=2024' };
+if (process.argv[2] === '--breaks') {
+  const { spawn } = require('child_process');
+  /* all at once: each its own page and process */
+  Promise.all(Object.keys(BREAKS).map(k => new Promise(done => { let out = '', err = '';
+    const c = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { PATH_PLANT: k, PATH_SCRIPT: BREAKS[k], PATH_SEED: '1' }) });
+    c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
+    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body)/.test(err);
+      if (caught) console.log('path-walk --breaks: caught: ' + k); else console.error('path-walk --breaks: a planted break was not caught: ' + k + '\n' + (out + err).slice(-600));
+      done(caught); }); }))).then(r => process.exit(r.every(Boolean) ? 0 : 1));
+} else
 (async () => {
   const bad = [], start = seed; let user = 'child';
   const ready = () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]');
-  let pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW });
-  const fresh = async () => { const at = await pg.evaluate(() => location.hash.slice(1)); const f = await SB.open({ as: user, at: at ? '#' + at : '', ready, timeout: 60000, now: NOW });
+  let pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW, js: PLANT || undefined });
+  const fresh = async () => { const at = await pg.evaluate(() => location.hash.slice(1)); const f = await SB.open({ as: user, at: at ? '#' + at : '', ready, timeout: 60000, now: NOW, js: PLANT || undefined });
     await settle(f); const s = await screen(f); bad.push(...f.errors.map(e => 'fresh load page error: ' + e)); await f.close(); return s; };
   const did = [];
-  for (let i = 0; i < STEPS && !bad.length; i++) {
-    const n = rnd(10);
+  /* WHAT EACH CHOICE TOOK OVER: the screen and path length before it, so taking it off can be held to them. */
+  const before = [];
+  const pathLen = () => pg.evaluate(() => STUFF.base.filter(f => f.value !== ANY_).length);
+  const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : null;
+  for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {
+    const want = SCRIPT && SCRIPT[i].indexOf('=') > 0 ? SCRIPT[i].split('=')[1] : '', n = SCRIPT ? { choose: 0, off: 5, clear: 7, back: 8, forward: 9, reload: 10, out: 11, in: 12 }[SCRIPT[i].split('=')[0]] : rnd(13);
     if (n < 5) { /* a next choice: any filter pill in the rows under the path */
-      const t = await pg.evaluate(k => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const b = c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? b.textContent.trim() : ''; }, rnd(1000));
-      did.push('choose ' + JSON.stringify(t));
-    } else if (n < 8) { /* a path pill taken off */
-      const t = await pg.evaluate(k => { const c = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"], #s-stuff > p.chips:first-child [data-do="sign-unme"]')]; const b = c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? b.textContent.trim() : ''; }, rnd(1000));
-      did.push('take off ' + JSON.stringify(t));
+      const was = { screen: await screen(pg), len: await pathLen() };
+      const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const b = want ? c.find(x => x.textContent.trim() === want) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
+      if (/^f:/.test(t)) before.push(was); else before.length = 0;
+      did.push('choose ' + JSON.stringify(t.replace(/^f:/, '')));
+    } else if (n < 7) { /* a path pill taken off: the last one is held to the screen before it was chosen */
+      const len = await pathLen(), last = n === 5 && len > 0;
+      const t = await pg.evaluate(([k, last]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')], o = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="sign-unme"]')];
+        const b = last ? c[c.length - 1] : c.concat(o)[k % Math.max(1, c.length + o.length)]; if (b) b.click(); return b ? (b.dataset.do === 'unfilter' && b === c[c.length - 1] ? 'last:' : '') + b.textContent.trim() : ''; }, [rnd(1000), last]);
+      await settle(pg);
+      if (/^last:/.test(t) && before.length && before[before.length - 1].len === len - 1) { const was = before.pop(), now = await screen(pg);
+        if (now !== was.screen) bad.push('taking off ' + JSON.stringify(t.slice(5)) + ' did not give back the screen before it was chosen after: ' + did.join(' › ') + '\n    before: ' + was.screen.slice(0, 300) + '\n    after:  ' + now.slice(0, 300)); }
+      else before.length = 0;
+      did.push('take off ' + JSON.stringify(t.replace(/^last:/, '')));
+    } else if (n < 8) { /* the path cleared */
+      await pg.evaluate(() => pathGo_({ t: 'clear' })); before.length = 0; did.push('clear');
+    } else if (n < 9) { await pg.evaluate(() => history.back()); before.length = 0; did.push('back');
+    } else if (n < 10) { await pg.evaluate(() => history.forward()); before.length = 0; did.push('forward');
+    } else if (n < 11) { /* a reload: the same address opened again by the same person */
+      const at = await pg.evaluate(() => location.hash); bad.push(...pg.errors.map(e => 'page error: ' + e)); await pg.close();
+      pg = await SB.open({ as: user, at, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); before.length = 0; did.push('reload');
     } else if (user !== 'none') { /* sign out: the data changes, never the address */
-      await pg.evaluate(() => signOut_()); user = 'none'; did.push('sign out');
+      await pg.evaluate(() => signOut_()); user = 'none'; before.length = 0; did.push('sign out');
     } else { /* sign back in, at the same address: a fresh page as the person (their session on this device) */
-      const at = await pg.evaluate(() => location.hash); await pg.close(); user = 'child';
-      pg = await SB.open({ as: user, at, ready, timeout: 60000, now: NOW }); did.push('sign in');
+      const at = await pg.evaluate(() => location.hash); bad.push(...pg.errors.map(e => 'page error: ' + e)); await pg.close(); user = 'child';
+      pg = await SB.open({ as: user, at, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); before.length = 0; did.push('sign in');
     }
     await settle(pg);
     if (!(await under(pg))) bad.push('an empty body after: ' + did.join(' › '));
