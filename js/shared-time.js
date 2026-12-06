@@ -80,7 +80,9 @@ const tickReadings_ = (it, now, cell) => { const plans = cell && Array.isArray(c
    same chapter and the next day the next; else its bookmark (tickReadN_). because: world+persons (a day starts at 00:00, where they are) */
 const tickPlanN_ = (p, it, now, id) => { const d = s => Date.UTC(+String(s).slice(0, 4), +String(s).slice(5, 7) - 1, +String(s).slice(8, 10)) / 864e5;
   return p && /^\d{4}-\d\d-\d\d$/.test(String(p.from || '')) ? Math.max(0, Math.floor(d(now) - d(p.from))) : tickReadN_(it, now, id); };
-function tickOccur_(it, from, to) {
+/* `o.span` 'rule' (a lesson's way, backend/booking.gs lessonOccurPure_): `ruleTo` bounds the rule's own occurrences, not where a move takes
+   them; a one-off is kept whatever the window; an RDATE is kept up to `rdateTo`. Without it, every occurrence is kept within [from, to]. */
+function tickOccur_(it, from, to, o) {
   const s = tickMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
   String(it.rrule || '').toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
@@ -89,7 +91,9 @@ function tickOccur_(it, from, to) {
   const ex = list(it.exdate).map(tickMin_), moved = {}, got = [], end = tickEnd_(it);
   list(it.moved).forEach(x => { const p = String(x).split('='), a = tickMin_(p[0]), b = tickMin_(p[1]); if (a != null && b != null) moved[a] = b; });
   /* because: word:time (a docket item's occurrences, in time order) */
-  const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && (end == null || n <= end) && got.indexOf(n) < 0) got.push(n); };
+  const span = !!(o && o.span === 'rule'), ruleTo = span && o.ruleTo != null ? o.ruleTo : Infinity, rdateTo = span && o.rdateTo != null ? o.rdateTo : Infinity;
+  const keep = (m, how) => { if (ex.indexOf(m) >= 0) return; if (span && (how === 'rdate' ? m > rdateTo : how !== 'one' && m > ruleTo)) return;
+    const n = moved[m] != null ? moved[m] : m; if ((span || (n >= from && n <= to && (end == null || n <= end))) && got.indexOf(n) < 0) got.push(n); };
   const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
   const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
   const N = Math.floor(+it.every);
@@ -120,7 +124,7 @@ function tickOccur_(it, from, to) {
   else if (!gap && N >= 1) { /* EVERY N PARTS (every_): from the part it starts in, every Nth part kept. because: site.holds+persons */
     const d0 = Math.floor(s / TICK_DAY_MIN), P = TICK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * TICK_DAY_MIN).length - 1); /* because: site.holds+persons (each person's thing, its words and time) */
     for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * TICK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
-  else if (!gap) keep(s);
+  else if (!gap) keep(s, 'one');
   else {
     const d0 = Math.floor(s / TICK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * TICK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
     const base = wk ? mon * TICK_DAY_MIN + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * TICK_DAY_MIN - base) / gap));
@@ -137,7 +141,7 @@ function tickOccur_(it, from, to) {
       if (stop) break;
     }
   }
-  list(it.rdate).map(tickMin_).forEach(m => { if (m != null) keep(m); });
+  list(it.rdate).map(tickMin_).forEach(m => { if (m != null) keep(m, 'rdate'); });
   return got.sort((a, b) => a - b);
 }
 /* WHICH OCCURRENCE IS IN HAND at `now`: the last today that has begun, else the next (within a year and a bit); '' when none is left. Pure. */
