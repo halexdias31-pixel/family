@@ -300,7 +300,8 @@ function inlinePowers(words) {
 }
 function applyInline(rows, found, rowAt) {
   found.forEach(f => {
-    const re = new RegExp('((?:^|[\\s(=+\\u2212\\u2013\\u00d7])' + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + '(?=' + (f.next ? '\\s*' + reEsc(f.next) : '\\s|$') + ')');
+    /* a closing bracket is a word of its own, whatever comes before it */
+    const re = new RegExp('(' + (/^[)\]]$/.test(f.base) ? '' : '(?:^|[\\s(=+\\u2212\\u2013\\u00d7])') + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + '(?=' + (f.next ? '\\s*' + reEsc(f.next) : '\\s|$') + ')');
     const want = rowAt ? rowAt(f.y) : null;
     const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
     rows[k] = rows[k].replace(re, (m, base) => base + mark('p', [f.pow]));
@@ -320,7 +321,9 @@ const FONT_MAPS = [
   { family: /AdvP4C4E74/i, names: { C0: '−', C2: '×', C3: '∗', C6: '±', C8: '⊕', C10: '⊗', C12: '⊙', C17: '≡',
     C20: '≤', C21: '≥', C24: '∼', C25: '≈', onequarter: '=', thorn: '+', p: '√', exclam: '→', one: '∞',
     comma: '⇔', parenright: '⇒', two: '∈', zero: '′', f: '{', g: '}', h: '⟨', i: '⟩', j: '|' } },
-  { family: /AdvP4C4E46/i, names: { C2: '[', C3: ']', C20: '[', C21: ']', C16: '(', C17: ')', C18: '(', C19: ')', C26: '(', C27: ')', C12: '|', eth: '∫' } },
+  { family: /AdvP4C4E46/i, names: { C2: '[', C3: ']', C20: '[', C21: ']', C16: '(', C17: ')', C18: '(', C19: ')', C26: '(', C27: ')', C12: '|', eth: '∫',
+    /* its tall summation, radical and integral, at their Latin letters */
+    P: '\u2211', X: '\u2211', p: '\u221a', q: '\u221a', n: '\u222b' } },
   { family: /AdvP4C4E51/i, names: { C25: 'π' } },
   { family: /AdvP4C4E59/i, names: { C22: 'ℏ' } },
   { family: /AdvPS0601/i, names: { C176: '°' } }
@@ -337,33 +340,45 @@ function fontPieces(xml) {
 function fontFix(text, pieces, encodings) {
   if (!pieces || !pieces.length) return text;
   let pages = String(text).split('\f');
-  FONT_MAPS.forEach(F0 => {
-    const mine = pieces.filter(x => F0.family.test(x.family)); if (!mine.length) return;
-    /* a font known by its glyph names: this paper's codes for them, from its /Differences (a code named two ways in two subsets is left) */
-    let F = F0;
-    if (F0.names) { const map = {}, clash = new Set();
-      (encodings || []).filter(e => F0.family.test(e.family)).forEach(e => Object.keys(e.map).forEach(code => { const u = F0.names[e.map[code]], ch = String.fromCharCode(+code);
-        /* a code the text layer keeps as a space, tab, line or page break is never remapped (the layout is built of them) */
-        if (/[\s]/.test(ch)) return;
-        if (u === undefined) { if (map[ch]) clash.add(ch); return; } if (map[ch] && map[ch] !== u) clash.add(ch); map[ch] = u; }));
-      clash.forEach(ch => delete map[ch]); F = { family: F0.family, map }; }
+  /* each known font of this paper with its codes: by code, or (a font known by its glyph names) from this paper's /Differences; a code
+     named two ways in two subsets is left, and one the text keeps as a space, tab, line or page break is never remapped */
+  const fonts = FONT_MAPS.map(F0 => { const mine = pieces.filter(x => F0.family.test(x.family)); if (!mine.length) return null;
+    if (!F0.names) return { family: F0.family, map: F0.map, mine };
+    const map = {}, clash = new Set();
+    (encodings || []).filter(e => F0.family.test(e.family)).forEach(e => Object.keys(e.map).forEach(code => { const u = F0.names[e.map[code]], ch = String.fromCharCode(+code);
+      if (/[\s]/.test(ch)) return;
+      if (u === undefined) { if (map[ch]) clash.add(ch); return; } if (map[ch] && map[ch] !== u) clash.add(ch); map[ch] = u; }));
+    clash.forEach(ch => delete map[ch]); return { family: F0.family, map, mine }; }).filter(Boolean);
+  /* a code more than one known font of this paper uses (a subset's \u0002 is ≤ in one font, ° in another) */
+  const claims = {}; fonts.forEach(F => Object.keys(F.map).forEach(c => { claims[c] = (claims[c] || 0) + 1; }));
+  fonts.forEach(F => {
+    const mine = F.mine;
     Object.keys(F.map).forEach(c => {
       const all = pages.join('\f').split(c).length - 1; if (!all) return;
       const own = mine.reduce((n, x) => n + x.t.split(c).length - 1, 0), others = pieces.filter(x => !F.family.test(x.family)).reduce((n, x) => n + x.t.split(c).length - 1, 0);
-      if (c.charCodeAt(0) < 0x20 || (own && !others)) { pages = pages.map(p => p.split(c).join(F.map[c])); return; }
-      /* shared with other fonts: each of this font's uses, between the words printed just before and after it on its line */
-      mine.filter(x => x.t.indexOf(c) !== -1).forEach(x => {
-        const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x).sort((a, b) => a.left - b.left);
+      const control = c.charCodeAt(0) < 0x20;
+      if ((control && claims[c] === 1) || (!control && own && !others)) { pages = pages.map(p => p.split(c).join(F.map[c])); return; }
+      /* shared: each of this font's uses, between the words printed just before and after it on its line (a control code's piece is
+         printed empty, so each empty piece of this font stands for it) */
+      mine.filter(x => (control ? !x.t.trim() : x.t.indexOf(c) !== -1)).forEach(x => {
+        const raw = control ? c : x.t.trim();
+        const line = pieces.filter(y => y.pg === x.pg && Math.abs(y.top - x.top) <= 4 && y !== x && y.t.trim()).sort((a, b) => a.left - b.left);
         const prev = line.filter(y => y.left < x.left).pop(), next = line.find(y => y.left > x.left);
         /* the words beside it as they now read (a neighbour of the same font may be read already) */
         const dec = y => (F.family.test(y.family) ? [...y.t].map(ch => (Object.keys(F.map).indexOf(ch) < Object.keys(F.map).indexOf(c) ? F.map[ch] || ch : ch)).join('') : y.t);
         const pw = prev && dec(prev).trim().split(/\s+/).pop(), nw = next && next.t.trim().split(/\s+/)[0]; if (!pw && !nw) return;
-        const re = new RegExp((pw ? reEsc(pw) + '\\s*' : '') + reEsc(x.t.trim()) + (nw ? '(?=\\s*' + reEsc(nw) + ')' : ''));
+        const re = new RegExp((pw ? reEsc(pw) + '\\s*' : '') + reEsc(raw) + (nw ? '(?=\\s*' + reEsc(nw) + ')' : ''));
         const p = pages[x.pg]; if (p === undefined) return; const m = re.exec(p); if (!m) return;
-        const at = m.index + m[0].length - x.t.trim().length;
-        pages[x.pg] = p.slice(0, at) + x.t.trim().split(c).join(F.map[c]) + p.slice(at + x.t.trim().length);
+        const at = m.index + m[0].length - raw.length;
+        pages[x.pg] = p.slice(0, at) + raw.split(c).join(F.map[c]) + p.slice(at + raw.length);
       });
     });
+  });
+  /* a shared control code no neighbour placed: read by the font that prints most such empty pieces on its page */
+  Object.keys(claims).filter(c => claims[c] > 1 && c.charCodeAt(0) < 0x20).forEach(c => {
+    pages = pages.map((p, pg) => { if (p.indexOf(c) === -1) return p;
+      const best = fonts.filter(F => F.map[c]).map(F => [F, F.mine.filter(x => x.pg === pg && !x.t.trim()).length]).sort((a, b) => b[1] - a[1])[0];
+      return best && best[1] ? p.split(c).join(best[0].map[c]) : p; });
   });
   return pages.join('\f');
 }
