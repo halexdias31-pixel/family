@@ -206,51 +206,8 @@ const LIB_PER_CALL = 50;
 /* TYPED TEXT KEPT BY ITS KIND (settings.json limits, one cap per meaning): a tag, a name or title, one line, a note. because: word:notice (a person can notice only a few things at once) */
 const TAG_MAX = SHARED_SETTINGS.limits.tagMax, NAME_MAX = SHARED_SETTINGS.limits.nameMax, LINE_MAX = SHARED_SETTINGS.limits.lineMax, NOTE_MAX = SHARED_SETTINGS.limits.cellMax, PUSH_MAX = SHARED_SETTINGS.limits.pushMax; // a note is one cell; a push one payload. because: world:standards
 const FAV_TITLE_MAX = NAME_MAX, FAV_URL_MAX = SHARED_SETTINGS.limits.favUrlMax;
-const CONFIG_DEFAULTS = [
-  // M, w and open_rate are gone: a tutor now sets one charge-out rate and the minimum wage is fixed
-  // in the code. No preference is the cheapest tutor who could take it (owner, 28 Nov), which
-  // core-price.js reads for No preference bookings and waitlist seats alike.
-  ['s', 0, 'each extra subject adds this FRACTION of the base rate. 0.15 = +15%'],
-  /* THE ONE PRICE FORMULA, IN THE OWNER'S WORDS (5 Dec): config() skips formula_* rows, so they only explain; P is read (js/core-price.js businessShare_). */
-  ['P', 0.5, 'the business share of each extra seat (the tutor keeps the rest). 0.5 = half'],
-  ['formula_family_hour', '', 'family per hour = X × F × (1 + (n−1) × K) × d + venue, where X = R × average subject multiplier × L × D × T, F = 1 + s × (k − 1), k subjects, n children, K the tutor\'s extra-child share, d every discount multiplier (missing = 1)'],
-  ['formula_tutor_hour', '', 'tutor per hour = X × F × (1 + (n−1) × K × (1−P)) × d'],
-  ['formula_business_hour', '', 'business per hour = X × F × (n−1) × K × P × d'],
-  ['formula_total', '', 'total = per hour × hours × sessions; the three shares add up exactly, before venue'],
-  ['h', 2, 'hours per session'],
-  ['max_students_per_job', 4, 'seat cap when neither the tutor nor the venue sets one'],
-  /* ---------- A VISIT TO SOMEBODY'S HOUSE HAS A FLOOR, AND IT IS EDITORIAL § */
-  ['max_open_requests', 2, 'how many live requests one family may hold at once'],
-
-  /* ---------- GOOGLE SIGN-IN, WHICH HAD NO ROW TO SET IT IN § */
-  ['google_client_id', '', 'Google Sign-In client ID (the PUBLIC one, ending .apps.googleusercontent.com). Blank switches Google sign-in off. Never put the client SECRET here'],
-  ['pages_recheck_days', 30, 'how old a resource page count may get before the nightly job re-reads the file'],
-
-  /* THE REELS PICTURE. Blank means Wikimedia Commons, which needs no key, allows the request from a browser, and answers a search like "octopus underwater" with a § */
-  ['giphy_key', '', 'leave BLANK for Wikimedia Commons photographs (no key needed). A Giphy API key switches the reels to GIFs instead'],
-  /* WHERE A PROFILE PICTURE CHOSEN IN SETTINGS IS KEPT. § */
-  ['photos_folder', '', 'Drive folder id (or its URL) for profile pictures chosen in Settings. BLANK uses the posts folder'],
-
-  /* PRINTING. The file is free and always will be; this is paper and toner, at cost. § */
-  /* ---------- THE WAITLIST SESSION § */
-  ['waitlist_seats', 4, 'how many seats a waitlist session has. The price divides by this'],
-  ['waitlist_extra_seat', 3, 'added to the HOURLY total for each seat after the first. 3 = £3'],
-
-  /* THE TRAVEL FEE (owner, 28 Nov): £ per whole in-person lesson, added to the price and paid wholly to the tutor; an online lesson has none. */
-  ['travel_fee', 5, 'pounds per whole in-person lesson (not per child), added to what the client pays and all paid to the tutor. Online lessons: 0'],
-  /* ---------- WHAT A BOOKING COSTS BEYOND THE TUTOR AND THE ROOM (docs/history/353) § */
-  ['card_fee_pct', '', 'card fee as a PERCENT of what the client is charged: 1.5 means 1.5%. Blank = 0. Only the admin Money block and the frozen job row use it; nobody is charged it'],
-  ['card_fee_fixed', '', 'card fee in pounds per booking, on top of card_fee_pct: 0.2 means 20p. Blank = 0'],
-  ['materials_markup', '', 'a practical\'s kit is charged at cost x this: 1.25 = +25%. Blank = 1, at cost'],
-
-  /* WHO HEARS ABOUT A CHILD'S FORGOTTEN PIN AND A NEW STAFF APPLICATION (400). Blank = the first admin with a proved address. Never sent to a phone (`CONFIG_PRIVATE`). */
-  ['owner_email', '', "the business owner's address: a child's forgotten-PIN link and new tutor applications go here. Blank = the first admin's own email"],
-  /* THE SCHOOL CALENDAR HAS ONE HOME (refactor round 1 b, 6 Dec): settings.json `calendar`, a world fact (councils' dates), never a config row; the
-     holiday_starts row nobody read went (job one-home-6dec). Exam starts are derived by each exam's yearly rule: examStart_(). */
-  ['postage_flat', 0, 'one stamp and one envelope for a whole order, not per item. 0 = you do not post, and only collection is offered'],
-  // Documentation rows. Read by nobody — written so the sheet explains its own arithmetic.
-  /* The formula_* rows lived here. § */
-];
+/* THE CONFIG TAB'S STARTING ROWS ARE DATA: data/settings/settings.json `configSeeds` ([key, value, note]). */
+const CONFIG_DEFAULTS = SHARED_SETTINGS.configSeeds;
 
 /* ---------- A SEED THAT MOVED: `[key, the old value, the old note]` § */
 const CONFIG_RESEEDED = [
@@ -268,13 +225,13 @@ const RULES_KEY = 'rules';
 /* THE IDS AND THE LOCKED ONES ARE settings.json `siteRules` (SHARED_SETTINGS); tools/shared-lists.js holds js/rules.js to them. */
 const RULE_IDS = SHARED_SETTINGS.siteRules.ids;
 const RULES_LOCKED = SHARED_SETTINGS.siteRules.locked;
-const RULES_HIST_MAX = 20;
+const RULES_HIST_MAX = SHARED_SETTINGS.limits.rulesHistMax;
 /* The rules row's longest (it once shared the layout's cap). */
-const RULES_MAX = 8000;
+const RULES_MAX = SHARED_SETTINGS.limits.rulesMax;
 /* THE SITE'S OWN WORDS (497): one config row of {key: text} an admin types in place over the code's; a piece's longest, and the whole row's. */
 const WORDS_KEY = 'words';
-const WORDS_PIECE_MAX = 300;
-const WORDS_MAX = 40000;
+const WORDS_PIECE_MAX = SHARED_SETTINGS.limits.wordsPieceMax;
+const WORDS_MAX = SHARED_SETTINGS.limits.wordsMax;
 /* THE MOST CHARACTERS ONE SCRIPT PROPERTY SURELY HOLDS: its byte cap over the most UTF-8 bytes a UTF-16 unit takes (RFC 3629). because: world:standards */
 const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes / 3);
 
@@ -404,7 +361,7 @@ const POSTS_FOLDER = '1piJQHYQ2h3I_f3ullEmDcNn_RGti4VVw';
 const WORKING_LINK = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})\/view$/;
 /* THE WHOLE VOCABULARY OF `submissions.verdict`: § */
 /* AN OLD ROW'S FEEDBACK, cut to this when read (nothing writes it now: only code marks, owner 4 Dec). */
-const SUBMISSION_FEEDBACK_MAX = 2000;
+const SUBMISSION_FEEDBACK_MAX = SHARED_SETTINGS.limits.feedbackMax;
 /* A SUBMISSION'S KEY IS THE QUESTION'S (`q:<id>`), never the phone's box key: `ans:u:<person>:` stripped, as `subKeyOf_` (submit.js) does — the old photo path sent the box key, and those rows never came back to the box. */
 const submissionKey_ = k => String(k == null ? '' : k).trim().replace(/^ans:(?:u:[^:]+:)?/, '');
 /* `back`: the person takes back what they said they did (a Docket item's I did it, owner 3 Dec). `forgot`: the person forgot the question
@@ -417,21 +374,18 @@ const SUBMISSION_ID = /^(\d{10,16}-[a-z0-9]{3,16}|s[a-z0-9]{9,24})$/; /* what a 
 /* ---------- AND THE NAME OF A PRESS NOBODY MADE THIS WEEK: WORK CARRIED OVER FROM BEFORE THE SWITCH § */
 const SUBMISSION_CARRIED = /^\d{10,16}-m[a-z0-9]{14}$/;
 /* AND HOW LONG A QUESTION'S NAME MAY BE. § */
-const ATTEMPT_LABEL_MAX = 120;
+const ATTEMPT_LABEL_MAX = SHARED_SETTINGS.limits.attemptLabelMax;
 /* AND A QUESTION'S WORDS — SCHEMA.submissions. § */
-const ATTEMPT_WORDS_MAX = 1200;
+const ATTEMPT_WORDS_MAX = SHARED_SETTINGS.limits.attemptWordsMax;
 
 
 /* ---------- APPLYING TO TEACH (400) ---------- */
-const APPLICATION_STATUSES = KIND_PAGES.application.groups.statuses;
-/* THE ONES STILL WAITING ON THE ADMIN — what the Business column counts as "needs you". */
-const APPLICATION_OPEN = KIND_PAGES.application.groups.open;
 /* THE MONEY ON A LESSON a viewer may be refused (booking.gs lessonForViewerPure_): kinds-cells/lessons.json groups.money. */
 const LESSON_MONEY = KIND_PAGES.lessons.groups.money;
 
 /* ---------- HOW MUCH OF AN ANSWER THE SHEET KEEPS — SCHEMA.answers AND SCHEMA.submissions § */
 const ANSWER_TEXT_MAX = SHARED_SETTINGS.limits.cellMax;
-const ANSWER_PAD_MAX = 40000;
+const ANSWER_PAD_MAX = SHARED_SETTINGS.limits.answerPadMax;
 
 
 const DIGEST_RUN = 'weeklyDigestRun';
@@ -504,7 +458,7 @@ const PROFILE_READONLY = PERSON_GROUPS.readonly;
 /* `HANDLE_COOLDOWN_DAYS` WAS HERE — a month between handle changes, because a blocklist is a floor and never a ceiling and somebody free to type variations wins § */
 
 /* ---------- A MONTH ON WHAT A TUTOR CHARGES § */
-const PRICING_COOLDOWN_DAYS = 30;
+const PRICING_COOLDOWN_DAYS = SHARED_SETTINGS.limits.pricingCooldownDays;
 
 /* A HANDLE'S SHAPE (HANDLE_SHAPE) is js/form.js's, js/shared.js. */
 
@@ -514,37 +468,10 @@ const PRICING_COOLDOWN_DAYS = 30;
 const HANDLE_RESERVED = KIND_PAGES.person.groups.handleReserved;
 
 /* ---------- THE WORDS, AND WHAT THIS LIST IS AND IS NOT § */
-const HANDLE_BLOCKED = [
-  'anal', 'anus', 'arse', 'bastard', 'bitch', 'bollock', 'boner', 'clit', 'cock', 'coon', 'cum',
-  'cunt', 'dick', 'dildo', 'dyke', 'fag', 'fanny', 'fuck', 'gash', 'gook', 'incest', 'jizz',
-  'kike', 'knob', 'minge', 'nigg', 'nonce', 'paedo', 'pedo', 'penis', 'piss', 'porn', 'prick',
-  'pussy', 'queer', 'rape', 'retard', 'scrote', 'semen', 'sex', 'shag', 'shit', 'slag', 'slut',
-  'smeg', 'spastic', 'spic', 'sperm', 'tits', 'titty', 'tosser', 'tranny', 'twat', 'vagina',
-  'wank', 'whore', 'wog', 'nazi', 'hitler', 'kkk', 'isis', 'suicide', 'selfharm',
-];
+const HANDLE_BLOCKED = KIND_PAGES.person.groups.handleBlocked;
 
 /* ---------- AND THE INNOCENT WORDS THOSE STRINGS ARE INSIDE § */
-const HANDLE_ALLOWED = {
-  analysis:   'the school subject, and the commonest false positive on any list with "anal" in it',
-  analyst:    'a job',
-  analytic:   'and analytical, analytically',
-  canal:      'a canal',
-  cocktail:   'and cockatoo, cockerel, cockney — a rooster and a bird and a Londoner',
-  cockpit:    'an aeroplane',
-  peacock:    'a bird',
-  shitake:    'the mushroom, which people do spell without the second h',
-  sextet:     'and sextant, sextile — six of something, and an instrument',
-  middlesex:  'and Sussex, Essex, Wessex — English counties',
-  scunthorpe: 'the town this whole problem is named after',
-  penistone:  'a town in South Yorkshire',
-  therapist:  'a job, and the classic worked example of why substrings are dangerous',
-  assassin:   'a word, and a game children play',
-  bassist:    'and bass, basset — a fish, an instrument and a dog',
-  grassland:  'and grass, grasshopper',
-  classic:    'and class, classical, classroom — the word this whole site is about',
-  passage:    'and passenger, compass, embassy',
-  titan:      'and titanium, titanic — the moon, the metal and the ship',
-};
+const HANDLE_ALLOWED = KIND_PAGES.person.groups.handleAllowed;
 
 const ROOM_GROUPS = {
   'Room':     ['venue', 'name'],
