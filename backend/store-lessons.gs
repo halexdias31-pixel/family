@@ -31,8 +31,8 @@ function lessonItemsPure_(ls, set) {
   if (a) out.push(a);
   return out;
 }
-/* THE PARTS OF THE KEEPER'S DAY (settings.json keeperDay), the unit of `every`. because: site.holds (again after a number of parts of the day) */
-const lessonParts_ = () => { try { return SHARED_SETTINGS.keeperDay.bounds.length || 1; } catch (e) { return 1; } };
+/* THE PARTS OF THE KEEPER'S DAY (settings.json ownerDay), the unit of `every`. because: site.holds (again after a number of parts of the day) */
+const lessonParts_ = () => { try { return SHARED_SETTINGS.ownerDay.bounds.length || 1; } catch (e) { return 1; } };
 /* AGAIN AFTER N DAY PARTS <-> the plain rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
 function lessonRrulePure_(every) {
   const days = every / lessonParts_(), w = days % 7 === 0, n = w ? days / 7 : days; // because: world:standards (a week is 7 days, RFC 5545)

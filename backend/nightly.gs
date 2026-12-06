@@ -2,7 +2,7 @@
    Each job is a daily time trigger kept booked by the admin-load setup (setup.gs KEEP_BOOKED `nightly`), so no one installs anything. */
 
 /* WHEN THE JOBS RUN (because: keeper+persons): in the keeper's night, the part of his day that holds rest (owner, 4 Dec: every person's day starts
-   at 00:00; three equal parts, the night the first, 00:00–08:00). SHARED_SETTINGS.keeperDay holds the parts tools/keeper-day.js derives from settings.json keeperDay.
+   at 00:00; three equal parts, the night the first, 00:00–08:00). SHARED_SETTINGS.ownerDay holds the parts tools/owner-day.js derives from settings.json ownerDay.
    The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts. */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should.once (every nightly job found by name, no hand list) */
@@ -10,7 +10,7 @@ function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.
 /* because: keeper (his night is one of his day parts, derived, never typed) */
 /* the keeper's settled way (data/settings/settings.json choices): choices:copy-time. because: keeper */
 function ownerNight_() {
-  const N = SHARED_SETTINGS.keeperDay.night, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.starts), first = m(N.ends);
+  const N = SHARED_SETTINGS.ownerDay.night, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.starts), first = m(N.ends);
   return { end: end, len: (first - end + DAY_MIN_) % DAY_MIN_ || DAY_MIN_, first: first };
 }
 /* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in, a day and a part of it as each person has it (js/shared-when.js whenOf_). because: site.holds */
@@ -194,7 +194,7 @@ function quotaToday_() {
 }
 function quotaReport_() {
   /* THE KEEPER'S DAY, not the machine's hour (one time model, js/shared-when.js): before his first part it is still his day before. because: keeper+site.holds */
-  const day = keeperWhen_(localIso_()).day !== localIso_().slice(0, ISO_DAY_LEN) ? quotaDay_(1) : quotaDay_();
+  const day = ownerWhen_(localIso_()).day !== localIso_().slice(0, ISO_DAY_LEN) ? quotaDay_(1) : quotaDay_();
   const out = quotaShares_(day, 1);
   let cells = 0;
   SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });
