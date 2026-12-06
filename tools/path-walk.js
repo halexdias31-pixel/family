@@ -13,11 +13,14 @@ const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 const screen = pg => pg.evaluate(() => [...(document.getElementById('s-stuff') || { children: [] }).children].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
 const under = pg => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > *')].slice(1).some(e => e.textContent.trim() || e.querySelector('input, svg, img')));
 const settle = pg => pg.waitForTimeout(1200);
+/* ONE INSTANT FOR EVERY PAGE (a countdown once differed by a minute between the walked screen and its fresh load): the walk compares screens
+   at the same time, so a live clock is part of the data, never a difference. */
+const NOW = Date.now();
 (async () => {
   const bad = [], start = seed; let user = 'child';
   const ready = () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]');
-  let pg = await SB.open({ as: user, ready, timeout: 60000 });
-  const fresh = async () => { const at = await pg.evaluate(() => location.hash.slice(1)); const f = await SB.open({ as: user, at: at ? '#' + at : '', ready, timeout: 60000 });
+  let pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW });
+  const fresh = async () => { const at = await pg.evaluate(() => location.hash.slice(1)); const f = await SB.open({ as: user, at: at ? '#' + at : '', ready, timeout: 60000, now: NOW });
     await settle(f); const s = await screen(f); bad.push(...f.errors.map(e => 'fresh load page error: ' + e)); await f.close(); return s; };
   const did = [];
   for (let i = 0; i < STEPS && !bad.length; i++) {
@@ -32,7 +35,7 @@ const settle = pg => pg.waitForTimeout(1200);
       await pg.evaluate(() => signOut_()); user = 'none'; did.push('sign out');
     } else { /* sign back in, at the same address: a fresh page as the person (their session on this device) */
       const at = await pg.evaluate(() => location.hash); await pg.close(); user = 'child';
-      pg = await SB.open({ as: user, at, ready, timeout: 60000 }); did.push('sign in');
+      pg = await SB.open({ as: user, at, ready, timeout: 60000, now: NOW }); did.push('sign in');
     }
     await settle(pg);
     if (!(await under(pg))) bad.push('an empty body after: ' + did.join(' › '));

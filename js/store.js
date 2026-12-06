@@ -5,7 +5,7 @@ const API = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8
 let DATA = {};
 let USER = null;
 try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (e) { USER = null; }
-const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); } } catch (e) { /* no storage: this visit only */ } };
+const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); localStorage.removeItem('familyData'); } } catch (e) { /* no storage: this visit only */ } };
 /* ONE LOADER (site.form, owner 4 Dec): every thing the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
    thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
    STORE.said, so the screen stays as it was and the reply pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
@@ -78,15 +78,38 @@ function sessionEnded_() {
 /* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
 /* ANSWERS APPLY IN ORDER (owner, item 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the
    last one applied, or one asked for another viewer, is dropped, so a stale or partial reply never overwrites a fuller, newer one. because: should.now (all shown is true now) */
-const LOADS = { asked: 0, applied: 0 };
-const LOAD_WAIT_MS = 30000;
+const LOADS = { asked: 0, applied: 0, whoIn: null };
+const LOAD_WAIT_MS = 20000;
+/* THE LAST GOOD PAYLOAD, KEPT PER PERSON (owner, 5 Dec: a signed-in open showed empty card shapes for 6-10 s): drawn at once on the next open,
+   then the fresh one replaces it quietly. Only what the backend sent this same person, and never for one who may not see prices (a child, or one
+   not known to be an adult): no copy of theirs is kept, so none can show a price. Storage may be missing or full: then none. because: persons */
+const DATA_KEEP_ = 'familyData';
+const noPrices_ = () => typeof may_ !== 'function' || !may_('prices', USER);
+function dataKeep_(d, perms) {
+  try { if (noPrices_()) { localStorage.removeItem(DATA_KEEP_); return; }
+    localStorage.setItem(DATA_KEEP_, JSON.stringify({ p: USER.personId || '', d, m: perms })); }
+  catch (e) { try { localStorage.removeItem(DATA_KEEP_); } catch (x) { /* no storage */ } }
+}
+function dataKept_() {
+  let c = null; try { c = JSON.parse(localStorage.getItem(DATA_KEEP_) || 'null'); } catch (e) { c = null; }
+  return c && USER && c.p === (USER.personId || '') && c.d && typeof c.d === 'object' ? c : null;
+}
 function load() {
   const tag = ++LOADS.asked, who = USER ? USER.personId || '' : '';
+  /* THE KEPT COPY FIRST: this person's payload not yet in hand (a cold open, or just signed in) and their last one kept, it is drawn now (its asks with it); the fresh load below wins. */
+  const kept = USER && LOADS.whoIn !== who ? dataKept_() : null;
+  window.PAYLOAD_KEPT = false;
+  if (kept && !noPrices_()) window.PAYLOAD_KEPT = true;
+  if (kept) { DATA = Object.assign({}, kept.d, { permissions: kept.m || {} });
+    if (noPrices_()) { DATA = {}; window.PAYLOAD_KEPT = false; }
+    else { try { if (typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } } }
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&asks=1&' : '?';
   /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
   const got = Promise.race([(window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' })),
     new Promise(res => setTimeout(() => res(null), LOAD_WAIT_MS))]);
   window.BOOT_GET = null;
+  /* A HARD LIMIT (owner, 5 Dec): whatever hangs (the payload, the permissions, a throw), no payload in LOAD_WAIT_MS is said as a failure. */
+  setTimeout(() => { if (USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT && tag === LOADS.asked) loadFailed_('no-connection'); }, LOAD_WAIT_MS + 500);
   const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
   /* both answers in. because: should.now */
   return Promise.all([got, perms]).then(([d, p]) => {
@@ -95,11 +118,21 @@ function load() {
     if (payloadNotMine_(d)) sessionEnded_();
     /* NOT LOADED: the screen as it was, and the pill says "No connection" (no offline copy, owner, Mark 1). (pills) because: site.form */
     if (!d && !STORE.said) STORE.said = { w: 'no-connection' };
+    /* A FAILED LOAD IS SAID, NEVER SHAPES FOR EVER (owner, 5 Dec): no answer and nothing in hand, or the backend's own error, is drawn with its reason and Sign in again (shell.js). */
+    if (USER && ((!d && LOADS.whoIn !== who && !window.PAYLOAD_KEPT) || (d && d.error && !d.success && Object.keys(d).length <= 3))) return loadFailed_(d ? d.error : 'no-connection');
     if (!d) { window.PAYLOAD_IN = true; const sc = document.getElementById('s-stuff'); if (sc) sc.removeAttribute('data-was'); }
     if (!d && Object.keys(DATA).length) { paint(); return; }
     DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
-    LOADS.applied = tag; window.PAYLOAD_IN = true;
+    LOADS.applied = tag; LOADS.whoIn = who; window.PAYLOAD_IN = true; window.LOAD_FAILED = '';
+    if (USER && d) dataKeep_(d, DATA.permissions);
     /* ONE DRAW PER LOAD: a signed-in person's own rows are asked with it, and the screen is drawn once, when all are in. because: site.form */
     return USER && typeof kindAsks_ === 'function' ? kindAsks_(tag) : paint();
-  });
+  }).catch(e => loadFailed_(String((e && e.message) || e)));
+}
+function loadFailed_(why) {
+  window.LOAD_FAILED = String(why || 'error').slice(0, 200); window.PAYLOAD_IN = true; window.PAYLOAD_KEPT = false;
+  /* AND TOLD TO THE LOG (backend postClientError_), once per open: what failed and where, never a token. */
+  if (!loadFailed_.sent) { loadFailed_.sent = true;
+    try { get_(API, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'load: ' + window.LOAD_FAILED, at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* the screen says it already */ } }
+  try { paint(); } catch (e) { /* the shell's own failure card is drawn by paint; nothing more to try */ }
 }

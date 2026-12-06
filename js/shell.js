@@ -280,7 +280,7 @@ function paint() {
     .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? '' : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat(mine ? [signRow_(false)] : signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }), pill_('wait', { text: '\u2026' }) /* THE PIN IS BEING CHECKED: the wait pill at the path's end, at once (owner, 5 Dec) */] : [waitPill_()]));
-  const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
+  const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
   /* THE LAST-KNOWN SCREEN STAYS while a signed-in person's payload is on its way (index.html drew it before the code came): no blank body, no
      path or menu drawn and then taken back (owner, item 42). because: should.now (all shown is true now: it is replaced the moment the fresh one is in) */
   if (busy && !WAIT.n && s.hasAttribute('data-was')) return;
@@ -296,15 +296,21 @@ function paint() {
   /* NEVER AN EMPTY BODY (owner, 5 Dec: removing pills down to his handle left nothing until he tapped it again): whatever the path ends on,
      something is drawn under it: its next choices, its things, the waiting shapes, or the one empty look. because: should.now+persons */
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');
-  if (!busy && !said && !mine) parts.push(itemCard_({ title: say_({ w: 'nothing-here-yet' }) })); /* Me's own rows ride on its path (signRow_) */
-  const html = screen_(path, row, parts.length || !busy ? parts.concat(busy ? [] : [undoPill_()]) : [GHOST_]); /* choices:panes */
+  if (!busy && !said && !mine) parts.push(itemCard_({ title: say_({ w: 'nothing-here-yet' }) }));
+  /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
+  if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'signout', text: { w: 'sign-in-again' } })); /* Me's own rows ride on its path (signRow_) */
+  const html = screen_(path, row, parts.length || !busy ? parts.concat(busy ? [] : [undoPill_()]) : [ghost_()]); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a reply) does not move. because: persons */
   if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
   if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
 /* EMPTY CARD SHAPES in place of a screen not yet in (item 42); index.html draws the same before the code arrives. because: persons (a person notices change) */
-const GHOST_ = new Array(5).join('<article class="card" aria-busy="true">\u00a0</article>');
+/* NEVER ONLY SHAPES SIGNED IN (owner, 5 Dec: 6-10 s of empty cards after signing in): while a signed-in person's payload is on its way, today's
+   date stands first, real at once, the shapes after it (index.html draws the same before the code comes). because: should.now+persons */
+const ghostDay_ = () => { try { return new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: SHARED_SETTINGS.tz }); } catch (e) { return ''; } };
+const ghost_ = () => { const day = USER ? ghostDay_() : '';
+  return (day ? '<article class="card" data-first="day"><h2>' + day + '</h2></article>' : '') + new Array(day ? 4 : 5).join('<article class="card" aria-busy="true">\u00a0</article>'); };
 /* THE LAST SCREEN A SIGNED-IN PERSON SAW, at its address, kept on this device only for the next first paint (index.html); gone at sign-out
    (store.js saveUser_). because: persons (shown only to them) */
 let LAST_T_ = 0;

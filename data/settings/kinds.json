@@ -7072,6 +7072,11 @@
     "roles": "tiers"
    },
    {
+    "name": "clientError",
+    "handler": "postClientError_",
+    "roles": "tiers"
+   },
+   {
     "name": "register",
     "handler": "postRegister_",
     "roles": "tiers"
