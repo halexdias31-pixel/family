@@ -67,8 +67,14 @@ function faults(plant) {
   /* a font read by its own map: MT Extra's ellipsis at U+F026 */
   const pieces = [{ pg: 0, top: 10, left: 10, family: 'AB+Arial', t: 'accept' }, { pg: 0, top: 10, left: 50, family: plant && plant.font ? 'AB+Arial' : 'CD+MT-Extra', t: '\uf026' }];
   /* and a code other fonts share ("1"), read only where that font prints it */
+  /* a bracket font whose /Differences names its line-break code: the layout's breaks stay; a barcode's run and a stray control code go */
+  const E46 = [{ family: 'AdvP4C4E46', map: { 10: 'C2', 3: 'C3' } }], brk = [{ pg: 0, top: 5, left: 5, family: 'X+AdvP4C4E46', t: 'a' }];
+  if (M.fontFix('x\ny', brk, E46) !== 'x\ny') out.push('a line break was read as a glyph');
+  if (M.page('q \u0008\ufffd\ufffd\ufffd\ufffd r\u0007s') !== 'q  rs') out.push('a barcode run or stray control code was kept: ' + JSON.stringify(M.page('q \u0008\ufffd\ufffd\ufffd\ufffd r\u0007s')));
+  /* its codes by this paper's /Differences: 33 and 49 draw the glyphs the font names exclam and one (→ and ∞) */
+  const ENC = [{ family: 'AdvP4C4E74', map: { 33: 'exclam', 49: 'one' } }];
   const adv = [{ pg: 0, top: 5, left: 5, family: 'X+Arial', t: 'as n' }, { pg: 0, top: 5, left: 40, family: 'X+AdvP4C4E74', t: '!' }, { pg: 0, top: 5, left: 60, family: plant && plant.font ? 'X+Arial' : 'X+AdvP4C4E74', t: '1' }, { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'part 1' }];
-  if (M.fontFix('as n ! 1\npart 1', adv) !== 'as n \u2192 \u221e\npart 1') out.push('a shared code was not read by its font: ' + JSON.stringify(M.fontFix('as n ! 1\npart 1', adv)));
+  if (M.fontFix('as n ! 1\npart 1', adv, ENC) !== 'as n \u2192 \u221e\npart 1') out.push('a shared code was not read by its font: ' + JSON.stringify(M.fontFix('as n ! 1\npart 1', adv, ENC)));
   if (M.fontFix('accept 6.53\uf026 ]', pieces) !== 'accept 6.53\u2026 ]') out.push('a font\'s own map was not read: ' + JSON.stringify(M.fontFix('accept 6.53\uf026 ]', pieces)));
   return out;
 }

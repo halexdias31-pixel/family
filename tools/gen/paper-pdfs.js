@@ -12,7 +12,7 @@ const MATHS = require('../lib/paper-maths.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
-const MATHS_MARK = '\u2063maths-115\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-19116\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 const isMaths = file => mathsPapers.has(pidOf(file));
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;
@@ -132,6 +132,8 @@ const withMaths = (file, t) => { if (!isMaths(file)) return t;
   let geo = null; try { geo = { words: MATHS.bboxPages(execFileSync('pdftotext', ['-bbox', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 28 })),
     segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
   /* each piece of text with its font's family (pdftohtml -xml), so a font whose codes are not its letters is read by its own map */
+  /* and each font's glyph names behind its codes (its /Differences) */
+  try { (geo = geo || {}).encodings = require('../lib/pdf-encodings.js').fontEncodings(fs.readFileSync(file)); } catch (e) { /* none */ }
   try { (geo = geo || {}).pieces = MATHS.fontPieces(execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', file], { encoding: 'utf8', maxBuffer: 1 << 28 })); } catch (e) { /* none */ }
   return MATHS_MARK + MATHS.layout(t, geo); };
 const pdfText = file => {
