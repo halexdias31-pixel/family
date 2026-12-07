@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A LESSON'S END IS ITS LAST DAY (owner, 7 Dec): booked dates stored past a lesson's own end dropped, the end kept (backup first). */
+  { id: 'lesson-end-7dec', proof: () => proofLessonEnd_(), backups: ['backup_lesson_end_7dec'], retry: true,
+    what: 'every lesson whose booked dates run past its own end: those dates dropped, its end, start, price and other fields kept (backup first)',
+    change: () => lessonEndJob_() },
   /* SIX 1MA1 PAPERS READ SHORT (7 Dec): the 20 library rows of six papers made with only question 1's parts set inactive, never deleted (backup first). */
   { id: 'papers-short-7dec', proof: () => proofPapersShort_(), backups: ['backup_papers_short_7dec'], retry: true,
     what: 'the six 1MA1 papers the 7 Dec papers run read short (2405-1H, 2406-2H, 2406-3H, 2411-1H, 2411-2H, 2411-3H): their 20 library rows set inactive, matched on exactly those ids (backup first)',

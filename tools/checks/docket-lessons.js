@@ -12,29 +12,41 @@ const BIG = { id: "L9", start: "2027-01-04T10:00", end: "2099-12-31", subject: "
 LS.push(BIG);
 /* SEVERAL TODAY (7 Dec): two of one lesson on the Monday, then the next Monday. */
 LS.push({ id: "L10", start: "2026-12-07T09:00", minutes: 60, end: "2026-12-18", every: 7, dates: ["2026-12-07T09:00", "2026-12-07T15:00", "2026-12-14T09:00"], subject: "Maths" });
+/* A TIMED LESSON'S PILLS (owner, 7 Dec: a weekly Monday 18:30 two-hour lesson for two showed "Any time" and a range): one time pill, its
+   start, and one length pill; never "Any time", never a range, never a day part beside its time. Kept as `time.every` 21 parts (weekly). */
+LS.push({ id: "L11", start: "2026-11-30T18:30", minutes: 120, end: "2026-12-18", rrule: "FREQ=WEEKLY", learners: ["P-E1", "P-E2"], dates: ["2026-11-30T18:30", "2026-12-07T18:30", "2026-12-14T18:30"], subject: "Maths" });
+const PILLS = { at: '18:30', length: '2 h' };
 const PER_DATE_MAX = 50;
 const WANT = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": [], "L7": ["2026-12-07T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"]};
 WANT.L10 = ["2026-12-07T09:00"];
+WANT.L11 = ["2026-12-07T18:30"];
 /* THE MONDAY (owner's clock 08:00): each of today's occurrences its own row, then each lesson's next after today. */
-const MON = Date.UTC(2026, 11, 7, 8, 0), WANT_MON = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30", "2026-12-14T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": [], "L7": ["2026-12-07T13:15", "2026-12-09T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"], "L10": ["2026-12-07T09:00", "2026-12-07T15:00", "2026-12-14T09:00"]};
+const MON = Date.UTC(2026, 11, 7, 8, 0), WANT_MON = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30", "2026-12-14T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": [], "L7": ["2026-12-07T13:15", "2026-12-09T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"], "L10": ["2026-12-07T09:00", "2026-12-07T15:00", "2026-12-14T09:00"], "L11": ["2026-12-07T18:30", "2026-12-14T18:30"]};
 async function page(plant, at) {
   const SB = require('../lib/site-browser.js'), NOW = at || Date.UTC(2026, 11, 6, 12, 0);
   const answer = q => (q.action === 'lessons' ? { success: true, lessons: LS.map(l => Object.assign({ kind: 'lesson', minutes: 60, rrule: '', tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], from: l.start.slice(0, 10), as: 'self' }, l)) } : null);
   const count = t => t.replace(', keep = m => ex.indexOf(m) === -1', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && ex.indexOf(m) === -1');
-  const js0 = !plant ? undefined : plant.first ? t => t.replace('const today = from(lo, hi);', 'const today = from(lo, hi).slice(0, 1);') : plant.unbounded ? t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];') : plant.both ? t => t.replace('(listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : [])', '(listed.filter(m => m >= a && m < z).concat(x.start != null ? tickOccur_(x, a, z) : []))').replace('if (listed.length) next = ', 'if (false) next = ')
-    : t => t.replace('(endM == null || m <= endM)', 'true').replace('if (endM != null && endM < lo) return;', '');
+  const js0 = !plant ? undefined : plant.anytime ? t => t.replace('const tm = tickTimeOf_(x),', "const tm = String(x.time || String(x.start || '').slice(11, 16)),") : plant.range ? t => t.replace('when: [day, at].filter(Boolean)', "when: [day, at ? at + '\\u2013' + at : ''].filter(Boolean)") : plant.first ? t => t.replace('const today = from(lo, hi);', 'const today = from(lo, hi).slice(0, 1);') : plant.unbounded ? t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];') : plant.both ? t => t.replace('(listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : [])', '(listed.filter(m => m >= a && m < z).concat(x.start != null ? tickOccur_(x, a, z) : []))').replace('if (listed.length) next = ', 'if (false) next = ')
+    : t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (tickLesson_(i)) return null; const v'); /* the one end (tickEnd_) not read for lessons */
   const js = t => count(js0 ? js0(t) : t);
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, now: NOW, timeout: 60000 });
   await pg.waitForTimeout(1500);
   const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => e.getAttribute('data-k')).filter(k => /^habit:[a-z]+:L\d+@/.test(k)));
   const perDate = await pg.evaluate(() => window.__perDate || 0);
-  await pg.close(); SB.closeAll && SB.closeAll(); return { rows, perDate };
+  const cards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].filter(e => /:L11@/.test(e.getAttribute('data-k'))).map(e => [...e.querySelectorAll('.pill, [class*=pill]')].map(p => p.textContent.trim()).filter(Boolean).concat([e.textContent.replace(/\s+/g, ' ')])));
+  await pg.close(); SB.closeAll && SB.closeAll(); return { rows, perDate, cards };
 }
 function faults(plant) { return one(plant, null, WANT, 'Sunday').concat(one(plant, MON, WANT_MON, 'Monday')); }
 function one(plant, at, WANT, day) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant, at }), encoding: 'utf8', timeout: 170000 });
-  let rows, perDate; try { ({ rows, perDate } = JSON.parse(r.stdout)); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  let rows, perDate, cards; try { ({ rows, perDate, cards } = JSON.parse(r.stdout)); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   const out = perDate > PER_DATE_MAX ? ['per-date work on ' + perDate + ' lesson dates (at most ' + PER_DATE_MAX + '): expansion is not bounded to today and the next before per-date work'] : [], seen = {}, want = [].concat(...Object.keys(WANT).map(id => WANT[id].map(at => id + '@' + at)));
+  (cards || []).forEach(c => { const txt = c[c.length - 1], n = txt.split(PILLS.at).length - 1, any = require('../../data/settings/words.json').words['dk-any-time'];
+    if (txt.indexOf(any) !== -1) out.push('a timed lesson says "' + any + '": ' + txt.slice(0, 160));
+    if (n !== 1) out.push('a timed lesson shows its time ' + n + ' times, not once: ' + txt.slice(0, 160));
+    if (/\d\d:\d\d\s*\u2013/.test(txt)) out.push('a timed lesson shows a time range, not its start: ' + txt.slice(0, 160));
+    if (txt.indexOf(PILLS.length) === -1) out.push('a timed lesson has no length pill "' + PILLS.length + '": ' + txt.slice(0, 160)); });
+  if (!(cards || []).length) out.push('no card of the timed lesson L11 to read its pills from');
   const got = rows.map(k => { const m = /:(L\d+)@(.*)$/.exec(k); return m ? m[1] + '@' + m[2] : k; });
   got.forEach(k => { seen[k] = (seen[k] || 0) + 1; });
   Object.keys(seen).filter(k => seen[k] > 1).forEach(k => out.push(k + ' drawn ' + seen[k] + ' times'));
@@ -43,7 +55,7 @@ function one(plant, at, WANT, day) {
   return out.length ? out.map(x => day + ': ' + x).concat([day + ' rows: ' + JSON.stringify(rows).slice(0, 400)]) : out;
 }
 module.exports = { fail: 'a lesson\'s occurrence today or its next is missing from the Docket', pass: 'each lesson\'s occurrences today and its next after today, each its own row, the cancelled one not, none twice',
-  run: (t, tr, p) => faults(p), breaks: [{ what: 'a lesson\'s rule drawn beside its booked dates', both: true }, { what: 'a lesson past its end still drawn', end: true }, { what: 'lesson dates not bounded to the week before per-date work', unbounded: true }, { what: 'only the first of several lessons today drawn', first: true }] };
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'a lesson\'s rule drawn beside its booked dates', both: true }, { what: 'a lesson past its end still drawn', end: true }, { what: 'lesson dates not bounded to the week before per-date work', unbounded: true }, { what: 'only the first of several lessons today drawn', first: true }, { what: 'a timed lesson said Any time', anytime: true }, { what: 'a timed lesson shown as a range', range: true }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (o => page(o.plant, o.at))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('docket-lessons: ' + x)); console.log('docket-lessons: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

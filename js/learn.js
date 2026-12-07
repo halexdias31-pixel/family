@@ -402,8 +402,11 @@ const tickAnswer_ = (x, t) => pill_('answer', { html: pill_('line', { html: pill
 const tickReadText_ = x => tickReadBlocks_(x).map(b => b.h || b.p).join('\n');
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
-function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
-  return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n && TICK_CYCLE.length > 1 ? sayRaw_({ w: 'dk-from', vars: { at: TICK_CYCLE[n - 1] } }) : n ? '' /* one part to the day: "from 00:00" narrows nothing */ : sayRaw_({ w: 'dk-any-time' }),
+/* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
+   occurrence carries only its date). because: word:time */
+const tickTimeOf_ = x => { const v = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return /^\d\d:\d\d$/.test(v) ? v : ''; };
+function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(x), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
+  return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
@@ -411,11 +414,10 @@ function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = String(x.tim
     ...tickFacetMore_(x) }; }
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now.replace(' ', 'T')), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
   const day = m == null ? '' : Math.floor(m / TICK_DAY_MIN) === d0 ? '' : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-  const end = /^(\d\d):(\d\d)$/.exec(at) && len ? (e => String(Math.floor(e / 60) % 24).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'))(+at.slice(0, 2) * 60 + +at.slice(3) + len) : '';
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
   const read = tickReadBlocks_(x).length, title = read || !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
-  return { title: x.rotate ? tickTitle_(x, now, [x]) : title, when: [day, at ? at + (end ? '\u2013' + end : '') : ''].filter(Boolean).join(' \u00b7 '), length: tickDur_(len),
+  return { title: x.rotate ? tickTitle_(x, now, [x]) : title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json docket place `options`: home, out…)
@@ -456,7 +458,7 @@ function tickListPart_(items) {
     /* ITS DATES ARE ITS BOOKED DATES, TO ITS END (owner's lessons, 6 Dec): a lesson that lists its `dates` meets on those (a date moved from its
        start, a cancelled one gone), never also on its rule; one with none meets by its rule; none after its `end` (the last day of it and its
        agreement), and an ended lesson is not on the Docket at all. */
-    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endS = String(x.end || '').slice(0, ISO_DAY_LEN), endM = /^\d{4}-\d\d-\d\d$/.test(endS) ? tickMin_(endS) + TICK_DAY_MIN - 1 : null;
+    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endM = tickEnd_(x); /* the one end (shared-time.js tickEnd_) */
       if (endM != null && endM < lo) return;
       const ex = [].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))), keep = m => ex.indexOf(m) === -1 && (endM == null || m <= endM);
       const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null && m >= lo);

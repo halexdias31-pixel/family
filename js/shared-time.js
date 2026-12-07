@@ -21,7 +21,8 @@ const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). bec
    start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (things are in a place at a time) */
 /* A LESSON'S END stays on its own billing path (core-price.js priceDates_) for now: tasks only (Mark 2, item 5: lessons not moved). */
 const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners) || !!i.tutorId);
-const tickEnd_ = i => { if (tickLesson_(i)) return null; const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : /^\d{4}-\d\d-\d\d$/.test(v) ? m + TICK_DAY_MIN - 1 : m; };
+/* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
+const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : /^\d{4}-\d\d-\d\d$/.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')); return e != null && t != null && t > e; };
 /* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the owner's is the id 'owner', his three equal parts from
    00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.ownerDay, derived by tools/owner-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
@@ -132,6 +133,9 @@ function tickOccur_(it, from, to, o) {
   const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
   const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
   const N = Math.floor(+it.every);
+  /* A LESSON'S BOOKED DATES ARE ITS DATES (owner's lessons, 6 Dec): one that lists `dates` meets on those (moved, cancelled kept as listed),
+     never also on its rule, and none after its end; one place says it for the Docket and its order (learn.js reads the same). because: word:time+should.once */
+  if (tickLesson_(it) && Array.isArray(it.dates) && it.dates.length) { it.dates.map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
   if (r.FREQ === 'MONTHLY') { /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec: bills on the 25th, rent on the last day; RFC 5545 BYMONTHDAY, -1 the
      last day): from the start's month, every INTERVAL months, at the start's time of day; a day the month lacks (the 31st in April) is no
      occurrence, as RFC 5545 says; -1 is always the month's own last day (28 or 29 February). because: word:time+world:standards */
