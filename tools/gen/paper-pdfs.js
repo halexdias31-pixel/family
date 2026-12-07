@@ -12,7 +12,7 @@ const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extrac
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
-const MATHS_MARK = '\u2063maths-1111111111111111111119119\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-1111111111111111111111119119\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
 const isMaths = file => mathsPapers.has(pidOf(file));
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;
@@ -280,11 +280,15 @@ function mintFrom(all, chain, school) {
   }
   const common = all.filter(r => r.kind === 'document' && r.document_type).map(r => r.document_type).sort((a, b, n = x => all.filter(r => r.document_type === x).length) => n(b) - n(a))[0];
   function mint(pid, got, coverText, noMs) {
+    const facts = got.facts || {};
     const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid); if (m) m[1] = m[1] || '';
     if (!m) return { why: 'id not of the scheme' };
     /* a part printed over its own parts ("(a)" above "(a)(i)", "(a)(ii)"), with no marks and no answer of its own, is their stem */
     got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
     if (!got.length) return { why: 'no parts' };
+    /* A PAPER THAT PRINTS ITS TOTAL (data/settings/extract.json `total`) is made only when the parts read add up to it: a paper read short
+       (its numbering lost after question 1) is never made (7 Dec: six 1MA1 papers went in with two or three parts) */
+    if (facts.total && got.reduce((t, g) => t + (+g.marks || 0), 0) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     if (got.some(g => !g.marks || (!noMs && !g.answer) || !g.words)) return { why: 'some part lacks marks or answer' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };

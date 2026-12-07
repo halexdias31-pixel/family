@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* SIX 1MA1 PAPERS READ SHORT (7 Dec): the 20 library rows of six papers made with only question 1's parts set inactive, never deleted (backup first). */
+  { id: 'papers-short-7dec', proof: () => proofPapersShort_(), backups: ['backup_papers_short_7dec'], retry: true,
+    what: 'the six 1MA1 papers the 7 Dec papers run read short (2405-1H, 2406-2H, 2406-3H, 2411-1H, 2411-2H, 2411-3H): their 20 library rows set inactive, matched on exactly those ids (backup first)',
+    change: () => papersShortJob_() },
   /* THE OWNER'S ONE DIVINE LITURGY (owner, 6 Dec): "Divine Liturgy" was on his Docket twice; the weekly one kept, the duplicate deleted; only his todo cell (backup first). */
   { id: 'owner-liturgy-6dec', proof: () => proofOwnerLiturgy_(), backups: ['backup_owner_liturgy_6dec'], retry: true,
     what: 'the owner\'s todo: of the two "Divine Liturgy" items, the one that repeats once a week kept (his own when weekly, else wk4-liturgy) and the other deleted; titles matched on their first line (backup first)',
