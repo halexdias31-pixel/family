@@ -272,7 +272,10 @@ function judge(heldRows, got, noMs) {
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 function mintFrom(all, chain, school) {
-  const papers = new Set(all.map(r => r.paper_id)), ids = new Set(all.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
+  /* A RETIRED PAPER (every row inactive: read short, job papers-short-7dec) is made again when it now reads whole: its ids are reused (the
+     import replaces each by id, active again, full words), and an old part the new read lacks stays inactive. A paper with any active row is held. */
+  const live = all.filter(r => r.active !== 'False');
+  const papers = new Set(live.map(r => r.paper_id)), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
   /* a board's ids carry it (P-AQA-8300-...); a board whose held ids carry none (Pearson's P-1MA1-...) is the empty board */
   all.forEach(r => { const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-\d{4}-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return; m[1] = m[1] || '';
     if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); if (r.subject) subjects.add(r.subject); });
