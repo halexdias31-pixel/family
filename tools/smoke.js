@@ -134,13 +134,13 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (heads.length > 1 || heads.some(h => h !== 'Later')) bad.push('Docket: not one boundary (Later), got ' + JSON.stringify(heads));
   /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): a "Join meeting" pill in its card's one row, a link that opens in a new tab. */
   const join = await kid.evaluate(() => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
-    const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = tickListPart_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.google.com/abc-defg-hij' }]);
+    const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = ((rows => rows.map(x => card_(x, [], false, rows, rows)).join('')) /* the list's rows (listRows_) by the one card */)(listRows_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.google.com/abc-defg-hij' }]));
     const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="https://meet.google.com/abc-defg-hij"][target="_blank"]');
     return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card > div > .item')) }; }); /* a pill in the card's one row (owner, 6 Dec: every detail a pill) */
   if (!join.a || !join.card || join.line !== 'Join meeting') bad.push('Docket: a made-up online lesson shows no "Join meeting" pill in its card row opening a new tab: ' + JSON.stringify(join));
   /* A LINK THAT IS NO MEETING (owner, 5 Dec: a Google Doc said "Join meeting"): its one link line is "Open <host>", in a new tab. */
   const doc = await kid.evaluate(() => { const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', u = 'https://docs.google.com/document/d/x1/edit';
-    const t = document.createElement('template'); t.innerHTML = tickListPart_([{ id: 'T-doc', kind: k, title: 'Portfolio Part 2: Essay', link: u }]);
+    const t = document.createElement('template'); t.innerHTML = ((rows => rows.map(x => card_(x, [], false, rows, rows)).join('')) /* the list's rows (listRows_) by the one card */)(listRows_([{ id: 'T-doc', kind: k, title: 'Portfolio Part 2: Essay', link: u }]));
     const a = t.content.querySelector('a[href="' + u + '"][target="_blank"]'); return a ? a.textContent.trim() : t.innerHTML.slice(0, 300); });
   if (doc !== 'Open docs.google.com') bad.push('Docket: a Google Doc link is not labelled "Open docs.google.com": ' + JSON.stringify(doc));
   /* THE SAME ITEM PILL ON A QUESTION: Learn, then Answer, Maths, a paper whose questions are here, else the first choice each time, until a question asks. CI has no library words

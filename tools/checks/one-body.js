@@ -14,7 +14,7 @@ function faults(read, plant) {
   if (!/^\nconst itemCard_ /.test(view.slice(fn, fn + 18))) out.push("the one `card` pill is not inside itemCard_");
   /* NO SEPARATE BOX (owner, 6 Dec): where you left off is a pill on its own card in the list, never a card of its own beside the list. */
   const sh = plant === 'box' ? read('js/shell.js').replace('(lo => shown.map(', '[itemCard_({ title: "x" })].concat((lo => shown.map(').replace('(leftOff_(shown))', '(leftOff_(shown)))') : read('js/shell.js');
-  if (sh.indexOf('STUFF.make ? [] : (lo => shown.map(x => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));') === -1) out.push('the list is not only its cards: a box stands beside it (js/shell.js paint), or where you left off is not on its own card');
+  if (sh.indexOf('STUFF.make ? [] : (lo => shown.map((x, i) => headBefore_(shown, i) + card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));') === -1) out.push('the list is not only its cards: a box stands beside it (js/shell.js paint), or where you left off is not on its own card');
   /* ONE BODY: textBlocks_ over the prayers. */
   const src = (view.match(/^const TEXT_END_ = .*$/m) || [''])[0] + '\n' + (view.match(/^const textBlocks_ = [\s\S]*?\n  return out; };$/m) || [''])[0];
   const box = {}; try { vm.runInNewContext(src + (plant === 'blind' ? '\ntextBlocks_ = l => l.map(p => ({ p }));' : '') + '\nthis.f = textBlocks_;', box); } catch (e) { return out.concat('view.js textBlocks_ does not load: ' + e.message); }

@@ -562,6 +562,7 @@
   "docket": {
    "is": "thing",
    "facets": [
+    {"field": "dkDay", "read": {"by": "fn", "col": "tickFacet_.day"}, "heading": {"quiet": ["today"]}, "active": true, "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE ONE BOUNDARY (owner, 7 Dec, #1687): today (or overdue), then later. It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."},
     {
      "field": "toolName",
      "because": "site.form",

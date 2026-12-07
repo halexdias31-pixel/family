@@ -16,9 +16,9 @@ const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
 const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths'];
 const PLANTS = {
   score: t => t.replace("return { of: sayRaw_({ w: 'of-n', vars: { n } }),", "return { of: '',"),
-  now: t => t.replace("return heads[0].rows.join('') + ", "return pill_('day', { html: [pill_('day-name', { text: 'Now' })] }) + heads[0].rows.join('') + "),
+  now: t => t.replace("return { day: sayRaw_({ w: dm != null", "return { day: dm != null && dm <= tickMin_(now.replace(' ', 'T')) ? 'Now' : sayRaw_({ w: dm != null"), /* a second boundary: what has begun said Now, a heading of its own */
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
-  twice: t => t.replace("return heads[0].rows.join('') + ", "return heads[0].rows.concat(heads[0].rows.slice(0, 1)).join('') + "),
+  twice: t => t.replace("return rest.concat(got.map((o, n) => [o, n])", "if (got.length) got.push(got[0]);\nreturn rest.concat(got.map((o, n) => [o, n])"), /* the adapter (listRows_) gives one row twice */
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
