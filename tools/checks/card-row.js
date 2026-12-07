@@ -4,8 +4,8 @@
    Planted: a Docket button back on the card. because: should.once+site.form */
 'use strict';
 const { spawnSync } = require('child_process');
-const WANT = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete'];
-const PLANTS = { anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tappable: t => t.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })"), nosubmit: t => t.replace("(t.tap !== 'submit' || itemAct_(x) !== 'read')", "(t.tap !== 'submit')"), tick: t => t.replace("return row + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
+const WANT = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'sign-out', 'change-pin'];
+const PLANTS = { anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tappable: t => t.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })"), nosubmit: t => t.replace("(t.tap !== 'submit' || itemAct_(x) !== 'read')", "(t.tap !== 'submit')"), tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 60000 });
@@ -30,8 +30,8 @@ function faults(read, plant) {
   const got = require('../lib/site-browser.js').pages(__filename, ins)[at], r = got && got.error ? { stdout: '', stderr: got.error } : { stdout: JSON.stringify(got) };
   let cards; try { cards = JSON.parse(r.stdout); } catch (e) { return out.concat('the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)); }
   if (!cards.length) out.push('no card on the Docket');
-  const taps = WANT.map(w => 'card-tool:' + { delete: 'delete', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
-  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:submit' || C.ask)), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
+  const taps = WANT.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', delete: 'delete', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
+  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:submit' || C.ask) && w !== 'card-tool:signout' && w !== 'card-tool:pin' /* Sign out, Change PIN: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
     if (JSON.stringify(tools) !== JSON.stringify(want)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools));
     if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
   return [...new Set(out)].slice(0, 6);

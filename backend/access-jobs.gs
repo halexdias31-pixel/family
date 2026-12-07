@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* NO ORDER, NO KEYS, NO COUNT (refactor 3f, 7 Dec): every person's Docket rows written again in order; each person's row backed up whole first. */
+  { id: 'docket-order-7dec', proof: () => proofDocketOrder_(), backups: ['backup_docket_order_7dec'], retry: true,
+    what: 'every person\'s Docket rows written again in their order, with no `order`, `keys` or `~n` count, each Docket reading the same (each person\'s row backed up first)',
+    change: () => docketOrderJob_() },
   /* EVERY DOCKET ITEM ITS OWN ID (refactor 3g, 7 Dec): items with no id given one, their ticks moved to the new key (backup first). */
   { id: 'docket-ids-7dec', proof: () => proofDocketIds_(), backups: ['backup_docket_ids_7dec'], retry: true,
     what: 'every person\'s Docket item with no id given its own (the slug of its first line, unique in their Docket), each of its ticks moved to the new key so no place is lost (backup first)',
@@ -8,6 +12,10 @@ const MIGRATIONS = [
   { id: 'saving-gone-7dec', proof: () => proofSavingGone_(), backups: ['backup_saving_gone_7dec'], retry: true,
     what: 'every favourite, favourite link, spotlight, archive, work file, media, film, song and reel row cut from the items and things tabs, each kept whole in the backup first',
     change: () => savingGoneJob_() },
+  /* `time` NAMED `at` (refactor 3d, 7 Dec): a task's time of day; only the owner's todo cell (backup first). */
+  { id: 'at-7dec', proof: () => proofAt_(), backups: ['backup_at_7dec'], retry: true,
+    what: 'the owner\'s Docket items: `time` (a fixed time of day, HH:MM) named `at`, the same value (backup first)',
+    change: () => atJob_() },
   /* ONE-LETTER SETTINGS NAMED (7 Dec): config M, s, h, P renamed open_rate_per_hour, extra_subject_share, hours_per_session, business_seat_share, values kept (backup first). */
   { id: 'config-names-7dec', proof: () => proofConfigNames_(), backups: ['backup_config_names_7dec'], retry: true,
     what: 'the config rows M, s, h and P renamed open_rate_per_hour, extra_subject_share, hours_per_session and business_seat_share, each value kept (backup first)',

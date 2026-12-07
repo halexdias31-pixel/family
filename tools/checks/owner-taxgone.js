@@ -39,7 +39,7 @@ function faults(plant, had) {
     const rows = bk.tabs.things.v.slice(1).map(r => { let f = {}; try { f = JSON.parse(r[6] || '{}'); } catch (e) { f = {}; } return { id: String(r[0]), kind: r[1], f }; })
       .filter(r => (r.kind === 'docket' && r.id === 'POWN') || (r.kind === 'task' && r.id.indexOf('docket-POWN-') === 0));
     const head = rows.find(r => r.kind === 'docket'), tasks = rows.filter(r => r.kind === 'task').length;
-    const n = head && head.f.cell && head.f.cell.lists && head.f.cell.lists[0].items && head.f.cell.lists[0].items['~n'];
+    const hi = head && head.f.cell && head.f.cell.lists && head.f.cell.lists[0].items, n = Array.isArray(hi) && !hi.length ? tasks : hi && hi['~n']; /* refactor 3f: a one-list header holds no count, its rows are its items */
     const N = keep.length; if (n !== N || tasks !== N) out.push('the docket header ~n (' + n + ') and task rows (' + tasks + ') are not ' + N);
   }
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');

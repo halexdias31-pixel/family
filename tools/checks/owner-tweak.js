@@ -38,7 +38,7 @@ function faults(plant) {
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const want = CELL(ITEMS()); want.lists[0].items.splice(3, 1); want.lists[0].items[2].title = 'Shopping';
   const g = cellOf('POWN');
-  if (JSON.stringify(g) !== JSON.stringify(want)) out.push('the Docket after the job: ' + JSON.stringify(g));
+  if (require('../lib/canon.js').canon(g) !== require('../lib/canon.js').canon(want)) out.push('the Docket after the job: ' + JSON.stringify(g));
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s Docket changed');
   if (!bk.tabs.backup_owner_tweak_5dec || bk.tabs.backup_owner_tweak_5dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');

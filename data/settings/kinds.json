@@ -34,7 +34,7 @@
   }
  },
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
- "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). tools/checks/card-row.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}]},
+ "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/card-row.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "kinds": {
   "answer": {
    "is": "record",
@@ -596,6 +596,17 @@
      "active": true
     },
     {
+     "field": "dkArea",
+     "because": "site.form",
+     "label": "dk-area",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.area"
+     },
+     "note": "CATEGORY PREFIXES AS A FACET (refactor 3e, 7 Dec): a title starting \"Car:\", \"Tool:\", \"Money:\", \"Home:\", \"Site:\" (any one capitalised word and a colon) is in that area, read from the title at read time, never stored (js/shared-time.js taskArea_)",
+     "active": true
+    },
+    {
      "field": "dkTitle",
      "because": "site.form",
      "label": "title",
@@ -809,11 +820,11 @@
       "type": "date"
      },
      {
-      "f": "time",
+      "f": "at",
       "typed": "time",
       "as": "time",
       "type": "time",
-      "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js TICK_TYPED; `title` is its words, the only free text). time: its fixed time, HH:MM"
+      "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js TICK_TYPED; `title` is its words, the only free text). at: its fixed time of day, HH:MM (refactor 3d, 7 Dec: once `time`, still read, js/shared-time.js atOf_; an event's moment is `start`, a one-off's due day `date`)"
      },
      {
       "f": "every",
@@ -1238,6 +1249,7 @@
      "standing",
      "runs",
      "lasts",
+     "time",
      "kind"
     ]
    },
@@ -3644,43 +3656,19 @@
    "find": {
     "label": "tutoring"
    },
+   "facets": [
+    {"field": "role", "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (`money`)."},
+    {"field": "rate", "per": "hour", "money": true},
+    {"field": "teaches", "cut": "\\s*\\(.*\\)$"},
+    {"field": "minStudents", "count": "student"},
+    {"field": "minHours", "count": "hour"},
+    {"field": "qualsParts"}
+   ],
    "card": {
-    "face": {
-     "because": "word:notice",
-     "say": "THE TUTOR'S FACE (owner's reference design, 7 Dec; js/shell.js faceCard_): photo, first name, then pills (role, price per hour, subjects taught, counts, qualifications), then the bio in full.",
-     "photo": [
-      "photos",
-      "image",
-      "mediaUrl"
-     ],
-     "name": "title",
-     "first": true,
-     "pills": [
-      {
-       "f": "role"
-      },
-      {
-       "f": "rate",
-       "per": "hour"
-      },
-      {
-       "f": "teaches",
-       "cut": "\\s*\\(.*\\)$"
-      },
-      {
-       "f": "minStudents",
-       "count": "student"
-      },
-      {
-       "f": "minHours",
-       "count": "hour"
-      },
-      {
-       "f": "qualsParts"
-      }
-     ],
-     "bio": "description"
-    },
+    "photoSay": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
+    "photo": ["photos", "image", "mediaUrl"],
+    "first": true,
+    "body": ["description"],
     "look": "is-widget is-prof",
     "quals": {
      "_about": "THE CARD SHOWS ONLY THE BEST AT A LEVEL (owner, 18 Nov): at most this many per level row, by grade (each scale from its source, data/settings/grade-scales.json, higher first; ties keep stored order); a level not named shows all. Everything stays stored.",
@@ -3807,6 +3795,9 @@
     "icon": "home"
    },
    "facets": [
+    {"field": "focus"},
+    {"field": "bestRate", "per": "hour", "money": true},
+    {"field": "minCapacity", "count": "student"},
     {
      "field": "venueArea",
      "label": "area",
@@ -3863,33 +3854,10 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
-    "face": {
-     "because": "word:notice",
-     "say": "THE PLACE'S FACE (owner's reference design, 7 Dec; js/shell.js faceCard_): photo, name, then pills (what it is, price per hour, counts), then its description in full.",
-     "photo": [
-      "photos",
-      "image"
-     ],
-     "name": "title",
-     "pills": [
-      {
-       "f": "focus"
-      },
-      {
-       "f": "bestRate",
-       "per": "hour"
-      },
-      {
-       "f": "minCapacity",
-       "count": "student"
-      },
-      {
-       "f": "minHours",
-       "count": "hour"
-      }
-     ],
-     "bio": "description"
-    },
+    "photoSay": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
+    "photo": ["photos", "image"],
+    "name": "title",
+    "body": ["description"],
     "look": "venue-door",
     "tags": [
      "focus",
