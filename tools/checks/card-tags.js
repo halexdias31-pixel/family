@@ -12,7 +12,7 @@ const ROWS = [];
   kind: 'question', kindLabel: 'Learn', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, source: b, year: String(y), paperId: p, topic: 'Algebra', qNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, dkKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
-  let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m),
+  let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const facetSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m),
     grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
     grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.field)', 'true');

@@ -33,6 +33,9 @@ const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ?
 /* ONE TIME OF DAY (refactor 3d, 7 Dec): `at` (HH:MM), once `time` (still read; the owner's moved by at-7dec). An event's moment is `start`,
    a one-off's due day `date`. */
 const atOf_ = it => String((it && (it.at != null && it.at !== '' ? it.at : it.time)) || '');
+/* AN AREA FROM A TITLE'S PREFIX (refactor 3e, 7 Dec): "Car: book the service" is in the area Car. One capitalised word and a colon before the
+   words; read at read time (the Docket's facet dkArea), never stored, the title as written. '' when none. */
+const taskArea_ = it => { const m = /^\s*([A-Z][A-Za-z]{1,15}):\s+\S/.exec(String((it && it.title) || '')); return m ? m[1] : ''; };
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
 /* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
