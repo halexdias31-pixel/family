@@ -9,6 +9,10 @@ const ROOT = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(R
 const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f)));
 const DIR = path.join(__dirname, 'checks');
 const RULES = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).sort();
+/* THE CPU A PROCESS SPENT, ITS OWN AND ITS WAITED-FOR CHILDREN'S (the page processes a rule opens), in seconds, from Linux's /proc (utime,
+   stime, cutime, cstime); null elsewhere. Read on the runner, so the three minutes are measured where they are spent. */
+function cpuSpent_() { try { const f = fs.readFileSync('/proc/self/stat', 'utf8').split(') ')[1].split(' ');
+  return [11, 12, 13, 14].reduce((n, i) => n + +f[i], 0) / 100; } catch (e) { return null; } }
 /* ONE RULE, in its own process (`--rule <file>`): its faults and its planted breaks, said on stdout as JSON. */
 function one(f) {
   const t = Date.now(), bad = []; let rule;
@@ -25,12 +29,14 @@ function one(f) {
       else if (page) bad.push('a planted break did not apply in its page: ' + b.what + ' (' + String(page).slice(String(page).indexOf(P.MARK), String(page).indexOf(P.MARK) + 200) + ')');
       else if (!got.length) bad.push('a planted break was not caught: ' + b.what); });
   } catch (e) { bad.push(e && e.message || String(e)); }
-  return { name: f.slice(0, -3), s: ((Date.now() - t) / 1000).toFixed(1) + 's', bad, fail: rule && rule.fail, pass: rule && rule.pass };
+  return { name: f.slice(0, -3), s: ((Date.now() - t) / 1000).toFixed(1) + 's', wall: (Date.now() - t) / 1000, cpu: cpuSpent_(), bad, fail: rule && rule.fail, pass: rule && rule.pass };
 }
-if (process.argv[2] === '--rule') { process.stdout.write('\n@@' + JSON.stringify(one(process.argv[3]))); process.exit(0); }
+/* ONE WALK, timed here (`--walk <script> [args]`): run whole, its output passed on, then its CPU said on a last line. */
+if (process.argv[2] === '--walk') { const r = spawnSync(process.execPath, process.argv.slice(3), { stdio: 'inherit' }); fs.writeSync(1, '\n@@cpu ' + cpuSpent_() + '\n'); process.exit(r.status == null ? 1 : r.status); }
+else if (process.argv[2] === '--rule') { process.stdout.write('\n@@' + JSON.stringify(one(process.argv[3]))); process.exit(0); }
 /* ALL AT ONCE (CLAUDE.md: the one check under 3 minutes): every rule its own process, a few at a time, beside the smoke test and the path
    walk with its planted breaks; nothing is skipped or weakened, each still runs whole. Said in the rules' order once all are in. */
-const { spawn } = require('child_process'), WIDE = Math.max(2, Math.min(8, require('os').cpus().length));
+const T0_ = Date.now(), { spawn } = require('child_process'), WIDE = +process.env.CI_WIDE || Math.max(2, Math.min(8, require('os').cpus().length)); /* CI_WIDE: fewer workers on a shared machine */
 const child = (args, quiet) => new Promise(done => { let out = '', err = ''; const c = spawn(process.execPath, args, { stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit' });
   if (quiet) { c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; }); } c.on('close', code => done({ code, out, err })); });
 /* ONE QUEUE, LONGEST FIRST (the runner has four cores; four walks beside four rule workers were eight processes on them, and a long rule
@@ -41,7 +47,9 @@ const heavy = f => /site-browser|spawnSync\(process\.execPath|spawn\(process\.ex
 let ORDER = null; const order = () => ORDER || (ORDER = RULES.map((f, i) => i).sort((a, b) => heavy(RULES[b]) - heavy(RULES[a]) || a - b));
 const walkDone = []; let results = null; let next = 0, nextWalk = 0;
 const worker = async () => { for (;;) {
-  if (nextWalk < WALKS.length) { walkDone.push(await child(WALKS[nextWalk++])); continue; }
+  if (nextWalk < WALKS.length) { const a = WALKS[nextWalk++], t = Date.now(), r = await child([__filename, '--walk'].concat(a), true), m = /\n@@cpu (\S+)\n?$/.exec(r.out);
+    process.stdout.write(r.out.replace(/\n@@cpu \S+\n?$/, '\n')); process.stderr.write(r.err);
+    r.name = a.map(x => path.basename(x)).join(' ').replace(/\.js/, ''); r.wall = (Date.now() - t) / 1000; r.cpu = m && m[1] !== 'null' ? +m[1] : null; walkDone.push(r); continue; }
   if (!results) results = new Array(RULES.length);
   if (next >= order().length) return;
   const i = order()[next++], r = await child([__filename, '--rule', RULES[i]], true);
@@ -52,6 +60,11 @@ Promise.all(Array.from({ length: WIDE }, worker)).then(async () => {
   results.forEach(o => { if (o.log) console.log(o.log);
     if (o.bad.length) { failed++; console.error('ci: ' + o.name + ' FAILED (' + o.s + ')' + (o.fail ? ': ' + o.fail : '')); o.bad.forEach(b => console.error('  ' + b)); }
     else console.log('ci: ' + o.name + ' (' + o.s + ')' + (o.pass ? ': ' + o.pass : '')); });
+  /* THE TABLE (owner, 7 Dec: the runner's own times): each rule and walk by wall time, longest first, with the CPU it and its pages spent */
+  const T = results.map(o => ({ name: o.name, wall: o.wall || 0, cpu: o.cpu })).concat(walkDone.map(w => ({ name: w.name, wall: w.wall, cpu: w.cpu })))
+    .sort((a, b) => b.wall - a.wall), sum = T.reduce((n, r) => n + (r.cpu || 0), 0);
+  console.log('ci: time   wall s    cpu s  rule'); T.slice(0, 25).forEach(r => console.log('ci: time ' + r.wall.toFixed(1).padStart(7) + ' ' + (r.cpu == null ? '-' : r.cpu.toFixed(1)).padStart(8) + '  ' + r.name));
+  console.log('ci: time  total rule cpu ' + sum.toFixed(1) + ' s over ' + WIDE + ' workers; the whole run ' + ((Date.now() - T0_) / 1000).toFixed(1) + ' s');
   if (failed) console.error('ci: ' + failed + ' of ' + RULES.length + ' rules failed'); else console.log('ci: ' + RULES.length + ' rules held');
   const w = walkDone;
   process.exit(failed ? 1 : (w.find(x => x.code) || { code: 0 }).code);
