@@ -68,11 +68,15 @@ async function walk(path, signed) {
   w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   for (let i = 0; i < 40 && !(w.document.getElementById('s-stuff') || {}).innerHTML; i++) await wait(500);
   await wait(3000);
-  const at = (signed || (path || []).length) ? ' (' + [signed ? 'signed in' : 'home'].concat(path).join(' › ') + ')' : '', missed = [];
+  const at = (signed || (path || []).length) ? ' (' + [signed ? 'signed in' : 'home'].concat(path.map(t => t.replace(/^~/, '… '))).join(' › ') + ')' : '', missed = [];
   if (signed) { const no = await signIn(w); if (no) { CLOSED++; w.close(); return [no]; } }
-  for (const t of path || []) {
+  for (let t of path || []) {
     let b = null;
-    for (let i = 0; i < 40 && !b; i++) { b = [...w.document.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t); if (!b) await wait(500); }
+    /* `~Maths`: WHATEVER THE FINDER ASKS FIRST (owner, 7 Dec: its order by rule, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
+    const later = t[0] === '~'; if (later) t = t.slice(1);
+    const find = () => [...w.document.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
+    for (let k = 0; later && k < 14 && !find(); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
+    for (let i = 0; i < 40 && !b; i++) { b = find(); if (!b) await wait(500); }
     if (!b) { missed.push('no "' + t + '" to tap' + at); break; }
     b.click(); await wait(2500);
     if (!under(w)) missed.push('an empty body after tapping "' + t + '"' + at);
@@ -120,10 +124,10 @@ async function coldOpen() {
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
      so, when the secrets are absent). */
-  if (!bad.length) for (const p of [[], ['Guest', 'Learn', 'Maths'], ['Guest', 'Tutoring', 'Tutors']]) bad.push(...await walk(p));
+  if (!bad.length) for (const p of [[], ['Guest', 'Learn', '~Maths'], ['Guest', 'Tutoring', 'Tutors']]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
   if (!bad.length && both) bad.push(...await coldOpen());
-  if (!bad.length && both) for (const p of [['Docket'], ['Learn'], ['Learn', 'Maths']]) bad.push(...await walk(p, true));
+  if (!bad.length && both) for (const p of [['Docket'], ['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
   if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Guest › Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));
