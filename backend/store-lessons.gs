@@ -84,7 +84,7 @@ function venuePlacePure_(v, meetOf) {
   return o;
 }
 /* THE SAME, whatever the order of keys. */
-const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops)
+const sameDeepPure_ = (a, b) => JSON.stringify(taskCanon_(a)) === JSON.stringify(taskCanon_(b)); /* the one key-order-blind compare (post-account.gs taskCanon_). because: should.once */
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
 const LESSON_KINDS = ['lesson', 'agreement', 'place']; /* agreement: the old rows, read until lesson-money-7dec has moved them */
