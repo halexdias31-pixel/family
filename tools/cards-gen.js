@@ -24,8 +24,7 @@ function inkParts() {
 const cardTags = () => { const j = require('./lib/kinds-src.js').kindsJson().tagSet; return { kinds: j.kinds }; };
 function tagParts() {
   const rows = SD.facets();
-  const fields = rows.filter(r => r && r.field && r.active !== false && isFinite(Number(r.sort_order)) && String(r.sort_order) !== '')
-    .map((r, i) => ({ f: r.field, at: Number(r.sort_order), i })).sort((x, y) => x.at - y.at || x.i - y.i).map(o => o.f);
+  const fields = rows.filter(r => r && r.field && r.active !== false).map(r => r.field); /* a set (post-family.gs reads it with indexOf), written order */
   const css = require('./lib/css-src.js').cssSrc(), ink = {};
   let m;
   const re = /--hue-(\d+):\s*(#[0-9a-fA-F]{3,8})/g;

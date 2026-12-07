@@ -79,10 +79,10 @@ function audienced(o) {
   return o;
 }
 const kinds = () => json('data/settings/kinds.json').kinds;
-/* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in Find's order (sort_order; a tie by where it is written); facets(true) with labels as written, phrasebook keys. */
+/* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js facetOrder_ orders them by rule); facets(true) with labels as written, phrasebook keys. */
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
   const all = [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []));
-  return all.map((f, i) => [f, i]).sort((a, b) => a[0].sort_order - b[0].sort_order || a[1] - b[1]).map(x => x[0]); };
+  return all; }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
 /* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */
 const OWN_PARTS = ['facets', 'cardFields', 'tier', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */
 /* EVERY POSTED ACTION AND ITEM DOOR (one schema, 30 Nov): kinds.json `posts`, with each kind's own `verbs` as its kind:verb items. */

@@ -132,7 +132,7 @@ function answerEnds_(items, facet, endAt) {
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
 const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|verified|needCalc|needs|myTried|myResult)$/;
-const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks|scoreOf|scoreGot)$/; /* a paper's name and a question's place: only once nothing else splits. because: should.now */
+const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks|scoreOf|scoreGot)$/; /* a paper's name, a question's place and its score: only once nothing else splits, in this order (the paper holds its questions). because: should.now */
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
@@ -176,7 +176,7 @@ function nextFacets(items) {
       for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }
     return any && new Set(inside.values()).size < inside.size; };
   const held = f => ok.some(([g]) => g !== f && nests(g, f) && !nests(f, g));
-  const last = f => (ROW_LAST_.test(f.field) ? 1 : 0);
+  const lastAt = String(ROW_LAST_.source).replace(/^\^\(|\)\$$/g, '').split('|'), last = f => (ROW_LAST_.test(f.field) ? 1 + lastAt.indexOf(f.field) : 0);
   const best = ok.sort((a, b) => last(a[0]) - last(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
