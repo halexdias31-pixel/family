@@ -384,7 +384,7 @@ const ITEM_HOOKS_ = {
     return t && Array.isArray(t.days) && t.days.length === 7 && t.days.every(Array.isArray) ? '' : 'That is not a timetable — nothing was saved.'; } },
   /* THE DOCKET: a save based on a stale cell is refused, the cell sent back (taskBase_); the cell is folded and tidied (taskTidy_). */
   todo: {
-    pre: (it, body, r) => S(body.base) !== taskBase_(S(r.todo)) ? { error: text_('msg-your-docket-changed-elsewhere-reloaded'), stale: true, todo: S(r.todo), base: taskBase_(S(r.todo)) } : '',
+    pre: (it, body, r) => S(body.base) !== taskBase_(S(r.todo)) ? { error: text_('msg-your-docket-changed-elsewhere-reloaded'), stale: true, todo: S(r.todo), base: taskBase_(S(r.todo)) } : taskCellFaults_(S(it.todo), S(r.todo)),
     tidy: it => ({ todo: taskTidy_(S(it.todo)) }),
     post: (it) => ({ success: true, base: taskBase_(it.todo) }) },
   /* WHICH EMAILS: the column is the email kind's own (NOTIFY_KINDS), never an always-sent one, only one that reaches them; `yes`/`no`. */
