@@ -6012,7 +6012,7 @@
     "label": "Draw on the figure",
     "surface": "{pen}: the figure with its frame (grid x,y, number line, or angle round a centre for a clock, dial or pie), every tap snapped to the frame",
     "tiles": "{penTiles}",
-    "marked": "draw_answer in the one form: points, lines, curves and regions in the frame (find-pen.js drawOne_), one marker (DRAW_MARK), part marks a piece; AI only for a shape-only sketch (`ai`)",
+    "marked": "draw_answer in the one form: points, lines, curves and regions in the frame (find-pen.js drawOne_), one marker, part marks a piece; no AI anywhere (owner, 7 Dec): a shape-only sketch can not be marked yet",
     "tolerance": "half a step of the frame (a grid square, unless the frame says its step)",
     "wrong": "Not yet, part marks",
     "right": "Correct · by the drawing",

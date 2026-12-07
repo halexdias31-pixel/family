@@ -351,7 +351,6 @@ const POSTS_FOLDER = '1piJQHYQ2h3I_f3ullEmDcNn_RGti4VVw';
 const WORKING_LINK = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})\/view$/;
 /* THE WHOLE VOCABULARY OF `submissions.verdict`: § */
 /* AN OLD ROW'S FEEDBACK, cut to this when read (nothing writes it now: only code marks, owner 4 Dec). */
-const SUBMISSION_FEEDBACK_MAX = SHARED_SETTINGS.limits.feedbackMax;
 /* A SUBMISSION'S KEY IS THE QUESTION'S (`q:<id>`), never the phone's box key: `ans:u:<person>:` stripped, as `subKeyOf_` (submit.js) does — the old photo path sent the box key, and those rows never came back to the box. */
 const submissionKey_ = k => String(k == null ? '' : k).trim().replace(/^ans:(?:u:[^:]+:)?/, '');
 /* `back`: the person takes back what they said they did (a Docket item's I did it, owner 3 Dec). `forgot`: the person forgot the question
