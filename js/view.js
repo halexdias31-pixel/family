@@ -49,6 +49,7 @@ const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], sai
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], head: ['h3', { class: 'head' }], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
   row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], title: ['p', { class: 'item' }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
+  play: ['iframe', { class: 'play', allow: 'encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, loading: 'lazy' }], /* a file played in place (kinds.json card `play`: a video task). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);

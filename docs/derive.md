@@ -100,6 +100,7 @@ Order: 2 (places), 4 (lesson money), 1 (person/tutor), 5 (facts), 3 (items tab),
 **Checks.** `tools/checks/key-self.js`: every question's own model answer scores full marks through the engine; each rule type has a planted break. `tools/mark-coverage.js` reports how many library questions are fully markable.
 
 ## How work proceeds
+- **Batch backend changes (7 Dec).** Apps Script keeps at most 200 versions and every merge that touches `backend/` deploys one (it stood at 180 while the owner pruned). Agents gather their backend changes into as few PRs (deploys) as possible and keep front-end-only steps separate.
 - Inventory: list every hand-picked value, say which root it should derive from, or mark it a root (in `docs/ssot.md`).
 - One PR per item: replace the choice with its derivation, prove behaviour unchanged where money, dates or what children see are involved, and add a check that fails if the choice comes back.
 - Stop when every remaining value is a root.
