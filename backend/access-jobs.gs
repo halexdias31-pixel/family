@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A LESSON'S END IS ITS LAST DAY (owner, 7 Dec): booked dates stored past a lesson's own end dropped, the end kept (backup first). */
+  { id: 'lesson-end-7dec', proof: () => proofLessonEnd_(), backups: ['backup_lesson_end_7dec'], retry: true,
+    what: 'every lesson whose booked dates run past its own end: those dates dropped, its end, start, price and other fields kept (backup first)',
+    change: () => lessonEndJob_() },
   /* THE OWNER'S READING PLACES (owner, 7 Dec): Genesis 3, Job 2 and Didache 10 today, this morning's reading ticked; only his todo cell (backup first). */
   { id: 'owner-reading-7dec', proof: () => proofOwnerReading_(), backups: ['backup_owner_reading_7dec'], retry: true,
     what: 'the owner\'s reading plans: bible-year at Genesis 3, wisdom at Job 2, fathers at Didache 10 on 2026-12-07 (each plan\'s first day set back by the chapters read), and this morning\'s reading ticked (backup first)',

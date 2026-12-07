@@ -1,7 +1,7 @@
 /* @family. — tools/checks/time-end.js ONE TIME MODEL FOR TASKS, WITH AN END (Mark 2, items 5 and 7): a task's occurrences come only from
    js/shared-time.js tickOccur_ (start, minutes, repeat, exceptions, end). Run in the backend as it runs (tools/lib/backend-vm.js), made-up items:
    no occurrence after a task's `end`; nothing before it changes; an exception still drops its day; a repeat with no start is out of the
-   Docket after its end; a lesson's `end` is not read here (lessons keep their own billing path, core-price.js priceDates_). because: word:time */
+   Docket after its end; a lesson's `end` bounds it the same (owner, 7 Dec: one end; billing passes its own bound, booking.gs lessonOccurPure_). because: word:time */
 'use strict';
 let B;
 function faults(plant) {
@@ -22,7 +22,7 @@ function faults(plant) {
   const ev = { title: 'Water', start: '2026-12-01T00:00', every: 1 }, evEnd = list(Object.assign({ end: '2026-12-02' }, ev), '2026-12-01', '2026-12-10');
   if (evEnd !== '2026-12-01T00:00 2026-12-02T00:00') out.push('every part, ending 2026-12-02: ' + evEnd);
   const ls = { kind: 'lesson', learners: ['P1'], start: '2026-12-01T16:00', rrule: 'FREQ=WEEKLY', end: '2026-12-08' };
-  if (list(ls, '2026-11-01', '2027-01-01') !== list(Object.assign({}, ls, { end: '' }), '2026-11-01', '2027-01-01')) out.push('a lesson\'s end was read by the task model');
+  const lsAt = list(ls, '2026-11-01', '2027-01-01'); if (lsAt !== '2026-12-01T16:00 2026-12-08T16:00') out.push('a lesson\'s end not read by the one time model: ' + lsAt);
   const ended = $('tickEnded_'), rep = { title: 'Stretch', every: 3, end: '2026-12-04' };
   if (!ended(rep, '2026-12-05 09:00') || ended(rep, '2026-12-04 23:59') || ended({ every: 3 }, '2030-01-01 00:00')) out.push('tickEnded_: wrong side of the end');
   const g = $('tickSort_')([rep, { title: 'Read', every: 3 }], '2026-12-05 09:00', []);
