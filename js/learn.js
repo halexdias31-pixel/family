@@ -341,6 +341,15 @@ function learnMarkOf_(x, given, verdict) {
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
   return learnDrawKey_(x) ? /^\d+,\d+/.test(ink) && learnDrawOk_(x, ink) : !!g.trim() && learnCheck_(x, g.split('\n')[0]);
 }
+/* THE MARKING DATA BY QUESTION TYPE (data/settings/marking.json: the level rule sets, word lists, PEEL boxes) and the spelling list
+   (data/word-freq.json), asked for once when a long answer is first marked; until both are in, a levels or PEEL rule is not read. because: owner */
+let LEARN_MARK_DATA = null;
+function learnMarkData_() {
+  if (!LEARN_MARK_DATA && typeof fetch === 'function') { LEARN_MARK_DATA = { rows: null, freq: null };
+    fetch('data/settings/marking.json').then(r => r.json()).then(j => { LEARN_MARK_DATA.rows = j; }).catch(() => { LEARN_MARK_DATA = null; });
+    fetch('data/word-freq.json').then(r => r.json()).then(j => { LEARN_MARK_DATA.freq = new Map((j.words || []).map((w, i) => [w, i])); }).catch(() => { LEARN_MARK_DATA = null; }); }
+  return LEARN_MARK_DATA && LEARN_MARK_DATA.rows && LEARN_MARK_DATA.freq ? LEARN_MARK_DATA : null;
+}
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
    that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: owner */
 function learnCriteria_(x, given) {
@@ -350,7 +359,8 @@ function learnCriteria_(x, given) {
   const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
   /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
      stands, and what the key or an accept names is full marks. because: owner */
-  const R = markRulesOf_(x, A).map(r => markRule_(r, typed, x, A.or)).filter(Boolean);
+  const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
+  const R = markRulesOf_(x, A).map(r => markRule_(r, typed, x, A.or, learnMarkData_(), src)).filter(Boolean);
   if (R.length) { const b = R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p);
     const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
     return typed.trim() && learnCheck_(plain, typed.split('\n')[0]) ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b); }
@@ -360,7 +370,6 @@ function learnCriteria_(x, given) {
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
   if (typed.trim() && learnCheck_(x, typed.split('\n')[0])) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
-  const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
   return markByScheme_(S, typed, src);
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:covers */
