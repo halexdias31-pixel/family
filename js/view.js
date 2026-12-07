@@ -454,7 +454,7 @@ const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (th
    tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: word:time (things are in a place at a time, and change takes time) */
 const CARD_NEXT_ = 2; /* because: word:time (things are in a place at a time, and change takes time) */
 function cardNext_(x) {
-  const now = tickMin_(new Date().toISOString().slice(0, ISO_MIN_LEN)), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
+  const now = tickMin_(new Date().toISOString()), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
   if (x.start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
   else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)); /* because: world:standards */
     const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
