@@ -61,8 +61,7 @@ const tickTrackOf_ = (it, on) => { const hm = TICK_CYCLE[+String(on || '').split
    tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
    and the readings its tracks give at its number ('n@HH:MM=plan', from 1); tracks at no step stay with the item. Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
-/* A STEP'S OWN FIELDS: what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
-const TICK_OWN_ = ['id', 'title', 'tracks', 'doneOn', 'marks', 'markOn', 'before', 'note', 'course']; /* because: site.holds+persons (each person's thing, its words and time) */
+/* A STEP'S OWN FIELDS (kinds.json docket list.own): what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
 /* EACH PICK ITS OWN ITEM (owner, 6 Dec: like the reading tracks): a rotating line that names every group (`of: "*"`) is one item per group
    of its list, in the pool's order, and an item with several reading tracks is one item per track; each keeps the line's id with its own
    end, so each is ticked alone. Nothing is stored: the line stays one line in the cell. The picks are still chosen together (tickRot_ reads the
@@ -134,7 +133,7 @@ function tickFlat_(items) {
     const S = x.steps.map(String).filter(s => s.trim()), T = Array.isArray(x.tracks) ? x.tracks.map(String) : [];
     const n = t => { const m = /^(\d+)@/.exec(t); return m ? +m[1] : 0; }, head = Object.assign({}, x), when = {};
     delete head.steps; delete head.tracks;
-    Object.keys(x).forEach(f => { if (!(f in head) || TICK_OWN_.indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's thing, its words and time) */
+    Object.keys(x).forEach(f => { if (!(f in head) || (tickListKind_().own || []).indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's thing, its words and time) */
     return [].concat(S.map((s, i) => { const y = Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when), tr = T.filter(t => n(t) === i + 1);
       if (tr.length) y.tracks = tr; return y; }));
   }));
