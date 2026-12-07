@@ -189,18 +189,13 @@ const learnForm_ = x => (learnAsk_(x) || {}).form || {};
 /* THE DRAWN KEY (`drawn`, written by tools/lib/qgen-draw.js ofDraw), or null. because: should.grow (the key a drawing is marked against, so a person knows if it is right) */
 const learnDrawKey_ = x => { const f = learnForm_(x).drawn; try { return f && x[f] ? JSON.parse(x[f]) : null; } catch (_) { return null; } };
 /* A DRAWN ANSWER MARKED (js/mark-draw.js markDrawn_, the one geometric marker): the strokes against the drawn key on the figure, part marks a
-   piece; null where the key gives nothing the marker reads, or its own worked example (`eg`) does not score: "Can not be marked yet". because: owner */
+   piece; null where the key gives nothing the marker reads, or fails its self-test (markDrawnSound_: a perfect drawing full, a near miss less): "Can not be marked yet". because: owner */
 const learnDrawn_ = (x, ink) => markDrawn_(ink, x[learnForm_(x).drawn], x[learnForm_(x).figure], x.marks);
 const LEARN_DRAW_SOUND = {};
 function learnDrawSound_(x) {
   const raw = x[learnForm_(x).drawn]; if (!raw) return false;
   if (LEARN_DRAW_SOUND[raw] != null) return LEARN_DRAW_SOUND[raw];
-  let ok = false;
-  try { const K = drawOne_(raw), fig = drawFig_(x[learnForm_(x).figure]);
-    if (learnDrawn_(x, '')) { ok = true;
-      if (K.eg) { const F = DRAW_MARK.frameOf({ frame: K.frame.at, sq: K.frame.sq }, fig), vb = fig.vb;
-        const S = K.eg.map(s => [].concat(...s.map(p => { const v = F.v(p); return [(v[0] - vb[0]) / vb[2] * 340, (v[1] - vb[1]) / vb[3] * 340]; })));
-        const r = DRAW_MARK.mark(S, K, fig, x.marks); ok = !!r && r.got >= r.of; } } } catch (e) { ok = false; }
+  let ok = false; try { ok = markDrawnSound_(raw, x[learnForm_(x).figure], x.marks); } catch (e) { ok = false; } /* a perfect drawing scores, a near miss less */
   return (LEARN_DRAW_SOUND[raw] = ok);
 }
 /* CAN THE CODE MARK IT: a drawn key the geometric marker reads and whose own example scores, or else a typed key or the question's type. because: owner */

@@ -1,8 +1,8 @@
 /* @family. — tools/checks/drawn.js A DRAWN ANSWER IS MARKED BY ITS GEOMETRY (owner, 7 Dec; docs/derive.md "One marker", the `drawn` rule): the
    Draw pad's strokes (thousandths of the pad, as js/learn.js learnInk_ sends them) against a drawn key on a made-up grid (js/mark-draw.js
    markDrawn_): a point and a line drawn where the key has them get both marks, one drawn a square off gets none of that piece, a sketch is
-   not marked (no AI). Where the private words are held (never in CI), every drawn key's own worked example (`eg`) must score full marks.
-   Planted: the tolerance widened to the whole figure; a sketch let through. because: owner */
+   not marked (no AI). Each key tests itself (markDrawnSound_: a perfect drawing scores full, a near miss less); where the private words are held (never in CI)
+   the held keys are counted. Planted: the tolerance widened to the whole figure; a sketch let through; the near miss never tried. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..', '..');
 let SVG = '<svg viewBox="0 0 200 200">'; for (let i = 0; i <= 10; i++) SVG += '<line x1="' + i * 20 + '" y1="0" x2="' + i * 20 + '" y2="200" stroke-opacity="0.3"/><line x1="0" y1="' + i * 20 + '" x2="200" y2="' + i * 20 + '" stroke-opacity="0.3"/>';
@@ -14,22 +14,26 @@ const ROWS = [[KEY, pad(2, 3) + ' ' + pad(2.05, 3) + ';' + seg([0, 0], [5, 5]), 
 function load(read, plant) {
   let src = read('js/mark-draw.js');
   if (plant === 'wide') src = src.replace('const drawTol_ = (one, F) =>', 'const drawTol_ = (one, F) => F.vb[2] * 10 ||');
+  if (plant === 'nomiss') src = src.replace('return misses.some(M =>', 'return true || misses.some(M =>');
   if (plant === 'sketch') src = src.replace("it.k !== 'sketch' &&", '');
-  const box = {}; vm.runInNewContext(src + '\nthis.D = markDrawn_; this.O = drawOne_; this.F = drawFig_; this.M = DRAW_MARK;', box); return box;
+  const box = {}; vm.runInNewContext(src + '\nthis.D = markDrawn_; this.S = markDrawnSound_; this.O = drawOne_; this.F = drawFig_; this.M = DRAW_MARK;', box); return box;
 }
 function faults(read, plant, words) {
   let B; try { B = load(read, plant); } catch (e) { return ['the draw marker does not load: ' + e.message]; }
   const out = [];
   ROWS.forEach(([k, ink, want]) => { const r = B.D(ink, k, SVG, 2); if (!r || r.marks !== want) out.push('strokes ' + ink.slice(0, 30) + ' got ' + (r && r.marks) + ', not ' + want); });
+  /* a key whose near miss can not score less (a point anywhere on the figure) fails its self-test */
+  const ANY = JSON.stringify({ one: 1, frame: { is: 'grid', at: 'grid' }, pieces: [{ is: 'point', any: [[2, 3], [3.5, 3], [2, 1.5], [3.5, 1.5], [3.5, 4.5]].map(p => ({ is: 'point', at: [p] })) }] });
+  if (B.S(ANY, SVG, 1)) out.push('a key no near miss can fail passed its self-test');
   if (B.D(pad(1, 1) + ' ' + pad(2, 2), SKETCH, SVG, 1) !== null) out.push('a sketch was marked: it must say it can not be marked yet');
-  if (words) { let n = 0, ok = 0; Object.keys(words).forEach(id => { const x = words[id]; if (!x.draw_answer || !B.D('', x.draw_answer, x.diagram, x.marks)) return;
-      const K = B.O(x.draw_answer); if (!K.eg) return; n++; const fig = B.F(x.diagram), F = B.M.frameOf({ frame: K.frame.at, sq: K.frame.sq }, fig), vb = fig.vb;
-      const r = B.M.mark(K.eg.map(s => [].concat(...s.map(p => { const v = F.v(p); return [(v[0] - vb[0]) / vb[2] * 340, (v[1] - vb[1]) / vb[3] * 340]; }))), K, fig, x.marks);
-      if (r && r.got >= r.of) ok++; else console.log('drawn: ' + id + ': its own example does not score (it says it can not be marked yet)'); });
-    console.log('drawn: ' + ok + ' of ' + n + ' held drawn keys score their own example'); }
+  if (!B.S(KEY, SVG, 2)) out.push('a sound key fails its self-test');
+  if (B.S(JSON.stringify({ one: 1, frame: { is: 'grid', at: 'grid' }, pieces: [{ is: 'line', ring: [[1, 1], [5, 1], [5, 4]], move: 'xy', m: 1 }] }), SVG, 1) !== true) out.push('a shape that may stand anywhere fails its self-test');
+  if (words) { let n = 0, ok = 0; Object.keys(words).forEach(id => { const x = words[id]; if (!x.draw_answer || !B.D('', x.draw_answer, x.diagram, x.marks)) return; n++;
+      if (B.S(x.draw_answer, x.diagram, x.marks)) ok++; else console.log('drawn: ' + id + ': fails its self-test (it says it can not be marked yet)'); });
+    console.log('drawn: ' + ok + ' of ' + n + ' held drawn keys pass their self-test (a perfect drawing full, a near miss less)'); }
   return out;
 }
 const held = () => { try { return JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || ROOT, 'data-private/questions.json'), 'utf8')); } catch (e) { return null; } };
 module.exports = { fail: 'a drawn answer is not marked by its geometry', pass: 'drawn answers marked by their geometry, part marks a piece, a sketch not marked',
-  run: (read, tracked, plant) => faults(read, plant && plant.p, null), breaks: [{ what: 'the tolerance the whole figure', p: 'wide' }, { what: 'a sketch marked', p: 'sketch' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p, null), breaks: [{ what: 'the tolerance the whole figure', p: 'wide' }, { what: 'a sketch marked', p: 'sketch' }, { what: 'the near miss never tried', p: 'nomiss' }] };
 if (require.main === module) { const f = faults(p => fs.readFileSync(path.join(ROOT, p), 'utf8'), null, held()); f.forEach(x => console.error('drawn: ' + x)); console.log('drawn: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

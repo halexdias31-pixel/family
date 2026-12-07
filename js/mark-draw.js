@@ -945,4 +945,18 @@ function markDrawn_(ink, key, svg, marks) {
   const strokes = String(ink || '').split(';').filter(Boolean).map(s => [].concat(...s.trim().split(/\s+/).map(p => p.split(',').map(n => +n * 0.34))));
   const r = DRAW_MARK.mark(strokes, one, drawFig_(svg), marks); return r && { marks: r.got, of: r.of, each: r.each, met: [], missed: [] };
 }
-if (typeof module !== 'undefined') module.exports = { markDrawn_, drawOne_, drawFig_, DRAW_MARK };
+/* A DRAWN KEY TESTS ITSELF BEFORE IT MARKS (owner, 7 Dec): a right drawing made from the key's own geometry (its worked example `eg`, else
+   one drawn from its pieces, DRAW_MARK.example) must score full marks, and a near miss must score less: the same drawing moved beyond the
+   tolerance (a square and a half, or three tolerances, across, up and both diagonals) or stretched by 1.4 about its middle (a shape that may
+   stand anywhere). A key failing either says "Can not be marked yet". because: owner */
+function markDrawnSound_(key, svg, marks) {
+  if (!markDrawn_('', key, svg, marks)) return false;
+  const K = drawOne_(key), fig = drawFig_(svg), S = DRAW_MARK.example(K, fig); if (!S.length) return false;
+  const full = DRAW_MARK.mark(S, K, fig, marks); if (!full || full.got < full.of) return false;
+  const F = DRAW_MARK.frameOf(drawFrameSpec_(K), fig), d = Math.max(1.5 * F.sq, 3 * drawTol_(K, F)) / fig.vb[2] * 340, all = [].concat(...S);
+  const mid = k => all.filter((v, i) => i % 2 === k).reduce((a, b) => a + b, 0) / (all.length / 2), cx = mid(0), cy = mid(1);
+  const misses = [[1, 0], [0, 1], [1, 1], [1, -1]].map(([u, w]) => S.map(s => s.map((v, i) => i % 2 ? v + w * d : v + u * d)))
+    .concat([S.map(s => s.map((v, i) => i % 2 ? cy + (v - cy) * 1.4 : cx + (v - cx) * 1.4))]);
+  return misses.some(M => { const r = DRAW_MARK.mark(M, K, fig, marks); return !!r && r.got < r.of; });
+}
+if (typeof module !== 'undefined') module.exports = { markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK };
