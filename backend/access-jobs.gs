@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* QUALIFICATIONS AS FACTS ON THE PERSON (7 Dec): each qualifications row a facts row of its person, in order, the old row cut; each list the same (backup first). */
+  { id: 'quals-facts-7dec', proof: () => proofQualsFacts_(), backups: ['backup_quals_facts_7dec'], retry: true,
+    what: 'each qualifications row written as a fact on its person (what: qualification), in order, then cut; every person\'s qualifications list reads the same (backup first)',
+    change: () => qualsFactsJob_() },
   /* THE ITEMS TAB ARCHIVED (7 Dec): renamed whole as a backup once every things-<kind> move is proven; read by no code. */
   { id: 'items-archive-7dec', proof: () => proofItemsArchive_(), backups: [ITEMS_ARCHIVE_], retry: true,
     what: 'the items tab, read by no code since every kind moved to things, renamed whole as backup_items_archive_7dec (it then expires as every backup does)',

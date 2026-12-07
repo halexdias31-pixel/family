@@ -1037,22 +1037,6 @@ function ownRows_(tab, r) {
   if (!pid) return [];
   return read(tab).rows.filter(x => S(x.person_id) === pid);
 }
-/* AND WRITTEN IN PLACE, NOT DELETED AND APPENDED. § */
-/* because: should.once (a person's rows written in place, never copied) */
-function writeOwnRows_(tab, pid, list, cols) {
-  const t = read(tab);
-  if (!t.sheet) return { changed: 0, missing: true };
-  const mine = t.rows.filter(x => S(x.person_id) === pid);
-  let changed = 0;
-  list.forEach((obj, i) => {
-    const vals = { person_id: pid };
-    cols.forEach(c => { vals[c] = obj[c] === undefined ? '' : obj[c]; });
-    if (mine[i]) changed += setCells(t, mine[i], vals).length;
-    else { addRow(t, vals); changed++; }
-  });
-  mine.slice(list.length).sort((x, y) => y._row - x._row).forEach(x => { delRow(t, x); changed++; });
-  return { changed: changed, missing: false };
-}
 
 /* ---------- THE OTHER PHOTOGRAPHS AND THE JOBS: ONE FIELD EACH, THE CELL ITSELF, NO LIMIT (owner, 2 Dec) ---------- */
 const photosList_ = v => S(v).split('|').map(x => x.trim()).filter((x, i, all) => x && all.indexOf(x) === i);
@@ -1128,8 +1112,39 @@ function placesWrites_(p, chosen, placeRows) {
 
 /* ---------- QUALIFICATIONS: ROWS ON `qualifications`, ONE LIST ON THE FORM */
 /* because: world:isced (qualification levels in their ladder order) */
-function qualsList_(r) {
-  return ownRows_(TAB.qualifications, r).map(x => {
+/* A PERSON'S QUALIFICATIONS ARE FACTS ON THE PERSON (owner-approved SSOT merge, 7 Dec): facts rows { who, what: "qualification", value: the
+   row's columns as JSON }, in the order written; until quals-facts-7dec has moved a person's, their old qualifications rows are read. The
+   list the form, the tutor card and its facets read (qualsOut, teachesOf_, qualsParts) is the same either way. because: should.once */
+/* a fact is one per person and `what` (kinds.json fact id who:what), so each qualification's `what` is "qualification:<subject>:<level>",
+   as its row's id was (person_id, subject, level); a second of the same subject and level gets ":2". */
+const QUAL_FACT = 'qualification';
+const qualFactIs_ = w => S(w).trim() === QUAL_FACT || S(w).trim().indexOf(QUAL_FACT + ':') === 0;
+function qualFactsOf_(pid) {
+  const t = read(TAB.facts); if (!t.sheet || !pid) return [];
+  return t.rows.filter(x => S(x.who).trim() === pid && qualFactIs_(x.what)).map(x => { try { return JSON.parse(S(x.value)) || {}; } catch (e) { return {}; } });
+}
+function qualRowsOf_(r) { const pid = S(r && r.person_id), f = qualFactsOf_(pid); return f.length ? f : ownRows_(TAB.qualifications, r); }
+/* each qualification of a person as its fact row, in order. Pure but for QUAL_COLS. */
+function qualFactRows_(pid, list) {
+  const used = {};
+  return list.map(obj => { const o = {}; QUAL_COLS.forEach(c => { o[c] = obj[c] === undefined || obj[c] === null ? '' : S(obj[c]); });
+    const b = QUAL_FACT + ':' + S(o.subject) + ':' + S(o.level); let w = b, k = 2; while (used[w]) w = b + ':' + k++; used[w] = 1;
+    return { who: pid, what: w, value: JSON.stringify(o), as_of: isoDate_(new Date()) }; });
+}
+/* AND WRITTEN AS FACTS (the person's qualification facts and any old qualifications rows replaced, so one place holds them). */
+function writeQualFacts_(pid, list) {
+  const t = read(TAB.facts); if (!t.sheet) return { changed: 0, missing: true };
+  const want = qualFactRows_(pid, list), mine = t.rows.filter(x => S(x.who).trim() === pid && qualFactIs_(x.what));
+  if (JSON.stringify(mine.map(x => [S(x.what), S(x.value)])) === JSON.stringify(want.map(x => [x.what, x.value])) && !ownRows_(TAB.qualifications, { person_id: pid }).length) return { changed: 0, missing: false };
+  let changed = 0;
+  mine.sort((x, y) => y._row - x._row).forEach(x => { delRow(t, x); changed++; });
+  clearCache(); const t2 = read(TAB.facts); want.forEach(v => { addRow(t2, v); changed++; });
+  const old = read(TAB.qualifications); if (old.sheet) old.rows.filter(x => S(x.person_id) === pid).sort((x, y) => y._row - x._row).forEach(x => { delRow(old, x); changed++; });
+  return { changed: changed, missing: false };
+}
+function qualsList_(r) { return qualsShape_(qualRowsOf_(r)); }
+function qualsShape_(rows) {
+  return rows.map(x => {
     const spec = TRUE_(x.teach);
     return { subject: S(x.subject), level: qualLevel_(x.level), board: S(x.institution), grade: S(x.grade),
              received: S(x.completed), spec: spec, teach: spec || TRUE_(x.can_teach) };
