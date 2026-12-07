@@ -29,7 +29,7 @@ function wk4Day_(ymd, days) {
   for (let i = 0; i < 7 && want.indexOf(d.getUTCDay()) < 0; i++) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
-function wk4Owner_() { const k = read(TAB.people).rows.find(r => isOwner_(r)); if (!k) throw new Error('no owner found'); return S(k.person_id); } // because: persons
+function wk4Owner_() { const k = ownerMe_(); if (!k) throw new Error('no owner found'); return S(k.person_id); } // because: persons
 /* SASHA: P003 when that row is hers, else the one person of that name; never guessed. */
 function wk4Sasha_() {
   const rows = read(TAB.people).rows, is = r => key(r.first_name || r.name) === key('Sasha');
@@ -80,7 +80,7 @@ function proofWeekSchedule_() {
   const img = storeImg_(TAB.things, LESSON_KINDS.concat(['person'])), bad = [];
   wk4Wanted_().forEach(w => { const h = lessonsHeld_(img, w.c); if (!h || wk4Differs_(h, w.c)) bad.push(w.c.id); });
   if (wk4NameRows_(img).length) bad.push('names');
-  const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+  const g = ownerCell_();
   if (wk4Docket_(g)) bad.push(WK4_TASK_.id);
   return bad.length ? 'not as stated: ' + bad.join(', ') : ''; // because: persons (the owner reads what the job did)
 }

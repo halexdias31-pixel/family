@@ -42,6 +42,6 @@ function ownerCarPure_(got) {
 }
 const ownerCarDone_ = got => { const all = ownerCarAll_(got), h = all.map(a => ownerCarHead_(a.x && a.x.title)), inst = all.filter(a => a.x && ownerCarHead_(a.x.title) === 'instruments');
   return all.length > 0 && ownerCarNew_.every(t => h.indexOf(t) !== -1) && !all.some(a => ownerCarGoes_(a.x)) && inst.length === 1 && ownerCarInstOk_(inst[0].x); };
-function proofOwnerCar_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerCar_() { const g = ownerCell_();
   return ownerCarDone_(g) ? '' : 'the owner\'s 5 Dec Docket changes (car records, prep, Philosophise, Instruments, tool ideas, tax) are not in place yet'; }
 const ownerCarJob_ = () => Object.assign(ownerTodoJob_(got => ownerCarPure_(got)), { said: l => l.length + ' todo cell changed (car records, prep, Philosophise, Instruments 8-hourly, old tool ideas out, new ones and tax tasks in)' });

@@ -16,6 +16,6 @@ function ownerLegoPure_(got) {
 }
 const ownerLegoDone_ = got => { const all = ownerTaxDocsAll_(got);
   return OWNER_LEGO_SETS_.every(n => all.some(a => a.x && String(a.x.set_number == null ? '' : a.x.set_number).trim() === n)); };
-function proofOwnerLego_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerLego_() { const g = ownerCell_();
   return ownerLegoDone_(g) ? '' : 'the owner\'s LEGO set 42212 (6 Dec) is not on his Docket yet'; }
 const ownerLegoJob_ = () => Object.assign(ownerTodoJob_(got => ownerLegoPure_(got)), { said: l => l.length + ' todo cell changed (LEGO set 42212 added)' });

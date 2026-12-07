@@ -18,6 +18,6 @@ function ownerTaxPure_(got) {
   add.forEach(x => L.items.push(Object.assign({}, x)));
   return got;
 }
-function proofOwnerTax_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerTax_() { const g = ownerCell_();
   const have = ownerTaxHeads_(g); return OWNER_TAX_.every(x => have.indexOf(ownerTaxHead_(x.title)) !== -1) ? '' : 'the four new tasks are not all on the owner\'s Docket yet'; }
 const ownerTaxJob_ = () => Object.assign(ownerTodoJob_(got => ownerTaxPure_(got)), { said: l => l.length + ' todo cell given the two Self Assessment tasks and the two account deletions' });

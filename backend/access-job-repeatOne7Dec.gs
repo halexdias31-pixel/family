@@ -42,7 +42,7 @@ function repeatOnePure_(got, now) {
 }
 const repeatOneLeft_ = (got, now) => { tickCycleSet_(got); return repeatItems_(got).filter(it => it && (it.rrule || ((it.every != null) && !it.unit)) && !((x => x && repeatSame_(it, x, now))(repeatNew_(it)))).map(it => S(it.title).split('\n')[0].slice(0, 40)); };
 function proofRepeatOne_() {
-  const me = ownerOf_(read(TAB.people).rows); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+  const g = ownerCell_();
   const now = repeatNow_(); tickCycleSet_(g);
   return repeatItems_(g).some(it => { const x = repeatNew_(it); return x && repeatSame_(it, x, now); }) ? 'an item could still move to the one repeat format' : '';
 }

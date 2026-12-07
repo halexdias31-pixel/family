@@ -35,6 +35,6 @@ function ownerToolsPure_(got) {
 }
 const ownerToolsDone_ = got => { const all = ownerTaxDocsAll_(got), H = ownerCarHead_;
   return OWNER_TOOLS_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
-function proofOwnerTools_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerTools_() { const g = ownerCell_();
   return ownerToolsDone_(g) ? '' : 'the owner\'s twenty one-offs (6 Dec) are not all on his Docket yet'; }
 const ownerToolsJob_ = () => Object.assign(ownerTodoJob_(got => ownerToolsPure_(got)), { said: l => l.length + ' todo cell changed (the 6 Dec one-offs added where missing)' });

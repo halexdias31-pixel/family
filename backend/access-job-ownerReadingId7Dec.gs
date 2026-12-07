@@ -19,10 +19,10 @@ function ownerReadingIdPure_(got) {
   return got;
 }
 const ownerReadingIdJob_ = () => {
-  const me = ownerReadingMe_(), x = ownerReadingTask_(ownerReadingCell_()), old = x && x.id == null ? ownerReadingOld_(x) : null, pid = me ? S(me.person_id) : '';
+  const me = ownerMe_(), x = ownerReadingTask_(ownerCell_()), old = x && x.id == null ? ownerReadingOld_(x) : null, pid = me ? S(me.person_id) : '';
   return { parts: [ownerTodoJob_(got => ownerReadingIdPure_(got)),
     /* each tick row known by its own press id (migrateKey_ would take the person's id, the same on all his rows). */
     { tab: TAB.submissions, read: () => { const t = read(TAB.submissions); (t.rows || []).forEach(r => { if (S(r.event_id)) Object.defineProperty(r, 'id', { value: S(r.event_id), enumerable: false, configurable: true }); }); return t; }, from: t => (old ? t.rows.filter(r => S(r.person_id) === pid && S(r.key).indexOf(old) === 0) : []), to: r => ({ key: ownerReadingNew_() + S(r.key).slice(old.length) }) }],
     said: l => 'his reading task given the id ' + OWNER_READING_ID_ + '; ' + Math.max(0, l.length - 1) + ' tick(s) moved to its new key' };
 };
-function proofOwnerReadingId_() { const x = ownerReadingTask_(ownerReadingCell_()); return x && x.id != null ? '' : 'the owner\'s reading task has no id yet'; }
+function proofOwnerReadingId_() { const x = ownerReadingTask_(ownerCell_()); return x && x.id != null ? '' : 'the owner\'s reading task has no id yet'; }

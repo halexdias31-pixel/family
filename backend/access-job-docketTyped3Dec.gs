@@ -4,7 +4,7 @@
    the cell read back; nothing in the old form is "nothing to do". The old form stays readable for each person (every_, tickOption_ read it). because: site.holds+persons */
 const TICK_OLD_FIELDS = ['repeat', 'again', 'options', 'note', 'course', 'until', 'from', 'before', 'steps']; /* because: site.holds+persons (each person's thing, its words and time) */
 const tickOldForm_ = g => !!(g && Array.isArray(g.lists) && g.lists.some(L => L && Array.isArray(L.items) && L.items.some(x => x && (TICK_OLD_FIELDS.some(f => x[f] != null && x[f] !== '' && !(Array.isArray(x[f]) && !x[f].length)) || /^\d{4}-\d\d-\d\dT/.test(S(x.date)) || tickTypeBad_(x).length)))); /* because: site.holds+persons (each person's thing, its words and time) */
-function proofDocketTyped_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofDocketTyped_() { const g = ownerCell_();
   return tickOldForm_(g) ? 'a task on the owner\'s Docket is still in the old form' : ''; } /* because: persons (the owner reads what the job did) */
 const docketTypedJob_ = () => ownerTodoJob_(got => { if (!tickOldForm_(got)) return null;
   got.lists.forEach(L => { if (L && Array.isArray(L.items)) L.items = tickFlat_(L.items).map(x => (!x || typeof x !== 'object' ? x : tickTyped_(x).task)); }); return got; }); /* a migrate_ job; what stayed words is the old cell beside it in the backup. */

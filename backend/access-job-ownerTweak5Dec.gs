@@ -20,6 +20,6 @@ function ownerTweakPure_(got) {
   s[0].x.title = OWNER_TWEAK_SHOP_;
   return got;
 }
-function proofOwnerTweak_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerTweak_() { const g = ownerCell_();
   return ownerTweakDone_(g) ? '' : 'the tyres message is not yet deleted, or Shopping not yet titled just "Shopping"'; }
 const ownerTweakJob_ = () => Object.assign(ownerTodoJob_(got => ownerTweakPure_(got)), { said: l => l.length + ' todo cell: the tyres message deleted, Shopping titled "Shopping"' });

@@ -16,6 +16,6 @@ function ownerTaxGonePure_(got) {
   return got;
 }
 const ownerTaxGoneDone_ = got => { const all = ownerTaxDocsAll_(got); return all.length > 0 && !all.some(a => ownerTaxGoes_(a.x)); };
-function proofOwnerTaxGone_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerTaxGone_() { const g = ownerCell_();
   return ownerTaxGoneDone_(g) ? '' : 'the owner\'s three tax one-offs (Monzo, HSBC, PayPal) are still on his Docket'; }
 const ownerTaxGoneJob_ = () => Object.assign(ownerTodoJob_(got => ownerTaxGonePure_(got)), { said: l => l.length + ' todo cell changed (the Monzo, HSBC and PayPal tax one-offs deleted)' });

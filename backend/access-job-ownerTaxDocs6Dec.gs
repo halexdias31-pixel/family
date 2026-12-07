@@ -21,6 +21,6 @@ function ownerTaxDocsPure_(got) {
 }
 const ownerTaxDocsDone_ = got => { const h = ownerTaxDocsAll_(got).map(a => ownerCarHead_(a.x && a.x.title));
   return h.indexOf(ownerCarHead_(OWNER_TAXDOCS_OLD_)) === -1 && [OWNER_TAXDOCS_NEW_].concat(OWNER_TAXDOCS_ADD_.map(x => x.title)).every(t => h.indexOf(ownerCarHead_(t)) !== -1); };
-function proofOwnerTaxDocs_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerTaxDocs_() { const g = ownerCell_();
   return ownerTaxDocsDone_(g) ? '' : 'the owner\'s 6 Dec tax tasks (Info dump with tax, HSBC statements, PayPal activity) are not in place yet'; }
 const ownerTaxDocsJob_ = () => Object.assign(ownerTodoJob_(got => ownerTaxDocsPure_(got)), { said: l => l.length + ' todo cell changed (Info dump gains tax; HSBC statements and PayPal activity added)' });

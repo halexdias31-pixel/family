@@ -17,6 +17,6 @@ function ownerNotifyPure_(got) {
 }
 const ownerNotifyDone_ = got => { const all = ownerTaxDocsAll_(got), H = ownerCarHead_;
   return OWNER_NOTIFY_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
-function proofOwnerNotify_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerNotify_() { const g = ownerCell_();
   return ownerNotifyDone_(g) ? '' : 'the owner\'s notifications one-off (6 Dec) is not on his Docket yet'; }
 const ownerNotifyJob_ = () => Object.assign(ownerTodoJob_(got => ownerNotifyPure_(got)), { said: l => l.length + ' todo cell changed (the notifications and Drive one-offs added)' });

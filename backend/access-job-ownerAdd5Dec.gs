@@ -17,6 +17,6 @@ function ownerAddPure_(got) {
   add.forEach(x => L.items.push(Object.assign({}, x)));
   return got;
 }
-function proofOwnerAdd_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerAdd_() { const g = ownerCell_();
   const have = ownerAddTitles_(g); return OWNER_ADD_.every(x => have.indexOf(x.title.toLowerCase()) !== -1) ? '' : 'the four new tasks are not all on the owner\'s Docket yet'; }
 const ownerAddJob_ = () => Object.assign(ownerTodoJob_(got => ownerAddPure_(got)), { said: l => l.length + ' todo cell given Uni assignment, Pay bills, Pay rent and Build the 3D printer' });

@@ -13,7 +13,7 @@ function plansFromTracksPure_(T) {
     return o; });
 }
 function proofReadingPlans_() {
-  const me = read(TAB.people).rows.find(r => isOwner_(r));
+  const me = ownerMe_();
   let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }
   const have = got && Array.isArray(got.plans) ? got.plans.map(p => S(p && p.id)) : [];
   const want = [].concat(...((got && got.lists) || []).map(L => (L && L.items) || [])).map(it => (it && it.tracks) || [])

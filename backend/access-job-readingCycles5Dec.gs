@@ -19,7 +19,7 @@ function readingCyclesPure_(ix) {
     { id: 'fathers', name: 'Fathers', loop: true, from: READ_FROM_, parts: fathers.map(part) }];
 }
 const readingCyclesDone_ = got => READ_IDS_.every(id => ((got && got.plans) || []).some(p => p && p.id === id && p.from === READ_FROM_));
-function proofReadingCycles_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofReadingCycles_() { const g = ownerCell_();
   return readingCyclesDone_(g) ? '' : 'the owner\'s reading plans are not the day\'s cycles yet'; }
 const readingCyclesJob_ = () => ownerTodoJob_(got => {
   if (readingCyclesDone_(got)) return null;

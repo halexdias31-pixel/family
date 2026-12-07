@@ -19,6 +19,6 @@ function ownerLiturgyPure_(got) {
   return got;
 }
 const ownerLiturgyDone_ = got => ownerTaxDocsAll_(got).length > 0 && ownerLiturgyAll_(got).length === 1;
-function proofOwnerLiturgy_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerLiturgy_() { const g = ownerCell_();
   return ownerLiturgyDone_(g) ? '' : 'the owner\'s Docket does not hold exactly one "Divine Liturgy"'; }
 const ownerLiturgyJob_ = () => Object.assign(ownerTodoJob_(got => ownerLiturgyPure_(got)), { said: l => l.length + ' todo cell changed (one "Divine Liturgy" kept, the weekly one; the duplicate deleted)' });

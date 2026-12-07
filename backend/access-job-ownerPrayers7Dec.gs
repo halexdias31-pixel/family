@@ -21,7 +21,6 @@ function ownerPrayersPure_(got) {
   if (at) at.L.items.splice(at.L.items.indexOf(at.x) + 1, 0, ...add); else all[0].L.items.push(...add);
   return got;
 }
-const ownerPrayersCell_ = () => { const me = read(TAB.people).rows.find(r => isOwner_(r)); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } };
-function proofOwnerPrayers_() { const all = ownerPrayersAll_(ownerPrayersCell_()), left = OWNER_PRAYERS_.add.filter(id => !ownerPrayersHas_(all, id));
+function proofOwnerPrayers_() { const all = ownerPrayersAll_(ownerCell_()), left = OWNER_PRAYERS_.add.filter(id => !ownerPrayersHas_(all, id));
   return left.length ? 'the owner\'s Docket lacks ' + left.join(', ') : ''; }
 const ownerPrayersJob_ = () => Object.assign(ownerTodoJob_(got => ownerPrayersPure_(got)), { said: l => l.length + ' todo cell changed (The Trisagion Hymn, Prayer to the All-Holy Trinity and The Lord\'s Prayer added after the Opening Trisagion, every 8 hours, 5 min, home)' });
