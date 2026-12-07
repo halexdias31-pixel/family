@@ -385,6 +385,8 @@ function tickReadBlocks_(x) {
       const ch = tickChapterOf_(file, c); out.push({ h: ch.say }, ...(ch.blocks.length ? ch.blocks : [{ p: sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }) }])); }); });
   return out;
 }
+/* A TASK IS ANSWERED AS A QUESTION IS (owner, 7 Dec): its one answer pill, its key 1; typing 1 says it is done (itemTick_), clearing it takes it back. */
+const tickAnswer_ = (x, t) => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { inputmode: 'numeric', value: learnDone_(x, t) >= 1 ? '1' : null }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) });
 const tickReadText_ = x => tickReadBlocks_(x).map(b => b.h || b.p).join('\n');
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
@@ -413,7 +415,7 @@ const tickPills_ = (x, t, items, now, tag, on) => {
      prayer's words (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_), both by the
      one body (view.js textBlocks_), headings and paragraphs kept; the name alone is the heading. because: should.once+persons */
   const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
-  return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : '', actsPart_(x)], /* the one bottom row, as every card */ /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
+  return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : '', tickAnswer_(x, t), actsPart_(x)], /* the one bottom row, as every card */ /* its link (Join, Instructions) a pill in the one row */ data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
@@ -505,5 +507,7 @@ const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; learnSend_(t); }, LEARN_INK_REST_MS); }
-document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box')) learnSend_(b.dataset.k); });
-document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); learnSend_(b.dataset.k); } });
+document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('ans-box')) return;
+  if (b.dataset.task) { const t = b.dataset.k, done = !!LEARN.tried[t], v = String(b.value || '').trim(); if ((v === '1') !== done) itemTick_(t); return; } /* a task's key is 1 */
+  learnSend_(b.dataset.k); });
+document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (b.dataset.task) { b.blur(); return; } learnSend_(b.dataset.k); } });

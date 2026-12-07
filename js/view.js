@@ -82,12 +82,11 @@ const textBlocks_ = (lines, numbered) => { const out = []; let cur = null; const
 const textBody_ = blocks => pill_('reading', { join: '', html: blocks.map(b => (b.h ? pill_('head', { text: b.h }) : pill_('line', { text: b.p }))) });
 /* ITS TAGS (owner, 6 Dec: derived from the path): o.tags, small pills on the title line, each a fact said once (shell.js cardTags_). */
 const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.code ? [o.code] : [], o.tags || []).filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0)), full = s >= 1, half = s > 0 && s < 1;
-  const ring = s == null ? '' : o.tick ? pill_('ring-do', { do: 'tick', on: donePressed_(s), label: { w: full ? 'done' : 'dk-did' }, data: Object.assign({ share: half ? 'half' : null }, o.tick) })
-    : pill_('ring', { on: full || null, data: { share: half ? 'half' : null } });
+  const ring = ''; /* NO TICK RING, NO DONE LOOK (owner, 7 Dec): the score pills say it (shell.js cardScore_); the answer pill does it */
   /* THE LEFT SLOT (mock-up, 5 Dec): a time, a paper's code, or a question's number said "Q1"; the number's levels and its marks are also pills in the head (owner, 5 Dec). */
   /* NO LEFT SLOT (owner, 6 Dec): a time, a paper's code, a question's place are pills in the one row above the body (o.slot, o.code, o.tags). */
   /* A CARD THAT IS A CHOICE (o.do: a paper in Learn, the demo's screen 3): the whole card is tapped, as a pill is. because: should.once */
-  return pill_('card', { do: o.do, data: o.data, attrs: { role: o.do ? 'button' : null, tabindex: o.do ? '0' : null, 'data-state': full ? 'done' : null }, join: '',
+  return pill_('card', { do: o.do, data: o.data, attrs: { role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
     html: [pill_('body', { join: '', html: [head ? pill_('title', { html: head }) : '', o.title ? pill_('line', { html: o.title }) : ''] /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
