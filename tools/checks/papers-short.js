@@ -11,7 +11,10 @@ function faults(plant) {
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
   bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
-  const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
+  /* a new tab (the backup) coerces as Sheets does: "True" is a tick, "12" a number (7 Dec: the live backup never read back so) */
+  const coerce = x => (typeof x === 'string' && /^(true|false)$/i.test(x) ? /^true$/i.test(x) : typeof x === 'string' && /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : x);
+  const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); const s = bk.tabs[n], g = s.getRange;
+    s.getRange = (r, c, nr, nc) => { const x = g(r, c, nr, nc), sv = x.setValues; x.setValues = rows => sv(rows.map(row => row.map(coerce))); x.setNumberFormat = () => x; return x; }; return s; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const tab = $('return LIB_FILES.questions.tab;');
   const row = id => JSON.parse($('const c = { row_id: ' + JSON.stringify(id) + ', paper_id: "P-x", active: "True" }, j = JSON.stringify({ html: "<p>w</p>", card: JSON.stringify(c) }); return JSON.stringify(libRowOut_({ id: ' + JSON.stringify(id) + ', json: j, sum: libSum_(j) }));'));
@@ -23,7 +26,7 @@ function faults(plant) {
   const run = () => $('return migrate_(Object.assign({ id: "papers-short-7dec", backup: "backup_papers_short_7dec" }, papersShortJob_()));');
   const said = run();
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
-  const active = id => { const r = JSON.parse($('return JSON.stringify(papersShortRead_().rows.map(r => [r.id, r.active]));')); return (r.find(x => x[0] === id) || [])[1]; };
+  const active = id => { const r = JSON.parse($('return JSON.stringify(papersShortRead_().rows.map(r => [r.id, r._c.active]));')); return (r.find(x => x[0] === id) || [])[1]; };
   IDS.forEach(id => { if (active(id) !== 'False') out.push(id + ' is not inactive (' + active(id) + ')'); });
   if (bk.tabs[tab].v.length !== 1 + IDS.length + others.length) out.push('a library row was deleted');
   if (JSON.stringify(bk.tabs[tab].v.filter(r => others.includes(String(r[0]).slice(1)))) !== before) out.push('another library row changed');

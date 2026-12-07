@@ -13,14 +13,15 @@ function papersShortRead_() {
   tabRows_(sh, 2, last - 1, 3 + LIB_PARTS).forEach((cells, i) => {
     const r = libRowIn_(cells); let o = null, c = null;
     try { o = JSON.parse(r.json); c = JSON.parse(o.card); } catch (err) { return; }
-    if (c && c.row_id === r.id) rows.push({ id: r.id, active: S(c.active), _row: i + 2, _o: o, _c: c });
+    /* the field is the whole card as text (Sheets would make a bare True of `active` in the backup, which then never read back) */
+    if (c && c.row_id === r.id) rows.push({ id: r.id, card: S(o.card), _row: i + 2, _o: o, _c: c });
   });
-  return { tab: def.tab, sheet: sh, headers: ['id', 'active'], rows };
+  return { tab: def.tab, sheet: sh, headers: ['id', 'card'], rows };
 }
 /* pure: the change for one row, or nothing when it is already inactive */
-function papersShortTo_(row) { return PAPERS_SHORT_IDS_.indexOf(row.id) !== -1 && row.active !== 'False' ? { active: 'False' } : {}; }
+function papersShortTo_(row) { return PAPERS_SHORT_IDS_.indexOf(row.id) !== -1 && S(row._c.active) !== 'False' ? { card: JSON.stringify(Object.assign({}, row._c, { active: 'False' })) } : {}; }
 function papersShortWrite_(row, set, t) {
-  const c = Object.assign({}, row._c, { active: set.active }), o = Object.assign({}, row._o, { card: JSON.stringify(c) }), json = JSON.stringify(o);
+  const o = Object.assign({}, row._o, { card: set.card }), json = JSON.stringify(o);
   const cells = libRowOut_({ id: row.id, json: json, sum: libSum_(json) });
   tabPut_(t.sheet, row._row, 1, [cells]);
   const back = libRowIn_(tabRows_(t.sheet, row._row, 1, 3 + LIB_PARTS)[0]);
@@ -29,6 +30,6 @@ function papersShortWrite_(row, set, t) {
 const papersShortJob_ = () => ({ parts: [{ tab: 'lib_questions', read: papersShortRead_, from: t => t.rows.filter(r => PAPERS_SHORT_IDS_.indexOf(r.id) !== -1), to: r => papersShortTo_(r), write: papersShortWrite_ }],
   said: l => l.length + ' library row(s) set inactive (six 1MA1 papers read short)' });
 function proofPapersShort_() {
-  const left = papersShortRead_().rows.filter(r => PAPERS_SHORT_IDS_.indexOf(r.id) !== -1 && r.active !== 'False');
+  const left = papersShortRead_().rows.filter(r => PAPERS_SHORT_IDS_.indexOf(r.id) !== -1 && S(r._c.active) !== 'False');
   return left.length ? left.length + ' of the six short 1MA1 papers\' rows are still active' : '';
 }
