@@ -7,11 +7,16 @@
    word; { when, opts } a time (fmtWhen_); { money } a sum (fmtMoney_); a number in the reader's own digits. tools/checks/one-text.js proves no
    other code calls these. because: site.form+should.word */
 /* TEXT: begin */
-const sayRaw_ = v => v == null ? '' : typeof v === 'number' ? new Intl.NumberFormat(locale_()).format(v) : typeof v !== 'object' ? sayTidy_(v)
+/* ONE FORMATTER PER PLACE (a paint said "of 3" for every record, building a number formatter each time: 2.5 s a page): Intl's formatters are
+   kept by their locale (and unit), made once. because: world:standards */
+const SAY_FMT_ = new Map();
+const sayFmt_ = (loc, unit) => { const k = loc + '|' + (unit || ''); let f = SAY_FMT_.get(k);
+  if (!f) { f = unit ? new Intl.NumberFormat(loc, { style: 'unit', unit, maximumFractionDigits: 2 }) : new Intl.NumberFormat(loc); SAY_FMT_.set(k, f); } return f; };
+const sayRaw_ = v => v == null ? '' : typeof v === 'number' ? sayFmt_(locale_()).format(v) : typeof v !== 'object' ? sayTidy_(v)
   : Array.isArray(v) ? v.map(sayRaw_).join('') : v.w ? text_(v.w, v.vars && Object.fromEntries(Object.entries(v.vars).map(([k, x]) => [k, sayRaw_(x)])))
   : v.fact ? W_(v.fact) : v.status ? statusWord_(v.status) : v.when != null ? fmtWhen_(v.when, v.opts) : v.money != null ? fmtMoney_(v.money) : v.unit ? sayUnit_(v.num, v.unit) : '';
 /* A NUMBER IN ITS UNIT ({ num, unit }: a CLDR simple unit, settings.json `units`), in the place's words; a unit Intl lacks, the number alone. because: world:standards */
-const sayUnit_ = (n, u) => { try { return new Intl.NumberFormat(locale_(), { style: 'unit', unit: u, maximumFractionDigits: 2 }).format(n); } catch (e) { return new Intl.NumberFormat(locale_()).format(n); } };
+const sayUnit_ = (n, u) => { try { return sayFmt_(locale_(), u).format(n); } catch (e) { return sayFmt_(locale_()).format(n); } };
 /* ONE FORMAT OF SHOWN WORDS (owner, 4 Dec phone: "everything|A ∩ B — …", "P6 Sets, …", "Venn Diagrams & Set Notation"; axioms.json site): every
    stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
    leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
