@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* QUALIFICATIONS AS FACTS ON THE PERSON (7 Dec): each qualifications row a facts row of its person, in order, the old row cut; each list the same (backup first). */
+  { id: 'quals-facts-7dec', proof: () => proofQualsFacts_(), backups: ['backup_quals_facts_7dec'], retry: true,
+    what: 'each qualifications row written as a fact on its person (what: qualification), in order, then cut; every person\'s qualifications list reads the same (backup first)',
+    change: () => qualsFactsJob_() },
   /* LESSON + AGREEMENT -> ONE LESSON (7 Dec): each lesson's agreement written into it as its money, the agreement row cut; each lesson reading the same (backup first). */
   { id: 'lesson-money-7dec', proof: () => proofLessonMoney_(), backups: ['backup_lesson_money_7dec'], retry: true,
     what: 'each lesson\'s agreement (its money, and the payer and tutor who agreed) written into the lesson as its own money, the agreement row cut; every lesson reads exactly as before (backup first)',
