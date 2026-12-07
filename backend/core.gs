@@ -58,6 +58,8 @@ function tabSheet_(name, head) {
 }
 /* A NEW TAB IN A BOOK, its header the first row (setup). */
 function tabMake_(ss, name, head) { const sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); return sh; }
+/* A TAB RENAMED (an archived tab kept whole as a backup, 7 Dec): false when it is not there or the new name is taken. */
+function tabRename_(ss, from, to) { const sh = tabFind_(ss, [from]); if (!sh || tabFind_(ss, [to])) return false; sh.setName(to); return true; }
 /* A TAB GONE (an expired backup). */
 function tabDrop_(ss, name) { const sh = tabFind_(ss, [name]); if (sh) ss.deleteSheet(sh); return !!sh; }
 /* THE HEADER ROW, each trimmed. */

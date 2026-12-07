@@ -5262,19 +5262,6 @@
     "data"
    ]
   },
-  "items": {
-   "tab": "items",
-   "columns": [
-    "id",
-    "kind",
-    "data_1",
-    "data_2",
-    "data_3",
-    "data_4",
-    "data_5",
-    "data_6"
-   ]
-  },
   "kept": {
    "say": "KEPT ON THEIR OWN TABS, ON PURPOSE (17 Nov): the library is 39,000 rows of chunked JSON read a few rows at a time by row number (library.gs libIndex_/libContent_). In the items tab, every request that reads any moved kind would load all of it; on their own tabs they are already one item a row ({id, checksum, parts, content_1..6}), described here by each kind`s sheet. claude_notes is written directly by sessions (facts moved to the store, 17 Nov).",
    "tabs": [
