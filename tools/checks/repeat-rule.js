@@ -12,7 +12,7 @@ function faults(plant) {
   const out = [], K = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8'));
   const list = JSON.parse(JSON.stringify(K.kinds.docket.list)); if (plant && plant.rule) Object.assign(list.repeatRule, plant.rule);
   const src = fs.readFileSync(path.join(ROOT, 'js/shared-time.js'), 'utf8');
-  const body = src.slice(src.indexOf('const tickRepRule_'), src.indexOf('const tickRep_ ='));
+  const body = src.slice(src.indexOf('const tickListKind_'), src.indexOf('const tickRep_ ='));
   const cases = [];
   ['', '8h', 'daily', 'weekly', 'Daily', 'monthly', 'x'].forEach(rep => [undefined, true, false].forEach(again => [undefined, 0, 2, '3', 'x'].forEach(every =>
     ['', 'FREQ=HOURLY', 'FREQ=DAILY;INTERVAL=2', 'freq=weekly;interval=3', 'FREQ=WEEKLY;BYDAY=MO', 'FREQ=DAILY;COUNT=3', 'FREQ=MONTHLY;BYMONTHDAY=25', 'FREQ=YEARLY'].forEach(rrule =>

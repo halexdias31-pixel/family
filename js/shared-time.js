@@ -9,20 +9,23 @@ const tickEv_ = i => !!i && tickMin_(i.start) != null;
 /* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, TICK_CYCLE): N=1 every part, a day's
    parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
    because: should.once+persons (a person does some things again and again; one rule, one sense) */
-const tickRepRule_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).repeatRule || {});
+/* THE DOCKET'S LIST KIND (kinds.json docket.list): LIST_KINDS on the backend, ITEM_KINDS on the site; the one reader of it here. */
+const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {});
+const tickRepRule_ = () => (tickListKind_().repeatRule || {});
 /* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each old word, `again` and a simple RRULE FREQ name a unit of parts and days. */
 /* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the item. `unit` 'cycle' is one part of
    the person's day (what `every: N` alone and FREQ=HOURLY meant), 'day' and 'week' whole days and weeks of parts; 'week' with `on` (weekdays,
    MO..SU) and 'month' with `on` (days of the month) are calendar rules and keep real dates (rent, bills): they are read as the RRULE they are
    (rruleOf_). An item with no `unit` reads as before. */
-const REPEAT_UNITS_ = ['cycle', 'day', 'week', 'month'];
+/* THE REPEAT UNITS: the docket's `unit` field's options in kinds.json (cycle, day, week, month), never typed here. */
+const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'unit') || {}).options || [];
 const repeatOn_ = i => (Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
 const repeatCal_ = i => !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length)));
 function rruleOf_(i) { if (!i) return ''; if (i.rrule) return String(i.rrule); if (!repeatCal_(i)) return '';
   const N = Math.max(1, Math.floor(+i.every) || 1), on = repeatOn_(i);
   return i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '') : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(','); }
 const every_ = i => { if (!i) return null;
-  if (i.unit && REPEAT_UNITS_.indexOf(String(i.unit)) >= 0) { if (repeatCal_(i)) return null; const N = Math.max(1, Math.floor(+i.every) || 1), L = TICK_CYCLE.length || 1;
+  if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) { if (repeatCal_(i)) return null; const N = Math.max(1, Math.floor(+i.every) || 1), L = TICK_CYCLE.length || 1;
     return i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L; }
   const n = Math.floor(+i.every); if (n >= 1) return n;
   const Q = tickRepRule_(), L = TICK_CYCLE.length || 1, U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; };
@@ -441,7 +444,7 @@ function tickSay_(m) {
    picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
-const tickTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
+const tickTypedOf_ = () => (tickListKind_().fields || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */
 const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
