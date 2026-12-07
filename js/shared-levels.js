@@ -5,6 +5,8 @@
 const ISO_DAY_LEN = 'YYYY-MM-DD'.length, ISO_MIN_LEN = 'YYYY-MM-DDTHH:MM'.length;
 /* A CLOCK TIME WRITTEN AS ONE (HH:MM), the one test of its shape. */
 const HH_MM_RE = /^\d\d:\d\d$/;
+/* A DAY WRITTEN WHOLE AS ONE (ISO 8601 YYYY-MM-DD and nothing else), the one test of it. */
+const ISO_DAY_RE = /^\d{4}-\d\d-\d\d$/;
 const MONTH_NAMES = ['January','February','March','April','May','June',
                      'July','August','September','October','November','December'];
 /* ---------- from js/find-aloud.js ---------- */

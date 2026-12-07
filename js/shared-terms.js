@@ -48,7 +48,7 @@ function tdYear_(y, country) {
    '' when the councils have not published it (no guessed date). Pure; a yyyy-mm-dd in and out. because: persons (the term dates most places in one law say) */
 function tdTermEnd_(day, country) {
   const C = ((SHARED_SETTINGS.termDates || {}).countries || {})[country || 'E'] || { years: {} }, hols = SHARED_SETTINGS.calendar.breaks, d = String(day || '').slice(0, 10);
-  if (!/^\d{4}-\d\d-\d\d$/.test(d)) return '';
+  if (!ISO_DAY_RE.test(d)) return '';
   const y = +d.slice(0, 4);
   for (const k of [y - 1, y]) {
     const b = (C.years[k] || []).find((x, i) => hols[i] && hols[i].kind === 'holiday' && x[0] > d);
