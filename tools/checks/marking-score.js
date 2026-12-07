@@ -9,6 +9,7 @@ const TAIL = "{ on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] }))
 const PLANTS = {
   key: t => t.replace(TAIL, TAIL.slice(0, -1) + " + pill_('key', { html: learnHtml_(x[A.key]) });"),
   got: t => t.replace("got: tr && !unmarked ?", "got: tr ?"),
+  inline: t => t.replace('cardMarkup_(x[f]) || cardInline_(x[f]) ?', 'cardMarkup_(x[f]) ?'),
   asks: t => t.replace('return A && A.side && x[A.side.field] === A.side.scheme ? null : A;', 'return A;'),
 };
 async function page(plant) {
@@ -16,7 +17,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', js: plant ? PLANTS[plant] : undefined, ready: () => typeof card_ === 'function' && typeof learnScheme_ === 'function', timeout: 60000 });
   const r = await pg.evaluate(() => {
     const Q = { kind: 'question', row_id: 'S-Q-TEST-1MA1-1H-04', paper_id: 'P-TEST-1MA1-1H', question: '4', marks: '2', subject: 'Maths', lib_has: 'html answer',
-      html: '<p>Work out 3 + 4</p>', answer: 'SEVENKEY M1 A1', accept: 'ACCEPTALT', mark_words: 'MARKWORDS', examiner_note: 'NOTEWORDS' };
+      html: '<p>Work out 3 + 4</p>', answer: 'SEVENKEY <i>P</i> &mdash; M1 A1', accept: 'ACCEPTALT', mark_words: 'MARKWORDS', examiner_note: 'NOTEWORDS' };
     LEARN.tried[learnWire_(Q)] = { typed: '6', ink: '', given: '6', ok: false };
     const ms = learnScheme_(Object.assign({}, Q)), N = Object.assign({}, Q, { row_id: 'S-Q-TEST-1MA1-1H-05', lib_has: 'html' }); delete N.answer; delete N.accept;
     LEARN.tried[learnWire_(N)] = { typed: '6', ink: '', given: '6', ok: null };
@@ -33,6 +34,7 @@ function faults(plant) {
   if (g.q.indexOf('Work out 3 + 4') === -1) out.push('the answered question card lost its own words');
   if (!g.m || g.side !== g.want) out.push('no mark scheme item is derived from a question row holding its key');
   else { if (g.m.indexOf('SEVENKEY') === -1 || g.m.indexOf('MARKWORDS') === -1) out.push('the mark scheme item does not show the key and its marks');
+    if (/<i>|mdash/.test(g.m)) out.push('the mark scheme item shows its markup as tags');
     if (g.m.indexOf('Work out 3 + 4') !== -1) out.push('the mark scheme item repeats the question\'s words');
     if (g.mBox) out.push('the mark scheme item asks for an answer'); }
   if (g.n.indexOf(g.cant) === -1 || g.n.indexOf(g.zero) !== -1 || g.nGot) out.push('a question with no key must say it can not be marked yet, never 0');
@@ -41,7 +43,7 @@ function faults(plant) {
 module.exports = {
   fail: 'a question card shows its answer, or the mark scheme is not its own item', pass: 'a question shows only its score; its mark scheme is its own item; no key says can not be marked',
   run: (read, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the key pill back on an answered question', p: 'key' }, { what: 'the mark scheme item asking for an answer', p: 'asks' }, { what: 'a got number on a question no code can mark', p: 'got' }],
+  breaks: [{ what: 'the key pill back on an answered question', p: 'key' }, { what: 'the mark scheme item asking for an answer', p: 'asks' }, { what: 'a got number on a question no code can mark', p: 'got' }, { what: 'a scheme drawn with its tags showing', p: 'inline' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
