@@ -418,7 +418,7 @@ const tickReadText_ = x => tickReadBlocks_(x).map(b => b.h || b.p).join('\n');
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
-const tickTimeOf_ = x => { const v = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return /^\d\d:\d\d$/.test(v) ? v : ''; };
+const tickTimeOf_ = x => { const v = /^\d\d:\d\d$/.test(atOf_(x)) ? atOf_(x) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return /^\d\d:\d\d$/.test(v) ? v : ''; };
 function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(x), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || rruleOf_(x) ? 'event' : 'dk-task' }),
@@ -451,7 +451,7 @@ const tickPills_ = (x, t, items, now, tag, on) => {
   const nm = String(x.title || '').split('\n')[0].trim().toLowerCase(); if (body.length && body[0].h && String(body[0].h).trim().toLowerCase() === nm) body.shift();
   return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : '', tickAnswer_(x, t), actsPart_(x)], /* the one bottom row, as every card */ /* its link (Join, Instructions) a pill in the one row */ data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
-const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
+const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(atOf_(x)) ? atOf_(x) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
 /* A LENGTH OF TIME SAID ("1 h 20 min"), for a lesson's length and the time until the next thing. because: should.once */
 const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); return ((len >= TICK_DAY_MIN ? Math.floor(len / TICK_DAY_MIN) + ' d ' : '') + (len % TICK_DAY_MIN >= 60 ? Math.floor(len % TICK_DAY_MIN / 60) + ' h ' : '') + (len % 60 ? (len % 60) + ' min' : '')).trim(); };
@@ -494,7 +494,7 @@ function tickListPart_(items) {
   return heads[0].rows.join('') + (heads[1].rows.length ? pill_('day', { html: [pill_('day-name', { text: heads[1].w })] }) + heads[1].rows.join('') : ''); /* today's items, unlabelled; the one boundary before the rest */
 }
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
-const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d\d)$/.exec(String(x.time || '')); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
+const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d\d)$/.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
 /* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T')), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;

@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* `time` NAMED `at` (refactor 3d, 7 Dec): a task's time of day; only the owner's todo cell (backup first). */
+  { id: 'at-7dec', proof: () => proofAt_(), backups: ['backup_at_7dec'], retry: true,
+    what: 'the owner\'s Docket items: `time` (a fixed time of day, HH:MM) named `at`, the same value (backup first)',
+    change: () => atJob_() },
   /* ONE-LETTER SETTINGS NAMED (7 Dec): config M, s, h, P renamed open_rate_per_hour, extra_subject_share, hours_per_session, business_seat_share, values kept (backup first). */
   { id: 'config-names-7dec', proof: () => proofConfigNames_(), backups: ['backup_config_names_7dec'], retry: true,
     what: 'the config rows M, s, h and P renamed open_rate_per_hour, extra_subject_share, hours_per_session and business_seat_share, each value kept (backup first)',
