@@ -93,9 +93,14 @@ function stuffItemsBuild_() {
     /* A PLAIN COLUMN COUNTED BY ITS WORDS (every fresh page counted each facet over every record through facetOwn_, 0.75 s a page): a facet
        read from a column as it is (no function, money, cut, school, subject or kind) answers its words split at commas, so those are counted
        directly; every other facet as it answers (facetOwn_). The same counts. */
+    /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): a facet with `kinds` (the kind that declares it and those that read it, kinds.json
+       facetsRead; tools/lib/site-data.js) counted over those kinds' records only; a site facet over all. tools/checks/finder-values.js proves no
+       other record answers it. A phone's first paint, and every check's, asked every record every facet. */
+    const byKind = new Map(); add.forEach(x => { const l = byKind.get(x.kind) || (byKind.set(x.kind, []), byKind.get(x.kind)); l.push(x); });
+    const recs = f => (f.kinds ? [].concat(...f.kinds.map(k => byKind.get(k) || [])) : add);
     (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f));
       const plain = !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'kindLabel' && f.field !== 'subject' && !f.money && !f.cut;
-      for (const x of add) { const w = plain ? x[facetCol_(f, x)] : null;
+      for (const x of recs(f)) { const w = plain ? x[facetCol_(f, x)] : null;
         if (plain && typeof w === 'string') { if (w.indexOf(',') === -1) { const s = w.trim(); if (s) v.add(s); } else { const ps = w.split(',').map(s => s.trim()).filter(Boolean); (f.primary ? ps.slice(0, 1) : ps).forEach(s => v.add(s)); } }
         else for (const t of facetOwn_(f, x)) v.add(t); } });
     add.forEach(x => FACET_SEEN_.add(id(x)));

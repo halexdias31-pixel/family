@@ -560,6 +560,7 @@
    }
   },
   "docket": {
+   "facetsRead": ["scoreOf", "scoreGot"],
    "is": "thing",
    "facets": [
     {"field": "dkDay", "read": {"by": "fn", "col": "tickFacet_.day"}, "heading": {"quiet": ["today"]}, "active": true, "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE ONE BOUNDARY (owner, 7 Dec, #1687): today (or overdue), then later. It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."},
@@ -1398,6 +1399,7 @@
    }
   },
   "libcard": {
+   "facetsRead": ["wWork", "source"],
    "is": "thing",
    "source": "THE BIBLE IN THE LIBRARY (owner, 4 Dec: one path, no reader of its own): one thing per chapter, read from data/texts (tools/lib/texts.js, the one reader; tools/lib/bible-rows.js; written beside the question index by tools/split-library.js: the chapters to data/q/texts.json, each book's words to data/q/texts/<book>.json; the set texts of a subject (tools/import-texts.js, tools/lib/text-rows.js) the same way, under their subject, board and level). Found Library › Bible › book › chapter (facets wWork, wBook under it, wChapter under that); its verses are the one thing's words, a line each, with the one Docket toggle inside (js/learn.js tickItemPill_)",
    "loader": "tools/split-library.js -> js/learn.js learnLoad_ (index.slim.texts) and learnWords_ (index.gen)",
@@ -1442,6 +1444,7 @@
    }
   },
   "paper": {
+   "facetsRead": ["source"],
    "is": "thing",
    "source": "data/questions.json paper_id (+ data/expected-papers.json)",
    "shape": "Card",
@@ -1571,6 +1574,7 @@
    }
   },
   "person": {
+   "facetsRead": ["role"],
    "is": "record",
    "verbs": {
     "read": {
@@ -3592,6 +3596,7 @@
    }
   },
   "tutor": {
+   "facetsRead": ["focus"],
    "is": "record",
    "cardFields": {
     "tiles": "book-with:book:Book",
@@ -3790,6 +3795,7 @@
    }
   },
   "venue": {
+   "facetsRead": ["minHours"],
    "is": "thing",
    "cardFields": {
     "notes": "drawn from its spec (cardKind_, master template)",

@@ -5,6 +5,8 @@
 'use strict';
 const STEPS = ['#kindLabel=Learn&_guest=1', '#kindLabel=Learn&itemAct=Answer&_guest=1', '#kindLabel=Learn&itemAct=Answer&exam=GCSE&_guest=1', '#kindLabel=Learn&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
+  /* a read left out: places answer minHours, the tutor's facet, but are no longer said to carry it */
+  unread: t => t.replace('"field":"minHours","count":"hour","kinds":["tutor","venue"]', '"field":"minHours","count":"hour","kinds":["tutor"]'),
   sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
@@ -16,7 +18,10 @@ async function page(plant) {
       const offered = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.facet.field).map(b => b.dataset.v);
       const held = c ? [...new Set([].concat(...items.map(x => facetOwn_(c.facet, x))))] : [];
       const exact = {}; (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => facetOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.field] = v.size; });
-      return { field: c ? c.facet.field : '', missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: JSON.stringify(FACET_N_) === JSON.stringify(exact) };
+      /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): no record outside a facet's kinds (kinds.json: the kind declaring it, those whose
+         facetsRead name it) answers it, so counting only those kinds' records skips nothing */
+      const skipped = (ITEM_KINDS.facets || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(x.kind) === -1 && facetOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.field + ' (carried by ' + f.kinds.join(', ') + ')'));
+      return { skipped, field: c ? c.facet.field : '', missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: JSON.stringify(FACET_N_) === JSON.stringify(exact) };
     })));
     await pg.close();
   }
@@ -27,11 +32,12 @@ function faults(plant) {
   let res; try { res = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   const out = [];
   res.forEach(s => { if (s.missing.length) out.push(s.at + ': ' + s.field + ' leaves out ' + s.missing.slice(0, 5).join(', ') + ' (held by records in view)');
+    (s.skipped || []).forEach(k => out.push(s.at + ': a record that can carry a value is not counted: ' + k + '; name it in that kind\'s facetsRead'));
     if (!s.counted) out.push(s.at + ': the facets are ranked by counts that are not over every record (a sample)'); });
   return out;
 }
 module.exports = { fail: 'the Finder leaves out a value in view, or ranks by a sample', pass: 'every value in view offered; facets ranked by counts over every record',
-  run: (t, tr, p) => faults(p), breaks: [{ what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'a read left out of kinds.json (places and minHours)', kind: 'unread' }, { what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-values: ' + x)); console.log('finder-values: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
