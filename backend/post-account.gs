@@ -100,7 +100,7 @@ function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSe
     return text_('err-no-column-admin', { cols: packedMissing.join(', ') });
   }
   /* QUALIFICATIONS AND LIBRARY CARDS ARE ROWS ON TABS OF THEIR OWN now (see `SCHEMA.people`), so the question is whether the TAB is there — a tab `ensureSchema` § */
-  const tabMissing = [qualsSent && !read(TAB.qualifications).sheet && 'qualifications',].filter(Boolean);
+  const tabMissing = [qualsSent && !read(TAB.facts).sheet && 'facts',].filter(Boolean);
   if (tabMissing.length) {
     return ('The spreadsheet has no tab called: ' + tabMissing.join(', ')
       + '. Open the site once as an admin to make it — nothing was saved.');
@@ -182,7 +182,7 @@ function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, photos
 /* THE OWN-TAB ROWS AND THE VENUE CELLS; venue cells go onto `wrote`, own rows are counted. */
 function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
   let rowsMoved = 0;
-  if (qualsSent) rowsMoved += writeOwnRows_(TAB.qualifications, S(r.person_id), qualsIn(fields), QUAL_COLS).changed;
+  if (qualsSent) rowsMoved += writeQualFacts_(S(r.person_id), qualsIn(fields)).changed;
   /* AND THE VENUES, AFTER THE ROW, so a refusal above has already stopped both. Only the venue
      cells that actually change are written. */
   if (placeTab) {
