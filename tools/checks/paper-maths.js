@@ -119,13 +119,17 @@ function faults(plant) {
   const adv = [{ pg: 0, top: 5, left: 5, family: 'X+Arial', t: 'as n' }, { pg: 0, top: 5, left: 40, family: 'X+AdvP4C4E74', t: '!' }, { pg: 0, top: 5, left: 60, family: plant && plant.font ? 'X+Arial' : 'X+AdvP4C4E74', t: '1' }, { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'part 1' }];
   if (M.fontFix('as n ! 1\npart 1', adv, ENC) !== 'as n \u2192 \u221e\npart 1') out.push('a shared code was not read by its font: ' + JSON.stringify(M.fontFix('as n ! 1\npart 1', adv, ENC)));
   if (M.fontFix('accept 6.53\uf026 ]', pieces) !== 'accept 6.53\u2026 ]') out.push('a font\'s own map was not read: ' + JSON.stringify(M.fontFix('accept 6.53\uf026 ]', pieces)));
+  /* a held figure the paper's own "[1 mark]" contradicts is corrected, not left (tools/gen/paper-pdfs.js judge) */
+  const J = require(path.join(ROOT, 'tools/gen/paper-pdfs.js'));
+  const jr = J.judge([{ row_id: 'Q-X-1-1', marks: '4' }], [{ place: '1', id: 'Q-X-1-1', marks: 1, sure: !(plant && plant.unsure), words: 'w', answer: 'a' }], true);
+  if (!jr.fix || String(jr.fix) !== 'Q-X-1-1,1') out.push('held marks the paper contradicts were not corrected: ' + JSON.stringify(jr.fix));
   return out;
 }
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
   breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a lone piece set on another row', lone: true }, { what: 'a glyph far off the letters\' step', nstep: true }, { what: 'an ActualText of two letters', actual: true }, { what: 'a bar on the wrong letter', bar: true }, { what: 'a radical sign away from its bar', sign: true }, { what: 'a box not between two columns', dot: true }, { what: 'a question number out of order', pearson: true }, { what: 'marks of 2 where 1 is printed', arg: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
-    { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
+    { what: 'printed marks not sure', unsure: true }, { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
 };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('paper-maths: ' + x));

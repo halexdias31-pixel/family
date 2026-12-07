@@ -270,15 +270,17 @@ function judge(heldRows, got, noMs) {
   const place = r => { const p = place0(r); return p && /^\d+$/.test(p) && !byPlace.has(p) && byPlace.has(p + '.1') && !heldAt.has(p + '.1') ? p + '.1' : p; };
   const printedAbove = p => got.filter(x => p !== x.place && p.startsWith(x.place) && !/^\d/.test(p.slice(x.place.length)) && !got.some(y => y.place !== x.place && y.place.startsWith(x.place)))
     .sort((a, b) => b.place.length - a.place.length)[0];
-  const map = [], miss = [], retire = [], extra = new Map();
+  const map = [], miss = [], retire = [], fix = [], extra = new Map();
   heldRows.forEach(r => { const p = place(r); if (p && !byPlace.has(p)) { const up = printedAbove(p); if (up) { retire.push(r.row_id); extra.set(up.place, (extra.get(up.place) || 0) + (Number(r.marks) || 0)); } } });
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
     const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place))) ? 'marks differ' : '';
+    /* (a held figure the paper's own "[N mark(s)]" contradicts is corrected to it) */
+    if (!why && want && g.marks && want !== g.marks) fix.push([r.row_id, g.marks]);
     if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
-  return { map, miss, retire };
+  return { map, miss, retire, fix };
 }
 
 /* NEW PAPERS (a crawled paper no row holds yet): its cards are minted by the one id scheme -- the paper's document row D-<paper_id>, each
@@ -358,7 +360,7 @@ async function words_main(argv) {
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => a !== '--revive' && (at < 0 || (i !== at && i !== at + 1)));
   let minted = 0; const paperOf = new Map();
   const made_rows = [];
-  const revived = [];
+  const revived = [], machineCard = new Map((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/cards.json'), 'utf8')); } catch (e) { return []; } })().map(c => [c.row_id, c]));
   const chain = chainOf('england');
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school || {}).uk);
@@ -380,7 +382,7 @@ async function words_main(argv) {
       /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
       c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign(g ? row(r.row_id, g) : { id: r.row_id }, { card: JSON.stringify(r) })); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
-    judge.last = []; const { map, miss, retire } = judge(held.get(pid), got, !hasMs(pid));
+    judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
       /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
       const t = pdfText(path.join(CACHE, pid + '.pdf')).split('\n').filter(l => /^\s{0,12}\d/.test(l)).slice(0, 14).map(l => JSON.stringify(l.slice(0, 20)));
@@ -402,13 +404,20 @@ async function words_main(argv) {
     all.filter(r => r.paper_id === pid && r.kind === 'question' && r.active === 'False').forEach(r => { const g = got.find(x => x.id === r.row_id);
       if (!g || mine.has(g) || !g.marks || !g.words) return; mine.add(g); revived.push({ id: r.row_id, marks: String(g.marks), part: (/^\d+\.?(.*)$/.exec(g.place) || [])[1] || '' });
       paperOf.set(r.row_id, pid); made_rows.push(row(r.row_id, g)); });
-    map.forEach(([id, g]) => { paperOf.set(id, pid); made_rows.push(row(id, g)); });
+    /* MARKS CORRECTED BY THE PAPER: a minted row's card goes again with the printed marks (the Ledger replaces it by id); a row of
+       data/questions.json is rewritten there by --revive */
+    const fixed = new Map(fix);
+    map.forEach(([id, g]) => { paperOf.set(id, pid); const c = machineCard.get(id), r = row(id, g);
+      if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
+      else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
+      made_rows.push(r); });
+    if (fix.length) console.log('paper-parse --words: marks corrected by the paper: ' + fix.map(([id, m]) => id + '->' + m).join(' '));
     if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], row(id, g)); delete W[id].id; });
   }
   if (revived.length) console.log('paper-parse --words: ' + revived.length + ' printed question(s) no live row held, revived: ' + revived.map(v => v.id + '/' + v.marks).join(' '));
   if (revived.length && argv.includes('--revive')) { const f = path.join(ROOT, 'data/questions.json'), by = new Map(revived.map(v => [v.id, v]));
     fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('\n').map(l => { const m = /^\{"row_id":"([^"]+)"/.exec(l), v = m && by.get(m[1]); if (!v) return l;
-      const r = JSON.parse(l.replace(/,\s*$/, '')), o = {}; Object.keys(r).forEach(k => { if (k !== 'part' || v.part) o[k] = k === 'active' ? 'True' : k === 'marks' ? v.marks : k === 'part' ? v.part.replace(/\./g, '') : r[k]; });
+      const r = JSON.parse(l.replace(/,\s*$/, '')), o = {}; Object.keys(r).forEach(k => { if (k !== 'part' || v.part || v.keep) o[k] = k === 'active' && !v.keep ? 'True' : k === 'marks' ? v.marks : k === 'part' && !v.keep ? v.part.replace(/\./g, '') : r[k]; });
       return JSON.stringify(o) + (/,\s*$/.test(l) ? ',' : ''); }).join('\n')); }
   /* why each paper still waits, so the next fix aims at the biggest group */
   Object.entries(whyPaper).sort((a, b) => b[1].length - a[1].length).forEach(([k, v]) => console.log('  left, ' + k + ': ' + v.length + ' (' + v.slice(0, 4).join(' ') + ')'));
