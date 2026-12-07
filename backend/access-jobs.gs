@@ -1,5 +1,13 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* NO ORDER, NO KEYS, NO COUNT (refactor 3f, 7 Dec): every person's Docket rows written again in order; each person's row backed up whole first. */
+  { id: 'docket-order-7dec', proof: () => proofDocketOrder_(), backups: ['backup_docket_order_7dec'], retry: true,
+    what: 'every person\'s Docket rows written again in their order, with no `order`, `keys` or `~n` count, each Docket reading the same (each person\'s row backed up first)',
+    change: () => docketOrderJob_() },
+  /* EVERY DOCKET ITEM ITS OWN ID (refactor 3g, 7 Dec): items with no id given one, their ticks moved to the new key (backup first). */
+  { id: 'docket-ids-7dec', proof: () => proofDocketIds_(), backups: ['backup_docket_ids_7dec'], retry: true,
+    what: 'every person\'s Docket item with no id given its own (the slug of its first line, unique in their Docket), each of its ticks moved to the new key so no place is lost (backup first)',
+    change: () => docketIdsJob_() },
   /* OLD CLIENT ERRORS INTO THE EVENTS LOG (7 Dec): each client_errors row written to events_log at its last time, then cut (backup first). */
   { id: 'client-errors-7dec', proof: () => proofClientErrors_(), backups: ['backup_client_errors_7dec'], retry: true,
     what: 'each old client_errors row written to the events log (kind client_error, at its last time), then cut (each row backed up whole first)',

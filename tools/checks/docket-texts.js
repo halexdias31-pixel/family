@@ -43,10 +43,10 @@ function faults(plant, odd) {
   if ($(job) !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   /* the same Docket written back through the one write: the rows stay short. */
   const write = o => $('const t = read(TAB.people), r = t.rows.find(x => x.person_id === "POWN"); setCell(t, r, "todo", ' + JSON.stringify(o) + '); clearCache(); return read(TAB.people).rows.find(x => x.person_id === "POWN").todo;');
-  if (write(want) !== want) out.push('the same Docket written read back differently');
+  if (require('../lib/canon.js').canon(write(want)) !== require('../lib/canon.js').canon(want)) out.push('the same Docket written read back differently');
   if (words('docket-POWN-a') !== JSON.stringify(T[ids[0]].say)) out.push('a write of the same Docket put the text back in the row');
   const o = JSON.parse(want); o.lists[0].items[0].title += ' Amen.';
-  if (write(JSON.stringify(o)) !== JSON.stringify(o)) out.push('a prayer with changed words did not read back');
+  if (require('../lib/canon.js').canon(write(JSON.stringify(o))) !== require('../lib/canon.js').canon(o)) out.push('a prayer with changed words did not read back');
   return out;
 }
 module.exports = {

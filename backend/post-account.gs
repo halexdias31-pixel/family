@@ -341,9 +341,12 @@ function profileMailSaid_(out, mail, r, adminEditing) {
    the save carries `base`, taskBase_ of the cell it was read from; a base that is not the cell's now is refused, the reply carrying the cell as it is
    (`stale`, `todo`, `base`) so the page draws the server's lists. A save that lands answers the stored cell's base. taskBase_ is the same text in
    js/map.js; tools/docket-fresh.js checks both. */
+/* ORDER-BLIND (refactor 3f, 7 Dec): a cell that is JSON is hashed with its keys sorted, so the same Docket read back from rows in another key
+   order has the same base. */
+const taskCanon_ = v => (Array.isArray(v) ? v.map(taskCanon_) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = taskCanon_(v[k]), o), {}) : v);
 function taskBase_(cell) {
-  let h = 2166136261;
-  const s = String(cell == null ? '' : cell);
+  let h = 2166136261, s = String(cell == null ? '' : cell);
+  try { const j = JSON.parse(s); if (j && typeof j === 'object') s = JSON.stringify(taskCanon_(j)); } catch (e) { /* the text as it is */ }
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return s.length.toString(36) + '.' + h.toString(36);
 }
@@ -452,6 +455,10 @@ function taskTidy_(raw) {
   if (!t || !Array.isArray(t.lists)) return raw;
   t = taskOneList_(t);
   t.lists.forEach(function (L) { L.items = listTidy_('docket', L.items || []); });
+  /* A NEW ITEM ITS OWN ID (refactor 3g): once docket-ids-7dec is proven (so no tick is keyed by a title any more), an item saved with no id is
+     given one (the slug of its first line, unique in the Docket). because: should.once */
+  if (docketIdsOn_()) { const used = {}; docketItemsAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
+    docketItemsAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') return; const b = tickSlug_(S(x.title).split('\n')[0]) || 'item'; let id = b, k = 2; while (used[id]) id = b + '-' + k++; used[id] = 1; x.id = id; }); }
   return JSON.stringify(t);
 }
 
