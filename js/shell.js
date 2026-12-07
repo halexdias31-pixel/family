@@ -84,12 +84,10 @@ function stuffItemsBuild_() {
   const at = x => (ITEM_KINDS.ends || []).indexOf((ITEM_KINDS.endOf || {})[x.kind]), ek = {};
   out.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; if (e) (ek[e] = ek[e] || new Set()).add(kindSay_(x)); });
   END_KINDS_ = {}; Object.keys(ek).forEach(e => { END_KINDS_[e] = [...ek[e]].sort(); });
-  /* counted once for each set of records (the same DATA and as many records: a redraw counts nothing), over at most FACET_PER_KIND_ records of
-     each kind taken evenly (the whole library read for every facet held the page for most of a second); the same records every time. */
+  /* counted once for each set of records (the same DATA and as many records: a redraw counts nothing), over every record: a sample ranked
+     level (3 of its values) beside exam and put it first, leaving GCSE under "Does not matter" (live, 7 Dec). */
   if (FACET_AT_[0] !== DATA || FACET_AT_[1] !== out.length) { FACET_AT_ = [DATA, out.length]; FACET_N_ = {};
-    const byKind = new Map(); out.forEach(x => { (byKind.get(x.kind) || byKind.set(x.kind, []).get(x.kind)).push(x); });
-    const some = [].concat(...[...byKind.values()].map(l => (l.length <= FACET_PER_KIND_ ? l : Array.from({ length: FACET_PER_KIND_ }, (_, i) => l[Math.floor(i * l.length / FACET_PER_KIND_)]))));
-    (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); for (const x of some) { for (const t of facetOwn_(f, x)) v.add(t); } if (v.size) FACET_N_[f.field] = v.size; }); }
+    (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); for (const x of out) { for (const t of facetOwn_(f, x)) v.add(t); } if (v.size) FACET_N_[f.field] = v.size; }); }
   return out.map((x, i) => [at(x), i, x]).sort((a, b) => a[0] - b[0] || byTime_(a[2], b[2]) || a[1] - b[1]).map(e => e[2]);
 }
 /* THE QUESTIONS Find may ask, in kinds.json's facet order (because: word:derive (least work: code does it, not a person)); a record answers by its field (the kind's own label for `kindLabel`). */
@@ -97,12 +95,12 @@ function stuffItemsBuild_() {
    may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; then the order
    the facets are written in kinds.json. The Finder's ties and a card's pills both follow it. because: persons+should.once */
 let FACET_N_ = {}, FACET_AT_ = [];
-const FACET_PER_KIND_ = 300; /* enough to tell a few values from many; because: should.now (a page answers at once) */
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
   const n = f => FACET_N_[f.field] || Infinity; return F.map((f, i) => [f, i]).sort((a, b) => n(a[0]) - n(b[0]) || a[1] - b[1]).map(x => x[0]); };
 /* A FACET'S FIELD ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
-const facetCol_ = (f, x) => { const s = String(f.field).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
-  return [f.field, s, s + 's', f.read && f.read.by === 'row' ? f.read.col : null].find(c => c && x[c] != null && x[c] !== ''); };
+const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each facet's candidate columns, worked out once (it was a regex per record per facet). because: should.now */
+const facetCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const s = String(f.field).replace(/[A-Z]/g, c => '_' + c.toLowerCase()); cs = [f.field, s, s + 's', f.read && f.read.by === 'row' ? f.read.col : null].filter(Boolean); FACET_COLS_.set(f, cs); }
+  for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* a word means one thing: a comma-joined value ("Maths, English") is that many values, in every facet. because: word:word (the site uses each word in one sense only) */
 /* ONE WORD, ONE SENSE (isced.json school.uk): a school word in a record's level, key stage or exam is a key stage when the school years
    name it a stage, an exam when they name it an exam, else a qualification (the Level); so each is its own question, whatever cell it was
@@ -133,7 +131,7 @@ let END_KINDS_ = {};
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (a false thing shown makes a person know less) */
 const facetOwn_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   /* A FACET READ BY A FUNCTION (facets `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the thing itself says. because: site.form */
-  const fn = f.read && f.read.by === 'fn' && String(f.read.col).split('.'), c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x) : f.field === 'kindEnd' ? endName_(x)
+  const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x) : f.field === 'kindEnd' ? endName_(x)
     : fn ? (typeof self[fn[0]] === 'function' ? (self[fn[0]](x) || {})[fn[1]] : '') : x[c];
   const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
   const l = (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String);

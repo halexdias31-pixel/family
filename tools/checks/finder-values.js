@@ -1,0 +1,37 @@
+/* @family. — tools/checks/finder-values.js THE FINDER OFFERS EVERY VALUE IN VIEW, AND RANKS BY ALL OF THEM (live, 7 Dec: a 300-record sample
+   ranked `level` beside `exam`, and after Answer only 11+, AS, ESL and Theory test were offered, GCSE and Maths only under "Does not matter"):
+   on the page, at several steps of Learn, the facet offered offers every value its records in view hold, none missing; and the counts that
+   rank the facets (js/shell.js FACET_N_) are the distinct values over every record, never a sample. because: should.now+persons */
+'use strict';
+const STEPS = ['#kindLabel=Learn&_guest=1', '#kindLabel=Learn&itemAct=Answer&_guest=1', '#kindLabel=Learn&itemAct=Answer&exam=GCSE&_guest=1', '#kindLabel=Learn&subject=Maths&_guest=1'];
+const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
+  sample: t => t.replace('for (const x of out) { for (const t of facetOwn_(f, x)) v.add(t); }', 'for (const x of out.slice(0, 300)) { for (const t of facetOwn_(f, x)) v.add(t); }') };
+async function page(plant) {
+  const SB = require('../lib/site-browser.js'), res = [];
+  for (const at of STEPS) {
+    const pg = await SB.open({ as: 'none', at, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
+    await pg.waitForTimeout(1200);
+    res.push(Object.assign({ at }, await pg.evaluate(() => {
+      const all = stuffItemsBuild_(), items = kept_(all), g = nextFacets(items)[0] || [], c = g[0];
+      const offered = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.facet.field).map(b => b.dataset.v);
+      const held = c ? [...new Set([].concat(...items.map(x => facetOwn_(c.facet, x))))] : [];
+      const exact = {}; (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => facetOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.field] = v.size; });
+      return { field: c ? c.facet.field : '', missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: JSON.stringify(FACET_N_) === JSON.stringify(exact) };
+    })));
+    await pg.close();
+  }
+  SB.closeAll && SB.closeAll(); return res;
+}
+function faults(plant) {
+  const r = require('child_process').spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.kind || '' }), encoding: 'utf8', timeout: 300000 });
+  let res; try { res = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const out = [];
+  res.forEach(s => { if (s.missing.length) out.push(s.at + ': ' + s.field + ' leaves out ' + s.missing.slice(0, 5).join(', ') + ' (held by records in view)');
+    if (!s.counted) out.push(s.at + ': the facets are ranked by counts that are not over every record (a sample)'); });
+  return out;
+}
+module.exports = { fail: 'the Finder leaves out a value in view, or ranks by a sample', pass: 'every value in view offered; facets ranked by counts over every record',
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-values: ' + x)); console.log('finder-values: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
