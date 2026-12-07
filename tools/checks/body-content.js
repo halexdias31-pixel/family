@@ -20,9 +20,11 @@ async function page() {
     const ev = s => (0, eval)('(' + s + ')'), plant = p => ev(P[p]);
     const all = stuffItemsBuild_().concat(learnRows_()), by = {};
     all.forEach(x => { if (x && x.kind) (by[x.kind] = by[x.kind] || []).length < 40 && by[x.kind].push(x); });
-    const bodies = card => { const bad = [];
-      Object.keys(by).forEach(k => by[k].forEach(x => {
-        let h = ''; try { h = card(x, [], false, all, [x]); } catch (e) { bad.push(k + ': card_ threw ' + e.message); return; }
+    /* each card in the company of its own kind's sample (its pills are not what is checked here, and against all 17,000 held records each
+       card took a quarter of a second); a planted run tries 3 of each kind */
+    const bodies = (card, n) => { const bad = [];
+      Object.keys(by).forEach(k => by[k].slice(0, n || 40).forEach(x => {
+        let h = ''; try { h = card(x, [], false, by[k], [x]); } catch (e) { bad.push(k + ': card_ threw ' + e.message); return; }
         const d = document.createElement('div'); d.innerHTML = h;
         const lines = [...d.querySelectorAll('*')].filter(e => !e.children.length).map(e => e.textContent.trim()); /* every leaf of the card, whatever draws it */
         const said = Object.keys(x).filter(p => x[p] != null && x[p] !== '' && typeof x[p] !== 'object').map(p => fieldWords_(k, p) + ': ');
@@ -34,7 +36,7 @@ async function page() {
     const collSrc = 'const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);';
     return { kinds: Object.fromEntries(Object.keys(by).map(k => [k, by[k].length])), parents: [...PARENT_KINDS_()],
       real: { bad: bodies(card_), lists: lists(String(paintPath_), collection_) },
-      lines: { bad: bodies(ev(plant('lines')(String(card_)))), lists: true },
+      lines: { bad: bodies(ev(plant('lines')(String(card_))), 3), lists: true },
       paper: { bad: [], lists: lists(plant('paper')(String(paintPath_)), ev(plant('paper')(collSrc).replace(/^const collection_ = /, '').replace(/;$/, ''))) } }; }, P);
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
