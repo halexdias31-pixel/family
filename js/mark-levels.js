@@ -299,8 +299,26 @@ function markRule_(rule, given, x, or, D, source) {
 /* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in marking.json whose `row` pattern
    matches the question's id (board, spec, series, paper, position) names the rule every question of that type is marked by, scheme or none.
    A held scheme's own rule only refines it. because: owner */
-const markTypeRule_ = (x, D) => { const id = String(x && (x.row_id || x.id) || '').split('|')[0];
+const markTypeRule_ = (x, D) => { const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
   const r = id && (D && D.rows || []).find(r => r.kind === 'type' && new RegExp(r.row).test(id)); return r ? 'rule: ' + r.rule : null; };
+/* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
+   a pattern over the question's words and an operation (value, percent-of, solve). Only a question whose words carry no markup the pattern
+   could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
+const MARK_OPS = {
+  value: m => { const e = markExprRead_(m[1]); return e && !e.vars.length ? e.f({}) : null; },
+  'percent-of': m => +m[1] * +m[2] / 100,
+  solve: m => { const p = m[1].split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
+    const v = [...new Set(L.vars.concat(R.vars))]; if (v.length !== 1) return null; const f = t => L.f({ [v[0]]: t }) - R.f({ [v[0]]: t }), f0 = f(0), f1 = f(1);
+    return Math.abs(f(2) - 2 * f1 + f0) > 1e-9 || f1 === f0 ? null : -f0 / (f1 - f0); } };
+function markComputed_(html, D) {
+  const H = String(html || ''), FR = /<sup>\s*([^<]+?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]+?)\s*<\/sub>/g;
+  if (/[<&√∛]/.test(H.replace(FR, '').replace(/<\/?(?:i|b|em|strong|p|br)\s*\/?>/g, '').replace(/&(?:times|divide|minus|nbsp|pound);/g, ''))) return null;
+  const t = markLines_(H.replace(FR, ' (($1)/($2)) ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '-').replace(/&pound;/g, '£'))
+    .replace(/\s+/g, ' ').trim().replace(/(\d+)\s+\(\((\d+)\)\/\((\d+)\)\)/g, '($1+$2/$3)');
+  for (const r of (D && D.rows || []).filter(r => r.kind === 'compute')) { const m = new RegExp(r.pattern, 'i').exec(t), op = m && MARK_OPS[r.op];
+    if (!op) continue; const v = op(m); if (v != null && isFinite(v)) return +v.toPrecision(12); }
+  return null;
+}
 /* A RULE MARKS ONLY WHERE IT SCORES ITS OWN KEY (owner, 7 Dec: a scheme the engine can not yet read says "Can not be marked yet", never a
    wrong score): the key's words before its explanation, the key, or a plain accept must get full marks by the rule. An essay's rule (levels,
    PEEL) marks an essay, not a key, and stands when its type's rule set is held. because: owner */
@@ -312,4 +330,4 @@ function markRuleSelf_(rule, x, A, D) {
 }
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
-if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
