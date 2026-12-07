@@ -427,6 +427,8 @@ const tickPills_ = (x, t, items, now, tag, on) => {
      prayer's words (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_), both by the
      one body (view.js textBlocks_), headings and paragraphs kept; the name alone is the heading. because: should.once+persons */
   const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
+  /* THE NAME ONCE, PLAIN (owner, 7 Dec: "OPENING TRISAGION" in capitals): a body that opens with a heading saying the name drops it; the name is the body's plain first line. because: should.once */
+  const nm = String(x.title || '').split('\n')[0].trim().toLowerCase(); if (body.length && body[0].h && String(body[0].h).trim().toLowerCase() === nm) body.shift();
   return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : '', tickAnswer_(x, t), actsPart_(x)], /* the one bottom row, as every card */ /* its link (Join, Instructions) a pill in the one row */ data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
