@@ -17,11 +17,16 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   ['7', '48', '√3'].forEach(t => { if (MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is wrong but was marked right'); });
   const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 60000 });
   if (!(await text(pg)).trim()) bad.push('home: drew nothing');
-  for (const t of ['Guest', 'Learn', 'Maths']) {
-    if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
+  /* GUEST, LEARN, THEN WHATEVER THE RULE ASKS (owner, 6 Dec: the Finder fully by rule; js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
+  const steps = ['Guest', 'Learn']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
+  for (let t of steps) {
+    if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = 'Does not matter'; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule offers, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
+    else if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
     await pg.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do]').length > 1, null, { timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(1500);
     if (!(await text(pg)).trim()) bad.push(t + ': drew nothing');
+    if (t === 'Maths') { maths = true; break; }
   }
+  if (!maths && !bad.length) bad.push('Learn: Maths was never a choice in fourteen steps of what the rule asks');
   bad.push(...pg.errors.map(e => 'page error: ' + e));
   await pg.close();
   /* SIGNING IN BY FOUR TAPS (owner, 4 Dec): a made-up handle and PIN against the fixture; each digit goes up into the path as a dot and stays,

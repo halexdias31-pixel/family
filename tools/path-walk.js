@@ -29,20 +29,23 @@ const settle = pg => pg.waitForTimeout(1200);
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=__paper', 'back not read from the address': 'choose=Learn,choose=Maths,back',
-  'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Edexcel,choose=A-Level,choose=2024',
+const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Answer,choose=GCSE,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Answer,choose=GCSE,choose=Higher,choose=2023,choose=June,choose=Maths,choose=__paper', 'back not read from the address': 'choose=Learn,choose=Answer,back',
+  /* EACH WALK FOLLOWS THE ORDER THE RULE OFFERS (owner, 6 Dec: the Finder fully by rule, js/view.js nextFacets): what it names is a choice there. */
+  'slices only for rows in hand': 'choose=Learn,out,choose=Answer,choose=A-Level,choose=Higher,choose=June,choose=2024',
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=predators and prey.,choose=7' };
+  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Answer,choose=Does not matter,choose=KS2,choose=Does not matter,choose=Science,choose=Marks: 1' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
   Promise.all(Object.keys(BREAKS).map(k => new Promise(done => { let out = '', err = '';
     const c = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { PATH_PLANT: k, PATH_SCRIPT: BREAKS[k], PATH_SEED: '1' }) });
     c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
-    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body|signed in, but|a facet skipped)/.test(err);
+    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body|signed in, but|a facet skipped|an error on the page)/.test(err);
       if (caught) console.log('path-walk --breaks: caught: ' + k); else console.error('path-walk --breaks: a planted break was not caught: ' + k + '\n' + (out + err).slice(-600));
       done(caught); }); }))).then(r => process.exit(r.every(Boolean) ? 0 : 1));
-} else
+} else {
+/* A THROW FROM THE PAGE'S OWN TIMERS (outside the walk's await) is a failure of the walk too, said as one. */
+process.on('uncaughtException', e => { console.error('path-walk: an error on the page: ' + (e && e.stack || e)); process.exit(1); });
 (async () => {
   const bad = [], start = seed; let user = 'child';
   const ready = () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]');
@@ -109,4 +112,5 @@ if (process.argv[2] === '--breaks') {
   console.log('path-walk: ' + did.join(' › '));
   console.log('path-walk: seed ' + start + ', ' + did.length + ' steps: ' + (bad.length ? bad.length + ' failure(s)' : 'the body never empty, each screen the same as a fresh load at its address'));
   process.exit(bad.length ? 1 : 0);
-})().catch(e => { console.error('path-walk: ' + (e && e.stack || e)); process.exit(1); });
+})().catch(e => { console.error('path-walk: an error on the page: ' + (e && e.stack || e)); process.exit(1); });
+}

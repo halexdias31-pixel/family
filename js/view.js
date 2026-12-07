@@ -167,7 +167,15 @@ function nextFacets(items) {
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
   const order = facetOrder_(), rank = f => order.indexOf(f) + (ROW_LAST_.test(f.field) ? order.length : 0);
   const ok = [...by].filter(([f, v]) => !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field)) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || ROW_LAST_.test(f.field)) && !v.some(x => ROW_NOT_.test(x)));
-  const best = ok.sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].length - b[1].length)[0]; /* door order, then fewest choices. because: persons (find one by choosing, in turn, what it shares) */
+  /* EACH STEP BY ITS WORTH, NO TYPED ORDER (owner, 6 Dec: the Finder fully by rule): a choice is worth what it tells per pill read, the
+     split's entropy over its count of answers (an even split into a few parts is worth most; 365 days, one card each, almost nothing); a
+     last-asked field (ROW_LAST_: a paper's name, a question's place) stays last; equal worth falls to the facets' build order. because:
+     persons (find one by choosing, in turn, what it shares)+word:notice (a person can notice only a few things at once) */
+  const worth = f => { const n = new Map(); items.forEach(x => new Set(facetOwn_(f, x).map(spellKey_)).forEach(k => n.set(k, (n.get(k) || 0) + 1)));
+    const all = [...n.values()].reduce((t, c) => t + c, 0); if (n.size < 2 || !all) return 0;
+    return [...n.values()].reduce((h, c) => h - (c / all) * Math.log(c / all), 0) / n.size; };
+  const last = f => (ROW_LAST_.test(f.field) ? 1 : 0), w = new Map(ok.map(([f]) => [f, worth(f)]));
+  const best = ok.sort((a, b) => last(a[0]) - last(b[0]) || w.get(b[0]) - w.get(a[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
