@@ -277,8 +277,11 @@ function kindRows_(R) {
     if (nm && r[nm.as] == null && nm.map && nm.map[r[nm.field]] != null) r[nm.as] = nm.map[r[nm.field]]; return r; });
 }
 /* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
+/* NOW TO THE MINUTE (ISO, UTC), made once a minute: a sort asks timeOf_ twice a comparison. because: word:time */
+let NOW_MIN_ = [NaN, ''];
+const nowMinute_ = () => { const m = Math.floor(Date.now() / 6e4); if (m !== NOW_MIN_[0]) NOW_MIN_ = [m, new Date(m * 6e4).toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length)]; return NOW_MIN_[1]; };
 function timeOf_(x) {
-  const now = new Date().toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length), K = KINDS_()[x && x.kind] || {};
+  const now = nowMinute_(), K = KINDS_()[x && x.kind] || {};
   for (const f of [].concat(K.order || [])) { const v = x[f];
     if (Array.isArray(v) && v.length) { const s = v.map(String).sort(); return s.find(t => t >= now) || s[s.length - 1]; }
     if (v != null && v !== '' && typeof v !== 'object') return String(v); }
