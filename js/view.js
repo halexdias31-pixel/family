@@ -132,7 +132,7 @@ function answerEnds_(items, facet, endAt) {
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
 const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|verified|needCalc|needs|myTried|myResult)$/;
-const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks)$/; /* a paper's name and a question's place: only once nothing else splits. because: should.now */
+const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks|scoreOf|scoreGot)$/; /* a paper's name and a question's place: only once nothing else splits. because: should.now */
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();

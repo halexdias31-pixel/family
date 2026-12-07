@@ -212,6 +212,11 @@ const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).line
 /* A CARD'S PILLS ARE THE FACETS THE PATH LEFT OPEN (owner, 6 Dec): every facet of the thing the path has not fixed, in the facet order, each a
    pill that narrows the Finder to it (the same `filter` tap as the Finder's own pill, so the same address); once the path fixes a facet its
    pill is gone from every card. A question's place says Q1, its marks "2 marks". tools/checks/card-tags.js. because: should.once+site.form */
+/* ONE SCORE (owner, 7 Dec): every item's total, 'of N' (a question's marks, 1 for a task), and once answered or done what was got (0..N);
+   both facets, so the Finder narrows by them. A function, not a const: facets read by `fn` find it on the page's global object. */
+function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), task = typeof tickListed_ === 'function' && tickListed_(x); if (!ask && !task) return {};
+  const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : '', tr = t && LEARN.tried[t];
+  return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
 const CARD_PILL_SAY_ = { qNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
 const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
 /* ONE CARD IN VIEW (owner, 6 Dec): only what tells it from its siblings, the things its path would show with its last choice left open. */
@@ -223,7 +228,7 @@ const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? car
     const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return;
     const say = CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
-    if (view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return; /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
+    if (!/^score/.test(f.field) && view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     pills.push({ f: f.field, v, say: String(say) }); });
   return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })) /* as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
 /* A THING'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
