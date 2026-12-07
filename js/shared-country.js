@@ -149,10 +149,15 @@ function todayIso_(at) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 /* 'YYYY-MM-DD HH:MM' of that instant (now when none) on a London wall (settings `tz`), never UTC: the day's parts 00:00, 08:00, 16:00 stay right in summer time. */
+/* one formatter per zone, and one answer per minute (it was a new Intl formatter on every call: 20 µs, thousands of times a draw). */
+const LOCAL_MIN_ = { tz: null, fmt: null, at: NaN, say: '' };
 function localMinIso_(at) {
-  const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at)), p = {};
-  new Intl.DateTimeFormat('en-GB', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).forEach(x => { p[x.type] = x.value; });
-  return p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute;
+  const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at)), z = tz_(), min = Math.floor(d.getTime() / 6e4);
+  if (LOCAL_MIN_.tz !== z) { LOCAL_MIN_.tz = z; LOCAL_MIN_.at = NaN; LOCAL_MIN_.fmt = new Intl.DateTimeFormat('en-GB', { timeZone: z, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
+  if (min === LOCAL_MIN_.at) return LOCAL_MIN_.say;
+  const p = {}; LOCAL_MIN_.fmt.formatToParts(d).forEach(x => { p[x.type] = x.value; });
+  const say = p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute;
+  if (isFinite(min)) { LOCAL_MIN_.at = min; LOCAL_MIN_.say = say; } return say;
 }
 /* ---------- ONE PERSON ROW, ONE TUTOR CARD (owner, 17 Nov): the server's `tutorOut_` and the site's `cardPatchTutor_` both read a row by this. */
 /* Shared with the backend (js/shared.js). A row (sheet or form) holds `jobs` as JSON and `photos` piped, as many as given (owner, 2 Dec: no limits). */
