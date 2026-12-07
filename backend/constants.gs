@@ -212,7 +212,9 @@ const OWNER_EMAIL_KEY = 'owner_email';
 const POLICY_ADDRESS_KEY = 'policy_address';
 /* the uploaded papers' folder (backend/papers-drive.gs): read by the papers run only, never sent to a phone */
 const PAPERS_FOLDER_KEY = 'papers_folder';
-const CONFIG_PRIVATE = [OWNER_EMAIL_KEY, POLICY_ADDRESS_KEY, PAPERS_FOLDER_KEY];
+/* the videos' folder (backend/videos-drive.gs): read by the backend only, never sent to a phone */
+const VIDEOS_FOLDER_KEY = 'videos_folder';
+const CONFIG_PRIVATE = [OWNER_EMAIL_KEY, POLICY_ADDRESS_KEY, PAPERS_FOLDER_KEY, VIDEOS_FOLDER_KEY];
 /* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov: the business is an account like any other): the config keys `business:save` may write, admin only. */
 /* POLICY_KEYS is written into cards-gen.gs from kinds.json cells.business.fields (one list). */
 /* THE RULES (496): config's `rules` row, `{set, hist}`; js/rules.js registers each rule. A locked one is in RULES_LOCKED and never saved universal. */

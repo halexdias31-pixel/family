@@ -1,0 +1,81 @@
+/* @family. — tools/checks/videos.js VIDEO TASKS (owner, 7 Dec): a video in the Drive folder is an item like any task (kinds.json `video`,
+   backend/videos-drive.gs). Proven: (1) its fields are derived from the file (title and year from the name, a tall picture a Reel, a long one a
+   Movie, a folder named for a type that type, a file under `shared` seen by anyone signed in and every other by the owner alone); (2) the one set
+   rule sends a non-shared video to the owner only, never to another account, and a guest nothing; (3) on a made-up child's page (jsdom,
+   tools/lib/site-browser.js) a video draws through the one card_ with its player and its answer pill, the Finder narrows Videos to Reel, and
+   Submit with 1 marks it done. Planted: the type rule turned round, the set rule skipped, the player dropped from the card, Submit not saving. because: should.private+should.once */
+'use strict';
+const vm = require('vm');
+const REEL = { id: 'video-r1', kind: 'video', title: 'Sunset walk', videoType: 'Reel', videoYear: '2024', videoCategory: 'Reels', minutes: 1, see: 'signedIn', play: 'https://drive.google.com/file/d/r1abcdefghij/preview' };
+const MOVIE = { id: 'video-m1', kind: 'video', title: 'Home movie', videoType: 'Movie', videoYear: '2019', videoCategory: 'shared', minutes: 52, see: 'signedIn', play: 'https://drive.google.com/file/d/m1abcdefghij/preview' };
+const PLANTS = {
+  tall: t => t.replace("w && h > w ? 'Reel'", "w && h < w ? 'Reel'"),
+  leak: t => t.replace('.filter(r => itemMaySee_(', '.filter(r => true || itemMaySee_('),
+  noplay: t => t.replace('const play = [].concat(C.play || [])', 'const play = [].concat([])'),
+  nosubmit: t => t.replace("if ((v === '1') !== done) itemTick_(t); return;", 'return;'),
+};
+/* THE BACKEND'S OWN CODE, in a box: videos-drive.gs and the one set rule (items.gs itemMaySee_). */
+function backend(read, plant) {
+  const out = [], P = PLANTS[plant] || (t => t), items = read('backend/items.gs');
+  const rule = (items.match(/^const itemOwnerOnly_ = .*$/m) || [''])[0] + '\n' + (items.match(/^function itemMaySee_\([\s\S]*?\n\}/m) || [''])[0];
+  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), itemViewer_: row => ({ row, admin: !!row.admin, owner: !!row.owner }) };
+  try { vm.runInNewContext(rule + '\n' + P(read('backend/videos-drive.gs')) + '\nthis.row = videoRowOf_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
+  const V = JSON.parse(read('data/settings/settings.json')).videos;
+  const a = box.row({ id: 'AAAAAAAAAA1', name: 'Sunset_walk (2024).mp4', videoMediaMetadata: { width: 1080, height: 1920, durationMillis: 45000 } }, ['shared'], V);
+  const b = box.row({ id: 'BBBBBBBBBB2', name: 'Some.Film.1999.mkv', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 7.2e6 } }, [], V);
+  const c = box.row({ id: 'CCCCCCCCCC3', name: 'clip.mov', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 3e5 } }, ['shared', 'Reels'], V);
+  const want = (r, f, v) => { if (r[f] !== v) out.push('a video\'s ' + f + ' is "' + r[f] + '", not "' + v + '" (' + JSON.stringify(r).slice(0, 160) + ')'); };
+  want(a, 'title', 'Sunset walk'); want(a, 'videoYear', '2024'); want(a, 'videoType', 'Reel'); want(a, 'see', 'signedIn'); want(a, 'kind', 'video');
+  want(b, 'videoType', 'Movie'); want(b, 'videoYear', '1999'); want(b, 'see', 'owner');
+  want(c, 'videoType', 'Reel'); want(c, 'videoCategory', 'Reels'); want(a, 'videoCategory', 'shared');
+  const rows = [a, b, c], ids = rs => rs.map(r => r.id).sort().join();
+  if (ids(box.for_(null, rows))) out.push('a guest is sent videos: ' + ids(box.for_(null, rows)));
+  const other = box.for_({ person_id: 'P-E1' }, rows), admin = box.for_({ person_id: 'P001', admin: true }, rows), owner = box.for_({ person_id: 'P000', admin: true, owner: true }, rows);
+  if (other.some(r => r.see !== 'signedIn')) out.push('a video not shared reaches another account: ' + ids(other));
+  if (admin.some(r => r.see !== 'signedIn')) out.push('a video not shared reaches an admin who is not the owner: ' + ids(admin));
+  if (ids(other) !== ids([a, c])) out.push('a signed-in account is not sent the shared videos: ' + ids(other));
+  if (ids(owner) !== ids(rows)) out.push('the owner is not sent every video: ' + ids(owner));
+  return out;
+}
+async function page(plant) {
+  const SB = require('../lib/site-browser.js'), js = PLANTS[plant] ? PLANTS[plant] : undefined;
+  const pg = await SB.open({ as: 'child', at: '#kindLabel=Videos&videoType=Reel', js, answer: q => (q.action === 'videos' ? { success: true, videos: [REEL, MOVIE] } : null),
+    ready: () => !!document.querySelector('#s-stuff') && typeof KIND_ASKED_ === 'object' && !!KIND_ASKED_.video, timeout: 90000 });
+  await SB.settled(pg);
+  const r = await pg.evaluate(() => {
+    const xs = stuffItemsBuild_().filter(x => x.kind === 'video'), x = xs.find(y => y.id === 'video-r1');
+    const html = x ? card_(x, null, false, xs, xs) : '', cards = [...document.querySelectorAll('#s-stuff article.card')].map(c => c.textContent);
+    const k = x && learnKeyOf_(x), box = [...document.querySelectorAll('#s-stuff input[data-task]')].find(b => b.dataset.k === k);
+    if (box) { box.value = '1'; learnSubmit_(box); }
+    const y = stuffItemsBuild_().find(z => z.id === 'video-r1');
+    return { n: xs.length, html, cards, k, box: !!box, done: !!(k && LEARN.tried[k]), got: y ? learnDone_(y, k) : 0 };
+  });
+  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+}
+const PAGE_PLANTS = ['', 'noplay', 'nosubmit'];
+function faults(read, plant) {
+  if (plant === 'tall' || plant === 'leak') return backend(read, plant);
+  const out = plant ? [] : backend(read, '');
+  const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
+  if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
+  if (g.n !== 2) out.push('the child\'s page holds ' + g.n + ' videos, not the 2 the backend sent');
+  if (!/^<article class="card"/.test(g.html) || !/<iframe class="play"[^>]*src="https:\/\/drive\.google\.com\/file\/d\/r1abcdefghij\/preview"/.test(g.html)) out.push('a video does not draw through the one card_ with its player: ' + g.html.slice(0, 200));
+  if (!/data-task="1"/.test(g.html) || !/data-t="submit"/.test(g.html)) out.push('a video\'s card has no answer pill and Submit');
+  if (g.cards.length !== 1 || !/Sunset walk/.test(g.cards[0] || '')) out.push('the Finder at Videos › Reel does not narrow to the one reel: ' + JSON.stringify(g.cards.map(c => c.slice(0, 60))));
+  if (!g.box || !g.done || !(g.got >= 1)) out.push('Submit with 1 does not mark a video done (box ' + g.box + ', saved ' + g.done + ', done ' + g.got + ')');
+  return out;
+}
+module.exports = {
+  fail: 'a video is not an item like any task',
+  pass: 'a video\'s fields are derived, a non-shared one reaches the owner alone, it draws through card_ with its player, the Finder narrows to reels, and Submit 1 marks it done',
+  run: (read, tracked, plant) => faults(read, plant && plant.p),
+  breaks: [{ what: 'the type rule turned round', p: 'tall' }, { what: 'the set rule skipped', p: 'leak' }, { what: 'the player dropped from the card', p: 'noplay' }, { what: 'Submit not saving', p: 'nosubmit' }],
+};
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) {
+  const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+  const f = faults(read); f.forEach(x => console.error('videos: ' + x));
+  const caught = module.exports.breaks.every(b => faults(read, b.p).length > 0); if (!caught) console.error('videos: a planted break was not caught');
+  console.log('videos: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0);
+}

@@ -3796,6 +3796,21 @@
     }
    }
   },
+  "video": {
+   "is": "record",
+   "source": "VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its key 1).",
+   "audience": ["signedIn"],
+   "ask": {"say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).", "from": [{"action": "videos", "path": ["videos"]}]},
+   "facets": [
+    {"field": "videoType", "because": "site.form", "label": "video-type", "active": true, "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"},
+    {"field": "videoYear", "because": "site.form", "label": "year", "active": true},
+    {"field": "videoCategory", "because": "site.form", "label": "video-category", "active": true, "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"}
+   ],
+   "thing": {"words": "title"},
+   "find": {"label": "videos", "facets": ["videoType", "videoYear", "videoCategory"]},
+   "list": {"name": "Videos", "order": {"say": "A VIDEO IS A TASK (owner, 7 Dec): a listed item, answered by its one pill, key 1 (js/learn.js tickAnswer_).", "because": "should"}, "need": ["title"], "fields": [{"f": "title", "type": "text"}, {"f": "minutes", "type": "number"}, {"f": "videoType", "type": "text"}, {"f": "videoYear", "type": "text"}, {"f": "videoCategory", "type": "text"}, {"f": "play", "type": "text"}, {"f": "see", "type": "text"}]},
+   "card": {"because": "should", "play": ["play"], "hide": ["id", "kind", "play", "see", "minutes", "videoType", "videoYear", "videoCategory"]}
+  },
   "venue": {
    "facetsRead": ["minHours"],
    "is": "thing",
@@ -6330,6 +6345,11 @@
     "name": "papersDrive",
     "handler": "postPapersDrive_",
     "roles": "tiers"
+   },
+   {
+    "name": "videos",
+    "handler": "postVideos_",
+    "roles": ["signedIn"]
    },
    {
     "name": "lessonPaid",

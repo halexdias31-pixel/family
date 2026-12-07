@@ -14,7 +14,7 @@ body {
   font: var(--fs-text)/normal var(--font);
   overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
-img, svg { width: 100%; height: auto; } /* ONE PICTURE SIZE: the column's width at its own shape. the pills. because: site.form */
+img, svg, iframe { width: 100%; height: auto; aspect-ratio: auto 16 / 9; border: 0; } /* ONE PICTURE SIZE: the column's width at its own shape. the pills. because: site.form */
 p, ul, .card { margin: 0 0 var(--space); }
 .card > div > :last-child, .words > :last-child { margin-bottom: 0; }
 /* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
