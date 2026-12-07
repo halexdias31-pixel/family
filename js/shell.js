@@ -376,7 +376,7 @@ function paintPath_() {
   learnWant_(items);
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
-  if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !f.field === 'kindLabel' && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
+  if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'kindLabel' && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
     STUFF.filters.push({ field: f.field, value: ANY_ }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
@@ -407,7 +407,10 @@ function paintPath_() {
      path or menu drawn and then taken back (owner, item 42). because: should.now (all shown is true now: it is replaced the moment the fresh one is in) */
   if (busy && !WAIT.n && s.hasAttribute('data-was')) return;
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
-  const row0 = busy ? [] : (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
+  /* THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC, "@f. · HalexD2026" and nothing else for 17 s; live-check: "a digit key
+     went missing" while the name was looked up): the next choices and the sign-in keys are drawn from what is in hand (the guest's library,
+     the kept copy) whatever is still on its way; only the cards wait, with no waiting look. tools/checks/row-waits.js. because: should.now+persons */
+  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCardOf_, drawn by the one card). */
     .concat(USER ? [signRow_(false)] : [], ROW_END_)
