@@ -67,12 +67,14 @@ const tickTrackOf_ = (it, on) => { const hm = TICK_CYCLE[+String(on || '').split
    end, so each is ticked alone. Nothing is stored: the line stays one line in the cell. The picks are still chosen together (tickRot_ reads the
    sibling items, the lead's style shared), exactly as the line chose them (tickRotAll_). The rule is the list's data (kinds.json docket
    list.each: the kinds of expansion). because: should.once+persons */
+/* A POOL'S GROUPS (its spec's `by`, else `group`), each once in the order its named rows give them: the one reading of a rotating pool. */
+const tickPoolGroups_ = P => { const by = ((P || {}).spec || {}).by || 'group'; return [...new Set(((P || {}).rows || []).filter(r => r && r.name && r[by]).map(r => String(r[by])))]; };
 const TICK_EACH_ = () => { try { return (((KINDS_()['docket'] || {}).list || {}).each) || []; } catch (e) { return []; } };
 const tickSlug_ = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function tickEach_(x) {
   const E = TICK_EACH_();
   if (E.indexOf('rotate') !== -1 && x && x.rotate && String(x.of).trim() === '*' && typeof TICK_POOLS === 'object' && TICK_POOLS[x.rotate] && Array.isArray(TICK_POOLS[x.rotate].rows)) {
-    const P = TICK_POOLS[x.rotate], by = (P.spec || {}).by || 'group', groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
+    const groups = tickPoolGroups_(TICK_POOLS[x.rotate]);
     if (groups.length) return groups.map(g => Object.assign({}, x, { of: g, group: g, line: x.id != null ? String(x.id) : String(x.title || '') }, x.id != null ? { id: String(x.id) + '-' + tickSlug_(g) } : { title: String(x.title || '') + ' · ' + g }));
   }
   const T = Array.isArray(x && x.tracks) ? x.tracks.map(String) : [];
@@ -94,9 +96,9 @@ const tickEachAll_ = items => { const out = [].concat(...(Array.isArray(items) ?
    (tickRot_), else the part of the day they are for. Read at each draw from the line, the pools and the time; nothing is stored. because: should.once+persons */
 function tickShare_(x, now) {
   if (!x || !x.rotate || x.line == null || typeof TICK_POOLS !== 'object' || !TICK_POOLS[x.rotate]) return '';
-  const P = TICK_POOLS[x.rotate], S = P.spec || {}, by = S.by || 'group';
+  const P = TICK_POOLS[x.rotate], S = P.spec || {};
   const sib = Array.isArray(x._each) && x._each.indexOf(x) !== -1 ? x._each
-    : [...new Set((P.rows || []).filter(r => r && r.name && r[by]).map(r => String(r[by])))].map(g => (String(g) === String(x.of) ? x : Object.assign({}, x, { of: g })));
+    : tickPoolGroups_(P).map(g => (String(g) === String(x.of) ? x : Object.assign({}, x, { of: g })));
   const name = String(x.title || '').split(' · ')[0];
   const v = S.share ? ((tickRot_(sib, sib.indexOf(x), now) || {}).style || '') : text_('dk-part-n', { n: String(tickOn_(now)).split('/').pop() });
   return name && v ? name + ': ' + v : '';
@@ -358,8 +360,7 @@ const tickPoolsSet_ = p => { Object.keys(TICK_POOLS).forEach(k => delete TICK_PO
 function tickRotAll_(items, i, now, ctx) {
   const it = items[i], P = typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
-  const by = (P.spec || {}).by || 'group';
-  const groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
+  const groups = tickPoolGroups_(P);
   const virt = groups.map(g => Object.assign({}, it, { of: g }));
   const its = items.slice(0, i).concat(virt, items.slice(i + 1));
   const per = virt.map((v, k) => tickRot_(its, i + k, now, ctx)).filter(x => x && x.row), rows = per.map(x => x.row);
