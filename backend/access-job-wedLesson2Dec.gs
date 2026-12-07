@@ -14,7 +14,7 @@ function wedLessonWrong_() {
 function wedLesson2DecRun_() {
   clearCache();
   if (!wedLessonWrong_()) return 'nothing to do';
-  const owner = read(TAB.people).rows.find(r => isOwner_(r));
+  const owner = ownerMe_();
   if (!owner) throw new Error('no owner found');
   const me = findPerson('', S(owner.person_id));
   const it = { id: WED_LESSON.id, start: WED_LESSON.start, rrule: WED_LESSON.rrule, rdate: [], varies: true };

@@ -13,7 +13,7 @@ function foodWaterPure_(got) {
   if (g.length !== 1) throw new Error(g.length + ' "Glass of water" tasks in the owner\'s todo, not 1 - nothing changed');
   g[0].L.items.splice(g[0].L.items.indexOf(g[0].x), 1); return got;
 }
-function proofFoodWater_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofFoodWater_() { const g = ownerCell_();
   return foodWaterHas_() && !glassItems_(g).length ? '' : 'water is not yet a food group, or "Glass of water" is still a task'; }
 const foodWaterJob_ = () => ({ parts: [
   { tab: TAB.people, from: t => (foodWaterHas_() ? [] : t.rows.filter(r => isOwner_(r))), make: () => { clearCache(); storeItemWrite_(storeImg_(TAB.things, ['food']), FOOD_WATER_); return ''; } },

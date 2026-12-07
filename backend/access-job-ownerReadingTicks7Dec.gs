@@ -20,7 +20,7 @@ function ownerReadingTicksPure_(got) {
   plans.forEach(p => { p.read = r[String(p.id)]; });
   return got;
 }
-function proofOwnerReadingTicks_() { const g = ownerReadingCell_(); let r = null; try { r = ownerReadingReads_(g); } catch (e) { return e.message; }
+function proofOwnerReadingTicks_() { const g = ownerCell_(); let r = null; try { r = ownerReadingReads_(g); } catch (e) { return e.message; }
   const off = g.plans.filter(p => p && r[String(p.id)] !== undefined && p.read !== r[String(p.id)]).map(p => p.id);
   return off.length ? 'the owner\'s plans without their chapters read: ' + off.join(', ') : ''; }
 const ownerReadingTicksJob_ = () => Object.assign(ownerTodoJob_(got => ownerReadingTicksPure_(got)), { said: l => l.length + ' todo cell changed (his plans\' chapters read: Genesis 3, Job 2 and Didache 10 next, moving only when ticked)' });

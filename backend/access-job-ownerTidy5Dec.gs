@@ -86,6 +86,6 @@ function ownerTidyPure_(got) {
   ty();
   return got;
 }
-function proofOwnerTidy_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerTidy_() { const g = ownerCell_();
   return ownerTidyAllDone_(g) ? '' : 'the owner\'s Docket tidy is not in place yet'; }
 const ownerTidyJob_ = () => Object.assign(ownerTodoJob_(got => ownerTidyPure_(got)), { said: l => l.length + ' todo cell tidied (Bible plan from 4 Dec, renames, deletes, Lego circuit, tool ideas, Laundry and Shopping in the cycle, Catechumen class)' });

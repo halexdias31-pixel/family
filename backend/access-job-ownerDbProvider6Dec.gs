@@ -16,6 +16,6 @@ function ownerDbProviderPure_(got) {
 }
 const ownerDbProviderDone_ = got => { const all = cellPairs_(got), H = ownerCarHead_;
   return OWNER_DBPROVIDER_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
-function proofOwnerDbProvider_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerDbProvider_() { const g = ownerCell_();
   return ownerDbProviderDone_(g) ? '' : 'the owner\'s database-provider one-off (6 Dec) is not on his Docket yet'; }
 const ownerDbProviderJob_ = () => Object.assign(ownerTodoJob_(got => ownerDbProviderPure_(got)), { said: l => l.length + ' todo cell changed (the database-provider one-off added)' });
