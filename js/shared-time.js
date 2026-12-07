@@ -47,7 +47,7 @@ const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). bec
 /* A LESSON'S END stays on its own billing path (core-price.js priceDates_) for now: tasks only (Mark 2, item 5: lessons not moved). */
 const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners) || !!i.tutorId);
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
-const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : /^\d{4}-\d\d-\d\d$/.test(v) ? m + TICK_DAY_MIN - 1 : m; };
+const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
 /* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the owner's is the id 'owner', his three equal parts from
    00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.ownerDay, derived by tools/owner-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
@@ -448,7 +448,7 @@ const tickTypedOf_ = () => (tickListKind_().fields || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */
 const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
-  date: v => /^\d{4}-\d\d-\d\d$/.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
+  date: v => ISO_DAY_RE.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= TICK_DAY_MIN && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
   people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
