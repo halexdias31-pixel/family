@@ -163,11 +163,114 @@ function markSumFrom_(body, given, of) {
   ok = ok && markSame_(sum, +m[1]);
   return { marks: ok ? of : 0, of, met: [], missed: ok ? [] : [body] };
 }
-/* THE TYPES READ, by their first word. `levels` and `peel` are marked by type (marking.json) once that engine lands; until then null. */
-function markRule_(rule, given, x, or) {
+/* ---------- LEVELS, BY QUESTION TYPE (docs/derive.md "One marker"; owner, 7 Dec: AQA 8700 Paper 1 Q4 is the same task every series): `rule:
+   levels p1q4; <indicative points>` names the type; its rows of kind `levels` in data/settings/marking.json (one per objective) are the rule set,
+   written once for every series' Q4. Each row weighs signals code counts in the answer (`quote 3 @2`: weight 3, full at 2); the weighted share
+   is a level through the row's `cuts`, and the mark sits in the level by how far the share runs into it. Only the source text (the insert)
+   and the indicative points come from the paper. An approximation of an examiner, deterministic and explained: the result lists each
+   signal and whether it was met. `D` is { rows, freq: Map word -> rank or null }: without the rows nothing is marked (null). because: owner */
+const LEVELS_GLUE = new Set(('a an the of to in on at for with by from and or but as is are was were be been being it its this that these those he she they his her '
+  + 'their him them i we you me my our your there here has have had do does did will would can could may might must should so because which who when while then '
+  + 'than also very just not no into out up down over under about all some any more most less if what where why how').split(' '));
+const levelsPlain_ = s => markLines_(s).replace(/&(rsquo|lsquo|#8217|#8216|apos);/g, "'").replace(/&(rdquo|ldquo|#8220|#8221);/g, '"').replace(/&[a-z]+;|&#\d+;/g, ' ')
+  .replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').toLowerCase().replace(/n't\b/g, ' not').replace(/'s\b/g, '');
+const levelsWords_ = s => String(s).replace(/[-–—\/]/g, ' ').match(/[a-z0-9]+/g) || [];
+const levelsList_ = (rows, name) => { const r = rows.find(r => r.kind === 'levels-words' && r.name === name); return r ? String(r.words).split('/').map(w => w.trim().toLowerCase()).filter(Boolean) : []; };
+/* A WORD IS SPELT RIGHT when it, or a regular form of it, is in the word list (data/word-freq.json). */
+function levelsKnown_(w, F) {
+  if (F.has(w) || /^\d/.test(w)) return true;
+  return [/'s$/, /s$/, /es$/, /ed$/, /d$/, /ing$/, /ly$/, /er$/, /est$/, /ness$/, /ful$/, /less$/, /^un/, /^re/, /ment$/].some(r => { const t = w.replace(r, ''); return t !== w && t.length > 2 && F.has(t); })
+    || [[/ies$/, 'y'], [/ed$/, 'e'], [/ing$/, 'e'], [/([a-z])\1ing$/, '$1'], [/([a-z])\1ed$/, '$1'], [/ily$/, 'y'], [/ier$/, 'y'], [/iest$/, 'y'], [/ise$/, 'ize'], [/ised$/, 'ized'], [/our$/, 'or']]
+      .some(([r, b]) => { const t = w.replace(r, b); return t !== w && t.length > 2 && F.has(t); });
+}
+const levelsQuotes_ = raw => { const out = []; String(raw).replace(/(^|[^a-z0-9])(["“‘'])([^"“”‘’\n]{1,200}?)(["”’'])(?![a-z])/gi, (m, pre, o, body) => { if (/[a-z]/i.test(body)) out.push(body); return m; }); return out; };
+/* EVERY SIGNAL, counted once off the answer: quotations found in the source, subject terms, analysing, evaluating and comparing sentences,
+   indicative points covered, words, paragraphs, sentence variety, punctuation range, sentence demarcation, spelling and ambitious words. */
+function levelsSignals_(raw, key, rows, F, source) {
+  const text = String(raw).replace(/<[^>]*>/g, ' '), low = ' ' + levelsWords_(levelsPlain_(raw)).join(' ') + ' ';
+  const sents = (text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*["”’']?/g) || []).map(s => s.trim()).filter(s => /[a-z]/i.test(s));
+  const words = text.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+  const has = (t, list) => { const w = ' ' + levelsWords_(levelsPlain_(t)).join(' ') + ' '; return list.filter(x => w.indexOf(' ' + x + ' ') >= 0 || (x.length > 5 && w.indexOf(' ' + x) >= 0)); };
+  /* a quotation counts where it stands word for word in the source; with no numbered source held, every quotation counts */
+  const src = /\[\d{1,3}\]/.test(String(source || '')) ? ' ' + levelsWords_(levelsPlain_(String(source).replace(/\[\d{1,3}\]/g, ' '))).join(' ') + ' ' : '';
+  const qs = levelsQuotes_(raw).map(q => levelsWords_(levelsPlain_(q)).join(' ')).filter(Boolean), qIn = src ? qs.filter(q => src.indexOf(' ' + q + ' ') >= 0) : qs;
+  const s = {};
+  s.quote = s.inlines = new Set(qIn).size;
+  s.term = new Set(has(text, levelsList_(rows, key.terms || 'language'))).size;
+  ['analysis', 'evaluate', 'compare', 'imagery'].forEach(n => { const L = levelsList_(rows, n); s[n] = sents.filter(t => has(t, L).length).length; });
+  /* an indicative point is covered when half its content words (four letters up) stand in the answer */
+  s.content = key.points.filter(p => p.some(w => { const cw = levelsWords_(levelsPlain_(w)).filter(t => t.length >= 4 && !LEVELS_GLUE.has(t));
+    return cw.length && cw.filter(t => low.indexOf(' ' + t) >= 0).length >= Math.ceil(cw.length / 2); })).length;
+  s.points = key.points.length;
+  s.words = words.length;
+  s.paras = String(raw).split(/\n\s*\n|\n(?=\s*\S)/).filter(p => (p.match(/[A-Za-z]+/g) || []).length >= 8).length;
+  const lens = sents.map(t => (t.match(/[A-Za-z']+/g) || []).length).filter(n => n), mean = lens.reduce((a, b) => a + b, 0) / Math.max(1, lens.length);
+  const sd = Math.sqrt(lens.reduce((a, b) => a + (b - mean) * (b - mean), 0) / Math.max(1, lens.length)), openers = new Set(sents.map(t => (t.match(/[A-Za-z']+/) || [''])[0].toLowerCase()));
+  s.varied = lens.length >= 3 ? Math.min(1, sd / Math.max(1, mean)) * 0.6 + Math.min(1, openers.size / lens.length) * 0.4 : 0;
+  s.punct = [/;/, /:/, /[—–]|\s-\s/, /\?/, /!/, /["“”]/, /\(/, /\.\.\.|…/, /,/].filter(r => r.test(text)).length;
+  s.demarc = sents.length ? sents.filter(t => /^["“‘']?[A-Z0-9]/.test(t)).length / sents.length - (text.match(/(^|\s)i(?=[\s',.])/g) || []).length / Math.max(1, sents.length) : 0;
+  if (F) { const lw = words.filter((w, i) => !(/^[A-Z]/.test(w) && i > 0)).map(w => w.toLowerCase().replace(/[’']s?$/, '').replace(/[’'-]/g, '')), known = lw.filter(w => levelsKnown_(w, F));
+    s.spell = lw.length ? known.length / lw.length : 0;
+    const content = [...new Set(known.filter(w => w.length > 3 && !LEVELS_GLUE.has(w)))]; s.rare = content.length ? content.filter(w => (F.get(w) || 0) > 3000).length / content.length : 0; }
+  return s;
+}
+const levelsWeights_ = spec => String(spec || '').split(';').map(t => /^\s*([a-z]+)\s+([\d.]+)\s*@\s*([\d.]+)\s*$/i.exec(t)).filter(Boolean).map(m => ({ sig: m[1], w: +m[2], at: +m[3] }));
+const levelsShare_ = (sig, wt) => { const v = sig[wt.sig]; if (v === undefined) return null;
+  return wt.sig === 'spell' || wt.sig === 'demarc' ? Math.max(0, Math.min(1, (v - wt.at) / (1 - wt.at))) : Math.max(0, Math.min(1, v / wt.at)); };
+/* ONE OBJECTIVE'S LEVEL AND MARK, and each criterion met or not. */
+function levelsScore_(sig, row) {
+  const wts = levelsWeights_(row.weights).filter(w => !(w.sig === 'content' && !sig.points)), met = [], missed = [];
+  let got = 0, tot = 0;
+  wts.forEach(w => { const sh = levelsShare_(sig, w); if (sh === null) return; got += w.w * sh; tot += w.w; (sh >= 1 ? met : missed).push(w.sig); });
+  const share = tot ? got / tot : 0, cuts = String(row.cuts || '0.1 0.3 0.5 0.7').split(/\s+/).map(Number), n = cuts.length;
+  /* the descriptors' caps: too short to show the skill is the lowest level; no quotation from the source is the second at most */
+  let cap = 4; if (sig.words < (+row.short || 40)) cap = 1; if (/quote|inlines/.test(row.weights) && !sig.quote) cap = Math.min(cap, 2); if (n > 4 && cap < 4) cap = Math.round(cap * n / 4);
+  let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; }); if (!sig.words) level = 0; level = Math.min(level, cap);
+  const of = +row.of || 0, band = of / n; let mark = 0;
+  if (level) { const lo = cuts[level - 1], hi = level < n ? cuts[level] : 1, into = Math.max(0, Math.min(0.999, (share - lo) / Math.max(0.01, hi - lo)));
+    mark = Math.min(of, Math.floor((level - 1) * band) + 1 + Math.floor(into * (Math.round(level * band) - Math.floor((level - 1) * band))));
+    if (level < n && share >= hi) mark = Math.round(level * band); }
+  return { ao: row.ao, of, level, mark, met, missed };
+}
+function markLevels_(body, given, D, source) {
+  const rowsAll = D && D.rows || [], parts = String(body).split(';').map(p => p.trim()), head = (parts.shift() || '').split(/\s+/).filter(Boolean);
+  const key = { type: (head[0] || '').toLowerCase(), terms: head[1] || '', points: parts.filter(Boolean).map(p => p.split('/').map(w => w.trim()).filter(Boolean)) };
+  const rows = rowsAll.filter(r => r.kind === 'levels' && r.name === key.type); if (!rows.length) return null;
+  if (/spell|rare/.test(rows.map(r => r.weights).join(' ')) && !D.freq) return null;
+  if (!key.terms) key.terms = rows[0].terms || 'language';
+  const sig = levelsSignals_(given, key, rowsAll, D.freq, source), each = rows.map(r => levelsScore_(sig, r));
+  return { marks: each.reduce((a, e) => a + e.mark, 0), of: each.reduce((a, e) => a + e.of, 0), level: Math.min(...each.map(e => e.level)), each,
+    met: [].concat(...each.map(e => e.met)), missed: [].concat(...each.map(e => e.missed)) };
+}
+/* PEEL: the levels of kind `level` in marking.json, by the PEEL elements found in each paragraph (boxes of kind `box`): Point (the focus in its
+   first sentence), Evidence (a quotation found in the source), Explain (a technique word and an explaining word), Link (the focus in its last). */
+function markPeel_(body, given, of, D, source) {
+  const rows = D && D.rows || []; if (!rows.length) return null;
+  const focus = String(body).replace(/^\s*;?/, '').trim().split(/\s*\/\s*|\s+/).map(w => w.split('~')).filter(w => w[0]);
+  const hasAny = (t, list) => { const w = new Set(levelsWords_(levelsPlain_(t))); return list.some(x => x.split(/\s+/).every(y => w.has(y))); };
+  const hasFocus = t => { const w = new Set(levelsWords_(levelsPlain_(t))); return focus.some(f => f.some(y => w.has(y))); };
+  const tech = [].concat(...rows.filter(r => r.kind === 'technique').map(r => String(r.words).split('/').map(x => x.trim().split('~')))).flat().map(x => x.trim().toLowerCase());
+  const expl = [].concat(...rows.filter(r => r.kind === 'explain').map(r => String(r.words).split('/').map(x => x.trim().split('~')))).flat().map(x => x.trim().toLowerCase());
+  const boxes = rows.filter(r => r.kind === 'box').map(r => String(r.marks || '').split(/\s+/)), levels = rows.filter(r => r.kind === 'level').map(r => ({ from: +r.from })).sort((a, b) => a.from - b.from);
+  const src = ' ' + levelsWords_(levelsPlain_(String(source || '').replace(/\[\d{1,3}\]/g, ' '))).join(' ') + ' ';
+  const raw = String(given || ''), paras = /\n\s*\n/.test(raw) ? raw.split(/\n\s*\n/) : raw.split(/\n+/), met = [], missed = [];
+  let count = 0, made = 0;
+  boxes.forEach((b, i) => { const t = String(paras[i] || '').trim(), s = t.match(/[^.!?]+[.!?]*/g) || [];
+    const q = levelsQuotes_(t).map(x => levelsWords_(levelsPlain_(x)).join(' ')).filter(x => x && (!source || src.indexOf(' ' + x + ' ') >= 0)).length > 0;
+    const got = { point: !!s[0] && hasFocus(s[0]), evidence: q, explain: q && hasAny(t, tech) && hasAny(t, expl), link: q && s.length >= 2 && hasFocus(s[s.length - 1]) };
+    b.forEach(m => { made++; if (got[m]) { count++; met.push((i + 1) + ' ' + m); } else missed.push((i + 1) + ' ' + m); }); });
+  const k = levels.filter(l => count >= l.from).length, n = Math.max(1, levels.length);
+  let marks = 0; if (k) { const lv = levels[k - 1], lo = Math.round((k - 1) * of / n) + 1, hi = Math.round(k * of / n), top = k < n ? levels[k].from - 1 : made;
+    marks = Math.min(hi, lo + Math.floor((count - lv.from) * (hi - lo + 1) / Math.max(1, top - lv.from + 1))); }
+  return { marks, of, level: k, met, missed };
+}
+/* THE TYPES READ, by their first word; `levels` and `peel` need `D` (marking.json's rows, the word list), else null. */
+function markRule_(rule, given, x, or, D, source) {
   const m = /^\s*rule:\s*([a-z]+)\b\s*(.*)$/i.exec(String(rule || '')); if (!m) return null;
   const type = m[1].toLowerCase(), body = m[2], of = Math.max(1, Number(x && x.marks) || 1);
   if (type === 'points') return markPoints_(body, given, of);
+  if (type === 'levels') return markLevels_(body, given, D, source);
+  if (type === 'peel') return markPeel_(body, given, of, D, source);
   if (['count', 'lowest', 'mixed', 'standard'].indexOf(type) !== -1) return markNumbers_(type === 'count' || type === 'standard' ? type + ' ' + body : type + (body ? ', ' + body.replace(/^,\s*/, '') : ''), given, x, of);
   if (type === 'count' && /,\s*sum [\d./]+\s*,\s*from /i.test(body)) { const n = /^(\d+)/.exec(body), r = markSumFrom_(body.replace(/^\d+\s*,\s*sum\s*/i, ''), given, of);
     return r && n && markNumsOf_(given).length !== +n[1] ? Object.assign(r, { marks: 0 }) : r; }
@@ -177,4 +280,4 @@ function markRule_(rule, given, x, or) {
 }
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
-if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_ };
+if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markLevels_ };

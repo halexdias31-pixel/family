@@ -29,6 +29,12 @@ const ROWS = [
     ['ordered', 1, 'B → A → E → C', true, 'A, B, E, C', false, 'B, A, E, C'],
     ['sum 3.21, from 2/1/1/50p/20p/1p/1p', 1, '£2, £1, 20p, 1p', true, '£2, £1, 10p, 10p, 1p', false]]
     .flatMap(([r, m, yes, y, no, n, key]) => { const q = { marks: m, answer: key || 'see the scheme', accept: (key ? key + ' | ' : '') + 'rule: ' + r }; return [[q, yes, y], [q, no, n]]; }));
+const STRONG = 'The writer uses the metaphor "beyond redemption" to suggest that the hyena is utterly hopeless, which makes the reader feel disgust. ' +
+  'The adjective "classy" is ironic: it implies the opposite, and emphasises how ugly the animal is.\n\nFurthermore, the simile "like the symptoms of a skin disease" ' +
+  'creates a vivid image of sickness, conveying revulsion. The phrase "receding hairline" personifies the hyena, so that the reader sees it as a shabby, ' +
+  'ageing man; this humour suggests the narrator is mocking it, although the fear underneath remains. The short sentence at the end highlights his tension.';
+const P1Q2 = 'rule: levels p1q2; beyond redemption; classy; receding hairline; like the symptoms of a skin disease';
+const ESSAYS = [[P1Q2, STRONG, 3, 4], [P1Q2, 'The hyena is ugly and I do not like it.', 0, 1]];
 function marker(read, plant) {
   const L = read('js/learn.js');
   const grab = n => { const i = L.search(new RegExp('^(const ' + n + ' =|function ' + n + '\\()', 'm')); if (i < 0) return '';
@@ -38,15 +44,16 @@ function marker(read, plant) {
   if (plant === 'loose') mk = mk.replace('if (!K.lhs && G.lhs && g.vars.indexOf(G.lhs) !== -1) return false;', '');
   let lv = read('js/mark-levels.js');
   const P2 = { points: ['if (hit) { got += weight;', 'if (true) { got += weight;'], count: ["ok = ok && nums.length === +m[1];", ''], at: ['ok = ok && fit(0, new Set());', ''],
-    lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
+    levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'] };
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
   if (plant === 'bullets') crit = crit.replace(/\n\s*if \(typed\.trim\(\) && learnCheck_\(x, typed\.split\('\\n'\)\[0\]\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null;\n' +
+    'const learnMarkData_ = () => ({ rows: ' + read('data/settings/marking.json') + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
     ['learnPlain_', 'learnCheck_'].map(grab).join('\n') + '\n' + crit +
-    '\nthis.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
-  return box.mark;
+    '\nthis.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
+  box.mark.rule = box.rule; return box.mark;
 }
 /* the forms a key declares typed: its accepts, and each rule's expression (its words after the first comma dropped). */
 const formsOf = x => String(x.accept == null ? '' : x.accept).split('|').map(s => s.trim()).filter(Boolean)
@@ -54,6 +61,11 @@ const formsOf = x => String(x.accept == null ? '' : x.accept).split('|').map(s =
 function faults(read, plant, library) {
   let mark; try { mark = marker(read, plant); } catch (e) { return ['the marker does not load: ' + e.message]; }
   const out = [];
+  /* LEVELS BY TYPE (marking.json p1q2, every series' Paper 1 Q2): a developed analysis is a high level, a line of opinion the lowest, and the
+     result lists the criteria met. */
+  ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
+    if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
+    else if (!Array.isArray(m.met) || !Array.isArray(m.missed)) out.push('levels: the result does not say which criteria were met'); });
   ROWS.forEach(([x, g, want]) => { if (mark(x, g) !== want) out.push(JSON.stringify(g) + (want ? ' is not full marks' : ' is full marks') + ' against ' + JSON.stringify(x.accept)); });
   if (library) Object.keys(library).forEach(id => { const x = Object.assign({ marks: 1 }, library[id]);
     if (x.answer == null || x.draw_answer) return;
@@ -65,7 +77,7 @@ module.exports = {
   fail: 'a key does not score its own forms', pass: 'every key scores its own forms: equivalent expressions score, wrong ones do not',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
   breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }].concat(
-    [['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
+    [['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
 if (require.main === module) {
