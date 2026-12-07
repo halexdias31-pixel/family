@@ -25,8 +25,7 @@ const OWNER_TIDY_CLASS_ = { title: 'Catechumen class\nJoin link: in Gmail that m
 const OWNER_TIDY_TOOL_MOVE_ = ['Use ai for organising bedroom, and organising todos', 'Tool: AI bedroom and to-do organiser'];
 const OWNER_TIDY_TOOL_NEW_ = 'Tool: compile information from an outside organisation (e.g. a university) into one place';
 /* a title's first line, trimmed; the key every match uses. */
-const ownerTidyHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim();
-const ownerTidyKey_ = t => ownerTidyHead_(t).replace(/\s+/g, ' ').toLowerCase();
+const ownerTidyKey_ = t => titleHead_(t).replace(/\s+/g, ' ').toLowerCase();
 /* the first line replaced, every following line kept. */
 const ownerTidyRetitle_ = (t, head) => { const s = String(t == null ? '' : t).replace(/^\s+/, ''), i = s.search(/\r?\n/); return i === -1 ? head : head + s.slice(i); };
 /* every item with its list, in order. */
@@ -37,7 +36,7 @@ function ownerTidyDone_(got) {
 }
 /* THE REPLY TASK IS DELETED, NOT RENAMED (owner, 5 Dec; -d: he has now messaged that person): found by the hash of its first line, or of
    that line less " to meet up" (an earlier run may have renamed it). */
-const ownerTidyReplyOf_ = got => cellPairs_(got).filter(a => a.x && [ownerTidyHead_(a.x.title), ownerTidyHead_(a.x.title).replace(/\s+to meet up$/i, '')]
+const ownerTidyReplyOf_ = got => cellPairs_(got).filter(a => a.x && [titleHead_(a.x.title), titleHead_(a.x.title).replace(/\s+to meet up$/i, '')]
   .some(t => ownerTidyHash_(t) === ownerTidyHashes_().renameReply));
 /* THE TYRES (owner, 5 Dec; -d): both checks done, so deleted (exactly one each); and a one-off, no date, to tell a person. That person is
    named only by an initial here (no real name in the repository); the owner can write the name in. */

@@ -25,6 +25,11 @@ function docketTextNamed_(title) {
   const head = (typeof title === 'string' ? title : '').split('\n')[0].trim().toLowerCase(), T = docketTexts_();
   return head ? Object.keys(T).filter(k => T[k].say.trim().toLowerCase() === head) : [];
 }
+/* A TITLE'S FIRST LINE (its name), and the same as a key: spaces made one, any case (7 Dec: seven jobs each wrote these). because: should.once */
+const titleHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim();
+const titleKey_ = t => titleHead_(t).replace(/\s+/g, ' ').toLowerCase();
+/* AN ITEM'S OWN ID: the slug of its name, made unique among `used` (which it joins). The one rule docket-ids-7dec and every save use. */
+function docketIdFor_(x, used) { const b = tickSlug_(titleHead_(x && x.title)) || 'item'; let id = b, k = 2; while (used[id]) id = b + '-' + k++; used[id] = 1; return id; }
 const docketEsc_ = k => (DOCKET_OWN_.indexOf(k) !== -1 || k.charAt(0) === '~' ? '~' + k : k);
 const docketUnesc_ = k => (k.charAt(0) === '~' ? k.slice(1) : k);
 const docketIsRow_ = r => S(r && r.kind) === 'task' && S(r && r.id).indexOf(DOCKET_ROW_) === 0;

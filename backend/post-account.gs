@@ -458,7 +458,7 @@ function taskTidy_(raw) {
   /* A NEW ITEM ITS OWN ID (refactor 3g): once docket-ids-7dec is proven (so no tick is keyed by a title any more), an item saved with no id is
      given one (the slug of its first line, unique in the Docket). because: should.once */
   if (docketIdsOn_()) { const used = {}; docketItemsAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
-    docketItemsAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') return; const b = tickSlug_(S(x.title).split('\n')[0]) || 'item'; let id = b, k = 2; while (used[id]) id = b + '-' + k++; used[id] = 1; x.id = id; }); }
+    docketItemsAll_(t).forEach(x => { if (x.id == null || S(x.id) === '') x.id = docketIdFor_(x, used); }); }
   return JSON.stringify(t);
 }
 

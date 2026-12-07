@@ -6,7 +6,7 @@ const OWNER_DBPROVIDER_ADD_ = [
 ];
 /* pure: the cell changed, or null when already so. */
 function ownerDbProviderPure_(got) {
-  const all = cellPairs_(got), H = ownerCarHead_;
+  const all = cellPairs_(got), H = titleKey_;
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const have = {}; all.forEach(a => { have[H(a.x && a.x.title)] = true; });
   const add = OWNER_DBPROVIDER_ADD_.filter(t => !have[H(t.title)]);
@@ -14,7 +14,7 @@ function ownerDbProviderPure_(got) {
   add.forEach(t => all[0].L.items.push(Object.assign({}, t)));
   return got;
 }
-const ownerDbProviderDone_ = got => { const all = cellPairs_(got), H = ownerCarHead_;
+const ownerDbProviderDone_ = got => { const all = cellPairs_(got), H = titleKey_;
   return OWNER_DBPROVIDER_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
 function proofOwnerDbProvider_() { const g = ownerCell_();
   return ownerDbProviderDone_(g) ? '' : 'the owner\'s database-provider one-off (6 Dec) is not on his Docket yet'; }

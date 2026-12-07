@@ -6,17 +6,16 @@
    (store-docket.gs, text_id). One migrate_ job on his todo cell alone, backup first; a re-run is "nothing to do". Proven on a book() by
    tools/checks/owner-prayers.js. because: owner+should.once */
 const OWNER_PRAYERS_ = { after: 'prayers/opening-trisagion', add: ['prayers/trisagion-hymn', 'prayers/all-holy-trinity', 'prayers/lords-prayer'], with: { every: 1, minutes: 5, place: 'home' } };
-const ownerPrayersHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim().replace(/\s+/g, ' ').toLowerCase();
 /* the prayer's item as the Docket holds it: its name, then the work's text (stored as the name and the chapter's id). */
 const ownerPrayersItem_ = id => { const T = docketTexts_()[id]; if (!T) throw new Error('the work Prayers has no ' + id + ' - nothing changed'); return Object.assign({ title: T.say + '\n' + T.text }, OWNER_PRAYERS_.with); };
-const ownerPrayersHas_ = (all, id) => all.some(a => a.x && ownerPrayersHead_(a.x.title) === ownerPrayersHead_(docketTexts_()[id].say));
+const ownerPrayersHas_ = (all, id) => all.some(a => a.x && titleKey_(a.x.title) === titleKey_(docketTexts_()[id].say));
 /* pure: the cell changed, or null when every one is there. */
 function ownerPrayersPure_(got) {
   const all = cellPairs_(got);
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const add = OWNER_PRAYERS_.add.map(ownerPrayersItem_).filter((x, i) => !ownerPrayersHas_(all, OWNER_PRAYERS_.add[i]));
   if (!add.length) return null;
-  const head = ownerPrayersHead_(docketTexts_()[OWNER_PRAYERS_.after].say), at = all.find(a => a.x && ownerPrayersHead_(a.x.title) === head);
+  const head = titleKey_(docketTexts_()[OWNER_PRAYERS_.after].say), at = all.find(a => a.x && titleKey_(a.x.title) === head);
   if (at) at.L.items.splice(at.L.items.indexOf(at.x) + 1, 0, ...add); else all[0].L.items.push(...add);
   return got;
 }

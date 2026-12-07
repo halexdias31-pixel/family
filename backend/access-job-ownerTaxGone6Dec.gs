@@ -5,7 +5,7 @@ const OWNER_TAXGONE_ = [
   'Tax: send Claude personal Monzo statement (6 Apr 2025 – 5 Apr 2026, and to date)',
   'Tax: get HSBC statements: Kinetic (closed, call HSBC) and personal (app/online), Apr 2024 – Apr 2026',
   'Tax: download PayPal activity (Apr 2024 – now) and send to Claude'];
-const ownerTaxGoes_ = x => OWNER_TAXGONE_.some(t => ownerCarHead_(t) === ownerCarHead_(x && x.title));
+const ownerTaxGoes_ = x => OWNER_TAXGONE_.some(t => titleKey_(t) === titleKey_(x && x.title));
 /* pure: the cell changed, or null when already so. */
 function ownerTaxGonePure_(got) {
   const all = cellPairs_(got);
