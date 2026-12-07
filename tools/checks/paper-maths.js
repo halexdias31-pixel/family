@@ -73,6 +73,9 @@ function faults(plant) {
   /* a bar set ahead of its letter follows it (x̄, not ̄x) */
   const bar = M.page(plant && plant.bar ? 'their x\u0305 here' : 'their \u0305\ud835\udc65 here');
   if (bar !== 'their \ud835\udc65\u0305 here') out.push('a mean bar is not after its letter: ' + JSON.stringify(bar));
+  /* MT Extra's empty glyph between two bracketed columns is the scalar product's dot */
+  const sp = M.page(plant && plant.dot ? '\u23a2 0 \u23a5 x\ufffd\u23a2 1 \u23a5 = 2' : '\u23a2 0 \u23a5 \ufffd\u23a2 1 \u23a5 = 2');
+  if (sp !== '\u23a2 0 \u23a5 \u22c5\u23a2 1 \u23a5 = 2') out.push('a scalar product dot was not read: ' + JSON.stringify(sp));
   if (M.page('q \u0008\ufffd\ufffd\ufffd\ufffd r\u0007s') !== 'q  rs') out.push('a barcode run or stray control code was kept: ' + JSON.stringify(M.page('q \u0008\ufffd\ufffd\ufffd\ufffd r\u0007s')));
   /* Cambria Math's ToUnicode as Word writes it: a tall bracket as <FFFD>, a math letter twice; mended by glyph number */
   const CM = '<0D6B> <FFFD>\n<' + (plant && plant.cid ? '0D99' : '0D6F') + '> <FFFD>\n<074E> <D835DC5FD835DC5F>\n<0066> <00660066>';
@@ -110,7 +113,7 @@ function faults(plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
-  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a lone piece set on another row', lone: true }, { what: 'a glyph far off the letters\' step', nstep: true }, { what: 'an ActualText of two letters', actual: true }, { what: 'a bar on the wrong letter', bar: true }, { what: 'a radical sign away from its bar', sign: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
+  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a lone piece set on another row', lone: true }, { what: 'a glyph far off the letters\' step', nstep: true }, { what: 'an ActualText of two letters', actual: true }, { what: 'a bar on the wrong letter', bar: true }, { what: 'a radical sign away from its bar', sign: true }, { what: 'a box not between two columns', dot: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
     { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
 };
 if (require.main === module) {

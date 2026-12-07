@@ -475,8 +475,11 @@ function page(text, words, segs) {
   /* a mean's bar a mark scheme sets before its letter (read ahead of x) goes after it: a combining mark follows its base. (A vector's
      arrow is drawn over a pair of letters on a row of its own, so where it belongs is not read from the text; it is left.) */
   /* (a stretched accent comes as its pieces: one mark is one) */
+  /* MT Extra's empty glyph (its .notdef, a box on the page too) set against a bracketed column, after a column or a space, is where the
+     scalar product's dot belongs */
+  const dot = r => r.replace(/(^|[\s\]\u23a4\u23a5\u23a6)\u239e\u239f\u23a0\u27e7])\ufffd(?=[\[\u23a1\u23a2\u23a3(\u239b\u239c\u239d])/g, '$1\u22c5');
   const marks = r => r.replace(/([\u0300-\u036f\u20d0-\u20ff])\1+/g, '$1').replace(/(^|[\s(|=])([\u0304\u0305]) ?(\p{L})/gu, (m, pre, acc, letter) => pre + letter + acc);
-  return rows.map(r => marks(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, ''))).join('\n');
+  return rows.map(r => marks(dot(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, '')))).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
 const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
