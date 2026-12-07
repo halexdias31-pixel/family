@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S OPENING PRAYERS (owner, 7 Dec): the Opening Trisagion split into four texts; the three new ones added after it, every 8 hours, 5 min, home, only if missing; only his todo cell (backup first). */
+  { id: 'owner-prayers-7dec', proof: () => proofOwnerPrayers_(), backups: ['backup_owner_prayers_7dec'], retry: true,
+    what: 'the owner\'s todo: "The Trisagion Hymn", "Prayer to the All-Holy Trinity" and "The Lord\'s Prayer" added after the Opening Trisagion (every 8 hours, 5 min, at home), only if missing; titles matched on their first line (backup first)',
+    change: () => ownerPrayersJob_() },
   /* A LESSON'S END IS ITS LAST DAY (owner, 7 Dec): booked dates stored past a lesson's own end dropped, the end kept (backup first). */
   { id: 'lesson-end-7dec', proof: () => proofLessonEnd_(), backups: ['backup_lesson_end_7dec'], retry: true,
     what: 'every lesson whose booked dates run past its own end: those dates dropped, its end, start, price and other fields kept (backup first)',
