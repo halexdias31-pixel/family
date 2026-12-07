@@ -12,9 +12,11 @@ const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extrac
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
-const MATHS_MARK = '\u2063maths-111111111111111111111119119\n', mathsPapers = new Set();
+const MATHS_MARK = '\u2063maths-1111111111111111111111119119\n', mathsPapers = new Set();
 const pidOf = file => path.basename(file).replace(/(\.ms)?\.pdf$/, '');
-const isMaths = file => mathsPapers.has(pidOf(file));
+/* (a paper no document holds yet, from an uploaded folder, is maths when its cover's facts say so: tools/drive-papers.js writes them) */
+const isMaths = file => { const pid = pidOf(file); if (mathsPapers.has(pid)) return true;
+  try { return /math/i.test(fs.readFileSync(path.join(path.dirname(file), pid + '.facts.json'), 'utf8')); } catch (e) { return false; } };
 const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if (!isMaths(file)) return true;
   const fd = fs.openSync(file + '.txt', 'r'), b = Buffer.alloc(32), n = fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd); return b.slice(0, n).toString('utf8').startsWith(MATHS_MARK); };
 
@@ -49,12 +51,30 @@ const letter = n => String.fromCharCode(96 + n);
 const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|[1-9]\s{2,6}\d(?=\s{2,}[A-Z‘'“\"(])|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\d(?=\s{2,}[A-Z‘'“(]))?(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\*?|\s{1,6}[a-h](?=\s{2,})|\s{1,12}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(‘“]|\s*$)/;
 /* A MARK SCHEME MAY END ITS NUMBER WITH A FULL STOP ("3. Evaluate ...", OCR's essay schemes): read so only for a paper of whole questions
    (no parts), since a scheme for parts numbers its marking points "1." "2." (AQA 7402) */
+const LABEL_LC = new RegExp(LABEL.source.replace('|\\s+[A-Z(‘“]|', '|\\s[a-z]|'));
 const LABEL_MS = new RegExp(LABEL.source.replace(')\\*?((?:', ')(?:\\.(?!\\s{0,4}\\d))?\\*?((?:').replace('(?=\\s{2,}\\S|', '(?=(?<=\\.)\\s+\\S|\\s{2,}\\S|'));
+/* A PAGE AS ITS QUESTIONS SIT ON IT: a control code the text layer keeps (Pearson's papers set a backspace after a number: "9\t\b") is a
+   space, and a page whose every line is pushed right (a margin note set upright down its edge, "DO NOT WRITE IN THIS AREA") is brought
+   back to its own left edge, so a number at that edge is read where it is printed */
+function pageLeft(text) {
+  return String(text).replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, ' ').split('\f').map(pg => {
+    const L = pg.split('\n'), lines = L.filter(l => l.trim() && !/DO NOT WRITE|^\s*(?:\*[A-Z0-9]+\*)?\s*(?:Turn over\s*)?$/i.test(l));
+    const ind = lines.length ? Math.min(...lines.map(l => l.search(/\S/))) : 0;
+    /* a page's own number, a bare figure set in from the margin as its last line of print (before its barcode), is no question's number
+       (a number at the margin may be a question's, set apart from its words) */
+    const k = L.map((l, i) => [l, i]).filter(([l]) => l.trim() && !/DO NOT WRITE|^\s*(?:\*[A-Z0-9]+\*)?\s*(?:Turn over\s*)?$/i.test(l));
+    const e = k[k.length - 1]; if (e && /^\s+\d{1,2}\s*$/.test(e[0])) L[e[1]] = '';
+    return ind > 3 ? L.map(l => (l.slice(0, ind).trim() ? l : l.slice(ind))).join('\n') : L.join('\n'); }).join('\f');
+}
 function parts(text, paperId, loose, dotted) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
-  text.split('\n').forEach(line => {
+  pageLeft(text).split('\n').forEach(line => {
     let m = (dotted ? LABEL_MS : LABEL).exec(line);
+    /* a question paper's next number before a small letter, one space apart ("13 y is directly proportional to x", Pearson) */
+    if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
+    /* "18 7 kg of carrots ...": the next question's number before a figure, a single space apart */
+    if (!m && !loose && !dotted) { const f = /^\s{0,3}(\d{1,2}) (?=\d)/.exec(line); if (f && +f[1] === last + 1 && last > 0 && /[A-Za-z=]/.test(line.slice(f[0].length))) m = [f[0], f[1], '']; }
     /* read with "3." numbers, only those are labels: a bare "4" there is a level of response ("4   A good demonstration"), where the
        answer above ends */
     if (m && dotted && !/\.$/.test(m[0])) { cur = null; return; }

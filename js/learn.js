@@ -71,7 +71,22 @@ function learnRows_() {
   const F = learnForm_({ kind: J.kind }).figure || 'diagram', withFig = new Map();
   out.forEach(x => { if (x[F] && x.paper_id) withFig.set(x.paper_id + '|' + x.question, x[F]); });
   out.forEach(x => { if (x.figure && !x[F] && withFig.has(x.paper_id + '|' + x.question)) x[F] = withFig.get(x.paper_id + '|' + x.question); });
-  return out.filter(x => !learnShort_(x));
+  return out.concat(out.map(learnScheme_).filter(Boolean)).filter(x => !learnShort_(x));
+}
+/* THE MARK SCHEME AS ITS OWN ITEM (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
+   item of the same row: every field but the private ones (lib.private), its side the scheme's word, its body the `shows` fields it holds,
+   its words asked under the question's own id (`same_as`), so nothing is stored twice and nothing draws it but the one card. The question
+   itself is said to be the Question side. because: should.grow+should.once */
+function learnScheme_(x) {
+  const A = (KINDS_()[x.kind] || {}).answer, S = A && A.side, t = learnWire_(x);
+  if (!S || !t || x[S.field]) return null;
+  x[S.field] = S.question;
+  if (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1) return null;
+  const hide = libOf_(x.kind).private || [], m = {};
+  Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1) m[f] = x[f]; });
+  const has = S.shows.filter(f => f === A.key || (x[f] != null && x[f] !== ''));
+  has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
+  return Object.assign(m, { [S.field]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
@@ -126,7 +141,8 @@ function learnWords_(shown) {
   });
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
-const learnAsk_ = x => (KINDS_()[x.kind] || {}).answer || null;
+/* A MARK SCHEME ITEM IS READ, NEVER ASKED (kinds.json question answer.side). because: should.grow */
+const learnAsk_ = x => { const A = (KINDS_()[x.kind] || {}).answer || null; return A && A.side && x[A.side.field] === A.side.scheme ? null : A; };
 const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim(); /* an answer compared as plain words. because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {
@@ -287,8 +303,8 @@ function learnAnswerPart_(x) {
   const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) })
-    + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) + learnAlso_(x, A) })); /* the key shown once answered, with the other forms it accepts said, never a marking rule. because: should.grow */ /* the key shown once answered. because: should.grow */
+  /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme item, learnScheme_). because: should.grow */
+  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) });
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
@@ -300,10 +316,6 @@ const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.gi
 const learnDone_ = (x, t) => { const tr = LEARN.tried[t]; if (!tr) return 0; const G = learnAsk_(x) && learnGot_(x, tr, tr.ok);
   return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null ? doneShare_(tr.v) : tr.ok === false ? 0 : 1; };
 const learnFull_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? G.got >= G.of && G.of > 0 : ok === true; };
-/* THE OTHER FORMS IT ACCEPTS, SAID: each accept that is not a marking rule and not already the key's. because: should.word */
-const learnAlso_ = (x, A) => { const k = markBare_(x[A.key]), alts = String(x[A.accept] == null ? '' : x[A.accept]).split(A.or).map(a => a.trim())
-    .filter(a => a && !/^rule:/i.test(a) && k.indexOf(markBare_(a)) === -1);
-  return alts.length ? ' (' + say_({ w: 'accept-or', vars: { alts: alts.join(' ' + say_({ w: 'or' }) + ' ') } }) + ')' : ''; };
 const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' }; };
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
 function learnGiven_(el, x) {

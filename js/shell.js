@@ -198,8 +198,8 @@ function nextRows_(all, items, f, listed) { const rows = new Map(), said = new S
     [...new Set(all.map(x => x.kind).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).sort((a, b) => endAt_({ kind: a }) - endAt_({ kind: b })).forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k })))); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
-/* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: should.grow */
-const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(LEARN.tried[learnWire_(x)] ? [] : A.unseen || []) : []); }; /* the key and accepts are said once, in the answer's key pill (learnAnswerPart_), never as a field. because: should.once */ /* nothing that marks it shows before it is answered (kinds.json question answer.unseen). because: should.grow */
+/* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
+const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
@@ -228,7 +228,8 @@ const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).line
    both facets, so the Finder narrows by them. A function, not a const: facets read by `fn` find it on the page's global object. */
 function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), task = typeof tickListed_ === 'function' && tickListed_(x); if (!ask && !task) return {};
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : '', tr = t && LEARN.tried[t];
-  return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
+  const unmarked = ask && tr && learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong') == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
+  return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr && !unmarked ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
 const CARD_PILL_SAY_ = { qNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
 const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
 /* ONE CARD IN VIEW (owner, 6 Dec): only what tells it from its siblings, the things its path would show with its last choice left open. */
@@ -294,16 +295,16 @@ const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
    fields its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
    figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */
-const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.before || [], after = P.after || [], ans = learnAnswerPart_(x), shown = [];
-  const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f)), done = !!LEARN.tried[learnKeyOf_(x)];
+const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.before || [], ans = learnAnswerPart_(x), shown = [];
+  const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f));
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
-  const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics.filter(p => after.indexOf(p) === -1)).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
   const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list field a line per item (view.js sayLines_). because: site.form */
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
   const drawn = fields.map(draw).filter(Boolean);
   return { words: drawn.filter(h => !/^<figure/.test(h)), parts: drawn.filter(h => /^<figure/.test(h)).join(''),
-    last: ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : '') }; }; /* because: site.form */
+    last: ans }; }; /* what marks it is never on the question (its mark scheme item is). because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
