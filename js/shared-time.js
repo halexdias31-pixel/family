@@ -514,3 +514,31 @@ function tickTyped_(it) {
   tickTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !TICK_TYPE_OK[tickTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } }); /* because: site.holds+persons (each person's thing, its words and time) */
   return { task: x, left };
 }
+
+/* ---------- AN OCCURRENCE'S KEY, ONE RULE (the site's tick, js/learn.js learnHabit_, and the plain-text address's do=done, backend/post-account.gs):
+   'habit:<kind>:<id>@<occurrence>'. A lesson's occurrence is its own minute (`occ`, as the Docket's rows key it); an item asked again and again
+   (`again`) its count of kept answers (`tried`, the keys kept); a repeat not yet begun its first occurrence, once begun its last; every N parts
+   its block; a list's one-off `once`. `now` is 'YYYY-MM-DDTHH:MM'. because: should.once+word:time */
+function tickKey_(x, kind, id, now, tried, listed, occ) {
+  const m = tickMin_(now), s = tickMin_(x.start);
+  let o = occ != null ? tickIso_(occ) : null;
+  if (o == null) {
+    if (x.again) { const p = 'habit:' + kind + ':' + id + '@n'; o = 'n' + [].concat(tried || []).filter(k => String(k).indexOf(p) === 0).length; }
+    else if (s != null && rruleOf_(x)) { const oc = tickOccur_(x, s, m), f = oc.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; o = oc.length ? tickIso_(oc[oc.length - 1]) : f != null ? tickIso_(f) : null; }
+    else if (tickRep_(x)) { const N = every_(x); o = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); }
+    else if (listed) o = 'once';
+  }
+  return o ? 'habit:' + kind + ':' + id + '@' + o : '';
+}
+/* ---------- A READING'S TEXT, ONE READER (the site's card, js/learn.js tickChapterOf_, and the address's do=read): a plan's file
+   (data/texts/…json) and its chapter's title and lines, from the file's own data. because: should.once+persons */
+const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
+const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
+/* { say, lines, verses (a numbered text: a Bible's testament), paras (its own paragraphs) } */
+function tickChapterLines_(F, c) {
+  const L = F && Array.isArray(F.chapters) ? F.chapters : [];
+  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return F.testament ? { say: (F.work || F.book || '') + ' ' + c, lines: L[c - 1].map(tickWords_), verses: true }
+    : { say: (F.work || F.book || '') + ' ' + c, lines: L[c - 1].map(tickWords_) };
+  const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
+  return { say: s ? String(s.say || s.title || c) : String(c), lines: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_) : [], paras: true };
+}

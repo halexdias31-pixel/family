@@ -272,18 +272,11 @@ function learnPad_(x, t, done) {
 function learnHabit_(x) {
   const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title;
   if (!id || learnAsk_(x)) return null;
-  const now = localMinIso_().replace(' ', 'T'), m = tickMin_(now), s = tickMin_(x.start);
-  let occ = null;
-  /* NO END (owner, 3 Dec; kinds.json docket `again`): the body needs it again and again with no end, so its answer never closes it: each answer is kept
-     (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
+  const now = localMinIso_().replace(' ', 'T');
   if (tickEnded_(x, now)) return null; /* past its end date nothing is asked (Mark 2, item 7). because: word:time */
-  if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
-  /* A REPEAT NOT YET BEGUN (owner, 6 Dec: Monday's new lessons were missing from the Docket) is keyed by its first occurrence, the one its
-     tick will be for; once begun, by its last. because: word:time */
-  else if (s != null && rruleOf_(x)) { const o = tickOccur_(x, s, m), f = o.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; occ = o.length ? tickIso_(o[o.length - 1]) : f != null ? tickIso_(f) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
-  else if (tickRep_(x)) { const N = every_(x); occ = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); } /* ONE REPEAT RULE, every N parts (every_), for tasks, lessons and reading plans alike (owner, Mark 1). because: should.once+persons */
-  else if (tickListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
-  return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
+  /* ITS OCCURRENCE'S KEY, the one rule (js/shared-time.js tickKey_), the plain-text address's do=done keys by too. because: should.once */
+  const t = tickKey_(x, x.kind, id, now, Object.keys(LEARN.tried), tickListed_(x));
+  return t ? { t, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
@@ -383,16 +376,12 @@ function learnKeep_(t, x, o) {
 const TICK_TEXT = {};
 const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
-const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
-const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
 function tickChapterOf_(file, c) {
-  const F = TICK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
-  /* ITS STRUCTURE KEPT (owner, 6 Dec): a chapter of lines read by the one body (view.js textBlocks_): a verse numbered where the text is
-     numbered (a Bible's `testament`), else its headings and paragraphs as the source has them. because: persons */
-  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.work || F.book || '') + ' ' + c, blocks: textBlocks_(L[c - 1].map(tickWords_), !!F.testament) };
-  const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), blocks: w ? String(w).split(/\n+/).filter(Boolean).map(t => ({ p: tickWords_(t) })) : [] }; /* its own paragraphs (owner, 4 Dec). */
+  /* ITS STRUCTURE KEPT (owner, 6 Dec): the chapter's lines (js/shared-time.js tickChapterLines_, the address's do=read reads them too), read by
+     the one body (view.js textBlocks_): verses numbered where the text is numbered, else its headings and paragraphs. because: persons */
+  const C = tickChapterLines_(TICK_TEXT[file], c);
+  return { say: C.say, blocks: C.verses ? textBlocks_(C.lines, true) : C.paras ? C.lines.map(t => ({ p: t })) : textBlocks_(C.lines, false) };
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
    text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
