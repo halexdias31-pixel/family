@@ -413,7 +413,7 @@ const tickPills_ = (x, t, items, now, tag, on) => {
      prayer's words (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_), both by the
      one body (view.js textBlocks_), headings and paragraphs kept; the name alone is the heading. because: should.once+persons */
   const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
-  return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : ''], /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
+  return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : '', actsPart_(x)], /* the one bottom row, as every card */ /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
@@ -473,17 +473,6 @@ const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String
   return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
   return u ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
-/* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
-   person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
-const TICK_ITEM = {};
-const tickItemOn_ = k => (k in TICK_ITEM ? TICK_ITEM[k] : (((typeof DATA === 'object' && DATA) || {}).tasks || []).some(t => String(t.item_id) === k));
-const tickItemPill_ = x => (!USER || itemAct_(x) !== 'read' ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: tickItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
-function tickItem_(k) {
-  const x = k && stuffItemsBuild_().find(r => pickKey_(r) === k);
-  if (!x) return;
-  const was = TICK_ITEM[k]; TICK_ITEM[k] = !tickItemOn_(k); paint(); /* shown at once, put back if not saved (store.js saved_). because: should.now */
-  saved_(api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }), { undo: () => { TICK_ITEM[k] = was; }, again: () => tickItem_(k), back: () => tickItem_(k) });
-}
 /* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one item door's `set` mode, as a row on the thing's own
    pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
    they are in its set, pressed to add or take them out; only people already linked (no user search). A thing no one owns (a tutor) is shared
@@ -514,6 +503,6 @@ function itemSetPerson_(el) {
 const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
-function learnInkSoon_(t) { clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; learnSend_(t); }, LEARN_INK_REST_MS); }
+function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; learnSend_(t); }, LEARN_INK_REST_MS); }
 document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box')) learnSend_(b.dataset.k); });
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); learnSend_(b.dataset.k); } });

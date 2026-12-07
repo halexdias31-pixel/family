@@ -34,7 +34,7 @@
   }
  },
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
- "actions": {"_about": "THE ACTIONS EVERY KIND OFFERS (owner, 6 Dec: one list, one row), after a kind's own `actions`: each a route of posts.actions (whose roles say who may), its word, and `tap`, the pill the one row draws for it (js/view.js ACT_TAP_).", "value": [{"route": "item", "word": "docket", "tap": "dk-item"}, {"route": "item", "word": "share", "tap": "item-set"}]},
+ "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_). tools/checks/card-row.js holds every card to this list.", "value": [{"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}]},
   "kinds": {
   "answer": {
    "is": "record",
@@ -564,107 +564,6 @@
   },
   "docket": {
    "is": "thing",
-   "actions": [
-    {
-     "name": "dk-qadd",
-     "icon": "plus",
-     "label": "Add task",
-     "cls": "is-submit",
-     "audience": [
-      "signedIn"
-     ]
-    },
-    {
-     "name": "dk-qevent",
-     "icon": "flag",
-     "label": "Add event",
-     "audience": [
-      "signedIn"
-     ]
-    },
-    {
-     "name": "dk-qlesson",
-     "icon": "join",
-     "label": "Book a lesson",
-     "audience": [
-      "grownUp"
-     ]
-    },
-    {
-     "name": "dk-fsave",
-     "kinds": [
-      "docket-line"
-     ],
-     "icon": "save",
-     "label": "Save",
-     "cls": "is-submit",
-     "audience": [
-      "signedIn"
-     ],
-     "data": {
-      "at": "at"
-     }
-    },
-    {
-     "name": "dk-fclose",
-     "kinds": [
-      "docket-line"
-     ],
-     "act": "dk-fedit",
-     "icon": "close",
-     "label": "Close",
-     "audience": [
-      "signedIn"
-     ],
-     "data": {
-      "at": "at"
-     }
-    },
-    {
-     "name": "dk-fedit",
-     "kinds": [
-      "docket-line"
-     ],
-     "icon": "edit",
-     "label": "Edit",
-     "audience": [
-      "signedIn"
-     ],
-     "data": {
-      "at": "at"
-     }
-    },
-    {
-     "name": "dk-fdel",
-     "kinds": [
-      "docket-line"
-     ],
-     "icon": "bin",
-     "label": "Delete",
-     "tone": "danger",
-     "audience": [
-      "signedIn"
-     ],
-     "data": {
-      "at": "at"
-     }
-    },
-    {
-     "name": "dk-mk",
-     "kinds": [
-      "docket-line"
-     ],
-     "icon": "join",
-     "label": "Make it a lesson",
-     "cls": "dk-mklesson",
-     "audience": [
-      "grownUp"
-     ],
-     "data": {
-      "at": "at"
-     }
-    }
-   ],
    "facets": [
     {
      "field": "toolName",
@@ -1343,93 +1242,6 @@
      "kind"
     ]
    },
-   "actions": [
-    {
-     "say": "NO END, CHOSEN BY THE PERSON (owner, 3 Dec; because: persons, each adult chooses their own way): their own item, one with no time and not a lesson, made one done again and again with no end, or made to end again (backend postDocketAgain_).",
-     "route": "docketAgain",
-     "word": "No end",
-     "when": "id",
-     "unless": [
-      "again",
-      "start",
-      "learners",
-      "tutorId"
-     ],
-     "send": {
-      "itemId": "id"
-     },
-     "set": {
-      "again": true
-     }
-    },
-    {
-     "say": "IT ENDS AGAIN: the same, undone by the person (owner, 3 Dec; because: persons).",
-     "route": "docketAgain",
-     "word": "It ends",
-     "when": "again",
-     "send": {
-      "itemId": "id"
-     },
-     "set": {
-      "again": false
-     }
-    },
-    {
-     "say": "CHARGING (task, 1 Dec; because: should.once+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
-     "route": "lessonPaid",
-     "word": "Paid",
-     "when": "owesPence",
-     "send": {
-      "lessonId": "id"
-     },
-     "set": {
-      "term": "invoice",
-      "paid": true
-     }
-    },
-    {
-     "say": "BOOK A LESSON FROM ONE'S OWN DOCKET (owner, 28 Nov; task, 1 Dec; because: world): an event of theirs (one with a time, not yet a lesson) becomes a lesson, one record linking learner, teacher, time and place or Meet link (postMakeLesson_; priced by the backend, a child never sent a price). Drawn and sent by js/view.js actsPart_.",
-     "route": "makeLesson",
-     "word": "Make it a lesson",
-     "when": "start",
-     "because": "world",
-     "unless": [
-      "tutorId",
-      "tutor"
-     ],
-     "send": {
-      "itemId": "id",
-      "title": "title",
-      "start": "start"
-     },
-     "ask": [
-      {
-       "f": "tutorId",
-       "word": "Teacher",
-       "from": "tutor",
-       "value": "personId"
-      },
-      {
-       "f": "learner",
-       "word": "For (blank: you)"
-      },
-      {
-       "f": "minutes",
-       "word": "Minutes",
-       "input": "number"
-      },
-      {
-       "f": "place",
-       "word": "Place"
-      },
-      {
-       "f": "meet",
-       "word": "Or online (Meet link)",
-       "input": "url"
-      }
-     ]
-    }
-   ],
    "header": {
     "say": "THE DOCKET'S STORED HEADER ROW (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).",
     "in": "things",

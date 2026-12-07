@@ -300,18 +300,35 @@ const askField_ = q => pill_('typed', { attrs: { name: q.f, type: q.input || 'te
    who may take it is that route's roles (ITEM_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
 const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
 /* AN ACTION THAT IS A TOGGLE (`tap`): the one row draws its pill by the function named here, never a screen by hand (learn.js). */
-const ACT_TAP_ = { 'dk-item': x => tickItemPill_(x), 'item-set': x => itemPills_(x) };
-const routeMay_ = r => { const roles = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.routes) || {})[r]; return Array.isArray(roles) ? roles.indexOf(roleFor_()) !== -1 : roles === 'tiers' ? true : roles != null && may_(roles); }; /* 'tiers' is every tier (tools/permissions.js) */ /* a list names tiers; a word is a may-word (ROLES_.may) */
+/* THE ONE BOTTOM ROW (owner, 7 Dec): after its answer, every card the same pills from kinds.json's one list (ITEM_KINDS.every): Calculator,
+   Read aloud, Share, Draw, Ruler; nothing else on a card is a button. A tap opens its tool under the card, again closes it (Ruler: a ruler,
+   then a protractor). tools/checks/card-row.js. because: should.once+site.form */
+const CARD_TOOL_ = {};
 function actsPart_(x) {
-  return kindActs_(x).map((a, i) => {
-    if (!USER || (a.when && !x[a.when]) || [].concat(a.unless || []).some(f => x[f]) || !routeMay_(a.route)) return '';
-    if (a.tap) return ACT_TAP_[a.tap] ? ACT_TAP_[a.tap](x) : '';
-    const key = x.kind + ':' + i + ':' + (x.id || x.title); ACT_ROWS_[key] = x;
-    const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
-      return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, ACT_CHOSEN_[key + ':' + q.f] || '')) : askField_(q); };
-    return pill_('form', { data: { act: key, i }, html: (a.ask || []).map(field).concat((a.ask || []).length ? actReply_() : actPill_(a.word || a.route)) });
-  }).join('');
+  const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
+  const row = pill_('row', { data: { toggles: true }, html: T.map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor'), text: { w: t.word } })) });
+  return row + (on ? cardToolPart_(x, k, on) : '');
 }
+const cardToolPart_ = (x, k, on) => on === 'calc' ? pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] })
+  : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
+/* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
+const cardMeasure_ = on => on === 'ruler'
+  ? '<svg viewBox="0 0 160 20" role="img" aria-label="ruler">' + Array.from({ length: 151 }, (_, i) => '<line x1="' + (5 + i) + '" y1="0" x2="' + (5 + i) + '" y2="' + (i % 10 ? (i % 5 ? 4 : 7) : 10) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (5 + i) + '" y="17" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
+  : '<svg viewBox="0 0 120 64" role="img" aria-label="protractor"><path d="M10 60 A50 50 0 0 1 110 60 Z" fill="none" stroke="currentColor" stroke-width=".4"/>' + Array.from({ length: 19 }, (_, i) => { const r = Math.PI * i / 18, c = Math.cos(r), sn = Math.sin(r);
+    return '<line x1="' + (60 + 50 * c).toFixed(2) + '" y1="' + (60 - 50 * sn).toFixed(2) + '" x2="' + (60 + 45 * c).toFixed(2) + '" y2="' + (60 - 45 * sn).toFixed(2) + '" stroke="currentColor" stroke-width=".3"/><text x="' + (60 + 40 * c).toFixed(2) + '" y="' + (61 - 40 * sn).toFixed(2) + '" font-size="4" text-anchor="middle" fill="currentColor">' + i * 10 + '</text>'; }).join('') + '</svg>';
+/* THE CALCULATOR: + - * / ^ and brackets, read by a small parser (never eval). */
+const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+*/^()]/g) || []; let i = 0;
+  const P = () => { let v = T(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T(); return v; };
+  const T = () => { let v = E(); while (t[i] === '*' || t[i] === '/') v = t[i++] === '*' ? v * E() : v / E(); return v; };
+  const E = () => { const b = U(); return t[i] === '^' ? (i++, Math.pow(b, E())) : b; };
+  const U = () => (t[i] === '-' ? (i++, -U()) : t[i] === '(' ? (i++, ((v) => (i++, v))(P())) : +t[i++]);
+  const v = t.length ? P() : NaN; return i === t.length && isFinite(v) ? +v.toPrecision(12) : ''; };
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
+/* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
+const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
+  if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
+    const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
+  const was = CARD_TOOL_[k] || ''; CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
 /* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
    because: should.oneway+should.word */

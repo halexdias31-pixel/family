@@ -427,7 +427,7 @@ const DO_ = {
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the reply pill "Didn't save · tap to retry": the tap again. because: should.now */
   tick: el => itemTick_(el.dataset.k),
-  'dk-item': el => tickItem_(el.dataset.k),
+  'card-tool': el => cardTool_(el),
   'item-set': itemSetPerson_,
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */

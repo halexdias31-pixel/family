@@ -1,0 +1,42 @@
+/* @family. — tools/checks/card-row.js ONE BOTTOM ROW, NOTHING ELSE (owner, 7 Dec): kinds.json's one list (`actions.value`) is exactly
+   Calculator, Read aloud, Share, Draw, Ruler, and no kind keeps card actions of its own; on a made-up child's Docket (tools/lib/site-browser.js,
+   jsdom) every tappable thing on a card is a pill that narrows the Finder, its tick or answer, or one of those tools, in that order, once.
+   Planted: a Docket button back on the card. because: should.once+site.form */
+'use strict';
+const { spawnSync } = require('child_process');
+const WANT = ['calculator', 'read-aloud', 'share', 'draw', 'ruler'];
+const PLANT = t => t.replace("return row + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');");
+async function page(plant) {
+  const SB = require('../lib/site-browser.js');
+  const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 60000 });
+  await pg.waitForTimeout(1500);
+  const r = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff .card')].map(c => [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : ''))));
+  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+}
+function faults(read, plant) {
+  const out = [], K = JSON.parse(read('data/settings/kinds.json'));
+  const words = ((K.actions || {}).value || []).map(a => a.word);
+  if (JSON.stringify(words) !== JSON.stringify(WANT)) out.push('kinds.json actions are not the one row ' + JSON.stringify(WANT) + ': ' + JSON.stringify(words));
+  Object.keys(K.kinds || {}).forEach(k => { if ((K.kinds[k].actions || []).some(a => a && a.route)) out.push('kind ' + k + ' keeps card actions of its own'); });
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: !!plant }), encoding: 'utf8', timeout: 170000 });
+  let cards; try { cards = JSON.parse(r.stdout); } catch (e) { return out.concat('the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)); }
+  if (!cards.length) out.push('no card on the Docket');
+  const taps = WANT.map(w => 'card-tool:' + { calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
+  cards.forEach(c => { const tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(filter|tick|link|card-tool:)/.test(d));
+    if (JSON.stringify(tools) !== JSON.stringify(taps)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools));
+    if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
+  return [...new Set(out)].slice(0, 6);
+}
+module.exports = {
+  fail: 'a card shows an action outside the one bottom row', pass: 'every card: its pills, its answer, then Calculator, Read aloud, Share, Draw, Ruler, nothing else',
+  run: (read, tracked, plant) => faults(read, plant),
+  breaks: [{ what: 'a Docket button back on the card' }],
+};
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) {
+  const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+  const f = faults(read); f.forEach(x => console.error('card-row: ' + x));
+  const caught = module.exports.breaks.every(b => faults(read, b).length > 0); if (!caught) console.error('card-row: a planted break was not caught');
+  console.log('card-row: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0);
+}
