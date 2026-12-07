@@ -303,7 +303,6 @@ function cardLetterParts_(kind, use) {
 /* `use` names one of the letter's `rows` (fewer parts); a field the row lacks is read by its `aliases`. */
 function cardLetterRow_(kind, src, use) {
   const L = cardLetterOf_(kind), s = src || {}, al = L.aliases || {};
-  const want = [...new Set(cardLetterParts_(kind, use).flatMap(p => L.words[p].need || []))];
   return Object.assign({}, ...want.map(f => ({ [f]: s[f] !== undefined ? s[f] : s[[].concat(al[f] || []).find(a => s[a] !== undefined)] })));
 }
 function cardLetterLines_(kind, row, see, use) {
