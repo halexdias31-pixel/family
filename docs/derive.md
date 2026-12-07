@@ -42,6 +42,27 @@ A task repeats by three fields on the item: `every` (N), `unit` and `on`.
 - Code: js/shared-time.js `every_`, `rruleOf_`, `repeatCal_`. Kinds: kinds.json docket.list fields `unit`, `on`.
 - The owner's items move by one backed-up job (backend/access-job-repeatOne7Dec.gs). An item is converted only when its next occurrences, its count at sample times and its repeat in parts are identical before and after; anything else is left as it is and named in the job's result. The proof is tools/checks/repeat-one.js (the anonymised fixture and a book()).
 
+## One item store, attempts, the Docket view, and the step-4 merges (design, 7 Dec)
+
+**The store.** Every item is one row of the things tab: `id, kind, words, goal, set, time, fields` (backend/store-things.gs, store-lessons.gs). `words` is the item's name or text, `set` the people it belongs to (person ids), `time` its one time model (`start`, `minutes`, `every`, `unit`, `on`, `end`, `at`: docs above), and `fields` everything else. A kind is a row of kinds.json saying which fields it has. Nothing gets a tab of its own.
+- **Docket task:** kind `task` (rows `docket-<pid>-…`, store-docket.gs), set = its person, plus a `docket` header row per person.
+- **Learn question:** stays in the library store (lib_questions, one codec) until the library moves. It has no date, so `time` is empty. The question's id is its card key, and that does not change.
+- **Lesson:** kind `lesson`. set = tutor, learners, carers and the owner. `fields.placeId` names a `place` row. An optional `fields.meet` holds the video link. Money becomes the lesson's own `fields.money` (`perLessonPence`, `totalPence`, `tutorPayPence`, `payerId`, `paid`), and the payer may be a company (a `person` row with `role: company`). A child is never in money's set: `see` keeps `money` from them, exactly as the agreement does today.
+- **Tutor and venue:** a tutor is a `person` (below); a venue is a `place`. Their availability repeats as `every: 1, unit: cycle` for now.
+
+**Attempts (3h).** One `attempt` record per press: `{ id, kind: 'attempt', set: [person], fields: { item, key, typed, got, when } }`. `item` is the item's id, `key` is the card key (`habit:docket:<id>@<occ>`, a question's wire id), `typed` is what was entered, `got` is the verdict (true, false or null), and `when` is ms. Today's `submissions` rows (person_id, key, answer, verdict, submitted_at, event_id) map field for field: event_id → id, answer → typed, verdict → got, submitted_at → when. "Done" on the Docket is an attempt with `got: true` on the occurrence's key, so there is no separate done state. The move is one backed-up job. Writers go through one function (`attemptPut_`), and readers through `attemptsOf_(person)`, which yields the same map `LEARN.tried` holds now, so cards do not change.
+
+**The Docket as a Finder view (3i).** The Docket is the Finder over kinds `task` and `lesson`, filtered to items whose `set` holds the viewer, ordered by the plan (tickSort_). Its facets are kinds.json `docket.facets` (dkPart … dkArea), **with names unchanged**. The four Siri actions stay one authenticated call each (`?docket=` list now/today, `do=add`, `do=done`, `do=read`), each going through the same functions the view uses.
+
+**The step-4 merges**, each its own backed-up job that is proven on a book() and keeps facet names:
+1. **person + tutor → person with `role`.** The tutor kind's fields (rate, teaches, minStudents, minHours, qualsParts) become the person kind's fields shown when `role` includes tutor. The tutor facets keep their names (role, rate, teaches, …); kinds.json maps them onto person.
+2. **places stored twice → `place`.** Every venue row (items/venues) becomes, or joins, the `place` row with the same name and postcode. Its id stays as an alias in `fields.was`, so lessons pointing at either still resolve. The venue facets (focus, bestRate, …) read the place.
+3. **items + things tabs → things.** Each kind still in the items tab (itemsMove_) moves by the existing things-<kind> job. A kind whose job cannot be proven is reported, never forced. The items tab is archived like the leftover tabs once empty.
+4. **lesson + agreement → lesson.** The agreement's money moves into the lesson's `fields.money` and its set into `money.set`. The agreement row is cut after the lesson reads the same money in core-price.js (proof: every lesson's three amounts are identical before and after).
+5. **family_link and qualification → facts on the person.** A family link becomes a `fact` row `{ kind: 'fact', set: [a, b], fields: { rel } }`, which reads both ways. A qualification becomes a fact `{ set: [person], fields: { subject, level, year, … } }` with the same columns. `qualsList_`, `teachesOf_` and the tutor card's `qualsParts` facet read the facts, and the facet names stay the same (agreed with the card agent: they read facets from kinds.json).
+
+Order: 2 (places), 4 (lesson money), 1 (person/tutor), 5 (facts), 3 (items tab), then 3h, then 3i, then 3j (delete the legacy readers once every job is proven).
+
 ## How work proceeds
 - Inventory: list every hand-picked value, say which root it should derive from, or mark it a root (in `docs/ssot.md`).
 - One PR per item: replace the choice with its derivation, prove behaviour unchanged where money, dates or what children see are involved, and add a check that fails if the choice comes back.
