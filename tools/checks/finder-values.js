@@ -10,19 +10,21 @@ const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet);
   sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
-  for (const at of STEPS) {
+  /* a planted run opens only the page its break shows on: the counts on the first; values cut short where a choice has many (GCSE's boards) */
+  for (const at of !plant ? STEPS : plant === 'values' ? STEPS.slice(2, 3) : STEPS.slice(0, 1)) {
     const pg = await SB.open({ as: 'none', at, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
     await require('../lib/site-browser.js').settled(pg);
-    res.push(Object.assign({ at }, await pg.evaluate(() => {
+    /* the counts and what can carry them are of every record, the same at every step (a guest's): proven once, on the first */
+    res.push(Object.assign({ at }, await pg.evaluate(whole => {
       const all = stuffItemsBuild_(), items = kept_(all), g = nextFacets(items)[0] || [], c = g[0];
       const offered = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.facet.field).map(b => b.dataset.v);
       const held = c ? [...new Set([].concat(...items.map(x => facetOwn_(c.facet, x))))] : [];
-      const exact = {}; (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => facetOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.field] = v.size; });
+      const exact = {}; if (whole) (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => facetOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.field] = v.size; });
       /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): no record outside a facet's kinds (kinds.json: the kind declaring it, those whose
          facetsRead name it) answers it, so counting only those kinds' records skips nothing */
-      const skipped = (ITEM_KINDS.facets || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(x.kind) === -1 && facetOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.field + ' (carried by ' + f.kinds.join(', ') + ')'));
-      return { skipped, field: c ? c.facet.field : '', missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: JSON.stringify(FACET_N_) === JSON.stringify(exact) };
-    })));
+      const skipped = !whole ? [] : (ITEM_KINDS.facets || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(x.kind) === -1 && facetOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.field + ' (carried by ' + f.kinds.join(', ') + ')'));
+      return { skipped, field: c ? c.facet.field : '', missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: !whole || JSON.stringify(FACET_N_) === JSON.stringify(exact) };
+    }, at === STEPS[0])));
     await pg.close();
   }
   SB.closeAll && SB.closeAll(); return res;

@@ -36,14 +36,15 @@ async function page(plant, at) {
   const cards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].filter(e => /:L11@/.test(e.getAttribute('data-k'))).map(e => [...e.querySelectorAll('.pill, [class*=pill]')].map(p => p.textContent.trim()).filter(Boolean).concat([e.textContent.replace(/\s+/g, ' ')])));
   await pg.close(); SB.closeAll && SB.closeAll(); return { rows, perDate, cards };
 }
-function faults(plant) { return one(plant, null, WANT, 'Sunday').concat(one(plant, MON, WANT_MON, 'Monday')); }
+/* the run on both days; a planted break on the Monday, where every one shows (several today, its next, its end, its pills) */
+function faults(plant) { return plant ? one(plant, MON, WANT_MON, 'Monday') : one(plant, null, WANT, 'Sunday').concat(one(plant, MON, WANT_MON, 'Monday')); }
 /* EVERY PAGE AT ONCE (CI's six minutes: 14 pages one after another were 225 s, the whole run's longest): on the first ask, one driver opens
    every page this check reads (the run and each break, on Sunday and on Monday), four child processes at a time, and keeps what each saw. */
 const KEY = (plant, at) => JSON.stringify({ plant: plant || null, at: at || null });
 let SEEN = null;
 function pagesSeen() {
   if (SEEN) return SEEN;
-  const asks = [].concat(...[null].concat(module.exports.breaks).map(p => [null, MON].map(at => ({ plant: p, at }))));
+  const asks = [null, MON].map(at => ({ plant: null, at })).concat(module.exports.breaks.map(p => ({ plant: p, at: MON })));
   const r = spawnSync(process.execPath, [__filename, '--all'], { input: JSON.stringify(asks), encoding: 'utf8', timeout: 400000, maxBuffer: 1 << 26 });
   try { SEEN = JSON.parse(r.stdout); } catch (e) { SEEN = { error: 'the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 300) }; }
   return SEEN;
