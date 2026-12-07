@@ -5724,5 +5724,725 @@
   "active": "True",
   "lib_has": "source_text",
   "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2016-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2016",
+  "summary": "The texts the 2016 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2016-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/04/2016-KS1-English-Reading-Paper-2-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2024-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2024",
+  "summary": "The texts the 2024 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2024-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://assets.publishing.service.gov.uk/media/6655b539dc15efdddf1a8449/STA248802e_2024_ks1_English_reading_Paper2_reading_booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2025-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2025",
+  "summary": "The texts the 2025 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2025-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://assets.publishing.service.gov.uk/media/683580683dd61280f46c03a1/2025_KS1_English_reading_Paper2_reading_booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2026-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2026",
+  "summary": "The texts the 2026 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2026-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://assets.publishing.service.gov.uk/media/6a1572e61eb143220d8d2837/2026_KS1_English_reading_Paper2_reading_booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2003-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2003",
+  "summary": "The texts the 2003 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2003-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2003-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2004-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2004",
+  "summary": "The texts the 2004 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2004-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2004-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2005-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2005",
+  "summary": "The texts the 2005 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2005-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2005-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2006-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2006",
+  "summary": "The texts the 2006 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2006-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2006-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2007-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2007",
+  "summary": "The texts the 2007 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2007-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2007-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2008-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2008",
+  "summary": "The texts the 2008 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2008-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2008-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2010-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2010",
+  "summary": "The texts the 2010 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2010-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2010-Reading-Booklet-ilovepdf-compressed.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2011-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2011",
+  "summary": "The texts the 2011 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2011-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2011-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2012-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2012",
+  "summary": "The texts the 2012 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2012-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2012-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2013-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2013",
+  "summary": "The texts the 2013 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2013-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2013-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2014-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2014",
+  "summary": "The texts the 2014 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2014-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2014-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2015-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2015",
+  "summary": "The texts the 2015 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2015-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2015-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2016-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2016",
+  "summary": "The texts the 2016 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2016-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2016-Reading-Booklet-ilovepdf-compressed.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2017-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2017",
+  "summary": "The texts the 2017 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2017-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2017/12/2017-Reading-Booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2019-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2019",
+  "summary": "The texts the 2019 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2019-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2019/08/ks2-2019-english-reading-booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2022-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2022",
+  "summary": "The texts the 2022 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2022-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2025/09/2022EngKS2ReBooklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2023-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2023",
+  "summary": "The texts the 2023 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2023-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://www.satspapersguide.co.uk/wp-content/uploads/2025/09/2023_key_stage_2_English_reading_booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2024-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2024",
+  "summary": "The texts the 2024 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2024-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://assets.publishing.service.gov.uk/media/664dc1c9ae748c43d3793ff6/STA248811e_2024_ks2_English_reading_Reading_booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2025-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2025",
+  "summary": "The texts the 2025 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2025-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://assets.publishing.service.gov.uk/media/682dbf58baff3dab99775154/2025_KS2_English_reading_booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS2-2026-R",
+  "of": "source",
+  "name": "KS2 English reading booklet — 2026",
+  "summary": "The texts the 2026 key stage 2 English reading test asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS2",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS2-2026-R",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA)",
+    "url": "https://assets.publishing.service.gov.uk/media/6a0af4c9229555d0fe826722/2026_KS2_English_reading_booklet.pdf"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
  }
 ]

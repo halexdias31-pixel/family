@@ -44,6 +44,9 @@ function files(layout, html, base) {
   const whole = out.filter(f => f.whole);
   whole.forEach(f => { const mine = [...new Set(out.filter(o => !o.whole && o.paper_id !== f.whole && o.paper_id.startsWith(f.whole)).map(o => o.paper_id))];
     mine.forEach(pid => { if (!out.some(o => o.paper_id === pid && o.role === f.role)) out.push({ paper_id: pid, role: f.role, url: f.url, name: f.name }); }); });
-  return out.filter(f => !f.whole || !out.some(o => o !== f && o.paper_id !== f.paper_id && o.paper_id.startsWith(f.whole))).map(({ whole, ...f }) => f);
+  /* `only`, if given: the paper ids this layout may give (a second source of one board's tests takes only the years and papers the first lacks) */
+  const only = layout.only ? new RegExp(layout.only) : null;
+  return out.filter(f => !f.whole || !out.some(o => o !== f && o.paper_id !== f.paper_id && o.paper_id.startsWith(f.whole))).map(({ whole, ...f }) => f)
+    .filter(f => !only || only.test(f.paper_id));
 }
 module.exports = { specPages, files, MONTHS };

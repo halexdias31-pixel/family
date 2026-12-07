@@ -79,6 +79,62 @@
     "REASONING": "qp",
     "SPELLING": "qp"
    }
+  },
+  "SPG2": {
+   "id": "SPG2",
+   "as": "STA",
+   "regulator": "Standards and Testing Agency (copies on satspapersguide.co.uk, Open Government Licence)",
+   "say": "The STA's KS2 tests the gov.uk collection no longer lists (2003 to 2023: reading with its booklet, grammar Paper 1, maths), as the SATs Papers Guide hosts them; read into the STA's own ids. A paper gov.uk lists is never taken from here; the spelling paper, read aloud, is left out.",
+   "index": "https://www.satspapersguide.co.uk/ks2-year-6-sats/ks2-year-6-sats-papers/",
+   "spec": "href=\"(https://www\\.satspapersguide\\.co\\.uk/ks2-year-6-sats/ks2-year-6-sats-papers)/\"",
+   "resources": "/",
+   "series": "<h2>Key Stage (?<ks>[12])- KS[12] (?<subject>English Reading|SPaG|Maths)\\s+Year",
+   "listing": "<a [^>]*href=\"(?<url>[^\"]+\\.pdf)\"[^>]*>(?<name>[^<]+)</a>",
+   "file": "^\\s*(?<yyyy>20\\d\\d)\\s+(?<role>Reading Booklet|Reading Answer Booklet|Marking Scheme|(?:SPaG )?Paper)(?:\\s+(?<n>[123]))?\\s*$",
+   "paper_id": "P-STA-KS{ks}-{yyyy}-{subject}{n}",
+   "paper": "n",
+   "only": "^P-STA-KS2-20(?:0[3-9]|1\\d|2[0-3])-(?:R|GPS1|P[123])$",
+   "words": {
+    "english reading": "R",
+    "spag": "GPS",
+    "maths": "P"
+   },
+   "roles": {
+    "READING BOOKLET": "insert",
+    "READING ANSWER BOOKLET": "qp",
+    "MARKING SCHEME": "ms",
+    "SPAG PAPER": "qp",
+    "PAPER": "qp"
+   }
+  },
+  "SPG1": {
+   "id": "SPG1",
+   "as": "STA",
+   "regulator": "Standards and Testing Agency (copies on satspapersguide.co.uk, Open Government Licence)",
+   "say": "The STA's KS1 tests the gov.uk collection no longer lists (English and maths), as the SATs Papers Guide hosts them (read from each file's published name); the spelling paper, read aloud, is left out.",
+   "index": "https://www.satspapersguide.co.uk/ks1-year-2-sats-papers/",
+   "spec": "href=\"(https://www\\.satspapersguide\\.co\\.uk/ks1-year-2-sats-papers)/\"",
+   "resources": "/",
+   "listing": "href=\"(?<url>[^\"]*/wp-content/uploads/\\d{4}/\\d\\d/(?<name>[^\"/]+)\\.pdf)\"",
+   "file": "^(?<yyyy>20\\d\\d)-KS(?<ks>1)-(?:English-)?(?<subject>Reading|GPS|Mathematics)-Paper-(?:1(?=-and))?(?<n>[12])?(?<role>-and-Paper-2-Marking|-Reading-Prompt-and-Answer-Booklet|-Reading-Booklet|-Reading-Answer-Booklet|-Spelling|-Arithmetic|-Reasoning|)$",
+   "paper_id": "P-STA-KS{ks}-{yyyy}-{subject}{n}",
+   "paper": "n",
+   "only": "^P-STA-KS1-20(?:1[6-9]|2[0-3])-(?:R1|R2|GPS2|P1|P2)$",
+   "words": {
+    "reading": "R",
+    "gps": "GPS",
+    "mathematics": "P"
+   },
+   "roles": {
+    "-AND-PAPER-2-MARKING": "ms",
+    "-READING-PROMPT-AND-ANSWER-BOOKLET": "qp",
+    "-READING-BOOKLET": "insert",
+    "-READING-ANSWER-BOOKLET": "qp",
+    "": "qp",
+    "-SPELLING": "qp",
+    "-ARITHMETIC": "qp",
+    "-REASONING": "qp"
+   }
   }
  },
  "drive": {

@@ -208,7 +208,7 @@
   "msg-busy-another-import-or-write-is": "Another import or write is running. Try again in a moment.",
   "msg-no-ci-key-deployed": "no CI key deployed",
   "msg-cards-vouch-for-exactly-the-ids": "cards say for exactly the ids this pack carries a card for (cards.questions: [{id}])",
-  "msg-this-door-takes-question-words-id": "this door takes question words (id, html, answer) and new cards (card) only",
+  "msg-this-door-takes-question-words-id": "this door takes question words (id, html, answer), new cards (card) and their reading booklets (inserts: id, source_text) only",
   "msg-only-an-admin-can-open-somebody": "Only an admin can open somebody else's settings.",
   "msg-the-people-tab-has-no-photo": "The people tab has no `photo` column. Open the site once as an admin — nothing was saved.",
   "msg-that-is-not-one-of-the": "That is not one of the pictures. Choose one from the grid, or a photo from your phone.",

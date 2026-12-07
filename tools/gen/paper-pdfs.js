@@ -23,6 +23,7 @@ const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if 
 function fetchTo(url, file) {
   if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
   if (/^file:/.test(url)) { const from = new URL(url).pathname; if (!fs.existsSync(from)) return Promise.reject(new Error('gone: ' + url)); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.copyFileSync(from, file); return Promise.resolve(file); }
+  url = String(url).replace(/^http:/, 'https:'); /* a publisher that still links its files as http serves them on https */
   /* politely: a second and a half between the files fetched from a publisher */
   const at = fetchTo.next = Math.max(Date.now(), fetchTo.next || 0) + 1500;
   return new Promise(ok => setTimeout(ok, at - 1500 - Date.now())).then(() => new Promise((ok, bad) => {
@@ -393,6 +394,21 @@ function mintFrom(all, chain, school) {
   return { papers, mint, cover };
 }
 
+/* A READING BOOKLET AS AN INSERT'S TEXT (docs/library.md: paragraphs, a blank line between): its pages less the cover and contents (a
+   page of few words), the page numbers, and the publisher's notes (copyright, acknowledgements, product codes); each paragraph one line. */
+function bookletText(raw) {
+  const furniture = /©|crown copyright|acknowledg|standards and testing agency|product code|isbn|this page is intentionally|^\s*sta\d|open government licence|^\s*(?:page\s*)?\d{1,3}\s*$/i;
+  const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()));
+  const out = [];
+  /* the back page (where to get copies, whose texts these are) is the publisher's, not the booklet's */
+  pages.filter(L => L.join(' ').replace(/[^a-z]/gi, '').length >= 300 && !/for more copies|third-party (?:texts|copyright)/i.test(L.join(' '))).forEach(L => {
+    let cur = []; const flush = () => { if (cur.length) out.push(cur.join(' ').replace(/(\w)- (\w)/g, '$1$2')); cur = []; };
+    L.forEach(l => { if (!l) flush(); else cur.push(l); }); flush(); });
+  return out.join('\n\n').trim();
+}
+/* THE INSERT'S ID a paper's booklet goes under (its card in data/inserts.json, `for_papers` the paper), as the AQA's: INS-<board>-<paper id> */
+const insertIdOf = pid => 'INS-' + String(pid).split('-')[1] + '-' + pid;
+
 async function words_main(argv) {
   /* --budget M: the reader stops itself after M minutes and writes the packs of what it read, so a long read never dies mid-file (each
      PDF and OCR is cached whole as it goes) and the next run starts where this one stopped */
@@ -465,6 +481,12 @@ async function words_main(argv) {
   Object.entries(whyPaper).sort((a, b) => b[1].length - a[1].length).forEach(([k, v]) => console.log('  left, ' + k + ': ' + v.length + ' (' + v.slice(0, 4).join(' ') + ')'));
   console.log('  unmatched parts by cause: ' + JSON.stringify(judge.why || {}));
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
+  /* EACH MADE PAPER'S READING BOOKLET (the chain's `insert`): its text rides with the paper's words, under its insert's id */
+  const booklets = new Map();
+  for (const pid of new Set(paperOf.values())) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
+    try { const t = bookletText(pdfText(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
+    catch (err) { console.log(pid + ' insert: ' + err.message); } }
+  if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) { fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
     /* what was sent is kept per paper (its id and the hash of its rows, in the cache's sent.json): a paper sent unchanged is not packed again */
@@ -482,6 +504,12 @@ async function words_main(argv) {
     for (let i = 0; i < packs.length; i++) { const [part, k] = packs[i], vouch = part.filter(r => r.card).map(r => ({ id: r.id })), name = path.join(packDir, 'machine-' + String(i).padStart(3, '0'));
       fs.writeFileSync(name + '.json', JSON.stringify(Object.assign({ version: 1, note: Object.keys(k).length + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {})));
       fs.writeFileSync(name + '.sent', JSON.stringify(k)); }
+    /* THE BOOKLETS in packs of their own, after the papers (a door that does not take them yet refuses only these), each sent once per text */
+    const bk = [...booklets.values()].map(b => [b.id, b, hashOf(b)]).filter(([id, , h]) => sent[id] !== h);
+    for (let i = 0; i < bk.length; i += 10) { const part = bk.slice(i, i + 10), name = path.join(packDir, 'machine-' + String(packs.length + i / 10).padStart(3, '0'));
+      fs.writeFileSync(name + '.json', JSON.stringify({ version: 1, note: part.length + ' reading booklets', files: { inserts: part.map(x => x[1]) } }));
+      fs.writeFileSync(name + '.sent', JSON.stringify(Object.fromEntries(part.map(([id, , h]) => [id, h])))); }
+    if (bk.length) console.log('paper-parse --words: ' + bk.length + ' reading booklets to send');
     /* how many new papers' cards went with them, so the run deploys once they are in the Ledger */
     fs.writeFileSync(path.join(packDir, '..', 'minted.txt'), String(minted) + '\n'); }
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
@@ -523,4 +551,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
