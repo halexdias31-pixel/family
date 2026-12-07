@@ -91,14 +91,14 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | The main menu (Learn, Docket, Tutoring…) | kinds.json kinds' `find` labels | the data's `goal` values | done (#1665: tools/kinds.js endsOf; check menu-goals) |
 | The subject list and its order | js/shared.js SUBJECTS, facets | views of the learning web: premise-root view and board-name view, no special case | register view done (check subjects-derived); premise view next, maths first |
 | Premise layers per subject | docs/premises-draft.md | the owner's review (a root) | drafted, awaiting review |
-| The Finder's step order | kinds.json site.facets `sort_order` (typed numbers) | nesting: general before specific (A before B when each B value lies in one A value); else the web's build order | next |
+| The Finder's step order | kinds.json site.facets `sort_order` (typed numbers) | nesting, then fewer distinct values, then written order | done (#1689, #1698; check finder-nest) |
 | Every menu | kinds.json `find` labels, menu rows | Finder facets | to do |
 | A card's parts | card templates | title unique to the item, pills the shared facets, body the content | to do |
 | Tutoring and People | kinds.json doors | Tutoring = Places + Tutors; People includes self, own card = settings | to do |
 | The Ledger move | backend store | the owner (deferred) | deferred |
 | Words and labels | words.json, kinds.json labels | each source's own word or Wikidata sense (#7) | to do |
 | Bottom-row actions | the card's action row | one data list (#8) | to do |
-| Grade options | typed option lists | each scale's source: GCSE 1–9 (Ofqual), BTEC Pass/Merit/Distinction (Pearson), A-level A–E, a publisher's own scale read by its importer (1st Class Maths about 1–8) | to do |
+| Grade options | typed option lists | each scale's source: GCSE 1–9 (Ofqual), BTEC Pass/Merit/Distinction (Pearson), A-level A–E, a publisher's own scale read by its importer (1st Class Maths about 1–8) | done (data/settings/grade-scales.json; publishers' from their rows; check grades-derived) |
 | resource_type | typed per item | the item's provenance: what the importer read it as (question paper, mark scheme, exercise) | to do |
 | company | typed per item | the source's own published name (site title or organisation), never a URL | to do |
 | link_category | typed per link | the link's own content type | to do |
