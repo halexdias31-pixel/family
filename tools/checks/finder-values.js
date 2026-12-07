@@ -39,5 +39,5 @@ function faults(plant) {
 module.exports = { fail: 'the Finder leaves out a value in view, or ranks by a sample', pass: 'every value in view offered; facets ranked by counts over every record',
   run: (t, tr, p) => faults(p), breaks: [{ what: 'a read left out of kinds.json (places and minHours)', kind: 'unread' }, { what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-values: ' + x)); console.log('finder-values: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

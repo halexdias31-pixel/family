@@ -46,7 +46,7 @@ module.exports = {
   breaks: [{ what: 'the key pill back on an answered question', p: 'key' }, { what: 'the mark scheme item asking for an answer', p: 'asks' }, { what: 'a got number on a question no code can mark', p: 'got' }, { what: 'a scheme drawn with its tags showing', p: 'inline' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('marking-score: ' + x));
   const caught = module.exports.breaks.every(b => faults(b).length > 0); if (!caught) console.error('marking-score: a planted break was not caught');

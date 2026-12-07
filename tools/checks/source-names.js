@@ -27,5 +27,5 @@ function faults(plant) {
 module.exports = { fail: 'a source is said by a typed or recased name, or a URL', pass: 'each source said by its own published name, from its site\'s title, exactly',
   run: (t, tr, p) => faults(p), breaks: [{ what: 'a source name typed by hand', typed: true }, { what: 'a published name recased on the page', recase: true }] };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('source-names: ' + x)); console.log('source-names: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
