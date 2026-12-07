@@ -58,11 +58,11 @@ const LABEL_MS = new RegExp(LABEL.source.replace(')\\*?((?:', ')(?:\\.(?!\\s{0,4
    back to its own left edge, so a number at that edge is read where it is printed */
 function pageLeft(text) {
   return String(text).replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, ' ').split('\f').map(pg => {
-    const L = pg.split('\n'), lines = L.filter(l => l.trim() && !/DO NOT WRITE|^\s*(?:\*[A-Z0-9]+\*)?\s*(?:Turn over\s*)?$/i.test(l));
+    const L = pg.split('\n'), lines = L.filter(l => l.trim() && !/DO NOT WRITE|\*[A-Z0-9]{6,}\*|^\s*(?:Turn over\s*)?$/i.test(l));
     const ind = lines.length ? Math.min(...lines.map(l => l.search(/\S/))) : 0;
     /* a page's own number, a bare figure set in from the margin as its last line of print (before its barcode), is no question's number
        (a number at the margin may be a question's, set apart from its words) */
-    const k = L.map((l, i) => [l, i]).filter(([l]) => l.trim() && !/DO NOT WRITE|^\s*(?:\*[A-Z0-9]+\*)?\s*(?:Turn over\s*)?$/i.test(l));
+    const k = L.map((l, i) => [l, i]).filter(([l]) => l.trim() && !/DO NOT WRITE|\*[A-Z0-9]{6,}\*|^\s*(?:Turn over\s*)?$/i.test(l));
     const e = k[k.length - 1]; if (e && /^\s+\d{1,2}\s*$/.test(e[0])) L[e[1]] = '';
     return ind > 3 ? L.map(l => (l.slice(0, ind).trim() ? l : l.slice(ind))).join('\n') : L.join('\n'); }).join('\f');
 }
@@ -131,7 +131,7 @@ function placeOfId(suffix) {
 /* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
 const FURNITURE = /^(?:©.*|turn over.*|do not write .*|blank page|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*)$/i;
 function words(text) {
-  return text.split('\n').map(l => l.replace(/[[(]\d{1,2}(?: marks?)?[\])]\s*$/, '').replace(/\.{4,}|_{4,}/g, '…').trim())
+  return text.split('\n').map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     .filter(l => l && !FURNITURE.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
@@ -140,8 +140,14 @@ const marksOf = text => { const each = marksEach(text); if (each.length > 1 && e
   return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
 /* "(02)" alone near a line's start is AQA's page tag, never marks (marks alone sit at the right margin) */
 const tag = l => /^\s{0,12}\(\d\d\)\s*$/.test(l);
-const marksEach = text => text.split('\n').map(l => !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l)).filter(Boolean).map(m => +m[1]);
-const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
+/* a part's marks: a bracketed figure ending a line, alone or set apart ("(2)", "[3 marks]"), never a function's argument ("Find f(23)", "Find g⁻¹ (7)") */
+/* (a square bracket, or a figure that says "marks", is marks wherever it sits) */
+const MARK_AT_END = /(?:(?:^\s*|\s{2,}|[.…])[[(](\d{1,2})(?: marks?)?[\])]|\[(\d{1,2})(?: marks?)?\]|\((\d{1,2}) marks?\))\s*$/;
+const markAt = l => { const m = !/total for/i.test(l) && !tag(l) && MARK_AT_END.exec(l); return m ? +(m[1] || m[2] || m[3]) : null; };
+const marksEach = text => text.split('\n').map(markAt).filter(m => m !== null);
+const marksSum = text => text.split('\n').reduce((a, l) => a + (markAt(l) || 0), 0);
+/* marks the paper states beyond doubt: one "[N mark(s)]" for the part, no other bracket ending a line; a held figure that differs is the old misreading */
+const sure = text => { const L = text.split('\n').filter(l => markAt(l) !== null); return L.length === 1 && /\[\d{1,2} marks?\]\s*$/.test(L[0]); };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /* a line's maths markers become the site's markup after escaping (tools/lib/paper-maths.js toHtml) */
 const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').join('');
@@ -214,7 +220,14 @@ async function read(chain, pid) {
     msLines = lines;
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
-  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), sure: sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
+     takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
+  const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
+  Object.keys(tot).forEach(n => { const mine = got.filter((g, i) => q.filter(x => !x.id.startsWith('S-'))[i].q === n); if (!mine.length) return;
+    /* (a question of one part is worth its total, whatever stray bracket a line of it ends in) */
+    if (mine.length === 1) { mine[0].marks = tot[n]; return; }
+    const zero = mine.filter(g => !g.marks); if (zero.length !== 1) return; const rest = tot[n] - mine.reduce((a, g) => a + (g.marks || 0), 0); if (rest > 0) zero[0].marks = rest; });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
@@ -257,7 +270,7 @@ function judge(heldRows, got, noMs) {
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
-    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs ? 'no answer' : (want && g.marks && want !== g.marks) ? 'marks differ' : '';
+    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place))) ? 'marks differ' : '';
     if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
   return { map, miss, retire };
@@ -368,7 +381,7 @@ async function words_main(argv) {
       const i = L.findIndex((l, k) => k > 40 && new RegExp('^\\s{0,12}0?\\s{0,4}' + qn.split('').join('\\s{0,4}') + '\\b').test(l));
       console.log('  ms of ' + pid + ' at ' + noAns + ': ' + L.slice(Math.max(0, i), i + 10).map(l => JSON.stringify(l.slice(0, 24))).join(' '));
     }
-    tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
+    tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + judge.last.join(' ') + ' ' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
     map.forEach(([id, g]) => { paperOf.set(id, pid); made_rows.push(row(id, g)); });
     if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], row(id, g)); delete W[id].id; });
@@ -435,4 +448,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
