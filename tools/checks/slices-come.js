@@ -16,7 +16,9 @@ async function page(plant) {
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 function faults(plant) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: !!(plant && plant.p) }), encoding: 'utf8', timeout: 120000 });
+  /* each page beside the others (tools/lib/site-browser.js pages): the run and every break, opened once, two at a time */
+  const ins = [{ plant: false }].concat(module.exports.breaks.map(b => (b => ({ plant: !!(b && b.p) }))(b))), want = JSON.stringify((b => ({ plant: !!(b && b.p) }))(plant)), at = ins.findIndex(i => JSON.stringify(i) === want);
+  const got = require('../lib/site-browser.js').pages(__filename, ins)[at], r = got && got.error ? { stdout: '', stderr: got.error } : { stdout: JSON.stringify(got) };
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   return g.papers >= WANT ? [] : ['GCSE › 1st Class Maths offers ' + g.papers + ' paper(s), not its ' + WANT + '+'];
 }
