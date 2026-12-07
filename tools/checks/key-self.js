@@ -36,6 +36,11 @@ const STRONG = 'The writer uses the metaphor "beyond redemption" to suggest that
   'creates a vivid image of sickness, conveying revulsion. The phrase "receding hairline" personifies the hyena, so that the reader sees it as a shabby, ' +
   'ageing man; this humour suggests the narrator is mocking it, although the fear underneath remains. The short sentence at the end highlights his tension.';
 const P1Q2 = 'rule: levels p1q2; beyond redemption; classy; receding hairline; like the symptoms of a skin disease';
+/* QUOTE, LENGTH AND ACCURACY: [rule, answer, marks wanted] */
+const ENGLISH = [['rule: quote 2', 'He says "the dark sea" and "a cold wind" here.', 2], ['rule: quote 2', 'He says the sea is dark.', 0],
+  ['rule: length 1..9:1; 10..99:2', 'One two three four five six seven eight nine ten eleven.', 2], ['rule: length 1..9:1; 10..99:2', 'Too short.', 1],
+  ['rule: accuracy spell 0.95, demarc 0.9, punct 2', 'The sea was dark; the wind was cold. It was late, and we were tired.', 3],
+  ['rule: accuracy spell 0.95, demarc 0.9, punct 2', 'teh sea wsa drak the wnid wsa clod', 0]];
 const ESSAYS = [[P1Q2, STRONG, 3, 4], [P1Q2, 'The hyena is ugly and I do not like it.', 0, 1]];
 function marker(read, plant) {
   const L = read('js/learn.js');
@@ -46,7 +51,8 @@ function marker(read, plant) {
   if (plant === 'loose') mk = mk.replace('if (!K.lhs && G.lhs && g.vars.indexOf(G.lhs) !== -1) return false;', '');
   let lv = read('js/mark-levels.js');
   const P2 = { points: ['if (hit) { got += weight;', 'if (true) { got += weight;'], count: ["ok = ok && nums.length === +m[1];", ''], at: ['ok = ok && fit(0, new Set());', ''],
-    levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
+    quote: ['return { marks: Math.min(n, sig.quote)', 'return { marks: n'], length: ['b = bands.find(b => sig.words >= b.lo && sig.words <= b.hi)', 'b = bands[bands.length - 1]'],
+    accuracy: ['const met = C.filter(c => sig[c[1]] >= +c[2])', 'const met = C'], levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'] };
   if (plant === 'gap') crit = crit.replace("if (rules.length && !sound.length && D) return null;", '');
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
@@ -66,6 +72,7 @@ function faults(read, plant, library) {
   const out = [];
   /* LEVELS BY TYPE (marking.json p1q2, every series' Paper 1 Q2): a developed analysis is a high level, a line of opinion the lowest, and the
      result lists the criteria met. */
+  ENGLISH.forEach(([r, g, want]) => { const m = mark.rule(r, g); if (!m || m.marks !== want) out.push(r + ': ' + JSON.stringify(g.slice(0, 30)) + ' got ' + (m && m.marks) + ', not ' + want); });
   ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
     if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
     else if (!Array.isArray(m.met) || !Array.isArray(m.missed)) out.push('levels: the result does not say which criteria were met'); });
@@ -80,7 +87,7 @@ module.exports = {
   fail: 'a key does not score its own forms', pass: 'every key scores its own forms: equivalent expressions score, wrong ones do not',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
   breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }].concat(
-    [['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
+    [['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
 if (require.main === module) {
