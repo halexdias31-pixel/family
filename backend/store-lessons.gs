@@ -19,12 +19,13 @@ function lessonItemsPure_(ls, set) {
   const { subject, start, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
   const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
   const every = lessonEveryPure_(o.rrule); if (every) { time.every = every; delete o.rrule; }
-  let a = null;
+  /* ONE LESSON, ITS MONEY IN IT (step 4, 7 Dec: lesson + agreement -> one lesson): what was agreed is the lesson's own `money`, its set
+     (the payer and the tutor, never a child) inside it; the lesson as the site reads it is the same (lessonJoinPure_ gives `agreement` back). */
+  const a = null;
   if (ag) {
-    const f = Object.assign({ lessonId: S(ls.id) }, ag); delete f.set;
-    if (o.paid !== undefined) { f.paid = o.paid; delete o.paid; }
-    o.agreementId = agreementIdOf_(ls.id);
-    a = { id: o.agreementId, kind: 'agreement', words: '', goal: 'agreement', set: JSON.stringify(Array.isArray(ag.set) ? ag.set : []), time: '', fields: JSON.stringify(f) };
+    const m = Object.assign({}, ag, { set: Array.isArray(ag.set) ? ag.set : [] });
+    if (o.paid !== undefined) { m.paid = o.paid; delete o.paid; }
+    o.money = m;
   }
   out.push({ id: S(ls.id), kind: 'lesson', words: subject === undefined ? '' : JSON.stringify(subject), goal: 'lesson',
     set: JSON.stringify(set || []), time: Object.keys(time).length ? JSON.stringify(time) : '', fields: JSON.stringify(o) });
@@ -52,6 +53,13 @@ function lessonJoinPure_(r, a) {
   if (t.minutes !== undefined) o.minutes = t.minutes;
   if (t.end !== undefined) o.end = t.end;
   if (t.every) o.rrule = lessonRrulePure_(t.every);
+  /* the money in the lesson (since lesson-money-7dec), else the old agreement row. */
+  if (o.money && typeof o.money === 'object') {
+    const m = Object.assign({}, o.money); delete o.money; delete o.agreementId;
+    if (m.paid !== undefined) { o.paid = m.paid; delete m.paid; }
+    o.agreement = Object.assign({ set: Array.isArray(m.set) ? m.set : [] }, m);
+    return o;
+  }
   const aid = o.agreementId; delete o.agreementId;
   if (aid && a) {
     const f = jsonOr_(a.fields, {}); delete f.lessonId;
@@ -79,7 +87,7 @@ function venuePlacePure_(v, meetOf) {
 const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops)
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
-const LESSON_KINDS = lessonItemsPure_({ agreement: {} }, []).concat([placeItemPure_({})]).map(c => c.kind);
+const LESSON_KINDS = ['lesson', 'agreement', 'place']; /* agreement: the old rows, read until lesson-money-7dec has moved them */
 /* ---------- WHERE THEY ARE READ: things only (the move lessons-things-4dec proven 4 Dec; the old cells are read by no code). */
 function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
