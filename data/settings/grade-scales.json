@@ -1,0 +1,9 @@
+{
+ "_about": "EACH GRADE SCALE FROM ITS OUTSIDE SOURCE (owner, 7 Dec: no typed option lists). The regulators' and awarding bodies' own scales, highest first, each citing where it is published. A publisher's own scale (1st Class Maths, Corbettmaths: about 1-8) is not here: it is the set of grades its own rows carry, as its importer read them from its site (tools/checks/grades-derived.js derives it).",
+ "scales": {
+  "GCSE": { "source": "Ofqual", "cite": "https://www.gov.uk/government/publications/gcse-new-grading-scale-factsheets", "grades": ["9", "8", "7", "6", "5", "4", "3", "2", "1", "U"] },
+  "A-Level": { "source": "Ofqual", "cite": "https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms", "grades": ["A*", "A", "B", "C", "D", "E", "U"] },
+  "AS": { "source": "Ofqual", "cite": "https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms", "grades": ["A", "B", "C", "D", "E", "U"] },
+  "BTEC": { "source": "Pearson", "cite": "https://qualifications.pearson.com/en/qualifications/btec-nationals.html", "grades": ["D*", "D", "M", "P", "U"], "say": { "D*": "Distinction*", "D": "Distinction", "M": "Merit", "P": "Pass", "U": "Unclassified" } }
+ }
+}

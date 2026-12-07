@@ -3633,26 +3633,9 @@
    "card": {
     "look": "is-widget is-prof",
     "quals": {
-     "_about": "THE CARD SHOWS ONLY THE BEST AT A LEVEL (owner, 18 Nov): at most this many per level row, by grade (`grades`, higher first; ties keep stored order); a level not named shows all. Everything stays stored.",
+     "_about": "THE CARD SHOWS ONLY THE BEST AT A LEVEL (owner, 18 Nov): at most this many per level row, by grade (each scale from its source, data/settings/grade-scales.json, higher first; ties keep stored order); a level not named shows all. Everything stays stored.",
      "A-Level": 2,
-     "GCSE": 5,
-     "grades": {
-      "1": 1,
-      "2": 2,
-      "3": 3,
-      "4": 4,
-      "5": 5,
-      "6": 6,
-      "7": 7,
-      "8": 8,
-      "9": 9,
-      "A*": 8.5,
-      "A": 7,
-      "B": 6,
-      "C": 4.5,
-      "D": 3,
-      "E": 2
-     }
+     "GCSE": 5
     },
     "id": [
      "personId",
