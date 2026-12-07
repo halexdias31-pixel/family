@@ -13,7 +13,7 @@ const STEPS = +(process.env.PATH_STEPS || 8);
 const PLANTS = {
   'taking off a pill takes off another': t => t.replace('base.splice(i, n);', 'base.splice(Math.max(0, i - 1), n);'),
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
-  'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-unme'"),
+  'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-special'"),
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h));'),
   'slices only for rows in hand': t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?'),
 };
@@ -65,7 +65,7 @@ if (process.argv[2] === '--breaks') {
                        the same address (the fresh load below, as nobody); no confirm, no undo */
       const t = await pg.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="sign-name"]'); if (b) b.click(); return b ? b.textContent.trim() : ''; });
       did.push('take off name ' + JSON.stringify(t)); before.length = 0;
-      if (t) user = 'none'; else if (await pg.evaluate(() => !!USER && !SIGN.me)) bad.push('signed in, but the person\'s own pill is no pill to take off (do="sign-name") after: ' + did.join(' › '));
+      if (t) user = 'none'; else if (await pg.evaluate(() => !!USER)) bad.push('signed in, but the person\'s own pill is no pill to take off (do="sign-name") after: ' + did.join(' › '));
     } else if (n < 5) { /* a next choice: any filter pill in the rows under the path */
       const was = { screen: await screen(pg), len: await pathLen() };
       const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const c2 = want ? c.concat([...document.querySelectorAll('#s-stuff [data-do]')]) : c; const b = want ? c2.find(x => x.textContent.trim() === want || x.dataset.v === want || (want === '__paper' && x.dataset.f === 'paperId' && x.dataset.v !== ANY_) || (want === '__dotpaper' && x.dataset.f === 'paperId' && /\./.test(x.dataset.v || ''))) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
@@ -96,7 +96,7 @@ if (process.argv[2] === '--breaks') {
     await settle(pg);
     if (!(await under(pg))) bad.push('an empty body after: ' + did.join(' › '));
     /* EVERY FACET IN TURN (owner, 6 Dec): no thing's card is drawn while a facet still splits what is in view; the cards are the path's end. */
-    const early = await pg.evaluate(() => { if (typeof nextFacet !== 'function' || SIGN.me) return '';
+    const early = await pg.evaluate(() => { if (typeof nextFacet !== 'function') return '';
       const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))), f = nextFacet(items);
       const cards = STUFF.shown || 0;
       if (!f || /^kind(Label|End|Is)$/.test(f.field)) return '';
