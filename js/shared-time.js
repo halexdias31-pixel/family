@@ -28,6 +28,8 @@ const every_ = i => { if (!i) return null;
   if (i.again === true && Q.again) return U(Q.again); const r = String(i.repeat || '').toLowerCase(), w = Object.prototype.hasOwnProperty.call(Q.words || {}, r) ? U(Q.words[r]) : null; if (w != null) return w; /* because: site.holds+persons (each person's thing, its words and time) */
   const R = String(i.rrule || '').toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
   return u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId ? U(u) * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
+/* HOW LONG IT KEEPS RUNNING BY ITSELF (refactor 3c, 7 Dec): `lasts` in minutes, once `runs` (still read; the owner's moved by lasts-7dec). */
+const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ? it.lasts : it.runs)) || 0) || 0);
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
 /* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
@@ -247,7 +249,7 @@ function tickSort_(items, now, leaves) {
   /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
-    const need = mins(it) + num(it.runs), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
+    const need = mins(it) + lasts_(it), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
     const end = !tickRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / (TICK_DAY_MIN * 6e4)) : 7;
     for (let d = 0; d <= Math.min(7, end); d++) {
       const w = (wd + d) % 7;
@@ -281,9 +283,9 @@ function tickSort_(items, now, leaves) {
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
   const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
-  const last = it => (tickRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / (TICK_DAY_MIN * 6e4)) * TICK_DAY_MIN + (hm(it.until) == null ? TICK_DAY_MIN : hm(it.until)) - mins(it) - num(it.runs));
+  const last = it => (tickRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / (TICK_DAY_MIN * 6e4)) * TICK_DAY_MIN + (hm(it.until) == null ? TICK_DAY_MIN : hm(it.until)) - mins(it) - lasts_(it));
   const tier = it => { const ls = last(it); return tickEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
-  const key = i => { const it = items[i], k = tier(it), r = num(it.runs);
+  const key = i => { const it = items[i], k = tier(it), r = lasts_(it);
     return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
   /* because: persons (events in hand first, then what is due: what he needs now first) */
   const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
@@ -308,8 +310,8 @@ function tickSort_(items, now, leaves) {
   const plc = i => { const it = items[i], r = it.rotate ? tickRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
   /* because: word:place (he cannot be out while a thing at home is still running: one place at a time) */
   const span = o => { let c = t, fin = t; const ends = [], outs = [];
-    o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
-      c += m; fin = Math.max(fin, c + num(it.runs)); });
+    o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && lasts_(it)) ends.push([i, c + m + lasts_(it)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
+      c += m; fin = Math.max(fin, c + lasts_(it)); });
     const bad = outs.map(([o2, s, e]) => { const w = ends.find(([, E]) => s <= E && E < e); return w ? [o2, w[0]] : null; }).find(Boolean);
     return { fin, bad }; };
   for (let k = 0, sp = span(g.open); sp.bad && k < g.open.length; k++, sp = span(g.open)) {
