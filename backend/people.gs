@@ -35,8 +35,14 @@ function rolesOf(row) {
 }
 /* A ROLE CELL AS WRITTEN: each role id as its fact word; any other word (a title) as it is. */
 const roleCell_ = list => list.map(x => (ROLES_.ids[x] ? ROLES_.ids[x].fact : x)).join(', ');
-/* WHO TEACHES (one rule, 7 Dec: four copies of it): a tutor, or an admin (the owner teaches too). because: should.once */
-const teaches_ = r => !!r && (hasRole(r, 'tutor') || whoMay_(r, 'admin'));
+/* WHO TEACHES: settings.json roleRules.teaches. because: should.once */
+/* A RULE OF WHO MAY, AS DATA (settings.json roleRules): true when the row meets any of its terms, a role held or a permission word it may. */
+function ruleHolds_(name, r) {
+  const R = (SHARED_SETTINGS.roleRules || {})[name];
+  if (!R) throw new Error('no role rule called ' + name);
+  return !!r && (R.any || []).some(t => (t.role ? hasRole(r, t.role) : false) || (t.may ? whoMay_(r, t.may) : false));
+}
+const teaches_ = r => ruleHolds_('teaches', r);
 function hasRole(row, want) { return rolesOf(row).indexOf(norm(want)) !== -1; }
 /* WHO ARE YOU (who-1): one row, ONE QUESTION, as the site's `may_` (data-who.js). No row = a guest. */
 /* The fixed words are settings.json `roles.may` by the shared `mayWord_`; else PERMISSIONS (permissions.json). */
