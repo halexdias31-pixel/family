@@ -24,7 +24,7 @@ const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 /* THE SCREEN, as compared: the visible words of each part, in order (a repaint's own attributes aside). */
 const screen = pg => pg.evaluate(() => [...(document.getElementById('s-stuff') || { children: [] }).children].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
 const under = pg => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > *')].slice(1).some(e => e.textContent.trim() || e.querySelector('input, svg, img')));
-const settle = pg => pg.waitForTimeout(1200);
+const settle = pg => require('./lib/site-browser.js').settled(pg); /* the page settled (nothing in flight, the screen still), not 1.2 s each step */
 /* ONE INSTANT FOR EVERY PAGE (a countdown once differed by a minute between the walked screen and its fresh load): the walk compares screens
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();

@@ -131,10 +131,26 @@ const endName_ = x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; if (!e) retu
 let END_KINDS_ = {};
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a facet marked `primary` (facets.json) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (a false thing shown makes a person know less) */
-const facetOwn_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
+/* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each facet four or five times over, by the row, its ends,
+   its values, its nesting and what the path keeps): a record's answer to a facet is kept until the next paint begins (paintPath_), when
+   anything it reads (an answer, a tick, the clock) may have changed.
+   Kept on the record itself under a symbol (no field: Object.keys and JSON never see it), by the facet's own small number. */
+let FACET_PAINT_ = 0, FACET_IX_ = 0;
+const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
+const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return facetOwnNow_(f, x);
+  const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++); let s = x[FACET_SYM_];
+  if (!s || s.at !== FACET_PAINT_) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); }
+  const o = s.v[i]; return o !== undefined ? o : (s.v[i] = facetOwnNow_(f, x)); };
+const facetOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   /* A FACET READ BY A FUNCTION (facets `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the thing itself says. because: site.form */
   const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x) : f.field === 'kindEnd' ? endName_(x)
     : fn ? (typeof self[fn[0]] === 'function' ? (self[fn[0]](x) || {})[fn[1]] : '') : x[c];
+  /* ONE STRING, READ ONCE PER FACET (a paint counts every facet's values over 17,000 records, a second a page): what a column's words say is
+     a function of the words and the facet alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
+  if (typeof w === 'string' && f.field !== 'kindLabel') { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(facetRead_(f, w))); return o; }
+  return facetRead_(f, w); };
+const FACET_STR_ = new WeakMap();
+const facetRead_ = (f, w) => {
   const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
   const l = (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String);
   const m = f.field === 'subject' ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
@@ -347,6 +363,7 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
 function paint() { STUFF.filters = STUFF.base.slice(); return paintPath_(); }
 function paintPath_() {
+  FACET_PAINT_++; /* what a record answers is asked afresh each paint (facetOwn_) */
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;

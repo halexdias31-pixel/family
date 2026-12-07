@@ -9,7 +9,7 @@ const PLANTS = { anydel: t => t.replace('const ownItem_ = x => !!(USER && x && '
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 60000 });
-  await pg.waitForTimeout(1500);
+  await require('../lib/site-browser.js').settled(pg);
   const r = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = stuffItemsBuild_().find(y => pickKey_(y) === k) || {};
     return { own: x.kind === 'docket' && !x.learners && !x.agreement, ask: !!c.querySelector('.ans-box'), does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }));
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

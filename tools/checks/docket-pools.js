@@ -31,7 +31,7 @@ async function page(p, plant) {
   const answer = q => (q.action === 'docketImport' ? { success: true, todo: JSON.stringify(TODO), pools: p } : null);
   const js = plant && plant.client ? t => t.replace('d.pools && tickPoolsSet_(d.pools)', 'false') : undefined;
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, timeout: 60000 });
-  await pg.waitForTimeout(1500);
+  await require('../lib/site-browser.js').settled(pg);
   const t = await pg.evaluate(() => (document.getElementById('s-stuff') || {}).textContent || '');
   await pg.close(); SB.closeAll && SB.closeAll();
   return t;

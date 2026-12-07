@@ -10,7 +10,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   const out = { seen: false, cards: [] };
   const pick = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
-  await pick('Learn'); await pg.waitForTimeout(800);
+  await pick('Learn'); await require('../lib/site-browser.js').settled(pg);
   /* A WALK WITH BACKTRACKING (7 Dec: the first chip at each step sometimes led to a branch with no paper, so main went red on chip order alone):
      depth first, preferred words first, a dead end (no chip left, no paper) stepped back from by its last path chip; 40 taps at most. */
   const snap = () => pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || '');

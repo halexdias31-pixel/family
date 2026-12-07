@@ -57,6 +57,10 @@ function serve() {
     if (body !== null) { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(body); }
     fs.readFile(file, (e, b) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); s.end(b); });
   });
+  /* NO CONNECTION, AND WHY (path-walk's fresh load: "No connection · tap to retry"): the page's fetch (Node's, undici) keeps a socket for reuse
+     after an answer, and this server closed an idle one after Node's 5 s default; a request sent on it as it closed came back ECONNRESET, and
+     the site said No connection. The server keeps an idle socket longer than any client does, so it never closes one under a request. */
+  srv.keepAliveTimeout = 120000; srv.headersTimeout = 125000;
   return new Promise(ok => srv.listen(0, '127.0.0.1', () => { base = 'http://localhost:' + srv.address().port; ok(base); }));
 }
 
@@ -90,7 +94,8 @@ function page(dom, net) {
     evaluate: async (fn, arg) => call(fn, arg),
     waitForFunction: (fn, arg, o) => poll(() => call(fn, arg), (o && o.timeout) || 30000, (o && o.polling) || 100),
     waitForTimeout: ms => wait(ms),
-    waitForLoadState: (s, o) => poll(async () => { if (net.n) return false; await wait(500); return !net.n; }, (o && o.timeout) || 30000),
+    /* quiet for 500 ms, looked at every 100 ms (not a whole half second per look) */
+    waitForLoadState: (s, o) => { let quiet = 0; return poll(() => { quiet = net.n ? 0 : quiet || Date.now(); return !net.n && Date.now() - quiet >= 500; }, (o && o.timeout) || 30000, 100); },
     locator: sel => handle(() => [...d.querySelectorAll(sel)]),
     getByText: t => handle(() => [...d.body.querySelectorAll('*')].filter(e => (e.textContent || '').trim() === t && ![...e.children].some(c => (c.textContent || '').trim() === t))),
     keyboard: {
@@ -112,7 +117,8 @@ function page(dom, net) {
    words     false: the library without its words (the repository's files)
    answer    q => object|null: the backend's answer to one call, by its body (else the payload)
    show      the library switch flipped in every script;  js  every script as this check rewrites it */
-async function open(opts) {
+async function open(opts) { const T0 = Date.now(); const pg = await open0(opts); if (process.env.SB_TRACE) require('fs').appendFileSync(process.env.SB_TRACE, [require('path').basename(process.argv[1]), process.argv[2] || '', Date.now() - T0, process.pid].join('\t') + '\n'); return pg; }
+async function open0(opts) {
   const o = opts || {}, { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
   await serve();
   const body = o.payload || shaped(PAYLOAD(), o.as === 'none' ? null : (o.user || USERS[o.as || 'admin']));
@@ -161,7 +167,7 @@ async function open(opts) {
           const late = o.delay ? +o.delay(q, url) || 0 : 0;
           if (late) return new Promise(r => setTimeout(r, late)).then(() => fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } })));
           return Promise.resolve(fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } }))); }
-        return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { net.n--; throw e; }); };
+        return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { net.n--; if (process.env.SB_TRACE) require('fs').appendFileSync(process.env.SB_TRACE, 'FETCHFAIL\t' + require('path').basename(process.argv[1]) + ' ' + (process.argv[2] || '') + '\t' + url + '\t' + String(e && (e.cause && e.cause.code || e.message)) + '\n'); throw e; }); };
     },
   });
   const pg = page(dom, net); pg.errors = errors;
@@ -173,7 +179,8 @@ async function open(opts) {
       await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {});
       await pg.waitForFunction(() => typeof WRITING_PAINT === 'undefined' || !WRITING_PAINT, null, { timeout: 30000 }).catch(() => {});
     }
-    await pg.waitForTimeout(o.settle == null ? 1500 : o.settle);
+    /* ready, nothing in flight, no repaint due: a breath for a timer the paint set, not a second and a half (138 pages a run) */
+    await pg.waitForTimeout(o.settle == null ? 250 : o.settle);
     return pg;
   } catch (e) { await pg.close(); throw e; }
 }
@@ -203,4 +210,17 @@ async function closeAll() { if (srv) { srv.close(); srv = null; } }
 /* A CHECK'S LAST LINE: alone, it closes what it opened; in the build, the build does. */
 const done = () => (shared ? Promise.resolve() : closeAll());
 
-module.exports = { shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, USERS, PAYLOAD };
+/* SETTLED, NOT WAITED FOR (CI's three minutes: a fixed second and a half after every tap, in every check, was most of the run): nothing in
+   flight, no slice of the library still coming, and the screen the same for `quiet` ms; up to `timeout`. A check waits for the page, not a clock. */
+async function settled(pg, o) {
+  const quiet = (o && o.quiet) || 300, until = Date.now() + ((o && o.timeout) || 15000); let was = null, since = Date.now();
+  while (Date.now() < until) {
+    const now = await pg.evaluate(() => [document.body ? document.body.innerHTML.length + ':' + (document.querySelector('#s-stuff') || document.body).textContent.length : '',
+      typeof LEARN === 'object' && LEARN.slices ? Object.values(LEARN.slices).some(s => s && s.coming) : false].join('|'));
+    const busy = pg.pending() > 0 || /\|true$/.test(now);
+    if (busy || now !== was) { was = now; since = Date.now(); } else if (Date.now() - since >= quiet) return true;
+    await wait(50);
+  }
+  return false;
+}
+module.exports = { shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, USERS, PAYLOAD };
