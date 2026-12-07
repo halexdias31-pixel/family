@@ -27,9 +27,23 @@ function files(layout, html, base) {
     const g = Object.assign({}, series, k.entry, f ? f.groups : {});
     const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
     const role = layout.roles[String(g.role || '').toUpperCase()];
+    const url = base ? new URL(g.url, base).href : g.url, title = (g.name || g.url).replace(/\s+/g, ' ').trim();
+    /* A SOURCE WHOSE IDS ARE WRITTEN ANOTHER WAY (`paper_id`: a template of the groups, each `{group}` read through `words` where it
+       names one, e.g. the STA's P-STA-KS2-2025-GPS1): an entry naming no paper is the whole test's (one mark scheme for its papers) */
+    if (layout.paper_id) {
+      if (!role) continue;
+      const w = layout.words || {}, val = k => { const v = String(g[k] == null ? '' : g[k]).replace(/\s+/g, ' ').trim(); return w[v.toLowerCase()] != null ? w[v.toLowerCase()] : v; };
+      const id = layout.paper_id.replace(/\{(\w+)\}/g, (x, k) => val(k)).toUpperCase(), stem = layout.paper_id.replace(/\{(\w+)\}/g, (x, k) => k === layout.paper ? '' : val(k)).toUpperCase();
+      out.push({ paper_id: id, role, url, name: title, whole: !val(layout.paper) && stem });
+      continue;
+    }
     if (!mm || !yy || !role || !g.code || !g.paper) continue;
-    out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + yy + mm + '-' + g.paper.toUpperCase(), role, url: base ? new URL(g.url, base).href : g.url, name: g.name || g.url });
+    out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + yy + mm + '-' + g.paper.toUpperCase(), role, url, name: title });
   }
-  return out;
+  /* the whole test's file goes to each of its papers on the page (and stays its own where the test is one paper) */
+  const whole = out.filter(f => f.whole);
+  whole.forEach(f => { const mine = [...new Set(out.filter(o => !o.whole && o.paper_id !== f.whole && o.paper_id.startsWith(f.whole)).map(o => o.paper_id))];
+    mine.forEach(pid => { if (!out.some(o => o.paper_id === pid && o.role === f.role)) out.push({ paper_id: pid, role: f.role, url: f.url, name: f.name }); }); });
+  return out.filter(f => !f.whole || !out.some(o => o !== f && o.paper_id !== f.paper_id && o.paper_id.startsWith(f.whole))).map(({ whole, ...f }) => f);
 }
 module.exports = { specPages, files, MONTHS };

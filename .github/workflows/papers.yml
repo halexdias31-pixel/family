@@ -17,6 +17,7 @@ on:
     inputs:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
       worksheets: { description: 'worksheet titles to read from their publishers (data/settings/worksheets.json), | between', required: false, default: '' }
+      papers: { description: 'paper ids to read and send now, space between (every paper when empty)', required: false, default: '' }
 concurrency: { group: papers, cancel-in-progress: false }
 permissions: { contents: read, actions: write }
 jobs:
@@ -80,7 +81,8 @@ jobs:
       - name: Read the papers
         if: inputs.shape == ''
         timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
-        run: node tools/content.js gen data/machine/cards.json -- --words --budget 55 --pack "$RUNNER_TEMP/packs"
+        env: { ONLY: '${{ inputs.papers }}' }
+        run: node tools/content.js gen data/machine/cards.json -- --words $ONLY --budget 55 --pack "$RUNNER_TEMP/packs"
       - name: Put them in the Ledger
         if: inputs.shape == ''
         timeout-minutes: 50

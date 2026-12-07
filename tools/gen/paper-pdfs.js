@@ -23,7 +23,9 @@ const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if 
 function fetchTo(url, file) {
   if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
   if (/^file:/.test(url)) { const from = new URL(url).pathname; if (!fs.existsSync(from)) return Promise.reject(new Error('gone: ' + url)); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.copyFileSync(from, file); return Promise.resolve(file); }
-  return new Promise((ok, bad) => {
+  /* politely: a second and a half between the files fetched from a publisher */
+  const at = fetchTo.next = Math.max(Date.now(), fetchTo.next || 0) + 1500;
+  return new Promise(ok => setTimeout(ok, at - 1500 - Date.now())).then(() => new Promise((ok, bad) => {
     const go = (u, n) => https.get(u, { headers: { 'User-Agent': 'family-papers/1' } }, res => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 5) { res.resume(); return go(new URL(res.headers.location, u).href, n + 1); }
       if (res.statusCode !== 200) { res.resume(); return bad(new Error(res.statusCode + ' ' + u)); }
@@ -31,7 +33,7 @@ function fetchTo(url, file) {
       const w = fs.createWriteStream(file + '.part'); res.pipe(w); w.on('finish', () => { fs.renameSync(file + '.part', file); ok(file); });
     }).on('error', bad);
     go(url, 0);
-  });
+  }));
 }
 /* THE PAPERS TO READ: the country's chain, plus what tools/board-crawl.js found (crawled.json, the crawl run's artifact, when present).
    A crawled file only adds a paper_id/role the chain lacks; a chain entry is never replaced, so every id stays as it is. */
@@ -70,6 +72,8 @@ function parts(text, paperId, loose, dotted) {
   const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
+    /* the paper's end ("END OF TEST"), or a heading for another paper in a scheme shared by two ("6. Paper 2: spelling", STA): the part above ends */
+    if (/^\s*END OF (?:TEST|QUESTIONS|PAPER)\b|^\s{0,3}\d{1,2}\.\s+Paper \d+:|^\s*(?:Print|Electronic PDF) version product code:/.test(line)) { cur = null; return; }
     let m = (dotted ? LABEL_MS : LABEL).exec(line);
     /* a question paper's next number before a small letter, one space apart ("13 y is directly proportional to x", Pearson) */
     if (!m && !loose && !dotted) { const g = LABEL_LC.exec(line); if (g && +g[1].replace(/\s/g, '') === last + 1) m = g; }
@@ -129,9 +133,9 @@ function placeOfId(suffix) {
   m = /^0*(\d+)([a-z]*)$/.exec(suffix); return m ? +m[1] + m[2] : null;
 }
 /* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
-const FURNITURE = /^(?:©.*|turn over.*|do not write .*|blank page|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*)$/i;
+const FURNITURE = /^(?:©.*|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
 function words(text) {
-  return text.split('\n').map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
+  return text.split('\n').map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
     .filter(l => l && !FURNITURE.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
@@ -142,8 +146,9 @@ const marksOf = text => { const each = marksEach(text); if (each.length > 1 && e
 const tag = l => /^\s{0,12}\(\d\d\)\s*$/.test(l);
 /* a part's marks: a bracketed figure ending a line, alone or set apart ("(2)", "[3 marks]"), never a function's argument ("Find f(23)", "Find g⁻¹ (7)") */
 /* (a square bracket, or a figure that says "marks", is marks wherever it sits) */
-const MARK_AT_END = /(?:(?:^\s*|\s{2,}|[.…])[[(](\d{1,2})(?: marks?)?[\])]|\[(\d{1,2})(?: marks?)?\]|\((\d{1,2}) marks?\))\s*$/;
-const markAt = l => { const m = !/total for/i.test(l) && !tag(l) && MARK_AT_END.exec(l); return m ? +(m[1] || m[2] || m[3]) : null; };
+/* (or "1 mark" at the right margin, unbracketed, as the STA prints it: set apart, past the 60th column) */
+const MARK_AT_END = /(?:(?:^\s*|\s{2,}|[.…])[[(](\d{1,2})(?: marks?)?[\])]|\[(\d{1,2})(?: marks?)?\]|\((\d{1,2}) marks?\)|(?<=^.{56,}\s{4})(\d{1,2}) marks?)\s*$/;
+const markAt = l => { const m = !/total for/i.test(l) && !tag(l) && MARK_AT_END.exec(l); return m ? +(m[1] || m[2] || m[3] || m[4]) : null; };
 const marksEach = text => text.split('\n').map(markAt).filter(m => m !== null);
 const marksSum = text => text.split('\n').reduce((a, l) => a + (markAt(l) || 0), 0);
 /* marks the paper states beyond doubt: one "[N mark(s)]" for the part, no other bracket ending a line; a held figure that differs is the old misreading */
@@ -207,7 +212,8 @@ async function read(chain, pid) {
   const whole = q.length > 0 && q.every(x => !x.part);
   const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), qWords = new Map(q.map(x => [placeOf(x.q, x.part), x.text]));
   /* a run's worth: the paper's own parts it reads (a numbered guidance list reads none of them), then its length */
-  const qPlaces = new Set(q.map(x => placeOf(x.q, x.part))), score = r => new Set(r.map(x => placeOf(x.q, x.part)).filter(p => qPlaces.has(p))).size + r.length / 1e4;
+  /* (a part counts where it reads words: a summary table of numbers and marks before the answers, "1   1", reads none) */
+  const qPlaces = new Set(q.map(x => placeOf(x.q, x.part))), score = r => new Set(r.filter(x => /[A-Za-z]{2}/.test(x.text)).map(x => placeOf(x.q, x.part)).filter(p => qPlaces.has(p))).size + r.length / 1e4;
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
     const msRaw = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
@@ -215,7 +221,9 @@ async function read(chain, pid) {
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
-      .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2').split('\n');
+      .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2')
+      /* a number and its part printed together ("35a   Read the paragraph", STA): the number, then the part */
+      .replace(/^([ \t]{0,3}[1-9]\d?)([a-h])(?=[ \t]{2,}\S)/gm, '$1 $2').split('\n');
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}(?:0\s{0,6})?1\s{0,4}\.\s{0,4}1(?!\d)/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
       /* a run read with "3." numbers stands only where each part restates its question, most of its words (a guidance list "1. Refer to ..." does not) */
       if (dot && !r.filter(x => qPlaces.has(placeOf(x.q, x.part))).every(x => { const f = norm(x.text.split('\n')[0]); const w = f.split(' ').filter(t => t.length > 2), qw = new Set(norm(qWords.get(placeOf(x.q, x.part)) || '').split(' ')); return w.length >= 3 && w.filter(t => qw.has(t)).length >= 0.6 * w.length; })) return;
@@ -312,8 +320,9 @@ function mintFrom(all, chain, school) {
   const live = all.filter(r => r.active !== 'False');
   const papers = new Set(live.map(r => r.paper_id).concat(live.map(paperOfRow))), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
   /* a board's ids carry it (P-AQA-8300-...); a board whose held ids carry none (Pearson's P-1MA1-...) is the empty board */
-  all.forEach(r => { const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-\d{4}-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return; m[1] = m[1] || '';
-    if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); if (r.subject) subjects.add(r.subject); });
+  /* (every held subject is one a cover may name, whatever its papers' ids: "English", held on generated papers, names the STA's English tests) */
+  all.forEach(r => { if (r.kind === 'document' && r.subject) subjects.add(r.subject); const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-\d{4}-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return; m[1] = m[1] || '';
+    if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); });
   const quals = (chain && chain.qualifications) || [], exams = (school && school.exams) || {};
   const levels = (require('../lib/one-settings.js').values().levels || {}).list || [];
   /* the cover read: the register's subjects and the held subjects found on it (longest first), the stage whose exam it names, its tier */
@@ -337,7 +346,7 @@ function mintFrom(all, chain, school) {
     return out;
   }
   const common = all.filter(r => r.kind === 'document' && r.document_type).map(r => r.document_type).sort((a, b, n = x => all.filter(r => r.document_type === x).length) => n(b) - n(a))[0];
-  function mint(pid, got, coverText, noMs, sheet) {
+  function mint(pid, got, coverText, noMs, sheet, entry) {
     const facts = got.facts || {};
     /* A WORKSHEET (W-<publisher>-<topic>: data/settings/worksheets.json): its card is its source's layout card and what the source's index
        says of it (title, grade); its questions are read and checked as a paper's are, under Q-<publisher>-<topic>-<label> */
@@ -365,12 +374,18 @@ function mintFrom(all, chain, school) {
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     if (got.some(g => !g.marks || (!noMs && !g.answer) || !g.words)) return { why: 'some part lacks marks or answer' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
-    const k = kin.get(m[1] + '-' + m[2]), from = k || cover(m[1], coverText);
+    const k = kin.get(m[1] + '-' + m[2]), seen = cover(m[1], coverText), from = Object.assign({}, k || seen);
+    /* a kin card of another subject (the STA's KS2 maths beside its KS2 reading): the subject the cover names, where it does not name the kin's */
+    if (k && seen.subject && seen.subject !== k.subject && !flat(String(coverText || '').slice(0, 4000)).includes(flat(k.subject || ''))) from.subject = seen.subject;
+    /* a card that names its band but not its level ("KS2 SATs"): the level of the settings ladder that says it */
+    if (!from.level) { const lv = levels.filter(L => [L.level].concat(L.says || []).includes(from.band_value)); if (lv.length === 1) from.level = lv[0].level; }
     if (!from.subject || !from.level) return { why: 'cover names no subject and level of the register' };
-    const doc = { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True', name: 'Paper ' + m[5] + ' — ' + MONTH[+m[4] - 1] + ' 20' + m[3] };
+    /* A SERIES WRITTEN AS ITS YEAR (P-STA-KS2-2025-R: a test sat once a year): the month its kin were sat, the name the source gives the paper */
+    const year = +m[4] > 12 ? m[3] + m[4] : '20' + m[3], month = +m[4] > 12 ? +(k && k.month) || 0 : +m[4];
+    const doc = { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True', name: entry && entry.name ? entry.name : 'Paper ' + m[5] + ' — ' + (month ? MONTH[month - 1] + ' ' : '') + year };
     ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type', 'tier'].forEach(f => { if (from[f] != null) doc[f] = from[f]; });
     if (doc.document_type == null && common) doc.document_type = common;
-    Object.assign(doc, { year: '20' + m[3], month: String(+m[4]), paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
+    Object.assign(doc, { year, month: month ? String(month) : '', paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
     const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); }));
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
@@ -404,7 +419,7 @@ async function words_main(argv) {
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
-    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
+    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++; const word = new Map(got.map(g => [g.id, g]));
       /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
       c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign(g ? row(r.row_id, g) : { id: r.row_id }, { card: JSON.stringify(r) })); }); continue; }

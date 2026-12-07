@@ -51,6 +51,34 @@
     "https://www.ocr.org.uk/qualifications/gcse/",
     "https://www.ocr.org.uk/qualifications/as-and-a-level/"
    ]
+  },
+  "STA": {
+   "id": "STA",
+   "regulator": "Standards and Testing Agency",
+   "index": "https://www.gov.uk/government/collections/national-curriculum-assessments-past-test-materials",
+   "spec": "href=\"(?:https://www\\.gov\\.uk)?/government/publications/((?:optional-)?key-stage-[12]-tests-\\d{4}-(?:english-[a-z-]+|mathematics)-test-materials)\"",
+   "resources": "",
+   "listing": "href=\"(?<url>https://assets\\.publishing\\.service\\.gov\\.uk/media/[0-9a-f]+/[^\"]+\\.pdf)\">(?<name>[^<]+)</a>",
+   "file": "^\\s*(?<yyyy>20\\d\\d) key stage (?<ks>[12]) (?<subject>English reading|English grammar, punctuation and spelling|mathematics)\\s+(?:Paper\\s?(?<n>\\d):\\s+)?(?<role>mark schemes|(?:reading )?(?:prompt and )?(?:answer )?booklet|questions|arithmetic|reasoning|spelling)\\s*$",
+   "paper_id": "P-STA-KS{ks}-{yyyy}-{subject}{n}",
+   "paper": "n",
+   "words": {
+    "english reading": "R",
+    "english grammar, punctuation and spelling": "GPS",
+    "mathematics": "P"
+   },
+   "roles": {
+    "MARK SCHEMES": "ms",
+    "BOOKLET": "insert",
+    "READING BOOKLET": "insert",
+    "ANSWER BOOKLET": "qp",
+    "READING ANSWER BOOKLET": "qp",
+    "READING PROMPT AND ANSWER BOOKLET": "qp",
+    "QUESTIONS": "qp",
+    "ARITHMETIC": "qp",
+    "REASONING": "qp",
+    "SPELLING": "qp"
+   }
   }
  },
  "drive": {
