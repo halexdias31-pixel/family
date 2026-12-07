@@ -336,45 +336,6 @@ function answerAtMs_(v) {
   const t = Date.parse(S(v));
   return isNaN(t) ? 0 : t;
 }
-function answersUpsert_(pid, items) {
-  const t = read(TAB.answers);
-  if (!t.sheet) return { error: text_('msg-the-sheet-has-no-answers-tab') };
-  const now = Date.now();
-  /* THIS PERSON'S ROWS, ONCE — not a scan of the whole tab per item. */
-  const mine = {};
-  t.rows.forEach(r => {
-    if (key(r.person_id) !== key(pid)) return;
-    const k = S(r.answer_key);
-    if (k && (!mine[k] || answerAtMs_(r.edited_at) > answerAtMs_(mine[k].edited_at))) mine[k] = r;
-  });
-  const saved = {};
-  items.forEach(it => {
-    const k = S(it && it.key);
-    if (!/^(ans|pad):/.test(k) || k.length > LINE_MAX) return;
-    const v = (it && it.v !== undefined && it.v !== null) ? String(it.v) : '';
-    if (v.length > (/^pad:/.test(k) ? ANSWER_PAD_MAX : ANSWER_TEXT_MAX)) return;
-    let at = Math.floor(Number(it && it.at));
-    if (!isFinite(at) || at <= 0 || at > now) at = now;
-    const iso = new Date(at).toISOString();
-    const row = mine[k];
-    if (!row) {
-      const made = addRow(t, { person_id: pid, answer_key: k, value: "'" + v, edited_at: "'" + iso, saved_at: new Date(now) });
-      /* THE ROW IN MEMORY HOLDS WHAT WAS MEANT, not the apostrophe — a second item for the same key in
-         this request compares against it. */
-      if (made) { made.value = v; made.edited_at = iso; mine[k] = made; }
-      saved[k] = { v: v, at: at };
-      return;
-    }
-    const was = answerAtMs_(row.edited_at);
-    const had = S(row.value);
-    if (at < was) { saved[k] = { v: had, at: was }; return; }
-    if (at === was && v === had) { saved[k] = { v: v, at: at }; return; }
-    setCells(t, row, { value: "'" + v, edited_at: "'" + iso, saved_at: new Date(now) });
-    row.value = v; row.edited_at = iso;
-    saved[k] = { v: v, at: at };
-  });
-  return { saved: saved };
-}
 
 /* A QUESTION'S NAME AS A PARENT WILL READ IT, FROM WHATEVER THE PHONE SENT. § */
 /* because: should.word (proper names: a question by its name as the person who looks after the child reads it) */

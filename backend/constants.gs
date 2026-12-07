@@ -375,7 +375,6 @@ const LESSON_MONEY = KIND_PAGES.lessons.groups.money;
 
 /* ---------- HOW MUCH OF AN ANSWER THE SHEET KEEPS — SCHEMA.answers AND SCHEMA.submissions § */
 const ANSWER_TEXT_MAX = SHARED_SETTINGS.limits.cellMax;
-const ANSWER_PAD_MAX = SHARED_SETTINGS.limits.answerPadMax;
 
 
 const DIGEST_RUN = 'weeklyDigestRun';

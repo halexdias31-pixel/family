@@ -18,11 +18,7 @@ function postSubmitAnswer_(body, action, began) {
   });
 }
 
-/* ---------- WHAT THE CHILD WROTE, KEPT ON THEIR ACCOUNT § */
-function postSaveAnswers_(body, action, began) {
-  /* FRESH ROWS UNDER THE LOCK, as `submitAnswer` reads them. */
-  return answersLocked_(body, 'No answer to save.', pid => answersUpsert_(pid, body.items));
-}
+/* `postSaveAnswers_` WAS HERE: a draft kept on the account (`answer:save`); no page sent one any more, so it went with answers-gone-7dec (7 Dec). */
 
 /* BOTH OF THEM: signed in, some items, then `write(personId)` under the lock on fresh rows; the stored payload stands. */
 function answersLocked_(body, none, write) {
