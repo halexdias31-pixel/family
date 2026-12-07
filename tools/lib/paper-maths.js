@@ -256,11 +256,11 @@ function drawn(words, segs) {
     const under = words.filter(w => w.x0 >= h.x0 - 1 && w.x1 <= h.x1 + 1.5 && w.y0 >= h.y - 2.5 && w.y0 <= h.y + 7).sort((a, b) => a.x0 - b.x0);
     const over = words.filter(w => w.x0 >= h.x0 - 1 && w.x1 <= h.x1 + 1 && w.y1 <= h.y + 1.5 && w.y1 >= h.y - 7).sort((a, b) => a.x0 - b.x0);
     if (!over.length || !under.length) return;
-    /* a rule an upright line meets at an end is a table's, not a fraction's bar */
-    if (segs.some(v => Math.abs(v.x1 - v.x0) < 0.6 && Math.abs(v.y1 - v.y0) >= 4 && (Math.abs(v.x0 - h.x0) < 2 || Math.abs(v.x0 - h.x1) < 2) && Math.min(v.y0, v.y1) - 1 <= h.y && Math.max(v.y0, v.y1) + 1 >= h.y)) return;
+    /* a rule an upright line meets at an end is a table's, not a fraction's bar (a modulus's bars stand clear of its fraction's) */
+    if (segs.some(v => Math.abs(v.x1 - v.x0) < 0.6 && Math.abs(v.y1 - v.y0) >= 4 && (Math.abs(v.x0 - h.x0) < 1 || Math.abs(v.x0 - h.x1) < 1) && Math.min(v.y0, v.y1) - 1 <= h.y && Math.max(v.y0, v.y1) + 1 >= h.y)) return;
     /* a fraction's bar is as long as its longer line; a table's rule runs on across its cell (a header "Q" over a number "1") */
     const ext = l => Math.max(...l.map(w => w.x1)) - Math.min(...l.map(w => w.x0));
-    if (h.x1 - h.x0 > 1.5 * Math.max(ext(over), ext(under)) + 6) return;
+    if (h.x1 - h.x0 > 2 * Math.max(ext(over), ext(under)) + 10) return;
     /* a raised fraction (a power): its denominator sits beside a larger word, on that word's line */
     const d = under[0], big = words.filter(w => w.x1 <= d.x0 + 0.5 && d.x0 - w.x1 < 6 && (w.y1 - w.y0) > 1.25 * (d.y1 - d.y0) && w.y0 < d.y1 && w.y1 > h.y).sort((a, b) => b.x1 - a.x1)[0];
     bars.push({ n: over.map(w => w.t).join(' '), d: under.map(w => w.t).join(' '), base: big ? big.t : '', x0: h.x0, x1: h.x1, words: over.concat(under), over, under }); });
@@ -341,7 +341,8 @@ function inlinePowers(words, skip) {
 function applyInline(rows, found, rowAt) {
   found.forEach(f => {
     /* a closing bracket is a word of its own, whatever comes before it */
-    const re = new RegExp('(' + (/^[)\]]$/.test(f.base) ? '' : '(?:^|[\\s(=+\\u2212\\u2013\\u00d7])') + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + '(?=' + (f.next ? '\\s*' + reEsc(f.next) : '\\s|$') + ')');
+    const re = new RegExp('(' + (/^[)\]]$/.test(f.base) ? '' : '(?:^|[\\s(=+\\u2212\\u2013\\u00d7])') + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + (f.next && !/[^0-9A-Za-z]/.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : f.next ? '(?![0-9A-Za-z])' : '(?=\\s|$)'));
+    /* (a next word in a font read by its own map may read otherwise in the text: only letters and figures are matched on) */
     const want = rowAt ? rowAt(f.y) : null;
     const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
     rows[k] = rows[k].replace(re, (m, base) => base + mark('p', [f.pow]));
