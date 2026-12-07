@@ -38,7 +38,7 @@ function faults(plant) {
   const at = JSON.parse($('const g = ' + JSON.stringify(g) + '; return JSON.stringify(g.plans.map(p => tickPassage_(p, Math.floor((Date.UTC(2026, 11, 7) - Date.parse(p.from)) / 864e5)).at[0]));') || '[]');
   const want = [['texts/bible/web/01-genesis', 3], ['texts/bible/web/18-job', 2], ['texts/fathers-en/didache', 10]];
   if (JSON.stringify(at) !== JSON.stringify(want)) out.push('today\'s chapters after the job: ' + JSON.stringify(at));
-  const strip = c => JSON.stringify(Object.assign({}, c, { plans: (c.plans || []).map(p => Object.assign({}, p, { from: '' })) }));
+  const strip = c => require('../lib/canon.js').canon(Object.assign({}, c, { plans: (c.plans || []).map(p => Object.assign({}, p, { from: '' })) }));
   if (strip(g) !== strip(CELL())) out.push('more than the plans\' first days changed: ' + JSON.stringify(g).slice(0, 300));
   const ticks = () => JSON.parse($('clearCache(); return JSON.stringify(readCols_(TAB.submissions, ["person_id", "key", "event_id"]).rows.map(r => [S(r.person_id), S(r.key)]));') || '[]');
   const subs = ticks();

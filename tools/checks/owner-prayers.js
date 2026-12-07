@@ -44,9 +44,9 @@ function faults(plant) {
     const rows = bk.tabs.things.v.slice(1).map(r => { let f = {}; try { f = JSON.parse(r[6] || '{}'); } catch (e) { f = {}; } return { id: String(r[0]), kind: r[1], f }; })
       .filter(r => (r.kind === 'docket' && r.id === 'POWN') || (r.kind === 'task' && r.id.indexOf('docket-POWN-') === 0));
     const head = rows.find(r => r.kind === 'docket'), tasks = rows.filter(r => r.kind === 'task').length;
-    const n = head && head.f.cell && head.f.cell.lists && head.f.cell.lists[0].items && head.f.cell.lists[0].items['~n'];
+    const hi = head && head.f.cell && head.f.cell.lists && head.f.cell.lists[0].items, n = Array.isArray(hi) && !hi.length ? tasks : hi && hi['~n']; /* refactor 3f: a one-list header holds no count, its rows are its items */
     if (n !== want.length || tasks !== want.length) out.push('the docket header ~n (' + n + ') and task rows (' + tasks + ') are not ' + want.length);
-    if (rows.filter(r => r.kind === 'task' && r.id === 'docket-POWN-overflow1').length !== 1) out.push('the one-off past ~n was dropped or doubled');
+    if (bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && JSON.stringify(r).indexOf('One-off today') >= 0).length !== 1) out.push('the one-off past ~n was dropped or doubled');
   }
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
   if (!bk.tabs.backup_owner_prayers_7dec || bk.tabs.backup_owner_prayers_7dec.v.length < 2) out.push('no backup written');

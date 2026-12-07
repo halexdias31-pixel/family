@@ -18,6 +18,11 @@ function migrateKey_(row) {
   const it = row && row._item, own = it && S(it.id) ? S(it.kind) + ':' + S(it.id) : '';
   return S(row && (row.id || (k && row[k]))) || own || S(row && row._row);
 }
+/* A CELL READS BACK THE SAME: the same text, or, for a JSON object (a Docket cell rebuilt from rows: refactor 3f), the same value, key order aside. */
+function migrateSame_(a, b) {
+  if (S(a) === S(b)) return true;
+  try { const x = JSON.parse(S(a)), y = JSON.parse(S(b)); return !!x && typeof x === 'object' && JSON.stringify(taskCanon_(x)) === JSON.stringify(taskCanon_(y)); } catch (e) { return false; }
+}
 function migrateCells_(t, row) { return JSON.stringify((t.headers || Object.keys(row).filter(h => h[0] !== '_')).map(h => (row[h] instanceof Date ? row[h].getTime() : S(row[h])))); }
 /* EACH CELL'S SIZE CAP, said once (the docket cell and the lessons cell). */
 const MIGRATE_CAP_ = () => ({ todo: DOCKET_CELL_MAX, lessons: LESSONS_CELL_MAX });
@@ -74,7 +79,7 @@ function migrate_(job) {
     list.filter(x => x.p === p && x.set && !p.write).forEach(x => {
       /* THE SAME ROW BY ITS KEY (a drop in the same job moves the row numbers below it). because: should.safe */
       const back = (t.rows || []).find(r => migrateKey_(r) === migrateKey_(x.row));
-      x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!back || S(back[k]) !== S(x.set[k])) throw new Error('the ' + k + ' cell did not read back'); }); // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
+      x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!back || !migrateSame_(back[k], x.set[k])) throw new Error('the ' + k + ' cell did not read back'); }); // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
     });
   });
   const said = job.said ? job.said(list) : list.length + ' change(s)';

@@ -41,11 +41,9 @@ function docketFieldsOf_(pid, it, n) {
   else Object.keys(it).forEach(k => { d[docketEsc_(k)] = it[k]; });
   const tid = d['~raw'] === undefined ? docketTextOf_(d.title) : '';
   if (tid) { d.title = docketTexts_()[tid].say; d.text_id = tid; }
-  d.list = DOCKET_LIST; d.person_id = pid; d.order = n;
-  if (!Object.prototype.hasOwnProperty.call(d, '~raw')) {
-    const T = storeItemShape_('task'), back = docketItemOf_(itemFields_(T, itemCells_(T, d)));
-    if (Object.keys(back).join('\u0001') !== Object.keys(it).join('\u0001')) d.keys = Object.keys(it);
-  }
+  /* NO `order`, NO `keys` (refactor 3f, 7 Dec): a row's place among its person's rows is its place in the tab (docketWrite_ writes them in
+     order), and an item's fields read back in the shape's order (the cell's text may differ in key order only; taskBase_ is order-blind). */
+  d.list = DOCKET_LIST; d.person_id = pid;
   return d;
 }
 function docketItemOf_(d) {
@@ -56,24 +54,29 @@ function docketItemOf_(d) {
   if (x) it.title = it.title + '\n' + x.text;
   return it;
 }
-/* THE HEADER: the cell with each list's items as their count ({"~n": n}); a cell that is not a Docket is kept as it is (`raw`). */
+/* THE HEADER: the cell with its list's items left out (`items: []`: they are the person's rows, every one, so a row is never lost past a count);
+   a cell of several lists (an old form) keeps each list's count ({"~n": n}); a cell that is not a Docket is kept as it is (`raw`). */
 function docketHeadOf_(pid, value) {
   let o = null; try { o = JSON.parse(S(value)); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || Array.isArray(o) || !Array.isArray(o.lists)) return { head: { person_id: pid, raw: value == null ? '' : value }, items: [] };
-  const items = [], cell = Object.assign({}, o);
+  const items = [], cell = Object.assign({}, o), one = o.lists.filter(L => L && typeof L === 'object' && Array.isArray(L.items)).length === 1;
   cell.lists = o.lists.map(L => {
     if (!L || typeof L !== 'object' || !Array.isArray(L.items)) return L;
-    const c = Object.assign({}, L); c.items = { '~n': L.items.length }; L.items.forEach(x => items.push(x)); return c;
+    const c = Object.assign({}, L); c.items = one ? [] : { '~n': L.items.length }; L.items.forEach(x => items.push(x)); return c;
   });
   return { head: { person_id: pid, cell: cell }, items: items };
 }
-/* THE CELL REBUILT from its header and its rows (in `order`): the same string the cell held when it was written. */
+/* A PERSON'S ROWS IN THEIR ORDER: by an old `order` while every row still has one (until docket-order-7dec), else as they stand in the tab. */
+function docketOrdered_(rows) { return ( rows.length && rows.every(x => x.d.order !== undefined && x.d.order !== '' && isFinite(Number(x.d.order)))
+  ? rows.sort((a, b) => Number(a.d.order) - Number(b.d.order)) : rows.sort((a, b) => Number(a.r._row) - Number(b.r._row))); }
+/* THE CELL REBUILT from its header and its rows, in the order given: the cell as written, key order aside. */
 function docketCellOf_(head, rows) {
   if (Object.prototype.hasOwnProperty.call(head, 'raw')) return head.raw;
-  const items = rows.slice().sort((a, b) => Number(a.order) - Number(b.order)).map(docketItemOf_);
+  const items = rows.map(docketItemOf_);
   const cell = JSON.parse(JSON.stringify(head.cell || {}));
   let at = 0, last = null;
   (cell.lists || []).forEach(L => {
+    if (L && Array.isArray(L.items) && !L.items.length && at === 0 && last === null) { L.items = items.slice(); at = items.length; last = L; return; }
     const n = L && L.items && typeof L.items === 'object' && !Array.isArray(L.items) ? L.items['~n'] : undefined;
     if (typeof n !== 'number') return;
     L.items = items.slice(at, at + n); at += n; last = L;
@@ -90,7 +93,7 @@ function docketAll_(img) {
     if (S(r.kind) === DOCKET_KIND) { of(S(r.id)).head = { r: r, d: itemFields_(H, r) }; return; }
     if (docketIsRow_(r)) { const d = itemFields_(T, r); of(S(d.person_id)).rows.push({ r: r, d: d }); }
   });
-  Object.keys(by).forEach(k => by[k].rows.sort((a, b) => Number(a.d.order) - Number(b.d.order)));
+  Object.keys(by).forEach(k => docketOrdered_(by[k].rows));
   return by;
 }
 const docketImg_ = () => storeImg_(TAB.things, ['task', DOCKET_KIND]);
@@ -119,9 +122,8 @@ function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
   if (!b.head && !b.rows.length && S(value) === '') return '';
   const T = storeItemShape_('task'), want = w.items.map((it, i) => docketFieldsOf_(pid, it, i));
-  const old = b.rows.map(x => ({ x: x, key: JSON.stringify(docketItemOf_(x.d)), used: false })), at = want.map(() => null);
-  want.forEach((d, i) => { const k = JSON.stringify(docketItemOf_(d)), o = old.find(y => !y.used && y.key === k); if (o) { o.used = true; at[i] = o; } });
-  want.forEach((d, i) => { if (at[i]) return; const o = old.find(y => !y.used); if (o) { o.used = true; at[i] = o; } });
+  /* IN PLACE, IN ORDER (refactor 3f): item i is the person's i-th row as it stands in the tab; more items are added after, fewer cut from the end. */
+  const old = b.rows.slice().sort((p, q) => Number(p.r._row) - Number(q.r._row)).map(x => ({ x: x, used: false })), at = want.map((d, i) => (old[i] ? (old[i].used = true, old[i]) : null));
   const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, itemCells_(Tk, d));
   const same = (r, c) => ['words', 'goal', 'set', 'time', 'fields'].every(h => S(r[h]) === S(c[h]));
   const adds = [];
