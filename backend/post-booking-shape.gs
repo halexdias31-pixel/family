@@ -26,7 +26,7 @@ function lessonShape_(me, body, it, opts) {
   const named = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
   const payer = named || (admin && !mine ? (acceptedParents(S(learner.person_id))[0] || learner) : me);
   const tutor = findPerson(S(body.tutor), S(body.tutorId));
-  if (!tutor || !(hasRole(tutor, 'tutor') || rankAtLeast_(tutor, 'admin'))) return { error: text_('msg-choose-a-tutor') };
+  if (!teaches_(tutor)) return { error: text_('msg-choose-a-tutor') };
   if (S(tutor.person_id) === S(learner.person_id)) return { error: text_('msg-a-tutor-cannot-book-a-lesson') };
   const minutes = Math.round(N(body.minutes || it.minutes) || 60);
   /* NO SHORTEST OR LONGEST LESSON (owner, 2 Dec: no limits but the world's): only that it takes some time. because: owner+world (change takes time) */

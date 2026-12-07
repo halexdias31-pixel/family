@@ -108,7 +108,7 @@ function peopleClaims_(r, meRow, payload) {
 }
 
 function peopleEveryone_(r, viewerIsAdmin, payload) {
-  if (viewerIsAdmin && !hasRole(r, 'tutor') && !whoMay_(r, 'admin')) {
+  if (viewerIsAdmin && !teaches_(r)) {
     payload.everyone.push({
       /* THE HANDLE OR NOTHING, as on `tutors` — and an admin's card says "no handle yet" for a
          blank one, so a hand-typed child is seen to need one ("New PIN" gives it them). */
