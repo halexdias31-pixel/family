@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* LESSON + AGREEMENT -> ONE LESSON (7 Dec): each lesson's agreement written into it as its money, the agreement row cut; each lesson reading the same (backup first). */
+  { id: 'lesson-money-7dec', proof: () => proofLessonMoney_(), backups: ['backup_lesson_money_7dec'], retry: true,
+    what: 'each lesson\'s agreement (its money, and the payer and tutor who agreed) written into the lesson as its own money, the agreement row cut; every lesson reads exactly as before (backup first)',
+    change: () => lessonMoneyJob_() },
   /* NO ORDER, NO KEYS, NO COUNT (refactor 3f, 7 Dec): every person's Docket rows written again in order; each person's row backed up whole first. */
   { id: 'docket-order-7dec', proof: () => proofDocketOrder_(), backups: ['backup_docket_order_7dec'], retry: true,
     what: 'every person\'s Docket rows written again in their order, with no `order`, `keys` or `~n` count, each Docket reading the same (each person\'s row backed up first)',
