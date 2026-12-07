@@ -43,7 +43,7 @@ const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], sai
   typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], head: ['h3', { class: 'head' }], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
   row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
-  body: ['div'], title: ['p', { class: 'item' }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
+  body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], title: ['p', { class: 'item' }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
@@ -88,8 +88,9 @@ const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot
   /* THE LEFT SLOT (mock-up, 5 Dec): a time, a paper's code, or a question's number said "Q1"; the number's levels and its marks are also pills in the head (owner, 5 Dec). */
   /* NO LEFT SLOT (owner, 6 Dec): a time, a paper's code, a question's place are pills in the one row above the body (o.slot, o.code, o.tags). */
   /* A CARD THAT IS A CHOICE (o.do: a paper in Learn, the demo's screen 3): the whole card is tapped, as a pill is. because: should.once */
-  return pill_('card', { do: o.do, data: o.data, attrs: { role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
-    html: [pill_('body', { join: '', html: [head ? pill_('title', { html: head }) : '', o.title ? pill_('line', { html: o.title }) : ''] /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
+  /* A FACE (o.look, o.photo: a tutor or a place, shell.js faceCard_): its photo first, then the one card as every card. */
+  return pill_('card', { do: o.do, data: o.data, attrs: { ...(o.look ? { class: ['card', o.look] } : {}), role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
+    html: [pill_('body', { join: '', html: [o.photo || '', head ? pill_('title', { html: head }) : '', o.title ? pill_('line', { html: o.title }) : ''] /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');

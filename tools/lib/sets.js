@@ -11,7 +11,7 @@ const isSet = r => !!r && S(r.kind) === 'document';
 /* AN EXAM SET: a board's paper (past or specimen), read off its tags, not off a kind. */
 const isExamSet = r => !!S(r && r.exam_board);
 /* A SITTING: an exam set that was sat on a day (its month, wave or date, or a name ending "— June 2023"); a specimen was never sat. */
-const hasSitting = r => isExamSet(r) && !!(S(r.month) || S(r.exam_wave) || S(r.exam_date) || /[\u2014\u2013]\s*(?:\d{1,2}\s+)?[A-Za-z]{3,9}\s+(?:19|20)\d{2}\s*$/.test(S(r.name)));
+const hasSitting = r => isExamSet(r) && !!(S(r.month) || S(r.exam_date) || /[\u2014\u2013]\s*(?:\d{1,2}\s+)?[A-Za-z]{3,9}\s+(?:19|20)\d{2}\s*$/.test(S(r.name)));
 
 /* THE FILE'S SETS: each set's kind word, each question's set, every question in exactly one set. */
 function measure(rows) {

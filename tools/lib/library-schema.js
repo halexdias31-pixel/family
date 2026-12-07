@@ -84,9 +84,7 @@ function VOCAB() {
     exam_board:    BOARDS,
     /* WHO MADE IT: a board (by either name) or a worksheet maker, which is a Source and not a board (O3). */
     company:       BOARDS.concat(BOARD_NAMES, SOURCES()),
-    exam_wave:     ['First wave', 'Second wave',
-                    '2017-06-01', '2018-06-01', '2019-06-01', '2020-06-01',
-                    '2021-06-01', '2022-06-01', '2023-06-01', '2024-06-01'],
+    /* `exam_wave` WENT (owner, 7 Dec: from the exam calendar): a set's series is its month's (js/shared-levels.js seriesOf_, Ofqual's series). */
     /* `order` IS AN ORDERING — items tapped into slots, marked by their order (`orderBox_` in find.js). */
     answer_type:   ['annotate', 'calculation', 'drawing', 'explain', 'order', 'proof', 'short', 'written'],
     /* WHAT A MARK IS MADE ON — squared paper, axes, a blank space, or the passage itself. */
@@ -115,7 +113,7 @@ const LIST_COLS = new Set(['needs', 'key_stage', 'level']);
 const FILES = {
   questions: {
     cols: ['row_id', 'paper_id', 'question', 'kind', 'same_as', 'section', 'active', 'name', 'subject', 'key_stage', 'band_type',
-      'band_value', 'tier', 'source_url', 'trackable', 'printable', 'company', 'exam_board', 'exam_wave', 'year', 'level',
+      'band_value', 'tier', 'source_url', 'trackable', 'printable', 'company', 'exam_board', 'year', 'level',
       'paper', 'month', 'document_type', 'source_id', 'html', 'part', 'marks', 'answer_type', 'function_verified', 'answer',
       'accept', 'lead', 'figure', 'diagram', 'diagram_twin', 'diagram_twin_wh', 'examiner_note', 'examiner_report', 'guide',
       'needs_print', 'pages', 'pages_checked', 'topics', 'print_required', 'mark_words', 'diagram_by', 'surface',

@@ -1646,7 +1646,9 @@
     ]
    },
    "find": {
-    "label": "profiles",
+    "label": "people",
+    "self": true,
+    "selfSay": "PEOPLE (owner, 7 Dec; docs/derive.md: People includes oneself, and your own card is your settings): the signed-in person is one of its rows (js/shell.js stuffItemsBuild_), so People stands on the home row by this kind's own end like every other kind; their own card holds their settings, sign out and change PIN (shell.js ownCard_). Other people's rows are those the backend sends and sees_ allows.",
     "facets": [
      "forLabel",
      "kindLabel",
@@ -2977,7 +2979,6 @@
        "year",
        "paper",
        "month",
-       "exam_wave",
        "tier",
        "spec_code",
        "source_id",
@@ -3631,6 +3632,42 @@
     "label": "tutoring"
    },
    "card": {
+    "face": {
+     "because": "word:notice",
+     "say": "THE TUTOR'S FACE (owner's reference design, 7 Dec; js/shell.js faceCard_): photo, first name, then pills (role, price per hour, subjects taught, counts, qualifications), then the bio in full.",
+     "photo": [
+      "photos",
+      "image",
+      "mediaUrl"
+     ],
+     "name": "title",
+     "first": true,
+     "pills": [
+      {
+       "f": "role"
+      },
+      {
+       "f": "rate",
+       "per": "hour"
+      },
+      {
+       "f": "teaches",
+       "cut": "\\s*\\(.*\\)$"
+      },
+      {
+       "f": "minStudents",
+       "count": "student"
+      },
+      {
+       "f": "minHours",
+       "count": "hour"
+      },
+      {
+       "f": "qualsParts"
+      }
+     ],
+     "bio": "description"
+    },
     "look": "is-widget is-prof",
     "quals": {
      "_about": "THE CARD SHOWS ONLY THE BEST AT A LEVEL (owner, 18 Nov): at most this many per level row, by grade (each scale from its source, data/settings/grade-scales.json, higher first; ties keep stored order); a level not named shows all. Everything stays stored.",
@@ -3813,6 +3850,33 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
+    "face": {
+     "because": "word:notice",
+     "say": "THE PLACE'S FACE (owner's reference design, 7 Dec; js/shell.js faceCard_): photo, name, then pills (what it is, price per hour, counts), then its description in full.",
+     "photo": [
+      "photos",
+      "image"
+     ],
+     "name": "title",
+     "pills": [
+      {
+       "f": "focus"
+      },
+      {
+       "f": "bestRate",
+       "per": "hour"
+      },
+      {
+       "f": "minCapacity",
+       "count": "student"
+      },
+      {
+       "f": "minHours",
+       "count": "hour"
+      }
+     ],
+     "bio": "description"
+    },
     "look": "venue-door",
     "tags": [
      "focus",
@@ -3840,7 +3904,8 @@
     "hide": {
      "prices": [
       "price",
-      "cost_per_hour"
+      "cost_per_hour",
+      "bestRate"
      ]
     }
    },

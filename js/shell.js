@@ -74,6 +74,8 @@ function stuffItemsBuild_() {
   Object.keys(KINDS_()).forEach(k => {
     const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : DATA[k + 's'] || DATA[(K.sheet || {}).tab];
     if (Array.isArray(rows)) rows.forEach(r => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); if (sees_(x)) out.push(x); });
+    /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
+    if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
   learnRows_().forEach(r => { const x = Object.assign({}, seenRow_(r, r.kind), { kind: r.kind }); if (sees_(x)) out.push(x); });
@@ -203,6 +205,8 @@ const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
+/* WORDS THAT HOLD MARKUP (a mark scheme's <i>P</i>, its &mdash;) are drawn as markup made safe (learnHtml_), never as their tags. because: word:shows */
+const cardInline_ = v => typeof v === 'string' && /<\/?(?:i|b|em|strong|sub|sup|br|p|span|u)\b[^>]*>|&(?:[a-z]+|#\d+);/i.test(v);
 const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
 const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_(x, p));
 /* A RECORD'S OWN WORDS ARE ITS FACE (a Library chapter's text): the fields its \`lib_has\` names, once arrived, drawn as words, never a line
@@ -261,17 +265,31 @@ const cardMarks_ = (x, L) => { const m = Number(x[(L.title || {}).marks]) || 0; 
 /* ITS DETAIL LINES (kinds.json card.lines.detail): each learner-facing field one small line, its value alone, in sentence case. because: should.now */
 const cardDetail_ = (x, L) => (L.detail || []).flatMap(f => [].concat(x[f] == null ? [] : x[f]).join(', ').split(/\s*,\s*/).filter(Boolean).slice(0, 1)
   .map(v => ({ f, text: subjectCase_(String(v).replace(/\s*&\s*/g, ' and ')).replace(/ ([A-Z])([a-z]+)\b/g, (w, a, b) => ((L.proper || []).indexOf(a + b) !== -1 ? w : ' ' + a.toLowerCase() + b)) }))); /* a proper name keeps its capital (Pythagoras). because: should.word */
-/* A TUTOR OR A PLACE AS A TIDY CARD (the owner's demo, 6 Dec: "only the few facts that matter, no raw fields"): a tutor, their initial in the
-   slot, their first name, what they teach (each subject once, its levels after it) and their town; a place, its postcode's district in the
-   slot, its name and its borough. Its acts and pills stay. because: word:notice (a person can notice only a few things at once) */
-const TIDY_LEVELS_ = ['GCSE', 'A-Level'];
-const tutorTeaches_ = x => { const by = new Map(); [].concat(x.teachesSpec || [], x.teaches || []).join('|').split('|').forEach(t => { const m = /^\s*(.+?)\s*\(([^)]+)\)\s*$/.exec(t); if (!m) return;
-    const l = by.get(m[1]) || by.set(m[1], []).get(m[1]); if (TIDY_LEVELS_.indexOf(m[2]) !== -1 && l.indexOf(m[2]) === -1) l.push(m[2]); });
-  return [...by].slice(0, 3).map(([sub, ls]) => sub.replace(/\s*&\s*/g, ' and ') + (ls.length ? ' ' + ls.sort((a, b) => TIDY_LEVELS_.indexOf(a) - TIDY_LEVELS_.indexOf(b)).join('/') : '')).join(' \u00b7 '); };
-const tidyFace_ = x => x.kind === 'tutor' ? { badge: String(x.title || x.handle || '?').trim().charAt(0).toUpperCase(), title: String(x.title || x.handle || '').trim().split(/\s+/)[0], lines: [tutorTeaches_(x), x.town || x.subtitle || ''] }
-  : x.kind === 'venue' ? { slot: (/^[A-Z]{1,2}\d[A-Z\d]?\b/i.exec(String(x.postcode || '').trim()) || [''])[0].toUpperCase(), title: x.title || '', lines: [x.borough || x.city || ''] } : null;
-const tidyCard_ = (x, t) => itemCard_({ badge: t.badge, slot: t.slot, title: esc(t.title), html: [t.lines.filter(Boolean).length ? pill_('reading', { join: '', html: t.lines.filter(Boolean).map(l => pill_('line', { text: l })) }) : '', actsPart_(x)] }); /* its Docket toggle as on every card (round 2: a person or place set onto a Docket as a question is) */
-const card_ = (x, same, bare, all, view, tag) => { const tidy = tidyFace_(x); if (tidy) return tidyCard_(x, tidy); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+/* A TUTOR OR A PLACE: ITS FACE (owner's reference design, 7 Dec): a kind whose card names a `face` (kinds.json tutor, venue card.face) is
+   drawn centred: a large round photo (else its initial), its name the first line of the body, then its pills in one colour (role, price per
+   hour where the viewer may see prices, subjects, counts, qualifications), then its bio in full. Every value is a field the face names; a
+   field the viewer's role may not see (sees_) is never read. because: word:notice+should.private */
+const faceOf_ = x => (((KINDS_()[x.kind] || {}).card || {}).face) || null;
+const faceVal_ = (x, f) => (f && sees_(x, f) && x[f] != null && x[f] !== '' ? x[f] : null);
+/* a Drive file's page is not a picture: its picture is Drive's own thumbnail of that file id. because: world */
+const facePic_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/.exec(u); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; };
+const facePhoto_ = (x, F) => facePic_([].concat(...[].concat(F.photo || []).map(f => [].concat(faceVal_(x, f) || []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
+const facePills_ = (x, F) => [].concat(...(F.pills || []).map(P => { const v = faceVal_(x, P.f); if (v == null) return [];
+  if (P.per) return Number(v) > 0 ? [sayRaw_({ w: 'price-per-' + P.per, vars: { price: sayRaw_({ money: Number(v) }) } })] : [];
+  if (P.count) return Number(v) > 0 ? [sayRaw_({ w: 'plus-' + P.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } })] : [];
+  const vs = [].concat(v).map(s => (typeof s === 'object' ? [s.subject, s.level].filter(Boolean).join(' ') : String(s))).map(s => (P.cut ? s.replace(new RegExp(P.cut), '') : s).trim()).filter(Boolean);
+  return [...new Set(vs)]; }));
+const faceCard_ = (x, F) => { const name = String(faceVal_(x, F.name) || '').trim().split(F.first ? /\s+/ : /\n/)[0], u = facePhoto_(x, F), bio = faceVal_(x, F.bio);
+  return itemCard_({ look: 'face', photo: pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : name.charAt(0).toUpperCase() }),
+    tags: facePills_(x, F), title: esc(name) /* a proper name as it is written */, html: [bio ? pill_('reading', { join: '', html: sayLines_(bio).map(l => pill_('line', { text: l })) }) : '', actsPart_(x)] }); };
+/* YOUR OWN CARD IS YOUR SETTINGS (owner, 7 Dec; kinds.json person find.self): the viewer's own row in People, its name, then sign out and
+   change PIN (posts.actions: changePin is any signed-in person's), the PIN's boxes and keys while it is being changed, then their own fields
+   as pills (view.js changePills_). No settings screen of its own; the old address (_me) opens this card. because: persons+should.once */
+const ownCardOf_ = x => !!(USER && x && (KINDS_()[x.kind] || {}).find && KINDS_()[x.kind].find.self && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
+const ownCard_ = x => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN), changing = SIGN.step === 'change';
+  return itemCard_({ title: esc(handleSay_(USER)), html: [pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } }), pill_('choice', { do: 'sign-pin-change', on: changing, text: { w: 'change-pin' } })]
+    .concat(changing ? dots(0).concat(dots(SIGN_PIN_LEN)) : [], SIGN.said ? [pill_('said', { text: SIGN.said })] : []) }), changing ? signKeys_() : '', mePart_()] }); };
+const card_ = (x, same, bare, all, view, tag) => { if (ownCardOf_(x)) return ownCard_(x); const face = faceOf_(x); if (face) return faceCard_(x, face); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), rest = L ? cardDetail_(x, L) : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
@@ -299,7 +317,7 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f));
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
   const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
-  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list field a line per item (view.js sayLines_). because: site.form */
+  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) || cardInline_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list field a line per item (view.js sayLines_). because: site.form */
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
   const drawn = fields.map(draw).filter(Boolean);
@@ -375,7 +393,8 @@ function paintPath_() {
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
   const row0 = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
-    .concat(USER && !mine && !STUFF.filters.length && !STUFF.make ? [pill_('choice', { do: 'sign-me', text: { w: 'me' } })] : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
+    /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCard_). */
+    .concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
   const row = row0; /* every choice a pill in the row, a paper too (owner, 6 Dec: a collection is never a card) */
   const parts = busy ? [] : [].concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
@@ -426,7 +445,7 @@ const DO_ = {
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; pathGo_({ t: 'clear' }); }, /* back to the first pills: the site's pill alone. because: site.form */
-  'sign-me': () => { SIGN.me = true; paint(); },
+  'sign-me': () => { STUFF.base = [{ field: 'kindLabel', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }]; STUFF.filters = STUFF.base.slice(); paint(); }, /* an old Me pill opens People */
   'sign-name': () => pathGo_({ t: 'signout' }), /* the person's own pill: off the path, signed out, as any pill steps back. because: site.form */
   'sign-unme': () => { SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; pathGo_({ t: 'clear' }); }, /* the handle pill: back to the signed-in home. because: site.form */
   'sign-digit': el => signDigit_(el.dataset.d),
@@ -460,7 +479,7 @@ function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = fals
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.make = ''; SIGN.me = false; if (SIGN.step === 'guest') SIGN.step = '';
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') SIGN.me = true; else if (k === '_guest') { if (!USER) SIGN.step = 'guest'; } else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
+  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ field: 'kindLabel', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === '_guest') { if (!USER) SIGN.step = 'guest'; } else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
 document.addEventListener('DOMContentLoaded', () => { let last = ''; try { const k = JSON.parse(localStorage.getItem('familyPath') || 'null'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); } catch (e) { /* none kept */ }
