@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S OPENING PRAYERS (owner, 7 Dec): the Opening Trisagion split into four texts; the three new ones added after it, every 8 hours, 5 min, home, only if missing; only his todo cell (backup first). */
+  { id: 'owner-prayers-7dec', proof: () => proofOwnerPrayers_(), backups: ['backup_owner_prayers_7dec'], retry: true,
+    what: 'the owner\'s todo: "The Trisagion Hymn", "Prayer to the All-Holy Trinity" and "The Lord\'s Prayer" added after the Opening Trisagion (every 8 hours, 5 min, at home), only if missing; titles matched on their first line (backup first)',
+    change: () => ownerPrayersJob_() },
   /* THE OWNER'S LESSON PREP GONE (owner, 7 Dec): his task "Prep next week's lessons" deleted; only his todo cell (backup first). */
   { id: 'owner-prepgone-7dec', proof: () => proofOwnerPrepGone_(), backups: ['backup_owner_prepgone_7dec'], retry: true,
     what: 'the owner\'s todo: "Prep next week\'s lessons" deleted; matched on its first line (backup first)',
