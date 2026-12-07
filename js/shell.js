@@ -335,7 +335,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { const C = (KINDS_()[x.kind
     P.parts, tk ? tickAnswer_(x, tk) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* A FACET THAT ORDERS A LIST HEADS IT (owner, 7 Dec: one general Finder rule; the Docket's day boundary, #1687): a facet kinds.json marks
    `heading` is never a step nor a card pill; over the cards in view, in their order, each new value of it is a heading, but for the values its
-   `heading.quiet` names (today's items unheaded, then "Later"). docs/derive.md, tools/checks/docket-owner.js. because: site.form+word:time */
+   `heading.quiet` names (today's items unheaded, then "Later"). docs/derive.md, tools/checks/docket.js. because: site.form+word:time */
 const headFacet_ = xs => facetOrder_().find(f => f.heading && xs.some(x => facetOwn_(f, x).length)) || null;
 const headBefore_ = (xs, i) => { if (!('H' in xs)) xs.H = headFacet_(xs); const H = xs.H; if (!H) return '';
   const v = facetOwn_(H, xs[i])[0] || '', w = i ? facetOwn_(H, xs[i - 1])[0] || '' : '', quiet = [].concat((H.heading || {}).quiet || []).map(q => sayRaw_({ w: q }));
