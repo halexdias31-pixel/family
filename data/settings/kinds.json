@@ -5479,6 +5479,7 @@
    },
    {
     "field": "itemAct",
+    "label": "activity",
     "read": {
      "by": "fn",
      "col": "itemActSay_.say"
