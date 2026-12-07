@@ -250,7 +250,8 @@ const learnPieceKnown_ = it => !!learnPieceOf_(it);
 function learnMarkable_(x) {
   const A = learnAsk_(x), K = A && learnDrawKey_(x);
   if (!A) return false;
-  if (K || x[learnForm_(x).drawn]) return !!K && (K.frame || {}).is === 'grid' && !!learnGrid_(x[learnForm_(x).figure]) && (K.pieces || []).length > 0 && K.pieces.every(learnPieceKnown_);
+  /* the key's points in grid squares (`at` absent or `grid`); a key in other units (the figure's own coordinates, an axis scale) can not be marked yet, never misread */
+  if (K || x[learnForm_(x).drawn]) return !!K && (K.frame || {}).is === 'grid' && (!K.frame.at || K.frame.at === 'grid') && !!learnGrid_(x[learnForm_(x).figure]) && (K.pieces || []).length > 0 && K.pieces.every(learnPieceKnown_);
   return x[A.key] != null || !!markTypeRule_(x, learnMarkData_()); /* a paper with no scheme is markable by its question type */
 }
 function learnDrawOk_(x, ink) {
