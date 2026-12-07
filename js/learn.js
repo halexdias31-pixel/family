@@ -440,24 +440,18 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now.repla
 const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().docket || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
   return s && (F.options || []).indexOf(s.toLowerCase()) !== -1 ? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s; };
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-const tickPills_ = (x, t, items, now, tag, on) => {
-  /* THE ONE CARD, PILLS ONLY (owner, 6 Dec): every detail of the item a pill in its one row (shell.js cardTags_ over kinds.json's Docket facets:
-     its name, day and time, length, how far off, repeat, place, people, subject, kind), each once and only where the path left it open; no slot,
-     no subline, no bubble, no colour per kind; then its body in full (a prayer's headings and paragraphs), a lesson's Join; the circle says I did it. because: site.form+persons */
-  /* ONE BODY FOR EVERY TEXT (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its tracks) or a
-     prayer's words (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_), both by the
-     one body (view.js textBlocks_), headings and paragraphs kept; the name alone is the heading. because: should.once+persons */
-  const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
-  /* THE NAME ONCE, PLAIN (owner, 7 Dec: "OPENING TRISAGION" in capitals): a body that opens with a heading saying the name drops it; the name is the body's plain first line. because: should.once */
+/* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its tracks) or the lines of its
+   own words after its name (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_),
+   both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the
+   name being the card's plain first line (owner, 7 Dec: "OPENING TRISAGION" in capitals). Drawn by the one card (shell.js card_). because: should.once+persons */
+const tickBody_ = x => { const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
   const nm = String(x.title || '').split('\n')[0].trim().toLowerCase(); if (body.length && body[0].h && String(body[0].h).trim().toLowerCase() === nm) body.shift();
-  return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : '', tickAnswer_(x, t), actsPart_(x)], /* the one bottom row, as every card */ /* its link (Join, Instructions) a pill in the one row */ data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
+  return body.length ? textBody_(body) : ''; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(atOf_(x)) ? atOf_(x) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
 /* A LENGTH OF TIME SAID ("1 h 20 min"), for a lesson's length and the time until the next thing. because: should.once */
 const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); return ((len >= TICK_DAY_MIN ? Math.floor(len / TICK_DAY_MIN) + ' d ' : '') + (len % TICK_DAY_MIN >= 60 ? Math.floor(len % TICK_DAY_MIN / 60) + ' h ' : '') + (len % 60 ? (len % 60) + ' min' : '')).trim(); };
-const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = localMinIso_();
-  return t ? tickPills_(x, t, [x], now).join('') : ''; };
 /* THE DOCKET AS ONE LIST (owner, 6 Dec: "not a place for this, a place for that"): every item once, by the one card, in time order under three
    plain labels, Now (begun or overdue), Today, Later (the days after, the undated last). No box per kind, no Next box: the next timed item still
    to do wears a small "in 1 h" tag on its own row. A DONE ITEM STAYS IN ITS PLACE (owner, 6 Dec), its circle filled; the same tap takes it back.
@@ -491,7 +485,7 @@ function tickListPart_(items) {
   const part = o => (o.m != null && Math.floor(o.m / TICK_DAY_MIN) <= d0 ? 0 : 1);
   const heads = [{ w: 'today' }, { w: 'dk-later' }].map(w => ({ w, rows: [] }));
   got.map((o, n) => [o, n]).sort((a, b) => part(a[0]) - part(b[0]) || (a[0].m == null ? 1e12 : a[0].m) - (b[0].m == null ? 1e12 : b[0].m) || a[1] - b[1]).forEach(([o]) => {
-    heads[part(o)].rows.push(...tickPills_(o.x, o.t, items, now, null, { data: { at: o.m == null ? '' : o.m, k: o.t } })); });
+    heads[part(o)].rows.push(card_(o.x, [], false, items, items, null, { t: o.t, now, data: { at: o.m == null ? '' : o.m, k: o.t } })); /* the one card (shell.js card_) */ });
   return heads[0].rows.join('') + (heads[1].rows.length ? pill_('day', { html: [pill_('day-name', { text: heads[1].w })] }) + heads[1].rows.join('') : ''); /* today's items, unlabelled; the one boundary before the rest */
 }
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */

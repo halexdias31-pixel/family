@@ -311,7 +311,7 @@ const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f =
 const ownCardOf_ = x => !!(USER && x && (KINDS_()[x.kind] || {}).find && KINDS_()[x.kind].find.self && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
 /* THE ONE CARD FOR EVERY ITEM (owner, 7 Dec): pills its facets the path left open, a body of its content only, then the one row; a kind's
    photo, name and body fields are its data (kinds.json card `photo`, `name`, `first`, `body`), never a card of its own. tools/checks/one-card.js */
-const card_ = (x, same, bare, all, view, tag) => { const C = (KINDS_()[x.kind] || {}).card || {}, own = ownCardOf_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+const card_ = (x, same, bare, all, view, tag, o) => { const C = (KINDS_()[x.kind] || {}).card || {}, own = ownCardOf_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
@@ -323,12 +323,16 @@ const card_ = (x, same, bare, all, view, tag) => { const C = (KINDS_()[x.kind] |
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name field as written (`first`: the first name only). */
   const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || '').trim().split(C.first ? /\s+/ : /\n/)[0] : null;
+  /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
+     (learn.js tickAnswer_), a rotation's name today's pick; one with a meeting link says Join in its pills. because: should.once+persons */
+  const tk = tickListed_(x) ? ((o && o.t) || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
+  if (tk && x.rotate && !bare) sp.title = tickTitle_(x, now, all || [x]);
   const u = C.photo ? cardPhoto_(x, C.photo) : '', body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
   return itemCard_({ look: C.photo ? 'face' : null, photo: C.photo ? pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : String(named || '').charAt(0).toUpperCase() }) : null,
-    tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L ? esc(sp.title) : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
+    tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data, title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title) /* a listed item: its own name, its times its pills */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
-    P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
-    P.parts, P.last, own ? mePart_() : '', tickDidPill_(x), actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
+    P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', tk ? tickBody_(x) : '', /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
+    P.parts, tk ? tickAnswer_(x, tk) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* WHERE YOU LEFT OFF, IN ITS PLACE (owner, 6 Dec: no separate box): in a paper with something answered, the first question after the last one
    answered that is not yet answered says "Carry on" as the first pill of its own card in the list; nothing answered, or all of it, none. because: should.now */
 const leftOff_ = shown => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
