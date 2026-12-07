@@ -29,7 +29,7 @@ const settle = pg => pg.waitForTimeout(1200);
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=Answer,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Maths,back',
+const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=Answer,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Maths,back',
   'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Answer,choose=Edexcel,choose=A-Level,choose=2024',
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=Question,choose=__dotpaper,choose=7' };
