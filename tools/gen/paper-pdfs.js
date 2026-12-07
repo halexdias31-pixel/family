@@ -369,6 +369,9 @@ function mintFrom(all, chain, school) {
     /* a part printed over its own parts ("(a)" above "(a)(i)", "(a)(ii)"), with no marks and no answer of its own, is their stem */
     got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
     if (!got.length) return { why: 'no parts' };
+    /* A SATS PAPER READ AS A FEW PARTS (an old KS2 maths paper read as 2 questions worth 36 marks, 8 Dec): its numbering was lost. Every
+       STA test has many short questions; an essay paper of two or three parts (GCSE English) is not touched */
+    if (/^P-STA-/.test(pid) && got.length < 6) return { why: 'too few parts read' };
     /* A PAPER THAT PRINTS ITS TOTAL (data/settings/extract.json `total`) is made only when the parts read add up to it: a paper read short
        (its numbering lost after question 1) is never made (7 Dec: six 1MA1 papers went in with two or three parts) */
     if (facts.total && got.reduce((t, g) => t + (+g.marks || 0), 0) !== +facts.total) return { why: 'parts do not add up to the printed total' };
