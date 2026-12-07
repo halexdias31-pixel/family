@@ -634,7 +634,7 @@ function docketPools_() {
     const own = spec && typeof spec === 'object' && !L ? () => storeImg_(TAB.things, [spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))) : null;
     if (!own && (!L || !L.store || !L.store.tab)) return;
     let rows = []; try { rows = own ? own() : read(L.store.tab).rows || []; } catch (e) { rows = []; }
-    out[k] = { spec: spec, rows: rows.map(r => ({ name: S(r.name), group: S(r.group), styles: S(r.styles), place: S(r.place) })).filter(r => r.name) }; });
+    out[k] = { spec: spec, rows: rows.map(r => ({ name: S(r.name), group: S(r.group), styles: S(r.styles), place: S(r.place), cycles: S(r.cycles), goes: S(r.goes), buy: S(r.buy), muscles: S(r.muscles) })).filter(r => r.name) }; });
   return out;
 }
 const docketPoolsSet_ = () => tickPoolsSet_(docketPools_());
