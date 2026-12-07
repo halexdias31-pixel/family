@@ -264,6 +264,23 @@ function markPeel_(body, given, of, D, source) {
     marks = Math.min(hi, lo + Math.floor((count - lv.from) * (hi - lo + 1) / Math.max(1, top - lv.from + 1))); }
   return { marks, of, level: k, met, missed };
 }
+/* QUOTE, LENGTH, ACCURACY: the English criteria a level counts, as rules of their own, counted by the same signals (levelsSignals_).
+   `quote N`: a mark for each quotation found word for word in the source (the insert or set text), up to N.
+   `length 100..199:1; 200..399:2`: the band the word count falls in gives its marks.
+   `accuracy spell 0.95, demarc 0.9, punct 3`: a mark for each criterion met (the share of words spelt as the word list has them, of sentences
+   opened with a capital, the number of kinds of punctuation used). because: owner */
+function markEnglish_(type, body, given, of, D, source) {
+  if (!String(given || '').trim()) return { marks: 0, of, met: [], missed: [type] };
+  const sig = levelsSignals_(given, { terms: 'language', points: [] }, D && D.rows || [], D && D.freq, source);
+  if (type === 'quote') { const n = Math.min(of, +(/\d+/.exec(body) || [of])[0]); return { marks: Math.min(n, sig.quote), of: n, met: ['quote ' + sig.quote], missed: sig.quote < n ? ['quote ' + n] : [] }; }
+  if (type === 'length') { const bands = String(body).split(';').map(b => /^\s*(\d+)\s*\.\.\s*(\d+)\s*:\s*(\d+)\s*$/.exec(b)).filter(Boolean).map(m => ({ lo: +m[1], hi: +m[2], m: +m[3] }));
+    if (!bands.length) return null; const top = Math.max(...bands.map(b => b.m)), b = bands.find(b => sig.words >= b.lo && sig.words <= b.hi);
+    return { marks: b ? b.m : 0, of: top, met: ['words ' + sig.words], missed: b && b.m === top ? [] : ['length'] }; }
+  if (!D || !D.freq) return null;
+  const C = String(body).split(',').map(c => /^\s*(spell|demarc|punct)\s+([\d.]+)\s*$/.exec(c)).filter(Boolean);
+  if (!C.length) return null; const met = C.filter(c => sig[c[1]] >= +c[2]).map(c => c[1]);
+  return { marks: Math.min(of, met.length), of: Math.min(of, C.length), met, missed: C.map(c => c[1]).filter(c => met.indexOf(c) < 0) };
+}
 /* THE TYPES READ, by their first word; `levels` and `peel` need `D` (marking.json's rows, the word list), else null. */
 function markRule_(rule, given, x, or, D, source) {
   const m = /^\s*rule:\s*([a-z]+)\b\s*(.*)$/i.exec(String(rule || '')); if (!m) return null;
@@ -271,6 +288,7 @@ function markRule_(rule, given, x, or, D, source) {
   if (type === 'points') return markPoints_(body, given, of);
   if (type === 'levels') return markLevels_(body, given, D, source);
   if (type === 'peel') return markPeel_(body, given, of, D, source);
+  if (type === 'quote' || type === 'length' || type === 'accuracy') return markEnglish_(type, body, given, of, D, source);
   if (['count', 'lowest', 'mixed', 'standard'].indexOf(type) !== -1) return markNumbers_(type === 'count' || type === 'standard' ? type + ' ' + body : type + (body ? ', ' + body.replace(/^,\s*/, '') : ''), given, x, of);
   if (type === 'count' && /,\s*sum [\d./]+\s*,\s*from /i.test(body)) { const n = /^(\d+)/.exec(body), r = markSumFrom_(body.replace(/^\d+\s*,\s*sum\s*/i, ''), given, of);
     return r && n && markNumsOf_(given).length !== +n[1] ? Object.assign(r, { marks: 0 }) : r; }
@@ -282,7 +300,7 @@ function markRule_(rule, given, x, or, D, source) {
    wrong score): the key's words before its explanation, the key, or a plain accept must get full marks by the rule. An essay's rule (levels,
    PEEL) marks an essay, not a key, and stands when its type's rule set is held. because: owner */
 function markRuleSelf_(rule, x, A, D) {
-  if (/^\s*rule:\s*(?:levels|peel)\b/i.test(rule)) return !!markRule_(rule, 'An answer.', x, A ? A.or : '|', D, '');
+  if (/^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(rule)) return !!markRule_(rule, 'An answer.', x, A ? A.or : '|', D, '');
   const key = x && x[A ? A.key : 'answer'], forms = [String(key || '').split(/&mdash;|—/)[0], key].concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
     .filter(f => f && String(f).trim());
   return forms.some(f => { const r = markRule_(rule, f, x, A ? A.or : '|', D, ''); return r && r.marks >= r.of; });
