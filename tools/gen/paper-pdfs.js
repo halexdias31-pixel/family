@@ -188,6 +188,13 @@ const pdfTextOf = (file, src) => {
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
 
+/* A PART'S MARK SET ON THE NEXT PART'S FIRST LINE (the question's total already met): the part reading none takes the first of the two marks
+   the part after it reads. `mine` the question's parts in order (each { id, marks }), `qText` each part's printed text by id. */
+function markBesideNext(mine, qText) {
+  const zero = mine.filter(g => !g.marks); if (zero.length !== 1) return;
+  const z = zero[0], nx = mine[mine.indexOf(z) + 1], e = nx ? marksEach(qText.get(nx.id) || '') : [];
+  if (e.length >= 2 && nx.marks === e.reduce((a, m) => a + m, 0)) { z.marks = e[0]; nx.marks -= e[0]; }
+}
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
 async function read(chain, pid) {
@@ -235,8 +242,7 @@ async function read(chain, pid) {
     const zero = mine.filter(g => !g.marks); if (zero.length !== 1) return; const rest = tot[n] - mine.reduce((a, g) => a + (g.marks || 0), 0); if (rest > 0) { zero[0].marks = rest; return; }
     /* A PART'S MARK SET ON THE NEXT PART'S FIRST LINE ("(b) Find y.      (2)": (a)'s mark, printed beside (b)'s label): where the total is met, one part
        reads none and the part after it reads two marks, the first is the part before's */
-    const z = zero[0], nx = mine[mine.indexOf(z) + 1], e = nx ? marksEach(qText.get(nx.id) || '') : [];
-    if (!rest && e.length >= 2 && nx.marks === e.reduce((a, m) => a + m, 0)) { z.marks = e[0]; nx.marks -= e[0]; } });
+    if (!rest) markBesideNext(mine, qText); });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
@@ -502,4 +508,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { paperOfRow, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
