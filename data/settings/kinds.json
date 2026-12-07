@@ -37,6 +37,33 @@
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["start", "date", "at", "when", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "kinds": {
+  "chess": {
+   "is": "thing",
+   "source": "js/chess.js",
+   "say": "CHESS, TWO PLAYERS ROUND ONE DEVICE (owner, 8 Dec): one item in the Finder (`items`), drawn by the one card (js/shell.js card_), its body the board (`card.draw`, js/chess.js chessBoard_). A task that is never done: no answer pill and no Submit (the one recorded exception). No computer opponent. Proven by tools/checks/chess.js.",
+   "audience": [
+    "anyone"
+   ],
+   "items": [
+    {
+     "id": "chess",
+     "name": "Chess"
+    }
+   ],
+   "thing": {
+    "words": "name"
+   },
+   "find": {
+    "label": "chess"
+   },
+   "card": {
+    "draw": "chessBoard_",
+    "hide": [
+     "id",
+     "kind"
+    ]
+   }
+  },
   "answer": {
    "is": "record",
    "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
