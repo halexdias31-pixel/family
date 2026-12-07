@@ -8,6 +8,10 @@ const MIGRATIONS = [
   { id: 'docket-ids-7dec', proof: () => proofDocketIds_(), backups: ['backup_docket_ids_7dec'], retry: true,
     what: 'every person\'s Docket item with no id given its own (the slug of its first line, unique in their Docket), each of its ticks moved to the new key so no place is lost (backup first)',
     change: () => docketIdsJob_() },
+  /* OLD CLIENT ERRORS INTO THE EVENTS LOG (7 Dec): each client_errors row written to events_log at its last time, then cut (backup first). */
+  { id: 'client-errors-7dec', proof: () => proofClientErrors_(), backups: ['backup_client_errors_7dec'], retry: true,
+    what: 'each old client_errors row written to the events log (kind client_error, at its last time), then cut (each row backed up whole first)',
+    change: () => clientErrorsJob_() },
   /* LEFTOVER TABS ARCHIVED (7 Dec): docket_inbox, booking_inbox and docket_seed_28nov copied whole into a backup, read back, deleted. */
   { id: 'tabs-archive-7dec', proof: () => proofTabsArchive_(), backups: [TABS_ARCHIVE_BACKUP_], retry: true,
     what: 'the leftover tabs docket_inbox, booking_inbox and docket_seed_28nov copied whole into backup_tabs_archive_7dec, read back, then deleted (the backup expires as every job\'s does)',
