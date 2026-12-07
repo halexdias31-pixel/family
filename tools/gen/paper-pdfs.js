@@ -224,9 +224,14 @@ async function read(chain, pid) {
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
   const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
-  Object.keys(tot).forEach(n => { const mine = got.filter((g, i) => q.filter(x => !x.id.startsWith('S-'))[i].q === n); if (!mine.length) return;
+  const qs = q.filter(x => !x.id.startsWith('S-')), qOf = new Map(got.map((g, i) => [g, qs[i].q]));
+  Object.keys(tot).forEach(n => { const mine = got.filter(g => qOf.get(g) === n); if (!mine.length) return;
     /* (a question of one part is worth its total, whatever stray bracket a line of it ends in) */
     if (mine.length === 1) { mine[0].marks = tot[n]; return; }
+    /* (parts none of which prints marks, "Find (i) ... (ii) ..." under one total, are one question: read whole, under the question's own id) */
+    if (mine.every(g => !g.marks)) { const one = Object.assign({}, mine[0], { place: String(+n), id: mine[0].id.slice(0, mine[0].id.lastIndexOf('-') + 1) + (+n), marks: tot[n],
+      words: mine.map(g => g.words).filter(Boolean).join('\n'), answer: mine.map(g => g.answer).filter(Boolean).join('\n') });
+      got.splice(got.indexOf(mine[0]), mine.length, one); return; }
     const zero = mine.filter(g => !g.marks); if (zero.length !== 1) return; const rest = tot[n] - mine.reduce((a, g) => a + (g.marks || 0), 0); if (rest > 0) zero[0].marks = rest; });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
@@ -350,9 +355,10 @@ async function words_main(argv) {
   /* --budget M: the reader stops itself after M minutes and writes the packs of what it read, so a long read never dies mid-file (each
      PDF and OCR is cached whole as it goes) and the next run starts where this one stopped */
   const bAt = argv.indexOf('--budget'), end = bAt < 0 ? Infinity : Date.now() + +argv[bAt + 1] * 60e3; if (bAt >= 0) argv = argv.filter((a, i) => i !== bAt && i !== bAt + 1);
-  const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
+  const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => a !== '--revive' && (at < 0 || (i !== at && i !== at + 1)));
   let minted = 0; const paperOf = new Map();
   const made_rows = [];
+  const revived = [];
   const chain = chainOf('england');
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school || {}).uk);
@@ -389,9 +395,21 @@ async function words_main(argv) {
     }
     tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + judge.last.join(' ') + ' ' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
+    /* A PRINTED QUESTION NO LIVE ROW HOLDS (every row of it inactive, e.g. a hand split "8"/"8ii" of a question printed whole): its row of
+       the read id comes back, active, worth what the paper prints (part dropped when the paper prints none); written to data/questions.json by
+       --revive, its words sent like any other */
+    const mine = new Set(map.map(x => x[1]));
+    all.filter(r => r.paper_id === pid && r.kind === 'question' && r.active === 'False').forEach(r => { const g = got.find(x => x.id === r.row_id);
+      if (!g || mine.has(g) || !g.marks || !g.words) return; mine.add(g); revived.push({ id: r.row_id, marks: String(g.marks), part: (/^\d+\.?(.*)$/.exec(g.place) || [])[1] || '' });
+      paperOf.set(r.row_id, pid); made_rows.push(row(r.row_id, g)); });
     map.forEach(([id, g]) => { paperOf.set(id, pid); made_rows.push(row(id, g)); });
     if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], row(id, g)); delete W[id].id; });
   }
+  if (revived.length) console.log('paper-parse --words: ' + revived.length + ' printed question(s) no live row held, revived: ' + revived.map(v => v.id + '/' + v.marks).join(' '));
+  if (revived.length && argv.includes('--revive')) { const f = path.join(ROOT, 'data/questions.json'), by = new Map(revived.map(v => [v.id, v]));
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('\n').map(l => { const m = /^\{"row_id":"([^"]+)"/.exec(l), v = m && by.get(m[1]); if (!v) return l;
+      const r = JSON.parse(l.replace(/,\s*$/, '')), o = {}; Object.keys(r).forEach(k => { if (k !== 'part' || v.part) o[k] = k === 'active' ? 'True' : k === 'marks' ? v.marks : k === 'part' ? v.part.replace(/\./g, '') : r[k]; });
+      return JSON.stringify(o) + (/,\s*$/.test(l) ? ',' : ''); }).join('\n')); }
   /* why each paper still waits, so the next fix aims at the biggest group */
   Object.entries(whyPaper).sort((a, b) => b[1].length - a[1].length).forEach(([k, v]) => console.log('  left, ' + k + ': ' + v.length + ' (' + v.slice(0, 4).join(' ') + ')'));
   console.log('  unmatched parts by cause: ' + JSON.stringify(judge.why || {}));
