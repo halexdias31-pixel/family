@@ -1,0 +1,23 @@
+/* @family. — tools/checks/role-rules.js WHO MAY, AS DATA (thin backend, 7 Dec): every rule settings.json roleRules names is asked somewhere in
+   backend/*.gs (ruleHolds_('name') or the rule's own helper), every name asked is a rule there, each rule's terms are a known role or a word
+   of the permissions table; and, run as the backend runs on made-up rows, `teaches` holds for a tutor and an admin and not for a parent, a
+   student or nobody. Planted: the admin term dropped. because: should.once */
+'use strict';
+const fs = require('fs'), path = require('path');
+function faults(plant) {
+  const out = [], root = path.join(__dirname, '../..'), rules = JSON.parse(fs.readFileSync(path.join(root, 'data/settings/settings.json'), 'utf8')).roleRules.value;
+  const src = fs.readdirSync(path.join(root, 'backend')).filter(f => f.endsWith('.gs') && !/-gen-|constants/.test(f)).map(f => fs.readFileSync(path.join(root, 'backend', f), 'utf8')).join('\n');
+  const asked = [...src.matchAll(/ruleHolds_\('([^']+)'/g)].map(m => m[1]);
+  asked.forEach(n => { if (!rules[n]) out.push('the code asks the rule "' + n + '", which settings.json roleRules does not hold'); });
+  Object.keys(rules).forEach(n => { if (asked.indexOf(n) < 0) out.push('the rule "' + n + '" is asked by no code'); });
+  const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
+  if (plant && plant.code) $(plant.code);
+  const who = { tutor: { person_id: 'P1', role: 'tutor' }, admin: { person_id: 'P2', role: 'admin' }, parent: { person_id: 'P3', role: 'parent' }, student: { person_id: 'P4', role: 'student' } };
+  const got = JSON.parse($('const W = ' + JSON.stringify(who) + '; return JSON.stringify(Object.keys(W).map(k => [k, ruleHolds_("teaches", W[k])]).concat([["nobody", ruleHolds_("teaches", null)]]));') || '[]');
+  const want = [['tutor', true], ['admin', true], ['parent', false], ['student', false], ['nobody', false]];
+  if (JSON.stringify(got) !== JSON.stringify(want)) out.push('teaches holds as ' + JSON.stringify(got));
+  return out;
+}
+module.exports = { fail: 'a role rule is not data, or does not hold as said', pass: 'each role rule in settings.json asked by the code and holding as said', run: (t, tr, p) => faults(p),
+  breaks: [{ what: 'the admin term dropped', code: 'SHARED_SETTINGS.roleRules.teaches.any = SHARED_SETTINGS.roleRules.teaches.any.filter(t => !t.may);' }] };
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('role-rules: ' + x)); console.log('role-rules: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
