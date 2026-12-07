@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S LESSON PREP GONE (owner, 7 Dec): his task "Prep next week's lessons" deleted; only his todo cell (backup first). */
+  { id: 'owner-prepgone-7dec', proof: () => proofOwnerPrepGone_(), backups: ['backup_owner_prepgone_7dec'], retry: true,
+    what: 'the owner\'s todo: "Prep next week\'s lessons" deleted; matched on its first line (backup first)',
+    change: () => ownerPrepGoneJob_() },
   /* A LESSON'S END IS ITS LAST DAY (owner, 7 Dec): booked dates stored past a lesson's own end dropped, the end kept (backup first). */
   { id: 'lesson-end-7dec', proof: () => proofLessonEnd_(), backups: ['backup_lesson_end_7dec'], retry: true,
     what: 'every lesson whose booked dates run past its own end: those dates dropped, its end, start, price and other fields kept (backup first)',
