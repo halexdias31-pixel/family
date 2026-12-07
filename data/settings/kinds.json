@@ -809,11 +809,11 @@
       "type": "date"
      },
      {
-      "f": "time",
+      "f": "at",
       "typed": "time",
       "as": "time",
       "type": "time",
-      "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js TICK_TYPED; `title` is its words, the only free text). time: its fixed time, HH:MM"
+      "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js TICK_TYPED; `title` is its words, the only free text). at: its fixed time of day, HH:MM (refactor 3d, 7 Dec: once `time`, still read, js/shared-time.js atOf_; an event's moment is `start`, a one-off's due day `date`)"
      },
      {
       "f": "every",
@@ -1238,6 +1238,7 @@
      "standing",
      "runs",
      "lasts",
+     "time",
      "kind"
     ]
    },
