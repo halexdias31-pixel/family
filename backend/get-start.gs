@@ -119,7 +119,7 @@ function getPayloadSite_(cfg, opts, sur, placesTab) {
                    subjects: sur.subject,
                    subjectsEta: sur.subject,      // the old name, kept so nothing breaks
                    days: sur.day, times: sur.time, services: sur.service,
-                   students: {}, weeks: {}, baseRate: N(cfg.open_rate_per_hour) || N(cfg.M) },
+                   students: {}, weeks: {}, baseRate: N(cfg.M) || N(cfg.open_rate_per_hour) },
     /* THE TAB LESS ITS SECRETS — `configPublic_` in core.gs; this payload goes to everybody. */
     constants: { vars: configPublic_(cfg) },
     /* THE POLICIES' CONTACTS (DSL, ICO, insurer): public business details, the same for every viewer. */

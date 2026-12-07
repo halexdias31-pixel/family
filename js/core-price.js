@@ -137,8 +137,8 @@ function bookMoney_(m) {
 /* ---------- WHO SHARES A TUTOR'S EXTRA-SEAT MONEY (history 1217): the tutor half; each manager up half of what is left; the admin the rest.
    A blank, missing or looping `manager` ends the walk at the admin. */
 /* P, THE BUSINESS SHARE OF EACH EXTRA SEAT (owner, 5 Dec): one site-wide config row `P` (blank = 0.5); the tutor keeps 1 − P of it. */
-/* THE BUSINESS SHARE OF EACH EXTRA SEAT: config `business_seat_share` (once `P`, kept read until the Ledger's row is renamed: config-names-7dec). */
-const businessShare_ = () => { const V = (((typeof DATA !== 'undefined' && DATA && DATA.constants) || {}).vars || {}), raw = String(V.business_seat_share == null || String(V.business_seat_share).trim() === '' ? (V.P == null ? '' : V.P) : V.business_seat_share), v = Number(raw);
+/* THE BUSINESS SHARE OF EACH EXTRA SEAT: config `business_seat_share` (once `P`, read first while it is there, so a new-name row seeded before config-names-7dec renames it never wins). */
+const businessShare_ = () => { const V = (((typeof DATA !== 'undefined' && DATA && DATA.constants) || {}).vars || {}), raw = String(V.P != null && String(V.P).trim() !== '' ? V.P : (V.business_seat_share == null ? '' : V.business_seat_share)), v = Number(raw);
   return isFinite(v) && v >= 0 && v <= 1 && raw.trim() !== '' ? v : 0.5; };
 function chainShares_(tutorId, people) {
   const CHAIN_GIVE = businessShare_();
@@ -275,7 +275,7 @@ function priceRates_(spec, q, knobs) {
   // job nobody has claimed can't be priced on the rate of a tutor who hasn't taken it yet.
   const chargeRate = Math.max(0, tutorRate);
   const usingTutorRate = tutorRate > 0;
-  const M = tutorRate || cv('open_rate_per_hour', 'M');   // tutor's £/hr
+  const M = tutorRate || cv('M', 'open_rate_per_hour');   // tutor's £/hr
   const L = tutorRow ? levelMult(q.level, tutorRow) : sur('levels', q.level);   // level multiplier: 1.1 is "10% more", whoever teaches it
   /* With several days and times in one booking, the DEAREST applies. Averaging would let a cheap
      Monday offset a Sunday, so a booking that includes the expensive slot would cost less than one
@@ -295,7 +295,7 @@ function priceRates_(spec, q, knobs) {
   const avgSubject = subjAdds.length ? subjAdds.reduce((x, y) => x + y, 0) / k : 1;
 
 
-  const s = cv('extra_subject_share', 's');  // F = 1 + s(k−1): the share each extra subject adds (a site setting)
+  const s = cv('s', 'extra_subject_share');  // F = 1 + s(k−1): the share each extra subject adds (a site setting)
 
   /* No fallback. An unchosen length is 0, not the configured default — a default here put 'x 2 hrs' on the card beside a control still reading '———', which is the § */
   const h = num(spec.hours) > 0 ? num(spec.hours) : 0;
@@ -362,7 +362,7 @@ function priceWaitlist_(spec, knobs) {
   /* No teaching rate is an unpriced session, not a cheap one. */
   if (tutor <= 0) return null;
   const hourly = (num(spec.room) || 0) + tutor + knobs.cv('waitlist_extra_seat') * (seats - 1);
-  const hours = knobs.cv('hours_per_session', 'h') || 2;
+  const hours = knobs.cv('h', 'hours_per_session') || 2;
   /* Rounded to the penny at the seat, not at the total, so the seats add up to what each is charged. */
   const perSeatHour = money_(hourly / seats);
   return { seats, hours, hourlyWhole: money_(hourly), perSeatHour,

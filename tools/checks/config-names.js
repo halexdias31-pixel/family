@@ -27,8 +27,8 @@ function faults(plant) {
   ['M', 's', 'h', 'P'].forEach(k => { if (k in c) out.push('the old key ' + k + ' is still there'); });
   const share = $('globalThis.DATA = { constants: { vars: ' + JSON.stringify(c) + ' } }; return String(businessShare_());');
   if (share !== '0.4') out.push('the site reads the business share as ' + share);
-  const old = $('globalThis.DATA = { constants: { vars: { P: "0.3" } } }; return String(businessShare_());');
-  if (old !== '0.3') out.push('before the job the site reads P as ' + old);
+  const old = $('globalThis.DATA = { constants: { vars: { P: "0.3", business_seat_share: "0.5" } } }; return String(businessShare_());');
+  if (old !== '0.3') out.push('before the job, with the new name seeded at its default, the site reads the share as ' + old + ', not P');
   if (!bk.tabs.backup_config_names_7dec || bk.tabs.backup_config_names_7dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofConfigNames_();') !== '') out.push('the proof does not hold: ' + $('return proofConfigNames_();'));
