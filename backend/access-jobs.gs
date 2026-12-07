@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* `runs` NAMED `lasts` (refactor 3c, 7 Dec): minutes a thing keeps running by itself; only the owner's todo cell (backup first). */
+  { id: 'lasts-7dec', proof: () => proofLasts_(), backups: ['backup_lasts_7dec'], retry: true,
+    what: 'the owner\'s Docket items: `runs` (minutes a thing keeps running by itself) named `lasts`, the same number (backup first)',
+    change: () => lastsJob_() },
   /* THE OWNER'S PICKS AS CONSTRAINTS (owner, 7 Dec: one list each): his food and exercise rows given cycles, goes, buy, muscles from his `picks`; `picks` dropped (backup first). */
   { id: 'owner-picks-7dec', proof: () => proofOwnerPicks_(), backups: ['backup_owner_picks_7dec'], retry: true,
     what: 'the owner\'s food and exercise rows given their constraints (cycles, goes, buy, muscles) from his `picks`, a row made for a pick with none, and `picks` dropped from his Food and Exercise lines (backup first)',

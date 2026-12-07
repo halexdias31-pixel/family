@@ -889,11 +889,11 @@
       "say": "8h means each cycle (owner, 28 Nov): one cycle for every repeating item, starting 06:00, 12:00 and 18:00 London (js/map.js TICK_CYCLE)"
      },
      {
-      "f": "runs",
+      "f": "lasts",
       "type": "number",
       "min": 0,
       "max": 100000,
-      "say": "minutes it runs by itself once started (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/map.js tickSort_)"
+      "say": "LASTS (refactor 3c, 7 Dec; once `runs`, still read): minutes it keeps running by itself once started, never part of the repeat (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/shared-time.js lasts_, tickSort_)"
      },
      {
       "f": "minutes",
@@ -1224,6 +1224,7 @@
      "weight",
      "standing",
      "runs",
+     "lasts",
      "kind"
     ]
    },
