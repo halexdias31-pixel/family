@@ -130,8 +130,51 @@ const markNums_ = g => { const out = [], re = /-?\d+(?:\.\d+)?/g; let m;
   while ((m = re.exec(g))) { const b = g[m.index - 1] || '', a = g[re.lastIndex] || ''; if (!/[√^\/:\d.]/.test(b) && !/[\/:^√\d.a-z]/.test(a)) out.push(+m[0]); } return out; };
 const markHas_ = (g, f) => { let i = g.indexOf(f); while (i !== -1) { const b = g[i - 1] || '', a = g[i + f.length] || '';
     if (!/[\w.√^\/]/.test(b) && !/[\w.^\/]/.test(a)) return true; i = g.indexOf(f, i + 1); } return false; };
+/* ---------- AN EXPRESSION THE SCHEME ACCEPTS IN ANY EQUIVALENT FORM (`rule: expr E` or `rule: eqn E`, the scheme's "oe"; owner, 7 Dec: the
+   site's own keys must score themselves): the typed expression and E are read as algebra (implicit multiplication, × ÷ / ^ √ π, brackets)
+   and compared by value at several points, so 4x - 3, -3 + 4n and 4×n - 3 are all 4n - 3. A key with no left side takes any name written
+   before an = (uₙ = 4n - 3, T = 4n - 3); a key's own left side must be the same letter or left off. With one letter on each side the letter is
+   free (the scheme's "any letter counts"). `nobracket` (a scheme asking to expand) refuses a bracket. because: owner */
+function markExprRead_(s) {
+  const src = markNorm_(s).replace(/\s+/g, ' '), T = [], re = /\s*(\d+(?:\.\d+)?|\.\d+|[a-zπ]|[-+×÷/^()√])/gy; let m, at = 0;
+  while (at < src.length) { re.lastIndex = at; m = re.exec(src); if (!m) return null; T.push(m[1]); at = re.lastIndex; if (/^\s*$/.test(src.slice(at))) break; }
+  let i = 0;
+  const peek = () => T[i], atom0 = t => t != null && (/^[\d.a-zπ(√]/.test(t));
+  const expr = () => { let L = term(); if (!L) return null; while (peek() === '+' || peek() === '-') { const o = T[i++], R = term(); if (!R) return null; const A = L; L = o === '+' ? v => A(v) + R(v) : v => A(v) - R(v); } return L; };
+  const term = () => { let L = unary(); if (!L) return null;
+    while (peek() === '×' || peek() === '÷' || peek() === '/' || atom0(peek())) { const o = atom0(peek()) ? '×' : T[i++], R = unary(); if (!R) return null; const A = L; L = o === '×' ? v => A(v) * R(v) : v => A(v) / R(v); } return L; };
+  const unary = () => { if (peek() === '-') { i++; const R = unary(); return R && (v => -R(v)); } if (peek() === '+') { i++; return unary(); } return power(); };
+  const power = () => { const B = atom(); if (!B) return null; if (peek() !== '^') return B; i++; const E = unary(); return E && (v => Math.pow(B(v), E(v))); };
+  const atom = () => { const t = T[i++];
+    if (t == null) return null;
+    if (/^[\d.]/.test(t)) { const n = +t; return () => n; }
+    if (t === 'π') return () => Math.PI;
+    if (/^[a-z]$/.test(t)) return v => v[t];
+    if (t === '√') { const R = power(); return R && (v => Math.sqrt(R(v))); }
+    if (t === '(') { const E = expr(); if (T[i++] !== ')') return null; return E; }
+    return null; };
+  const f = expr();
+  return f && i === T.length ? { f, vars: [...new Set(T.filter(t => /^[a-z]$/.test(t)))] } : null;
+}
+function markExprSame_(given, rule) {
+  const m = /^\s*rule:\s*(?:expr|eqn)\s+(.*)$/i.exec(rule); if (!m) return false;
+  const flags = m[1].split(/\s*,\s*/), body = flags[0] /* the expression, then its words (nobracket, parallel, …): an expression has no comma */, nobr = flags.slice(1).some(f => /nobracket/i.test(f));
+  const side = s => { const p = String(s).split('='); return p.length === 2 ? { lhs: markNorm_(p[0]).replace(/[\s_]/g, ''), rhs: p[1] } : p.length === 1 ? { lhs: '', rhs: p[0] } : null; };
+  const K = side(body), G = side(String(given).split('\n')[0]); if (!K || !G || !String(G.rhs).trim()) return false;
+  if (nobr && /[()]/.test(G.rhs)) return false;
+  const k = markExprRead_(K.rhs), g = markExprRead_(G.rhs); if (!k || !g) return false;
+  if (K.lhs && G.lhs && G.lhs !== K.lhs) return false;
+  if (!K.lhs && G.lhs && g.vars.indexOf(G.lhs) !== -1) return false; /* n = 4n - 3 is the expression spoiled, not written (the scheme's B1) */
+  const ren = k.vars.length === 1 && g.vars.length === 1 ? { [g.vars[0]]: k.vars[0] } : {};
+  if (!g.vars.every(x => k.vars.indexOf(ren[x] || x) !== -1)) return false;
+  const pts = [[1.37, 0.71, 2.3], [2.19, 1.53, 0.41], [0.63, 3.07, 1.9], [3.41, 0.29, 2.77], [1.11, 2.47, 0.83]];
+  return pts.every(P => { const v = {}; k.vars.forEach((x, j) => { v[x] = P[j % 3] + j * 0.173; });
+    const w = {}; g.vars.forEach(x => { w[x] = v[ren[x] || x]; });
+    const a = k.f(v), b = g.f(w); return isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)); });
+}
 function markAccepts_(given, key, accept, or) {
   const g = markBare_(given); if (!g) return false;
+  if (String(accept == null ? '' : accept).split(or || '|').some(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) && markExprSame_(given, a))) return true;
   const alts = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => String(a == null ? '' : a)).filter(a => a.trim());
   return alts.some(a => { const r = /^\s*rule:/i.test(a) ? a.toLowerCase() : '';
     if (r) { const lo = /each over\s*(-?[\d.]+)/.exec(r), hi = /each under\s*(-?[\d.]+)/.exec(r); if (!lo && !hi) return false;
@@ -141,4 +184,4 @@ function markAccepts_(given, key, accept, or) {
     return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNums_(g).some(n => Math.abs(n - +p) < 1e-9)
       : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) : false); });
 }
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markNorm_, markAccepts_ });
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markNorm_, markAccepts_, markExprSame_ });

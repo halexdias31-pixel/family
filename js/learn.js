@@ -342,6 +342,9 @@ function learnCriteria_(x, given) {
   MARK_LEVEL.lastIndex = 0;
   if (!S) return MARK_LEVEL.test(markLines_(key)) ? null : undefined;
   const L = String(given || '').split('\n'), typed = /^\d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
+  /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
+     scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
+  if (typed.trim() && learnCheck_(x, typed.split('\n')[0])) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
   const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
   return markByScheme_(S, typed, src);
 }
