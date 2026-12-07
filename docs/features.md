@@ -21,6 +21,7 @@ To build after the refactor converges. One rule over all of them: **one way fits
 - **Gmail sync.** Useful emails become Docket items (e.g. a class link, a statement, homework submitted).
 - **Notifications.** The Home Screen app pings before timed Docket items (reminders, alarm-like pings); a full alarm stays with the phone's Clock app.
 - **E-ink screen.** Shows what its owner chooses (by default their top 5 Docket tasks; or a question to practise) and stays in sync.
+- **Run by voice, without AI (owner, 7 Dec).** Siri through Apple Shortcuts: "what's next", "add task ...", "mark ... done", "read me today's reading". Each Docket action (list what is due now or today, add, complete, read an item's body) is one simple, documented, authenticated backend call (HTTP and JSON), with a per-person token that works without an interactive PIN. Not built yet; nothing in the task model may block it.
 - Dropped: calendar view, Google Tasks, Google Keep.
 
 ## Media
