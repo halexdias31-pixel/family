@@ -14,7 +14,7 @@ const PLANTS = {
   'taking off a pill takes off another': t => t.replace('base.splice(i, n);', 'base.splice(Math.max(0, i - 1), n);'),
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
   'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-unme'"),
-  'a chosen paper\'s question row hidden': t => t.replace('const row = row0.filter(h => !PAPER_CARD_.test(h))', 'const row = row0.filter(h => !PAPER_CARD_.test(h) && !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h))'),
+  'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h));'),
   'slices only for rows in hand': t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?'),
 };
 PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace('return !vs.length || vs.some(', 'return vs.some(');
@@ -32,7 +32,7 @@ const NOW = Date.now();
 const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=__paper', 'back not read from the address': 'choose=Learn,choose=Maths,back',
   'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Edexcel,choose=A-Level,choose=2024',
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=predators and prey.,choose=7' };
+  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=__dotpaper,choose=7' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
@@ -65,7 +65,7 @@ if (process.argv[2] === '--breaks') {
       if (t) user = 'none'; else if (await pg.evaluate(() => !!USER && !SIGN.me)) bad.push('signed in, but the person\'s own pill is no pill to take off (do="sign-name") after: ' + did.join(' › '));
     } else if (n < 5) { /* a next choice: any filter pill in the rows under the path */
       const was = { screen: await screen(pg), len: await pathLen() };
-      const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"], #s-stuff article[data-do="filter"]')]; const c2 = want ? c.concat([...document.querySelectorAll('#s-stuff [data-do]')]) : c; const b = want ? c2.find(x => x.textContent.trim() === want || x.dataset.v === want || (want === '__paper' && x.tagName === 'ARTICLE' && x.dataset.f === 'paperId')) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
+      const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const c2 = want ? c.concat([...document.querySelectorAll('#s-stuff [data-do]')]) : c; const b = want ? c2.find(x => x.textContent.trim() === want || x.dataset.v === want || (want === '__paper' && x.dataset.f === 'paperId' && x.dataset.v !== ANY_) || (want === '__dotpaper' && x.dataset.f === 'paperId' && /\./.test(x.dataset.v || ''))) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
       if (/^f:/.test(t)) before.push(was); else before.length = 0;
       did.push('choose ' + JSON.stringify(t.replace(/^f:/, '')));
     } else if (n < 7) { /* a path pill taken off: the last one is held to the screen before it was chosen */

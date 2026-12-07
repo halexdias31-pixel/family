@@ -23,7 +23,7 @@ function load(read, plant) {
   const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', ROW_SKIP_: /^(id|.*Id|topic)$/, ROW_LAST_: /^(paperId|qNumber|marks)$/, ROW_NOT_: /^(true|false)$/,
     facetOrder_: () => FACETS, facetDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, facetOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
     spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffItemsBuild_: () => ROWS, esc: s => String(s),
-    sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), paperCard_: (a, f, v) => JSON.stringify({ do: 'filter', data: { f: f.field, v } }), doneUnder_: () => false,
+    sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), doneUnder_: () => false,
     cardNumber_: x => x.qNumber, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
   vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_;', ctx);
   return ctx;
