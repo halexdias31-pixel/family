@@ -19,7 +19,7 @@ async function scenes(plant) {
     if (plant && plant.race) t = t.replace(/const got = window\.BOOT_GET \? ([\s\S]*?\{ cache: 'no-store' \}\));/, (m, x) => 'const got = Promise.race([new Promise(r => setTimeout(() => r(null), LOAD_WAIT_MS)), window.BOOT_GET ? ' + x + ']);');
     if (plant && plant.who) t = t.replace("if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;", 'if (false) return;');
     return t; };
-  const state = pg => pg.evaluate(() => ({ limit: typeof LOAD_WAIT_MS === 'number' ? LOAD_WAIT_MS : 0, user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
+  const state = pg => pg.evaluate(() => ({ limit: typeof LOAD_WAIT_MS === 'number' ? LOAD_WAIT_MS : 0, user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', applied: typeof LOADS === 'object' ? LOADS.applied : 0, said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
     keys: document.querySelectorAll('#s-stuff [data-do="sign-digit"]').length, again: !!document.querySelector('[data-do="signout"]'), family: (DATA.familyFor || ''),
     text: ((document.getElementById('s-stuff') || {}).textContent || '').replace(/\s+/g, ' ').slice(0, 240) }));
   const signIn = async (pg, who, pin) => { await pg.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, who);
@@ -77,7 +77,8 @@ function faults(plant) {
   if (has('retried') && (g.retried.user !== 'P-E1' || g.retried.sent !== 1)) bad('retried', 'the retry did not sign in with one ask');
   if (has('error') && (!g.error.failed || !g.error.again)) bad('error', 'the backend\'s error was not drawn with Sign in again');
   if (has('coldEarly') && !g.coldEarly.failed) bad('coldEarly', 'the load limit passed and nothing was said');
-  if (has('cold') && (g.cold.failed || !/Docket/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
+  /* BY THE PAYLOAD APPLIED, NOT BY A WORD ON SCREEN (CI under load: 'Docket' was on the screen from the path or the home row while the late answer had been thrown away, so the plant passed) */
+  if (has('cold') && (g.cold.failed || !g.cold.applied || !/Docket/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
   if (has('race') && (g.raceFirst !== 0 || g.race.user !== 'P-E2' || g.race.family !== 'P-E2')) bad('race', 'the saved session\'s late payload landed on the new person');
   return out;
 }
