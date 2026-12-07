@@ -13,16 +13,16 @@ function venuesWanted_() {
 function proofVenuesPlaces_() {
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS), bad = [];
-  venuesWanted_().forEach(w => { const h = lessonsHeld_(img, w.c); if (!h || !sameDeepPure_(placeJoinPure_(h), w.was)) bad.push(w.c.id); });
+  venuesWanted_().forEach(w => { const h = thingHeld_(img, w.c); if (!h || !sameDeepPure_(placeJoinPure_(h), w.was)) bad.push(w.c.id); });
   return bad.length ? bad.length + ' venue(s) not the same in things: ' + bad.slice(0, 5).join(', ') : ''; // because: should.safe+persons (the owner reads a few at once)
 }
 const VENUES_BUF_ = [];
 const venuesPlacesJob_ = () => {
   const want = venuesWanted_();
   return { parts: [
-    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.filter(w => !lessonsHeld_(t, w.c)).map(w => Object.assign({}, w.c)),
+    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.filter(w => !thingHeld_(t, w.c)).map(w => Object.assign({}, w.c)),
       make: r => { VENUES_BUF_.push(r); return ''; } },
-    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && LESSONS_CELLS_().some(k => S(x.h[k]) !== S(x.w.c[k]))).map(x => x.h),
+    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: thingHeld_(t, w.c) })).filter(x => x.h && LESSONS_CELLS_().some(k => S(x.h[k]) !== S(x.w.c[k]))).map(x => x.h),
       to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } }],
     said: l => { const rows = VENUES_BUF_.splice(0);
       if (rows.length) { itemsAppend_(rows);

@@ -78,7 +78,7 @@ function wk4Docket_(got) {
 function proofWeekSchedule_() {
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS.concat(['person'])), bad = [];
-  wk4Wanted_().forEach(w => { const h = lessonsHeld_(img, w.c); if (!h || wk4Differs_(h, w.c)) bad.push(w.c.id); });
+  wk4Wanted_().forEach(w => { const h = thingHeld_(img, w.c); if (!h || wk4Differs_(h, w.c)) bad.push(w.c.id); });
   if (wk4NameRows_(img).length) bad.push('names');
   const g = ownerCell_();
   if (wk4Docket_(g)) bad.push(WK4_TASK_.id);
@@ -88,9 +88,9 @@ const WK4_BUF_ = [];
 const weekScheduleJob_ = () => {
   const want = wk4Wanted_();
   return { parts: [
-    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.filter(w => !lessonsHeld_(t, w.c)).map(w => Object.assign({}, w.c)),
+    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.filter(w => !thingHeld_(t, w.c)).map(w => Object.assign({}, w.c)),
       make: r => { WK4_BUF_.push(r); return ''; } },
-    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && wk4Differs_(x.h, x.w.c)).map(x => x.h),
+    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: thingHeld_(t, w.c) })).filter(x => x.h && wk4Differs_(x.h, x.w.c)).map(x => x.h),
       to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } },
     { tab: TAB.things, kinds: ['person'], from: t => wk4NameRows_(t),
       to: row => ({ words: JSON.stringify(WK4_NAMES_.find(n => n.toLowerCase() === itemJson_(row.words))) }) },

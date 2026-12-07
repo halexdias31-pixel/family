@@ -141,8 +141,10 @@ function inboxItems_(to) {
 }
 /* THE ONE MAKE-A-THING WRITE (owner, 4 Dec: a lesson is made as any task is, its set and agreement parts of it; no separate booking write):
    a things row by its cells { id, kind, words, goal, set, time, fields }, set in place when that id and kind is held, else added. because: site.holds */
+/* THE THINGS ROW OF ONE KIND AND ID in an image, or undefined (the one lookup: storeItemWrite_ and every job that asks what is held). */
+function thingHeld_(img, c) { return img.rows.find(r => S(r.kind) === S(c.kind) && S(r.id) === S(c.id)); }
 function storeItemWrite_(img, c) {
-  const have = img.rows.find(r => S(r.kind) === c.kind && S(r.id) === c.id);
+  const have = thingHeld_(img, c);
   const cells = { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields };
   if (have) { setCells(img, have, cells); return; }
   const H = img.headers;
