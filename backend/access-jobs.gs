@@ -4,6 +4,14 @@ const MIGRATIONS = [
   { id: 'docket-order-7dec', proof: () => proofDocketOrder_(), backups: ['backup_docket_order_7dec'], retry: true,
     what: 'every person\'s Docket rows written again in their order, with no `order`, `keys` or `~n` count, each Docket reading the same (each person\'s row backed up first)',
     change: () => docketOrderJob_() },
+  /* EVERY DOCKET ITEM ITS OWN ID (refactor 3g, 7 Dec): items with no id given one, their ticks moved to the new key (backup first). */
+  { id: 'docket-ids-7dec', proof: () => proofDocketIds_(), backups: ['backup_docket_ids_7dec'], retry: true,
+    what: 'every person\'s Docket item with no id given its own (the slug of its first line, unique in their Docket), each of its ticks moved to the new key so no place is lost (backup first)',
+    change: () => docketIdsJob_() },
+  /* OLD CLIENT ERRORS INTO THE EVENTS LOG (7 Dec): each client_errors row written to events_log at its last time, then cut (backup first). */
+  { id: 'client-errors-7dec', proof: () => proofClientErrors_(), backups: ['backup_client_errors_7dec'], retry: true,
+    what: 'each old client_errors row written to the events log (kind client_error, at its last time), then cut (each row backed up whole first)',
+    change: () => clientErrorsJob_() },
   /* THE SAVING FEATURE GONE (7 Dec): favourite, fav_link, spotlight, archive, work_file, media, film, song and reel rows cut from items and things (backup first). */
   { id: 'saving-gone-7dec', proof: () => proofSavingGone_(), backups: ['backup_saving_gone_7dec'], retry: true,
     what: 'every favourite, favourite link, spotlight, archive, work file, media, film, song and reel row cut from the items and things tabs, each kept whole in the backup first',
