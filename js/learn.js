@@ -346,10 +346,17 @@ function learnMarkOf_(x, given, verdict) {
 function learnCriteria_(x, given) {
   const A = learnAsk_(x), key = A && x[A.key];
   if (key == null || learnDrawKey_(x)) return undefined;
+  /* a last line of strokes is two or more pen points (x,y x,y …); a typed 60,000 is words. */
+  const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
+  /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
+     stands, and what the key or an accept names is full marks. because: owner */
+  const R = markRulesOf_(x, A).map(r => markRule_(r, typed, x, A.or)).filter(Boolean);
+  if (R.length) { const b = R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p);
+    const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
+    return typed.trim() && learnCheck_(plain, typed.split('\n')[0]) ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b); }
   const S = markScheme_(key, x.marks);
   MARK_LEVEL.lastIndex = 0;
   if (!S) return MARK_LEVEL.test(markLines_(key)) ? null : undefined;
-  const L = String(given || '').split('\n'), typed = /^\d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
   if (typed.trim() && learnCheck_(x, typed.split('\n')[0])) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
