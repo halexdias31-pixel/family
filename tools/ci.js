@@ -15,8 +15,15 @@ function one(f) {
   try {
     rule = require(path.join(DIR, f));
     if (typeof rule.run !== 'function') throw new Error('exports no run');
-    [].concat(rule.run(read, tracked, null) || []).forEach(x => bad.push(x));
-    (rule.breaks || []).forEach(b => { let got; try { got = rule.run(read, tracked, b); } catch (e) { got = [e.message]; } if (!got || !got.length) bad.push('a planted break was not caught: ' + b.what); });
+    /* A PLANTED BREAK MUST APPLY (tools/lib/plant-strict.js): a search text its plant never found (beside those the unplanted run also missed),
+       or a planted page that would not open for it, fails the rule; it is never counted as caught. */
+    const P = require('./lib/plant-strict.js'), base = P.track(() => [].concat(rule.run(read, tracked, null) || [])), baseMiss = new Set(base.missed);
+    base.out.forEach(x => bad.push(x));
+    (rule.breaks || []).forEach(b => { let r; try { r = P.track(() => rule.run(read, tracked, b)); } catch (e) { r = { out: [e.message], missed: [] }; }
+      const got = [].concat(r.out || []), miss = r.missed.filter(p => !baseMiss.has(p)), page = got.find(x => String(x).indexOf(P.MARK) !== -1);
+      if (miss.length) bad.push('a planted break did not apply: ' + b.what + ' (not found: ' + JSON.stringify(miss[0].slice(0, 100)) + ')');
+      else if (page) bad.push('a planted break did not apply in its page: ' + b.what + ' (' + String(page).slice(String(page).indexOf(P.MARK), String(page).indexOf(P.MARK) + 200) + ')');
+      else if (!got.length) bad.push('a planted break was not caught: ' + b.what); });
   } catch (e) { bad.push(e && e.message || String(e)); }
   return { name: f.slice(0, -3), s: ((Date.now() - t) / 1000).toFixed(1) + 's', bad, fail: rule && rule.fail, pass: rule && rule.pass };
 }

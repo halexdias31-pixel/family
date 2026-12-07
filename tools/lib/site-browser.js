@@ -123,7 +123,9 @@ async function open0(opts) {
   await serve();
   const body = o.payload || shaped(PAYLOAD(), o.as === 'none' ? null : (o.user || USERS[o.as || 'admin']));
   const net = { n: 0 };
-  const rewrite = t => { if (o.show) t = t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}'); return o.js ? o.js(t) : t; };
+  /* A PLANTED PAGE MUST BE PLANTED (tools/lib/plant-strict.js): every literal search text of `js` found in at least one script, or the page does not open. */
+  const PP = o.js ? require('./plant-strict.js').pagePlant(o.js) : null;
+  const rewrite = t => { if (o.show) t = t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}'); return PP ? PP.apply(t) : t; };
   class Loader extends ResourceLoader {
     fetch(url, op) { const p = super.fetch(url, op); if (!p || !/\.js(\?|$)/.test(url) || !(o.show || o.js)) return p;
       const q = p.then(b => Buffer.from(rewrite(b.toString()))); q.abort = () => p.abort && p.abort(); return q; }
@@ -171,6 +173,7 @@ async function open0(opts) {
     },
   });
   const pg = page(dom, net); pg.errors = errors;
+  const unplanted = () => { const m = PP ? PP.missed() : []; return m.length ? new Error(require('./plant-strict.js').MARK + ': ' + JSON.stringify(m[0].slice(0, 120)) + ' is in none of the site\'s scripts (the bundle drops comments and indents)') : null; };
   dom.window.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   try {
     if (o.ready !== false) await pg.waitForFunction(o.ready || (() => typeof DATA !== 'undefined' && DATA && (DATA.tutors || []).length), null, { timeout: o.timeout || 90000 });
@@ -181,6 +184,7 @@ async function open0(opts) {
     }
     /* ready, nothing in flight, no repaint due: a breath for a timer the paint set, not a second and a half (138 pages a run) */
     await pg.waitForTimeout(o.settle == null ? 250 : o.settle);
+    const no = unplanted(); if (no) throw no;
     return pg;
   } catch (e) { await pg.close(); throw e; }
 }
