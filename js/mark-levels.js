@@ -296,6 +296,11 @@ function markRule_(rule, given, x, or, D, source) {
   if (type === 'set' || type === 'ordered') { const r = markItems_(body, given, x, type, or); return r && Object.assign(r, { marks: r.ok ? of : 0, of }); }
   return null;
 }
+/* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in marking.json whose `row` pattern
+   matches the question's id (board, spec, series, paper, position) names the rule every question of that type is marked by, scheme or none.
+   A held scheme's own rule only refines it. because: owner */
+const markTypeRule_ = (x, D) => { const id = String(x && (x.row_id || x.id) || '').split('|')[0];
+  const r = id && (D && D.rows || []).find(r => r.kind === 'type' && new RegExp(r.row).test(id)); return r ? 'rule: ' + r.rule : null; };
 /* A RULE MARKS ONLY WHERE IT SCORES ITS OWN KEY (owner, 7 Dec: a scheme the engine can not yet read says "Can not be marked yet", never a
    wrong score): the key's words before its explanation, the key, or a plain accept must get full marks by the rule. An essay's rule (levels,
    PEEL) marks an essay, not a key, and stands when its type's rule set is held. because: owner */
@@ -307,4 +312,4 @@ function markRuleSelf_(rule, x, A, D) {
 }
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
-if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markLevels_ };

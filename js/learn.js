@@ -251,7 +251,7 @@ function learnMarkable_(x) {
   const A = learnAsk_(x), K = A && learnDrawKey_(x);
   if (!A) return false;
   if (K || x[learnForm_(x).drawn]) return !!K && (K.frame || {}).is === 'grid' && !!learnGrid_(x[learnForm_(x).figure]) && (K.pieces || []).length > 0 && K.pieces.every(learnPieceKnown_);
-  return x[A.key] != null;
+  return x[A.key] != null || !!markTypeRule_(x, learnMarkData_()); /* a paper with no scheme is markable by its question type */
 }
 function learnDrawOk_(x, ink) {
   const K = learnDrawKey_(x), G = learnGrid_(x[learnForm_(x).figure]);
@@ -354,18 +354,18 @@ function learnMarkData_() {
    that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: owner */
 function learnCriteria_(x, given) {
   const A = learnAsk_(x), key = A && x[A.key];
-  if (key == null || learnDrawKey_(x)) return undefined;
+  if (!A || learnDrawKey_(x) || (key == null && !markTypeRule_(x, learnMarkData_()))) return undefined; /* no scheme: its type may mark it */
   /* a last line of strokes is two or more pen points (x,y x,y …); a typed 60,000 is words. */
   const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
   /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
      stands, and what the key or an accept names is full marks. because: owner */
   const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
-  const D = learnMarkData_(), rules = markRulesOf_(x, A), sound = rules.filter(r => markRuleSelf_(r, x, A, D));
+  const D = learnMarkData_(), held = markRulesOf_(x, A), typed_ = !held.length && markTypeRule_(x, D), rules = typed_ ? [typed_] : held, /* a question with no scheme rule is marked by its type */ sound = rules.filter(r => markRuleSelf_(r, x, A, D));
   if (rules.length && !sound.length && D) return null; /* no rule scores its own key: can not be marked yet, never a wrong score */
   const R = sound.map(r => markRule_(r, typed, x, A.or, D, src)).filter(Boolean);
   if (R.length) { const b = R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p);
     const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
-    return typed.trim() && learnCheck_(plain, typed.split('\n')[0]) ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b); }
+    return typed.trim() && key != null && learnCheck_(plain, typed.split('\n')[0]) ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b); }
   const S = markScheme_(key, x.marks);
   MARK_LEVEL.lastIndex = 0;
   if (!S) return MARK_LEVEL.test(markLines_(key)) ? null : undefined;
