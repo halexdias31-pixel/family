@@ -416,8 +416,12 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now.repla
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
   const read = tickReadBlocks_(x).length, title = read || !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
   return { title: x.rotate ? tickTitle_(x, now, [x]) : title, when: [day, at ? at + (end ? '\u2013' + end : '') : ''].filter(Boolean).join(' \u00b7 '), length: tickDur_(len),
-    in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : String(x.venue || x.place || ''),
+    in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
+/* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json docket place `options`: home, out…)
+   is a word only in the place's sense, so it is said with what it is, "Place: out", as a rotation's pick says what it shares; a named place is its own name. because: word:word */
+const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().docket || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
+  return s && (F.options || []).indexOf(s.toLowerCase()) !== -1 ? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s; };
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 const tickPills_ = (x, t, items, now, tag, on) => {
   /* THE ONE CARD, PILLS ONLY (owner, 6 Dec): every detail of the item a pill in its one row (shell.js cardTags_ over kinds.json's Docket facets:
