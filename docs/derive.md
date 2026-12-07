@@ -32,6 +32,16 @@ Refactoring first is fine where it is the better order, as long as each step mov
 - **Sizes and colours**: from the style roots by rule (`tools/checks/derived.js`).
 - **Card pills**: the facets the path did not fix, each once (the one card rule).
 
+## One repeat format (refactor 3c, 7 Dec)
+A task repeats by three fields on the item: `every` (N), `unit` and `on`.
+- `unit: "cycle"`: every N parts of the person's day (the owner's day is three 8-hour cycles). This is what `every: N` alone and `FREQ=HOURLY` meant.
+- `unit: "day"` / `"week"`: every N whole days or weeks, counted in parts (`every_`: N × parts a day; 7N × parts a day).
+- `unit: "week"` with `on` (MO..SU) and `unit: "month"` with `on` (1..31): calendar rules with real dates (rent, bills). They are read as the RRULE they are (`rruleOf_`: `FREQ=WEEKLY;BYDAY=…`, `FREQ=MONTHLY;BYMONTHDAY=…`, `INTERVAL=N` when N > 1), so their occurrences fall on real dates.
+- `start` stays the anchor and gives the time of day. `again` (no end) stays its own flag. How long a thing keeps running by itself is `runs` (to be named `lasts`), never part of the repeat.
+- An item without `unit` reads exactly as before. An RRULE with UNTIL, COUNT, BYMONTH, rdate, exdate or moved stays an RRULE and is flagged, not converted.
+- Code: js/shared-time.js `every_`, `rruleOf_`, `repeatCal_`. Kinds: kinds.json docket.list fields `unit`, `on`.
+- The owner's items move by one backed-up job (backend/access-job-repeatOne7Dec.gs). An item is converted only when its next occurrences, its count at sample times and its repeat in parts are identical before and after; anything else is left as it is and named in the job's result. The proof is tools/checks/repeat-one.js (the anonymised fixture and a book()).
+
 ## How work proceeds
 - Inventory: list every hand-picked value, say which root it should derive from, or mark it a root (in `docs/ssot.md`).
 - One PR per item: replace the choice with its derivation, prove behaviour unchanged where money, dates or what children see are involved, and add a check that fails if the choice comes back.

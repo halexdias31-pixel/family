@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE REPEAT FORMAT (refactor 3c, 7 Dec): the owner's repeats written as { every, unit, on }, each item only when identical before and after; only his todo cell (backup first). */
+  { id: 'repeat-one-7dec', proof: () => proofRepeatOne_(), backups: ['backup_repeat_one_7dec'], retry: true,
+    what: 'the owner\'s Docket repeats written in the one format (every, unit, on): every N alone as unit cycle, simple monthly and weekly rules (rent, bills) as unit month or week with their days; each item only when its occurrences are identical before and after (backup first)',
+    change: () => repeatOneJob_() },
   /* THE OWNER'S PICKS AS CONSTRAINTS (owner, 7 Dec: one list each): his food and exercise rows given cycles, goes, buy, muscles from his `picks`; `picks` dropped (backup first). */
   { id: 'owner-picks-7dec', proof: () => proofOwnerPicks_(), backups: ['backup_owner_picks_7dec'], retry: true,
     what: 'the owner\'s food and exercise rows given their constraints (cycles, goes, buy, muscles) from his `picks`, a row made for a pick with none, and `picks` dropped from his Food and Exercise lines (backup first)',

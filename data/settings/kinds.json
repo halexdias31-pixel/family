@@ -994,6 +994,19 @@
       "say": "how it repeats, as .ics RRULE: FREQ=HOURLY|DAILY|WEEKLY, INTERVAL, BYDAY (MO,WE), UNTIL (YYYYMMDD[THHMM]) or COUNT; none is once"
      },
      {
+      "f": "unit",
+      "type": "choice",
+      "options": ["cycle", "day", "week", "month"],
+      "def": "",
+      "say": "ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md): with `every` N, it comes back every N of these: cycle (one part of the person's day), day, week, month; with `on` a week or month is a calendar rule with real dates (js/shared-time.js every_, rruleOf_)"
+     },
+     {
+      "f": "on",
+      "type": "titles",
+      "max": 4,
+      "say": "the days a calendar repeat falls on: weekdays MO..SU for unit week, days of the month 1..31 for unit month (rent, bills)"
+     },
+     {
       "f": "rdate",
       "rule": true,
       "type": "titles",

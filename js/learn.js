@@ -280,7 +280,7 @@ function learnHabit_(x) {
   if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
   /* A REPEAT NOT YET BEGUN (owner, 6 Dec: Monday's new lessons were missing from the Docket) is keyed by its first occurrence, the one its
      tick will be for; once begun, by its last. because: word:time */
-  else if (s != null && x.rrule) { const o = tickOccur_(x, s, m), f = o.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; occ = o.length ? tickIso_(o[o.length - 1]) : f != null ? tickIso_(f) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
+  else if (s != null && rruleOf_(x)) { const o = tickOccur_(x, s, m), f = o.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; occ = o.length ? tickIso_(o[o.length - 1]) : f != null ? tickIso_(f) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
   else if (tickRep_(x)) { const N = every_(x); occ = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); } /* ONE REPEAT RULE, every N parts (every_), for tasks, lessons and reading plans alike (owner, Mark 1). because: should.once+persons */
   else if (tickListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
@@ -421,7 +421,7 @@ const tickReadText_ = x => tickReadBlocks_(x).map(b => b.h || b.p).join('\n');
 const tickTimeOf_ = x => { const v = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return /^\d\d:\d\d$/.test(v) ? v : ''; };
 function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(x), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
-    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
+    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || rruleOf_(x) ? 'event' : 'dk-task' }),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
     share: tickShare_(x, localMinIso_()),
