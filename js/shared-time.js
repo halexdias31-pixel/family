@@ -77,6 +77,32 @@ function tickShare_(x, now) {
   const v = S.share ? ((tickRot_(sib, sib.indexOf(x), now) || {}).style || '') : text_('dk-part-n', { n: String(tickOn_(now)).split('/').pop() });
   return name && v ? name + ': ' + v : '';
 }
+/* ONE TASK SCHEMA, ONE VALIDATOR (refactor 3a, 7 Dec): the schema is kinds.json docket.list `fields` (each `f` and `type`); taskFaults_ is
+   the one check on write (backend items.gs ITEM_HOOKS_.todo refuses a cell with any): an item that is not an object, or has no title.
+   The rest is flagged, never refused, so nothing of the owner's is lost (taskFlags_): a date, time or moment not in its form, a number
+   that is not one, a list that is not a list, a key the schema does not name.
+   taskRead_ is the one place old forms become the current one on read: nested steps flat (tickFlat_), each pick its own (tickEachAll_),
+   `options` read as `list` (TASK_OLD_). Pure, shared by the site and the backend. because: should.once */
+const TASK_OLD_ = { options: 'list' };
+const TASK_FORM_ = { date: /^\d{4}-\d{2}-\d{2}$/, time: /^\d{2}:\d{2}$/, moment: /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/ };
+function taskFaults_(it) {
+  if (!it || typeof it !== 'object' || Array.isArray(it)) return ['not an item'];
+  return typeof it.title !== 'string' || !it.title.trim() ? ['no title'] : [];
+}
+function taskFlags_(it, fields, kept) {
+  if (!it || typeof it !== 'object') return [];
+  const known = {}, out = []; (kept || []).forEach(k => { known[k] = 1; });
+  (Array.isArray(fields) ? fields : []).forEach(F => { known[F.f] = 1; const v = it[F.f];
+    if (v == null || v === '' || F.f === 'title') return;
+    if (TASK_FORM_[F.type] && !TASK_FORM_[F.type].test(String(v))) out.push(F.f + ' is not a ' + F.type);
+    else if (F.type === 'number' && !isFinite(+v)) out.push(F.f + ' is not a number');
+    else if (F.type === 'titles' && !Array.isArray(v) && typeof v !== 'string') out.push(F.f + ' is not a list'); });
+  return out.concat(Object.keys(it).filter(k => !known[k] && k.charAt(0) !== '_' && k !== 'line').map(k => k + ' is not in the schema'));
+}
+function taskRead_(items) {
+  return tickEachAll_(tickFlat_((Array.isArray(items) ? items : []).map(it => { if (!it || typeof it !== 'object') return it;
+    const o = Object.assign({}, it); Object.keys(TASK_OLD_).forEach(k => { if (k in o) { if (o[TASK_OLD_[k]] == null) o[TASK_OLD_[k]] = o[k]; delete o[k]; } }); return o; })));
+}
 function tickFlat_(items) {
   return [].concat(...(Array.isArray(items) ? items : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
@@ -342,13 +368,13 @@ function tickRot_(items, i, now, ctx) {
   const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
-  /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id), else by time; bought or ticked lately first;
+  /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id; else the page's own, tickTicksN_ in js/learn.js), else by time; bought or ticked lately first;
      with `balance`, a row working only muscles this line's earlier picks work goes last. */
   const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null, part = String(cyc).split('/').pop();
   const recent = bought.concat(pickList_(ctx && ctx.recent));
   const lineOf = x => String((x && (x.line || x.id)) || ''), worked = !S.balance ? [] : [].concat(...items.slice(0, i).map((x, j) => (x && x.rotate === it.rotate && lineOf(x) === lineOf(it) && lineOf(it) && String(x.of).trim() !== '*'
     ? pickList_(((tickRot_(items, j, now, ctx) || {}).row || {}).muscles) : [])));
-  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : tickCount_(x, now), cycle: part, recent, muscles: worked });
+  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), cycle: part, recent, muscles: worked });
   const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';

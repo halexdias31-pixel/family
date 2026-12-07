@@ -16,8 +16,9 @@ async function page(plant) {
       const offered = [...document.querySelectorAll('#s-stuff [data-f="paperId"]')].filter(b => b.dataset.v !== ANY_);
       const cards = [...document.querySelectorAll('#s-stuff .card')].map(c => ({ f: c.dataset.f || '', v: c.dataset.v || '', t: c.textContent.trim().slice(0, 60) }));
       return { offered: offered.length, cards, parents: cards.filter(c => c.f === 'paperId' || parents.has(c.v)).length }; });
+    out.trail = (out.trail || []).concat(await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][aria-pressed="true"], #s-stuff [data-do="unfilter"]')].map(b => b.textContent.trim()).join('/') + ' (' + document.querySelectorAll('#s-stuff [data-f]').length + ' pills)'));
     if (r.offered) { out.seen = true; out.cards = r.cards; out.bad = r.parents; break; }
-    await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]')].filter(b => !b.dataset.any); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b[0]; if (b2) b2.click(); });
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]')].filter(b => !b.dataset.any); const b2 = ['Answer', 'Maths', 'Question'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b[0]; if (b2) b2.click(); });
     await pg.waitForTimeout(800);
   }
   await pg.close(); SB.closeAll && SB.closeAll(); return out;
@@ -25,7 +26,7 @@ async function page(plant) {
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: !!(plant && plant.p) }), encoding: 'utf8', timeout: 170000 });
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!g.seen) return ['no path offered papers to choose'];
+  if (!g.seen) return ['no path offered papers to choose; the walk: ' + JSON.stringify(g.trail || []).slice(0, 600)];
   return g.bad ? [g.bad + ' collection(s) drawn as a card: ' + JSON.stringify(g.cards.slice(0, 3))] : [];
 }
 module.exports = {

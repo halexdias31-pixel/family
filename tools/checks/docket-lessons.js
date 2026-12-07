@@ -37,9 +37,32 @@ async function page(plant, at) {
   await pg.close(); SB.closeAll && SB.closeAll(); return { rows, perDate, cards };
 }
 function faults(plant) { return one(plant, null, WANT, 'Sunday').concat(one(plant, MON, WANT_MON, 'Monday')); }
+/* EVERY PAGE AT ONCE (CI's six minutes: 14 pages one after another were 225 s, the whole run's longest): on the first ask, one driver opens
+   every page this check reads (the run and each break, on Sunday and on Monday), four child processes at a time, and keeps what each saw. */
+const KEY = (plant, at) => JSON.stringify({ plant: plant || null, at: at || null });
+let SEEN = null;
+function pagesSeen() {
+  if (SEEN) return SEEN;
+  const asks = [].concat(...[null].concat(module.exports.breaks).map(p => [null, MON].map(at => ({ plant: p, at }))));
+  const r = spawnSync(process.execPath, [__filename, '--all'], { input: JSON.stringify(asks), encoding: 'utf8', timeout: 400000, maxBuffer: 1 << 26 });
+  try { SEEN = JSON.parse(r.stdout); } catch (e) { SEEN = { error: 'the pages did not open: ' + String(r.stderr || r.stdout).slice(0, 300) }; }
+  return SEEN;
+}
+function allPages(asks) {
+  const { spawn } = require('child_process'), out = {}; let next = 0;
+  const one = () => { if (next >= asks.length) return Promise.resolve(); const a = asks[next++];
+    return new Promise(res => { const c = spawn(process.execPath, [__filename, '--page']); let s = '', e = '';
+      c.stdout.on('data', d => { s += d; }); c.stderr.on('data', d => { e += d; });
+      const kill = setTimeout(() => c.kill(), 170000);
+      c.on('close', () => { clearTimeout(kill); try { out[KEY(a.plant, a.at)] = JSON.parse(s); } catch (x) { out[KEY(a.plant, a.at)] = { error: String(e || s).slice(0, 300) }; } res(); });
+      c.stdin.end(JSON.stringify(a)); }).then(one); };
+  return Promise.all([one(), one(), one(), one()]).then(() => out);
+}
 function one(plant, at, WANT, day) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant, at }), encoding: 'utf8', timeout: 170000 });
-  let rows, perDate, cards; try { ({ rows, perDate, cards } = JSON.parse(r.stdout)); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  const S = pagesSeen(); if (S.error) return [S.error];
+  const g = S[KEY(plant, at)] || { error: 'not opened' };
+  if (g.error) return ['the page did not open: ' + g.error];
+  const { rows, perDate, cards } = g;
   const out = perDate > PER_DATE_MAX ? ['per-date work on ' + perDate + ' lesson dates (at most ' + PER_DATE_MAX + '): expansion is not bounded to today and the next before per-date work'] : [], seen = {}, want = [].concat(...Object.keys(WANT).map(id => WANT[id].map(at => id + '@' + at)));
   (cards || []).forEach(c => { const txt = c[c.length - 1], n = txt.split(PILLS.at).length - 1, any = require('../../data/settings/words.json').words['dk-any-time'];
     if (txt.indexOf(any) !== -1) out.push('a timed lesson says "' + any + '": ' + txt.slice(0, 160));
@@ -56,6 +79,8 @@ function one(plant, at, WANT, day) {
 }
 module.exports = { fail: 'a lesson\'s occurrence today or its next is missing from the Docket', pass: 'each lesson\'s occurrences today and its next after today, each its own row, the cancelled one not, none twice',
   run: (t, tr, p) => faults(p), breaks: [{ what: 'a lesson\'s rule drawn beside its booked dates', both: true }, { what: 'a lesson past its end still drawn', end: true }, { what: 'lesson dates not bounded to the week before per-date work', unbounded: true }, { what: 'only the first of several lessons today drawn', first: true }, { what: 'a timed lesson said Any time', anytime: true }, { what: 'a timed lesson shown as a range', range: true }] };
-if (require.main === module && process.argv[2] === '--page') {
+if (require.main === module && process.argv[2] === '--all') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => allPages(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (o => page(o.plant, o.at))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('docket-lessons: ' + x)); console.log('docket-lessons: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
