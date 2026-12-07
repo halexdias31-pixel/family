@@ -13,7 +13,10 @@
      said(list)     the job's own words for what it did */
 function migrateKey_(row) {
   const k = Object.keys(row || {}).find(f => /_id$/.test(f) && S(row[f]));
-  return S(row && (row.id || (k && row[k]))) || S(row && row._row);
+  /* A MOVED ROW WITH NO ID OF ITS OWN (a config row is a things `setting` row) is known by its things row's id, never its number, which a drop
+     in the same job moves (7 Dec: price-formula-5dec and config-names-7dec read back the wrong row). */
+  const it = row && row._item, own = it && S(it.id) ? S(it.kind) + ':' + S(it.id) : '';
+  return S(row && (row.id || (k && row[k]))) || own || S(row && row._row);
 }
 function migrateCells_(t, row) { return JSON.stringify((t.headers || Object.keys(row).filter(h => h[0] !== '_')).map(h => (row[h] instanceof Date ? row[h].getTime() : S(row[h])))); }
 /* EACH CELL'S SIZE CAP, said once (the docket cell and the lessons cell). */
