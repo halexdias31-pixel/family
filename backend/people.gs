@@ -35,6 +35,8 @@ function rolesOf(row) {
 }
 /* A ROLE CELL AS WRITTEN: each role id as its fact word; any other word (a title) as it is. */
 const roleCell_ = list => list.map(x => (ROLES_.ids[x] ? ROLES_.ids[x].fact : x)).join(', ');
+/* WHO TEACHES (one rule, 7 Dec: four copies of it): a tutor, or an admin (the owner teaches too). because: should.once */
+const teaches_ = r => !!r && (hasRole(r, 'tutor') || whoMay_(r, 'admin'));
 function hasRole(row, want) { return rolesOf(row).indexOf(norm(want)) !== -1; }
 /* WHO ARE YOU (who-1): one row, ONE QUESTION, as the site's `may_` (data-who.js). No row = a guest. */
 /* The fixed words are settings.json `roles.may` by the shared `mayWord_`; else PERMISSIONS (permissions.json). */
@@ -471,7 +473,7 @@ function managerRefusal_(me, asked) {
   if (!want || want === S(me[MANAGER_FIELD])) return '';
   if (key(want) === key(me.person_id)) return 'You cannot be your own manager.';
   const row = read(TAB.people).rows.find(r => key(r.person_id) === key(want));
-  if (!row || !(hasRole(row, 'tutor') || whoMay_(row, 'admin'))) return 'Your manager has to be one of the tutors.';
+  if (!teaches_(row)) return 'Your manager has to be one of the tutors.';
   return '';
 }
 
