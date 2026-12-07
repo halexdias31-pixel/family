@@ -109,7 +109,12 @@ function cmapFix(text, glyphs) {
     changed = true; return '<' + cid + '>' + sp + '<' + hex4(String.fromCodePoint(want)) + '>'; });
   return changed ? fixed : null;
 }
-const actualFix = text => text.replace(/\/Span\s*<<\s*\/ActualText\s*<FEFF(D835[0-9A-Fa-f]{4})\1>\s*>>\s*BDC/gi, '/Span <<>> BDC');
+/* (one math letter written twice, or a run of them: <𝐴𝐴𝐴𝐴> over the glyphs of e and a) */
+const doubledLetters = hex => /^(?:(D835[0-9A-F]{4})\1)+$/.test(hex.toUpperCase());
+/* (written as hex <FEFF...> or as a literal string (\376\377...)) */
+const actualFix = text => text.replace(/\/Span\s*<<\s*\/ActualText\s*<FEFF([0-9A-Fa-f]+)>\s*>>\s*BDC/g, (m, h) => (doubledLetters(h) ? '/Span <<>> BDC' : m))
+  .replace(/\/Span\s*<<\s*\/ActualText\s*(\((?:\\[\s\S]|[^\\)])*\))\s*>>\s*BDC/g, (m, lit) => { const b = literal(lit, 0);
+    return b.length > 2 && b[0] === 0xfe && b[1] === 0xff && doubledLetters(b.slice(2).toString('hex')) ? '/Span <<>> BDC' : m; });
 function repairToUnicode(buf) {
   const s = buf.toString('latin1'), obj = objects(buf), dec = decrypter(s), fixes = [];
   for (const [, body] of obj) {
