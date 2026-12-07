@@ -446,11 +446,12 @@ function tickListPart_(items) {
       if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); return; }
       if (endM != null && endM < lo) return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
-  const part = o => (o.m == null ? 2 : o.m <= t0 || Math.floor(o.m / TICK_DAY_MIN) < d0 ? 0 : Math.floor(o.m / TICK_DAY_MIN) === d0 ? 1 : 2);
-  const heads = [{ w: 'dk-now' }, { w: 'today' }, { w: 'dk-later' }].map(w => ({ w, rows: [] }));
+  /* ONE BOUNDARY, THE CALENDAR DAY (owner, 7 Dec): what falls today (or is overdue) first, then one line, then everything after. */
+  const part = o => (o.m != null && Math.floor(o.m / TICK_DAY_MIN) <= d0 ? 0 : 1);
+  const heads = [{ w: 'today' }, { w: 'dk-later' }].map(w => ({ w, rows: [] }));
   got.map((o, n) => [o, n]).sort((a, b) => part(a[0]) - part(b[0]) || (a[0].m == null ? 1e12 : a[0].m) - (b[0].m == null ? 1e12 : b[0].m) || a[1] - b[1]).forEach(([o]) => {
     heads[part(o)].rows.push(...tickPills_(o.x, o.t, items, now, null, { data: { at: o.m == null ? '' : o.m, k: o.t } })); });
-  return heads.filter(h => h.rows.length).map(h => pill_('day', { html: [pill_('day-name', { text: h.w })] }) + h.rows.join('')).join('');
+  return heads[0].rows.join('') + (heads[1].rows.length ? pill_('day', { html: [pill_('day-name', { text: heads[1].w })] }) + heads[1].rows.join('') : ''); /* today's items, unlabelled; the one boundary before the rest */
 }
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
 const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d\d)$/.exec(String(x.time || '')); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };

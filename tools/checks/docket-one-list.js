@@ -1,6 +1,6 @@
 /* @family. — tools/checks/docket-one-list.js THE DOCKET IS ONE LIST (owner, 6 Dec): on a made-up owner's Docket (tools/lib/site-browser.js,
    jsdom; every item below made up), every item is drawn exactly once by the one card (the next lesson too: no Next box beside it), under the
-   three labels Now, Today, Later only, in time order within each; a task ticked done stays drawn in its place, done, and a second tap takes it
+   one boundary only (owner, 7 Dec: today's items, then 'Later', by the calendar day), in time order on each side; a task ticked done stays drawn in its place, done, and a second tap takes it
    back; no To do / Done / All chips; every detail a pill, each once, no left slot. Planted: a done item hidden, and the next lesson drawn twice. because: should.once+word:time+persons */
 'use strict';
 const { spawnSync } = require('child_process');
@@ -15,8 +15,9 @@ const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
   { id: 'a7', title: 'Opening prayer\nThe Trisagion Hymn\nHoly God, Holy Mighty, have mercy on us.\nThe Lord\'s Prayer\nOur Father, Who art in heaven, hallowed be Thy', every: 1, start: day(-3) + 'T00:00' }] }] });
 const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths'];
 const PLANTS = {
+  now: t => t.replace("return heads[0].rows.join('') + ", "return pill_('day', { html: [pill_('day-name', { text: 'Now' })] }) + heads[0].rows.join('') + "),
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
-  twice: t => t.replace("return heads.filter(h => h.rows.length)", "if (nx) heads[0].rows.unshift(...tickPills_(nx.x, nx.t, items, now, null, { data: { k: nx.t } })); return heads.filter(h => h.rows.length)"),
+  twice: t => t.replace("return heads[0].rows.join('') + ", "return heads[0].rows.concat(heads[0].rows.slice(0, 1)).join('') + "),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -41,11 +42,11 @@ async function page(plant) {
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.js }), encoding: 'utf8', timeout: 170000 });
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  const out = [], LAB = ['Now', 'Today', 'Later'];
+  const out = [], LAB = ['', 'Later'], DAY_END = (() => { const d = new Date(); d.setHours(24, 0, 0, 0); return d; })();
   [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].forEach(([when, v]) => {
     TITLES.forEach(t => { const n = v.rows.filter(x => x.text.indexOf(t) !== -1).length; if (n !== 1) out.push(when + ': "' + t + '" is drawn ' + n + ' times'); });
     const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');
-    v.labels.forEach(l => { if (LAB.indexOf(l) === -1) out.push(when + ': a heading that is not Now, Today or Later: ' + l); });
+    if (v.labels.length > 1 || v.labels.some(l => l !== 'Later')) out.push(when + ': not one boundary (Later): ' + JSON.stringify(v.labels));
     if (v.chips.some(c => /^(To do|Done|All)$/.test(c))) out.push(when + ': To do / Done / All chips are drawn');
     v.rows.forEach(x => { if (new Set(x.pills).size !== x.pills.length) out.push(when + ': a card says a fact twice: ' + JSON.stringify(x.pills)); if (x.slot) out.push(when + ': a card has a left slot'); });
     LAB.forEach(l => { const at = v.rows.filter(x => x.lab === l).map(x => (x.at === '' ? Infinity : +x.at)); if (at.some((a, i) => i && a < at[i - 1])) out.push(when + ': ' + l + ' is not in time order: ' + at.join(',')); }); });
@@ -62,9 +63,9 @@ function faults(plant) {
   return out;
 }
 module.exports = {
-  fail: 'the Docket is not one list of every item once', pass: 'the Docket is one time-ordered list (Now, Today, Later): every item once, a done one in its place, no chips',
+  fail: 'the Docket is not one list of every item once', pass: 'the Docket is one time-ordered list, one boundary (today, then Later): every item once, a done one in its place, no chips',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice' }],
+  breaks: [{ what: 'a second boundary (Now)', js: 'now' }, { what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
