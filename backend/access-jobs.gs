@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* OLD CLIENT ERRORS INTO THE EVENTS LOG (7 Dec): each client_errors row written to events_log at its last time, then cut (backup first). */
+  { id: 'client-errors-7dec', proof: () => proofClientErrors_(), backups: ['backup_client_errors_7dec'], retry: true,
+    what: 'each old client_errors row written to the events log (kind client_error, at its last time), then cut (each row backed up whole first)',
+    change: () => clientErrorsJob_() },
   /* THE SAVING FEATURE GONE (7 Dec): favourite, fav_link, spotlight, archive, work_file, media, film, song and reel rows cut from items and things (backup first). */
   { id: 'saving-gone-7dec', proof: () => proofSavingGone_(), backups: ['backup_saving_gone_7dec'], retry: true,
     what: 'every favourite, favourite link, spotlight, archive, work file, media, film, song and reel row cut from the items and things tabs, each kept whole in the backup first',
