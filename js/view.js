@@ -316,9 +316,20 @@ const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS
    Read aloud, Share, Draw, Ruler; nothing else on a card is a button. A tap opens its tool under the card, again closes it (Ruler: a ruler,
    then a protractor). tools/checks/card-row.js. because: should.once+site.form */
 const CARD_TOOL_ = {};
+/* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
+   (permissions `todo:save`, self). because: should.private+persons */
+const ownItem_ = x => !!(USER && x && x.kind === 'docket' && !x.learners && !x.agreement && typeof can_ === 'function' && can_(roleFor_(), 'item', 'todo:save'));
+/* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
+   the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
+const itemDelete_ = x => { const key = String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]), same = it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
+  const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = (l.items || []).filter(it => !same(it)); }); return c; };
+  const D = KIND_ANSWER_.docketImport = KIND_ANSWER_.docketImport || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
+  const rows = DATA[x.kind + 's'], gone = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
+  D.todo = JSON.stringify(cut(was)); if (Array.isArray(rows)) keep_(x.kind + 's', rows.filter(r => !gone(r))); paint();
+  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(rows)) keep_(x.kind + 's', rows); paint(); }, again: () => itemDelete_(x) }); };
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => t.tap !== 'submit' || itemAct_(x) !== 'read' /* Submit only where an answer is asked */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor'), text: { w: t.word } })) });
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor'), text: { w: t.word } })) });
   return row + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'calc' ? pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] })
@@ -339,6 +350,7 @@ document.addEventListener('input', e => { const b = e.target; if (!b || !b.class
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   /* SUBMIT (owner, 7 Dec): the one thing that sends what was typed or drawn in the card's answer pill and marks it; a task's key is 1. */
+  if (t === 'delete') { const x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k); if (x) itemDelete_(x); return; }
   if (t === 'submit') { const b = el.closest('.card') && el.closest('.card').querySelector('.ans-box[data-k], .ans-pad[data-k]'); if (b) learnSubmit_(b); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }

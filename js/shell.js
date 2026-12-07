@@ -249,7 +249,7 @@ const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? car
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!/^score/.test(f.field) && view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     pills.push({ f: f.field, v, say: String(say) }); });
-  return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })) /* as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
+  return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) })) /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say, the Finder alone narrows; as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
 /* A THING'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no facet says it. */
 const CARD_NAME_FIELD_ = x => (x && (x.kind === 'docket' || tickListed_(x)) ? 'dkTitle' : '');

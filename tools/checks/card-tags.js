@@ -21,7 +21,7 @@ function load(read, plant) {
   if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
   if (plant === 'combined') code = code.replace("qNumber: v => 'Q' + v", "qNumber: v => 'Paper 1H \\u00b7 Q' + v");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
-  if (plant === 'away') code = code.replace("data: { f: a.f, v: a.v }, html: esc(a.say)", "data: { f: a.f, v: a.v + '-x' }, html: esc(a.say)");
+  if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
   const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', ROW_SKIP_: /^(id|.*Id|topic)$/, ROW_LAST_: /^(paperId|qNumber|marks)$/, ROW_NOT_: /^(true|false)$/,
     facetOrder_: () => FACETS, facetDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, facetOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
     spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffItemsBuild_: () => ROWS, esc: s => String(s),
@@ -49,8 +49,8 @@ function faults(read, plant) {
       const want = FACETS.filter(f => !fixed.some(c => c.field === f.field) && !/^kind|Kind$|^topic$/.test(f.field) && !(sib.length > 1 && sib.every(y => y[f.field] === x[f.field]))).map(f => f.field);
       if (JSON.stringify(fs) !== JSON.stringify(want)) out.push('path ' + JSON.stringify(filters.map(f => f.field + '=' + f.value)) + ': pills ' + JSON.stringify(fs) + ', not the open facets ' + JSON.stringify(want));
       if (new Set(pills.map(p => p.text)).size !== pills.length) out.push('a fact said twice: ' + JSON.stringify(pills.map(p => p.text)));
-      pills.forEach(p => { const fp = JSON.parse(C.fp(ROWS, C.facetDef_(p.data.f), x[p.data.f]));
-        if (p.do !== fp.do || JSON.stringify(p.data) !== JSON.stringify(fp.data)) out.push('a card pill ' + JSON.stringify(p) + ' is not the Finder\'s choice ' + JSON.stringify(fp)); });
+      /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say; the Finder alone narrows. */
+      pills.forEach(p => { if (p.do) out.push('a card pill is tappable: ' + JSON.stringify(p)); });
       }); }
   /* THE SCORE LAST IN THE ONE ORDER (js/shell.js facetOrder_, owner 7 Dec): fewest values first, but a score after every other facet. */
   { let sh = read('js/shell.js'); if (plant === 'score') sh = sh.replace('last(a[0]) - last(b[0]) || ', '');
@@ -70,7 +70,7 @@ function faults(read, plant) {
 module.exports = {
   fail: "a card's pills are not the facets its path left open", pass: "for 40 random paths every card's pills are the open facets, each once, each the Finder's own choice; one card, no slot",
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill that goes elsewhere', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
+  breaks: [{ what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill tappable again', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
 };
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
