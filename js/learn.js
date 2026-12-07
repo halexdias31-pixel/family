@@ -387,7 +387,9 @@ function tickChapterOf_(file, c) {
 function tickReadBlocks_(x) {
   if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return [];
   const cell = tickCellOf_(); tickCycleSet_(cell);
-  const R = tickReadings_(x, localMinIso_(), cell), out = [];
+  /* THE PLAN'S TICKS: this card's ticked occurrences before the one in hand (an unticked one repeats; a tick moves it on next time). */
+  const k = learnKeyOf_(x), pre = k.replace(/@[^@]*$/, '@'), ticks = Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length;
+  const R = tickReadings_(x, localMinIso_(), cell, ticks), out = [];
   R.forEach(r => {
     if (!r.known) return; /* NOTHING IS NO WORDS (form). because: site.form */
     if (r.done) return out.push({ p: sayRaw_({ w: 'dk-plan-read', vars: { what: r.name } }) });

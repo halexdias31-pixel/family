@@ -16,6 +16,8 @@ Live faults that come from this split:
 - The reading task draws one card per track entry ("9@00:00=bible-year" ×9), so the owner sees nine numbered, empty cards ("· 4", "· 5", …). The hand-typed `parts` ([file, 1, chapters]) can disagree with the files.
 - Food and exercise exist twice, as pool rows in a tab and as a task's typed `picks`.
 
+**Shipped first (7 Dec, reading-ticks):** a reading plan's place is `read` (the chapters read before, set once by owner-reading-ticks-7dec) plus its card's ticks since (js/shared-time.js `tickPlanN_`). The reading task is one card per plan, with the passage in full. tools/checks/reading-ticks.js checks that an unticked chapter repeats tomorrow and that one tick moves it on by one.
+
 ## The one mechanism
 
 ```
