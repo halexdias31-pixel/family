@@ -25,7 +25,9 @@ function faults(read, plant) {
   const small = (/^([^{\n]*\.ans-box[^{]*)\{[^}]*font-size: var\(--fs-small\)/m.exec(css) || [])[1] || '';
   if (!/\.card \[data-toggles\] > button/.test(small) || /\.ans \+/.test(small)) out.push('the one small size does not take every card\'s row by its own mark (css/030-card.css): ' + small.trim());
   if (!/pill_\('row', \{ data: \{ toggles: true \}/.test(read('js/view.js'))) out.push('a card\'s row (js/view.js actsPart_) carries no data-toggles mark');
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : null }), encoding: 'utf8', timeout: 170000 });
+  /* each page beside the others (tools/lib/site-browser.js pages): the run and every break, opened once, two at a time */
+  const ins = [{ plant: null }].concat(module.exports.breaks.map(b => (b => ({ plant: b ? b.p : null }))(b))), want = JSON.stringify((b => ({ plant: b ? b.p : null }))(plant)), at = ins.findIndex(i => JSON.stringify(i) === want);
+  const got = require('../lib/site-browser.js').pages(__filename, ins)[at], r = got && got.error ? { stdout: '', stderr: got.error } : { stdout: JSON.stringify(got) };
   let cards; try { cards = JSON.parse(r.stdout); } catch (e) { return out.concat('the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)); }
   if (!cards.length) out.push('no card on the Docket');
   const taps = WANT.map(w => 'card-tool:' + { delete: 'delete', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
