@@ -170,6 +170,10 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.fi
   const xs = DONE_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && learnDone_(x, learnWire_(x)) >= 1); };
 /* A COLLECTION IS NEVER A CARD (owner, 6 Dec: three papers drawn as task cards): a value that holds other things (a paper of questions, any
    parent) is a choice in the row, plain, as every Finder choice is; only a thing with nothing under it is a card. tools/checks/collections.js. because: site.form */
+/* A COLLECTION, BY THE DATA (owner, 7 Dec: a worksheet drawn as a card): a record of a kind some library joins onto its children (kinds.json
+   `lib.joined.kind`: a paper onto its questions, by paper_id) holds other things. It shapes the Finder's choices; it is never a card. */
+const PARENT_KINDS_ = () => new Set(Object.keys(KINDS_()).map(k => (libOf_(k).joined || {}).kind).filter(Boolean));
+const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);
 const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || chipName_(all, f, v) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
 const partName_ = (f, v) => (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.' + v
@@ -264,9 +268,6 @@ const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolea
 /* ITS NUMBER ("1(a)"), the one card's slot (view.js itemCard_), and ITS MARKS, its title line. because: should.word */
 const cardNumber_ = (x, L) => { const T = L.title || {}; return String(x[T.number] == null ? '' : x[T.number]) + (T.parts || []).map(p => (x[p] == null || x[p] === '' ? '' : '(' + x[p] + ')')).join(''); };
 const cardMarks_ = (x, L) => { const m = Number(x[(L.title || {}).marks]) || 0; return m ? sayRaw_({ w: m === 1 ? 'one-mark' : 'n-marks-say', vars: { n: m } }) : ''; };
-/* ITS DETAIL LINES (kinds.json card.lines.detail): each learner-facing field one small line, its value alone, in sentence case. because: should.now */
-const cardDetail_ = (x, L) => (L.detail || []).flatMap(f => [].concat(x[f] == null ? [] : x[f]).join(', ').split(/\s*,\s*/).filter(Boolean).slice(0, 1)
-  .map(v => ({ f, text: subjectCase_(String(v).replace(/\s*&\s*/g, ' and ')).replace(/ ([A-Z])([a-z]+)\b/g, (w, a, b) => ((L.proper || []).indexOf(a + b) !== -1 ? w : ' ' + a.toLowerCase() + b)) }))); /* a proper name keeps its capital (Pythagoras). because: should.word */
 /* A TUTOR OR A PLACE: ITS FACE (owner's reference design, 7 Dec): a kind whose card names a `face` (kinds.json tutor, venue card.face) is
    drawn centred: a large round photo (else its initial), its name the first line of the body, then its pills in one colour (role, price per
    hour where the viewer may see prices, subjects, counts, qualifications), then its bio in full. Every value is a field the face names; a
@@ -292,7 +293,7 @@ const ownCard_ = x => { const dots = from => SIGN.pin.map((d, i) => pill_('choic
   return itemCard_({ title: esc(handleSay_(USER)), html: [pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } }), pill_('choice', { do: 'sign-pin-change', on: changing, text: { w: 'change-pin' } })]
     .concat(changing ? dots(0).concat(dots(SIGN_PIN_LEN)) : [], SIGN.said ? [pill_('said', { text: SIGN.said })] : []) }), changing ? signKeys_() : '', mePart_()] }); };
 const card_ = (x, same, bare, all, view, tag) => { if (ownCardOf_(x)) return ownCard_(x); const face = faceOf_(x); if (face) return faceCard_(x, face); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
-  f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), rest = L ? cardDetail_(x, L) : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
+  f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
      answer, or the pill that says it is done). because: site.form */
@@ -303,15 +304,13 @@ const card_ = (x, same, bare, all, view, tag) => { if (ownCardOf_(x)) return own
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
   return itemCard_({ tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills), title: bare ? '' : L ? esc(sp.title) : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
-    P.words.length || (!bare && rest.length) ? pill_('reading', { join: '', html: P.words.concat(bare ? [] : detailLines_(rest).map(t => pill_('line', { text: t }))) }) : '',
+    P.words.length ? pill_('reading', { join: '', html: P.words }) : '', /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
     P.parts, P.last, tickDidPill_(x), actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* WHERE YOU LEFT OFF, IN ITS PLACE (owner, 6 Dec: no separate box): in a paper with something answered, the first question after the last one
    answered that is not yet answered says "Carry on" as the first pill of its own card in the list; nothing answered, or all of it, none. because: should.now */
 const leftOff_ = shown => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
   const last = L ? shown.map(tried).lastIndexOf(true) : -1, x = last === -1 ? null : shown.slice(last + 1).concat(shown.slice(0, last)).find(y => !tried(y) && learnAsk_(y));
   return x ? { x, tag: { w: 'learn-carry-on', vars: { done: shown.filter(tried).length, all: shown.length } } } : null; };
-/* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
-const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.map(t => sayLines_(t).join(' \u00b7 ')).join(' \u00b7 ')); /* a list value's items, " · " between. because: site.form */
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
    fields its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
    figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */
@@ -371,7 +370,7 @@ function paintPath_() {
   /* EVERY FACET IN TURN (owner, 6 Dec: the Finder uniform; this replaces "a paper chosen shows all its questions", 4 Dec): while any facet
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
-  const cards = (f && !kindSplit) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown0 = cards.some || [], shown = kindSplit ? [...shown0].sort((a, b) => endAt_(a) - endAt_(b) || String(a.kind).localeCompare(String(b.kind)) || shown0.indexOf(a) - shown0.indexOf(b)) : shown0; /* kind by kind (tutors, then places) */
+  const cards = (f && !kindSplit) || listed ? { some: [] } : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown0 = cards.some || [], shown = kindSplit ? [...shown0].sort((a, b) => endAt_(a) - endAt_(b) || String(a.kind).localeCompare(String(b.kind)) || shown0.indexOf(a) - shown0.indexOf(b)) : shown0; /* kind by kind (tutors, then places) */
   STUFF.shown = shown.length; /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */

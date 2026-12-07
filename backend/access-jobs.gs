@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE-LETTER SETTINGS NAMED (7 Dec): config M, s, h, P renamed open_rate_per_hour, extra_subject_share, hours_per_session, business_seat_share, values kept (backup first). */
+  { id: 'config-names-7dec', proof: () => proofConfigNames_(), backups: ['backup_config_names_7dec'], retry: true,
+    what: 'the config rows M, s, h and P renamed open_rate_per_hour, extra_subject_share, hours_per_session and business_seat_share, each value kept (backup first)',
+    change: () => configNamesJob_() },
   /* ONE REPEAT FORMAT (refactor 3c, 7 Dec): the owner's repeats written as { every, unit, on }, each item only when identical before and after; only his todo cell (backup first). */
   { id: 'repeat-one-7dec', proof: () => proofRepeatOne_(), backups: ['backup_repeat_one_7dec'], retry: true,
     what: 'the owner\'s Docket repeats written in the one format (every, unit, on): every N alone as unit cycle, simple monthly and weekly rules (rent, bills) as unit month or week with their days; each item only when its occurrences are identical before and after (backup first)',
