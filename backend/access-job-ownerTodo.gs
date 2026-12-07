@@ -5,6 +5,8 @@ const cellPairs_ = got => [].concat(...((got && got.lists) || []).map(L => (L &&
 /* THE OWNER AND HIS DOCKET CELL, parsed (null when none or not JSON): the one read every owner job takes. because: should.once */
 function ownerMe_() { return ownerOf_(read(TAB.people).rows); }
 function ownerCell_() { const me = ownerMe_(); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } }
+/* EVERY ONE OF `want` ({ title }) IS IN THE CELL, matched on its first line (titleKey_): the proof every "add these" owner job takes. */
+const cellHasTitles_ = (got, want) => { const have = cellItems_(got).map(x => titleKey_(x && x.title)); return want.every(t => have.indexOf(titleKey_(t.title)) >= 0); };
 /* A migrate_ JOB ON THE OWNER'S TODO CELL: `edit(got)` returns the new cell's object, or null for nothing to do. */
 /* THE OWNER'S ROW FOR A JOB (7 Dec: lasts-7dec stopped live with "no owner found" while repeat-one-7dec, the same lookup, had found him a
    deploy before): isOwner_ (config owner_email, else the first proved admin) on rows read fresh; failing that, the one person whose Docket runs

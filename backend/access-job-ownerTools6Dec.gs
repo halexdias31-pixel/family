@@ -33,8 +33,7 @@ function ownerToolsPure_(got) {
   add.forEach(t => all[0].L.items.push(Object.assign({}, t)));
   return got;
 }
-const ownerToolsDone_ = got => { const all = cellPairs_(got), H = titleKey_;
-  return OWNER_TOOLS_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
+const ownerToolsDone_ = got => cellHasTitles_(got, OWNER_TOOLS_ADD_);
 function proofOwnerTools_() { const g = ownerCell_();
   return ownerToolsDone_(g) ? '' : 'the owner\'s twenty one-offs (6 Dec) are not all on his Docket yet'; }
 const ownerToolsJob_ = () => Object.assign(ownerTodoJob_(got => ownerToolsPure_(got)), { said: l => l.length + ' todo cell changed (the 6 Dec one-offs added where missing)' });

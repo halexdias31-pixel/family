@@ -15,8 +15,7 @@ function ownerNotifyPure_(got) {
   add.forEach(t => all[0].L.items.push(Object.assign({}, t)));
   return got;
 }
-const ownerNotifyDone_ = got => { const all = cellPairs_(got), H = titleKey_;
-  return OWNER_NOTIFY_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
+const ownerNotifyDone_ = got => cellHasTitles_(got, OWNER_NOTIFY_ADD_);
 function proofOwnerNotify_() { const g = ownerCell_();
   return ownerNotifyDone_(g) ? '' : 'the owner\'s notifications one-off (6 Dec) is not on his Docket yet'; }
 const ownerNotifyJob_ = () => Object.assign(ownerTodoJob_(got => ownerNotifyPure_(got)), { said: l => l.length + ' todo cell changed (the notifications and Drive one-offs added)' });
