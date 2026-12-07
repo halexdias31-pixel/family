@@ -8,21 +8,21 @@ function markResult_(marks, outOf, why, more) {
   const verdict = more && more.state === 'unmarked' ? 'attempted' : (more && more.state) || !of ? 'untried' : m >= of ? 'right' : m > 0 ? 'part' : 'wrong';
   return Object.assign({ marks: m, outOf: of, verdict, why: String(why || '').split('\n')[0] }, more || {});
 }
-/* ANY STORED VERDICT (`right`, `wrong`, `rule:n/m`, an old `ai:n/m`, `sent`, nothing) or a mark result -> its statusIds_ id */
+/* ANY STORED VERDICT (`right`, `wrong`, `rule:n/m`, `sent`, nothing) or a mark result -> its statusIds_ id */
 function statusOf_(v) {
   if (v && typeof v === 'object') return statusIds_().includes(v.verdict) ? v.verdict : 'untried';
   const r = verdictOf_(v);
   return r ? r.verdict : 'untried';
 }
 const statusWord_ = v => text_('status-' + (statusIds_().includes(v) ? v : statusOf_(v)));
-/* AND READ BACK: a stored verdict as the one shape; `ai:` is an old AI mark, read only, never made again */
+/* AND READ BACK: a stored verdict as the one shape. No AI marks anything (owner: all marking is mechanical), so no AI verdict is read. */
 function verdictOf_(v) {
   const t = String(v == null ? '' : v);
   if (t === 'right' || t === 'wrong') return markResult_(t === 'right' ? 1 : 0, 1, '', { method: 'dogma' });
   if (t === 'sent') return markResult_(0, 0, '', { method: 'unmarked', state: 'unmarked' });
-  const m = /^(ai|rule):(\d{1,3})\/(\d{1,3})$/.exec(t);
+  const m = /^rule:(\d{1,3})\/(\d{1,3})$/.exec(t);
   if (!m) return null;
-  return markResult_(+m[2], +m[3], '', { method: m[1] === 'ai' ? 'ai' : 'rules' });
+  return markResult_(+m[1], +m[2], '', { method: 'rules' });
 }
 /* HOW MUCH IS DONE (owner, 5 Dec: not done, part done, done), the one rule every screen and the backend read: a stored verdict as 0 to 1. A tick,
    a reading or a prayer said (`sent`) and a right answer are 1; marks are scored over available (1 of 2 is 0.5); taken back, forgotten, wrong or

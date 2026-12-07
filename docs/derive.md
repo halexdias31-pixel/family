@@ -67,6 +67,31 @@ A task repeats by three fields on the item: `every` (N), `unit` and `on`.
 
 Order: 2 (places), 4 (lesson money), 1 (person/tutor), 5 (facts), 3 (items tab), then 3h, then 3i, then 3j (delete the legacy readers once every job is proven).
 
+## One marker (design, 7 Dec)
+
+**The rule.** All marking is mechanical: code, never AI, never a person. Every mark-scheme point is a rule of a known type, held as data (the question's `accept`, `rule: <type> …`), and one engine (`js/mark-rules.js`) scores any answer by summing the rule results up to the question's marks. No per-question code. A scheme the engine cannot read says "Can not be marked yet", never a made-up score.
+
+**Mark by question type, not per question.** A question's type comes from its board, spec, paper and position, plus the generic level descriptors (AQA 8700 Paper 1 Q4 is the same task every series: evaluate a statement, AO4, the same levels). One rule set is written once per type, as data (`data/settings/marking.json` rows of kind `levels`, named `p1q2`, `p1q3`, `p1q4`, `p1q5`, `p2q2`…`p2q5`, and literature by component `l1shak`, `l1novel`, `l2modern`, `l2poetry`, `l2unseen`, `l2pair`), and marks every series' instance of that type. Only the source text (the insert) and the statement come from the paper. A specific mark scheme only refines it: its indicative content becomes extra points. Once one Q4 is markable, every Q4 is.
+
+**The rule types** (each a pure function: answer, rule data, source text -> marks and the criteria met):
+- **value / accept**: the key and each accept, units aside, numbers within tolerance (as now, `markAccepts_`).
+- **expr / eqn**: equivalence by value at 5 points (as now, `markExprSame_`).
+- **set / ordered**: the listed items, any order with nothing extra (`set a/b/c, spell h~heads`); in the key's order (`ordered`).
+- **count**: "any N of …": N numbers, each meeting its tests (`over`, `under`, `eq`, `ne`, `prime`, `square`, `cube`, `distinct`, `at i`), and their `sum`.
+- **points**: each listed point found by its required words, phrases or synonyms from a fixed word list in data (`points max N; a~b c / d; [2] e`): a point is met when every word of one of its alternatives is in the answer; `[n]` weights it.
+- **lowest / mixed / standard / sum**: a fraction in lowest terms, a mixed number, standard form, coins from a given set making a total.
+- **quote / evidence**: the answer quotes the source: quoted runs of two or more words found in the insert or set text.
+- **length**: word-count bands.
+- **technical accuracy**: spelling against the dictionary word list (`data/word-freq.json`), sentences opened with capitals and closed with punctuation, the range of punctuation used: counted.
+- **levels**: a level is chosen by how many of that level's mechanical criteria are met (signals and their weights and cuts, per type, in data).
+- **drawn**: the Draw pad's strokes, sent through the one answer save with the typed words: points within a tolerance of required coordinates, a line through given points, a shape's vertices or angle, a graph's plotted points; tolerances in data.
+
+**Essay levels are an approximation.** Marking a long essay by level is a mechanical approximation of an examiner, not an examiner. It must be deterministic (the same answer always gets the same mark) and explainable: the card shows which criteria were met and which were not.
+
+**Converting schemes is mechanical.** The importer turns the scheme text already held (accepts, points, M1/A1/B1 notes) into rule data by rule; nothing is hand-typed per question. A scheme that cannot be parsed yet is listed as a gap (`tools/mark-coverage.js`) and its question says "Can not be marked yet".
+
+**Checks.** `tools/checks/key-self.js`: every question's own model answer scores full marks through the engine; each rule type has a planted break. `tools/mark-coverage.js` reports how many library questions are fully markable.
+
 ## How work proceeds
 - Inventory: list every hand-picked value, say which root it should derive from, or mark it a root (in `docs/ssot.md`).
 - One PR per item: replace the choice with its derivation, prove behaviour unchanged where money, dates or what children see are involved, and add a check that fails if the choice comes back.
