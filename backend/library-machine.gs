@@ -22,11 +22,14 @@ function postLibImportMachine_(body) {
       Object.keys(carded).every(id => (vouch || []).some(c => String(c.id) === id));
     if (!cardsOk) return { error: text_('msg-cards-vouch-for-exactly-the-ids') };
     /* a pack as many rows as the parser writes; its size is bounded by what one Apps Script request carries, not by a count of ours (owner, 2 Dec). because: world:standards */
-    const only = Object.keys(files).join() === 'questions' && rows.length > 0 &&
+    /* A READING PAPER'S BOOKLET, in a pack of its own (`inserts`: the booklet's text under the id of its card in data/inserts.json) */
+    const ins = files.inserts || [], keys = Object.keys(files).filter(k => k !== 'inserts');
+    const only = (!keys.length || keys.join() === 'questions') && rows.length + ins.length > 0 && Array.isArray(ins) && ins.every(libMachineInsertOk_) &&
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'card') && libMachineRowOk_(r));
     if (!only) return { error: text_('msg-this-door-takes-question-words-id') };
+    const take = {}; if (rows.length) take.questions = rows; if (ins.length) take.inserts = ins;
     /* the note kept short in the log. because: should.now (the log needs no more) */
-    return libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
+    return libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: take, cards: { questions: vouch || [] } }, null);
   });
 }
 
@@ -42,6 +45,12 @@ function libMachineRowOk_(r) {
   const priv = LIB_FILES.questions.private;
   if (Object.keys(c).some(k => priv.indexOf(k) !== -1 || (c[k] !== null && typeof c[k] === 'object'))) return false;
   return /^Q-/.test(id) ? !!words : (id === 'D-' + c.paper_id && r.html == null && r.answer == null);
+}
+
+/* ONE BOOKLET THE DOOR TAKES: an insert's id and its text, nothing else (its public card comes by git, data/inserts.json). */
+function libMachineInsertOk_(r) {
+  return !!r && typeof r === 'object' && Object.keys(r).every(k => k === 'id' || k === 'source_text') &&
+    /^INS-[A-Z0-9-]+$/.test(String(r.id)) && typeof r.source_text === 'string' && !!r.source_text.trim();
 }
 
 /* THE MINTED CARDS, from their source: every Ledger question row carrying a `card`, as the public rows (no words). Public by nature. */

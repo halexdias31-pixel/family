@@ -115,9 +115,11 @@ async function main() {
      pages changed, without fetching the whole country again) */
   const only = (process.argv.find(a => a.startsWith('--board=')) || '').slice(8);
   if (only) { const b = (countries.boards || {})[only]; if (!b) throw new Error('no board ' + only + ' in data/settings/countries.json');
-    const was = JSON.parse(fs.readFileSync(out, 'utf8')), mine = x => x.paper_id.startsWith('P-' + b.id + '-'), got = await papers({ [only]: b }, was.qualifications || []);
-    was.papers = was.papers.filter(x => !mine(x)).concat(got.filter(mine)).sort((a, b) => a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : a.role < b.role ? -1 : 1);
-    fs.writeFileSync(out, JSON.stringify(was, null, 1) + '\n'); console.log('country-papers ' + COUNTRY + ' --board=' + only + ': ' + got.filter(mine).length + ' papers and mark schemes from its own pages'); return; }
+    const was = JSON.parse(fs.readFileSync(out, 'utf8')), mine = x => x.paper_id.startsWith('P-' + (b.as || b.id) + '-'), got = await papers({ [only]: b }, was.qualifications || []);
+    /* A SECOND SOURCE OF ANOTHER BOARD'S TESTS (`as`: the SATs Papers Guide's copies of the STA's): it only adds a paper and role the chain lacks */
+    const had = new Set(was.papers.map(x => x.paper_id + '|' + x.role)), add = b.as ? got.filter(x => mine(x) && !had.has(x.paper_id + '|' + x.role)) : got.filter(mine);
+    was.papers = (b.as ? was.papers : was.papers.filter(x => !mine(x))).concat(add).sort((a, b) => a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : a.role < b.role ? -1 : 1);
+    fs.writeFileSync(out, JSON.stringify(was, null, 1) + '\n'); console.log('country-papers ' + COUNTRY + ' --board=' + only + ': ' + add.length + ' papers and mark schemes from its own pages'); return; }
   const docs = await specs(c), q = await quals(c, docs), p = await papers(countries.boards || {}, q);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const unpaired = q.filter(x => !x.spec_doc).length;
