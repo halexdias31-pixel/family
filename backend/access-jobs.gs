@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE-LETTER SETTINGS NAMED (7 Dec): config M, s, h, P renamed open_rate_per_hour, extra_subject_share, hours_per_session, business_seat_share, values kept (backup first). */
+  { id: 'config-names-7dec', proof: () => proofConfigNames_(), backups: ['backup_config_names_7dec'], retry: true,
+    what: 'the config rows M, s, h and P renamed open_rate_per_hour, extra_subject_share, hours_per_session and business_seat_share, each value kept (backup first)',
+    change: () => configNamesJob_() },
   /* THE OWNER'S PICKS AS CONSTRAINTS (owner, 7 Dec: one list each): his food and exercise rows given cycles, goes, buy, muscles from his `picks`; `picks` dropped (backup first). */
   { id: 'owner-picks-7dec', proof: () => proofOwnerPicks_(), backups: ['backup_owner_picks_7dec'], retry: true,
     what: 'the owner\'s food and exercise rows given their constraints (cycles, goes, buy, muscles) from his `picks`, a row made for a pick with none, and `picks` dropped from his Food and Exercise lines (backup first)',
