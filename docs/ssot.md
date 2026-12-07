@@ -103,7 +103,7 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | company | typed per item | the source's own published name (site title or organisation), never a URL | to do |
 | link_category | typed per link | the link's own content type | to do |
 | exam_wave | typed per item | the exam calendar | done (series from the month, js/shared-levels.js seriesOf_; check exam-wave) |
-| The 7-day lesson window | js/learn.js tickListPart_ | the Docket's one boundary (today, then the rest) | to do |
+| The 7-day lesson window | js/learn.js tickListPart_ | the Docket's one boundary (today, then the rest) | done (today's each, then the next; check docket-lessons) |
 | Business limits (max students…) | settings.json | the owner (a root for now; he will revisit) | kept |
 | Required tabs | settings.json requiredTabs | kinds.json ledger (the tabs the payload reads) | to do |
 | A paper's tier | the Ledger's typed tier | the paper's code (1H, 2F) | done (#1625) |
