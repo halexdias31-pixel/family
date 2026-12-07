@@ -252,6 +252,9 @@ const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? car
     const say = CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!/^score/.test(f.field) && view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
+    /* A VALUE THE PATH FIXED IS NO PILL, under whatever facet it comes again (owner, 7 Dec: "1st Class Maths" chosen as the board, said again
+       as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
+    if (!/^score/.test(f.field) && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
     pills.push({ f: f.field, v, say: String(say) }); });
   return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) })) /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say, the Finder alone narrows; as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
 /* A THING'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
