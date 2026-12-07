@@ -2,7 +2,7 @@
    in the site's code (js/, its bundle's sources), every call of the one card (view.js itemCard_) is inside js/shell.js card_, or is one of the
    named cards that draw no item (the sign-in form, "Nothing here yet", the load-failed notice, one's own fields as rows). A kind draws its
    photo, name and body by its data (kinds.json card `photo`, `name`, `first`, `body`), never a card of its own: no kind's card names a `face`.
-   The one item path still to fold in is named here (js/learn.js tickPills_, the Docket's task); when it goes, its line goes.
+   The Docket's task is drawn by it too (owner, 7 Dec: tickPills_ folded into card_); no item path is left outside it.
    tools/checks/body-content.js draws every kind held through card_. Planted: a tutor's card of its own back; a kind's `face` back. because: should.once */
 'use strict';
 /* where itemCard_ may be called: the one card, then the cards that draw no item, each by the function or line it is in */
@@ -11,8 +11,7 @@ const ALLOWED = [
   { file: 'js/sign.js', in: 'signCard_', why: 'the sign-in form: no item' },
   { file: 'js/shell.js', has: "w: 'nothing-here-yet'", why: 'nothing in view: no item' },
   { file: 'js/shell.js', has: "w: 'load-failed'", why: 'the load failed: no item' },
-  { file: 'js/view.js', has: 'fieldsOf_(k).map(G => itemCard_(', why: "one's own fields, each a row to change: no item" },
-  { file: 'js/learn.js', in: 'tickPills_', why: "NOT YET FOLDED: the Docket's task, the next path to remove" }];
+  { file: 'js/view.js', has: 'fieldsOf_(k).map(G => itemCard_(', why: "one's own fields, each a row to change: no item" }];
 const PLANTS = {
   face: t => t.replace('/* THE ONE CARD FOR EVERY ITEM', "const tutorCard_ = x => itemCard_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY ITEM"),
   data: t => t.replace('"photoSay":', '"face": {"photo": ["image"]}, "photoSay":') };

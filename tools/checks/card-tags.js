@@ -2,7 +2,7 @@
    cardTags_ (with the one pathFacets_) for random paths gives, for each card, exactly the facets no choice fixed, in the facet order, each the
    card's own value, each once (Q1 its place, its marks in words); a card pill is the Finder's own choice (filterPill_: the same `filter` tap,
    field and value, so the same address); the one card (js/view.js itemCard_) has no left slot; and the Docket's task card is the same card
-   (js/learn.js tickPills_ draws by itemCard_ with cardTags_). One card in view says only what tells it from its siblings. Planted: a fixed facet said, every open facet on a lone card, a card pill that goes elsewhere, a left slot back. because: should.once+site.form */
+   (js/learn.js draws each by shell.js card_, its pills cardSplit_'s). One card in view says only what tells it from its siblings. Planted: a fixed facet said, every open facet on a lone card, a card pill that goes elsewhere, a left slot back. because: should.once+site.form */
 'use strict';
 const vm = require('vm');
 const FACETS = [{ field: 'kindLabel', sort_order: 1 }, { field: 'subject', sort_order: 2 }, { field: 'documentType', sort_order: 2.5 }, { field: 'examBoard', sort_order: 3 }, { field: 'source', sort_order: 3.5 }, { field: 'year', sort_order: 4 },
@@ -65,8 +65,9 @@ function faults(read, plant) {
   const vw = plant === 'title' ? view.replace("o.title ? pill_('line', { html: o.title }) : ''", "o.title ? pill_('title', { html: o.title }) : ''") : view, cd = (/^const itemCard_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m.exec(vw) || [''])[0];
   if (/o\.title \? pill_\('title'/.test(cd) || (cd.match(/pill_\('title'/g) || []).length !== 1) out.push('a card draws a title or heading outside its body (js/view.js itemCard_)');
   if (!card) out.push('js/view.js itemCard_ not found'); else if (/'slot'|class: 'slot'/.test(card) || /slot: \[/.test(view)) out.push('the one card has a left slot');
-  const tp = (/^const tickPills_ = [\s\S]*?\]; \};$/m.exec(read('js/learn.js')) || [''])[0];
-  if (!/itemCard_\(\{ title: esc\([^\n]*sp\.title\), tags: sp\.pills/.test(tp) || !/cardSplit_\(x,/.test(tp)) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js tickPills_)");
+  /* the Docket's task is the one card (shell.js card_, its pills cardSplit_'s): the list draws each by it (learn.js), no card of its own */
+  const cardSrc = (/^const card_ = [\s\S]*?actsPart_\(x\)\] \}\); \};/m.exec(read('js/shell.js')) || [''])[0];
+  if (!/rows\.push\(card_\(o\.x,/.test(read('js/learn.js')) || !/cardSplit_\(x, L, all, view\)/.test(cardSrc) || /const tickPills_ = /.test(read('js/learn.js'))) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js, js/shell.js card_)");
   return [...new Set(out)].slice(0, 10);
 }
 module.exports = {
