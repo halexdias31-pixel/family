@@ -99,6 +99,8 @@ function faults(plant) {
   if (!/<074A> <D835DC5B>/.test(two2 || '')) out.push('a glyph named as another letter was kept: ' + JSON.stringify(two2));
   /* Word's ActualText naming a math letter as another, twice, is emptied (the glyph's own map then reads) */
   const at = '/Span<</ActualText<FEFFD835DC51D835DC51>>> BDC <0723>Tj EMC /Span<</ActualText<FEFF0041>>> BDC';
+  if (E2.actualFix('/Span<</ActualText<FEFFD835DC34D835DC34D835DC34D835DC34>>> BDC') !== '/Span <<>> BDC') out.push('a run of doubled ActualText letters was kept');
+  if (E2.actualFix('/Span <</ActualText (\u00fe\u00ff\u00d85\u00dcQ\u00d85\u00dcQ)>>BDC') !== '/Span <<>> BDC') out.push('a doubled ActualText written as a literal string was kept');
   if (E2.actualFix(plant && plant.actual ? at.replace('D835DC51D835DC51', 'D835DC51D835DC52') : at) !== '/Span <<>> BDC <0723>Tj EMC /Span<</ActualText<FEFF0041>>> BDC') out.push('a doubled ActualText was kept');
   /* a radical set as a glyph (a 3B2 font's p) whose top meets a bar: a root over what the bar covers */
   const gr = M.drawn([{ t: 'p', x0: plant && plant.sign ? 80 : 100, x1: plant && plant.sign ? 88 : 108, y0: 100, y1: 111 }, { t: 'n', x0: 109, x1: 114, y0: 108.2, y1: 118 }], [{ x0: 108.5, y0: 108, x1: 114.5, y1: 108, glyph: true }]);
