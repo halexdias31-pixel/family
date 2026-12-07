@@ -216,26 +216,25 @@ const CARD_PILL_SAY_ = { qNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 
 const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
 /* ONE CARD IN VIEW (owner, 6 Dec): only what tells it from its siblings, the things its path would show with its last choice left open. */
 const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; return last && all ? kept_(all, last.field).filter(y => y.kind === x.kind) : [x]; };
-/* TITLE OR PILL, DERIVED (owner, 6 Dec): of the facets the path left open, a value no other thing of its kind shares names this one, so it is the
-   card's heading, plain words (a task's name, its own time); a value shared with others is a pill that narrows the Finder to them (repeat,
-   length, place, who, subject, tier, marks). A question is named by its paper and its place (Q1), never pills. Counted once a list
-   (CARD_COUNT_). tools/checks/card-tags.js. because: should.once+site.form */
-const CARD_COUNT_ = new WeakMap();
-const cardCount_ = (all, f, x, v) => { let m = CARD_COUNT_.get(all); if (!m) CARD_COUNT_.set(all, m = new Map()); const k = (all.mixed ? '' : x.kind) + '\u0001' + f.field; /* a set of mixed kinds (a Docket: tasks, lessons) counts as one set */
-  if (!m.has(k)) { const c = new Map(); all.forEach(y => { if (y && (y.kind === x.kind || all.mixed)) facetOwn_(f, y).forEach(w => c.set(spellKey_(w), (c.get(spellKey_(w)) || 0) + 1)); }); m.set(k, c); }
-  return m.get(k).get(spellKey_(v)) || 0; };
-const CARD_PLACE_ = /^(paperId|qNumber|qPart|qSub)$/;
+/* A CARD'S PILLS (owner, 6 Dec): every facet the path left open, each the value alone (one atom, its facet carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
 const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
-  const pool = all && all.length ? all : vs, title = [], pills = [];
+  const pills = [];
   facetOrder_().filter(f => open.has(f.field) && !/^kind(Label|End)$/.test(f.field) && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).forEach(f => {
     const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return;
     const say = CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
-    if (L && CARD_PLACE_.test(f.field)) { if (f.field === 'paperId') title.push(say); return; } /* its paper and place are its name */
-    if (cardCount_(pool, f, x, v) <= 1) { title.push(say); return; } /* no other thing shares it: it names this one */
+    if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (view && view.length > 1 && view.every(y => facetOwn_(f, y).some(w => spellKey_(w) === spellKey_(v)))) return; /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
-    pills.push(pill_('choice', { do: 'filter', data: { f: f.field, v }, html: esc(say) })); /* as it is: a name keeps its capitals */ });
-  if (L && cardNumber_(x, L)) title.push('Q' + cardNumber_(x, L));
-  return { title: [...new Set(title)].join(' \u00b7 '), pills: pills.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
+    pills.push({ f: f.field, v, say: String(say) }); });
+  return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })) /* as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
+/* A THING'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
+   question has none, its paper, place and tier are pills), when no facet says it. */
+const CARD_NAME_FIELD_ = x => (x && (x.kind === 'docket' || tickListed_(x)) ? 'dkTitle' : '');
+const cardOwnName_ = x => (!x || learnAsk_(x) && x.kind !== 'docket' && !tickListed_(x) ? '' : String((tickListed_(x) ? x.title : nameOf_(x)) || '').split('\n')[0].trim());
+/* NO WORD TWICE ACROSS A CARD'S PILLS (owner, 6 Dec: "Past paper" then "Paper 1" says paper twice): each pill keeps only the words no pill
+   before it said ("Past paper", "1"); a pill left with nothing is gone. Its facet and value stay, so a tap narrows as before. */
+const cardAtoms_ = pills => { const said = new Set(), w = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
+  return pills.map(a => { const kept = a.say.split(/\s+/).filter(t => { const ks = w(t); return !ks.length || !ks.every(k => said.has(k) && !/^\d+$/.test(k)); }).join(' ').trim();
+    w(a.say).forEach(k => said.add(k)); return kept ? Object.assign({}, a, { say: kept }) : null; }).filter(Boolean); };
 const cardTags_ = (x, L, all, view) => cardSplit_(x, L, all, view).pills;
 const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolean).join(' \u00b7 ');
 /* ITS NUMBER ("1(a)"), the one card's slot (view.js itemCard_), and ITS MARKS, its title line. because: should.word */

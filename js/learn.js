@@ -413,7 +413,7 @@ const tickPills_ = (x, t, items, now, tag, on) => {
      prayer's words (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_), both by the
      one body (view.js textBlocks_), headings and paragraphs kept; the name alone is the heading. because: should.once+persons */
   const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
-  return [(sp => itemCard_({ title: esc(sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : ''], /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data }))(cardSplit_(x, null, Object.assign(items, { mixed: true }), items))]; };
+  return [(sp => itemCard_({ title: esc(x.rotate ? tickTitle_(x, now, items) : sp.title), tags: sp.pills.concat(tickJoinPill_(x)), html: [body.length ? textBody_(body) : ''], /* its link (Join, Instructions) a pill in the one row */ done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, data: (on || {}).data }))(cardSplit_(x, null, items, items))]; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
 const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };

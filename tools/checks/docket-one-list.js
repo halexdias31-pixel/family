@@ -26,7 +26,7 @@ async function page(plant) {
   await pg.waitForTimeout(2000);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
-      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.item') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
+      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.card > div > p:not(.item)') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) b.click(); return !!b; });
@@ -52,7 +52,7 @@ function faults(plant) {
   /* ONE BODY: a prayer's words under its name, its headings kept; its name the heading, never a pill. */
   const pr = g.first.rows.find(x => x.text.indexOf('Opening prayer') !== -1);
   if (!pr || JSON.stringify(pr.heads) !== JSON.stringify(['The Trisagion Hymn', "The Lord's Prayer"])) out.push('a prayer is not drawn with its headings by the one body: ' + JSON.stringify(pr && pr.heads));
-  g.first.rows.forEach(x => { if (x.pills.some(p => x.named.toLowerCase().indexOf(p) === 0 && p.length > 3 && x.named.toLowerCase() === p)) out.push('a title drawn as a pill: ' + x.named); });
+  g.first.rows.forEach(x => { if (x.named && x.pills.some(p => x.named.toLowerCase() === p)) out.push('a name drawn as a pill: ' + x.named); });
   const pos = v => v.rows.findIndex(x => x.text.indexOf('Mend the gate') !== -1);
   if (!g.tapped) out.push('no circle to tick on "Mend the gate"');
   else { const d = g.done.rows[pos(g.done)];
