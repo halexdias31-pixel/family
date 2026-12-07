@@ -13,7 +13,14 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
-  checks:
+  # TWO RUNNERS SIDE BY SIDE (7 Dec: one runner took 3-4 minutes): each builds, then runs its half of tools/ci.js (CI_SHARD, split by the
+  # measured CPU in tools/ci-weights.json); every rule, walk, page and break still runs, once, in one of them.
+  shard:
+    name: checks shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
@@ -36,7 +43,19 @@ jobs:
           mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
           node tools/build.js --fast
       - name: Syntax, price, privacy, smoke
+        env: { CI_SHARD: '${{ matrix.shard }}/2' }
         run: node tools/ci.js
+  # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
+  checks:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every shard green
+        run: test "${{ needs.shard.result }}" = success
+      - uses: actions/checkout@v5
+        if: failure() && github.ref == 'refs/heads/main'
       - name: A red run on main tells the owner
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true

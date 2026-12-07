@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), { execSync, spawnSync } = requ
 const ROOT = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f)));
 const DIR = path.join(__dirname, 'checks');
-const RULES = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).sort();
+const RULES_ALL = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).sort();
 /* THE CPU A PROCESS SPENT, ITS OWN AND ITS WAITED-FOR CHILDREN'S (the page processes a rule opens), in seconds, from Linux's /proc (utime,
    stime, cutime, cstime); null elsewhere. Read on the runner, so the three minutes are measured where they are spent. */
 function cpuSpent_() { try { const f = fs.readFileSync('/proc/self/stat', 'utf8').split(') ')[1].split(' ');
@@ -42,14 +42,29 @@ const child = (args, quiet) => new Promise(done => { let out = '', err = ''; con
 /* ONE QUEUE, LONGEST FIRST (the runner has four cores; four walks beside four rule workers were eight processes on them, and a long rule
    that the alphabet put last ran alone at the end): the walks, then each rule that opens the site (tools/lib/site-browser.js or a page
    process of its own), then the rest, by the same few workers. */
-const WALKS = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed']].map(a => [path.join(__dirname, a[0])].concat(a.slice(1)));
+const WALKS_ALL = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed']].map(a => [path.join(__dirname, a[0])].concat(a.slice(1)));
 const heavy = f => /site-browser|spawnSync\(process\.execPath|spawn\(process\.execPath/.test(fs.readFileSync(path.join(DIR, f), 'utf8'));
+/* ONE OF n SHARDS (CI_SHARD=i/n, checks.yml: the runs side by side, one `checks` status over them): every walk and rule is in exactly one
+   shard, dealt heaviest first to the lightest shard by its measured CPU (tools/ci-weights.json; unmeasured: 10 s if it opens pages, else 0.5 s).
+   No shard given: all of them, as before. */
+const SHARD_ = /^(\d+)\/(\d+)$/.exec(process.env.CI_SHARD || '');
+const walkName_ = a => a.map(x => path.basename(x)).join(' ').replace(/\.js/, '');
+const shardOf_ = (() => { if (!SHARD_) return () => true; const n = +SHARD_[2], W = (JSON.parse(read('tools/ci-weights.json')).cpu) || {};
+  const items = WALKS_ALL.map(a => walkName_(a)).concat(RULES_ALL.map(f => f.slice(0, -3)));
+  const wt = k => (W[k] != null ? W[k] : RULES_ALL.indexOf(k + '.js') !== -1 && heavy(k + '.js') ? 10 : 0.5), load = new Array(n).fill(0), at = {};
+  items.slice().sort((a, b) => wt(b) - wt(a) || (a < b ? -1 : 1)).forEach(k => { const i = load.indexOf(Math.min(...load)); load[i] += wt(k); at[k] = i + 1; });
+  return k => at[k] === +SHARD_[1]; })();
+const WALKS = WALKS_ALL.filter(a => shardOf_(walkName_(a)));
+const RULES = RULES_ALL.filter(f => shardOf_(f.slice(0, -3)));
+/* `--shards`: what this shard runs, and its measured weight, then stop (to see the split: CI_SHARD=1/2 node tools/ci.js --shards). */
+if (process.argv[2] === '--shards') { const W = JSON.parse(read('tools/ci-weights.json')).cpu || {}, names = WALKS.map(walkName_).concat(RULES.map(f => f.slice(0, -3)));
+  console.log(names.length + ' items, ' + names.reduce((n, k) => n + (W[k] || 0), 0).toFixed(1) + ' s measured: ' + names.join(', ')); process.exit(0); }
 let ORDER = null; const order = () => ORDER || (ORDER = RULES.map((f, i) => i).sort((a, b) => heavy(RULES[b]) - heavy(RULES[a]) || a - b));
 const walkDone = []; let results = null; let next = 0, nextWalk = 0;
 const worker = async () => { for (;;) {
   if (nextWalk < WALKS.length) { const a = WALKS[nextWalk++], t = Date.now(), r = await child([__filename, '--walk'].concat(a), true), m = /\n@@cpu (\S+)\n?$/.exec(r.out);
     process.stdout.write(r.out.replace(/\n@@cpu \S+\n?$/, '\n')); process.stderr.write(r.err);
-    r.name = a.map(x => path.basename(x)).join(' ').replace(/\.js/, ''); r.wall = (Date.now() - t) / 1000; r.cpu = m && m[1] !== 'null' ? +m[1] : null; walkDone.push(r); continue; }
+    r.name = walkName_(a); r.wall = (Date.now() - t) / 1000; r.cpu = m && m[1] !== 'null' ? +m[1] : null; walkDone.push(r); continue; }
   if (!results) results = new Array(RULES.length);
   if (next >= order().length) return;
   const i = order()[next++], r = await child([__filename, '--rule', RULES[i]], true);
