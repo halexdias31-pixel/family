@@ -1,5 +1,13 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* `runs` -> `lasts` FOR EVERYONE (7 Dec): every person's Docket, as lasts-7dec did the owner's (backup first). */
+  { id: 'lasts-all-7dec', proof: () => proofLastsAll_(), backups: ['backup_lasts_all_7dec'], retry: true,
+    what: 'every person\'s Docket items: `runs` named `lasts`, the same number (each person\'s row backed up first)',
+    change: () => fieldsAllJob_(lastsPure_) },
+  /* `time` -> `at` FOR EVERYONE (7 Dec): every person's Docket, as at-7dec did the owner's (backup first). */
+  { id: 'at-all-7dec', proof: () => proofAtAll_(), backups: ['backup_at_all_7dec'], retry: true,
+    what: 'every person\'s Docket items: `time` named `at`, the same HH:MM (each person\'s row backed up first)',
+    change: () => fieldsAllJob_(atPure_) },
   /* DRAFTS INTO THE ONE ATTEMPT RECORD (refactor 3h, 7 Dec): the old answer drafts, written and read by nothing, kept whole in a backup and cut. */
   { id: 'answers-gone-7dec', proof: () => proofAnswersGone_(), backups: ['backup_answers_gone_7dec'], retry: true,
     what: 'the old answer drafts (kind answer, once the answers tab), written and read by no page, each kept whole in the backup and cut; answers live in the attempt record (backup first)',
