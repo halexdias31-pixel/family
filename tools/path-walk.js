@@ -32,7 +32,7 @@ const NOW = Date.now();
 const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=Answer,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Maths,back',
   'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Answer,choose=Edexcel,choose=A-Level,choose=2024',
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=__dotpaper,choose=7' };
+  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=Question,choose=__dotpaper,choose=7' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */

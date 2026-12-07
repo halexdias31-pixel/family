@@ -2858,6 +2858,18 @@
      "active": false
     },
     {
+     "field": "paperSide",
+     "label": "paper-side",
+     "because": "should.grow",
+     "read": {
+      "by": "row",
+      "col": "paper_side"
+     },
+     "sort_order": 140,
+     "note": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (question answer.side); which one is an ordinary choice, Does not matter shows both",
+     "active": true
+    },
+    {
      "field": "paperSection",
      "sort_order": 141,
      "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)",
@@ -3046,6 +3058,7 @@
      "examDay",
      "verified",
      "paperId",
+     "paperSide",
      "paperSection",
      "qNumber",
      "qPart",
@@ -3063,9 +3076,24 @@
     "accept": "accept",
     "or": "|",
     "unseen": [
-     "mark_words"
+     "mark_words",
+     "examiner_note",
+     "examiner_report"
     ],
-    "unseenSay": "WHAT MARKS IT IS NOT SHOWN BEFORE IT IS ANSWERED (owner, 4 Dec: Mark words gave the answer away): these fields join key and accept until the person has answered.",
+    "unseenSay": "WHAT MARKS IT IS NEVER SHOWN ON THE QUESTION (owner, 7 Dec: marking shows only the score): these fields join key and accept, answered or not; they are the mark scheme item's body (`side`).",
+    "side": {
+     "because": "should.grow",
+     "field": "paper_side",
+     "question": "Question",
+     "scheme": "Mark scheme",
+     "shows": [
+      "answer",
+      "mark_words",
+      "examiner_note",
+      "examiner_report"
+     ],
+     "say": "THE MARK SCHEME IS ITS OWN ITEM (owner, 7 Dec): each question whose words hold its key (`lib_has` names `key`) is also a mark scheme item derived from the same row (js/learn.js learnRows_): every field but the private ones, `field` set to `scheme`, its body the `shows` fields. Its words come under the question's own id, so nothing is stored twice. Question and Mark scheme are the exam boards' own words. tools/checks/marking-score.js holds it."
+    },
     "say": "ANSWERING (owner, 1 Dec: the site fosters learning): a record carrying `key` among its words is asked: the child fills a field and the card checks it against `key` (its words, tags dropped) or any of `accept` split at `or`.",
     "form": {
      "because": "persons",
@@ -3082,17 +3110,12 @@
      "figure": "diagram",
      "parts": {
       "because": "site.form",
-      "say": "A QUESTION SHOWN AS ITS OWN PARTS, EACH ONCE, IN THE PAPER'S ORDER (owner, 3 Dec): the shared words over its parts, its own words, its figure, its table, then the answer place; what marks it (the scheme, the examiner's note) only after it is answered. A part whose picture or words an earlier part already shows is not shown again.",
+      "say": "A QUESTION SHOWN AS ITS OWN PARTS, EACH ONCE, IN THE PAPER'S ORDER (owner, 3 Dec): the shared words over its parts, its own words, its figure, its table, then the answer place; what marks it never: that is the mark scheme item (answer.side). A part whose picture or words an earlier part already shows is not shown again.",
       "before": [
        "lead",
        "html",
        "diagram",
        "cells"
-      ],
-      "after": [
-       "mark_words",
-       "examiner_note",
-       "examiner_report"
       ]
      }
     }
