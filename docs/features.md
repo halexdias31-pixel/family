@@ -12,7 +12,7 @@ To build after the refactor converges. One rule over all of them: **one way fits
 - **Speed reader.** A way to view any text item (one word at a time in a fixed spot), next to read-aloud.
 
 ## Docket
-- **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; the student and their parents see it; replies are a thread under that task (like an email chain); answers are marked on the site.
+- **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; the student and their parents see it; replies are a thread under that task (like an email chain); overdue homework stays at the top of the student's Docket; answers are marked on the site.
 - **Messages are tasks with replies.** Any item can carry a thread; a message is a task addressed to someone, with its history underneath, like an email chain. Parents see threads involving their child.
 - **AI assistant** is messaged the same way: a thread with the AI, which replies.
 - **Posts and comments** (the social side) are items others can see, with a thread underneath; a feed is a Finder view of them.
@@ -27,7 +27,7 @@ To build after the refactor converges. One rule over all of them: **one way fits
 ## Media
 - **One media item.** Music, audio, video and reels are items with a file; one player plays them all; a feed is a Finder view.
 
-## Info dump (and Drive) — build first among the remaining tools (owner, 7 Dec)
+## Info dump (and Drive) — for now (owner, 7 Dec) just one Docket task you dump text into; the rest later
 - Version 1: drop anything in (text, notes, files). Text is kept as text; files (PDFs and others) go to the person's own folder in the owner's Google Drive. Sorting, summarising and reformatting come later (uni, organisations, tax, car).
 
 ## Tools
@@ -37,7 +37,7 @@ To build after the refactor converges. One rule over all of them: **one way fits
 ## Business
 - **Print and post** — `docs/print-post.md` (Lulu Print API). For now (owner, 7 Dec): no payments; every order needs the owner's approval, then it is sent and the owner pays.
 - **Shop items from Amazon** (e.g. lab kit). Amazon has no simple ordering API for this; start with Amazon Associates links on the item (the parent buys on Amazon; the site earns a commission).
-- **Lego trade-in** (owner, 7 Dec: a child hands over a set; the owner evaluates it). The set is checked in batches: tip a batch into a clear plastic box, spread evenly, photo, shake, photo again (several photos per batch), empty, next batch, until done (e.g. five batches). From all batch photos code counts the pieces against the set's known inventory to give a percentage complete; minifigures are checked for authenticity against the catalogue. Weighing against the set's known weight is a cheap cross-check.
+- **Lego trade-in** (owner, 7 Dec: a child hands over a set; the owner evaluates it). The set is checked in batches: tip a batch into a clear plastic box, spread evenly, photo, shake, photo again (several photos per batch), empty, next batch, until done (e.g. five batches). Kit (owner, 7 Dec): phone on a fixed stand, white backing with even light, a printed ruler/calibration card in every shot, and a kitchen scale for each batch; batches of at most about 100 pieces, about five photos per batch with a shake between. Recognition is plain code (no trained model): each piece's colour, outline, size and studs are matched against only that set's known parts (Rebrickable inventory), and batch weights cross-check the totals. From all batch photos code counts the pieces against the set's known inventory to give a percentage complete; minifigures are checked for authenticity against the catalogue. Weighing against the set's known weight is a cheap cross-check.
 
 ## Platform
 - **Database move** (e.g. Cloudflare) after the refactor, for sub-second loads.
