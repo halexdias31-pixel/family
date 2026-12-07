@@ -77,7 +77,7 @@ function tutorRefs_(r) {
 }
 
 function peopleClient_(r, viewerIsAdmin, payload) {
-  if (viewerIsAdmin && (hasRole(r, 'client') || hasRole(r, 'parent'))) {
+  if (viewerIsAdmin && ruleHolds_('booksFor', r)) {
     /* AND THEIR CHILDREN, so the booking form can ask WHICH of them once a client is chosen.
        Names only — the same rule as the list itself, and for the same reason. */
     payload.clients.push({
@@ -291,7 +291,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
 function factsFor_(viewer) {
   if (!viewer || isChild_(viewer)) return null;
   const admin = whoMay_(viewer, 'admin');
-  if (!admin && !hasRole(viewer, 'tutor')) return null;
+  if (!teaches_(viewer)) return null; /* an admin or a tutor (settings.json roleRules.teaches) */
   let mine = null;
   if (!admin) {
     mine = {};
