@@ -291,7 +291,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
 function factsFor_(viewer) {
   if (!viewer || isChild_(viewer)) return null;
   const admin = whoMay_(viewer, 'admin');
-  if (!admin && !hasRole(viewer, 'tutor')) return null;
+  if (!teaches_(viewer)) return null; /* an admin or a tutor (settings.json roleRules.teaches) */
   let mine = null;
   if (!admin) {
     mine = {};
