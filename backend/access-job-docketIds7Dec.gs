@@ -6,7 +6,7 @@
    Backup first; a re-run is "nothing to do". Saves then give a new item its id (taskTidy_, once this job is proven). Proven on a book() by
    tools/checks/docket-ids.js. because: should.once+should.safe */
 const DOCKET_IDS_JOB = 'docket-ids-7dec';
-const docketItemsAll_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : []))).filter(x => x && typeof x === 'object');
+const docketItemsAll_ = got => cellItems_(got).filter(x => x && typeof x === 'object');
 /* pure: the cell with an id on every item, and the card keys that change ([old, new]); null when every item has one. */
 /* THE SITE'S CARDS (js/view.js reads each line as its picks and plan cards, kinds.json docket.list.each): the backend has no KINDS_, so the
    expansion is lent here for the one read. */

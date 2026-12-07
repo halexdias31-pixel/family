@@ -3,7 +3,7 @@
    stops the job, nothing changed. Only its title is set; every other field and item stays as it was. A migrate_ job: backup first; a re-run
    with the name in place is "nothing to do". because: owner */
 const READ_TITLE_ = 'Read 5 minutes: Bible, wisdom and Church Fathers';
-const readTitleItems_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : [])))
+const readTitleItems_ = got => cellItems_(got)
   .filter(x => x && /^\s*read\s+5\s+minutes/i.test(String(x.title || '')));
 /* pure: the cell's object with the one title set, or null when it is already so; throws unless exactly one item is the reading task. */
 function readTitlePure_(got) {

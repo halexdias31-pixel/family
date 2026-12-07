@@ -6,7 +6,7 @@ const ownerPrepHead_ = t => ownerCarHead_(String(t == null ? '' : t).replace(/[â
 const ownerPrepGoes_ = x => !!x && ownerPrepHead_(x.title) === ownerPrepHead_(OWNER_PREPGONE_);
 /* pure: the cell changed, or null when already so. */
 function ownerPrepGonePure_(got) {
-  const all = ownerTaxDocsAll_(got);
+  const all = cellPairs_(got);
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const go = all.filter(a => ownerPrepGoes_(a.x));
   if (!go.length) return null;
@@ -14,5 +14,5 @@ function ownerPrepGonePure_(got) {
   return got;
 }
 function proofOwnerPrepGone_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
-  const all = ownerTaxDocsAll_(g); return all.length > 0 && !all.some(a => ownerPrepGoes_(a.x)) ? '' : 'the owner\'s "' + OWNER_PREPGONE_ + '" is still on his Docket'; }
+  const all = cellPairs_(g); return all.length > 0 && !all.some(a => ownerPrepGoes_(a.x)) ? '' : 'the owner\'s "' + OWNER_PREPGONE_ + '" is still on his Docket'; }
 const ownerPrepGoneJob_ = () => Object.assign(ownerTodoJob_(got => ownerPrepGonePure_(got)), { said: l => l.length + ' todo cell changed ("' + OWNER_PREPGONE_ + '" deleted)' });

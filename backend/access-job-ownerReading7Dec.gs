@@ -26,7 +26,7 @@ function ownerReadingPure_(got) {
 /* THE MORNING'S TICK: the reading task (the item whose tracks name the plans), keyed as its tick is (js/learn.js learnHabit_: its id, else its
    title, and the part of the day). One per task; a fixed id, so a second write is passed over (submissionsAppend_). */
 function ownerReadingTicks_(got) {
-  const ids = OWNER_READING_.plans.map(w => w.id), items = [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : [])));
+  const ids = OWNER_READING_.plans.map(w => w.id), items = cellItems_(got);
   return items.filter(x => x && Array.isArray(x.tracks) && x.tracks.some(t => ids.some(id => String(t).slice(-id.length - 1) === '=' + id)))
     .map((x, i) => ({ id: 'sownerread7dec' + i, /* a press id's shape (SUBMISSION_ID), fixed so a second write is the same press */ key: 'habit:docket:' + S(x.id || x.title) + '@' + OWNER_READING_.day + '/1', answer: 'Done', verdict: 'sent',
       at: Date.UTC(+OWNER_READING_.day.slice(0, 4), +OWNER_READING_.day.slice(5, 7) - 1, +OWNER_READING_.day.slice(8, 10), 7, 0), label: S(x.title).split('\n')[0] }));

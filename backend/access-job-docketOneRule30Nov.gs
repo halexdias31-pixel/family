@@ -29,7 +29,7 @@ const docketOneRuleJob_ = () => Object.assign(ownerTodoJob_(got => { if (!Array.
 function proofDocketOneRule_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }
-  const items = [].concat(...((got && got.lists) || []).map(L => (L && L.items) || []));
+  const items = cellItems_(got);
   const n = items.filter(it => it && ('slot' in it || (S(it.rotate) && S(it.of).trim() !== '*'))).length;
   return n ? n + ' Docket line(s) still a copy per group or with a slot' : '';
 }

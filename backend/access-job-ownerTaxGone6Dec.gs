@@ -8,14 +8,14 @@ const OWNER_TAXGONE_ = [
 const ownerTaxGoes_ = x => OWNER_TAXGONE_.some(t => ownerCarHead_(t) === ownerCarHead_(x && x.title));
 /* pure: the cell changed, or null when already so. */
 function ownerTaxGonePure_(got) {
-  const all = ownerTaxDocsAll_(got);
+  const all = cellPairs_(got);
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const go = all.filter(a => ownerTaxGoes_(a.x));
   if (!go.length) return null;
   go.forEach(a => a.L.items.splice(a.L.items.indexOf(a.x), 1));
   return got;
 }
-const ownerTaxGoneDone_ = got => { const all = ownerTaxDocsAll_(got); return all.length > 0 && !all.some(a => ownerTaxGoes_(a.x)); };
+const ownerTaxGoneDone_ = got => { const all = cellPairs_(got); return all.length > 0 && !all.some(a => ownerTaxGoes_(a.x)); };
 function proofOwnerTaxGone_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
   return ownerTaxGoneDone_(g) ? '' : 'the owner\'s three tax one-offs (Monzo, HSBC, PayPal) are still on his Docket'; }
 const ownerTaxGoneJob_ = () => Object.assign(ownerTodoJob_(got => ownerTaxGonePure_(got)), { said: l => l.length + ' todo cell changed (the Monzo, HSBC and PayPal tax one-offs deleted)' });

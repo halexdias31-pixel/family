@@ -11,5 +11,5 @@ function lastsPure_(got) {
   return n ? got : null;
 }
 function proofLasts_() { const me = ownerOf_(read(TAB.people).rows); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
-  return [].concat(...((g && g.lists) || []).map(L => (L && L.items) || [])).some(it => it && typeof it === 'object' && 'runs' in it) ? 'an item still holds `runs`' : ''; }
+  return cellItems_(g).some(it => it && typeof it === 'object' && 'runs' in it) ? 'an item still holds `runs`' : ''; }
 const lastsJob_ = () => ({ parts: [ownerTodoJob_(got => lastsPure_(got))], said: l => l.length + ' change(s): the owner\'s `runs` named `lasts`' });

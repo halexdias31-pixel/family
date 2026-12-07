@@ -16,7 +16,7 @@ function proofReadingPlans_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }
   const have = got && Array.isArray(got.plans) ? got.plans.map(p => S(p && p.id)) : [];
-  const want = [].concat(...((got && got.lists) || []).map(L => (L && L.items) || [])).map(it => (it && it.tracks) || [])
+  const want = cellItems_(got).map(it => (it && it.tracks) || [])
     .reduce((a, b) => a.concat(b), []).map(t => S(t).split('=')[1]).filter(Boolean);
   const miss = want.filter(id => have.indexOf(id) < 0);
   return miss.length ? miss.length + ' reading track(s) with no plan of their own' : '';

@@ -1,3 +1,7 @@
+/* A DOCKET CELL'S ITEMS (every list's, in order) and the same as { L, x } pairs (its list beside each, so a job can splice); a cell that is not a
+   Docket gives none. The one walk every owner job takes (7 Dec: twenty copies of it). because: should.once */
+const cellItems_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : [])));
+const cellPairs_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])));
 /* A migrate_ JOB ON THE OWNER'S TODO CELL: `edit(got)` returns the new cell's object, or null for nothing to do. */
 /* THE OWNER'S ROW FOR A JOB (7 Dec: lasts-7dec stopped live with "no owner found" while repeat-one-7dec, the same lookup, had found him a
    deploy before): isOwner_ (config owner_email, else the first proved admin) on rows read fresh; failing that, the one person whose Docket runs

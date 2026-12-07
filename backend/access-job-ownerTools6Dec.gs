@@ -25,7 +25,7 @@ const OWNER_TOOLS_ADD_ = [
 ];
 /* pure: the cell changed, or null when already so. */
 function ownerToolsPure_(got) {
-  const all = ownerTaxDocsAll_(got), H = ownerCarHead_;
+  const all = cellPairs_(got), H = ownerCarHead_;
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const have = {}; all.forEach(a => { have[H(a.x && a.x.title)] = true; });
   const add = OWNER_TOOLS_ADD_.filter(t => !have[H(t.title)]);
@@ -33,7 +33,7 @@ function ownerToolsPure_(got) {
   add.forEach(t => all[0].L.items.push(Object.assign({}, t)));
   return got;
 }
-const ownerToolsDone_ = got => { const all = ownerTaxDocsAll_(got), H = ownerCarHead_;
+const ownerToolsDone_ = got => { const all = cellPairs_(got), H = ownerCarHead_;
   return OWNER_TOOLS_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
 function proofOwnerTools_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
   return ownerToolsDone_(g) ? '' : 'the owner\'s twenty one-offs (6 Dec) are not all on his Docket yet'; }
