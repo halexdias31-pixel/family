@@ -438,6 +438,14 @@ function taskOneCell_(raw) {
   const o = taskOneList_(t);
   return o === t ? raw : JSON.stringify(o);
 }
+/* A DOCKET CELL REFUSED ON WRITE (refactor 3a): '' when the cell sent adds no item failing the one validator (js/shared-time.js taskFaults_),
+   else what is wrong with the first, so nothing is saved. An old item already stored as it is never blocks a save (it is flagged, not lost). */
+const taskCellBad_ = raw => { let t = null; try { t = JSON.parse(raw); } catch (e) { return []; }
+  return [].concat(...((t && Array.isArray(t.lists)) ? t.lists : []).map(L => (L && Array.isArray(L.items) ? L.items : []))).map(it => [it, taskFaults_(it)]).filter(x => x[1].length); };
+function taskCellFaults_(raw, was) {
+  const had = taskCellBad_(was || '').map(x => JSON.stringify(x[0])), bad = taskCellBad_(raw).find(x => had.indexOf(JSON.stringify(x[0])) < 0);
+  return bad ? 'A task is not valid (' + bad[1].join(', ') + '). Nothing was saved.' : '';
+}
 function taskTidy_(raw) {
   let t = null;
   try { t = JSON.parse(raw); } catch (e) { return raw; }
