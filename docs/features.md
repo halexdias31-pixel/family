@@ -15,6 +15,9 @@ To build after the refactor converges. One rule over all of them: **one way fits
 - Students sign in with a handle and PIN, like the owner.
 - Learn is not limited by level: every item is there and students filter it themselves in the Finder.
 - A wrong answer can be tried again; each attempt is kept.
+- Nobody is notified when a student finishes something at home; the owner sees it at the next lesson.
+- Only the owner sets work; parents cannot.
+- A lesson's work is picked live from the Finder during the lesson, not set beforehand.
 
 ## Docket
 - **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; the student and their parents see it; replies are a thread under that task (like an email chain); overdue homework stays at the top of the student's Docket; answers are marked on the site.
