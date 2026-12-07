@@ -16,8 +16,14 @@ function faults(plant) {
   const got = JSON.parse($('const W = ' + JSON.stringify(who) + '; return JSON.stringify(Object.keys(W).map(k => [k, ruleHolds_("teaches", W[k])]).concat([["nobody", ruleHolds_("teaches", null)]]));') || '[]');
   const want = [['tutor', true], ['admin', true], ['parent', false], ['student', false], ['nobody', false]];
   if (JSON.stringify(got) !== JSON.stringify(want)) out.push('teaches holds as ' + JSON.stringify(got));
+  /* tutorPending and teachesNow: a tutor who asked and was not said yes to is pending and does not yet teach now; said yes, or an admin who ticked, teaches now. */
+  const P = { asked: { person_id: 'P5', role: 'tutor', listed: 'PENDING' }, yes: { person_id: 'P6', role: 'tutor', listed: 'TRUE' }, adminTick: { person_id: 'P7', role: 'admin, tutor', listed: 'PENDING' }, parent: { person_id: 'P8', role: 'parent' } };
+  const g2 = JSON.parse($('const W = ' + JSON.stringify(P) + '; return JSON.stringify(Object.keys(W).map(k => [k, ruleHolds_("tutorPending", W[k]), ruleHolds_("teachesNow", W[k])]));') || '[]');
+  const w2 = [['asked', true, false], ['yes', false, true], ['adminTick', false, true], ['parent', false, false]];
+  if (JSON.stringify(g2) !== JSON.stringify(w2)) out.push('tutorPending / teachesNow hold as ' + JSON.stringify(g2));
+  if ($('return LISTED_PENDING;') !== 'PENDING') out.push('LISTED_PENDING is not the rule\'s own value');
   return out;
 }
 module.exports = { fail: 'a role rule is not data, or does not hold as said', pass: 'each role rule in settings.json asked by the code and holding as said', run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'the admin term dropped', code: 'SHARED_SETTINGS.roleRules.teaches.any = SHARED_SETTINGS.roleRules.teaches.any.filter(t => !t.may);' }] };
+  breaks: [{ what: 'the pending rule blind to admins', code: 'SHARED_SETTINGS.roleRules.tutorPending.all = SHARED_SETTINGS.roleRules.tutorPending.all.filter(t => !t.not);' }, { what: 'the admin term dropped', code: 'SHARED_SETTINGS.roleRules.teaches.any = SHARED_SETTINGS.roleRules.teaches.any.filter(t => !t.may);' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('role-rules: ' + x)); console.log('role-rules: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

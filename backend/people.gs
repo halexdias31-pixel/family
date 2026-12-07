@@ -40,7 +40,18 @@ const roleCell_ = list => list.map(x => (ROLES_.ids[x] ? ROLES_.ids[x].fact : x)
 function ruleHolds_(name, r) {
   const R = (SHARED_SETTINGS.roleRules || {})[name];
   if (!R) throw new Error('no role rule called ' + name);
-  return !!r && (R.any || []).some(t => (t.role ? hasRole(r, t.role) : false) || (t.may ? whoMay_(r, t.may) : false));
+  return !!r && ruleTerm_(R, r);
+}
+/* ONE TERM: any / all of terms, not a term, a role, a permission word, a field's value, or another rule. */
+function ruleTerm_(t, r) {
+  if (t.any) return t.any.some(x => ruleTerm_(x, r));
+  if (t.all) return t.all.every(x => ruleTerm_(x, r));
+  if (t.not) return !ruleTerm_(t.not, r);
+  if (t.role) return hasRole(r, t.role);
+  if (t.may) return whoMay_(r, t.may);
+  if (t.field) return norm(r[t.field]) === norm(t.is);
+  if (t.rule) return ruleHolds_(t.rule, r);
+  throw new Error('a role rule term with nothing to ask: ' + JSON.stringify(t));
 }
 const teaches_ = r => ruleHolds_('teaches', r);
 function hasRole(row, want) { return rolesOf(row).indexOf(norm(want)) !== -1; }
@@ -67,10 +78,7 @@ function titlesOf(row) {
 
 /* A TUTOR WHO TICKED THE BOX AND HAS NOT BEEN SAID YES TO — see `LISTED_PENDING`. An admin is never
    pending: they are the person who says yes, so their own tick is its own approval. */
-function tutorPending_(row) {
-  return !!row && hasRole(row, 'tutor') && !whoMay_(row, 'admin')
-    && norm(row.listed) === norm(LISTED_PENDING);
-}
+function tutorPending_(row) { return ruleHolds_('tutorPending', row); } /* settings.json roleRules.tutorPending */
 
 /* ---------- ONE RANK PER ACCOUNT (400): Student < Client < Staff < Admin, each holding everything below ----------
    Read from the `role` cell, so old rows keep working (docs/accounts.md). A pending tutor keeps their other rank. */

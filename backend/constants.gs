@@ -334,7 +334,7 @@ const SELF_ROLES = ROLE_IDS.filter(r => ROLES_.ids[r].self);
 function selfRoleAlias_(x) { const to = ROLE_ALIASES[x]; return to && SELF_ROLES.indexOf(to) !== -1 ? to : ''; }
 
 /* ---------- AND A TICKED TUTOR IS A TUTOR THE BUSINESS HAS NOT SAID YES TO YET § */
-const LISTED_PENDING = 'PENDING';
+const LISTED_PENDING = SHARED_SETTINGS.roleRules.tutorPending.all.find(t => t.field === 'listed').is; /* said once, in the rule (settings.json roleRules.tutorPending) */
 
 /* POSTCODES INTO COORDINATES. § */
 /* THE POSTCODES I COULD VERIFY, from each council's own pages. § */
