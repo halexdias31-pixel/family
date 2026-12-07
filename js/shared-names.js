@@ -13,10 +13,6 @@ const lessonHeading_ = (learner, subject) => [learner, subject].map(s => String(
 /* NAMES (owner, 8 Nov): § */
 /* A NAME TYPED IN LOWER CASE ("fin") IS STILL SHOWN WITH ITS CAPITAL; a handle keeps its own case. */
 const capFirst_ = s => (/^@/.test(String(s || '')) ? String(s) : String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
-const nameKid_ = p => {
-  /* a Ledger row (the backend) by its relations (isChild_); a sent person by the flag the backend derived */
-  return p.kid === true || p.child === true || (typeof isChild_ === 'function' && !!p.person_id && isChild_(p));
-};
 /* ONE PERSON NAME (owner, 4 Dec): the first name, or the handle when there is no name; never mixed, never a surname. because: should.word+persons */
 function fmtName_(person) {
   const p = person && typeof person === 'object' ? person : { name: person };

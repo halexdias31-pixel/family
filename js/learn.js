@@ -402,7 +402,6 @@ function tickReadBlocks_(x) {
 }
 /* A TASK IS ANSWERED AS A QUESTION IS (owner, 7 Dec): its one answer pill, its key 1; typing 1 says it is done (itemTick_), clearing it takes it back. */
 const tickAnswer_ = (x, t) => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { inputmode: 'numeric', value: learnDone_(x, t) >= 1 ? '1' : null }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) });
-const tickReadText_ = x => tickReadBlocks_(x).map(b => b.h || b.p).join('\n');
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's

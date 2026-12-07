@@ -33,8 +33,6 @@ function doneShare_(v) {
   const r = verdictOf_(t);
   return r && r.outOf > 0 ? Math.min(1, r.marks / r.outOf) : 0;
 }
-/* AND HOW IT IS SHOWN: full, half (ARIA's mixed) or empty. */
-const donePressed_ = share => (share >= 1 ? true : share > 0 ? 'mixed' : false);
 /* ---------- MARKING IT § */
 function markNorm_(s) {
   return String(s == null ? '' : s)
@@ -96,29 +94,6 @@ function markNorm_(s) {
 const MARK_SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
 /* The words a unit is spelt in, each to the one symbol markNorm_ keeps (the SI Brochure's names and symbols). because: world:standards */
 const MARK_SYNONYMS = { degree: '°', degrees: '°', deg: '°', percent: '%' };
-/* ---------- OPTIONS ARE READ, AND THE ANSWER IS TYPED (owner, 9 Nov): one typed box for every part; the options are listed A, B, C to type. */
-const CHOICE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-/* WHAT WAS TYPED, AS OPTION NUMBERS (1-based): a letter, a number or an option's own words; null for nothing, [] for something that is no option. */
-function choicePicks_(x, typed) {
-  const opts = ((x && x.choices) || []).map(c => markNorm_(String(c).replace(/<[^>]*>/g, ' ')));
-  const t = String(typed == null ? '' : typed).trim();
-  if (!t) return null;
-  const one = p => {
-    const w = markNorm_(p);
-    /* AN OPTION THAT IS ITSELF A LETTER (J, K, L, M) is read as itself first, before the A, B, C labels (owner, 18 Nov). */
-    if (opts.indexOf(w) >= 0) return opts.indexOf(w) + 1;
-    if (/^[a-z]$/.test(w) && w.charCodeAt(0) - 96 <= opts.length) return w.charCodeAt(0) - 96;
-    if (/^\d+$/.test(w) && +w >= 1 && +w <= opts.length) return +w;
-    const at = opts.indexOf(w);
-    return at >= 0 ? at + 1 : 0;
-  };
-  const whole = one(t);
-  if (whole) return [whole];
-  let parts = t.split(/\s*(?:[,;>\n]|\bthen\b|\band\b)\s*/i).filter(Boolean);
-  if (parts.length === 1) parts = t.split(/\s+/);
-  const out = parts.map(one);
-  return out.some(n => !n) ? [] : out;
-}
 /* ---------- A TYPED ANSWER AGAINST ITS KEY AND ACCEPTS (owner, 4 Dec: "6.93 cm (√48)" was marked 0 of 3): each form the scheme gives (the key's
    own parts, its value and the exact form in brackets, and each accept) is looked for in the answer, units aside: a number equal to it, a
    number inside a `rule: … each over A, each under B` range, or an exact form (√48, 4√3) standing on its own anywhere, brackets too. Right or

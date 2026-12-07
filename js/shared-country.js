@@ -109,8 +109,6 @@ const fmtDmy_ = v => { /* choices:format */
   const d = dateOf_(s);
   return d ? fmtDmy_(d) : s;
 };
-/* ONE LENGTH OF TIME: whole minutes, "120 min". because: should.word */
-const fmtMins_ = n => Math.round(Number(n) || 0) + ' min';
 function fmtDate_(v, style, b) {
   if (style === 'time') return fmtTime_(v);
   if (style === 'day') return fmtDay_(v);

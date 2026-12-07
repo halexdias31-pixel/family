@@ -13,5 +13,3 @@ function whenOf_(iso, bounds) {
 }
 /* THE OWNER'S DAY AND PART for a local ISO minute. because: owner (the day equal parts from 00:00, every person's start, derived) */
 const ownerWhen_ = iso => whenOf_(iso, SHARED_SETTINGS.ownerDay.bounds);
-/* THE SAME DAY AND PART: two moments one person has as one time. because: site.holds */
-const samePart_ = (a, b) => a.day === b.day && a.part === b.part;

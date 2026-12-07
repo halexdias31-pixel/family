@@ -13,10 +13,6 @@ const FORM_TESTS = {
   yesno: v => /^(yes|no)$/i.test(String(v || '').trim()),
   rate: v => Number(v) > 0 && isFinite(Number(v)), /* because: owner (a positive amount of money, nothing more) */
 };
-function formGaps_(gaps, body) {
-  const ok = t => { const [f, test] = t.split(':'); return FORM_TESTS[test](body[f]); };
-  return (gaps || []).filter(g => !(g.any ? g.any.some(l => l.every(ok)) : (g.all || []).every(ok))).map(g => g.say);
-}
 /* ONE CLASH RULE (owner, 26 Nov: the timetable as a tool, no double-booking): a kind's kinds.json `clash` names its id, name, days, start, end */
 /* and term fields; an item sharing a day with another row whose times cross (17:00–18:00 then 18:00–19:00 is fine), the same term or either */
 /* without one, is refused with the clash named. The phone asks it (storeWrite_), the backend again (items.gs itemWrite_; this same code). */
@@ -93,7 +89,6 @@ function phoneIn(fields) {
 }
 /* A HANDLE: 3 to 30, a letter first, then letters, numbers, _ and -. As typed (no @, lower case), and as meant (look-alike digits folded). */
 const HANDLE_SHAPE = /^[a-z][a-z0-9_-]{2,29}$/;
-const handleTyped_ = v => String(v == null ? '' : v).trim().replace(/^@/, '').toLowerCase();
 function handleFold_(v) {
   return String(v == null ? '' : v).toLowerCase()
     .replace(/[^a-z0-9]/g, '')

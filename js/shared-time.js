@@ -452,20 +452,6 @@ const TICK_TYPE_OK = {
   pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's thing, its words and time) */
 /* A FIELD HOLDS ONLY ITS TYPE: the typed fields of `it` that do not ([name, why]). because: should.word (one sense only) */
 const tickTypeBad_ = it => tickTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !TICK_TYPE_OK[ty](it[f])).map(([n]) => n);
-/* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in docket.json order (the list's item for now, the place's name). */
-/* THE TITLE IS THE NAME ONLY (owner, 4 Dec: "Laundry — from 09:00"): what follows a dash is its own line, and a time said there is
-   dropped, the task's time shows once, in its fields. No dash is shown. because: should.once+should.word */
-/* AN OLD WORDING ("… was: …", left in a title by an old note join; access-job-docketCopies30Nov.gs drops only whole "was:" paragraphs) is its own line, without the "was:". because: should.word */
-const tickTitleSplit_ = t => String(t || '').split(/\r?\n|\s*\bwas:\s+/i).flatMap(l => l.split(/\s+[\u2014\u2013-]\s+/)).map(l => l.trim())
-  .filter(l => !/^(?:(?:from|until|at|by)\s+)?\d\d?:\d\d$/i.test(l));
-function tickPillText_(it, now, names) {
-  const nm = names || {}, o = tickOption_(it, now), lines = tickTitleSplit_(it.title), head = tickSentence_(lines.shift() || '') || 'Untitled', vals = [];
-  tickTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
-    vals.push(n === 'list' ? o : n === 'minutes' ? fmtMins_(v) : n === 'repeat' ? tickEverySay_(v) : n === 'end' ? (tickLesson_(it) ? '' : text_('rep-ends', { date: String(v) })) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
-  const all = [head].concat(lines).join('\n'), kept = vals.filter((v, k) => v && vals.indexOf(v) === k && all.indexOf(v) < 0); /* a value the words already say is shown once. because: site.holds+persons */
-  const text = lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
-  return [head, text, kept.length ? tickSentence_(kept.join(' · ')) : ''].filter(Boolean).join('\n'); /* title, its text (its own paragraphs), its fields: one new line between kinds, " · " within. because: site.form */
-}
 /* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
 const tickSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
 /* A REPEAT, SAID AS GOOGLE TASKS SAYS IT (owner, 4 Dec: never "part"): N parts of a day of L equal parts said in hours, days or weeks; a

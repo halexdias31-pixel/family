@@ -297,12 +297,6 @@ const itemDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KI
   const v = String(r[d.field]).trim(), n = (d.names || {})[v] || {};
   return { name: n.name || '', theme: n.theme || '', word: d.word, link: String(d.link).replace('{' + d.field + '}', encodeURIComponent(v)) }; };
 const nameOf_ = r => ((itemDerived_(r) || {}).name) || r.name || r.title || r.handle || '';
-/* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, filled; tapped again it is not chosen; the hidden box carries its value. because: word:choice */
-function actChips_(key, q, v) {
-  const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ({ choose: true, 'act-key': key, f: q.f, v: r ? r[q.value] : '' });
-  return pill_('row', { data: { chips: q.f }, html: [pill_('hidden', { attrs: { name: q.f, value: on ? on[q.value] : '' } })]
-    .concat(on ? [pill_('choice', { data: b(null), on: true, text: nameOf_(on) })] : pool.map(r => pill_('choice', { data: b(r), text: nameOf_(r) }))) }); /* the pills. because: site.form */
-}
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];
   if (!row || !x) return;
@@ -311,18 +305,9 @@ document.addEventListener('click', e => {
   /* the choice kept by its form's key and the screen drawn again whole (one redraw); chosen, the form sends itself. because: site.form */
   if (q) { ACT_CHOSEN_[t.dataset.actKey + ':' + q.f] = t.dataset.v; paint(); if (t.dataset.v) actGo_(document.querySelector('form[data-act="' + CSS.escape(t.dataset.actKey) + '"]')); }
 });
-/* AN ACTION (form, owner 3 Dec: Book, Cancel, Check, Save, Did and a new record change the world once): its pill sits beside the thing it
-   acts on, in a row of its own kept out of the path and next-choice rows (data-acts: shell.js oneRow_ never joins it to them); what the
-   site then says (…, Saved, or the error) is the one pill after it. because: site.form */
-const actPill_ = label => pill_('row', { data: { acts: true }, html: [pill_('send', { text: label })] });
-/* DONE WHEN THE LAST CHOICE IS MADE (form, owner 4 Dec): a form that asks is sent by itself once each thing it asks is given (a box left, Enter,
-   or a chip chosen); it has no pill to send it, only the reply pill. because: site.form */
-const actReply_ = () => ''; /* the reply is the one pill at the path's end (store.js waitPill_). (pills) because: site.form */
 const actFull_ = form => [].slice.call(form.querySelectorAll('input[name]')).every(i => String(i.value).trim());
 const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.dataset.new) && !form.querySelector('[type=submit]') && actFull_(form)) form.requestSubmit(); };
 document.addEventListener('change', e => actGo_(e.target && e.target.form));
-/* A THING ASKED OF A PERSON: its typed place, saying in itself what to type. because: site.form */
-const askField_ = q => pill_('typed', { attrs: { name: q.f, type: q.input || 'text', step: q.unit === 'pence' ? 'any' : null }, hint: q.label || q.f, label: q.label || q.f });
 /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind's `actions` in kinds.json, in their order (the first the main one), each a route of posts.actions;
    who may take it is that route's roles (ITEM_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
 const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
@@ -463,7 +448,6 @@ const mePart_ = () => { if (!USER || !mayMake_('person')) return ''; const x = O
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */
 /* the heading is the kind's first needed field (`list.need`), else the record's proper name; a field is part of the rule by its schema (`rule`). */
 const cardHead_ = x => { const n = (((KINDS_()[x.kind] || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: word:word (the site uses each word in one sense only) */
-const cardRule_ = k => ((((KINDS_()[k] || {}).list || {}).fields) || []).filter(d => d.rule).map(d => d.f); /* because: word:time (things are in a place at a time, and change takes time) */
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (things are in a place at a time, and change takes time) */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
 /* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js tickOccur_), a daily HH:MM its next today or
