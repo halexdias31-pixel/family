@@ -52,5 +52,30 @@
     "https://www.ocr.org.uk/qualifications/as-and-a-level/"
    ]
   }
+ },
+ "drive": {
+  "about": "A FOLDER OF PAPERS SOMEONE UPLOADED (tools/drive-papers.js): each file's name read by these patterns (named groups code, paper, role, month, yy, yyyy, mm) into the paper id a board's own crawl would give; a name that says less is completed from the paper-level facts the one extractor reads (data/settings/extract.json). `board` is the id's board part ('' where held ids carry none, as Pearson's P-1MA1-...). A held id wins over the name's month (a June series Paper 1 is held as 05 or 06); a new paper takes its month from the exam date on its cover. Never a folder or file id here.",
+  "sources": [
+   {
+    "board": "",
+    "code": "1MA1",
+    "names": [
+     "^(?<role>Question paper|Mark scheme)\\s*-\\s*Paper\\s*(?<paper>\\d[FH])\\s*-\\s*(?<month>[A-Za-z]+)\\s+(?<yyyy>\\d{4})",
+     "^P\\d{5}R?A_GCSE_Math(?:s|ematics)_(?<code>1MA1)_(?<paper>\\d[FH])_(?<month>[A-Za-z]{3})-?(?:20)?(?<yy>\\d{2})",
+     "(?<code>1MA1)[_ -](?<paper>\\d[FH])[_ -](?<role>msc|rms|ms|que|qp)[_ -](?<yyyy>20\\d\\d)(?<mm>\\d\\d)",
+     "^p\\d{5}a(?:_gcse_maths_(?<code>1ma1)_(?<paper>\\d[fh])_(?<month>[a-z]{3})(?<yy>\\d{2}))?"
+    ],
+    "roles": {
+     "QUESTION PAPER": "qp",
+     "QP": "qp",
+     "QUE": "qp",
+     "": "qp",
+     "MARK SCHEME": "ms",
+     "MS": "ms",
+     "MSC": "ms",
+     "RMS": "ms"
+    }
+   }
+  ]
  }
 }

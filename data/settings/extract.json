@@ -1,0 +1,34 @@
+{
+ "about": "THE ONE EXTRACTION SCHEMA (owner, 6 Dec): every source (a board's site, an uploaded folder, anything later) is a layout only; every paper goes through tools/lib/extract.js and fills these fields. `paper`: facts read ONCE per paper from its first pages (pattern per field, named group = the field), kept once per paper, never on each question. `question`: what each part carries (filled by tools/gen/paper-pdfs.js read()). `file`: the raw PDF stays where it was found, linked by its record (url or the folder's file record, held privately), never stored as text. tools/checks/extract-schema.js holds every source to it.",
+ "paper": {
+  "pcode": "(?<pcode>P\\d{5}R?A)(?=\\d{0,6}\\*|\\b)",
+  "spec": "Paper\\s+[Rr]eference\\s*(?<spec>[0-9A-Z]{4})\\s*/",
+  "tier": "(?<tier>Higher|Foundation)\\s+Tier",
+  "paper": "Paper\\s+[Rr]eference\\s*[0-9A-Z]{4}\\s*/\\s*(?<paper>\\d[FH]?)",
+  "date": "(?<date>(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\s+\\d{1,2}\\s+[A-Z][a-z]+\\s+\\d{4})",
+  "series": "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\s+\\d{1,2}\\s+(?<series>[A-Z][a-z]+\\s+\\d{4})",
+  "time": "Time\\s*(?<time>\\d+\\s*hours?(?:\\s*\\d+\\s*minutes)?|\\d+\\s*minutes)",
+  "total": "total mark for this paper is\\s*(?<total>\\d+)",
+  "calculator": "(?<calculator>You (?:must|may) (?:not )?(?:have|use) a calculator[^.\\n]*|Calculators may (?:not )?be used)",
+  "instructions": "(?<instructions>Instructions[\\s\\S]{0,900}?)(?:\\n\\s*Information|$)",
+  "insert": "(?<insert>[^\\n]*(?:formulae sheet|formulae booklet|insert)[^\\n]*)",
+  "barcode": "\\*(?<barcode>P\\d{5}R?A\\d{0,6})\\*"
+ },
+ "question": [
+  "id",
+  "place",
+  "marks",
+  "words",
+  "figures",
+  "topic",
+  "answer",
+  "method_marks",
+  "notes"
+ ],
+ "ms_marks": "\\b(?:[MABPC]\\d|oe|cao|ft|isw|SC\\d?)\\b",
+ "file": [
+  "source",
+  "name",
+  "record"
+ ]
+}

@@ -34,3 +34,4 @@ Refactoring first is fine where it is the better order, as long as each step mov
 - Inventory: list every hand-picked value, say which root it should derive from, or mark it a root (in `docs/ssot.md`).
 - One PR per item: replace the choice with its derivation, prove behaviour unchanged where money, dates or what children see are involved, and add a check that fails if the choice comes back.
 - Stop when every remaining value is a root.
+- Papers (owner, 6 Dec): every source is a layout (data/settings/countries.json `boards`, `drive`), never new code; every paper goes once through the one extractor (tools/lib/extract.js) to the full schema in data/settings/extract.json; paper-level facts (code, spec, tier, series, date, time, total, calculator rule, instructions, inserts, barcode) are stored once per paper, never on each question; the raw PDF stays where it was found, linked by its record. tools/checks/extract-schema.js holds this.
