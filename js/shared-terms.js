@@ -8,9 +8,11 @@ function tdEaster_(yy) {
     l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
   return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
 }
+/* A LOCAL DAY N DAYS ON (n may be negative): the one day step of the school year. */
+const tdAdd_ = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 function tdBankHolidays_(y) {
-  const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const D = (m, d) => new Date(y, m, d), add = tdAdd_;
+  const wk = d => d.getDay() !== 0 && d.getDay() !== 6;
   /* because: word:law (bank holidays are set by law) */
   const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
   let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
@@ -21,7 +23,7 @@ function tdBankHolidays_(y) {
   if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
   return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
     [lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
-    .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
+    .map(([d, n]) => [isoDate_(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
 }
 /* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
 /* THE MAINSTREAM DATES (owner, 2 Dec): the date most councils of the country publish for each break, read in the build by tools/gen.js (its card, world:gov-uk)
@@ -30,7 +32,7 @@ function tdBankHolidays_(y) {
 function tdYear_(y, country) {
   const C = ((SHARED_SETTINGS.termDates || {}).countries || {})[country || 'E'] || { years: {} }, cur = C.years[y], prev = C.years[y - 1];
   if (!cur || !prev) return null;
-  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); /* because: persons (the term dates most places in one law say) */
+  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = tdAdd_; /* because: persons (the term dates most places in one law say) */
   const hols = SHARED_SETTINGS.calendar.breaks, terms = SHARED_SETTINGS.calendar.terms, out = []; /* because: world:england (a term's name: its school term, then its half, counted from the last holiday) */
   let from = add(at(prev[prev.length - 1][1]), 1), t = 0, half = 1;
   cur.forEach((b, i) => {
