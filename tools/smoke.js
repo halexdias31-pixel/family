@@ -17,11 +17,16 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   ['7', '48', '√3'].forEach(t => { if (MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is wrong but was marked right'); });
   const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 60000 });
   if (!(await text(pg)).trim()) bad.push('home: drew nothing');
-  for (const t of ['Guest', 'Learn', 'Maths']) {
-    if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
+  /* GUEST, LEARN, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
+  const steps = ['Guest', 'Learn']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
+  for (let t of steps) {
+    if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = 'Does not matter'; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
+    else if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
     await pg.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do]').length > 1, null, { timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(1500);
     if (!(await text(pg)).trim()) bad.push(t + ': drew nothing');
+    if (t === 'Maths') { maths = true; break; }
   }
+  if (!maths && !bad.length) bad.push('Learn: Maths was never a choice in fourteen steps of what the rule asks');
   bad.push(...pg.errors.map(e => 'page error: ' + e));
   await pg.close();
   /* SIGNING IN BY FOUR TAPS (owner, 4 Dec): a made-up handle and PIN against the fixture; each digit goes up into the path as a dot and stays,
@@ -142,9 +147,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (!(await pick(kid, 'Learn'))) bad.push('signed in: no Learn choice');
   const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
   await kid.waitForTimeout(800);
-  for (let i = 0; i < 12 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))); i++) {
-    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent) && !b.dataset.any); const ix = LEARN.index || {}, sliced = x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id]; /* a choice that keeps a paper whose questions are in a slice. */ const leads = btn => kept_(learnRows_()).some(x => sliced(x) && facetOwn_(facetDef_(btn.dataset.f), x).some(w => spellKey_(w) === spellKey_(btn.dataset.v))); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(leads) || b[0]; if (b2) b2.click(); });
-    await kid.waitForTimeout(800); await words(); await kid.waitForTimeout(300); }
+  for (let i = 0; i < 24 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))); i++) {
+    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent) && !b.dataset.any); const ix = LEARN.index || {}, sliced = x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id]; /* one maths paper whose questions are in a slice, and at each step the choice it answers, whatever the rule asks first. */ window.__T = window.__T || kept_(learnRows_()).filter(x => sliced(x) && /math/i.test(x.subject || '')).pop(); const T = window.__T; const leads = btn => !!T && facetOwn_(facetDef_(btn.dataset.f), T).some(w => spellKey_(w) === spellKey_(btn.dataset.v)); const b2 = b.find(x => x.textContent.trim() === 'Answer') || b.find(leads) || b[0]; if (b2) b2.click(); return b2 ? b2.dataset.f + '=' + b2.textContent.trim().slice(0, 30) : 'none'; }).then(w => process.env.SMOKE_SAY && console.log('smoke step: ' + w));
+    await kid.waitForTimeout(1500); await words(); await kid.waitForTimeout(500); }
   if (!(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))) bad.push('Learn: no question painted with its typed answer pill');
   /* THE QUESTION IS DRAWN WHOLE, INLINE (owner, 4 Dec: "add the questions back"): its words and its typed answer pill, nothing to open. */
   const whole = await kid.evaluate(() => { const c = (document.querySelector('#s-stuff textarea.ans-box') || document.body).closest('.card') || document.body;
