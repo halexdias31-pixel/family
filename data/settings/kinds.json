@@ -7128,10 +7128,6 @@
     "roles": "signedIn",
     "handler": "itemSave_"
    },
-   "answer:save": {
-    "roles": "signedIn",
-    "handler": "postSaveAnswers_"
-   },
    "words:save": {
     "roles": [
      "admin"

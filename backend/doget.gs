@@ -310,28 +310,34 @@ function submissionsTouched_(pid) {
     props.setProperty('SUBS_AT:*people', now);
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
+/* ONE ATTEMPT RECORD (refactor 3h, 7 Dec; docs/derive.md): a press, whatever it answered (a question, a Docket tick), is one record
+   { id, who, key, typed, got, when, came, feedback }: what was entered, the verdict, when it was pressed and when it reached the sheet. The
+   submissions rows are its store; every reader takes attempts through attemptsAll_. because: should.once */
+function attemptOf_(r) {
+  const came = answerAtMs_(r.submitted_at);
+  return { id: S(r.event_id), who: S(r.person_id), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r.pressed_at) || came, came: came, feedback: S(r.feedback) };
+}
+const attemptsAll_ = () => readCols_(TAB.submissions, ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.map(attemptOf_);
 /* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
 function submissionsBuild_(pid, people, kids) {
   const mine = {}, sum = {}, of = {}, want = {};
   (kids || []).forEach(c => { want[key(c)] = of[S(c)] = {}; });
-  readCols_(TAB.submissions, ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.forEach(r => {
-    const who = S(r.person_id), k = submissionKey_(S(r.key));
+  attemptsAll_().forEach(x => {
+    const who = x.who, k = submissionKey_(x.key);
     if (!who || !k) return;
-    const came = answerAtMs_(r.submitted_at);
     if (people) {
       const p = sum[who] || (sum[who] = { qs: {}, at: 0 });
       p.qs[qAliasKey_(k.split('#')[0])] = 1;
       /* A ROW CARRIED OVER FROM BEFORE THE SWITCH ARRIVED THE DAY THE BACKEND LANDED and was done weeks before: § */
-      const when = SUBMISSION_CARRIED.test(S(r.event_id)) ? (answerAtMs_(r.pressed_at) || came) : came;
+      const when = SUBMISSION_CARRIED.test(x.id) ? x.when : x.came;
       if (when >= p.at) p.at = when;
     }
     const into = key(who) === key(pid) ? mine : want[key(who)];
     if (!into) return;
-    const at = answerAtMs_(r.pressed_at) || came;
     const was = into[k];
-    if (was && was.at > at) return;
-    into[k] = { answer: S(r.answer), verdict: S(r.verdict), at: at, id: S(r.event_id) };
-    if (S(r.feedback)) into[k].feedback = S(r.feedback);
+    if (was && was.at > x.when) return;
+    into[k] = { answer: x.typed, verdict: x.got, at: x.when, id: x.id };
+    if (x.feedback) into[k].feedback = x.feedback;
   });
   /* A KEY ON A PART ID THAT IS GONE LANDS ON THE PART IT BECAME (answer-ids): never Unattempted for work that was done. */
   const land = m => { try { return qAliasMine_(m, QALIAS); } catch (err) { return m; } };

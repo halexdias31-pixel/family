@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* DRAFTS INTO THE ONE ATTEMPT RECORD (refactor 3h, 7 Dec): the old answer drafts, written and read by nothing, kept whole in a backup and cut. */
+  { id: 'answers-gone-7dec', proof: () => proofAnswersGone_(), backups: ['backup_answers_gone_7dec'], retry: true,
+    what: 'the old answer drafts (kind answer, once the answers tab), written and read by no page, each kept whole in the backup and cut; answers live in the attempt record (backup first)',
+    change: () => answersGoneJob_() },
   /* QUALIFICATIONS AS FACTS ON THE PERSON (7 Dec): each qualifications row a facts row of its person, in order, the old row cut; each list the same (backup first). */
   { id: 'quals-facts-7dec', proof: () => proofQualsFacts_(), backups: ['backup_quals_facts_7dec'], retry: true,
     what: 'each qualifications row written as a fact on its person (what: qualification), in order, then cut; every person\'s qualifications list reads the same (backup first)',
