@@ -153,4 +153,60 @@ function run(argv) {
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(idx) + '\n');
 }
 module.exports = { run, play, novel, poem, body, inCopyright };
-if (require.main === module) run(process.argv.slice(2));
+/* ---------- CCEL TEXTS: THE VERSE LINES (7 Dec: the Didache's eucharistic prayers were missing) ----------
+   The CCEL texts (data/texts/LICENSE: fathers-en, justin-en, confessions, desert-en) were read paragraph by paragraph (<p>), so what CCEL sets as
+   verse (<verse><l>…</l></verse>: a prayer, a hymn, a quotation in lines) was dropped. Each verse is put back after the paragraph it follows,
+   in the paragraph that holds that one's words, its lines joined by " / ". Re-run safe: a verse already there is not added again.
+     node tools/import-texts.js --ccel-verses [--cache <dir>]                      */
+const CCEL = [{ dir: 'fathers-en', url: 'https://www.ccel.org/ccel/lightfoot/fathers.xml' }, { dir: 'justin-en', url: 'https://www.ccel.org/ccel/schaff/anf01.xml' },
+  { dir: 'confessions', url: 'https://www.ccel.org/ccel/augustine/confess.xml' }, { dir: 'desert-en', url: 'https://www.ccel.org/ccel/schaff/npnf204.xml' },
+  { dir: 'desert-en', url: 'https://www.ccel.org/ccel/schaff/npnf211.xml' }];
+const flat = s => s.replace(/<note\b[\s\S]*?<\/note>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+const words = s => (String(s).match(/[A-Za-zÀ-ɏ']+/g) || []).length;
+/* each paragraph followed by verse: [paragraph text, the verse's lines joined] */
+function ccelVerses(xml) {
+  const out = [], re = /<p\b[^>]*>([\s\S]*?)<\/p>\s*((?:<verse\b[\s\S]*?<\/verse>\s*)+)/g; let m;
+  while ((m = re.exec(xml))) { const v = (m[2].match(/<l\b[^>]*>([\s\S]*?)<\/l>/g) || []).map(flat).filter(Boolean).join(' / '); if (v) out.push([flat(m[1]), v]); }
+  return out;
+}
+function ccelMend(xml, files) {
+  let put = 0, miss = 0;
+  ccelVerses(xml).forEach(([p, v]) => {
+    if (!p) return;
+    /* the paragraph found by its last words, spacing and punctuation aside (the texts were tidied as they were read) */
+    const tok = p.match(/[A-Za-z0-9\u00C0-\u024F']+/g) || []; if (tok.length < 3) { miss++; return; }
+    const re = new RegExp(tok.slice(-6).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("[^A-Za-z0-9\u00C0-\u024F']+") + "[^A-Za-z0-9\u00C0-\u024F' ]*");
+    const vt = (v.match(/[A-Za-z']+/g) || []).join(' ');
+    let done = false;
+    files.forEach(f => f.j.chapters.forEach(c => c.forEach((l, i) => { if (done) return; const m = re.exec(l); if (!m) return;
+      done = true; if ((l.match(/[A-Za-z']+/g) || []).join(' ').includes(vt)) return; const k = m.index + m[0].length; c[i] = l.slice(0, k) + ' ' + v + l.slice(k); f.changed = true; put++; })));
+    if (!done) miss++;
+  });
+  return { put, miss };
+}
+/* THE SOURCE'S WORDS, kept beside the texts (data/texts/source-words.json) so a check can compare each file with what its source holds */
+function ccelRun(argv) {
+  const ci = argv.indexOf('--cache'), cache = ci >= 0 ? argv[ci + 1] : path.join(os.tmpdir(), 'family-ccel');
+  fs.mkdirSync(cache, { recursive: true });
+  const SW = path.join(DIR, 'source-words.json'), sw = fs.existsSync(SW) ? JSON.parse(fs.readFileSync(SW, 'utf8')) : { _about: '' };
+  sw._about = 'EACH CCEL TEXT FILE\'S WORDS AS ITS SOURCE PRINTS THEM (tools/import-texts.js --ccel-verses): its paragraphs and verse lines, notes left out; tools/checks/text-words.js holds each file to it.';
+  CCEL.forEach(s => {
+    const f = path.join(cache, s.url.replace(/\W+/g, '_'));
+    if (!fs.existsSync(f)) execFileSync('curl', ['-sSLf', '-A', 'family-texts/1', '-o', f, s.url]);
+    const xml = fs.readFileSync(f, 'utf8'), dir = path.join(DIR, s.dir);
+    const files = fs.readdirSync(dir).filter(n => n.endsWith('.json')).map(n => ({ n, j: JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')) }));
+    const r = ccelMend(xml, files);
+    files.filter(x => x.changed).forEach(x => fs.writeFileSync(path.join(dir, x.n), JSON.stringify(x.j) + '\n'));
+    console.log(s.dir + ' (' + s.url.split('/').pop() + '): ' + r.put + ' verse(s) put back in ' + files.filter(x => x.changed).map(x => x.n).join(', ') + (r.miss ? '; ' + r.miss + ' with no paragraph found' : ''));
+    /* each file's source words: every source paragraph and verse line found in it */
+    /* a source paragraph counts for the file that holds its words (spacing and punctuation aside), with the verse that follows it */
+    const toks = t => (String(t).match(/[A-Za-z0-9\u00C0-\u024F']+/g) || []).join(' ');
+    const V = new Map(ccelVerses(xml)), units = [...xml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m => flat(m[1])).filter(u => u.split(' ').length >= 6);
+    files.forEach(x => { const all = ' ' + toks(x.j.chapters.map(c => c.join(' ')).join(' ')) + ' ';
+      const got = units.filter(u => all.includes(' ' + toks(u) + ' '));
+      if (got.length) sw[s.dir + '/' + x.n] = got.reduce((t, u) => t + words(u) + (V.has(u) ? words(V.get(u)) : 0), 0); });
+  });
+  fs.writeFileSync(SW, JSON.stringify(sw, null, 1) + '\n');
+}
+if (require.main === module) (process.argv.includes('--ccel-verses') ? ccelRun : run)(process.argv.slice(2));
+module.exports = Object.assign(module.exports || {}, { ccelVerses, ccelMend, words });
