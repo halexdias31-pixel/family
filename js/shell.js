@@ -90,7 +90,14 @@ function stuffItemsBuild_() {
     const id = x => (x.row_id || x.id || x.paper_id ? x.kind + '|' + (x.row_id || x.id || x.paper_id) : null), fresh = FACET_AT_[0] !== DATA || !(out.length > FACET_AT_[1]) || out.some(x => !id(x));
     if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); }
     const add = out.filter(x => !FACET_SEEN_.has(id(x)));
-    (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f)); for (const x of add) { for (const t of facetOwn_(f, x)) v.add(t); } });
+    /* A PLAIN COLUMN COUNTED BY ITS WORDS (every fresh page counted each facet over every record through facetOwn_, 0.75 s a page): a facet
+       read from a column as it is (no function, money, cut, school, subject or kind) answers its words split at commas, so those are counted
+       directly; every other facet as it answers (facetOwn_). The same counts. */
+    (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f));
+      const plain = !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'kindLabel' && f.field !== 'subject' && !f.money && !f.cut;
+      for (const x of add) { const w = plain ? x[facetCol_(f, x)] : null;
+        if (plain && typeof w === 'string') { if (w.indexOf(',') === -1) { const s = w.trim(); if (s) v.add(s); } else { const ps = w.split(',').map(s => s.trim()).filter(Boolean); (f.primary ? ps.slice(0, 1) : ps).forEach(s => v.add(s)); } }
+        else for (const t of facetOwn_(f, x)) v.add(t); } });
     add.forEach(x => FACET_SEEN_.add(id(x)));
     FACET_AT_ = [DATA, out.length]; FACET_N_ = {}; FACET_VALS_.forEach((v, f) => { if (v.size) FACET_N_[f.field] = v.size; }); }
   return out.map((x, i) => [at(x), i, x]).sort((a, b) => a[0] - b[0] || byTime_(a[2], b[2]) || a[1] - b[1]).map(e => e[2]);
@@ -135,7 +142,8 @@ let FACET_PAINT_ = 0, FACET_IX_ = 0;
 const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
 const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return facetOwnNow_(f, x);
   const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++); let s = x[FACET_SYM_];
-  if (!s || s.at !== FACET_PAINT_) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); }
+  if (!s) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
+  else if (s.at !== FACET_PAINT_) { s.at = FACET_PAINT_; s.v = []; }
   const o = s.v[i]; return o !== undefined ? o : (s.v[i] = facetOwnNow_(f, x)); };
 const facetOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   if (f.money && x && typeof x === 'object' && !sees_(x, facetCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */

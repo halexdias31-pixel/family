@@ -6,10 +6,12 @@
 const { spawnSync } = require('child_process');
 const AT = '#kindLabel=Learn&itemAct=Answer&exam=GCSE&examBoard=1st+Class+Maths&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97';
 const WANT = 50; /* 84 worksheets and sets at GCSE in the library as committed; far more than the one card it showed */
-const PLANT = t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });');
+const PLANTS = { old: t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });'),
+  /* moved from path-walk: slices fetched only for the rows already in hand (the address's own probe off) */
+  off: t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'child', at: AT, js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
+  const pg = await SB.open({ as: 'child', at: AT, js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   let r = { papers: 0 };
   for (let i = 0; i < 40 && r.papers < WANT; i++) { await pg.waitForTimeout(500);
     r = await pg.evaluate(() => ({ papers: document.querySelectorAll('#s-stuff [data-f="paperId"]:not([data-any])').length })); }
@@ -17,7 +19,7 @@ async function page(plant) {
 }
 function faults(plant) {
   /* each page beside the others (tools/lib/site-browser.js pages): the run and every break, opened once, two at a time */
-  const ins = [{ plant: false }].concat(module.exports.breaks.map(b => (b => ({ plant: !!(b && b.p) }))(b))), want = JSON.stringify((b => ({ plant: !!(b && b.p) }))(plant)), at = ins.findIndex(i => JSON.stringify(i) === want);
+  const of = b => ({ plant: (b && b.p) || '' }), ins = [of(null)].concat(module.exports.breaks.map(of)), want = JSON.stringify(of(plant && typeof plant === 'object' ? plant : { p: plant })), at = ins.findIndex(i => JSON.stringify(i) === want);
   const got = require('../lib/site-browser.js').pages(__filename, ins)[at], r = got && got.error ? { stdout: '', stderr: got.error } : { stdout: JSON.stringify(got) };
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   return g.papers >= WANT ? [] : ['GCSE › 1st Class Maths offers ' + g.papers + ' paper(s), not its ' + WANT + '+'];
@@ -25,7 +27,7 @@ function faults(plant) {
 module.exports = {
   fail: 'a path\'s questions do not come', pass: 'GCSE › 1st Class Maths offers its worksheets, each a choice',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a card with no level fitting every level', p: 1 }],
+  breaks: [{ what: 'a card with no level fitting every level', p: 'old' }, { what: 'slices only for rows in hand (moved from path-walk)', p: 'off' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
