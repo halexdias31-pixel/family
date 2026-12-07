@@ -65,9 +65,10 @@ function faults(read, plant) {
   const vw = plant === 'title' ? view.replace("o.title ? pill_('line', { html: o.title }) : ''", "o.title ? pill_('title', { html: o.title }) : ''") : view, cd = (/^const itemCard_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m.exec(vw) || [''])[0];
   if (/o\.title \? pill_\('title'/.test(cd) || (cd.match(/pill_\('title'/g) || []).length !== 1) out.push('a card draws a title or heading outside its body (js/view.js itemCard_)');
   if (!card) out.push('js/view.js itemCard_ not found'); else if (/'slot'|class: 'slot'/.test(card) || /slot: \[/.test(view)) out.push('the one card has a left slot');
-  /* the Docket's task is the one card (shell.js card_, its pills cardSplit_'s): the list draws each by it (learn.js), no card of its own */
+  /* the Docket's task is the one card (shell.js card_, its pills cardSplit_'s): the Finder draws the list's rows (learn.js listRows_) by it, no card of its own */
   const cardSrc = (/^const card_ = [\s\S]*?actsPart_\(x\)\] \}\); \};/m.exec(read('js/shell.js')) || [''])[0];
-  if (!/rows\.push\(card_\(o\.x,/.test(read('js/learn.js')) || !/cardSplit_\(x, L, all, view\)/.test(cardSrc) || /const tickPills_ = /.test(read('js/learn.js'))) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js, js/shell.js card_)");
+  const shSrc = read('js/shell.js');
+  if (!/listRows_\(stuffItemsBuild_\(\)/.test(shSrc) || !/headBefore_\(shown, i\) \+ card_\(x,/.test(shSrc) || !/cardSplit_\(x, L, all, view\)/.test(cardSrc) || /const tickPills_ = |function tickListPart_/.test(read('js/learn.js'))) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js listRows_, js/shell.js paintPath_ and card_)");
   return [...new Set(out)].slice(0, 10);
 }
 module.exports = {

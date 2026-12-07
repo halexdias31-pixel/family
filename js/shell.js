@@ -264,7 +264,7 @@ const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !
 /* A CARD'S PILLS (owner, 6 Dec): every facet the path left open, each the value alone (one atom, its facet carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
 const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
   const pills = [];
-  facetOrder_().filter(f => open.has(f.field) && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).forEach(f => {
+  facetOrder_().filter(f => open.has(f.field) && !f.heading /* a heading heads, never a pill */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).forEach(f => {
     const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return;
     const fs = facetSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
@@ -313,14 +313,21 @@ const card_ = (x, same, bare, all, view, tag, o) => { const C = (KINDS_()[x.kind
   const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || '').trim().split(C.first ? /\s+/ : /\n/)[0] : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_), a rotation's name today's pick; one with a meeting link says Join in its pills. because: should.once+persons */
-  const tk = tickListed_(x) ? ((o && o.t) || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
+  const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
   if (tk && x.rotate && !bare) sp.title = tickTitle_(x, now, all || [x]);
   const u = C.photo ? cardPhoto_(x, C.photo) : '', body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
   return itemCard_({ look: C.photo ? 'face' : null, photo: C.photo ? pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : String(named || '').charAt(0).toUpperCase() }) : null,
-    tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data, title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title) /* a listed item: its own name, its times its pills */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
+    tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title) /* a listed item: its own name, its times its pills */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', tk ? tickBody_(x) : '', /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
     P.parts, tk ? tickAnswer_(x, tk) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
+/* A FACET THAT ORDERS A LIST HEADS IT (owner, 7 Dec: one general Finder rule; the Docket's day boundary, #1687): a facet kinds.json marks
+   `heading` is never a step nor a card pill; over the cards in view, in their order, each new value of it is a heading, but for the values its
+   `heading.quiet` names (today's items unheaded, then "Later"). docs/derive.md, tools/checks/list-heads.js. because: site.form+word:time */
+const headFacet_ = xs => facetOrder_().find(f => f.heading && xs.some(x => facetOwn_(f, x).length)) || null;
+const headBefore_ = (xs, i) => { if (!('H' in xs)) xs.H = headFacet_(xs); const H = xs.H; if (!H) return '';
+  const v = facetOwn_(H, xs[i])[0] || '', w = i ? facetOwn_(H, xs[i - 1])[0] || '' : '', quiet = [].concat((H.heading || {}).quiet || []).map(q => sayRaw_({ w: q }));
+  return v && v !== w && quiet.indexOf(v) === -1 ? pill_('day', { html: [pill_('day-name', { text: v })] }) : ''; };
 /* WHERE YOU LEFT OFF, IN ITS PLACE (owner, 6 Dec: no separate box): in a paper with something answered, the first question after the last one
    answered that is not yet answered says "Carry on" as the first pill of its own card in the list; nothing answered, or all of it, none. because: should.now */
 const leftOff_ = shown => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
@@ -372,7 +379,7 @@ function paintPath_() {
   if (!asking) { learnLoad_(); learnSeed_(); }
   /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
-  const all = asking || door ? [] : stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door ? [] : listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x))) /* a list kind's items as its rows (learn.js listRows_) */, items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
@@ -385,7 +392,7 @@ function paintPath_() {
   /* EVERY FACET IN TURN (owner, 6 Dec: the Finder uniform; this replaces "a paper chosen shows all its questions", 4 Dec): while any facet
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
-  const cards = f || listed ? { some: [] } : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
+  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: [] } : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
   STUFF.shown = shown.length; /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
@@ -393,7 +400,6 @@ function paintPath_() {
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
   /* THE SITE'S MARK IS THE PATH'S ROOT (owner, 4 Dec: one path, form): the first pill of the path, never a row of its own. because: site.form */
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = true; /* [hidden] is display:none !important (css/020-base.css). because: site.form */
-  const dk = listed ? ['', tickListPart_(items), ''] : ['', '', '']; /* the Docket by date: its labels and rows, whole. because: word:time */
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, back to that point (their home), as every path pill; sign-out is on Me alone. because: site.form */
@@ -419,10 +425,10 @@ function paintPath_() {
     .concat(USER ? [signRow_(false)] : [], ROW_END_)
     .concat([allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
   const row = row0; /* every choice a pill in the row, a paper too (owner, 6 Dec: a collection is never a card) */
-  const parts = busy ? [] : [].concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
+  const parts = busy ? [] : [].concat(listed && !items.length ? ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k }))).map(newPart_) : []) /* an empty list: its make */
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
-    .concat(coming || STUFF.make ? [] : (lo => shown.map(x => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));
+    .concat(coming || STUFF.make ? [] : (lo => shown.map((x, i) => headBefore_(shown, i) + card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));
   /* NEVER AN EMPTY BODY (owner, 5 Dec: removing pills down to his handle left nothing until he tapped it again): whatever the path ends on,
      something is drawn under it once in: its next choices, its things, or the one empty look; while it loads, the path alone. because: should.now+persons */
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');

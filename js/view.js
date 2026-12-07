@@ -164,7 +164,7 @@ function nextFacetsNow_(items) {
   const own = lk && new Set([].concat(...lk.map(k => ((KINDS_()[k] || {}).find || {}).facets || [])));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
-    if ((own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && !STUFF.filters.some(f => f.field === facet.under && f.value !== ANY_))) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
+    if (facet.heading /* a facet that orders a list heads it (shell.js headBefore_), never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && !STUFF.filters.some(f => f.field === facet.under && f.value !== ANY_))) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
