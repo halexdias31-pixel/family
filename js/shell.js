@@ -349,7 +349,7 @@ function paintPath_() {
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? '' : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
-    .concat(mine ? [signRow_(false)] : signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }), pill_('wait', { text: '\u2026' }) /* THE PIN IS BEING CHECKED: the wait pill at the path's end, at once (owner, 5 Dec) */] : [waitPill_()]));
+    .concat(mine ? [signRow_(false)] : signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }) /* THE PIN IS BEING CHECKED: the wait pill at the path's end, at once (owner, 5 Dec) */] : [waitPill_()]));
   const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
   /* THE LAST-KNOWN SCREEN STAYS while a signed-in person's payload is on its way (index.html drew it before the code came): no blank body, no
      path or menu drawn and then taken back (owner, item 42). because: should.now (all shown is true now: it is replaced the moment the fresh one is in) */

@@ -76,7 +76,7 @@
     }
     return function (bundle) {
       if (!window.fetch || location.protocol === 'file:' || /(?:^|[?&])dev(?:[=&]|$)/.test(location.search)) return;
-      if (bundle && bundle !== BUILD_STAMP && !mixed) { mixed = true; say(wordOf_('change') + '\u2026'); }
+      if (bundle && bundle !== BUILD_STAMP && !mixed) { mixed = true; } /* no loading word (owner, 7 Dec): only a failure is said */
       if (busy || going) return; busy = 1;
       get('stamp.txt?_=' + Date.now()).then(function (t) {
         t = String(t || '').trim();
@@ -89,7 +89,7 @@
           return setTimeout(function () { going = 0; go(addr(['stale=' + (STALE_N_ + 1)])); }, 1500 * (STALE_N_ + 1));
         }
         var done = ''; try { done = sessionStorage.getItem(KEY) || ''; } catch (e) {}
-        if (done === t) { busy = 0; say(wordOf_('change') + '\u2026'); return; }
+        if (done === t) { busy = 0; return; }
         var to = addr(['v=' + t]);
         return get(to).then(function (html) {
           busy = 0;
@@ -206,8 +206,9 @@
     /* ONE WAITING PILL BESIDE THE MARK (form): its words only; who keeps the site also reads which file or address is missing. */
     var admin = false;
     try { admin = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
+    if (!admin) return; /* no loading mark for anyone (owner, 7 Dec); the keeper alone reads which file or address is missing */
     b.hidden = false;
-    b.textContent = '\u2026' + (admin ? ' ' + (codeHere ? '' : (window.__gone || []).join(', ') + ' ') + url : '');
+    b.textContent = (codeHere ? '' : (window.__gone || []).join(', ') + ' ') + url + ' \u00d7';
   }, 30000);
 
 </script>
@@ -265,12 +266,12 @@
     }
 
     function say(gone, waiting) {
-      if (sheet) return;
+      if (sheet || waiting) return; /* still coming is never shown (owner, 7 Dec); a failure is */
       var here = location.href.replace(/[^/]*$/, '');
       /* THE CODE DID NOT ARRIVE: the one banner pill says which files, in place (no sheet over the page). */
       sheet = document.getElementById('banner'); if (!sheet) return;
       sheet.hidden = false;
-      sheet.textContent = (waiting ? wordOf_('change') + '\u2026 ' : '\u00d7 ') + (gone.length ? gone : (window.FILES || []).map(function (f) { return here + 'js/' + f + '.js'; })).join(', ');
+      sheet.textContent = '\u00d7 ' + (gone.length ? gone : (window.FILES || []).map(function (f) { return here + 'js/' + f + '.js'; })).join(', ');
     }
 
     function clear() {
