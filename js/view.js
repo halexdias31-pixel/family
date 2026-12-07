@@ -288,7 +288,7 @@ function timeOf_(x) {
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
 /* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a form whose
    inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
-const ACT_ROWS_ = {}, ACT_POOLS_ = {}, ACT_CHOSEN_ = {};
+const ACT_ROWS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
 /* WHAT ONE ROOT FIELD GIVES (kinds.json `derive`, owner 6 Dec): an item holding a rule's field (a LEGO set's `set_number`) is named by the
    world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the item. because: word:derive */

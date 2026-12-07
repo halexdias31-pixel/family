@@ -3,8 +3,6 @@
 /* ---------- WHEN SOMETHING HAPPENED § */
 /* AN ISO DAY AND MINUTE'S LENGTH, from the format itself. */
 const ISO_DAY_LEN = 'YYYY-MM-DD'.length, ISO_MIN_LEN = 'YYYY-MM-DDTHH:MM'.length;
-/* A TURN, BY DEFINITION, IN DEGREES; the half from it. */
-const FULL_TURN = 360, HALF_TURN = FULL_TURN / 2;
 const MONTH_NAMES = ['January','February','March','April','May','June',
                      'July','August','September','October','November','December'];
 /* ---------- from js/find-aloud.js ---------- */
