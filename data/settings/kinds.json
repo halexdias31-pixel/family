@@ -596,6 +596,17 @@
      "active": true
     },
     {
+     "field": "dkArea",
+     "because": "site.form",
+     "label": "dk-area",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.area"
+     },
+     "note": "CATEGORY PREFIXES AS A FACET (refactor 3e, 7 Dec): a title starting \"Car:\", \"Tool:\", \"Money:\", \"Home:\", \"Site:\" (any one capitalised word and a colon) is in that area, read from the title at read time, never stored (js/shared-time.js taskArea_)",
+     "active": true
+    },
+    {
      "field": "dkTitle",
      "because": "site.form",
      "label": "title",

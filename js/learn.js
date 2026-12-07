@@ -425,6 +425,7 @@ function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
     share: tickShare_(x, localMinIso_()),
+    area: taskArea_(x),
     ...tickFacetMore_(x) }; }
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now.replace(' ', 'T')), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
   const day = m == null ? '' : Math.floor(m / TICK_DAY_MIN) === d0 ? '' : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
