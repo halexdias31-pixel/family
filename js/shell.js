@@ -74,6 +74,8 @@ function stuffItemsBuild_() {
   Object.keys(KINDS_()).forEach(k => {
     const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : DATA[k + 's'] || DATA[(K.sheet || {}).tab];
     if (Array.isArray(rows)) rows.forEach(r => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); if (sees_(x)) out.push(x); });
+    /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
+    if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
   learnRows_().forEach(r => { const x = Object.assign({}, seenRow_(r, r.kind), { kind: r.kind }); if (sees_(x)) out.push(x); });
@@ -278,7 +280,14 @@ const facePills_ = (x, F) => [].concat(...(F.pills || []).map(P => { const v = f
 const faceCard_ = (x, F) => { const name = String(faceVal_(x, F.name) || '').trim().split(F.first ? /\s+/ : /\n/)[0], u = facePhoto_(x, F), bio = faceVal_(x, F.bio);
   return itemCard_({ look: 'face', photo: pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : name.charAt(0).toUpperCase() }),
     tags: facePills_(x, F), title: esc(name) /* a proper name as it is written */, html: [bio ? pill_('reading', { join: '', html: sayLines_(bio).map(l => pill_('line', { text: l })) }) : '', actsPart_(x)] }); };
-const card_ = (x, same, bare, all, view, tag) => { const face = faceOf_(x); if (face) return faceCard_(x, face); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+/* YOUR OWN CARD IS YOUR SETTINGS (owner, 7 Dec; kinds.json person find.self): the viewer's own row in People, its name, then sign out and
+   change PIN (posts.actions: changePin is any signed-in person's), the PIN's boxes and keys while it is being changed, then their own fields
+   as pills (view.js changePills_). No settings screen of its own; the old address (_me) opens this card. because: persons+should.once */
+const ownCardOf_ = x => !!(USER && x && (KINDS_()[x.kind] || {}).find && KINDS_()[x.kind].find.self && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
+const ownCard_ = x => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN), changing = SIGN.step === 'change';
+  return itemCard_({ title: esc(handleSay_(USER)), html: [pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } }), pill_('choice', { do: 'sign-pin-change', on: changing, text: { w: 'change-pin' } })]
+    .concat(changing ? dots(0).concat(dots(SIGN_PIN_LEN)) : [], SIGN.said ? [pill_('said', { text: SIGN.said })] : []) }), changing ? signKeys_() : '', mePart_()] }); };
+const card_ = (x, same, bare, all, view, tag) => { if (ownCardOf_(x)) return ownCard_(x); const face = faceOf_(x); if (face) return faceCard_(x, face); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), rest = L ? cardDetail_(x, L) : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
@@ -382,7 +391,8 @@ function paintPath_() {
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
   const row0 = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
-    .concat(USER && !mine && !STUFF.filters.length && !STUFF.make ? [pill_('choice', { do: 'sign-me', text: { w: 'me' } })] : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
+    /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCard_). */
+    .concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
   const row = row0; /* every choice a pill in the row, a paper too (owner, 6 Dec: a collection is never a card) */
   const parts = busy ? [] : [].concat(listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
@@ -433,7 +443,7 @@ const DO_ = {
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; pathGo_({ t: 'clear' }); }, /* back to the first pills: the site's pill alone. because: site.form */
-  'sign-me': () => { SIGN.me = true; paint(); },
+  'sign-me': () => { STUFF.base = [{ field: 'kindLabel', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }]; STUFF.filters = STUFF.base.slice(); paint(); }, /* an old Me pill opens People */
   'sign-name': () => pathGo_({ t: 'signout' }), /* the person's own pill: off the path, signed out, as any pill steps back. because: site.form */
   'sign-unme': () => { SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; pathGo_({ t: 'clear' }); }, /* the handle pill: back to the signed-in home. because: site.form */
   'sign-digit': el => signDigit_(el.dataset.d),
@@ -467,7 +477,7 @@ function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = fals
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.make = ''; SIGN.me = false; if (SIGN.step === 'guest') SIGN.step = '';
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') SIGN.me = true; else if (k === '_guest') { if (!USER) SIGN.step = 'guest'; } else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
+  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ field: 'kindLabel', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === '_guest') { if (!USER) SIGN.step = 'guest'; } else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
 document.addEventListener('DOMContentLoaded', () => { let last = ''; try { const k = JSON.parse(localStorage.getItem('familyPath') || 'null'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); } catch (e) { /* none kept */ }

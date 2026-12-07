@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 7 Dec: People in the main menu (the people kind, by its own end); the signed-in person is one of them, their own card holds their settings, sign out and change PIN; no separate Me screen (its old address opens People); the top name pill still signs out at once.
 - [ ] 7 Dec: Tutoring is Places and Tutors only; their cards as his reference design: centred, a large round photo, the name, one-colour pills (role, price per hour where prices may be seen, subjects, counts, qualifications), the bio in full (kinds.json tutor/venue card.face, js/shell.js faceCard_).
 - [ ] 7 Dec: marking shows only the score (the got pill beside "of N"), never the answer or method; mark-scheme answers are their own items (facet Question / Mark scheme), derived from the question rows (tools/checks/marking-score.js).
 - [ ] 7 Dec: the six 1MA1 papers the 7 Dec papers run read short (2405-1H, 2406-2H, 2406-3H, 2411-1H, 2411-2H, 2411-3H; only question 1's parts) set inactive, not deleted: their 20 library rows, matched on exactly those ids; one backed-up job (backend/access-job-papersShort7Dec.gs, id papers-short-7dec, proven on a book() with a planted break, re-run nothing to do, by tools/checks/papers-short.js). The numbering fix is the maths reader's; tools/gen/paper-pdfs.js now makes a paper only when its parts add up to its printed total (PR #1694).
