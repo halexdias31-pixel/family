@@ -1,8 +1,8 @@
 /* @family. — backend/papers-drive.gs AN UPLOADED FOLDER OF PAPERS, READ BY THE PAPERS RUN (owner, 7 Dec: option 2).
    The papers workflow (.github/workflows/papers.yml) holds the same CI key as the machine door (library-machine.gs). With it, this door
    lists the PDFs under ONE folder (and its subfolders) and serves one of them, as base64. Read-only: it opens files, never changes one.
-   The folder is the Script Property PAPERS_FOLDER when set, else the one the run names (the GitHub secret PAPERS_FOLDER); never in the
-   repository. A file outside that folder is refused, whatever id is asked for. */
+   The folder is the Script Property PAPERS_FOLDER when set, else the one the run names (the GitHub secret PAPERS_FOLDER), else the
+   Ledger's config tab row key `papers_folder` (CONFIG_PRIVATE); never in the repository. A file outside that folder is refused, whatever id is asked for. */
 function postPapersDrive_(body) {
   return jsonTry_(() => {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
@@ -10,7 +10,8 @@ function postPapersDrive_(body) {
     const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(body.ciKey || ''), Utilities.Charset.UTF_8)
       .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
     if (got !== want) return { error: 'refused' };
-    const root = String(PropertiesService.getScriptProperties().getProperty('PAPERS_FOLDER') || body.folder || '');
+    /* the folder: the Script Property, else the run's secret, else the Ledger's config row `papers_folder` (private: never sent to a phone) */
+    const root = String(PropertiesService.getScriptProperties().getProperty('PAPERS_FOLDER') || body.folder || S(config()[PAPERS_FOLDER_KEY] || '')).trim();
     if (!/^[A-Za-z0-9_-]{10,}$/.test(root)) return { error: 'no folder' };
     if (body.op === 'list') {
       const out = [], walk = (f, at) => {
