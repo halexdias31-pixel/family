@@ -24,7 +24,7 @@ function repeatNew_(it) {
 }
 /* the same repeat: its parts, its occurrences over 120 days from 30 days ago, and its count every 7 hours for 3 weeks. */
 function repeatSame_(a, b, now) {
-  const t = tickMin_(S(now).replace(' ', 'T')); if (t == null) return false;
+  const t = tickMin_(now); if (t == null) return false;
   if (every_(a) !== every_(b) || tickRep_(a) !== tickRep_(b)) return false;
   if (JSON.stringify(tickOccur_(a, t - 30 * TICK_DAY_MIN, t + 90 * TICK_DAY_MIN)) !== JSON.stringify(tickOccur_(b, t - 30 * TICK_DAY_MIN, t + 90 * TICK_DAY_MIN))) return false;
   for (let m = t; m < t + 21 * TICK_DAY_MIN; m += 7 * 60) { const at = new Date(m * 6e4).toISOString().slice(0, 16).replace('T', ' ');
