@@ -18,6 +18,26 @@ To build after the refactor converges. One rule over all of them: **one way fits
 - Nobody is notified when a student finishes something at home; the owner sees it at the next lesson.
 - Only the owner sets work; parents cannot.
 - A lesson's work is picked live from the Finder during the lesson, not set beforehand.
+- Students simply use the Finder and do questions, as now. Nothing to launch, nothing to change.
+- Parents see none of it: no notes, no scores.
+- Homework has a due date the owner sets.
+- The Docket sorts like Google Tasks: the viewer picks the sort order; nothing is arbitrary.
+- Year groups come from the people data; never ask the owner.
+
+## Chess (owner, 7 Dec)
+- Two people in the same room, on one device. Reuse the old chess from the attic.
+- It is a task that is never done (an open-ended exception to the done model).
+
+## E-ink (owner, 7 Dec)
+- A Waveshare screen; reuse the earlier e-ink code.
+- Refreshes every 15 minutes.
+- Shows whatever the owner syncs it to on the site: a Finder selection, top of the list.
+
+## Icons (owner, 7 Dec)
+- Bring back the Eastern Orthodox icons from the old site.
+
+## Not now
+- Firebase / database switch: not now.
 
 ## Docket
 - **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; the student and their parents see it; replies are a thread under that task (like an email chain); overdue homework stays at the top of the student's Docket; answers are marked on the site.
