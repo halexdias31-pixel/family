@@ -707,7 +707,6 @@
     "save": "as-is",
     "kept": {
      "fields": [
-      "picks",
       "pick",
       "marks",
       "markOn",
@@ -1214,7 +1213,6 @@
      "as",
      "swaps",
      "who",
-     "picks",
      "pick",
      "marks",
      "markOn",
