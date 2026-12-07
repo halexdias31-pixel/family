@@ -70,19 +70,20 @@ const KINDS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {};
 const kindMap_ = () => ({});
 const kindOf_ = x => (KINDS_()[x && x.kind] || {}).find || {};
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
-/* A LEARN ROW'S RECORD, MADE ONCE FOR THE VIEWER (learnRows_ keeps its rows while the library is the same): the same record each paint, so
-   what it answers of a facet that reads only itself is kept with it (facetOwn_). */
-const LEARN_REC_ = new WeakMap();
+/* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
+   it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
+const REC_SRC_ = new WeakMap();
+const recOf_ = (r, k) => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); REC_SRC_.set(x, r); return x; };
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
     const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : DATA[k + 's'] || DATA[(K.sheet || {}).tab];
-    if (Array.isArray(rows)) rows.forEach(r => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); if (sees_(x)) out.push(x); });
+    if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
-  learnRows_().forEach(r => { let m = LEARN_REC_.get(r); if (!m || m[0] !== USER) LEARN_REC_.set(r, m = [USER, Object.assign({}, seenRow_(r, r.kind), { kind: r.kind })]); if (sees_(m[1])) out.push(m[1]); });
+  learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (sees_(x)) out.push(x); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; in an end, each after another as they came. because: persons */
   const at = x => (ITEM_KINDS.ends || []).indexOf((ITEM_KINDS.endOf || {})[x.kind]);
@@ -151,12 +152,13 @@ const kindSay_ = x => { const n = ((KINDS_()[x && x.kind] || {}).rows || {}).nam
 let FACET_PAINT_ = 0, FACET_IX_ = 0;
 const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
 /* A FACET THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
-   record's own, kept with the record for as long as the record lives, across paints. */
+   row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const FACET_PURE_ = new WeakMap();
 const facetPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
 const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return facetOwnNow_(f, x);
   const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++);
-  if (facetPure_(f)) { let p = FACET_PURE_.get(x); if (!p) FACET_PURE_.set(x, p = []); const o = p[i]; return o !== undefined ? o : (p[i] = facetOwnNow_(f, x)); }
+  const src = facetPure_(f) && REC_SRC_.get(x);
+  if (src) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; return o !== undefined ? o : (p[i] = facetOwnNow_(f, x)); }
   let s = x[FACET_SYM_];
   if (!s) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
   else if (s.at !== FACET_PAINT_) { s.at = FACET_PAINT_; s.v = []; }
