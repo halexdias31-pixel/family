@@ -299,24 +299,40 @@ function markRule_(rule, given, x, or, D, source) {
 /* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in marking.json whose `row` pattern
    matches the question's id (board, spec, series, paper, position) names the rule every question of that type is marked by, scheme or none.
    A held scheme's own rule only refines it. because: owner */
-const markTypeRule_ = (x, D) => { const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
+const markTypeRule_ = (x, D) => { const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
   const r = id && (D && D.rows || []).find(r => r.kind === 'type' && new RegExp(r.row).test(id)); return r ? 'rule: ' + r.rule : null; };
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
-   a pattern over the question's words and an operation (value, percent-of, solve). Only a question whose words carry no markup the pattern
+   a pattern over the question's words and an operation (value, percent-of, solve, quadratic, simultaneous, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
 const MARK_OPS = {
   value: m => { const e = markExprRead_(m[1]); return e && !e.vars.length ? e.f({}) : null; },
   'percent-of': m => +m[1] * +m[2] / 100,
   solve: m => { const p = m[1].split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
     const v = [...new Set(L.vars.concat(R.vars))]; if (v.length !== 1) return null; const f = t => L.f({ [v[0]]: t }) - R.f({ [v[0]]: t }), f0 = f(0), f1 = f(1);
-    return Math.abs(f(2) - 2 * f1 + f0) > 1e-9 || f1 === f0 ? null : -f0 / (f1 - f0); } };
+    return Math.abs(f(2) - 2 * f1 + f0) > 1e-9 || f1 === f0 ? null : -f0 / (f1 - f0); },
+  /* a quadratic in one letter: both real roots (a repeated root once), read off its values at three points */
+  quadratic: m => { const p = m[1].split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
+    const v = [...new Set(L.vars.concat(R.vars))]; if (v.length !== 1) return null; const f = t => L.f({ [v[0]]: t }) - R.f({ [v[0]]: t });
+    const c = f(0), a = (f(1) + f(-1)) / 2 - c, b = (f(1) - f(-1)) / 2; if (Math.abs(f(2) - (4 * a + 2 * b + c)) > 1e-9 || !a) return null;
+    const D = b * b - 4 * a * c; if (D < 0) return null; const r = [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)]; return D ? r : [r[0]]; },
+  /* two linear equations in x and y (one to a line of the question): x, then y */
+  simultaneous: (m, lines) => { const E = lines.filter(l => /=/.test(l) && /[a-z]/.test(l)).map(l => l.split('=')).filter(p => p.length === 2)
+      .map(p => ({ L: markExprRead_(p[0]), R: markExprRead_(p[1]) })); if (E.length !== 2 || E.some(e => !e.L || !e.R)) return null;
+    const vs = [...new Set([].concat(...E.map(e => e.L.vars.concat(e.R.vars))))].sort(); if (vs.length !== 2) return null;
+    const g = (e, X, Y) => e.L.f({ [vs[0]]: X, [vs[1]]: Y }) - e.R.f({ [vs[0]]: X, [vs[1]]: Y });
+    const co = E.map(e => { const c = g(e, 0, 0), a = g(e, 1, 0) - c, b = g(e, 0, 1) - c; return Math.abs(g(e, 2, 3) - (2 * a + 3 * b + c)) > 1e-9 ? null : [a, b, c]; });
+    if (co.some(c => !c)) return null; const [[a1, b1, c1], [a2, b2, c2]] = co, d = a1 * b2 - a2 * b1; if (!d) return null;
+    return [(-c1 * b2 + c2 * b1) / d, (-a1 * c2 + a2 * c1) / d]; },
+  /* a metric amount changed to another metric unit, by the unit rows (`unit` in marking.json) */
+  convert: (m, lines, D) => { const U = {}; (D && D.rows || []).filter(r => r.kind === 'unit').forEach(r => String(r.names).split('/').forEach(n => { U[n.trim()] = r; }));
+    const a = U[m[2].toLowerCase()], b = U[m[3].toLowerCase()]; return a && b && a.of === b.of ? +m[1] * a.size / b.size : null; } };
 function markComputed_(html, D) {
   const H = String(html || ''), FR = /<sup>\s*([^<]+?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]+?)\s*<\/sub>/g;
-  if (/[<&√∛]/.test(H.replace(FR, '').replace(/<\/?(?:i|b|em|strong|p|br)\s*\/?>/g, '').replace(/&(?:times|divide|minus|nbsp|pound);/g, ''))) return null;
-  const t = markLines_(H.replace(FR, ' (($1)/($2)) ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '-').replace(/&pound;/g, '£'))
-    .replace(/\s+/g, ' ').trim().replace(/(\d+)\s+\(\((\d+)\)\/\((\d+)\)\)/g, '($1+$2/$3)');
+  if (/[<&√∛]/.test(H.replace(FR, '').replace(/<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, '').replace(/&(?:times|divide|minus|nbsp|pound|sup2);/g, ''))) return null;
+  const lines = markLines_(H.replace(FR, ' (($1)/($2)) ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '-').replace(/&pound;/g, '£').replace(/&sup2;|²/g, '^2'))
+    .split('\n').map(l => l.replace(/\s+/g, ' ').trim().replace(/(\d+)\s+\(\((\d+)\)\/\((\d+)\)\)/g, '($1+$2/$3)')).filter(Boolean), t = lines.join(' ');
   for (const r of (D && D.rows || []).filter(r => r.kind === 'compute')) { const m = new RegExp(r.pattern, 'i').exec(t), op = m && MARK_OPS[r.op];
-    if (!op) continue; const v = op(m); if (v != null && isFinite(v)) return +v.toPrecision(12); }
+    if (!op) continue; const v = op(m, lines, D), list = [].concat(v == null ? [] : v); if (list.length && list.every(n => isFinite(n))) return Array.isArray(v) ? list.map(n => +n.toPrecision(12)) : +v.toPrecision(12); }
   return null;
 }
 /* A RULE MARKS ONLY WHERE IT SCORES ITS OWN KEY (owner, 7 Dec: a scheme the engine can not yet read says "Can not be marked yet", never a
