@@ -12,6 +12,7 @@ const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name ===
 /* THE ONE LOADER (store.js get_), each file asked once a visit and kept in memory, so back and forward are instant; a file that did not come is
    asked again next time. (pills) because: should.now+site.form */
 const LEARN_GOT_ = new Map();
+const LEARN_SAID_ = new WeakMap(); /* per index: which facets any paper card answers (learnWant_) */
 const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
   if (!LEARN_GOT_.has(u)) LEARN_GOT_.set(u, get_(u).then(d => { if (d == null) LEARN_GOT_.delete(u); return d; }));
   return LEARN_GOT_.get(u); };
@@ -100,8 +101,13 @@ function learnWant_(items) {
      every paper card of the index, active or not, that the path keeps names its slice too. So what is fetched is a function of the address. because: site.form */
   /* A CHOICE A PAPER'S CARD CANNOT ANSWER (its question's number, its marks) never puts the paper out (path-walk: Learn › Science › KS2 › a
      paper › question 7 drew nothing on a fresh load: the card has no number, so no slice was asked for). because: site.form */
-  const J = libOf_('question').joined || {}, fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const vs = facetOwn_(facetDef_(f.field), c); return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });
-  const probe = typeof kept_ === 'function' ? (ix.cards || []).map(c => Object.assign({}, c, { kind: J.kind })).filter(fit) : [];
+  /* A CHOICE A PAPER'S CARD CAN ANSWER (some card in the index answers it: its level, its source) puts out a card that does not answer it
+     (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths held 419 cards, most of no level at all, so their 7 slices were over the limit and
+     none came: one paper card was all it showed). because: site.form */
+  const J = libOf_('question').joined || {}, cards = (ix.cards || []).map(c => Object.assign({}, c, { kind: J.kind }));
+  const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => facetOwn_(f, c).length)));
+  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = facetDef_(f.field), vs = facetOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
+  const probe = typeof kept_ === 'function' ? cards.filter(fit) : [];
   const want = [...new Set(items.concat(probe).map(x => ix.at[x.paper_id]).filter(i => i != null))].filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = want.reduce((a, i) => a + ix.slices[i].bytes, 0);
   if (!want.length || sum > big) return;

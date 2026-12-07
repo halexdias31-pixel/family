@@ -1,0 +1,32 @@
+/* @family. — tools/checks/slices-come.js A PATH'S QUESTIONS COME (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths showed one card, its paper,
+   though the library holds its worksheets): at that address (tools/lib/site-browser.js, jsdom), once Question is chosen and year and tier left
+   open, the Finder offers 1st Class Maths' papers by the score, each a choice, none a card. Planted: the old probe (a card with no level
+   fitting GCSE: 7 slices over the limit, none fetched). because: site.form */
+'use strict';
+const { spawnSync } = require('child_process');
+const AT = '#kindLabel=Learn&itemAct=Answer&exam=GCSE&examBoard=1st+Class+Maths&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97';
+const WANT = 50; /* 84 worksheets and sets at GCSE in the library as committed; far more than the one card it showed */
+const PLANT = t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });');
+async function page(plant) {
+  const SB = require('../lib/site-browser.js');
+  const pg = await SB.open({ as: 'child', at: AT, js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
+  let r = { papers: 0 };
+  for (let i = 0; i < 40 && r.papers < WANT; i++) { await pg.waitForTimeout(500);
+    r = await pg.evaluate(() => ({ papers: document.querySelectorAll('#s-stuff [data-f="paperId"]:not([data-any])').length })); }
+  await pg.close(); SB.closeAll && SB.closeAll(); return r;
+}
+function faults(plant) {
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: !!(plant && plant.p) }), encoding: 'utf8', timeout: 120000 });
+  let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  return g.papers >= WANT ? [] : ['GCSE › 1st Class Maths offers ' + g.papers + ' paper(s), not its ' + WANT + '+'];
+}
+module.exports = {
+  fail: 'a path\'s questions do not come', pass: 'GCSE › 1st Class Maths offers its worksheets, each a choice',
+  run: (text, tracked, plant) => faults(plant),
+  breaks: [{ what: 'a card with no level fitting every level', p: 1 }],
+};
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) { const f = faults(); f.forEach(x => console.error('slices-come: ' + x));
+  const caught = module.exports.breaks.every(b => faults(b).length > 0); if (!caught) console.error('slices-come: a planted break was not caught');
+  console.log('slices-come: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0); }
