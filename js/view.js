@@ -279,7 +279,7 @@ function kindRows_(R) {
 /* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
 /* NOW TO THE MINUTE (ISO, UTC), made once a minute: a sort asks timeOf_ twice a comparison. because: word:time */
 let NOW_MIN_ = [NaN, ''];
-const nowMinute_ = () => { const m = Math.floor(Date.now() / 6e4); if (m !== NOW_MIN_[0]) NOW_MIN_ = [m, new Date(m * 6e4).toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length)]; return NOW_MIN_[1]; };
+const nowMinute_ = () => { const m = Math.floor(Date.now() / 6e4); if (m !== NOW_MIN_[0]) NOW_MIN_ = [m, new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN)]; return NOW_MIN_[1]; };
 function timeOf_(x) {
   const now = nowMinute_(), K = KINDS_()[x && x.kind] || {};
   for (const f of [].concat(K.order || [])) { const v = x[f];
