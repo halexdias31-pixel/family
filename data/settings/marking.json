@@ -62,5 +62,8 @@
 {"kind":"type","row":"^Q-AQA-8702-\\w+-2-(0[1-9]|1\\d|2[0-4])$","rule":"levels l2modern","says":"the question type by its place on the paper: every series marked by the one rule set"},
 {"kind":"type","row":"^Q-AQA-8702-\\w+-2-2[5-7]$","rule":"levels l2poetry","says":"the question type by its place on the paper: every series marked by the one rule set"},
 {"kind":"type","row":"^Q-AQA-8702-\\w+-2-\\d\\d1$","rule":"levels l2unseen","says":"the question type by its place on the paper: every series marked by the one rule set"},
-{"kind":"type","row":"^Q-AQA-8702-\\w+-2-\\d\\d2$","rule":"levels l2pair","says":"the question type by its place on the paper: every series marked by the one rule set"}
+{"kind":"type","row":"^Q-AQA-8702-\\w+-2-\\d\\d2$","rule":"levels l2pair","says":"the question type by its place on the paper: every series marked by the one rule set"},
+{"kind":"compute","op":"value","pattern":"^(?:work out|calculate|evaluate)\\s*:?\\s*([-\\d.\\s+×÷x*\\/()^]+?)\\s*\\.?$","says":"a sum written out: its value"},
+{"kind":"compute","op":"percent-of","pattern":"^(?:work out|calculate|find)\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s*of\\s*£?(\\d+(?:\\.\\d+)?)\\s*\\w*\\.?$","says":"a percentage of an amount"},
+{"kind":"compute","op":"solve","pattern":"^solve\\s+([-\\d\\sa-z+×÷*\\/()=.]+?)\\s*\\.?$","says":"a linear equation in one letter: its root"}
 ]
