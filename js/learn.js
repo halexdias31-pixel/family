@@ -412,8 +412,8 @@ const tickAnswer_ = (x, t) => pill_('answer', { html: pill_('line', { html: pill
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
-const tickTimeOf_ = x => { const v = /^\d\d:\d\d$/.test(atOf_(x)) ? atOf_(x) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return /^\d\d:\d\d$/.test(v) ? v : ''; };
-function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(x), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
+const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
+function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: sayRaw_({ w: dm != null && Math.floor(dm / TICK_DAY_MIN) <= d0 ? 'today' : 'dk-later' }), part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
@@ -444,7 +444,7 @@ const tickBody_ = x => { const own = String(x.title || '').split('\n').slice(1),
   const nm = String(x.title || '').split('\n')[0].trim().toLowerCase(); if (body.length && body[0].h && String(body[0].h).trim().toLowerCase() === nm) body.shift();
   return body.length ? textBody_(body) : ''; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
-const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(atOf_(x)) ? atOf_(x) : '';
+const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : '';
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
 /* A LENGTH OF TIME SAID ("1 h 20 min"), for a lesson's length and the time until the next thing. because: should.once */
 const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); return ((len >= TICK_DAY_MIN ? Math.floor(len / TICK_DAY_MIN) + ' d ' : '') + (len % TICK_DAY_MIN >= 60 ? Math.floor(len % TICK_DAY_MIN / 60) + ' h ' : '') + (len % 60 ? (len % 60) + ' min' : '')).trim(); };
