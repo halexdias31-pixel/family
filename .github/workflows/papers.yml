@@ -60,7 +60,8 @@ jobs:
             const fs=require("fs"),path=require("path"),c=require("crypto");
             const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
             const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/store.js","utf8"))[1], dir=process.argv[1];
-            const ask=async b=>{ const r=await fetch(api,{method:"POST",body:JSON.stringify(Object.assign({action:"papersDrive",ciKey:key,folder:process.env.PAPERS_FOLDER||""},b)),redirect:"follow"}); return r.json(); };
+            /* a request the backend is slow to answer is tried again (7 Dec: one header timeout stopped the whole step) */
+            const ask=async b=>{ let e; for (let t=0;t<4;t++) { try { const r=await fetch(api,{method:"POST",body:JSON.stringify(Object.assign({action:"papersDrive",ciKey:key,folder:process.env.PAPERS_FOLDER||""},b)),redirect:"follow"}); return await r.json(); } catch (x) { e=x; await new Promise(ok=>setTimeout(ok,15000*(t+1))); } } return { error: "no answer: "+(e&&e.message) }; };
             (async()=>{ const l=await ask({op:"list"}); if(l.error){ console.log("::notice::uploaded folder: "+l.error); return; }
               const list=[]; let n=0;
               for (const f of l.files||[]) { const g=await ask({op:"get",record:f.record}); if(g.error||!g.base64){ console.log("not fetched: "+f.name+" ("+(g.error||"empty")+")"); continue; }
