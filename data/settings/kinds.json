@@ -6643,6 +6643,11 @@
     "roles": "tiers"
    },
    {
+    "name": "papersDrive",
+    "handler": "postPapersDrive_",
+    "roles": "tiers"
+   },
+   {
     "name": "lessonPaid",
     "handler": "postLessonPaid_",
     "roles": ["admin"]

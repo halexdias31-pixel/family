@@ -33,7 +33,8 @@ function postLibImportMachine_(body) {
 /* ONE ROW THE DOOR TAKES: a question's words (and its card, when new), or a new paper's document card alone. A card is the public card
    only: its own id, a P- paper, values text or numbers, no private field (no words ride in on a card). */
 function libMachineRowOk_(r) {
-  const id = String(r.id), words = typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer;
+  /* the answer rides when its mark scheme was read; without one (owner, 7 Dec) the words come alone and the answer attaches later, by id */
+  const id = String(r.id), words = typeof r.html === 'string' && r.html && (r.answer == null || (typeof r.answer === 'string' && !!r.answer));
   if (r.card == null) return /^Q-/.test(id) && !!words;
   let c = null;
   try { c = JSON.parse(String(r.card)); } catch (err) { return false; }
