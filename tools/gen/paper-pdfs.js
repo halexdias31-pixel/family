@@ -232,7 +232,11 @@ async function read(chain, pid) {
     if (mine.every(g => !g.marks)) { const one = Object.assign({}, mine[0], { place: String(+n), id: mine[0].id.slice(0, mine[0].id.lastIndexOf('-') + 1) + (+n), marks: tot[n],
       words: mine.map(g => g.words).filter(Boolean).join('\n'), answer: mine.map(g => g.answer).filter(Boolean).join('\n') });
       got.splice(got.indexOf(mine[0]), mine.length, one); return; }
-    const zero = mine.filter(g => !g.marks); if (zero.length !== 1) return; const rest = tot[n] - mine.reduce((a, g) => a + (g.marks || 0), 0); if (rest > 0) zero[0].marks = rest; });
+    const zero = mine.filter(g => !g.marks); if (zero.length !== 1) return; const rest = tot[n] - mine.reduce((a, g) => a + (g.marks || 0), 0); if (rest > 0) { zero[0].marks = rest; return; }
+    /* A PART'S MARK SET ON THE NEXT PART'S FIRST LINE ("(b) Find y.      (2)": (a)'s mark, printed beside (b)'s label): where the total is met, one part
+       reads none and the part after it reads two marks, the first is the part before's */
+    const z = zero[0], nx = mine[mine.indexOf(z) + 1], e = nx ? marksEach(qText.get(nx.id) || '') : [];
+    if (!rest && e.length >= 2 && nx.marks === e.reduce((a, m) => a + m, 0)) { z.marks = e[0]; nx.marks -= e[0]; } });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
