@@ -305,19 +305,35 @@ const tickPoolsSet_ = p => { Object.keys(TICK_POOLS).forEach(k => delete TICK_PO
 /* ONE RULE PER LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): a line with `of: "*"` is every group of its list at
    once, each group's row chosen exactly as a line of that group would be (the same lead and style), named together ("Eggs · Oats · …"); its
    each group's row by time (tickCount_). Out if any row is out. Pure. */
-function tickRotAll_(items, i, now) {
+function tickRotAll_(items, i, now, ctx) {
   const it = items[i], P = typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
   const by = (P.spec || {}).by || 'group';
   const groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
   const virt = groups.map(g => Object.assign({}, it, { of: g }));
   const its = items.slice(0, i).concat(virt, items.slice(i + 1));
-  const per = virt.map((v, k) => tickRot_(its, i + k, now)).filter(x => x && x.row), rows = per.map(x => x.row);
+  const per = virt.map((v, k) => tickRot_(its, i + k, now, ctx)).filter(x => x && x.row), rows = per.map(x => x.row);
   return { row: rows.length ? { name: rows.map(x => x.name).join(' · '), place: (rows.find(x => x.place === 'out') || rows[0]).place } : null,
     rows, fits: [].concat(...per.map(x => x.fits.filter(f => f !== x.row))), style: per.length ? per[0].style : '' };
 }
-function tickRot_(items, i, now) {
-  if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return tickRotAll_(items, i, now);
+/* ONE PICK (refactor 7 Dec; owner: food is one list, exercise balanced): every rotating list's row is chosen by this one pure rule, its
+   constraints as data on the row: `cycles` (the parts of the day it suits, "1,2,3"; 1 = breakfast), `goes` (what it combines with), `buy`
+   (bulk or perishable), `muscles` (exercise). o: { n (its place: the item's ticks, as a reading's, tickPlanN_; else its count by time),
+   cycle, recent (names bought or ticked lately: first, perishable before bulk, so bulk is used up), with (names it should go with),
+   muscles (already worked: a row that works none new goes last, for balance) }. Rows the cycle does not suit are out; the rest turned by n, then ranked. */
+const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(',')).map(x => String(x).trim().toLowerCase()).filter(Boolean);
+function pickRank_(rows, o) {
+  o = o || {};
+  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = String(o.cycle == null ? '' : o.cycle), recent = pickList_(o.recent), withs = pickList_(o.with), used = pickList_(o.muscles);
+  const ok = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.cycles).length || pickList_(r.cycles).indexOf(cyc) >= 0));
+  const n = Math.max(0, Math.floor(+o.n) || 0), k = ok.length ? n % ok.length : 0, turned = ok.slice(k).concat(ok.slice(0, k));
+  const key = r => { const j = recent.indexOf(nm(r.name)), b = nm(r.buy);
+    return [j < 0 ? 1 : 0, j < 0 ? 0 : (b === 'perishable' ? 0 : b === 'bulk' ? 1 : 2), (m => (m.length && used.length && m.every(x => used.indexOf(x) >= 0) ? 1 : 0))(pickList_(r.muscles)),
+      withs.length && pickList_(r.goes).length && !pickList_(r.goes).some(g => withs.indexOf(g) >= 0) ? 1 : 0]; };
+  return turned.map((r, i) => ({ r, i, s: key(r) })).sort((a, b) => { for (let j = 0; j < a.s.length; j++) if (a.s[j] !== b.s[j]) return a.s[j] - b.s[j]; return a.i - b.i; }).map(x => x.r);
+}
+function tickRot_(items, i, now, ctx) {
+  if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return tickRotAll_(items, i, now, ctx);
   const it = items && items[i], P = it && it.rotate && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
   const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = tickOn_(now), by = S.by || 'group';
@@ -326,8 +342,13 @@ function tickRot_(items, i, now) {
   const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
-  const order = (x, rows) => { const k = rows.length ? tickCount_(x, now) % rows.length : 0, turned = rows.slice(k).concat(rows.slice(0, k));
-    return turned.filter(r => bought.indexOf(nm(r.name)) >= 0).concat(turned.filter(r => bought.indexOf(nm(r.name)) < 0)); };
+  /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id), else by time; bought or ticked lately first;
+     with `balance`, a row working only muscles this line's earlier picks work goes last. */
+  const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null, part = String(cyc).split('/').pop();
+  const recent = bought.concat(pickList_(ctx && ctx.recent));
+  const lineOf = x => String((x && (x.line || x.id)) || ''), worked = !S.balance ? [] : [].concat(...items.slice(0, i).map((x, j) => (x && x.rotate === it.rotate && lineOf(x) === lineOf(it) && lineOf(it) && String(x.of).trim() !== '*'
+    ? pickList_(((tickRot_(items, j, now, ctx) || {}).row || {}).muscles) : [])));
+  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : tickCount_(x, now), cycle: part, recent, muscles: worked });
   const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';
