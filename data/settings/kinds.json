@@ -1646,7 +1646,9 @@
     ]
    },
    "find": {
-    "label": "profiles",
+    "label": "people",
+    "self": true,
+    "selfSay": "PEOPLE (owner, 7 Dec; docs/derive.md: People includes oneself, and your own card is your settings): the signed-in person is one of its rows (js/shell.js stuffItemsBuild_), so People stands on the home row by this kind's own end like every other kind; their own card holds their settings, sign out and change PIN (shell.js ownCard_). Other people's rows are those the backend sends and sees_ allows.",
     "facets": [
      "forLabel",
      "kindLabel",
