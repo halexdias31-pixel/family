@@ -8,7 +8,7 @@ function tabsArchiveRun_() {
   if (!here.length) return 'nothing to do';
   const H = ['tab', 'row', 'cells'], bk = tabSheet_(TABS_ARCHIVE_BACKUP_, H);
   here.forEach(n => {
-    const sh = tabFind_(ss, [n]), lr = sh.getLastRow(), lc = sh.getLastColumn(), vals = lr && lc ? sh.getRange(1, 1, lr, lc).getValues() : [];
+    const sh = tabFind_(ss, [n]), lr = sh.getLastRow(), lc = sh.getLastColumn(), vals = lr && lc ? tabRows_(sh, 1, lr, lc) : [];
     const lines = vals.map((r, i) => [n, i + 1, JSON.stringify(r.map(v => (v instanceof Date ? v.toISOString() : v)))]);
     const before = bk.getLastRow();
     if (lines.length) tabPut_(bk, before + 1, 1, lines);
