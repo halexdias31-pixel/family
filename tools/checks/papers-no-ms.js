@@ -15,6 +15,9 @@ function run(read, tracked, plant) {
   if (c.why || !c.rows) { bad.push('no mark scheme: no questions were made (' + (c.why || 'none') + ')'); return bad; }
   const qs = c.rows.filter(r => r.kind === 'question');
   if (qs.length !== 2 || qs.some(r => r.lib_has !== 'html')) bad.push('no mark scheme: the questions must be made, promising words only (lib_has html)');
+  /* a paper read short (its parts' marks short of the printed total) is never made */
+  const shortRead = Object.assign(read0.map(x => Object.assign({}, x)), { facts: { total: '80' } });
+  if (!mintFrom([doc], { qualifications: [] }, {}).mint('P-1MA1-9907-1H', shortRead, '', true).why) bad.push('a paper read short of its printed total was made');
   const later = read0.map(x => Object.assign({}, x, { answer: x.place === '1' ? '7 B2' : '2x B1' }));
   const j = judge(qs, later, false), ids = new Set(qs.map(r => r.row_id));
   if (j.miss.length || j.map.length !== 2 || j.map.some(([id, g]) => !ids.has(id) || !g.answer)) bad.push('the mark scheme added later does not attach to the questions already made, by id');
@@ -30,5 +33,6 @@ module.exports = { run,
   breaks: [
     { what: 'minting that demands an answer', mintFrom: (a, b, c) => { const M = P.mintFrom(a, b, c); return Object.assign({}, M, { mint: (p, g, t) => M.mint(p, g, t, false) }); } },
     { what: 'a later scheme that makes new ids', judge: (h, g) => ({ map: g.map(x => [x.id + 'x', x]), miss: [], retire: [] }) },
+    { what: 'minting that ignores the printed total', mintFrom: (a, b, c) => { const M = P.mintFrom(a, b, c); return Object.assign({}, M, { mint: (p, g, t, n) => M.mint(p, g.slice(), t, n) }); } },
     { what: 'a door that demands an answer', door: "words = typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer;" }
   ] };
