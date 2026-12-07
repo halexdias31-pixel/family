@@ -98,7 +98,7 @@ function jobCardWhat_(j, x, viewerIsAdmin, cfg) {
     currentKids: cs.length, maxKids, spotsLeft: Math.max(0, maxKids - cs.length),
     isFull: cs.length >= maxKids,
     weeks: dates.length, dates: dates.join(', '),
-    hours: N(j.hours_per_session) || N(cfg.h) || 2,
+    hours: N(j.hours_per_session) || N(cfg.h) || N(cfg.hours_per_session) || 2,
     startDate: dates[0] || '', endDate: dates[dates.length - 1] || '',
     /* ---------- WHEN IT WAS ASKED FOR, WHICH HAS BEEN WRITTEN AND NEVER SENT § */
     createdAt: fmtDate(j.created_at)
