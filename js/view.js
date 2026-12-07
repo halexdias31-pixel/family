@@ -167,7 +167,17 @@ function nextFacets(items) {
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
   const order = facetOrder_(), rank = f => order.indexOf(f) + (ROW_LAST_.test(f.field) ? order.length : 0);
   const ok = [...by].filter(([f, v]) => !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field)) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || ROW_LAST_.test(f.field)) && !v.some(x => ROW_NOT_.test(x)));
-  const best = ok.sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].length - b[1].length)[0]; /* door order, then fewest choices. because: persons (find one by choosing, in turn, what it shares) */
+  /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): facet A comes before B when every value of
+     B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other facet holds inside
+     one of its values; facets that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
+  const vals = new Map(ok.map(([f]) => [f, items.map(x => new Set(facetOwn_(f, x).map(spellKey_)))]));
+  const nests = (A, B) => { const a = vals.get(A), b = vals.get(B), inside = new Map(); let any = false;
+    for (let i = 0; i < items.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
+      for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }
+    return any && new Set(inside.values()).size < inside.size; };
+  const held = f => ok.some(([g]) => g !== f && nests(g, f) && !nests(f, g));
+  const last = f => (ROW_LAST_.test(f.field) ? 1 : 0);
+  const best = ok.sort((a, b) => last(a[0]) - last(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
