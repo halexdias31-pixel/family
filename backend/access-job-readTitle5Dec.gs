@@ -12,6 +12,6 @@ function readTitlePure_(got) {
   if (hit[0].title === READ_TITLE_) return null;
   hit[0].title = READ_TITLE_; return got;
 }
-function proofReadTitle_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofReadTitle_() { const g = ownerCell_();
   const hit = readTitleItems_(g); return hit.length === 1 && hit[0].title === READ_TITLE_ ? '' : 'the reading task is not yet named "' + READ_TITLE_ + '"'; }
 const readTitleJob_ = () => Object.assign(ownerTodoJob_(got => readTitlePure_(got)), { said: l => l.length + ' task renamed "' + READ_TITLE_ + '"' });

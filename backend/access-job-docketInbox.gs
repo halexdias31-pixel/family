@@ -111,7 +111,7 @@ function docketInboxFrom_(src) {
     if (out.length > DOCKET_CELL_MAX) throw new Error('the docket would be ' + out.length + ' characters, over ' + DOCKET_CELL_MAX + ' - nothing was saved');
     if (!setCell(t, me, 'todo', out)) throw new Error('the people tab has no todo column - nothing was saved');
     clearCache();
-    const back = read(TAB.people).rows.find(r => isOwner_(r));
+    const back = ownerMe_();
     if (!back || S(back.todo) !== out) throw new Error('the docket did not read back - the inbox rows were kept');
   }
   if (doneTaps.length) { const w = submissionsAppend_(S(me.person_id), doneTaps.map(x => ({ id: 's' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now()); /* because: site.holds+persons (each person's thing, its words and time) */

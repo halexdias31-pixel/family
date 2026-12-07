@@ -36,7 +36,6 @@ function ownerPicksOf_(got) {
     x.picks.forEach(p => { const name = S(p && typeof p === 'object' ? p.name : p).trim(); if (name && !out.some(o => o.kind === S(x.rotate) && pickNm_(o.name) === pickNm_(name))) out.push({ kind: S(x.rotate), name }); }); });
   return out;
 }
-const ownerPicksCell_ = () => { const me = ownerOf_(read(TAB.people).rows); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } };
 const pickRowName_ = r => pickNm_(docketWords_(r.words) || jsonOr_(r.fields, {}).name);
 /* pure: a row's fields with the facts it lacks filled, or null when it lacks none. */
 function ownerPicksFill_(fields, facts) {
@@ -54,13 +53,13 @@ function ownerPicksPure_(got) {
 }
 const pickFactsOf_ = (kind, name) => (PICK_FACTS_[kind] || {})[pickNm_(name)] || null;
 function proofOwnerPicks_() {
-  const g = ownerPicksCell_(), rows = storeImg_(TAB.things, ['food', 'exercise']).rows.filter(r => S(r.kind) === 'food' || S(r.kind) === 'exercise');
+  const g = ownerCell_(), rows = storeImg_(TAB.things, ['food', 'exercise']).rows.filter(r => S(r.kind) === 'food' || S(r.kind) === 'exercise');
   if (ownerPicksOf_(g).length || cellItems_(g).some(x => x && x.rotate && 'picks' in x)) return 'a rotating line still holds `picks`';
   const lack = rows.filter(r => { const F = pickFactsOf_(S(r.kind), pickRowName_(r)); return F && ownerPicksFill_(jsonOr_(r.fields, {}), F); });
   return lack.length ? lack.length + ' row(s) still lack their constraints' : '';
 }
 const ownerPicksJob_ = () => {
-  const picks = ownerPicksOf_(ownerPicksCell_());
+  const picks = ownerPicksOf_(ownerCell_());
   const missing = () => { const have = storeImg_(TAB.things, ['food', 'exercise']).rows.map(r => S(r.kind) + ':' + pickRowName_(r));
     return picks.filter(p => pickFactsOf_(p.kind, p.name) && have.indexOf(p.kind + ':' + pickNm_(p.name)) < 0); };
   return { parts: [

@@ -13,7 +13,7 @@ function satLessonWrong_() {
 function satLesson5DecRun_() {
   clearCache();
   if (!satLessonWrong_()) return 'nothing to do';
-  const owner = read(TAB.people).rows.find(r => isOwner_(r));
+  const owner = ownerMe_();
   if (!owner) throw new Error('no owner found');
   const me = findPerson('', S(owner.person_id));
   const it = { id: SAT_LESSON.id, start: SAT_LESSON.start, rrule: SAT_LESSON.rrule, rdate: [] };

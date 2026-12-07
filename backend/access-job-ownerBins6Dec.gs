@@ -12,6 +12,6 @@ function ownerBinsPure_(got) {
   return got;
 }
 const ownerBinsDone_ = got => cellPairs_(got).some(a => ownerBinsHas_(a.x));
-function proofOwnerBins_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerBins_() { const g = ownerCell_();
   return ownerBinsDone_(g) ? '' : 'the owner\'s "Clear bins" (every 8 hours, 5 min, home) is not in place yet'; }
 const ownerBinsJob_ = () => Object.assign(ownerTodoJob_(got => ownerBinsPure_(got)), { said: l => l.length + ' todo cell changed ("Clear bins" added, every 8 hours, 5 min, home)' });

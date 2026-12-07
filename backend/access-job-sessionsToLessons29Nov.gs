@@ -9,7 +9,7 @@ function sessRowData_(r) { let d = {}; try { d = JSON.parse(S(r.data_1) || '{}')
   return { d: o, sid: S(o.session_id) || S(r.id) || String(r._row) }; }
 /* ONE SESSION ROW AS A LESSON: '' or why not. */
 function sessionToLesson_({ d, sid }) {
-  const owner = read(TAB.people).rows.find(r => isOwner_(r));
+  const owner = ownerMe_();
   if (!owner) throw new Error('no owner found');
   const me = findPerson('', S(owner.person_id));
   const no = why => why;

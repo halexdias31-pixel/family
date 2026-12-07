@@ -31,12 +31,10 @@ function ownerReadingTicks_(got) {
     .map((x, i) => ({ id: 'sownerread7dec' + i, /* a press id's shape (SUBMISSION_ID), fixed so a second write is the same press */ key: 'habit:docket:' + S(x.id || x.title) + '@' + OWNER_READING_.day + '/1', answer: 'Done', verdict: 'sent',
       at: Date.UTC(+OWNER_READING_.day.slice(0, 4), +OWNER_READING_.day.slice(5, 7) - 1, +OWNER_READING_.day.slice(8, 10), 7, 0), label: S(x.title).split('\n')[0] }));
 }
-const ownerReadingMe_ = () => read(TAB.people).rows.find(r => isOwner_(r));
-const ownerReadingCell_ = () => { const me = ownerReadingMe_(); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } };
 const ownerReadingJob_ = () => Object.assign(ownerTodoJob_(got => ownerReadingPure_(got)), { said: l => {
-  const me = ownerReadingMe_(), t = ownerReadingTicks_(ownerReadingCell_());
+  const me = ownerMe_(), t = ownerReadingTicks_(ownerCell_());
   if (me && t.length) submissionsAppend_(S(me.person_id), t, Date.now());
   return l.length + ' todo cell changed (Genesis 3, Job 2 and Didache 10 read today; this morning\'s reading ticked: ' + t.length + ')'; } });
-function proofOwnerReading_() { const g = ownerReadingCell_(); let f = null; try { f = ownerReadingFroms_(g); } catch (e) { return e.message; }
+function proofOwnerReading_() { const g = ownerCell_(); let f = null; try { f = ownerReadingFroms_(g); } catch (e) { return e.message; }
   const off = g.plans.filter(p => p && f[String(p.id)] !== undefined && p.from !== f[String(p.id)]).map(p => p.id);
   return off.length ? 'the owner\'s plans not yet at today\'s chapter: ' + off.join(', ') : ''; }

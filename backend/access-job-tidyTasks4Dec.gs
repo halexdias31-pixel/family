@@ -36,7 +36,7 @@ function tidyTasksOf_(got) { const c = { tasks: 0, tidied: 0, timed: 0, noted: 0
     L.items = L.items.map(x => { if (x && typeof x === 'object') c.tasks++; const y = tidyTask_(x); if (!y) return x;
       c.tidied++; if (y.time !== x.time) c.timed++; if (y.title.split('\n').length > String(x.title).split('\n').length) c.noted++; return y; }); });
   return c; }
-function proofTidyTasks_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofTidyTasks_() { const g = ownerCell_();
   const n = tidyTasksOf_(g).tidied; return n ? n + ' task(s) on the owner\'s Docket still with more than its name in its first line' : ''; } /* because: persons (the owner reads what the job did) */
 const tidyTasksJob_ = () => Object.assign(ownerTodoJob_(got => { const c = tidyTasksOf_(got); TIDY_COUNT_ = c; return c.tidied ? got : null; }),
   { said: () => { const c = TIDY_COUNT_ || {}; return 'before: ' + c.tasks + ' task(s), ' + c.tidied + ' with more than a name in the first line; after: ' + c.tasks
