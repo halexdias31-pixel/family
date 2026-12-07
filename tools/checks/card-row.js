@@ -1,11 +1,11 @@
 /* @family. — tools/checks/card-row.js ONE BOTTOM ROW, NOTHING ELSE (owner, 7 Dec): kinds.json's one list (`actions.value`) is exactly
-   Calculator, Read aloud, Share, Draw, Ruler, and no kind keeps card actions of its own; on a made-up child's Docket (tools/lib/site-browser.js,
+   Submit, Calculator, Read aloud, Share, Draw, Ruler, and no kind keeps card actions of its own; on a made-up child's Docket (tools/lib/site-browser.js,
    jsdom) every tappable thing on a card is a pill that narrows the Finder, its tick or answer, or one of those tools, in that order, once.
    Planted: a Docket button back on the card. because: should.once+site.form */
 'use strict';
 const { spawnSync } = require('child_process');
-const WANT = ['calculator', 'read-aloud', 'share', 'draw', 'ruler'];
-const PLANTS = { tick: t => t.replace("return row + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
+const WANT = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler'];
+const PLANTS = { nosubmit: t => t.replace("T.filter(t => t.tap !== 'submit' || itemAct_(x) !== 'read'", "T.filter(t => t.tap !== 'submit'"), tick: t => t.replace("return row + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 60000 });
@@ -21,16 +21,16 @@ function faults(read, plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : null }), encoding: 'utf8', timeout: 170000 });
   let cards; try { cards = JSON.parse(r.stdout); } catch (e) { return out.concat('the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)); }
   if (!cards.length) out.push('no card on the Docket');
-  const taps = WANT.map(w => 'card-tool:' + { calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
+  const taps = WANT.map(w => 'card-tool:' + { submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
   cards.forEach(c => { const tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(filter|link|card-tool:)/.test(d)); /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
     if (JSON.stringify(tools) !== JSON.stringify(taps)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools));
     if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
   return [...new Set(out)].slice(0, 6);
 }
 module.exports = {
-  fail: 'a card shows an action outside the one bottom row', pass: 'every card: its pills, its answer, then Calculator, Read aloud, Share, Draw, Ruler, nothing else',
+  fail: 'a card shows an action outside the one bottom row', pass: 'every card: its pills, its answer, then Submit, Calculator, Read aloud, Share, Draw, Ruler, nothing else',
   run: (read, tracked, plant) => faults(read, plant),
-  breaks: [{ what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }],
+  breaks: [{ what: 'no Submit pill on a card that asks', p: 'nosubmit' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));

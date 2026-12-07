@@ -318,7 +318,7 @@ const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS
 const CARD_TOOL_ = {};
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
-  const row = pill_('row', { data: { toggles: true }, html: T.map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor'), text: { w: t.word } })) });
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => t.tap !== 'submit' || itemAct_(x) !== 'read' /* Submit only where an answer is asked */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor'), text: { w: t.word } })) });
   return row + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'calc' ? pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] })
@@ -338,6 +338,8 @@ const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
+  /* SUBMIT (owner, 7 Dec): the one thing that sends what was typed or drawn in the card's answer pill and marks it; a task's key is 1. */
+  if (t === 'submit') { const b = el.closest('.card') && el.closest('.card').querySelector('.ans-box[data-k], .ans-pad[data-k]'); if (b) learnSubmit_(b); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
   const was = CARD_TOOL_[k] || ''; CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };

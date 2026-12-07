@@ -524,8 +524,8 @@ function itemSetPerson_(el) {
 const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
-function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; learnSend_(t); }, LEARN_INK_REST_MS); }
-document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('ans-box')) return;
-  if (b.dataset.task) { const t = b.dataset.k, done = !!LEARN.tried[t], v = String(b.value || '').trim(); if ((v === '1') !== done) itemTick_(t); return; } /* a task's key is 1 */
-  learnSend_(b.dataset.k); });
-document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (b.dataset.task) { b.blur(); return; } learnSend_(b.dataset.k); } });
+function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; }, LEARN_INK_REST_MS); } /* the strokes kept; Submit sends them */
+/* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
+const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, done = !!LEARN.tried[t], v = String(b.value || '').trim(); if ((v === '1') !== done) itemTick_(t); return; } /* a task's key is 1 */
+  learnSend_(b.dataset.k); };
+document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey && !b.dataset.task && b.tagName === 'INPUT') e.preventDefault(); }); /* Enter sends nothing: Submit does */
