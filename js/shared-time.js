@@ -426,8 +426,7 @@ function tickTitle_(it, now, items) {
 function tickWhen_(at, now) {
   if (at == null) return text_('dk-not-week');
   const d = Math.floor(at / TICK_DAY_MIN), m = at % TICK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
-  const hhmm = fmtTime_(Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')); /* because: persons+world:cldr (a person reads best in their own language) */
-  return text_('dk-from', { at: (d ? fmtWhen_(Date.UTC(2024, 0, 1 + wd), { weekday: 'short', timeZone: 'UTC' }) + ' ' : '') + hhmm });
+  return text_('dk-from', { at: (d ? fmtWhen_(Date.UTC(2024, 0, 1 + wd), { weekday: 'short', timeZone: 'UTC' }) + ' ' : '') + fmtMin_(m) });
 }
 function tickNowNextOf_(items, now, leaves) {
   const g = tickSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: tickTitle_(items[i], now, items), tags });

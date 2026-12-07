@@ -30,6 +30,8 @@ function text_(key, vars) {
 }
 /* FORMATS (owner, 8 Nov; 3 Dec: one format, from the person's language): each written by Intl (CLDR) through fmtWhen_; times 24-hour (owner): 16:00. because: persons+world:cldr */
 const CLOCK_ = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+/* MINUTES AFTER MIDNIGHT (a rule's 960) AS A CLOCK TIME, by the one format: 16:00. */
+const fmtMin_ = n => fmtTime_(Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')); /* because: persons+world:cldr (a person reads best in their own language) */
 const fmtTime_ = t => {
   if (t instanceof Date || typeof t === 'number') { const d = new Date(t); return isNaN(d) ? '' : fmtWhen_(d, CLOCK_); }
   const s = String(t ?? '').trim();
