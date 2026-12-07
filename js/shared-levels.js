@@ -13,11 +13,9 @@ const LEVEL_TABLE = SHARED_SETTINGS.levels.list;
 /* THE SCHOOL YEARS, THE ONE BASE FACT (owner, 30 Nov): data/settings/isced.json `school.uk`; the Level ladder and its words are derived from it. */
 const SCHOOL_ = SHARED_SETTINGS.school.uk;
 const SCHOOL_STAGES = [...new Set(SCHOOL_.years.map(y => y.stage))];
-const stageSay_ = v => (SCHOOL_STAGES.indexOf(v) === -1 ? v : v + (SCHOOL_.exams[v] ? ' (' + SCHOOL_.exams[v] + ')' : ''));
 /* THE MENU'S ORDER: the key stages as the school years run, then every level off the ladder in the levels table's order. */
 /* THE EXAMS IN SCHOOL ORDER, each first at the stage it ends (SATs, GCSE, A-Level). */
 const EXAM_ORDER_ = [...new Set(SCHOOL_STAGES.map(st => SCHOOL_.exams[st]).filter(Boolean))];
-const LEVEL_LADDER_ = () => SCHOOL_STAGES.concat(LEVEL_TABLE.filter(e => !(e.ladder !== false && e.rung && e.stages.length) && e.level !== 'SATs').map(e => e.level));
 /* ---------- from js/find-finder.js ---------- */
 /* ---------- THE SAME FIFTY WORDS, FIVE THOUSAND TIMES EACH § */
 const SPELL_KEYS = new Map();
@@ -76,23 +74,6 @@ function levelsOf_(x) {
   const own = levelsMemo_(band || (x && x.level) || (x && x.row && x.row.level) || '');
   return own.length ? own : levelsMemo_(ksFallback_(x));
 }
-/* ---------- WHICH KEY STAGE A SATs ROW IS, AND ONLY A SATs ROW § */
-/* because: world:dfe (SATs are taken at key stages) */
-function satsStagesOf_(x) {
-  /* ONLY A SATs ROW (owner, as its note says): a KS3 sheet taught across `KS2, KS3` keeps both (unify batch 7, the email's rule). */
-  if (levelsOf_(x).indexOf('SATs') === -1) return [];
-  const yr = (x && x.bandType === 'year') ? Number(x.bandValue) : NaN;
-  if (yr >= 1 && yr <= 6) return [yr <= 2 ? 'KS1' : 'KS2'];
-  const named = /\bks\s*([12])\b/i.exec(String((x && x.bandType === 'stage' && x.bandValue)
-    || (x && x.level) || (x && x.row && x.row.level) || ''));
-  if (named) return ['KS' + named[1]];
-  const out = [];
-  keyStagesOf_(x).forEach(k => {
-    const m = /^ks\s*([12])$/i.exec(k);
-    if (m && out.indexOf('KS' + m[1]) < 0) out.push('KS' + m[1]);
-  });
-  return out.sort();
-}
 /* ---------- A KEY STAGE, SAID AS THE QUALIFICATION AT THE END OF IT § */
 /* Off LEVEL_TABLE: the level on the ladder (a rung) whose stages hold it — KS5 is A-Level, not AS. */
 function ksLevel_(k) {
@@ -140,45 +121,6 @@ function seriesOf_(m) {
 /* THE TWO SEASON WORDS ARE CONSTANTS BECAUSE TWO OTHER PLACES HAVE TO AGREE WITH THEM, and a word spelled out in three files is the fault this whole file is § */
 const SERIES_SUMMER = 'Summer';
 const SERIES_AUTUMN = 'Autumn';
-/* THE WAVE OF A THING, AS A HUMAN WOULD SAY IT. § */
-function waveOf(x) {
-  const raw = String((x && x.examWave) || '').trim();
-  if (!raw) return waveFromDoc_(x);
-
-  const MONTH = MONTH_NAMES;
-
-  /* ---------- A PHASE WORD IS A THIRD SPELLING OF THE SAME THING § */
-  const phase = raw.match(/^(first|second|third)\s+wave$/i);
-  if (phase) {
-    const mth = Number((x && x.month) || (x && x.row && x.row.month) || 0);
-    const yr  = yearOf(x);
-    const series = seriesOf_(mth) || (/^first$/i.test(phase[1]) ? SERIES_SUMMER : SERIES_AUTUMN);
-    return yr ? series + ' ' + yr : raw;
-  }
-
-  /* ALREADY A SITTING. "June 2024", "Nov 2023" — somebody typed what they meant. */
-  const said = raw.match(/^([A-Za-z]{3,9})\s+((?:19|20)\d{2})$/);
-  if (said) {
-    const i = MONTH.findIndex(m => m.toLowerCase().startsWith(said[1].toLowerCase().slice(0, 3)));
-    return i < 0 ? raw : seriesOf_(i + 1) + ' ' + said[2];
-  }
-
-  /* A DATE THAT CAME THROUGH AS TEXT. § */
-  const long = raw.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^]*?\b((?:19|20)\d{2})\b/);
-  if (long) {
-    const i = MONTH.findIndex(m => m.slice(0, 3) === long[1]);
-    return i < 0 ? long[2] : seriesOf_(i + 1) + ' ' + long[2];
-  }
-
-  const iso = raw.match(/\b((?:19|20)\d{2})-(\d{2})-\d{2}\b/);
-  if (iso) {
-    return seriesOf_(parseInt(iso[2], 10)) + ' ' + iso[1];
-  }
-
-  /* Nothing recognisable but a year in it somewhere — better than the whole string. */
-  const bare = raw.match(/\b(19|20)\d{2}\b/);
-  return bare ? bare[0] : raw;
-}
 /* ---------- A PAST PAPER WITH NO SITTING OF ITS OWN TAKES ITS PAPER'S § */
 function waveFromDoc_(x) {
   const r = (x && x.row) || x || {};

@@ -180,28 +180,8 @@ function lessonPence_(shares, lessons) {
 /* A LESSON PRICED FOR 1, 2, … LEARNERS (`each`, lessonPence_ each): what one lesson costs and pays for each count. */
 const seatPence_ = (each, lessons) => ({ seatPence: each.map(x => x.perLessonPence), seatPayPence: each.map(x => lessonShare_(x.tutorPayPence, lessons)) });
 
-/* THE RUNNING RATE JUST BEFORE A ROW (the breakdown's `of`): `runningAfter` the row above it, so the card and the price round alike. */
-function rateBase(L, key) {
-  const at = RATE_KEYS_.indexOf(key);
-  return at > 0 ? runningAfter(RATE_KEYS_[at - 1], L) : runningAfter('students', L);
-}
 
-/* ---------- A PRICE THAT NOBODY HAS TYPED IS NOT A PRICE OF ZERO § */
-function priced_(v) {
-  if (v === null || v === undefined || String(v).trim() === '') return undefined;
-  const n = Number(String(v).replace(/[^0-9.-]/g, ''));
-  return isFinite(n) ? n : undefined;
-}
 
-/* ---------- THREE CARDS, ONE PRICE (620): n students pay x + k·x·(n−1) + g·x·(n−1) an hour — x the rate, k the tutor's share, g @family.'s ---------- */
-/* THE PARTS AS PRICED, through `seatShare_` (the booking's own reader): a blank is the config's usual. */
-function cardSeatParts_(rate, seat) {
-  const s = seatShare_({ extraSeat: seat });
-  return { k: s.cUsed, kOwn: s.seatOwn, kx: money_(rate * s.cUsed) };
-}
-/* WHAT n STUDENTS PAY AN HOUR: the booking's own seat line (`priceSeats_`, `runningAfter`), before subjects, level, day and time multiply it. */
-const cardGroupTotal_ = (rate, seat, n) => runningAfter('students',
-  { chargeRate: rate, fChildrenAll: priceSeats_({ extraSeat: seat }, Math.max(1, n)).fSeats });
 
 /* The config readers priceFrom's helpers share: a constant by any of its names, and a surcharge lookup. */
 function priceKnobs_() {

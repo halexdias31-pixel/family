@@ -189,7 +189,6 @@ const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f =>
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A FACET'S NAME IS ITS LABEL (kinds.json, already in words at build: "Paper", never the field "Paper id"); the field's words only where it has none. because: should.word */
 const anySay_ = field => { const l = facetDef_(field).label; return (l && ((typeof WORDS_FILE === 'object' && WORDS_FILE[l]) || String(l).replace(/^[a-z]/, c => c.toUpperCase()))) || fieldWords_('', field); };
-const anySayAll_ = field => anySay_(field) + ' · ' + sayRaw_({ w: 'doesnt-matter' }); /* which choice does not matter, so no two read alike. because: should.word */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'kindLabel' || !Object.keys(LEARN.tried).length) return false; const k = spellKey_(v);
