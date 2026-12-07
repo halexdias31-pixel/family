@@ -16,7 +16,7 @@ const USAGE = `
     parts    each row in the question shape (kinds.json): kind, question and part from the row id, marks as text
     figures  figure_from (a PDF clip, tools/pdf_figure.py) and figure_script (a figkit script) drawn into diagram;
              diagram_twin pointed at its PNG in data/diagrams/ when one is drawn (node tools/diagram_png.js draws new ones)
-    keys     the scheme left as data: scheme {answer, accept, mark_words, …} onto the row's own fields
+    keys     the scheme left as data: scheme {answer, accept, mark_words, …} onto the row's own fields; a question with no rule given its type's (mark-import)
     card     the family's card fields (board, subject, level, band) and the cover's onto every row; the qualification
              list (data/settings/expected-papers.json) told of a spec code it has not got
     import   into data/questions.json (the cards) and data-private/questions.json (the words), replacing the paper's
@@ -166,6 +166,8 @@ function keys(spec) {
     Object.keys(r.scheme).forEach(k => { if (!blank(r.scheme[k])) r[k] = r.scheme[k]; });
     delete r.scheme;
   });
+  /* AND EACH QUESTION'S RULE FROM ITS TYPE, or its key computed from its words, where the scheme gave none (tools/lib/mark-import.js) */
+  require('./lib/mark-import.js').rulesAtImport(spec.rows);
   return spec;
 }
 
