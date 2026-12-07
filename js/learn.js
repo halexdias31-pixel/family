@@ -322,7 +322,10 @@ function learnCriteria_(x, given) {
     return typed.trim() && key != null && learnCheck_(plain, typed.split('\n')[0]) ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b); }
   const S = markScheme_(key, x.marks);
   MARK_LEVEL.lastIndex = 0;
-  if (!S) return MARK_LEVEL.test(markLines_(key)) ? null : undefined;
+  if (!S) { if (MARK_LEVEL.test(markLines_(key))) return null;
+    /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
+    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !learnCheck_(x, typed.split('\n')[0]) ? markMethod_(key, typed, of) : null;
+    return M && M.marks > 0 ? M : undefined; }
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
   if (typed.trim() && learnCheck_(x, typed.split('\n')[0])) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
