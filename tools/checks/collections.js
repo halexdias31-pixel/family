@@ -11,20 +11,32 @@ async function page(plant) {
   const out = { seen: false, cards: [] };
   const pick = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
   await pick('Learn'); await pg.waitForTimeout(800);
-  for (let i = 0; i < 12; i++) {
+  /* A WALK WITH BACKTRACKING (7 Dec: the first chip at each step sometimes led to a branch with no paper, so main went red on chip order alone):
+     depth first, preferred words first, a dead end (no chip left, no paper) stepped back from by its last path chip; 40 taps at most. */
+  const snap = () => pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || '');
+  const settle = async was => { await pg.waitForFunction(w => ((document.getElementById('s-stuff') || {}).innerHTML || '') !== w, was, { timeout: 8000, polling: 100 }).catch(() => {}); await pg.waitForTimeout(200); };
+  const tried = {};
+  const here = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="unfilter"]')].map(b => b.textContent.trim()).join('/'));
+  for (let i = 0; i < 40; i++) {
     const r = await pg.evaluate(() => { const parents = new Set(stuffItemsBuild_().map(x => x.paper_id).filter(Boolean).map(String));
       const offered = [...document.querySelectorAll('#s-stuff [data-f="paperId"]')].filter(b => b.dataset.v !== ANY_);
       const cards = [...document.querySelectorAll('#s-stuff .card')].map(c => ({ f: c.dataset.f || '', v: c.dataset.v || '', t: c.textContent.trim().slice(0, 60) }));
       return { offered: offered.length, cards, parents: cards.filter(c => c.f === 'paperId' || parents.has(c.v)).length }; });
-    out.trail = (out.trail || []).concat(await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][aria-pressed="true"], #s-stuff [data-do="unfilter"]')].map(b => b.textContent.trim()).join('/') + ' (' + document.querySelectorAll('#s-stuff [data-f]').length + ' pills)'));
+    const at = await here(); out.trail = (out.trail || []).concat(at);
     if (r.offered) { out.seen = true; out.cards = r.cards; out.bad = r.parents; break; }
-    await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]')].filter(b => !b.dataset.any); const b2 = ['Answer', 'Maths', 'Question'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b[0]; if (b2) b2.click(); });
-    await pg.waitForTimeout(800);
+    const was = await snap(), seen = tried[at] = tried[at] || [];
+    const went = await pg.evaluate(seen => { const b = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]')].filter(b => !b.dataset.any && seen.indexOf(b.textContent.trim()) < 0);
+      const b2 = ['Answer', 'Maths', 'Question'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b[0];
+      if (b2) { b2.click(); return b2.textContent.trim(); }
+      const back = [...document.querySelectorAll('#s-stuff [data-do="unfilter"]')]; if (back.length > 1) { back[back.length - 2].click(); return '<back>'; } return ''; }, seen);
+    if (!went) break;
+    if (went !== '<back>') seen.push(went);
+    await settle(was);
   }
   await pg.close(); SB.closeAll && SB.closeAll(); return out;
 }
 function faults(plant) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: !!(plant && plant.p) }), encoding: 'utf8', timeout: 170000 });
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: !!(plant && plant.p) }), encoding: 'utf8', timeout: 240000 });
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   if (!g.seen) return ['no path offered papers to choose; the walk: ' + JSON.stringify(g.trail || []).slice(0, 600)];
   return g.bad ? [g.bad + ' collection(s) drawn as a card: ' + JSON.stringify(g.cards.slice(0, 3))] : [];
