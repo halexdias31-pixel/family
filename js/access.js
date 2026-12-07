@@ -3,15 +3,15 @@
    The backend's gate is the real guard (it never sends a child's data to anyone but the child, parents, tutors, admins); this only decides
    what is drawn of what was sent. because: should.private+world+persons (what is known about a person is theirs; keep helping: the site must last, so it pays for itself and obeys the law) */
 
-const kindSee_ = k => ((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[k] || {}).see || {});
+const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
-const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[m ? m.kind : (x || {}).kind]);
+const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = KINDS_()[m ? m.kind : (x || {}).kind];
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
    one row — it is a library card (its Find label is the `libcard` kind's own); a question's answer never by the library row, nor a kind that names its own set (a person's films: one library, each thing in its set). because: should.private */
 const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guestMay_(x.kind, role)
   || (guestMay_('library', role) && x.kind !== 'answer' && x.kind !== 'question' && !kindWho_(x).length && typeof kindOf_ === 'function'
-    && kindOf_(x).label === (((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).libcard || {}).find || {}).label || null)));
+    && kindOf_(x).label === (((KINDS_().libcard || {}).find || {}).label || null)));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
 /* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices') — never a child — and `admin` unless an admin). */

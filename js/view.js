@@ -255,7 +255,7 @@ const KIND_ANSWER_ = {};
 function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
   const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */
-  const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
+  const K = KINDS_(), mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   /* A LOAD'S ASKS CAME WITH ITS PAYLOAD (doget.gs getAsks_: one round trip, not three); one not in is asked for here. because: should.now */
   const sent = (tag && DATA && DATA.asks) || {};
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
@@ -278,7 +278,7 @@ function kindRows_(R) {
 }
 /* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
 function timeOf_(x) {
-  const now = new Date().toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length), K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x && x.kind] || {};
+  const now = new Date().toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length), K = KINDS_()[x && x.kind] || {};
   for (const f of [].concat(K.order || [])) { const v = x[f];
     if (Array.isArray(v) && v.length) { const s = v.map(String).sort(); return s.find(t => t >= now) || s[s.length - 1]; }
     if (v != null && v !== '' && typeof v !== 'object') return String(v); }
@@ -310,7 +310,7 @@ const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.d
 document.addEventListener('change', e => actGo_(e.target && e.target.form));
 /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind's `actions` in kinds.json, in their order (the first the main one), each a route of posts.actions;
    who may take it is that route's roles (ITEM_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
-const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
+const kindActs_ = x => [].concat((KINDS_()[x.kind] || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
 /* AN ACTION THAT IS A TOGGLE (`tap`): the one row draws its pill by the function named here, never a screen by hand (learn.js). */
 /* THE ONE BOTTOM ROW (owner, 7 Dec): after its answer, every card the same pills from kinds.json's one list (ITEM_KINDS.every): Calculator,
    Read aloud, Share, Draw, Ruler; nothing else on a card is a button. A tap opens its tool under the card, again closes it (Ruler: a ruler,
@@ -382,7 +382,7 @@ document.addEventListener('submit', e => {
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
    copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
 function kindMake_() {
-  const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
+  const K = KINDS_(), rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
   Object.keys(K).filter(k => K[k].make).forEach(k => { keep_(k + 's', [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
     .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {}))))))); });
 }
