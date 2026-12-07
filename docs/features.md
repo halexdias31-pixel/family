@@ -11,6 +11,11 @@ To build after the refactor converges. One rule over all of them: **one way fits
 - **Progress (students).** Which papers, worksheets and questions they have done, and an estimated grade from their marks by topic against grade boundaries.
 - **Speed reader.** A way to view any text item (one word at a time in a fixed spot), next to read-aloud.
 
+## Students at home (owner, 7 Dec)
+- Students sign in with a handle and PIN, like the owner.
+- Learn is not limited by level: every item is there and students filter it themselves in the Finder.
+- A wrong answer can be tried again; each attempt is kept.
+
 ## Docket
 - **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; the student and their parents see it; replies are a thread under that task (like an email chain); overdue homework stays at the top of the student's Docket; answers are marked on the site.
 - **Messages are tasks with replies** (owner, 7 Dec: always under a task, no separate inbox). Any item can carry a thread; a message is a task addressed to someone, with its history underneath, like an email chain. Parents see threads involving their child.
