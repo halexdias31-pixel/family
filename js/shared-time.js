@@ -54,7 +54,7 @@ const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); retur
    None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
 const TICK_CYCLE = ['00:00'];
 /* because: persons (each person's day has the parts they choose, read from their own record, said once there) */
-const tickCycleSet_ = cell => { const c = (cell && (cell.cycle === 'owner' || cell.cycle === 'keeper' /* the old id, until owner-words-6dec has rewritten it */) ? SHARED_SETTINGS.ownerDay.bounds : cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); TICK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => TICK_CYCLE.push(x)); };
+const tickCycleSet_ = cell => { const c = (cell && (cell.cycle === 'owner' || cell.cycle === 'keeper' /* the old id, until owner-words-6dec has rewritten it */) ? SHARED_SETTINGS.ownerDay.bounds : cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => HH_MM_RE.test(x)).sort(); TICK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => TICK_CYCLE.push(x)); };
 const tickOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = TICK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (TICK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + TICK_CYCLE.length; };
 const tickTrackOf_ = (it, on) => { const hm = TICK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
@@ -479,7 +479,7 @@ function tickUnparent_(items) {
 function tickOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(now);
   const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
-    return it && /^\d\d:\d\d$/.test(atOf_(it)) ? tickMin_((it.date || day) + 'T' + atOf_(it)) : null; };
+    return it && HH_MM_RE.test(atOf_(it)) ? tickMin_((it.date || day) + 'T' + atOf_(it)) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
 }
@@ -487,7 +487,7 @@ function tickOrder_(items, shown, now) {
    repeat/again/simple rrule -> every; a date's time -> time; until/from (HH:MM) -> time when none; options -> list; learners -> people;
    a URL in the words or note -> link; note, course, before and an unparsed until/from join the words. because: should.once+persons */
 function tickTyped_(it) {
-  const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => /^\d\d:\d\d$/.test(String(v || '').trim());
+  const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => HH_MM_RE.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
   if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!atOf_(x)) x.at = m[2]; } /* because: site.holds+persons (each person's thing, its words and time) */
   const n = x.unit ? null : every_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
