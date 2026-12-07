@@ -188,76 +188,27 @@ const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(
 const learnForm_ = x => (learnAsk_(x) || {}).form || {};
 /* THE DRAWN KEY (`drawn`, written by tools/lib/qgen-draw.js ofDraw), or null. because: should.grow (the key a drawing is marked against, so a person knows if it is right) */
 const learnDrawKey_ = x => { const f = learnForm_(x).drawn; try { return f && x[f] ? JSON.parse(x[f]) : null; } catch (_) { return null; } };
-/* THE GRID OF THE FIGURE, from its own faint lines: the first and last line each way and how many squares lie between. because: should.grow */
-function learnGrid_(svg) {
-  const vb = (String(svg).match(/viewBox="([^"]+)"/) || [])[1], V = vb ? vb.split(/\s+/).map(Number) : null;
-  const xs = [], ys = [];
-  (String(svg).match(/<line [^>]*stroke-opacity[^>]*>/g) || []).forEach(l => { const n = k => Number((l.match(new RegExp(k + '="([^"]+)"')) || [])[1]);
-    if (n('x1') === n('x2')) xs.push(n('x1')); else if (n('y1') === n('y2')) ys.push(n('y1')); });
-  if (!V || xs.length < 2 || ys.length < 2) return null; /* no grid, no drawn key. because: should.grow (a drawing is marked so a person knows if it is right) */
-  const x0 = Math.min(...xs), sq = (Math.max(...xs) - x0) / (xs.length - 1), yb = Math.max(...ys);
-  return { V, at: p => [(p[0] / 1000 * V[2] + V[0] - x0) / sq, (yb - (p[1] / 1000 * V[3] + V[1])) / sq] }; /* a point in squares of the figure's grid. because: should.grow (a drawing is marked so a person knows if it is right) */
+/* A DRAWN ANSWER MARKED (js/mark-draw.js markDrawn_, the one geometric marker): the strokes against the drawn key on the figure, part marks a
+   piece; null where the key gives nothing the marker reads, or its own worked example (`eg`) does not score: "Can not be marked yet". because: owner */
+const learnDrawn_ = (x, ink) => markDrawn_(ink, x[learnForm_(x).drawn], x[learnForm_(x).figure], x.marks);
+const LEARN_DRAW_SOUND = {};
+function learnDrawSound_(x) {
+  const raw = x[learnForm_(x).drawn]; if (!raw) return false;
+  if (LEARN_DRAW_SOUND[raw] != null) return LEARN_DRAW_SOUND[raw];
+  let ok = false;
+  try { const K = drawOne_(raw), fig = drawFig_(x[learnForm_(x).figure]);
+    if (learnDrawn_(x, '')) { ok = true;
+      if (K.eg) { const F = DRAW_MARK.frameOf({ frame: K.frame.at, sq: K.frame.sq }, fig), vb = fig.vb;
+        const S = K.eg.map(s => [].concat(...s.map(p => { const v = F.v(p); return [(v[0] - vb[0]) / vb[2] * 340, (v[1] - vb[1]) / vb[3] * 340]; })));
+        const r = DRAW_MARK.mark(S, K, fig, x.marks); ok = !!r && r.got >= r.of; } } } catch (e) { ok = false; }
+  return (LEARN_DRAW_SOUND[raw] = ok);
 }
-/* THE ONE DRAWING MARKER, on the grid in squares, half a square the tolerance: each piece of the key must be found in the strokes. because: should.grow (a drawing is marked so a person knows if it is right) */
-const learnNear_ = (p, S) => Math.min(...S.map(s => Math.min(...s.map((a, i) => { const b = s[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy,
-  u = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(a[0] + u * dx - p[0], a[1] + u * dy - p[1]); }))));
-/* THE STRAIGHT RUNS OF THE STROKES: each stroke cut where it leaves the chord between its ends by over half a square, runs shorter than `min` dropped. because: should.grow */
-function learnRuns_(S, min) {
-  const cut = s => { if (s.length < 3) return [[s[0], s[s.length - 1]]];
-    let at = 0, far = 0.5; s.forEach((p, i) => { const d = learnNear_(p, [[s[0], s[s.length - 1]]]); if (i && i < s.length - 1 && d > far) { far = d; at = i; } });
-    return at ? cut(s.slice(0, at + 1)).concat(cut(s.slice(at))) : [[s[0], s[s.length - 1]]]; };
-  return [].concat(...S.map(cut)).filter(r => Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) >= min);
-}
-/* THE ANGLE AT v BETWEEN a AND b in degrees, and its tolerance: the turn that moves the shorter arm's end half a square. because: should.grow (a drawing is marked so a person knows if it is right) */
-const learnDeg_ = (v, a, b) => Math.acos(Math.max(-1, Math.min(1, ((a[0] - v[0]) * (b[0] - v[0]) + (a[1] - v[1]) * (b[1] - v[1])) / (Math.hypot(a[0] - v[0], a[1] - v[1]) * Math.hypot(b[0] - v[0], b[1] - v[1]))))) * 180 / Math.PI;
-const learnDegTol_ = (v, a, b) => Math.atan(0.5 / Math.min(Math.hypot(a[0] - v[0], a[1] - v[1]), Math.hypot(b[0] - v[0], b[1] - v[1]))) * 180 / Math.PI;
-/* TWO RUNS MEETING: each way an end of one lies within half a square of an end of the other — the corner, and the far ends. because: should.grow */
-const learnMeet_ = (r, q) => [[0, 0], [0, 1], [1, 0], [1, 1]].filter(e => learnNear_(r[e[0]], [[q[e[1]], q[e[1]]]]) <= 0.5)
-  .map(e => ({ v: [(r[e[0]][0] + q[e[1]][0]) / 2, (r[e[0]][1] + q[e[1]][1]) / 2], a: r[1 - e[0]], b: q[1 - e[1]] }));
-const learnLineOk_ = (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5, 0.75, 1].every(u => learnNear_([g[0][0] + u * (g[1][0] - g[0][0]), g[0][1] + u * (g[1][1] - g[0][1])], S) <= 0.5)) /* a line is right where its points lie on it. because: should.grow */
-    : S.some(s => { const a = s[0], b = s[s.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (L < (it.min || 1)) return false;
-    const off = p => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L;
-    if (s.some(p => off(p) > 0.5)) return false; /* straight, not a scribble */ /* a stroke counts only if straight. because: should.grow (a drawing is marked so a person knows if it is right) */
-    if (it.as === 'direction') { const d = [it.to[2] - it.to[0], it.to[3] - it.to[1]], D = it.rel === 'perp' ? [-d[1], d[0]] : d; /* a direction is right when parallel or perpendicular as asked. because: should.grow (a drawing is marked so a person knows if it is right) */
-      const sin = Math.abs(D[0] * (b[1] - a[1]) - D[1] * (b[0] - a[0])) / (Math.hypot(D[0], D[1]) * L);
-      return sin * L <= 0.5 && learnNear_(it.thru, [s]) <= 0.5; } /* and through the point it must pass. because: should.grow */
-    return (it.at || []).every(p => learnNear_(p, [s]) <= 0.5); }); /* the key's points on the line as drawn, not on its extension (true-now) */
-const LEARN_PIECE = {
-  point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5), /* a point is right when a stroke reaches it. because: should.grow */
-  /* a path of segments (`at`, no `as`): each one inked along its length; `through` its points, `direction` along or across `to` */
-  line: learnLineOk_, 'line/through': learnLineOk_, 'line/direction': learnLineOk_, /* every line kind marked one way. because: should.grow */
-  /* AN ANGLE OF `deg`: two straight runs (each `min` long, a square and a half by default) meeting at a corner, the angle between them right. because: should.grow (a drawing is marked so a person knows if it is right) */
-  'line/angle': (it, S) => { const R = learnRuns_(S, it.min || 1.5);
-    return R.some((r, i) => R.slice(i + 1).some(q => learnMeet_(r, q).some(m => Math.abs(learnDeg_(m.v, m.a, m.b) - it.deg) <= learnDegTol_(m.v, m.a, m.b)))); },
-  /* COMPASS ARCS centred on each point of `c`: a stroke every point of which is one radius (a square or more) from it, half a square either way;
-     `same`, one radius for all; `r`, that radius in squares. because: should.grow (a drawing is marked so a person knows if it is right) */
-  'curve/centred': (it, S) => { const arcs = [];
-    S.forEach(s => { if (s.length < 4) return; it.c.forEach((c, i) => { const d = s.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])), r = d.reduce((x, y) => x + y, 0) / d.length;
-      if (r >= 1 && d.every(x => Math.abs(x - r) <= 0.5)) arcs.push({ i, r }); }); });
-    const fits = r => it.c.every((c, i) => arcs.some(a => a.i === i && Math.abs(a.r - r) <= 0.5)); /* an arc is right at its radius about its centre. because: should.grow */
-    return it.r != null ? fits(it.r) : it.same ? arcs.some(a => fits(a.r)) : it.c.every((c, i) => arcs.some(a => a.i === i)); }, /* the radius given, the same for all, or any. because: should.grow */
-  /* A TRIANGLE (`n` 3) WITH TWO SIDES AND THE ANGLE BETWEEN (`sas` [l1, l2, deg]): three runs, each end meeting another's, one corner of `deg`
-     whose sides are l1 and l2 to half a square. because: should.grow (a drawing is marked so a person knows if it is right) */
-  'region/shape': (it, S) => { if (it.n !== 3 || !it.sas) return false; const R = learnRuns_(S, 1), [l1, l2, g] = it.sas, len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-    return R.some((r, i) => R.slice(i + 1).some(q => learnMeet_(r, q).some(m => { const A = len(m.v, m.a), B = len(m.v, m.b);
-      return Math.abs(learnDeg_(m.v, m.a, m.b) - g) <= learnDegTol_(m.v, m.a, m.b) && (Math.abs(A - l1) <= 0.5 && Math.abs(B - l2) <= 0.5 || Math.abs(A - l2) <= 0.5 && Math.abs(B - l1) <= 0.5)
-        && R.some(t => t !== r && t !== q && learnMeet_(t, [m.a, m.b]).length === 2); }))); }, /* a construction is right when its arcs meet. because: should.grow (a drawing is marked so a person knows if it is right) */
-};
-const learnPieceOf_ = it => it && LEARN_PIECE[it.as ? it.is + '/' + it.as : it.is];
-const learnPieceKnown_ = it => !!learnPieceOf_(it);
-/* CAN THE CODE MARK IT: a drawn key on a grid figure whose every piece the marker knows, or else a typed key. because: should.grow */
+/* CAN THE CODE MARK IT: a drawn key the geometric marker reads and whose own example scores, or else a typed key or the question's type. because: owner */
 function learnMarkable_(x) {
-  const A = learnAsk_(x), K = A && learnDrawKey_(x);
+  const A = learnAsk_(x);
   if (!A) return false;
-  /* the key's points in grid squares (`at` absent or `grid`); a key in other units (the figure's own coordinates, an axis scale) can not be marked yet, never misread */
-  if (K || x[learnForm_(x).drawn]) return !!K && (K.frame || {}).is === 'grid' && (!K.frame.at || K.frame.at === 'grid') && !!learnGrid_(x[learnForm_(x).figure]) && (K.pieces || []).length > 0 && K.pieces.every(learnPieceKnown_);
+  if (x[learnForm_(x).drawn]) return learnDrawSound_(x);
   return x[A.key] != null || !!markTypeRule_(x, learnMarkData_()); /* a paper with no scheme is markable by its question type */
-}
-function learnDrawOk_(x, ink) {
-  const K = learnDrawKey_(x), G = learnGrid_(x[learnForm_(x).figure]);
-  const S = String(ink).split(';').filter(Boolean).map(s => s.split(' ').map(p => G.at(p.split(',').map(Number))));
-  return S.length > 0 && K.pieces.every(it => learnPieceOf_(it)(it, S));
 }
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
@@ -340,7 +291,7 @@ function learnMarkOf_(x, given, verdict) {
   if (!learnMarkable_(x)) return null;
   const g = String(given || ''), ink = g.split('\n').pop(), C = learnCriteria_(x, g);
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
-  return learnDrawKey_(x) ? /^\d+,\d+/.test(ink) && learnDrawOk_(x, ink) : !!g.trim() && learnCheck_(x, g.split('\n')[0]);
+  return !!g.trim() && learnCheck_(x, g.split('\n')[0]);
 }
 /* THE MARKING DATA BY QUESTION TYPE (data/settings/marking.json: the level rule sets, word lists, PEEL boxes) and the spelling list
    (data/word-freq.json), asked for once when a long answer is first marked; until both are in, a levels or PEEL rule is not read. because: owner */
@@ -355,7 +306,9 @@ function learnMarkData_() {
    that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: owner */
 function learnCriteria_(x, given) {
   const A = learnAsk_(x), key = A && x[A.key];
-  if (!A || learnDrawKey_(x) || (key == null && !markTypeRule_(x, learnMarkData_()))) return undefined; /* no scheme: its type may mark it */
+  if (A && x[learnForm_(x).drawn]) { const L0 = String(given || '').split('\n'), ink = L0[L0.length - 1]; /* a drawn answer: its strokes, the last line */
+    return learnDrawSound_(x) ? learnDrawn_(x, /^\d+,\d+/.test(ink) ? ink : '') : null; }
+  if (!A || (key == null && !markTypeRule_(x, learnMarkData_()))) return undefined; /* no scheme: its type may mark it */
   /* a last line of strokes is two or more pen points (x,y x,y …); a typed 60,000 is words. */
   const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
   /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
