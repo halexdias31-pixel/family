@@ -5,11 +5,11 @@
    (js/learn.js tickPills_ draws by itemCard_ with cardTags_). One card in view says only what tells it from its siblings. Planted: a fixed facet said, every open facet on a lone card, a card pill that goes elsewhere, a left slot back. because: should.once+site.form */
 'use strict';
 const vm = require('vm');
-const FACETS = [{ field: 'kindLabel', sort_order: 1 }, { field: 'subject', sort_order: 2 }, { field: 'documentType', sort_order: 2.5 }, { field: 'examBoard', sort_order: 3 }, { field: 'year', sort_order: 4 },
+const FACETS = [{ field: 'kindLabel', sort_order: 1 }, { field: 'subject', sort_order: 2 }, { field: 'documentType', sort_order: 2.5 }, { field: 'examBoard', sort_order: 3 }, { field: 'source', sort_order: 3.5 }, { field: 'year', sort_order: 4 },
   { field: 'paperId', sort_order: 5 }, { field: 'topic', sort_order: 6 }, { field: 'qNumber', sort_order: 7 }, { field: 'marks', sort_order: 8 }, { field: 'note', sort_order: 9 }, { field: 'dkKind', sort_order: 9.5 }];
 const ROWS = [];
 ['AQA', 'Edexcel'].forEach(b => [2018, 2019].forEach(y => ['Paper 1', 'Paper 2'].forEach(p => [1, 2, 3].forEach(q => ROWS.push({
-  kind: 'question', kindLabel: 'Learn', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, year: String(y), paperId: p, topic: 'Algebra', qNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, dkKind: q === 3 ? 'Lesson' : 'Task' })))));
+  kind: 'question', kindLabel: 'Learn', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, source: b, year: String(y), paperId: p, topic: 'Algebra', qNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, dkKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
   let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m),
@@ -21,6 +21,7 @@ function load(read, plant) {
   if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
   if (plant === 'combined') code = code.replace("qNumber: v => 'Q' + v", "qNumber: v => 'Paper 1H \\u00b7 Q' + v");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
+  if (plant === 'again') code = code.replace("if (!/^score/.test(f.field) && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
   const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', ROW_SKIP_: /^(id|.*Id|topic)$/, ROW_LAST_: /^(paperId|qNumber|marks)$/, ROW_NOT_: /^(true|false)$/,
     facetOrder_: () => FACETS, facetDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, facetOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
@@ -46,7 +47,8 @@ function faults(read, plant) {
       const pp = pills.find(p => p.data.f === 'paperId'); if (pp && pills.some(p => p.data.f === 'documentType') && pp.text !== x.paperId.split(' ').pop()) out.push('the paper pill is not its atom: ' + pp.text);
       /* one card in view: its siblings (its last choice left open) say what tells it apart. */
       const sib = view.length === 1 && fixed.length > 1 ? ROWS.filter(y => fixed.slice(0, -1).every(f => y[f.field] === f.value)) : view;
-      const want = FACETS.filter(f => !fixed.some(c => c.field === f.field) && !/^kind|Kind$|^topic$/.test(f.field) && !(sib.length > 1 && sib.every(y => y[f.field] === x[f.field]))).map(f => f.field);
+      const said = f => (f.field === 'qNumber' ? 'Q' + x[f.field] : f.field === 'marks' ? '' : String(x[f.field]).toLowerCase()); /* what the pill would say */
+      const want = FACETS.filter(f => !fixed.some(c => c.field === f.field) && !fixed.some(c => String(c.value).toLowerCase() === said(f)) /* a value the path fixed, under another facet: said once, in the path */ && !/^kind|Kind$|^topic$/.test(f.field) && !(sib.length > 1 && sib.every(y => y[f.field] === x[f.field]))).filter((f, i, a) => !said(f) || a.findIndex(g => said(g) === said(f)) === i) /* two facets of one value: said once */.map(f => f.field);
       if (JSON.stringify(fs) !== JSON.stringify(want)) out.push('path ' + JSON.stringify(filters.map(f => f.field + '=' + f.value)) + ': pills ' + JSON.stringify(fs) + ', not the open facets ' + JSON.stringify(want));
       if (new Set(pills.map(p => p.text)).size !== pills.length) out.push('a fact said twice: ' + JSON.stringify(pills.map(p => p.text)));
       /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say; the Finder alone narrows. */
@@ -70,7 +72,7 @@ function faults(read, plant) {
 module.exports = {
   fail: "a card's pills are not the facets its path left open", pass: "for 40 random paths every card's pills are the open facets, each once, each the Finder's own choice; one card, no slot",
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill tappable again', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
+  breaks: [{ what: 'a fixed value said again under another facet (1st Class Maths as the source)', p: 'again' }, { what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill tappable again', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
 };
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
