@@ -53,7 +53,13 @@ function learnJoin_(r, card) {
   return o;
 }
 /* EVERY LEARNING RECORD HELD SO FAR: the papers, the books, the questions of each slice in hand, each with its words if they came. because: word:derive (least work: code does it, not a person) */
-function learnRows_() {
+/* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
+   that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
+let LR_MEMO_ = null;
+function learnRows_() { const key = [LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : 'n');
+  if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
+  const r = learnRowsNow_(); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
+function learnRowsNow_() {
   const ix = LEARN.index;
   if (!ix) return [];
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
