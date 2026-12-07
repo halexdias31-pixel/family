@@ -264,15 +264,6 @@ function familyOf_(me) {
   return out;
 }
 
-/* ---------- `payload.favourites`, FOR ONE VIEWER — AND FOR THE SIGN-IN REPLY ------------------------------
-   The bare item keys this person has starred, theirs only. A function for `familyOf_`'s reason. */
-function favouritesOf_(me) {
-  if (!me || !S(me.person_id)) return [];
-  return read(TAB.favourites).rows
-    .filter(r => key(r.person_id) === key(me.person_id))
-    .map(r => S(r.item_id));
-}
-
 /* ---------- THE STORED BODY, WITH THIS VIEWER'S SUBMISSIONS (AND AN ADMIN'S FILMS) LAID ON § */
 function submissionsNow_(viewer) {
   try { return submissionsFor_(viewer, !!viewer && whoMay_(viewer, 'admin')); }
@@ -281,8 +272,6 @@ function submissionsNow_(viewer) {
 function freshFor_(viewer) {
   const admin = !!viewer && whoMay_(viewer, 'admin');
   const out = { submissions: submissionsNow_(viewer) };
-  /* AND THE VIEWER'S OWN FAVOURITE LINKS (509), fresh each load and never in the kept body, which is shared by a role. */
-  try { out.favLinks = favLinksOf_(viewer); } catch (err) { out.favLinks = []; }
   /* PERSON FACTS, to an admin (all) or a tutor (their own students) only — never in the kept body (kinds.json person.facts.see). */
   try { const f = factsFor_(viewer); if (f) out.personFacts = f; } catch (err) { /* no facts is the safe answer */ }
   if (admin) {

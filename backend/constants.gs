@@ -205,7 +205,6 @@ const LIB_PER_CALL = 50;
 /* FAVOURITE LINKS (509): how many one person keeps, and how long a title and an address may be. */
 /* TYPED TEXT KEPT BY ITS KIND (settings.json limits, one cap per meaning): a tag, a name or title, one line, a note. because: word:notice (a person can notice only a few things at once) */
 const TAG_MAX = SHARED_SETTINGS.limits.tagMax, NAME_MAX = SHARED_SETTINGS.limits.nameMax, LINE_MAX = SHARED_SETTINGS.limits.lineMax, NOTE_MAX = SHARED_SETTINGS.limits.cellMax, PUSH_MAX = SHARED_SETTINGS.limits.pushMax; // a note is one cell; a push one payload. because: world:standards
-const FAV_TITLE_MAX = NAME_MAX, FAV_URL_MAX = SHARED_SETTINGS.limits.favUrlMax;
 /* THE CONFIG TAB'S STARTING ROWS ARE DATA: data/settings/settings.json `configSeeds` ([key, value, note]). */
 const CONFIG_DEFAULTS = SHARED_SETTINGS.configSeeds;
 
