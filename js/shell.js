@@ -269,7 +269,9 @@ const cardDetail_ = (x, L) => (L.detail || []).flatMap(f => [].concat(x[f] == nu
    field the viewer's role may not see (sees_) is never read. because: word:notice+should.private */
 const faceOf_ = x => (((KINDS_()[x.kind] || {}).card || {}).face) || null;
 const faceVal_ = (x, f) => (f && sees_(x, f) && x[f] != null && x[f] !== '' ? x[f] : null);
-const facePhoto_ = (x, F) => [].concat(...[].concat(F.photo || []).map(f => [].concat(faceVal_(x, f) || []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '';
+/* a Drive file's page is not a picture: its picture is Drive's own thumbnail of that file id. because: world */
+const facePic_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/.exec(u); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; };
+const facePhoto_ = (x, F) => facePic_([].concat(...[].concat(F.photo || []).map(f => [].concat(faceVal_(x, f) || []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 const facePills_ = (x, F) => [].concat(...(F.pills || []).map(P => { const v = faceVal_(x, P.f); if (v == null) return [];
   if (P.per) return Number(v) > 0 ? [sayRaw_({ w: 'price-per-' + P.per, vars: { price: sayRaw_({ money: Number(v) }) } })] : [];
   if (P.count) return Number(v) > 0 ? [sayRaw_({ w: 'plus-' + P.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } })] : [];
