@@ -71,7 +71,7 @@ module.exports = {
   breaks: [{ what: 'no total said', js: 'score' }, { what: 'a second boundary (Now)', js: 'now' }, { what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('docket-one-list: ' + x));
   const caught = module.exports.breaks.every(b => faults(b).length > 0); if (!caught) console.error('docket-one-list: a planted break was not caught');

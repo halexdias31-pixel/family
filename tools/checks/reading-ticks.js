@@ -49,5 +49,5 @@ function faults(plant) {
 module.exports = { fail: 'a reading does not advance by ticks alone, or is not one full card per plan', pass: 'one full card per plan, no "· N"; unticked, the same chapter tomorrow; one tick, the next',
   run: (t, tr, p) => faults(p && p.plant), breaks: [{ what: 'one card per track entry', plant: 'each' }, { what: 'the place read from time', plant: 'time' }] };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('reading-ticks: ' + x)); console.log('reading-ticks: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

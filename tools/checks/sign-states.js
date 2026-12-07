@@ -90,5 +90,5 @@ module.exports = {
 if (require.main === module && process.argv[2] === '--page') {
   /* a page's own work still queued when the test closed it (its window gone) is no fault of the site: said, not fatal */
   process.on('uncaughtException', e => console.error('after close: ' + (e && e.message))); process.on('unhandledRejection', e => console.error('after close: ' + (e && e.message)));
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => Promise.all(JSON.parse(s).plants.map(scenes)).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => Promise.all(JSON.parse(s).plants.map(scenes)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('sign-states: ' + x)); console.log('sign-states: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

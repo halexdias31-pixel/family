@@ -246,6 +246,6 @@ if (require.main === module && process.argv[2] === '--pages') {
         c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); const kill = setTimeout(() => c.kill(), 200000);
         c.on('close', () => { clearTimeout(kill); try { out[i] = JSON.parse(o); } catch (x) { out[i] = { error: String(e || o).slice(0, 300) }; } res(); });
         c.stdin.end(JSON.stringify(inputs[i])); }).then(one); };
-    Promise.all(Array.from({ length: wide }, one)).then(() => { process.stdout.write(JSON.stringify(out)); process.exit(0); }); });
+    Promise.all(Array.from({ length: wide }, one)).then(() => process.stdout.write(JSON.stringify(out), () => process.exit(0))); }); /* exit once written: a pipe takes a large write in parts, and an exit at once cut it short */
 }
 module.exports = { shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD };

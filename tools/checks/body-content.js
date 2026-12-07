@@ -60,7 +60,7 @@ module.exports = {
   breaks: [{ what: 'field lines in the body', p: 'lines' }, { what: 'a paper drawn as a card', p: 'paper' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
-  page().then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); });
+  page().then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); });
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('body-content: ' + x));
   const caught = module.exports.breaks.every(b => faults(b).length > 0); if (!caught) console.error('body-content: a planted break was not caught');
   console.log('body-content: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0); }

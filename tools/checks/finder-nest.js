@@ -40,5 +40,5 @@ function faults(plant) {
 module.exports = { fail: 'a Finder step is offered by a typed order, not general before specific', pass: 'the holding facet first (nesting), else fewer distinct values, else the order written; no typed order number',
   run: (t, tr, p) => faults(p), breaks: [{ what: 'the typed step order back in place of nesting', typed: true }, { what: 'facets ordered as written, not fewer values first', count: true }, { what: 'a typed order number back in kinds.json', number: true }] };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-nest: ' + x)); console.log('finder-nest: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
