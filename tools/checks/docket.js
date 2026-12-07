@@ -85,7 +85,7 @@ async function page(seed, now, plant, docket, lessons) {
 const INPUTS_ = () => { const area = p => module.exports.breaks.find(b => b.p === p).area;
   return RUNS.map(r => Object.assign({ plant: '', docket: true, lessons: true }, r)).concat(Object.keys(PLANTS).map(plant => Object.assign({ plant, docket: area(plant) !== 'lessons', lessons: area(plant) === 'lessons' }, RUNS[0]))); };
 let INPUTS = null;
-const seen = plant => { INPUTS = INPUTS || INPUTS_(); const all = require('../lib/site-browser.js').pages(__filename, INPUTS, 4); return plant ? [all[INPUTS.findIndex(i => i.plant === plant)]] : all.slice(0, RUNS.length); };
+const seen = plant => { INPUTS = INPUTS || INPUTS_(); const all = require('../lib/site-browser.js').pages(__filename, INPUTS, 2); return plant ? [all[INPUTS.findIndex(i => i.plant === plant)]] : all.slice(0, RUNS.length); };
 const opened = g => (!g || g.error ? ['the page did not open: ' + ((g && g.error) || '')] : null);
 /* OWNER: on each run */
 function owner(read, plant) {
