@@ -187,7 +187,9 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
 /* DOESN'T MATTER (owner, 4 Dec: in every facet row): a choice that the facet does not matter keeps every thing, and that facet is not asked again. because: should.still (never choose for them) */
 const ANY_ = '\u2217';
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
-  return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
+  /* each chosen facet found once, not once a record (a facet not declared is one object for every record, so its answers are kept once) */
+  const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]);
+  return items.filter(x => defs.every(([F, vs]) => facetOwn_(F, x).some(v => vs.has(spellKey_(v))))); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A FACET'S NAME IS ITS LABEL (kinds.json, already in words at build: "Paper", never the field "Paper id"); the field's words only where it has none. because: should.word */
 const anySay_ = field => { const l = facetDef_(field).label; return (l && ((typeof WORDS_FILE === 'object' && WORDS_FILE[l]) || String(l).replace(/^[a-z]/, c => c.toUpperCase()))) || fieldWords_('', field); };
