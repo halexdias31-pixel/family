@@ -4298,63 +4298,6 @@
     "who": "self, admin"
    }
   },
-  "fav_link": {
-   "sheet": {
-    "tab": "fav_links",
-    "id": [
-     "person_id",
-     "url"
-    ],
-    "owner": [
-     "person_id"
-    ]
-   },
-   "see": {
-    "who": "self, admin"
-   }
-  },
-  "favourite": {
-   "match": [
-    "person_id",
-    "kind",
-    "item_id"
-   ],
-   "toggle": "on",
-   "idPrefix": "F-",
-   "fields": [
-    {
-     "f": "kind",
-     "type": "word",
-     "max": 40,
-     "def": "item"
-    },
-    {
-     "f": "item_id",
-     "from": "itemId",
-     "type": "text",
-     "max": 300,
-     "need": true
-    },
-    {
-     "f": "person_id",
-     "given_by": "viewer"
-    },
-    {
-     "f": "at",
-     "given_by": "now"
-    }
-   ],
-   "sheet": {
-    "tab": "favourites",
-    "id": "fav_id",
-    "owner": [
-     "person_id"
-    ]
-   },
-   "see": {
-    "who": "self, admin"
-   }
-  },
   "health": {
    "sheet": {
     "tab": "health_log",
@@ -4648,30 +4591,6 @@
    "see": {
     "who": "admin"
    }
-  },
-  "work_file": {
-   "sheet": {
-    "tab": "work_files",
-    "id": "work_id",
-    "owner": [
-     "person_id"
-    ]
-   },
-   "see": {
-    "who": "self, family, staff, admin"
-   },
-   "fields": [
-    {
-     "f": "title",
-     "type": "text",
-     "max": 80
-    },
-    {
-     "f": "subject",
-     "type": "text",
-     "max": 40
-    }
-   ]
   }
  },
  "ledger": {
@@ -4989,29 +4908,12 @@
     "asked_on",
     "answered_on"
    ],
-   "favourites": [
-    "fav_id",
-    "person_id",
-    "kind",
-    "item_id",
-    "at"
-   ],
    "answers": [
     "person_id",
     "answer_key",
     "value",
     "edited_at",
     "saved_at"
-   ],
-   "work_files": [
-    "work_id",
-    "person_id",
-    "uploaded_by",
-    "uploaded_at",
-    "title",
-    "subject",
-    "pages",
-    "deleted_at"
    ],
    "submissions": [
     "person_id",
@@ -5085,11 +4987,6 @@
     "for_id",
     "action",
     "fields"
-   ],
-   "fav_links": [
-    "person_id",
-    "title",
-    "url"
    ],
    "applications": [
     "application_id",
@@ -5204,14 +5101,6 @@
     "status",
     "at",
     "note"
-   ],
-   "spotlight": [
-    "spot_id",
-    "kind",
-    "item_id",
-    "on",
-    "who",
-    "at"
    ],
    "holidays": [
     "holiday_id",
@@ -5337,10 +5226,8 @@
    "push_tokens": "ONE ROW PER DEVICE THAT SAID YES TO NOTIFICATIONS (492). `off`: the kinds this person turned off, the same on each of their rows.",
    "records": "BUSINESS RECORDS. The business's own paperwork — insurance, tax, registrations, policies, DBS — one row per thing that has a reference, a date it runs out or",
    "family": "FAMILY LINKS. A parent asks; the child accepts.",
-   "favourites": "`orders` WAS HERE — printing posted to a learner; nothing had made an order since `redeem` went (379). ---------- AD CAMPAIGNS ---------- THE LOADING SPLASHES `cheatsheet` WAS HERE and is gone for the reason `questions` is gone, one file along: ---------- FAVOURITES ---------- `questions` WAS HERE, AND IT IS NOT A TAB ANY MORE `boxers` AND `fights` WERE HERE, and they leave together for the same reason and by the same route:",
    "favourites.kind": "resource · venue · tutor · shop · subject · topic · link — whatever the searcher calls it",
    "answers": "---------- ANSWERS: WHAT THE CHILD DREW, SO IT IS THERE ON THE NEXT DEVICE",
-   "work_files": "---------- SUBMISSIONS: EVERY ANSWER SENT, AND WHAT IT WAS MARKED ---------- WORK ON FILE: one row per scan; `pages` are private Drive file ids, read back only through `workFileOpen`.",
    "submissions.photos": "PHOTOS OF THE WORKING (501): Drive links, never public, read back by `workingOf` alone.",
    "submissions.feedback": "THE AI'S WRITTEN FEEDBACK WITH ITS SCORE (owner, 15 Nov): read back to the same person only, like the answer.",
    "reports": "---------- REPORTS (395, 486), HISTORY SINCE 494: read once into `claude_notes` by `reports-to-notes`, each row then `migrated`. Nothing writes here now. Blank `kind` is a question.",
@@ -5348,13 +5235,11 @@
    "client_errors": "---------- ERRORS FROM PHONES (O5): one row per distinct message+where+version, counted; never a name, answer or id ----------",
    "health_log": "---------- HOW THE SITE FELT ON A PHONE (920): one row per sampled visit; a rank and a device class, never a name or id ----------",
    "lens_log": "---------- THE ADMIN'S LENS: one row per change an admin made to somebody else's settings; `fields` names what, never the values ----------",
-   "fav_links": "---------- FAVOURITE LINKS (509): one row per link, in the person's order, ten at most ----------",
    "applications": "---------- APPLICATIONS TO TEACH (400) ---------- `status` is new, interview, approved or declined, set from the Business column; Approve makes the person Staff.",
    "applications.full_name": "WHO THEY ARE, THEIR REFEREES IN FULL, THE DBS UPDATE SERVICE TICK AND THE RATE; `*_doc(s)` are links into the private APPLY_FOLDER.",
    "lib_questions": "---------- THE LIBRARY'S PRIVATE HALF (397): one row per item, its private fields as JSON",
    "lib_log": "NOW ONLY THE LIBRARY IMPORT'S LOG LINES (person_id `library-import`); the per-person daily tally went with the cap (owner, 16 Nov).",
    "digest_log": "---------- THE WEEKLY PARENT EMAIL'S RECEIPTS",
-   "spotlight": "---------- SPOTLIGHT: THE SAME SHAPE AS A FAVOURITE WITH THE PERSON TAKEN OUT",
    "spotlight.kind": "The same two the tile sends: a key whole, and what kind of thing it names.",
    "holidays": "---------- A CAMPAIGN IS A DESIGN AND A SCHEDULE, AND IT WAS ONLY EVER THE SCHEDULE ---------- THE WORDS, ONE LINE PER ROW ---------- WHAT THE SEARCH ASKS, AND WHAT IT CALLS IT ---------- AND WHAT THE FIRST TWO QUESTIONS ANSWER",
    "holidays.opens_days": "HOW MANY DAYS BEFORE the date the event goes up, and how long it stays after.",
@@ -5405,9 +5290,6 @@
    "product",
    "option",
    "holiday",
-   "spotlight",
-   "fav_link",
-   "favourite",
    "qualification",
    "record",
    "report",
@@ -5425,7 +5307,6 @@
    "family_link",
    "setting",
    "price_rule",
-   "work_file",
    "push_token",
    "application",
    "promo_code",
@@ -5445,11 +5326,7 @@
    "exercise",
    "task",
    "drive_area",
-   "archive",
    "alert",
-   "song",
-   "media",
-   "film",
    "hire"
   ],
   "movedSay": "THE KINDS KEPT IN THE ITEMS (or events) TAB (owner, 17 Nov): core.gs read/setCell/addRow route a listed kind there; each has a `~moved` marker row holding its columns. Their old tabs are locked and never read. A new kind is listed here and starts with SCHEMA's columns.",
@@ -5486,9 +5363,6 @@
     "person_id": "people"
    },
    "push_tokens": {
-    "person_id": "people"
-   },
-   "favourites": {
     "person_id": "people"
    },
    "reports": {

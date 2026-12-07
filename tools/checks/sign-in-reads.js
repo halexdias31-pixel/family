@@ -20,5 +20,5 @@ function faults(plant) {
 }
 module.exports = { fail: 'sign-in reads more than the person\'s own row needs', pass: 'sign-in answers from the person\'s row, reading none of the payload\'s tabs',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the sign-in reply naming the family again (the events log walked)', code: 'const f1 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { familyNamesOf_(r); return f1(r, t, e); };' }, { what: 'the sign-in reply carrying favourites again', code: 'const f0 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { read(TAB.favourites); return f0(r, t, e); };' }] };
+  breaks: [{ what: 'the sign-in reply naming the family again (the events log walked)', code: 'const f1 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { familyNamesOf_(r); return f1(r, t, e); };' }, { what: 'the sign-in reply reading answers again', code: 'const f0 = loginReplyFor_; loginReplyFor_ = function (r, t, e) { read(TAB.answers); return f0(r, t, e); };' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sign-in-reads: ' + x)); console.log('sign-in-reads: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
