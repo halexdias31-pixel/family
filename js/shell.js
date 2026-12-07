@@ -203,6 +203,8 @@ const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
+/* WORDS THAT HOLD MARKUP (a mark scheme's <i>P</i>, its &mdash;) are drawn as markup made safe (learnHtml_), never as their tags. because: word:shows */
+const cardInline_ = v => typeof v === 'string' && /<\/?(?:i|b|em|strong|sub|sup|br|p|span|u)\b[^>]*>|&(?:[a-z]+|#\d+);/i.test(v);
 const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
 const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_(x, p));
 /* A RECORD'S OWN WORDS ARE ITS FACE (a Library chapter's text): the fields its \`lib_has\` names, once arrived, drawn as words, never a line
@@ -299,7 +301,7 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f));
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
   const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
-  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list field a line per item (view.js sayLines_). because: site.form */
+  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) || cardInline_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list field a line per item (view.js sayLines_). because: site.form */
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
   const drawn = fields.map(draw).filter(Boolean);
