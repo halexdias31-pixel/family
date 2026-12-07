@@ -40,5 +40,5 @@ button:active, a[href]:active { transform: scale(.96); }
 .vec { border-left: var(--hair) solid currentColor; border-right: var(--hair) solid currentColor; border-radius: var(--space); padding: 0 calc(var(--space) / 2); }
 .ans-box { field-sizing: content; width: auto; min-width: calc(var(--target) * 2); max-width: 100%; } /* THE ONE ANSWER PILL (owner, 7 Dec): small, growing with what is typed */
 /* A TUTOR OR A PLACE: ITS FACE (owner's reference design, 7 Dec; shell.js faceCard_): all centred, a large round photo, else its initial; its pills the card's one pill colour. */
-article.card.face, .card.face .item { text-align: center; justify-content: center; }
+article.card.face, .card.face p { text-align: center; justify-content: center; }
 .face-photo { display: flex; align-items: center; justify-content: center; width: calc(var(--target) * 3); height: calc(var(--target) * 3); margin: 0 auto var(--space); border-radius: 50%; background: var(--card-line) center / cover no-repeat; color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; }
