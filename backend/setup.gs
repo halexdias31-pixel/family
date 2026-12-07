@@ -844,6 +844,11 @@ function jobsDone_() {
     /* WHY, WITH NOTHING OF ANYONE'S IN IT: the job's own words only, quoted text and numbers taken out, cut short (public). */
     why: MIGRATIONS.filter(m => all['FAILED_' + m.id]).map(m => [m.id, S(all['FAILED_' + m.id]).replace(/["\u201c\u201d'][^"\u201c\u201d']*["\u201c\u201d']/g, '"…"').replace(/\d+/g, 'n').slice(0, 100)]) };
 }
+function backupSeenOld_(props, all, name) {
+  const k = 'SEEN_' + name, at = Date.parse(S(all[k]));
+  if (!isFinite(at)) { props.setProperty(k, new Date().toISOString()); return false; }
+  return Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * 864e5;
+}
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
   MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && !m.proof && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
@@ -860,8 +865,9 @@ function backupsExpire_() {
   const ran = backupJobRanAt_(), old = name => { const at = named[name] && ran[named[name].id];
     return !!at && Date.now() - at >= SHARED_SETTINGS.safety.backupKeepDays * 864e5; };
   ss.getSheets().map(sh => sh.getName()).filter(name => /^backup_/.test(name) && live.indexOf(name) === -1)
-    /* a backup no job names any more is of a job already stripped or retired: its age is unknown, so it is kept. */
-    .filter(name => named[name] && done(named[name]) && old(name))
+    /* A BACKUP NO JOB NAMES (its job stripped or retired; 7 Dec: old backup_* tabs were kept for ever): its age is from when this first saw
+       it (SEEN_<name>), and it goes once that is safety.backupKeepDays old. */
+    .filter(name => (named[name] ? done(named[name]) && old(name) : backupSeenOld_(props, all, name)))
     .forEach(name => { if (tabDrop_(ss, name)) gone.push(name); });
   return { deleted: gone };
 }
