@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S PICKS AS CONSTRAINTS (owner, 7 Dec: one list each): his food and exercise rows given cycles, goes, buy, muscles from his `picks`; `picks` dropped (backup first). */
+  { id: 'owner-picks-7dec', proof: () => proofOwnerPicks_(), backups: ['backup_owner_picks_7dec'], retry: true,
+    what: 'the owner\'s food and exercise rows given their constraints (cycles, goes, buy, muscles) from his `picks`, a row made for a pick with none, and `picks` dropped from his Food and Exercise lines (backup first)',
+    change: () => ownerPicksJob_() },
   /* THE OWNER'S READING TASK'S ID (7 Dec): a stable id, its ticks moved to the new key, so a new title cannot lose his place (backup first). */
   { id: 'owner-reading-id-7dec', proof: () => proofOwnerReadingId_(), backups: ['backup_owner_reading_id_7dec'], retry: true,
     what: 'the owner\'s reading task given the stable id "reading"; its plan cards\' ticks moved from the title key to the id key (backup first)',
