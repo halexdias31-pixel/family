@@ -6,15 +6,16 @@
 'use strict';
 const vm = require('vm');
 const FACETS = [{ field: 'kindLabel', sort_order: 1 }, { field: 'subject', sort_order: 2 }, { field: 'documentType', sort_order: 2.5 }, { field: 'examBoard', sort_order: 3 }, { field: 'year', sort_order: 4 },
-  { field: 'paperId', sort_order: 5 }, { field: 'topic', sort_order: 6 }, { field: 'qNumber', sort_order: 7 }, { field: 'marks', sort_order: 8 }, { field: 'note', sort_order: 9 }];
+  { field: 'paperId', sort_order: 5 }, { field: 'topic', sort_order: 6 }, { field: 'qNumber', sort_order: 7 }, { field: 'marks', sort_order: 8 }, { field: 'note', sort_order: 9 }, { field: 'dkKind', sort_order: 9.5 }];
 const ROWS = [];
 ['AQA', 'Edexcel'].forEach(b => [2018, 2019].forEach(y => ['Paper 1', 'Paper 2'].forEach(p => [1, 2, 3].forEach(q => ROWS.push({
-  kind: 'question', kindLabel: 'Learn', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, year: String(y), paperId: p, topic: 'Algebra', qNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q })))));
+  kind: 'question', kindLabel: 'Learn', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, year: String(y), paperId: p, topic: 'Algebra', qNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, dkKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
-  let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m),
+  let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m),
     grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
     grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
+  if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.field)', 'true');
   if (plant === 'single') code = code.replace('view = view && view.length === 1 ? cardSibs_(x, all) : view;', '');
   if (plant === 'heading') code = code.replace("(!x || learnAsk_(x) && x.kind !== 'docket' && !tickListed_(x) ? ''", "(!x ? ''");
   if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
@@ -45,12 +46,17 @@ function faults(read, plant) {
       const pp = pills.find(p => p.data.f === 'paperId'); if (pp && pills.some(p => p.data.f === 'documentType') && pp.text !== x.paperId.split(' ').pop()) out.push('the paper pill is not its atom: ' + pp.text);
       /* one card in view: its siblings (its last choice left open) say what tells it apart. */
       const sib = view.length === 1 && fixed.length > 1 ? ROWS.filter(y => fixed.slice(0, -1).every(f => y[f.field] === f.value)) : view;
-      const want = FACETS.filter(f => !fixed.some(c => c.field === f.field) && !/^kind|^topic$/.test(f.field) && !(sib.length > 1 && sib.every(y => y[f.field] === x[f.field]))).map(f => f.field);
+      const want = FACETS.filter(f => !fixed.some(c => c.field === f.field) && !/^kind|Kind$|^topic$/.test(f.field) && !(sib.length > 1 && sib.every(y => y[f.field] === x[f.field]))).map(f => f.field);
       if (JSON.stringify(fs) !== JSON.stringify(want)) out.push('path ' + JSON.stringify(filters.map(f => f.field + '=' + f.value)) + ': pills ' + JSON.stringify(fs) + ', not the open facets ' + JSON.stringify(want));
       if (new Set(pills.map(p => p.text)).size !== pills.length) out.push('a fact said twice: ' + JSON.stringify(pills.map(p => p.text)));
       pills.forEach(p => { const fp = JSON.parse(C.fp(ROWS, C.facetDef_(p.data.f), x[p.data.f]));
         if (p.do !== fp.do || JSON.stringify(p.data) !== JSON.stringify(fp.data)) out.push('a card pill ' + JSON.stringify(p) + ' is not the Finder\'s choice ' + JSON.stringify(fp)); });
       }); }
+  /* THE SCORE LAST IN THE ONE ORDER (js/shell.js facetOrder_, owner 7 Dec): fewest values first, but a score after every other facet. */
+  { let sh = read('js/shell.js'); if (plant === 'score') sh = sh.replace('last(a[0]) - last(b[0]) || ', '');
+    const fo = (/^const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { ITEM_KINDS: { facets: [{ field: 'dkPart' }, { field: 'scoreOf' }, { field: 'dkWhen' }] }, FACET_N_: { scoreOf: 1, dkPart: 2, dkWhen: 5 } };
+    try { vm.runInNewContext(fo + '\nthis.o = facetOrder_().map(f => f.field);', c); } catch (e) { out.push('facetOrder_ does not load: ' + e.message); }
+    if (!c.o || c.o[c.o.length - 1] !== 'scoreOf') out.push('the score is not last in the one order: ' + JSON.stringify(c.o)); }
   /* THE ONE CARD: no left slot; the Docket's card is it, with the same pills. */
   const view = plant === 'slot' ? read('js/view.js').replace("pill_('body', { join: ''", "pill_('slot', { text: o.slot }), pill_('body', { join: ''") : read('js/view.js');
   const card = (/^const itemCard_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m.exec(view) || [''])[0];
@@ -64,7 +70,7 @@ function faults(read, plant) {
 module.exports = {
   fail: "a card's pills are not the facets its path left open", pass: "for 40 random paths every card's pills are the open facets, each once, each the Finder's own choice; one card, no slot",
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill that goes elsewhere', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
+  breaks: [{ what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill that goes elsewhere', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
 };
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');

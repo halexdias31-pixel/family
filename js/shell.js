@@ -99,7 +99,9 @@ function stuffItemsBuild_() {
 let FACET_N_ = {}, FACET_AT_ = [];
 const FACET_PER_KIND_ = 300; /* enough to tell a few values from many; because: should.now (a page answers at once) */
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
-  const n = f => FACET_N_[f.field] || Infinity; return F.map((f, i) => [f, i]).sort((a, b) => n(a[0]) - n(b[0]) || a[1] - b[1]).map(x => x[0]); };
+  /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (view.js ROW_LAST_'s score). */
+  const n = f => FACET_N_[f.field] || Infinity, last = f => (/^score/.test(f.field) ? 1 : 0);
+  return F.map((f, i) => [f, i]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || a[1] - b[1]).map(x => x[0]); };
 /* A FACET'S FIELD ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
 const facetCol_ = (f, x) => { const s = String(f.field).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
   return [f.field, s, s + 's', f.read && f.read.by === 'row' ? f.read.col : null].find(c => c && x[c] != null && x[c] !== ''); };
@@ -235,13 +237,15 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
   const unmarked = ask && tr && learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong') == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr && !unmarked ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
 const CARD_PILL_SAY_ = { qNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
+/* A FACET THAT SAYS WHAT KIND A THING IS (its kind, its Docket kind) is never a card pill: the card itself is the thing. because: should.once */
+const CARD_KIND_ = /^kind|Kind$/;
 const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
 /* ONE CARD IN VIEW (owner, 6 Dec): only what tells it from its siblings, the things its path would show with its last choice left open. */
 const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; return last && all ? kept_(all, last.field).filter(y => y.kind === x.kind) : [x]; };
 /* A CARD'S PILLS (owner, 6 Dec): every facet the path left open, each the value alone (one atom, its facet carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
 const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
   const pills = [];
-  facetOrder_().filter(f => open.has(f.field) && !/^kind(Label|End)$/.test(f.field) && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).forEach(f => {
+  facetOrder_().filter(f => open.has(f.field) && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field))).forEach(f => {
     const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return;
     const say = CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
