@@ -11,7 +11,7 @@ const SB = require('./lib/site-browser.js');
 const STEPS = +(process.env.PATH_STEPS || 8);
 /* PLANTED BREAKS: each a change to the page's code that the walk must catch. */
 const PLANTS = {
-  'taking off a pill takes off another': t => t.replace('base.splice(i, n);', 'base.splice(Math.max(0, i - 1), n);'),
+  'taking off a pill takes off another': t => t.replace('base.splice(i, 1);', 'base.splice(Math.max(0, i - 1), 1);'),
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
   'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-special'"),
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h));'),
