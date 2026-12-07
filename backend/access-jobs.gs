@@ -8,6 +8,10 @@ const MIGRATIONS = [
   { id: 'quals-facts-7dec', proof: () => proofQualsFacts_(), backups: ['backup_quals_facts_7dec'], retry: true,
     what: 'each qualifications row written as a fact on its person (what: qualification), in order, then cut; every person\'s qualifications list reads the same (backup first)',
     change: () => qualsFactsJob_() },
+  /* THE ITEMS TAB ARCHIVED (7 Dec): renamed whole as a backup once every things-<kind> move is proven; read by no code. */
+  { id: 'items-archive-7dec', proof: () => proofItemsArchive_(), backups: [ITEMS_ARCHIVE_], retry: true,
+    what: 'the items tab, read by no code since every kind moved to things, renamed whole as backup_items_archive_7dec (it then expires as every backup does)',
+    run: () => itemsArchiveRun_() },
   /* LESSON + AGREEMENT -> ONE LESSON (7 Dec): each lesson's agreement written into it as its money, the agreement row cut; each lesson reading the same (backup first). */
   { id: 'lesson-money-7dec', proof: () => proofLessonMoney_(), backups: ['backup_lesson_money_7dec'], retry: true,
     what: 'each lesson\'s agreement (its money, and the payer and tutor who agreed) written into the lesson as its own money, the agreement row cut; every lesson reads exactly as before (backup first)',
