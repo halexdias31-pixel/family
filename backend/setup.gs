@@ -840,7 +840,9 @@ function jobsProven_() {
 function jobsDone_() {
   const all = PropertiesService.getScriptProperties().getProperties();
   return { done: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])).map(m => m.id),
-    failed: MIGRATIONS.filter(m => all['FAILED_' + m.id]).map(m => m.id) };
+    failed: MIGRATIONS.filter(m => all['FAILED_' + m.id]).map(m => m.id),
+    /* WHY, WITH NOTHING OF ANYONE'S IN IT: the job's own words only, quoted text and numbers taken out, cut short (public). */
+    why: MIGRATIONS.filter(m => all['FAILED_' + m.id]).map(m => [m.id, S(all['FAILED_' + m.id]).replace(/["\u201c\u201d'][^"\u201c\u201d']*["\u201c\u201d']/g, '"…"').replace(/\d+/g, 'n').slice(0, 100)]) };
 }
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
