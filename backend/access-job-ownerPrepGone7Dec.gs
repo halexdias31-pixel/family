@@ -2,7 +2,7 @@
    lessons" deleted from his Docket wherever it is: matched on its first line, trimmed, case, spaces and the apostrophe's form aside, so a
    re-run is "nothing to do"; nothing else changes. Proven on a book() by tools/checks/owner-prepgone.js. because: owner */
 const OWNER_PREPGONE_ = "Prep next week's lessons";
-const ownerPrepHead_ = t => ownerCarHead_(String(t == null ? '' : t).replace(/[‘’]/g, "'"));
+const ownerPrepHead_ = t => titleKey_(String(t == null ? '' : t).replace(/[‘’]/g, "'"));
 const ownerPrepGoes_ = x => !!x && ownerPrepHead_(x.title) === ownerPrepHead_(OWNER_PREPGONE_);
 /* pure: the cell changed, or null when already so. */
 function ownerPrepGonePure_(got) {

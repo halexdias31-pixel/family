@@ -20,7 +20,7 @@ function docketIdsPure_(got) {
   if (!need.length) return null;
   const before = docketIdsCards_(items).map(x => (x && (x.id != null && S(x.id) !== '' ? S(x.id) : S(x.title))) || '');
   const used = {}; items.forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
-  need.forEach(x => { const b = tickSlug_(S(x.title).split('\n')[0]) || 'item'; let id = b, k = 2; while (used[id]) id = b + '-' + k++; used[id] = 1; x.id = id; });
+  need.forEach(x => { x.id = docketIdFor_(x, used); });
   const after = docketIdsCards_(items).map(x => S(x && x.id));
   const moves = [], seen = {};
   before.forEach((o, i) => { const n = after[i]; if (o && n && o !== n && !seen[o]) { seen[o] = 1; moves.push([o, n]); } });

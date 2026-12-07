@@ -5,9 +5,8 @@
    both in place is "nothing to do". Proven on a book() by tools/checks/owner-tweak.js. because: owner */
 const OWNER_TWEAK_TELL_ = 'Tell T.';
 const OWNER_TWEAK_SHOP_ = 'Shopping';
-const ownerTweakHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim();
-const ownerTweakTell_ = got => cellPairs_(got).filter(a => a.x && ownerTweakHead_(a.x.title).indexOf(OWNER_TWEAK_TELL_) === 0);
-const ownerTweakShop_ = got => cellPairs_(got).filter(a => a.x && ownerTweakHead_(a.x.title) === OWNER_TWEAK_SHOP_);
+const ownerTweakTell_ = got => cellPairs_(got).filter(a => a.x && titleHead_(a.x.title).indexOf(OWNER_TWEAK_TELL_) === 0);
+const ownerTweakShop_ = got => cellPairs_(got).filter(a => a.x && titleHead_(a.x.title) === OWNER_TWEAK_SHOP_);
 const ownerTweakDone_ = got => { const s = ownerTweakShop_(got); return !!got && !ownerTweakTell_(got).length && s.length === 1 && s[0].x.title === OWNER_TWEAK_SHOP_; };
 /* pure: the cell's object tweaked, or null when already so; throws (nothing changed) unless exactly one of each is found. */
 function ownerTweakPure_(got) {

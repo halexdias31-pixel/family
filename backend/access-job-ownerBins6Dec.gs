@@ -2,7 +2,7 @@
    home (the shape of "10-minute tidy"), only if missing: titles matched on their first line, trimmed, case and spaces aside, so a re-run is
    "nothing to do". Its renamed form "Throw trash away" (owner-trash-6dec) counts as present, so it is never added back. Proven on a book() by tools/checks/owner-bins.js. because: owner */
 const OWNER_BINS_ADD_ = { title: 'Clear bins', every: 1, minutes: 5, place: 'home' };
-const ownerBinsHas_ = x => ['Clear bins', 'Throw trash away'].some(t => ownerCarHead_(x && x.title) === ownerCarHead_(t));
+const ownerBinsHas_ = x => ['Clear bins', 'Throw trash away'].some(t => titleKey_(x && x.title) === titleKey_(t));
 /* pure: the cell changed, or null when already so. */
 function ownerBinsPure_(got) {
   const all = cellPairs_(got);

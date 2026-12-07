@@ -4,7 +4,7 @@
    is weekly, else wk4-liturgy; every other "Divine Liturgy" goes. Titles matched on their first line, trimmed, case and spaces aside; one left
    is "nothing to do"; none weekly stops with nothing changed. Proven on a book() by tools/checks/owner-liturgy.js. because: owner+should.once */
 const OWNER_LITURGY_ = { title: 'Divine Liturgy', wk4: 'wk4-liturgy' };
-const ownerLiturgyAll_ = got => cellPairs_(got).filter(a => a.x && ownerCarHead_(a.x.title) === ownerCarHead_(OWNER_LITURGY_.title));
+const ownerLiturgyAll_ = got => cellPairs_(got).filter(a => a.x && titleKey_(a.x.title) === titleKey_(OWNER_LITURGY_.title));
 /* weekly: comes back every 7 days of the cell's parts (tickCycleSet_ reads its cycle; every_ reads every, repeat, again and rrule). */
 const ownerLiturgyWeekly_ = (got, x) => { tickCycleSet_(got); return every_(x) === 7 * TICK_CYCLE.length; };
 /* pure: the cell changed, or null when already so. */
