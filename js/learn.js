@@ -445,20 +445,24 @@ function tickListPart_(items) {
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && localMinIso_(tr.at).slice(0, ISO_DAY_LEN) === day0)) return; /* said before today: gone */
-    /* EVERY LESSON OF TODAY AND THE WEEK AHEAD (owner, 6 Dec: Monday's lessons, the daily sessions and Wednesday's were missing; a lesson showed
-       only one date): each occurrence from today's 00:00 to seven days on is its own row, keyed by that occurrence, so each is ticked alone;
-       a lesson with none in the week shows its next, as before. because: word:time+persons */
+    /* A LESSON ON THE DOCKET'S ONE BOUNDARY (owner, 7 Dec: no typed window): each of its occurrences today is its own row, keyed by that
+       occurrence, so each is ticked alone; after today, its next one, one row, under the one line. because: word:time+persons */
     /* ITS DATES ARE ITS BOOKED DATES, TO ITS END (owner's lessons, 6 Dec): a lesson that lists its `dates` meets on those (a date moved from its
        start, a cancelled one gone), never also on its rule; one with none meets by its rule; none after its `end` (the last day of it and its
        agreement), and an ended lesson is not on the Docket at all. */
-    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 7) * TICK_DAY_MIN, endS = String(x.end || '').slice(0, ISO_DAY_LEN), endM = /^\d{4}-\d\d-\d\d$/.test(endS) ? tickMin_(endS) + TICK_DAY_MIN - 1 : null;
-      const ex = [].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN)));
-      const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null);
-      /* BOUNDED TO THE WEEK FIRST (live-check 6 Dec): a lesson may list a year of dates; only those in [lo, hi) get per-date work. */
-      const occ = (listed.length ? listed : x.start != null ? tickOccur_(x, lo, hi) : []).filter(m => m >= lo && m < hi)
-        .filter(m => ex.indexOf(m) === -1 && (endM == null || m <= endM)).filter((m, k, a) => a.indexOf(m) === k).sort((p, q) => p - q);
-      if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); return; }
-      if (endM != null && endM < lo) return; }
+    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endS = String(x.end || '').slice(0, ISO_DAY_LEN), endM = /^\d{4}-\d\d-\d\d$/.test(endS) ? tickMin_(endS) + TICK_DAY_MIN - 1 : null;
+      if (endM != null && endM < lo) return;
+      const ex = [].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))), keep = m => ex.indexOf(m) === -1 && (endM == null || m <= endM);
+      const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null && m >= lo);
+      /* today's, then the first after today: a listed lesson's from its dates; a ruled one's from windows that double from one day until one is found or its end passes (each window bounded before any per-date work). */
+      const from = (a, z) => (listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : []).filter(keep).filter((m, k, l) => l.indexOf(m) === k).sort((p, q) => p - q);
+      const today = from(lo, hi);
+      let next = null;
+      if (listed.length) next = listed.filter(m => m >= hi).sort((p, q) => p - q).find(keep); /* sorted first, so only the dates up to the next one kept are looked at */
+      else if (x.start != null) for (let w = 1; next == null && w <= 1024 && !(endM != null && hi + (w >> 1) * TICK_DAY_MIN > endM); w *= 2) next = from(hi + (w >> 1) * TICK_DAY_MIN, hi + w * TICK_DAY_MIN)[0];
+      const occ = today.concat(next != null ? [next] : []);
+      if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); }
+      return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
   /* ONE BOUNDARY, THE CALENDAR DAY (owner, 7 Dec): what falls today (or is overdue) first, then one line, then everything after. */
   const part = o => (o.m != null && Math.floor(o.m / TICK_DAY_MIN) <= d0 ? 0 : 1);

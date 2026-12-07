@@ -11,12 +11,12 @@ const LS = [{"id": "L1", "start": "2026-12-09T16:00", "minutes": 120, "end": "20
 const BIG = { id: "L9", start: "2027-01-04T10:00", end: "2099-12-31", subject: "Maths", dates: Array.from({ length: 20000 }, (_, k) => new Date(Date.UTC(2027, 0, 4, 10) + k * 36e5).toISOString().slice(0, 16)), exdate: Array.from({ length: 2000 }, (_, k) => new Date(Date.UTC(2028, 0, 1, 10) + k * 36e5).toISOString().slice(0, 16)) };
 LS.push(BIG);
 const PER_DATE_MAX = 50;
-const WANT = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": [], "L7": ["2026-12-07T13:15", "2026-12-09T13:15", "2026-12-10T13:15", "2026-12-11T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["once"]};
+const WANT = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": [], "L7": ["2026-12-07T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"]};
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), NOW = Date.UTC(2026, 11, 6, 12, 0);
   const answer = q => (q.action === 'lessons' ? { success: true, lessons: LS.map(l => Object.assign({ kind: 'lesson', minutes: 60, rrule: '', tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], from: l.start.slice(0, 10), as: 'self' }, l)) } : null);
-  const count = t => t.replace('.filter(m => ex.indexOf(m) === -1 && (endM', '.filter(m => (window.__perDate = (window.__perDate || 0) + 1) && ex.indexOf(m) === -1 && (endM');
-  const js0 = !plant ? undefined : plant.unbounded ? t => t.replace(').filter(m => m >= lo && m < hi)\n', ')\n').replace('.filter((m, k, a) => a.indexOf(m) === k)', '.filter(m => m >= lo && m < hi).filter((m, k, a) => a.indexOf(m) === k)') : plant.both ? t => t.replace('(listed.length ? listed : x.start != null ? tickOccur_(x, lo, hi) : [])', '(listed.concat(x.start != null ? tickOccur_(x, lo, hi) : []))')
+  const count = t => t.replace(', keep = m => ex.indexOf(m) === -1', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && ex.indexOf(m) === -1');
+  const js0 = !plant ? undefined : plant.unbounded ? t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];') : plant.both ? t => t.replace('(listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : [])', '(listed.filter(m => m >= a && m < z).concat(x.start != null ? tickOccur_(x, a, z) : []))').replace('if (listed.length) next = ', 'if (false) next = ')
     : t => t.replace('(endM == null || m <= endM)', 'true').replace('if (endM != null && endM < lo) return;', '');
   const js = t => count(js0 ? js0(t) : t);
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, now: NOW, timeout: 60000 });
@@ -28,15 +28,15 @@ async function page(plant) {
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant }), encoding: 'utf8', timeout: 170000 });
   let rows, perDate; try { ({ rows, perDate } = JSON.parse(r.stdout)); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  const out = perDate > PER_DATE_MAX ? ['per-date work on ' + perDate + ' lesson dates (at most ' + PER_DATE_MAX + '): expansion is not bounded to the week before per-date work'] : [], seen = {}, want = [].concat(...Object.keys(WANT).map(id => WANT[id].map(at => id + '@' + at)));
+  const out = perDate > PER_DATE_MAX ? ['per-date work on ' + perDate + ' lesson dates (at most ' + PER_DATE_MAX + '): expansion is not bounded to today and the next before per-date work'] : [], seen = {}, want = [].concat(...Object.keys(WANT).map(id => WANT[id].map(at => id + '@' + at)));
   const got = rows.map(k => { const m = /:(L\d+)@(.*)$/.exec(k); return m ? m[1] + '@' + m[2] : k; });
   got.forEach(k => { seen[k] = (seen[k] || 0) + 1; });
   Object.keys(seen).filter(k => seen[k] > 1).forEach(k => out.push(k + ' drawn ' + seen[k] + ' times'));
   want.filter(k => !seen[k]).forEach(k => out.push(k + ' is not on the Docket'));
-  Object.keys(seen).filter(k => want.indexOf(k) === -1).forEach(k => out.push(k + ' is on the Docket but is no occurrence of the week'));
+  Object.keys(seen).filter(k => want.indexOf(k) === -1).forEach(k => out.push(k + ' is on the Docket but is neither of today nor the next'));
   return out.length ? out.concat(['rows: ' + JSON.stringify(rows).slice(0, 400)]) : out;
 }
-module.exports = { fail: 'a lesson in the week ahead is missing from the Docket', pass: 'every lesson occurrence of the week ahead is its own row, the cancelled one not, none twice',
+module.exports = { fail: 'a lesson\'s occurrence today or its next is missing from the Docket', pass: 'each lesson\'s occurrences today and its next after today, each its own row, the cancelled one not, none twice',
   run: (t, tr, p) => faults(p), breaks: [{ what: 'a lesson\'s rule drawn beside its booked dates', both: true }, { what: 'a lesson past its end still drawn', end: true }, { what: 'lesson dates not bounded to the week before per-date work', unbounded: true }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
