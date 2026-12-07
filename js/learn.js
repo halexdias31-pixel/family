@@ -447,7 +447,7 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
    records whose `set` holds the viewer, and this is the one place that changes): every item once, a lesson each of its occurrences today and
    then its next (its own row and key), in the plan's order (tickSort_, tickOrder_), an item said before today and not come round again gone.
    A DONE ITEM STAYS IN ITS PLACE (owner, 6 Dec), its circle filled. Drawn by the one Finder (shell.js paintPath_), headed by dkDay.
-   tools/checks/docket-one-list.js, docket-owner.js. because: should.once+word:time+persons */
+   tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
   tickCycleSet_(tickCellOf_());

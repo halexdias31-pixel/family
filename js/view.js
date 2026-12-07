@@ -314,7 +314,7 @@ const kindActs_ = x => [].concat((((typeof ITEM_KINDS === 'object' && ITEM_KINDS
 /* AN ACTION THAT IS A TOGGLE (`tap`): the one row draws its pill by the function named here, never a screen by hand (learn.js). */
 /* THE ONE BOTTOM ROW (owner, 7 Dec): after its answer, every card the same pills from kinds.json's one list (ITEM_KINDS.every): Calculator,
    Read aloud, Share, Draw, Ruler; nothing else on a card is a button. A tap opens its tool under the card, again closes it (Ruler: a ruler,
-   then a protractor). tools/checks/card-row.js. because: should.once+site.form */
+   then a protractor). tools/checks/docket.js. because: should.once+site.form */
 const CARD_TOOL_ = {};
 /* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
    (permissions `todo:save`, self). because: should.private+persons */
