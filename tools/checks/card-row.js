@@ -26,7 +26,8 @@ function faults(read, plant) {
   if (!/\.card \[data-toggles\] > button/.test(small) || /\.ans \+/.test(small)) out.push('the one small size does not take every card\'s row by its own mark (css/030-card.css): ' + small.trim());
   if (!/pill_\('row', \{ data: \{ toggles: true \}/.test(read('js/view.js'))) out.push('a card\'s row (js/view.js actsPart_) carries no data-toggles mark');
   /* each page beside the others (tools/lib/site-browser.js pages): the run and every break, opened once, two at a time */
-  const ins = [{ plant: null }].concat(module.exports.breaks.map(b => (b => ({ plant: b ? b.p : null }))(b))), want = JSON.stringify((b => ({ plant: b ? b.p : null }))(plant)), at = ins.findIndex(i => JSON.stringify(i) === want);
+  /* a break with no page plant (the css one) reads the unplanted page, never a page of its own that is the same */
+  const ins = [{ plant: null }].concat(module.exports.breaks.filter(b => PLANTS[b.p]).map(b => ({ plant: b.p }))), at = Math.max(0, ins.findIndex(i => plant && i.plant === plant.p));
   const got = require('../lib/site-browser.js').pages(__filename, ins)[at], r = got && got.error ? { stdout: '', stderr: got.error } : { stdout: JSON.stringify(got) };
   let cards; try { cards = JSON.parse(r.stdout); } catch (e) { return out.concat('the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)); }
   if (!cards.length) out.push('no card on the Docket');
