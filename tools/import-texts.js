@@ -208,5 +208,37 @@ function ccelRun(argv) {
   });
   fs.writeFileSync(SW, JSON.stringify(sw, null, 1) + '\n');
 }
-if (require.main === module) (process.argv.includes('--ccel-verses') ? ccelRun : run)(process.argv.slice(2));
+/* ---------- THE GUTENBERG TEXTS' SOURCE WORDS (7 Dec): every word of each file's source range -- a play from its first ACT I (or prologue)
+   to the etext's end, a novel from its first chapter heading to the end, a poem from its first to its last line -- less only what is cut by
+   rule (the act, scene and chapter heading lines, [Illustration], [Footnote], a transcriber's note and all after it, a number alone, THE END).
+   Kept in data/texts/source-words.json; tools/checks/text-words.js holds each file to at least 98% of it (a tidied mark may split a word).
+     node tools/import-texts.js --source-words [--cache <dir>]                      */
+function sourceCount(g, it, L) {
+  const cut = l => /^\[(Illustration|Footnote)/i.test(l) || /^([IVX]+|\d+)\.?$/.test(l) || /^(THE END|FINIS)\.?$/i.test(l);
+  const n = A => words(A.map(x => tidy(x).trim()).filter(x => x && !cut(x)).join(' '));
+  if (g.cut === 'poem') { const f = norm(it.first), a = L.findIndex(x => norm(tidy(x)) === f), l = norm(it.last); let b = -1, seen = 0;
+    for (let i = a; i < L.length && i < a + 400; i++) if (norm(tidy(L[i])) === l && ++seen === (it.lastNth || 1)) { b = i; break; } return n(L.slice(a, b + 1)); }
+  if (g.cut === 'play') { const ACT = /^ACT ([IVX]+)\.?$/; let a = L.findIndex((l, i) => ACT.test(l.trim()) && roman(ACT.exec(l.trim())[1]) === 1 && L.slice(i + 1, i + 60).some(x => /^SCENE [IVX]+\./.test(x.trim())) && !L.slice(i + 1, i + 6).some(x => /^Scene /.test(x.trim())));
+    for (let i = a - 1; i > a - 60 && i >= 0; i--) if (/^(THE )?PROLOGUE$/.test(L[i].trim())) { a = i; break; }
+    return n(L.slice(a).filter(l => !ACT.test(l.trim()) && !/^(THE )?PROLOGUE$|^EPILOGUE$/.test(l.trim())).map(l => l.replace(/^\s*SCENE [IVX]+\.\s*/i, ''))); }
+  const H = new RegExp(it.heading), V = it.volume ? new RegExp(it.volume) : null, heads = []; L.forEach((l, i) => { if (H.test(l.trim())) heads.push(i); });
+  const real = heads.filter((h, k) => L.slice(h + 1, k + 1 < heads.length ? heads[k + 1] : L.length).join(' ').replace(/\s+/g, ' ').length > 400);
+  let t = 0; real.forEach((h, k) => { let seg = L.slice(h + 1, k + 1 < real.length ? real[k + 1] : L.length);
+    if (it.titleNext) { const j = seg.findIndex(x => x.trim()); seg = seg.slice(j + 1); }
+    const tn = seg.findIndex(x => /^\[?Transcriber[’']s note/i.test(x.trim())); if (tn >= 0) seg = seg.slice(0, tn);
+    t += n(seg.filter(x => !(V && V.test(x.trim())) && !H.test(x.trim()) && !/^([A-Z]+: )?Printed by /.test(x.trim()))); });
+  return t;
+}
+function sourceWordsRun(argv) {
+  const S = JSON.parse(fs.readFileSync(SRC, 'utf8')), ci = argv.indexOf('--cache'), cache = ci >= 0 ? argv[ci + 1] : path.join(os.tmpdir(), 'family-gutenberg');
+  const SW = path.join(DIR, 'source-words.json'), sw = JSON.parse(fs.readFileSync(SW, 'utf8'));
+  sw._about = 'EACH IMPORTED TEXT FILE\'S WORDS AS ITS SOURCE HOLDS THEM: the CCEL texts\' paragraphs and verse lines (tools/import-texts.js --ccel-verses), the Gutenberg texts\' source ranges (--source-words); tools/checks/text-words.js holds each file to it (Gutenberg at 98%).';
+  S.groups.forEach(g => {
+    const free = g.items.filter(it => !inCopyright(it, S.rule));
+    if (g.cut === 'play' || g.cut === 'novel') free.forEach(it => { sw['~' + g.id + '/' + slug(it.title) + '.json'] = sourceCount(g, it, body(etext(it.pg, cache))); });
+    if (g.cut === 'poem') (g.clusters || []).forEach(c => { sw['~' + g.id + '/' + slug(c) + '.json'] = free.filter(it => it.cluster === c).reduce((t, it) => t + sourceCount(g, it, body(etext(it.pg, cache))), 0); });
+  });
+  fs.writeFileSync(SW, JSON.stringify(sw, null, 1) + '\n');
+}
+if (require.main === module) (process.argv.includes('--ccel-verses') ? ccelRun : process.argv.includes('--source-words') ? sourceWordsRun : run)(process.argv.slice(2));
 module.exports = Object.assign(module.exports || {}, { ccelVerses, ccelMend, words });
