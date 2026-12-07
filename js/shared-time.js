@@ -10,7 +10,20 @@ const tickEv_ = i => !!i && tickMin_(i.start) != null;
    because: should.once+persons (a person does some things again and again; one rule, one sense) */
 const tickRepRule_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).repeatRule || {});
 /* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each old word, `again` and a simple RRULE FREQ name a unit of parts and days. */
-const every_ = i => { if (!i) return null; const n = Math.floor(+i.every); if (n >= 1) return n;
+/* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the item. `unit` 'cycle' is one part of
+   the person's day (what `every: N` alone and FREQ=HOURLY meant), 'day' and 'week' whole days and weeks of parts; 'week' with `on` (weekdays,
+   MO..SU) and 'month' with `on` (days of the month) are calendar rules and keep real dates (rent, bills): they are read as the RRULE they are
+   (rruleOf_). An item with no `unit` reads as before. */
+const REPEAT_UNITS_ = ['cycle', 'day', 'week', 'month'];
+const repeatOn_ = i => (Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
+const repeatCal_ = i => !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length)));
+function rruleOf_(i) { if (!i) return ''; if (i.rrule) return String(i.rrule); if (!repeatCal_(i)) return '';
+  const N = Math.max(1, Math.floor(+i.every) || 1), on = repeatOn_(i);
+  return i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '') : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(','); }
+const every_ = i => { if (!i) return null;
+  if (i.unit && REPEAT_UNITS_.indexOf(String(i.unit)) >= 0) { if (repeatCal_(i)) return null; const N = Math.max(1, Math.floor(+i.every) || 1), L = TICK_CYCLE.length || 1;
+    return i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L; }
+  const n = Math.floor(+i.every); if (n >= 1) return n;
   const Q = tickRepRule_(), L = TICK_CYCLE.length || 1, U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; };
   if (i.again === true && Q.again) return U(Q.again); const r = String(i.repeat || '').toLowerCase(), w = Object.prototype.hasOwnProperty.call(Q.words || {}, r) ? U(Q.words[r]) : null; if (w != null) return w; /* because: site.holds+persons (each person's thing, its words and time) */
   const R = String(i.rrule || '').toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
@@ -119,7 +132,7 @@ function tickFlat_(items) {
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
 const tickCount_ = (it, now) => { const t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')), s = tickMin_(it && it.start);
   if (t == null) return 0;
-  if (s != null && it.rrule) return Math.max(0, tickOccur_(it, s, t).length - 1);
+  if (s != null && rruleOf_(it)) return Math.max(0, tickOccur_(it, s, t).length - 1);
   const t0 = s == null ? 0 : s, d = Math.floor(t / TICK_DAY_MIN) - Math.floor(t0 / TICK_DAY_MIN);
   if (!tickRep_(it)) return Math.max(0, d);
   const c = +String(tickOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(tickOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
@@ -145,7 +158,7 @@ const tickPlanName_ = id => { try { const c = typeof tickCellOf_ === 'function' 
 function tickOccur_(it, from, to, o) {
   const s = tickMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
-  String(it.rrule || '').toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
+  rruleOf_(it).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
   const ex = list(it.exdate).map(tickMin_), moved = {}, got = [], end = tickEnd_(it);
@@ -480,7 +493,7 @@ function tickTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => /^\d\d:\d\d$/.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
   if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!x.time) x.time = m[2]; } /* because: site.holds+persons (each person's thing, its words and time) */
-  const n = every_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
+  const n = x.unit ? null : every_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
   else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
   ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !x.time) x.time = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
