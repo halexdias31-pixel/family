@@ -360,7 +360,9 @@ function learnCriteria_(x, given) {
   /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
      stands, and what the key or an accept names is full marks. because: owner */
   const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
-  const R = markRulesOf_(x, A).map(r => markRule_(r, typed, x, A.or, learnMarkData_(), src)).filter(Boolean);
+  const D = learnMarkData_(), rules = markRulesOf_(x, A), sound = rules.filter(r => markRuleSelf_(r, x, A, D));
+  if (rules.length && !sound.length && D) return null; /* no rule scores its own key: can not be marked yet, never a wrong score */
+  const R = sound.map(r => markRule_(r, typed, x, A.or, D, src)).filter(Boolean);
   if (R.length) { const b = R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p);
     const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
     return typed.trim() && learnCheck_(plain, typed.split('\n')[0]) ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b); }

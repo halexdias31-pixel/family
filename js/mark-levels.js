@@ -278,6 +278,15 @@ function markRule_(rule, given, x, or, D, source) {
   if (type === 'set' || type === 'ordered') { const r = markItems_(body, given, x, type, or); return r && Object.assign(r, { marks: r.ok ? of : 0, of }); }
   return null;
 }
+/* A RULE MARKS ONLY WHERE IT SCORES ITS OWN KEY (owner, 7 Dec: a scheme the engine can not yet read says "Can not be marked yet", never a
+   wrong score): the key's words before its explanation, the key, or a plain accept must get full marks by the rule. An essay's rule (levels,
+   PEEL) marks an essay, not a key, and stands when its type's rule set is held. because: owner */
+function markRuleSelf_(rule, x, A, D) {
+  if (/^\s*rule:\s*(?:levels|peel)\b/i.test(rule)) return !!markRule_(rule, 'An answer.', x, A ? A.or : '|', D, '');
+  const key = x && x[A ? A.key : 'answer'], forms = [String(key || '').split(/&mdash;|—/)[0], key].concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
+    .filter(f => f && String(f).trim());
+  return forms.some(f => { const r = markRule_(rule, f, x, A ? A.or : '|', D, ''); return r && r.marks >= r.of; });
+}
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
-if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markLevels_ };
