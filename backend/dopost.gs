@@ -398,23 +398,7 @@ function attemptWords_(v) {
 
 
 
-/* ---------- FAVOURITE LINKS (509): an address is http or https with a host, nothing else ---------- */
-function favUrlOk_(u) {
-  const v = S(u).trim();
-  if (!v || v.length > FAV_URL_MAX || /[\s\u0000-\u001f\u007f<>"`]/.test(v)) return '';
-  const m = /^(https?):\/\/([^\/?#@\s]+@)?([a-z0-9.-]+|\[[0-9a-f:]+\])(:\d{1,5})?([\/?#].*)?$/i.exec(v);
-  if (!m || !/[a-z0-9]/i.test(m[3]) || /^[.-]|[.-]$/.test(m[3])) return '';
-  return v;
-}
-/* THE VIEWER'S OWN, AND ONLY THEIRS — read again when sent, so a row typed wrongly into the sheet is not passed on as a link. */
-function favLinksOf_(viewer) {
-  if (!viewer || !S(viewer.person_id)) return [];
-  const t = read(TAB.fav_links);
-  if (!t.sheet) return [];
-  return t.rows.filter(r => S(r.person_id) === S(viewer.person_id))
-    .map(r => ({ title: S(r.title).slice(0, FAV_TITLE_MAX), url: favUrlOk_(r.url) }))
-    .filter(x => x.url);
-}
+
 
 
 

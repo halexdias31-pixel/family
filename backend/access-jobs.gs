@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE SAVING FEATURE GONE (7 Dec): favourite, fav_link, spotlight, archive, work_file, media, film, song and reel rows cut from items and things (backup first). */
+  { id: 'saving-gone-7dec', proof: () => proofSavingGone_(), backups: ['backup_saving_gone_7dec'], retry: true,
+    what: 'every favourite, favourite link, spotlight, archive, work file, media, film, song and reel row cut from the items and things tabs, each kept whole in the backup first',
+    change: () => savingGoneJob_() },
   /* ONE-LETTER SETTINGS NAMED (7 Dec): config M, s, h, P renamed open_rate_per_hour, extra_subject_share, hours_per_session, business_seat_share, values kept (backup first). */
   { id: 'config-names-7dec', proof: () => proofConfigNames_(), backups: ['backup_config_names_7dec'], retry: true,
     what: 'the config rows M, s, h and P renamed open_rate_per_hour, extra_subject_share, hours_per_session and business_seat_share, each value kept (backup first)',
@@ -393,18 +397,4 @@ const MIGRATIONS = [
     what: "the people tab's typed availability column removed: free time is the gaps in each Docket (the column kept whole in backup_people_availability_30nov first)",
     backups: ['backup_people_availability_30nov'],
     change: peopleAvailJob_ },
-  /* SONGS (owner, 30 Nov): his first song, the seed he named; added only when the songs tab has no row of that track (a re-run a no-op). */
-  { id: 'songs-seed-30nov',
-    proof: () => (read('songs').rows.some(r => S(r.itunes_id) === '1170699703') ? '' : 'the song is not there'), /* because: should.once */
-    retry: true,
-    what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
-    run: () => songsSeed30NovRun_() },
-  /* THE TUTOR PROFILE FROM FIRST PRINCIPLES (owner, 30 Nov): the typed headline, three adjectives and years of experience no booking decision
-     uses (experience is derived); each non-empty cell kept in a backup tab and read back first, then cleared (a re-run a no-op). */
-  { id: 'profile-fields-30nov',
-    proof: () => { const n = profileDropTodo_().length; return n ? n + ' person(s) still have a dropped profile field' : ''; },
-    backups: ['backup_people_profile_30nov'],
-    retry: true,
-    what: "every tutor's typed headline, three adjectives and years of experience removed: the profile shows only what a family books by, and experience comes from their first lesson or teaching certificate (backup tab first)",
-    change: profileDropJob_ },
 ];

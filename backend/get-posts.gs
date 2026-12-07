@@ -1,7 +1,7 @@
 /* @family. — doGet's payload: what is the viewer's own. Called from doGet in doget.gs (1140). */
 
 
-/* Discount codes, seat prices, the viewer's own stars, answers and links, the spotlight. */
+/* Discount codes, seat prices, answers. */
 function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* ---------- THE DISCOUNT CODES, TO AN ADMIN ALONE (docs/history/353) § */
   if (viewerIsAdmin) {
@@ -38,21 +38,11 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
     });
   } catch (err) { payload.waitlistSeat = {}; }
 
-  /* WHAT THIS PERSON HAS STARRED. Theirs only — a favourite is a private thing and there is no
-     screen anywhere that wants somebody else's. Sent as the bare keys, which is the shape the
-     Find screen already holds them in. */
-  /* `favouritesOf_`, so the sign-in reply sends the same list (`loginReplyFor_`). */
-  try {
-    payload.favourites = favouritesOf_(meAsked);
-  } catch (err) { payload.favourites = []; }
-
   /* ---------- WHAT THIS PERSON LAST SENT FOR EACH QUESTION, AND — FOR AN ADMIN — HOW EVERYBODY IS DOING § */
   try {
     payload.submissions = submissionsFor_(meAsked, viewerIsAdmin);
   } catch (err) { payload.submissions = { for: '', mine: {} }; }
 
-  /* ---------- THE VIEWER'S OWN FAVOURITE LINKS (509), and nobody else's: fresh every load, never kept in the cached body. */
-  try { payload.favLinks = favLinksOf_(meAsked); } catch (err) { payload.favLinks = []; }
 
   if (viewerIsAdmin) {
     /* THE SETUP CARD ON YOU (361) — versions, run-once jobs, triggers. Fresh every time. */
