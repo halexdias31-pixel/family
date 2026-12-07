@@ -2902,7 +2902,30 @@
      "label": "marks",
      "because": "site.form",
      "sort_order": 146,
-     "note": "how many marks, as the paper prints it",
+     "note": "how many marks, as the paper prints it; on a card and in the Finder said as the total, scoreOf (owner, 7 Dec)",
+     "active": false
+    },
+    {
+     "field": "scoreOf",
+     "label": "score-of",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "cardScore_.of"
+     },
+     "sort_order": 146.1,
+     "note": "ONE SCORE FOR EVERY ITEM (owner, 7 Dec): its total, 'of N' (a question's marks, a task's 1), and once answered or done what was got, 0..N (js/shell.js cardScore_); done is got = N",
+     "active": true
+    },
+    {
+     "field": "scoreGot",
+     "label": "score-got",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "cardScore_.got"
+     },
+     "sort_order": 146.2,
      "active": true
     },
     {

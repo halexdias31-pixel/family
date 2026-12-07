@@ -15,6 +15,7 @@ const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
   { id: 'a7', title: 'Opening prayer\nThe Trisagion Hymn\nHoly God, Holy Mighty, have mercy on us.\nThe Lord\'s Prayer\nOur Father, Who art in heaven, hallowed be Thy', every: 1, start: day(-3) + 'T00:00' }] }] });
 const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths'];
 const PLANTS = {
+  score: t => t.replace("return { of: sayRaw_({ w: 'of-n', vars: { n } }),", "return { of: '',"),
   now: t => t.replace("return heads[0].rows.join('') + ", "return pill_('day', { html: [pill_('day-name', { text: 'Now' })] }) + heads[0].rows.join('') + "),
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
   twice: t => t.replace("return heads[0].rows.join('') + ", "return heads[0].rows.concat(heads[0].rows.slice(0, 1)).join('') + "),
@@ -59,13 +60,15 @@ function faults(plant) {
   else { const d = g.done.rows[pos(g.done)];
     if (!d || !d.done) out.push('a ticked item is not drawn as done in the list');
     else if (pos(g.done) !== pos(g.first)) out.push('a ticked item moved from its place');
+    if (d && (d.pills.indexOf('of 1') === -1 || d.pills.indexOf('1') === -1)) out.push('a done task does not say its score (of 1, 1): ' + JSON.stringify(d.pills));
+    if (g.first.rows.some(x => x.pills.indexOf('of 1') === -1)) out.push('a task does not say its total (of 1)');
     const b = g.back.rows[pos(g.back)]; if (!b || b.done) out.push('a second tap did not take the done back'); }
   return out;
 }
 module.exports = {
   fail: 'the Docket is not one list of every item once', pass: 'the Docket is one time-ordered list, one boundary (today, then Later): every item once, a done one in its place, no chips',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a second boundary (Now)', js: 'now' }, { what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice' }],
+  breaks: [{ what: 'no total said', js: 'score' }, { what: 'a second boundary (Now)', js: 'now' }, { what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o)); process.exit(0); }, e => { console.error(e && e.stack || e); process.exit(1); }));
