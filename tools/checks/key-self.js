@@ -51,7 +51,7 @@ function marker(read, plant) {
   if (plant === 'loose') mk = mk.replace('if (!K.lhs && G.lhs && g.vars.indexOf(G.lhs) !== -1) return false;', '');
   let lv = read('js/mark-levels.js');
   const P2 = { points: ['if (hit) { got += weight;', 'if (true) { got += weight;'], count: ["ok = ok && nums.length === +m[1];", ''], at: ['ok = ok && fit(0, new Set());', ''],
-    quote: ['return { marks: Math.min(n, sig.quote)', 'return { marks: n'], length: ['b = bands.find(b => sig.words >= b.lo && sig.words <= b.hi)', 'b = bands[bands.length - 1]'],
+    method: ['const met = pts.filter(p => p.calcs.some(shows))', 'const met = pts'], quote: ['return { marks: Math.min(n, sig.quote)', 'return { marks: n'], length: ['b = bands.find(b => sig.words >= b.lo && sig.words <= b.hi)', 'b = bands[bands.length - 1]'],
     accuracy: ['const met = C.filter(c => sig[c[1]] >= +c[2])', 'const met = C'], levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'] };
   if (plant === 'gap') crit = crit.replace("if (rules.length && !sound.length && D) return null;", '');
@@ -61,8 +61,8 @@ function marker(read, plant) {
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
     'const learnMarkData_ = () => ({ rows: ' + read('data/settings/marking.json') + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
     ['learnPlain_', 'learnCheck_'].map(grab).join('\n') + '\n' + crit +
-    '\nthis.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
-  box.mark.rule = box.rule; return box.mark;
+    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
+  box.mark.rule = box.rule; box.mark.method = box.method; return box.mark;
 }
 /* the forms a key declares typed: its accepts, and each rule's expression (its words after the first comma dropped). */
 const formsOf = x => String(x.accept == null ? '' : x.accept).split('|').map(s => s.trim()).filter(Boolean)
@@ -72,6 +72,9 @@ function faults(read, plant, library) {
   const out = [];
   /* LEVELS BY TYPE (marking.json p1q2, every series' Paper 1 Q2): a developed analysis is a high level, a line of opinion the lowest, and the
      result lists the criteria met. */
+  /* METHOD MARKS from the scheme's own M1 notes: the working shown earns them, never the accuracy mark */
+  [['28 + 10 = 38, 38 ÷ 2 = 18', 1], ['38 ÷ 2 = 19', 0], ['10 + 28 = 38 so 19', 1]].forEach(([g, want]) => { const r = mark.method('<b>19</b> &mdash; M1 for 28 + 10 (= 38), A1 for 19', g, 2);
+    if (!r || r.marks !== want) out.push('method: ' + JSON.stringify(g) + ' got ' + (r && r.marks) + ', not ' + want); });
   ENGLISH.forEach(([r, g, want]) => { const m = mark.rule(r, g); if (!m || m.marks !== want) out.push(r + ': ' + JSON.stringify(g.slice(0, 30)) + ' got ' + (m && m.marks) + ', not ' + want); });
   ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
     if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
@@ -87,7 +90,7 @@ module.exports = {
   fail: 'a key does not score its own forms', pass: 'every key scores its own forms: equivalent expressions score, wrong ones do not',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
   breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }].concat(
-    [['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
+    [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
 if (require.main === module) {

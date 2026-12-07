@@ -347,3 +347,23 @@ function markRuleSelf_(rule, x, A, D) {
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
 if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+/* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
+   of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
+   calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the
+   key's: method alone earns at most the marks less one. Clauses in words only (`any start`) are not read: they add nothing. because: owner */
+const MARK_CALC = /(-?\d+(?:\.\d+)?)\s*([+×÷*\/-]|−|&minus;|&times;|&divide;|\bx\b)\s*(-?\d+(?:\.\d+)?)(?:\s*\(?\s*=\s*(-?\d+(?:\.\d+)?)\)?)?/g;
+function markMethod_(scheme, typed, of) {
+  const text = markLines_(scheme).replace(/&minus;|−/g, '-').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&[a-z]+;|&#\d+;/g, ' '), pts = [];
+  const re = /\bM(\d)\b(?:\s*,?\s*dependent)?\s+for\s+([\s\S]*?)(?=;|\.\s|\b[MAB]\d\b|$)/g; let m;
+  while ((m = re.exec(text))) { const calcs = []; let c; MARK_CALC.lastIndex = 0;
+    while ((c = MARK_CALC.exec(m[2]))) calcs.push({ a: +c[1], op: c[2] === 'x' || c[2] === '*' ? '×' : c[2] === '/' ? '÷' : c[2], b: +c[3], r: c[4] != null ? +c[4] : null });
+    if (calcs.length) pts.push({ m: +m[1], calcs, says: m[2].trim().slice(0, 80) }); }
+  if (!pts.length) return null;
+  const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(/(\d)\s*x\s*(?=\d)/g, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
+  const shows = k => { const esc = n => String(n).replace('.', '\\.'), sym = k.op === '×' ? '×' : k.op === '÷' ? '÷' : k.op === '+' ? '\\+' : '-';
+    const one = (a, b) => new RegExp('(^|[^\\d.])' + esc(a) + sym + esc(b) + '(?![\\d.])').test(g);
+    return one(k.a, k.b) || ((k.op === '+' || k.op === '×') && one(k.b, k.a)) || (k.r != null && new RegExp('=' + esc(k.r) + '(?![\\d.])').test(g)); };
+  const met = pts.filter(p => p.calcs.some(shows)), got = met.reduce((s, p) => s + p.m, 0);
+  return { marks: Math.min(Math.max(0, of - 1), got), of, level: 0, met: met.map(p => p.says), missed: pts.filter(p => met.indexOf(p) < 0).map(p => p.says) };
+}
+if (typeof module !== 'undefined') module.exports.markMethod_ = markMethod_;
