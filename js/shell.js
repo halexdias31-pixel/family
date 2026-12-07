@@ -77,7 +77,7 @@ const recOf_ = (r, k) => { const x = Object.assign({}, seenRow_(r, k), { kind: k
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : DATA[k + 's'] || DATA[(K.sheet || {}).tab];
+    const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : K.items /* a kind's own fixed items (kinds.json `items`: chess, owner 8 Dec) */ || DATA[k + 's'] || DATA[(K.sheet || {}).tab];
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
@@ -345,10 +345,12 @@ const card_ = (x, same, bare, all, view, tag, o) => { const C = (KINDS_()[x.kind
   const u = C.photo ? cardPhoto_(x, C.photo) : '', body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each field the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => pill_('play', { attrs: { src: String(x[f]), title: String(x.title || '') } })).join('');
+  /* A BODY DRAWN BY ITS KIND (kinds.json card `draw`: a global function of the item, chess's board, owner 8 Dec); none, nothing. */
+  const drawn = C.draw && typeof globalThis[C.draw] === 'function' ? globalThis[C.draw](x) : '';
   return itemCard_({ look: C.photo ? 'face' : null, photo: C.photo ? pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : String(named || '').charAt(0).toUpperCase() }) : null,
     tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title) /* a listed item: its own name, its times its pills */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
-    P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', play, tk ? tickBody_(x) : '', /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
+    P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', play, drawn, tk ? tickBody_(x) : '', /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
     P.parts, tk ? tickAnswer_(x, tk) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* A FACET THAT ORDERS A LIST HEADS IT (owner, 7 Dec: one general Finder rule; the Docket's day boundary, #1687): a facet kinds.json marks
    `heading` is never a step nor a card pill; over the cards in view, in their order, each new value of it is a heading, but for the values its
