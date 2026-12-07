@@ -29,10 +29,11 @@ const settle = pg => pg.waitForTimeout(1200);
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,choose=Maths,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,choose=Learn,choose=Maths,choose=Answer,choose=AQA,choose=GCSE,choose=2023,choose=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Maths,back',
-  'slices only for rows in hand': 'choose=Learn,out,choose=Maths,choose=Answer,choose=Edexcel,choose=A-Level,choose=2024',
+const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,at=kindLabel=Learn&subject=Maths,choose=Answer,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Answer,back',
+  /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
+  'slices only for rows in hand': 'choose=Learn,out,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=Edexcel&exam=A-Level&_guest=1,choose=Question,choose=2024',
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Learn,choose=Science,choose=KS2,choose=Question,choose=__dotpaper,choose=7' };
+  'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
@@ -57,6 +58,8 @@ if (process.argv[2] === '--breaks') {
   /* a script that starts `guest` walks as nobody signed in (the made-up child sees her own things, not the whole library) */
   if (SCRIPT && SCRIPT[0] === 'guest') { SCRIPT.shift(); await pg.close(); user = 'none'; pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); }
   for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {
+    /* `at=<address>`: a scripted walk starts deep at an address (as a link would open it), so it does not depend on the order the Finder asks. */
+    if (SCRIPT && SCRIPT[i].indexOf('at=') === 0) { const h = SCRIPT[i].slice(3); await pg.evaluate(h => { location.hash = h; }, h); await settle(pg); await pg.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do="filter"]').length > 0, null, { timeout: 20000 }).catch(() => {}); await settle(pg); before.length = 0; did.push('open ' + h); continue; }
     const want = SCRIPT && SCRIPT[i].indexOf('=') > 0 ? SCRIPT[i].split('=')[1] : '', n = SCRIPT ? { choose: 0, off: 5, clear: 7, back: 8, forward: 9, reload: 10, out: 11, in: 12, name: 13 }[SCRIPT[i].split('=')[0]] : rnd(14);
     if (n === 13) { /* THE PERSON'S OWN PILL (owner, 6 Dec): taken off like any path pill, it steps back past them: signed out, the screen a guest's at
                        the same address (the fresh load below, as nobody); no confirm, no undo */

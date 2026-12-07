@@ -438,21 +438,18 @@
       "by": "writing",
       "col": "work"
      },
-     "sort_order": 24.05,
      "note": "every writing (520): the Bible, the Quran, the Talmud, the Hadith, a hymnal, a play, any work",
      "active": true
     },
     {
      "field": "specTopic",
      "label": "exam-topic",
-     "sort_order": 111,
      "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first",
      "active": true
     },
     {
      "field": "specPoint",
      "label": "exam-sub-topic",
-     "sort_order": 112,
      "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file",
      "active": true
     }
@@ -574,7 +571,6 @@
       "col": "toolNameOf_",
       "choose": true
      },
-     "sort_order": 20.4,
      "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided",
      "active": true
     },
@@ -586,7 +582,6 @@
       "by": "fn",
       "col": "tickFacet_.part"
      },
-     "sort_order": 20.5,
      "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part and kind, each read from the task (js/learn.js tickFacet_)",
      "active": true
     },
@@ -598,7 +593,6 @@
       "by": "fn",
       "col": "tickFacet_.kind"
      },
-     "sort_order": 20.6,
      "active": true
     },
     {
@@ -609,7 +603,6 @@
       "by": "fn",
       "col": "tickFacet_.title"
      },
-     "sort_order": 20.41,
      "note": "THE ONE CARD IS PILLS (owner, 6 Dec): a Docket item's name, its day and time, length, how far off, repeat, place, people and subject are each a facet, drawn as the card's pills where the path left them open (js/shell.js cardTags_, js/learn.js tickFacet_)",
      "active": true
     },
@@ -621,7 +614,6 @@
       "by": "fn",
       "col": "tickFacet_.share"
      },
-     "sort_order": 20.415,
      "note": "WHAT A ROTATING LINE'S PICKS SHARE (owner, 6 Dec: [Meal: bowl], [Workout: part 2]): the line's name and the style its lead chose, else the day part (js/shared-time.js tickShare_); derived at each draw, never stored",
      "active": true
     },
@@ -633,7 +625,6 @@
       "by": "fn",
       "col": "tickFacet_.when"
      },
-     "sort_order": 20.42,
      "active": true
     },
     {
@@ -644,7 +635,6 @@
       "by": "fn",
       "col": "tickFacet_.length"
      },
-     "sort_order": 20.43,
      "active": true
     },
     {
@@ -655,7 +645,6 @@
       "by": "fn",
       "col": "tickFacet_.in"
      },
-     "sort_order": 20.44,
      "active": true
     },
     {
@@ -666,7 +655,6 @@
       "by": "fn",
       "col": "tickFacet_.place"
      },
-     "sort_order": 20.51,
      "active": true
     },
     {
@@ -677,7 +665,6 @@
       "by": "fn",
       "col": "tickFacet_.who"
      },
-     "sort_order": 20.52,
      "active": true
     },
     {
@@ -688,7 +675,6 @@
       "by": "fn",
       "col": "tickFacet_.subject"
      },
-     "sort_order": 20.53,
      "active": true
     }
    ],
@@ -1453,7 +1439,6 @@
     {
      "field": "partnerStatus",
      "label": "status",
-     "sort_order": 20.71,
      "note": "a partner (owner, 17 Nov): idea, talking, agreed, running, ended",
      "active": true
     }
@@ -2721,7 +2706,6 @@
    "facets": [
     {
      "field": "required",
-     "sort_order": 39,
      "note": "Required practical, Extra or Not for now; practicals only, so the coverage rule keeps it off the first screen",
      "active": true
     }
@@ -2842,7 +2826,6 @@
     {
      "field": "bandValue",
      "label": "grade",
-     "sort_order": 80,
      "note": "band_type grade; OFF 4 Dec (owner: a row of 5 6 7 8 GCSE Higher mixed grades and tiers; tier is its own choice)",
      "active": false
     },
@@ -2853,7 +2836,6 @@
       "by": "fn",
       "col": "verifyTags_.verified"
      },
-     "sort_order": 136,
      "note": "Verified only when the answer was checked against the official scheme AND the question type is complete and machine-marked (388); one tag, not two (owner, 10 Nov); asked before Paper, Question and Part (owner, 29 Oct); OFF 24 Nov (owner, UNIFY item 4: answer checked is the library's bookkeeping, kept out of what a child sees)",
      "active": false
     },
@@ -2865,13 +2847,11 @@
       "by": "row",
       "col": "paper_side"
      },
-     "sort_order": 140,
      "note": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (question answer.side); which one is an ordinary choice, Does not matter shows both",
      "active": true
     },
     {
      "field": "paperSection",
-     "sort_order": 141,
      "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)",
      "active": true
     },
@@ -2883,7 +2863,6 @@
       "col": "question"
      },
      "because": "site.form",
-     "sort_order": 142,
      "note": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen",
      "active": true
     },
@@ -2894,7 +2873,6 @@
       "by": "fn",
       "col": "qSplitOf_.part"
      },
-     "sort_order": 144,
      "note": "the part's letter, as the paper prints it",
      "active": true
     },
@@ -2905,7 +2883,6 @@
       "by": "fn",
       "col": "qSplitOf_.sub"
      },
-     "sort_order": 145,
      "note": "the roman numeral, as the paper prints it",
      "active": true
     },
@@ -2913,7 +2890,6 @@
      "field": "marks",
      "label": "marks",
      "because": "site.form",
-     "sort_order": 146,
      "note": "how many marks, as the paper prints it; on a card and in the Finder said as the total, scoreOf (owner, 7 Dec)",
      "active": false
     },
@@ -2925,7 +2901,6 @@
       "by": "fn",
       "col": "cardScore_.of"
      },
-     "sort_order": 146.1,
      "note": "ONE SCORE FOR EVERY ITEM (owner, 7 Dec): its total, 'of N' (a question's marks, a task's 1), and once answered or done what was got, 0..N (js/shell.js cardScore_); done is got = N",
      "active": true
     },
@@ -2937,13 +2912,11 @@
       "by": "fn",
       "col": "cardScore_.got"
      },
-     "sort_order": 146.2,
      "active": true
     },
     {
      "field": "needCalc",
      "label": "calculator",
-     "sort_order": 149,
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
      "active": true
     },
@@ -2954,7 +2927,6 @@
       "col": "sourceOf_.say"
      },
      "label": "source",
-     "sort_order": 22.2,
      "because": "should",
      "note": "ASKED FIRST (owner, 4 Dec: path facets in the order of what splits: source, subject, topic, paper number, month, year, question, part, sub-part, marks); who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)",
      "active": true
@@ -3396,14 +3368,12 @@
     {
      "field": "taskList",
      "label": "list",
-     "sort_order": 20.74,
      "note": "a task (owner, 17 Nov): its list",
      "active": true
     },
     {
      "field": "taskRepeat",
      "label": "repeats",
-     "sort_order": 20.75,
      "note": "a task: never, daily, weekly, monthly, yearly",
      "active": true,
      "because": "persons"
@@ -3811,7 +3781,6 @@
       "by": "row",
       "col": "venueArea"
      },
-     "sort_order": 20.696,
      "note": "a venue (Find › Venues): its borough, else its city",
      "active": true
     },
@@ -3822,7 +3791,6 @@
       "by": "row",
       "col": "venueFor"
      },
-     "sort_order": 20.697,
      "note": "a venue: its focus list off the venues tab",
      "active": true
     },
@@ -3833,7 +3801,6 @@
       "by": "row",
       "col": "venueSize"
      },
-     "sort_order": 20.698,
      "note": "a venue: up to how many students, and how many rooms",
      "active": true
     }
@@ -5554,21 +5521,18 @@
    {
     "field": "forLabel",
     "label": "what-for",
-    "sort_order": 10,
     "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
     "active": false
    },
    {
     "field": "kindLabel",
     "label": "what-kind",
-    "sort_order": 20,
     "note": "THE DOORS (owner, 28 Nov): the first question, its answers exactly the kinds.json front doors, Docket and Find (Settings is your own profile, never a chip). Each kind's door is generated (kindUnder_); everything below is facetOrder_'s. Before: Learn, Videos, Coming soon, Profiles, Booking, Settings, Tools by hand (find.under)",
     "active": true
    },
    {
     "field": "kindOwn",
     "label": "which",
-    "sort_order": 20.5,
     "note": "the kind under a kind (610); under Learn (26 Nov) it tells Questions, Answers, Inserts, Practicals, Projects, Specification, Library and the rest apart; asked again (owner, 24 Nov: the main menu holds Practice, not Questions, Answers and Inserts): Questions, Answers and Inserts under Practice",
     "active": false
    },
@@ -5579,7 +5543,6 @@
      "by": "row",
      "col": "profileType"
     },
-    "sort_order": 20.64,
     "note": "a profile (batch C): Parent, Student, Tutor; an admin also Over/Under 18, Apprentice, Admin",
     "active": true
    },
@@ -5590,7 +5553,6 @@
      "by": "row",
      "col": "settingFor"
     },
-    "sort_order": 20.65,
     "note": "a settings card (batch C): Student, Parent, Staff, Apprentice, Admin",
     "active": true
    },
@@ -5600,7 +5562,6 @@
      "by": "row",
      "col": "subject"
     },
-    "sort_order": 22,
     "note": "asked first after What kind (494): \"the library should go subject first\"; every Library item carries one (scripture is Religious Studies)",
     "active": true
    },
@@ -5612,7 +5573,6 @@
      "by": "fn",
      "col": "subjectSplit_.option"
     },
-    "sort_order": 22.05,
     "because": "should.word",
     "note": "a subject's option or spec, after its colon (owner, 4 Dec: Combined Science: Synergy is Combined science, option Synergy)",
     "active": true
@@ -5623,7 +5583,6 @@
      "by": "fn",
      "col": "kindIsSay_.say"
     },
-    "sort_order": 20.6,
     "note": "TUTORING (owner, 4 Dec): one shelf holds tutors and venues; which kind a thing is is an ordinary choice, said by its words.json `kind-<kind>`",
     "active": true
    },
@@ -5633,7 +5592,6 @@
      "by": "fn",
      "col": "itemActSay_.say"
     },
-    "sort_order": 22.5,
     "note": "LEARN (owner, 4 Dec): one shelf holds what is read and what is answered; which a thing asks of the person (js/view.js itemAct_) is an ordinary choice after the subject",
     "active": true
    },
@@ -5643,21 +5601,18 @@
      "by": "row",
      "col": "shelf"
     },
-    "sort_order": 24,
     "note": "which shelf of the Library: Boxing, or Writings, where every written work is (520); Physical Education is Boxing only (7 Nov)",
     "active": true
    },
    {
     "field": "histKind",
     "label": "what-sort",
-    "sort_order": 24.04,
     "note": "history database only (459, 461): which table, and the timelines (batch F); a history topic (16 Nov, data/library/history/) answers its own name",
     "active": true
    },
    {
     "field": "wText",
     "label": "translation-or-edition",
-    "sort_order": 24.1,
     "note": "every writing (520, 546): whose translation or edition (King James Version (1611)); its language is the Language question",
     "active": true
    },
@@ -5670,13 +5625,11 @@
      "tag": false,
      "choose": true
     },
-    "sort_order": 24.581,
     "note": "mechanics (owner, 7 Nov): a car, or a car part (a part then answers the cars it fits)",
     "active": true
    },
    {
     "field": "fighter",
-    "sort_order": 34.1,
     "note": "a bout's two corners, and a boxer's own name (445)",
     "active": true
    },
@@ -5686,7 +5639,6 @@
      "by": "fn",
      "col": "decadesOf_"
     },
-    "sort_order": 35,
     "note": "an era before a weight",
     "active": true
    },
@@ -5696,7 +5648,6 @@
      "by": "row",
      "col": "division"
     },
-    "sort_order": 36,
     "note": "boxers and bouts only; the coverage rule hides it elsewhere",
     "active": true
    },
@@ -5707,21 +5658,18 @@
      "by": "fn",
      "col": "histErasOf_"
     },
-    "sort_order": 37.2,
     "note": "history database only: Ancient, Medieval, Early modern, Modern, from the row's years (histEras_)",
     "active": true
    },
    {
     "field": "histRole",
     "label": "role",
-    "sort_order": 37.7,
     "note": "historical figures only: a list cell, one tag each",
     "active": true
    },
    {
     "field": "personName",
     "label": "who",
-    "sort_order": 37.705,
     "note": "a person (batch D): their name, the card's only title",
     "active": true
    },
@@ -5732,21 +5680,18 @@
      "by": "fn",
      "col": "personYears_"
     },
-    "sort_order": 37.71,
     "note": "a person (batch D), boxer or figure: born–died",
     "active": true
    },
    {
     "field": "personFrom",
     "label": "from",
-    "sort_order": 37.72,
     "note": "a person (batch D): a boxer's country, a figure's birthplace",
     "active": true
    },
    {
     "field": "level",
     "school": "qualification",
-    "sort_order": 50,
     "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after. The exam is its own facet, `exam` (owner, 1 Dec)",
     "active": true
    },
@@ -5754,7 +5699,6 @@
     "field": "exam",
     "school": "exam",
     "label": "exam",
-    "sort_order": 50.5,
     "because": "world:isced",
     "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left",
     "active": true
@@ -5766,7 +5710,6 @@
      "by": "fn",
      "col": "sortOf_"
     },
-    "sort_order": 55,
     "note": "ONE WHAT SORT (UNIFY AFTER 3, 23 Nov): every item's own sort, one facet: a paper's document type, a project's and a practical's type, a boxing card's Fighters or Fights, a mechanics or chemistry card's kind (Exam topics for a lesson written to a spec); was seven facets. histKind stays the History taxonomy's own level (a boxer is a Figure and a Fighter). the errand: revising a topic and sitting a mock want different questions after this one. ONE QUESTION SET (owner, 23 Nov: UNIFY item 3): a paper, a worksheet, an exercise, a 5-a-day are one sort, Question set (tools/lib/sets.js); the board or source, year, tier and paper are its tags; was PAPER TYPES (Exam paper: Past paper, Specimen paper), whose word mismatch hid every exam paper",
     "active": true
    },
@@ -5774,20 +5717,17 @@
     "field": "keystage",
     "school": "stage",
     "label": "key-stage",
-    "sort_order": 60,
     "note": "a comma in the cell is a list: a sheet may be KS1 and KS2",
     "active": true
    },
    {
     "field": "yearGroup",
     "label": "school-year",
-    "sort_order": 70,
     "note": "band_type year. Not \"Year\" — that is the year a paper was sat",
     "active": true
    },
    {
     "field": "topic",
-    "sort_order": 100,
     "primary": true,
     "because": "should",
     "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics",
@@ -5795,25 +5735,21 @@
    },
    {
     "field": "subTopic",
-    "sort_order": 100.1,
     "note": "the topic inside a Topic answer (owner, 29 Nov): a maths or science question's concept-web view row one level below its strand (data/settings/views/uk.json), so the 125-answer flat Topic became the strand, asked first, with these beneath it by implication",
     "active": true
    },
    {
     "field": "topicPart",
-    "sort_order": 100.2,
     "note": "the view level below Sub-topic (a GCSE heading's statement)",
     "active": true
    },
    {
     "field": "topicDetail",
-    "sort_order": 100.3,
     "note": "the view level below Topic part (science only)",
     "active": true
    },
    {
     "field": "topicPoint",
-    "sort_order": 100.4,
     "note": "the view's deepest level (science only)",
     "active": true
    },
@@ -5823,13 +5759,11 @@
      "by": "fn",
      "col": "sourceOf_.say"
     },
-    "sort_order": 121,
     "note": "the board that set it (exam_board, else company); asked after the tier (owner, 4 Dec: level › tier › board › year › month › paper), only where it splits",
     "active": true
    },
    {
     "field": "tier",
-    "sort_order": 120,
     "note": "Foundation or Higher",
     "active": true
    },
@@ -5840,7 +5774,6 @@
      "by": "fn",
      "col": "itemYear_.say"
     },
-    "sort_order": 129.6,
     "because": "should",
     "note": "the year of the sitting, else the year a bout was fought (one Year since step 9, 22 Nov: boutYear merged in), newest first",
     "active": true
@@ -5852,7 +5785,6 @@
      "by": "fn",
      "col": "itemWhen_.when"
     },
-    "sort_order": 131,
     "because": "should.now",
     "note": "TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's own time (its thing shape's time part) is the pills Today, This week and its date, chosen in narrowing like any other; no calendar screen (js/shared-things.js itemWhen_)",
     "active": true
@@ -5860,7 +5792,6 @@
    {
     "field": "examMonth",
     "label": "month",
-    "sort_order": 129.7,
     "because": "should",
     "note": "May, June, November — the month and never the season; any item's own date too (a 5-a-day's); a bout's month too (boutMonth merged in, step 9); asked after the year (owner, 4 Dec)",
     "active": true,
@@ -5876,14 +5807,12 @@
      "by": "fn",
      "col": "itemDate_.day"
     },
-    "sort_order": 133,
     "note": "the day of the month of any item's own date (a 5-a-day's 5 October is 5)",
     "active": true
    },
    {
     "field": "paperId",
     "label": "paper",
-    "sort_order": 129.4,
     "because": "should",
     "note": "the paper as its name says it without its date (owner, 4 Dec: \"Paper 2 (Calculator)\"; year and month are their own choices)",
     "active": true,
@@ -5895,7 +5824,6 @@
    {
     "field": "needs",
     "label": "what-you-need",
-    "sort_order": 150,
     "note": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)",
     "active": true
    },
@@ -5906,7 +5834,6 @@
      "by": "fn",
      "col": "myTriedOf_"
     },
-    "sort_order": 155.5,
     "note": "TWO MENUS (owner, 25 Nov): Attempted or Unattempted, the signed-in person's latest answer to the part, by statusOf_ and the words status-*",
     "active": true
    },
@@ -5917,7 +5844,6 @@
      "by": "fn",
      "col": "myResultOf_"
     },
-    "sort_order": 156,
     "note": "TWO MENUS (owner, 25 Nov): an attempted, marked part's result, Correct / Part correct / Incorrect, by statusOf_ and the words status-*; asked only of attempted parts (others have none)",
     "active": true
    }
