@@ -52,8 +52,12 @@ function tickEach_(x) {
     if (groups.length) return groups.map(g => Object.assign({}, x, { of: g, group: g, line: x.id != null ? String(x.id) : String(x.title || '') }, x.id != null ? { id: String(x.id) + '-' + tickSlug_(g) } : { title: String(x.title || '') + ' · ' + g }));
   }
   const T = Array.isArray(x && x.tracks) ? x.tracks.map(String) : [];
-  if (E.indexOf('tracks') !== -1 && T.length > 1 && !Array.isArray(x.steps))
-    return T.map((t, k) => Object.assign({}, x, { tracks: [t], line: x.id != null ? String(x.id) : String(x.title || '') }, x.id != null ? { id: String(x.id) + '-t' + (k + 1) } : { title: String(x.title || '') + ' · ' + (k + 1) }));
+  /* ONE CARD PER PLAN (owner, 7 Dec: nine numbered empty cards): a reading task with tracks of several plans is one item per plan, its tracks
+     that plan's, named for the plan ("Bible"), keyed by the task and the plan so each is ticked alone; never a "· N". because: should.once+persons */
+  const plan = t => (/=(.+)$/.exec(t) || [])[1] || '', ids = [...new Set(T.map(plan).filter(Boolean))];
+  if (E.indexOf('tracks') !== -1 && ids.length > 1 && !Array.isArray(x.steps)) {
+    const base = x.id != null ? String(x.id) : tickSlug_(String(x.title || '').split('\n')[0]);
+    return ids.map(id => Object.assign({}, x, { tracks: T.filter(t => plan(t) === id), line: base, plan: id, id: base + '-' + id, title: tickPlanName_(id) })); }
   return [x];
 }
 /* the site's draw only (js/view.js kindAsks_): never a cell written, so nothing new is stored */
@@ -94,28 +98,22 @@ const tickCount_ = (it, now) => { const t = tickMin_(String(now || '').slice(0, 
   if (!tickRep_(it)) return Math.max(0, d);
   const c = +String(tickOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(tickOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
   return Math.max(0, d * TICK_CYCLE.length + c - cs); };
-/* Each track's bookmark, { <track id>: passages read }: one passage per occurrence since the item's start (tickCount_). */
-const tickMarks_ = (it, now) => { const o = {}, n = tickCount_(it, now); (Array.isArray(it && it.tracks) ? it.tracks : []).forEach(s => { const m = /=(.+)$/.exec(String(s)); if (m) o[m[1]] = n; }); return o; };
 /* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
    `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
 const tickChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
 const tickPassage_ = (p, n) => { const C = tickChapters_(p), cut = Array.isArray(p && p.cuts) && p.cuts.length ? p.cuts.map(Number) : null, P = cut ? cut.length : C.length;
   if (!P || (n >= P && !(p && p.loop))) return { at: [], done: true };
   const k = n % P; return { at: cut ? C.slice(cut[k], k + 1 < P ? cut[k + 1] : C.length) : [C[k]], done: false }; };
-/* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the bookmark (tickMarks_). */
-/* A PLAN'S BOOKMARK: the occurrences since the item's start that read it, less one; for an 8h repeat only the blocks its tracks name count,
-   so a plan read once a day moves on once a day. because: world+persons (each change is from one time to a time after it) */
-const tickReadN_ = (it, now, id) => { const n = tickCount_(it, now); if (!tickRep_(it)) return n;
-  const hms = (Array.isArray(it.tracks) ? it.tracks : []).map(x => /^\d+@(\d\d:\d\d)=(.+)$/.exec(String(x))).filter(m => m && m[2] === id).map(m => m[1]);
-  const L = TICK_CYCLE.length, cs = tickMin_(it.start) == null ? 1 : +String(tickOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
-  let k = -1; for (let j = 0; j <= n; j++) if (hms.indexOf(TICK_CYCLE[(cs - 1 + j) % L]) >= 0) k++; return Math.max(0, k); };
-const tickReadings_ = (it, now, cell) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
+/* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the plan's place (tickPlanN_). */
+const tickReadings_ = (it, now, cell, ticks) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
   return tickTrackOf_(it, tickOn_(now)).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
-    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? tickPassage_(p, tickPlanN_(p, it, now, t.id)) : { at: [], done: false }); }); };
-/* A PLAN WITH A FIRST DAY (`from`, owner 5 Dec: the day's chapter): its place is the whole days since that day, so every block of a day reads the
-   same chapter and the next day the next; else its bookmark (tickReadN_). because: world+persons (a day starts at 00:00, where they are) */
-const tickPlanN_ = (p, it, now, id) => { const d = s => Date.UTC(+String(s).slice(0, 4), +String(s).slice(5, 7) - 1, +String(s).slice(8, 10)) / 864e5;
-  return p && /^\d{4}-\d\d-\d\d$/.test(String(p.from || '')) ? Math.max(0, Math.floor(d(now) - d(p.from))) : tickReadN_(it, now, id); };
+    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? tickPassage_(p, tickPlanN_(p, it, now, t.id, ticks)) : { at: [], done: false }); }); };
+/* A PLAN ADVANCES ONLY WHEN TICKED (owner, 7 Dec: an unticked chapter repeats): its place is the chapters read before (`read`, set once
+   from what the person said they had read) plus this plan's ticks since (`ticks`, the count of its card's ticked occurrences before the one
+   in hand). Time decides when the card is due, never which chapter it shows. because: persons+word:time (a change is a thing done) */
+const tickPlanN_ = (p, it, now, id, ticks) => Math.max(0, Math.floor(+(p && p.read)) || 0) + Math.max(0, Math.floor(+ticks) || 0);
+/* A PLAN'S NAME for its card (the person's own `plans`), else its id. */
+const tickPlanName_ = id => { try { const c = typeof tickCellOf_ === 'function' ? tickCellOf_() : null, p = c && Array.isArray(c.plans) ? c.plans.find(x => x && String(x.id) === id) : null; return p && p.name ? String(p.name) : id; } catch (e) { return id; } };
 /* `o.span` 'rule' (a lesson's way, backend/booking.gs lessonOccurPure_): `ruleTo` bounds the rule's own occurrences, not where a move takes
    them; a one-off is kept whatever the window; an RDATE is kept up to `rdateTo`. Without it, every occurrence is kept within [from, to]. */
 function tickOccur_(it, from, to, o) {
