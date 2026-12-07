@@ -4,12 +4,12 @@
    of one real choice (paint adds those each draw, never to the address), so the screen is a function of the address and the data. */
 const STUFF = { base: [], filters: [], make: '' };
 /* THE ONE REDUCER ON THE PATH (owner, 6 Dec: the spine never bugs out): every change to what is chosen (a choice added, a path pill taken off,
-   cleared, the handle's own page) is one action on { base, make, me }; back, forward and a reload read the address (addrRead_). Taking a pill
-   off is the path before it was chosen: it and the Does not matter rows chosen right after it go, nothing else. Pure. because: site.form */
+   cleared) is one action on { base, make }; back, forward and a reload read the address (addrRead_). Taking a pill off takes that pill
+   alone, a Does not matter too (each is its own pill, owner 7 Dec). Pure. because: site.form */
 function pathReduce_(st, act) {
   const base = (st.base || []).slice(); let make = st.make || '';
   if (act.t === 'add') { make = ''; base.push({ field: String(act.field), value: String(act.value) }); }
-  else if (act.t === 'remove') { make = ''; const i = Number(act.i); if (i >= 0 && i < base.length) { let n = 1; while (i + n < base.length && base[i + n].value === ANY_) n++; base.splice(i, n); } }
+  else if (act.t === 'remove') { make = ''; const i = Number(act.i); if (i >= 0 && i < base.length) base.splice(i, 1); } /* that pill alone: every step, a Does not matter too, is its own pill (owner, 7 Dec) */
   else if (act.t === 'clear') { base.length = 0; make = ''; }
   /* THE PERSON'S OWN PILL TAKEN OFF (owner, 6 Dec: every path pill the same): the path steps back past them, so they are no longer on it,
      signed out; what follows it stays, as signing out changes only the data (pathGo_ does it; no confirm, no undo: owner, 6 Dec). */
@@ -399,7 +399,10 @@ function paintPath_() {
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, back to that point (their home), as every path pill; sign-out is on Me alone. because: site.form */
   const path = [MARK_(), guestPill_(), USER ? pill_('choice', { do: 'sign-name', on: true, text: handleSay_(USER) }) : '']
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
-    .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? '' : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
+    /* A DOES NOT MATTER THE PERSON CHOSE IS ON THE PATH (owner, 7 Dec: to change his mind, as every step): "Any year", from the facet's own
+       label (anySay_); tapped, that step opens again. One the Finder passed by itself (a row of one real choice) is not theirs, so no pill.
+       tools/checks/any-pill.js. because: site.form */
+    .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-facet', vars: { facet: anySay_(x.field).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat(signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }) /* THE PIN IS BEING CHECKED: the wait pill at the path's end, at once (owner, 5 Dec) */] : [waitPill_()]));
   const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
