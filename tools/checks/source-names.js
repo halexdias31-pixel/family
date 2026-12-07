@@ -7,7 +7,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: '#kindLabel=Learn&subject=Maths&itemAct=Answer&exam=GCSE&_guest=1', ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000,
     js: plant ? t => t.replace('const sayTidy_ = s => sayPublished_(s) ? String(s) : ', 'const sayTidy_ = s => ') : undefined });
-  await pg.waitForTimeout(1500);
+  await require('../lib/site-browser.js').settled(pg);
   const said = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="source"], #s-stuff [data-do="filter"][data-f="examBoard"], #s-stuff [data-do="filter"][data-f="company"]')].map(b => b.textContent.trim()));
   await pg.close(); SB.closeAll && SB.closeAll(); return said;
 }

@@ -13,7 +13,7 @@ async function page(seed, plant) {
   const js = plant === 'dotn' ? t => t.replace("if (r && r.row) return String(r.row.name);", "if (r && r.row) return String(r.row.name) + ' · 4';")
     : plant === 'tworows' ? t => t.replace("actsPart_(x)]", "actsPart_(x), actsPart_(x)]") : undefined;
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, timeout: 60000 });
-  await pg.waitForTimeout(1500);
+  await require('../lib/site-browser.js').settled(pg);
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: ([...c.querySelectorAll(':scope > div > p')].find(p => !p.classList.contains('item') && !p.classList.contains('chips')) || {}).textContent || '',
     pills: c.querySelectorAll('p.item .pill').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent })));
@@ -21,7 +21,7 @@ async function page(seed, plant) {
   const first = before.find(c => c.rows) || {};
   await pg.evaluate(k => { const c = [...document.querySelectorAll('#s-stuff article.card')].find(x => x.getAttribute('data-k') === k);
     const b = c && c.querySelector('[data-t="submit"]'); if (b) b.click(); }, first.k);
-  await pg.waitForTimeout(800);
+  await require('../lib/site-browser.js').settled(pg);
   const after = await read();
   await pg.close(); SB.closeAll && SB.closeAll();
   return { before, after, done: first.k || '' };

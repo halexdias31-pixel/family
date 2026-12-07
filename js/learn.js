@@ -474,7 +474,7 @@ function tickListPart_(items) {
        agreement), and an ended lesson is not on the Docket at all. */
     if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endM = tickEnd_(x); /* the one end (shared-time.js tickEnd_) */
       if (endM != null && endM < lo) return;
-      const ex = [].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))), keep = m => ex.indexOf(m) === -1 && (endM == null || m <= endM);
+      const ex = new Set([].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN)))), keep = m => !ex.has(m) && (endM == null || m <= endM); /* a set: each date asked once, not every cancelled date read for it (20,000 dates, 2,000 cancelled: 7 s a paint) */
       const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null && m >= lo);
       /* today's, then the first after today: a listed lesson's from its dates; a ruled one's from windows that double from one day until one is found or its end passes (each window bounded before any per-date work). */
       const from = (a, z) => (listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : []).filter(keep).filter((m, k, l) => l.indexOf(m) === k).sort((p, q) => p - q);
