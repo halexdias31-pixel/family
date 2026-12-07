@@ -5,7 +5,7 @@
 'use strict';
 const STEPS = ['#kindLabel=Learn&_guest=1', '#kindLabel=Learn&itemAct=Answer&_guest=1', '#kindLabel=Learn&itemAct=Answer&exam=GCSE&_guest=1', '#kindLabel=Learn&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
-  sample: t => t.replace('for (const x of out) { for (const t of facetOwn_(f, x)) v.add(t); }', 'for (const x of out.slice(0, 300)) { for (const t of facetOwn_(f, x)) v.add(t); }') };
+  sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
   for (const at of STEPS) {

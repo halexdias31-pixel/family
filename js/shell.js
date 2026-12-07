@@ -86,15 +86,23 @@ function stuffItemsBuild_() {
   END_KINDS_ = {}; Object.keys(ek).forEach(e => { END_KINDS_[e] = [...ek[e]].sort(); });
   /* counted once for each set of records (the same DATA and as many records: a redraw counts nothing), over every record: a sample ranked
      level (3 of its values) beside exam and put it first, leaving GCSE under "Does not matter" (live, 7 Dec). */
-  if (FACET_AT_[0] !== DATA || FACET_AT_[1] !== out.length) { FACET_AT_ = [DATA, out.length]; FACET_N_ = {};
-    (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); for (const x of out) { for (const t of facetOwn_(f, x)) v.add(t); } if (v.size) FACET_N_[f.field] = v.size; }); }
+  /* A SLICE COME IS COUNTED ALONE (a page recounted every record each time a slice came): records are known by their kind and id; while
+     the data is the same and none has gone, only the new ones are counted into the values already seen. A record with no id, new data or
+     fewer records: all counted afresh. */
+  if (FACET_AT_[0] !== DATA || FACET_AT_[1] !== out.length) {
+    const id = x => (x.row_id || x.id || x.paper_id ? x.kind + '|' + (x.row_id || x.id || x.paper_id) : null), fresh = FACET_AT_[0] !== DATA || !(out.length > FACET_AT_[1]) || out.some(x => !id(x));
+    if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); }
+    const add = out.filter(x => !FACET_SEEN_.has(id(x)));
+    (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f)); for (const x of add) { for (const t of facetOwn_(f, x)) v.add(t); } });
+    add.forEach(x => FACET_SEEN_.add(id(x)));
+    FACET_AT_ = [DATA, out.length]; FACET_N_ = {}; FACET_VALS_.forEach((v, f) => { if (v.size) FACET_N_[f.field] = v.size; }); }
   return out.map((x, i) => [at(x), i, x]).sort((a, b) => a[0] - b[0] || byTime_(a[2], b[2]) || a[1] - b[1]).map(e => e[2]);
 }
 /* THE QUESTIONS Find may ask, in kinds.json's facet order (because: word:derive (least work: code does it, not a person)); a record answers by its field (the kind's own label for `kindLabel`). */
 /* GENERAL BEFORE SPECIFIC, ONE RULE (owner, 7 Dec: no typed order number): a facet with fewer distinct values across every record the viewer
    may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; then the order
    the facets are written in kinds.json. The Finder's ties and a card's pills both follow it. because: persons+should.once */
-let FACET_N_ = {}, FACET_AT_ = [];
+let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map();
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (view.js ROW_LAST_'s score). */
   const n = f => FACET_N_[f.field] || Infinity, last = f => (/^score/.test(f.field) ? 1 : 0);
