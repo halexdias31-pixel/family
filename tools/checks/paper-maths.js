@@ -105,6 +105,12 @@ function faults(plant) {
   /* a radical set as a glyph (a 3B2 font's p) whose top meets a bar: a root over what the bar covers */
   const gr = M.drawn([{ t: 'p', x0: plant && plant.sign ? 80 : 100, x1: plant && plant.sign ? 88 : 108, y0: 100, y1: 111 }, { t: 'n', x0: 109, x1: 114, y0: 108.2, y1: 118 }], [{ x0: 108.5, y0: 108, x1: 114.5, y1: 108, glyph: true }]);
   if (!gr.roots.length || gr.roots[0].under.join() !== 'n') out.push('a glyph radical was not read: ' + JSON.stringify(gr.roots));
+  /* PEARSON'S NUMBERING (1MA1): a backspace after a number, a page pushed right by an upright margin note, a number before a small letter
+     or a figure, a page's own number at its foot: every question read, in order */
+  const pp = ['1   Work out 3 + 4', '      2', '*P1*', '\f2\t\b   y', '   Find y.', '\f          3 (a) Write 7', 'DO NOT WRITE IN THIS AREA', '          (b) Write 8',
+    '\f' + (plant && plant.pearson ? '6' : '4') + ' y is directly proportional to x.', '\f5 7 kg of carrots cost 480p'].join('\n');
+  const pids = require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).parts(pp, 'P-1MA1-X').map(x => x.id.split('-').pop()).join(' ');
+  if (pids !== '1 2 3a 3b 4 5') out.push('Pearson\'s numbering was not read: ' + pids);
   /* its codes by this paper's /Differences: 33 and 49 draw the glyphs the font names exclam and one (→ and ∞) */
   const ENC = [{ family: 'AdvP4C4E74', map: { 33: 'exclam', 49: 'one' } }];
   const adv = [{ pg: 0, top: 5, left: 5, family: 'X+Arial', t: 'as n' }, { pg: 0, top: 5, left: 40, family: 'X+AdvP4C4E74', t: '!' }, { pg: 0, top: 5, left: 60, family: plant && plant.font ? 'X+Arial' : 'X+AdvP4C4E74', t: '1' }, { pg: 0, top: 30, left: 5, family: 'X+Arial', t: 'part 1' }];
@@ -115,7 +121,7 @@ function faults(plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(plant),
   fail: 'past-paper maths is lost at import', pass: 'vectors, fractions, powers and roots read from the page',
-  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a lone piece set on another row', lone: true }, { what: 'a glyph far off the letters\' step', nstep: true }, { what: 'an ActualText of two letters', actual: true }, { what: 'a bar on the wrong letter', bar: true }, { what: 'a radical sign away from its bar', sign: true }, { what: 'a box not between two columns', dot: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
+  breaks: [{ what: 'a vector lost its bottom piece', bottom: true }, { what: 'a fraction with no drawn bar', nobar: true }, { what: 'a power set far from its base', far: true }, { what: 'a font not known by its name', font: true }, { what: 'a root over a numerator not drawn', rootless: true }, { what: 'a figure set level with its base', flatpow: true }, { what: 'a Cambria glyph not in the map', cid: true }, { what: 'the degree font not known', degree: true }, { what: 'a lone piece set on another row', lone: true }, { what: 'a glyph far off the letters\' step', nstep: true }, { what: 'an ActualText of two letters', actual: true }, { what: 'a bar on the wrong letter', bar: true }, { what: 'a radical sign away from its bar', sign: true }, { what: 'a box not between two columns', dot: true }, { what: 'a question number out of order', pearson: true }, { what: 'a root that loses its fraction', html: s => require(path.join(ROOT, 'tools/gen/paper-pdfs.js')).html(s.replace(/\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7/, '\u27e6s:1 4\u27e7')) },
     { what: 'markup that drops the markers', html: s => s.split('\n').map(l => '<p>' + l.replace(/\u27e6[^\u27e7]*\u27e7/g, '') + '</p>').join('') }]
 };
 if (require.main === module) {
