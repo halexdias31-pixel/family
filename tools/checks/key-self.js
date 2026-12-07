@@ -10,6 +10,8 @@ const vm = require('vm');
 const A = { key: 'answer', accept: 'accept', or: '|' };
 const Q1 = { marks: 2, answer: '<b>4<i>n</i> &minus; 3</b> &mdash; B2, oe.', accept: '4n − 3 | rule: expr 4n - 3' };
 const ROWS = [
+  /* A RULE THAT DOES NOT SCORE ITS OWN KEY MARKS NOTHING: "Can not be marked yet" (null), never a wrong score. */
+  [{ marks: 1, answer: 'subtract 0.5 N from each reading', accept: 'rule: points max 1; subtract~minus~take away 0.5' }, 'subtract 0.5', null],
   [Q1, '4n-3', true], [Q1, '4x - 3', true], [Q1, '-3 + 4n', true], [Q1, '4×n − 3', true], [Q1, 'T = 4n - 3', true], [Q1, '4 n - 3', true],
   [Q1, '4n+1', false], [Q1, 'n = 4n - 3', false], [Q1, '4n', false],
   [{ marks: 1, answer: 'x', accept: 'rule: expr 16x^2 - 40x, nobracket' }, '8x(2x - 5)', false],
@@ -21,14 +23,14 @@ const ROWS = [
     ['count 2, distinct, each prime over 20 under 40', 1, '23 and 29', true, '23 and 23', false],
     ['count 1, each over 3 under 4', 1, 'about 3.5 kg', true, '3.5 and 3.6', false],
     ['count 2, at 1 over 50.5 under 55.5, at 2 over 124.5 under 129.5', 1, '127°, 53°', true, '53° and 140°', false],
-    ['count 3, at 1 eq 0.45, at 2 eq 0.5, at 3 eq 0.55', 1, '45%, 1/2, 0.55', true, '45, 1/2, 0.55', false],
+    ['count 3, at 1 eq 0.45, at 2 eq 0.5, at 3 eq 0.55', 1, '45%, 1/2, 0.55', true, '45%, 1/2, 0.6', false],
     ['lowest, sum 61/40', 1, '61/40', true, '122/80', false],
     ['mixed, sum 7/3', 1, '2 1/3', true, '7/3', false],
     ['standard 10370', 1, '1.037 × 10^4', true, '10.37 × 10^3', false],
     ['set hhh/hht/hth/htt/thh/tht/tth/ttt, spell h~heads t~tails', 1, 'HHH, HHT, HTH, HTT, THH, THT, TTH, TTT', true, 'HHH, HHT, HTH, HTT', false],
     ['ordered', 1, 'B → A → E → C', true, 'A, B, E, C', false, 'B, A, E, C'],
     ['sum 3.21, from 2/1/1/50p/20p/1p/1p', 1, '£2, £1, 20p, 1p', true, '£2, £1, 10p, 10p, 1p', false]]
-    .flatMap(([r, m, yes, y, no, n, key]) => { const q = { marks: m, answer: key || 'see the scheme', accept: (key ? key + ' | ' : '') + 'rule: ' + r }; return [[q, yes, y], [q, no, n]]; }));
+    .flatMap(([r, m, yes, y, no, n, key]) => { const q = { marks: m, answer: key || yes, accept: (key ? key + ' | ' : '') + 'rule: ' + r }; return [[q, yes, y], [q, no, n]]; }));
 const STRONG = 'The writer uses the metaphor "beyond redemption" to suggest that the hyena is utterly hopeless, which makes the reader feel disgust. ' +
   'The adjective "classy" is ironic: it implies the opposite, and emphasises how ugly the animal is.\n\nFurthermore, the simile "like the symptoms of a skin disease" ' +
   'creates a vivid image of sickness, conveying revulsion. The phrase "receding hairline" personifies the hyena, so that the reader sees it as a shabby, ' +
@@ -46,6 +48,7 @@ function marker(read, plant) {
   const P2 = { points: ['if (hit) { got += weight;', 'if (true) { got += weight;'], count: ["ok = ok && nums.length === +m[1];", ''], at: ['ok = ok && fit(0, new Set());', ''],
     levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'] };
+  if (plant === 'gap') crit = crit.replace("if (rules.length && !sound.length && D) return null;", '');
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
   if (plant === 'bullets') crit = crit.replace(/\n\s*if \(typed\.trim\(\) && learnCheck_\(x, typed\.split\('\\n'\)\[0\]\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
@@ -76,7 +79,7 @@ const held = read => { try { return JSON.parse(read('data-private/questions.json
 module.exports = {
   fail: 'a key does not score its own forms', pass: 'every key scores its own forms: equivalent expressions score, wrong ones do not',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
-  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }].concat(
+  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }].concat(
     [['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };

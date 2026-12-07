@@ -90,6 +90,13 @@ Order: 2 (places), 4 (lesson money), 1 (person/tutor), 5 (facts), 3 (items tab),
 
 **Converting schemes is mechanical.** The importer turns the scheme text already held (accepts, points, M1/A1/B1 notes) into rule data by rule; nothing is hand-typed per question. A scheme that cannot be parsed yet is listed as a gap (`tools/mark-coverage.js`) and its question says "Can not be marked yet".
 
+**A rule must score its own key (built 7 Dec).** A rule marks only where it gives the question's own key (or a plain accept) full marks (`markRuleSelf_`); where no rule does, the question says "Can not be marked yet", never a wrong score. `tools/mark-coverage.js` lists these gaps.
+
+**One wood chipper: the importer and the marker are one pipeline (owner, 7 Dec).** A question paper goes in; out come the questions, each question's type, and the marking rules derived from that type, with no mark scheme required. A scheme fed in later only refines (indicative points, exact keys, M1/A1 splits); it is never a separate machine.
+- **English and other essay types:** the rules already come from the type (marking.json). The importer assigns the type at import (`rule: levels <type>` from board, spec, paper and position), so a paper with no scheme is markable by type at once.
+- **Maths:** for standard computable types (arithmetic, fractions, percentages, sequences, linear and quadratic equations, simultaneous equations, area and perimeter, unit conversion…) the key is computed from the question's own numbers, reusing the learning web's generators and solvers (data/settings/qgen.json, tools/concept-web.js) where they exist. A type that cannot be computed says "Can not be marked yet" until a scheme refines it.
+- **Scheme against computed key:** where both exist and disagree, the scheme wins and the disagreement is a check failure to investigate.
+
 **Checks.** `tools/checks/key-self.js`: every question's own model answer scores full marks through the engine; each rule type has a planted break. `tools/mark-coverage.js` reports how many library questions are fully markable.
 
 ## How work proceeds

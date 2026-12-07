@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..');
 const box = { module: undefined, WORDS_FILE: {} };
-vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.R = markRule_; this.O = markRulesOf_;', box);
+vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_;', box);
 const D = { rows: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/marking.json'), 'utf8')), freq: new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.map((w, i) => [w, i])) };
 /* LEVELS AND PEEL mark an essay, not a key: one is markable when its type's rule set is held (its own scheme text is no essay to score). */
 const ESSAY = { levels: 1, peel: 1 };
@@ -19,9 +19,9 @@ Object.keys(lib).forEach(id => { const x = lib[id], rules = box.O(x); if (!rules
   rules.forEach(r => { const t = /rule:\s*([a-z]+)/i.exec(r)[1].toLowerCase(), s = by[t] = by[t] || { rules: 0, read: 0, full: 0 }; s.rules++;
     const got = forms.map(f => box.R(r, ESSAY[t] ? 'An answer.' : f, x, '|', D, '')); if (!got.length || got[0] === null) return; s.read++; read = true;
     if (ESSAY[t] || got.some(g => g && g.marks >= g.of)) { s.full++; ok = true; } else (miss[t] = miss[t] || []).push(id + '  ' + r.slice(0, 120)); });
-  if (!read) gaps++; else if (ok) full++; });
-console.log('one marker: ' + Object.keys(lib).length + ' questions; ' + ruled + ' carry rules: ' + full + ' fully markable by the engine, ' +
-  (ruled - full - gaps) + ' read but their own key does not score full, ' + gaps + ' gaps (a rule type not read yet: "Can not be marked yet")');
+  if (!rules.some(r => box.S(r, x, null, D))) gaps++; else full++; });
+console.log('one marker: ' + Object.keys(lib).length + ' questions; ' + ruled + ' carry rules: ' + full + ' fully markable by the engine, ' + gaps +
+  ' gaps (no rule scores its own key: they say "Can not be marked yet")');
 Object.keys(by).sort((a, b) => by[b].rules - by[a].rules).forEach(t => console.log('  ' + t.padEnd(9) + String(by[t].rules).padStart(6) + ' rules, ' + String(by[t].read).padStart(6) + ' read, ' + String(by[t].full).padStart(6) + ' score their key'));
 /* THE ESSAY LEVELS AGAINST AN EXAMINER: AQA's examiner-marked exemplars (held privately beside the library), each marked by its question's type. */
 try { const ex = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || ROOT, 'data-private/essay-exemplars.json'), 'utf8')).exemplars,
