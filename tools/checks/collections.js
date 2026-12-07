@@ -9,16 +9,21 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   const out = { seen: false, cards: [] };
+  /* A TAP IS WAITED OUT, NOT TIMED (7 Dec: on a loaded CI runner 800 ms was too short, so no path reached the papers and main went red):
+     after each tap the list is read again once it has changed, or after 8 s. */
+  const snap = () => pg.evaluate(() => (document.getElementById('s-stuff') || {}).innerHTML || '');
+  const settle = async was => { await pg.waitForFunction(w => ((document.getElementById('s-stuff') || {}).innerHTML || '') !== w, was, { timeout: 8000, polling: 100 }).catch(() => {}); await pg.waitForTimeout(200); };
   const pick = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
-  await pick('Learn'); await pg.waitForTimeout(800);
+  { const w = await snap(); await pick('Learn'); await settle(w); }
   for (let i = 0; i < 12; i++) {
     const r = await pg.evaluate(() => { const parents = new Set(stuffItemsBuild_().map(x => x.paper_id).filter(Boolean).map(String));
       const offered = [...document.querySelectorAll('#s-stuff [data-f="paperId"]')].filter(b => b.dataset.v !== ANY_);
       const cards = [...document.querySelectorAll('#s-stuff .card')].map(c => ({ f: c.dataset.f || '', v: c.dataset.v || '', t: c.textContent.trim().slice(0, 60) }));
       return { offered: offered.length, cards, parents: cards.filter(c => c.f === 'paperId' || parents.has(c.v)).length }; });
     if (r.offered) { out.seen = true; out.cards = r.cards; out.bad = r.parents; break; }
+    const was = await snap();
     await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]')].filter(b => !b.dataset.any); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b[0]; if (b2) b2.click(); });
-    await pg.waitForTimeout(800);
+    await settle(was);
   }
   await pg.close(); SB.closeAll && SB.closeAll(); return out;
 }
