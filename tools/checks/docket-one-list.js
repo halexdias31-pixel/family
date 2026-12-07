@@ -20,7 +20,7 @@ const PLANTS = {
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
   twice: t => t.replace("return rest.concat(got.map((o, n) => [o, n])", "if (got.length) got.push(got[0]);\nreturn rest.concat(got.map((o, n) => [o, n])"), /* the adapter (listRows_) gives one row twice */
 };
-async function page(plant) {
+async function page(plant, only) {
   const SB = require('../lib/site-browser.js');
   const lesson = () => { const at = day(1) + 'T18:00'; return { success: true, lessons: [{ id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: day(1), end: day(1), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
   const answer = q => (q.action === 'docketImport' ? { success: true, todo: JSON.stringify(TODO()) } : q.action === 'lessons' ? lesson() : /tick|done|try|answer|submit/i.test(q.action || '') ? { success: true } : null);
@@ -31,6 +31,7 @@ async function page(plant) {
       return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('.ans-box[data-task]') || {}).value || '') === '1', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.card > div > p:not(.item)') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
+  if (only) { await pg.close(); SB.closeAll && SB.closeAll(); return { first, only: true }; } /* a break that shows as drawn: no taps */
   const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === '1' ? '' : '1'; b.closest('.card').querySelector('[data-t="submit"]').click(); } return !!b; });
   await require('../lib/site-browser.js').settled(pg);
   const done = await read();
@@ -41,10 +42,10 @@ async function page(plant) {
   return { first, tapped, done, back };
 }
 function faults(plant) {
-  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.js }), encoding: 'utf8', timeout: 170000 });
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.js, only: !!(plant && plant.drawn) }), encoding: 'utf8', timeout: 170000 });
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   const out = [], LAB = ['', 'Later'], DAY_END = (() => { const d = new Date(); d.setHours(24, 0, 0, 0); return d; })();
-  [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].forEach(([when, v]) => {
+  [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].filter(w => w[1]).forEach(([when, v]) => {
     TITLES.forEach(t => { const n = v.rows.filter(x => x.text.indexOf(t) !== -1).length; if (n !== 1) out.push(when + ': "' + t + '" is drawn ' + n + ' times'); });
     const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');
     if (v.labels.length > 1 || v.labels.some(l => l !== 'Later')) out.push(when + ': not one boundary (Later): ' + JSON.stringify(v.labels));
@@ -56,7 +57,8 @@ function faults(plant) {
   if (!pr || JSON.stringify(pr.heads) !== JSON.stringify(['The Trisagion Hymn', "The Lord's Prayer"])) out.push('a prayer is not drawn with its headings by the one body: ' + JSON.stringify(pr && pr.heads));
   g.first.rows.forEach(x => { if (x.named && x.pills.some(p => x.named.toLowerCase() === p)) out.push('a name drawn as a pill: ' + x.named); });
   const pos = v => v.rows.findIndex(x => x.text.indexOf('Mend the gate') !== -1);
-  if (!g.tapped) out.push('no circle to tick on "Mend the gate"');
+  if (g.only) { if (g.first.rows.some(x => x.pills.indexOf('of 1') === -1)) out.push('a task does not say its total (of 1)'); }
+  else if (!g.tapped) out.push('no circle to tick on "Mend the gate"');
   else { const d = g.done.rows[pos(g.done)];
     if (!d || !d.done) out.push('a ticked item is not drawn as done in the list');
     else if (pos(g.done) !== pos(g.first)) out.push('a ticked item moved from its place');
@@ -68,10 +70,10 @@ function faults(plant) {
 module.exports = {
   fail: 'the Docket is not one list of every item once', pass: 'the Docket is one time-ordered list, one boundary (today, then Later): every item once, a done one in its place, no chips',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'no total said', js: 'score' }, { what: 'a second boundary (Now)', js: 'now' }, { what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice' }],
+  breaks: [{ what: 'no total said', js: 'score', drawn: true }, { what: 'a second boundary (Now)', js: 'now', drawn: true }, { what: 'a done item hidden', js: 'hide' }, { what: 'the next lesson drawn twice', js: 'twice', drawn: true }], /* drawn: it shows as first drawn, so its page takes no taps */
 };
 if (require.main === module && process.argv[2] === '--page') {
-  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (o => page(o.plant, o.only))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('docket-one-list: ' + x));
   const caught = module.exports.breaks.every(b => faults(b).length > 0); if (!caught) console.error('docket-one-list: a planted break was not caught');

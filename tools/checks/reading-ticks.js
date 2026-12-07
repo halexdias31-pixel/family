@@ -41,7 +41,10 @@ function look(cards, want, when) {
   return out;
 }
 const W = { Bible: ['Genesis 3', 'serpent'], Wisdom: ['Job 2', 'Satan'], Fathers: ['10', 'give ye thanks'] };
+/* A PLANTED BREAK OPENS ONLY THE PAGE IT SHOWS ON: one card per track entry today; the place read from time tomorrow, nothing ticked. */
 function faults(plant) {
+  if (plant === 'each') return look(run({ plant, now: TODAY }), W, 'today');
+  if (plant === 'time') return look(run({ plant, now: TOMORROW }), W, 'tomorrow, nothing ticked');
   return look(run({ plant, now: TODAY }), W, 'today')
     .concat(look(run({ plant, now: TOMORROW }), W, 'tomorrow, nothing ticked'))
     .concat(look(run({ plant, now: TOMORROW, tried: ['habit:docket:R1-bible-year@2026-12-07/1'] }), Object.assign({}, W, { Bible: ['Genesis 4', 'Cain'] }), 'tomorrow, Bible ticked once'));

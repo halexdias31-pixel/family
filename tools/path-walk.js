@@ -27,7 +27,7 @@ const settle = pg => require('./lib/site-browser.js').settled(pg); /* the page s
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Answer,back',
+const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7' };
@@ -100,6 +100,8 @@ if (process.argv[2] === '--breaks') {
       if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
       return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.field + '"]') ? '' : f.field + ' still splits ' + items.length + ' things, yet no row offers it'; });
     if (early) bad.push('a facet skipped: ' + early + ' after: ' + did.join(' › '));
+    /* A PLANTED WALK OPENS ONLY THE PAGE ITS BREAK SHOWS ON: the fresh load at its last step (the walk there is the unplanted walks' to hold). */
+    if (PLANT && i < SCRIPT.length - 1) continue;
     const now = await screen(pg), again = await fresh();
     if (now !== again) bad.push('the screen differs from a fresh load of ' + JSON.stringify(await pg.evaluate(() => location.hash)) + ' after: ' + did.join(' › ') + '\n    walked: ' + now.slice(0, 300) + '\n    fresh:  ' + again.slice(0, 300));
   }
