@@ -222,7 +222,7 @@ const fieldSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new
 const fieldUnit_ = (k, p) => fieldDef_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[fieldSuffix_(p)] || '');
 const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORDS_FILE['field-' + p]; if (typeof w === 'string') return w;
   const u = fieldUnit_(k, p), s = String(p).replace(u === 'pence' ? /Pence$/ : u && fieldSuffix_(p) ? new RegExp(fieldSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
-  return s.charAt(0).toUpperCase() + s.slice(1); };
+  return capFirst_(s); };
 const fieldSay_ = (k, p, v) => {
   if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
   const u = fieldUnit_(k, p); if (u && u !== 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ num: Number(v), unit: u }); /* because: world:standards */
