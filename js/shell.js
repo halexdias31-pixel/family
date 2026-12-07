@@ -64,7 +64,9 @@ const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\
 /* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed things. */
 const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_('YYYY-MM-DD'.length), timeShare_('YYYY-MM'.length)];
 let AT = 'stuff';
-const KINDS_ = () => ITEM_KINDS.kinds || {};
+/* EVERY KIND (kinds.json `kinds`), the site's one reader (js/access.js and js/view.js read through it too); none before the kinds load. The
+   shared files (js/shared-*.js) keep their own guard: the backend has no ITEM_KINDS, and its jobs lend a KINDS_ of their own. */
+const KINDS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {};
 const kindMap_ = () => ({});
 const kindOf_ = x => (KINDS_()[x && x.kind] || {}).find || {};
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
