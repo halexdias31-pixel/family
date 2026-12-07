@@ -15,6 +15,6 @@ function ownerTrashPure_(got) {
 }
 const ownerTrashDone_ = got => { const all = cellPairs_(got);
   return !!all.length && !all.some(a => a.x && ownerTrashHead_(a.x.title) === ownerTrashHead_(OWNER_TRASH_.from)); };
-function proofOwnerTrash_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+function proofOwnerTrash_() { const g = ownerCell_();
   return ownerTrashDone_(g) ? '' : 'the owner\'s "Clear bins" is not yet "Throw trash away"'; }
 const ownerTrashJob_ = () => Object.assign(ownerTodoJob_(got => ownerTrashPure_(got)), { said: l => l.length + ' todo cell changed ("Clear bins" renamed "Throw trash away")' });

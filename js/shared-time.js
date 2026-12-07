@@ -1,6 +1,7 @@
 /* @family. — js/shared-time.js HIS DAY, ROTATIONS AND OCCURRENCES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
 /* ---------- from js/map.js ---------- */
-const tickMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
+/* A DATE OR DATE-TIME (seconds and zone past the minute read past) AS MINUTES SINCE 1970: the one reader of a stamp. */
+const tickMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim().slice(0, ISO_MIN_LEN)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
 /* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */
 const TICK_DAY_MIN = 24 * 60, TICK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
 const tickIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
@@ -8,20 +9,23 @@ const tickEv_ = i => !!i && tickMin_(i.start) != null;
 /* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, TICK_CYCLE): N=1 every part, a day's
    parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
    because: should.once+persons (a person does some things again and again; one rule, one sense) */
-const tickRepRule_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).repeatRule || {});
+/* THE DOCKET'S LIST KIND (kinds.json docket.list): LIST_KINDS on the backend, ITEM_KINDS on the site; the one reader of it here. */
+const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {});
+const tickRepRule_ = () => (tickListKind_().repeatRule || {});
 /* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each old word, `again` and a simple RRULE FREQ name a unit of parts and days. */
 /* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the item. `unit` 'cycle' is one part of
    the person's day (what `every: N` alone and FREQ=HOURLY meant), 'day' and 'week' whole days and weeks of parts; 'week' with `on` (weekdays,
    MO..SU) and 'month' with `on` (days of the month) are calendar rules and keep real dates (rent, bills): they are read as the RRULE they are
    (rruleOf_). An item with no `unit` reads as before. */
-const REPEAT_UNITS_ = ['cycle', 'day', 'week', 'month'];
+/* THE REPEAT UNITS: the docket's `unit` field's options in kinds.json (cycle, day, week, month), never typed here. */
+const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'unit') || {}).options || [];
 const repeatOn_ = i => (Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
 const repeatCal_ = i => !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length)));
 function rruleOf_(i) { if (!i) return ''; if (i.rrule) return String(i.rrule); if (!repeatCal_(i)) return '';
   const N = Math.max(1, Math.floor(+i.every) || 1), on = repeatOn_(i);
   return i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '') : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(','); }
 const every_ = i => { if (!i) return null;
-  if (i.unit && REPEAT_UNITS_.indexOf(String(i.unit)) >= 0) { if (repeatCal_(i)) return null; const N = Math.max(1, Math.floor(+i.every) || 1), L = TICK_CYCLE.length || 1;
+  if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) { if (repeatCal_(i)) return null; const N = Math.max(1, Math.floor(+i.every) || 1), L = TICK_CYCLE.length || 1;
     return i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L; }
   const n = Math.floor(+i.every); if (n >= 1) return n;
   const Q = tickRepRule_(), L = TICK_CYCLE.length || 1, U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; };
@@ -44,7 +48,7 @@ const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). bec
 const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners) || !!i.tutorId);
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : /^\d{4}-\d\d-\d\d$/.test(v) ? m + TICK_DAY_MIN - 1 : m; };
-const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')); return e != null && t != null && t > e; };
+const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
 /* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the owner's is the id 'owner', his three equal parts from
    00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.ownerDay, derived by tools/owner-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
    None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
@@ -138,7 +142,7 @@ function tickFlat_(items) {
 /* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
    from time alone: the count of the item's occurrences since its own `start` (its rrule, tickOccur_), else of whole cycles (8h) or days since then;
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
-const tickCount_ = (it, now) => { const t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')), s = tickMin_(it && it.start);
+const tickCount_ = (it, now) => { const t = tickMin_(now), s = tickMin_(it && it.start);
   if (t == null) return 0;
   if (s != null && rruleOf_(it)) return Math.max(0, tickOccur_(it, s, t).length - 1);
   const t0 = s == null ? 0 : s, d = Math.floor(t / TICK_DAY_MIN) - Math.floor(t0 / TICK_DAY_MIN);
@@ -180,7 +184,7 @@ function tickOccur_(it, from, to, o) {
   const N = Math.floor(+it.every);
   /* A LESSON'S BOOKED DATES ARE ITS DATES (owner's lessons, 6 Dec): one that lists `dates` meets on those (moved, cancelled kept as listed),
      never also on its rule, and none after its end; one place says it for the Docket and its order (learn.js reads the same). because: word:time+should.once */
-  if (tickLesson_(it) && Array.isArray(it.dates) && it.dates.length) { it.dates.map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
+  if (tickLesson_(it) && Array.isArray(it.dates) && it.dates.length) { it.dates.map(v => tickMin_(v)).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
   if (r.FREQ === 'MONTHLY') { /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec: bills on the 25th, rent on the last day; RFC 5545 BYMONTHDAY, -1 the
      last day): from the start's month, every INTERVAL months, at the start's time of day; a day the month lacks (the 31st in April) is no
      occurrence, as RFC 5545 says; -1 is always the month's own last day (28 or 29 February). because: word:time+world:standards */
@@ -440,7 +444,7 @@ function tickSay_(m) {
    picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
-const tickTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
+const tickTypedOf_ = () => (tickListKind_().fields || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */
 const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
@@ -473,7 +477,7 @@ function tickUnparent_(items) {
    first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
 /* choices:docket-order */
 function tickOrder_(items, shown, now) {
-  const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
+  const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(now);
   const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
     return it && /^\d\d:\d\d$/.test(atOf_(it)) ? tickMin_((it.date || day) + 'T' + atOf_(it)) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */

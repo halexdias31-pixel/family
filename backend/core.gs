@@ -1258,12 +1258,6 @@ function dobRefusal_(fields) {
   return '';
 }
 
-/* ---------- A DATE AS `yyyy-mm-dd`, WHICH IS THE ONE FORM A DATE PICKER SPEAKS § */
-function isoDate_(v) {
-  const p = n => ('0' + n).slice(-2);
-  const d = dateOf_(v);                                  // the one reader (js/shared.js)
-  return d ? d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) : '';
-}
 
 /* ---------- AND WHY IT MAY NOT BE WRITTEN, AS A SENTENCE § */
 function isoRefusal_(v, what) {

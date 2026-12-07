@@ -676,7 +676,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
     else if (hit.length > 1) said = text_('dk-say-which', { list: hit.map(name).join(', ') });
     else if (act === 'done') {
       const x = hit[0], iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, hi = lo + TICK_DAY_MIN;
-      const lesson = Array.isArray(x.learners) || !!x.tutorId, at = lesson ? [].concat(x.dates || []).map(v => tickMin_(S(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null && m >= lo && m < hi).concat(x.start != null ? tickOccur_(x, lo, hi) : [])[0] : null;
+      const lesson = Array.isArray(x.learners) || !!x.tutorId, at = lesson ? [].concat(x.dates || []).map(v => tickMin_(v)).filter(m => m != null && m >= lo && m < hi).concat(x.start != null ? tickOccur_(x, lo, hi) : [])[0] : null;
       const key = tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, C.tried || [], true, at == null ? null : at);
       if (!key) said = text_('dk-say-no-such', { what: name(x) });
       else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }

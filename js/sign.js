@@ -67,9 +67,6 @@ const signKeys_ = (more) => pill_('row', { html: '1234567890'.split('') /* a pho
 function signRow_(answering) {
   /* SIGNED IN: the person's own handle is one of the first row's choices (J4, owner 3 Dec: no special entrance); chosen, it is the path, and
      what follows from it is their own settings (paint: sign out). Once anything else is chosen it is not a next choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
-  const me = USER && handleSay_(USER);
-  const dots = from => SIGN.pin.map((x, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
-  const said = SIGN.said ? [pill_('said', { text: SIGN.said })] : [];
   if (USER) return ''; /* the handle is a path pill (shell.js paint), never a next choice; one's own settings are one's own card in People. because: site.form */
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   /* A GUEST (form: one path): the guest pill is chosen, and the next row holds the pills a person can choose. because: site.form */

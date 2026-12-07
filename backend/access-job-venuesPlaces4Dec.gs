@@ -3,7 +3,7 @@
    missing one added, a different one set again, the old row in the backup tab first. Proven when every named venues row reads back from
    its place thing the same; only then does allPlaces_ read things alone. No venues row, and no Ledger row, is changed or deleted.
    because: site.holds+should.once+should.safe */
-const venuesOwner_ = () => { const k = read(TAB.people).rows.find(r => isOwner_(r)); return k ? S(k.person_id) : ''; };
+const venuesOwner_ = () => { const k = ownerMe_(); return k ? S(k.person_id) : ''; };
 /* EVERY PLACE THING THE VENUES ROWS SAY: [{ c (cells), was (the place) }]. */
 function venuesWanted_() {
   const who = venuesOwner_();

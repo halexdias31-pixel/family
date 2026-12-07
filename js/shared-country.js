@@ -117,6 +117,11 @@ function fmtDate_(v, style, b) {
   if (style === 'hours') return fmtHours_(v, b);
   return fmtDmy_(v);
 }
+/* A DATE AS `yyyy-mm-dd`, its local day: the one form a date picker speaks (site and backend). */
+function isoDate_(v) {
+  const p = n => ('0' + n).slice(-2), d = dateOf_(v);
+  return d ? d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) : '';
+}
 function dateOf_(v, keepTime) {
   if (v == null || v === '') return null;
   let d = null;

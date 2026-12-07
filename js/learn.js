@@ -463,8 +463,8 @@ function listRows_(all) {
        agreement), and an ended lesson is not on the Docket at all. */
     if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endM = tickEnd_(x); /* the one end (shared-time.js tickEnd_) */
       if (endM != null && endM < lo) return;
-      const ex = new Set([].concat(x.exdate || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN)))), keep = m => !ex.has(m) && (endM == null || m <= endM); /* a set: each date asked once, not every cancelled date read for it (20,000 dates, 2,000 cancelled: 7 s a paint) */
-      const listed = [].concat(x.dates || []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null && m >= lo);
+      const ex = new Set([].concat(x.exdate || []).map(v => tickMin_(v))), keep = m => !ex.has(m) && (endM == null || m <= endM); /* a set: each date asked once, not every cancelled date read for it (20,000 dates, 2,000 cancelled: 7 s a paint) */
+      const listed = [].concat(x.dates || []).map(v => tickMin_(v)).filter(m => m != null && m >= lo);
       /* today's, then the first after today: a listed lesson's from its dates; a ruled one's from windows that double from one day until one is found or its end passes (each window bounded before any per-date work). */
       const from = (a, z) => (listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : []).filter(keep).filter((m, k, l) => l.indexOf(m) === k).sort((p, q) => p - q);
       const today = from(lo, hi);
@@ -486,7 +486,7 @@ const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d
 /* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T')), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
-  const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null)
+  const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : []).map(v => tickMin_(v)).filter(m => m != null)
     .concat(x.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
