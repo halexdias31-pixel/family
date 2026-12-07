@@ -284,11 +284,16 @@ function judge(heldRows, got, noMs) {
    or code mints. Existing ids are never touched: a paper with any row is not new. because: word:derive (least work: code does it, not a person) */
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+/* A ROW'S PAPER BY THE ONE ID SCHEME: its paper_id when that is a P- id, else read from its own id (Q-1MA1-2406-1H-3a -> P-1MA1-2406-1H),
+   so a paper held under a resource id (RS...: the hand-imported 1MA1 papers) is the same paper a board or a folder names (7 Dec: the
+   uploaded June 2024 papers were made again as new, beside the held ones) */
+const paperOfRow = r => { if (/^P-/.test(String(r.paper_id || ''))) return r.paper_id;
+  const m = /^Q-((?:[A-Z]+-)?[0-9A-Z]*\d[0-9A-Z]*-\d{4}-[0-9A-Z]+)-/.exec(String(r.row_id || '')); return m ? 'P-' + m[1] : r.paper_id; };
 function mintFrom(all, chain, school) {
   /* A RETIRED PAPER (every row inactive: read short, job papers-short-7dec) is made again when it now reads whole: its ids are reused (the
      import replaces each by id, active again, full words), and an old part the new read lacks stays inactive. A paper with any active row is held. */
   const live = all.filter(r => r.active !== 'False');
-  const papers = new Set(live.map(r => r.paper_id)), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
+  const papers = new Set(live.map(r => r.paper_id).concat(live.map(paperOfRow))), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
   /* a board's ids carry it (P-AQA-8300-...); a board whose held ids carry none (Pearson's P-1MA1-...) is the empty board */
   all.forEach(r => { const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-\d{4}-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return; m[1] = m[1] || '';
     if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); if (r.subject) subjects.add(r.subject); });
@@ -351,8 +356,9 @@ async function words_main(argv) {
   const chain = chainOf('england');
   const held = new Map();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school || {}).uk);
-  all.forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
+  all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
   all.forEach(r => { if (r.kind === 'document' && r.paper_id && /\bmath|statistic/i.test(r.subject || '')) mathsPapers.add(r.paper_id); });
+  all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
     .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id)).map(x => x.paper_id))]);
@@ -448,4 +454,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { paperOfRow, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });

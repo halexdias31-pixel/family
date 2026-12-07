@@ -17,7 +17,9 @@ const cover = file => { try { return execFileSync('pdftotext', ['-l', '2', file,
 /* HELD PAPER IDS: those any question already carries (data/questions.json) */
 function heldIds() {
   const f = path.join(ROOT, 'data/questions.json'); if (!fs.existsSync(f)) return new Set();
-  return new Set(fs.readFileSync(f, 'utf8').match(/P-[0-9A-Z]+(?:-[0-9A-Z]+){2,3}/g) || []);
+  /* a paper held under a resource id is still held: its questions' own ids name it (Q-1MA1-2406-1H-3a -> P-1MA1-2406-1H); inactive rows do not hold it */
+  const { paperOfRow } = require('./gen/paper-pdfs.js');
+  return new Set(JSON.parse(fs.readFileSync(f, 'utf8')).filter(r => r.active !== 'False').map(paperOfRow).filter(p => /^P-/.test(String(p || ''))));
 }
 
 function read(src, name, pdf, held) {

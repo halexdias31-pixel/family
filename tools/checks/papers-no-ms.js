@@ -22,6 +22,8 @@ function run(read, tracked, plant) {
   const retired = [Object.assign({}, doc, { row_id: 'D-P-1MA1-9908-1H', paper_id: 'P-1MA1-9908-1H', active: 'False' }), { row_id: 'Q-1MA1-9908-1H-1', paper_id: 'P-1MA1-9908-1H', kind: 'question', active: 'False' }, { row_id: 'Q-1MA1-9908-1H-1z', paper_id: 'P-1MA1-9908-1H', kind: 'question', active: 'False' }];
   const again = mintFrom([doc].concat(retired), { qualifications: [] }, {}).mint('P-1MA1-9908-1H', read0.map(x => Object.assign({}, x, { id: x.id.replace('9906', '9908') })), '', true);
   if (again.why || !again.rows || !again.rows.some(r => r.row_id === 'Q-1MA1-9908-1H-1' && r.active === 'True') || again.rows.some(r => r.row_id === 'Q-1MA1-9908-1H-1z')) bad.push('a retired paper read whole again is not made again under its own ids (' + (again.why || 'rows') + ')');
+  /* a paper held under a resource id (RS...) is held by its questions' own ids: never made again as new (7 Dec duplicates) */
+  if (!mintFrom([doc, { row_id: 'Q-1MA1-9909-1H-1', paper_id: 'RS1', kind: 'question', active: 'True' }], { qualifications: [] }, {}).papers.has('P-1MA1-9909-1H')) bad.push('a paper held under a resource id is not seen as held, so it would be made again');
   const later = read0.map(x => Object.assign({}, x, { answer: x.place === '1' ? '7 B2' : '2x B1' }));
   const j = judge(qs, later, false), ids = new Set(qs.map(r => r.row_id));
   if (j.miss.length || j.map.length !== 2 || j.map.some(([id, g]) => !ids.has(id) || !g.answer)) bad.push('the mark scheme added later does not attach to the questions already made, by id');
@@ -39,5 +41,6 @@ module.exports = { run,
     { what: 'a later scheme that makes new ids', judge: (h, g) => ({ map: g.map(x => [x.id + 'x', x]), miss: [], retire: [] }) },
     { what: 'minting that ignores the printed total', mintFrom: (a, b, c) => { const M = P.mintFrom(a, b, c); return Object.assign({}, M, { mint: (p, g, t, n) => M.mint(p, g.slice(), t, n) }); } },
     { what: 'retired rows that block the paper being made again', mintFrom: (a, b, c) => P.mintFrom(a.map(r => Object.assign({}, r, { active: 'True' })), b, c) },
+    { what: 'held papers read by paper_id alone', mintFrom: (a, b, c) => P.mintFrom(a.filter(r => /^P-/.test(String(r.paper_id))), b, c) },
     { what: 'a door that demands an answer', door: "words = typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer;" }
   ] };
