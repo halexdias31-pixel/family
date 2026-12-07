@@ -16,6 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
+      worksheets: { description: 'worksheet titles to read from their publishers (data/settings/worksheets.json), | between', required: false, default: '' }
 concurrency: { group: papers, cancel-in-progress: false }
 permissions: { contents: read, actions: write }
 jobs:
@@ -49,6 +50,11 @@ jobs:
       # AN UPLOADED FOLDER (tools/drive-papers.js; backend/papers-drive.gs, behind the same key): its PDFs listed and fetched, each named by the
       # `drive` layout (data/settings/countries.json) into the paper id a board crawl gives, then read below like any other. The folder is the
       # secret PAPERS_FOLDER (or the backend's Script Property); its ids and the files never touch the repository or the logs.
+      # WORKSHEETS (tools/worksheets.js, data/settings/worksheets.json): only the titles asked for, each fetched politely into the reader's cache
+      - name: The worksheets asked for
+        if: inputs.worksheets != ''
+        env: { WANT: '${{ inputs.worksheets }}' }
+        run: node tools/worksheets.js --only "$WANT"
       - name: The papers in the uploaded folder
         env:
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}

@@ -38,9 +38,9 @@ function fetchTo(url, file) {
 function chainOf(country) {
   const dir = path.join(ROOT, 'data/settings/curriculum', country), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
   /* and what an uploaded folder gave (tools/drive-papers.js drive.json, git-ignored): the same entries, read the same way */
-  const found = ['crawled.json', 'drive.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) return chain;
+  const found = ['crawled.json', 'drive.json', 'worksheets.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) return chain;
   const have = new Set(chain.papers.map(x => x.paper_id + '|' + x.role)), add = [];
-  found.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }); } });
+  found.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push(Object.assign({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }, x.sheet ? { sheet: x.sheet } : {})); } });
   return Object.assign({}, chain, { papers: chain.papers.concat(add) });
 }
 const letter = n => String.fromCharCode(96 + n);
@@ -67,7 +67,7 @@ function pageLeft(text) {
     return ind > 3 ? L.map(l => (l.slice(0, ind).trim() ? l : l.slice(ind))).join('\n') : L.join('\n'); }).join('\f');
 }
 function parts(text, paperId, loose, dotted) {
-  const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
+  const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   pageLeft(text).split('\n').forEach(line => {
     let m = (dotted ? LABEL_MS : LABEL).exec(line);
@@ -327,8 +327,23 @@ function mintFrom(all, chain, school) {
     return out;
   }
   const common = all.filter(r => r.kind === 'document' && r.document_type).map(r => r.document_type).sort((a, b, n = x => all.filter(r => r.document_type === x).length) => n(b) - n(a))[0];
-  function mint(pid, got, coverText, noMs) {
+  function mint(pid, got, coverText, noMs, sheet) {
     const facts = got.facts || {};
+    /* A WORKSHEET (W-<publisher>-<topic>: data/settings/worksheets.json): its card is its source's layout card and what the source's index
+       says of it (title, grade); its questions are read and checked as a paper's are, under Q-<publisher>-<topic>-<label> */
+    if (/^W-/.test(pid)) {
+      if (!sheet || !sheet.name) return { why: 'a worksheet with no index entry' };
+      got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
+      if (!got.length) return { why: 'no parts' };
+      if (got.some(g => !g.marks || (!noMs && !g.answer) || !g.words)) return { why: 'some part lacks marks or answer' };
+      if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
+      const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) },
+        sheet.grade != null ? { band_value: String(sheet.grade) } : {}, sheet.url ? { source_url: sheet.url } : {});
+      const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
+        { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html', worksheet: sheet.name, topics: sheet.name }); }));
+      rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
+      return { rows };
+    }
     const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid); if (m) m[1] = m[1] || '';
     if (!m) return { why: 'id not of the scheme' };
     /* a part printed over its own parts ("(a)" above "(a)(i)", "(a)(ii)"), with no marks and no answer of its own, is their stem */
@@ -367,6 +382,8 @@ async function words_main(argv) {
   all.forEach(r => { const pid = paperOfRow(r); if (r.kind === 'question' && pid && r.active !== 'False') (held.get(pid) || held.set(pid, []).get(pid)).push(r); });
   all.forEach(r => { if (r.kind === 'document' && r.paper_id && /\bmath|statistic/i.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   all.forEach(r => { if (r.kind === 'question' && mathsPapers.has(r.paper_id)) mathsPapers.add(paperOfRow(r)); });
+  /* a worksheet of a maths source (its layout card's subject) is read with its maths too */
+  chain.papers.forEach(x => { if (x.sheet && /\bmath/i.test(String((x.sheet.card || {}).subject || ''))) mathsPapers.add(x.paper_id); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
     .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id)).map(x => x.paper_id))]);
@@ -377,7 +394,7 @@ async function words_main(argv) {
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
-    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid)); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
+    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++; const word = new Map(got.map(g => [g.id, g]));
       /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
       c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign(g ? row(r.row_id, g) : { id: r.row_id }, { card: JSON.stringify(r) })); }); continue; }

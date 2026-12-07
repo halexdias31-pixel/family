@@ -13,7 +13,7 @@ const FILE = path.join(__dirname, '..', 'data', 'machine', 'cards.json');
 /* the file's rows, then each new card whose paper is new and whose id is unused */
 function merged(rows, made) {
   const papers = new Set(rows.map(r => r.paper_id)), ids = new Set(rows.map(r => r.row_id));
-  const fresh = made.filter(r => r && typeof r.row_id === 'string' && typeof r.paper_id === 'string' && /^P-/.test(r.paper_id) && !papers.has(r.paper_id) && !ids.has(r.row_id) && ids.add(r.row_id));
+  const fresh = made.filter(r => r && typeof r.row_id === 'string' && typeof r.paper_id === 'string' && /^[PW]-/.test(r.paper_id) && !papers.has(r.paper_id) && !ids.has(r.row_id) && ids.add(r.row_id));
   return rows.concat(fresh);
 }
 function prove() {

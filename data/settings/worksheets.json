@@ -1,0 +1,36 @@
+{
+ "about": "WORKSHEETS AS A SOURCE (owner, 7 Dec: one repeatable importer, a source is data). Each publisher is a layout: its index page, how a row of it reads (the title, the sheet's PDF, its solutions' PDF, by the row's cells in order), how its own grade reads, and the card every sheet of it carries. tools/worksheets.js reads the index once and writes the papers pipeline's list (data/settings/curriculum/england/worksheets.json, git-ignored); tools/gen/paper-pdfs.js reads each sheet and its solutions as it reads a paper and its mark scheme, under W-<id>-<topic> and Q-<id>-<topic>-<label>. A sheet already held (its id, or its title as a held sheet's name) is never fetched. Fetched politely: one request at a time, `delay` seconds apart, within the site's robots.txt; its use is by permission (data/settings/source-names.json permissions).",
+ "sources": [
+  {
+   "id": "1CM",
+   "company": "1st Class Maths",
+   "index": "https://www.1stclassmaths.com/edexcelrevision",
+   "row": "<tr class=\"[^\"]*wixui-table__row\"[^>]*>([\\s\\S]*?)</tr>",
+   "cell": "<td[^>]*>([\\s\\S]*?)</td>",
+   "cells": {
+    "title": 0,
+    "sheet": 2,
+    "solutions": 3
+   },
+   "link": "href=\"([^\"]+\\.pdf)\"",
+   "grade": {
+    "blocks": "alphabetical",
+    "top": 8,
+    "say": "the index lists its sheets by its own grade, highest first, each grade's sheets A to Z: a grade ends where the order starts again"
+   },
+   "delay": 5,
+   "card": {
+    "subject": "Maths",
+    "key_stage": "KS3, KS4",
+    "level": "KS3, GCSE",
+    "band_type": "grade",
+    "company": "1st Class Maths",
+    "document_type": "Question set"
+   },
+   "solutions": {
+    "read": false,
+    "why": "its solutions are the sheet with the answers handwritten in ink; OCR of the handwriting misread them (65 as 6S, 36 as 3h, 7 Dec), so the sheets come without a key (\"can not be marked yet\") until the answers can be read true"
+   }
+  }
+ ]
+}
