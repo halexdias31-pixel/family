@@ -219,7 +219,7 @@ async function read(chain, pid) {
 
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
    Then the machine's words and answers stand under our ids (ids never change) and the hand-made ones are gone. */
-function judge(heldRows, got) {
+function judge(heldRows, got, noMs) {
   const byPlace = new Map(got.map(x => [x.place, x]));
   const pre = heldRows[0].row_id.slice(0, heldRows[0].row_id.lastIndexOf('-', heldRows[0].row_id.length - 1) + 1);
   const prefix = heldRows.reduce((p, r) => { while (!r.row_id.startsWith(p)) p = p.slice(0, -1); return p; }, heldRows[0].row_id);
@@ -237,7 +237,7 @@ function judge(heldRows, got) {
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
-    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer ? 'no answer' : (want && g.marks && want !== g.marks) ? 'marks differ' : '';
+    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs ? 'no answer' : (want && g.marks && want !== g.marks) ? 'marks differ' : '';
     if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
   return { map, miss, retire };
@@ -253,7 +253,8 @@ const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 function mintFrom(all, chain, school) {
   const papers = new Set(all.map(r => r.paper_id)), ids = new Set(all.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
-  all.forEach(r => { const m = /^P-([A-Z]+)-([0-9A-Z]+)-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return;
+  /* a board's ids carry it (P-AQA-8300-...); a board whose held ids carry none (Pearson's P-1MA1-...) is the empty board */
+  all.forEach(r => { const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-\d{4}-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return; m[1] = m[1] || '';
     if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); if (r.subject) subjects.add(r.subject); });
   const quals = (chain && chain.qualifications) || [], exams = (school && school.exams) || {};
   const levels = (require('../lib/one-settings.js').values().levels || {}).list || [];
@@ -278,13 +279,14 @@ function mintFrom(all, chain, school) {
     return out;
   }
   const common = all.filter(r => r.kind === 'document' && r.document_type).map(r => r.document_type).sort((a, b, n = x => all.filter(r => r.document_type === x).length) => n(b) - n(a))[0];
-  function mint(pid, got, coverText) {
-    const m = /^P-([A-Z]+)-([0-9A-Z]+)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid);
+  function mint(pid, got, coverText, noMs) {
+    const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid); if (m) m[1] = m[1] || '';
     if (!m) return { why: 'id not of the scheme' };
     /* a part printed over its own parts ("(a)" above "(a)(i)", "(a)(ii)"), with no marks and no answer of its own, is their stem */
     got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
     if (!got.length) return { why: 'no parts' };
-    if (got.some(g => !g.marks || !g.answer || !g.words)) return { why: 'some part lacks marks or answer' };
+    /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
+    if (got.some(g => !g.marks || (!noMs && !g.answer) || !g.words)) return { why: 'some part lacks marks or answer' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
     const k = kin.get(m[1] + '-' + m[2]), from = k || cover(m[1], coverText);
     if (!from.subject || !from.level) return { why: 'cover names no subject and level of the register' };
@@ -292,7 +294,7 @@ function mintFrom(all, chain, school) {
     ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type', 'tier'].forEach(f => { if (from[f] != null) doc[f] = from[f]; });
     if (doc.document_type == null && common) doc.document_type = common;
     Object.assign(doc, { year: '20' + m[3], month: String(+m[4]), paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
-    const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: 'html answer' }); }));
+    const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); }));
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
   }
@@ -313,17 +315,20 @@ async function words_main(argv) {
   all.forEach(r => { if (r.kind === 'document' && r.paper_id && /\bmath|statistic/i.test(r.subject || '')) mathsPapers.add(r.paper_id); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
-    .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id) && chain.papers.some(y => y.paper_id === x.paper_id && y.role === 'ms')).map(x => x.paper_id))]);
+    .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id)).map(x => x.paper_id))]);
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
+  const hasMs = pid => chain.papers.some(x => x.paper_id === pid && x.role === 'ms');
+  /* a row's words, and its answer only where there is one: a row sent without `answer` keeps the one it holds, and gains it when the scheme comes */
+  const row = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : {});
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
-    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf'))); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
+    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid)); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++; const word = new Map(got.map(g => [g.id, g]));
       /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
-      c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign({ id: r.row_id }, g ? { html: html(g.words), answer: html(g.answer) } : {}, { card: JSON.stringify(r) })); }); continue; }
+      c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign(g ? row(r.row_id, g) : { id: r.row_id }, { card: JSON.stringify(r) })); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
-    judge.last = []; const { map, miss, retire } = judge(held.get(pid), got);
+    judge.last = []; const { map, miss, retire } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
       /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
       const t = pdfText(path.join(CACHE, pid + '.pdf')).split('\n').filter(l => /^\s{0,12}\d/.test(l)).slice(0, 14).map(l => JSON.stringify(l.slice(0, 20)));
@@ -338,8 +343,8 @@ async function words_main(argv) {
     }
     tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
-    map.forEach(([id, g]) => { paperOf.set(id, pid); made_rows.push({ id, html: html(g.words), answer: html(g.answer) }); });
-    if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], { html: html(g.words), answer: html(g.answer) }); });
+    map.forEach(([id, g]) => { paperOf.set(id, pid); made_rows.push(row(id, g)); });
+    if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], row(id, g)); delete W[id].id; });
   }
   /* why each paper still waits, so the next fix aims at the biggest group */
   Object.entries(whyPaper).sort((a, b) => b[1].length - a[1].length).forEach(([k, v]) => console.log('  left, ' + k + ': ' + v.length + ' (' + v.slice(0, 4).join(' ') + ')'));

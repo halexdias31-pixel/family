@@ -46,6 +46,27 @@ jobs:
           curl -sSfL "$api?cards=machine" -o data/machine/cards.json && node -e 'if(!Array.isArray(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))))process.exit(1)' data/machine/cards.json \
             || { rm -f data/machine/cards.json; echo "::warning::the Ledger's minted cards could not be read"; }
           node tools/machine-cards.js
+      # AN UPLOADED FOLDER (tools/drive-papers.js; backend/papers-drive.gs, behind the same key): its PDFs listed and fetched, each named by the
+      # `drive` layout (data/settings/countries.json) into the paper id a board crawl gives, then read below like any other. The folder is the
+      # secret PAPERS_FOLDER (or the backend's Script Property); its ids and the files never touch the repository or the logs.
+      - name: The papers in the uploaded folder
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
+          PAPERS_FOLDER: ${{ secrets.PAPERS_FOLDER }}
+        run: |
+          [ -n "$CLASP_CREDENTIALS" ] || { echo "::notice::no CLASP_CREDENTIALS: no uploaded folder read"; exit 0; }
+          d="$RUNNER_TEMP/drive"; mkdir -p "$d"
+          node -e '
+            const fs=require("fs"),path=require("path"),c=require("crypto");
+            const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
+            const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/store.js","utf8"))[1], dir=process.argv[1];
+            const ask=async b=>{ const r=await fetch(api,{method:"POST",body:JSON.stringify(Object.assign({action:"papersDrive",ciKey:key,folder:process.env.PAPERS_FOLDER||""},b)),redirect:"follow"}); return r.json(); };
+            (async()=>{ const l=await ask({op:"list"}); if(l.error){ console.log("::notice::uploaded folder: "+l.error); return; }
+              const list=[]; let n=0;
+              for (const f of l.files||[]) { const g=await ask({op:"get",record:f.record}); if(g.error||!g.base64){ console.log("not fetched: "+f.name+" ("+(g.error||"empty")+")"); continue; }
+                const local=String(++n)+".pdf"; fs.writeFileSync(path.join(dir,local),Buffer.from(g.base64,"base64")); list.push({name:f.name,file:local}); }
+              fs.writeFileSync(path.join(dir,"list.json"),JSON.stringify(list)); console.log(list.length+" PDFs from the uploaded folder"); })();' "$d"
+          [ -f "$d/list.json" ] && node tools/drive-papers.js "$d/list.json" "$d" || true
       - name: Show the shape of some papers
         if: inputs.shape != ''
         run: node tools/content.js gen data/machine/cards.json -- --shape ${{ inputs.shape }}
