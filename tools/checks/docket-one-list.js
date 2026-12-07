@@ -28,13 +28,13 @@ async function page(plant) {
   await pg.waitForTimeout(2000);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
-      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: n.getAttribute('data-state') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.card > div > p:not(.item)') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
+      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('.ans-box[data-task]') || {}).value || '') === '1', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.card > div > p:not(.item)') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
-  const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) b.click(); return !!b; });
+  const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === '1' ? '' : '1'; b.dispatchEvent(new Event('change', { bubbles: true })); } return !!b; });
   await pg.waitForTimeout(1500);
   const done = await read();
-  await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) b.click(); });
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === '1' ? '' : '1'; b.dispatchEvent(new Event('change', { bubbles: true })); } });
   await pg.waitForTimeout(1500);
   const back = await read();
   await pg.close(); SB.closeAll && SB.closeAll();
