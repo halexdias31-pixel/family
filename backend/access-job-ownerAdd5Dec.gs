@@ -7,7 +7,7 @@ const OWNER_ADD_ = [
   { title: 'Pay bills', start: '2026-12-25T00:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=25' },
   { title: 'Pay rent', start: '2026-12-31T00:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' },
   { title: 'Build the 3D printer (Prusa MK4S kit)' }];
-const ownerAddTitles_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : []))).map(x => String((x && x.title) || '').trim().toLowerCase());
+const ownerAddTitles_ = got => cellItems_(got).map(x => String((x && x.title) || '').trim().toLowerCase());
 /* pure: the cell with each missing task added to its first list, or null when all four are there. */
 function ownerAddPure_(got) {
   const have = ownerAddTitles_(got), add = OWNER_ADD_.filter(x => have.indexOf(x.title.toLowerCase()) === -1);

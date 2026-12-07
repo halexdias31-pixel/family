@@ -22,7 +22,6 @@ const OWNER_CAR_DROP_ = ['Spirit → Site', 'Site → Spirit?', 'Learning + Phil
   'Review every tool I\'ve made or planned (bring back any?)', 'Reading aloud setting'];
 const OWNER_CAR_INST_ = { title: 'Instruments', every: 1, minutes: 15 };
 const ownerCarHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim().replace(/\s+/g, ' ').toLowerCase();
-const ownerCarAll_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])));
 const ownerCarNew_ = OWNER_CAR_.map(x => ownerCarHead_(x.title));
 /* a task the job deletes: listed, or an old tool idea that is not one of the new ones. */
 const ownerCarGoes_ = x => { const h = ownerCarHead_(x && x.title);
@@ -30,7 +29,7 @@ const ownerCarGoes_ = x => { const h = ownerCarHead_(x && x.title);
 const ownerCarInstOk_ = x => x.every === OWNER_CAR_INST_.every && x.minutes === OWNER_CAR_INST_.minutes && !x.time && !x.start && !x.repeat && !x.rrule;
 /* pure: the cell changed, or null when already so; throws (nothing changed) when Instruments is not there exactly once. */
 function ownerCarPure_(got) {
-  const all = ownerCarAll_(got);
+  const all = cellPairs_(got);
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const inst = all.filter(a => a.x && ownerCarHead_(a.x.title) === 'instruments');
   if (inst.length !== 1) throw new Error(inst.length + ' "Instruments" task(s) in the owner\'s todo, not 1 - nothing changed');
@@ -40,7 +39,7 @@ function ownerCarPure_(got) {
   OWNER_CAR_.filter(x => have.indexOf(ownerCarHead_(x.title)) === -1).forEach(x => L.items.push(Object.assign({}, x)));
   return JSON.stringify(got) === before ? null : got;
 }
-const ownerCarDone_ = got => { const all = ownerCarAll_(got), h = all.map(a => ownerCarHead_(a.x && a.x.title)), inst = all.filter(a => a.x && ownerCarHead_(a.x.title) === 'instruments');
+const ownerCarDone_ = got => { const all = cellPairs_(got), h = all.map(a => ownerCarHead_(a.x && a.x.title)), inst = all.filter(a => a.x && ownerCarHead_(a.x.title) === 'instruments');
   return all.length > 0 && ownerCarNew_.every(t => h.indexOf(t) !== -1) && !all.some(a => ownerCarGoes_(a.x)) && inst.length === 1 && ownerCarInstOk_(inst[0].x); };
 function proofOwnerCar_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
   return ownerCarDone_(g) ? '' : 'the owner\'s 5 Dec Docket changes (car records, prep, Philosophise, Instruments, tool ideas, tax) are not in place yet'; }

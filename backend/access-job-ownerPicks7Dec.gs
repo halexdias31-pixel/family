@@ -31,7 +31,7 @@ const pickNm_ = v => S(v).trim().toLowerCase();
 /* the owner's rotating lines' picks: [{ kind, name }] (each once). */
 function ownerPicksOf_(got) {
   const out = [];
-  [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : []))).forEach(x => {
+  cellItems_(got).forEach(x => {
     if (!x || !x.rotate || !Array.isArray(x.picks)) return;
     x.picks.forEach(p => { const name = S(p && typeof p === 'object' ? p.name : p).trim(); if (name && !out.some(o => o.kind === S(x.rotate) && pickNm_(o.name) === pickNm_(name))) out.push({ kind: S(x.rotate), name }); }); });
   return out;
@@ -55,7 +55,7 @@ function ownerPicksPure_(got) {
 const pickFactsOf_ = (kind, name) => (PICK_FACTS_[kind] || {})[pickNm_(name)] || null;
 function proofOwnerPicks_() {
   const g = ownerPicksCell_(), rows = storeImg_(TAB.things, ['food', 'exercise']).rows.filter(r => S(r.kind) === 'food' || S(r.kind) === 'exercise');
-  if (ownerPicksOf_(g).length || [].concat(...((g && g.lists) || []).map(L => (L && L.items) || [])).some(x => x && x.rotate && 'picks' in x)) return 'a rotating line still holds `picks`';
+  if (ownerPicksOf_(g).length || cellItems_(g).some(x => x && x.rotate && 'picks' in x)) return 'a rotating line still holds `picks`';
   const lack = rows.filter(r => { const F = pickFactsOf_(S(r.kind), pickRowName_(r)); return F && ownerPicksFill_(jsonOr_(r.fields, {}), F); });
   return lack.length ? lack.length + ' row(s) still lack their constraints' : '';
 }

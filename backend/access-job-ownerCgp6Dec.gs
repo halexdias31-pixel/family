@@ -6,7 +6,7 @@ const OWNER_CGP_ADD_ = [
 ];
 /* pure: the cell changed, or null when already so. */
 function ownerCgpPure_(got) {
-  const all = ownerTaxDocsAll_(got), H = ownerCarHead_;
+  const all = cellPairs_(got), H = ownerCarHead_;
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const have = {}; all.forEach(a => { have[H(a.x && a.x.title)] = true; });
   const add = OWNER_CGP_ADD_.filter(t => !have[H(t.title)]);
@@ -14,7 +14,7 @@ function ownerCgpPure_(got) {
   add.forEach(t => all[0].L.items.push(Object.assign({}, t)));
   return got;
 }
-const ownerCgpDone_ = got => { const all = ownerTaxDocsAll_(got), H = ownerCarHead_;
+const ownerCgpDone_ = got => { const all = cellPairs_(got), H = ownerCarHead_;
   return OWNER_CGP_ADD_.every(t => all.some(a => H(a.x && a.x.title) === H(t.title))); };
 function proofOwnerCgp_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
   return ownerCgpDone_(g) ? '' : 'the owner\'s CGP-account one-off (6 Dec) is not on his Docket yet'; }

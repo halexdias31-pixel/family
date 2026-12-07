@@ -8,7 +8,7 @@ const OWNER_TAX_ = [
   { title: 'Delete the LinkedIn account that keeps emailing (uni email)' },
   { title: 'Delete Facebook account' }];
 const ownerTaxHead_ = t => String(t || '').split('\n')[0].trim().toLowerCase();
-const ownerTaxHeads_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : []))).map(x => ownerTaxHead_(x && x.title));
+const ownerTaxHeads_ = got => cellItems_(got).map(x => ownerTaxHead_(x && x.title));
 /* pure: the cell with each missing task added to its first list, or null when all four are there. */
 function ownerTaxPure_(got) {
   const have = ownerTaxHeads_(got), add = OWNER_TAX_.filter(x => have.indexOf(ownerTaxHead_(x.title)) === -1);

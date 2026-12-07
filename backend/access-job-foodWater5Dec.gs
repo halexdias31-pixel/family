@@ -4,7 +4,7 @@
    stops with nothing changed; a re-run with both in place is "nothing to do". Proven on a book() by tools/checks/food-rotation.js. because: owner */
 const FOOD_WATER_ = { id: 'FOOD-water', kind: 'food', words: 'Water', goal: '', set: '', time: '', fields: JSON.stringify({ name: 'Water', group: 'Water', styles: 'any', place: 'home' }) };
 const foodWaterHas_ = () => storeImg_(TAB.things, ['food']).rows.some(r => S(r.kind) === 'food' && S(r.id) === FOOD_WATER_.id);
-const glassItems_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])))
+const glassItems_ = got => cellPairs_(got)
   .filter(a => a.x && /^\s*glass of water\s*$/i.test(String(a.x.title || '')));
 /* pure: the cell without the one "Glass of water" task, or null when it is gone. */
 function foodWaterPure_(got) {

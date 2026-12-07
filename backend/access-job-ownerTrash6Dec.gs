@@ -4,17 +4,16 @@
    because: owner */
 const OWNER_TRASH_ = { from: 'Clear bins', to: 'Throw trash away' };
 const ownerTrashHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim().replace(/\s+/g, ' ').toLowerCase();
-const ownerTrashAll_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])));
 /* pure: the cell changed, or null when already so. */
 function ownerTrashPure_(got) {
-  const all = ownerTrashAll_(got);
+  const all = cellPairs_(got);
   if (!all.length) throw new Error('the owner\'s todo has no list - nothing changed');
   const old = all.filter(a => a.x && ownerTrashHead_(a.x.title) === ownerTrashHead_(OWNER_TRASH_.from));
   if (!old.length) return null;
   old.forEach(a => { const lines = String(a.x.title).replace(/^\s+/, '').split(/\r?\n/); lines[0] = OWNER_TRASH_.to; a.x.title = lines.join('\n'); });
   return got;
 }
-const ownerTrashDone_ = got => { const all = ownerTrashAll_(got);
+const ownerTrashDone_ = got => { const all = cellPairs_(got);
   return !!all.length && !all.some(a => a.x && ownerTrashHead_(a.x.title) === ownerTrashHead_(OWNER_TRASH_.from)); };
 function proofOwnerTrash_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
   return ownerTrashDone_(g) ? '' : 'the owner\'s "Clear bins" is not yet "Throw trash away"'; }

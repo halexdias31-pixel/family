@@ -4,7 +4,7 @@
    (habit:docket:<slug>-<plan>@… -> habit:docket:reading-<plan>@…), so his place is unchanged. One migrate_ job on his todo cell and his tick
    rows, backup first; a re-run is "nothing to do". Proven on a book() by tools/checks/owner-reading-id.js. because: owner+should.safe */
 const OWNER_READING_ID_ = 'reading';
-const ownerReadingTask_ = got => { const ids = OWNER_READING_.plans.map(w => w.id), all = ownerTaxDocsAll_(got);
+const ownerReadingTask_ = got => { const ids = OWNER_READING_.plans.map(w => w.id), all = cellPairs_(got);
   return all.map(a => a.x).find(x => x && Array.isArray(x.tracks) && x.tracks.some(t => ids.some(id => String(t).slice(-id.length - 1) === '=' + id))) || null; };
 /* the key prefix its plan cards had (by title) and have (by id). */
 const ownerReadingOld_ = x => 'habit:docket:' + tickSlug_(String(x.title || '').split('\n')[0]) + '-';
@@ -14,7 +14,7 @@ function ownerReadingIdPure_(got) {
   const x = ownerReadingTask_(got);
   if (!x) throw new Error('the owner\'s todo has no reading task - nothing changed');
   if (x.id != null) return null;
-  if (ownerTaxDocsAll_(got).some(a => a.x && String(a.x.id) === OWNER_READING_ID_)) throw new Error('another item already has the id ' + OWNER_READING_ID_ + ' - nothing changed');
+  if (cellPairs_(got).some(a => a.x && String(a.x.id) === OWNER_READING_ID_)) throw new Error('another item already has the id ' + OWNER_READING_ID_ + ' - nothing changed');
   x.id = OWNER_READING_ID_;
   return got;
 }
