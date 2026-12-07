@@ -26,9 +26,18 @@ if (process.argv[2] === '--rule') { process.stdout.write('\n@@' + JSON.stringify
 const { spawn } = require('child_process'), WIDE = Math.max(2, Math.min(8, require('os').cpus().length));
 const child = (args, quiet) => new Promise(done => { let out = '', err = ''; const c = spawn(process.execPath, args, { stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit' });
   if (quiet) { c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; }); } c.on('close', code => done({ code, out, err })); });
-const walks = Promise.all([child([path.join(__dirname, 'smoke.js')]), child([path.join(__dirname, 'path-walk.js')]), child([path.join(__dirname, 'path-walk.js'), '--breaks']), child([path.join(__dirname, 'path-walk.js'), '--fixed'])]);
-const results = new Array(RULES.length); let next = 0;
-const worker = async () => { while (next < RULES.length) { const i = next++, r = await child([__filename, '--rule', RULES[i]], true);
+/* ONE QUEUE, LONGEST FIRST (the runner has four cores; four walks beside four rule workers were eight processes on them, and a long rule
+   that the alphabet put last ran alone at the end): the walks, then each rule that opens the site (tools/lib/site-browser.js or a page
+   process of its own), then the rest, by the same few workers. */
+const WALKS = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed']].map(a => [path.join(__dirname, a[0])].concat(a.slice(1)));
+const heavy = f => /site-browser|spawnSync\(process\.execPath|spawn\(process\.execPath/.test(fs.readFileSync(path.join(DIR, f), 'utf8'));
+let ORDER = null; const order = () => ORDER || (ORDER = RULES.map((f, i) => i).sort((a, b) => heavy(RULES[b]) - heavy(RULES[a]) || a - b));
+const walkDone = []; let results = null; let next = 0, nextWalk = 0;
+const worker = async () => { for (;;) {
+  if (nextWalk < WALKS.length) { walkDone.push(await child(WALKS[nextWalk++])); continue; }
+  if (!results) results = new Array(RULES.length);
+  if (next >= order().length) return;
+  const i = order()[next++], r = await child([__filename, '--rule', RULES[i]], true);
   const at = r.out.lastIndexOf('\n@@'); let o; try { o = JSON.parse(r.out.slice(at + 3)); } catch (e) { o = { name: RULES[i].slice(0, -3), s: '?', bad: ['the rule did not finish: ' + (r.err || r.out).slice(-400)] }; }
   o.log = (at >= 0 ? r.out.slice(0, at) : r.out).trim(); results[i] = o; } };
 Promise.all(Array.from({ length: WIDE }, worker)).then(async () => {
@@ -37,6 +46,6 @@ Promise.all(Array.from({ length: WIDE }, worker)).then(async () => {
     if (o.bad.length) { failed++; console.error('ci: ' + o.name + ' FAILED (' + o.s + ')' + (o.fail ? ': ' + o.fail : '')); o.bad.forEach(b => console.error('  ' + b)); }
     else console.log('ci: ' + o.name + ' (' + o.s + ')' + (o.pass ? ': ' + o.pass : '')); });
   if (failed) console.error('ci: ' + failed + ' of ' + RULES.length + ' rules failed'); else console.log('ci: ' + RULES.length + ' rules held');
-  const w = await walks;
+  const w = walkDone;
   process.exit(failed ? 1 : (w.find(x => x.code) || { code: 0 }).code);
 });

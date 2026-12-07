@@ -15,9 +15,9 @@ async function page(plant) {
   const a = await SB.open({ as: 'admin', stall: true, ready: false, settle: 2500, js }); out.push(['stalled', await look(a)]); await a.close();
   const b = await SB.open({ as: 'none', ready: false, settle: 2500, js, answer: q => (q.action === 'verifyLogin' ? new Promise(() => {}) : null) });
   await b.evaluate(() => { const x = document.querySelector('#in-name'); if (x) { x.value = 'testkid'; x.dispatchEvent(new Event('change', { bubbles: true })); } });
-  await b.waitForTimeout(1500);
+  await require('../lib/site-browser.js').settled(b);
   for (const d of '1357') { await b.evaluate(d => { const k = document.querySelector('[data-do="sign-digit"][data-d="' + d + '"]'); if (k) k.click(); }, d); await b.waitForTimeout(150); }
-  await b.waitForTimeout(800); out.push(['pin checking', await look(b)]); await b.close();
+  await require('../lib/site-browser.js').settled(b); out.push(['pin checking', await look(b)]); await b.close();
   SB.closeAll && SB.closeAll(); return out;
 }
 function faults(plant) {

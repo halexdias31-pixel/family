@@ -36,7 +36,7 @@ function ownerPicksOf_(got) {
     x.picks.forEach(p => { const name = S(p && typeof p === 'object' ? p.name : p).trim(); if (name && !out.some(o => o.kind === S(x.rotate) && pickNm_(o.name) === pickNm_(name))) out.push({ kind: S(x.rotate), name }); }); });
   return out;
 }
-const ownerPicksCell_ = () => { const me = read(TAB.people).rows.find(r => isOwner_(r)); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } };
+const ownerPicksCell_ = () => { const me = ownerOf_(read(TAB.people).rows); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } };
 const pickRowName_ = r => pickNm_(docketWords_(r.words) || jsonOr_(r.fields, {}).name);
 /* pure: a row's fields with the facts it lacks filled, or null when it lacks none. */
 function ownerPicksFill_(fields, facts) {

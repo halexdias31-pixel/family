@@ -10,7 +10,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
   for (const at of STEPS) {
     const pg = await SB.open({ as: 'none', at, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
-    await pg.waitForTimeout(1200);
+    await require('../lib/site-browser.js').settled(pg);
     res.push(Object.assign({ at }, await pg.evaluate(() => {
       const all = stuffItemsBuild_(), items = kept_(all), g = nextFacets(items)[0] || [], c = g[0];
       const offered = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.facet.field).map(b => b.dataset.v);

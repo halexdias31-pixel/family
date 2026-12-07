@@ -25,12 +25,12 @@ const MON = Date.UTC(2026, 11, 7, 8, 0), WANT_MON = {"L1": ["2026-12-09T18:00"],
 async function page(plant, at) {
   const SB = require('../lib/site-browser.js'), NOW = at || Date.UTC(2026, 11, 6, 12, 0);
   const answer = q => (q.action === 'lessons' ? { success: true, lessons: LS.map(l => Object.assign({ kind: 'lesson', minutes: 60, rrule: '', tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], from: l.start.slice(0, 10), as: 'self' }, l)) } : null);
-  const count = t => t.replace(', keep = m => ex.indexOf(m) === -1', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && ex.indexOf(m) === -1');
+  const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
   const js0 = !plant ? undefined : plant.anytime ? t => t.replace('const tm = tickTimeOf_(x),', "const tm = String(x.time || String(x.start || '').slice(11, 16)),") : plant.range ? t => t.replace('when: [day, at].filter(Boolean)', "when: [day, at ? at + '\\u2013' + at : ''].filter(Boolean)") : plant.first ? t => t.replace('const today = from(lo, hi);', 'const today = from(lo, hi).slice(0, 1);') : plant.unbounded ? t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];') : plant.both ? t => t.replace('(listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : [])', '(listed.filter(m => m >= a && m < z).concat(x.start != null ? tickOccur_(x, a, z) : []))').replace('if (listed.length) next = ', 'if (false) next = ')
     : t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (tickLesson_(i)) return null; const v'); /* the one end (tickEnd_) not read for lessons */
   const js = t => count(js0 ? js0(t) : t);
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, now: NOW, timeout: 60000 });
-  await pg.waitForTimeout(1500);
+  await require('../lib/site-browser.js').settled(pg);
   const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => e.getAttribute('data-k')).filter(k => /^habit:[a-z]+:L\d+@/.test(k)));
   const perDate = await pg.evaluate(() => window.__perDate || 0);
   const cards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].filter(e => /:L11@/.test(e.getAttribute('data-k'))).map(e => [...e.querySelectorAll('.pill, [class*=pill]')].map(p => p.textContent.trim()).filter(Boolean).concat([e.textContent.replace(/\s+/g, ' ')])));

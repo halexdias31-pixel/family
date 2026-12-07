@@ -163,12 +163,12 @@ function tickOccur_(it, from, to, o) {
   rruleOf_(it).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
-  const ex = list(it.exdate).map(tickMin_), moved = {}, got = [], end = tickEnd_(it);
+  const ex = new Set(list(it.exdate).map(tickMin_)), moved = {}, got = [], seen = new Set(), end = tickEnd_(it); /* sets: each date asked once, not every cancelled or found date read for it */
   list(it.moved).forEach(x => { const p = String(x).split('='), a = tickMin_(p[0]), b = tickMin_(p[1]); if (a != null && b != null) moved[a] = b; });
   /* because: word:time (a docket item's occurrences, in time order) */
   const span = !!(o && o.span === 'rule'), ruleTo = span && o.ruleTo != null ? o.ruleTo : Infinity, rdateTo = span && o.rdateTo != null ? o.rdateTo : Infinity;
-  const keep = (m, how) => { if (ex.indexOf(m) >= 0) return; if (span && (how === 'rdate' ? m > rdateTo : how !== 'one' && m > ruleTo)) return;
-    const n = moved[m] != null ? moved[m] : m; if ((span || (n >= from && n <= to && (end == null || n <= end))) && got.indexOf(n) < 0) got.push(n); };
+  const keep = (m, how) => { if (ex.has(m)) return; if (span && (how === 'rdate' ? m > rdateTo : how !== 'one' && m > ruleTo)) return;
+    const n = moved[m] != null ? moved[m] : m; if ((span || (n >= from && n <= to && (end == null || n <= end))) && !seen.has(n)) { seen.add(n); got.push(n); } };
   const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
   const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
   const N = Math.floor(+it.every);

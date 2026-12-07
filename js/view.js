@@ -136,7 +136,17 @@ function answerEnds_(items, facet, endAt) {
 const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|verified|needCalc|needs|myTried|myResult)$/;
 const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks|scoreOf|scoreGot)$/; /* a paper's name, a question's place and its score: only once nothing else splits, in this order (the paper holds its questions). because: should.now */
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
+/* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every facet over every item): the answer for the
+   same list on the same path in the same paint is the one already worked out (shell.js FACET_PAINT_ counts paints). */
+let NEXT_FACETS_ = { at: -1, items: null, out: null };
 function nextFacets(items) {
+  if (typeof FACET_PAINT_ !== 'number') return nextFacetsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
+  const path = JSON.stringify(STUFF.filters);
+  const n = typeof FACET_N_ === 'object' ? FACET_N_ : null; /* the counts that order the facets are asked too */
+  if (NEXT_FACETS_.items === items && NEXT_FACETS_.at === FACET_PAINT_ && NEXT_FACETS_.path === path && NEXT_FACETS_.n === n) return NEXT_FACETS_.out;
+  const out = nextFacetsNow_(items); NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out }; return out;
+}
+function nextFacetsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: facets `under`); a parent that some things in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every thing has one parent only; its address is its parents) */
