@@ -30,6 +30,9 @@ const every_ = i => { if (!i) return null;
   return u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId ? U(u) * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
 /* HOW LONG IT KEEPS RUNNING BY ITSELF (refactor 3c, 7 Dec): `lasts` in minutes, once `runs` (still read; the owner's moved by lasts-7dec). */
 const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ? it.lasts : it.runs)) || 0) || 0);
+/* ONE TIME OF DAY (refactor 3d, 7 Dec): `at` (HH:MM), once `time` (still read; the owner's moved by at-7dec). An event's moment is `start`,
+   a one-off's due day `date`. */
+const atOf_ = it => String((it && (it.at != null && it.at !== '' ? it.at : it.time)) || '');
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
 /* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
@@ -484,7 +487,7 @@ function tickUnparent_(items) {
 function tickOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
   const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
-    return it && /^\d\d:\d\d$/.test(String(it.time || '')) ? tickMin_((it.date || day) + 'T' + it.time) : null; };
+    return it && /^\d\d:\d\d$/.test(atOf_(it)) ? tickMin_((it.date || day) + 'T' + atOf_(it)) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
 }
@@ -494,10 +497,10 @@ function tickOrder_(items, shown, now) {
 function tickTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => /^\d\d:\d\d$/.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
-  if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!x.time) x.time = m[2]; } /* because: site.holds+persons (each person's thing, its words and time) */
+  if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!atOf_(x)) x.at = m[2]; } /* because: site.holds+persons (each person's thing, its words and time) */
   const n = x.unit ? null : every_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
   else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
-  ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !x.time) x.time = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
+  ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !atOf_(x)) x.at = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
   if (Array.isArray(x.learners) && !x.people) x.people = x.learners.map(String).concat(x.tutorId ? [String(x.tutorId)] : []);
   if (x.note != null && x.note !== '') { const u = url.exec(String(x.note)); if (u && !x.link) x.link = u[0]; const r = String(x.note).replace(url, '').trim(); if (r) { words.push(r); left.push('note "' + r + '"'); } delete x.note; } /* because: site.holds+persons (each person's thing, its words and time) */

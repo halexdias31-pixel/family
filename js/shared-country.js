@@ -68,7 +68,9 @@ const adultAge_ = c => { const M = SHARED_SETTINGS.majority || {}, a = (M.age ||
    country when the language names none (en → en-GB); Intl (CLDR) writes each date, time, number and amount from it. because: persons+world:cldr */
 const locale_ = c => { const l = lang_(); return /-/.test(l) && !c ? l : l.split('-')[0] + '-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase(); };
 /* THE ONE DATE AND TIME WRITER: every screen writes a date or time through this, never its own words or pattern. because: persons+world:cldr */
-const fmtWhen_ = (d, opts) => new Intl.DateTimeFormat(locale_(), opts).format(d instanceof Date ? d : new Date(d));
+/* A DATE FORMATTER MADE ONCE per locale and options, not once per date said (Intl's formatters are costly to make). because: world:standards */
+const FMT_WHEN_ = new Map();
+const fmtWhen_ = (d, opts) => { const k = locale_() + '|' + JSON.stringify(opts || {}); let f = FMT_WHEN_.get(k); if (!f) FMT_WHEN_.set(k, f = new Intl.DateTimeFormat(locale_(), opts)); return f.format(d instanceof Date ? d : new Date(d)); };
 /* MONEY ROUNDS TO ITS CURRENCY'S SMALLEST COIN (settings.json `currency`): the minor unit is Intl's, never a written 100. */
 function minorUnit_(cur) {
   try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
@@ -146,7 +148,7 @@ const tz_ = () => SHARED_SETTINGS.tz;
 /* yyyy-mm-dd of that instant (now when none) in the one time zone: the day on a London wall, whatever the machine's clock says. */
 function todayIso_(at) {
   const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at));
-  return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const z = tz_(); let f = FMT_WHEN_.get('day|' + z); if (!f) FMT_WHEN_.set('day|' + z, f = new Intl.DateTimeFormat('en-CA', { timeZone: z, year: 'numeric', month: '2-digit', day: '2-digit' })); return f.format(d);
 }
 /* 'YYYY-MM-DD HH:MM' of that instant (now when none) on a London wall (settings `tz`), never UTC: the day's parts 00:00, 08:00, 16:00 stay right in summer time. */
 /* one formatter per zone, and one answer per minute (it was a new Intl formatter on every call: 20 µs, thousands of times a draw). */
