@@ -634,7 +634,8 @@ function postDocketAgain_(body, action, began) {
 }
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
-   Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec). The order is the
+   Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec); `&do=done&what=<name>` (or `id=`)
+   ticks what is due now or today as the site does; `&do=read[&what=<name>]` says its words, a reading's passage now (owner, 7 Dec). The order is the
    site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
@@ -655,15 +656,46 @@ function docketPools_() {
 const docketPoolsSet_ = () => tickPoolsSet_(docketPools_());
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
    { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
-function docketAnswer_(items, now, q, leaves) {
-  const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, NOTE_MAX);
-  let said = '', changed = false;
+function docketAnswer_(items, now, q, leaves, ctx) {
+  const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, NOTE_MAX), C = ctx || {};
+  let said = '', changed = false, done = null;
   if (act === 'add') {
     if (!what) said = text_('dk-say-what');
     else { items.push({ title: what }); changed = true; said = text_('dk-say-added', { title: what, name: 'Docket' }); }
   }
-  return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed };
+  /* DONE AND READ (owner, 7 Dec: Siri, one call each): the item named by its id, else by its spoken name (case and spaces aside), among those due
+     now or today (tickSort_: open, or later today); none or more than one is said, never guessed. Done is the site's tick: its occurrence's key
+     (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its words: a reading's passage now (tickReadings_, its chapters read by
+     tickChapterLines_ from the site's own text files), a rotation's pick, else its own lines. Nothing named, read says what is due now. */
+  if (act === 'done' || act === 'read') {
+    const g = tickSort_(items, now, leaves), due = g.open.concat(g.later.filter(i => g.when[i] != null && g.when[i] < TICK_DAY_MIN)).map(i => items[i]).filter(Boolean);
+    const flat = s => S(s).split('\n')[0].toLowerCase().replace(/\s+/g, ''), id = S(q && q.id);
+    const hit = id ? due.filter(x => S(x.id) === id) : what ? due.filter(x => flat(x.title) === flat(what) || flat(tickTitle_(x, now, items)) === flat(what)) : act === 'read' ? due.slice(0, 1) : [];
+    const name = x => S(tickTitle_(x, now, items)).split('\n')[0];
+    if (!hit.length) said = what || id ? text_('dk-say-no-such', { what: what || id }) : text_('dk-say-which', { list: due.map(name).join(', ') || text_('dk-say-over', { name: 'Docket' }) });
+    else if (hit.length > 1) said = text_('dk-say-which', { list: hit.map(name).join(', ') });
+    else if (act === 'done') {
+      const x = hit[0], iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, hi = lo + TICK_DAY_MIN;
+      const lesson = Array.isArray(x.learners) || !!x.tutorId, at = lesson ? [].concat(x.dates || []).map(v => tickMin_(S(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null && m >= lo && m < hi).concat(x.start != null ? tickOccur_(x, lo, hi) : [])[0] : null;
+      const key = tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, C.tried || [], true, at == null ? null : at);
+      if (!key) said = text_('dk-say-no-such', { what: name(x) });
+      else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }
+    } else {
+      const x = hit[0], R = Array.isArray(x.tracks) && x.tracks.length ? tickReadings_(x, now, C.cell || {}, (C.tried || []).filter(k => k.indexOf('habit:docket:' + (S(x.id) || S(x.title).split('\n')[0]) + '@') === 0).length) : [];
+      const text = [].concat(...R.filter(r => r.known).map(r => (r.done ? [text_('dk-plan-read', { what: r.name })] : [].concat(...r.at.map(([f, c]) => { const ch = tickChapterLines_(C.text ? C.text(tickFileOf_(f)) : null, c); return [ch.say].concat(ch.lines); })))));
+      const own = S(x.title).split('\n'), words = text.length ? text : x.rotate ? [name(x)] : own.length > 1 ? own.slice(1) : [own[0]];
+      return { say: [name(x)].concat(words.filter(w => S(w) !== name(x))).join('\n'), items: items, changed: false, done: null };
+    }
+    return { say: said, items: items, changed: false, done: done };
+  }
+  return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed, done: done };
 }
+/* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
+const docketTried_ = pid => { const t = readCols_(TAB.submissions, ['person_id', 'key']); return (t.rows || []).filter(r => key(r.person_id) === key(pid)).map(r => S(r.key)); };
+/* a text file of the site's (data/texts/…), fetched once a call */
+const docketText_ = () => { const got = {}; return f => { if (f in got) return got[f]; let d = null;
+  try { const res = UrlFetchApp.fetch(SITE_URL.replace(/\/$/, '') + '/' + f, { muteHttpExceptions: true }); d = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null; } catch (e) { d = null; }
+  return (got[f] = d); }; };
 const docketNow_ = () => Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
 const docketLeaves_ = items => tickLeaves_(items, docketNow_());
@@ -690,7 +722,8 @@ function docketAddress_(p) {
   Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
      owner is in every set): planned with his own items, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
-  const shared = docketSharedOf_(me), r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items));
+  const act = S(p.do).toLowerCase(), tried = act === 'done' || act === 'read' ? docketTried_(S(me.person_id)) : [];
+  const shared = docketSharedOf_(me), r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, cell: got || {}, text: docketText_() });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
@@ -698,6 +731,13 @@ function docketAddress_(p) {
     if (cell.length > DOCKET_CELL_MAX) return say(text_('err-docket-saved'));
     const out = JSON.parse(postSavePerson_({ personId: S(me.person_id) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
+  }
+  /* DONE IS THE SITE'S TICK (postSubmitAnswer_'s own write, under the lock): one row of their submissions, answer 1, right. */
+  if (r.done) {
+    let out = {}; const busy = withWriteLock_(() => { clearCache(); out = submissionsAppend_(S(me.person_id), [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }], Date.now()); },
+      { keepPayload: 'after', busy: () => null });
+    if (busy || out.error || !out.wrote) return say(text_('err-docket-saved'));
+    submissionsTouched_(S(me.person_id));
   }
   return say(r.say);
 }
