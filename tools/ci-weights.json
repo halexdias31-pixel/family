@@ -1,0 +1,30 @@
+{
+ "_about": "EACH RULE'S AND WALK'S CPU SECONDS ON THE RUNNER, as tools/ci.js's own timing table measured them (a main run, 7 Dec), so CI_SHARD splits the work evenly (tools/ci.js shardOf_). A rule not listed weighs 10 s if it opens pages, else 0.5 s. Refresh from any run's `ci: time` lines; a stale weight only makes the shards less even, never skips a rule.",
+ "cpu": {
+  "smoke": 87.1,
+  "docket": 100.8,
+  "path-walk": 30.3,
+  "finder-values": 36.5,
+  "path-walk --fixed": 28.3,
+  "slices-come": 15.4,
+  "reading-ticks": 23.8,
+  "docket-one-list": 22.4,
+  "path-walk --breaks": 54.4,
+  "sign-states": 26.1,
+  "marking-score": 19.2,
+  "price-one": 22.6,
+  "source-names": 12.1,
+  "no-loading": 8.0,
+  "docket-pools": 11.8,
+  "tick-counts": 21.1,
+  "finder-nest": 5.5,
+  "body-content": 8.8,
+  "any-pill": 11.7,
+  "row-waits": 7.8,
+  "sheet-id": 2.2,
+  "lesson-dates": 2.4,
+  "at-field": 2.3,
+  "plants-apply": 1.3,
+  "grades-derived": 1.1
+ }
+}
