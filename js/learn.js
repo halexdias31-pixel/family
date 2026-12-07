@@ -409,7 +409,7 @@ const tickAnswer_ = (x, t) => pill_('answer', { html: pill_('line', { html: pill
 const tickTimeOf_ = x => { const v = /^\d\d:\d\d$/.test(atOf_(x)) ? atOf_(x) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return /^\d\d:\d\d$/.test(v) ? v : ''; };
 function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(x), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
-  const now = localMinIso_(), d0 = Math.floor(tickMin_(now.replace(' ', 'T')) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
+  const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: sayRaw_({ w: dm != null && Math.floor(dm / TICK_DAY_MIN) <= d0 ? 'today' : 'dk-later' }), part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || rruleOf_(x) ? 'event' : 'dk-task' }),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
@@ -417,7 +417,7 @@ function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(
     share: tickShare_(x, localMinIso_()),
     area: taskArea_(x),
     ...tickFacetMore_(x) }; }
-function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now.replace(' ', 'T')), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
+function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
   const day = m == null ? '' : Math.floor(m / TICK_DAY_MIN) === d0 ? '' : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
@@ -452,7 +452,7 @@ function listRows_(all) {
   if (!all.some(tickListed_)) return all;
   tickCycleSet_(tickCellOf_());
   const items = all.filter(tickListed_), rest = all.filter(x => !tickListed_(x));
-  const now = localMinIso_(), g = tickSort_(items, now, []), got = [], t0 = tickMin_(now.replace(' ', 'T')), d0 = Math.floor(t0 / TICK_DAY_MIN), day0 = now.slice(0, ISO_DAY_LEN);
+  const now = localMinIso_(), g = tickSort_(items, now, []), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), day0 = now.slice(0, ISO_DAY_LEN);
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && localMinIso_(tr.at).slice(0, ISO_DAY_LEN) === day0)) return; /* said before today: gone */
@@ -485,7 +485,7 @@ function listRows_(all) {
 const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d\d)$/.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
 /* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
-const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T')), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
+const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : []).map(v => tickMin_(v)).filter(m => m != null)
     .concat(x.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
