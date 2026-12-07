@@ -22,7 +22,9 @@ const sayCase_ = s => { const w = s.split(' '), big = w.filter(x => /^[A-Za-z]{4
   if (typeof WORK_TITLES_ === 'object' && [...WORK_TITLES_].some(t => s === t || s.indexOf(t + ',') === 0 || s.indexOf(t + ':') === 0)) return s; /* a work's published title keeps its case (owner, 6 Dec). because: word:word */
   if (w.length < 3 || !big.length || big.some(x => !/^[A-Z]/.test(x)) || (typeof SUBJECTS === 'object' && SUBJECTS.list.indexOf(s) !== -1)) return s;
   return w.map((x, i) => i && /^[A-Z][a-z]+$/.test(x) && typeof PLAIN === 'object' && PLAIN.has(x.toLowerCase()) ? x.toLowerCase() : x).join(' '); };
-const sayTidy_ = s => sayCase_(String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
+/* A SOURCE'S PUBLISHED NAME (js/shared.js SOURCE_NAMES, tools/source-names.js) is said exactly as it publishes it: never recased, its "&" kept. because: should.word */
+const sayPublished_ = s => typeof SOURCE_NAMES === 'object' && Object.values(SOURCE_NAMES).indexOf(String(s)) !== -1;
+const sayTidy_ = s => sayPublished_(s) ? String(s) : sayCase_(String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
   .replace(/\s*&\s*/g, ' and ').replace(/\s{2,}/g, ' ')); /* every name: because: site.form */
 /* A LIST FIELD AS ITS LINES: each item one formatted line (newlines and the separator both end an item). */
 const sayLines_ = v => String(v == null ? '' : v).split(/\n+|\|/).map(t => t.trim()).filter(Boolean).map(sayTidy_);
@@ -488,7 +490,7 @@ const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(KINDS_())
 function kindIsSay_(x) { const w = 'kind-' + x.kind; return { say: typeof WORDS_FILE === 'object' && WORDS_FILE[w] ? sayRaw_({ w }) : '' }; }
 /* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
-function sourceOf_(x) { return { say: String(x.exam_board || x.company || '').trim() }; }
+function sourceOf_(x) { const k = String(x.exam_board || x.company || '').trim(); return { say: (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k }; } /* its published name (tools/source-names.js), never a URL */
 /* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
 const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
 function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');

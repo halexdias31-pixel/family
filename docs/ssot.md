@@ -99,9 +99,9 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | Words and labels | words.json, kinds.json labels | each source's own word or Wikidata sense (#7) | to do |
 | Bottom-row actions | the card's action row | one data list (#8) | to do |
 | Grade options | typed option lists | each scale's source: GCSE 1–9 (Ofqual), BTEC Pass/Merit/Distinction (Pearson), A-level A–E, a publisher's own scale read by its importer (1st Class Maths about 1–8) | done (data/settings/grade-scales.json; publishers' from their rows; check grades-derived) |
-| resource_type | typed per item | the item's provenance: what the importer read it as (question paper, mark scheme, exercise) | to do |
-| company | typed per item | the source's own published name (site title or organisation), never a URL | to do |
-| link_category | typed per link | the link's own content type | to do |
+| resource_type | typed per item | the item's provenance: what the importer read it as (question paper, mark scheme, exercise) | no such field in the repo (Ledger-only; waits on the Ledger move) |
+| company | typed per item | the source's own published name (site title or organisation), never a URL | done (data/settings/source-names.json from each site's title; check source-names) |
+| link_category | typed per link | the link's own content type | no such field in the repo (removed in 30bff809; Ledger-only if anywhere) |
 | exam_wave | typed per item | the exam calendar | done (series from the month, js/shared-levels.js seriesOf_; check exam-wave) |
 | The 7-day lesson window | js/learn.js tickListPart_ | the Docket's one boundary (today, then the rest) | done (today's each, then the next; check docket-lessons) |
 | Business limits (max students…) | settings.json | the owner (a root for now; he will revisit) | kept |
