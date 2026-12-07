@@ -9,6 +9,15 @@ function proofPriceFormula_() {
   const off = CONFIG_DEFAULTS.filter(d => /^formula_/.test(d[0])).filter(d => !rows.some(r => key(r) === d[0] && S(r.what_it_does) === S(d[2]))).map(d => d[0] + ' wording');
   return left.concat(off).join(', ');
 }
+/* THE JOB (fixed 7 Dec: live it ran "nothing to do" but was never proven, "formula_total wording": the seed adds a missing row only, so a
+   formula_* row already there kept its old words for ever). It removes the old rows and writes each formula_* row's words as the seed has
+   them; those rows only explain the price (config() skips formula_*), so no price moves. Backup first; proven on a book() by
+   tools/checks/price-formula.js. because: should.once */
+function priceFormulaSeed_(k) { return CONFIG_DEFAULTS.find(d => /^formula_/.test(d[0]) && d[0] === k); }
+const priceFormulaJob_ = () => ({ parts: [
+  { tab: TAB.config, from: t => t.rows.filter(r => PRICE_OLD_KEYS_.indexOf(S(r.key).trim()) !== -1), to: () => null },
+  { tab: TAB.config, from: t => t.rows.filter(r => { const d = priceFormulaSeed_(S(r.key).trim()); return d && S(r.what_it_does) !== S(d[2]); }), to: r => ({ what_it_does: S(priceFormulaSeed_(S(r.key).trim())[2]) }) }],
+  said: l => l.length + ' change(s): the old formula rows removed, the formula rows\' words as seeded' });
 function priceFormulaOld_() { return read(TAB.config).rows.map(r => S(r.key).trim()).filter(k => PRICE_OLD_KEYS_.indexOf(k) !== -1); }
 /* THE OWNER'S FACTS FOR P003 (5 Dec): rate 15, one seat only, no discount; with them Lucca's 2-hour lesson is family £30, tutor £30,
    business £0, so the one stored agreement's amounts are set to that (the stored tutorPayPence 1400 was wrong). No amount is worked out

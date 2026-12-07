@@ -149,8 +149,7 @@ const MIGRATIONS = [
      setup's seed writes the new wording and P (constants.gs CONFIG_DEFAULTS). Nothing priced or invoiced is touched. */
   { id: 'price-formula-5dec', proof: () => proofPriceFormula_(), backups: ['backup_price_formula_5dec'], retry: true,
     what: 'the old price formula rows (formula_per_hour, formula_tutor, formula_profit, w, B, c, b, a) removed from config, the new wording and P seeded',
-    change: () => ({ tab: TAB.config, from: t => t.rows.filter(r => PRICE_OLD_KEYS_.indexOf(S(r.key).trim()) !== -1), to: () => null,
-      said: l => l.length + ' old formula row(s) removed' }) },
+    change: () => priceFormulaJob_() },
   /* P003'S RATE AND SEATS (owner, 5 Dec), and the one stored agreement set to what the formula gives (backup first). */
   { id: 'price-tutor-5dec', proof: () => proofPriceTutor_(), backups: ['backup_price_tutor_5dec'], retry: true,
     what: "P003's rate 15, min and max students 1; nothing else (backup first)",
