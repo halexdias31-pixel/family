@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path'), https = require('https');
 const ROOT = path.join(__dirname, '..');
 const MANIFEST = path.join(ROOT, 'tools/data/corbett-5aday.json');
 const CACHE = path.join(ROOT, '.cache/papers/cbm-5ad');
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = require('./lib/month-names.js');
 
 /* THE SOURCE AS DATA: a listing page, the link words that name each series on it, and where its answers are listed. */
 const SITE = 'https://corbettmaths.com';

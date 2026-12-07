@@ -299,7 +299,7 @@ function judge(heldRows, got, noMs) {
    cover (its first page) read against the register (the country chain's qualifications: board, type, subject) and the school ladder
    (isced.json school: each stage's exam), and its board's name from a held paper of that board or the register -- so a paper of any board
    or code mints. Existing ids are never touched: a paper with any row is not new. because: word:derive (least work: code does it, not a person) */
-const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTH = require('../lib/month-names.js');
 const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 /* A ROW'S PAPER BY THE ONE ID SCHEME: its paper_id when that is a P- id, else read from its own id (Q-1MA1-2406-1H-3a -> P-1MA1-2406-1H),
    so a paper held under a resource id (RS...: the hand-imported 1MA1 papers) is the same paper a board or a folder names (7 Dec: the
