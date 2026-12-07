@@ -18,7 +18,7 @@ function faults(read, plant) {
   /* ONE BODY: textBlocks_ over the prayers. */
   const src = (view.match(/^const TEXT_END_ = .*$/m) || [''])[0] + '\n' + (view.match(/^const textBlocks_ = [\s\S]*?\n  return out; };$/m) || [''])[0];
   const box = {}; try { vm.runInNewContext(src + (plant === 'blind' ? '\ntextBlocks_ = l => l.map(p => ({ p }));' : '') + '\nthis.f = textBlocks_;', box); } catch (e) { return out.concat('view.js textBlocks_ does not load: ' + e.message); }
-  const P = JSON.parse(read('data/texts/prayers/prayers.json')), b = box.f(P.chapters[1], false), heads = b.filter(x => x.h).map(x => x.h), paras = b.filter(x => x.p);
+  const P = JSON.parse(read('data/texts/prayers/prayers.json')), b = box.f([].concat(P.chapters[1], ['The Trisagion Hymn'], P.chapters[2], ['Prayer to the All-Holy Trinity'], P.chapters[3], ["The Lord's Prayer"], P.chapters[4]), false) /* the four prayers of the opening, each its own text (owner, 7 Dec), read with their headings */, heads = b.filter(x => x.h).map(x => x.h), paras = b.filter(x => x.p);
   ['The Trisagion Hymn', "The Lord's Prayer", 'Prayer to the All-Holy Trinity'].forEach(h => { if (heads.indexOf(h) === -1) out.push('the prayers lose the heading "' + h + '": ' + JSON.stringify(heads)); });
   if (paras.length < 5) out.push('the prayers are not in paragraphs (' + paras.length + ')');
   if (!paras.some(x => /Treasury of good gifts and Giver of life/.test(x.p))) out.push('a line carried on is not joined to its sentence');
