@@ -17,7 +17,7 @@ const PLANTS = {
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h));'),
   'slices only for rows in hand': t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?'),
 };
-PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace('return !vs.length || vs.some(', 'return vs.some(');
+PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': !said(F); });', ': false; });');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
 let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
