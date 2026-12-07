@@ -835,6 +835,13 @@ function jobsProven_() {
   return { proven: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])
     && (m.backups || []).every(name => !tabFind_(ss, [name]))).map(m => m.id) };
 }
+/* THE JOBS THAT HAVE RUN AND HELD (`?jobs=done`): ids only, as the repository already names them; each migrated and, with a proof, proven,
+   backups kept or not. So a later change that needs a job's work (owner-picks-7dec before `picks` goes) can be confirmed live. */
+function jobsDone_() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  return { done: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])).map(m => m.id),
+    failed: MIGRATIONS.filter(m => all['FAILED_' + m.id]).map(m => m.id) };
+}
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
   MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && !m.proof && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {

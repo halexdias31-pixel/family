@@ -28,6 +28,7 @@ function doGet(e) {
     if (S(p.cards) === 'machine') return jsonRaw_(JSON.stringify(libMachineCards_()));
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
+    if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
     if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */

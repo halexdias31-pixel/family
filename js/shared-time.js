@@ -342,13 +342,13 @@ function tickRot_(items, i, now, ctx) {
   const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
-  /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id), else by time; bought or ticked lately first;
+  /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id; else the page's own, tickTicksN_ in js/learn.js), else by time; bought or ticked lately first;
      with `balance`, a row working only muscles this line's earlier picks work goes last. */
   const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null, part = String(cyc).split('/').pop();
   const recent = bought.concat(pickList_(ctx && ctx.recent));
   const lineOf = x => String((x && (x.line || x.id)) || ''), worked = !S.balance ? [] : [].concat(...items.slice(0, i).map((x, j) => (x && x.rotate === it.rotate && lineOf(x) === lineOf(it) && lineOf(it) && String(x.of).trim() !== '*'
     ? pickList_(((tickRot_(items, j, now, ctx) || {}).row || {}).muscles) : [])));
-  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : tickCount_(x, now), cycle: part, recent, muscles: worked });
+  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), cycle: part, recent, muscles: worked });
   const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';

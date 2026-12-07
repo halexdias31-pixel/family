@@ -281,6 +281,9 @@ function learnHabit_(x) {
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
+/* A PICK MOVES ON WHEN TICKED (owner, 7 Dec): a rotating item's ticked occurrences before the one in hand, as a reading plan's (tickReadBlocks_);
+   js/shared-time.js tickRot_ places its row by them. No key, null (then by time). */
+const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };
 /* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
    pills and no clear pill (owner, 5 Dec): the learner's own keyboard types and clears. because: should.now (fewest steps) */
 function learnMathsAid_(x) {

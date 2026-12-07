@@ -24,10 +24,14 @@ function faults(plant) {
   if (pick(at(1), 3, []) === pick(at(1), 4, [])) out.push('one more tick does not move it on');
   if (pick(at(1), 0, ['Rice']) !== 'Rice') out.push('bulk rice bought lately is not used first');
   if (pick(at(1), 0, ['Rice', 'Salmon']) !== 'Salmon') out.push('of two bought lately, the perishable one is not first');
+  /* THE PAGE'S TICKS (js/learn.js tickTicksN_): with no ctx, the place is the page's tick count, not the time. */
+  const viaPage = n => JSON.parse($('globalThis.tickTicksN_ = () => ' + n + '; const L = [{ id: "F", title: "Food", rotate: "food", of: "Main", every: 1, start: "2026-12-01T00:00" }];'
+    + ' const r = tickRot_(L, 0, ' + JSON.stringify(at(1)) + '); delete globalThis.tickTicksN_; return JSON.stringify(r && r.row ? r.row.name : null);'));
+  [0, 1, 2, 3].forEach(n => { if (viaPage(n) !== pick(at(1), n, [])) out.push('with the page\'s ' + n + ' ticks the pick is ' + viaPage(n) + ', not ' + pick(at(1), n, [])); });
   return out;
 }
 module.exports = { fail: 'a food pick does not fit its meal, or bought food is not used first', pass: 'breakfast never beef or fish; bought first, perishable before bulk; the place from ticks',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'cycles ignored', code: 'const __p = pickRank_; pickRank_ = (r, o) => __p(r, Object.assign({}, o, { cycle: "" }));' },
+  breaks: [{ what: 'the page\'s ticks ignored', code: 'globalThis.__tt = 1; Object.defineProperty(globalThis, "tickTicksN_", { get: () => undefined, set() {}, configurable: true });' }, { what: 'cycles ignored', code: 'const __p = pickRank_; pickRank_ = (r, o) => __p(r, Object.assign({}, o, { cycle: "" }));' },
     { what: 'bought ignored', code: 'const __q = pickRank_; pickRank_ = (r, o) => __q(r, Object.assign({}, o, { recent: [] }));' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('food-fit: ' + x)); console.log('food-fit: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
