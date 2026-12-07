@@ -1,7 +1,7 @@
 /* @family. — tools/checks/owner-reading.js THE OWNER'S READING PLACES, PROVEN ON A BOOK() FIRST (owner, 7 Dec): backend/access-job-ownerReading7Dec.gs
    run through migrate_ on an in-memory Ledger with a made-up todo cell shaped like his (three plans of hand-typed parts, one reading task
    with nine tracks): backup first, only the owner's cell changed, each plan's first day set so that on 2026-12-07 it reads Genesis 3, Job 2
-   and Didache 10 (read through the site's own tickPlanN_/tickPassage_), the reading task's 00:00 part ticked once, the same on docket rows,
+   and Didache 10 (its day's chapter, tickPassage_), the reading task's 00:00 part ticked once, the same on docket rows,
    a re-run "nothing to do" with no second tick. because: should.safe */
 'use strict';
 const V = () => require('../lib/backend-vm.js');
@@ -35,7 +35,7 @@ function faults(plant) {
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const g = cellOf('POWN') || {};
   /* read back as the site reads a plan on the day: its passage on 2026-12-07 */
-  const at = JSON.parse($('const g = ' + JSON.stringify(g) + '; return JSON.stringify(g.plans.map(p => tickPassage_(p, tickPlanN_(p, {}, "2026-12-07 09:00", p.id)).at[0]));') || '[]');
+  const at = JSON.parse($('const g = ' + JSON.stringify(g) + '; return JSON.stringify(g.plans.map(p => tickPassage_(p, Math.floor((Date.UTC(2026, 11, 7) - Date.parse(p.from)) / 864e5)).at[0]));') || '[]');
   const want = [['texts/bible/web/01-genesis', 3], ['texts/bible/web/18-job', 2], ['texts/fathers-en/didache', 10]];
   if (JSON.stringify(at) !== JSON.stringify(want)) out.push('today\'s chapters after the job: ' + JSON.stringify(at));
   const strip = c => JSON.stringify(Object.assign({}, c, { plans: (c.plans || []).map(p => Object.assign({}, p, { from: '' })) }));
@@ -48,11 +48,21 @@ function faults(plant) {
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if (ticks().length !== 1) out.push('a re-run ticked again');
   if ($('return proofOwnerReading_();') !== '') out.push('the proof does not hold after the job');
+  /* THEN BY TICKS (owner-reading-ticks-7dec): each plan's chapters read written once, the site reading the same chapters with no tick. */
+  if (plant && plant.tpure) $('ownerReadingTicksPure_ = ' + plant.tpure + ';');
+  const said2 = $('return migrate_(Object.assign({ id: "owner-reading-ticks-7dec", backup: "backup_owner_reading_ticks_7dec" }, ownerReadingTicksJob_()));');
+  if (/threw/.test(String(said2))) out.push('the ticks job stopped: ' + said2);
+  const g2 = cellOf('POWN') || {};
+  const at2 = JSON.parse($('const g = ' + JSON.stringify(g2) + '; return JSON.stringify(g.plans.map(p => tickPassage_(p, tickPlanN_(p, {}, "2026-12-08 09:00", p.id, 0)).at[0]));') || '[]');
+  if (JSON.stringify(at2) !== JSON.stringify(want)) out.push('with no tick, the chapters after the ticks job: ' + JSON.stringify(at2));
+  if (!bk.tabs.backup_owner_reading_ticks_7dec || bk.tabs.backup_owner_reading_ticks_7dec.v.length < 2) out.push('the ticks job wrote no backup');
+  if ($('return migrate_(Object.assign({ id: "owner-reading-ticks-7dec", backup: "backup_owner_reading_ticks_7dec" }, ownerReadingTicksJob_()));') !== 'nothing to do') out.push('a re-run of the ticks job was not "nothing to do"');
+  if ($('return proofOwnerReadingTicks_();') !== '') out.push('the ticks job\'s proof does not hold');
   return out;
 }
 module.exports = { fail: 'the owner\'s reading plans are not at today\'s chapters', pass: 'Genesis 3, Job 2 and Didache 10 today on a book(), the morning ticked once, backup first, re-run nothing to do',
   run: (text, tracked, plant) => faults(plant).concat(faults(Object.assign({}, plant, { rows: true })).map(x => 'on rows: ' + x)),
-  breaks: [{ what: 'nothing changed', pure: 'got => null' }, { what: 'the morning not ticked', ticks: 'got => []' }] };
+  breaks: [{ what: 'nothing changed', pure: 'got => null' }, { what: 'the morning not ticked', ticks: 'got => []' }, { what: 'no chapters read written', tpure: 'got => null' }] };
 if (require.main === module) {
   const f = faults().concat(faults({ rows: true }).map(x => 'on rows: ' + x)); f.forEach(x => console.error('owner-reading: ' + x));
   console.log('owner-reading: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0);
