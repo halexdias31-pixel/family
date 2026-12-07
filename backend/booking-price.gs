@@ -47,7 +47,7 @@ function waitlistWhen(jobId) {
 function priceData_() {
   const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, placeRows = placesTab_().rows;
   return {
-    tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
+    tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && teaches_(r))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, owner: whoMay_(r, 'admin'),
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager), minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult),

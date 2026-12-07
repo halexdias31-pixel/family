@@ -144,7 +144,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
     /* An admin sees the unlisted ones too, marked. Without that a tutor switched off vanishes
        from the site and can only be switched back on in the spreadsheet — which would make the
        control worse than not having one. */
-    if ((listed || viewerIsAdmin) && (hasRole(r, 'tutor') || whoMay_(r, 'admin'))) {
+    if ((listed || viewerIsAdmin) && teaches_(r)) {
       /* READ ONCE, SENT TWICE — `quals` and `qualsParts` below are one list in two spellings. */
       const qp = qualsParts_(r);
       payload.tutors.push(tutorOut_(r, i, name, listed, qp, placesTab));

@@ -487,7 +487,7 @@ function postVideoPart_(body, action, began) {
   if (t.headers.indexOf('video_file') < 0) {
     return jsonOut({ error: text_('msg-the-people-tab-has-no-video') });
   }
-  if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: text_('msg-only-a-tutor-has-an-intro') });
+  if (!teaches_(r)) return jsonOut({ error: text_('msg-only-a-tutor-has-an-intro') });
   const old = S(r.video_file);
   /* THE OLD VIDEO IS KEPT, only no more linked (because: site.holds: what a person made is kept for all time). */
   if (body.remove === true || norm(body.remove) === 'true') { setCell(t, r, 'video_file', ''); return jsonOut({ success: true, videoFile: '' }); }
