@@ -1,5 +1,5 @@
 {
- "_about": "EACH CCEL TEXT FILE'S WORDS AS ITS SOURCE PRINTS THEM (tools/import-texts.js --ccel-verses): its paragraphs and verse lines, notes left out; tools/checks/text-words.js holds each file to it.",
+ "_about": "EACH IMPORTED TEXT FILE'S WORDS AS ITS SOURCE HOLDS THEM: the CCEL texts' paragraphs and verse lines (tools/import-texts.js --ccel-verses), the Gutenberg texts' source ranges (--source-words); tools/checks/text-words.js holds each file to it (Gutenberg at 98%).",
  "fathers-en/didache.json": 2700,
  "fathers-en/ignatius-to-polycarp.json": 1171,
  "fathers-en/ignatius-to-the-ephesians.json": 2701,
@@ -61,5 +61,20 @@
  "desert-en/institutes-book-5.json": 2935,
  "desert-en/institutes-book-7.json": 1972,
  "desert-en/institutes-book-8.json": 1455,
- "desert-en/institutes-book-9.json": 889
+ "desert-en/institutes-book-9.json": 889,
+ "~aqa-shakespeare/macbeth.json": 18722,
+ "~aqa-shakespeare/romeo-and-juliet.json": 26459,
+ "~aqa-shakespeare/the-tempest.json": 18005,
+ "~aqa-shakespeare/the-merchant-of-venice.json": 22617,
+ "~aqa-shakespeare/much-ado-about-nothing.json": 22846,
+ "~aqa-shakespeare/julius-caesar.json": 21177,
+ "~aqa-novels/the-strange-case-of-dr-jekyll-and-mr-hyde.json": 25863,
+ "~aqa-novels/a-christmas-carol.json": 28718,
+ "~aqa-novels/great-expectations.json": 188786,
+ "~aqa-novels/jane-eyre.json": 188384,
+ "~aqa-novels/frankenstein.json": 75278,
+ "~aqa-novels/pride-and-prejudice.json": 122512,
+ "~aqa-novels/the-sign-of-four.json": 43698,
+ "~aqa-poetry/power-and-conflict.json": 1616,
+ "~aqa-poetry/love-and-relationships.json": 1243
 }
