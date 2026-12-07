@@ -6,7 +6,7 @@ const FORM_TESTS = {
   filled: v => String(v == null ? '' : v).trim() !== '',
   email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()),
   postcode: v => /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i.test(String(v || '').trim()),
-  isodate: v => /^\d{4}-\d\d-\d\d$/.test(String(v || '').trim()),
+  isodate: v => ISO_DAY_RE.test(String(v || '').trim()),
   image: v => /^data:image\//i.test(String(v || '')),
   pics: v => [].concat(v || []).some(x => /^data:image\//i.test(String(x || ''))),
   yes: v => v === true || /^true$/i.test(String(v || '')),
