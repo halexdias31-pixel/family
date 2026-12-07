@@ -152,14 +152,14 @@ function run() {
   /* ONE RECORD SHAPE (fact `holds`: each thing has the same parts, its words, the goal it is for, those it is for, and a time if it has one): every
      kind says its goal (`is`) and those it is for (`audience`), and no kind keeps two columns for one shared part (two names, or two times): the
      shared one says it. because: site.holds (the site holds things of these kinds only) */
-  const PART = { words: ['name', 'title', 'heading', 'label'], time: ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts'] };
+  const PART = { words: j.parts.words, time: j.parts.time };
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k] || {}, cols = [].concat((K.sheet || {}).columns || []);
     if (!('audience' in K)) bad.push(k + ': says no one it is for (`audience`), a part every thing has (holds)');
     Object.keys(PART).forEach(p => { const h = cols.filter(c => PART[p].indexOf(c) >= 0); if (h.length > 1) bad.push(k + ': ' + h.join(' and ') + ' both keep its ' + p + ', one shared part (holds)'); }); });
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns) }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns) }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions

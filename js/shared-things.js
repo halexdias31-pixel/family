@@ -37,16 +37,16 @@ function itemsOnce_(rows, key, same) {
   });
   return { rows: out, clash: clash };
 }
-/* THE COLUMNS A THING'S TIME MAY BE IN, the first it has (tools/lib/thing.js reads this list: said once). because: site.holds */
-const ITEM_TIME_COLS = ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts', 'due'];
 /* TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's time as the pills it answers, `today`, `this week` (Monday first, the site's
    days) and its date, so narrowing by time is choosing a pill like any other (facets.json `when`). because: should.now+world:standards */
+/* THE COLUMNS EACH SHARED PART MAY BE IN (kinds.json `parts`: words, time), the one reader. because: site.holds */
+const itemParts_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.parts) || { words: [], time: [] };
 function itemWhen_(x, now) {
   /* a time is a day written as one (ISO 8601 YYYY-MM-DD, or a Date): a bare number in a time column is a length, not a day. because: world:standards */
   const isDay = v => v instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(v));
   /* only a column the thing's kind declares (its sheet's columns): a library row's dates are its paper's, not a time of the thing. because: site.holds */
   const own = (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds[x && x.kind]) || {}).sheet || {}).columns || [];
-  const c = ITEM_TIME_COLS.find(k => own.indexOf(k) !== -1 && isDay(x[k])), d = c ? new Date(x[c]) : null;
+  const c = itemParts_().time.find(k => own.indexOf(k) !== -1 && isDay(x[k])), d = c ? new Date(x[c]) : null;
   if (!d || isNaN(d)) return {};
   const n = now || new Date(), day = t => new Date(t.getFullYear(), t.getMonth(), t.getDate());
   const DAY = 864e5, WEEK = 7; /* because: world:standards (a day of 86,400,000 ms; a week of seven days) */
