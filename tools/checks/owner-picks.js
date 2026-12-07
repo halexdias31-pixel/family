@@ -47,7 +47,7 @@ function faults(plant) {
   if (JSON.stringify(rows.Eggs) !== JSON.stringify({ name: 'Eggs', group: 'Protein', styles: 'breakfast,any' })) out.push('a row no pick names changed: ' + JSON.stringify(rows.Eggs));
   if (!rows.Plank || rows.Plank.muscles !== 'abs,obliques') out.push('Plank: ' + JSON.stringify(rows.Plank));
   if (plant && plant.rows) {
-    const n = bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && String(r[0]) === 'docket-POWN-overflow1').length;
+    const n = bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && JSON.stringify(r).indexOf('One-off today') >= 0).length;
     if (n !== 1) out.push('the one-off past ~n was dropped or doubled (' + n + ')');
   }
   const pools = JSON.parse($('clearCache(); return JSON.stringify(docketPools_());') || '{}');

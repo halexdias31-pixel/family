@@ -32,7 +32,7 @@ function faults(plant) {
   const g = cellNow(), it = g.lists[0].items, laundry = it.find(x => x.title === 'Laundry') || {};
   if ('runs' in laundry || String(laundry.lasts) !== '90') out.push('Laundry after the job: ' + JSON.stringify(laundry));
   if (look(g) !== before) out.push('the Docket differs after the job: ' + look(g).slice(0, 200) + ' / ' + before.slice(0, 200));
-  if (plant && plant.rows) { const n = bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && String(r[0]) === 'docket-POWN-overflow1').length; if (n !== 1) out.push('the row past ~n was dropped or doubled (' + n + ')'); }
+  if (plant && plant.rows) { const n = bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && JSON.stringify(r).indexOf('One-off today') >= 0).length; if (n !== 1) out.push('the row past ~n was dropped or doubled (' + n + ')'); }
   if (!bk.tabs.backup_lasts_7dec || bk.tabs.backup_lasts_7dec.v.length < 2) out.push('no backup written');
   if ($('return migrate_(Object.assign({ id: "lasts-7dec", backup: "backup_lasts_7dec" }, lastsJob_()));') !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofLasts_();') !== '') out.push('the proof does not hold');

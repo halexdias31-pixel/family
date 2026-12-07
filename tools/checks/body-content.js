@@ -6,7 +6,7 @@
 'use strict';
 const { spawnSync } = require('child_process');
 const PLANTS = {
-  lines: t => t.replace("P.words.length ? pill_('reading', { join: '', html: P.words }) : '',", "pill_('reading', { join: '', html: P.words.concat(Object.keys(x).filter(p => x[p] != null && typeof x[p] !== 'object').map(p => pill_('line', { text: fieldWords_(x.kind, p) + ': ' + x[p] }))) }),"),
+  lines: t => t.replace("P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '',", "pill_('reading', { join: '', html: P.words.concat(Object.keys(x).filter(p => x[p] != null && typeof x[p] !== 'object').map(p => pill_('line', { text: fieldWords_(x.kind, p) + ': ' + x[p] }))) }),"),
   paper: t => t.replace("rowOf_('cards', items.filter(x => !collection_(x)), pickKey_,", "rowOf_('cards', items, pickKey_,").replace('const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);', 'const collection_ = x => false;') };
 /* ONE PAGE FOR ALL (CI's time): the plants are tried in the same page, each the planted source of the one function it changes evaluated
    beside the real one (card_, paintPath_ with collection_), so the screen is opened once. */

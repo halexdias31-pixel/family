@@ -1,5 +1,13 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* NO ORDER, NO KEYS, NO COUNT (refactor 3f, 7 Dec): every person's Docket rows written again in order; each person's row backed up whole first. */
+  { id: 'docket-order-7dec', proof: () => proofDocketOrder_(), backups: ['backup_docket_order_7dec'], retry: true,
+    what: 'every person\'s Docket rows written again in their order, with no `order`, `keys` or `~n` count, each Docket reading the same (each person\'s row backed up first)',
+    change: () => docketOrderJob_() },
+  /* EVERY DOCKET ITEM ITS OWN ID (refactor 3g, 7 Dec): items with no id given one, their ticks moved to the new key (backup first). */
+  { id: 'docket-ids-7dec', proof: () => proofDocketIds_(), backups: ['backup_docket_ids_7dec'], retry: true,
+    what: 'every person\'s Docket item with no id given its own (the slug of its first line, unique in their Docket), each of its ticks moved to the new key so no place is lost (backup first)',
+    change: () => docketIdsJob_() },
   /* LEFTOVER TABS ARCHIVED (7 Dec): docket_inbox, booking_inbox and docket_seed_28nov copied whole into a backup, read back, deleted. */
   { id: 'tabs-archive-7dec', proof: () => proofTabsArchive_(), backups: [TABS_ARCHIVE_BACKUP_], retry: true,
     what: 'the leftover tabs docket_inbox, booking_inbox and docket_seed_28nov copied whole into backup_tabs_archive_7dec, read back, then deleted (the backup expires as every job\'s does)',

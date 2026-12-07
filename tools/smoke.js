@@ -75,10 +75,10 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     const PEOPLE = '#s-stuff [data-do="filter"][data-f="kindLabel"][data-v="People"]';
     await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('People: no People choice on the signed-in home row'));
     await tap(PEOPLE);
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('People: no Sign out on their own card'));
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('People: no Sign out on their own card')); /* in its one row (kinds.json actions, self) */
     if (await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-me"]'))) bad.push('People: a separate Me choice is still drawn');
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-pin-change"]'), null, { timeout: 5000 }).catch(() => bad.push('change PIN: no Change PIN choice on own settings'));
-    await tap('#s-stuff [data-do="sign-pin-change"]');
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="card-tool"][data-t="pin"]'), null, { timeout: 5000 }).catch(() => bad.push('change PIN: no Change PIN choice on own settings'));
+    await tap('#s-stuff [data-do="card-tool"][data-t="pin"]');
     await digits('0000' + NA.next); await mk.waitForTimeout(300);
     const saidN = await mk.evaluate(() => [...document.querySelectorAll('#s-stuff')].map(e => e.textContent).join('').split('That is not your current PIN.').length - 1);
     if (saidN !== 1) bad.push('change PIN: a wrong current PIN did not say so in one reply pill (' + saidN + ')');

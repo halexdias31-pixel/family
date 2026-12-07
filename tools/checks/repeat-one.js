@@ -36,7 +36,7 @@ function faults(plant) {
   if (by('Rent').unit !== 'month' || JSON.stringify(by('Rent').on) !== '["1"]' || by('Rent').rrule) out.push('Rent is ' + JSON.stringify(by('Rent')));
   if (by('Throw trash away').unit !== 'cycle' || by('Weekly service').unit !== 'cycle') out.push('every N alone is not unit cycle: ' + JSON.stringify([by('Throw trash away'), by('Weekly service')]));
   if (by('Course').rrule !== 'FREQ=WEEKLY;BYDAY=WE;UNTIL=20270301' || by('Course').unit) out.push('an end-dated rule was changed: ' + JSON.stringify(by('Course')));
-  if (plant && plant.rows) { const n = bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && String(r[0]) === 'docket-POWN-overflow1').length; if (n !== 1) out.push('the row past ~n was dropped or doubled (' + n + ')'); }
+  if (plant && plant.rows) { const n = bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && JSON.stringify(r).indexOf('One-off today') >= 0).length; if (n !== 1) out.push('the row past ~n was dropped or doubled (' + n + ')'); }
   if (!bk.tabs.backup_repeat_one_7dec || bk.tabs.backup_repeat_one_7dec.v.length < 2) out.push('no backup written');
   if ($('return migrate_(Object.assign({ id: "repeat-one-7dec", backup: "backup_repeat_one_7dec" }, repeatOneJob_()));') !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofRepeatOne_();') !== '') out.push('the proof does not hold');
