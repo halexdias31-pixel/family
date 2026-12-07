@@ -13,14 +13,14 @@ To build after the refactor converges. One rule over all of them: **one way fits
 
 ## Docket
 - **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; the student and their parents see it; replies are a thread under that task (like an email chain); overdue homework stays at the top of the student's Docket; answers are marked on the site.
-- **Messages are tasks with replies.** Any item can carry a thread; a message is a task addressed to someone, with its history underneath, like an email chain. Parents see threads involving their child.
+- **Messages are tasks with replies** (owner, 7 Dec: always under a task, no separate inbox). Any item can carry a thread; a message is a task addressed to someone, with its history underneath, like an email chain. Parents see threads involving their child.
 - **AI assistant** is messaged the same way: a thread with the AI, which replies.
 - **Posts and comments** (the social side) are items others can see, with a thread underneath; a feed is a Finder view of them.
 - **Clubs and teams** are a shared Docket: one item with members; what is put on it shows on every member's Docket; its thread is the group chat.
 - **Video calls inside items.** An online lesson or a club item carries its own call (embedded, e.g. Jitsi or Daily); several people can join (the Discord idea). Calls only inside lessons or clubs a parent can see; no recording without consent.
 - **Gmail sync.** Useful emails become Docket items (e.g. a class link, a statement, homework submitted).
 - **Notifications.** The Home Screen app pings before timed Docket items (reminders, alarm-like pings); a full alarm stays with the phone's Clock app.
-- **E-ink screen.** Shows what its owner chooses (by default their top 5 Docket tasks; or a question to practise) and stays in sync.
+- **E-ink screen.** Shows what its owner chooses (owner, 7 Dec: start with the top 5 Docket tasks, refreshed every few minutes; or a question to practise) and stays in sync.
 - **Run by voice, without AI (owner, 7 Dec).** Siri through Apple Shortcuts: "what's next", "add task ...", "mark ... done", "read me today's reading". Each Docket action (list what is due now or today, add, complete, read an item's body) is one simple, documented, authenticated backend call (HTTP and JSON), with a per-person token that works without an interactive PIN. Not built yet; nothing in the task model may block it.
 - Dropped: calendar view, Google Tasks, Google Keep.
 
@@ -31,11 +31,11 @@ To build after the refactor converges. One rule over all of them: **one way fits
 - Version 1: drop anything in (text, notes, files). Text is kept as text; files (PDFs and others) go to the person's own folder in the owner's Google Drive. Sorting, summarising and reformatting come later (uni, organisations, tax, car).
 
 ## Tools
-- **Games** (bring back the ones removed on 26 Nov): chess; word and party games (Imposter, Charades); quick arcade games (Flappy-Bird style, Times-Tables-style maths); emulators where players load their own game files; racer roads built from the player's real hometown or location.
+- **Games** — chess first (owner, 7 Dec: play a student or the computer; each game is a task). Then (bring back the ones removed on 26 Nov): chess; word and party games (Imposter, Charades); quick arcade games (Flappy-Bird style, Times-Tables-style maths); emulators where players load their own game files; racer roads built from the player's real hometown or location.
 - **Room organiser.** From photos and 3D scans (Matterport-style). Details later.
 
 ## Business
-- **Print and post** — `docs/print-post.md` (Lulu Print API). For now (owner, 7 Dec): no payments; every order needs the owner's approval, then it is sent and the owner pays.
+- **Print and post** — `docs/print-post.md` (Lulu Print API). For now (owner, 7 Dec): any Finder selection can be ordered; no payments; every order needs the owner's approval, then it is sent and the owner pays.
 - **Shop items from Amazon** (e.g. lab kit). Amazon has no simple ordering API for this; start with Amazon Associates links on the item (the parent buys on Amazon; the site earns a commission).
 - **Lego trade-in** (owner, 7 Dec: a child hands over a set; the owner evaluates it). The set is checked in batches: tip a batch into a clear plastic box, spread evenly, photo, shake, photo again (several photos per batch), empty, next batch, until done (e.g. five batches). Kit (owner, 7 Dec): phone on a fixed stand, white backing with even light, a printed ruler/calibration card in every shot, and a kitchen scale for each batch; batches of at most about 100 pieces, about five photos per batch with a shake between. Recognition is plain code (no trained model): each piece's colour, outline, size and studs are matched against only that set's known parts (Rebrickable inventory), and batch weights cross-check the totals. From all batch photos code counts the pieces against the set's known inventory to give a percentage complete; minifigures are checked for authenticity against the catalogue. Weighing against the set's known weight is a cheap cross-check.
 
