@@ -137,8 +137,6 @@ const TAB = {
   config: 'config', options: 'options', trips: 'trips', rooms: 'rooms',
   promo_codes: 'promo_codes',
   exams: 'exams',
-  /* A student's scanned pages — see SCHEMA.work_files. */
-  work_files: 'work_files',
   records: 'records',
   herd: 'herd',
   facts: 'facts',
@@ -148,8 +146,6 @@ const TAB = {
   receipts: 'receipts',
   /* The calendar of festivals, as rules rather than dates — see the schema. */
   holidays: 'holidays',
-  /* Who starred what — see SCHEMA.favourites. */
-  favourites: 'favourites',
   /* What each learner drew on a question — see SCHEMA.answers. */
   answers: 'answers',
   /* Every answer each learner sent, and its verdict — see SCHEMA.submissions. */
@@ -168,8 +164,6 @@ const TAB = {
   health_log: 'health_log',
   /* Who changed somebody else's settings — see SCHEMA.lens_log. */
   lens_log: 'lens_log',
-  /* A person's favourite links — see SCHEMA.fav_links. */
-  fav_links: 'fav_links',
   /* What the BUSINESS has chosen to put in front of everybody — see SCHEMA.spotlight. */
   spotlight: 'spotlight',
   /* What the Reels column shows. One row is one slide: a subject, a heading, a line or two, and a
