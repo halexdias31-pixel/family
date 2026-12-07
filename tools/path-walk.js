@@ -9,13 +9,11 @@
 'use strict';
 const SB = require('./lib/site-browser.js');
 const STEPS = +(process.env.PATH_STEPS || 8);
-/* PLANTED BREAKS: each a change to the page's code that the walk must catch. */
+/* PLANTED BREAKS: each a change to the page's code that the walk must catch (the reducer's and the slice probe's moved to any-pill and slices-come, where one page or none catches them). */
 const PLANTS = {
-  'taking off a pill takes off another': t => t.replace('base.splice(i, 1);', 'base.splice(Math.max(0, i - 1), 1);'),
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
   'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-special'"),
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h));'),
-  'slices only for rows in hand': t => t.replace("const probe = typeof kept_ === 'function' ?", 'const probe = false ?'),
 };
 PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': !said(F); });', ': false; });');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
@@ -29,9 +27,8 @@ const settle = pg => require('./lib/site-browser.js').settled(pg); /* the page s
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'taking off a pill takes off another': 'choose=Learn,at=kindLabel=Learn&subject=Maths,choose=Answer,off', 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Answer,back',
+const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,choose=Answer,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
-  'slices only for rows in hand': 'choose=Learn,out,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=Edexcel&exam=A-Level&_guest=1,choose=Question,choose=2024',
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7' };
 if (process.argv[2] === '--breaks') {
