@@ -12,8 +12,9 @@ Read this first in every session and on every scheduled check. It is the one pla
 - Then: refactor until it is super stable.
 
 ## How work flows (owner, 8 Dec)
-- Capture everything: every feature and idea the owner has goes straight into docs/features.md (the one inbox), however rough. Nothing is lost, nothing waits to be "designed" first.
-- Build it in quickly, even messily, on the one core.
+- Capture, don't start: when the owner says an idea, it goes into docs/features.md (the one inbox) and is NOT started, unless he says "do it now" or it is already the top priority. Speaking is thinking out loud, not an order.
+- Keep the inbox tidy: reword, merge duplicates and reorder it continually so it always reads as one clear picture of everything to do, grouped by area, with its order of work at the top.
+- Work comes only from the top of that order (and the queue below), one priority at a time; finish before starting the next.
 - Refactoring is the process that organises it: merge duplicates, move rules into data, fold special cases into general engines.
 - And reduce the number of sources of truth (SSOTs): each fact is defined in exactly one place. Track the count (tools/ssot-audit.js) and make it go down.
 
