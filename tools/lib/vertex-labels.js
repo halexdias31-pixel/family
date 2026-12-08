@@ -3,6 +3,7 @@
    dropped where its own description fixes the corner: tools/content.js `figures` runs it on every figure it imports, tools/vertex-letters.js
    checks every figure (and, with --write, mends those already in the library). */
 'use strict';
+const ARIA_LABEL_RE = /aria-label="([^"]*)"/; /* said once (tools/ssot-audit.js) */
 
 /* THE LETTERS A QUESTION NAMES as corners: "triangle ABC", "angle ABC", "side AB", "AB = 5 cm", "ABCDE is a pentagon" */
 const SHAPE = 'triangle|angle|side|sides|line|lines|segment|quadrilateral|rectangle|square|kite|parallelogram|trapezium|rhombus|polygon|pentagon|hexagon|heptagon|octagon|points?|vertex|vertices|chord|arc|sector';
@@ -66,7 +67,7 @@ const middle = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduc
 /* (a) THE DESCRIPTION GIVES EACH CORNER'S COORDINATES ("Triangle ABC: A(1, 3), B(3, 3), C(3, 2)") and a shape has those corners in that order:
    the grid's scale read off the shape itself, each letter put at its corner; a lone shape-name letter in its middle (the old "Shape A") goes */
 function byCoords(svg, want) {
-  const aria = (/aria-label="([^"]*)"/.exec(svg) || [])[1] || '';
+  const aria = (ARIA_LABEL_RE.exec(svg) || [])[1] || '';
   const pairs = [...aria.matchAll(/\b([A-Z])\s*\(\s*(-?[\d.]+|&amp;minus;[\d.]+|&minus;[\d.]+)\s*,\s*(-?[\d.]+|&amp;minus;[\d.]+|&minus;[\d.]+)\s*\)/g)].map(m => ({ c: m[1], x: num(m[2]), y: num(m[3]) }));
   if (pairs.length < 3) return null;
   const shape = shapesOf(svg).find(s => s.length === pairs.length);
@@ -86,7 +87,7 @@ function byCoords(svg, want) {
 }
 /* (b) A NAMED POLYGON ("Pentagon ABCDE") WITH EVERY CORNER LETTERED BUT ONE: the one letter left goes to the one corner left */
 function byPolygon(svg, want) {
-  const aria = (/aria-label="([^"]*)"/.exec(svg) || [])[1] || '';
+  const aria = (ARIA_LABEL_RE.exec(svg) || [])[1] || '';
   const name = (/\b(?:triangle|quadrilateral|pentagon|hexagon|heptagon|octagon|polygon)\s+([A-Z]{3,8})\b/i.exec(aria) || [])[1];
   if (!name) return null;
   const shape = shapesOf(svg).find(s => s.length === name.length);

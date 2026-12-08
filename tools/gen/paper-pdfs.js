@@ -5,6 +5,10 @@
    node tools/gen.js data/machine/cards.json -- <paper_id> [...]  → each paper's ids, and how they compare with data/questions.json (same / new / missing).
    PDFs are kept in .cache/papers/ (git-ignored). because: world:dfe */
 'use strict';
+const MARKS_RE = /\d marks?\s*$/; /* said once (tools/ssot-audit.js) */
+const NUMBERED_RE = /^(\d+)\.?(.*)$/; /* said once (tools/ssot-audit.js) */
+const MARKS_SHORT_RE = /(?:^|\s)([1-9])m(?=\s|$)/m; /* said once (tools/ssot-audit.js) */
+const NOT_WRITE_RE = /DO NOT WRITE|\*[A-Z0-9]{6,}\*|^\s*(?:Turn over\s*)?$/i; /* said once (tools/ssot-audit.js) */
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 let CACHE = path.join(ROOT, '.cache', 'papers');
@@ -54,11 +58,11 @@ const LABEL_MS = new RegExp(LABEL.source.replace(')\\*?((?:', ')(?:\\.(?!\\s{0,4
    back to its own left edge, so a number at that edge is read where it is printed */
 function pageLeft(text) {
   return String(text).replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, ' ').split('\f').map(pg => {
-    const L = pg.split('\n'), lines = L.filter(l => l.trim() && !/DO NOT WRITE|\*[A-Z0-9]{6,}\*|^\s*(?:Turn over\s*)?$/i.test(l));
+    const L = pg.split('\n'), lines = L.filter(l => l.trim() && !NOT_WRITE_RE.test(l));
     const ind = lines.length ? Math.min(...lines.map(l => l.search(/\S/))) : 0;
     /* a page's own number, a bare figure set in from the margin as its last line of print (before its barcode), is no question's number
        (a number at the margin may be a question's, set apart from its words) */
-    const k = L.map((l, i) => [l, i]).filter(([l]) => l.trim() && !/DO NOT WRITE|\*[A-Z0-9]{6,}\*|^\s*(?:Turn over\s*)?$/i.test(l));
+    const k = L.map((l, i) => [l, i]).filter(([l]) => l.trim() && !NOT_WRITE_RE.test(l));
     const e = k[k.length - 1]; if (e && /^\s+\d{1,2}\s*$/.test(e[0])) L[e[1]] = '';
     return ind > 3 ? L.map(l => (l.slice(0, ind).trim() ? l : l.slice(ind))).join('\n') : L.join('\n'); }).join('\f');
 }
@@ -156,11 +160,11 @@ function marginRead(text, paperId, left) {
   const parts = out.map((c, n) => {
     const lines = L.slice(c.start, c.end + 1).map((l, j) => { const at = c.start + j; const m = code(l);
       /* the code itself, and a page's total ("5        9 marks") before the part's own marks, are no words */
-      if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && /\d marks?\s*$/.test(l)) return ''; return /total out of/i.test(l) ? '' : l; });
+      if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && MARKS_RE.test(l)) return ''; return /total out of/i.test(l) ? '' : l; });
     return { q: c.q, part: c.letter, id: base + c.q + c.letter, text: lines.join('\n'), marks: c.marks };
   });
   /* a part with no words of its own (its question's table or graph printed above the part before) shares that part's words */
-  parts.forEach((x, n) => { const p = parts[n - 1]; if (p && p.q === x.q && !words(x.text)) x.text = p.text.split('\n').filter(l => !/\d marks?\s*$/.test(l)).join('\n') + '\n' + x.text; });
+  parts.forEach((x, n) => { const p = parts[n - 1]; if (p && p.q === x.q && !words(x.text)) x.text = p.text.split('\n').filter(l => !MARKS_RE.test(l)).join('\n') + '\n' + x.text; });
   parts.gap = gap;
   return parts;
 }
@@ -236,7 +240,7 @@ const pdfTextOf = (file, src) => {
 };
 
 /* THE MARKS A SCHEME STATES FOR A PART: "1m" in its marks column (the STA's), or the most an "Award 2 marks" / "Up to 3 marks" gives; 0 where it says none */
-const schemeMarks = t => { const m = /(?:^|\s)([1-9])m(?=\s|$)/m.exec(t), aw = [...String(t).matchAll(/\b(?:award|up to)\s+([1-9])\s+marks?\b/gi)].map(k => +k[1]);
+const schemeMarks = t => { const m = MARKS_SHORT_RE.exec(t), aw = [...String(t).matchAll(/\b(?:award|up to)\s+([1-9])\s+marks?\b/gi)].map(k => +k[1]);
   return m ? +m[1] : aw.length ? Math.max(...aw) : 0; };
 /* THE QUESTIONS A KS1 MATHS SCHEME SETS UNDER "Aural questions" (read aloud; their pages pictures), in its reasoning paper's part, before "Written questions" */
 const auralOf = t => { t = String(t); const from = t.search(/Paper 2: reasoning\s*$/m), sec = /Aural questions([\s\S]*?)(?:Written questions|$)/.exec(t.slice(Math.max(0, from))), out = new Set();
@@ -298,7 +302,7 @@ async function read(chain, pid) {
      left edge to the next number found. A question the scheme sets under "Aural questions" that prints no words is said to be read aloud;
      any other part with no words leaves the paper unread (never a short or wrong paper). */
   if (/^P-STA-/.test(pid) && q.filter(x => !x.id.startsWith('S-')).length < 6 && a.length >= 6 && knownTotal(pid)) {
-    const mk = t => { const m = /(?:^|\s)([1-9])m(?=\s|$)/m.exec(t); return m ? +m[1] : 0; };
+    const mk = t => { const m = MARKS_SHORT_RE.exec(t); return m ? +m[1] : 0; };
     /* (a part whose run read the guidance's "1" in its place takes the marks on the scheme's last line numbered as it is: the paper's own, after the guidance) */
     const lineOf = x => { const re = new RegExp('^\\s{0,3}' + x.q + '\\s?' + (x.part || '') + '\\s{2,}'); let k = -1; msLines.forEach((l, i) => { if (re.test(l) && mk(l)) k = i; }); return k; };
     const mkLine = x => { const k = lineOf(x); return k < 0 ? 0 : mk(msLines[k]); };
@@ -450,7 +454,7 @@ function mintFrom(all, chain, school) {
       if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
       const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) },
         sheet.grade != null ? { band_value: String(sheet.grade) } : {}, sheet.url ? { source_url: sheet.url } : {}, sheet.answers ? { description: 'Answers (marked by eye): ' + sheet.answers } : {});
-      const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
+      const rows = [doc].concat(got.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
         { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html', worksheet: sheet.name, topics: sheet.name }); }));
       rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
       return { rows };
@@ -483,7 +487,7 @@ function mintFrom(all, chain, school) {
     ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type', 'tier'].forEach(f => { if (from[f] != null) doc[f] = from[f]; });
     if (doc.document_type == null && common) doc.document_type = common;
     Object.assign(doc, { year, month: month ? String(month) : '', paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
-    const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); }));
+    const rows = [doc].concat(got.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); }));
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
   }

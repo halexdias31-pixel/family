@@ -13,6 +13,7 @@
    Each is written as a marker (⟦f:3␟64⟧) that words keep as text; html() makes it the site's markup (inline-styled spans, <sup>), so it
    survives the safe-HTML pass and needs no stylesheet. Checked by tools/checks/paper-maths.js. because: owner (nothing hand-typed: a rule) */
 'use strict';
+const SHORT_LABEL_RE = /^[\u2212\-]?(?:\d{1,3}|[a-z])$/; /* said once (tools/ssot-audit.js) */
 const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
 const mark = (k, parts) => OPEN + k + ':' + parts.join(SEP) + SHUT;
 
@@ -82,7 +83,7 @@ function vectors(rows, bars) {
         const one = !segs[0].inner || !segs[segs.length - 1].inner || fr, O = { v: '(', m: '[', b: '{' }[kind], C = { v: ')', m: ']', b: '}' }[kind];
         /* a bracket's power: a short raised word on one of the two rows above it, just right of its top-right piece: "(5/7)⁻²" */
         let pow = '';
-        if (one) for (let k = r - 1; k >= Math.max(0, r - 2) && !pow; k--) { const w = runs(rows[k]).find(x => x.from >= right + 1 && x.from <= right + 6 && /^[\u2212\-]?(?:\d{1,3}|[a-z])$/.test(x.t));
+        if (one) for (let k = r - 1; k >= Math.max(0, r - 2) && !pow; k--) { const w = runs(rows[k]).find(x => x.from >= right + 1 && x.from <= right + 6 && SHORT_LABEL_RE.test(x.t));
           if (w && blank(rows[k], Math.max(0, right - 2), w.from)) { pow = mark('p', [w.t]); rows[k] = put(rows[k], w.from, w.to, ' '.repeat(w.to - w.from)); } }
         const said = (fr ? '(' + mark('f', entries) + ')' : one ? O + segs.slice(1, -1).map(x => x.inner).filter(Boolean).join(' ') + (segs[0].inner ? mark('p', [segs[0].inner]) : '') + C : mark(kind, entries)) + pow;
         for (let k = r; k <= b; k++) { const s = segs[k - r], text = k === host ? said : ' '.repeat(s.to - s.from);
@@ -154,7 +155,7 @@ function powers(rows, words, skip) {
   rows = rows.slice();
   for (let r = 0; r + 1 < rows.length; r++) {
     /* a power: a number of up to three figures, or one letter, either signed */
-    const ps = runs(rows[r]); if (!ps.length || ps.some(p => !/^[\u2212\-]?(?:\d{1,3}|[a-z])$/.test(p.t))) continue;
+    const ps = runs(rows[r]); if (!ps.length || ps.some(p => !SHORT_LABEL_RE.test(p.t))) continue;
     const below = rows[r + 1]; if (!below.trim() || runs(below).every(x => /^\d{1,3}$/.test(x.t))) continue;
     /* with the page's positions, each power's base is read from them (a layout row may set a power a few columns off) */
     let at = words && words.length ? powersAt(ps, below, words, skip) : null;
