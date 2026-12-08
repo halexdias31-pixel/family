@@ -67,7 +67,7 @@ function fieldEndsOf(K, end, cols) {
 const endSay = () => (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/settings.json'), 'utf8')).endSay || {}).value || {};
 function endsOf(K) {
   const F = k => { const v = K[k] || {}, sh = v.sheet || {};
-    return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.find || {}).facets || [], (v.facets || []).map(f => f.field))); };
+    return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.card || {}).tags || [], (v.facets || []).map(f => f.field))); }; /* a kind's fields: every one it declares (its sheet, list, fields, card tags and facets), never a separate Finder list */
   const has = (k, ws) => ws.some(w => F(k).has(w)), aud = k => [].concat((K[k] || {}).audience || []);
   const end = {}, why = {}, ruleAt = {}, rank = endRank_(endSay(), ruleAt);
   const set = (k, e, r, i) => { if (!end[k]) { end[k] = e; why[k] = r; } if (ruleAt[e] == null || i < ruleAt[e]) ruleAt[e] = i; };

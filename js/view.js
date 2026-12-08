@@ -139,8 +139,16 @@ function answerEnds_(items, facet, endAt) {
    (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
-const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|verified|needCalc|needs|myTried|myResult)$/;
-const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks|scoreOf|scoreGot)$/; /* a paper's name, a question's place and its score: only once nothing else splits, in this order (the paper holds its questions). because: should.now */
+/* A STEP IS A FIELD'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of field names here): a facet is never a step
+   when its declaration says so (`step: false`: a date, a calculator note), when its values are topics of the learning web (`web`: found
+   through the web), or when its field names an id the facet does not say in words (a name ending Id/_id, read as it is). because: should.now */
+const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.field) && !(f.read && f.read.by === 'fn')));
+/* WHAT IS GOT COMES AFTER WHAT THE THING IS (owner, 7 Dec): a facet about the viewer's attempt (`attempt`, declared) is asked and said last. */
+const attemptLast_ = f => (f && f.attempt ? 1 : 0);
+/* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen, or once its parent no longer splits what is in view (one
+   paper in view: its questions are the next split). because: site.form (every thing has one parent only; its address is its parents) */
+const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && c.value !== ANY_)
+  || facetValues(items, facetDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every facet over every item): the answer for the
    same list on the same path in the same paint is the one already worked out (shell.js FACET_PAINT_ counts paints). */
@@ -160,12 +168,12 @@ function nextFacetsNow_(items) {
   /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
-     `find.facets` names are asked. because: should.now+persons (a thing belongs with the end it was made for) */
+     own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a thing belongs with the end it was made for) */
   const lk = items.length && items.every(x => ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null;
-  const own = lk && new Set([].concat(...lk.map(k => ((KINDS_()[k] || {}).find || {}).facets || [])));
+  const own = lk && new Set(['kindLabel'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1)).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
-    if (facet.heading /* a facet that orders a list heads it (shell.js headBefore_), never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && !STUFF.filters.some(f => f.field === facet.under && f.value !== ANY_))) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
+    if (facet.heading /* a facet that orders a list heads it (shell.js headBefore_), never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
@@ -183,8 +191,8 @@ function nextFacetsNow_(items) {
   /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
-  const order = facetOrder_(), rank = f => order.indexOf(f) + (ROW_LAST_.test(f.field) ? order.length : 0);
-  const ok = [...by].filter(([f, v]) => !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field)) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || ROW_LAST_.test(f.field)) && !v.some(x => ROW_NOT_.test(x)));
+  const order = facetOrder_(), rank = f => order.indexOf(f);
+  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): facet A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other facet holds inside
      one of its values; facets that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
@@ -193,9 +201,9 @@ function nextFacetsNow_(items) {
     for (let i = 0; i < items.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
       for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }
     return any && new Set(inside.values()).size < inside.size; };
-  const held = f => ok.some(([g]) => g !== f && nests(g, f) && !nests(f, g));
-  const lastAt = String(ROW_LAST_.source).replace(/^\^\(|\)\$$/g, '').split('|'), last = f => (ROW_LAST_.test(f.field) ? 1 + lastAt.indexOf(f.field) : 0);
-  const best = ok.sort((a, b) => last(a[0]) - last(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0]))[0];
+  /* a declared part (`under`) lies inside its parent's values whatever the cards in view show. */
+  const held = f => ok.some(([g]) => g !== f && (f.under === g.field || (nests(g, f) && !nests(f, g) && g.under !== f.field)));
+  const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
@@ -460,7 +468,7 @@ const CARD_NEXT_ = 2; /* because: word:time (things are in a place at a time, an
 function cardNext_(x) {
   const now = tickMin_(new Date().toISOString()), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
   if (x.start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
-  else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)); /* because: world:standards */
+  else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = HH_MM_PARTS_RE.exec(String(v)); /* because: world:standards */
     const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
   const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));

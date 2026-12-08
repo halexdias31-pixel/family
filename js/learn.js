@@ -461,7 +461,7 @@ function listRows_(all) {
     .map(([o]) => Object.assign({}, o.x, { _t: o.t, _m: o.m == null ? null : o.m })));
 }
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
-const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d\d)$/.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
+const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = HH_MM_PARTS_RE.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
 /* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;

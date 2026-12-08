@@ -5,24 +5,19 @@
    because: owner+should.once */
 const WK4_DAYS_ = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 }; // because: world:standards (RFC 5545 day names)
 const WK4_FROM_ = '2026-12-04'; // because: owner (the day he said it)
-/* THE NEW PLACES, by fixed id so a re-run finds them. */
-const WK4_PLACES_ = [
-  { id: 'PL-wk4-jt-home', name: "JP and Theo's home" },
-  { id: 'PL-wk4-sw19', name: 'SW19' },
-  { id: 'PL-wk4-jk-home', name: "Home (mum's or dad's)" }];
+/* THE STATED WEEK lives in the Ledger, not the repo (no person's name here, CLAUDE.md privacy): the script property WK4_SPEC holds
+   { places: [{ id, name }], lessons: [{ id, days, at, minutes, placeId, tutor: 'owner'|'other'|null, also, end }], names: [..],
+   tutorId, tutorName }. Read at run time; absent, the job waits (or stands proven if it already ran). because: persons */
 const WK4_PL_ = { tate: 'PL-mx2hxj5ncp', reach: 'V008', online: 'V011' };
-/* EACH LESSON AS STATED: its id, days, time, minutes (null keeps the stored), place, tutor ('owner', 'sasha' or null keeps), other fields. */
-const WK4_LESSONS_ = [
-  { id: 'L-S-S-finley-weekdays', days: ['MO', 'WE', 'TH', 'FR'], at: '13:15', minutes: 180, placeId: WK4_PL_.tate, tutor: 'owner' },
-  { id: 'L-S-S-finley-tue', days: ['TU'], at: '13:15', minutes: 180, placeId: WK4_PL_.online, tutor: 'owner' },
-  { id: 'L-mx7v7sof08b5d', days: ['WE'], at: '16:00', minutes: 120, placeId: WK4_PL_.online, tutor: 'sasha' },
-  { id: 'L-S-S-danili-mon', days: ['MO'], at: '18:30', minutes: 120, placeId: 'PL-wk4-jt-home' },
-  { id: 'L-S-S-danili-tue', days: ['TU'], at: '18:30', minutes: 120, placeId: WK4_PL_.reach },
-  { id: 'L-P012-WE', days: ['WE'], at: '18:30', minutes: 60, placeId: 'PL-wk4-sw19', also: { learnerId: 'P012', learnerIds: ['P013'], payerId: 'P006' } },
-  { id: 'L-P011-SA', days: ['SA'], at: '09:00', minutes: 120, placeId: 'PL-wk4-jk-home' },
-  { id: 'L-S-S-ernie-weekdays', end: '2026-12-04' }];
+function wk4Spec_() {
+  let raw = ''; try { raw = S(PropertiesService.getScriptProperties().getProperty('WK4_SPEC')); } catch (e) { raw = ''; }
+  const j = raw ? jsonOr_(raw, null) : null;
+  if (!j || !Array.isArray(j.lessons)) return null;
+  return { places: j.places || [], lessons: j.lessons.map(w => Object.assign({}, w, { placeId: WK4_PL_[w.placeId] || w.placeId })), names: j.names || [], tutorId: S(j.tutorId), tutorName: S(j.tutorName) };
+}
+const wk4Ran_ = () => { try { return !!PropertiesService.getScriptProperties().getProperty('PROVEN_week-schedule-4dec'); } catch (e) { return false; } };
+function wk4Need_() { const s = wk4Spec_(); if (!s) throw new Error('no WK4_SPEC script property - nothing changed'); return s; } // because: persons
 const WK4_TASK_ = { id: 'wk4-liturgy', title: 'Divine Liturgy', days: ['SU'], time: '09:30' };
-const WK4_NAMES_ = ['Finnley', 'Ziah']; // because: should (proper names)
 /* the first day on or after `ymd` that is one of `days`. Pure. */
 function wk4Day_(ymd, days) {
   const d = new Date(String(ymd).slice(0, 10) + 'T00:00:00Z'), want = days.map(x => WK4_DAYS_[x]);
@@ -30,20 +25,20 @@ function wk4Day_(ymd, days) {
   return d.toISOString().slice(0, 10);
 }
 function wk4Owner_() { const k = ownerMe_(); if (!k) throw new Error('no owner found'); return S(k.person_id); } // because: persons
-/* SASHA: P003 when that row is hers, else the one person of that name; never guessed. */
-function wk4Sasha_() {
-  const rows = read(TAB.people).rows, is = r => key(r.first_name || r.name) === key('Sasha');
-  const p = rows.find(r => S(r.person_id) === 'P003');
-  if (p && is(p)) return 'P003';
+/* THE OTHER TUTOR: the spec's person id when that row has the spec's name, else the one person of that name; never guessed. */
+function wk4Tutor_() {
+  const sp = wk4Need_(), rows = read(TAB.people).rows, is = r => key(r.first_name || r.name) === key(sp.tutorName);
+  const p = rows.find(r => S(r.person_id) === sp.tutorId);
+  if (p && is(p)) return sp.tutorId;
   const all = rows.filter(is);
-  if (all.length !== 1) throw new Error('Sasha not found by id or name (' + all.length + ' match) - nothing changed'); // because: persons
+  if (all.length !== 1) throw new Error('tutor not found by id or name (' + all.length + ' match) - nothing changed'); // because: persons
   return S(all[0].person_id);
 }
 /* EVERY THINGS ROW AS STATED: [{ c }] for the lessons, their agreements and the new places. */
 function wk4Wanted_() {
-  const owner = wk4Owner_(), out = [], tutorOf = { owner: () => owner, sasha: wk4Sasha_ };
-  WK4_PLACES_.forEach(p => out.push({ c: placeItemPure_(p, owner) }));
-  WK4_LESSONS_.forEach(w => {
+  const sp = wk4Need_(), owner = wk4Owner_(), out = [], tutorOf = { owner: () => owner, other: wk4Tutor_ };
+  sp.places.forEach(p => out.push({ c: placeItemPure_(p, owner) }));
+  sp.lessons.forEach(w => {
     const was = lessonFind_(w.id);
     if (!was) throw new Error('no lesson ' + w.id + ' - nothing changed'); // because: should.once (update, never a copy)
     const ls = Object.assign({}, was, w.also || {});
@@ -62,7 +57,7 @@ function wk4Wanted_() {
   return out;
 }
 const wk4Differs_ = (h, c) => LESSONS_CELLS_().some(k => S(h[k]) !== S(c[k]));
-const wk4NameRows_ = t => t.rows.filter(r => S(r.kind) === 'person' && WK4_NAMES_.some(n => itemJson_(r.words) === n.toLowerCase()));
+const wk4NameRows_ = t => t.rows.filter(r => S(r.kind) === 'person' && (wk4Spec_() || { names: [] }).names.some(n => itemJson_(r.words) === n.toLowerCase()));
 function wk4Docket_(got) {
   if (!got || !Array.isArray(got.lists)) return null;
   const L = got.lists.find(x => S(x.name) === TICK_ONE_LIST) || got.lists[0];
@@ -76,6 +71,7 @@ function wk4Docket_(got) {
 }
 /* '' when the week is as stated; else what differs. */
 function proofWeekSchedule_() {
+  if (!wk4Spec_()) return wk4Ran_() ? '' : 'waiting for the WK4_SPEC script property';
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS.concat(['person'])), bad = [];
   wk4Wanted_().forEach(w => { const h = thingHeld_(img, w.c); if (!h || wk4Differs_(h, w.c)) bad.push(w.c.id); });
@@ -93,7 +89,7 @@ const weekScheduleJob_ = () => {
     { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: thingHeld_(t, w.c) })).filter(x => x.h && wk4Differs_(x.h, x.w.c)).map(x => x.h),
       to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } },
     { tab: TAB.things, kinds: ['person'], from: t => wk4NameRows_(t),
-      to: row => ({ words: JSON.stringify(WK4_NAMES_.find(n => n.toLowerCase() === itemJson_(row.words))) }) },
+      to: row => ({ words: JSON.stringify(wk4Need_().names.find(n => n.toLowerCase() === itemJson_(row.words))) }) },
     ownerTodoJob_(wk4Docket_)],
     said: l => { const rows = WK4_BUF_.splice(0);
       if (rows.length) { itemsAppend_(rows);

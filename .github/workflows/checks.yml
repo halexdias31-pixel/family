@@ -43,7 +43,7 @@ jobs:
           mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
           node tools/build.js --fast
       - name: Syntax, price, privacy, smoke
-        env: { CI_SHARD: '${{ matrix.shard }}/2' }
+        env: { CI_SHARD: '${{ matrix.shard }}/2', FAMILY_REAL_NAMES: '${{ secrets.FAMILY_REAL_NAMES }}' }
         run: node tools/ci.js
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
