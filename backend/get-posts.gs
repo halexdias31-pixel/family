@@ -12,7 +12,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
       const spent = N(r.max_uses) > 0 && N(r.used) >= N(r.max_uses);
       payload.promoCodes.push({
         code: S(r.code), type: S(r.type) === '%' ? '%' : '£', value: N(r.value),
-        absorbedBy: /^shared/i.test(S(r.absorbed_by)) ? 'Shared with tutor' : 'Business',
+        absorbedBy: /^shared/i.test(S(r.absorbed_by)) ? text_('shared-with-tutor') : 'Business',
         off: !ON_(r.active) ? 'switched off' : (ends && ends < today) ? 'expired' : spent ? 'used up' : '',
       });
     });

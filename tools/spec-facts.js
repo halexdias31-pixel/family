@@ -78,7 +78,7 @@ function build() {
   units.forEach((u, j) => {
     const keys = [...new Set([u, ascii(u), plain(u)].concat(name[u] ? [name[u], name[u] + 's'] : []))].join(' | '), near = units[(j + 1) % units.length];
     const slug = (name[u] || ascii(u).replace(/\//g, ' per ')).toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const qs = byUnit[u].map(k => ({ k })), esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const qs = byUnit[u].map(k => ({ k })), esc = k => k.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&');
     F.push(form('fx-unit-' + slug, qs, 'What is the SI unit of {w0}?', r => [r.k], () => keys, () => near, qs.map(r => '^(?=.*(?:\\bunits?\\b|measur|calculat|equation|quantit|relationship|\\bsi\\b))(?=.*\\b' + esc(r.k) + '\\b)')));
   });
   /* THE LIVING THINGS (classes, diets, habitats, organs) AND THE CONSTANTS (data/science/*.json, fetched from Wikidata and CODATA by tools/gen.js, its card world:wikidata) */
@@ -110,7 +110,7 @@ function build() {
   T('constants').filter(r => r.exact && r.unit && r.value.length <= 12 && !/e/.test(r.value) && !/[|']|relationship|conventional|natural unit|hyperfine/.test(r.name)).forEach(r => {
     const k = r.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
     F.push(form('fx-const-' + k, [r], 'What is the value of the {w0}, in {w1}?', x => [x.name, x.unit], x => x.value, x => x.value + '0',
-      ['^(?=.*' + r.name.replace(/ in vacuum$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')']));
+      ['^(?=.*' + r.name.replace(/ in vacuum$/, '').replace(require('./lib/gen.js').RE_SPECIAL, '\\$&') + ')']));
   });
   /* CODE-MARKED TASKS (owner, 4 Dec: only code marks, by the scheme points tools/lib/qgen.js writes): the statement's own words are the task
      (`stmt`), asked through each point of the GCSE science assessment objectives (data/science/objectives.json, from Ofqual), one question a

@@ -278,7 +278,7 @@ function drawn(words, segs) {
     roots.push({ sign: foot.sign ? foot.sign.t : '', y: base.y1, inFraction, index: idx ? idx.t : '', under: items.map(x => x.t), before: idx && before === idx.t ? '' : before, after, line: lineOf(base).map(w => w.t) }); });
   return { roots, bars };
 }
-const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const reEsc = s => s.replace(require('./gen.js').RE_SPECIAL, '\\$&');
 /* the drawn roots and raised fractions, found on the layout rows by their words and the words beside them */
 function applyRoots(rows, d, late) {
   d.roots.forEach(r => {

@@ -534,7 +534,7 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'read' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
-const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
+const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
 /* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
    (itemAct_); a change here shows on every screen. because: should.once+site.form */

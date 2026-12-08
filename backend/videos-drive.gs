@@ -8,7 +8,7 @@
    again if it was open by link. Read-only otherwise: it never moves, renames or deletes a file. */
 
 /* THE PLAYER'S ADDRESS for a Drive file (its own preview player, which streams). */
-const videoPlayUrl_ = id => 'https://drive.google.com/file/d/' + id + '/preview';
+const videoPlayUrl_ = id => DRIVE_FILE_URL_ + id + '/preview';
 
 /* ONE FILE AS ITS ROW (pure: the file as Drive's v3 API lists it, the folder names from the root down to it, settings.json `videos`). */
 function videoRowOf_(f, path, V) {
@@ -89,3 +89,6 @@ function postVideos_(body) {
     return { success: true, videos: videosFor_(me) };
   });
 }
+
+/* A DRIVE FILE'S PAGE, said once (its /view and /preview). */
+const DRIVE_FILE_URL_ = 'https://drive.google.com/file/d/';

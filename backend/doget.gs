@@ -83,17 +83,25 @@ function doGet(e) {
 /* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME REPLY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as
    its own POST would be (dopost.gs postRun_: the one gate, the net, the handler) and laid on as `asks.<action>`, never in the kept body, so
    the open waits for one round trip, not three. A reply that is not in is asked for by the site as before. because: should.now */
+const GET_ASKS_TTL = 300;
 const GET_ASKS_ = [{ action: 'docketImport', body: { read: true } }, { action: 'lessons', body: {} }];
 function getAsks_(out, p, askedBy_) {
   const viewer = S(p.asks) === '1' ? askedBy_() : null;
   if (!viewer || !out || typeof out.getContent !== 'function') return out;
   const cb = JSONP_CB, asks = {};
   JSONP_CB = '';
+  /* KEPT PER VIEWER (owner, 8 Dec: speed): each ask's answer is kept GET_ASKS_TTL s under the payload's own generation and this viewer's
+     submissions stamp, so any write the payload would see (a new generation, the Ledger changed by hand, their own tick) asks again. */
+  const pid = S(viewer.person_id), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + submissionsStamp_(pid) + '|' + new Date().toDateString() + '|';
   GET_ASKS_.forEach(a => {
     try {
+      const kept = cacheGet_(key + a.action);
+      if (kept) { asks[a.action] = JSON.parse(kept); return; }
       WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
-      const body = Object.assign({}, a.body, { action: a.action, personId: S(viewer.person_id), token: S(p.token) });
-      asks[a.action] = JSON.parse(postRun_(body, a.action, Date.now()).getContent());
+      const body = Object.assign({}, a.body, { action: a.action, personId: pid, token: S(p.token) });
+      const got = String(postRun_(body, a.action, Date.now()).getContent());
+      asks[a.action] = JSON.parse(got);
+      if (asks[a.action] && asks[a.action].success && !POST_WROTE) cachePut_(key + a.action, got, GET_ASKS_TTL);
     } catch (err) { /* not in: the site asks for it itself */ }
   });
   JSONP_CB = cb;
@@ -209,13 +217,19 @@ function getRouted_(p, migrated, askedBy_) {
 }
 
 /* THE TABS THE SITE CANNOT RUN WITHOUT: the answer that names the missing ones, or null. */
+const TABS_OK_TTL = 600;
 function getRequiredTabs_() {
   /* ---------- THE TABS WHOSE ABSENCE MEANS THE DATABASE IS NOT CONNECTED § */
   const REQUIRED_TABS = SHARED_SETTINGS.requiredTabs; /* data/settings/settings.json `requiredTabs` */
   /* A SETTINGS TAB KEPT (core.gs settingsKept_) was there when it was kept, and any change to the Ledger since is a new key. */
+  /* ALL THERE A MOMENT AGO IS ALL THERE NOW (owner, 8 Dec: speed; ~0.7 s of every payload built): the answer "none missing" is kept
+     TABS_OK_TTL s; a missing tab is never kept, so it is said on every load until it is fixed. */
+  const c = payloadCache_();
+  if (c) try { if (c.get('TABS_OK|' + BACKEND_VERSION)) return null; } catch (err) { /* asked below */ }
   const kept = { config: configRead_, pricing: surchargesRead_, options: allOptionsRead_ };
   const missingTabs = tabsMissing_(Object.keys(REQUIRED_TABS), kept);
   if (missingTabs.length) return getMissingTabs_(REQUIRED_TABS, missingTabs);
+  if (c) try { c.put('TABS_OK|' + BACKEND_VERSION, '1', TABS_OK_TTL); } catch (err) { /* asked again next time */ }
   return null;
 }
 
@@ -311,6 +325,7 @@ function submissionsTouched_(pid) {
     const now = String(Date.now());
     props.setProperty('SUBS_AT:' + S(pid), now);
     props.setProperty('SUBS_AT:*people', now);
+    ledgerOwnWrite_();
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 /* ONE ATTEMPT RECORD (refactor 3h, 7 Dec; docs/derive.md): a press, whatever it answered (a question, a Docket tick), is one record
