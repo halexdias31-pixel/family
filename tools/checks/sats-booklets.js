@@ -7,7 +7,8 @@
    mark scheme to each paper, the spelling paper (read aloud) and a year gov.uk lists left out.
    (6) satspapers.org.uk's table (countries.json SPO1) is read by row (the year) and column (the test), a short link's Drive viewer page
    made its direct download. (7) an old KS2 paper (2003 to 2015) is split by its margin codes ("3a", "7aii") with the marks below each;
-   one read with a number skipped is never made. because: should.true */
+   one read with a number skipped is never made. (8) a part takes the marks its scheme states where the paper's are lost; a KS1
+   maths scheme's aural questions are known; each STA test from 2016 has its known total. because: should.true */
 'use strict';
 const path = require('path'), vm = require('vm');
 const P = require(path.join(__dirname, '../gen/paper-pdfs.js')), BP = require(path.join(__dirname, '../lib/board-papers.js'));
@@ -82,6 +83,15 @@ function run(read, tracked, plant) {
   /* (6) a table's place says the file: satspapers.org.uk's layout (SPO1) by row and column, its Drive viewer links made downloads */
   if (!B.SPO1 || gotT(B.SPO1, KS1T) !== WANTT) bad.push('the satspapers.org.uk KS1 table reads ' + (B.SPO1 ? gotT(B.SPO1, KS1T) : 'nothing') + ', want ' + WANTT);
   else if (BP.directOf(B.SPO1, 'https://drive.google.com/file/d/1Ab-c_9/view?usp=sharing') !== 'https://drive.google.com/uc?export=download&id=1Ab-c_9') bad.push('a Google Drive viewer link is not made its download');
+  /* (8) a part whose printed mark the paper lost takes the marks its scheme states ("1m", "Award 2 marks"), none where it states none; a KS1
+     maths scheme's "Aural questions" are known; every test from 2016 has its known total (KS1 maths P2 35, KS1 reading 20, KS2 reading 50) */
+  const SM = plant.schemeMarks || P.schemeMarks, AU = plant.auralOf || P.auralOf, KT = plant.knownTotal || P.knownTotal;
+  const sm = [SM('Look at the paragraph.           1m\nAward 1 mark for:'), SM('Award TWO marks for three sums   2m\nAward ONE mark for two  1m'), SM('Award 2 marks for both.\nAward 1 mark for one.'), SM('ancestors')].join(' ');
+  if (sm !== '1 2 2 0') bad.push('the marks a scheme states read as ' + sm + ', want 1 2 2 0');
+  const au = [...AU(['7. Mark schemes for Paper 1: arithmetic', '1     2     1m', '8. Mark schemes for Paper 2: reasoning', '           Aural questions', 'P     5     none', '1     40    1m', '2     54    1m', '           Written questions', '3     6     1m'].join('\n'))].join(' ');
+  if (au !== '1 2') bad.push('a KS1 maths scheme\'s aural questions read as ' + (au || 'none') + ', want 1 2');
+  const kt = ['P-STA-KS1-2016-P2', 'P-STA-KS1-2023-R1', 'P-STA-KS1-2019-R2', 'P-STA-KS2-2019-R', 'P-STA-KS1-2016-GPS2'].map(KT).join(' ');
+  if (kt !== '35 20 20 50 0') bad.push('the STA tests\' known totals read ' + kt + ', want 35 20 20 50 0');
   return bad;
 }
 const boardsWith = f => { const B = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../../data/settings/countries.json'), 'utf8')).boards; f(B); return B; };
@@ -100,6 +110,9 @@ module.exports = { run,
     { what: 'a skipped number not noticed', marginParts: (t, p) => Object.assign(P.marginParts(t, p), { gap: false }) },
     { what: 'the table read by row alone, columns ignored', boards: boardsWith(B => { B.SPO1.file = B.SPO1.file.map(f => f.replace(/\(\?<role>[^)]*\)/, '(?<role>Mark Scheme)')); }) },
     { what: 'the Drive viewer link kept', boards: boardsWith(B => { B.SPO1.direct = []; }) },
+    { what: 'a scheme\'s "1m" not read', schemeMarks: t => (/award\s+([1-9])\s+marks?/i.exec(t) || [0, 0])[1] | 0 },
+    { what: 'every scheme line taken as aural', auralOf: t => new Set((String(t).match(/^\s{0,3}\d{1,2}(?=\s{2,})/gm) || []).map(Number)) },
+    { what: 'KS1 totals unknown', knownTotal: pid => /KS2-20(?:0|1[0-5])/.test(pid) ? 50 : 0 },
     { what: 'KS1 names misread', boards: boardsWith(B => { B.SPG1.file = B.SPG1.file.replace('(?:1(?=-and))?', ''); }) }
   ]
 };

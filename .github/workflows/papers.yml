@@ -6,6 +6,8 @@
 # source; the deploy (pages.yml) reads them back and builds them into the site (tools/machine-cards.js), so a new paper reaches the site by itself.
 # The words never touch the repository or the run's logs. The key is made from CLASP_CREDENTIALS, as the deploy makes its hash.
 name: papers
+# the asks ride in the run's name, so a queued run that a newer dispatch cancelled is not lost: the next run reads them back (below)
+run-name: "papers${{ inputs.papers != '' && format(' [p:{0}]', inputs.papers) || '' }}${{ inputs.worksheets != '' && format(' [w:{0}]', inputs.worksheets) || '' }}"
 on:
   # WEEKLY, after the board crawl (owner, 4 Dec: no hourly or nightly jobs); each run stops at its budget, the next picks up from the cache.
   schedule:
@@ -51,14 +53,27 @@ jobs:
       # AN UPLOADED FOLDER (tools/drive-papers.js; backend/papers-drive.gs, behind the same key): its PDFs listed and fetched, each named by the
       # `drive` layout (data/settings/countries.json) into the paper id a board crawl gives, then read below like any other. The folder is the
       # secret PAPERS_FOLDER (or the backend's Script Property); its ids and the files never touch the repository or the logs.
+      # ONE RUN WAITS AT A TIME (a new dispatch cancels the queued one): this run's asks, plus those of every run cancelled since the last
+      # run that went ahead, read back from their names; WANT_PAPERS / WANT_SHEETS are what the steps below read
+      - name: The papers and worksheets asked for, this run's and those a cancelled run left
+        if: inputs.shape == ''
+        env: { GH_TOKEN: '${{ github.token }}', P: '${{ inputs.papers }}', W: '${{ inputs.worksheets }}' }
+        run: |
+          gh api "repos/${{ github.repository }}/actions/workflows/papers.yml/runs?per_page=30" > "$RUNNER_TEMP/runs.json" || echo '{"workflow_runs":[]}' > "$RUNNER_TEMP/runs.json"
+          node -e '
+            const R=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).workflow_runs||[], me=+process.argv[2], P=new Set((process.env.P||"").split(/\s+/).filter(Boolean)), W=new Set((process.env.W||"").split("|").map(s=>s.trim()).filter(Boolean));
+            const before=R.filter(r=>r.id!==me&&r.event==="workflow_dispatch"&&new Date(r.created_at)<new Date((R.find(r=>r.id===me)||{created_at:new Date().toISOString()}).created_at));
+            for (const r of before) { if (r.conclusion!=="cancelled") break; const t=r.display_title||"";
+              ((/\[p:([^\]]*)\]/.exec(t)||[])[1]||"").split(/\s+/).filter(Boolean).forEach(x=>P.add(x));
+              ((/\[w:([^\]]*)\]/.exec(t)||[])[1]||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(x=>W.add(x)); }
+            console.log("WANT_PAPERS="+[...P].join(" ")+"\nWANT_SHEETS="+[...W].join("|"));' "$RUNNER_TEMP/runs.json" "${{ github.run_id }}" | tee -a "$GITHUB_ENV"
       # WORKSHEETS (tools/worksheets.js, data/settings/worksheets.json): only the titles asked for, each fetched politely into the reader's cache
       - name: The worksheets asked for
-        if: inputs.worksheets != ''
-        env: { WANT: '${{ inputs.worksheets }}' }
-        run: node tools/worksheets.js --only "$WANT"
+        if: env.WANT_SHEETS != ''
+        run: node tools/worksheets.js --only "$WANT_SHEETS"
       # a source with `auto` (Corbettmaths) is read whole every run: each sheet not held, and its dated sets' cards packed for the Ledger
       - name: The automatic worksheet sources
-        if: inputs.worksheets == '' && inputs.shape == ''
+        if: env.WANT_SHEETS == '' && inputs.shape == ''
         timeout-minutes: 40
         run: node tools/worksheets.js --auto --pack "$RUNNER_TEMP/packs"
       - name: The papers in the uploaded folder
@@ -86,8 +101,7 @@ jobs:
       - name: Read the papers
         if: inputs.shape == ''
         timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
-        env: { ONLY: '${{ inputs.papers }}' }
-        run: node tools/content.js gen data/machine/cards.json -- --words $ONLY --budget 55 --pack "$RUNNER_TEMP/packs"
+        run: node tools/content.js gen data/machine/cards.json -- --words $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs"
       - name: Put them in the Ledger
         if: inputs.shape == ''
         timeout-minutes: 50
