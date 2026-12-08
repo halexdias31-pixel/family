@@ -581,7 +581,7 @@ function itemSetPerson_(el) {
   if (!x) return;
   const now = itemSetOf_(x), out = now.indexOf(p) !== -1;
   const was = ITEM_SET[k], had = k in ITEM_SET; ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  saved_(api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: itemOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
+  saved_(outbox_({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: itemOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
     { undo: () => { if (had) ITEM_SET[k] = was; else delete ITEM_SET[k]; }, again: () => itemSetPerson_(el), back: () => itemSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new

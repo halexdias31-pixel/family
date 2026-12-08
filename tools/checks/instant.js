@@ -1,0 +1,64 @@
+/* @family. — tools/checks/instant.js THE SITE FEELS INSTANT (owner, 8 Dec: "the live site is unusable because it loads so slowly"; js/store.js):
+   on made-up pages (tools/lib/site-browser.js, jsdom), three things a person meets:
+   1. a guest's return visit is drawn from the kept payload (familyGuest) with the backend not answering at all: cached before network;
+   2. a tick sent with no signal is kept in the outbox (familyOutbox), and the next open sends it, then empties it: it survives a reload;
+   3. a save that never gets through, after its retries, is taken back and said: "No connection · tap to retry".
+   Planted: no guest copy kept; the outbox not written; a save that never gives up (never said). because: should.now */
+'use strict';
+const { spawnSync } = require('child_process');
+const FAST = t => t.replace('OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000]', 'OUTBOX_TRIES = 3, OUTBOX_WAIT_MS = [20, 20, 20, 20, 20, 20]');
+const PLANTS = {
+  guest: t => t.replace('const keepable_ = () => !USER || !noPrices_();', 'const keepable_ = () => !!USER && !noPrices_();'),
+  outbox: t => t.replace('outboxWrite_(outboxRead_().concat(e));', ''),
+  said: t => t.replace('if (n >= OUTBOX_TRIES) { delete OUTBOX.live[e.id];', 'if (n >= 1e9) { delete OUTBOX.live[e.id];'),
+};
+async function page(plant) {
+  const SB = require('../lib/site-browser.js'), out = [], P = PLANTS[plant] || (t => t), js = t => P(FAST(t));
+  const text = pg => pg.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
+  /* 1. a guest, then a guest again with the backend stalled */
+  const g = await SB.open({ as: 'none', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000 });
+  const kept = await g.evaluate(() => localStorage.getItem('familyGuest')); await g.close();
+  if (!kept) out.push('guest: no payload kept for the next visit');
+  else {
+    const s = await SB.open({ as: 'none', js, stall: true, seed: { familyGuest: kept }, ready: false, settle: 1500 });
+    const got = await s.evaluate(() => ({ keys: Object.keys(DATA || {}).length, kept: !!window.PAYLOAD_KEPT }));
+    if (!got.keys || !got.kept) out.push('guest: with the backend stalled, the kept payload was not drawn at once: ' + JSON.stringify(got));
+    await s.close();
+  }
+  /* 2. a tick with no signal, then a new open with the signal back */
+  const tick = pg => pg.evaluate(() => { asked_(() => done_('t:instant', 'Instant', '1', 'right', { again: () => {} })); });
+  const a = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
+    hold: q => (q.action === 'submitAnswer' ? new Promise(() => {}) : null) });
+  await tick(a); await a.waitForTimeout(200);
+  const box = await a.evaluate(() => localStorage.getItem('familyOutbox')); await a.close();
+  if (!box || box.indexOf('t:instant') === -1) out.push('outbox: a tick with no answer was not kept for the next open');
+  else {
+    const sent = [];
+    const b = await SB.open({ as: 'child', js, seed: { familyOutbox: box }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 800,
+      answer: q => (q.action === 'submitAnswer' ? (sent.push(q), { success: true, saved: 1 }) : null) });
+    const left = await b.evaluate(() => localStorage.getItem('familyOutbox')); await b.close();
+    if (!sent.some(q => JSON.stringify(q).indexOf('t:instant') !== -1)) out.push('outbox: the next open did not send the kept tick');
+    if (left) out.push('outbox: sent, yet still kept: ' + left.slice(0, 120));
+  }
+  /* 3. a save that never gets through */
+  const c = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
+    fail: q => q.action === 'submitAnswer' });
+  await tick(c); await c.waitForTimeout(1200);
+  const said = await c.evaluate(() => { const b = document.querySelector('[data-do="retry"]'); return b ? b.textContent.trim() || b.getAttribute('aria-label') || '' : ''; }); await c.close();
+  if (said.indexOf('No connection') === -1) out.push('failed save: after its retries, not said with a pill to retry: ' + JSON.stringify(said));
+  SB.closeAll && SB.closeAll(); return out;
+}
+function faults(plant) {
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
+  try { return JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+}
+module.exports = {
+  fail: 'the site waits on the backend', pass: 'a kept payload drawn before the network; the outbox survives a reload; a failed save is said',
+  run: (text, tracked, plant) => faults(plant),
+  breaks: [{ what: 'no guest copy kept', p: 'guest' }, { what: 'the outbox not written', p: 'outbox' }, { what: 'a save that never gives up', p: 'said' }],
+};
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
+} else if (require.main === module) { const f = faults(); f.forEach(x => console.error('instant: ' + x));
+  const miss = module.exports.breaks.filter(b => !faults(b).length); miss.forEach(b => console.error('instant: a planted break was not caught: ' + b.what));
+  console.log('instant: ' + (f.length || miss.length ? 'FAIL' : module.exports.pass)); process.exit(f.length || miss.length ? 1 : 0); }
