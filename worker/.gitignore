@@ -1,0 +1,4 @@
+# BUILT by tools/worker-build.js (node tools/build.js --fast), never committed: the bundled backend and the D1 migration derived from kinds.json.
+/gen/
+/migrations/
+/.wrangler/

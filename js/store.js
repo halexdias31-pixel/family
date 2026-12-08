@@ -2,6 +2,8 @@
    permissions rows (data/settings/permissions.json) and the one ask, `api`. A guest's saves are never sent (settings.json `roles.guest.keeps`). because: word:derive (least work: a copy is work that helps nobody) */
 /* the owner's settled way (data/settings/settings.json choices): choices:backend. because: owner */
 const API = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8zSY8TjB8EKY30ZWxBfDIR0QztN4B64V9c-mud7Go/exec';
+/* THE ADDRESS CALLED (data/settings/settings.json backendBase, owner 8 Dec): Apps Script's above until the switch says worker and the Worker has one. */
+const API_USE = SHARED_SETTINGS.backendBase && SHARED_SETTINGS.backendBase.use === 'worker' && SHARED_SETTINGS.backendBase.worker ? SHARED_SETTINGS.backendBase.worker : API;
 let DATA = {};
 let USER = null;
 try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (e) { USER = null; }
@@ -62,7 +64,7 @@ function apiSend_(body) {
   if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'no-connection' }; return Promise.resolve({ error: sayRaw_({ w: 'no-connection' }) }); } /* (pills) because: site.form */
   const b = Object.assign({}, body);
   if (!b.token && USER && USER.token) b.token = USER.token;
-  return get_(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
+  return get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
     if (d && d.why === 'signed-out' && USER && b.token && USER.token === b.token) sessionEnded_();
     return d || {}; });
 }
@@ -108,7 +110,7 @@ function load() {
   /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
   /* A LATE ANSWER STILL COUNTS (owner, 6 Dec: his first open after a deploy failed; the backend's first answer after a new version takes longer
      than LOAD_WAIT_MS): the limit below says "no connection" on time, but the answer is never thrown away; when it comes, it is drawn. */
-  const got = window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' });
+  const got = window.BOOT_GET && API_USE === API ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API_USE + q + '_=' + Date.now(), { cache: 'no-store' });
   window.BOOT_GET = null;
   /* A HARD LIMIT (owner, 5 Dec): whatever hangs (the payload, the permissions, a throw), no payload in LOAD_WAIT_MS is said as a failure. */
   setTimeout(() => { if (window.PAYLOAD_IN || tag !== LOADS.asked) return;
@@ -138,6 +140,6 @@ function loadFailed_(why) {
   window.LOAD_FAILED = String(why || 'error').slice(0, 200); window.PAYLOAD_IN = true; window.PAYLOAD_KEPT = false;
   /* AND TOLD TO THE LOG (backend postClientError_), once per open: what failed and where, never a token. */
   if (!loadFailed_.sent) { loadFailed_.sent = true;
-    try { get_(API, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'load: ' + window.LOAD_FAILED, at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* the screen says it already */ } }
+    try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'load: ' + window.LOAD_FAILED, at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* the screen says it already */ } }
   try { paint(); } catch (e) { /* the shell's own failure card is drawn by paint; nothing more to try */ }
 }
