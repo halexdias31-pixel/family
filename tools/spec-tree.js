@@ -16,6 +16,8 @@
    Checks (rule 1.75): each stored text is the one its manifest hashes; the reader and the tree are the same bytes twice in one process and in
    a fresh one; every rule's skills are templates; every statement is matched or listed; `--prove` breaks each and fails unless caught. because: world:dfe */
 'use strict';
+/* HOW A SPEC STATEMENT MATCHED ITS LAST RUN, in the report's order */
+const MATCHES_ = ['identical', 'renamed', 'merged', 'split', 'missing'];
 const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
@@ -220,7 +222,7 @@ function diffMd(country, per, decided) {
   Object.keys(per).forEach(sub => {
     const p = per[sub], c = {}; p.diff.rows.forEach(r => { c[r.kind] = (c[r.kind] || 0) + 1; });
     L.push('## ' + sub, '', '| | Count |', '|---|---|', '| Hand-built nodes | ' + p.hand + ' |', '| Generated nodes | ' + p.gen.length + ' (ids kept from the hand tree: ' + p.gen.filter(g => g.hand).length + ') |');
-    ['identical', 'renamed', 'merged', 'split', 'missing'].forEach(k => L.push('| ' + k + ' | ' + (c[k] || 0) + ' |'));
+    MATCHES_.forEach(k => L.push('| ' + k + ' | ' + (c[k] || 0) + ' |'));
     L.push('| headings no hand node cites | ' + p.diff.unheld.length + ' |', '');
     L.push('Question tagging and generated questions (tools/lib/curriculum.js assign and tools/lib/qgen.js emit on the live files, then with this subject\'s nodes replaced by the generated ones and every map kept where its node keeps its id):', '',
       '| | Before (hand) | After (generated) |', '|---|---|---|',
@@ -369,7 +371,7 @@ function run() {
     Object.keys(d.per).forEach(sub => {
       const p = d.per[sub], c = {}; p.diff.rows.forEach(r => { c[r.kind] = (c[r.kind] || 0) + 1; });
       lines.push(country + ' ' + sub + ': ' + p.gen.length + ' generated nodes (' + p.gen.filter(g => g.hand).length + ' ids kept) for ' + p.hand + ' hand-built: '
-        + ['identical', 'renamed', 'merged', 'split', 'missing'].map(k => (c[k] || 0) + ' ' + k).join(', ') + '; tagged ' + p.before.tagged + ' -> ' + p.after.tagged + ', generated ' + p.before.generated + ' -> ' + p.after.generated);
+        + MATCHES_.map(k => (c[k] || 0) + ' ' + k).join(', ') + '; tagged ' + p.before.tagged + ' -> ' + p.after.tagged + ', generated ' + p.before.generated + ' -> ' + p.after.generated);
     });
     lines.push(country + ': ' + (d.switched ? 'SWITCHED to the generated tree' : 'not switched (' + d.why.join('; ') + ')'));
   });

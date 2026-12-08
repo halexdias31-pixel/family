@@ -10,7 +10,7 @@
 const SD = require('./lib/site-data.js');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const CODES = ['8461', '8462', '8463'];
+const CODES = require('./lib/sci-ideas.js').CODES;
 const KEY = /^aqa-(846[123]):([\d.]+)$/;
 
 function run() {

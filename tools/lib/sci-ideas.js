@@ -20,7 +20,9 @@ const SUBJECTS = { Biology: 'bio', Chemistry: 'chem', Physics: 'phys' };
 const ROOTS = { Biology: 'biology', Chemistry: 'chemistry', Physics: 'physics' };
 const BOOKS = ['TB-AQA-8461', 'TB-AQA-8462', 'TB-AQA-8463', 'TB-GCSE-BIO', 'TB-GCSE-CHEM', 'TB-GCSE-PHYS'];
 /* THE CARD KEPT when two point cards are one idea: the specs in this order. */
-const PREFER = ['TB-AQA-8461', 'TB-AQA-8462', 'TB-AQA-8463'];
+const PREFER = require('./facts.js').BOOKS;
+/* THE AQA SCIENCE SPECS: the three sciences' codes (facts.js BOOKS) and combined science's */
+const CODES = PREFER.map(b => b.slice(-4)), SPECS = CODES.concat('8464');
 const OUTSIDE = {
   'TB-KS2-SCI': 'KS2: not point-by-point, and its words are in the Ledger only — the next step of item 8',
   'TB-KS3-SCI': 'KS3: not point-by-point, and its words are in the Ledger only — the next step of item 8',
@@ -59,7 +61,7 @@ function cardsOf(rows) {
 
 function specFiles() {
   const out = {};
-  ['8461', '8462', '8463', '8464'].forEach(c => { out[c] = SD.json('data/spec/aqa-' + c + '.json'); });
+  SPECS.forEach(c => { out[c] = SD.json('data/spec/aqa-' + c + '.json'); });
   return out;
 }
 
@@ -70,7 +72,7 @@ function specsOf(c, F) {
     const pts = new Set(own.points.map(p => p.id));
     S(c.row.spec_ref).split(/\s+/).filter(Boolean).forEach(p => { if (pts.has(p)) out.add(own.id + ':' + p); });
   }
-  ['8461', '8462', '8463'].forEach(k => F[k].points.forEach(p => { if ((p.links || []).includes(c.key)) out.add(F[k].id + ':' + p.id); }));
+  CODES.forEach(k => F[k].points.forEach(p => { if ((p.links || []).includes(c.key)) out.add(F[k].id + ':' + p.id); }));
   const mine = [...out];
   mine.forEach(ref => {
     const [f, p] = ref.split(':'), sub = Object.keys(COMBINED).find(s => F[f.slice(4)] && F[f.slice(4)].subject === s);
@@ -171,10 +173,10 @@ function merge(rows, words, m, log) {
    Only a cover with no words of its own; returns the books that went. */
 function dropEmpty(rows, words) {
   const gone = BOOKS.filter(b => !rows.some(r => r.book_id === b && Number(r.chapter) > 0)
-    && !['words', 'points', 'formulas', 'idea', 'diagram'].some(f => S((words[b + '#0'] || {})[f])));
+    && !ID.PRIV.some(f => S((words[b + '#0'] || {})[f])));
   for (let i = rows.length - 1; i >= 0; i--) if (gone.includes(rows[i].book_id)) rows.splice(i, 1);
   gone.forEach(b => { delete words[b + '#0']; });
   return gone;
 }
 
-module.exports = { dropEmpty, KEY, SUBJECTS, BOOKS, OUTSIDE, cardsOf, measure, report, tag, tree, merge, specFiles };
+module.exports = { dropEmpty, KEY, SUBJECTS, BOOKS, OUTSIDE, cardsOf, measure, report, tag, tree, merge, specFiles, CODES, SPECS };
