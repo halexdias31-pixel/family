@@ -31,6 +31,9 @@ process.on('uncaughtException', e => { if (CLOSED && /bundle\/|\bjs\//.test(Stri
 /* SIGNED IN (item 41): by the site's own name box and digit keys, as the test account (repository secrets TEST_HANDLE, TEST_PIN: a made-up
    account, never the owner's). The PIN is typed into the page only; nothing here prints it or the handle. */
 const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN || '' };
+/* ONE SESSION PER RUN (owner, 8 Dec: every run's sign-ins piled up in the script properties; the site has no server sign-out): the first
+   signed-in walk signs in by the keys and keeps what the site stored; the cold open and every later walk reuse it, signing in no more. */
+let SESSION = '';
 async function signIn(w) {
   const d = w.document, keys = () => [...d.querySelectorAll('[data-do="sign-digit"]')];
   const until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
@@ -53,6 +56,7 @@ async function signIn(w) {
   console.log('live-check: sign-in timing: PIN answered ' + sec(tUser) + ', payload in ' + sec(tIn) + ' after the fourth digit');
   if (!ok)
     return 'sign-in: the test account was not signed in (' + JSON.stringify(w.eval('typeof SIGN === "object" ? SIGN.said : ""')) + '; PIN answered ' + sec(tUser) + ', payload ' + sec(tIn) + ', load failed: ' + JSON.stringify(w.eval('window.LOAD_FAILED || ""')) + ')';
+  SESSION = w.localStorage.getItem('familyUser') || '';
   await wait(3000);
   return '';
 }
@@ -61,7 +65,9 @@ const under = w => [...w.document.querySelectorAll('#s-stuff > *')].slice(1).som
 async function walk(path, signed) {
   const errors = [], vc = new VirtualConsole(); let first = null;
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
+  const reuse = !!(signed && SESSION);
   const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => { w.fetch = (u, o) => fetch(new URL(u, w.location.href), o);
+    if (reuse) w.localStorage.setItem('familyUser', SESSION);
     /* THE FIRST PAINT IS NEVER EMPTY (item 42): when parsing ends, before any deferred code runs, the body already holds the last screen or card shapes. */
     w.document.addEventListener('readystatechange', () => { if (w.document.readyState === 'interactive') { const f = w.document.getElementById('s-stuff'); first = !!f && (sh => sh.drawn && sh.path)(cardShapes(f)); } /* the one rule (tools/lib/empty-shape.js): its path, no empty shape */ }); } });
   const w = dom.window;
@@ -69,7 +75,8 @@ async function walk(path, signed) {
   for (let i = 0; i < 40 && !(w.document.getElementById('s-stuff') || {}).innerHTML; i++) await wait(500);
   await wait(3000);
   const at = (signed || (path || []).length) ? ' (' + [signed ? 'signed in' : 'home'].concat(path.map(t => t.replace(/^~/, '… '))).join(' › ') + ')' : '', missed = [];
-  if (signed) { const no = await signIn(w); if (no) { CLOSED++; w.close(); return [no]; } }
+  if (signed && !reuse) { const no = await signIn(w); if (no) { CLOSED++; w.close(); return [no]; } }
+  if (reuse) { for (let i = 0; i < 60 && !w.eval('!!window.PAYLOAD_IN'); i++) await wait(500); if (!w.eval('typeof USER !== "undefined" && !!USER')) { CLOSED++; w.close(); return ['signed in' + at + ': the reused session was not signed in']; } await wait(3000); }
   for (let t of path || []) {
     let b = null;
     /* `~Maths`: WHATEVER THE FINDER ASKS FIRST (owner, 7 Dec: its order by rule, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
@@ -101,7 +108,7 @@ async function walk(path, signed) {
    opened cold as them, and after 10 s no card shape may remain and the session must still be theirs. Skipped without the secrets. */
 async function coldOpen() {
   const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
-  const u = api && await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin }) }).then(r => r.json()).catch(() => null);
+  const u = SESSION ? JSON.parse(SESSION) : api && await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin }) }).then(r => r.json()).catch(() => null);
   if (!u || !u.success || !u.token) return ['cold open: the test account did not sign in' + (u && u.why ? ' (' + u.why + ')' : '')];
   /* ONE UNTIMED WARM-UP GET as the test account first (5 Dec: two false reds right after the backend push, the new version still cold);
      the 10 s limit below is unchanged. */
@@ -126,8 +133,10 @@ async function coldOpen() {
      so, when the secrets are absent). */
   if (!bad.length) for (const p of [[], ['Guest', 'Learn', '~Maths'], ['Guest', 'Tutoring', 'Tutors']]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
+  /* THE DOCKET WALK SIGNS IN BY THE KEYS (its timing said); the cold open and the Learn walks reuse that one session. */
+  if (!bad.length && both) bad.push(...await walk(['Docket'], true));
   if (!bad.length && both) bad.push(...await coldOpen());
-  if (!bad.length && both) for (const p of [['Docket'], ['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
+  if (!bad.length && both) for (const p of [['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
   if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Guest › Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));

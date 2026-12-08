@@ -1,5 +1,17 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* SIGN-IN'S SCRIPT PROPERTIES (owner, 8 Dec): expired and excess sessions and expired PIN resets deleted (counts only; no backup: a session is no Ledger data). */
+  { id: 'auth-sessions-8dec', proof: () => proofAuthTidy_(), backups: [], retry: true,
+    what: 'every expired sign-in session deleted, each account kept to its newest three, and every expired PIN reset deleted (counts said, never a value)',
+    run: () => authTidyRun_() },
+  /* AUTH_SECRET ROTATED (owner, 8 Dec): a fresh value of the same shape; the peppers never touched. */
+  { id: 'auth-secret-8dec', proof: () => proofAuthSecret_(), backups: [], retry: true,
+    what: 'the AUTH_SECRET script property given a fresh random value once (PIN_PEPPER and AUTH_PEPPER untouched)',
+    run: () => authSecretRun_() },
+  /* LULU SANDBOX (owner, 8 Dec): LULU_API set to the sandbox when unset; the client key and secret are the owner's to paste. */
+  { id: 'lulu-api-8dec', proof: () => proofLuluApi_(), backups: [], retry: true,
+    what: 'the LULU_API script property set to the Lulu sandbox when unset (the client key and secret left to the owner)',
+    run: () => luluApiRun_() },
   /* `runs` -> `lasts` FOR EVERYONE (7 Dec): every person's Docket, as lasts-7dec did the owner's (backup first). */
   { id: 'lasts-all-7dec', proof: () => proofLastsAll_(), backups: ['backup_lasts_all_7dec'], retry: true,
     what: 'every person\'s Docket items: `runs` named `lasts`, the same number (each person\'s row backed up first)',
