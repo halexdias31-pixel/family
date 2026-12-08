@@ -376,12 +376,16 @@ const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(
 function pickRank_(rows, o) {
   o = o || {};
   const nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = String(o.cycle == null ? '' : o.cycle), recent = pickList_(o.recent), withs = pickList_(o.with), used = pickList_(o.muscles);
-  const ok = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.cycles).length || pickList_(r.cycles).indexOf(cyc) >= 0));
+  const ok0 = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.cycles).length || pickList_(r.cycles).indexOf(cyc) >= 0));
+  /* QUICK FOOD MORE OFTEN (owner, 8 Dec: low-maintenance food): with o.prefer ({ field, quick, times }), a row whose field (minutes) is at most
+     `quick` stands `times` times in the turn, so it comes up more; slower rows stay in. */
+  const pf = o.prefer && o.prefer.field ? o.prefer : null, w = r => { const m = parseFloat(r[pf.field]); return isFinite(m) && m <= +pf.quick ? Math.max(1, Math.floor(+pf.times) || 1) : 1; };
+  const ok = pf ? [].concat(...ok0.map(r => Array(w(r)).fill(r))) : ok0;
   const n = Math.max(0, Math.floor(+o.n) || 0), k = ok.length ? n % ok.length : 0, turned = ok.slice(k).concat(ok.slice(0, k));
   const key = r => { const j = recent.indexOf(nm(r.name)), b = nm(r.buy);
     return [j < 0 ? 1 : 0, j < 0 ? 0 : (b === 'perishable' ? 0 : b === 'bulk' ? 1 : 2), (m => (m.length && used.length && m.every(x => used.indexOf(x) >= 0) ? 1 : 0))(pickList_(r.muscles)),
       withs.length && pickList_(r.goes).length && !pickList_(r.goes).some(g => withs.indexOf(g) >= 0) ? 1 : 0]; };
-  return turned.map((r, i) => ({ r, i, s: key(r) })).sort((a, b) => { for (let j = 0; j < a.s.length; j++) if (a.s[j] !== b.s[j]) return a.s[j] - b.s[j]; return a.i - b.i; }).map(x => x.r);
+  return turned.map((r, i) => ({ r, i, s: key(r) })).sort((a, b) => { for (let j = 0; j < a.s.length; j++) if (a.s[j] !== b.s[j]) return a.s[j] - b.s[j]; return a.i - b.i; }).map(x => x.r).filter((r, i, a) => a.indexOf(r) === i);
 }
 function tickRot_(items, i, now, ctx) {
   if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return tickRotAll_(items, i, now, ctx);
@@ -395,7 +399,13 @@ function tickRot_(items, i, now, ctx) {
      only rows whose `fastField` is true are in; a group with none shows nothing. Data: kinds.json docket.list.rotate. */
   const fd = Array.isArray(S.fastDays) ? S.fastDays.map(Number) : [], dy = String(cyc).slice(0, 10), wd = new Date(Date.UTC(+dy.slice(0, 4), +dy.slice(5, 7) - 1, +dy.slice(8, 10))).getUTCDay();
   const fasting = !!S.fastField && fd.indexOf(wd) >= 0, isFast = r => r && (r[S.fastField] === true || /^(true|yes|y|1)$/i.test(String(r[S.fastField] == null ? '' : r[S.fastField]).trim()));
-  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length) && (!fasting || isFast(r)));
+  /* NOT IN USE (owner, 8 Dec): a row whose `useField` is false stays in the list but is never picked (so never bought).
+     ONE PERISHABLE PROTEIN A WEEK (owner, 8 Dec): rows matching `perWeek` (its group and buy) are cut, each week (Monday on), to `max`, turned by the week. */
+  const off = r => !!S.useField && /^(false|no|n|0)$/i.test(String(r[S.useField] == null ? '' : r[S.useField]).trim());
+  const PW = S.perWeek && typeof S.perWeek === 'object' ? S.perWeek : null, isPW = r => !!PW && (!PW.group || nm(r[by]) === nm(PW.group)) && (!PW.buy || nm(r.buy) === nm(PW.buy));
+  const wk = Math.floor((Date.UTC(+dy.slice(0, 4), +dy.slice(5, 7) - 1, +dy.slice(8, 10)) / 864e5 - 4) / 7), pwAll = PW ? P.rows.filter(r => r && r.name && !off(r) && isPW(r)) : [];
+  const pwMax = PW ? Math.max(0, Math.floor(+PW.max) || 0) : 0, pwKeep = pwAll.length ? Array.from({ length: Math.min(pwMax, pwAll.length) }, (_, j) => pwAll[(wk * pwMax + j) % pwAll.length]) : [];
+  const inG = g => P.rows.filter(r => r && r.name && !off(r) && (!isPW(r) || pwKeep.indexOf(r) >= 0) && nm(r[by]) === nm(g) && (!S.share || sty(r).length) && (!fasting || isFast(r)));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
   /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id; else the page's own, tickTicksN_ in js/learn.js), else by time; bought or ticked lately first;
      with `balance`, a row working only muscles this line's earlier picks work goes last. */
@@ -403,7 +413,7 @@ function tickRot_(items, i, now, ctx) {
   const recent = bought.concat(pickList_(ctx && ctx.recent));
   const lineOf = x => String((x && (x.line || x.id)) || ''), worked = !S.balance ? [] : [].concat(...items.slice(0, i).map((x, j) => (x && x.rotate === it.rotate && lineOf(x) === lineOf(it) && lineOf(it) && String(x.of).trim() !== '*'
     ? pickList_(((tickRot_(items, j, now, ctx) || {}).row || {}).muscles) : [])));
-  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), cycle: part, recent, muscles: worked });
+  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), cycle: part, recent, muscles: worked, prefer: S.prefer });
   const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';
