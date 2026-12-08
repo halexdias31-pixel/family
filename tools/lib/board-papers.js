@@ -17,27 +17,36 @@ function specPages(layout, html, base) {
    if given, is a heading (month, yy or yyyy) holding for the entries after it. A board is only these patterns, never code. */
 function files(layout, html, base) {
   const s = html.replace(/\\"/g, '"'), name = layout.file && new RegExp(layout.file, 'i'), marks = [], out = [];
-  if (layout.series) for (const m of s.matchAll(new RegExp(layout.series, 'gi'))) marks.push({ at: m.index, series: m.groups });
+  /* `series` as a list: headings of several levels (a page's board and subject, its year, its month), each adding the groups it names */
+  if (layout.series) [].concat(layout.series).forEach(p => { for (const m of s.matchAll(new RegExp(p, 'gi'))) marks.push({ at: m.index, series: m.groups, merge: Array.isArray(layout.series) }); });
   for (const m of s.matchAll(new RegExp(layout.listing, 'g'))) marks.push({ at: m.index, entry: m.groups });
   marks.sort((a, b) => a.at - b.at);
   let series = {};
   for (const k of marks) {
-    if (k.series) { series = k.series; continue; }
+    if (k.series) { series = k.merge ? Object.assign({}, series, ...Object.entries(k.series).filter(e => e[1] != null).map(([a, b]) => ({ [a]: b }))) : k.series; continue; }
     const f = name ? name.exec(k.entry.name || '') : null; if (name && !f) continue;
     const g = Object.assign({}, series, k.entry, f ? f.groups : {});
+    /* AN ENTRY OF SEVERAL FILES (a table row: its question paper, insert and mark scheme side by side): a group url_<role> for each */
+    const each = Object.keys(g).filter(n => /^url_/.test(n) && g[n]);
+    if (each.length) { each.forEach(n => files_one(Object.assign({}, g, { url: g[n] }), n.slice(4))); continue; }
+    files_one(g, layout.roles[String(g.role || '').toUpperCase()]);
+  }
+  function files_one(g, role) {
     const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
-    const role = layout.roles[String(g.role || '').toUpperCase()];
-    const url = base ? new URL(g.url, base).href : g.url, title = (g.name || g.url).replace(/\s+/g, ' ').trim();
+    const url = (base ? new URL(g.url, base).href : g.url).replace(/&amp;/g, '&'), title = (g.name || g.url).replace(/\s+/g, ' ').trim();
     /* A SOURCE WHOSE IDS ARE WRITTEN ANOTHER WAY (`paper_id`: a template of the groups, each `{group}` read through `words` where it
        names one, e.g. the STA's P-STA-KS2-2025-GPS1): an entry naming no paper is the whole test's (one mark scheme for its papers) */
     if (layout.paper_id) {
-      if (!role) continue;
+      if (!role) return;
       const w = layout.words || {}, val = k => { const v = String(g[k] == null ? '' : g[k]).replace(/\s+/g, ' ').trim(); return w[v.toLowerCase()] != null ? w[v.toLowerCase()] : v; };
-      const id = layout.paper_id.replace(/\{(\w+)\}/g, (x, k) => val(k)).toUpperCase(), stem = layout.paper_id.replace(/\{(\w+)\}/g, (x, k) => k === layout.paper ? '' : val(k)).toUpperCase();
-      out.push({ paper_id: id, role, url, name: title, whole: !val(layout.paper) && stem });
-      continue;
+      /* `{a|b+c}`: the first of its alternatives that reads (b+c: groups b and c together), so one id is written from a label that names
+         the paper ("(1MA1/1H)") or from the heading and the tier where it does not ("Mathematics", "Paper 1 ... -Higher") */
+      const alt = k => k.split('|').map(a => a.split('+').map(val).join('')).find(Boolean) || '';
+      const id = layout.paper_id.replace(/\{([\w|+]+)\}/g, (x, k) => alt(k)).toUpperCase(), stem = layout.paper_id.replace(/\{([\w|+]+)\}/g, (x, k) => k === layout.paper ? '' : alt(k)).toUpperCase();
+      out.push({ paper_id: id, role, url, name: title, whole: !alt(layout.paper) && stem });
+      return;
     }
-    if (!mm || !yy || !role || !g.code || !g.paper) continue;
+    if (!mm || !yy || !role || !g.code || !g.paper) return;
     out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + yy + mm + '-' + g.paper.toUpperCase(), role, url, name: title });
   }
   /* the whole test's file goes to each of its papers on the page (and stays its own where the test is one paper) */

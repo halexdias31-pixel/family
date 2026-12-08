@@ -106,6 +106,22 @@ async function papers(boards, q) {
   return [...seen.values()].map(x => x.row).sort((a, b) => a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : a.role < b.role ? -1 : 1);
 }
 
+/* ONE PAPER UNDER ANY ID OF ITS SERIES: its spec, year, season and paper (a June paper held as 05 or 06; the paper as its cover prints it
+   where a held card says, P-1SC0-2406-1H being 1SC0/1BH), so a second source never makes again a paper held under another id */
+function heldKey(pid, printed) {
+  const m = /^P-(?:[A-Z]+-)?([0-9A-Z]*\d[0-9A-Z]*)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(String(pid || '')); if (!m) return '';
+  const paper = /\//.test(printed || '') ? String(printed).split('/').pop() : m[4];
+  return [m[1], m[2], m[3] === '05' ? '06' : m[3], paper.toUpperCase()].join('|');
+}
+/* the keys held: the chain's papers and the Ledger's cards (data/questions.json documents, their printed paper_code), key -> [ids] */
+function heldKeys(papers, questions) {
+  const out = new Map(), put = (k, id) => { if (k) (out.get(k) || out.set(k, []).get(k)).push(id); };
+  papers.forEach(x => put(heldKey(x.paper_id), x.paper_id));
+  let rows = []; try { rows = JSON.parse(fs.readFileSync(questions, 'utf8')); } catch (e) { /* none built: the chain alone */ }
+  rows.forEach(r => { if (r.kind === 'document' && r.paper_id && r.active !== 'False') { put(heldKey(r.paper_id), r.paper_id); put(heldKey(r.paper_id, r.paper_code), r.paper_id); } });
+  return out;
+}
+
 async function main() {
   const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8'));
   const c = countries.countries[COUNTRY];
@@ -115,9 +131,12 @@ async function main() {
      pages changed, without fetching the whole country again) */
   const only = (process.argv.find(a => a.startsWith('--board=')) || '').slice(8);
   if (only) { const b = (countries.boards || {})[only]; if (!b) throw new Error('no board ' + only + ' in data/settings/countries.json');
-    const was = JSON.parse(fs.readFileSync(out, 'utf8')), mine = x => x.paper_id.startsWith('P-' + (b.as || b.id) + '-'), got = await papers({ [only]: b }, was.qualifications || []);
-    /* A SECOND SOURCE OF ANOTHER BOARD'S TESTS (`as`: the SATs Papers Guide's copies of the STA's): it only adds a paper and role the chain lacks */
-    const had = new Set(was.papers.map(x => x.paper_id + '|' + x.role)), add = b.as ? got.filter(x => mine(x) && !had.has(x.paper_id + '|' + x.role)) : got.filter(mine);
+    /* (`as` "*": a second source of several boards' papers, each read into its own board's ids: every id it gives is its own) */
+    const was = JSON.parse(fs.readFileSync(out, 'utf8')), mine = x => b.as === '*' || x.paper_id.startsWith('P-' + (b.as || b.id) + '-'), got = await papers({ [only]: b }, was.qualifications || []);
+    /* A SECOND SOURCE OF ANOTHER BOARD'S TESTS (`as`: the SATs Papers Guide's copies of the STA's): it only adds a paper and role the chain lacks,
+       and never a paper the chain or the Ledger already holds under another id of its series (heldKeys) */
+    const had = new Set(was.papers.map(x => x.paper_id + '|' + x.role)), held = heldKeys(was.papers, path.join(ROOT, 'data/questions.json'));
+    const add = b.as ? got.filter(x => mine(x) && !had.has(x.paper_id + '|' + x.role) && !held.get(heldKey(x.paper_id))?.some(h => h !== x.paper_id)) : got.filter(mine);
     was.papers = (b.as ? was.papers : was.papers.filter(x => !mine(x))).concat(add).sort((a, b) => a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : a.role < b.role ? -1 : 1);
     fs.writeFileSync(out, JSON.stringify(was, null, 1) + '\n'); console.log('country-papers ' + COUNTRY + ' --board=' + only + ': ' + add.length + ' papers and mark schemes from its own pages'); return; }
   const docs = await specs(c), q = await quals(c, docs), p = await papers(countries.boards || {}, q);
@@ -145,4 +164,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { subjectOf, qualSubject, alike });
+module.exports = Object.assign(shape_, { subjectOf, qualSubject, alike, heldKey, heldKeys });
