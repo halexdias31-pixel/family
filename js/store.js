@@ -183,10 +183,15 @@ function load() {
     LOADS.applied = tag; LOADS.whoIn = who; window.PAYLOAD_IN = true; window.LOAD_FAILED = '';
     if (d && STORE.said && STORE.said.w === 'no-connection') STORE.said = null; /* a late answer ends the timeout's words */
     if (d && !d.error) dataKeep_(d, DATA.permissions);
+    nextPrefetch_();
     /* ONE DRAW PER LOAD: a signed-in person's own rows are asked with it, and the screen is drawn once, when all are in. because: site.form */
     return USER && typeof kindAsks_ === 'function' ? kindAsks_(tag) : paint();
   }).catch(e => loadFailed_(String((e && e.message) || e)));
 }
+/* THE LIKELY NEXT DATA, ASKED QUIETLY (owner, 8 Dec: speed): once the first payload is in and the screen drawn, Learn's index and books
+   (learn.js learnLoad_, the files sw.js keeps) are fetched while the person reads, so the first tap on Learn has them; once a visit. */
+const nextPrefetch_ = () => { if (nextPrefetch_.done) return; nextPrefetch_.done = true;
+  setTimeout(() => { try { if (typeof learnLoad_ === 'function') learnLoad_(); } catch (e) { /* asked again when Learn is opened */ } }, 1500); };
 function loadFailed_(why) {
   window.LOAD_FAILED = String(why || 'error').slice(0, 200); window.PAYLOAD_IN = true; window.PAYLOAD_KEPT = false;
   /* AND TOLD TO THE LOG (backend postClientError_), once per open: what failed and where, never a token. */
