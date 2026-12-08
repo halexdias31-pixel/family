@@ -37,6 +37,68 @@
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["start", "date", "at", "when", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "kinds": {
+  "icon": {
+   "is": "thing",
+   "source": "data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md)",
+   "say": "ICONS ARE JUST THINGS (owner, 8 Dec: find where they fit, like Religious Studies): each row of data/icons.json one item in the Finder's Learn under Religious Studies, read at build into `items` (tools/lib/site-data.js kindItems_: each field of `items.as` filled from the row's own), drawn by the one card (js/shell.js card_): its picture the master image, its body its identifying marks, its pills display-only. A reference item, never a task: no answer pill. Proven by tools/checks/icons.js.",
+   "audience": [
+    "anyone"
+   ],
+   "items": {
+    "from": "data/icons.json",
+    "as": {
+     "id": "icon-{id}",
+     "name": "{title}",
+     "subject": "Religious Studies",
+     "iconType": "{subject}",
+     "iconTradition": "{tradition}",
+     "iconCentury": "{century}",
+     "picture": "<img src=\"data/icons/master/{id}.jpg\" alt=\"{title}\" loading=\"lazy\">",
+     "marks": "{marks}"
+    }
+   },
+   "facets": [
+    {
+     "field": "iconType",
+     "label": "icon-type",
+     "active": true,
+     "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
+    },
+    {
+     "field": "iconTradition",
+     "label": "icon-tradition",
+     "active": true
+    },
+    {
+     "field": "iconCentury",
+     "label": "century",
+     "active": true
+    }
+   ],
+   "thing": {
+    "words": "name"
+   },
+   "find": {
+    "label": "learn",
+    "facets": [
+     "kindLabel",
+     "subject",
+     "iconType",
+     "iconTradition",
+     "iconCentury"
+    ]
+   },
+   "card": {
+    "body": [
+     "marks"
+    ],
+    "hide": [
+     "id",
+     "kind",
+     "marks"
+    ]
+   }
+  },
   "chess": {
    "is": "thing",
    "source": "js/chess.js",
