@@ -15,8 +15,8 @@ const ROOT = path.join(__dirname, '..');
 /* Areas other agents are changing: their duplicates are reported, marked "held", and left for them. */
 const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^js\/shared-marking\.js$/, /^js\/mark-levels\.js$/, /^data\/settings\/marking\.json$/, /^backend\/(event|log|globals)/];
 const SOURCE = f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f) || /^tools\/.+\.js$/.test(f) && !/^tools\/(fixtures|ssot-audit)/.test(f));
-const stripGen = t => t.replace(/([A-Z_]+):(BEGIN|start)[\s\S]*?\1:(END|end)/g, '');
-const stripComments = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+const stripGen = t => t.replace(/([A-Z_]+):(BEGIN|start)[\s\S]*?\1:(END|end)/g, m => m.replace(/[^\n]/g, ''));
+const stripComments = t => t.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 const lineOf = (t, i) => t.slice(0, i).split('\n').length;
 const STR = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.)*)`/g;
 

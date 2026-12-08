@@ -167,7 +167,7 @@ function tag(rows, m) {
      what went       Maths.ideas.merged: old key -> {to, title, level}; spec links (data/spec/) point on (relink)
    `words` is the private map (data-private/textbooks.json, "<book>#<chapter>"). On a library already merged it changes nothing. */
 const PREFER = ['TB-GCSE-MATHS', 'TB-AQA-8300', 'TB-GCSE-MATHS-1MA1'];
-const FIELDS = ['words', 'points', 'formulas'];
+const FIELDS = require('./facts.js').FIELDS;
 const PRIV = ['idea', 'words', 'points', 'formulas', 'diagram'];
 const items = v => S(v).split('|').map(x => x.trim()).filter(Boolean);
 const listJoin = (a, b) => [...new Set(S(a).split(/\s*,\s*/).concat(S(b).split(/\s*,\s*/)).filter(Boolean))].join(', ');
@@ -281,4 +281,4 @@ function relink(merged) {
   return n;
 }
 
-module.exports = { PLACES, slug, wordsOf, items, placeKey, SUBJECT, OUTSIDE, cardsOf, inScope, measure, report, tag, tree, normTitle, merge, relink };
+module.exports = { PLACES, slug, wordsOf, items, placeKey, SUBJECT, OUTSIDE, cardsOf, inScope, measure, report, tag, tree, normTitle, merge, relink, PRIV };

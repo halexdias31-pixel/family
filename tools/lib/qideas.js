@@ -68,7 +68,7 @@ function scienceQuestions(rows) {
 function sciIndex(tb) {
   const point = {}, links = {};
   SX().cardsOf(tb).forEach(c => { if (c.row.idea_id) S(c.row.specs).split(/\s+/).filter(Boolean).forEach(ref => { point[ref] = point[ref] || c.row.idea_id; }); });
-  ['8461', '8462', '8463', '8464'].forEach(k => { const f = SD.json('data/spec/aqa-' + k + '.json');
+  SX().SPECS.forEach(k => { const f = SD.json('data/spec/aqa-' + k + '.json');
     (f ? f.points : []).forEach(p => (p.links || []).forEach(l => { if (l.startsWith('q:')) (links[l.slice(2)] = links[l.slice(2)] || []).push(f.id + ':' + p.id); })); });
   return { point, links };
 }
