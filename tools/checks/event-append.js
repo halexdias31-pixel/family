@@ -6,7 +6,7 @@ function faults(plant) {
   const V = require('../lib/backend-vm.js'), bk = V.book(), cnt = { get: 0 };
   const B = V.load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {}, deleteProperty() {} }) } } });
-  const H = ['at', 'who', 'kind', 'what', 'item', 'data'];
+  const H = V.HEAD.events_log.slice();
   bk.tabs.events_log = bk.sheet('events_log', [H].concat(Array.from({ length: 3000 }, (_, i) => [new Date(0), 'P1', 'booking_event', 'x', 'I' + i, '{}'])));
   const s = bk.tabs.events_log; s.getName = () => 'events_log';
   const gr = s.getRange; s.getRange = (...a) => { const g = gr(...a), gv = g.getValues; g.getValues = () => { cnt.get++; return gv(); }; return g; };

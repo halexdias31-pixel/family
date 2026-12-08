@@ -38,5 +38,5 @@ function nothingSaved_(msg) {
 
 /* A DRIVE FILE'S PAGE, by id. */
 function driveFileUrl_(id) {
-  return 'https://drive.google.com/file/d/' + id + '/view';
+  return DRIVE_FILE_URL_ + id + '/view';
 }
