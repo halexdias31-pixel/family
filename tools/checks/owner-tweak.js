@@ -3,11 +3,12 @@
    first, the "Tell T." one-off gone, Shopping titled just "Shopping", every other item and field exactly as it was, another person untouched,
    a re-run "nothing to do"; and a Docket with two "Tell T." items, or none with Shopping still long, stops the job with nothing changed. because: should.safe */
 'use strict';
+const TYRES_DONE = "Tell T. I've pumped up the car tyres";
 const V = () => require('../lib/backend-vm.js');
 const ITEMS = () => [
   { title: 'Minoxidil', every: 1 }, { title: 'Laundry', every: 1, minutes: 5 },
   { title: 'Shopping\nOnly what is needed next\n\nbreakfast first', every: 1, minutes: 20 },
-  { title: "Tell T. I've pumped up the car tyres" }, { title: 'Tell them about the lamp\nnot the T. one' },
+  { title: TYRES_DONE }, { title: 'Tell them about the lamp\nnot the T. one' },
   { title: 'Shopping list ideas' }, { title: 'Pay rent', start: '2026-12-31T00:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' },
   { title: 'Uni assignment', date: '2027-01-07', time: '23:59' }];
 const CELL = items => ({ v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], lists: [{ name: 'Docket', items }] });
@@ -20,7 +21,7 @@ function faults(plant) {
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
-  const other = CELL([{ title: "Tell T. I've pumped up the car tyres" }, { title: 'Shopping\nmilk' }]);
+  const other = CELL([{ title: TYRES_DONE }, { title: 'Shopping\nmilk' }]);
   const mine = (plant && plant.cell) || CELL(ITEMS());
   mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', mine), person('B', 'POTHER', other)]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
