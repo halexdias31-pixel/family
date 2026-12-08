@@ -474,7 +474,14 @@ function bookletText(raw) {
   return out.join('\n\n').trim();
 }
 /* THE INSERT'S ID a paper's booklet goes under (its card in data/inserts.json, `for_papers` the paper), as the AQA's: INS-<board>-<paper id> */
-const insertIdOf = pid => 'INS-' + String(pid).split('-')[1] + '-' + pid;
+/* the id is the card's own: the card in data/inserts.json whose `for_papers` names the paper (INS-AQA-8700-P-…, INS-STA-P-…); '' when no card
+   names it, so no booklet is ever sent under an id the site has not got (the backend refused whole packs over that, 8 Dec) */
+let insertCards_ = null;
+const insertIdOf = pid => {
+  if (!insertCards_) { insertCards_ = new Map(); try { JSON.parse(fs.readFileSync(path.join(ROOT, 'data/inserts.json'), 'utf8')).forEach(c => String(c.for_papers || '').split(',').map(s => s.trim()).filter(Boolean)
+    .forEach(p => { if (!insertCards_.has(p)) insertCards_.set(p, c.insert_id); })); } catch (err) { /* no inserts file: no ids */ } }
+  return insertCards_.get(String(pid)) || '';
+};
 
 async function words_main(argv) {
   /* --budget M: the reader stops itself after M minutes and writes the packs of what it read, so a long read never dies mid-file (each
@@ -554,10 +561,11 @@ async function words_main(argv) {
   console.log('  unmatched parts by cause: ' + JSON.stringify(judge.why || {}));
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
   /* EACH MADE PAPER'S READING BOOKLET (the chain's `insert`): its text rides with the paper's words, under its insert's id */
-  const booklets = new Map();
+  const booklets = new Map(), noCard = [];
   for (const pid of new Set(paperOf.values())) { const e = chain.papers.find(x => x.paper_id === pid && x.role === 'insert'); if (!e) continue;
-    try { const t = bookletText(pdfText(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
+    try { const t = bookletText(pdfText(await fetchTo(e.url, path.join(CACHE, pid + '.insert.pdf')))); if (!insertIdOf(pid)) noCard.push(pid); else if (t) booklets.set(pid, { id: insertIdOf(pid), source_text: t }); else console.log(pid + ' insert: no text read'); }
     catch (err) { console.log(pid + ' insert: ' + err.message); } }
+  if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) { fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
