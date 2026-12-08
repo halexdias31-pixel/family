@@ -1,0 +1,13 @@
+/* @family. — tools/checks/ssot-ratchet.js ONE FACT, ONE PLACE, AND NEVER MORE COPIES (standing orders: fewer sources of truth; track the count):
+   tools/ssot-audit.js counts the facts written in more than one place; this fails when that count is above tools/ssot-ratchet.json `max`.
+   Going down never fails: lower `max` to the new count in the same PR. A rule of tools/ci.js. */
+'use strict';
+const A = require('../ssot-audit.js');
+function run(text, tracked, plant) {
+  const files = A.trackedFiles(), max = JSON.parse(text('tools/ssot-ratchet.json')).max;
+  if (plant) Object.assign(files, plant.files);
+  const n = A.audit(files).length;
+  return n > max ? ['ssot: ' + n + ' duplicate facts, more than the ratchet ' + max + ' (node tools/ssot-audit.js --write; see docs/ssot-report.md)'] : [];
+}
+module.exports = { run, breaks: [{ what: 'a list written twice', files: { 'tools/x1.js': "const A = ['alpha', 'beta', 'gamma'];", 'tools/x2.js': "const B = ['gamma', 'alpha', 'beta'];" } }],
+  fail: 'a fact is written in a new second place: derive it from the first (node tools/ssot-audit.js --list 20)', pass: 'no more duplicate facts than the ratchet' };
