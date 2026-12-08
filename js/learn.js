@@ -490,11 +490,40 @@ const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 function itemPills_(x) {
-  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [];
-  if (!ppl.length) return '';
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = printPills_(x);
+  if (!ppl.length && !pr.length) return '';
   const k = pickKey_(x), set = itemSetOf_(x);
-  return pill_('row', { data: { toggles: true }, html: [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) });
+  return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) });
 }
+/* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, docs/features.md): on any card of a Finder selection that holds
+   papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
+   `item`, mode print). Once asked, its step is said instead (requested, approved, printing, posted with tracking), from the requester's own
+   task (item_id print:<key>) or the reply; never a price (children never see prices: the price is on the owner's task alone). On the owner's
+   own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
+const PRINT_SAID = {};
+const printSel_ = () => printPapersOf_(((typeof STUFF === 'object' && STUFF.sel) || []));
+const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.item_id || '') === 'print:' + key) || null; };
+function printPills_(x) {
+  if (!USER || !x) return [];
+  const own = /^print:(PR\w+)$/.exec(String(x.item_id || ''));
+  if (own) return may_('owner') ? [pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
+  if (x.paper_id == null) return [];
+  const papers = printSel_();
+  if (!papers.length) return [];
+  const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
+  if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'item-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
+  return [pill_('choice', { do: 'item-print', data: { op: 'ask', ms: '' }, text: { w: 'print-ask' } }), pill_('choice', { do: 'item-print', data: { op: 'ask', ms: '1' }, text: { w: 'print-ask-ms' } })];
+}
+const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'item', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+function printAskTap_(el) {
+  const papers = printSel_(), ms = !!el.dataset.ms, key = printKey_(papers, ms);
+  if (!papers.length) return;
+  PRINT_SAID[key] = sayRaw_({ w: 'print-requested' }); paint();
+  printSend_(key, { op: 'ask', papers, ms, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+}
+const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
+const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
+const printTap_ = el => (el.dataset.op === 'ask' ? printAskTap_(el) : el.dataset.op === 'status' ? printCheckTap_(el) : printDeclineTap_(el));
 function itemSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
