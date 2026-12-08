@@ -1,5 +1,5 @@
 {
- "say": "THE MASTER SSOT (owner, 16 Nov, the four step 1): every kind described once. Each kind gives its source, its sheet tab and columns, Find's facets for it in order (`find`), its card (`card`: which field fills the picture slot, which are its tags, which blocks make the body, its tiles), its computed fields (`live`), who may see it and which fields are kept from whom (`see`), and its forms (`forms`, drawn by formOf_). Read by js/kinds.js (written from this file by tools/kinds.js) and nothing else: cardOfItem_, item_, formOf_ and may_ all read KINDS.",
+ "say": "THE MASTER SSOT (owner, 16 Nov, the four step 1): every kind described once. Each kind gives its source, its sheet tab and columns, its Finder label (`find`; the Finder's steps are its declared `facets`, ordered by the nesting rule, never listed), its card (`card`: which field fills the picture slot, which are its tags, which blocks make the body, its tiles), its computed fields (`live`), who may see it and which fields are kept from whom (`see`), and its forms (`forms`, drawn by formOf_). Read by js/kinds.js (written from this file by tools/kinds.js) and nothing else: cardOfItem_, item_, formOf_ and may_ all read KINDS.",
  "hooks": "A card or live entry is a column name, or \"fn(arg, ...)\" naming a global function: args are row (the item's row), live (its computed fields), item, raw, entry (the Find entry), entryRow, pic (its picture), or a JSON literal. A missing function gives the slot's empty value (`lookElse` for look).",
  "shape": {
   "id": {
@@ -79,14 +79,7 @@
     "words": "name"
    },
    "find": {
-    "label": "learn",
-    "facets": [
-     "kindLabel",
-     "subject",
-     "iconType",
-     "iconTradition",
-     "iconCentury"
-    ]
+    "label": "learn"
    },
    "card": {
     "body": [
@@ -161,13 +154,7 @@
     }
    },
    "find": {
-    "label": "answers",
-    "facets": [
-     "who",
-     "subject",
-     "level",
-     "verdict"
-    ]
+    "label": "answers"
    },
    "card": {
     "because": "should",
@@ -278,8 +265,7 @@
      "offBooking": {
       "label": "booking"
      }
-    },
-    "facets": []
+    }
    },
    "shape": "Card",
    "bodyAs": "record",
@@ -533,12 +519,14 @@
     },
     {
      "field": "specTopic",
+     "web": true,
      "label": "exam-topic",
      "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first",
      "active": true
     },
     {
      "field": "specPoint",
+     "web": true,
      "label": "exam-sub-topic",
      "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file",
      "active": true
@@ -579,23 +567,7 @@
     }
    },
    "find": {
-    "label": "learn",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "subject",
-     "histKind",
-     "wWork",
-     "documentType",
-     "level",
-     "keystage",
-     "yearGroup",
-     "topic",
-     "examBoard",
-     "specTopic",
-     "specPoint",
-     "tier"
-    ]
+    "label": "learn"
    },
    "shape": "Card",
    "bodyAs": "reference",
@@ -1217,13 +1189,7 @@
    },
    "source": "the owner's Docket (owner, 20 Nov; one list, names only, 25 Nov night): their own `todo` cell, read by js/map.js tickItems_ as one card, drawn by tickCard_ like Google Tasks: each item one line, its tick and title, in the plan's order (tickSort_, owner 27 Nov: what can start now, wake items first on waking, a deadline waiting would miss, the unattended longest first, then by place, home first and out last, fewest minutes first; then what cannot yet, each saying when); a tapped line shows only Edit (its name) and Delete; a quick add at the foot (rules.json 1.82)",
    "find": {
-    "label": "docket",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "toolName",
-     "dkDone"
-    ]
+    "label": "docket"
    },
    "audience": [
     "signedIn"
@@ -1400,16 +1366,7 @@
     }
    },
    "find": {
-    "label": "inserts",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "subject",
-     "level",
-     "keystage",
-     "examBoard",
-     "tier"
-    ]
+    "label": "inserts"
    },
    "shape": "Card",
    "bodyAs": "reference",
@@ -1455,12 +1412,7 @@
    "source": "world:isced card data/things/level.json (tools/gen.js, shape things); its prices from the Ledger (people/pricing)",
    "loader": "find-aloud.js",
    "find": {
-    "label": "levels",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "kindOwn"
-    ]
+    "label": "levels"
    },
    "shape": "Card",
    "bodyAs": "reference",
@@ -1548,10 +1500,7 @@
    "shape": "Card",
    "bodyAs": "question",
    "find": {
-    "label": "learn",
-    "facets": [
-     "paperId"
-    ]
+    "label": "learn"
    },
    "audience": [
     "anyone"
@@ -1589,11 +1538,6 @@
     "label": "partners",
     "from": "store",
     "new": "New partner",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "partnerStatus"
-    ],
     "facetCols": {
      "partnerStatus": "status"
     }
@@ -1776,12 +1720,7 @@
    "find": {
     "label": "people",
     "self": true,
-    "selfSay": "PEOPLE (owner, 7 Dec; docs/derive.md: People includes oneself, and your own card is your settings): the signed-in person is one of its rows (js/shell.js stuffItemsBuild_), so People stands on the home row by this kind's own end like every other kind; their own card holds their settings, sign out and change PIN (shell.js ownCard_). Other people's rows are those the backend sends and sees_ allows.",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "profileType"
-    ]
+    "selfSay": "PEOPLE (owner, 7 Dec; docs/derive.md: People includes oneself, and your own card is your settings): the signed-in person is one of its rows (js/shell.js stuffItemsBuild_), so People stands on the home row by this kind's own end like every other kind; their own card holds their settings, sign out and change PIN (shell.js ownCard_). Other people's rows are those the backend sends and sees_ allows."
    },
    "card": {
     "look": "is-prof kc-facts",
@@ -2879,19 +2818,7 @@
     }
    },
    "find": {
-    "label": "practicals",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "kindOwn",
-     "subject",
-     "documentType",
-     "required",
-     "level",
-     "topic",
-     "examBoard",
-     "needs"
-    ]
+    "label": "practicals"
    },
    "shape": "Card",
    "bodyAs": "reference",
@@ -2982,11 +2909,13 @@
     },
     {
      "field": "paperSection",
+     "under": "paperId",
      "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)",
      "active": true
     },
     {
      "field": "qNumber",
+     "under": "paperId",
      "label": "question",
      "read": {
       "by": "row",
@@ -2998,6 +2927,7 @@
     },
     {
      "field": "qPart",
+     "under": "qNumber",
      "label": "part",
      "read": {
       "by": "fn",
@@ -3008,6 +2938,7 @@
     },
     {
      "field": "qSub",
+     "under": "qPart",
      "label": "sub-part",
      "read": {
       "by": "fn",
@@ -3025,6 +2956,7 @@
     },
     {
      "field": "scoreOf",
+     "attempt": true,
      "label": "score-of",
      "because": "site.form",
      "read": {
@@ -3036,6 +2968,7 @@
     },
     {
      "field": "scoreGot",
+     "attempt": true,
      "label": "score-got",
      "because": "site.form",
      "read": {
@@ -3046,6 +2979,7 @@
     },
     {
      "field": "needCalc",
+     "step": false,
      "label": "calculator",
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
      "active": true
@@ -3141,35 +3075,7 @@
      "answer": {
       "label": "answers"
      }
-    },
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "kindOwn",
-     "subject",
-     "documentType",
-     "level",
-     "keystage",
-     "yearGroup",
-     "bandValue",
-     "examBoard",
-     "tier",
-     "examYear",
-     "examMonth",
-     "examDay",
-     "verified",
-     "paperId",
-     "paperSide",
-     "paperSection",
-     "qNumber",
-     "qPart",
-     "qSub",
-     "marks",
-     "needCalc",
-     "needs",
-     "myAttempt",
-     "source"
-    ]
+    }
    },
    "answer": {
     "because": "should+persons",
@@ -3399,17 +3305,7 @@
    "source": "world:dfe card data/things/spec.json (tools/gen.js, shape things); each specification's own file data/specs.json",
    "loader": "js/library.js -> find-history.js",
    "find": {
-    "label": "specification",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "kindOwn",
-     "subject",
-     "level",
-     "keystage",
-     "examBoard",
-     "tier"
-    ]
+    "label": "specification"
    },
    "shape": "Card",
    "bodyAs": "reference",
@@ -3441,8 +3337,7 @@
    "source": "world:dfe card data/things/subject.json (tools/gen.js, shape things); its prices and tutors from the Ledger (people/pricing)",
    "loader": "subjectRows() -> find-aloud.js",
    "find": {
-    "label": "subjects",
-    "facets": []
+    "label": "subjects"
    },
    "shape": "Card",
    "bodyAs": "reference",
@@ -3576,12 +3471,6 @@
     "label": "tasks",
     "from": "store",
     "new": "New task",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "taskList",
-     "taskRepeat"
-    ],
     "facetCols": {
      "taskList": "list",
      "taskRepeat": "repeat"
@@ -3903,7 +3792,7 @@
     {"field": "videoCategory", "because": "site.form", "label": "video-category", "active": true, "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"}
    ],
    "thing": {"words": "title"},
-   "find": {"label": "videos", "facets": ["videoType", "videoYear", "videoCategory"]},
+   "find": {"label": "videos"},
    "list": {"name": "Videos", "order": {"say": "A VIDEO IS A TASK (owner, 7 Dec): a listed item, answered by its one pill, key 1 (js/learn.js tickAnswer_).", "because": "should"}, "need": ["title"], "fields": [{"f": "title", "type": "text"}, {"f": "minutes", "type": "number"}, {"f": "videoType", "type": "text"}, {"f": "videoYear", "type": "text"}, {"f": "videoCategory", "type": "text"}, {"f": "play", "type": "text"}, {"f": "see", "type": "text"}]},
    "card": {"because": "should", "play": ["play"], "hide": ["id", "kind", "play", "see", "minutes", "videoType", "videoYear", "videoCategory"]}
   },
@@ -5739,6 +5628,7 @@
    },
    {
     "field": "topic",
+    "web": true,
     "primary": true,
     "because": "should",
     "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics",
@@ -5746,21 +5636,25 @@
    },
    {
     "field": "subTopic",
+    "web": true,
     "note": "the topic inside a Topic answer (owner, 29 Nov): a maths or science question's concept-web view row one level below its strand (data/settings/views/uk.json), so the 125-answer flat Topic became the strand, asked first, with these beneath it by implication",
     "active": true
    },
    {
     "field": "topicPart",
+    "web": true,
     "note": "the view level below Sub-topic (a GCSE heading's statement)",
     "active": true
    },
    {
     "field": "topicDetail",
+    "web": true,
     "note": "the view level below Topic part (science only)",
     "active": true
    },
    {
     "field": "topicPoint",
+    "web": true,
     "note": "the view's deepest level (science only)",
     "active": true
    },
@@ -5791,6 +5685,7 @@
    },
    {
     "field": "when",
+    "step": false,
     "label": "when",
     "read": {
      "by": "fn",
@@ -5834,12 +5729,14 @@
    },
    {
     "field": "needs",
+    "step": false,
     "label": "what-you-need",
     "note": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)",
     "active": true
    },
    {
     "field": "myTried",
+    "step": false,
     "label": "status-attempted",
     "read": {
      "by": "fn",
@@ -5850,6 +5747,7 @@
    },
    {
     "field": "myResult",
+    "step": false,
     "label": "result",
     "read": {
      "by": "fn",
@@ -5859,7 +5757,7 @@
     "active": true
    }
   ],
-  "say": "THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind lists in find.facets, or reads by its kind (read.by), is in that kind's `facets`. Find's order is sort_order over all of them (tools/lib/site-data.js facets())."
+  "say": "THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind declares (or reads by its kind, read.by) is in that kind's `facets`; the Finder's order is derived from the items in view (js/view.js nextFacetsNow_: nesting, then fewer values), never written."
  },
  "tagSet": {
   "say": "THE ONE TAG SET (owner, 23 Nov, UNIFY AFTER 6): every card that shows tags (Find's cards, the question card, the Sunday email) wears only these kinds of tag, at most one of each, in this order, and never more than settings.json `notice.few`. Each kind is the first of its `fields` (data/settings/facets.json) the thing has. `join` makes the kind's fields one tag (Q1 a i is the one number Q1ai). Left out on purpose: What for / What kind / Which (Learning, Practice, Questions say the same thing three ways), Key stage beside a Level (GCSE and KS4), Answer checked (the library's own bookkeeping), the paper's date and section, and every other facet: those stay Find's filters, not tags. Picked by tagsKept_ (js/find-figures.js), the site's and the email's one picker; tools/one-tag-set.js holds every card to it.",
