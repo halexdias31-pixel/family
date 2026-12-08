@@ -21,7 +21,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', CELL()), person('B', 'POTHER', other)]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', CELL()), person('B', 'POTHER', other)]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   mk('submissions', [['person_id', 'key', 'label', 'words', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'photos', 'feedback']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };

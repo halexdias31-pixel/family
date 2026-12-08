@@ -21,7 +21,7 @@ function faults(plant, kind) {
   const wk4 = { id: 'wk4-liturgy', title: 'Divine Liturgy', date: '2026-12-06', time: '09:30', every: 21 };
   const keep = kind === 'wk4' ? [start[0], start[1], wk4, start[2]] : [start[0], own, start[1], start[2]];
   const cell = had ? keep : [start[0], own, start[1], wk4, start[2]];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', { v: 1, cycle: 'owner', lists: [{ name: 'Docket', items: cell }] }), person('B', 'POTHER', other)]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', { v: 1, cycle: 'owner', lists: [{ name: 'Docket', items: cell }] }), person('B', 'POTHER', other)]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');

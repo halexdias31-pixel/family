@@ -18,7 +18,7 @@ function faults(plant) {
   const lesson = (id, f) => [id, 'lesson', '"Maths"', 'lesson', '["PT","PL","PP"]', JSON.stringify({ start: '2026-12-12T10:00', minutes: 60, every: 21, end: '2027-03-27' }),
     JSON.stringify(Object.assign({ id, learnerId: 'PL', tutorId: 'PT', payerId: 'PP', placeId: '' }, f || {}))];
   const agree = (id, f, set) => [id, 'agreement', '', 'agreement', JSON.stringify(set), '', JSON.stringify(f)];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     lesson('L-A', { agreementId: 'A-L-A' }), agree('A-L-A', { lessonId: 'L-A', perLessonPence: 3000, totalPence: 30000, tutorPayPence: 2400, paid: ['2026-12-12'] }, ['PP', 'PT']),
     lesson('L-B', { agreementId: 'A-L-B' }), agree('A-L-B', { lessonId: 'L-B', perLessonPence: 4500, seatPence: 500 }, ['PP', 'PT']),
     lesson('L-C', {}), agree('A-L-X', { lessonId: 'L-X', perLessonPence: 1 }, ['PP'])]);
