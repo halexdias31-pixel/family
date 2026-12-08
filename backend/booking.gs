@@ -586,17 +586,31 @@ function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
 function authNewSession_(t, r) {
   const token = Utilities.getUuid() + Utilities.getUuid();
   const props = authProps_();
+  /* THE PILE-UP STOPPED (owner, 8 Dec: one account held dozens): every expired session goes, and each account keeps its newest
+     AUTH.SESSIONS_KEPT less one, so with this one it holds at most AUTH.SESSIONS_KEPT. */
   timed_('sweep', () => { try {
-    const all = props.getProperties(), now = Date.now();
-    Object.keys(all).forEach(k => {
-      if (k.indexOf('AUTH_S_') !== 0) return;
-      try { if (N(JSON.parse(all[k]).until) < now) props.deleteProperty(k); } catch (err) { props.deleteProperty(k); }
-    });
+    authSessionsDoomed_(props.getProperties(), Date.now(), AUTH.SESSIONS_KEPT - 1).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   props.setProperty(authSessionKey_(token),
     JSON.stringify({ id: S(r.person_id), until: Date.now() + AUTH.SESSION_DAYS * 864e5 }));
   authClearThrottle_(t, r);
   return token;
+}
+
+/* THE SESSIONS (AUTH_S_*) THAT GO, from all the script properties: expired or unreadable, and each account's beyond its newest `keep`
+   (newest by `until`, which is made + SESSION_DAYS). Pure; with `resets`, expired AUTH_RESET_* too. because: should.once */
+function authSessionsDoomed_(all, now, keep, resets) {
+  const out = [], byId = {};
+  Object.keys(all || {}).forEach(k => {
+    const isS = k.indexOf('AUTH_S_') === 0, isR = resets && k.indexOf('AUTH_RESET_') === 0;
+    if (!isS && !isR) return;
+    let v = null;
+    try { v = JSON.parse(all[k]); } catch (err) { v = null; }
+    if (!v || !(N(v.until) >= now) || (isS && !S(v.id))) { out.push(k); return; }
+    if (isS) (byId[S(v.id)] = byId[S(v.id)] || []).push([k, N(v.until)]);
+  });
+  Object.keys(byId).forEach(id => byId[id].sort((a, b) => b[1] - a[1]).slice(Math.max(0, keep)).forEach(x => out.push(x[0])));
+  return out;
 }
 
 /* WHO IS CALLING, decided by the token and by nothing else. */
