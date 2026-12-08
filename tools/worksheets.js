@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/worksheets.js WORKSHEETS FROM A PUBLISHER'S INDEX, BY ITS LAYOUT (data/settings/worksheets.json; owner, 7 Dec: a source is data).
+/* @family. — tools/worksheets.js WORKSHEETS FROM A PUBLISHER'S INDEX, BY ITS LAYOUT (data/settings/sources.json, kind worksheet; owner, 7 Dec: a source is data).
    Reads each source's index once, each row's title, sheet PDF, solutions PDF and its grade by the layout, and writes the papers pipeline's
    list (data/settings/curriculum/england/worksheets.json, git-ignored): a qp and an ms entry per sheet not yet held, each with its card. The
    reader (tools/gen/paper-pdfs.js) does the rest, as for any paper. No site has code of its own here.
@@ -10,7 +10,7 @@
                                                             pack of their set cards for the Ledger (the papers run sends it)
      node tools/worksheets.js --days                       the dated sets only: how many each series has and how many are held */
 'use strict';
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/settings/curriculum/england/worksheets.json');
 const slug = s => String(s).toLowerCase().replace(/&/g, 'and').normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const text = s => String(s).replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&nbsp;/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
@@ -46,12 +46,10 @@ function pageLinks(L, html) {
   const at = k => ((new RegExp(L.page[k]).exec(html) || [])[1] || '').replace(/^http:/, 'https:');
   return { sheet: at('sheet'), solutions: at('solutions') };
 }
-/* POLITE: one request at a time, the source's delay apart (curl; nothing kept but what is asked) */
+/* POLITE: the one fetcher (tools/lib/fetch.js), one request at a time, the source's delay apart; nothing kept but what is asked */
 function getter(delay) {
-  let last = 0;
-  return (url, file) => { const w = (last + (delay || 5) * 1000 - Date.now()) / 1000; if (w > 0) execFileSync('sleep', [w.toFixed(2)]); last = Date.now();
-    try { return execFileSync('curl', ['-sSLf', '-A', 'family-papers/1'].concat(file ? ['-o', file] : []).concat([url]), { encoding: 'utf8', maxBuffer: 1 << 27 }); }
-    finally { last = Date.now(); } };
+  const F = require('./lib/fetch.js').fetcher({ delay: delay || 5 });
+  return (url, file) => file ? F.to(url, file) : F.text(url);
 }
 
 /* DATED SETS (a source's `days`): a listing read in order, a printed date ("1st January", "Jan 1", "1st Sept") setting the day and each PDF
@@ -114,7 +112,7 @@ function held(L) {
   return r => ids.has('W-' + L.id + '-' + slug(r.title)) || names.has(flat(r.title));
 }
 function main(argv) {
-  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/worksheets.json'), 'utf8'));
+  const S = { sources: require('./lib/sources.js').load().worksheets() };
   const oi = argv.indexOf('--only'), only = oi >= 0 ? argv[oi + 1].split('|').map(s => s.trim().toLowerCase()) : null, auto = argv.includes('--auto'), daysOnly = argv.includes('--days');
   const pi = argv.indexOf('--pack'), packDir = pi >= 0 ? argv[pi + 1] : '';
   const CACHE = path.join(ROOT, '.cache/papers'); fs.mkdirSync(CACHE, { recursive: true });

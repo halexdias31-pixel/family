@@ -24,7 +24,7 @@ const USAGE = `
              also writes the libImport_ file (lib-import-<time>.json) for the owner's Drive folder
 
   the other sources (data/settings/content.json sources: each a step list; the steps' shared parts are tools/lib/import.js)
-  node tools/content.js markscheme <ids file> <pdf dir> [--overrides f.json] [--apply]   cells → answers → words (each publisher's card in content.json publishers)
+  node tools/content.js markscheme <ids file> <pdf dir> [--overrides f.json] [--apply]   cells → answers → words (each source's publisher card in data/settings/sources.json)
   node tools/content.js machine [--budget n]                                new board papers: gen.js paper-pdfs --words, then machine-cards
   node tools/content.js keypack <lib-import.json> [--apply]                             validate → apply (a key pack onto the words)
   node tools/content.js insert                                                          sheets → write (tools/inserts.py's sheets)
@@ -259,7 +259,7 @@ function importInserts(list) {
   return { rows, map, slim, mine };
 }
 
-/* ---------- MARK SCHEMES: each row's answer from its own cell, as its publisher's card says (content.json publishers.<board>.schemes;
+/* ---------- MARK SCHEMES: each row's answer from its own cell, as its publisher's card says (sources.json publisher.schemes;
    Mark 2, 15: one card per publisher, no tool of its own). AQA's was the first (21 Nov). ----------
    The AQA science rows imported 28 Oct took their `answer` from the scheme's text split at each question number's line; AQA prints
    that number in the vertical middle of its cell, so the split gave the top half of every cell to the question before it. This reads
@@ -293,11 +293,11 @@ function flow(rows) {
 const MS = {
   cells(c) {
     c.out = []; c.miss = [];
-    const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/content.json'), 'utf8')).publishers || {};
+    const P = require('./lib/sources.js').load().publishers();
     const cards = Object.keys(P).filter(k => P[k] && P[k].schemes).map(k => Object.assign({ board: k }, P[k].schemes));
     for (const id of c.ids) {
       const S = cards.find(x => new RegExp(x.id).test(id)), m = S && new RegExp(S.id).exec(id);
-      if (!m) { c.miss.push(id + ' (no publisher card in content.json publishers reads this id)'); continue; }
+      if (!m) { c.miss.push(id + ' (no source in data/settings/sources.json has a publisher card that reads this id)'); continue; }
       if (c.overrides[id] != null) { c.out.push({ id, answer: c.overrides[id] }); continue; }
       const fill = t => t.replace(/\$(\d)/g, (_, n) => m[n] || '').replace(/\(\)/g, ''), f = path.join(c.pdfDir, fill(S.file)), q = fill(S.cell);
       if (!fs.existsSync(f)) { c.miss.push(id + ' (no ' + path.basename(f) + ')'); continue; }

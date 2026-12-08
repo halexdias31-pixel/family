@@ -7,45 +7,23 @@
                 government's documents are written for (a collection "GCSE subject content" ↔ type "GCSE (9 to 1)"; "GCE AS and A level" ↔
                 "GCE A Level"), each paired with the subject document whose subject it names;
      3. PAPERS  each board's published past papers and mark schemes, found from its own listing pages (a board's layout is data in
-                countries.json `boards`, never a link list) — stage 3 onwards in tools/lib/board-papers.js as each board is taught;
+                sources.json, never a link list) — stage 3 onwards in tools/lib/board-papers.js as each board is taught;
      4. QUESTIONS by the repeatable parser, ids reproduced exactly (tools/papers-reproduce.js compares with data/questions.json).
    Out: data/settings/curriculum/<country>/chain.json (public: titles, codes and links only; no outside text). Network answers are kept
    in .cache/country-papers/ (git-ignored) so a re-run is the same bytes; --fresh fetches again. Usage: node tools/country-papers.js england because: world:dfe */
 'use strict';
-const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto');
+const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const CACHE = path.join(ROOT, '.cache', 'country-papers');
 const FRESH = process.argv.includes('--fresh');
 const COUNTRY = process.argv.slice(2).find(a => !a.startsWith('--')) || 'england';
 
-function get(url) {
-  url = String(url).replace(/^http:/, 'https:'); /* the register keeps some boards' links as http; every board serves https */
-  const file = path.join(CACHE, crypto.createHash('sha256').update(url).digest('hex').slice(0, 24));
-  if (!FRESH && fs.existsSync(file)) return Promise.resolve(fs.readFileSync(file, 'utf8'));
-  /* politely: one request at a time, a second apart */
-  const at = get.next = Math.max(Date.now(), get.next || 0) + 1000;
-  return new Promise(ok => setTimeout(ok, at - 1000 - Date.now())).then(() => new Promise((ok, bad) => {
-    const go = (u, n) => https.get(u, { headers: { 'User-Agent': 'family-papers/1', Accept: 'application/json' } }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 5) { res.resume(); return go(new URL(res.headers.location, u).href, n + 1); }
-      if (res.statusCode !== 200) { res.resume(); return bad(new Error(res.statusCode + ' ' + u)); }
-      let s = ''; res.setEncoding('utf8'); res.on('data', d => s += d); res.on('end', () => { fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(file, s); ok(s); });
-    }).on('error', bad);
-    go(url, 0);
-  }));
-}
+/* every page through the one polite fetcher (tools/lib/fetch.js): a second apart, kept in the cache so a re-run is the same bytes */
+const F = require('../lib/fetch.js').fetcher({ cache: CACHE, fresh: FRESH, delay: 1, accept: 'application/json' });
+const get = async url => F.text(url);
 const json = async u => JSON.parse(await get(u));
 /* WHERE A SHORT LINK POINTS (its Location, not its page): asked once, kept in the cache like any answer, at the same polite pace */
-function where(url) {
-  const file = path.join(CACHE, crypto.createHash('sha256').update('where ' + url).digest('hex').slice(0, 24));
-  if (!FRESH && fs.existsSync(file)) return Promise.resolve(fs.readFileSync(file, 'utf8') || null);
-  const at = get.next = Math.max(Date.now(), get.next || 0) + 1000;
-  return new Promise(ok => setTimeout(ok, at - 1000 - Date.now())).then(() => new Promise((ok, bad) => {
-    const req = https.request(url, { method: 'HEAD', headers: { 'User-Agent': 'family-papers/1' } }, res => { res.resume();
-      const to = res.statusCode >= 300 && res.statusCode < 400 ? res.headers.location || '' : '';
-      fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(file, to); ok(to || null); });
-    req.on('error', bad); req.end();
-  }));
-}
+const where = async url => F.where(url);
 
 /* A SUBJECT'S WORDS, the same from a DfE title and an Ofqual title: "GCSE mathematics: subject content…" and "… GCSE (9-1) in Mathematics" → "mathematics" */
 /* THE QUALIFICATION'S SUBJECT: the words after its last " in " ("AQA Level 3 Advanced GCE in Further Mathematics" → "further mathematics") */
@@ -136,13 +114,15 @@ function heldKeys(papers, questions) {
 
 async function main() {
   const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8'));
+  /* the boards, and every other source of papers, are entries of data/settings/sources.json (kind paper) */
+  countries.boards = require('../lib/sources.js').load().boards();
   const c = countries.countries[COUNTRY];
   if (!c) throw new Error('no country ' + COUNTRY + ' in data/settings/countries.json');
   const out = path.join(ROOT, 'data/settings/curriculum', COUNTRY, 'chain.json');
   /* --board=ID: that board's papers found again from its own pages, every other line of the chain kept as it is (a new board, or one whose
      pages changed, without fetching the whole country again) */
   const only = (process.argv.find(a => a.startsWith('--board=')) || '').slice(8);
-  if (only) { const b = (countries.boards || {})[only]; if (!b) throw new Error('no board ' + only + ' in data/settings/countries.json');
+  if (only) { const b = (countries.boards || {})[only]; if (!b) throw new Error('no paper source ' + only + ' in data/settings/sources.json');
     /* (`as` "*": a second source of several boards' papers, each read into its own board's ids: every id it gives is its own) */
     const was = JSON.parse(fs.readFileSync(out, 'utf8')), mine = x => b.as === '*' || x.paper_id.startsWith('P-' + (b.as || b.id) + '-'), got = await papers({ [only]: b }, was.qualifications || []);
     /* A SECOND SOURCE OF ANOTHER BOARD'S TESTS (`as`: the SATs Papers Guide's copies of the STA's): it only adds a paper and role the chain lacks,
@@ -176,4 +156,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { subjectOf, qualSubject, alike, heldKey, heldKeys });
+module.exports = Object.assign(shape_, { subjectOf, qualSubject, alike, heldKey, heldKeys, papers });

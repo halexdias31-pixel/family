@@ -1014,6 +1014,7 @@
        "data/settings/words.json": "owner",
        "data/settings/brand.json": "owner",
        "data/settings/countries.json": "owner",
+       "data/settings/sources.json": "owner",
        "data/settings/default-pictures.json": "owner",
        "data/settings/definitions.json": "owner",
        "data/settings/premises.json": "owner",
