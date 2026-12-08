@@ -4,6 +4,9 @@ Everything the owner has asked for or thought of, in one place, kept tidy. Add e
 
 Status: **live** (on the site) · **built** (merged, not live yet or waiting on a step) · **in progress** · **waiting on owner** · **idea** (not started) · **parked**.
 
+## The model
+In the owner's words: "@family is a glorified Docket. Everything is a task — even things that don't feel like Docket tasks (a question, a worksheet, a paper, an icon, a video, chess) are tasks for the sake of unification. Ticking a task never makes it disappear; it only shows it has been ticked (e.g. the task changes colour). This holds for every task, no exceptions."
+
 ## Order of work
 Matches "The queue" in `docs/standing-orders.md`.
 1. Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).
@@ -13,6 +16,7 @@ Matches "The queue" in `docs/standing-orders.md`.
 5. Cloudflare (built, parked; switch only if Apps Script limits start to hurt and the owner approves the $5/month plan).
 
 ## Decisions (hold until he says otherwise)
+- Ticking never hides anything; done = a visible mark (owner, 8 Dec).
 - No AI in marking: one mechanical marker by question type; never a wrong score ("Can not be marked yet" instead). Marking shows only the score, never the answer.
 - Children never see prices. No real names, addresses, emails or spreadsheet ids in the repo.
 - Merge every PR as soon as `checks` is green; never merge red. Backups before any Ledger deletion.
