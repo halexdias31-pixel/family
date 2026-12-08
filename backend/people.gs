@@ -351,7 +351,7 @@ function handleLaw_(r, taken, seen, pick) {
 }
 /* ALREADY THE LAW for this first name (any colour, year or counter). */
 function handleLawIs_(h, r) {
-  const esc = x => x.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+  const esc = reEsc_;
   const F = HANDLE_FORMAT, stem = esc(handleLawFirst_(r));
   const re = new RegExp('^' + esc(F.pattern).replace('\\{First\\}', stem).replace('\\{Pick\\}', '(?:' + (F.picks.map(esc).join('|') || 'x') + ')')
     .replace('\\{Initial\\}', '[A-Z]?').replace('\\{Year\\}', '\\d{4}') + '(?:' + esc(F.counter).replace('\\{n\\}', '\\d+') + ')?$');
@@ -923,7 +923,7 @@ function kidNamesIndex_() {
   if (m.idx) return m.idx;
   /* `adult` AND `wholeAdult`: § */
   const out = { re: null, said: {}, whole: {}, wholeAny: false, adult: {}, wholeAdult: {} };
-  const word = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['\u2019]/g, "(?:'|\u2019|&#39;|&#x27;|&apos;)");
+  const word = w => reEsc_(w).replace(/['\u2019]/g, "(?:'|\u2019|&#39;|&#x27;|&apos;)");
   const alts = [];
   const add = (full, shown, pid) => {
     full = S(full).replace(/\s+/g, ' ').trim();
@@ -1434,3 +1434,5 @@ function applicationOf_(r) {
 /* A CELL'S TIME AS MILLISECONDS — a Date from the sheet or the text a hand typed; 0 for neither. */
 function appMs_(v) { return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); }
 
+/* ANY TEXT AS A LITERAL PATTERN, said once (tools/lib/gen.js RE_SPECIAL reads this). */
+const reEsc_ = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

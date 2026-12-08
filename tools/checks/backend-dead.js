@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+const strip = t => t.replace(require('../lib/gen.js').COMMENT_RE, ' ').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 const DECL = /^(?:async\s+)?function\s+([\w$]+_)\s*\(|^(?:const|let|var)\s+([\w$]+_|[A-Z][A-Z0-9_]*)\s*=/gm;
 const walk = d => { try { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]); } catch (e) { return []; } };
 function run(text, tracked, plant) {

@@ -42,7 +42,7 @@ function build() {
   const T = trees(), by = {}; T.forEach(t => t.nodes.forEach(n => { by[n.id] = Object.assign({ tree: t }, n); }));
   const clean = s => String(s || '').replace(/^Subject content\s*[–-]\s*/i, '').trim();
   /* THE SUBJECT A SOURCE DOCUMENT'S TITLE NAMES: the longest listed subject in it (whole words), when only one is that long. */
-  const named = title => { const hit = list.filter(l => new RegExp('\\b' + l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(title || ''));
+  const named = title => { const hit = list.filter(l => new RegExp('\\b' + l.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&') + '\\b', 'i').test(title || ''));
     const top = hit.filter(h => h.length === Math.max(0, ...hit.map(x => x.length))); return top.length === 1 ? top[0] : null; };
   const ofDocs = n => { const o = [...new Set((n.src || []).map(s => named(((n.tree.docs[s.doc] || {}).title))).filter(Boolean))]; return o.length === 1 ? o[0] : null; };
   const owner = n => { const seen = new Set(); let id = n.id;
@@ -61,7 +61,7 @@ function build() {
   [...raw].sort().forEach(s => {
     if (has.has(low(s)) || says[s] || abbrev(s)) return;
     const c = canon(clean(s)); if (c) { says[s] = c; return; }
-    const w = low(s).replace(/s$/, ''), re = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const w = low(s).replace(/s$/, ''), re = new RegExp('\\b' + w.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&'), 'i');
     const named_ = nodes.filter(n => low(clean(n.name)) === low(s)), worded = named_.length ? named_ : nodes.filter(n => re.test(n.name || ''));
     const owners = [...new Set(worded.map(owner).filter(Boolean))];
     if (owners.length === 1) says[s] = owners[0]; else unmapped.push(s);
