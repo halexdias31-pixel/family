@@ -20,7 +20,7 @@ function faults(plant) {
     lesson('L-MAR', { start: '2026-12-02T16:00', minutes: 60, every: 21, end: '2027-03-27' }, { rrule: 'FREQ=WEEKLY;BYDAY=SA', dates: wk }),
     lesson('L-SHORT', { start: '2026-11-04T16:00', minutes: 60, every: 21, end: '2026-12-09' }, {}),
     lesson('L-ONCE', { start: '2027-01-09T09:00', minutes: 60, end: '2027-01-09' }, {})]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   $('SHARED_SETTINGS.ownerDay = { bounds: [0, 480, 960] };');

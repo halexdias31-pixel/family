@@ -16,7 +16,7 @@ function faults(plant) {
   const row = (k, v, n) => [k, 'setting', '', '', '', '', JSON.stringify({ key: k, value: v, what_it_does: n })];
   mk('things', [require('../lib/backend-vm.js').HEAD.things, row('M', '31', 'm'), row('s', '0.15', 'x'), row('travel_fee', '5', 'y'), row('h', '1.5', 'z'), row('P', '0.4', 'p'),
     row('business_seat_share', '0.5', 'seeded')]);
-  mk('items', [['id', 'kind', 'data_1']]); mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]);
+  mk('items', [require('../lib/backend-vm.js').HEAD.items]); mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]);
   if (plant && plant.names) $('CONFIG_NAMES_.P = "P";');
   const run = () => $('return migrate_(Object.assign({ id: "config-names-7dec", backup: "backup_config_names_7dec" }, configNamesJob_()));');
   const said = run();

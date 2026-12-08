@@ -22,7 +22,7 @@ function faults(plant) {
     lesson('L-A', { agreementId: 'A-L-A' }), agree('A-L-A', { lessonId: 'L-A', perLessonPence: 3000, totalPence: 30000, tutorPayPence: 2400, paid: ['2026-12-12'] }, ['PP', 'PT']),
     lesson('L-B', { agreementId: 'A-L-B' }), agree('A-L-B', { lessonId: 'L-B', perLessonPence: 4500, seatPence: 500 }, ['PP', 'PT']),
     lesson('L-C', {}), agree('A-L-X', { lessonId: 'L-X', perLessonPence: 1 }, ['PP'])]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   if (plant && plant.code) $(plant.code);
   const lessons = () => $('clearCache(); return JSON.stringify(allLessons_().map(x => x.ls).sort((a, b) => a.id < b.id ? -1 : 1));');
   const before = lessons();

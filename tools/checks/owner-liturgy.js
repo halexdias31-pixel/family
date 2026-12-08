@@ -22,7 +22,7 @@ function faults(plant, kind) {
   const keep = kind === 'wk4' ? [start[0], start[1], wk4, start[2]] : [start[0], own, start[1], start[2]];
   const cell = had ? keep : [start[0], own, start[1], wk4, start[2]];
   mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', { v: 1, cycle: 'owner', lists: [{ name: 'Docket', items: cell }] }), person('B', 'POTHER', other)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }

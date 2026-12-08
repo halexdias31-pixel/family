@@ -14,8 +14,8 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   mk('things', [require('../lib/backend-vm.js').HEAD.things, ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'P1' })]]);
-  const ITEMS = [['id', 'kind', 'data_1'], ['X1', 'product', '{"name":"a"}'], ['X2', 'record', '{"x":1}']];
-  mk('items', ITEMS); mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]);
+  const ITEMS = [require('../lib/backend-vm.js').HEAD.items, ['X1', 'product', '{"name":"a"}'], ['X2', 'record', '{"x":1}']];
+  mk('items', ITEMS); mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]);
   if (plant && plant.code) $(plant.code);
   const kinds = JSON.parse($('return JSON.stringify(itemsMove_());'));
   kinds.slice(1).forEach(k => { props['MIGRATED_things-' + k] = '1'; props['PROVEN_things-' + k] = '1'; });
