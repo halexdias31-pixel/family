@@ -27,9 +27,15 @@ function postLibImportMachine_(body) {
     const only = (!keys.length || keys.join() === 'questions') && rows.length + ins.length > 0 && Array.isArray(ins) && ins.every(libMachineInsertOk_) &&
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card') && libMachineRowOk_(r));
     if (!only) return { error: text_('msg-this-door-takes-question-words-id') };
-    const take = {}; if (rows.length) take.questions = rows; if (ins.length) take.inserts = ins;
+    /* a booklet whose card the site has not got is left out and named, never the whole pack refused over it (owner, 8 Dec) */
+    const known = ins.length ? libPublicIds_(LIB_FILES.inserts, {}) : {}, skipped = ins.filter(r => !known[String(r.id)]).map(r => String(r.id));
+    const insIn = ins.filter(r => known[String(r.id)]);
+    if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped };
+    const take = {}; if (rows.length) take.questions = rows; if (insIn.length) take.inserts = insIn;
     /* the note kept short in the log. because: should.now (the log needs no more) */
-    return libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: take, cards: { questions: vouch || [] } }, null);
+    const out = libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: take, cards: { questions: vouch || [] } }, null);
+    if (skipped.length && out && typeof out === 'object' && !out.error) out.skipped = skipped;
+    return out;
   });
 }
 

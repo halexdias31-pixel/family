@@ -113,7 +113,7 @@ jobs:
                   if (!d.error || !/busy|waiting|\(5\d\d\)/i.test(d.error)) break;
                   await new Promise(ok=>setTimeout(ok,30000*(t+1)));
                 }
-                console.log(f+": "+(d.error?"refused: "+d.error:"imported "+JSON.stringify(d.counts||{})));
+                console.log(f+": "+(d.error?"refused: "+d.error:"imported "+JSON.stringify(d.counts||{})+(d.skipped&&d.skipped.length?"; left out (no card): "+d.skipped.join(" "):"")));
                 if (d.error) bad++; else { took++; Object.assign(sent, JSON.parse(fs.readFileSync(path.join(dir,f.replace(/json$/,"sent")),"utf8"))); fs.writeFileSync(sentF+".part", JSON.stringify(sent)); fs.renameSync(sentF+".part", sentF); }
               }
               console.log(took+" packs sent; "+later+" left for the next run; "+Object.keys(sent).length+" papers sent in all");
