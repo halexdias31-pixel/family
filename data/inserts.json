@@ -5756,6 +5756,156 @@
   "lib_pending": "True"
  },
  {
+  "insert_id": "INS-STA-P-STA-KS1-2017-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2017",
+  "summary": "The texts the 2017 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2017-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA, copy on satspapers.org.uk)",
+    "url": "https://drive.google.com/uc?export=download&id=0B5k818UOfg8TMXAxRWp5bE9JQW8"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2018-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2018",
+  "summary": "The texts the 2018 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2018-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA, copy on satspapers.org.uk)",
+    "url": "https://drive.google.com/uc?export=download&id=1F6E9MlO2kcnHJkZB7MBJn5ziPteKpUVw"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2019-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2019",
+  "summary": "The texts the 2019 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2019-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA, copy on satspapers.org.uk)",
+    "url": "https://drive.google.com/uc?export=download&id=1JBiaIzMfCSrOPYYSfPNtOgbMk_Nd6U76"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2022-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2022",
+  "summary": "The texts the 2022 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2022-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA, copy on satspapers.org.uk)",
+    "url": "https://drive.google.com/uc?export=download&id=1RqWhqkLNH8GPOFkrl5J5_cRpXUCm4HM0"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
+  "insert_id": "INS-STA-P-STA-KS1-2023-R2",
+  "of": "source",
+  "name": "KS1 English reading Paper 2 booklet — 2023",
+  "summary": "The texts the 2023 key stage 1 English reading test Paper 2 asks about.",
+  "subject": "English",
+  "level": "SATs",
+  "keystage": "KS1",
+  "board": "STA",
+  "tier": "",
+  "for_subjects": "",
+  "for_levels": "",
+  "for_tiers": "",
+  "for_papers": "P-STA-KS1-2023-R2",
+  "sources": "",
+  "line_numbers": "False",
+  "verified": "False",
+  "verified_note": "Read by the machine from the STA's published reading booklet (tools/gen/paper-pdfs.js bookletText) with its paper; the texts are third-party copyright, so they are in the Ledger, never in the repository (458).",
+  "official": [
+   {
+    "label": "Reading booklet (STA, copy on satspapers.org.uk)",
+    "url": "https://drive.google.com/uc?export=download&id=1LdJLlhqO8zN4zf6zg47BDP10ekFHO1VA"
+   }
+  ],
+  "sections": [],
+  "table": "",
+  "active": "True",
+  "lib_has": "source_text",
+  "lib_pending": "True"
+ },
+ {
   "insert_id": "INS-STA-P-STA-KS1-2024-R2",
   "of": "source",
   "name": "KS1 English reading Paper 2 booklet — 2024",

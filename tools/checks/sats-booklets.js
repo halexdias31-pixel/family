@@ -4,7 +4,10 @@
    (2) bookletText keeps the booklet's paragraphs and drops its cover, page numbers, and the publisher's back page.
    (3) the machine door (backend/library-machine.gs) takes a booklet as id and text only, and nothing else in its place.
    (4) the SATs Papers Guide layouts (countries.json SPG2, SPG1) read its names into the STA's ids: a booklet as `insert`, the shared
-   mark scheme to each paper, the spelling paper (read aloud) and a year gov.uk lists left out. because: should.true */
+   mark scheme to each paper, the spelling paper (read aloud) and a year gov.uk lists left out.
+   (6) satspapers.org.uk's table (countries.json SPO1) is read by row (the year) and column (the test), a short link's Drive viewer page
+   made its direct download. (7) an old KS2 paper (2003 to 2015) is split by its margin codes ("3a", "7aii") with the marks below each;
+   one read with a number skipped is never made. because: should.true */
 'use strict';
 const path = require('path'), vm = require('vm');
 const P = require(path.join(__dirname, '../gen/paper-pdfs.js')), BP = require(path.join(__dirname, '../lib/board-papers.js'));
@@ -24,6 +27,16 @@ const KS1 = ['2016-KS1-English-Reading-Paper-2-Reading-Booklet', '2016-KS1-Engli
   .map(n => '<a href="https://x.test/wp-content/uploads/2017/12/' + n + '.pdf">x</a>').join('');
 const WANT2 = 'P-STA-KS2-2017-GPS1 ms|P-STA-KS2-2017-GPS1 qp|P-STA-KS2-2017-P3 ms|P-STA-KS2-2017-P3 qp|P-STA-KS2-2017-R insert|P-STA-KS2-2017-R ms|P-STA-KS2-2017-R qp';
 const WANT1 = 'P-STA-KS1-2016-GPS2 ms|P-STA-KS1-2016-GPS2 qp|P-STA-KS1-2016-R1 ms|P-STA-KS1-2016-R1 qp|P-STA-KS1-2016-R2 insert|P-STA-KS1-2016-R2 ms|P-STA-KS1-2016-R2 qp';
+/* satspapers.org.uk's table: the year from the row, the test from the column, two links in a cell told apart by their labels */
+const td = (...links) => '<td>' + links.map(([u, l]) => '<a href="https://bit.ly/' + u + '"><img src="p.png" /></a><br /> ' + l + '<br />').join('') + '</td>';
+const KS1T = '<p id="KS1_ENG">English</p><table class="Tbl dHnd"><tr><th>Year</th><th>Grammar,<br /> Punctuation<br /> &amp; Spelling<br /> GPS<br /> Paper 1 &amp; 2</th><th>GPS<br /> Paper 1<br /> &amp; Paper 2<br /> Mark<br /> Scheme</th><th>Reading<br /> Paper 1<br /> &amp; Prompt<br /> Answer<br /> Booket</th><th>Reading<br /> Paper 2<br /> Booket &amp;<br /> Answer<br /> Booklet</th><th>Reading<br /> Paper 1<br /> &amp; Paper 2<br /> Mark<br /> Scheme</th></tr>'
+  + '<tr><td> 2019</td>' + td(['s1', 'Paper 1 Spelling'], ['g2', 'Paper 2 Grammar &amp; Punctuation']) + td(['gm', 'Mark Scheme']) + td(['r1', 'My Big Brother']) + td(['rb', 'Liam the Park Keeper'], ['ra', 'Answer Booklet']) + td(['rm', 'Mark Scheme']) + '</tr>'
+  + '<tr><td> 2016</td>' + td(['x1', 'Paper 1 Spelling'], ['x2', 'Paper 2 Grammar &amp; Punctuation']) + td() + td() + td() + td() + '</tr></table>'
+  + '<p id="KS1_MATHS">Maths</p><table class="Tbl dHnd"><tr><th>Year</th><th>Paper 1<br /> Arithmetic</th><th>Paper 2<br /> Reasoning</th><th>Paper 1<br /> Instruct-<br /> ions</th><th>Marking<br /> Scheme</th></tr>'
+  + '<tr><td>2019</td>' + td(['p1', '']) + td(['p2', '']) + td(['pi', '']) + td(['pm', '']) + '</tr></table>';
+const WANTT = 'P-STA-KS1-2019-GPS2 ms gm|P-STA-KS1-2019-GPS2 qp g2|P-STA-KS1-2019-P1 ms pm|P-STA-KS1-2019-P1 qp p1|P-STA-KS1-2019-P2 ms pm|P-STA-KS1-2019-P2 qp p2'
+  + '|P-STA-KS1-2019-R1 ms rm|P-STA-KS1-2019-R1 qp r1|P-STA-KS1-2019-R2 insert rb|P-STA-KS1-2019-R2 ms rm|P-STA-KS1-2019-R2 qp ra';
+const gotT = (b, html) => BP.files(b, html, 'https://x.test/').map(f => f.paper_id + ' ' + f.role + ' ' + f.url.split('/').pop()).sort().join('|');
 const got = (b, html) => BP.files(b, html, 'https://x.test/').map(f => f.paper_id + ' ' + f.role).sort().join('|');
 
 function run(read, tracked, plant) {
@@ -57,6 +70,18 @@ function run(read, tracked, plant) {
   const B = (plant.boards || J('data/settings/countries.json').boards);
   if (!B.SPG2 || got(B.SPG2, KS2) !== WANT2) bad.push('the SATs Papers Guide KS2 layout reads ' + (B.SPG2 ? got(B.SPG2, KS2) : 'nothing') + ', want ' + WANT2);
   if (!B.SPG1 || got(B.SPG1, KS1) !== WANT1) bad.push('the SATs Papers Guide KS1 layout reads ' + (B.SPG1 ? got(B.SPG1, KS1) : 'nothing') + ', want ' + WANT1);
+  /* (7) an old KS2 paper (2003 to 2015) is read by its margin codes, each part with the marks below it; a skipped number is no paper */
+  const MP = plant.marginParts || P.marginParts, R = ' '.repeat(70), K = ' '.repeat(60);
+  const OLD = ['1   Draw lines to join the pairs.', R + '1i', '', R + '1ii', K + '2 marks', '', '                 4', '      2    Circle three numbers.', R + '2', K + '1 mark',
+    '3   Here are his results.', '     Fill in the labels.' + ' '.repeat(40) + '3a', K + '1 mark', '     How many more?           minutes' + ' '.repeat(20) + '3b', K + '1 mark', '               5             Total out of 5'].join('\n');
+  const op = MP(OLD, 'P-STA-KS2-2005-P1').map(x => x.id.split('-').pop() + '/' + x.marks).join(' ');
+  if (op !== '1/2 2/1 3a/1 3b/1') bad.push('an old SATs paper\'s margin codes read as ' + (op || 'nothing') + ', want 1/2 2/1 3a/1 3b/1');
+  const gapped = MP(OLD.replace(R + '2\n', R + '3\n').replace(/3a/, '4a').replace(/3b/, '4b').replace('3   Here', '4   Here'), 'P-STA-KS2-2005-P1');
+  const g6 = gapped.concat(gapped).map((x, i) => Object.assign({}, x, { place: String(i + 1), id: 'Q-STA-KS2-2005-P1-' + (i + 1), marks: 1, words: 'Work out', answer: '1' })); g6.gap = gapped.gap;
+  if (!gapped.gap || !M.mint('P-STA-KS2-2005-P1', g6, '', true).why) bad.push('an old SATs paper read with a question number skipped was made');
+  /* (6) a table's place says the file: satspapers.org.uk's layout (SPO1) by row and column, its Drive viewer links made downloads */
+  if (!B.SPO1 || gotT(B.SPO1, KS1T) !== WANTT) bad.push('the satspapers.org.uk KS1 table reads ' + (B.SPO1 ? gotT(B.SPO1, KS1T) : 'nothing') + ', want ' + WANTT);
+  else if (BP.directOf(B.SPO1, 'https://drive.google.com/file/d/1Ab-c_9/view?usp=sharing') !== 'https://drive.google.com/uc?export=download&id=1Ab-c_9') bad.push('a Google Drive viewer link is not made its download');
   return bad;
 }
 const boardsWith = f => { const B = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../../data/settings/countries.json'), 'utf8')).boards; f(B); return B; };
@@ -71,6 +96,10 @@ module.exports = { run,
     { what: 'a door that takes anything as a booklet', door: 'function libMachineInsertOk_(r) { return true; }' },
     { what: 'a door with no booklets', door: 'function libMachineRowOk_(r) { return true; }' },
     { what: 'the spelling paper and gov.uk years let in', boards: boardsWith(B => { delete B.SPG2.only; B.SPG2.roles['SPELLING PAPER'] = 'qp'; }) },
+    { what: 'the margin codes not read', marginParts: () => Object.assign([], { gap: false }) },
+    { what: 'a skipped number not noticed', marginParts: (t, p) => Object.assign(P.marginParts(t, p), { gap: false }) },
+    { what: 'the table read by row alone, columns ignored', boards: boardsWith(B => { B.SPO1.file = B.SPO1.file.map(f => f.replace(/\(\?<role>[^)]*\)/, '(?<role>Mark Scheme)')); }) },
+    { what: 'the Drive viewer link kept', boards: boardsWith(B => { B.SPO1.direct = []; }) },
     { what: 'KS1 names misread', boards: boardsWith(B => { B.SPG1.file = B.SPG1.file.replace('(?:1(?=-and))?', ''); }) }
   ]
 };

@@ -15,19 +15,42 @@ function specPages(layout, html, base) {
 /* THE FILES on a resources page: [{ paper_id, role, url, name }]. One grammar for every board: `listing` reads each file's entry (named
    groups: url, and any of name, code, paper, role, month, yy, yyyy); `file`, if given, reads more of them from the published name; `series`,
    if given, is a heading (month, yy or yyyy) holding for the entries after it. A board is only these patterns, never code. */
+/* A PAGE THAT SAYS WHAT A FILE IS BY WHERE IT SITS IN A TABLE (`table`: patterns for the table, its rows, its cells and a cell's links, each
+   link's `url` and the `label` printed under it): each link becomes an entry named "<its row's first cell> | <its column's heading> | <its
+   label>", read by `file` like any published name. The table's place on the page is the entry's, so a `series` heading above it holds. */
+const plain = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;|`/g, "'").replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+function tableEntries(t, s) {
+  const out = [];
+  for (const tb of s.matchAll(new RegExp(t.table, 'gi'))) {
+    let head = null;
+    for (const r of tb[1].matchAll(new RegExp(t.row, 'gi'))) {
+      const cells = [...r[1].matchAll(new RegExp(t.cell, 'gi'))].map(c => c[1]);
+      if (!head) { head = cells.map(plain); continue; }
+      const key = plain(cells[0]);
+      cells.forEach((c, i) => { if (!i) return; for (const l of c.matchAll(new RegExp(t.link, 'gi')))
+        out.push({ at: tb.index, entry: { url: l.groups.url, name: key + ' | ' + (head[i] || '') + ' | ' + plain(l.groups.label), head: head[i] || '', label: plain(l.groups.label) } }); });
+    }
+  }
+  return out;
+}
 function files(layout, html, base) {
-  const s = html.replace(/\\"/g, '"'), name = layout.file && new RegExp(layout.file, 'i'), marks = [], out = [];
+  /* `file` may be several patterns, the first that reads a name is its reading (a table's columns each say their own) */
+  const s = html.replace(/\\"/g, '"'), names = [].concat(layout.file || []).map(f => new RegExp(f, 'i')), marks = [], out = [];
+  const name = names.length && { exec: n => names.reduce((m, re) => m || re.exec(n), null) };
   if (layout.series) for (const m of s.matchAll(new RegExp(layout.series, 'gi'))) marks.push({ at: m.index, series: m.groups });
-  for (const m of s.matchAll(new RegExp(layout.listing, 'g'))) marks.push({ at: m.index, entry: m.groups });
-  marks.sort((a, b) => a.at - b.at);
+  if (layout.table) marks.push(...tableEntries(layout.table, s));
+  else for (const m of s.matchAll(new RegExp(layout.listing, 'g'))) marks.push({ at: m.index, entry: m.groups });
+  marks.sort((a, b) => a.at - b.at || (a.series ? -1 : b.series ? 1 : 0));
   let series = {};
   for (const k of marks) {
     if (k.series) { series = k.series; continue; }
     const f = name ? name.exec(k.entry.name || '') : null; if (name && !f) continue;
-    const g = Object.assign({}, series, k.entry, f ? f.groups : {});
+    const g = Object.assign({}, series, k.entry); if (f) Object.entries(f.groups || {}).forEach(([x, v]) => { if (v !== undefined) g[x] = v; });
     const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
     const role = layout.roles[String(g.role || '').toUpperCase()];
-    const url = base ? new URL(g.url, base).href : g.url, title = (g.name || g.url).replace(/\s+/g, ' ').trim();
+    const url = base ? new URL(g.url, base).href : g.url;
+    /* `title`, if given: the file's name as a template of its groups (a table's entry is named by its place, not for people) */
+    const title = (layout.title ? layout.title.replace(/\{(\w+)\}/g, (x, k) => g[k] == null ? '' : g[k]) : g.name || g.url).replace(/\s+/g, ' ').trim();
     /* A SOURCE WHOSE IDS ARE WRITTEN ANOTHER WAY (`paper_id`: a template of the groups, each `{group}` read through `words` where it
        names one, e.g. the STA's P-STA-KS2-2025-GPS1): an entry naming no paper is the whole test's (one mark scheme for its papers) */
     if (layout.paper_id) {
@@ -49,4 +72,18 @@ function files(layout, html, base) {
   return out.filter(f => !f.whole || !out.some(o => o !== f && o.paper_id !== f.paper_id && o.paper_id.startsWith(f.whole))).map(({ whole, ...f }) => f)
     .filter(f => !only || only.test(f.paper_id));
 }
-module.exports = { specPages, files, MONTHS };
+/* A SHORT LINK (`short`: the hosts whose links only point on, bit.ly, tinyurl) is followed to where it points, and that address made the
+   file's own by `direct` ([pattern, replacement]: a Google Drive viewer page → its download). `where(url)` answers a link's Location. */
+const directOf = (layout, u) => (layout.direct || []).reduce((x, [p, w]) => x.replace(new RegExp(p), w), u);
+async function resolve(layout, rows, where) {
+  if (!layout.short) return rows;
+  const re = new RegExp(layout.short), out = [];
+  for (const r of rows) {
+    let u = r.url;
+    for (let n = 0; n < 5 && re.test(u); n++) { const to = await where(u); if (!to) break; u = new URL(to, u).href; }
+    if (re.test(u)) continue; /* a link that leads nowhere is no file */
+    out.push(Object.assign({}, r, { url: directOf(layout, u) }));
+  }
+  return out;
+}
+module.exports = { specPages, files, resolve, directOf, MONTHS };
