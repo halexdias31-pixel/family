@@ -3,6 +3,9 @@
    its codes afresh in every paper, but the glyph names are the original font's, so a map kept by glyph name holds for every paper set in
    that font (tools/lib/paper-maths.js FONT_MAPS). Read straight from the file: plain objects and compressed object streams (PDF 1.5). */
 'use strict';
+const STREAM_RE = /^([\s\S]*?)stream\r?\n/; /* said once (tools/ssot-audit.js) */
+const LENGTH_RE = /\/Length\s+(\d+)(?!\s+\d+\s+R)/; /* said once (tools/ssot-audit.js) */
+const BASEFONT_RE = /\/BaseFont\s*\/([^\s/<>\[\]]+)/; /* said once (tools/ssot-audit.js) */
 const zlib = require('zlib'), crypto = require('crypto');
 /* a PDF literal string's bytes: (..) with its escapes */
 function literal(s, at) { const out = []; let depth = 0, i = at;
@@ -45,7 +48,7 @@ function objects(buf) {
   const s = buf.toString('latin1'), out = new Map(), re = /(\d+)\s+0\s+obj\b/g, streams = []; let m;
   while ((m = re.exec(s))) {
     /* a stream's bytes are skipped by its /Length, so nothing inside one is read as an object */
-    const head = s.slice(re.lastIndex, re.lastIndex + 2000), st = /^([\s\S]*?)stream\r?\n/.exec(head), len = st && /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(st[1]);
+    const head = s.slice(re.lastIndex, re.lastIndex + 2000), st = STREAM_RE.exec(head), len = st && LENGTH_RE.exec(st[1]);
     if (st && len && !/endobj/.test(st[1])) { const from = re.lastIndex + st[0].length; out.set(+m[1], st[1]); streams.push([st[1], s.slice(from, from + +len[1]), +m[1]]); re.lastIndex = from + +len[1]; continue; }
     const end = s.indexOf('endobj', re.lastIndex); if (end < 0) break; out.set(+m[1], s.slice(re.lastIndex, end)); re.lastIndex = end;
   }
@@ -66,7 +69,7 @@ function objects(buf) {
 function fontEncodings(buf) {
   const obj = objects(buf), deref = v => { const r = /^\s*(\d+)\s+0\s+R/.exec(v || ''); return r ? obj.get(+r[1]) || '' : v || ''; }, out = [];
   for (const [, body] of obj) {
-    const bf = /\/BaseFont\s*\/([^\s/<>\[\]]+)/.exec(body); if (!bf || !/\/Encoding/.test(body)) continue;
+    const bf = BASEFONT_RE.exec(body); if (!bf || !/\/Encoding/.test(body)) continue;
     const encRef = /\/Encoding\s+(\d+\s+0\s+R|<<[\s\S]*?>>)/.exec(body); if (!encRef) continue;
     const enc = encRef[1].startsWith('<<') ? encRef[1] : deref(encRef[1]);
     const dif = /\/Differences\s*\[([\s\S]*?)\]/.exec(enc); if (!dif) continue;
@@ -119,7 +122,7 @@ function repairToUnicode(buf) {
   const s = buf.toString('latin1'), obj = objects(buf), dec = decrypter(s), fixes = [];
   for (const [, body] of obj) {
     /* any font may write a math letter twice; only Cambria Math's glyph numbers are known */
-    const bf = /\/BaseFont\s*\/([^\s/<>\[\]]+)/.exec(body); if (!bf) continue; const cambria = /^(?:[A-Z]{6}\+)?CambriaMath\b/.test(bf[1]) && /\/Type0/.test(body);
+    const bf = BASEFONT_RE.exec(body); if (!bf) continue; const cambria = /^(?:[A-Z]{6}\+)?CambriaMath\b/.test(bf[1]) && /\/Type0/.test(body);
     const tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(body); if (!tu) continue;
     const num = +tu[1], raw = rawStream(s, num); if (!raw) continue;
     let bytes = Buffer.from(raw.data, 'latin1'); if (dec) bytes = dec(num, bytes);
@@ -156,8 +159,8 @@ function repairToUnicode(buf) {
 function rawStream(s, num) {
   const re = new RegExp('(?:^|[^0-9])' + num + '\\s+0\\s+obj\\b', 'g'); let m, last = null;
   while ((m = re.exec(s))) last = m; if (!last) return null;
-  const at = last.index + last[0].length, st = /^([\s\S]*?)stream\r?\n/.exec(s.slice(at, at + 4000)); if (!st) return null;
-  const len = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(st[1]); if (!len) return null;
+  const at = last.index + last[0].length, st = STREAM_RE.exec(s.slice(at, at + 4000)); if (!st) return null;
+  const len = LENGTH_RE.exec(st[1]); if (!len) return null;
   const from = at + st[0].length; return { dict: st[1], data: s.slice(from, from + +len[1]) };
 }
 

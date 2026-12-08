@@ -13,6 +13,11 @@
 
    because: word:derive (least work: code does it, not a person) */
 'use strict';
+const ACT_IVX_RE = /^ACT ([IVX]+)\.?$/; /* said once (tools/ssot-audit.js) */
+const IVX_RE = /^([IVX]+|\d+)\.?$/; /* said once (tools/ssot-audit.js) */
+const THE_PROLOGUE_RE = /^(THE )?PROLOGUE$/; /* said once (tools/ssot-audit.js) */
+const THE_END_RE = /^(THE END|FINIS)\.?$/i; /* said once (tools/ssot-audit.js) */
+const PRINTED_RE = /^([A-Z]+: )?Printed by /; /* said once (tools/ssot-audit.js) */
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'data/texts'), SRC = path.join(__dirname, 'data/import-texts.json');
 const pgUrl = n => 'https://www.gutenberg.org/ebooks/' + n;
@@ -49,7 +54,7 @@ const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/
 
 /* ---------- a play: acts are its parts' first number, scenes the second; a prologue or epilogue is a part of its own ---------- */
 function play(L) {
-  const ACT = /^ACT ([IVX]+)\.?$/, SCENE = /^SCENE ([IVX]+)\.\s*(.*)$/i, SCENE_UP = /^SCENE [IVX]+\./, PRO = /^(THE )?PROLOGUE$/, EPI = /^EPILOGUE$/;
+  const ACT = ACT_IVX_RE, SCENE = /^SCENE ([IVX]+)\.\s*(.*)$/i, SCENE_UP = /^SCENE [IVX]+\./, PRO = THE_PROLOGUE_RE, EPI = /^EPILOGUE$/;
   /* the play begins at the first ACT I whose next heading is a SCENE (the contents list says "Scene", the text "SCENE"), or at a prologue just before it. */
   let a = L.findIndex((l, i) => ACT.test(l.trim()) && roman(ACT.exec(l.trim())[1]) === 1 && L.slice(i + 1, i + 40).find(x => x.trim()) && L.slice(i + 1, i + 60).some(x => SCENE_UP.test(x.trim())) && !L.slice(i + 1, i + 6).some(x => /^Scene /.test(x.trim())));
   if (a < 0) throw new Error('play: no ACT I');
@@ -96,7 +101,7 @@ function novel(L, it) {
     /* an editor's or printer's words are not the author's: an [Illustration], a [Footnote], a printer's imprint, and a transcriber's note with all after it. */
     const tn = paras.findIndex(t => /^\[?Transcriber[’']s note/i.test(t));
     const kept = (tn >= 0 ? paras.slice(0, tn) : paras).filter(t => !/^\[(Illustration|Footnote|Transcriber)/i.test(t) && !(V && V.test(t))
-      && !/^(THE END|FINIS)\.?$/i.test(t) && !/^[*\s]+$/.test(t) && !/^([A-Z]+: )?Printed by /.test(t));
+      && !THE_END_RE.test(t) && !/^[*\s]+$/.test(t) && !PRINTED_RE.test(t));
     parts.push({ say, id: String(n), lines: kept });
   });
   return parts;
@@ -110,7 +115,7 @@ function poem(L, it) {
   let b = -1, seen = 0;
   for (let i = a; i < L.length && i < a + 400; i++) if (norm(tidy(L[i])) === l && ++seen === (it.lastNth || 1)) { b = i; break; }
   if (b < 0) throw new Error('poem: last line not found: ' + it.title);
-  return L.slice(a, b + 1).map(x => tidy(x).trim()).filter(x => x && !/^([IVX]+|\d+)\.?$/.test(x));
+  return L.slice(a, b + 1).map(x => tidy(x).trim()).filter(x => x && !IVX_RE.test(x));
 }
 
 /* ---------- one group into data/texts ---------- */
@@ -214,19 +219,19 @@ function ccelRun(argv) {
    Kept in data/texts/source-words.json; tools/checks/text-words.js holds each file to at least 98% of it (a tidied mark may split a word).
      node tools/import-texts.js --source-words [--cache <dir>]                      */
 function sourceCount(g, it, L) {
-  const cut = l => /^\[(Illustration|Footnote)/i.test(l) || /^([IVX]+|\d+)\.?$/.test(l) || /^(THE END|FINIS)\.?$/i.test(l);
+  const cut = l => /^\[(Illustration|Footnote)/i.test(l) || IVX_RE.test(l) || THE_END_RE.test(l);
   const n = A => words(A.map(x => tidy(x).trim()).filter(x => x && !cut(x)).join(' '));
   if (g.cut === 'poem') { const f = norm(it.first), a = L.findIndex(x => norm(tidy(x)) === f), l = norm(it.last); let b = -1, seen = 0;
     for (let i = a; i < L.length && i < a + 400; i++) if (norm(tidy(L[i])) === l && ++seen === (it.lastNth || 1)) { b = i; break; } return n(L.slice(a, b + 1)); }
-  if (g.cut === 'play') { const ACT = /^ACT ([IVX]+)\.?$/; let a = L.findIndex((l, i) => ACT.test(l.trim()) && roman(ACT.exec(l.trim())[1]) === 1 && L.slice(i + 1, i + 60).some(x => /^SCENE [IVX]+\./.test(x.trim())) && !L.slice(i + 1, i + 6).some(x => /^Scene /.test(x.trim())));
-    for (let i = a - 1; i > a - 60 && i >= 0; i--) if (/^(THE )?PROLOGUE$/.test(L[i].trim())) { a = i; break; }
+  if (g.cut === 'play') { const ACT = ACT_IVX_RE; let a = L.findIndex((l, i) => ACT.test(l.trim()) && roman(ACT.exec(l.trim())[1]) === 1 && L.slice(i + 1, i + 60).some(x => /^SCENE [IVX]+\./.test(x.trim())) && !L.slice(i + 1, i + 6).some(x => /^Scene /.test(x.trim())));
+    for (let i = a - 1; i > a - 60 && i >= 0; i--) if (THE_PROLOGUE_RE.test(L[i].trim())) { a = i; break; }
     return n(L.slice(a).filter(l => !ACT.test(l.trim()) && !/^(THE )?PROLOGUE$|^EPILOGUE$/.test(l.trim())).map(l => l.replace(/^\s*SCENE [IVX]+\.\s*/i, ''))); }
   const H = new RegExp(it.heading), V = it.volume ? new RegExp(it.volume) : null, heads = []; L.forEach((l, i) => { if (H.test(l.trim())) heads.push(i); });
   const real = heads.filter((h, k) => L.slice(h + 1, k + 1 < heads.length ? heads[k + 1] : L.length).join(' ').replace(/\s+/g, ' ').length > 400);
   let t = 0; real.forEach((h, k) => { let seg = L.slice(h + 1, k + 1 < real.length ? real[k + 1] : L.length);
     if (it.titleNext) { const j = seg.findIndex(x => x.trim()); seg = seg.slice(j + 1); }
     const tn = seg.findIndex(x => /^\[?Transcriber[’']s note/i.test(x.trim())); if (tn >= 0) seg = seg.slice(0, tn);
-    t += n(seg.filter(x => !(V && V.test(x.trim())) && !H.test(x.trim()) && !/^([A-Z]+: )?Printed by /.test(x.trim()))); });
+    t += n(seg.filter(x => !(V && V.test(x.trim())) && !H.test(x.trim()) && !PRINTED_RE.test(x.trim()))); });
   return t;
 }
 function sourceWordsRun(argv) {

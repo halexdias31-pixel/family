@@ -6,6 +6,7 @@
      to the phrase it holds. Title-cased first letter.
    `ok(name)` is the check: a noun phrase (it ends on a noun) of dictionary words (an-array-of-english-words), so no fragment passes. */
 'use strict';
+const THE_THEIR_RE = /^(the|a|an|their|its)\s+/i; /* said once (tools/ssot-audit.js) */
 const nlp = require('compromise');
 const DICT = new Set(require('an-array-of-english-words'));
 /* nouns that only hold another phrase: "problems involving X", "the language of X" */
@@ -85,7 +86,7 @@ function nameOf(c, COMMAND) {
   if (c.from === 'idea' && ok(idea, true)) return idea;
   for (const K of [COMMAND, null]) { const n = cap(fromStatement(c.name, K).toLowerCase().replace(/,\s*/g, ', ')); if (ok(n)) return n; }
   /* the object phrase failed the check (a pronoun, a misprint in the source): the statement's first noun phrase that passes */
-  const alt = nlp(clean(c.name)).nouns().out('array').map(x => cap(x.replace(/^(the|a|an|their|its)\s+/i, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/(\s+\S{1,2})+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()).replace(/^(\w+ )*?(\w+) of /, (m, a, h) => HOLDER.has(h) ? '' : m)).find(x => ok(x) && !(COMMAND && COMMAND.has(x.toLowerCase())) && !x.toLowerCase().split(' ').every(w => HOLDER.has(w)));
+  const alt = nlp(clean(c.name)).nouns().out('array').map(x => cap(x.replace(THE_THEIR_RE, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/(\s+\S{1,2})+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()).replace(/^(\w+ )*?(\w+) of /, (m, a, h) => HOLDER.has(h) ? '' : m)).find(x => ok(x) && !(COMMAND && COMMAND.has(x.toLowerCase())) && !x.toLowerCase().split(' ').every(w => HOLDER.has(w)));
   return alt || '';
 }
 
@@ -135,7 +136,7 @@ function ok(name, given) {
 /* THE NEXT DISTINGUISHING NOUN: the statement's first noun phrase (after its name) that passes the check and is not in `taken`. */
 function nextNoun(c, name, taken, COMMAND) {
   const have = new Set(name.toLowerCase().split(/\s+/));
-  return nlp(clean(c.name)).nouns().out('array').map(x => x.replace(/^(the|a|an|their|its)\s+/i, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase())
+  return nlp(clean(c.name)).nouns().out('array').map(x => x.replace(THE_THEIR_RE, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase())
     .map(x => { const w = x.split(' '); while (w.length && COMMAND && (COMMAND.has(w[0]) || w[0] === 'and')) w.shift(); return w.join(' '); })
     .filter(x => x && ok(x) && !x.split(' ').every(w => have.has(w)) && !taken.has(x)).sort((a, b) => a.split(' ').length - b.split(' ').length)[0] || '';
 }
