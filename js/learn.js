@@ -498,7 +498,7 @@ function itemPills_(x) {
   const k = pickKey_(x), set = itemSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) });
 }
-/* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, docs/features.md): on any card of a Finder selection that holds
+/* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
    `item`, mode print). Once asked, its step is said instead (requested, approved, printing, posted with tracking), from the requester's own
    task (item_id print:<key>) or the reply; never a price (children never see prices: the price is on the owner's task alone). On the owner's

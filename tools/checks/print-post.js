@@ -1,5 +1,5 @@
 /* @family. — tools/checks/print-post.js PRINT AND POST, RUN AS THE BACKEND RUNS IT WITH LULU STUBBED (owner, 8 Dec: docs/print-post.md, with
-   docs/features.md's later word: no payments by users; the owner approves each order on his Docket and pays through his own Lulu account;
+   the owner's later word (data/settings/owner.json): no payments by users; the owner approves each order on his Docket and pays through his own Lulu account;
    children never see prices). No network: UrlFetchApp, Drive, the cache and the Script Properties are stand-ins, the people made up.
    (1) LULU_API unset: nothing runs and nothing is fetched. (2) A child asks for a selection: one PDF (A4, a cover, "Page n of N", its
    cross-reference true), the token and the price asked of the base the property names, the owner's task "Approve print: N papers, P pages,

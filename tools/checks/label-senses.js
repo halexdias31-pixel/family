@@ -1,4 +1,4 @@
-/* @family. — tools/checks/label-senses.js EACH LABEL ITS SOURCE'S WORD (docs/derive.md "Words and labels": each word carries its Wikidata
+/* @family. — tools/checks/label-senses.js EACH LABEL ITS SOURCE'S WORD (data/settings/owner.json decisions, words and labels: each word carries its Wikidata
    sense where one exists; a word without one is listed as a gap): every kinds.json facet label (a words.json key) is either a word with its
    one sense in settings.json `senses` (a Wikidata lexeme sense, L…-S…) or listed in settings.json `labelGaps`; a listed one that now has a
    sense is taken off the list. So the gaps are said, and none is added unseen. Planted: a sense dropped. because: world:wikidata+should.word */

@@ -1,4 +1,4 @@
-/* @family. — js/shared-print.js PRINT AND POST, THE PART BOTH SIDES RUN (owner, 6 Dec: docs/print-post.md; owner, 8 Dec: docs/features.md — no
+/* @family. — js/shared-print.js PRINT AND POST, THE PART BOTH SIDES RUN (owner, 6 Dec: docs/print-post.md; owner, 8 Dec: data/settings/owner.json — no
    payments by users; the owner approves each order on his Docket and pays through his own Lulu account; children never see prices). A Finder
    selection is the order: its papers, by paper id, each with the question rows in view ({ id, marks }). Its key, its binding and the four words a requester
    sees are worked out here once, so the phone and the backend (backend/files.json takes js/shared*.js by the glob) never disagree.

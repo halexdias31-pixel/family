@@ -1,4 +1,4 @@
-/* @family. — backend/print-post.gs PRINT AND POST (owner, 6 Dec: docs/print-post.md; owner, 8 Dec: docs/features.md wins — no payments by
+/* @family. — backend/print-post.gs PRINT AND POST (owner, 6 Dec: docs/print-post.md; owner, 8 Dec: data/settings/owner.json wins — no payments by
    users, no Stripe; the owner approves each order on his Docket and pays through his own Lulu account; children never see prices).
    One mode of the one action `item` (items.gs itemAnswer_, mode `print`):
      ask      anyone signed in: a Finder selection's papers (js/shared-print.js printPapersOf_) become ONE PDF bundle (a cover sheet, page

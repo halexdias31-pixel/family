@@ -1,4 +1,4 @@
-/* @family. — tools/checks/menu-goals.js THE MAIN MENU FROM THE DATA'S GOALS (derive, 6 Dec: docs/derive.md): the ends the first row offers
+/* @family. — tools/checks/menu-goals.js THE MAIN MENU FROM THE DATA'S GOALS (derive, 6 Dec: data/settings/owner.json): the ends the first row offers
    are the goals the kinds hold (tools/kinds.js endsOf), in `should`'s order (settings endSay) and then by rule; no list of ends is typed in
    tools/kinds.js; the ends both sides get are byte-identical to the typed list they replace; and a goal `should` names in another order moves
    with it. because: should.once */

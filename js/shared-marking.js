@@ -173,7 +173,7 @@ function markTyped_(given, key, accept, or) {
    (levels, points, method) is js/mark-levels.js's, read in the site alone: unmarked by email, never a made-up verdict. because: owner */
 const markTypedCan_ = (key, accept, or) => !!markPlain_(key) && !/^\s*rule:/i.test(String(key))
   && String(accept == null ? '' : accept).split(or || '|').filter(a => /^\s*rule:/i.test(a)).every(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) || /^\s*rule:\s*(?:each over|each under)[\s\d.,-]*(?:each (?:over|under)[\s\d.-]*)?$/i.test(a.trim()));
-/* ---------- ALGEBRA, EXACTLY (owner, 8 Dec; docs/standing-orders.md "No AI in marking"): two expressions are the same when their exact
+/* ---------- ALGEBRA, EXACTLY (owner, 8 Dec; data/settings/owner.json "No AI in marking"): two expressions are the same when their exact
    normal forms are (each read to a ratio of polynomials with whole-number fractions as coefficients: implicit multiplication, powers, brackets,
    fractions, − × ÷ and raised powers as typed), and the value at several points agrees too. Both must say the same: where they differ, or
    either can not be worked out (a root, π, a power that is not a whole number, a number too big to hold exactly, a / before a run of

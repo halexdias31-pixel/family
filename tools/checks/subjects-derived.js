@@ -1,4 +1,4 @@
-/* @family. — tools/checks/subjects-derived.js THE SUBJECT LIST AND ITS ORDER FROM THE REGISTER (derive, 6 Dec: docs/derive.md): js/shared.js
+/* @family. — tools/checks/subjects-derived.js THE SUBJECT LIST AND ITS ORDER FROM THE REGISTER (derive, 6 Dec: data/settings/owner.json): js/shared.js
    SUBJECTS.list is the Ofqual register's subjects with the DfE curriculum's and the off-ladder sources' (data/settings/subjects-register.json),
    A–Z, nothing added by hand; and no hand-written file types a list of subjects of its own (taxonomy.json's Science, the DfE's three sciences,
    is the curriculum's grouping and its one exception). because: should.once */
