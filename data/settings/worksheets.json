@@ -1,12 +1,15 @@
 {
- "about": "WORKSHEETS AS A SOURCE (owner, 7 Dec: one repeatable importer, a source is data). Each publisher is a layout: its index page or pages (a page may carry its own tag and patterns; a sheet whose PDF an earlier page gave is not imported twice), how a row of it reads (the title, the sheet's PDF, its solutions' PDF, by the row's cells in order), how its own grade reads, and the card every sheet of it carries. tools/worksheets.js reads the index once and writes the papers pipeline's list (data/settings/curriculum/england/worksheets.json, git-ignored); tools/gen/paper-pdfs.js reads each sheet and its solutions as it reads a paper and its mark scheme, under W-<id>-<topic> and Q-<id>-<topic>-<label>. A sheet already held (its id, or its title as a held sheet's name) is never fetched. Fetched politely: one request at a time, `delay` seconds apart, within the site's robots.txt; its use is by permission (data/settings/source-names.json permissions).",
+ "about": "WORKSHEETS AS A SOURCE (owner, 7 Dec: one repeatable importer, a source is data). Each publisher is a layout: its index page or pages (a page may carry its own tag and patterns; a sheet whose PDF an earlier page gave is not imported twice), how a row of it reads (the title, the sheet's PDF, its solutions' PDF, by the row's cells in order, or by `fields`, each a pattern on the row; a `page` field is the sheet's own page, read by `page` patterns for its PDFs), how its own grade reads, and the card every sheet of it carries. tools/worksheets.js reads the index once and writes the papers pipeline's list (data/settings/curriculum/england/worksheets.json, git-ignored); tools/gen/paper-pdfs.js reads each sheet and its solutions as it reads a paper and its mark scheme, under W-<id>-<topic> and Q-<id>-<topic>-<label>. A sheet already held (its id, or its title as a held sheet's name) is never fetched. Fetched politely: one request at a time, `delay` seconds apart, within the site's robots.txt; its use is by permission (data/settings/source-names.json permissions). A source with `auto` is read whole by every papers run (node tools/worksheets.js --auto): each sheet not held, politely. A source's `days` are its dated sets (a listing page per series group, each day's sheet and answers found by the date printed beside the link, its answer pages linked from the listing): one set card a day under the layout's id, a day already held (its id, or its name) never made again.",
  "sources": [
   {
    "id": "1CM",
    "company": "1st Class Maths",
    "index": [
     "https://www.1stclassmaths.com/edexcelrevision",
-    { "url": "https://www.1stclassmaths.com/aqarevision", "tag": "AQA" }
+    {
+     "url": "https://www.1stclassmaths.com/aqarevision",
+     "tag": "AQA"
+    }
    ],
    "row": "<tr class=\"[^\"]*wixui-table__row\"[^>]*>([\\s\\S]*?)</tr>",
    "cell": "<td[^>]*>([\\s\\S]*?)</td>",
@@ -33,6 +36,213 @@
    "solutions": {
     "read": false,
     "why": "its solutions are the sheet with the answers handwritten in ink; OCR of the handwriting misread them (65 as 6S, 36 as 3h, 7 Dec), so the sheets come without a key (\"can not be marked yet\") until the answers can be read true"
+   }
+  },
+  {
+   "id": "CBM",
+   "company": "Corbett Maths",
+   "index": "https://corbettmaths.com/contents/",
+   "row": "<p>((?:(?!</p>)[\\s\\S])*?>Practice Questions</a>(?:(?!</p>)[\\s\\S])*)</p>",
+   "fields": {
+    "title": "^((?:(?!<a\\b)[\\s\\S])*?)(?:\\s|&nbsp;|<[^a][^>]*>)*(?:Video\\s*\\d+\\w*)?(?:\\s|&nbsp;|<[^a][^>]*>)*<a\\b",
+    "page": "<a [^>]*href=\"([^\"]+)\"[^>]*>Practice Questions</a>"
+   },
+   "page": {
+    "sheet": "href=\"([^\"]+\\.pdf)\"[^>]*>[^<]*Questions",
+    "solutions": "href=\"([^\"]+\\.pdf)\"[^>]*>[^<]*Answers"
+   },
+   "text": [
+    {
+     "say": "its cover page (the guidance, the video number) is no question",
+     "from": "^(?:(?!\\f)[\\s\\S])*?Guidance(?:(?!\\f)[\\s\\S])*\\f",
+     "to": ""
+    },
+    {
+     "say": "its numbers print with a full stop (\"1. The names\", \"2. (a)\")",
+     "from": "^(\\s{0,3}\\d{1,2})\\.(?=\\s)",
+     "to": "$1 "
+    }
+   ],
+   "delay": 1,
+   "auto": true,
+   "card": {
+    "subject": "Maths",
+    "key_stage": "KS3, KS4",
+    "level": "KS3, GCSE",
+    "company": "Corbett Maths",
+    "document_type": "Question set"
+   },
+   "solutions": {
+    "read": false,
+    "why": "its answers are the sheet with the answers handwritten in (a scan, no text layer, 8 Dec): never read as a key; each question's key is computed from its own numbers where it can be (tools/lib/mark-import.js), else it is \"can not be marked yet\"; the answers PDF is named on the sheet's card"
+   },
+   "days": {
+    "id": "P-CBM-5AD-{code}-{mmdd}",
+    "name": "5-a-day {series} — {date}",
+    "answers": "href=\"([^\"]*/\\d{4}/\\d\\d/\\d\\d/[^\"]*answers/)\"",
+    "card": {
+     "subject": "Maths",
+     "document_type": "Question set",
+     "company": "Corbett Maths",
+     "band_type": "stage",
+     "active": "True",
+     "printable": "True"
+    },
+    "pages": [
+     {
+      "url": "https://corbettmaths.com/5-a-day/gcse/",
+      "card": {
+       "key_stage": "KS4",
+       "band_value": "GCSE",
+       "level": "GCSE"
+      },
+      "series": [
+       {
+        "name": "Numeracy",
+        "code": "N",
+        "tier": "Foundation"
+       },
+       {
+        "name": "Foundation",
+        "code": "F",
+        "tier": "Foundation"
+       },
+       {
+        "name": "Foundation Plus",
+        "code": "FP",
+        "tier": "Foundation Plus"
+       },
+       {
+        "name": "Higher",
+        "code": "H",
+        "tier": "Higher"
+       },
+       {
+        "name": "Higher Plus",
+        "code": "HP",
+        "tier": "Higher Plus"
+       }
+      ]
+     },
+     {
+      "url": "https://corbettmaths.com/5-a-day/gcse1/",
+      "card": {
+       "key_stage": "KS4",
+       "band_value": "GCSE",
+       "level": "GCSE"
+      },
+      "say": "the old A*-G series (2013-14): one Answers link a day serves its three tiers",
+      "series": [
+       {
+        "name": "A*-G Numeracy",
+        "code": "GN",
+        "tier": "Foundation",
+        "words": [
+         "Numeracy"
+        ],
+        "answers": [
+         "Answers"
+        ]
+       },
+       {
+        "name": "A*-G Foundation",
+        "code": "GF",
+        "tier": "Foundation",
+        "words": [
+         "Foundation"
+        ],
+        "answers": [
+         "Answers"
+        ]
+       },
+       {
+        "name": "A*-G Higher",
+        "code": "GH",
+        "tier": "Higher",
+        "words": [
+         "Higher"
+        ],
+        "answers": [
+         "Answers"
+        ]
+       }
+      ]
+     },
+     {
+      "url": "https://corbettmaths.com/5-a-day/further-maths/",
+      "card": {
+       "key_stage": "KS4",
+       "band_value": "GCSE",
+       "level": "GCSE"
+      },
+      "series": [
+       {
+        "name": "Further Maths",
+        "code": "FM",
+        "words": [
+         "Questions",
+         "Further Maths"
+        ],
+        "answers": [
+         "Answers"
+        ]
+       }
+      ]
+     },
+     {
+      "url": "https://corbettmaths.com/5-a-day/core1/",
+      "card": {
+       "key_stage": "KS5",
+       "band_value": "A-Level",
+       "level": "A-Level"
+      },
+      "series": [
+       {
+        "name": "Core 1",
+        "code": "C1"
+       }
+      ]
+     },
+     {
+      "url": "https://corbettmathsprimary.com/5-a-day/",
+      "card": {
+       "key_stage": "KS2",
+       "band_value": "KS2",
+       "level": "KS2"
+      },
+      "say": "the primary sets, easiest first",
+      "series": [
+       {
+        "name": "Bronze",
+        "code": "BR"
+       },
+       {
+        "name": "Silver",
+        "code": "SI"
+       },
+       {
+        "name": "Gold",
+        "code": "GO"
+       },
+       {
+        "name": "Platinum",
+        "code": "PL"
+       },
+       {
+        "name": "Ruby",
+        "code": "RU"
+       },
+       {
+        "name": "Emerald",
+        "code": "EM"
+       },
+       {
+        "name": "Diamond",
+        "code": "DI"
+       }
+      ]
+     }
+    ]
    }
   }
  ]

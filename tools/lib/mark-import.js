@@ -24,4 +24,15 @@ function rulesAtImport(rows) {
     r.accept = [r.accept, rule].filter(a => a != null && String(a).trim()).join(' | '); n++; });
   return n;
 }
-module.exports = { ruleAtImport, rulesAtImport };
+/* A WORKSHEET QUESTION'S RULE (data/settings/worksheets.json; owner, 8 Dec: never a wrong score): its words as the key reads them -- the
+   answer lines ("x = ……", "……cm") and "show your working" left out, a printed power (<sup>2</sup>) and minus sign (−) as typed -- and a key
+   computed only where the question is one line: a sum or equation the page set over several lines (a fraction's bar, a power) may have lost
+   a part in the reading, so it waits ("can not be marked yet"). Its type's rule (by id) as for any question. */
+function sheetRule(row) {
+  const P = String(row && row.html || '').split(/<\/p>\s*/).map(p => p.replace(/^\s*<p>/, '')).filter(p => p.trim())
+    .filter(p => !/^\s*(?:[a-z]\s*=\s*)?(?:…|\.{3,})[\s….]*(?:[a-z£$%²³]{0,4}\s*)$/i.test(p) && !/^\s*you must show (?:all )?your working\.?\s*$/i.test(p));
+  const html = P.map(p => '<p>' + p.replace(/<sup>\s*(\d)\s*<\/sup>/g, '^$1').replace(/\u2212/g, '-') + '</p>').join('');
+  const rule = ruleAtImport(Object.assign({}, row, { html }));
+  return /^rule: count \d/.test(rule) && P.length !== 1 ? '' : rule;
+}
+module.exports = { ruleAtImport, rulesAtImport, sheetRule };

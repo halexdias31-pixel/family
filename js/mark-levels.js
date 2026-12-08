@@ -340,7 +340,9 @@ function markComputed_(html, D) {
    PEEL) marks an essay, not a key, and stands when its type's rule set is held. because: owner */
 function markRuleSelf_(rule, x, A, D) {
   if (/^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(rule)) return !!markRule_(rule, 'An answer.', x, A ? A.or : '|', D, '');
-  const key = x && x[A ? A.key : 'answer'], forms = [String(key || '').split(/&mdash;|—/)[0], key].concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
+  const key = x && x[A ? A.key : 'answer'], forms = [String(key || '').split(/&mdash;|—/)[0], key].concat(
+    /* a key computed from the question's own numbers (markTypeRule_, tools/lib/mark-import.js) with no scheme key: its own values are its key */
+    key == null && /^\s*rule:\s*count \d+,\s*(?:each|at 1) eq /i.test(rule) ? [[...String(rule).matchAll(/\beq (-?[\d.]+(?:e-?\d+)?)/g)].map(m => m[1]).join(', ')] : []).concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
     .filter(f => f && String(f).trim());
   return forms.some(f => { const r = markRule_(rule, f, x, A ? A.or : '|', D, ''); return r && r.marks >= r.of; });
 }
