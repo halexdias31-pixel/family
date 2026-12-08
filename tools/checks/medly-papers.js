@@ -1,5 +1,5 @@
 /* @family. — tools/checks/medly-papers.js MEDLY'S GCSE PAPERS, ONE LAYOUT, NEVER A PAPER TWICE (owner, 8 Dec: permission from Medly).
-   (1) the MEDLY layout (data/settings/countries.json) reads a page as Medly prints it into the boards' own ids: a label naming its paper
+   (1) the MEDLY layout (data/settings/sources.json) reads a page as Medly prints it into the boards' own ids: a label naming its paper
    ("(1MA1/1H)", "1BI0/1F", OCR's "(J351/01)"), Edexcel maths and combined science where the label does not (the page's subject and the
    label's paper and tier), each row's question paper, insert and mark scheme; a specimen paper and a malformed code are left out.
    (2) heldKey: one paper under any id of its series (a June Paper 1 held as 05; 1SC0/1BH held as P-1SC0-2406-1H by its printed code).
@@ -28,17 +28,17 @@ const MEDLY = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/newcontent-/;
 function run(read, tracked, plant) {
   plant = plant || {};
   const bad = [], J = s => JSON.parse(read(s));
-  const B = plant.boards || J('data/settings/countries.json').boards, b = B.MEDLY;
+  const SRC = require(path.join(__dirname, '../lib/sources.js')).load(read), B = plant.boards || SRC.boards(), b = B.MEDLY;
   /* (1) the layout */
-  if (!b) return ['no MEDLY layout in data/settings/countries.json boards'];
+  if (!b) return ['no MEDLY source in data/settings/sources.json'];
   const g = got(b);
   if (g !== WANT.split('|').sort().join('|')) bad.push('the MEDLY layout reads ' + g + ', want ' + WANT);
   const one = BP.files(b, PAGE, 'https://x.test/').find(f => f.role === 'qp' && /2406/.test(f.paper_id));
   if (!one || one.url !== 'https://x.test/q1.pdf?alt=media&token=1') bad.push('a file\'s address is not read whole (&amp; kept, or its query lost): ' + (one && one.url));
   /* (5) Medly's pages only, its permission recorded */
   if ([].concat(b.index || []).some(u => !/^https:\/\/www\.medlyai\.com\/uk\/past-papers\/gcse\/(?:edexcel|ocr)$/.test(u))) bad.push('the MEDLY layout reads pages other than Medly\'s Edexcel and OCR GCSE indexes');
-  const perm = (plant.names || J('data/settings/source-names.json')).permissions || {};
-  if (!/Medly/i.test(Object.keys(perm).join(' '))) bad.push('Medly\'s permission is not recorded in data/settings/source-names.json permissions');
+  const perm = (plant.names || { permissions: SRC.permissions() }).permissions || {};
+  if (!/Medly/i.test(Object.keys(perm).join(' '))) bad.push('Medly\'s permission is not recorded (the `permission` of its sources.json entry)');
   /* (2) one paper under any id of its series */
   const heldKey = plant.heldKey || RC.heldKey;
   if (heldKey('P-1SC0-2406-1BH') !== heldKey('P-1SC0-2406-1H', '1SC0/1BH')) bad.push('heldKey: a paper held under another id (P-1SC0-2406-1H, printed 1SC0/1BH) is not the same paper');
@@ -60,7 +60,7 @@ function run(read, tracked, plant) {
   return bad;
 }
 const fs = require('fs'), J0 = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'));
-const boardsWith = f => { const B = J0('data/settings/countries.json').boards; f(B.MEDLY); return B; };
+const boardsWith = f => { const B = require(path.join(__dirname, '../lib/sources.js')).load().boards(); f(B.MEDLY); return B; };
 module.exports = { run,
   fail: 'Medly\'s papers must be read into the boards\' own ids, with their schemes and inserts, and never a paper already held',
   pass: 'the MEDLY layout reads every paper into its board\'s id, no held paper is taken twice, every insert has its card, the permission is recorded',

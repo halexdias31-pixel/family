@@ -24,7 +24,7 @@ function rulesAtImport(rows) {
     r.accept = [r.accept, rule].filter(a => a != null && String(a).trim()).join(' | '); n++; });
   return n;
 }
-/* A WORKSHEET QUESTION'S RULE (data/settings/worksheets.json; owner, 8 Dec: never a wrong score): its words as the key reads them -- the
+/* A WORKSHEET QUESTION'S RULE (data/settings/sources.json, kind worksheet; owner, 8 Dec: never a wrong score): its words as the key reads them -- the
    answer lines ("x = ……", "……cm") and "show your working" left out, a printed power (<sup>2</sup>) and minus sign (−) as typed -- and a key
    computed only where the question is one line: a sum or equation the page set over several lines (a fraction's bar, a power) may have lost
    a part in the reading, so it waits ("can not be marked yet"). Its type's rule (by id) as for any question. */

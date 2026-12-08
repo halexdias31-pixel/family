@@ -1,4 +1,4 @@
-/* @family. — tools/checks/corbett-5aday.js CORBETTMATHS 5-A-DAY IS MADE BY ITS LAYOUT (data/settings/worksheets.json CBM `days`, read by
+/* @family. — tools/checks/corbett-5aday.js CORBETTMATHS 5-A-DAY IS MADE BY ITS LAYOUT (data/settings/sources.json CBM `days`, read by
    tools/worksheets.js; owner, 8 Dec: one source, no one-off tool). On a made-up listing in Corbett's shape, a day's sheet and answers are read
    by the printed date and the link's words, and its set card comes under the ids the library already holds (P-CBM-5AD-F-0601), matched
    as held by id or by name (never made twice). Every held set keeps its sheet and its Corbett Maths attribution, and every question in a
@@ -10,8 +10,8 @@ const LISTING = '<p>1st June</p><p><a href="https://corbettmaths.com/a.pdf">Foun
 const ANSWERS = '<p>June 1st</p><p><a href="https://corbettmaths.com/a-ans.pdf">Foundation</a></p>';
 function run(text, tracked, plant) {
   const W = require(path.join(__dirname, '..', 'worksheets.js')), bad = [];
-  const L = JSON.parse(text('data/settings/worksheets.json')).sources.find(s => s.days), P = L && L.days.pages.find(p => p.series.some(s => s.code === 'F'));
-  if (!P) return ['no Corbett 5-a-day layout (data/settings/worksheets.json days)'];
+  const L = require(path.join(__dirname, '../lib/sources.js')).load(text).worksheets().find(s => s.days), P = L && L.days.pages.find(p => p.series.some(s => s.code === 'F'));
+  if (!P) return ['no Corbett 5-a-day layout (data/settings/sources.json days)'];
   const all = W.daysOf(L.days, P, LISTING, [ANSWERS]), C = (plant && plant.cards || W.dayCards)(L, all), f = C.find(c => c.paper_id === PRE + 'F-0601');
   if (!f || f.row_id !== 'D-' + PRE + 'F-0601' || f.name !== '5-a-day Foundation — 1 June' || f.source_url !== 'https://corbettmaths.com/a.pdf' || !/a-ans\.pdf/.test(f.description || ''))
     bad.push('a 5-a-day day is not read by the layout under its held id: ' + JSON.stringify(f || C));
@@ -36,5 +36,5 @@ module.exports = {
     { what: 'a question with no answer', rows: [Object.assign({ paper_id: PRE + 'F-0101' }, DAY, { description: '' }), { kind: 'question', row_id: 'q', paper_id: PRE + 'F-0101', lib_has: 'html' }] },
   ],
   fail: 'Corbettmaths 5-a-day must be made by its layout under the held ids',
-  pass: 'Corbettmaths 5-a-day made by its layout (data/settings/worksheets.json), the held days under their ids',
+  pass: 'Corbettmaths 5-a-day made by its layout (data/settings/sources.json), the held days under their ids',
 };

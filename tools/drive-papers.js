@@ -1,7 +1,7 @@
 /* @family. — tools/drive-papers.js PAPERS SOMEONE UPLOADED TO A FOLDER, read into the same papers pipeline as a board's own (owner, 6 Dec).
    node tools/drive-papers.js <listing.json> <pdf-dir>
    listing.json: [{ name, file }] -- each uploaded file's own name and the local PDF it was downloaded to (relative to <pdf-dir>).
-   Each name is read by data/settings/countries.json `drive.sources` (patterns only, never code); what a name leaves out (paper, role,
+   Each name is read by data/settings/sources.json (kind drive) (patterns only, never code); what a name leaves out (paper, role,
    month) is read from the PDF's cover. The paper id is the one a board crawl would give; a held id wins over the name's month.
    Out: each PDF in .cache/papers as <paper_id>.pdf / .ms.pdf (where tools/gen/paper-pdfs.js reads it, so nothing is fetched), its
    paper-level facts (code, spec, tier, series, date, time, total, calculator rule, inserts) in .cache/papers/<paper_id>.facts.json,
@@ -44,7 +44,7 @@ function read(src, name, pdf, held) {
 
 function main() {
   const [listF, dir] = process.argv.slice(2);
-  const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8')).drive, held = heldIds();
+  const layout = require('./lib/sources.js').load().drive(), held = heldIds();
   const list = listF ? JSON.parse(fs.readFileSync(listF, 'utf8')) : [];
   const out = [], seen = new Map();
   for (const x of list) {
