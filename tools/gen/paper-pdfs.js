@@ -185,7 +185,7 @@ function placeOfId(suffix) {
 const FURNITURE = /^(?:©.*|turn over.*|do not write .*|\[?blank page\]?|please do not write on this page\.?|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*|(?:.*\s)?page \d+ of \d+(?:\s.*)?|[A-Z]\d{6} – .*version \d+|ks\d item template version.*|key stage \d .*mark schemes)$/i;
 function words(text) {
   return text.split('\n').map(l => l.replace(/(^\s*|\s{2,}|[.…])[[(]\d{1,2}(?: marks?)?[\])]\s*$|\s*(?:\[\d{1,2}(?: marks?)?\]|\(\d{1,2} marks?\))\s*$|(?<=^.{56,}\s{4})\d{1,2} marks?\s*$/, '$1').replace(/\.{4,}|_{4,}/g, '…').trim())
-    .filter(l => l && !FURNITURE.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
+    .filter(l => l && !FURNITURE.test(l) && !/^marks?$/i.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
@@ -242,6 +242,12 @@ const pdfTextOf = (file, src) => {
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
 
+/* THE MARKS A SCHEME STATES FOR A PART: "1m" in its marks column (the STA's), or the most an "Award 2 marks" / "Up to 3 marks" gives; 0 where it says none */
+const schemeMarks = t => { const m = /(?:^|\s)([1-9])m(?=\s|$)/m.exec(t), aw = [...String(t).matchAll(/\b(?:award|up to)\s+([1-9])\s+marks?\b/gi)].map(k => +k[1]);
+  return m ? +m[1] : aw.length ? Math.max(...aw) : 0; };
+/* THE QUESTIONS A KS1 MATHS SCHEME SETS UNDER "Aural questions" (read aloud; their pages pictures), in its reasoning paper's part, before "Written questions" */
+const auralOf = t => { t = String(t); const from = t.search(/Paper 2: reasoning\s*$/m), sec = /Aural questions([\s\S]*?)(?:Written questions|$)/.exec(t.slice(Math.max(0, from))), out = new Set();
+  if (sec) sec[1].split('\n').forEach(l => { const m = /^\s{0,3}(\d{1,2})[a-h]?\s{2,}/.exec(l); if (m) out.add(+m[1]); }); return out; };
 /* A PART'S MARK SET ON THE NEXT PART'S FIRST LINE (the question's total already met): the part reading none takes the first of the two marks
    the part after it reads. `mine` the question's parts in order (each { id, marks }), `qText` each part's printed text by id. */
 function markBesideNext(mine, qText) {
@@ -293,6 +299,30 @@ async function read(chain, pid) {
     msLines = lines;
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
+  /* AN STA PAPER WHOSE NUMBERS ARE DRAWN, NOT PRINTED (KS1 maths: a number in a black box, many questions pictures read aloud): where its own
+     numbers read as a few parts, its mark scheme's numbered run is the paper's parts -- each with the marks the scheme gives it ("1m", "2m")
+     -- when every one has its marks and they make the test's known total; each part's words are the paper's lines from its number at the
+     left edge to the next number found. A question the scheme sets under "Aural questions" that prints no words is said to be read aloud;
+     any other part with no words leaves the paper unread (never a short or wrong paper). */
+  if (/^P-STA-/.test(pid) && q.filter(x => !x.id.startsWith('S-')).length < 6 && a.length >= 6 && knownTotal(pid)) {
+    const mk = t => { const m = /(?:^|\s)([1-9])m(?=\s|$)/m.exec(t); return m ? +m[1] : 0; };
+    /* (a part whose run read the guidance's "1" in its place takes the marks on the scheme's last line numbered as it is: the paper's own, after the guidance) */
+    const lineOf = x => { const re = new RegExp('^\\s{0,3}' + x.q + '\\s?' + (x.part || '') + '\\s{2,}'); let k = -1; msLines.forEach((l, i) => { if (re.test(l) && mk(l)) k = i; }); return k; };
+    const mkLine = x => { const k = lineOf(x); return k < 0 ? 0 : mk(msLines[k]); };
+    /* (and its answer is the scheme's lines from that line to the next numbered one, so a guidance line read as "1" is never an answer) */
+    a.forEach(x => { const k = lineOf(x); if (k < 0) return; let e = k + 1; while (e < msLines.length && !/^\s{0,3}(?:\d{1,2}\s?[a-h]?|P)\s{2,}\S|^\s*\d{1,2}\.\s+(?:Mark schemes|Example)/.test(msLines[e])) e++;
+      answers.set(placeOf(x.q, x.part), words(msLines.slice(k, e).filter(l => !/key stage \d .*mark schemes\s*$|^\s*Qu\.\s+Requirement/i.test(l)).join('\n').replace(/^\s{0,3}\d{1,2}\s?[a-h]?/, ''))); });
+    const ms = a.filter(x => !x.id.startsWith('S-')).map(x => ({ q: x.q, part: x.part, id: x.id, marks: mkLine(x) || mk(x.text) }));
+    if (ms.every(x => x.marks) && ms.reduce((t, x) => t + x.marks, 0) === knownTotal(pid)) {
+      const L = pageLeft(qpText).split('\n'), nums = [...new Set(ms.map(x => +x.q))], at = new Map(); let from = 0;
+      nums.forEach(n => { const re = new RegExp('^\\s{0,6}' + n + '(?:\\s*$|\\s{2,}(?=\\S))'); for (let i = from; i < L.length; i++) if (re.test(L[i])) { at.set(n, i); from = i + 1; break; } });
+      const found = [...at.entries()].sort((x, y) => x[1] - y[1]);
+      const textOf = n => { const k = found.findIndex(e => e[0] === n); if (k < 0) return ''; const end = k + 1 < found.length ? found[k + 1][1] : L.length;
+        return L.slice(found[k][1], end).join('\n').replace(new RegExp('^\\s{0,6}' + n), '').split(/^\s*END OF TEST\b/im)[0]; };
+      q = ms.map(x => ({ q: x.q, part: x.part, id: x.id, text: textOf(+x.q), marks: x.marks }));
+      q.forEach(x => qText.set(x.id, x.text)); q.fromScheme = true;
+    }
+  }
   const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: x.marks != null ? x.marks : marksOf(x.text), sure: sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
@@ -310,6 +340,12 @@ async function read(chain, pid) {
        reads none and the part after it reads two marks, the first is the part before's */
     if (!rest) markBesideNext(mine, qText); });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
+  /* A PART WHOSE PRINTED MARK THE PAPER LOST (a box drawn round "1", leaving "mark" alone: STA) takes the marks its scheme states for it:
+     "1m" closing a line, or the most an "Award 2 marks" / "Up to 3 marks" gives; never a figure guessed where the scheme says none */
+  /* (a question the scheme sets under "Aural questions", its words spoken and its page a picture, is said to be read aloud) */
+  if (/^P-STA-/.test(pid) && msLines.length) { const aural = auralOf(msLines.join('\n'));
+    got.forEach(x => { if (aural.has(parseInt(x.place, 10))) x.words = 'This question is read aloud by the teacher.' + (x.words ? '\n' + x.words : ''); }); }
+  got.forEach(x => { if (!x.marks && x.answer) x.marks = schemeMarks(x.answer) || x.marks; });
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   if (q === margin) { got.margin = true; got.gap = margin.gap; }
   /* a SATs paper's total: the page totals an old paper prints ("Total out of 5"), added up, or the test's known total */
@@ -632,4 +668,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
