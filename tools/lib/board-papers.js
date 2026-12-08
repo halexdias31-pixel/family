@@ -1,5 +1,5 @@
 /* @family. — tools/lib/board-papers.js A BOARD'S OWN PAST PAPERS AND MARK SCHEMES (L11 stage 3), found from its public pages, never a link list.
-   Each board is a layout in data/settings/countries.json `boards`: from the qualification's regulator link (its subject page), the spec pages
+   Each board is a layout in data/settings/sources.json (kind paper): from the qualification's regulator link (its subject page), the spec pages
    it links to (`spec`, a pattern with the spec code as its group), each spec's resources page (`resources`), and on that page each file's
    own published name read by `file` (groups: code, paper, role, month, yy) into the paper id every question already carries
    (P-<board>-<code>-<yymm>-<paper>). Only exact original names count (a modified-paper variant is another file, not this paper). */

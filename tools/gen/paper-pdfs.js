@@ -5,9 +5,12 @@
    node tools/gen.js data/machine/cards.json -- <paper_id> [...]  → each paper's ids, and how they compare with data/questions.json (same / new / missing).
    PDFs are kept in .cache/papers/ (git-ignored). because: world:dfe */
 'use strict';
-const fs = require('fs'), path = require('path'), https = require('https'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
-const CACHE = path.join(ROOT, '.cache', 'papers');
+let CACHE = path.join(ROOT, '.cache', 'papers');
+const FETCH = require('../lib/fetch.js').fetcher({ delay: 1.5 });
+/* (a check reads its made-up papers from a cache of its own) */
+const useCache = dir => { CACHE = dir; };
 const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
@@ -23,18 +26,8 @@ const keptFresh = file => { if (!fs.existsSync(file + '.txt')) return false; if 
 function fetchTo(url, file) {
   if (fs.existsSync(file) || keptFresh(file)) return Promise.resolve(file);
   if (/^file:/.test(url)) { const from = new URL(url).pathname; if (!fs.existsSync(from)) return Promise.reject(new Error('gone: ' + url)); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.copyFileSync(from, file); return Promise.resolve(file); }
-  url = String(url).replace(/^http:/, 'https:'); /* a publisher that still links its files as http serves them on https */
-  /* politely: a second and a half between the files fetched from a publisher */
-  const at = fetchTo.next = Math.max(Date.now(), fetchTo.next || 0) + 1500;
-  return new Promise(ok => setTimeout(ok, at - 1500 - Date.now())).then(() => new Promise((ok, bad) => {
-    const go = (u, n) => https.get(u, { headers: { 'User-Agent': 'family-papers/1' } }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 5) { res.resume(); return go(new URL(res.headers.location, u).href, n + 1); }
-      if (res.statusCode !== 200) { res.resume(); return bad(new Error(res.statusCode + ' ' + u)); }
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      const w = fs.createWriteStream(file + '.part'); res.pipe(w); w.on('finish', () => { fs.renameSync(file + '.part', file); ok(file); });
-    }).on('error', bad);
-    go(url, 0);
-  }));
+  /* politely, through the one fetcher (tools/lib/fetch.js): a second and a half between the files fetched from a publisher */
+  try { return Promise.resolve(FETCH.to(url, file)); } catch (e) { return Promise.reject(e); }
 }
 /* THE PAPERS TO READ: the country's chain, plus what tools/board-crawl.js found (crawled.json, the crawl run's artifact, when present).
    A crawled file only adds a paper_id/role the chain lacks; a chain entry is never replaced, so every id stays as it is. */
@@ -128,8 +121,8 @@ function parts(text, paperId, loose, dotted) {
    its code at the right margin ("3a", "7ai", "12ii"; a roman numeral is a mark of the same part) with its marks just below ("2 marks").
    Read by those codes: a code counts when it is the next question or a new part of this one and its marks follow before another part's
    code (a page number there has none); each part is its lines since the last part's marks, through its own. `gap` says a number was skipped. */
-/* THE TEST'S KNOWN TOTAL, for a paper that prints none: its board's `totals` in data/settings/countries.json (pattern of ids → marks) */
-const knownTotal = pid => { if (!/^P-STA-/.test(pid)) return 0; const T = (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8')).boards.STA || {}).totals || {};
+/* THE TEST'S KNOWN TOTAL, for a paper that prints none: its source's `totals` in data/settings/sources.json (pattern of ids → marks) */
+const knownTotal = pid => { if (!/^P-STA-/.test(pid)) return 0; const T = (require('../lib/sources.js').load().boards().STA || {}).totals || {};
   const k = Object.keys(T).find(r => new RegExp(r).test(pid)); return k ? +T[k] : 0; };
 const CODE = /(?:^|\s{6,})(\d{1,2})([a-h]?)(i{1,3}|iv|vi{0,3})?\s*$/, MARKLINE = /(?:^|\s{4,})(\d{1,2}) marks?\s*$/;
 function marginParts(text, paperId) {
@@ -260,7 +253,7 @@ function markBesideNext(mine, qText) {
 async function read(chain, pid) {
   const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp'), ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
   if (!qp) return null;
-  /* a worksheet's text as its layout says it prints (data/settings/worksheets.json `text`: its cover dropped, "1." numbers as "1") */
+  /* a worksheet's text as its layout says it prints (data/settings/sources.json `text`: its cover dropped, "1." numbers as "1") */
   const sheetText = t => ((qp.sheet || {}).text || []).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
   const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
   let q = parts(qpText, pid);
@@ -447,7 +440,7 @@ function mintFrom(all, chain, school) {
     const facts = got.facts || {};
     /* (an old STA paper read by its margin codes with a question number skipped: a part the scan lost, so the paper is short) */
     if (got.gap) return { why: 'a question number skipped' };
-    /* A WORKSHEET (W-<publisher>-<topic>: data/settings/worksheets.json): its card is its source's layout card and what the source's index
+    /* A WORKSHEET (W-<publisher>-<topic>: data/settings/sources.json, kind worksheet): its card is its source's layout card and what the source's index
        says of it (title, grade); its questions are read and checked as a paper's are, under Q-<publisher>-<topic>-<label> */
     if (/^W-/.test(pid)) {
       if (!sheet || !sheet.name) return { why: 'a worksheet with no index entry' };
@@ -519,6 +512,45 @@ const insertIdOf = pid => {
   return insertCards_.get(String(pid)) || '';
 };
 
+/* A NEW PAPER'S ROWS FOR THE LEDGER: each minted card rides with its words (the document card alone), a row's answer only where there is one */
+const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : {});
+function newRows(pid, got, cards) {
+  const word = new Map(got.map(g => [g.id, g]));
+  return cards.map(r => { const g = word.get(r.row_id), w = g ? rowOf(r.row_id, g) : { id: r.row_id };
+    /* A WORKSHEET'S QUESTION GETS ITS RULE AT IMPORT (tools/lib/mark-import.js): its type's, or its key computed from its own numbers where
+       no answer was read; none where neither decides ("can not be marked yet", never a wrong score) */
+    if (g && /^W-/.test(pid)) { const rule = require('../lib/mark-import.js').sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer }); if (rule) w.accept = rule; }
+    return Object.assign(w, { card: JSON.stringify(r) }); });
+}
+/* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
+   reading booklets; the minted papers' count is returned (the run deploys when any went) */
+function packs(packDir, made_rows, paperOf, booklets) {
+  let minted = 0; fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
+    /* what was sent is kept per paper (its id and the hash of its rows, in the cache's sent.json): a paper sent unchanged is not packed again */
+    const sentF = path.join(CACHE, 'sent.json'), sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {};
+    const byPaper = new Map(); made_rows.forEach(r => { const pid = paperOf.get(r.id); (byPaper.get(pid) || byPaper.set(pid, []).get(pid)).push(r); });
+    const hashOf = rs => require('crypto').createHash('sha256').update(JSON.stringify(rs)).digest('hex');
+    const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h);
+    /* a paper sent before whose words changed (a parser fix) goes ahead of new papers, so a correction never waits behind a crawl's backlog */
+    todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
+    minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
+    console.log('paper-parse --words: ' + (byPaper.size - todo.length) + ' papers sent before, unchanged; ' + todo.length + ' to send');
+    const packs = []; let cur = [], keys = {};
+    todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 300) { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
+    if (cur.length) packs.push([cur, keys]);
+    for (let i = 0; i < packs.length; i++) { const [part, k] = packs[i], vouch = part.filter(r => r.card).map(r => ({ id: r.id })), name = path.join(packDir, 'machine-' + String(i).padStart(3, '0'));
+      fs.writeFileSync(name + '.json', JSON.stringify(Object.assign({ version: 1, note: Object.keys(k).length + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {})));
+      fs.writeFileSync(name + '.sent', JSON.stringify(k)); }
+    /* THE BOOKLETS in packs of their own, after the papers (a door that does not take them yet refuses only these), each sent once per text */
+    const bk = [...booklets.values()].map(b => [b.id, b, hashOf(b)]).filter(([id, , h]) => sent[id] !== h);
+    for (let i = 0; i < bk.length; i += 10) { const part = bk.slice(i, i + 10), name = path.join(packDir, 'machine-' + String(packs.length + i / 10).padStart(3, '0'));
+      fs.writeFileSync(name + '.json', JSON.stringify({ version: 1, note: part.length + ' reading booklets', files: { inserts: part.map(x => x[1]) } }));
+      fs.writeFileSync(name + '.sent', JSON.stringify(Object.fromEntries(part.map(([id, , h]) => [id, h])))); }
+    if (bk.length) console.log('paper-parse --words: ' + bk.length + ' reading booklets to send');
+    /* how many new papers' cards went with them, so the run deploys once they are in the Ledger */
+    fs.writeFileSync(path.join(packDir, '..', 'minted.txt'), String(minted) + '\n');  return minted;
+}
+
 async function words_main(argv) {
   /* --budget M: the reader stops itself after M minutes and writes the packs of what it read, so a long read never dies mid-file (each
      PDF and OCR is cached whole as it goes) and the next run starts where this one stopped */
@@ -541,19 +573,13 @@ async function words_main(argv) {
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
   const hasMs = pid => chain.papers.some(x => x.paper_id === pid && x.role === 'ms');
   /* a row's words, and its answer only where there is one: a row sent without `answer` keeps the one it holds, and gains it when the scheme comes */
-  const row = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : {});
+  const row = rowOf;
   for (const [n, pid] of pids.entries()) {
     if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
-      made++; rows += c.rows.length - 1; minted++; const word = new Map(got.map(g => [g.id, g]));
-      /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
-      c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id), w = g ? row(r.row_id, g) : { id: r.row_id };
-        /* A WORKSHEET'S QUESTION GETS ITS RULE AT IMPORT (tools/lib/mark-import.js): its type's, or its key computed from its own numbers where
-           no answer was read; none where neither decides ("can not be marked yet", never a wrong score) */
-        if (g && /^W-/.test(pid)) { const rule = require('../lib/mark-import.js').sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
-          sheetRules[rule ? 1 : 0]++; if (rule) w.accept = rule; }
-        made_rows.push(Object.assign(w, { card: JSON.stringify(r) })); }); continue; }
+      made++; rows += c.rows.length - 1; minted++;
+      newRows(pid, got, c.rows).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[w.accept ? 1 : 0]++; made_rows.push(w); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
@@ -604,30 +630,7 @@ async function words_main(argv) {
   if (noCard.length) console.log('::warning::paper-parse --words: ' + noCard.length + ' booklet(s) with no card in data/inserts.json, not sent (' + noCard.join(' ') + ')');
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
-  if (packDir) { fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
-    /* what was sent is kept per paper (its id and the hash of its rows, in the cache's sent.json): a paper sent unchanged is not packed again */
-    const sentF = path.join(CACHE, 'sent.json'), sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {};
-    const byPaper = new Map(); made_rows.forEach(r => { const pid = paperOf.get(r.id); (byPaper.get(pid) || byPaper.set(pid, []).get(pid)).push(r); });
-    const hashOf = rs => require('crypto').createHash('sha256').update(JSON.stringify(rs)).digest('hex');
-    const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h);
-    /* a paper sent before whose words changed (a parser fix) goes ahead of new papers, so a correction never waits behind a crawl's backlog */
-    todo.sort((a, b) => (sent[b[0]] ? 1 : 0) - (sent[a[0]] ? 1 : 0));
-    minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
-    console.log('paper-parse --words: ' + (byPaper.size - todo.length) + ' papers sent before, unchanged; ' + todo.length + ' to send');
-    const packs = []; let cur = [], keys = {};
-    todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 300) { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
-    if (cur.length) packs.push([cur, keys]);
-    for (let i = 0; i < packs.length; i++) { const [part, k] = packs[i], vouch = part.filter(r => r.card).map(r => ({ id: r.id })), name = path.join(packDir, 'machine-' + String(i).padStart(3, '0'));
-      fs.writeFileSync(name + '.json', JSON.stringify(Object.assign({ version: 1, note: Object.keys(k).length + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {})));
-      fs.writeFileSync(name + '.sent', JSON.stringify(k)); }
-    /* THE BOOKLETS in packs of their own, after the papers (a door that does not take them yet refuses only these), each sent once per text */
-    const bk = [...booklets.values()].map(b => [b.id, b, hashOf(b)]).filter(([id, , h]) => sent[id] !== h);
-    for (let i = 0; i < bk.length; i += 10) { const part = bk.slice(i, i + 10), name = path.join(packDir, 'machine-' + String(packs.length + i / 10).padStart(3, '0'));
-      fs.writeFileSync(name + '.json', JSON.stringify({ version: 1, note: part.length + ' reading booklets', files: { inserts: part.map(x => x[1]) } }));
-      fs.writeFileSync(name + '.sent', JSON.stringify(Object.fromEntries(part.map(([id, , h]) => [id, h])))); }
-    if (bk.length) console.log('paper-parse --words: ' + bk.length + ' reading booklets to send');
-    /* how many new papers' cards went with them, so the run deploys once they are in the Ledger */
-    fs.writeFileSync(path.join(packDir, '..', 'minted.txt'), String(minted) + '\n'); }
+  if (packDir) minted = packs(packDir, made_rows, paperOf, booklets);
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
@@ -648,7 +651,6 @@ async function shape(pids) {
 async function main() {
   if (process.argv[2] === '--words') return words_main(process.argv.slice(3));
   if (process.argv[2] === '--shape') return shape(process.argv.slice(3));
-  const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8'));
   const chain = chainOf('england');
   const known = {};
   /* our answerable parts per paper (a stem holds no answer: where a transcriber put a stem's words varies, so stems are counted apart) */
@@ -668,4 +670,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });

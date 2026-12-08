@@ -1,4 +1,4 @@
-/* @family. — tools/checks/worksheets-layout.js A WORKSHEET SOURCE IS A LAYOUT (data/settings/worksheets.json) READ BY ONE TOOL (tools/worksheets.js):
+/* @family. — tools/checks/worksheets-layout.js A WORKSHEET SOURCE IS A LAYOUT (data/settings/sources.json, kind worksheet) READ BY ONE TOOL (tools/worksheets.js):
    on a made-up index in its layout's shape, each row's title, sheet and solutions are read and its grade from the blocks (highest first, a block
    ending where A-to-Z starts again); the reader mints W-<id>-<topic> with Q-<id>-<topic>-<n> under the layout's card. because: word:derive */
 'use strict';
@@ -7,7 +7,7 @@ const W = require(path.join(__dirname, '../worksheets.js')), P = require(path.jo
 const row = (t, a, b) => '<tr class="x wixui-table__row"><td>' + t + '</td><td>v</td><td><a href="' + a + '.pdf">q</a></td><td><a href="' + b + '.pdf">s</a></td></tr>';
 const HTML = [row('Bearings', 'a', 'b'), row('Vectors', 'c', 'd'), row('Angle Facts', 'e', 'f'), row('Ratio', 'g', 'h')].join('');
 function run(read, tracked, plant) {
-  const bad = [], S = JSON.parse(read('data/settings/worksheets.json')), L = Object.assign({}, S.sources[0], plant && plant.layout || {});
+  const bad = [], S = { sources: require(path.join(__dirname, '../lib/sources.js')).load(read).worksheets() }, L = Object.assign({}, S.sources[0], plant && plant.layout || {});
   const r = (plant && plant.rows || W.rows)(L, HTML);
   if (r.map(x => x.title + ':' + x.grade).join(',') !== 'Bearings:' + L.grade.top + ',Vectors:' + L.grade.top + ',Angle Facts:' + (L.grade.top - 1) + ',Ratio:' + (L.grade.top - 1)) bad.push('the index rows or their grades are not read by the layout: ' + JSON.stringify(r));
   if (!r[0] || !/a\.pdf$/.test(r[0].sheet) || !/b\.pdf$/.test(r[0].solutions)) bad.push('a row\'s sheet and solutions are not read');

@@ -3,9 +3,9 @@
    sends its text by (INS-STA-<paper id>), `for_papers` that paper, its text promised (lib_has source_text): the question's Insert tile opens it.
    (2) bookletText keeps the booklet's paragraphs and drops its cover, page numbers, and the publisher's back page.
    (3) the machine door (backend/library-machine.gs) takes a booklet as id and text only, and nothing else in its place.
-   (4) the SATs Papers Guide layouts (countries.json SPG2, SPG1) read its names into the STA's ids: a booklet as `insert`, the shared
+   (4) the SATs Papers Guide layouts (sources.json SPG2, SPG1) read its names into the STA's ids: a booklet as `insert`, the shared
    mark scheme to each paper, the spelling paper (read aloud) and a year gov.uk lists left out.
-   (6) satspapers.org.uk's table (countries.json SPO1) is read by row (the year) and column (the test), a short link's Drive viewer page
+   (6) satspapers.org.uk's table (sources.json SPO1) is read by row (the year) and column (the test), a short link's Drive viewer page
    made its direct download. (7) an old KS2 paper (2003 to 2015) is split by its margin codes ("3a", "7aii") with the marks below each;
    one read with a number skipped is never made. (8) a part takes the marks its scheme states where the paper's are lost; a KS1
    maths scheme's aural questions are known; each STA test from 2016 has its known total. because: should.true */
@@ -68,7 +68,7 @@ function run(read, tracked, plant) {
   const few = M.mint('P-STA-KS2-2005-P1', [{ place: '1', id: 'Q-STA-KS2-2005-P1-1', marks: 18, words: 'Work out', answer: '' }, { place: '2', id: 'Q-STA-KS2-2005-P1-2', marks: 18, words: 'Work out', answer: '' }], '', true);
   if (!few.why) bad.push('a SATs paper read as two questions of 18 marks was made');
   /* (4) the second source's layouts */
-  const B = (plant.boards || J('data/settings/countries.json').boards);
+  const B = (plant.boards || require(path.join(__dirname, '../lib/sources.js')).load(read).boards());
   if (!B.SPG2 || got(B.SPG2, KS2) !== WANT2) bad.push('the SATs Papers Guide KS2 layout reads ' + (B.SPG2 ? got(B.SPG2, KS2) : 'nothing') + ', want ' + WANT2);
   if (!B.SPG1 || got(B.SPG1, KS1) !== WANT1) bad.push('the SATs Papers Guide KS1 layout reads ' + (B.SPG1 ? got(B.SPG1, KS1) : 'nothing') + ', want ' + WANT1);
   /* (7) an old KS2 paper (2003 to 2015) is read by its margin codes, each part with the marks below it; a skipped number is no paper */
@@ -94,7 +94,7 @@ function run(read, tracked, plant) {
   if (kt !== '35 20 20 50 0') bad.push('the STA tests\' known totals read ' + kt + ', want 35 20 20 50 0');
   return bad;
 }
-const boardsWith = f => { const B = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../../data/settings/countries.json'), 'utf8')).boards; f(B); return B; };
+const boardsWith = f => { const B = require(path.join(__dirname, '../lib/sources.js')).load().boards(); f(B); return B; };
 module.exports = { run,
   fail: 'a SATs reading paper must carry its booklet, and every year the second source hosts must be found under the STA\'s ids',
   pass: 'every STA reading booklet has its insert card, its text read clean and taken by the door; the SATs Papers Guide layouts read every paper',

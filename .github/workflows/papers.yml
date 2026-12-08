@@ -14,11 +14,11 @@ on:
     - cron: '41 6 * * 0'
   push:
     branches: [main]
-    paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/worksheets.json', 'tools/worksheets.js']
+    paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js']
   workflow_dispatch:
     inputs:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
-      worksheets: { description: 'worksheet titles to read from their publishers (data/settings/worksheets.json), | between', required: false, default: '' }
+      worksheets: { description: 'worksheet titles to read from their publishers (data/settings/sources.json, kind worksheet), | between', required: false, default: '' }
       papers: { description: 'paper ids to read and send now, space between (every paper when empty)', required: false, default: '' }
 concurrency: { group: papers, cancel-in-progress: false }
 permissions: { contents: read, actions: write }
@@ -51,7 +51,7 @@ jobs:
             || { rm -f data/machine/cards.json; echo "::warning::the Ledger's minted cards could not be read"; }
           node tools/machine-cards.js
       # AN UPLOADED FOLDER (tools/drive-papers.js; backend/papers-drive.gs, behind the same key): its PDFs listed and fetched, each named by the
-      # `drive` layout (data/settings/countries.json) into the paper id a board crawl gives, then read below like any other. The folder is the
+      # drive source (data/settings/sources.json, kind drive) into the paper id a board crawl gives, then read below like any other. The folder is the
       # secret PAPERS_FOLDER (or the backend's Script Property); its ids and the files never touch the repository or the logs.
       # ONE RUN WAITS AT A TIME (a new dispatch cancels the queued one): this run's asks, plus those of every run cancelled since the last
       # run that went ahead, read back from their names; WANT_PAPERS / WANT_SHEETS are what the steps below read
@@ -67,7 +67,7 @@ jobs:
               ((/\[p:([^\]]*)\]/.exec(t)||[])[1]||"").split(/\s+/).filter(Boolean).forEach(x=>P.add(x));
               ((/\[w:([^\]]*)\]/.exec(t)||[])[1]||"").split("|").map(s=>s.trim()).filter(Boolean).forEach(x=>W.add(x)); }
             console.log("WANT_PAPERS="+[...P].join(" ")+"\nWANT_SHEETS="+[...W].join("|"));' "$RUNNER_TEMP/runs.json" "${{ github.run_id }}" | tee -a "$GITHUB_ENV"
-      # WORKSHEETS (tools/worksheets.js, data/settings/worksheets.json): only the titles asked for, each fetched politely into the reader's cache
+      # WORKSHEETS (tools/worksheets.js, data/settings/sources.json kind worksheet): only the titles asked for, each fetched politely into the reader's cache
       - name: The worksheets asked for
         if: env.WANT_SHEETS != ''
         run: node tools/worksheets.js --only "$WANT_SHEETS"
