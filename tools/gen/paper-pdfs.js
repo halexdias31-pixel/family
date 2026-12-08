@@ -124,6 +124,54 @@ function parts(text, paperId, loose, dotted) {
     .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
 }
 
+/* AN OLD STA PAPER'S MARGIN (KS2 2003 to 2015): its numbers in the text are set anywhere (or lost to the scan), but each answer box carries
+   its code at the right margin ("3a", "7ai", "12ii"; a roman numeral is a mark of the same part) with its marks just below ("2 marks").
+   Read by those codes: a code counts when it is the next question or a new part of this one and its marks follow before another part's
+   code (a page number there has none); each part is its lines since the last part's marks, through its own. `gap` says a number was skipped. */
+/* THE TEST'S KNOWN TOTAL, for a paper that prints none: its board's `totals` in data/settings/countries.json (pattern of ids → marks) */
+const knownTotal = pid => { if (!/^P-STA-/.test(pid)) return 0; const T = (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8')).boards.STA || {}).totals || {};
+  const k = Object.keys(T).find(r => new RegExp(r).test(pid)); return k ? +T[k] : 0; };
+const CODE = /(?:^|\s{6,})(\d{1,2})([a-h]?)(i{1,3}|iv|vi{0,3})?\s*$/, MARKLINE = /(?:^|\s{4,})(\d{1,2}) marks?\s*$/;
+function marginParts(text, paperId) {
+  /* (read both ways, a number at the left edge counted or not: the reading with no number skipped, then the fuller, is the paper's) */
+  const r = [marginRead(text, paperId, false), marginRead(text, paperId, true)].sort((a, b) => (a.gap - b.gap) || (b.length - a.length));
+  return r[0];
+}
+function marginRead(text, paperId, left) {
+  const base = 'Q-' + paperId.replace(/^[PW]-/, '') + '-', L = String(text).replace(/\f/g, '\n').split('\n');
+  /* (or, as the KS1 tests print it, the number alone at the left edge, its question below it) */
+  const code = l => { const m = CODE.exec(l); if (m && m.index + m[0].length - m[0].trimStart().length >= 40 && !MARKLINE.test(l) && !/total/i.test(l)) return m;
+    const e = left && /^\s{0,6}(\d{1,2})(?:\s*$|\s{3,}(?=\S))/.exec(l); return e ? Object.assign([e[0], e[1], '', undefined], { index: l.length, left: true }) : null; };
+  const markAtL = l => { const m = MARKLINE.exec(l); return m && m.index + m[0].search(/\d/) >= 30 && !/total/i.test(l) && !/\d\s{4,}\d{1,2} marks?\s*$/.test(l) ? +m[1] : null; };
+  const cand = L.map((l, i) => [i, code(l)]).filter(x => x[1]);
+  const out = []; let last = 0, cur = null, from = 0, gap = false;
+  cand.forEach(([i, m], k) => {
+    const q = +m[1], letter = m[2], key = q + letter;
+    const same = cur && cur.key === key;
+    if (same && !m[3]) return;
+    /* (one number skipped, a code the scan lost: read on, but the paper is not whole) */
+    if (!same && !(q === last + 1 || q === last + 2 || (q === last && letter && cur && letter > (cur.letter || '')))) return;
+    /* its marks before the next code of another part */
+    const next = cand.slice(k + 1).find(([, n]) => n[1] + n[2] !== key && +n[1] <= q + 2), to = next ? next[0] : L.length;
+    let mk = -1; for (let j = i; j < to; j++) if (markAtL(L[j]) !== null) { mk = j; break; }
+    if (mk < 0) return;
+    if (same) { cur.end = mk; cur.marks = markAtL(L[mk]); return; }
+    if (q === last + 2) gap = true;
+    last = q;
+    cur = { key, q: String(q), letter, start: from, end: mk, marks: markAtL(L[mk]) }; out.push(cur); from = mk + 1;
+  });
+  const parts = out.map((c, n) => {
+    const lines = L.slice(c.start, c.end + 1).map((l, j) => { const at = c.start + j; const m = code(l);
+      /* the code itself, and a page's total ("5        9 marks") before the part's own marks, are no words */
+      if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && /\d marks?\s*$/.test(l)) return ''; return /total out of/i.test(l) ? '' : l; });
+    return { q: c.q, part: c.letter, id: base + c.q + c.letter, text: lines.join('\n'), marks: c.marks };
+  });
+  /* a part with no words of its own (its question's table or graph printed above the part before) shares that part's words */
+  parts.forEach((x, n) => { const p = parts[n - 1]; if (p && p.q === x.q && !words(x.text)) x.text = p.text.split('\n').filter(l => !/\d marks?\s*$/.test(l)).join('\n') + '\n' + x.text; });
+  parts.gap = gap;
+  return parts;
+}
+
 /* ---------- WORDS, MARKS AND ANSWERS (owner, 30 Nov: the machine's words win over the hand-written ones) ---------- */
 /* A PART'S PLACE, the same however an id spells it: question number, AQA-style sub-part, letters ("0 1 . 2", "1-2", "012" → 1.2; "16ai") */
 function placeOf(q, part) { const m = /^\.?(\d*)([a-z]*)$/.exec(part || ''); return m ? +q + (m[1] ? '.' + +m[1] : '') + m[2] : null; }
@@ -208,7 +256,14 @@ async function read(chain, pid) {
   if (!qp) return null;
   /* a worksheet's text as its layout says it prints (data/settings/worksheets.json `text`: its cover dropped, "1." numbers as "1") */
   const sheetText = t => ((qp.sheet || {}).text || []).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
-  const q = parts(sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf')))), pid);
+  const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
+  let q = parts(qpText, pid);
+  /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
+  const margin = /^P-STA-/.test(pid) ? marginParts(qpText, pid) : [];
+  /* (or where its margin reads whole, no number skipped and its marks the paper's total, and its numbers do not) */
+  const pageTotal = [...qpText.matchAll(/Total out of (\d{1,2})\b/gi)].reduce((t, m) => t + +m[1], 0) || knownTotal(pid);
+  const sumOf = r => r.filter(x => !x.id.startsWith('S-')).reduce((t, x) => t + (x.marks != null ? x.marks : marksOf(x.text)), 0);
+  if (margin.length >= 6 && (q.filter(x => !x.id.startsWith('S-')).length < 6 || (!margin.gap && pageTotal && sumOf(margin) === pageTotal && sumOf(q) !== pageTotal))) q = margin;
   const qText = new Map(q.map(x => [x.id, x.text]));
   /* a mark scheme opens with numbered guidance before its answers: the answers are the run, from a line numbered 1 (or "1."), that reads most of the paper's parts */
   let a = [], runs = [], msLines = [];
@@ -238,7 +293,7 @@ async function read(chain, pid) {
     msLines = lines;
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
-  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), sure: sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: x.marks != null ? x.marks : marksOf(x.text), sure: sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
   const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
@@ -256,6 +311,9 @@ async function read(chain, pid) {
     if (!rest) markBesideNext(mine, qText); });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
+  if (q === margin) { got.margin = true; got.gap = margin.gap; }
+  /* a SATs paper's total: the page totals an old paper prints ("Total out of 5"), added up, or the test's known total */
+  if (pageTotal && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pageTotal });
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
   const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
@@ -351,6 +409,8 @@ function mintFrom(all, chain, school) {
   const common = all.filter(r => r.kind === 'document' && r.document_type).map(r => r.document_type).sort((a, b, n = x => all.filter(r => r.document_type === x).length) => n(b) - n(a))[0];
   function mint(pid, got, coverText, noMs, sheet, entry) {
     const facts = got.facts || {};
+    /* (an old STA paper read by its margin codes with a question number skipped: a part the scan lost, so the paper is short) */
+    if (got.gap) return { why: 'a question number skipped' };
     /* A WORKSHEET (W-<publisher>-<topic>: data/settings/worksheets.json): its card is its source's layout card and what the source's index
        says of it (title, grade); its questions are read and checked as a paper's are, under Q-<publisher>-<topic>-<label> */
     if (/^W-/.test(pid)) {
@@ -378,7 +438,9 @@ function mintFrom(all, chain, school) {
        (its numbering lost after question 1) is never made (7 Dec: six 1MA1 papers went in with two or three parts) */
     if (facts.total && got.reduce((t, g) => t + (+g.marks || 0), 0) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
-    if (got.some(g => !g.marks || (!noMs && !g.answer) || !g.words)) return { why: 'some part lacks marks or answer' };
+    /* (a SATs paper read whole whose scheme does not give a part's answer: that part is made without its key, "can not be marked yet") */
+    if (got.some(g => !g.marks || (!noMs && !g.answer && !/^P-STA-/.test(pid)) || !g.words)) return { why: 'some part lacks marks or answer' };
+    if (/^P-STA-/.test(pid) && !noMs && !got.some(g => g.answer)) return { why: 'no answer read from its mark scheme' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
     const k = kin.get(m[1] + '-' + m[2]), seen = cover(m[1], coverText), from = Object.assign({}, k || seen);
     /* a kin card of another subject (the STA's KS2 maths beside its KS2 reading): the subject the cover names, where it does not name the kin's */
@@ -562,4 +624,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });

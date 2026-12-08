@@ -67,6 +67,10 @@
     "english grammar, punctuation and spelling": "GPS",
     "mathematics": "P"
    },
+   "totals": {
+    "^P-STA-KS2-20(?:0[3-9]|1[0-5])-R$": 50,
+    "^P-STA-KS2-20(?:0[3-9]|1[0-5])-P[12]$": 40
+   },
    "roles": {
     "MARK SCHEMES": "ms",
     "BOOKLET": "insert",
@@ -134,6 +138,58 @@
     "-SPELLING": "qp",
     "-ARITHMETIC": "qp",
     "-REASONING": "qp"
+   }
+  },
+  "SPO1": {
+   "id": "SPO1",
+   "as": "STA",
+   "regulator": "Standards and Testing Agency (copies on satspapers.org.uk)",
+   "say": "The STA's KS1 tests 2017 to 2023 (reading with its booklet, grammar Paper 2, maths) as satspapers.org.uk hosts them: a table whose row is the year and whose column is the test, each file a short link to a Google Drive copy, read as its download. A paper held already is never taken from here; the spelling paper, read aloud, is left out.",
+   "index": "https://www.satspapers.org.uk/Page.aspx?TId=4",
+   "spec": "href=\"(https://www\\.satspapers\\.org\\.uk/Page\\.aspx\\?TId=4)\"",
+   "resources": "",
+   "series": "id=\"KS1_(?<subject>ENG|MATHS)\"",
+   "table": {
+    "table": "<table[^>]*class=\"Tbl[^\"]*\"[^>]*>([\\s\\S]*?)</table>",
+    "row": "<tr[^>]*>([\\s\\S]*?)</tr>",
+    "cell": "<t[dh][^>]*>([\\s\\S]*?)</t[dh]>",
+    "link": "<a href=\"(?<url>[^\"]+)\"[^>]*>[\\s\\S]*?</a>(?<label>(?:(?!<a )[\\s\\S])*)"
+   },
+   "file": [
+    "^(?<yyyy>20\\d\\d) \\| Grammar, Punctuation & Spelling (?<test>GPS) Paper 1 & 2 \\| Paper (?<n>2) (?<role>Grammar) & Punctuation$",
+    "^(?<yyyy>20\\d\\d) \\| (?<test>GPS|Reading) Paper 1 & Paper 2 (?<role>Mark Scheme) \\| ",
+    "^(?<yyyy>20\\d\\d) \\| (?<test>Reading) Paper (?<n>1) & (?<role>Prompt) Answer Booket \\| ",
+    "^(?<yyyy>20\\d\\d) \\| (?<test>Reading) Paper (?<n>2) Booket & (?<role>Answer Booklet) \\| Answer Booklet$",
+    "^(?<yyyy>20\\d\\d) \\| (?<test>Reading) Paper (?<n>2) (?<role>Booket) & Answer Booklet \\| ",
+    "^(?<yyyy>20\\d\\d) \\| Paper (?<n>[12]) (?<role>Arithmetic|Reasoning) \\| ",
+    "^(?<yyyy>20\\d\\d) \\| (?<role>Marking Scheme) \\| "
+   ],
+   "title": "{yyyy} key stage 1 test: {head}",
+   "paper_id": "P-STA-KS1-{yyyy}-{subject}{test}{n}",
+   "paper": "n",
+   "only": "^P-STA-KS1-20(?:1[7-9]|2[0-3])-(?:R1|R2|GPS2|P1|P2)$",
+   "short": "^https://(?:bit\\.ly|tinyurl\\.com|goo\\.gl)/",
+   "direct": [
+    [
+     "^https://drive\\.google\\.com/file/d/([\\w-]+)/.*$",
+     "https://drive.google.com/uc?export=download&id=$1"
+    ]
+   ],
+   "words": {
+    "eng": "",
+    "maths": "P",
+    "gps": "GPS",
+    "reading": "R"
+   },
+   "roles": {
+    "GRAMMAR": "qp",
+    "MARK SCHEME": "ms",
+    "PROMPT": "qp",
+    "ANSWER BOOKLET": "qp",
+    "BOOKET": "insert",
+    "ARITHMETIC": "qp",
+    "REASONING": "qp",
+    "MARKING SCHEME": "ms"
    }
   },
   "MEDLY": {

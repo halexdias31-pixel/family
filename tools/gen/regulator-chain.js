@@ -34,6 +34,18 @@ function get(url) {
   }));
 }
 const json = async u => JSON.parse(await get(u));
+/* WHERE A SHORT LINK POINTS (its Location, not its page): asked once, kept in the cache like any answer, at the same polite pace */
+function where(url) {
+  const file = path.join(CACHE, crypto.createHash('sha256').update('where ' + url).digest('hex').slice(0, 24));
+  if (!FRESH && fs.existsSync(file)) return Promise.resolve(fs.readFileSync(file, 'utf8') || null);
+  const at = get.next = Math.max(Date.now(), get.next || 0) + 1000;
+  return new Promise(ok => setTimeout(ok, at - 1000 - Date.now())).then(() => new Promise((ok, bad) => {
+    const req = https.request(url, { method: 'HEAD', headers: { 'User-Agent': 'family-papers/1' } }, res => { res.resume();
+      const to = res.statusCode >= 300 && res.statusCode < 400 ? res.headers.location || '' : '';
+      fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(file, to); ok(to || null); });
+    req.on('error', bad); req.end();
+  }));
+}
 
 /* A SUBJECT'S WORDS, the same from a DfE title and an Ofqual title: "GCSE mathematics: subject content…" and "… GCSE (9-1) in Mathematics" → "mathematics" */
 /* THE QUALIFICATION'S SUBJECT: the words after its last " in " ("AQA Level 3 Advanced GCE in Further Mathematics" → "further mathematics") */
@@ -99,7 +111,7 @@ async function papers(boards, q) {
     for (const [code, url] of [...specs].sort()) {
       let html; try { html = await get(url + b.resources); } catch (e) { console.log('  ' + b.id + ' ' + code + ': no resources page (' + e.message.split(' ')[0] + ')'); continue; }
       /* A FILE ON SEVERAL PAGES: the copy on its own spec's page (the paper code begins with the page's code) is the one */
-      BP.files(b, html, url + b.resources).forEach(f => { const k = f.paper_id + '|' + f.role, own = f.paper_id.split('-')[2].startsWith(code);
+      (await BP.resolve(b, BP.files(b, html, url + b.resources), where)).forEach(f => { const k = f.paper_id + '|' + f.role, own = f.paper_id.split('-')[2].startsWith(code);
         if (!seen.has(k) || (own && !seen.get(k).own)) seen.set(k, { own, row: Object.assign({ paper_id: f.paper_id, role: f.role, url: f.url }, b.paper_id ? { name: f.name } : {}) }); });
     }
   }
