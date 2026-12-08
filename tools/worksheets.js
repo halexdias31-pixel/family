@@ -27,12 +27,20 @@ function rows(L, html) {
     const cells = [...m[1].matchAll(new RegExp(L.cell, 'g'))].map(c => c[1]);
     const title = text(cells[L.cells.title] || ''), link = i => ((new RegExp(L.link).exec(cells[i] || '') || [])[1] || '');
     if (!title || !link(L.cells.sheet) || seen.has(title)) continue; seen.add(title);
-    out.push({ title, sheet: link(L.cells.sheet), solutions: link(L.cells.solutions) });
+    out.push({ own: title, title: L.tag ? title + ' (' + L.tag + ')' : title, sheet: link(L.cells.sheet), solutions: link(L.cells.solutions) });
   }
   /* its own grade: blocks in order, highest first, a block ending where A-to-Z starts again */
-  if (L.grade && L.grade.blocks === 'alphabetical') { let g = L.grade.top; out.forEach((r, i) => { if (i && r.title.toLowerCase() < out[i - 1].title.toLowerCase()) g--; r.grade = g; }); }
+  if (L.grade && L.grade.blocks === 'alphabetical') { let g = L.grade.top; out.forEach((r, i) => { if (i && (r.own || r.title).toLowerCase() < (out[i - 1].own || out[i - 1].title).toLowerCase()) g--; r.grade = g; }); }
   return out;
 }
+/* A SOURCE'S INDEX PAGES: `index` is a page or a list of them; a page is its url, or { url, tag, and any of row/cell/cells/link/grade of its
+   own }, the source's patterns standing for what it leaves out. A tag marks the page's sheets (title "<title> (<tag>)", so its id and name
+   are its own beside a same-named sheet of another page) */
+function pages(L) {
+  return [].concat(L.index).map(p => typeof p === 'string' ? { url: p } : p).map(p => Object.assign({}, L, p, { tag: p.tag || '' }));
+}
+/* EACH SHEET ONCE: a row whose sheet PDF an earlier row (any page of the source) already gave is the same sheet, not imported again */
+function once(R) { const seen = new Set(); return R.filter(r => !r.sheet || (!seen.has(r.sheet) && seen.add(r.sheet))); }
 /* A SHEET'S OWN PAGE: its PDFs read by the layout's `page` patterns (an absolute link, http as https) */
 function pageLinks(L, html) {
   const at = k => ((new RegExp(L.page[k]).exec(html) || [])[1] || '').replace(/^http:/, 'https:');
@@ -123,9 +131,10 @@ function main(argv) {
       cards.push(...fresh);
     }
     if (daysOnly) return;
-    if (!only && !(auto && L.auto)) { const html = get(L.index), R = rows(L, html), isHeld = held(L);
+    const index = () => once(pages(L).reduce((R, P) => R.concat(rows(P, get(P.url))), []));
+    if (!only && !(auto && L.auto)) { const R = index(), isHeld = held(L);
       return console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held; not held by name: ' + R.filter(r => !isHeld(r)).map(r => r.title).join('; ')); }
-    const html = get(L.index), R = rows(L, html), isHeld = held(L), take = R.filter(r => !isHeld(r) && (!only || only.includes(r.title.toLowerCase())));
+    const R = index(), isHeld = held(L), take = R.filter(r => !isHeld(r) && (!only || only.includes(r.title.toLowerCase())));
     /* a sheet's own page read once: what it links is kept in the cache (.cache/papers/<id>-pages.json), so a later run asks it nothing */
     const pf = path.join(CACHE, L.id + '-pages.json'), seenPages = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {};
     take.forEach(r => { if (!r.page || r.sheet) return; if (!seenPages[r.page]) { try { seenPages[r.page] = pageLinks(L, get(r.page)); } catch (e) { console.log('  page not read: ' + r.title); return; }
@@ -151,4 +160,4 @@ function main(argv) {
     console.log(todo.length + ' dated sets packed for the Ledger (' + (cards.length - todo.length) + ' sent before)'); }
 }
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { rows, slug, pageLinks, readListing, daysOf, dayCards, heldDays };
+module.exports = { rows, slug, pages, once, pageLinks, readListing, daysOf, dayCards, heldDays };

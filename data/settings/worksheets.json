@@ -1,10 +1,16 @@
 {
- "about": "WORKSHEETS AS A SOURCE (owner, 7 Dec: one repeatable importer, a source is data). Each publisher is a layout: its index page, how a row of it reads (the title, the sheet's PDF, its solutions' PDF, by the row's cells in order, or by `fields`, each a pattern on the row; a `page` field is the sheet's own page, read by `page` patterns for its PDFs), how its own grade reads, and the card every sheet of it carries. tools/worksheets.js reads the index once and writes the papers pipeline's list (data/settings/curriculum/england/worksheets.json, git-ignored); tools/gen/paper-pdfs.js reads each sheet and its solutions as it reads a paper and its mark scheme, under W-<id>-<topic> and Q-<id>-<topic>-<label>. A sheet already held (its id, or its title as a held sheet's name) is never fetched. Fetched politely: one request at a time, `delay` seconds apart, within the site's robots.txt; its use is by permission (data/settings/source-names.json permissions). A source with `auto` is read whole by every papers run (node tools/worksheets.js --auto): each sheet not held, politely. A source's `days` are its dated sets (a listing page per series group, each day's sheet and answers found by the date printed beside the link, its answer pages linked from the listing): one set card a day under the layout's id, a day already held (its id, or its name) never made again.",
+ "about": "WORKSHEETS AS A SOURCE (owner, 7 Dec: one repeatable importer, a source is data). Each publisher is a layout: its index page or pages (a page may carry its own tag and patterns; a sheet whose PDF an earlier page gave is not imported twice), how a row of it reads (the title, the sheet's PDF, its solutions' PDF, by the row's cells in order, or by `fields`, each a pattern on the row; a `page` field is the sheet's own page, read by `page` patterns for its PDFs), how its own grade reads, and the card every sheet of it carries. tools/worksheets.js reads the index once and writes the papers pipeline's list (data/settings/curriculum/england/worksheets.json, git-ignored); tools/gen/paper-pdfs.js reads each sheet and its solutions as it reads a paper and its mark scheme, under W-<id>-<topic> and Q-<id>-<topic>-<label>. A sheet already held (its id, or its title as a held sheet's name) is never fetched. Fetched politely: one request at a time, `delay` seconds apart, within the site's robots.txt; its use is by permission (data/settings/source-names.json permissions). A source with `auto` is read whole by every papers run (node tools/worksheets.js --auto): each sheet not held, politely. A source's `days` are its dated sets (a listing page per series group, each day's sheet and answers found by the date printed beside the link, its answer pages linked from the listing): one set card a day under the layout's id, a day already held (its id, or its name) never made again.",
  "sources": [
   {
    "id": "1CM",
    "company": "1st Class Maths",
-   "index": "https://www.1stclassmaths.com/edexcelrevision",
+   "index": [
+    "https://www.1stclassmaths.com/edexcelrevision",
+    {
+     "url": "https://www.1stclassmaths.com/aqarevision",
+     "tag": "AQA"
+    }
+   ],
    "row": "<tr class=\"[^\"]*wixui-table__row\"[^>]*>([\\s\\S]*?)</tr>",
    "cell": "<td[^>]*>([\\s\\S]*?)</td>",
    "cells": {
