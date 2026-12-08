@@ -12,7 +12,7 @@ on:
     - cron: '41 6 * * 0'
   push:
     branches: [main]
-    paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs']
+    paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/worksheets.json', 'tools/worksheets.js']
   workflow_dispatch:
     inputs:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
@@ -56,6 +56,11 @@ jobs:
         if: inputs.worksheets != ''
         env: { WANT: '${{ inputs.worksheets }}' }
         run: node tools/worksheets.js --only "$WANT"
+      # a source with `auto` (Corbettmaths) is read whole every run: each sheet not held, and its dated sets' cards packed for the Ledger
+      - name: The automatic worksheet sources
+        if: inputs.worksheets == '' && inputs.shape == ''
+        timeout-minutes: 40
+        run: node tools/worksheets.js --auto --pack "$RUNNER_TEMP/packs"
       - name: The papers in the uploaded folder
         env:
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
@@ -140,5 +145,5 @@ jobs:
         if: inputs.shape == ''
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          [ "$(cat "$RUNNER_TEMP/minted.txt" 2>/dev/null || echo 0)" != 0 ] || exit 0
+          [ "$(cat "$RUNNER_TEMP/minted.txt" 2>/dev/null || echo 0)" != 0 ] || [ "$(cat "$RUNNER_TEMP/minted-days.txt" 2>/dev/null || echo 0)" != 0 ] || exit 0
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=main
