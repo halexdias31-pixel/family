@@ -163,6 +163,8 @@ function marginRead(text, paperId, left) {
       if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && /\d marks?\s*$/.test(l)) return ''; return /total out of/i.test(l) ? '' : l; });
     return { q: c.q, part: c.letter, id: base + c.q + c.letter, text: lines.join('\n'), marks: c.marks };
   });
+  /* a part with no words of its own (its question's table or graph printed above the part before) shares that part's words */
+  parts.forEach((x, n) => { const p = parts[n - 1]; if (p && p.q === x.q && !words(x.text)) x.text = p.text.split('\n').filter(l => !/\d marks?\s*$/.test(l)).join('\n') + '\n' + x.text; });
   parts.gap = gap;
   return parts;
 }
@@ -306,10 +308,7 @@ async function read(chain, pid) {
     const pt = [...qpText.matchAll(/Total out of (\d{1,2})\b/gi)].reduce((t, m) => t + +m[1], 0); if (pt && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pt });
     /* (a paper that prints no total: the test's known total, its board's `totals` in data/settings/countries.json) */
     if (!got.facts.total) { const T = (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8')).boards[pid.split('-')[1]] || {}).totals || {};
-      const k = Object.keys(T).find(r => new RegExp(r).test(pid)); if (k) got.facts = Object.assign({}, got.facts, { total: T[k] }); }
-    /* a question the mark scheme answers that the margin did not give (a code the scan lost, at the end too): the paper is short */
-    const mine = new Set(got.map(g => g.place.replace(/[a-z]+$/, ''))), mx = Math.max(0, ...got.map(g => parseInt(g.place, 10)));
-    if (a.some(x => /[A-Za-z]{2}/.test(x.text) && +x.q > mx && +x.q <= mx + 3) || a.some(x => +x.q < mx && !mine.has(String(+x.q)))) got.gap = true; }
+      const k = Object.keys(T).find(r => new RegExp(r).test(pid)); if (k) got.facts = Object.assign({}, got.facts, { total: T[k] }); } }
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
   const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
