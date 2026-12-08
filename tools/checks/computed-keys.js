@@ -1,6 +1,6 @@
 /* @family. — tools/checks/computed-keys.js A MATHS KEY COMPUTED FROM THE QUESTION (owner, 7 Dec; docs/derive.md "One wood chipper"): the
    marker's `compute` rows (data/settings/marking.json, js/mark-levels.js markComputed_) work out a sum's value, a percentage of an amount and a
-   linear equation's root, a quadratic's roots, a pair of simultaneous equations and a metric conversion from the question's own words, and refuse words whose markup they could lose (a root, a power). Where the private
+   linear equation's root, a percentage change, one amount as a percentage of another, a fraction of an amount, a quadratic's roots, a pair of simultaneous equations and a metric conversion from the question's own words, and refuse words whose markup they could lose (a root, a power). Where the private
    words are held (never in CI), every computed key must equal its scheme's key: a disagreement is a fault to look into (the scheme wins on the
    card). Planted: the solver's sign turned, the markup guard dropped. because: owner */
 'use strict';
@@ -8,6 +8,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = pat
 const ROWS = [['<p>Work out 3 + 4 &times; 2</p>', 11], ['Work out (2 + 3) × 4.', 20], ['<p>Work out <sup>3</sup>&frasl;<sub>4</sub> + <sup>1</sup>&frasl;<sub>8</sub></p>', 0.875],
   ['Work out 15% of 80', 12], ['Calculate 12.5% of £240', 30], ['Solve 3<i>x</i> + 5 = 20', 5], ['Solve 2(x - 3) = x + 4', 10], ['Solve 7 - w = 3w - 5', 3],
   ['Work out &radic;49', null], ['Work out 7<sup>2</sup> &times; 3<span class="x">1</span>', null], ['Solve x^2 = 9', [-3, 3]], ['<p>Solve x&sup2; + 5x + 6 = 0</p>', [-3, -2]], ["<p>Solve the simultaneous equations</p><p class='num'>5<i>x</i> &minus; 2<i>y</i> = 23<br>2<i>x</i> &minus; 3<i>y</i> = 18</p>", [3, -4]],
+  ['Increase 80 by 15%', 92], ['Decrease £240 by 12.5%', 210], ['Write 18 as a percentage of 72', 25], ['Work out <sup>3</sup>&frasl;<sub>5</sub> of 40', 24], ['Work out 3/4 of £60', 45],
   ['Change 3.5 km to m.', 3500], ['Convert 250 g into kg', 0.25], ['Change 6 ounces to grams.', null], ['Describe the transformation.', null]];
 function load(read, plant) {
   let lv = read('js/mark-levels.js');

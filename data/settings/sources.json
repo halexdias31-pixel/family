@@ -292,8 +292,9 @@
     "document_type": "Question set"
    },
    "solutions": {
-    "read": false,
-    "why": "its solutions are the sheet with the answers handwritten in ink; OCR of the handwriting misread them (65 as 6S, 36 as 3h, 7 Dec), so the sheets come without a key (\"can not be marked yet\") until the answers can be read true"
+    "read": "handwritten",
+    "why": "its solutions are the sheet with the answers handwritten in ink; OCR of the handwriting misread them (65 as 6S, 36 as 3h, 7 Dec), so a read is never a key by itself: tools/hand-read.py reads each answer line twice (two preprocessings) and tools/lib/mark-import.js handKey takes a read only where it equals the question's computed key, or where both reads are the same number and nothing was computed; else \"can not be marked yet\" (8 Dec). `trust` says which reads may become a key: \"computed\" (a read equal to the computed key; a read twice alike that disagrees unmarks it) and, only where listed, \"twice\" (both reads the same number, nothing computed). Not \"twice\": on 14 sheets read 8 Dec, 2 of 14 twice-alike reads were wrong (80 read 90 both times, 9.36 read 4.36), so two reads by one engine are not two sources",
+    "trust": ["computed"]
    }
   },
   {
@@ -338,8 +339,9 @@
     "document_type": "Question set"
    },
    "solutions": {
-    "read": false,
-    "why": "its answers are the sheet with the answers handwritten in (a scan, no text layer, 8 Dec): never read as a key; each question's key is computed from its own numbers where it can be (tools/lib/mark-import.js), else it is \"can not be marked yet\"; the answers PDF is named on the sheet's card"
+    "read": "handwritten",
+    "why": "its answers are the sheet with the answers handwritten in (a scan, no text layer, 8 Dec): never a key by itself; each question's key is computed from its own numbers where it can be (tools/lib/mark-import.js), and the handwriting read twice (tools/hand-read.py) only confirms it, or stands where both reads are the same number and nothing was computed (handKey); else \"can not be marked yet\"; the answers PDF is named on the sheet's card. `trust` says which reads may become a key: \"computed\" (a read equal to the computed key; a read twice alike that disagrees unmarks it) and, only where listed, \"twice\" (both reads the same number, nothing computed). Not \"twice\": on 14 sheets read 8 Dec, 2 of 14 twice-alike reads were wrong (80 read 90 both times, 9.36 read 4.36), so two reads by one engine are not two sources",
+    "trust": ["computed"]
    },
    "days": {
     "id": "P-CBM-5AD-{code}-{mmdd}",

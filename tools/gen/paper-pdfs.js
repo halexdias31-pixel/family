@@ -514,12 +514,18 @@ const insertIdOf = pid => {
 
 /* A NEW PAPER'S ROWS FOR THE LEDGER: each minted card rides with its words (the document card alone), a row's answer only where there is one */
 const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : {});
-function newRows(pid, got, cards) {
-  const word = new Map(got.map(g => [g.id, g]));
+function newRows(pid, got, cards, sheet) {
+  const word = new Map(got.map(g => [g.id, g])), MI = require('../lib/mark-import.js');
+  /* a sheet whose answers are handwritten (data/settings/sources.json `solutions.read: "handwritten"`; tools/worksheets.js fetched them to
+     <id>.hw.pdf): each question's reads of its answer line (tools/hand-read.py), none where the reader can not run here */
+  const hwPdf = path.join(CACHE, pid + '.hw.pdf'), hand = /^W-/.test(pid) && sheet && sheet.hand && fs.existsSync(hwPdf) ? MI.handFor(got, MI.handLines(hwPdf, path.join(CACHE, pid + '.pdf'))) : null;
   return cards.map(r => { const g = word.get(r.row_id), w = g ? rowOf(r.row_id, g) : { id: r.row_id };
     /* A WORKSHEET'S QUESTION GETS ITS RULE AT IMPORT (tools/lib/mark-import.js): its type's, or its key computed from its own numbers where
-       no answer was read; none where neither decides ("can not be marked yet", never a wrong score) */
-    if (g && /^W-/.test(pid)) { const rule = require('../lib/mark-import.js').sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer }); if (rule) w.accept = rule; }
+       no answer was read; none where neither decides ("can not be marked yet", never a wrong score). A handwritten answer only confirms a
+       computed key or, read twice alike as a number, stands where none was computed (handKey); a read that disagrees leaves it unmarked */
+    if (g && /^W-/.test(pid)) { let rule = MI.sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
+      if (hand && hand.has(r.row_id)) { const h = hand.get(r.row_id), k = MI.handKey(w, h.reads, rule, h.specks, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (newRows.hand = newRows.hand || []).push([r.row_id, h.reads, k.why]); }
+      if (rule) w.accept = rule; }
     return Object.assign(w, { card: JSON.stringify(r) }); });
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
@@ -579,7 +585,7 @@ async function words_main(argv) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
-      newRows(pid, got, c.rows).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[w.accept ? 1 : 0]++; made_rows.push(w); }); continue; }
+      newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[w.accept ? 1 : 0]++; made_rows.push(w); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
@@ -631,6 +637,8 @@ async function words_main(argv) {
   if (booklets.size) console.log('paper-parse --words: ' + booklets.size + ' reading booklets read (' + [...booklets.keys()].join(' ') + ')');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) minted = packs(packDir, made_rows, paperOf, booklets);
+  /* the handwritten answers read (tools/hand-read.py): how many each way, so a run says what the reads gave */
+  if (newRows.hand) { const t = {}; newRows.hand.forEach(h => { t[h[2]] = (t[h[2]] || 0) + 1; }); console.log('paper-parse --words: handwritten answers read: ' + Object.keys(t).map(k => t[k] + ' ' + k).join('; ')); }
   if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }

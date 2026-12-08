@@ -139,11 +139,14 @@ function main(argv) {
       fs.writeFileSync(pf, JSON.stringify(seenPages)); } Object.assign(r, seenPages[r.page]); });
     const ready = take.filter(r => r.sheet);
     console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held, ' + ready.length + ' to read' + (only ? ': ' + ready.map(r => r.title + (r.grade != null ? ' (grade ' + r.grade + ')' : '')).join('; ') : ''));
-    ready.forEach(r => { const pid = 'W-' + L.id + '-' + slug(r.title), sheet = Object.assign({ name: r.title, card: L.card, url: r.sheet }, L.text ? { text: L.text } : {}, r.grade != null ? { grade: r.grade } : {}, r.solutions ? { answers: r.solutions } : {});
-      papers.push({ paper_id: pid, role: 'qp', url: r.sheet, sheet }); if (r.solutions && (L.solutions || {}).read !== false) papers.push({ paper_id: pid, role: 'ms', url: r.solutions, sheet }); });
+    ready.forEach(r => { const pid = 'W-' + L.id + '-' + slug(r.title), sheet = Object.assign({ name: r.title, card: L.card, url: r.sheet }, L.text ? { text: L.text } : {}, r.grade != null ? { grade: r.grade } : {}, r.solutions ? { answers: r.solutions } : {}, r.solutions && (L.solutions || {}).read === 'handwritten' ? { hand: { trust: L.solutions.trust || ['computed'] } } : {});
+      papers.push({ paper_id: pid, role: 'qp', url: r.sheet, sheet }); if (r.solutions && (L.solutions || {}).read !== false && !sheet.hand) papers.push({ paper_id: pid, role: 'ms', url: r.solutions, sheet }); });
     /* each PDF fetched here, one at a time, the source's delay apart, into the reader's cache (.cache/papers/<id>.pdf, .ms.pdf), so the reader fetches nothing */
     papers.filter(x => x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf');
       if (fs.existsSync(f) || fs.existsSync(f + '.txt')) return; try { get(x.url, f); } catch (e) { console.log('  not fetched: ' + x.url); } });
+    /* handwritten answers (solutions.read "handwritten") are no mark scheme: fetched beside the sheet as <id>.hw.pdf, read by tools/hand-read.py at import */
+    papers.filter(x => x.role === 'qp' && x.sheet && x.sheet.hand && x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + '.hw.pdf');
+      if (!fs.existsSync(f)) try { get(x.sheet.answers, f); } catch (e) { console.log('  not fetched: ' + x.sheet.answers); } });
   });
   if (daysOnly) return;
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify({ papers }, null, 1));
