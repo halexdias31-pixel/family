@@ -3,6 +3,7 @@
 
 
 function doGet(e) {
+  requestFresh_();
   try { ledgerId_(); } catch (err) { /* reported where a sheet is opened */ }
   try {
     WRITE_MISSES = [];
