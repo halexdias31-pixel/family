@@ -646,7 +646,7 @@ function cacheGet_(key) {
 let CACHE_LAST_ERR = '';
 
 /** Store `body` under `key`. Returns '' on success or the reason it failed. */
-function cachePut_(key, body) {
+function cachePut_(key, body, ttl) {
   const c = payloadCache_();
   if (!c) return (CACHE_LAST_ERR = 'CacheService unavailable');
   if (!body) return (CACHE_LAST_ERR = 'nothing to store');
@@ -657,11 +657,11 @@ function cachePut_(key, body) {
       parts[CACHE_TAG + key + ':' + n] = body.substr(i, CACHE_CHUNK);
       n++;
     }
-    c.putAll(parts, PAYLOAD_TTL);
+    c.putAll(parts, ttl || PAYLOAD_TTL);
     /* THE INDEX IS WRITTEN LAST. Written first, a request arriving between the two calls would find
        an index promising chunks that are not there yet — which `cacheGet_` handles, but there is no
        reason to create the case. */
-    c.put(CACHE_TAG + key, String(n), PAYLOAD_TTL);
+    c.put(CACHE_TAG + key, String(n), ttl || PAYLOAD_TTL);
     return (CACHE_LAST_ERR = '');
   } catch (err) { return (CACHE_LAST_ERR = String(err && err.message || err)); }
 }
