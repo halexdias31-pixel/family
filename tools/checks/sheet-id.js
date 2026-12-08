@@ -10,4 +10,4 @@ function run(text, tracked, plant) {
   });
   return bad;
 }
-module.exports = { run, breaks: [{ what: 'an id in a file', files: { 'x.gs': "openById('" + 'A'.repeat(40) + "')" } }], fail: 'keep every spreadsheet id out of the repository', pass: 'no spreadsheet id' };
+module.exports = { BINARY, run, breaks: [{ what: 'an id in a file', files: { 'x.gs': "openById('" + 'A'.repeat(40) + "')" } }], fail: 'keep every spreadsheet id out of the repository', pass: 'no spreadsheet id' };
