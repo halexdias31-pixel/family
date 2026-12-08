@@ -69,3 +69,13 @@ To build after the refactor converges. One rule over all of them: **one way fits
 
 ## Platform
 - **Database move** (e.g. Cloudflare) after the refactor, for sub-second loads.
+
+## Sources the owner has given (8 Dec)
+Each becomes one automatic source (one settings entry), never a one-off script.
+- KS2 SATs, maths and English, all years: https://www.satspapersguide.co.uk/ks2-year-6-sats/ks2-year-6-sats-papers/
+- KS1 SATs, all years: https://www.satspapers.org.uk/Page.aspx?TId=4
+- KS4 (GCSE) past papers: https://www.medlyai.com/uk/past-papers (owner reports permission from Medly)
+- 1st Class Maths, Edexcel: https://www.1stclassmaths.com/edexcelrevision (owner reports permission)
+- 1st Class Maths, AQA: https://www.1stclassmaths.com/aqarevision (owner reports permission)
+- Corbettmaths, all topics: https://corbettmaths.com/contents/ (owner reports permission)
+- gov.uk STA past test materials (2024 onwards; Open Government Licence)
