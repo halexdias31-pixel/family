@@ -21,9 +21,9 @@ function load(read, plant) {
   if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
   if (plant === 'combined') code = code.replace("qNumber: v => 'Q' + v", "qNumber: v => 'Paper 1H \\u00b7 Q' + v");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
-  if (plant === 'again') code = code.replace("if (!/^score/.test(f.field) && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
+  if (plant === 'again') code = code.replace("if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
-  const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', ROW_SKIP_: /^(id|.*Id|topic)$/, ROW_LAST_: /^(paperId|qNumber|marks)$/, ROW_NOT_: /^(true|false)$/,
+  const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', stepNot_: f => /^(id|topic)$/.test(f.field), attemptLast_: f => (f && f.attempt ? 1 : 0), ROW_NOT_: /^(true|false)$/,
     facetOrder_: () => FACETS, facetDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, facetOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
     spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffItemsBuild_: () => ROWS, esc: s => String(s),
     sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), doneUnder_: () => false,
@@ -56,7 +56,7 @@ function faults(read, plant) {
       }); }
   /* THE SCORE LAST IN THE ONE ORDER (js/shell.js facetOrder_, owner 7 Dec): fewest values first, but a score after every other facet. */
   { let sh = read('js/shell.js'); if (plant === 'score') sh = sh.replace('last(a[0]) - last(b[0]) || ', '');
-    const fo = (/^const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { ITEM_KINDS: { facets: [{ field: 'dkPart' }, { field: 'scoreOf' }, { field: 'dkWhen' }] }, FACET_N_: { scoreOf: 1, dkPart: 2, dkWhen: 5 } };
+    const fo = (/^const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { ITEM_KINDS: { facets: [{ field: 'dkPart' }, { field: 'scoreOf', attempt: true }, { field: 'dkWhen' }] }, FACET_N_: { scoreOf: 1, dkPart: 2, dkWhen: 5 }, attemptLast_: f => (f && f.attempt ? 1 : 0) };
     try { vm.runInNewContext(fo + '\nthis.o = facetOrder_().map(f => f.field);', c); } catch (e) { out.push('facetOrder_ does not load: ' + e.message); }
     if (!c.o || c.o[c.o.length - 1] !== 'scoreOf') out.push('the score is not last in the one order: ' + JSON.stringify(c.o)); }
   /* THE ONE CARD: no left slot; the Docket's card is it, with the same pills. */
