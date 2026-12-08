@@ -517,9 +517,10 @@ const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? {
 function newRows(pid, got, cards) {
   const word = new Map(got.map(g => [g.id, g]));
   return cards.map(r => { const g = word.get(r.row_id), w = g ? rowOf(r.row_id, g) : { id: r.row_id };
-    /* A WORKSHEET'S QUESTION GETS ITS RULE AT IMPORT (tools/lib/mark-import.js): its type's, or its key computed from its own numbers where
-       no answer was read; none where neither decides ("can not be marked yet", never a wrong score) */
-    if (g && /^W-/.test(pid)) { const rule = require('../lib/mark-import.js').sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer }); if (rule) w.accept = rule; }
+    /* EVERY QUESTION GETS ITS RULE AT IMPORT, a past paper's as a worksheet's (tools/lib/mark-import.js; owner, 8 Dec: one marker, one path):
+       its type's, or its key computed from its own numbers where no answer was read (the scheme's key wins); none where neither decides
+       ("can not be marked yet", never a wrong score) */
+    if (g) { const rule = require('../lib/mark-import.js').sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer }); if (rule) w.accept = rule; }
     return Object.assign(w, { card: JSON.stringify(r) }); });
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
