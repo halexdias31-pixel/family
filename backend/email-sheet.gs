@@ -1,0 +1,88 @@
+/* @family. — backend/email-sheet.gs EMAIL A SHEET TO A STUDENT (owner, 8 Dec, queue 3: docs/owner-queue.md). One mode of the one action
+   `item` (items.gs itemAnswer_, mode `sheet`), the owner's alone:
+     send     a Finder selection's papers (js/shared-print.js printPapersOf_, held by printPapersIn_) to one person: ONE email (backend/email.gs
+              emailOf_) whose cards are the sheet (js/shared-print.js sheetEmailPure_: numbered questions with marks, fractions and powers set,
+              tables, a working box and an answer line each; never what marks it), asking for the answers one per line, crediting the source,
+              with the printable PDF (backend/print-post.gs, never the mark scheme). To the person's own email, else a parent's.
+     replies  the replies to a send, read from the owner's Gmail (backend/inbox.gs, read only), each answer marked by the one marker
+              (js/shared-print.js sheetMarkPure_ → js/shared-marking.js markTyped_) and kept on the student's done record as an answer in
+              the site is (dopost.gs submissionsAppend_); one the code cannot mark is kept unmarked ("Can not be marked yet").
+   A send is a Script Property SHEET:<id> (no new tab): who, where, the papers, the replies already read. No price anywhere. because: should.once+owner */
+
+const SHEET_PROP_ = 'SHEET:';
+const sheetProps_ = () => PropertiesService.getScriptProperties();
+function sheetSendOf_(id) { try { return JSON.parse(sheetProps_().getProperty(SHEET_PROP_ + id) || 'null'); } catch (e) { return null; } }
+function sheetKeep_(o) { sheetProps_().setProperty(SHEET_PROP_ + o.id, JSON.stringify(o)); return o; }
+/* WHERE IT GOES: the person's own email, else the first parent's who has one. */
+function sheetEmailOf_(row) {
+  if (S(row && row.email)) return S(row.email);
+  const p = (acceptedParents(S(row && row.person_id)) || []).find(r => S(r.email));
+  return p ? S(p.email) : '';
+}
+const sheetWho_ = row => S(row && row.handle) || S(row && row.first_name) || S(row && row.title);
+/* THE EMAIL ITSELF (pure but for the words): subject with its tag, the sheet's cards, how to reply, the source. */
+function sheetMailPure_(id, papers, content, words) {
+  const what = S(words).slice(0, 200) || papers.map(p => p.name).join(', '), sheet = sheetEmailPure_(papers, content, text_, SITE_URL);
+  return emailOf_({ subject: what + ' ' + sheetTag_(id), heading: what, cards: sheet.cards,
+    lines: [text_('sheet-reply-how'), text_('sheet-credit', { what: papers.map(p => p.name).join(', ') })], footer: BRAND_NAME });
+}
+
+function sheetSendOp_(body) {
+  const papers = printPapersIn_(body), row = findPerson('', S(body.who));
+  if (!papers.length) return { error: text_('print-nothing'), why: 'papers' };
+  if (!row) return { error: text_('err-not-found'), why: 'who' };
+  const to = sheetEmailOf_(row);
+  if (!to) return { error: text_('sheet-no-email', { who: sheetWho_(row) }), why: 'email' };
+  const id = newId_('').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20), content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
+  const mail = sheetMailPure_(id, papers, content, body.words);
+  const laid = printLayPure_([BRAND_NAME + ' ' + mail.subject.replace(SHEET_TAG, '').trim(), 'For: ' + sheetWho_(row)].concat(papers.map(p => '- ' + p.name)), printBlocksPure_(papers, content, false));
+  mailSend_({ to, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: BRAND_NAME, attachments: [printBlob_(printPdfPure_(laid), 'sheet-' + id + '.pdf')] }, false, itemViewer_(row));
+  sheetKeep_({ id, who: S(row.person_id), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows })), at: new Date().toISOString(), read: [] });
+  return { ok: true, id, said: text_('sheet-sent', { who: sheetWho_(row) }) };
+}
+
+/* A GMAIL MESSAGE'S PLAIN TEXT (format=full): its first text/plain part, base64url (RFC 4648 s.5). because: world:standards */
+function sheetPlainOf_(part) {
+  if (!part) return '';
+  if (/^text\/plain/i.test(S(part.mimeType)) && part.body && part.body.data) return Utilities.newBlob(Utilities.base64DecodeWebSafe(part.body.data)).getDataAsString('UTF-8');
+  for (const p of part.parts || []) { const t = sheetPlainOf_(p); if (t) return t; }
+  return '';
+}
+function sheetRepliesOp_(body) {
+  const id = S(body.id).replace(/[^a-z0-9]/gi, ''), sends = id ? [sheetSendOf_(id)].filter(Boolean) : sheetSends_();
+  if (id && !sends.length) return { error: text_('err-not-found'), why: 'send' };
+  const items = [];
+  sends.forEach(o => sheetReadOne_(o).forEach(q => items.push(q)));
+  if (!items.length) return { ok: true, said: text_('sheet-none') };
+  const n = k => items.filter(q => q.verdict === k).length;
+  return { ok: true, said: text_('sheet-marked', { n: items.length, right: n('right'), wrong: n('wrong'), later: n('sent') }) };
+}
+const sheetSends_ = () => { const all = sheetProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(SHEET_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); };
+/* ONE SEND'S NEW REPLIES, marked and kept on the student's record; the answers kept. */
+function sheetReadOne_(o) {
+  const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=20').messages || [];
+  const fresh = list.filter(m => o.read.indexOf(S(m.id)) === -1);
+  if (!fresh.length) return [];
+  const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, items = [];
+  fresh.forEach(m => { const msg = inboxGet_('messages/' + encodeURIComponent(S(m.id)) + '?format=full'), at = Number(msg.internalDate) || Date.now();
+    sheetMarkPure_(o.papers, content, sheetReplyPure_(sheetPlainOf_(msg.payload))).forEach(q => items.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
+  let out = {};
+  const busy = withWriteLock_(() => { clearCache(); out = items.length ? submissionsAppend_(o.who, items) : {}; }, { keepPayload: 'after', busy: () => ({ busy: true }) });
+  if ((busy && busy.busy) || out.error) throw new Error(out.error || text_('err-busy-resend'));
+  if (out.wrote) submissionsTouched_(o.who);
+  fresh.forEach(m => o.read.push(S(m.id)));
+  sheetKeep_(o);
+  return items;
+}
+
+/* THE MODE (items.gs itemAnswer_): the owner's alone. */
+function sheetAnswer_(body, v) {
+  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
+  if (!v.owner) return { error: text_('err-not-authorised'), why: 'owner' };
+  try {
+    const op = S(body.op);
+    if (op === 'send') return sheetSendOp_(body);
+    if (op === 'replies') return sheetRepliesOp_(body);
+    return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'op' };
+  } catch (e) { return { error: S(e && e.message || e).slice(0, 300), why: 'sheet' }; }
+}
