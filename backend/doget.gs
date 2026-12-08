@@ -22,6 +22,8 @@ function doGet(e) {
     if (p.ping) { if (S(p.ping) === 'setup') setupOnAdminLoad_(); return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: BACKEND_VERSION })); }
     /* THE OWNER'S PLAIN-TEXT DOCKET (NOW, NEXT step 3; post-account.gs docketAddress_): `?docket=` (or a `do=` without it) is answered as text, never the payload. */
     if (p.docket != null || p.do != null) return docketAddress_(p);
+    /* THE E-INK SCREEN (eink.gs einkAddress_): `?eink=<key>`, the item action's mode `eink` op `list` as plain text. */
+    if (p.eink != null) return einkAddress_(p);
     /* `?alarm=ci&run=<id>`: a red workflow on main, checked against GitHub itself (nightly.gs alarmFromCi_). */
     if (p.alarm != null) return jsonRaw_(JSON.stringify(alarmFromCi_(p)));
     /* `?quota=1`: last night's percentages of the daily limits, numbers only (nightly.gs quotaNightly; tools/quota.js warns in CI). */

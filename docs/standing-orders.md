@@ -24,6 +24,5 @@ Read this first in every session and on every scheduled check. It is the one pla
 2. Marking coverage: read handwritten answer sheets (1st Class Maths, Corbettmaths) only where the site's own working agrees; teach the marker more question types.
 3. Email any worksheet or paper to a student as a proper feature (sample built by hand 8 Dec).
 4. Docket on one engine: prayers, chores, food, exercise as lists picked by the same rules.
-5. E-ink (Waveshare 1.54, reuse old docket-screen firmware): refresh every 15 min, shows a Finder selection the owner syncs.
-6. Print & post via Lulu (built; waits for the owner's sandbox keys).
-7. Database switch (Firebase) — not now; owner decides when.
+5. Print & post via Lulu (built; waits for the owner's sandbox keys).
+6. Database switch (Firebase) — not now; owner decides when.

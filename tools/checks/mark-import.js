@@ -21,8 +21,8 @@ function faults(read, plant) {
     [{ row_id: 'Q-X-2606-1-1' }, { row_id: 'Q-X-2606-1-2' }]);
   if (made[0].accept !== 'rule: count 1, each eq 5') out.push('a past paper\'s question with no key is not given its computed key at import: ' + JSON.stringify(made[0].accept));
   if (/eq 5/.test(made[1].accept || '')) out.push('a past paper\'s scheme key replaced by a computed one: ' + JSON.stringify(made[1].accept));
-  const pp = plant === 'worksheets' ? read('tools/gen/paper-pdfs.js').replace('if (g) { const rule', 'if (g && /^W-/.test(pid)) { const rule') : read('tools/gen/paper-pdfs.js');
-  if (/\/\^W-\/\.test\(pid\)\)\s*\{\s*const rule/.test(pp) || !/sheetRule\(/.test(pp)) out.push('tools/gen/paper-pdfs.js newRows gives rules to worksheets only: every question goes through the one step');
+  const pp = plant === 'worksheets' ? read('tools/gen/paper-pdfs.js').replace('if (g) { let rule', 'if (g && /^W-/.test(pid)) { let rule') : read('tools/gen/paper-pdfs.js');
+  if (/\/\^W-\/\.test\(pid\)\)\s*\{\s*(?:const|let) rule/.test(pp) || !/sheetRule\(/.test(pp)) out.push('tools/gen/paper-pdfs.js newRows gives rules to worksheets only: every question goes through the one step');
   return out;
 }
 module.exports = { fail: 'an imported question is not given its rule', pass: 'each imported question given its type\'s rule or its computed key, a scheme\'s own rule kept',
