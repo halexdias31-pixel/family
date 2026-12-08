@@ -1,9 +1,10 @@
 # PAST PAPERS, MADE BY THE MACHINE AND PUT IN THE LEDGER BY THEMSELVES (L11, owner 30 Nov: nothing waits on a person).
 # Weekly, and whenever the parser or the found papers change: every public paper we hold questions on is read with its mark scheme
-# (tools/content.js gen data/machine/cards.json -- --words, shape paper-pdfs; PDFs cached between runs); each paper that comes through whole goes, as question words under the ids
+# (node tools/import.js read: tools/gen/paper-pdfs.js; PDFs cached between runs); each paper that comes through whole goes, as question words under the ids
 # we already hold, to the backend's machine door (backend/library-machine.gs), which checks and imports them through the one importer.
 # A crawled paper no row holds yet gets new cards (ids by the one scheme, numbers and marks only), sent with its words to the Ledger, their
 # source; the deploy (pages.yml) reads them back and builds them into the site (tools/machine-cards.js), so a new paper reaches the site by itself.
+# Every step is the one importer (tools/import.js), every source an entry of data/settings/sources.json.
 # The words never touch the repository or the run's logs. The key is made from CLASP_CREDENTIALS, as the deploy makes its hash.
 name: papers
 # the asks ride in the run's name, so a queued run that a newer dispatch cancelled is not lost: the next run reads them back (below)
@@ -14,7 +15,7 @@ on:
     - cron: '41 6 * * 0'
   push:
     branches: [main]
-    paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js']
+    paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs', 'data/settings/sources.json', 'tools/worksheets.js', 'tools/import.js']
   workflow_dispatch:
     inputs:
       shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
@@ -70,12 +71,12 @@ jobs:
       # WORKSHEETS (tools/worksheets.js, data/settings/sources.json kind worksheet): only the titles asked for, each fetched politely into the reader's cache
       - name: The worksheets asked for
         if: env.WANT_SHEETS != ''
-        run: node tools/worksheets.js --only "$WANT_SHEETS"
+        run: node tools/import.js sheets --only "$WANT_SHEETS"
       # a source with `auto` (Corbettmaths) is read whole every run: each sheet not held, and its dated sets' cards packed for the Ledger
       - name: The automatic worksheet sources
         if: env.WANT_SHEETS == '' && inputs.shape == ''
         timeout-minutes: 40
-        run: node tools/worksheets.js --auto --pack "$RUNNER_TEMP/packs"
+        run: node tools/import.js sheets --auto --pack "$RUNNER_TEMP/packs"
       - name: The papers in the uploaded folder
         env:
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
@@ -94,14 +95,14 @@ jobs:
               for (const f of l.files||[]) { const g=await ask({op:"get",record:f.record}); if(g.error||!g.base64){ console.log("not fetched: "+f.name+" ("+(g.error||"empty")+")"); continue; }
                 const local=String(++n)+".pdf"; fs.writeFileSync(path.join(dir,local),Buffer.from(g.base64,"base64")); list.push({name:f.name,file:local}); }
               fs.writeFileSync(path.join(dir,"list.json"),JSON.stringify(list)); console.log(list.length+" PDFs from the uploaded folder"); })();' "$d"
-          [ -f "$d/list.json" ] && node tools/drive-papers.js "$d/list.json" "$d" || true
+          [ -f "$d/list.json" ] && node tools/import.js drive "$d/list.json" "$d" || true
       - name: Show the shape of some papers
         if: inputs.shape != ''
-        run: node tools/content.js gen data/machine/cards.json -- --shape ${{ inputs.shape }}
+        run: node tools/import.js shape ${{ inputs.shape }}
       - name: Read the papers
         if: inputs.shape == ''
         timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
-        run: node tools/content.js gen data/machine/cards.json -- --words $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs"
+        run: node tools/import.js read $WANT_PAPERS --budget 55 --pack "$RUNNER_TEMP/packs"
       - name: Put them in the Ledger
         if: inputs.shape == ''
         timeout-minutes: 50
