@@ -16,5 +16,8 @@ A tutoring business's site: a static front end on GitHub Pages (https://atfamily
 - Never put a real person's name, or a Ledger/spreadsheet id, in the repository.
 - Never `git add -A`.
 
+## Standing orders
+- `docs/standing-orders.md` is the owner's standing instructions (never stop, keep refactoring, the queue). Read it first.
+
 ## Reference
 - `docs/map-detail.md` (screens, data, deploying); `docs/owner-queue.md` (the to-do list; log every owner request there).
