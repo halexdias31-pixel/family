@@ -16,8 +16,9 @@ function specPages(layout, html, base) {
    groups: url, and any of name, code, paper, role, month, yy, yyyy); `file`, if given, reads more of them from the published name; `series`,
    if given, is a heading (month, yy or yyyy) holding for the entries after it. A board is only these patterns, never code. */
 /* A PAGE THAT SAYS WHAT A FILE IS BY WHERE IT SITS IN A TABLE (`table`: patterns for the table, its rows, its cells and a cell's links, each
-   link's `url` and the `label` printed under it): each link becomes an entry named "<its row's first cell> | <its column's heading> | <its
-   label>", read by `file` like any published name. The table's place on the page is the entry's, so a `series` heading above it holds. */
+   link's `url` and the `label` printed under it): each link becomes an entry (groups `head`, `label`) named "<its row's first cell> | <its
+   column's heading> | <its label>", read by `file` like any published name. The table's place on the page is the entry's, so a `series`
+   heading above it holds. */
 const plain = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;|`/g, "'").replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
 function tableEntries(t, s) {
   const out = [];
@@ -37,30 +38,39 @@ function files(layout, html, base) {
   /* `file` may be several patterns, the first that reads a name is its reading (a table's columns each say their own) */
   const s = html.replace(/\\"/g, '"'), names = [].concat(layout.file || []).map(f => new RegExp(f, 'i')), marks = [], out = [];
   const name = names.length && { exec: n => names.reduce((m, re) => m || re.exec(n), null) };
-  if (layout.series) for (const m of s.matchAll(new RegExp(layout.series, 'gi'))) marks.push({ at: m.index, series: m.groups });
+  /* `series` as a list: headings of several levels (a page's board and subject, its year, its month), each adding the groups it names */
+  if (layout.series) [].concat(layout.series).forEach(p => { for (const m of s.matchAll(new RegExp(p, 'gi'))) marks.push({ at: m.index, series: m.groups, merge: Array.isArray(layout.series) }); });
   if (layout.table) marks.push(...tableEntries(layout.table, s));
   else for (const m of s.matchAll(new RegExp(layout.listing, 'g'))) marks.push({ at: m.index, entry: m.groups });
   marks.sort((a, b) => a.at - b.at || (a.series ? -1 : b.series ? 1 : 0));
   let series = {};
   for (const k of marks) {
-    if (k.series) { series = k.series; continue; }
+    if (k.series) { series = k.merge ? Object.assign({}, series, ...Object.entries(k.series).filter(e => e[1] != null).map(([a, b]) => ({ [a]: b }))) : k.series; continue; }
     const f = name ? name.exec(k.entry.name || '') : null; if (name && !f) continue;
+    /* (a pattern's group that read nothing leaves the heading's value as it was) */
     const g = Object.assign({}, series, k.entry); if (f) Object.entries(f.groups || {}).forEach(([x, v]) => { if (v !== undefined) g[x] = v; });
+    /* AN ENTRY OF SEVERAL FILES (a table row: its question paper, insert and mark scheme side by side): a group url_<role> for each */
+    const each = Object.keys(g).filter(n => /^url_/.test(n) && g[n]);
+    if (each.length) { each.forEach(n => files_one(Object.assign({}, g, { url: g[n] }), n.slice(4))); continue; }
+    files_one(g, layout.roles[String(g.role || '').toUpperCase()]);
+  }
+  function files_one(g, role) {
     const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
-    const role = layout.roles[String(g.role || '').toUpperCase()];
-    const url = base ? new URL(g.url, base).href : g.url;
-    /* `title`, if given: the file's name as a template of its groups (a table's entry is named by its place, not for people) */
-    const title = (layout.title ? layout.title.replace(/\{(\w+)\}/g, (x, k) => g[k] == null ? '' : g[k]) : g.name || g.url).replace(/\s+/g, ' ').trim();
+    const url = (base ? new URL(g.url, base).href : g.url).replace(/&amp;/g, '&'), title = (layout.title ? layout.title.replace(/\{(\w+)\}/g, (x, k) => g[k] == null ? '' : g[k]) : g.name || g.url).replace(/\s+/g, ' ').trim();
+    /* (`title`, if given: the file's name as a template of its groups; a table's entry is named by its place, not for people) */
     /* A SOURCE WHOSE IDS ARE WRITTEN ANOTHER WAY (`paper_id`: a template of the groups, each `{group}` read through `words` where it
        names one, e.g. the STA's P-STA-KS2-2025-GPS1): an entry naming no paper is the whole test's (one mark scheme for its papers) */
     if (layout.paper_id) {
-      if (!role) continue;
+      if (!role) return;
       const w = layout.words || {}, val = k => { const v = String(g[k] == null ? '' : g[k]).replace(/\s+/g, ' ').trim(); return w[v.toLowerCase()] != null ? w[v.toLowerCase()] : v; };
-      const id = layout.paper_id.replace(/\{(\w+)\}/g, (x, k) => val(k)).toUpperCase(), stem = layout.paper_id.replace(/\{(\w+)\}/g, (x, k) => k === layout.paper ? '' : val(k)).toUpperCase();
-      out.push({ paper_id: id, role, url, name: title, whole: !val(layout.paper) && stem });
-      continue;
+      /* `{a|b+c}`: the first of its alternatives that reads (b+c: groups b and c together), so one id is written from a label that names
+         the paper ("(1MA1/1H)") or from the heading and the tier where it does not ("Mathematics", "Paper 1 ... -Higher") */
+      const alt = k => k.split('|').map(a => a.split('+').map(val).join('')).find(Boolean) || '';
+      const id = layout.paper_id.replace(/\{([\w|+]+)\}/g, (x, k) => alt(k)).toUpperCase(), stem = layout.paper_id.replace(/\{([\w|+]+)\}/g, (x, k) => k === layout.paper ? '' : alt(k)).toUpperCase();
+      out.push({ paper_id: id, role, url, name: title, whole: !alt(layout.paper) && stem });
+      return;
     }
-    if (!mm || !yy || !role || !g.code || !g.paper) continue;
+    if (!mm || !yy || !role || !g.code || !g.paper) return;
     out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + yy + mm + '-' + g.paper.toUpperCase(), role, url, name: title });
   }
   /* the whole test's file goes to each of its papers on the page (and stays its own where the test is one paper) */

@@ -191,6 +191,43 @@
     "REASONING": "qp",
     "MARKING SCHEME": "ms"
    }
+  },
+  "MEDLY": {
+   "id": "MEDLY",
+   "as": "*",
+   "regulator": "Medly AI (copies of the boards' own papers, used by permission)",
+   "say": "Medly AI's GCSE past papers pages (owner, 8 Dec: permission from Medly), one table row per paper (its question paper, insert and mark scheme side by side), read into the boards' own ids: Pearson Edexcel's as held (P-1MA1-2406-1H, no board part), OCR's as its own crawl gives them (P-OCR-J560-2406-04). The row's label names the spec and paper (\"(1MA1/1H)\", \"1BI0/1F\"); where it does not, the page's subject names the spec and the label the paper (Edexcel maths \"Paper 1: Non-Calculator -Higher\", combined science \"Science Paper 1BH\"). AQA's are left out (every file Medly lists is the AQA's own, already in the chain from its site), as are WJEC's (Welsh qualifications, whose labels on these pages contradict their tiers) and specimen papers. A paper the chain or the Ledger already holds, under any month of its series (a June Paper 1 held as 05), is never taken (regulator-chain.js heldKey).",
+   "index": [
+    "https://www.medlyai.com/uk/past-papers/gcse/edexcel",
+    "https://www.medlyai.com/uk/past-papers/gcse/ocr"
+   ],
+   "spec": "href=\"/uk/past-papers/gcse/((?:edexcel|ocr)/[a-z0-9-]+?)(?<!-higher)(?<!-foundation)\"",
+   "resources": "",
+   "series": [
+    "<h1[^>]*>(?<board>Edexcel|OCR)(?:<!-- -->|\\s)+GCSE(?:<!-- -->|\\s)+(?<subject>[A-Za-z ]+?)(?:<!-- -->|\\s)*(?:past papers|</h1>)",
+    "<h[23][^>]*>20(?<yy>\\d\\d)</h[23]>",
+    "<h[23][^>]*>(?<yy>)Specimen",
+    "<h[34][^>]*>(?<month>January|June|November)\\s*</h[34]>"
+   ],
+   "listing": "<tr[^>]*><td[^>]*><span[^>]*>(?<name>[^<]*)</span></td><td[^>]*>(?:<a href=\"(?<url_qp>[^\"]+)\"[^>]*>)?(?:(?!</td>)[\\s\\S])*</td>(?:<td[^>]*>(?:<a href=\"(?<url_insert>[^\"]+)\"[^>]*>)?(?:(?!</td>)[\\s\\S])*</td>)?<td[^>]*>(?:<a href=\"(?<url_ms>[^\"]+)\"[^>]*>)?(?:(?!</td>)[\\s\\S])*</td></tr>",
+   "file": "^(?:\\(|.*?\\s)(?<code>[A-Z]\\d{3}|1[A-Z]{2}\\d)/(?<paper>[0-9A-Z]{1,3})(?:\\)|\\s|$)|^Paper (?<n>[123]): (?:Non-)?Calculator -(?<t>Higher|Foundation)\\s*$|^Science Paper (?<sp>\\d[BCP][FH]) - ",
+   "paper_id": "P-{board}{code|subject}-{yy}{month}-{paper|sp|n+t}",
+   "paper": "paper|sp|n+t",
+   "only": "^P-(?:OCR-[A-Z]\\d{3}|1[A-Z]{2}\\d)-\\d\\d(?:0[1-9]|1[0-2])-[0-9A-Z]{1,3}$",
+   "words": {
+    "edexcel": "",
+    "ocr": "OCR-",
+    "mathematics": "1MA1",
+    "combined biology": "1SC0",
+    "combined chemistry": "1SC0",
+    "combined physics": "1SC0",
+    "higher": "H",
+    "foundation": "F",
+    "january": "01",
+    "june": "06",
+    "november": "11"
+   },
+   "roles": {}
   }
  },
  "drive": {
