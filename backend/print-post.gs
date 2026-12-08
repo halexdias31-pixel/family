@@ -86,12 +86,8 @@ const PRINT_SAY_ = { '−': '-', '–': '-', '—': '--', '‘': "'", '’': "'"
   '√': 'sqrt', '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~', '∞': 'infinity', '→': '->', 'θ': 'theta', '⁄': '/',
   '′': "'", ' ': ' ', '•': '-', 'α': 'alpha', 'β': 'beta', 'λ': 'lambda', 'μ': 'mu', 'σ': 'sigma', 'Δ': 'Delta' };
 const printLatin_ = t => String(t == null ? '' : t).replace(/[^\x20-\x7e\xa1-\xff\n]/g, c => (PRINT_SAY_[c] != null ? PRINT_SAY_[c] : c === '\t' ? ' ' : '?'));
-/* AN HTML CARD AS PLAIN LINES: blocks and <br> are new lines, tags dropped, references read (js/shared-text.js HTML_ENT). */
-function printPlain_(html) {
-  return printLatin_(String(html == null ? '' : html).replace(/<\s*(br|\/p|\/div|\/li|\/tr|\/h\d)\b[^>]*>/gi, '\n').replace(/<li\b[^>]*>/gi, '- ')
-    .replace(/<[^>]+>/g, '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
-      : (HTML_ENT[e] != null ? HTML_ENT[e] : m))).split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
-}
+/* AN HTML CARD AS PLAIN LINES (js/shared-print.js printText_), each character one the built-in font has. */
+const printPlain_ = html => printLatin_(printText_(html));
 const printWidth_ = (t, size) => { let w = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); w += c >= 32 && c <= 126 ? PRINT_HELV_[c - 32] : 556; } return w * size / 1000; };
 /* WORDS WRAPPED TO A WIDTH (a word longer than the line is cut). */
 function printWrap_(text, size, width) {
@@ -182,12 +178,16 @@ function printTell_(o) {
   if (who && o.myTask) itemWrite_({ kind: 'task', item: { task_id: o.myTask, notes: printNotesPure_(o.step, o.tracking) } }, itemViewer_(who));
 }
 
-function printAsk_(body, v) {
-  luluBase_();
-  const P = PRINT_(), ms = body.ms === true, papers = (Array.isArray(body.papers) ? body.papers : []).slice(0, P.papersMax || 40).map(p => ({
+/* A SELECTION AS SENT (js/shared-print.js printPapersOf_), held to its shape: print and post and an emailed sheet read it the same. */
+function printPapersIn_(body) {
+  return (Array.isArray(body.papers) ? body.papers : []).slice(0, PRINT_().papersMax || 40).map(p => ({
     paper: S(p && p.paper).slice(0, 80), name: S(p && p.name).slice(0, 120) || S(p && p.paper).slice(0, 80),
     rows: (Array.isArray(p && p.rows) ? p.rows : []).slice(0, 400).map(r => ({ id: S(r && r.id).slice(0, 80), marks: Number(r && r.marks) || 0 })).filter(r => /^[\w.:-]+$/.test(r.id)) }))
     .filter(p => p.paper && p.rows.length);
+}
+function printAsk_(body, v) {
+  luluBase_();
+  const P = PRINT_(), ms = body.ms === true, papers = printPapersIn_(body);
   if (!papers.length) return { error: text_('print-nothing'), why: 'papers' };
   const key = printKey_(papers, ms), open = printOrders_().find(o => o.who === v.id && o.key === key && ['requested', 'approved', 'printing'].indexOf(o.step) !== -1);
   if (open) return { ok: true, key, step: open.step, said: printNotesPure_(open.step, open.tracking) };

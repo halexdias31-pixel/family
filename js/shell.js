@@ -525,6 +525,7 @@ const DO_ = {
   'card-tool': el => cardTool_(el),
   'item-set': itemSetPerson_,
   'item-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
+  'item-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
 };
 /* ONE KEYBOARD RULE FOR A TAPPABLE CARD (owner, 6 Dec): Enter or Space on a card that is a choice (role=button) is its tap. because: world:standards (WAI-ARIA button) */
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset && t.dataset.do) { e.preventDefault(); t.click(); } });

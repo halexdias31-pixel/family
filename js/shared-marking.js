@@ -159,4 +159,15 @@ function markAccepts_(given, key, accept, or) {
     return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNums_(g).some(n => Math.abs(n - +p) < 1e-9)
       : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) : false); });
 }
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markNorm_, markAccepts_, markExprSame_ });
+/* A TYPED ANSWER, RIGHT OR WRONG, the one way (owner, 8 Dec: an emailed sheet's reply is marked as an answer in the site is; js/learn.js
+   learnCheck_ and backend/email-sheet.gs both ask this): the key or an accept as plain words, else the scheme's forms (markAccepts_). */
+const markPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim();
+function markTyped_(given, key, accept, or) {
+  const keys = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(markPlain_).filter(Boolean);
+  return keys.indexOf(markPlain_(given)) !== -1 || markAccepts_(given, key, accept, or);
+}
+/* CAN markTyped_ ALONE MARK IT: a key, and every `rule:` its accepts hold is one markAccepts_ reads (an expression, a range). Any other rule
+   (levels, points, method) is js/mark-levels.js's, read in the site alone: unmarked by email, never a made-up verdict. because: owner */
+const markTypedCan_ = (key, accept, or) => !!markPlain_(key) && !/^\s*rule:/i.test(String(key))
+  && String(accept == null ? '' : accept).split(or || '|').filter(a => /^\s*rule:/i.test(a)).every(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) || /^\s*rule:\s*(?:each over|each under)[\s\d.,-]*(?:each (?:over|under)[\s\d.-]*)?$/i.test(a.trim()));
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markTypedCan_ });
