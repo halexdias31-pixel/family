@@ -25,7 +25,7 @@ function faults(plant) {
   if (!Array.isArray(places)) { out.push('the place things not made: ' + places); return out; }
   const tRow = c => [c.id, c.kind, c.words, c.goal, c.set, c.time, c.fields];
   const vRow = v => [v.venue_id, 'venue', JSON.stringify(names[v.venue_id]), 'teaching', '', '', JSON.stringify(v)];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], ['~moved', 'venue', '', '', '', '', JSON.stringify({ _headers: cols })]]
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, ['~moved', 'venue', '', '', '', '', JSON.stringify({ _headers: cols })]]
     .concat(places.map(tRow))
     .concat([tRow({ id: 'PL-home', kind: 'place', words: '"Home"', goal: 'place', set: '["PL"]', time: '', fields: JSON.stringify({ id: 'PL-home', address: '1 Lane', learnerId: 'PL' }) })])
     .concat(venues.map(vRow)).concat([vRow(Object.assign({}, blank, { venue_id: 'V9', cost_per_hour: 9 }))])

@@ -14,7 +14,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const lesson = (id, time, f) => [id, 'lesson', '"Maths"', 'lesson', '["PT","PL"]', JSON.stringify(time), JSON.stringify(Object.assign({ id, learnerId: 'PL', tutorId: 'PT', perLessonPence: 4000 }, f || {}))];
   const days = (from, n) => Array.from({ length: n }, (_, k) => new Date(Date.UTC(2026, 11, from + k, 9, 30)).toISOString().slice(0, 16));
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     lesson('L-ENDED', { start: '2026-11-30T09:30', minutes: 180, end: '2026-12-04' }, { rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', dates: days(1, 40) }),
     lesson('L-RUNS', { start: '2026-11-30T13:15', minutes: 180, end: '2026-12-18' }, { rrule: 'FREQ=WEEKLY;BYDAY=MO,WE,TH,FR', dates: days(2, 17) }),
     lesson('L-PLAIN', { start: '2026-11-30T18:30', minutes: 120, end: '2026-12-18', every: 21 }, {})]);

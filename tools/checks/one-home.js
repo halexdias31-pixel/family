@@ -14,7 +14,7 @@ function faults(plant) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   /* the config tab is stored as `setting` things rows (kinds.json stored.setting) */
   const row = (k, v, n) => [k, 'setting', '', '', '', '', JSON.stringify({ key: k, value: v, what_it_does: n })];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], row('s', '0.15', 'x'), row('holiday_starts', '10-20 October half-term', 'old'),
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, row('s', '0.15', 'x'), row('holiday_starts', '10-20 October half-term', 'old'),
     row('travel_fee', '5', 'y'), row('exam_gcse_start', '05-07', 'old'), row('h', '2', 'z'), row('P', '0.5', 'p')]);
   mk('items', [['id', 'kind', 'data_1']]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]);

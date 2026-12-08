@@ -17,7 +17,7 @@ function pools(plant) {
   bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const thing = (id, kind, words, f) => [id, kind, words, '', '', '', JSON.stringify(f)];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     ...FOOD.map(([n, g], i) => thing('F' + i, 'food', JSON.stringify(n), { group: g, styles: 'any', place: 'home' })),
     thing('FW', 'food', 'Water', { group: 'Water', styles: 'any', place: 'home' }),
     ...EX.map(([n, g], i) => thing('E' + i, 'exercise', JSON.stringify(n), { group: g }))]);

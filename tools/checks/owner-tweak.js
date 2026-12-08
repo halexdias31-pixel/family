@@ -22,7 +22,7 @@ function faults(plant) {
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = CELL([{ title: "Tell T. I've pumped up the car tyres" }, { title: 'Shopping\nmilk' }]);
   const mine = (plant && plant.cell) || CELL(ITEMS());
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', mine), person('B', 'POTHER', other)]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', mine), person('B', 'POTHER', other)]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');

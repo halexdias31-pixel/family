@@ -14,7 +14,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const row = (k, v, n) => [k, 'setting', '', '', '', '', JSON.stringify({ key: k, value: v, what_it_does: n })];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], row('M', '31', 'm'), row('s', '0.15', 'x'), row('travel_fee', '5', 'y'), row('h', '1.5', 'z'), row('P', '0.4', 'p'),
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, row('M', '31', 'm'), row('s', '0.15', 'x'), row('travel_fee', '5', 'y'), row('h', '1.5', 'z'), row('P', '0.4', 'p'),
     row('business_seat_share', '0.5', 'seeded')]);
   mk('items', [['id', 'kind', 'data_1']]); mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]);
   if (plant && plant.names) $('CONFIG_NAMES_.P = "P";');

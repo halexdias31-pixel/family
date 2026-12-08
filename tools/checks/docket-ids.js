@@ -18,7 +18,7 @@ function faults(plant) {
   const own = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Food', rotate: 'food', of: '*', every: 1 }, { title: 'Walk', every: 1 }, { title: 'Walk', every: 3 },
     { title: 'Morning prayers', every: 3, steps: ['First prayer', 'Second prayer'] }, { id: 'x1', title: 'Book dentist' }, { title: 'Car: MOT\nbook it' }] }] };
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', every: 1 }] }] };
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', own), person('B', 'POTHER', other),
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', own), person('B', 'POTHER', other),
     ...[['Eggs', 'Protein'], ['Rice', 'Carbs']].map(([n, g], i) => ['F' + i, 'food', n, '', '', '', JSON.stringify({ name: n, group: g, styles: 'any' })])]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   mk('submissions', [['person_id', 'key', 'label', 'words', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'photos', 'feedback']]);
