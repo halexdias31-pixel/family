@@ -20,8 +20,8 @@ function faults(plant) {
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', every: 1 }] }] };
   mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', own), person('B', 'POTHER', other),
     ...[['Eggs', 'Protein'], ['Rice', 'Carbs']].map(([n, g], i) => ['F' + i, 'food', n, '', '', '', JSON.stringify({ name: n, group: g, styles: 'any' })])]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
-  mk('submissions', [['person_id', 'key', 'label', 'words', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'photos', 'feedback']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
+  mk('submissions', [require('../lib/backend-vm.js').HEAD.submissions]);
   let n = 0; const tick = (pid, k) => $('return JSON.stringify(submissionsAppend_("' + pid + '", [{ id: "sdkid' + (++n) + 'abcdef", key: ' + JSON.stringify('habit:docket:' + k) + ', answer: "Done", verdict: "sent", at: Date.UTC(2026, 11, 7, 9, 0), label: "x" }], Date.now()));');
   tick('POWN', 'Walk@2026-12-06/1'); tick('POWN', 'Walk@2026-12-07/1'); tick('POWN', 'Food · Protein@2026-12-07/1'); tick('POWN', 'Second prayer@2026-12-07/1');
   tick('POWN', 'Car: MOT\nbook it@once'); tick('POWN', 'x1@once'); tick('POTHER', 'Walk@2026-12-07/1');

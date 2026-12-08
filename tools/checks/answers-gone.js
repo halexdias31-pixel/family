@@ -15,8 +15,8 @@ function faults(plant) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   mk('things', [require('../lib/backend-vm.js').HEAD.things, ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'P1' })],
     ['D1', 'answer', '', '', '', '', JSON.stringify({ person_id: 'P1', answer_key: 'ans:Q-1', value: '42' })], ['D2', 'answer', '', '', '', '', JSON.stringify({ person_id: 'P1', answer_key: 'pad:Q-2', value: '[]' })]]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
-  mk('submissions', [['person_id', 'key', 'label', 'words', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'photos', 'feedback']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
+  mk('submissions', [require('../lib/backend-vm.js').HEAD.submissions]);
   /* presses as the site sends them (submissionsAppend_; the submissions kind lives in the events log, kinds.json ledger.moved). */
   const press = (n, key, answer, verdict, at) => $('return JSON.stringify(submissionsAppend_("P1", [{ id: "sattempt' + n + 'abcdef", key: ' + JSON.stringify(key) + ', answer: ' + JSON.stringify(answer) + ', verdict: ' + JSON.stringify(verdict) + ', at: ' + at + ', label: "x" }], ' + at + '));');
   press(1, 'Q-1', '41', 'wrong', Date.UTC(2026, 11, 7, 8, 59)); press(2, 'Q-1', '42', 'right', Date.UTC(2026, 11, 7, 9, 59)); press(3, 'habit:docket:walk@2026-12-07/1', 'Done', 'sent', Date.UTC(2026, 11, 7, 11, 0));

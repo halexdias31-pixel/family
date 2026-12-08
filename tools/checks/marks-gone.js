@@ -20,7 +20,7 @@ function faults(plant) {
     row('~moved', 'room', { _headers: ['room_id', 'name', 'only_on_the_marker'] }),
     row('R1', 'room', { room_id: 'R1', name: 'Hall' }),
     row('P2', 'person', { person_id: 'P2', first_name: 'Up' })]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   if (plant && plant.pure) $('marksGonePure_ = ' + plant.pure + ';');
   const view = () => $('clearCache(); return JSON.stringify(["people", "rooms"].map(n => { const t = read(n); return [t.headers.slice().sort(), t.rows.map(r => Object.assign({}, r))]; }));');
   const before = view();

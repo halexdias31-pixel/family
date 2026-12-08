@@ -18,7 +18,7 @@ function faults(plant) {
     ['B', 'person', '', '', '', '', JSON.stringify({ id: 'B', first_name: 'Other', person_id: 'PADM', email: 'adm@example.test', role: 'teacher, keeper' })],
     ['C', 'person', '', '', '', '', JSON.stringify({ id: 'C', first_name: 'Kid', person_id: 'PKID', role: 'child' })]]);
   mk('config', [['key', 'value'], ['owner_email', 'own@example.test']]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   if (plant && plant.code) $(plant.code);
   const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => isOwner_(r)).todo;'));

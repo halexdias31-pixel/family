@@ -13,7 +13,7 @@ function tabs() {
     things: [require('./backend-vm.js').HEAD.things].concat(people,
       [thing('V1', 'place', JSON.stringify('Made-up Library'), { venue: true, id: 'V1', borough: 'Nowhere', postcode: 'ZZ1 1ZZ' })]),
     items: [['id', 'kind', 'data_1', 'data_2', 'data_3', 'data_4', 'data_5', 'data_6']],
-    events_log: [['at', 'who', 'kind', 'what', 'item', 'data']],
+    events_log: [require('./backend-vm.js').HEAD.events_log],
   };
 }
 /* THE LIBRARY'S PRIVATE HALF, made up: `n` question rows in lib_questions as the backend writes them (library.gs libRowOut_), so the Worker

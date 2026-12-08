@@ -16,7 +16,7 @@ function faults(plant) {
   bk.ss.deleteSheet = sh => { delete bk.tabs[sh.getName()]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   mk('things', [require('../lib/backend-vm.js').HEAD.things, ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'P1' })]]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const LEFT = { docket_inbox: [['title', 'replaces'], ['Walk', ''], ['Call back', 'x']], booking_inbox: [['learner', 'when'], ['L', '2026-12-01']], docket_seed_28nov: [['a'], ['b'], ['c']] };
   Object.keys(LEFT).forEach(n => mk(n, LEFT[n])); mk('claude_notes', [['note'], ['keep me']]); mk('backup_old_retired_job', [['tab', 'id', 'field', 'was'], ['x', '1', 'f', 'v']]);
   if (plant && plant.code) $(plant.code);

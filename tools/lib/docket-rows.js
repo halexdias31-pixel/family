@@ -18,7 +18,7 @@ function book(todo) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const person = (id, pid, t) => [id, 'person', '', '', '', '', JSON.stringify(Object.assign({ id, first_name: 'Made', person_id: pid }, t === undefined ? {} : { todo: typeof t === 'string' ? t : JSON.stringify(t) }))];
   mk('things', [require('./backend-vm.js').HEAD.things, person('A', 'POWN', todo)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('./backend-vm.js').HEAD.events_log]); mk('items', [require('./backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   return { bk, B, $, mk, person };
 }

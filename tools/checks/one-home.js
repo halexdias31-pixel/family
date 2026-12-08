@@ -16,8 +16,8 @@ function faults(plant) {
   const row = (k, v, n) => [k, 'setting', '', '', '', '', JSON.stringify({ key: k, value: v, what_it_does: n })];
   mk('things', [require('../lib/backend-vm.js').HEAD.things, row('s', '0.15', 'x'), row('holiday_starts', '10-20 October half-term', 'old'),
     row('travel_fee', '5', 'y'), row('exam_gcse_start', '05-07', 'old'), row('h', '2', 'z'), row('P', '0.5', 'p')]);
-  mk('items', [['id', 'kind', 'data_1']]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]);
+  mk('items', [require('../lib/backend-vm.js').HEAD.items]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]);
   if (plant && plant.gone) $('oneHomeGone_ = ' + plant.gone + ';');
   const kept = () => $('clearCache(); const c = config(); return JSON.stringify(["s", "travel_fee", "h", "P"].map(k => [k, c[k]]));');
   const before = kept();

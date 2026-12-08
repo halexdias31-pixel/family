@@ -19,8 +19,8 @@ function faults(plant) {
   const start = [{ title: 'Walk', every: 1 }, { title: TITLE, every: 1, minutes: 5, place: 'home', tracks: TR }, { id: 'x1', title: 'Book dentist' }];
   const cell = { v: 1, plans: [{ id: 'bible-year', read: 2, parts: [['texts/bible/web/01-genesis', 1, 50]] }, { id: 'wisdom', read: 1, parts: [['texts/bible/web/18-job', 1, 42]] }, { id: 'fathers', read: 9, parts: [['texts/fathers-en/didache', 1, 16]] }], lists: [{ name: 'Docket', items: start }] };
   mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', cell), person('B', 'POTHER', { v: 1, lists: [{ name: 'Docket', items: [] }] })]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
-  mk('submissions', [['person_id', 'key', 'label', 'words', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'photos', 'feedback']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
+  mk('submissions', [require('../lib/backend-vm.js').HEAD.submissions]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   const old = 'habit:docket:' + 'read-5-minutes-bible-wisdom-and-church-fathers-';
