@@ -311,6 +311,7 @@ function submissionsTouched_(pid) {
     const now = String(Date.now());
     props.setProperty('SUBS_AT:' + S(pid), now);
     props.setProperty('SUBS_AT:*people', now);
+    ledgerOwnWrite_();
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 /* ONE ATTEMPT RECORD (refactor 3h, 7 Dec; docs/derive.md): a press, whatever it answered (a question, a Docket tick), is one record
