@@ -550,6 +550,7 @@ function itemAnswer_(body) {
   if (mode === 'set') return itemSet_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);
   if (mode === 'docket') return itemDocket_(body, v);
+  if (mode === 'print') return printAnswer_(body, v); /* print and post (backend/print-post.gs) */
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
 }
 /* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readItems/saveItem/deleteItem were, answered by the */

@@ -13,6 +13,8 @@ function postSubmitAnswer_(body, action, began) {
     if (out.wrote) {
       try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
       submissionsTouched_(pid);
+      /* THE OWNER'S TICK ON AN "Approve print" TASK APPROVES IT (backend/print-post.gs printTicked_); a failure there never loses the tick. */
+      try { printTicked_(pid, body.items); } catch (err) { /* said on the requester's task when asked for its status */ }
     }
     return out;
   });
