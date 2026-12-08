@@ -153,9 +153,11 @@ const tickCount_ = (it, now) => { const t = tickMin_(now), s = tickMin_(it && it
 /* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
    `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
 const tickChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
-const tickPassage_ = (p, n) => { const C = tickChapters_(p), cut = Array.isArray(p && p.cuts) && p.cuts.length ? p.cuts.map(Number) : null, P = cut ? cut.length : C.length;
-  if (!P || (n >= P && !(p && p.loop))) return { at: [], done: true };
-  const k = n % P; return { at: cut ? C.slice(cut[k], k + 1 < P ? cut[k + 1] : C.length) : [C[k]], done: false }; };
+/* ON THE ONE ENGINE (owner's queue, 8 Dec: Docket on one engine): a plan's passages are a list like any other, picked by pickRank_ at place n;
+   a plan with no `loop` carries the `once` rule (past its last row, nothing: read to the end). */
+const tickPassage_ = (p, n) => { const C = tickChapters_(p), cut = Array.isArray(p && p.cuts) && p.cuts.length ? p.cuts.map(Number) : null;
+  const rows = (cut || C).map((_, k) => ({ name: String(k + 1), at: cut ? C.slice(cut[k], k + 1 < cut.length ? cut[k + 1] : C.length) : [C[k]] }));
+  const r = pickRank_(rows, { n, rules: p && p.loop ? [] : [{ kind: 'once' }] })[0]; return r ? { at: r.at, done: false } : { at: [], done: true }; };
 /* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the plan's place (tickPlanN_). */
 const tickReadings_ = (it, now, cell, ticks) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
   return tickTrackOf_(it, tickOn_(now)).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
@@ -376,7 +378,8 @@ const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(
 /* ROTATION RULES AS DATA (owner, 8 Dec: nothing list-specific): a rotate entry's `rules` (kinds.json docket.list.rotate.<list>.rules), each one
    of four kinds that work for any list: `skip` (a matching row is never picked), `only` (on `days`, 0 = Sunday, the cycle's day, only matching
    rows), `cap` (at most `max` distinct matching rows each `per` day or week, Monday on, turned by the period) and `prefer` (by `field`, `order`
-   asc or desc: the better half stands twice in the turn, so it comes up more; the rest stay in). A condition (rule or `where`): plain keys equal
+   asc or desc: the better half stands twice in the turn, so it comes up more; the rest stay in) and `once` (no wrap: past the
+   last row, nothing; a reading plan without `loop`, tickPassage_). A condition (rule or `where`): plain keys equal
    the row's (case aside); `field` with `is` (true/false or a word), `below` or `above` (a number); `missing`, a condition used when the field is empty. */
 const ruleVal_ = v => String(v == null ? '' : v).trim().toLowerCase();
 function ruleMatch_(r, c) {
@@ -411,7 +414,9 @@ function pickRank_(rows, o) {
   const pf = (Array.isArray(o.rules) ? o.rules : []).filter(x => x && x.kind === 'prefer' && x.field)[0], pv = r => { const x = parseFloat(r[pf.field]); return isFinite(x) ? (pf.order === 'desc' ? -x : x) : null; };
   const pvs = pf ? ok0.map(pv).filter(x => x != null).sort((a, b) => a - b) : [], mid = pvs.length ? pvs[Math.floor((pvs.length - 1) / 2)] : null;
   const ok = pf ? [].concat(...ok0.map(r => (pv(r) != null && pv(r) <= mid ? [r, r] : [r]))) : ok0;
-  const n = Math.max(0, Math.floor(+o.n) || 0), k = ok.length ? n % ok.length : 0, turned = ok.slice(k).concat(ok.slice(0, k));
+  const n = Math.max(0, Math.floor(+o.n) || 0);
+  if ((Array.isArray(o.rules) ? o.rules : []).some(x => x && x.kind === 'once') && n >= ok.length) return [];
+  const k = ok.length ? n % ok.length : 0, turned = ok.slice(k).concat(ok.slice(0, k));
   const key = r => { const j = recent.indexOf(nm(r.name)), f = (Array.isArray(o.rules) ? o.rules : []).filter(x => x && x.kind === 'fresh')[0], b = f ? (ruleMatch_(r, f) ? 'perishable' : 'bulk') : nm(r.buy);
     return [j < 0 ? 1 : 0, j < 0 ? 0 : (b === 'perishable' ? 0 : b === 'bulk' ? 1 : 2), (m => (m.length && used.length && m.every(x => used.indexOf(x) >= 0) ? 1 : 0))(pickList_(r.muscles)),
       withs.length && pickList_(r.goes).length && !pickList_(r.goes).some(g => withs.indexOf(g) >= 0) ? 1 : 0]; };
@@ -454,7 +459,7 @@ function tickRot_(items, i, now, ctx) {
    `options` is read the same for each person. because: should.once+persons */
 function tickOption_(it, now) {
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = Math.floor(+(it && it.every)) >= 1 ? Math.floor(+it.every) : 1;
-  return o.length ? o[Math.floor(tickCount_(it, now) / N) % o.length] : ''; /* because: site.holds+persons (each person's thing, its words and time) */
+  return (pickRank_(o.map(x => ({ name: String(x) })), { n: Math.floor(tickCount_(it, now) / N) })[0] || {}).name || ''; /* the one pick (pickRank_). because: should.once */
 }
 function tickTitle_(it, now, items) {
   const r = it && it.rotate && Array.isArray(items) ? tickRot_(items, items.indexOf(it), now) : null;
