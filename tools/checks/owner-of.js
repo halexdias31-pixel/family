@@ -15,8 +15,8 @@ function faults(plant, twins) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const own = { v: 1, cycle: 'owner', lists: [{ name: 'Docket', items: [{ title: 'Laundry', every: 6, runs: 90 }] }] }, other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Tidy', runs: 5 }] }] };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Secretname', person_id: pid, todo: JSON.stringify(todo) })];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', own), person('B', 'POTHER', twins ? own : other)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', own), person('B', 'POTHER', twins ? own : other)]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   if (plant && plant.code) $(plant.code);
   if ($('return String(read(TAB.people).rows.some(r => isOwner_(r)));') !== 'false') return ['the book has an owner isOwner_ finds, so it proves nothing'];
   const said = $('return migrate_(Object.assign({ id: "lasts-7dec", backup: "backup_lasts_7dec" }, lastsJob_()));');

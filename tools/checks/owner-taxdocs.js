@@ -19,8 +19,8 @@ function faults(plant) {
   const HSBC = 'Tax: get HSBC statements: Kinetic (closed, call HSBC) and personal (app/online), Apr 2024 – Apr 2026';
   const PP = 'Tax: download PayPal activity (Apr 2024 – now) and send to Claude';
   const start = [{ title: 'Book dentist' }, { title: OLD + '\nnote' }, { title: 'Philosophise', every: 1, minutes: 15 }];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', { v: 1, lists: [{ name: 'Docket', items: start }] }), person('B', 'POTHER', other)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', { v: 1, lists: [{ name: 'Docket', items: start }] }), person('B', 'POTHER', other)]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }

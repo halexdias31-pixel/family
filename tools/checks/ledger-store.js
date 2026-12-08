@@ -30,14 +30,14 @@ function run(vmOpts) {
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const F = s => JSON.stringify(s), P = (k, v) => F({ id: v.id || k, first_name: v.first_name || '', last_name: '', person_id: v.person_id || '' });
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     ['A', 'person', '', '', '', '', P('A', { person_id: 'PA', first_name: 'Ann' })],
     ['B', 'person', '', '', '', '', P('B', { person_id: '', first_name: 'Bo' })],
     ['C', 'person', '', '', '', '', P('C', { person_id: 'PC', first_name: 'Cy' })]]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data'],
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log,
     ['x', 'site', 'health', 'ok', '', F({ at: '2020-01-01' })], ['x', 'site', 'health', 'ok', '', F({ at: '2026-11-19' })],
     ['x', 'site', 'health', 'ok', '', F({ at: '2020-02-01' })], ['x', 'site', 'lens', 'ok', '', F({ at: '2020-01-01' })]]);
-  mk('items', [['id', 'kind', 'data_1']]);
+  mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   mk('claude_notes', [['id', 'note', 'by', 'at'], ['n1', 'one', 'a', ''], ['n2', 'two', 'b', ''], ['n3', 'three', 'c', ''], ['n4', 'four', 'd', '']]);
   const snap = what => steps.push(what + ' ' + F(Object.keys(bk.tabs).sort().map(n => [n, bk.tabs[n].v.map(r => r.map(c => (c instanceof Date ? 'D' : c)))])));
   const $ = (what, code) => { let r; try { r = B.$('(() => {' + code + '})()'); } catch (e) { r = 'threw: ' + e.message; } steps.push(what + ' => ' + F(r === undefined ? null : r)); snap(what); };

@@ -18,12 +18,12 @@ function faults(plant) {
   const start = [{ title: 'Food', rotate: 'food', of: '*', every: 1, start: '2026-12-01T00:00', picks: ['Chicken', 'Beef mince', 'Greek yoghurt'] },
     { title: 'Exercise', rotate: 'exercise', of: '*', every: 1, start: '2026-12-01T00:00', picks: ['Push-ups', 'Plank'] }, { title: 'Book dentist' }];
   const thing = (id, kind, words, f) => [id, kind, words, '', '', '', JSON.stringify(f)];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     thing('A', 'person', '', { id: 'A', first_name: 'Made', person_id: 'POWN', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: start }] }) }),
     thing('F1', 'food', 'Chicken', { name: 'Chicken', group: 'Meat', styles: 'any', place: 'home' }), thing('F2', 'food', 'Greek yoghurt', { name: 'Greek yoghurt', styles: 'breakfast,any' }),
     thing('F3', 'food', 'Eggs', { name: 'Eggs', group: 'Protein', styles: 'breakfast,any' }),
     thing('E1', 'exercise', 'Push-ups', { name: 'Push-ups', group: 'Push' }), thing('E2', 'exercise', 'Plank', { name: 'Plank', group: 'Core' })]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   let extra = [];
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; }

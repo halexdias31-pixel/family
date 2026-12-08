@@ -15,8 +15,8 @@ function faults(plant, had) {
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
   const start = [{ title: 'Book dentist' }, { title: '10-minute tidy', every: 1, minutes: 10, place: 'home' }, { title: 'Philosophise', every: 1, minutes: 15 }].concat(had ? [{ title: '  site:  docket notifications on the home screen app (a ping before timed tasks, e.g. alarms/reminders)\nnote' }, { title: 'reorganise  my google drive ' }] : []);
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', { v: 1, lists: [{ name: 'Docket', items: start }] }), person('B', 'POTHER', other)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', { v: 1, lists: [{ name: 'Docket', items: start }] }), person('B', 'POTHER', other)]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }

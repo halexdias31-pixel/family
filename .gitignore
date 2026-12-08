@@ -36,3 +36,6 @@ data-private/
 /icon-512.png
 /icon-192-maskable.png
 /icon-512-maskable.png
+
+# tools/ssot-audit.js --write: the duplicate-facts report
+/docs/ssot-report.md

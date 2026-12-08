@@ -14,9 +14,9 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const err = (id, m, w, last) => [id, 'client_error', '', '', '', '', JSON.stringify({ error_id: id, first_at: last - 5000, last_at: last, count: 3, devices: 2, message: m, where: w, version: 'v9', screen: 'home' })];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'P1' })],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'P1' })],
     err('E1', 'load: x is undefined', 'learn.js:12', 1764000000000), err('E2', 'tap failed', 'view.js:40', 1764100000000)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   if (plant && plant.code) $(plant.code);
   if ($('return String(read(TAB.client_errors).rows.length);') !== '2') return ['the book\'s client errors do not read (setup): ' + $('return String(read(TAB.client_errors).rows.length);')];
   const run = () => $('return migrate_(Object.assign({ id: "client-errors-7dec", backup: "backup_client_errors_7dec" }, clientErrorsJob_()));');

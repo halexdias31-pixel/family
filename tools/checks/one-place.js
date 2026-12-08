@@ -27,13 +27,13 @@ function faults(plant) {
   const places = JSON.parse($('return JSON.stringify(' + JSON.stringify(venues) + '.map(v => placeItemPure_(venuePlacePure_(Object.assign({ name: ' + JSON.stringify(names) + '[v.venue_id] }, v), lessonMeet_), "PK")));'));
   if (!Array.isArray(places)) { out.push('the place things not made: ' + places); return out; }
   const tRow = c => [c.id, c.kind, c.words, c.goal, c.set, c.time, c.fields];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']]
+  mk('things', [require('../lib/backend-vm.js').HEAD.things]
     .concat(places.map(tRow))
     .concat([tRow({ id: 'PL-home', kind: 'place', words: '"Home"', goal: 'place', set: '["PL"]', time: '', fields: JSON.stringify({ id: 'PL-home', address: '1 Lane', learnerId: 'PL' }) })])
     .concat(venues.map(v => { const f = Object.assign({}, v); return [v.venue_id, 'venue', JSON.stringify(names[v.venue_id]), 'teaching', '', '', JSON.stringify(f)]; }))
     .concat([['PT', 'person', '"Tess"', '', '', '', JSON.stringify({ person_id: 'PT', role: 'tutor', first_name: 'Tess', rate_per_hour: 30, max_students: 4, min_students: 1 })]]));
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
-  mk('rooms', [['room_id', 'venue', 'name', 'rate_per_hour', 'concession_rate', 'min_capacity', 'max_capacity', 'availability', 'notes', 'active'],
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
+  mk('rooms', [require('../lib/backend-vm.js').HEAD.rooms,
     ['R1', 'Colliers Wood Library', 'Small room 1', 12, 8, 1, 3, 'm09', '', true]]);
   if (plant && plant.venue) $('venueRowPure_ = ' + plant.venue + ';');
   if (plant && plant.missing) $('tabsMissing_ = ' + plant.missing + ';');

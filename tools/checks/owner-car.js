@@ -17,8 +17,8 @@ function faults(plant) {
   const start = keep.concat([{ title: 'Instruments\nscales', time: '18:00', repeat: 'daily' }, { title: 'Spirit → Site' }, { title: 'Site → Spirit?' }, { title: 'Learning + Philosophy?' },
     { title: 'Learning + Inst' }, { title: "Review every tool I've made or planned (bring back any?)" }, { title: 'Tool: old idea' }, { title: 'Tools: another' }, { title: 'tools: third\nnote' },
     { title: 'Reading aloud setting' }, { title: 'Tool: Games (racer roads, emulators, original AI games)' }]);
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', { v: 1, lists: [{ name: 'Docket', items: start }] }), person('B', 'POTHER', other)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', { v: 1, lists: [{ name: 'Docket', items: start }] }), person('B', 'POTHER', other)]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }

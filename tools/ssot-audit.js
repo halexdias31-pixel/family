@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/* @family. — tools/ssot-audit.js ONE FACT, ONE PLACE (standing orders: refactoring = organise + fewer sources of truth; track the count).
+   Finds facts written in more than one place across data/settings/*.json, js/, backend/*.gs and tools/:
+     list     — the same list of 3+ words (same set, any order) written twice;
+     url      — the same address written twice;
+     pattern  — the same regular expression written twice;
+     text     — the same sentence (a string of 3+ words) written twice, or a words.json text written again in code;
+     setting  — a value settings.json already holds, written again as a literal in code.
+   Generated regions (X:BEGIN … X:END) and one-off migrations (backend/access-job-*.gs) are not sources, so they are skipped.
+   The count is the number of distinct duplicated facts; tools/checks/ssot-ratchet.js fails when it goes up past tools/ssot-ratchet.json.
+   `node tools/ssot-audit.js` prints the count; `--write` also writes docs/ssot-report.md (build output, gitignored). */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+/* Areas other agents are changing: their duplicates are reported, marked "held", and left for them. */
+const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^js\/shared-marking\.js$/, /^js\/mark-levels\.js$/, /^data\/settings\/marking\.json$/, /^backend\/(event|log|globals)/];
+const SOURCE = f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f) || /^tools\/.+\.js$/.test(f) && !/^tools\/(fixtures|ssot-audit)/.test(f));
+const stripGen = t => t.replace(/([A-Z_]+):(BEGIN|start)[\s\S]*?\1:(END|end)/g, '');
+const stripComments = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+const lineOf = (t, i) => t.slice(0, i).split('\n').length;
+const STR = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.)*)`/g;
+
+function audit(files) {
+  const facts = new Map(); /* key -> {kind, show, at: Set('file:line')} */
+  const add = (kind, key, show, f, line) => { const k = kind + '\u0000' + key; let x = facts.get(k);
+    if (!x) facts.set(k, x = { kind, show, at: new Set(), files: new Set() }); x.at.add(f + ':' + line); x.files.add(f); };
+  const words = (() => { try { return JSON.parse(files['data/settings/words.json'] || '{}').words || {}; } catch (e) { return {}; } })();
+  const wordTexts = new Set(Object.values(words).filter(s => typeof s === 'string' && s.split(' ').length >= 3 && !/\{/.test(s)));
+  const settings = (() => { try { return JSON.parse(files['data/settings/settings.json'] || '{}'); } catch (e) { return {}; } })();
+  /* settings' own leaves: strings of 8+ characters that are not prose (an id, a URL, a pattern), and numbers that are not small or round. */
+  const setVals = new Map();
+  const walk = (v, p) => { if (/(^|\.)(_about|_[a-z]+|because|uses|unit|limits)$/.test(p) || /^settings\.(sources|choices|factWords)\b/.test(p)) return;
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, p + '.' + i));
+    else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
+    else if (typeof v === 'string' && v.length >= 8 && !/\s/.test(v) && !/^[\w-]+(\/[\w.*-]+)+\.\w+$/.test(v) && !/^[a-z]+$/.test(v)) setVals.set('s:' + v, p);
+    else if (typeof v === 'number' && Math.abs(v) >= 100 && !/^(?:[1-9]0+|1[05]0*|2[05]0*|360|365|1024|3600|86400)$/.test(String(Math.abs(v)))) setVals.set('n:' + v, p); };
+  walk(settings, 'settings');
+  Object.keys(files).filter(SOURCE).sort().forEach(f => {
+    const raw = stripComments(stripGen(files[f]));
+    let m; STR.lastIndex = 0;
+    while ((m = STR.exec(raw))) { const s = m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]; if (s == null) continue; const ln = lineOf(raw, m.index);
+      if (/^https?:\/\/[\w.-]+\.[a-z]{2,}\/?[^\s{}$]*$/.test(s) && !/example\.(com|org)|localhost/.test(s)) add('url', s.replace(/\/$/, ''), s, f, ln);
+      else if (wordTexts.has(s)) add('text', s, s, f, ln), add('text', s, s, 'data/settings/words.json', 0);
+      else if (s.length >= 20 && s.split(' ').length >= 4 && /^[A-Z][a-z]/.test(s) && !/[{}<>=;()]/.test(s)) add('text', s, s, f, ln);
+      if (setVals.has('s:' + s)) add('setting', 's:' + s, s + '  (' + setVals.get('s:' + s) + ')', f, ln); }
+    /* lists: [ 'a', 'b', 'c' ] of plain words */
+    const LIST = /\[\s*((?:(['"])[\w .-]{1,30}\2\s*,\s*){2,}(['"])[\w .-]{1,30}\3)\s*,?\s*\]/g;
+    while ((m = LIST.exec(raw))) { const items = m[1].split(',').map(x => x.trim().slice(1, -1)); if (new Set(items).size < 3) continue;
+      add('list', items.slice().sort().join('|'), '[' + items.join(', ') + ']', f, lineOf(raw, m.index)); }
+    /* patterns: /…/ literals of 12+ characters after ( , = : ! & | ? return */
+    const RE = /(?:^|[(,=:!&|?;{]|return)\s*\/((?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+)\/[gimsuy]*/gm;
+    while ((m = RE.exec(raw))) if (m[1].length >= 12) add('pattern', m[1], '/' + m[1] + '/', f, lineOf(raw, m.index));
+    /* numbers settings hold */
+    const NUM = /(?<![\w.$'"-])(\d+(?:\.\d+)?)(?![\w.'"])/g;
+    while ((m = NUM.exec(raw))) if (setVals.has('n:' + m[1])) add('setting', 'n:' + m[1], m[1] + '  (' + setVals.get('n:' + m[1]) + ')', f, lineOf(raw, m.index));
+  });
+  const out = [];
+  facts.forEach(x => { const n = x.at.size, need = x.kind === 'setting' || x.kind === 'text' && x.files.has('data/settings/words.json') ? 1 : 2;
+    if (n < need) return; if (x.kind === 'setting' && n < 1) return;
+    const held = [...x.files].some(f => HELD.some(r => r.test(f)));
+    out.push({ kind: x.kind, show: x.show, at: [...x.at], held, score: n * Math.min(80, x.show.length) }); });
+  out.sort((a, b) => b.score - a.score || (a.show < b.show ? -1 : 1));
+  return out;
+}
+
+function trackedFiles() {
+  const list = require('child_process').execSync('git ls-files js backend tools data/settings', { cwd: ROOT }).toString().split('\n')
+    .filter(f => f && (SOURCE(f) || f === 'data/settings/words.json' || f === 'data/settings/settings.json') && fs.existsSync(path.join(ROOT, f)));
+  const o = {}; list.forEach(f => { o[f] = fs.readFileSync(path.join(ROOT, f), 'utf8'); }); return o;
+}
+
+function report(found) {
+  const by = k => found.filter(x => x.kind === k).length;
+  const L = ['# One fact, one place — duplicate facts', '', 'Generated by `node tools/ssot-audit.js --write`; never edit. The ratchet is tools/ssot-ratchet.json.', '',
+    '**' + found.length + ' duplicate facts** — ' + ['list', 'url', 'pattern', 'text', 'setting'].map(k => by(k) + ' ' + k).join(', ') + '. Held (another agent\'s area): ' + found.filter(x => x.held).length + '.', '',
+    '| # | kind | fact | places |', '|---|---|---|---|'];
+  found.forEach((x, i) => L.push('| ' + (i + 1) + ' | ' + x.kind + (x.held ? ' (held)' : '') + ' | `' + x.show.slice(0, 90).replace(/\|/g, '\\|').replace(/`/g, "'") + '` | ' + x.at.slice(0, 6).join(', ') + (x.at.length > 6 ? ' +' + (x.at.length - 6) : '') + ' |'));
+  return L.join('\n') + '\n';
+}
+
+module.exports = { audit, trackedFiles };
+if (require.main === module) {
+  const found = audit(trackedFiles());
+  if (process.argv.includes('--write')) fs.writeFileSync(path.join(ROOT, 'docs/ssot-report.md'), report(found));
+  if (process.argv.includes('--list')) found.slice(0, +process.argv[process.argv.indexOf('--list') + 1] || 40).forEach((x, i) => console.log((i + 1) + '. ' + x.kind + (x.held ? '*' : '') + ' ' + x.show.slice(0, 100) + '  @ ' + x.at.join(' ')));
+  console.log('ssot: ' + found.length + ' duplicate facts');
+}

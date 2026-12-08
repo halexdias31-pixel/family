@@ -4,7 +4,7 @@
    not answer is skipped; when the register does not answer the kept file stands. The card gives the register (`url`), the `service` (LGSL),
    the `countries` (GSS letters), `min` and the `slots` (from MM-DD, to MM-DD, fewest days, most days). the term dates most places in one law say. because: persons+world:gov-uk */
 'use strict';
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTHS = require('../lib/month-names.js').map(m => m.slice(0, 3).toLowerCase());
 /* THE BREAKS IN ORDER (settings calendar.breaks) and the window each one's first day falls in, MM-DD to MM-DD; the fewest and most days it spans. */
 let SLOTS = [];
 const iso = d => d.toISOString().slice(0, 10), md = d => iso(d).slice(5);

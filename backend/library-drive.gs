@@ -50,7 +50,7 @@ function libDriveWaiting_(folder, done) {
 function libDriveText_(f) {
   const mime = S(f.getMimeType && f.getMimeType());
   if (mime === 'application/vnd.google-apps.document') {
-    const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.getId()) + '/export?mimeType=text%2Fplain',
+    const res = UrlFetchApp.fetch(DRIVE_FILES_API + '/' + encodeURIComponent(f.getId()) + '/export?mimeType=text%2Fplain',
       { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) throw new Error('Drive would not export it as text (' + res.getResponseCode() + ')');
     return String(res.getContentText('UTF-8')).replace(/^﻿/, '');
@@ -342,3 +342,6 @@ function libDriveLog_(by, name, one) {
   recordEvent_('library-import', 'import', 'imported', name, { by: (by && (S(by.person_id) || S(by.handle))) || '', counts: one.counts,
     written: one.written, note: one.note || '' });
 }
+
+/* GOOGLE DRIVE'S FILES API, said once (library-drive.gs, videos-drive.gs). */
+const DRIVE_FILES_API = 'https://www.googleapis.com/drive/v3/files';

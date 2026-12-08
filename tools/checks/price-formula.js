@@ -15,9 +15,9 @@ function faults(plant) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const row = (k, v, n) => [k, 'setting', '', '', '', '', JSON.stringify({ key: k, value: v, what_it_does: n })];
   const seeds = JSON.parse($('return JSON.stringify(CONFIG_DEFAULTS.filter(d => /^formula_/.test(d[0])));'));
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], row('w', '2', 'old'), row('travel_fee', '5', 'y'),
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, row('w', '2', 'old'), row('travel_fee', '5', 'y'),
     ...seeds.map(d => row(d[0], '', d[0] === 'formula_total' ? 'total = old wording' : d[2]))]);
-  mk('items', [['id', 'kind', 'data_1']]); mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]);
+  mk('items', [require('../lib/backend-vm.js').HEAD.items]); mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]);
   if (plant && plant.code) $(plant.code);
   const cfg = () => $('clearCache(); return JSON.stringify(Object.assign({}, config(), { w: undefined }));');
   const before = cfg();
