@@ -49,6 +49,10 @@ function run(read, tracked, plant) {
     if (ok({ id: 'INS-STA-P-STA-KS2-2024-R', source_text: 'x', name: 'y' }) || ok({ id: 'INS-STA-P-STA-KS2-2024-R', source_text: ' ' }) || ok({ id: 'Q-1', source_text: 'x' }))
       bad.push('the machine door takes a booklet carrying more than its id and text, no text, or another kind\'s id');
   }
+  /* (5) a SATs paper read as a few huge parts is never made (its numbering was lost) */
+  const M = (plant.mintFrom || P.mintFrom)([{ row_id: 'D-P-STA-KS2-2018-P1', paper_id: 'P-STA-KS2-2018-P1', kind: 'document', subject: 'Maths', level: 'SATs', key_stage: 'KS2', exam_board: 'STA' }], { qualifications: [] }, {});
+  const few = M.mint('P-STA-KS2-2005-P1', [{ place: '1', id: 'Q-STA-KS2-2005-P1-1', marks: 18, words: 'Work out', answer: '' }, { place: '2', id: 'Q-STA-KS2-2005-P1-2', marks: 18, words: 'Work out', answer: '' }], '', true);
+  if (!few.why) bad.push('a SATs paper read as two questions of 18 marks was made');
   /* (4) the second source's layouts */
   const B = (plant.boards || J('data/settings/countries.json').boards);
   if (!B.SPG2 || got(B.SPG2, KS2) !== WANT2) bad.push('the SATs Papers Guide KS2 layout reads ' + (B.SPG2 ? got(B.SPG2, KS2) : 'nothing') + ', want ' + WANT2);
@@ -60,6 +64,7 @@ module.exports = { run,
   fail: 'a SATs reading paper must carry its booklet, and every year the second source hosts must be found under the STA\'s ids',
   pass: 'every STA reading booklet has its insert card, its text read clean and taken by the door; the SATs Papers Guide layouts read every paper',
   breaks: [
+    { what: 'a SATs paper of two parts made', mintFrom: (a, b, c) => { const M = P.mintFrom(a, b, c); return Object.assign({}, M, { mint: () => ({ rows: [] }) }); } },
     { what: 'a booklet with no card', inserts: JSON.parse(require('fs').readFileSync(path.join(__dirname, '../../data/inserts.json'), 'utf8')).filter(r => r.insert_id !== 'INS-STA-P-STA-KS2-2024-R') },
     { what: 'the reader sends a booklet under another id', idOf: pid => 'INS-' + pid },
     { what: 'page furniture kept', bookletText: s => String(s).replace(/\f/g, '\n\n') },
