@@ -11,6 +11,12 @@ Read this first in every session and on every scheduled check. It is the one pla
 - The site must be usable: it feels instant. Stay on Google Apps Script + Sheets; hide latency by design (show cached data at once, optimistic saves, prefetch, service worker). Cloudflare is built but parked; no paid plan.
 - Then: refactor until it is super stable.
 
+## How work flows (owner, 8 Dec)
+- Capture everything: every feature and idea the owner has goes straight into docs/features.md (the one inbox), however rough. Nothing is lost, nothing waits to be "designed" first.
+- Build it in quickly, even messily, on the one core.
+- Refactoring is the process that organises it: merge duplicates, move rules into data, fold special cases into general engines.
+- And reduce the number of sources of truth (SSOTs): each fact is defined in exactly one place. Track the count (tools/ssot-audit.js) and make it go down.
+
 ## Refactor always
 - Refactoring means well-structured and stable, not necessarily less code.
 - Refactor and derive everything: one way to do each thing; fewer sources of truth; no arbitrary values; rules as data, not code.
