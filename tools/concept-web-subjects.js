@@ -77,7 +77,7 @@ function draft(sub) {
   });
   /* THE PREMISE AND ITS DEFINITIONS (owner, 1 Dec; data/settings/definitions.json `subjects.<subject>`): each core concept needs its parts (rule
      `defined`); a statement needs every core concept its own words name (rule `names`, whole words, a plural too). No Wikidata. */
-  const DF = require('./lib/defs.js'), W = DF.derive(null, null, sub), esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+  const DF = require('./lib/defs.js'), W = DF.derive(null, null, sub), esc = x => x.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&'),
     /* a name ending -ing is also met as its verb (reading: read, reads; writing: write, writes); -ssion too (discussion: discuss); -y its plural -ies (antibody: antibodies) */
     wordRe = n => { const w = low(n), v = /ing$/.test(w) ? [w, w.slice(0, -3), w.slice(0, -3) + 'e'] : /ssion$/.test(w) ? [w, w.slice(0, -3)] : /[^aeiou]y$/.test(w) ? [w, w.slice(0, -1) + 'ies'] : [w]; return new RegExp('\\b(' + v.map(esc).join('|') + ')(s|es)?\\b'); };
   W.order.forEach(id => { const c = { id, name: W.names[id], label: W.names[id].replace(/^./, x => x.toUpperCase()), from: id === W.premise ? 'premise' : 'defined', statements: [], needs: W.defs[id].map(x => ({ concept: x, rule: 'defined', reason: 'it is defined in terms of ' + W.names[x] })) }; if (id === W.premise) c.statement = DF.load(sub).premise.statement; by[id] = c; concepts.push(c); });

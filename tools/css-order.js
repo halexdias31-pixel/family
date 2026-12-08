@@ -13,7 +13,7 @@ const OUT = 'docs/css-order.md';
 
 /* THE RULES OF ONE TEXT: {ctx, sel, decls: {prop: value}, at} for every style rule, comments dropped, @media/@supports as context. */
 function rules(src, file) {
-  const s = src.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')), out = [];
+  const s = src.replace(require('./lib/gen.js').COMMENT_RE, m => m.replace(/[^\n]/g, ' ')), out = [];
   const lineAt = i => s.slice(0, i).split('\n').length;
   (function block(a, z, ctx) {
     let i = a;

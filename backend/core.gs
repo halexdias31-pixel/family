@@ -646,7 +646,7 @@ function cacheGet_(key) {
 let CACHE_LAST_ERR = '';
 
 /** Store `body` under `key`. Returns '' on success or the reason it failed. */
-function cachePut_(key, body) {
+function cachePut_(key, body, ttl) {
   const c = payloadCache_();
   if (!c) return (CACHE_LAST_ERR = 'CacheService unavailable');
   if (!body) return (CACHE_LAST_ERR = 'nothing to store');
@@ -657,11 +657,11 @@ function cachePut_(key, body) {
       parts[CACHE_TAG + key + ':' + n] = body.substr(i, CACHE_CHUNK);
       n++;
     }
-    c.putAll(parts, PAYLOAD_TTL);
+    c.putAll(parts, ttl || PAYLOAD_TTL);
     /* THE INDEX IS WRITTEN LAST. Written first, a request arriving between the two calls would find
        an index promising chunks that are not there yet — which `cacheGet_` handles, but there is no
        reason to create the case. */
-    c.put(CACHE_TAG + key, String(n), PAYLOAD_TTL);
+    c.put(CACHE_TAG + key, String(n), ttl || PAYLOAD_TTL);
     return (CACHE_LAST_ERR = '');
   } catch (err) { return (CACHE_LAST_ERR = String(err && err.message || err)); }
 }
@@ -706,9 +706,18 @@ function ledgerStamp_() {
   if (had) return had;
   let at = '';
   try { at = String(DriveApp.getFileById(ledgerId_()).getLastUpdated().getTime()); } catch (err) { at = ''; }
-  if (c && at) { try { c.put('LEDGER_STAMP', at, 60); } catch (err) { /* the next ask looks again */ } }
+  /* OUR OWN FRESH-ONLY WRITE IS NO NEW COPY (owner, 8 Dec: "unusable because it loads so slowly"): a tick or an answer (submissions, sent fresh
+     on every payload by `freshFor_`, `keepPayload: 'after'`) changed the file's time too, so every child's tick threw away every viewer's kept
+     payload within the minute and the next open built it again (2-3 s more). A change the backend's own such write explains (`ledgerOwnWrite_`,
+     the file's time within LEDGER_OWN_MS of it) keeps the stamp it had; any other change is a new one, as before. */
+  const kept = c ? c.get('LEDGER_STAMP_KEPT') : null, own = c ? Number(c.get('LEDGER_OWN') || 0) : 0;
+  if (at && kept && own && Number(at) >= own - LEDGER_OWN_MS && Number(at) <= own + LEDGER_OWN_MS) at = kept;
+  if (c && at) { try { c.put('LEDGER_STAMP', at, 60); c.put('LEDGER_STAMP_KEPT', at, 21600); } catch (err) { /* the next ask looks again */ } }
   return at;
 }
+const LEDGER_OWN_MS = 20000;
+/* THE BACKEND'S OWN WRITE OF ROWS EVERY PAYLOAD READS FRESH (submissionsTouched_): said here, so ledgerStamp_ does not count it as a new Ledger. */
+function ledgerOwnWrite_() { const c = payloadCache_(); if (c) try { c.put('LEDGER_OWN', String(Date.now()), 600); } catch (err) { /* then it counts as a change, as before */ } }
 
 /* THE CACHE IS FILLED BEFORE ANYBODY ASKS, NOT BY THE FIRST PERSON TO ASK. § */
 

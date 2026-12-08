@@ -142,7 +142,7 @@ function readSources(country, opt) {
 
 /* ---- THE UNITS SOLVED: each quantity's entity (its unit's), the base dimensions of every entity. */
 const headOf = name => { const w = name.replace(/^change in /, '').split(' '); const i = w.findIndex((x, k) => k > 0 && PREP.includes(x)); return (i > 0 ? w.slice(0, i) : w).join(' '); };
-const hasWords = (s, t) => new RegExp('(^| )' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '( |$)').test(s);
+const hasWords = (s, t) => new RegExp('(^| )' + t.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&') + '( |$)').test(s);
 const zero = () => BASE.map(() => 0);
 function solveUnits(S) {
   const anchors = [], known = {};
@@ -315,7 +315,7 @@ function templatesOf(S, U, V) {
 
 /* ---- THE RULES: a statement asking for a calculation that names two of an equation's quantities. */
 const CALC = '(?:calculat|apply|relationship|equation|quantitative)';
-const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const esc = s => s.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&');
 function rulesOf(S, made) {
   const by = {}; made.forEach(m => { (by[m.equation] = by[m.equation] || []).push(m.id); });
   return Object.keys(by).map(Number).sort((a, b) => a - b).map(ei => {

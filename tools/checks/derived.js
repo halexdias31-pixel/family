@@ -9,7 +9,7 @@ function run(text, tracked, plant) {
   const files = plant ? plant.files : null, bad = [];
   (files ? Object.keys(files) : tracked).filter(f => /^css\/[^/]+\.css$/.test(f)).forEach(f => {
     let t = ''; try { t = files ? files[f] : text(f); } catch (e) { return; }
-    t = t.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/env\([^)]*\)/g, 'env()');
+    t = t.replace(require('../lib/gen.js').COMMENT_RE, m => m.replace(/[^\n]/g, ' ')).replace(/env\([^)]*\)/g, 'env()');
     t.split('\n').forEach((line, i) => line.split(';').forEach(d => {
       const m = /^\s*(?:[^{]*\{)?\s*(--[\w-]+)\s*:/.exec(d);
       if (m && ROOTS.indexOf(m[1]) !== -1) return;

@@ -297,5 +297,9 @@
     setInterval(function () { if (up()) { clear(); } }, 500);
   })();
 </script>
+<script>
+  /* THE DEVICE'S COPY OF THE FILES (sw.js, owner 8 Dec): a return visit loads from it. Never on ?dev, so a file edited is seen. */
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:' && BUNDLE) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); } catch (e) {}
+</script>
 </body>
 </html>

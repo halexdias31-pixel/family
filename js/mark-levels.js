@@ -293,13 +293,14 @@ function markRule_(rule, given, x, or, D, source) {
   if (type === 'count' && /,\s*sum [\d./]+\s*,\s*from /i.test(body)) { const n = /^(\d+)/.exec(body), r = markSumFrom_(body.replace(/^\d+\s*,\s*sum\s*/i, ''), given, of);
     return r && n && markNumsOf_(given).length !== +n[1] ? Object.assign(r, { marks: 0 }) : r; }
   if (type === 'sum') return /\bfrom\b/i.test(body) ? markSumFrom_(body, given, of) : markNumbers_('sum ' + body, given, x, of);
+  if (type === 'equiv' || type === 'simplest') return markAlgebra_(type, body, given, of); /* js/shared-marking.js: exact normal form and values both, else null */
   if (type === 'set' || type === 'ordered') { const r = markItems_(body, given, x, type, or); return r && Object.assign(r, { marks: r.ok ? of : 0, of }); }
   return null;
 }
 /* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in marking.json whose `row` pattern
    matches the question's id (board, spec, series, paper, position) names the rule every question of that type is marked by, scheme or none.
    A held scheme's own rule only refines it. because: owner */
-const markTypeRule_ = (x, D) => { const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
+const markTypeRule_ = (x, D) => { const al = markAlgebraKey_(x, D); if (al) return al; const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
   const r = id && (D && D.rows || []).find(r => r.kind === 'type' && new RegExp(r.row).test(id)); return r ? 'rule: ' + r.rule : null; };
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
    a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, convert). Only a question whose words carry no markup the pattern
@@ -331,11 +332,27 @@ const MARK_OPS = {
     const a = U[m[2].toLowerCase()], b = U[m[3].toLowerCase()]; return a && b && a.of === b.of ? +m[1] * a.size / b.size : null; } };
 function markComputed_(html, D) {
   const H = String(html || ''), FR = /<sup>\s*([^<]+?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]+?)\s*<\/sub>/g;
-  if (/[<&√∛]/.test(H.replace(FR, '').replace(/<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, '').replace(/&(?:times|divide|minus|nbsp|pound|sup2);/g, ''))) return null;
+  if (/[<&√∛]/.test(H.replace(FR, '').replace(MARK_TAGS, '').replace(/&(?:times|divide|minus|nbsp|pound|sup2);/g, ''))) return null;
   const lines = markLines_(H.replace(FR, ' (($1)/($2)) ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '-').replace(/&pound;/g, '£').replace(/&sup2;|²/g, '^2'))
     .split('\n').map(l => l.replace(/\s+/g, ' ').trim().replace(/(\d+)\s+\(\((\d+)\)\/\((\d+)\)\)/g, '($1+$2/$3)')).filter(Boolean), t = lines.join(' ');
   for (const r of (D && D.rows || []).filter(r => r.kind === 'compute')) { const m = new RegExp(r.pattern, 'i').exec(t), op = m && MARK_OPS[r.op];
     if (!op) continue; const v = op(m, lines, D), list = [].concat(v == null ? [] : v); if (list.length && list.every(n => isFinite(n))) return Array.isArray(v) ? list.map(n => +n.toPrecision(12)) : +v.toPrecision(12); }
+  return null;
+}
+/* AN ALGEBRA KEY FROM THE QUESTION'S OWN EXPRESSION (rows of kind `compute` with op simplify, expand or factorise; js/shared-marking.js
+   algKeyOf_): the expression in the form asked, as `rule: simplest <form> E`, which takes any equal answer in that form. Where the scheme
+   gives a key, the rule is given only where the key is equal to it and in that form too (two sources, one mechanical); otherwise null and
+   the scheme's key marks alone. Words, a root or a power the page drew in a way not read here leave it null. because: owner */
+const ALG_OPS = { simplify: 1, expand: 1, factorise: 1 };
+function markAlgebraKey_(x, D) {
+  const t = markAlgText_(x && x.html); if (!t) return null;
+  for (const r of (D && D.rows || []).filter(r => r.kind === 'compute' && ALG_OPS[r.op])) { const m = new RegExp(r.pattern, 'i').exec(t); if (!m) continue;
+    const e = m[1].trim(); /* words are no algebra: a run of four letters, or a short word, ends it (x(x+2) where x is…) */
+    if (/[a-z]{4,}/i.test(e) || /\b(?:is|in|of|to|and|the|for|by|as|an|at|if|or|on|be|it|so|use|you|then|give|show|where|when|hence|form|its)\b/i.test(e)) return null;
+    const s = algKeyOf_(r.op, e); if (!s) return null; const rule = 'rule: simplest ' + r.op + ' ' + s;
+    if (x.answer == null) return rule;
+    const k0 = String(x.answer).split(/&mdash;|—/)[0], k = markAlgText_(k0) || k0, R = markAlgebra_('simplest', r.op + ' ' + s, k, 1);
+    return R && R.marks === 1 ? rule : null; }
   return null;
 }
 /* A RULE MARKS ONLY WHERE IT SCORES ITS OWN KEY (owner, 7 Dec: a scheme the engine can not yet read says "Can not be marked yet", never a
@@ -345,13 +362,13 @@ function markRuleSelf_(rule, x, A, D) {
   if (/^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(rule)) return !!markRule_(rule, 'An answer.', x, A ? A.or : '|', D, '');
   const key = x && x[A ? A.key : 'answer'], forms = [String(key || '').split(/&mdash;|—/)[0], key].concat(
     /* a key computed from the question's own numbers (markTypeRule_, tools/lib/mark-import.js) with no scheme key: its own values are its key */
-    key == null && /^\s*rule:\s*count \d+,\s*(?:each|at 1) eq /i.test(rule) ? [[...String(rule).matchAll(/\beq (-?[\d.]+(?:e-?\d+)?)/g)].map(m => m[1]).join(', ')] : []).concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
+    key == null && /^\s*rule:\s*count \d+,\s*(?:each|at 1) eq /i.test(rule) ? [[...String(rule).matchAll(/\beq (-?[\d.]+(?:e-?\d+)?)/g)].map(m => m[1]).join(', ')] : key == null && /^\s*rule:\s*(?:equiv|simplest)\s/i.test(rule) ? [String(rule).replace(/^\s*rule:\s*(?:equiv|simplest(?:\s+(?:simplify|expand|factori[sz]e))?)\s+/i, '')] : []).concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
     .filter(f => f && String(f).trim());
   return forms.some(f => { const r = markRule_(rule, f, x, A ? A.or : '|', D, ''); return r && r.marks >= r.of; });
 }
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
-if (typeof module !== 'undefined') module.exports = { markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markAlgebraKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
    of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
    calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the

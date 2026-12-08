@@ -175,7 +175,7 @@ function ccelMend(xml, files) {
     if (!p) return;
     /* the paragraph found by its last words, spacing and punctuation aside (the texts were tidied as they were read) */
     const tok = p.match(/[A-Za-z0-9\u00C0-\u024F']+/g) || []; if (tok.length < 3) { miss++; return; }
-    const re = new RegExp(tok.slice(-6).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("[^A-Za-z0-9\u00C0-\u024F']+") + "[^A-Za-z0-9\u00C0-\u024F' ]*");
+    const re = new RegExp(tok.slice(-6).map(t => t.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&')).join("[^A-Za-z0-9\u00C0-\u024F']+") + "[^A-Za-z0-9\u00C0-\u024F' ]*");
     const vt = (v.match(/[A-Za-z']+/g) || []).join(' ');
     let done = false;
     files.forEach(f => f.j.chapters.forEach(c => c.forEach((l, i) => { if (done) return; const m = re.exec(l); if (!m) return;

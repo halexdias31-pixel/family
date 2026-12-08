@@ -51,7 +51,7 @@ function text(files) {
    through :root to hex (or `transparent`) is written as plain hex / rgba in style.min.css; style.css keeps the mix as the source.
    One that names a colour only known on the page (`var(--tag)`) keeps the mix, after a plain fallback declaration (its second colour). */
 function mixCss(src) {
-  const root = ((/:root\s*\{([\s\S]*?)\n\}/.exec(src) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, ''), decl = {};
+  const root = ((/:root\s*\{([\s\S]*?)\n\}/.exec(src) || [])[1] || '').replace(require('./lib/gen.js').COMMENT_RE, ''), decl = {};
   for (const m of root.matchAll(/--([\w-]+):\s*([^;]+);/g)) if (!(m[1] in decl)) decl[m[1]] = m[2].trim();
   const rgb = (v, seen = 0, D = decl) => {
     v = String(v || '').trim();
