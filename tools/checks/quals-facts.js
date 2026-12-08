@@ -16,7 +16,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const person = (id, pid) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, role: 'tutor' })];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'PT1'), person('B', 'PT2'), person('C', 'PT3')]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'PT1'), person('B', 'PT2'), person('C', 'PT3')]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   /* qualifications and facts are things rows (their kinds moved, kinds.json ledger.moved): written as the store writes them. */
   const Q = [['PT1', 'Maths', 'GCSE', '9', 'AQA', '2015', 'FALSE', 'FALSE'], ['PT1', 'Maths', 'A Level', 'A*', 'OCR', '2017', 'TRUE', 'FALSE'],

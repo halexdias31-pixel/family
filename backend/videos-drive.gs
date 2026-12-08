@@ -32,7 +32,7 @@ function videosDriveList_(root) {
     const d = queue.shift();
     let page = '';
     do {
-      const url = 'https://www.googleapis.com/drive/v3/files?pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true'
+      const url = DRIVE_FILES_API + '?pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true'
         + '&q=' + encodeURIComponent("'" + d.id + "' in parents and trashed = false")
         + '&fields=' + encodeURIComponent('nextPageToken,files(id,name,mimeType,videoMediaMetadata,permissions(id,type))')
         + (page ? '&pageToken=' + encodeURIComponent(page) : '');
@@ -51,7 +51,7 @@ function videosDriveList_(root) {
    address); any other file never open by link. A failure is logged; the row's `see` still decides who is sent it. */
 function videoShareSync_(f, row) {
   try {
-    const token = ScriptApp.getOAuthToken(), at = 'https://www.googleapis.com/drive/v3/files/' + f.id + '/permissions';
+    const token = ScriptApp.getOAuthToken(), at = DRIVE_FILES_API + '/' + f.id + '/permissions';
     const open = (f.permissions || []).filter(p => p.type === 'anyone');
     if (row.see === 'signedIn' && !open.length) {
       UrlFetchApp.fetch(at + '?supportsAllDrives=true', { method: 'post', contentType: 'application/json',

@@ -16,7 +16,7 @@ function faults(plant) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const th = (id, kind, f) => [id, kind, '', '', '', '', JSON.stringify(f)];
   const keep = [th('A', 'person', { id: 'A', first_name: 'Made', person_id: 'P1' }), th('T1', 'task', { title: 'Walk' }), th('travel_fee', 'setting', { key: 'travel_fee', value: '5', what_it_does: 'y' })];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], ...keep.slice(0, 2), ...NINE.map((k, i) => th('S' + i, k, { title: 'made ' + k })), keep[2]]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, ...keep.slice(0, 2), ...NINE.map((k, i) => th('S' + i, k, { title: 'made ' + k })), keep[2]]);
   mk('items', [['id', 'kind', 'data_1'], ['S0', 'favourite', JSON.stringify({ title: 'made favourite' })], ['Q1', 'question', JSON.stringify({ q: 'x' })], ['S7', 'song', JSON.stringify({ title: 'made song' })]]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]);
   if (plant && plant.code) $(plant.code);

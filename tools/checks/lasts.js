@@ -16,7 +16,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const cell = F.CELL(); delete cell.plans;
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'POWN', todo: JSON.stringify(cell) })]]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'POWN', todo: JSON.stringify(cell) })]]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) return [f];

@@ -75,4 +75,7 @@ function book() {
   return { tabs, ss, sheet };
 }
 
-module.exports = { load, book, files, sharedJs, GOOGLE, AT };
+/* THE LEDGER TABS' HEADERS, read from the backend itself (one fact, one place): the things tab is backend/store-things.gs ITEMS_COLS. */
+const HEAD = { things: JSON.parse(/const ITEMS_COLS = (\[[^\]]*\])/.exec(fs.readFileSync(path.join(ROOT, 'backend', 'store-things.gs'), 'utf8'))[1].replace(/'/g, '"')) };
+
+module.exports = { load, book, files, sharedJs, GOOGLE, AT, HEAD };

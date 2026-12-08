@@ -30,7 +30,7 @@ function run(vmOpts) {
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const F = s => JSON.stringify(s), P = (k, v) => F({ id: v.id || k, first_name: v.first_name || '', last_name: '', person_id: v.person_id || '' });
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     ['A', 'person', '', '', '', '', P('A', { person_id: 'PA', first_name: 'Ann' })],
     ['B', 'person', '', '', '', '', P('B', { person_id: '', first_name: 'Bo' })],
     ['C', 'person', '', '', '', '', P('C', { person_id: 'PC', first_name: 'Cy' })]]);

@@ -14,7 +14,7 @@ function faults(plant) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const people = JSON.parse($('return JSON.stringify(SCHEMA.people);'));
   const row = (id, kind, f) => [id, kind, '', '', '', '', JSON.stringify(f)];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     row('~moved', 'person', { _headers: people }),
     row('P1', 'person', { person_id: 'P1', first_name: 'Made', pin: '1' }),
     row('~moved', 'room', { _headers: ['room_id', 'name', 'only_on_the_marker'] }),

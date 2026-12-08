@@ -838,7 +838,7 @@ function isChild_(r) {
 function provenAdultPure_(f) {
   return !!f && !f.child && (f.adultAge === true || !!f.owner || !!f.teaches || !!f.cares || !!f.payer);
 }
-/* THE PAYERS OF EVERY AGREEMENT, once per run. because: owner */
+/* THE PAYERS OF EVERY AGREEMENT, once per request (core.gs requestFresh_ forgets them: kept across requests, a warm instance skipped a write). because: owner */
 let PAYERS_ = null;
 function payerIds_() {
   if (PAYERS_) return PAYERS_;
