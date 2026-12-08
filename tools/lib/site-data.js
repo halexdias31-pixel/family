@@ -97,7 +97,10 @@ function posts() {
 }
 /* A KIND'S ITEMS FROM A FILE (kinds.json `items: { from, as }`, icons, owner 8 Dec): each row of `from` one item, each field of `as` a template
    whose `{field}` is the row's own; an empty field is left off. Read here, at build, so the browser holds them as it holds chess's own. */
-const kindItems_ = I => (I && !Array.isArray(I) && I.from ? [].concat(json(I.from) || []).map(r => Object.fromEntries(Object.entries(I.as || {})
+/* `path` reads one list inside the file (owner.json `features`); `only` keeps the rows whose fields hold those values (status idea). */
+const kindRows_ = I => [].concat(((I.path ? String(I.path).split('.').reduce((o, k) => (o || {})[k], json(I.from)) : json(I.from))) || [])
+  .filter(r => Object.entries(I.only || {}).every(([f, v]) => r[f] === v));
+const kindItems_ = I => (I && !Array.isArray(I) && I.from ? kindRows_(I).map(r => Object.fromEntries(Object.entries(I.as || {})
   .map(([f, t]) => [f, String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == null ? '' : /^</.test(t) ? String(r[n]).replace(/[<>"&]/g, c => '&#' + c.charCodeAt(0) + ';') : String(r[n])))])
   .filter(([, v]) => v !== ''))) : I); /* a value put into markup is escaped; words stay as written */
 const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v]))]));

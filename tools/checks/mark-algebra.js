@@ -1,4 +1,4 @@
-/* @family. — tools/checks/mark-algebra.js ALGEBRA MARKED EXACTLY (owner, 8 Dec; docs/standing-orders.md: no AI in marking, never a wrong score):
+/* @family. — tools/checks/mark-algebra.js ALGEBRA MARKED EXACTLY (owner, 8 Dec; data/settings/owner.json: no AI in marking, never a wrong score):
    js/shared-marking.js markAlgebra_ (`rule: equiv E`, `rule: simplest simplify|expand|factorise E`) and js/mark-levels.js markAlgebraKey_
    (the key from a simplify, expand or factorise question's own expression, marking.json `compute` rows). Made-up answers: equal forms in
    any order, typed with − × ÷ and raised powers, are right; unequal ones are wrong; an equal answer not in the form asked is 0 under

@@ -1,6 +1,6 @@
 # The backend on Cloudflare Workers + D1 (owner, 8 Dec)
 
-The owner decided on 8 Dec to move the backend and the database from Google Apps Script + Sheets (the Ledger) to Cloudflare Workers + D1.
+Moving the backend and the database from Google Apps Script + Sheets (the Ledger) to Cloudflare Workers + D1. Status and the owner's decision: `data/settings/owner.json` (feature `cloudflare`).
 **Phase 1 (this document's PRs)** builds the new backend beside the old one and proves it answers the same. Nothing is deployed, nothing is cut over, and the front end still calls Apps Script.
 **Phase 2** waits for the owner's Cloudflare account and API token. It deploys the Worker, copies the Ledger, proves the copy, and only then flips the switch.
 

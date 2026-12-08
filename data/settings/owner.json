@@ -1,0 +1,554 @@
+{
+ "_about": "THE OWNER'S ONE DOCUMENT (owner, 8 Dec: \"everything that informs you about the website and how you work, centralised in ONE document, so if I repeat myself it's redundant and the document barely changes\"). Every wish, standing order, decision, the order of work and every feature or idea, each said once. Read it first in every session. docs/owner.md is drawn from it by the build (tools/owner-doc.js; never edit, never committed). Each feature with status `idea` is also a seedling item in the site (kinds.json `feature`, owner-only, the Finder's Ideas). New owner words edit this file (and are logged in docs/owner-queue.md); a wish said here is never said again in another doc (tools/checks/owner.js).",
+ "statuses": {
+  "live": "on the site",
+  "built": "merged, not live yet or waiting on a step",
+  "progress": "in progress",
+  "waiting": "waiting on the owner",
+  "idea": "not started; a seedling in the site",
+  "parked": "not now; the owner decides when"
+ },
+ "model": [
+  "@family is a glorified Docket. Everything is a task, even things that do not feel like Docket tasks (a question, a worksheet, a paper, an icon, a video, chess), for the sake of unification.",
+  "Ticking a task never makes it disappear; it only marks it as ticked (the task changes colour). This holds for every task, no exceptions.",
+  "One way fits all: every item is drawn by the one row and card, found by the Finder, saved by the one save; nothing hand-typed that can be derived.",
+  "The site is a web app for private students, not a public marketing site.",
+  "One way to complete anything: answer it. Every task, with no exceptions (questions, info cards, videos, prayers, readings, chess, food and exercise lines), is done by typing into its answer pill and Submit; a question's answer is its tick (never ticked by hand), and any other task's correct answer is the word done. A wrong answer stays not done but shows it was tried; a partly right one is partly done; every attempt is kept.",
+  "A repeating task unticks itself when it repeats.",
+  "Every task is per person: a student's tick (a worksheet) is theirs only; the whole Docket is per person."
+ ],
+ "how": {
+  "Never stop": [
+   "Always keep working. When nothing is running, start the next item of the order of work. Never sit idle waiting to be told.",
+   "Up to three agents at once, each in its own area. Report results in plain words; never ask whether to keep going.",
+   "Ask the owner only for: spending money, deleting his data, emailing anyone but him, outward actions on his accounts, and real choices only he can make. Everything else: decide (pick the recommended option) and do it."
+  ],
+  "Capture, don't start": [
+   "When the owner says an idea, it goes into this file's features (status idea) and is NOT started, unless he says do it now or it is already the top priority. Speaking is thinking out loud, not an order.",
+   "Keep this file tidy: reword, merge duplicates and reorder it so it always reads as one clear picture, grouped by area, with the order of work at the top.",
+   "Work comes only from the top of the order of work, one priority at a time; finish before starting the next."
+  ],
+  "Refactor always": [
+   "Refactor in the idea phase first: merge ideas, unify and cut sources of truth in this document before code, so code needs less refactoring. Keep asking the owner theory-phase unification questions.",
+   "Refactoring means organising and fewer sources of truth: well-structured and stable, not necessarily less code. Code may grow if it is more stable; duplication must not grow.",
+   "Each fact is defined in exactly one place. Track the count (tools/ssot-audit.js) and make it go down.",
+   "One way to do each thing; no arbitrary values; rules as data, not code; a general engine beats a special case (Docket rules: skip / only / cap / prefer). Each feature tidies only what it touches.",
+   "Derive everything: nothing hand-picked that could be worked out from a root. A choice that is not a root is a bug. The roots: outside-world facts (curricula, exam boards' papers and schemes, Wikidata, the calendar, published texts); one premise per web; the owner's personal and business choices (his Docket, prices, places, people, the few style roots).",
+   "Goal: the site just works.",
+   "When a more unified way to treat questions and tasks (or any refactor) shows itself, tell or ask the owner."
+  ],
+  "Hard rules": [
+   "No AI in marking: one mechanical marker by question type. Never a wrong score: Can not be marked yet instead. Marking shows only the score, never the answer.",
+   "Children never see prices. No real names, addresses, emails or spreadsheet ids in the repository. Never git add -A; never commit build output.",
+   "Merge every PR as soon as checks is green on its head. Never merge red; never empty commits, close/reopen or cancelled runs to kick CI.",
+   "Backups before any Ledger deletion."
+  ]
+ },
+ "priority": [
+  "The site must be usable: it feels instant. Stay on Google Apps Script and Sheets; hide latency by design (cached data at once, optimistic saves, prefetch, service worker). Cloudflare is built but parked; no paid plan.",
+  "Then: refactor until it is super stable."
+ ],
+ "order": [
+  "Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).",
+  "Unification decisions (each marked Unification in the decisions): one way to complete, lists as Finder selections, Share, homework and messages as tasks.",
+  "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
+  "Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.",
+  "Print and post via Lulu (built; waits for the owner's sandbox keys).",
+  "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
+ ],
+ "decisions": [
+  "Students sign in with a handle and PIN, like the owner. Parents see nothing: no notes, no scores.",
+  "Year groups come from the people data; never ask the owner.",
+  "Food: one fresh meat a week; fast days Wednesday and Friday (effectively vegan); breakfast has no beef or fish; water is the seventh food group.",
+  "A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
+  "Past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths).",
+  "No arbitrary distinction between subjects: all matter equally, the Finder derives everything, no hand-picked subject lists. Subjects are views of the learning web, with no special case; a board's named subject is another view onto the same web; until a subject has a web, the register's view is its only one.",
+  "Premise layers for every subject, cut to the most fundamental presuppositions, reviewed by the owner before any is wired into the live site.",
+  "The Finder goes general before specific by nesting (facet A before B when every value of B falls inside one of A); non-nesting facets by the learning web's build order. No step order is typed; entropy ordering was rejected.",
+  "Every menu is a Finder facet. The main menu is derived from the data's goals; long term the home page is the Finder's first choice.",
+  "The one card: the title is unique to an item; pills are shared facets, each once; the body is the content.",
+  "Tutoring is Places and Tutors. People includes oneself, and your own card is your settings.",
+  "Words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap.",
+  "Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
+  "The database move is deferred (not now; the owner decides when).",
+  "Dropped: user payments (Stripe) for print; the owner pays through his own Lulu account.",
+  "Each student's view is completely private (for now).",
+  "Students get everything the owner gets where it applies (the instant feel, emailing worksheets); emailing a worksheet belongs under Share.",
+  "Learn is not limited by level: students filter it themselves. A wrong answer can be retried.",
+  "Prayers and readings are ordinary daily tasks.",
+  "Unification (to carry out after speed): messages are replies on a task; no separate inbox or messaging feature.",
+  "Unification (to carry out after speed): Share is the one place to send something anywhere: a link, email a worksheet, print and post, the e-ink.",
+  "Unification (to carry out after speed): every list is a Finder selection (the Docket, a worksheet, a paper, a food list, an e-ink screen); no separate list types.",
+  "Unification (to carry out after speed): every task, chess included, is completed by answering (the model above); chess is no longer a never-done exception.",
+  "Docket order (proposed; the owner did not object): dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items below under No date, in Finder order; giving a question a due date moves it up.",
+  "Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
+  "People and places (personal places too) are items in the Finder like everything else.",
+  "Lessons are tasks. Settled: never ask again.",
+  "No payments or invoices on the site for now (removed; they come back later); an item may carry a price detail.",
+  "Homework is not a feature and the owner does not set work: it is a normal task about the homework, with a due date, seen by the student and their parents like any other task.",
+  "The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now; they are not items yet."
+ ],
+ "features": [
+  {
+   "id": "instant",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "The site just works",
+   "say": "Every tap lands, never an empty body, last good payload drawn at once.",
+   "where": "js/store.js"
+  },
+  {
+   "id": "mockups",
+   "area": "Speed and stability",
+   "status": "live",
+   "name": "Docket and Learn as the mock-ups",
+   "say": "Minimal but responsive animation.",
+   "where": "js/shell.js"
+  },
+  {
+   "id": "sessions-tidy",
+   "area": "Speed and stability",
+   "status": "built",
+   "name": "Sign-in sessions tidied and capped",
+   "say": "Old sessions removed, a cap per person.",
+   "where": "backend/access-job-authTidy8Dec.gs"
+  },
+  {
+   "id": "deploy-waits",
+   "area": "Speed and stability",
+   "status": "built",
+   "name": "Deploy waits for its jobs",
+   "say": "Deploy waits for its one-off jobs before checking.",
+   "where": ".github/workflows/pages.yml"
+  },
+  {
+   "id": "finder-every-type",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "One Finder pathway for every type",
+   "say": "Past papers, worksheets (5-a-day is a worksheet), inserts and booklets, info cards, videos, icons, chess and types not yet thought of, with no special cases; to refactor.",
+   "where": "js/view.js"
+  },
+  {
+   "id": "finder-derived",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "The Finder derived, not written",
+   "say": "Its steps and their order worked out from the items' own data, not hand-written lists; fewer sources of truth; to refactor.",
+   "where": "js/view.js"
+  },
+  {
+   "id": "info-cards",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Information card per topic part",
+   "say": "Each part of a topic in the learning web has a fact card to read before filtering to its questions; still being thought through. All derived from the web, never hand-written.",
+   "where": ""
+  },
+  {
+   "id": "learning-web",
+   "area": "Learn and content",
+   "status": "progress",
+   "name": "Learning web from one premise",
+   "say": "Sequences of numbers first; curricula are views; questions generated from nodes.",
+   "where": "docs/concept-web.md"
+  },
+  {
+   "id": "premises",
+   "area": "Learn and content",
+   "status": "waiting",
+   "name": "Premise layers for every subject",
+   "say": "Reviewed by the owner before wiring in.",
+   "where": "docs/premises-draft.md"
+  },
+  {
+   "id": "importer",
+   "area": "Learn and content",
+   "status": "progress",
+   "name": "One importer for every source",
+   "say": "Papers, worksheets, mark schemes: each new source one entry in sources.json.",
+   "where": "data/settings/sources.json"
+  },
+  {
+   "id": "sats",
+   "area": "Learn and content",
+   "status": "progress",
+   "name": "KS1/KS2 SATs complete from 2016",
+   "say": "Reading papers with their booklets.",
+   "where": "data/settings/sources.json"
+  },
+  {
+   "id": "edexcel-higher",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "Edexcel GCSE Maths Higher papers",
+   "say": "From his folder; six short reads set inactive.",
+   "where": "tools/gen/paper-pdfs.js"
+  },
+  {
+   "id": "inserts-derived",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Inserts and formula sheets derived",
+   "say": "Exam inserts and formula sheets derived from the web, not stored.",
+   "where": ""
+  },
+  {
+   "id": "set-texts",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "AQA Literature set texts",
+   "say": "Public-domain set texts imported automatically.",
+   "where": "tools/import-texts.js"
+  },
+  {
+   "id": "speed-reader",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Speed reader",
+   "say": "One word at a time, beside read-aloud.",
+   "where": ""
+  },
+  {
+   "id": "icons",
+   "area": "Learn and content",
+   "status": "built",
+   "name": "Orthodox icons as items",
+   "say": "Under Religious Studies.",
+   "where": "data/icons.json"
+  },
+  {
+   "id": "videos",
+   "area": "Learn and content",
+   "status": "waiting",
+   "name": "Video tasks",
+   "say": "Each video in one Drive folder is an item; waits for the owner to make the folder.",
+   "where": "backend/videos-drive.gs"
+  },
+  {
+   "id": "media",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Media and reels replacement",
+   "say": "Video, reels and clips as one item kind with one player, in place of the reels apps.",
+   "where": ""
+  },
+  {
+   "id": "music",
+   "area": "Learn and content",
+   "status": "idea",
+   "name": "Music and audio",
+   "say": "Music and audio as items played by the one player.",
+   "where": ""
+  },
+  {
+   "id": "one-marker",
+   "area": "Marking",
+   "status": "progress",
+   "name": "One mechanical marker",
+   "say": "For every question type; past papers exactly like worksheets.",
+   "where": "js/mark-levels.js"
+  },
+  {
+   "id": "handwritten",
+   "area": "Marking",
+   "status": "progress",
+   "name": "Handwritten answer sheets",
+   "say": "Read only where the site's own working agrees.",
+   "where": "tools/lib/mark-import.js"
+  },
+  {
+   "id": "attempts",
+   "area": "Marking",
+   "status": "built",
+   "name": "One attempt record",
+   "say": "One record for every press; three done states (not, part, done).",
+   "where": "backend/doget.gs"
+  },
+  {
+   "id": "docket-engine",
+   "area": "Docket, food and exercise",
+   "status": "progress",
+   "name": "Docket on one engine",
+   "say": "Prayers, chores, food, exercise as lists picked by the same rules (skip / only / cap / prefer) held as data.",
+   "where": "docs/rotations.md"
+  },
+  {
+   "id": "fast-days",
+   "area": "Docket, food and exercise",
+   "status": "progress",
+   "name": "Fast days as rotation rules",
+   "say": "Fast days and one fresh meat a week as rules, not food code.",
+   "where": "data/settings/kinds.json"
+  },
+  {
+   "id": "task-model",
+   "area": "Docket, food and exercise",
+   "status": "built",
+   "name": "One task model",
+   "say": "One repeat format (every/unit/on), lasts, at, own ids, Area from the title prefix.",
+   "where": "js/shared-time.js"
+  },
+  {
+   "id": "docket-list",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "The Docket as one list",
+   "say": "Now, Today, Later; the Finder over its rows.",
+   "where": "js/learn.js"
+  },
+  {
+   "id": "reading-plans",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "Reading plans",
+   "say": "Bible, Wisdom, Fathers advance only when ticked.",
+   "where": "backend/store-docket.gs"
+  },
+  {
+   "id": "derived-items",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "Derived Docket items",
+   "say": "Lessons, birthdays, DBS renewals, place bookings.",
+   "where": "js/learn.js"
+  },
+  {
+   "id": "own-edits",
+   "area": "Docket, food and exercise",
+   "status": "live",
+   "name": "His own Docket edits",
+   "say": "Each logged in docs/owner-queue.md.",
+   "where": "docs/owner-queue.md"
+  },
+  {
+   "id": "info-dump",
+   "area": "Docket, food and exercise",
+   "status": "idea",
+   "name": "Info dump",
+   "say": "One Docket task to dump text into; files to his Drive later.",
+   "where": ""
+  },
+  {
+   "id": "notifications",
+   "area": "Docket, food and exercise",
+   "status": "idea",
+   "name": "Docket notifications",
+   "say": "The Home Screen app pings before timed items.",
+   "where": ""
+  },
+  {
+   "id": "calendar-view",
+   "area": "Docket, food and exercise",
+   "status": "idea",
+   "name": "Docket calendar view",
+   "say": "The Docket's items laid out by day and week.",
+   "where": ""
+  },
+  {
+   "id": "google-tasks",
+   "area": "Docket, food and exercise",
+   "status": "idea",
+   "name": "Google Tasks and Keep sync",
+   "say": "His Google Tasks and Keep notes kept in step with the Docket.",
+   "where": ""
+  },
+  {
+   "id": "gmail-sync",
+   "area": "Docket, food and exercise",
+   "status": "idea",
+   "name": "Gmail sync",
+   "say": "Useful emails become Docket items.",
+   "where": ""
+  },
+  {
+   "id": "drive",
+   "area": "Docket, food and exercise",
+   "status": "idea",
+   "name": "Drive replacement",
+   "say": "His files as items in the site, in place of Google Drive.",
+   "where": ""
+  },
+  {
+   "id": "room-organiser",
+   "area": "Docket, food and exercise",
+   "status": "idea",
+   "name": "Room organiser",
+   "say": "Rooms and their things from photos or 3D scans.",
+   "where": ""
+  },
+  {
+   "id": "tutoring",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "Places and Tutors",
+   "say": "Tutoring on his reference card face.",
+   "where": "js/shell.js"
+  },
+  {
+   "id": "people",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "People in the main menu",
+   "say": "Your own card is your settings.",
+   "where": "js/shell.js"
+  },
+  {
+   "id": "price",
+   "area": "Tutoring and students",
+   "status": "live",
+   "name": "One price formula and seats",
+   "say": "One formula for every lesson.",
+   "where": "js/core-price.js"
+  },
+  {
+   "id": "messages",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "Messages under a task",
+   "say": "Replies on any task, in place of a separate inbox or Discord.",
+   "where": ""
+  },
+  {
+   "id": "assistant",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "AI-free assistant?",
+   "say": "An assistant in a thread under a task, answering by rules not AI; to be decided.",
+   "where": ""
+  },
+  {
+   "id": "clubs",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "Clubs and teams",
+   "say": "Posts and comments; a club or team as a shared Docket.",
+   "where": ""
+  },
+  {
+   "id": "video-calls",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "Video calls",
+   "say": "Inside lessons and clubs (Jitsi/Daily); no recording without consent.",
+   "where": ""
+  },
+  {
+   "id": "chess",
+   "area": "Tutoring and students",
+   "status": "built",
+   "name": "Chess",
+   "say": "Two players on one device; to be completed by answering like every task.",
+   "where": "js/chess.js"
+  },
+  {
+   "id": "games",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "More games",
+   "say": "Word and party games, arcade, emulators, a hometown racer.",
+   "where": ""
+  },
+  {
+   "id": "email-work",
+   "area": "Sending and printing",
+   "status": "progress",
+   "name": "Email work to a student",
+   "say": "Under Share: email a worksheet or paper to a student, and mark the reply.",
+   "where": "js/learn.js"
+  },
+  {
+   "id": "print-post",
+   "area": "Sending and printing",
+   "status": "waiting",
+   "name": "Print and post live",
+   "say": "Any Finder selection printed and posted via Lulu; the owner approves on his Docket and pays through his Lulu account; waits for his sandbox keys.",
+   "where": "docs/print-post.md"
+  },
+  {
+   "id": "amazon",
+   "area": "Sending and printing",
+   "status": "idea",
+   "name": "Amazon Associates links",
+   "say": "On shop items, such as a lab kit.",
+   "where": ""
+  },
+  {
+   "id": "eink",
+   "area": "Devices",
+   "status": "built",
+   "name": "E-ink display",
+   "say": "Shows the Finder selection he syncs, every 15 minutes.",
+   "where": "tools/eink"
+  },
+  {
+   "id": "eink-icons",
+   "area": "Devices",
+   "status": "idea",
+   "name": "Icons on prayers and e-ink",
+   "say": "Each prayer shows its icon, on the site and on the e-ink.",
+   "where": ""
+  },
+  {
+   "id": "siri",
+   "area": "Devices",
+   "status": "built",
+   "name": "Siri: done and read",
+   "say": "Apple Shortcuts, no AI: what is next, add, mark done, read today's reading; one authenticated call each.",
+   "where": "backend/doget.gs"
+  },
+  {
+   "id": "siri-more",
+   "area": "Devices",
+   "status": "idea",
+   "name": "More Siri shortcuts",
+   "say": "Beyond done and read; which signal first (alarm, charger, NFC, car) is the owner's choice.",
+   "where": ""
+  },
+  {
+   "id": "lego-instructions",
+   "area": "Devices",
+   "status": "live",
+   "name": "LEGO instructions on his iPad",
+   "say": "Technic 42212 first.",
+   "where": "backend/access-job-ownerLego6Dec.gs"
+  },
+  {
+   "id": "lego-trade-in",
+   "area": "Business ideas",
+   "status": "idea",
+   "name": "LEGO trade-in",
+   "say": "Batches of up to 100 pieces photographed on a white backing with a calibration card and scale; plain code matches against the set's Rebrickable inventory; weights cross-check; minifigures checked.",
+   "where": ""
+  },
+  {
+   "id": "cloudflare",
+   "area": "Later",
+   "status": "parked",
+   "name": "Cloudflare backend",
+   "say": "Workers and D1, phase 1 built beside the old one; phase 2 waits on the owner (account, token, paid plan).",
+   "where": "docs/cloudflare-plan.md"
+  },
+  {
+   "id": "database",
+   "area": "Later",
+   "status": "parked",
+   "name": "Database switch",
+   "say": "Firebase or another; not now.",
+   "where": ""
+  }
+ ],
+ "rejected": [
+  "A weekly review task.",
+  "A per-student progress view.",
+  "Teach this next.",
+  "A daily Ledger backup.",
+  "Garage or warehouse (a hope, not a plan)."
+ ],
+ "open": [
+  "Answers on the same card as their question.",
+  "Sources as items.",
+  "One wording file.",
+  "Delete means hide."
+ ]
+}

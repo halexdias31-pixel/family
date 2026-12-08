@@ -86,7 +86,7 @@ function endsOf(K) {
   Object.keys(K).forEach(k => {
     if (has(k, ['person_id', 'personId', 'authorId'])) set(k, 'own', 'holds a person\'s id', 6);
     else if (/^(js\/|tiers\.json)/.test(String(K[k].source || '')) && !(K[k].sheet || {}).tab) set(k, 'site', 'the site\'s own code', 7);
-    else if (!aud(k).length) set(k, 'business', 'for the admins alone', 8);
+    else if (aud(k).every(a => a === 'owner')) set(k, 'business', 'for the admins alone', 8); /* none named, or the owner alone (kinds.json `feature`) */
   });
   const none = Object.keys(K).filter(k => !end[k]).sort();
   const ends = [...new Set(Object.values(end))].sort((a, b) => rank(a) - rank(b));
