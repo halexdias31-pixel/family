@@ -170,4 +170,265 @@ function markTyped_(given, key, accept, or) {
    (levels, points, method) is js/mark-levels.js's, read in the site alone: unmarked by email, never a made-up verdict. because: owner */
 const markTypedCan_ = (key, accept, or) => !!markPlain_(key) && !/^\s*rule:/i.test(String(key))
   && String(accept == null ? '' : accept).split(or || '|').filter(a => /^\s*rule:/i.test(a)).every(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) || /^\s*rule:\s*(?:each over|each under)[\s\d.,-]*(?:each (?:over|under)[\s\d.-]*)?$/i.test(a.trim()));
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markTypedCan_ });
+/* ---------- ALGEBRA, EXACTLY (owner, 8 Dec; docs/standing-orders.md "No AI in marking"): two expressions are the same when their exact
+   normal forms are (each read to a ratio of polynomials with whole-number fractions as coefficients: implicit multiplication, powers, brackets,
+   fractions, − × ÷ and raised powers as typed), and the value at several points agrees too. Both must say the same: where they differ, or
+   either can not be worked out (a root, π, a power that is not a whole number, a number too big to hold exactly, a / before a run of
+   letters such as 1/2x), the answer can not be marked, never a wrong score. `rule: equiv E` takes any equal form; `rule: simplest <simplify|
+   expand|factorise> E` also wants the form the question asks for, decided by its shape alone: plainly not in it is 0, plainly in it is full,
+   anything between can not be marked. because: owner */
+const ALG_NO = () => { throw new Error('alg'); };
+const algGcd_ = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; };
+const algQ_ = (n, d) => { d = d === undefined ? 1 : d; if (!d || !Number.isSafeInteger(n) || !Number.isSafeInteger(d)) ALG_NO(); if (d < 0) { n = -n; d = -d; } const g = algGcd_(n, d) || 1; return [n / g, d / g]; };
+const algQadd_ = (a, b) => algQ_(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), algQmul_ = (a, b) => algQ_(a[0] * b[0], a[1] * b[1]);
+/* a polynomial: Map of monomial key ('x2.y1') -> { m: {x: 2, y: 1}, c: [num, den] } */
+const algKey_ = m => Object.keys(m).filter(v => m[v]).sort().map(v => v + m[v]).join('.');
+const algPut_ = (P, m, c) => { const k = algKey_(m), o = P.get(k), s = o ? algQadd_(o.c, c) : c; if (s[0]) P.set(k, { m: o ? o.m : m, c: s }); else P.delete(k); return P; };
+const algPc_ = q => algPut_(new Map(), {}, q), algPv_ = v => algPut_(new Map(), { [v]: 1 }, [1, 1]);
+const algPadd_ = (A, B, s) => { const P = new Map(A); B.forEach(t => algPut_(P, t.m, s < 0 ? [-t.c[0], t.c[1]] : t.c)); return P; };
+const algPmul_ = (A, B) => { const P = new Map(); A.forEach(a => B.forEach(b => { const m = Object.assign({}, a.m); Object.keys(b.m).forEach(v => { m[v] = (m[v] || 0) + b.m[v]; }); algPut_(P, m, algQmul_(a.c, b.c)); }));
+  if (P.size > 500) ALG_NO(); return P; };
+const algPk_ = P => P.size === 0 ? [0, 1] : P.size === 1 && P.has('') ? P.get('').c : null; /* its value when it is a number, else null */
+/* THE READING: markNorm_'s tokens to a tree that keeps the shape as written (for the form) and gives the value (exact, and at a point). */
+/* the characters as typed, and no more: markNorm_'s keypad tidying drops brackets round a fraction's top, which algebra needs */
+const algNorm_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&minus;/g, '-').replace(/&times;/g, '×').replace(/&divide;/g, '÷')
+  .replace(/&sup2;/g, '²').replace(/&sup3;/g, '³').replace(/&frasl;/g, '/').replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').toLowerCase().replace(/[−–—]/g, '-').replace(/\*/g, '×').replace(/[\u2044\u2215]/g, '/')
+  .replace(/[⁰¹²³⁴-⁹⁻]+/g, m => '^' + [...m].map(c => MARK_SUPS[c]).join('')).replace(/sqrt\s*/g, '√').replace(/(^|[^a-z])pi(?![a-z])/g, '$1π');
+/* AN EXPRESSION AS A PAGE DRAWS IT, as typed: a fraction's bar (sup/frasl/sub, or the frac spans) as ((a)/(b)), a raised power as ^(n); null where markup or a sign is left that is no algebra */
+function markAlgText_(html) {
+  let h = String(html || '').replace(/<span class="frac">\s*<span class="frac-n">/g, ' ((').replace(/<\/span>\s*<span class="frac-d">/g, ')/(').replace(/<\/span>\s*<\/span>/g, ')) ')
+    .replace(/<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, ' ').replace(/&sup2;/g, '<sup>2</sup>').replace(/&sup3;/g, '<sup>3</sup>');
+  if (/[a-z0-9)]\s*<sup>[^<]*<\/sup>\s*(?:&frasl;|\u2044)/i.test(h)) return null; /* r<sup>4</sup>&frasl;<sub>…: a power, or a fraction's top? not sure, so not read */
+  for (let k = 0; k < 6; k++) h = h.replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]*?)\s*<\/sub>/g, ' (($1)/($2)) ').replace(/<sup>\s*([^<]*?)\s*<\/sup>(?!\s*(?:&frasl;|\u2044))/g, '^($1)');
+  h = h.replace(/(?:&frasl;|\u2044)\s*<sub>\s*([^<]*?)\s*<\/sub>/g, '/($1)').replace(/&frasl;|\u2044/g, '/').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;|\u2212|\u2013/g, '-').replace(/&nbsp;/g, ' ');
+  return /[<>&√∛π=:,;?]/.test(h) ? null : h.replace(/\s+/g, ' ').trim();
+}
+/* `whole` (a question's own words): a ÷ takes the run of letters after it, 12x⁷y³ ÷ 6x³y; a typed answer's 1/2x is not read either way */
+function algParse_(s, whole) {
+  const src = algNorm_(/[<&]/.test(String(s)) ? markAlgText_(String(s).split('\n')[0]) || '\u0000' : String(s == null ? '' : s).split('\n')[0]).replace(/^\s*=/, '').replace(/\s+/g, ' ').trim(), T = [], re = /\s*(\d+(?:\.\d+)?|[a-zπ]|[-+×÷/^()√])/gy; let at = 0;
+  if (!src) return null;
+  while (at < src.length) { re.lastIndex = at; const m = re.exec(src); if (!m) return null; T.push(m[1]); at = re.lastIndex; if (/^\s*$/.test(src.slice(at))) break; }
+  let i = 0; const peek = () => T[i], atom0 = t => t != null && /^[\d.a-zπ(√]/.test(t);
+  const expr = () => { const a = []; let s = 1; for (;;) { const t = term(); if (!t) return null; a.push([s, t]); if (peek() !== '+' && peek() !== '-') break; s = T[i++] === '+' ? 1 : -1; } return a.length === 1 && a[0][0] === 1 ? a[0][1] : { t: 'add', a }; };
+  const term = () => { let L = unary(); if (!L) return null;
+    while (peek() === '×' || peek() === '÷' || peek() === '/' || atom0(peek())) { const imp = atom0(peek()), o = imp ? '×' : T[i++], R = unary(); if (!R) return null;
+      if (o !== '×' && atom0(peek())) { if (!(whole && o === '÷')) return null; /* 1/2x: a half of x, or one over 2x? not sure, so not read */
+        let Rr = R; while (atom0(peek())) { const R2 = power(); if (!R2) return null; Rr = { t: 'mul', a: [Rr, R2], imp: true }; } L = { t: 'div', a: L, b: Rr }; continue; }
+      L = o === '×' ? { t: 'mul', a: [L, R], imp } : { t: 'div', a: L, b: R }; } return L; };
+  const unary = () => { if (peek() === '-') { i++; const R = unary(); return R && { t: 'neg', a: R }; } if (peek() === '+') { i++; return unary(); } return power(); };
+  const power = () => { const B = atom(); if (!B) return null; if (peek() !== '^') return B; i++; const E = unary(); return E && { t: 'pow', a: B, e: E }; };
+  const atom = () => { const t = T[i++]; if (t == null) return null;
+    if (/^\d/.test(t)) { const p = t.split('.'), d = p[1] ? Math.pow(10, p[1].length) : 1; return p[1] && p[1].length > 12 ? null : { t: 'n', v: [+(p[0] + (p[1] || '')), d], dec: !!p[1] }; }
+    if (t === 'π') return { t: 'pi' };
+    if (/^[a-z]$/.test(t)) return { t: 'v', n: t };
+    if (t === '√') { const R = power(); return R && { t: 'root', a: R }; }
+    if (t === '(') { const E = expr(); if (T[i++] !== ')') return null; /* a bracket round one number or letter is no shape: (3)/(a^2), x^(5) */
+      return E && (E.t === 'n' || E.t === 'v' || E.t === 'pow' || E.t === 'br' || (E.t === 'neg' && E.a.t === 'n') ? E : { t: 'br', a: E }); }
+    return null; };
+  const e = expr(); return e && i === T.length ? e : null;
+}
+const algVars_ = (e, s) => { s = s || new Set(); if (e.t === 'v') s.add(e.n); ['a', 'b', 'e'].forEach(k => { if (e[k] && e[k].t) algVars_(e[k], s); }); if (e.t === 'add') e.a.forEach(p => algVars_(p[1], s)); if (e.t === 'mul') e.a.forEach(x => algVars_(x, s)); return s; };
+/* exact: { N, D } polynomials, or a throw */
+function algExact_(e) {
+  const R = (N, D) => { const k = algPk_(D); if (!k || !k[0]) { if (k && !k[0]) ALG_NO(); return { N, D }; } return { N: algPmul_(N, algPc_([k[1], k[0]])), D: algPc_([1, 1]) }; };
+  const mul = (a, b) => R(algPmul_(a.N, b.N), algPmul_(a.D, b.D)), one = algPc_([1, 1]);
+  switch (e.t) {
+    case 'n': return { N: algPc_(algQ_(e.v[0], e.v[1])), D: one };
+    case 'v': return { N: algPv_(e.n), D: one };
+    case 'br': return algExact_(e.a);
+    case 'neg': { const a = algExact_(e.a); return { N: algPadd_(new Map(), a.N, -1), D: a.D }; }
+    case 'add': return e.a.reduce((s, p) => { const a = algExact_(p[1]); return s ? R(algPadd_(algPmul_(s.N, a.D), algPmul_(a.N, s.D), p[0]), algPmul_(s.D, a.D)) : p[0] < 0 ? { N: algPadd_(new Map(), a.N, -1), D: a.D } : a; }, null);
+    case 'mul': return mul(algExact_(e.a[0]), algExact_(e.a[1]));
+    case 'div': { const a = algExact_(e.a), b = algExact_(e.b); if (!b.N.size) ALG_NO(); return mul(a, { N: b.D, D: b.N }); }
+    case 'pow': { const b = algExact_(e.a), x = algExact_(e.e), k = algPk_(x.N), kd = algPk_(x.D); if (!k || !kd || kd[0] !== 1 || kd[1] !== 1 || k[1] !== 1 || Math.abs(k[0]) > 24) ALG_NO();
+      let r = { N: one, D: one }; for (let j = 0; j < Math.abs(k[0]); j++) r = mul(r, b); if (k[0] < 0) { if (!r.N.size) ALG_NO(); r = R(r.D, r.N); } return r; }
+    default: return ALG_NO(); /* a root or π: no exact form here */
+  }
+}
+const algFloat_ = (e, v) => { switch (e.t) {
+  case 'n': return e.v[0] / e.v[1]; case 'v': return v[e.n]; case 'pi': return Math.PI; case 'br': return algFloat_(e.a, v); case 'neg': return -algFloat_(e.a, v);
+  case 'root': return Math.sqrt(algFloat_(e.a, v)); case 'add': return e.a.reduce((s, p) => s + p[0] * algFloat_(p[1], v), 0);
+  case 'mul': return algFloat_(e.a[0], v) * algFloat_(e.a[1], v); case 'div': return algFloat_(e.a, v) / algFloat_(e.b, v); case 'pow': return Math.pow(algFloat_(e.a, v), algFloat_(e.e, v)); } return NaN; };
+const ALG_PTS = [1.37, -0.71, 2.3, 0.41, -1.93, 3.07, 0.83, -2.47, 1.61, 2.89, -0.37, 1.13];
+/* TWO EXPRESSIONS THE SAME: true, false, or null (can not be decided: the exact form and the values disagree, or either is not to be had) */
+function algSame_(a, b) {
+  const A = typeof a === 'string' ? algParse_(a) : a, B = typeof b === 'string' ? algParse_(b) : b; if (!A || !B) return null;
+  let exact = null; try { const x = algExact_(A), y = algExact_(B); exact = algPadd_(algPmul_(x.N, y.D), algPmul_(y.N, x.D), -1).size === 0; } catch (e) { exact = null; }
+  const vs = [...new Set([...algVars_(A), ...algVars_(B)])].sort(); let n = 0, near = true;
+  for (let p = 0; p < 8; p++) { const v = {}; vs.forEach((x, j) => { v[x] = ALG_PTS[(p + 5 * j) % ALG_PTS.length] + 0.173 * j; });
+    const u = algFloat_(A, v), w = algFloat_(B, v); if (!isFinite(u) || !isFinite(w)) continue; n++;
+    if (Math.abs(u - w) > 1e-9 * Math.max(1, Math.abs(u), Math.abs(w))) near = false; }
+  const value = n >= 5 ? near : null;
+  return exact === null || value === null || exact !== value ? null : exact;
+}
+/* THE SHAPE AS WRITTEN: the top terms, each a monomial (numbers, letters and whole powers multiplied, over at most numbers) or not */
+const algTerms_ = e => e.t === 'add' ? e.a : e.t === 'neg' ? algTerms_(e.a).map(p => [-p[0], p[1]]) : [[1, e]];
+function algMono_(e) {
+  const o = { c: [1, 1], nums: 0, divs: 0, rep: false, odd: false, m: {} };
+  const walk = (x, up) => { if (x.t === 'mul') return walk(x.a[0], up) && walk(x.a[1], up);
+    if (x.t === 'neg') { o.c = [-o.c[0], o.c[1]]; return walk(x.a, up); }
+    if (x.t === 'div') { if (!up || x.b.t !== 'n') return false; o.divs++; if (x.b.dec) o.odd = true; o.c = algQmul_(o.c, algQ_(x.b.v[1], x.b.v[0])); return walk(x.a, up); }
+    if (x.t === 'n') { if (!up) return false; o.nums++; if (x.dec) o.odd = true; if (x.v[0] === x.v[1]) o.one = true; o.c = algQmul_(o.c, algQ_(x.v[0], x.v[1])); return true; }
+    const v = x.t === 'v' ? x : x.t === 'pow' && x.a.t === 'v' && x.e.t === 'n' && x.e.v[1] === 1 && !x.e.dec ? x.a : x.t === 'pow' && x.a.t === 'v' && x.e.t === 'neg' && x.e.a.t === 'n' && x.e.a.v[1] === 1 ? x.a : null;
+    if (!v) return false; const k = x.t === 'v' ? 1 : x.e.t === 'n' ? x.e.v[0] : -x.e.a.v[0]; if (x.t === 'pow' && (k === 1 || k === 0 || k < 0)) o.odd = true;
+    if (o.m[v.n]) o.rep = true; o.m[v.n] = (o.m[v.n] || 0) + k; return true; };
+  try { if (!walk(e, true)) return null; if (o.one && Object.keys(o.m).length) o.odd = true; return o; } catch (err) { return null; }
+}
+/* a flat sum of monomials: 'yes' collected, 'no' plainly not (a letter twice in a term, two numbers multiplied, a number fraction not in its
+   lowest terms, like terms or two numbers left apart), 'unsure' (a 1x, an x^1, a decimal), or null where it is not a flat sum */
+function algCollected_(e) {
+  const M = algTerms_(e).map(p => { const m = algMono_(p[1]); return m && Object.assign(m, { c: [p[0] * m.c[0], m.c[1]] }); }); if (M.some(m => !m)) return null;
+  let no = false, odd = false; const keys = new Set();
+  M.forEach(m => { if (m.rep || m.nums > 1 || m.divs > 1) no = true; const k = algKey_(m.m); if (keys.has(k)) no = true; keys.add(k);
+    if (m.odd || !m.c[0]) odd = true; });
+  /* 42xyz/56: written over a number not in its lowest terms */
+  algTerms_(e).forEach(p => { const x = p[1]; const nd = []; const g = y => { if (y.t === 'mul') { g(y.a[0]); g(y.a[1]); } else if (y.t === 'div') { g(y.a); nd.push(['d', y.b]); } else if (y.t === 'n') nd.push(['n', y]); else if (y.t === 'neg') g(y.a); };
+    g(x); const n = nd.filter(z => z[0] === 'n'), d = nd.filter(z => z[0] === 'd'); if (n.length === 1 && d.length === 1 && !n[0][1].dec && !d[0][1].dec && algGcd_(n[0][1].v[0], d[0][1].v[0]) > 1) no = true;
+    if (d.length === 1 && !n.length && d[0][1].v[0] === 1) no = true; });
+  return no ? 'no' : odd ? 'unsure' : 'yes';
+}
+const algHasBracketSum_ = e => !!e && (e.t === 'br' && (e.a.t === 'add' || algHasBracketSum_(e.a)) && algVars_(e.a).size > 0 || ['a', 'b', 'e'].some(k => e[k] && e[k].t && algHasBracketSum_(e[k])) || (e.t === 'add' && e.a.some(p => algHasBracketSum_(p[1]))) || (e.t === 'mul' && e.a.some(algHasBracketSum_)));
+/* whole-number coefficients of a polynomial (null where one is a fraction), their highest common factor, and the letters every term shares */
+const algInts_ = P => { const c = [...P.values()].map(t => t.c); return c.every(q => q[1] === 1) ? c.map(q => q[0]) : null; };
+const algCommonMono_ = P => { const t = [...P.values()]; if (!t.length) return {}; const m = {}; Object.keys(t[0].m).forEach(v => { const k = Math.min(...t.map(x => x.m[v] || 0)); if (k > 0) m[v] = k; }); return m; };
+/* one letter's coefficients, lowest power first (null where more letters or a negative power) */
+const algUni_ = (P, v) => { const a = []; for (const t of P.values()) { const ks = Object.keys(t.m).filter(x => t.m[x]); if (ks.some(x => x !== v)) return null; const k = t.m[v] || 0; if (k < 0) return null; a[k] = t.c; }
+  for (let j = 0; j < a.length; j++) a[j] = a[j] || [0, 1]; return a; };
+const algEvalQ_ = (a, q) => a.reduceRight((s, c) => algQadd_(algQmul_(s, q), c), [0, 1]);
+const algDivisors_ = n => { n = Math.abs(n); if (!n || n > 1e6) return null; const d = []; for (let j = 1; j <= n; j++) if (n % j === 0) d.push(j); return d; };
+/* a rational root of a whole-number polynomial (lowest power first), or null where none; undefined where it can not be looked for */
+function algRoot_(a) {
+  const ints = a.every(q => q[1] === 1); if (!ints || a.length < 2) return undefined; if (!a[0][0]) return [0, 1];
+  const P = algDivisors_(a[0][0]), Q = algDivisors_(a[a.length - 1][0]); if (!P || !Q) return undefined;
+  for (const p of P) for (const q of Q) for (const s of [1, -1]) { const r = algQ_(s * p, q); if (!algEvalQ_(a, r)[0]) return r; } return null;
+}
+/* CAN IT BE FACTORISED NO FURTHER over the whole numbers: true, false, or null (not decided). Content and common letters are the caller's. */
+function algIrred_(P) {
+  const t = [...P.values()]; if (t.length < 2) return null;
+  const deg = Math.max(...t.map(x => Object.values(x.m).reduce((s, k) => s + k, 0))); if (deg === 1) return true;
+  const vs = [...new Set([].concat(...t.map(x => Object.keys(x.m).filter(v => x.m[v]))))];
+  let a = vs.length === 1 ? algUni_(P, vs[0]) : null;
+  /* two letters, every term of degree 2: a quadratic in their ratio */
+  if (vs.length === 2 && deg === 2 && t.every(x => Object.values(x.m).reduce((s, k) => s + k, 0) === 2)) { a = [0, 1, 2].map(k => { const f = t.find(x => (x.m[vs[0]] || 0) === k); return f ? f.c : [0, 1]; }); }
+  if (!a) return null; const d = a.length - 1;
+  if (d === 2 && a[0][0]) { const D = algQadd_(algQmul_(a[1], a[1]), algQmul_([-4, 1], algQmul_(a[0], a[2]))); if (D[0] < 0) return true;
+    const r = Math.round(Math.sqrt(D[0])), s = Math.round(Math.sqrt(D[1])); return !(r * r === D[0] && s * s === D[1]); }
+  const r = algRoot_(a); if (r === undefined) return null; if (r) return false; return d <= 3 ? true : null;
+}
+/* A PRODUCT'S FACTORS as written: [{ e, k }] (a bracket, letter or number, to a whole power), or null where it is no product */
+const algFactors_ = e => { if (e.t === 'neg') return algFactors_(e.a); if (e.t === 'mul') { const a = algFactors_(e.a[0]), b = algFactors_(e.a[1]); return a && b && a.concat(b); }
+  if (e.t === 'pow' && e.e.t === 'n' && e.e.v[1] === 1 && !e.e.dec && e.e.v[0] > 1) { const f = algFactors_(e.a); return f && f.length === 1 ? [{ e: f[0].e, k: e.e.v[0] }] : null; }
+  return e.t === 'br' || e.t === 'v' || e.t === 'n' ? [{ e, k: 1 }] : null; };
+/* fully factorised: 'yes', 'no' (a factor left with a common number or letter, or one that splits further, or not a product at all when it
+   could be), 'unsure' */
+function algFactorised_(e) {
+  const flat = algCollected_(e);
+  if (flat) { let P; try { P = algExact_(e).N; } catch (err) { return 'unsure'; } if (P.size < 2) return flat;
+    const ints = algInts_(P); if (ints && ints.reduce(algGcd_, 0) > 1) return 'no'; if (Object.keys(algCommonMono_(P)).length) return 'no';
+    const ir = algIrred_(P); return ir === false ? 'no' : ir === true && ints ? flat : 'unsure'; }
+  const F = algFactors_(e); if (!F || F.length < 2) return 'unsure'; let no = false, unsure = false;
+  if (F.filter(f => f.e.t === 'n').length > 1) no = true;
+  F.filter(f => f.e.t === 'n').forEach(f => { if (f.e.dec || f.e.v[1] !== 1) unsure = true; });
+  F.filter(f => f.e.t === 'br').forEach(f => { const c = algCollected_(f.e.a); if (c === 'no') no = true; else if (c !== 'yes') { unsure = true; return; }
+    let P; try { P = algExact_(f.e.a).N; } catch (err) { unsure = true; return; } if (P.size < 2) { unsure = true; return; }
+    const ints = algInts_(P); if (!ints) { unsure = true; return; } if (ints.reduce(algGcd_, 0) > 1 || Object.keys(algCommonMono_(P)).length) { no = true; return; }
+    const ir = algIrred_(P); if (ir === false) no = true; else if (ir !== true) unsure = true; });
+  return no ? 'no' : unsure ? 'unsure' : 'yes';
+}
+/* simplified: a collected sum, a fully factorised product, or a fraction over letters whose top and bottom share no factor */
+function algSimplified_(e) {
+  const flat = algCollected_(e); if (flat) return flat;
+  const top = e.t === 'neg' ? e.a : e; if (top.t === 'div') {
+    const part = x => { const y = x.t === 'br' ? x.a : x; const c = algCollected_(y); return c === 'yes' ? 'yes' : algFactors_(y) ? algFactorised_(y) : c || 'unsure'; };
+    const pn = part(top.a), pd = part(top.b); if (pn !== 'yes' || pd !== 'yes') return 'unsure';
+    let N, D; try { N = algExact_(top.a).N; D = algExact_(top.b).N; if (algExact_(top.a).D.size !== 1 || algExact_(top.b).D.size !== 1) return 'unsure'; } catch (err) { return 'unsure'; }
+    const iN = algInts_(N), iD = algInts_(D); if (!iN || !iD) return 'unsure'; if (algGcd_(iN.reduce(algGcd_, 0), iD.reduce(algGcd_, 0)) > 1) return 'no';
+    const cN = algCommonMono_(N), cD = algCommonMono_(D); if (Object.keys(cN).some(v => cD[v])) return 'no';
+    if (N.size === 1 || D.size === 1) return 'yes';
+    const vs = [...new Set([...algVars_(top.a), ...algVars_(top.b)])]; if (vs.length !== 1) return 'unsure';
+    const g = algUniGcd_(algUni_(N, vs[0]), algUni_(D, vs[0])); return g == null ? 'unsure' : g.length > 1 ? 'no' : 'yes'; }
+  if (algFactors_(top)) { const f = algFactorised_(top); return f === 'yes' ? 'yes' : 'unsure'; }
+  return 'unsure';
+}
+/* one-letter polynomials (lowest power first): the highest common factor (Euclid over the fractions, made monic), and exact division; null where not to be had */
+const algTrim_ = p => { p = p.slice(); while (p.length && !p[p.length - 1][0]) p.pop(); return p; };
+function algUniDivmod_(a, b) { let r = algTrim_(a); const q = []; b = algTrim_(b); if (!b.length) ALG_NO();
+  while (r.length >= b.length && r.length) { const f = algQmul_(r[r.length - 1], algQ_(b[b.length - 1][1], b[b.length - 1][0])), s = r.length - b.length; q[s] = f;
+    b.forEach((c, j) => { r[j + s] = algQadd_(r[j + s], algQmul_([-f[0], f[1]], c)); }); r = algTrim_(r); }
+  for (let j = 0; j < q.length; j++) q[j] = q[j] || [0, 1]; return { q, r }; }
+function algUniGcd_(a, b) {
+  if (!a || !b) return null;
+  try { a = algTrim_(a); b = algTrim_(b); while (b.length) { const r = algUniDivmod_(a, b).r; a = b; b = r; }
+    const l = a[a.length - 1]; return a.map(c => algQmul_(c, algQ_(l[1], l[0]))); } catch (e) { return null; }
+}
+const algUniPoly_ = (a, v) => a.reduce((P, c, k) => algPut_(P, k ? { [v]: k } : {}, c), new Map());
+const ALG_FORM = { simplify: algSimplified_, expand: e => algHasBracketSum_(e) ? 'no' : algCollected_(e) || 'unsure', factorise: algFactorised_ };
+/* `rule: equiv E` / `rule: simplest <form> E` against a typed answer: { marks, of, met, missed }, or null where it can not be marked */
+function markAlgebra_(type, body, given, of) {
+  const m = type === 'simplest' ? /^\s*(simplify|expand|factori[sz]e)\s+(.+)$/i.exec(body) : [null, '', body]; if (!m || !String(given || '').trim()) return null;
+  const form = m[1] && m[1].toLowerCase().replace('factorize', 'factorise'), G = algParse_(given); if (!G) return null;
+  const same = algSame_(G, String(m[2]).trim()); if (same === null) return null;
+  if (!same) return { marks: 0, of, met: [], missed: ['equal to ' + m[2].trim()] };
+  if (!form) return { marks: of, of, met: ['equal to ' + m[2].trim()], missed: [] };
+  let T = G; while (T.t === 'br') T = T.a; const f = ALG_FORM[form](T); if (f === 'unsure') return null;
+  return f === 'yes' ? { marks: of, of, met: ['equal to ' + m[2].trim(), form], missed: [] } : { marks: 0, of, met: ['equal to ' + m[2].trim()], missed: [form] };
+}
+/* THE FORM ASKED, PRINTED: a polynomial collected, highest power first; a ratio's top and bottom in brackets */
+function algPrint_(P) {
+  const t = [...P.values()].sort((x, y) => { const dx = Object.values(x.m).reduce((s, k) => s + k, 0), dy = Object.values(y.m).reduce((s, k) => s + k, 0); return dy - dx || (algKey_(x.m) < algKey_(y.m) ? -1 : 1); });
+  if (!t.length) return '0';
+  return t.map((x, j) => { const v = Object.keys(x.m).filter(k => x.m[k]).sort().map(k => k + (x.m[k] === 1 ? '' : '^' + x.m[k])).join(''), n = Math.abs(x.c[0]);
+    const body = (n === 1 && v ? '' : n) + v + (x.c[1] === 1 ? '' : '/' + x.c[1]); return (x.c[0] < 0 ? (j ? ' - ' : '-') : j ? ' + ' : '') + body; }).join('');
+}
+/* whole-number form: the polynomial times the number that clears its fractions and common factor, leading term positive */
+const algWhole_ = P => { const t = [...P.values()]; let L = 1; t.forEach(x => { L = L / algGcd_(L, x.c[1]) * x.c[1]; }); const ints = t.map(x => x.c[0] * (L / x.c[1])), g = ints.reduce(algGcd_, 0) || 1;
+  const lead = [...P.values()].sort((x, y) => Object.values(y.m).reduce((s, k) => s + k, 0) - Object.values(x.m).reduce((s, k) => s + k, 0))[0], s = lead && lead.c[0] < 0 ? -1 : 1;
+  return { P: algPmul_(P, algPc_(algQ_(s * L, g))), k: algQ_(s * g, L) }; }; /* P = k × whole */
+/* factorised fully: content, common letters, then rational roots of one letter (or of a two-letter quadratic in their ratio); null where not reached */
+function algFactorPrint_(P) {
+  if (P.size < 2) return null; const W = algWhole_(P), cm = algCommonMono_(W.P), F = [];
+  const mono = algPut_(new Map(), Object.keys(cm).reduce((o, v) => (o[v] = -cm[v], o), {}), [1, 1]); let Q = algPmul_(W.P, mono);
+  const vs = [...new Set([].concat(...[...Q.values()].map(x => Object.keys(x.m).filter(v => x.m[v]))))];
+  const deg = Math.max(...[...Q.values()].map(x => Object.values(x.m).reduce((s, k) => s + k, 0)));
+  const homog = vs.length === 2 && [...Q.values()].every(x => Object.values(x.m).reduce((s, k) => s + k, 0) === deg);
+  if (Q.size >= 2 && deg > 1) { if (vs.length !== 1 && !homog) return null;
+    const v = vs[0], w = homog ? vs[1] : null; let a = homog ? Array.from({ length: deg + 1 }, (_, k) => { const f = [...Q.values()].find(x => (x.m[v] || 0) === k); return f ? f.c : [0, 1]; }) : algUni_(Q, v);
+    while (a.length > 2) { const r = algRoot_(a); if (r === undefined) return null; if (!r) break;
+      F.push([r[1], -r[0]]); /* (q v - p w) */ const b = []; let c = [0, 1]; for (let j = a.length - 1; j > 0; j--) { c = algQadd_(a[j], algQmul_(c, r)); b[j - 1] = c; } a = b; }
+    const d = a.length - 1; if (d > 3) return null; /* no rational root left: of degree 2 or 3, it splits no further */
+    const lin = f => homog ? f[0] + v + (f[1] < 0 ? ' - ' : ' + ') + Math.abs(f[1]) + w : f[0] + v + (f[1] < 0 ? ' - ' : ' + ') + Math.abs(f[1]);
+    const rest = a.reduce((P2, c, k) => algPut_(P2, homog ? { [v]: k, [w]: d - k } : { [v]: k }, c), new Map());
+    const RW = algWhole_(rest), parts = F.map(f => lin(f).replace(/^1(?=[a-z])/, '').replace(/ \+ 1([a-z])$/, ' + $1').replace(/ - 1([a-z])$/, ' - $1'));
+    let k = algQmul_(algQmul_(W.k, RW.k), algQ_(1, F.reduce((q, f) => q * f[0], 1))); /* (qv - p) is q(v - p/q): the q's come back out of the content */
+    const restS = RW.P.size > 1 ? algPrint_(RW.P) : null; if (RW.P.size === 1 && algPk_(RW.P)) k = algQmul_(k, algPk_(RW.P));
+    const groups = {}; parts.concat(restS ? [restS] : []).forEach(p => { groups[p] = (groups[p] || 0) + 1; });
+    const fs = Object.keys(groups).map(p => '(' + p + ')' + (groups[p] > 1 ? '^' + groups[p] : ''));
+    return algJoin_(k, cm, fs, P); }
+  if (!Q.size) return null; const only = Q.size === 1 ? null : algPrint_(Q), kk = algQmul_(W.k, Q.size === 1 ? [...Q.values()][0].c : [1, 1]);
+  const cm2 = Object.assign({}, cm); if (Q.size === 1) Object.keys([...Q.values()][0].m).forEach(v => { cm2[v] = (cm2[v] || 0) + [...Q.values()][0].m[v]; });
+  return algJoin_(kk, cm2, only ? ['(' + only + ')'] : [], P);
+}
+function algJoin_(k, cm, fs, P) {
+  if (k[1] !== 1) return null; const lv = Object.keys(cm).filter(v => cm[v]).sort().map(v => v + (cm[v] === 1 ? '' : '^' + cm[v])).join('');
+  const lead = (k[0] === -1 ? '-' : k[0] === 1 ? '' : String(k[0])) + lv, s = lead + fs.join('');
+  if (fs.reduce((n, f) => n + (/\^(\d+)$/.test(f) ? +/\^(\d+)$/.exec(f)[1] : 1), 0) + (lv ? 1 : 0) + (Math.abs(k[0]) !== 1 ? 1 : 0) < 2) return null; /* nothing taken out: it does not factorise */
+  try { const e = algParse_(s); if (!e || algExact_(e).N.size === 0) return null; const x = algExact_(e); if (x.D.size !== 1 || algPadd_(x.N, P, -1).size) return null; } catch (err) { return null; }
+  return s;
+}
+/* THE KEY A QUESTION'S OWN EXPRESSION GIVES for simplify, expand or factorise: the expression in the form asked, or null */
+function algKeyOf_(form, text) {
+  const e = algParse_(text, true); if (!e || !algVars_(e).size) return null; let x; try { x = algExact_(e); } catch (err) { return null; }
+  let s = null;
+  if (form === 'expand') s = x.D.size === 1 && algPk_(x.D) ? algPrint_(x.N) : null;
+  else if (form === 'factorise') s = x.D.size === 1 && algPk_(x.D) ? algFactorPrint_(x.N) : null;
+  else if (form === 'simplify') { if (algPk_(x.D)) s = algPrint_(x.N);
+    else { const W = algWhole_(x.N), V = algWhole_(x.D), k = algQmul_(W.k, algQ_(V.k[1], V.k[0])); const vs = [...algVars_(e)];
+      let N = W.P, D = V.P; if (vs.length === 1) { const a = algUni_(N, vs[0]), b = algUni_(D, vs[0]); const g = algUniGcd_(a, b); if (g == null) return null; if (g.length > 1) { try { N = algUniPoly_(algUniDivmod_(a, g).q, vs[0]); D = algUniPoly_(algUniDivmod_(b, g).q, vs[0]); } catch (err) { return null; } } }
+      else if (N.size !== 1 && D.size !== 1) return null;
+      const cN = algCommonMono_(N), cD = algCommonMono_(D), c = {}; Object.keys(cN).forEach(v => { if (cD[v]) c[v] = -Math.min(cN[v], cD[v]); });
+      const cut = algPut_(new Map(), c, [1, 1]); N = algPmul_(algPmul_(N, cut), algPc_([k[0], 1])); D = algPmul_(algPmul_(D, cut), algPc_([k[1], 1]));
+      const g2 = algGcd_((algInts_(N) || [1]).reduce(algGcd_, 0), (algInts_(D) || [1]).reduce(algGcd_, 0)) || 1; N = algPmul_(N, algPc_([1, g2])); D = algPmul_(D, algPc_([1, g2]));
+      if (algPk_(D)) s = algPrint_(algPmul_(N, algPc_(algQ_(1, algPk_(D)[0])))); else s = (N.size > 1 ? '(' + algPrint_(N) + ')' : algPrint_(N)) + '/' + (D.size > 1 ? '(' + algPrint_(D) + ')' : '(' + algPrint_(D) + ')'); } }
+  if (!s) return null; const K = algParse_(s); if (!K || algSame_(K, e) !== true || markAlgebra_('simplest', form + ' ' + s, s, 1) === null || markAlgebra_('simplest', form + ' ' + s, s, 1).marks !== 1) return null; return s;
+}
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markTypedCan_, markAlgebra_, algSame_, algKeyOf_ });
