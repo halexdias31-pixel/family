@@ -11,7 +11,7 @@ function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   const spec = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8')).kinds.docket.list;
   $('globalThis.KINDS_ = () => ({ docket: { list: ' + JSON.stringify({ each: spec.each }) + ' } });');
-  $('tickPoolsSet_(' + JSON.stringify({ food: { spec: spec.rotate.food, rows: FOOD.map(([name, group, styles]) => ({ name, group, styles, place: 'home' })) },
+  $('tickPoolsSet_(' + JSON.stringify({ food: { spec: spec.rotate.food, rows: FOOD.map(([name, group, styles]) => ({ name, group, styles, place: 'home', fast: true })) },
     exercise: { spec: spec.rotate.exercise, rows: EX.map(([name, group]) => ({ name, group })) } }) + ');');
   if (plant && plant.code) $(plant.code);
   const line = [{ id: 'F1', title: 'Food', rotate: 'food', of: '*', every: 1, start: '2026-12-01T00:00' }, { id: 'E1', title: 'Exercise', rotate: 'exercise', of: '*', every: 1, start: '2026-12-01T00:00' },
