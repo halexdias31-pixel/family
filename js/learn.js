@@ -489,7 +489,7 @@ const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 function itemPills_(x) {
-  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = printPills_(x).concat(sheetPills_(x));
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = printPills_(x).concat(sheetPills_(x), einkPills_(x));
   if (!ppl.length && !pr.length) return '';
   const k = pickKey_(x), set = itemSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) });
@@ -547,6 +547,30 @@ function sheetTap_(el) {
   const papers = printSel_(); if (!papers.length) return;
   SHEET.pick = ''; SHEET.said[key] = sayRaw_({ w: 'sheet-sending' }); paint();
   sheetAsk_(key, { op: 'send', who: el.dataset.p, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+}
+/* SHOW ON E-INK UNDER SHARE (owner, 8 Dec, queue 5: no new buttons, as Email to a student): on any card of a Finder selection the owner alone
+   sees "Show on e-ink"; tapped, that selection (its path, its words, and the first lines the site lists for it, in its own order: STUFF.sel,
+   each card's heading as cardFace_ draws it) becomes his desk screen's source (backend/eink.gs, the one action `item`, mode eink). The Docket
+   alone, chosen whole, is sent as the Docket: the backend plans it afresh at every refresh by the same plan. Then the screen's address (the
+   backend's own, with its secret key) is said, to type into the screen's installer (tools/eink/install.html); "New screen address" renews
+   the key. because: should.once+owner */
+const EINK = { said: '', key: '' };
+const einkDocket_ = () => { const f = (STUFF.filters || []).filter(c => c && c.value !== ANY_); return f.length === 1 && f[0].field === 'kindLabel' && f[0].value === kindSay_({ kind: 'docket' }); };
+const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
+function einkPills_(x) {
+  if (!USER || !x || !may_('owner')) return [];
+  const show = pill_('choice', { do: 'item-eink', data: { op: 'sync' }, text: { w: 'eink-show' } });
+  if (!EINK.said) return [show];
+  return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'item-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
+}
+/* WHAT IS SENT (pure but for the screen's state): the selection's address, its words, the Docket kind when it is the Docket whole, its first lines. */
+const einkSyncOf_ = () => ({ op: 'sync', path: pathAddr_().replace(/^#/, ''), kind: einkDocket_() ? 'docket' : '',
+  words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a '),
+  lines: ((STUFF.sel) || []).slice(0, SHARED_SETTINGS.eink.lines).map(y => String(cardFace_(y, [], cardHides_(y)).head || '').split('\n')[0]) });
+function einkTap_(el) {
+  EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
+  asked_(() => api(Object.assign({ action: 'item', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_()))).then(r => {
+    EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 function itemSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
