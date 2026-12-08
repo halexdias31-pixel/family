@@ -706,12 +706,12 @@ function docketSame_(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-/* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
-function docketAddress_(p) {
-  const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
-  if (!docketSame_(p.docket, PropertiesService.getScriptProperties().getProperty(DOCKET_TOKEN_KEY))) return say(text_('err-docket-token'));
+/* THE OWNER'S DOCKET AS ITS PLAN READS IT (one read for the private address and the e-ink screen, backend/eink.gs): his row, his cell, its items
+   (each event's `lead` worked out, never saved), the lessons in his set (shared, never saved into his cell) and, when asked, his kept answer keys.
+   null when there is no owner. */
+function docketPlanOf_(withTried) {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
-  if (!me || !S(me.person_id)) return say(text_('err-docket-owner'));
+  if (!me || !S(me.person_id)) return null;
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
   tickCycleSet_(got);
@@ -722,8 +722,16 @@ function docketAddress_(p) {
   Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
      owner is in every set): planned with his own items, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
-  const act = S(p.do).toLowerCase(), tried = act === 'done' || act === 'read' ? docketTried_(S(me.person_id)) : [];
-  const shared = docketSharedOf_(me), r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, cell: got || {}, text: docketText_() });
+  return { me: me, got: got, items: items, shared: docketSharedOf_(me), tried: withTried ? docketTried_(S(me.person_id)) : [] };
+}
+/* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
+function docketAddress_(p) {
+  const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
+  if (!docketSame_(p.docket, PropertiesService.getScriptProperties().getProperty(DOCKET_TOKEN_KEY))) return say(text_('err-docket-token'));
+  const act = S(p.do).toLowerCase(), plan = docketPlanOf_(act === 'done' || act === 'read');
+  if (!plan) return say(text_('err-docket-owner'));
+  const me = plan.me, got = plan.got, items = plan.items, shared = plan.shared, tried = plan.tried;
+  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, cell: got || {}, text: docketText_() });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;

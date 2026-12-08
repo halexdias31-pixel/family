@@ -100,6 +100,8 @@ jobs:
           { git ls-files; git ls-files --others --ignored --exclude-standard; echo commit.txt; } \
             | grep -vE '^(\.github/|\.claude/|css/|tools/|backend/|attic/|shots/|node_modules/|data-private/|\.cache/|out/|check/|__pycache__/|package(-lock)?\.json$|CLAUDE\.md$|sync\.js$|heavy\.lock$|\.gitignore$|\.ignore$)' \
             | grep -vE '(^|/)\.gitignore$' | awk '!/^docs\// || /^docs\/policies\//' > ../served.txt
+          # THE E-INK SCREEN'S INSTALLER (tools/eink/README.md): its page, script and firmware are served at /tools/eink/, the rest of tools/ never.
+          git ls-files tools/eink | grep -E '^tools/eink/(install\.(html|js)|eink\.(bin|md5))$' >> ../served.txt
           mkdir -p _site && tar -c -T ../served.txt | tar -x -C _site
           echo "$(wc -l < ../served.txt) files"; ls _site _site/bundle
       - uses: actions/configure-pages@v5
