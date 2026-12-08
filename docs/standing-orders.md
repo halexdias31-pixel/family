@@ -7,7 +7,12 @@ Read this first in every session and on every scheduled check. It is the one pla
 - Up to three agents at once, each in its own area. Report results in plain words; never ask "shall I keep going?".
 - Ask the owner only for: spending money, deleting his data, emailing anyone but him, outward actions on his accounts, and real choices only he can make. Everything else: decide (pick the recommended option) and do it.
 
+## Top priority (owner, 8 Dec)
+- The site must be usable: it feels instant. Stay on Google Apps Script + Sheets; hide latency by design (show cached data at once, optimistic saves, prefetch, service worker). Cloudflare is built but parked; no paid plan.
+- Then: refactor until it is super stable.
+
 ## Refactor always
+- Refactoring means well-structured and stable, not necessarily less code.
 - Refactor and derive everything: one way to do each thing; fewer sources of truth; no arbitrary values; rules as data, not code.
 - Code may grow if it is more stable; duplication must not grow.
 - Each feature tidies only what it touches; a general engine beats a special case (e.g. Docket rules: skip / only / cap / prefer).
@@ -20,9 +25,8 @@ Read this first in every session and on every scheduled check. It is the one pla
 - Backups before any Ledger deletion.
 
 ## The queue (top first; move items to docs/owner-queue.md when done)
-1. Importer: every new source is one entry in data/settings/sources.json; keep proving "a new source needs only data".
-2. Marking coverage: read handwritten answer sheets (1st Class Maths, Corbettmaths) only where the site's own working agrees; teach the marker more question types.
-3. Email any worksheet or paper to a student as a proper feature (sample built by hand 8 Dec).
-4. Docket on one engine: prayers, chores, food, exercise as lists picked by the same rules.
-5. Print & post via Lulu (built; waits for the owner's sandbox keys).
-6. Database switch (Firebase) — not now; owner decides when.
+1. Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).
+2. Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.
+3. Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.
+4. Print & post via Lulu (built; waits for the owner's sandbox keys).
+5. Cloudflare (built, parked; switch only if Apps Script limits start to hurt and the owner approves the $5/month plan).
