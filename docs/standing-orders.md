@@ -16,7 +16,7 @@ Read this first in every session and on every scheduled check. It is the one pla
 ## Hard rules
 - No AI in marking: one mechanical marker, by question type. Never a wrong score: "Can not be marked yet" instead.
 - Children never see prices. No real names, addresses or spreadsheet ids in the repo. Never `git add -A`; never commit build output.
-- Merge only when `checks` is green; never empty commits, close/reopen, or cancelled runs to kick CI.
+- Merging is always wanted: merge every PR as soon as `checks` is green on its head (owner, 8 Dec: "obviously merge it"). Never merge red; never empty commits, close/reopen, or cancelled runs to kick CI.
 - Backups before any Ledger deletion.
 
 ## The queue (top first; move items to docs/owner-queue.md when done)
