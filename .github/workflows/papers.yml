@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: sudo apt-get install -y poppler-utils tesseract-ocr
+      - run: sudo apt-get install -y poppler-utils tesseract-ocr python3-numpy python3-pil  # (numpy, pillow: tools/hand-read.py reads handwritten answer sheets)
       # Restore and save apart: the save runs even when the job fails or stops, so PDFs, OCR and the packs already sent are kept for the next run
       # (a cache saved only on success was never saved, so every run downloaded and read everything again, past its time limit).
       - uses: actions/cache/restore@v4
