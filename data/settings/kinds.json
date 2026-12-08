@@ -804,7 +804,7 @@
      "tracks"
     ],
     "rotate": {
-     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the cycle `firstPart`); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `cycles` (parts of the day it suits; 1 = breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. FAST DAYS (owner, 8 Dec): on a `fastDays` day (0 = Sunday, the cycle's day) only rows whose `fastField` is true are picked; a group with none shows nothing. NOT IN USE, ONE PERISHABLE PROTEIN A WEEK, QUICK FOOD (owner, 8 Dec): a row whose `useField` is false is never picked; rows matching `perWeek` (group, buy) are cut to `max` a week (Monday on), turned by the week; with `prefer`, a row whose `field` (minutes) is at most `quick` stands `times` times in the turn.",
+     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the cycle `firstPart`); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `cycles` (parts of the day it suits; 1 = breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. RULES AS DATA (owner, 8 Dec: nothing list-specific): any entry's `rules`, each `skip` (a matching row never picked), `only` (on `days`, 0 = Sunday, only matching rows), `cap` (at most `max` distinct rows matching `where` each `per` day or week, Monday on), `prefer` (by `field`, `order` asc or desc, the better half comes up more) or `fresh` (which rows are perishable, for bought-first); a condition's plain keys equal the row's, `field` with `is`, `below` or `above`, and `missing` when the field is empty (js/shared-time.js ruleRows_, ruleMatch_). Food: not in use skipped; Wednesdays and Fridays fast food only; one fresh protein (keeps under 7 days; `buy` only where `keeps` is missing) a week; quick food preferred.",
      "food": {
       "list": "food",
       "by": "group",
@@ -814,11 +814,13 @@
       "first": "breakfast",
       "firstPart": 1,
       "boughtFirst": true,
-      "fastDays": [3, 5],
-      "fastField": "fast",
-      "useField": "use",
-      "perWeek": {"group": "Protein", "buy": "perishable", "max": 1},
-      "prefer": {"field": "minutes", "quick": 10, "times": 2}
+      "rules": [
+       {"kind": "skip", "field": "use", "is": false},
+       {"kind": "only", "days": [3, 5], "field": "fast", "is": true},
+       {"kind": "cap", "per": "week", "max": 1, "where": {"group": "Protein", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}}},
+       {"kind": "fresh", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}},
+       {"kind": "prefer", "field": "minutes", "order": "asc"}
+      ]
      },
      "exercise": {
       "list": "exercise",
