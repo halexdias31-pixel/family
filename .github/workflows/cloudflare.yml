@@ -1,0 +1,35 @@
+# @family. — CLOUDFLARE, BY HAND ONLY (docs/cloudflare-plan.md phase 2; owner, 8 Dec: Cloudflare is parked, the site stays on Apps Script).
+# Checks the API token reaches the account, and makes the empty D1 database `family-ledger` with its tables (idempotent). It copies no data,
+# deploys nothing and switches nothing. Never on push. Prints yes/no and counts only: the token and the ids are never shown.
+name: cloudflare
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: cloudflare, cancel-in-progress: false }
+jobs:
+  cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The token works and reaches the account
+        run: node tools/worker-cloud.js token
+      - name: The D1 database (made if missing)
+        run: node tools/worker-cloud.js d1 family-ledger
+      - name: Build the D1 tables
+        env: { LIB_PRIVATE: absent, GEN_KEEP: '1' }
+        run: |
+          npm ci --no-audit --no-fund
+          node tools/build.js --fast
+      - name: Apply the migrations
+        working-directory: worker
+        run: |
+          sed -i "s/00000000-0000-0000-0000-000000000000/$D1_DATABASE_ID/" wrangler.toml
+          npx --yes wrangler@4.45.0 d1 migrations apply family-ledger --remote 2>&1 | grep -viE "[0-9a-f]{8}-[0-9a-f]{4}-" | tail -20
+          echo "- D1 migrations applied" >> "$GITHUB_STEP_SUMMARY"
