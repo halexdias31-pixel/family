@@ -1,6 +1,7 @@
 // install.js - step 1 writes eink.bin (as tools/epaper-verse/install.js did); step 2 sends the Wi-Fi name, password and screen
 // address to the screen over Web Serial (eink.cpp hear(): WIFI, PASS, URL, SAVE). They are never stored here, in the repo or in the .bin.
-import { ESPLoader, Transport } from 'https://unpkg.com/esptool-js@0.6.1/bundle.js';
+// A classic script (tools/checks/syntax.js parses it as one); esptool-js, an ES module, is loaded only when Install is pressed.
+const ESPTOOL = 'https://unpkg.com/esptool-js@0.6.1/bundle.js';
 
 const ESPRESSIF = 0x303a;   // the ESP32-S3's own USB: the only thing the Chrome list will show
 const $ = id => document.getElementById(id);
@@ -15,6 +16,7 @@ $('go').addEventListener('click', async () => {
 });
 
 async function install() {
+  const { ESPLoader, Transport } = await import(ESPTOOL);
   let port;
   try { port = await navigator.serial.requestPort({ filters: [{ usbVendorId: ESPRESSIF }] }); }
   catch (e) { return say('No screen found. Try a different cable (some only charge).'); }

@@ -51,7 +51,9 @@ const until = async (p, id, re, ms) => { const end = Date.now() + (ms || 10000);
 /* THE PAGE, in jsdom (no browser on the runner): install.html as served, install.js run in it with esptool-js's import replaced by the pretend
    one, fetch answering from this folder; the few page calls the cases use (click, fill, evaluate, inputValue, getAttribute, a locator's text). */
 function page(c) {
-  const dom = new JSDOM(fs.readFileSync(path.join(DIR, 'install.html'), 'utf8').replace(/<script[^>]*src="install\.js"[^>]*><\/script>/, ''),
+  const html = fs.readFileSync(path.join(DIR, 'install.html'), 'utf8');
+  if (!/<script src="install\.js"><\/script>/.test(html)) throw new Error('install.html does not load install.js');
+  const dom = new JSDOM(html.replace('<script src="install.js"></script>', ''),
     { url: 'https://screen.test/install.html#' + encodeURIComponent(JSON.stringify(c)), runScripts: 'outside-only' });
   const w = dom.window, errs = [];
   Object.assign(w, { TextEncoder, TextDecoder, ReadableStream, WritableStream });
@@ -60,8 +62,8 @@ function page(c) {
   w.addEventListener('error', e => errs.push(e.message)); w.addEventListener('unhandledrejection', e => errs.push(String(e.reason)));
   w.eval('(' + FAKE_SERIAL + ')()');
   const js = fs.readFileSync(path.join(DIR, 'install.js'), 'utf8');
-  if (!/^import \{ ESPLoader, Transport \} from 'https:\/\/unpkg\.com\/esptool-js@[\d.]+\/bundle\.js';$/m.test(js)) errs.push('install.js does not import esptool-js as expected');
-  w.eval(FAKE_ESPTOOL.replace(/export class (\w+)/g, 'window.$1 = class $1') + '\n' + js.replace(/^import .*$/m, ''));
+  if (!/^const ESPTOOL = 'https:\/\/unpkg\.com\/esptool-js@[\d.]+\/bundle\.js';$/m.test(js) || js.indexOf('await import(ESPTOOL)') === -1) errs.push('install.js does not load esptool-js as expected');
+  w.eval(FAKE_ESPTOOL.replace(/export class (\w+)/g, 'window.$1 = class $1') + '\n' + js.replace('await import(ESPTOOL)', '{ ESPLoader: window.ESPLoader, Transport: window.Transport }'));
   const doc = w.document, $ = sel => doc.querySelector(sel);
   return { doc, errs, close: () => w.close(),
     click: async sel => { $(sel).click(); },
