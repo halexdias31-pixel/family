@@ -53,7 +53,7 @@
 {"family":"P-AQA-8582-","qualification":"AQA GCSE PE","card":{"band_type":"stage","band_value":"GCSE","trackable":"True","printable":"False","active":"True"}},
 {"family":"P-AQA-8700-","qualification":"AQA GCSE English Language","card":{"band_type":"stage","band_value":"GCSE"}},
 {"family":"P-AQA-8702-","qualification":"AQA GCSE English Literature","card":{"band_type":"stage","band_value":"GCSE","trackable":"True","printable":"False","active":"True"}},
-{"family":"P-CBM-5AD-","board":"Corbett Maths","qualification":"","specs":"tools/content/specs/cbm-5ad/F_*.py","card":{"subject":"Maths","key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","tier":"Foundation","company":"Corbett Maths","active":"True"}},
+{"family":"P-CBM-5AD-","board":"Corbett Maths","qualification":"","card":{"subject":"Maths","key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","tier":"Foundation","company":"Corbett Maths","active":"True"}},
 {"family":"P-FAM-AQA-","board":"@family","qualification":"","card":{"key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","tier":"Foundation","company":"@family","exam_board":"AQA","trackable":"True","printable":"False","active":"True"}},
 {"family":"P-PMT-AQA-","board":"Physics & Maths Tutor","qualification":"","card":{"key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","company":"Physics & Maths Tutor","exam_board":"AQA","trackable":"True","printable":"False","active":"True"}},
 {"family":"P-DVSA-CAR-","board":"DVSA","qualification":"","card":{"subject":"Driving Theory","band_type":"stage","band_value":"Theory test","level":"Theory test","company":"DVSA","exam_board":"DVSA","trackable":"True","printable":"False","active":"True"}},

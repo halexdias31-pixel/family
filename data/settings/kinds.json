@@ -804,7 +804,7 @@
      "tracks"
     ],
     "rotate": {
-     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the cycle `firstPart`); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `cycles` (parts of the day it suits; 1 = breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last.",
+     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the cycle `firstPart`); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `cycles` (parts of the day it suits; 1 = breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. FAST DAYS (owner, 8 Dec): on a `fastDays` day (0 = Sunday, the cycle's day) only rows whose `fastField` is true are picked; a group with none shows nothing.",
      "food": {
       "list": "food",
       "by": "group",
@@ -813,7 +813,9 @@
       "lead": "Protein",
       "first": "breakfast",
       "firstPart": 1,
-      "boughtFirst": true
+      "boughtFirst": true,
+      "fastDays": [3, 5],
+      "fastField": "fast"
      },
      "exercise": {
       "list": "exercise",

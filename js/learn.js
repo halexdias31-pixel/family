@@ -203,7 +203,7 @@ function learnMarkable_(x) {
   const A = learnAsk_(x);
   if (!A) return false;
   if (x[learnForm_(x).drawn]) return learnDrawSound_(x);
-  return x[A.key] != null || !!markTypeRule_(x, learnMarkData_()); /* a paper with no scheme is markable by its question type */
+  return x[A.key] != null || !!markRulesOf_(x, A).length || !!markTypeRule_(x, learnMarkData_()); /* a paper with no scheme is markable by the rule its import gave it, or its question type */
 }
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
@@ -303,7 +303,7 @@ function learnCriteria_(x, given) {
   const A = learnAsk_(x), key = A && x[A.key];
   if (A && x[learnForm_(x).drawn]) { const L0 = String(given || '').split('\n'), ink = L0[L0.length - 1]; /* a drawn answer: its strokes, the last line */
     return learnDrawSound_(x) ? learnDrawn_(x, /^\d+,\d+/.test(ink) ? ink : '') : null; }
-  if (!A || (key == null && !markTypeRule_(x, learnMarkData_()))) return undefined; /* no scheme: its type may mark it */
+  if (!A || (key == null && !markRulesOf_(x, A).length && !markTypeRule_(x, learnMarkData_()))) return undefined; /* no scheme: the rule its import gave, or its type, may mark it */
   /* a last line of strokes is two or more pen points (x,y x,y …); a typed 60,000 is words. */
   const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
   /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them

@@ -391,7 +391,11 @@ function tickRot_(items, i, now, ctx) {
   /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the cycle `firstPart`'s (data: kinds.json docket.list.rotate); later cycles drop it, and a row left with no style is out. */
   const first = String(cyc).split('/').pop() === String(S.firstPart || 1), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
   const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
-  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
+  /* FAST DAYS (owner, 8 Dec: Wednesdays and Fridays are fast days): on a day in the spec's `fastDays` (0 = Sunday; the cycle's own day, tickOn_),
+     only rows whose `fastField` is true are in; a group with none shows nothing. Data: kinds.json docket.list.rotate. */
+  const fd = Array.isArray(S.fastDays) ? S.fastDays.map(Number) : [], dy = String(cyc).slice(0, 10), wd = new Date(Date.UTC(+dy.slice(0, 4), +dy.slice(5, 7) - 1, +dy.slice(8, 10))).getUTCDay();
+  const fasting = !!S.fastField && fd.indexOf(wd) >= 0, isFast = r => r && (r[S.fastField] === true || /^(true|yes|y|1)$/i.test(String(r[S.fastField] == null ? '' : r[S.fastField]).trim()));
+  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length) && (!fasting || isFast(r)));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
   /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id; else the page's own, tickTicksN_ in js/learn.js), else by time; bought or ticked lately first;
      with `balance`, a row working only muscles this line's earlier picks work goes last. */

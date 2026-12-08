@@ -254,7 +254,9 @@ function markBesideNext(mine, qText) {
 async function read(chain, pid) {
   const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp'), ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
   if (!qp) return null;
-  const qpText = pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf')));
+  /* a worksheet's text as its layout says it prints (data/settings/worksheets.json `text`: its cover dropped, "1." numbers as "1") */
+  const sheetText = t => ((qp.sheet || {}).text || []).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
+  const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
   let q = parts(qpText, pid);
   /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
   const margin = /^P-STA-/.test(pid) ? marginParts(qpText, pid) : [];
@@ -308,7 +310,7 @@ async function read(chain, pid) {
        reads none and the part after it reads two marks, the first is the part before's */
     if (!rest) markBesideNext(mine, qText); });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
-  got.facts = EXTRACT.paperFacts(qpText);
+  got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   if (q === margin) { got.margin = true; got.gap = margin.gap; }
   /* a SATs paper's total: the page totals an old paper prints ("Total out of 5"), added up, or the test's known total */
   if (pageTotal && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pageTotal });
@@ -418,7 +420,7 @@ function mintFrom(all, chain, school) {
       if (got.some(g => !g.marks || (!noMs && !g.answer) || !g.words)) return { why: 'some part lacks marks or answer' };
       if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
       const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) },
-        sheet.grade != null ? { band_value: String(sheet.grade) } : {}, sheet.url ? { source_url: sheet.url } : {});
+        sheet.grade != null ? { band_value: String(sheet.grade) } : {}, sheet.url ? { source_url: sheet.url } : {}, sheet.answers ? { description: 'Answers (marked by eye): ' + sheet.answers } : {});
       const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
         { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html', worksheet: sheet.name, topics: sheet.name }); }));
       rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
@@ -479,7 +481,7 @@ async function words_main(argv) {
      PDF and OCR is cached whole as it goes) and the next run starts where this one stopped */
   const bAt = argv.indexOf('--budget'), end = bAt < 0 ? Infinity : Date.now() + +argv[bAt + 1] * 60e3; if (bAt >= 0) argv = argv.filter((a, i) => i !== bAt && i !== bAt + 1);
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => a !== '--revive' && (at < 0 || (i !== at && i !== at + 1)));
-  let minted = 0; const paperOf = new Map();
+  let minted = 0; const paperOf = new Map(), sheetRules = [0, 0];
   const made_rows = [];
   const revived = [], machineCard = new Map((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/machine/cards.json'), 'utf8')); } catch (e) { return []; } })().map(c => [c.row_id, c]));
   const chain = chainOf('england');
@@ -503,7 +505,12 @@ async function words_main(argv) {
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++; const word = new Map(got.map(g => [g.id, g]));
       /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
-      c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign(g ? row(r.row_id, g) : { id: r.row_id }, { card: JSON.stringify(r) })); }); continue; }
+      c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id), w = g ? row(r.row_id, g) : { id: r.row_id };
+        /* A WORKSHEET'S QUESTION GETS ITS RULE AT IMPORT (tools/lib/mark-import.js): its type's, or its key computed from its own numbers where
+           no answer was read; none where neither decides ("can not be marked yet", never a wrong score) */
+        if (g && /^W-/.test(pid)) { const rule = require('../lib/mark-import.js').sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
+          sheetRules[rule ? 1 : 0]++; if (rule) w.accept = rule; }
+        made_rows.push(Object.assign(w, { card: JSON.stringify(r) })); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
@@ -577,6 +584,7 @@ async function words_main(argv) {
     if (bk.length) console.log('paper-parse --words: ' + bk.length + ' reading booklets to send');
     /* how many new papers' cards went with them, so the run deploys once they are in the Ledger */
     fs.writeFileSync(path.join(packDir, '..', 'minted.txt'), String(minted) + '\n'); }
+  if (sheetRules[0] + sheetRules[1]) console.log('paper-parse --words: worksheet questions made: ' + (sheetRules[0] + sheetRules[1]) + ', ' + sheetRules[1] + ' given a rule at import (markable), ' + sheetRules[0] + ' can not be marked yet');
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
 
