@@ -40,7 +40,7 @@
 
   /* ---------- AND THEN THE 230KB WAS A MEGABYTE § */
   /* THE FILES' OWN HASH (750), written by tools/build-stamp.js on deploy (git holds '', owner 1 Dec: no job commits it) and held to them by its --check: it moves when a served file changes and never by the clock. */
-  var BUILD_STAMP = '';
+  var BUILD_STAMP = '36fd389367e3';
   /* THE PAGE'S OWN WORDS ARE THE FACTS' (owner, 2 Dec): W_ (js/shared.js, from data/settings/axioms.json) or nothing; file names are proper names. because: should */
   var wordOf_ = function (w) { return typeof W_ === 'function' ? W_(w) : ''; };
   /* ---------- ONE VERSION, ONE CLEAN LOAD, NEVER A LOOP (owner, 1 Dec: the phone came back to an old page with new bundles and spun). <<version>>
@@ -296,6 +296,10 @@
     setTimeout(function () { if (!up()) judge(true); }, 10000);
     setInterval(function () { if (up()) { clear(); } }, 500);
   })();
+</script>
+<script>
+  /* THE DEVICE'S COPY OF THE FILES (sw.js, owner 8 Dec): a return visit loads from it. Never on ?dev, so a file edited is seen. */
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:' && BUNDLE) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); } catch (e) {}
 </script>
 </body>
 </html>

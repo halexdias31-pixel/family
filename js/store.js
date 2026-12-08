@@ -7,7 +7,7 @@ const API_USE = SHARED_SETTINGS.backendBase && SHARED_SETTINGS.backendBase.use =
 let DATA = {};
 let USER = null;
 try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (e) { USER = null; }
-const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); localStorage.removeItem('familyData'); } } catch (e) { /* no storage: this visit only */ } };
+const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); localStorage.removeItem('familyData'); localStorage.removeItem(OUTBOX_KEY_); } } catch (e) { /* no storage: this visit only */ } };
 /* ONE LOADER (site.form, owner 4 Dec): every thing the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
    thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
    STORE.said, so the screen stays as it was and the reply pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
@@ -54,6 +54,50 @@ const saved_ = (p, o = {}) => { if (o.back) { SAVE.undo = o.back; SAVE.until = D
   const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
   return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
   .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
+/* THE OUTBOX (owner, 8 Dec: "make it instant"): every save a person makes (a tick, an answer, an item set) is shown at once, written here, and
+   sent behind; no answer (no signal, a cold backend) is no failure yet: it is sent again after 1, 2, 4 … 30 s, and survives a reload (the next
+   open sends what is left, then loads again so the screen holds it). Only after OUTBOX_TRIES with no answer, or the backend's own refusal, is
+   it failed: the one reply pill says "No connection · tap to retry" and the tap sends every failed one again. Never a token in storage beyond
+   familyUser's own; a sign-out empties it. outbox_ answers a promise of the reply, as api does, so saved_ is the one save path. because: should.now */
+const OUTBOX_KEY_ = 'familyOutbox', OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000];
+const OUTBOX = { live: {}, timer: null };
+const outboxRead_ = () => { try { const a = JSON.parse(localStorage.getItem(OUTBOX_KEY_) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const outboxWrite_ = a => { try { if (a.length) localStorage.setItem(OUTBOX_KEY_, JSON.stringify(a)); else localStorage.removeItem(OUTBOX_KEY_); } catch (e) { /* no storage: this visit only */ } };
+const outboxSet_ = (id, f) => outboxWrite_(outboxRead_().map(x => (x.id === id ? f(x) : x)).filter(Boolean));
+/* no answer at all (offline, a dropped line, a timeout): worth sending again; a reply with words in it is the backend's own and final. */
+const outboxLost_ = r => !r || r.offline || !Object.keys(r).length;
+function outboxSend_(e, first) {
+  return (first ? api : apiSend_)(Object.assign({}, e.b)).then(r => {
+    const done = OUTBOX.live[e.id];
+    if (!outboxLost_(r)) { outboxSet_(e.id, () => null); delete OUTBOX.live[e.id]; if (done) done(r); else outboxReload_(); return r; }
+    const n = (e.n || 0) + 1;
+    /* failed: one this page made goes back to its tap (saved_: undo, and the tap's own again); one a past visit left stays, marked, for the retry pill */
+    if (n >= OUTBOX_TRIES) { delete OUTBOX.live[e.id];
+      if (done) { outboxSet_(e.id, () => null); done(null); }
+      else { outboxSet_(e.id, x => Object.assign(x, { n, failed: true })); SAVE.again = outboxRetry_; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); }
+      return null; }
+    outboxSet_(e.id, x => Object.assign(x, { n }));
+    return new Promise(ok => setTimeout(ok, OUTBOX_WAIT_MS[Math.min(n - 1, OUTBOX_WAIT_MS.length - 1)])).then(() => outboxSend_(Object.assign({}, e, { n })));
+  });
+}
+function outbox_(body) {
+  if (guestUnkept_(body)) return apiSend_(body);
+  const e = { id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), p: USER ? USER.personId || '' : '', b: body, n: 0 };
+  outboxWrite_(outboxRead_().concat(e));
+  const own = new Promise(ok => { OUTBOX.live[e.id] = ok; });
+  outboxSend_(e, WAIT.asked); /* the first try is the person's own wait (api), the later ones never */
+  return own;
+}
+/* a save a past visit left, now in: the screen is loaded again (once for a run of them) so it holds it. */
+const outboxReload_ = () => { clearTimeout(OUTBOX.timer); OUTBOX.timer = setTimeout(() => { if (typeof load === 'function') load(); }, 300); };
+/* WHAT A PAST VISIT LEFT (or a tap on retry): this person's own entries sent again, oldest first; another person's are never sent. */
+function outboxFlush_(failedOnly) {
+  const me = USER ? USER.personId || '' : '';
+  outboxRead_().filter(x => x.p === me && !(x.id in OUTBOX.live) && (!failedOnly || x.failed)).forEach(x => {
+    OUTBOX.live[x.id] = null; outboxSet_(x.id, y => Object.assign(y, { n: 0, failed: false }));
+    outboxSend_(Object.assign({}, x, { n: 0 })).then(() => { if (OUTBOX.live[x.id] === null) delete OUTBOX.live[x.id]; }); });
+}
+const outboxRetry_ = () => { STORE.said = null; SAVE.again = null; outboxFlush_(true); waitPaint_(); };
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
   if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
@@ -61,7 +105,7 @@ function api(body) {
 }
 function apiSend_(body) {
   if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
-  if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'no-connection' }; return Promise.resolve({ error: sayRaw_({ w: 'no-connection' }) }); } /* (pills) because: site.form */
+  if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'no-connection' }; return Promise.resolve({ error: sayRaw_({ w: 'no-connection' }), offline: true }); } /* (pills) because: site.form */
   const b = Object.assign({}, body);
   if (!b.token && USER && USER.token) b.token = USER.token;
   return get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
@@ -87,25 +131,32 @@ const LOAD_WAIT_MS = 20000;
    then the fresh one replaces it quietly. Only what the backend sent this same person, and never for one who may not see prices (a child, or one
    not known to be an adult): no copy of theirs is kept, so none can show a price. Storage may be missing or full: then none. because: persons */
 const DATA_KEEP_ = 'familyData';
+/* AND A GUEST'S (owner, 8 Dec: "the site is unusable because it loads so slowly"): the payload the backend sends to anyone, signed out, kept under
+   its own key, so a return visit's Learn is drawn at once from it; it holds nothing a guest is not already sent. because: should.now */
+const GUEST_KEEP_ = 'familyGuest';
 const noPrices_ = () => typeof may_ !== 'function' || !may_('prices', USER);
+const keepable_ = () => !USER || !noPrices_();
 function dataKeep_(d, perms) {
-  try { if (noPrices_()) { localStorage.removeItem(DATA_KEEP_); return; }
-    localStorage.setItem(DATA_KEEP_, JSON.stringify({ p: USER.personId || '', d, m: perms })); }
-  catch (e) { try { localStorage.removeItem(DATA_KEEP_); } catch (x) { /* no storage */ } }
+  const k = USER ? DATA_KEEP_ : GUEST_KEEP_;
+  try { if (!keepable_()) { localStorage.removeItem(k); return; }
+    localStorage.setItem(k, JSON.stringify({ p: USER ? USER.personId || '' : '', d, m: perms })); }
+  catch (e) { try { localStorage.removeItem(k); } catch (x) { /* no storage */ } }
 }
 function dataKept_() {
-  let c = null; try { c = JSON.parse(localStorage.getItem(DATA_KEEP_) || 'null'); } catch (e) { c = null; }
-  return c && USER && c.p === (USER.personId || '') && c.d && typeof c.d === 'object' ? c : null;
+  let c = null; try { c = JSON.parse(localStorage.getItem(USER ? DATA_KEEP_ : GUEST_KEEP_) || 'null'); } catch (e) { c = null; }
+  return c && c.p === (USER ? USER.personId || '' : '') && c.d && typeof c.d === 'object' ? c : null;
 }
 function load() {
   const tag = ++LOADS.asked, who = USER ? USER.personId || '' : '';
+  /* WHAT A PAST VISIT LEFT IN THE OUTBOX goes out now, once per person per open. */
+  if (USER && LOADS.flushed !== who) { LOADS.flushed = who; outboxFlush_(false); }
   /* THE KEPT COPY FIRST: this person's payload not yet in hand (a cold open, or just signed in) and their last one kept, it is drawn now (its asks with it); the fresh load below wins. */
-  const kept = USER && LOADS.whoIn !== who ? dataKept_() : null;
+  const kept = LOADS.whoIn !== who ? dataKept_() : null;
   window.PAYLOAD_KEPT = false;
-  if (kept && !noPrices_()) window.PAYLOAD_KEPT = true;
+  if (kept && keepable_()) window.PAYLOAD_KEPT = true;
   if (kept) { DATA = Object.assign({}, kept.d, { permissions: kept.m || {} });
-    if (noPrices_()) { DATA = {}; window.PAYLOAD_KEPT = false; }
-    else { try { if (typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } } }
+    if (!keepable_()) { DATA = {}; window.PAYLOAD_KEPT = false; }
+    else { try { if (USER && typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } } }
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&asks=1&' : '?';
   /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
   /* A LATE ANSWER STILL COUNTS (owner, 6 Dec: his first open after a deploy failed; the backend's first answer after a new version takes longer
@@ -115,7 +166,7 @@ function load() {
   /* A HARD LIMIT (owner, 5 Dec): whatever hangs (the payload, the permissions, a throw), no payload in LOAD_WAIT_MS is said as a failure. */
   setTimeout(() => { if (window.PAYLOAD_IN || tag !== LOADS.asked) return;
     if (USER && !window.PAYLOAD_KEPT) loadFailed_('no-connection');
-    else if (!USER && !STORE.said) { STORE.said = { w: 'no-connection' }; try { paint(); } catch (e) { /* drawn at the next paint */ } } }, LOAD_WAIT_MS + 500);
+    else if (!USER && !STORE.said && !window.PAYLOAD_KEPT) { STORE.said = { w: 'no-connection' }; try { paint(); } catch (e) { /* drawn at the next paint */ } } }, LOAD_WAIT_MS + 500);
   const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
   /* both answers in. because: should.now */
   return Promise.all([got, perms]).then(([d, p]) => {
@@ -131,7 +182,7 @@ function load() {
     DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
     LOADS.applied = tag; LOADS.whoIn = who; window.PAYLOAD_IN = true; window.LOAD_FAILED = '';
     if (d && STORE.said && STORE.said.w === 'no-connection') STORE.said = null; /* a late answer ends the timeout's words */
-    if (USER && d) dataKeep_(d, DATA.permissions);
+    if (d && !d.error) dataKeep_(d, DATA.permissions);
     /* ONE DRAW PER LOAD: a signed-in person's own rows are asked with it, and the screen is drawn once, when all are in. because: site.form */
     return USER && typeof kindAsks_ === 'function' ? kindAsks_(tag) : paint();
   }).catch(e => loadFailed_(String((e && e.message) || e)));
