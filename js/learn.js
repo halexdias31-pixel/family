@@ -155,12 +155,11 @@ function learnWords_(shown) {
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
 /* A MARK SCHEME ITEM IS READ, NEVER ASKED (kinds.json question answer.side). because: should.grow */
 const learnAsk_ = x => { const A = (KINDS_()[x.kind] || {}).answer || null; return A && A.side && x[A.side.field] === A.side.scheme ? null : A; };
-const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim(); /* an answer compared as plain words. because: should.grow */
+const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
-  const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
-  return keys.indexOf(learnPlain_(given)) !== -1 || markAccepts_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js). because: owner */
+  return markTyped_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js), as an emailed sheet's reply is marked. because: owner */
 }
 /* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
    PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
@@ -490,7 +489,7 @@ const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 function itemPills_(x) {
-  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = printPills_(x);
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = printPills_(x).concat(sheetPills_(x));
   if (!ppl.length && !pr.length) return '';
   const k = pickKey_(x), set = itemSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) });
@@ -524,6 +523,31 @@ function printAskTap_(el) {
 const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
 const printTap_ = el => (el.dataset.op === 'ask' ? printAskTap_(el) : el.dataset.op === 'status' ? printCheckTap_(el) : printDeclineTap_(el));
+/* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
+   papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (itemPeople_) as choices; one
+   chosen, the backend (backend/email-sheet.gs, the one action `item`, mode sheet) emails them the sheet with its PDF. Then it says so, and
+   "Mark the emailed answers" reads the replies and keeps each answer marked on their record. because: should.once+owner */
+const SHEET = { pick: '', said: {}, id: {} };
+function sheetPills_(x) {
+  if (!USER || !x || x.paper_id == null || !may_('owner')) return [];
+  const papers = printSel_();
+  if (!papers.length) return [];
+  const key = printKey_(papers, false);
+  const replies = pill_('choice', { do: 'item-sheet', data: { op: 'replies', key }, text: { w: 'sheet-replies' } });
+  if (SHEET.said[key]) return [pill_('said', { text: SHEET.said[key] }), replies];
+  if (SHEET.pick !== key) return [pill_('choice', { do: 'item-sheet', data: { op: 'pick', key }, text: { w: 'sheet-email' } }), replies];
+  return itemPeople_().map(p => pill_('choice', { do: 'item-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
+}
+const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'item', mode: 'sheet' }, body))).then(r => {
+  SHEET.said[key] = r && (r.error || r.said) || ''; if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+function sheetTap_(el) {
+  const key = el.dataset.key, op = el.dataset.op;
+  if (op === 'pick') { SHEET.pick = key; paint(); return; }
+  if (op === 'replies') { sheetAsk_(key, { op, id: SHEET.id[key] || '' }); /* none: every send's new replies */ return; }
+  const papers = printSel_(); if (!papers.length) return;
+  SHEET.pick = ''; SHEET.said[key] = sayRaw_({ w: 'sheet-sending' }); paint();
+  sheetAsk_(key, { op: 'send', who: el.dataset.p, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+}
 function itemSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;

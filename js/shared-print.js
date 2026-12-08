@@ -38,3 +38,76 @@ function printStepOf_(lulu) {
   if (s === 'REJECTED' || s === 'CANCELED' || s === 'CANCELLED' || s === 'ERROR') return 'declined';
   return s ? 'approved' : 'requested';
 }
+/* AN HTML CARD AS PLAIN LINES (the PDF's words, an email's text part): blocks and <br> are new lines, tags dropped, references read
+   (js/shared-text.js HTML_ENT). The PDF then says each in Latin-1 (backend/print-post.gs printPlain_). */
+function printText_(html) {
+  return String(html == null ? '' : html).replace(/<\s*(br|\/p|\/div|\/li|\/tr|\/h\d)\b[^>]*>/gi, '\n').replace(/<li\b[^>]*>/gi, '- ').replace(/<\/t[dh]>/gi, ' ')
+    .replace(/<[^>]+>/g, '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
+      : (HTML_ENT[e] != null ? HTML_ENT[e] : m)).split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+}
+
+/* ---------- EMAIL A SHEET (owner, 8 Dec, queue 3: docs/owner-queue.md): the owner sends any Finder selection of papers or worksheets to a
+   student, under the card's Share (js/learn.js sheetPills_). The email reproduces the sheet (numbered questions with their marks, fractions
+   and powers set as on the site, tables, a working box and an answer line each), asks for the answers one per line, credits the source and
+   carries the printable PDF (backend/print-post.gs, never with the mark scheme). The reply is marked by the one marker (js/shared-marking.js
+   markTyped_) and kept as an answer in the site is. Pure here: the backend (backend/email-sheet.gs) sends and reads. because: should.once */
+/* WHAT OF A QUESTION THE EMAIL SHOWS: these fields of its words alone (kinds.json question form.parts.before, its words), never what marks it
+   (kinds.json question answer: key, accept, unseen): the key cannot reach a child because it is never read. */
+const SHEET_SHOWS = ['lead', 'html'];
+/* THE SUBJECT'S TAG: a reply keeps it, so the reply finds its send. */
+const SHEET_TAG = /\[ES([a-z0-9]{4,24})\]/i;
+const sheetTag_ = id => '[ES' + id + ']';
+/* AN EMAIL READS NO STYLESHEET: each look js/shared-typeset.js gives (css/030-card.css .frac, .vec) said inline, a table ruled. */
+const SHEET_LOOKS = { frac: 'display:inline-block;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px',
+  'frac-n': 'display:block;padding:0 2px', 'frac-d': 'display:block;padding:0 2px', 'frac-s': 'display:block;font-size:0;line-height:0;height:0;overflow:hidden;border-top:1px solid currentColor',
+  'frac-ix': 'display:inline-block;vertical-align:super;text-align:center;font-size:70%;line-height:1', 'frac-ix-n': 'display:block', 'frac-ix-d': 'display:block', 'frac-mixed': 'white-space:nowrap',
+  vec: 'display:inline-block;vertical-align:middle;text-align:center;line-height:1.1;border-left:1px solid currentColor;border-right:1px solid currentColor;border-radius:6px;padding:0 4px', 'vec-e': 'display:block' };
+const SHEET_RULE = '1px solid currentColor';
+/* A CARD'S HTML FOR AN EMAIL: nothing that could run, pictures from the site's address, typeset (typeset_), its looks inline, tables ruled. */
+function sheetInline_(html, base) {
+  const s = String(html == null ? '' : html).replace(/<(script|style|iframe|object|embed|form)\b[\s\S]*?<\/\1\s*>/gi, '').replace(/<(script|iframe|object|embed|input|button)\b[^>]*>/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(<img\b[^>]*\bsrc\s*=\s*["'])(?!https?:|data:)\/?([^"']*)/gi, (m, a, p) => a + String(base || '') + p);
+  return typeset_(s).replace(/class="([\w-]+)"/g, (m, c) => (SHEET_LOOKS[c] != null ? 'style="' + SHEET_LOOKS[c] + '"' : m))
+    .replace(/<table\b(?![^>]*style=)/gi, '<table style="border-collapse:collapse;margin:4px 0"').replace(/<(td|th)\b(?![^>]*style=)/gi, '<$1 style="border:' + SHEET_RULE + ';padding:2px 6px;text-align:center"');
+}
+/* THE SHEET'S QUESTIONS, numbered 1 to N across its papers in order: each { n, id, key (the answer's key on the done record, js/learn.js
+   learnWire_), marks, c (its words) }. */
+const sheetRows_ = (papers, content) => { let n = 0; return [].concat(...[].concat(papers || []).map(p => (p.rows || []).map(r => ({ n: ++n, id: r.id, key: 'q:' + r.id, marks: Number(r.marks) || 0, paper: p.name, c: (content || {})['q:' + r.id] || null })))); };
+/* THE EMAIL'S PARTS (backend/email.gs emailOf_ frames them): one card per question, its text and its html. `say(w, vars)` gives the words
+   (words.json sheet-*), `base` the site's address for pictures. */
+function sheetEmailPure_(papers, content, say, base) {
+  const P = PRINT_(), cards = sheetRows_(papers, content).map(q => {
+    const body = q.c ? SHEET_SHOWS.map(f => q.c[f]).filter(v => v != null && String(v).trim() !== '') : [], ms = q.marks ? ' (' + say(q.marks === 1 ? 'one-mark' : 'n-marks-say', { n: q.marks }) + ')' : '';
+    const html = '<div style="margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid currentColor"><p style="margin:0 0 6px"><b>' + q.n + '.</b>' + ms + '</p>'
+      + (body.length ? body.map(h => '<div style="margin:0 0 6px">' + sheetInline_(h, base) + '</div>').join('') : '<p>' + say('sheet-missing') + '</p>')
+      + '<p style="margin:6px 0 2px;font-size:small">' + say('sheet-working') + '</p><div style="border:' + SHEET_RULE + ';height:' + (24 * Math.max(2, q.marks * (P.linesPerMark || 2))) + 'px"></div>'
+      + '<p style="margin:8px 0 0">' + say('answer-place') + ' ' + q.n + ') ____________________</p></div>';
+    return { text: q.n + '.' + ms + '\n' + (body.length ? body.map(printText_).join('\n') : say('sheet-missing')) + '\n' + say('answer-place') + ' ' + q.n + ') ', html };
+  });
+  return { cards, n: cards.length };
+}
+/* A REPLY'S ANSWERS BY NUMBER: "1) 9", "1. 9", "1: 9", "Q1 9" or "Question 1: 9"; with no numbered line, each line in turn is the next
+   answer. The quoted email (lines from "On … wrote:", "From:", or starting ">") is not the reply. */
+function sheetReplyPure_(text) {
+  const mine = [];
+  for (const l of String(text == null ? '' : text).replace(/\r/g, '').split('\n')) {
+    if (/^\s*On\b.*\bwrote:\s*$/.test(l) || /^\s*-{2,}\s*Original Message/i.test(l) || /^\s*From:\s/.test(l) || /^\s*Sent from my\b/i.test(l)) break;
+    if (!/^\s*>/.test(l) && l.trim()) mine.push(l.trim());
+  }
+  const NUM = /^(?:q(?:uestion)?\s*)?(\d{1,3})\s*(?:[):]|\.(?=\s|$)|\s+(?=\S))\s*(.*)$/i, out = {};
+  const numbered = mine.filter(l => NUM.test(l));
+  if (numbered.length) numbered.forEach(l => { const m = NUM.exec(l); if (m[2].trim()) out[+m[1]] = m[2].trim(); });
+  else mine.forEach((l, i) => { out[i + 1] = l; });
+  return out;
+}
+/* EACH ANSWER MARKED (the one marker, js/shared-marking.js markTyped_), as an answer in the site: right or wrong where the key alone can mark
+   it; `sent` (never a made-up verdict: "Can not be marked yet") for a drawn answer, a question with no key, or a scheme only the site reads. */
+function sheetMarkPure_(papers, content, answers, A) {
+  const a = A || { key: 'answer', accept: 'accept', or: '|' };
+  return sheetRows_(papers, content).filter(q => answers[q.n] != null && String(answers[q.n]).trim()).map(q => {
+    const c = q.c || {}, given = String(answers[q.n]).trim(), drawn = !!c.draw_answer || /^(drawing|annotate)$/i.test(String(c.answer_type || ''));
+    const can = !drawn && markTypedCan_(c[a.key], c[a.accept], a.or);
+    return { n: q.n, id: q.id, key: q.key, label: q.paper, given, verdict: can ? (markTyped_(given, c[a.key], c[a.accept], a.or) ? 'right' : 'wrong') : 'sent' };
+  });
+}

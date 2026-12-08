@@ -1,0 +1,11 @@
+# @family. — the Cloudflare Worker (docs/cloudflare-plan.md). Phase 1: built and tested locally only (wrangler dev / miniflare), never deployed.
+# No account id, database id or secret here: phase 2 sets them in the deploy workflow from GitHub secrets (CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID).
+name = "family-backend"
+main = "src/index.mjs"
+compatibility_date = "2025-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "family-ledger"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

@@ -520,10 +520,11 @@ function newRows(pid, got, cards, sheet) {
      <id>.hw.pdf): each question's reads of its answer line (tools/hand-read.py), none where the reader can not run here */
   const hwPdf = path.join(CACHE, pid + '.hw.pdf'), hand = /^W-/.test(pid) && sheet && sheet.hand && fs.existsSync(hwPdf) ? MI.handFor(got, MI.handLines(hwPdf, path.join(CACHE, pid + '.pdf'))) : null;
   return cards.map(r => { const g = word.get(r.row_id), w = g ? rowOf(r.row_id, g) : { id: r.row_id };
-    /* A WORKSHEET'S QUESTION GETS ITS RULE AT IMPORT (tools/lib/mark-import.js): its type's, or its key computed from its own numbers where
-       no answer was read; none where neither decides ("can not be marked yet", never a wrong score). A handwritten answer only confirms a
-       computed key or, read twice alike as a number, stands where none was computed (handKey); a read that disagrees leaves it unmarked */
-    if (g && /^W-/.test(pid)) { let rule = MI.sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
+    /* EVERY QUESTION GETS ITS RULE AT IMPORT, a past paper's as a worksheet's (tools/lib/mark-import.js; owner, 8 Dec: one marker, one path):
+       its type's, or its key computed from its own numbers where no answer was read (the scheme's key wins); none where neither decides
+       ("can not be marked yet", never a wrong score). A handwritten answer only confirms a computed key or, where its source trusts reads
+       twice alike, stands where none was computed (handKey); a read twice alike that disagrees leaves it unmarked */
+    if (g) { let rule = MI.sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
       if (hand && hand.has(r.row_id)) { const h = hand.get(r.row_id), k = MI.handKey(w, h.reads, rule, h.specks, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (newRows.hand = newRows.hand || []).push([r.row_id, h.reads, k.why]); }
       if (rule) w.accept = rule; }
     return Object.assign(w, { card: JSON.stringify(r) }); });
