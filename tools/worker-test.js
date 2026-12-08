@@ -38,7 +38,7 @@ const said = (text, k) => { try { const d = JSON.parse(text); return d && d[k] |
 const fill = (o, v) => JSON.parse(JSON.stringify(o).replace(/"\$(token|base)"/g, (m, k) => JSON.stringify(v[k] || '')));
 
 /* THE APPS SCRIPT SIDE: backend-vm's load() over book(), with worker/src/google.mjs's services (the same fixed ids, clock and properties). */
-async function gasSide(google, tabs) {
+async function gasSide(google, tabs, reuse, plant) {
   const bk = BV.book(), props = new Map(Object.entries(F.PROPS)), outbox = [], cache = new Map();
   const mk = (n, rows) => { const s = bk.sheet(n, rows); s.getName = () => n; s.setFrozenRows = () => s; s.getMaxColumns = () => Math.max(26, s.getLastColumn());
     s.getMaxRows = () => Math.max(1000, s.getLastRow()); s.insertColumnsAfter = () => s; s.insertRowsAfter = () => s; s.setName = m => { delete bk.tabs[n]; bk.tabs[m] = s; n = m; return s; }; bk.tabs[n] = s; return s; };
@@ -47,9 +47,11 @@ async function gasSide(google, tabs) {
   bk.ss.deleteSheet = s => { delete bk.tabs[s.getName()]; };
   let seq = 0, n = 0;
   const G = google({ book: { ss: bk.ss }, props, propsWrote: props, cache, outbox, uuid: () => '00000000-0000-4000-' + String(8000 + seq) + '-' + String(++n).padStart(12, '0') });
-  /* A FRESH INSTANCE EACH CALL, as the Worker makes one each request (Apps Script may or may not reuse one; the backend must not lean on it). */
+  /* A FRESH INSTANCE EACH CALL, as the Worker makes one each request; or, `reuse`, ONE INSTANCE FOR EVERY CALL, as a warm Apps Script may
+     (tools/checks/request-fresh.js: the two must answer and write the same). `plant` runs in each instance once it is loaded. */
+  let B = null;
   return {
-    call: (method, o, i) => { seq = i; n = 0; const B = BV.load({ at: true, random: 0.5, google: G, console: { log() {}, error() {}, warn() {} } }); return method === 'GET' ? B.doGet({ parameter: o }).getContent() : B.doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); },
+    call: (method, o, i) => { seq = i; n = 0; if (!B || !reuse) { B = BV.load({ at: true, random: 0.5, google: G, console: { log() {}, error() {}, warn() {} } }); if (plant) B.$(plant); } return method === 'GET' ? B.doGet({ parameter: o }).getContent() : B.doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); },
     state: () => ({ tabs: Object.fromEntries(Object.entries(bk.tabs).map(([k, s]) => [k, s.v])), props: Object.fromEntries(Array.from(props).filter(([, v]) => v !== null)), outbox }),
   };
 }
@@ -103,6 +105,6 @@ async function main() {
   } finally { await mf.dispose(); }
   return out;
 }
-module.exports = { main, CALLS };
+module.exports = { main, CALLS, gasSide, fill, said };
 if (require.main === module) main().then(f => { f.forEach(x => console.error('worker: ' + x)); console.log('worker: ' + (f.length ? f.length + ' FAULT(S)' : CALLS.length + ' calls answered the same by Apps Script and the Worker; the Ledgers the same row for row'));
   process.exit(f.length ? 1 : 0); }, e => { console.error(e); process.exit(1); });
