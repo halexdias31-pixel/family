@@ -24,8 +24,8 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Fix the site' }] }] };
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'], person('A', 'POWN', plant && plant.cell ? plant.cell : CELL()), person('B', 'POTHER', other)]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', plant && plant.cell ? plant.cell : CELL()), person('B', 'POTHER', other)]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }

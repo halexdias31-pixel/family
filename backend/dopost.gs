@@ -89,6 +89,7 @@ function linkMail_(r, token, asParent) {
 }
 
 function doPost(e) {
+  requestFresh_();
   try { ledgerId_(); } catch (err) { /* reported where a sheet is opened */ }
   /* WHEN THIS REQUEST BEGAN, handed to every handler beside its body (docs/history/350). */
   const began = Date.now();

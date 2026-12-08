@@ -14,7 +14,7 @@ function faults(plant) {
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); bk.tabs[n].getName = () => n; };
   mk('config', [['key', 'value'], ['brand', 'x']]); mk('options', [['key', 'value']]); mk('pricing', [['key', 'value']]);
   /* the things tab, big: the events log is kept in it (booking_event), required only to be there */
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']].concat(Array.from({ length: 500 }, (_, i) => ['E' + i, 'booking_event', '', '', '', '', '{}'])));
+  mk('things', [require('../lib/backend-vm.js').HEAD.things].concat(Array.from({ length: 500 }, (_, i) => ['E' + i, 'booking_event', '', '', '', '', '{}'])));
   const ev = bk.tabs.things, gr = ev.getRange; ev.getRange = (...a) => { const g = gr(...a), gv = g.getValues; g.getValues = () => { cnt.evRead = (cnt.evRead || 0) + 1; return gv(); }; return g; };
   const $ = c => B.$('(() => {' + c + '})()');
   if (plant && plant.code) $(plant.code);

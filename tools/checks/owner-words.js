@@ -13,12 +13,12 @@ function faults(plant) {
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const lists = [{ name: 'Docket', items: [{ title: 'Read', every: 1 }, { title: 'Book dentist' }] }];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'POWN', email: 'own@example.test', role: 'keeper', todo: JSON.stringify({ v: 1, cycle: 'keeper', lists }) })],
     ['B', 'person', '', '', '', '', JSON.stringify({ id: 'B', first_name: 'Other', person_id: 'PADM', email: 'adm@example.test', role: 'teacher, keeper' })],
     ['C', 'person', '', '', '', '', JSON.stringify({ id: 'C', first_name: 'Kid', person_id: 'PKID', role: 'child' })]]);
   mk('config', [['key', 'value'], ['owner_email', 'own@example.test']]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   if (plant && plant.code) $(plant.code);
   const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => isOwner_(r)).todo;'));

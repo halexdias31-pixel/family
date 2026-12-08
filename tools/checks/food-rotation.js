@@ -20,11 +20,11 @@ function faults(plant) {
   const todo = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Food', rotate: 'food', of: '*', every: 1, start: '2026-12-01T00:00' },
     { title: 'Exercise', rotate: 'exercise', of: '*', every: 1, start: '2026-12-01T00:00' }, { title: 'Glass of water', every: 1 }, { title: 'Book dentist' }] }] };
   const thing = (id, kind, words, f) => [id, kind, words, '', '', '', JSON.stringify(f)];
-  mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
+  mk('things', [require('../lib/backend-vm.js').HEAD.things,
     thing('A', 'person', '', { id: 'A', first_name: 'Made', person_id: 'POWN', todo: JSON.stringify(todo) }),
     ...FOOD.map(([n, g, s], i) => thing('F' + i, 'food', n, { name: n, group: g, styles: s, place: 'home' })),
     ...EX.map(([n, g], i) => thing('E' + i, 'exercise', n, { name: n, group: g }))]);
-  mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
+  mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }

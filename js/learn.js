@@ -311,9 +311,13 @@ function learnCriteria_(x, given) {
   const D = learnMarkData_(), held = markRulesOf_(x, A), typed_ = !held.length && markTypeRule_(x, D), rules = typed_ ? [typed_] : held, /* a question with no scheme rule is marked by its type */ sound = rules.filter(r => markRuleSelf_(r, x, A, D));
   if (rules.length && !sound.length && D) return null; /* no rule scores its own key: can not be marked yet, never a wrong score */
   const R = sound.map(r => markRule_(r, typed, x, A.or, D, src)).filter(Boolean);
-  if (R.length) { const b = R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p);
-    const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
-    return typed.trim() && key != null && learnCheck_(plain, typed.split('\n')[0]) ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b); }
+  /* ALGEBRA (js/shared-marking.js markAlgebra_): the key or an accept as typed is full marks; a shape it can not decide can not be marked yet,
+     never a wrong score; a 0 from it leaves a held scheme's method marks to be read below. because: owner */
+  const alg = sound.length && sound.every(r => /^\s*rule:\s*(?:equiv|simplest)\s/i.test(r)), b = R.length ? R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p) : null;
+  const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
+  const asKey = typed.trim() && key != null && learnCheck_(plain, typed.split('\n')[0]);
+  if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
+  if (b && !(alg && !b.marks && key != null)) return asKey ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b);
   const S = markScheme_(key, x.marks);
   MARK_LEVEL.lastIndex = 0;
   if (!S) { if (MARK_LEVEL.test(markLines_(key))) return null;

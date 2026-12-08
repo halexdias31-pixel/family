@@ -114,7 +114,7 @@ function learnWords(examples, all) {
   });
   return marks;
 }
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTHS = require('../lib/month-names.js').map(m => m.slice(0, 3).toLowerCase());
 function learnCover(examples) {
   /* how the code and paper sit together on a cover ("H556/01", "8463/1H"), and which series each printed month belongs to */
   const seps = {}, series = {};
