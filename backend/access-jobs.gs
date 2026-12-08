@@ -100,6 +100,10 @@ const MIGRATIONS = [
   { id: 'owner-reading-7dec', proof: () => proofOwnerReading_(), backups: ['backup_owner_reading_7dec'], retry: true,
     what: 'the owner\'s reading plans: bible-year at Genesis 3, wisdom at Job 2, fathers at Didache 10 on 2026-12-07 (each plan\'s first day set back by the chapters read), and this morning\'s reading ticked (backup first)',
     change: () => ownerReadingJob_() },
+  /* TWO BROKEN STA PAPERS DELETED (owner, 7 Dec night): KS2 2005 P1 and KS1 2016 P2, their paper cards and question rows, matched on exactly those ids (backup first). */
+  { id: 'broken-sats-8dec', proof: () => proofBrokenSats_(), backups: ['backup_broken_sats_8dec'], retry: true,
+    what: 'the two broken STA papers (KS2 2005 Paper 1, 2 questions held; KS1 2016 Paper 2, 1 question): their paper cards and every question row deleted, matched on exactly those ids, each row kept whole in the backup first',
+    change: () => brokenSatsJob_() },
   /* SIX 1MA1 PAPERS READ SHORT (7 Dec): the 20 library rows of six papers made with only question 1's parts set inactive, never deleted (backup first). */
   { id: 'papers-short-7dec', proof: () => proofPapersShort_(), backups: ['backup_papers_short_7dec'], retry: true,
     what: 'the six 1MA1 papers the 7 Dec papers run read short (2405-1H, 2406-2H, 2406-3H, 2411-1H, 2411-2H, 2411-3H): their 20 library rows set inactive, matched on exactly those ids (backup first)',
