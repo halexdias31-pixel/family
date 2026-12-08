@@ -25,7 +25,7 @@ function postLibImportMachine_(body) {
     /* A READING PAPER'S BOOKLET, in a pack of its own (`inserts`: the booklet's text under the id of its card in data/inserts.json) */
     const ins = files.inserts || [], keys = Object.keys(files).filter(k => k !== 'inserts');
     const only = (!keys.length || keys.join() === 'questions') && rows.length + ins.length > 0 && Array.isArray(ins) && ins.every(libMachineInsertOk_) &&
-      rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'card') && libMachineRowOk_(r));
+      rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'accept' || k === 'card') && libMachineRowOk_(r));
     if (!only) return { error: text_('msg-this-door-takes-question-words-id') };
     const take = {}; if (rows.length) take.questions = rows; if (ins.length) take.inserts = ins;
     /* the note kept short in the log. because: should.now (the log needs no more) */
@@ -38,6 +38,8 @@ function postLibImportMachine_(body) {
 function libMachineRowOk_(r) {
   /* the answer rides when its mark scheme was read; without one (owner, 7 Dec) the words come alone and the answer attaches later, by id */
   const id = String(r.id), words = typeof r.html === 'string' && r.html && (r.answer == null || (typeof r.answer === 'string' && !!r.answer));
+  /* a rule given at import (tools/lib/mark-import.js: "rule: ..." alone, with the question's words) rides as its `accept` */
+  if (r.accept != null && !(typeof r.accept === 'string' && /^rule:[^|<>]{1,400}$/i.test(r.accept) && words && /^Q-/.test(id))) return false;
   if (r.card == null) return /^Q-/.test(id) && !!words;
   let c = null;
   try { c = JSON.parse(String(r.card)); } catch (err) { return false; }

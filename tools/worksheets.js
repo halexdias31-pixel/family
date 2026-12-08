@@ -5,17 +5,25 @@
    reader (tools/gen/paper-pdfs.js) does the rest, as for any paper. No site has code of its own here.
      node tools/worksheets.js                              list each source's sheets not held (a held sheet's name may be spelled otherwise
                                                             than the index spells it, so nothing is read on a list alone)
-     node tools/worksheets.js --only "<title>|<title>…"    read these titles */
+     node tools/worksheets.js --only "<title>|<title>…"    read these titles
+     node tools/worksheets.js --auto [--pack <dir>]        read every sheet not held of each `auto` source, and its `days` (dated sets): a
+                                                            pack of their set cards for the Ledger (the papers run sends it)
+     node tools/worksheets.js --days                       the dated sets only: how many each series has and how many are held */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/settings/curriculum/england/worksheets.json');
 const slug = s => String(s).toLowerCase().replace(/&/g, 'and').normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const text = s => String(s).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const text = s => String(s).replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&nbsp;/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const flat = s => slug(s).replace(/-(and|the|of|a|with|in|form|to)-/g, '-');
 /* ONE SOURCE'S ROWS: [{ title, sheet, solutions, grade }] in the index's order */
 function rows(L, html) {
   const out = [], seen = new Set();
   for (const m of html.matchAll(new RegExp(L.row, 'g'))) {
+    /* by `fields` (a pattern each on the row; a `page` is the sheet's own page, its PDFs read there by follow) */
+    if (L.fields) { const F = k => L.fields[k] ? ((new RegExp(L.fields[k]).exec(m[1]) || [])[1] || '') : '', title = text(F('title')).replace(/[\s:–-]+$/, '');
+      const r = { title, sheet: F('sheet'), solutions: F('solutions'), page: F('page') };
+      if (/\.pdf$/i.test(r.page)) { r.sheet = r.sheet || r.page.replace(/^http:/, 'https:'); r.page = ''; } /* a row whose page is its PDF itself */
+      if (!title || !(r.sheet || r.page) || seen.has(title)) continue; seen.add(title); out.push(r); continue; }
     const cells = [...m[1].matchAll(new RegExp(L.cell, 'g'))].map(c => c[1]);
     const title = text(cells[L.cells.title] || ''), link = i => ((new RegExp(L.link).exec(cells[i] || '') || [])[1] || '');
     if (!title || !link(L.cells.sheet) || seen.has(title)) continue; seen.add(title);
@@ -25,6 +33,72 @@ function rows(L, html) {
   if (L.grade && L.grade.blocks === 'alphabetical') { let g = L.grade.top; out.forEach((r, i) => { if (i && r.title.toLowerCase() < out[i - 1].title.toLowerCase()) g--; r.grade = g; }); }
   return out;
 }
+/* A SHEET'S OWN PAGE: its PDFs read by the layout's `page` patterns (an absolute link, http as https) */
+function pageLinks(L, html) {
+  const at = k => ((new RegExp(L.page[k]).exec(html) || [])[1] || '').replace(/^http:/, 'https:');
+  return { sheet: at('sheet'), solutions: at('solutions') };
+}
+/* POLITE: one request at a time, the source's delay apart (curl; nothing kept but what is asked) */
+function getter(delay) {
+  let last = 0;
+  return (url, file) => { const w = (last + (delay || 5) * 1000 - Date.now()) / 1000; if (w > 0) execFileSync('sleep', [w.toFixed(2)]); last = Date.now();
+    try { return execFileSync('curl', ['-sSLf', '-A', 'family-papers/1'].concat(file ? ['-o', file] : []).concat([url]), { encoding: 'utf8', maxBuffer: 1 << 27 }); }
+    finally { last = Date.now(); } };
+}
+
+/* DATED SETS (a source's `days`): a listing read in order, a printed date ("1st January", "Jan 1", "1st Sept") setting the day and each PDF
+   link after it belonging to that day, its words naming the series */
+const MONTHS = require('./lib/month-names.js');
+const MON = MONTHS.map(m => m.slice(0, 3) + '(?:' + m.slice(3).split('').map((c, i, a) => a.slice(0, i + 1).join('')).reverse().join('|') + ')?').join('|');
+const DATE = new RegExp('(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + MON + ')\\b|\\b(' + MON + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b', 'g');
+const mmdd = d => String(MONTHS.findIndex(m => m.slice(0, 3) === (d[2] || d[3]).slice(0, 3)) + 1).padStart(2, '0') + String(+(d[1] || d[4])).padStart(2, '0');
+const validDay = k => { const m = +k.slice(0, 2), d = +k.slice(2); return d >= 1 && d <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; };
+function readListing(html) {
+  const out = [], tok = /<a\s[^>]*href="([^"]+\.pdf)"[^>]*>([\s\S]*?)<\/a>|([^<]+)/g;
+  let day = null, m;
+  /* every tag but a link goes, so a date the page splits across spans ("1</span><span>8th August") reads whole */
+  const body = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<(?!\/?a[\s>])[^>]*>/g, '');
+  while ((m = tok.exec(body))) {
+    if (m[3]) { let d, last = null; DATE.lastIndex = 0; while ((d = DATE.exec(m[3]))) last = d; if (last) day = mmdd(last); continue; }
+    const words = text(m[2]).replace(/&#8211;|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    if (day) out.push({ day, words, url: m[1].replace(/^http:/, 'https:') });
+  }
+  return out;
+}
+/* ONE LISTING PAGE'S DAYS: { code: { series, page, days: { MMDD: { sheet, answers } } } }, the first link printed for a day winning;
+   `listing` and `answerPages` are the pages' html (the listing's answer pages found on it by the layout's `answers` pattern) */
+function daysOf(D, P, listing, answerPages) {
+  const out = {}, put = (l, role0) => P.series.forEach(s => {
+    const isAns = (s.answers || []).includes(l.words); if (!isAns && !(s.words || [s.name]).includes(l.words)) return; if (!validDay(l.day)) return;
+    const S = out[s.code] = out[s.code] || { series: s, page: P, days: {} }, d = S.days[l.day] = S.days[l.day] || {}, role = isAns ? 'answers' : role0;
+    if (!d[role]) d[role] = l.url; });
+  readListing(listing).forEach(l => put(l, 'sheet'));
+  answerPages.forEach(h => readListing(h).forEach(l => put(l, 'answers')));
+  return out;
+}
+/* EACH DAY'S SET CARD, under the layout's id and name */
+function dayCards(L, all) {
+  const D = L.days, out = [];
+  Object.entries(all).forEach(([code, S]) => Object.keys(S.days).sort().forEach(day => { const d = S.days[day]; if (!d.sheet) return;
+    const id = D.id.replace('{code}', code).replace('{mmdd}', day), date = (+day.slice(2)) + ' ' + MONTHS[+day.slice(0, 2) - 1];
+    out.push(Object.assign({ row_id: 'D-' + id, paper_id: id, kind: 'document', name: D.name.replace('{series}', S.series.name).replace('{date}', date) }, D.card, S.page.card,
+      S.series.tier ? { tier: S.series.tier } : {}, { source_url: d.sheet, description: d.answers ? 'Answers (marked by eye): ' + d.answers : 'No answer sheet published' })); }));
+  return out;
+}
+/* HELD SETS: a day whose id the library has, or whose name a held set of the source carries (matched by content, never made twice) */
+function heldDays(L, lib) {
+  const ids = new Set(), names = new Set(), pre = L.days.id.split('{')[0];
+  lib.forEach(r => { if (r.kind === 'document' && String(r.paper_id || '').startsWith(pre)) { ids.add(r.paper_id); names.add(String(r.name)); } });
+  return c => ids.has(c.paper_id) || names.has(c.name);
+}
+function readDays(L, get) {
+  let all = {};
+  L.days.pages.forEach(P => { const h = get(P.url), ans = [...new Set([...h.matchAll(new RegExp(L.days.answers, 'g'))].map(m => m[1].replace(/^http:/, 'https:')))];
+    const pages = ans.map(u => { try { return get(u); } catch (e) { console.log('  answers page not read: ' + u); return ''; } });
+    Object.assign(all, daysOf(L.days, P, h, pages)); });
+  return all;
+}
+
 /* HELD: a sheet whose id or name the library has (its held sheets' names, spelling aside) */
 function held(L) {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), ids = new Set(), names = new Set();
@@ -33,21 +107,48 @@ function held(L) {
 }
 function main(argv) {
   const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/worksheets.json'), 'utf8'));
-  const oi = argv.indexOf('--only'), only = oi >= 0 ? argv[oi + 1].split('|').map(s => s.trim().toLowerCase()) : null;
-  const papers = [];
-  S.sources.forEach(L => {
-    const html = execFileSync('curl', ['-sSLf', '-A', 'family-papers/1', L.index], { encoding: 'utf8', maxBuffer: 1 << 27 });
-    const R = rows(L, html), isHeld = held(L), take = only ? R.filter(r => !isHeld(r) && only.includes(r.title.toLowerCase())) : [];
-    console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held, ' + take.length + ' to read' + (take.length ? ': ' + take.map(r => r.title + ' (grade ' + r.grade + ')').join('; ') : '') + (only ? '' : '; not held by name: ' + R.filter(r => !isHeld(r)).map(r => r.title).join('; ')));
-    take.forEach(r => { const pid = 'W-' + L.id + '-' + slug(r.title), sheet = { name: r.title, grade: r.grade, card: L.card, url: r.sheet };
-      papers.push({ paper_id: pid, role: 'qp', url: r.sheet, sheet }); if (r.solutions && (L.solutions || {}).read !== false) papers.push({ paper_id: pid, role: 'ms', url: r.solutions, sheet }); });
-  });
-  /* each PDF fetched here, one at a time, the source's delay apart, into the reader's cache (.cache/papers/<id>.pdf, .ms.pdf), so the reader fetches nothing */
+  const oi = argv.indexOf('--only'), only = oi >= 0 ? argv[oi + 1].split('|').map(s => s.trim().toLowerCase()) : null, auto = argv.includes('--auto'), daysOnly = argv.includes('--days');
+  const pi = argv.indexOf('--pack'), packDir = pi >= 0 ? argv[pi + 1] : '';
   const CACHE = path.join(ROOT, '.cache/papers'); fs.mkdirSync(CACHE, { recursive: true });
-  const wait = s => execFileSync('sleep', [String(s)]);
-  papers.forEach(x => { const f = path.join(CACHE, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf'); if (x.role === 'ms' && fs.existsSync(f)) return; if (fs.existsSync(f) || fs.existsSync(f + '.txt')) return;
-    const L = S.sources.find(s => x.paper_id.startsWith('W-' + s.id + '-')); wait(L.delay || 5); execFileSync('curl', ['-sSLf', '-A', 'family-papers/1', '-o', f, x.url]); });
+  const lib = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8'));
+  const papers = [], cards = [];
+  S.sources.forEach(L => {
+    const get = getter(L.delay);
+    /* ITS DATED SETS: every day of every series, a held one (by id or name) left as it is */
+    if (L.days && (auto && L.auto || daysOnly)) {
+      const all = readDays(L, get), C = dayCards(L, all), isHeld = heldDays(L, lib), fresh = C.filter(c => !isHeld(c));
+      Object.entries(all).forEach(([code, X]) => { const mine = C.filter(c => c.paper_id.split('-').slice(-2, -1)[0] === code);
+        console.log(L.company + ' days ' + code + ' (' + X.series.name + '): ' + mine.length + ' sets, ' + mine.filter(isHeld).length + ' held, ' + Object.values(X.days).filter(d => d.answers).length + ' with answers'); });
+      console.log(L.company + ' days: ' + C.length + ' sets on its listings, ' + (C.length - fresh.length) + ' held, ' + fresh.length + ' new');
+      cards.push(...fresh);
+    }
+    if (daysOnly) return;
+    if (!only && !(auto && L.auto)) { const html = get(L.index), R = rows(L, html), isHeld = held(L);
+      return console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held; not held by name: ' + R.filter(r => !isHeld(r)).map(r => r.title).join('; ')); }
+    const html = get(L.index), R = rows(L, html), isHeld = held(L), take = R.filter(r => !isHeld(r) && (!only || only.includes(r.title.toLowerCase())));
+    /* a sheet's own page read once: what it links is kept in the cache (.cache/papers/<id>-pages.json), so a later run asks it nothing */
+    const pf = path.join(CACHE, L.id + '-pages.json'), seenPages = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {};
+    take.forEach(r => { if (!r.page || r.sheet) return; if (!seenPages[r.page]) { try { seenPages[r.page] = pageLinks(L, get(r.page)); } catch (e) { console.log('  page not read: ' + r.title); return; }
+      fs.writeFileSync(pf, JSON.stringify(seenPages)); } Object.assign(r, seenPages[r.page]); });
+    const ready = take.filter(r => r.sheet);
+    console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held, ' + ready.length + ' to read' + (only ? ': ' + ready.map(r => r.title + (r.grade != null ? ' (grade ' + r.grade + ')' : '')).join('; ') : ''));
+    ready.forEach(r => { const pid = 'W-' + L.id + '-' + slug(r.title), sheet = Object.assign({ name: r.title, card: L.card, url: r.sheet }, L.text ? { text: L.text } : {}, r.grade != null ? { grade: r.grade } : {}, r.solutions ? { answers: r.solutions } : {});
+      papers.push({ paper_id: pid, role: 'qp', url: r.sheet, sheet }); if (r.solutions && (L.solutions || {}).read !== false) papers.push({ paper_id: pid, role: 'ms', url: r.solutions, sheet }); });
+    /* each PDF fetched here, one at a time, the source's delay apart, into the reader's cache (.cache/papers/<id>.pdf, .ms.pdf), so the reader fetches nothing */
+    papers.filter(x => x.paper_id.startsWith('W-' + L.id + '-')).forEach(x => { const f = path.join(CACHE, x.paper_id + (x.role === 'ms' ? '.ms' : '') + '.pdf');
+      if (fs.existsSync(f) || fs.existsSync(f + '.txt')) return; try { get(x.url, f); } catch (e) { console.log('  not fetched: ' + x.url); } });
+  });
+  if (daysOnly) return;
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify({ papers }, null, 1));
+  /* THE SETS' CARDS, a pack for the Ledger's machine door (backend/library-machine.gs: a new paper's document card alone), each sent once */
+  if (packDir && cards.length) { fs.mkdirSync(packDir, { recursive: true });
+    const sentF = path.join(CACHE, 'sent.json'), sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {}, hashOf = c => require('crypto').createHash('sha256').update(JSON.stringify(c)).digest('hex');
+    const todo = cards.filter(c => sent[c.paper_id] !== hashOf(c));
+    for (let i = 0; i < todo.length; i += 300) { const part = todo.slice(i, i + 300), name = path.join(packDir, 'worksheets-days-' + String(i / 300).padStart(3, '0'));
+      fs.writeFileSync(name + '.json', JSON.stringify({ version: 1, note: part.length + ' dated sets', files: { questions: part.map(c => ({ id: c.row_id, card: JSON.stringify(c) })) }, cards: { questions: part.map(c => ({ id: c.row_id })) } }));
+      fs.writeFileSync(name + '.sent', JSON.stringify(Object.fromEntries(part.map(c => [c.paper_id, hashOf(c)])))); }
+    fs.writeFileSync(path.join(packDir, '..', 'minted-days.txt'), String(todo.length) + '\n');
+    console.log(todo.length + ' dated sets packed for the Ledger (' + (cards.length - todo.length) + ' sent before)'); }
 }
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { rows, slug };
+module.exports = { rows, slug, pageLinks, readListing, daysOf, dayCards, heldDays };
