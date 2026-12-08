@@ -17,6 +17,9 @@ const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^js\/shared-marking\.js$/, /
 const SOURCE = f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f) || /^tools\/.+\.js$/.test(f) && !/^tools\/(fixtures|ssot-audit)/.test(f));
 const stripGen = t => t.replace(/([A-Z_]+):(BEGIN|start)[\s\S]*?\1:(END|end)/g, m => m.replace(/[^\n]/g, ''));
 const stripComments = t => t.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+/* A SETTING'S KEY NAME (snake_case or camelCase, e.g. travel_fee, tutorPending) written in code is a lookup BY that key, a reference, not a
+   second copy of a value; only values (an id, an address, a zone) count. */
+const KEY_NAME = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$|^[a-z]+(?:[A-Z][a-z0-9]*)+$/;
 const lineOf = (t, i) => t.slice(0, i).split('\n').length;
 const STR = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.)*)`/g;
 
@@ -32,7 +35,7 @@ function audit(files) {
   const walk = (v, p) => { if (/(^|\.)(_about|_[a-z]+|because|uses|unit|limits)$/.test(p) || /^settings\.(sources|choices|factWords)\b/.test(p)) return;
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, p + '.' + i));
     else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
-    else if (typeof v === 'string' && v.length >= 8 && !/\s/.test(v) && !/^[\w-]+(\/[\w.*-]+)+\.\w+$/.test(v) && !/^[a-z]+$/.test(v)) setVals.set('s:' + v, p);
+    else if (typeof v === 'string' && v.length >= 8 && !/\s/.test(v) && !/^[\w-]+(\/[\w.*-]+)+\.\w+$/.test(v) && !/^[a-z]+$/.test(v) && !KEY_NAME.test(v)) setVals.set('s:' + v, p);
     else if (typeof v === 'number' && Math.abs(v) >= 100 && !/^(?:[1-9]0+|1[05]0*|2[05]0*|360|365|1024|3600|86400)$/.test(String(Math.abs(v)))) setVals.set('n:' + v, p); };
   walk(settings, 'settings');
   Object.keys(files).filter(SOURCE).sort().forEach(f => {
