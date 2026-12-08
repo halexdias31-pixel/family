@@ -152,7 +152,7 @@ function printBlocksPure_(papers, content, ms) {
   papers.forEach(p => {
     blocks.push({ page: true, h: p.name });
     p.rows.forEach(r => { const c = content['q:' + r.id], label = String(r.id).split('-').pop(), marks = Number(r.marks) || 0;
-      blocks.push({ h: label + (marks ? ' (' + marks + (marks === 1 ? ' mark)' : ' marks)') : ''), text: c ? [printPlain_(c.lead), printPlain_(c.html)].filter(Boolean).join('\n') : '(not in the library yet)', lines: c && marks ? marks * (P.linesPerMark || 2) : 0 }); });
+      blocks.push({ h: label + (marks ? ' (' + marks + (marks === 1 ? ' mark)' : ' marks)') : ''), text: c ? [printPlain_(c.lead), printPlain_(c.html)].filter(Boolean).join('\n') : text_('sheet-missing'), lines: c && marks ? marks * (P.linesPerMark || 2) : 0 }); });
     if (ms) { blocks.push({ page: true, h: p.name + ': mark scheme' });
       p.rows.forEach(r => { const c = content['q:' + r.id] || {}; const t = (P.ms || []).map(f => printPlain_(c[f])).filter(Boolean).join('\n');
         if (t) blocks.push({ h: String(r.id).split('-').pop(), text: t }); }); }
