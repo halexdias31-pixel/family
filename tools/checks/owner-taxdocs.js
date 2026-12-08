@@ -14,7 +14,7 @@ function faults(plant) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Made', person_id: pid, todo: JSON.stringify(todo) })];
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
-  const OLD = 'Tool: Info dump: lecture summariser, uni overview, outside-organisation info and notepad in one';
+  const OLD = require('../lib/made-up.js').INFO_TOOL;
   const NEW = 'Tool: Info dump: lecture summariser, uni overview, outside-organisation info, notepad and tax (income, costs, statements) in one';
   const HSBC = 'Tax: get HSBC statements: Kinetic (closed, call HSBC) and personal (app/online), Apr 2024 – Apr 2026';
   const PP = 'Tax: download PayPal activity (Apr 2024 – now) and send to Claude';

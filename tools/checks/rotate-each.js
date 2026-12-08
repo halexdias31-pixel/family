@@ -3,10 +3,7 @@
    one per track; each id the line's own with its own end, all distinct (so a tick is one item's); and the picks, chosen together, are byte for
    byte what the one line chose (tickRotAll_), at several times of several days. Nothing is stored: tickFlat_ (which writes cells) is unchanged. */
 'use strict';
-const FOOD = [['Eggs', 'Protein', 'breakfast'], ['Chicken', 'Protein', 'lunch'], ['Tofu', 'Protein', 'lunch'], ['Rice', 'Carbs', 'lunch'], ['Pasta', 'Carbs', 'lunch'], ['Oats', 'Carbs', 'breakfast'],
-  ['Bread', 'Carbs', 'breakfast'], ['Broccoli', 'Veg', 'any'], ['Yoghurt', 'Dairy', 'breakfast'], ['Cheese', 'Dairy', 'lunch'], ['Apple', 'Fruit', 'lunch'], ['Banana', 'Fruit', 'breakfast'],
-  ['Olive oil', 'Fats', 'any'], ['Water', 'Water', 'any']];
-const EX = [['Push-ups', 'Push'], ['Rows', 'Pull'], ['Squats', 'Legs'], ['Plank', 'Core'], ['Dips', 'Push']];
+const { FOOD, EX } = require('../lib/made-up.js');
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   const spec = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8')).kinds.docket.list;

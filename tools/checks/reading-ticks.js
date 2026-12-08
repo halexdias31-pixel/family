@@ -6,12 +6,12 @@
    Planted: one card per track entry, and the place read from time. because: persons+word:time */
 'use strict';
 const { spawnSync } = require('child_process');
-const TR = ['00:00', '08:00', '16:00'].map(h => ['bible-year', 'wisdom', 'fathers'].map(p => '9@' + h + '=' + p)).flat();
+const TR = require('../lib/made-up.js').READING_TRACKS;
 const CELL = { v: 1, plans: [
   { id: 'bible-year', name: 'Bible', from: '2026-12-01', read: 2, parts: [['texts/bible/web/01-genesis', 1, 50], ['texts/bible/web/02-exodus', 1, 40]] },
   { id: 'wisdom', name: 'Wisdom', from: '2026-12-01', read: 1, parts: [['texts/bible/web/18-job', 1, 42]] },
   { id: 'fathers', name: 'Fathers', from: '2026-12-01', read: 9, parts: [['texts/fathers-en/didache', 1, 16]] }],
-  lists: [{ name: 'Docket', items: [{ id: 'R1', title: 'Read 5 minutes: Bible, wisdom and Church Fathers', every: 1, minutes: 5, place: 'home', tracks: TR }, { id: 'W1', title: 'Walk', every: 1 }] }] };
+  lists: [{ name: 'Docket', items: [{ id: 'R1', title: require('../lib/made-up.js').READING_TITLE, every: 1, minutes: 5, place: 'home', tracks: TR }, { id: 'W1', title: 'Walk', every: 1 }] }] };
 const PLANTS = {
   each: t => t.replace("if (E.indexOf('tracks') !== -1 && ids.length > 1 && !Array.isArray(x.steps)) {", "if (E.indexOf('tracks') !== -1 && T.length > 1 && !Array.isArray(x.steps)) return T.map((t, k) => Object.assign({}, x, { tracks: [t], id: x.id + '-t' + (k + 1), title: x.title + ' \\u00b7 ' + (k + 1) })); if (false) {"),
   time: t => t.replace("const tickPlanN_ = (p, it, now, id, ticks) => ", "const tickPlanN_ = (p, it, now, id, ticks) => Math.floor((Date.parse(String(now).slice(0, 10)) - Date.parse(p.from)) / 864e5) + 0 * "),

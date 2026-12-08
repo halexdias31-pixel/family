@@ -31,7 +31,7 @@ function faults(plant) {
   const C = 'Compile car records\nGather every car record in one place: repairs and parts paid for, garage receipts, MOT, insurance, tax, service history, dates and costs.';
   const P = 'Prep next week\'s lessons\nFor each lesson next week: what we\'ll cover, questions or papers to set, print anything needed.';
   const want = keep.concat([{ title: 'Instruments\nscales', every: 1, minutes: 15 }, { title: 'Tool: Games (racer roads, emulators, original AI games)' }, { title: C }, { title: P, every: 1, minutes: 60 }, { title: 'Philosophise', every: 1, minutes: 15 },
-    { title: 'Tool: Room organiser (bedroom organiser + room layout)' }, { title: 'Tool: Info dump: lecture summariser, uni overview, outside-organisation info and notepad in one' },
+    { title: 'Tool: Room organiser (bedroom organiser + room layout)' }, { title: require('../lib/made-up.js').INFO_TOOL },
     { title: 'Tool: E-ink screen (a button on any screen mirrors it to the e-ink display, kept in sync)' }, { title: 'Tool: Print-and-post past papers (a button on the past-papers screen)' },
     { title: 'Tool: Speed reader (words appear one at a time in one fixed spot)' }, { title: 'Docket: Homework: a teacher sets a task on a shared Docket (student + parents)' },
     { title: 'Docket: Clubs and teams as a shared Docket group (members, practices, matches)' }, { title: 'Tax: send Claude personal Monzo statement (6 Apr 2025 – 5 Apr 2026, and to date)' },

@@ -2,9 +2,7 @@
    shared code runs, every Food pick says the line's name and the one style the line chose (tickRotAll_'s style, the lead's), every Exercise
    pick the line's name and the day part, at several times of several days; and nothing of it is stored (no field written on the item). */
 'use strict';
-const FOOD = [['Eggs', 'Protein', 'breakfast'], ['Chicken', 'Protein', 'lunch'], ['Tofu', 'Protein', 'lunch'], ['Rice', 'Carbs', 'lunch'], ['Oats', 'Carbs', 'breakfast'],
-  ['Broccoli', 'Veg', 'any'], ['Yoghurt', 'Dairy', 'breakfast'], ['Cheese', 'Dairy', 'lunch'], ['Apple', 'Fruit', 'lunch'], ['Olive oil', 'Fats', 'any'], ['Water', 'Water', 'any']];
-const EX = [['Push-ups', 'Push'], ['Rows', 'Pull'], ['Squats', 'Legs'], ['Plank', 'Core']];
+const { FOOD, EX } = require('../lib/made-up.js');
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   const spec = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8')).kinds.docket.list;

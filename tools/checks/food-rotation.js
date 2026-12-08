@@ -8,7 +8,7 @@
 const V = () => require('../lib/backend-vm.js');
 const FOOD = [['Eggs', 'Protein', 'breakfast,any'], ['Chicken', 'Protein', 'any'], ['Rice', 'Carbs', 'any'], ['Oats', 'Carbs', 'breakfast'], ['Broccoli', 'Veg', 'any'],
   ['Yoghurt', 'Dairy', 'any'], ['Apple', 'Fruit', 'any'], ['Banana', 'Fruit', 'breakfast'], ['Olive oil', 'Fats', 'any'], ['Nuts', 'Fats', 'any']];
-const EX = [['Push-ups', 'Push'], ['Rows', 'Pull'], ['Squats', 'Legs'], ['Plank', 'Core'], ['Dips', 'Push']];
+const { EX } = require('../lib/made-up.js');
 function faults(plant) {
   const out = [], bk = V().book();
   const B = V().load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },

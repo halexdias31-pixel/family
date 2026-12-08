@@ -5,7 +5,7 @@
    a re-run "nothing to do" with no second tick. because: should.safe */
 'use strict';
 const V = () => require('../lib/backend-vm.js');
-const TR = ['00:00', '08:00', '16:00'].map(h => ['bible-year', 'wisdom', 'fathers'].map(p => '9@' + h + '=' + p)).flat();
+const TR = require('../lib/made-up.js').READING_TRACKS;
 const CELL = () => ({ v: 1, plans: [
   { id: 'bible-year', name: 'Bible', from: '2026-12-05', parts: [['texts/bible/web/01-genesis', 1, 50], ['texts/bible/web/02-exodus', 1, 40]] },
   { id: 'wisdom', name: 'Wisdom', from: '2026-12-05', parts: [['texts/bible/web/18-job', 1, 42], ['texts/bible/web/19-psalms', 1, 150]] },
