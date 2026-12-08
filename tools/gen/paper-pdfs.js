@@ -128,6 +128,9 @@ function parts(text, paperId, loose, dotted) {
    its code at the right margin ("3a", "7ai", "12ii"; a roman numeral is a mark of the same part) with its marks just below ("2 marks").
    Read by those codes: a code counts when it is the next question or a new part of this one and its marks follow before another part's
    code (a page number there has none); each part is its lines since the last part's marks, through its own. `gap` says a number was skipped. */
+/* THE TEST'S KNOWN TOTAL, for a paper that prints none: its board's `totals` in data/settings/countries.json (pattern of ids → marks) */
+const knownTotal = pid => { if (!/^P-STA-/.test(pid)) return 0; const T = (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8')).boards.STA || {}).totals || {};
+  const k = Object.keys(T).find(r => new RegExp(r).test(pid)); return k ? +T[k] : 0; };
 const CODE = /(?:^|\s{6,})(\d{1,2})([a-h]?)(i{1,3}|iv|vi{0,3})?\s*$/, MARKLINE = /(?:^|\s{4,})(\d{1,2}) marks?\s*$/;
 function marginParts(text, paperId) {
   /* (read both ways, a number at the left edge counted or not: the reading with no number skipped, then the fuller, is the paper's) */
@@ -255,7 +258,10 @@ async function read(chain, pid) {
   let q = parts(qpText, pid);
   /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
   const margin = /^P-STA-/.test(pid) ? marginParts(qpText, pid) : [];
-  if (margin.length >= 6 && q.filter(x => !x.id.startsWith('S-')).length < 6) q = margin;
+  /* (or where its margin reads whole, no number skipped and its marks the paper's total, and its numbers do not) */
+  const pageTotal = [...qpText.matchAll(/Total out of (\d{1,2})\b/gi)].reduce((t, m) => t + +m[1], 0) || knownTotal(pid);
+  const sumOf = r => r.filter(x => !x.id.startsWith('S-')).reduce((t, x) => t + (x.marks != null ? x.marks : marksOf(x.text)), 0);
+  if (margin.length >= 6 && (q.filter(x => !x.id.startsWith('S-')).length < 6 || (!margin.gap && pageTotal && sumOf(margin) === pageTotal && sumOf(q) !== pageTotal))) q = margin;
   const qText = new Map(q.map(x => [x.id, x.text]));
   /* a mark scheme opens with numbered guidance before its answers: the answers are the run, from a line numbered 1 (or "1."), that reads most of the paper's parts */
   let a = [], runs = [], msLines = [];
@@ -303,12 +309,9 @@ async function read(chain, pid) {
     if (!rest) markBesideNext(mine, qText); });
   /* THE ONE EXTRACTOR (tools/lib/extract.js): the paper's facts once (kept beside its text, never on each question), each answer's method marks and notes */
   got.facts = EXTRACT.paperFacts(qpText);
-  if (q === margin) { got.margin = true; got.gap = margin.gap;
-    /* the page totals an old paper prints ("Total out of 5"), added up, are its total */
-    const pt = [...qpText.matchAll(/Total out of (\d{1,2})\b/gi)].reduce((t, m) => t + +m[1], 0); if (pt && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pt });
-    /* (a paper that prints no total: the test's known total, its board's `totals` in data/settings/countries.json) */
-    if (!got.facts.total) { const T = (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8')).boards[pid.split('-')[1]] || {}).totals || {};
-      const k = Object.keys(T).find(r => new RegExp(r).test(pid)); if (k) got.facts = Object.assign({}, got.facts, { total: T[k] }); } }
+  if (q === margin) { got.margin = true; got.gap = margin.gap; }
+  /* a SATs paper's total: the page totals an old paper prints ("Total out of 5"), added up, or the test's known total */
+  if (pageTotal && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pageTotal });
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
   const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
