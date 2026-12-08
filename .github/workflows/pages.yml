@@ -77,6 +77,10 @@ jobs:
           node-version: '22'
       - name: Install the build tools
         run: npm ci --no-audit --no-fund
+      # THE ONE-OFF JOBS FIRST (tools/jobs-wait.js; owner 8 Dec): those booked by `?ping=setup` run a moment later, so their Ledger changes reach this deploy; bounded, never fails.
+      - name: Wait for the one-off jobs
+        timeout-minutes: 7
+        run: node tools/jobs-wait.js || true
       # NEW PAPERS' CARDS (tools/machine-cards.js): read from the Ledger, their source (backend/library-machine.gs); the build adds the new rows.
       - name: The minted cards, from the Ledger
         run: |
