@@ -4,7 +4,7 @@
    in the site's own code and docs. Skipped when absent. */
 'use strict';
 const ID = /['"`](?:L-)?(?:S-)+[a-z]{3,}(?=[-'"`])|['"`]L-[a-z]{3,}-/;
-const BINARY = /\.(png|jpe?g|gif|pdf|woff2?|ico|webp|mp3|zip)$/;
+const { BINARY } = require('./sheet-id.js');
 const OWN = /^(backend|js|tools|docs|data\/settings|\.github)\/|^[^/]+$/;
 function run(text, tracked, plant) {
   const files = plant ? plant.files : null, bad = [];
