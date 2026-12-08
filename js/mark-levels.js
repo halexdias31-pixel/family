@@ -332,7 +332,7 @@ const MARK_OPS = {
     const a = U[m[2].toLowerCase()], b = U[m[3].toLowerCase()]; return a && b && a.of === b.of ? +m[1] * a.size / b.size : null; } };
 function markComputed_(html, D) {
   const H = String(html || ''), FR = /<sup>\s*([^<]+?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]+?)\s*<\/sub>/g;
-  if (/[<&√∛]/.test(H.replace(FR, '').replace(/<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, '').replace(/&(?:times|divide|minus|nbsp|pound|sup2);/g, ''))) return null;
+  if (/[<&√∛]/.test(H.replace(FR, '').replace(MARK_TAGS, '').replace(/&(?:times|divide|minus|nbsp|pound|sup2);/g, ''))) return null;
   const lines = markLines_(H.replace(FR, ' (($1)/($2)) ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '-').replace(/&pound;/g, '£').replace(/&sup2;|²/g, '^2'))
     .split('\n').map(l => l.replace(/\s+/g, ' ').trim().replace(/(\d+)\s+\(\((\d+)\)\/\((\d+)\)\)/g, '($1+$2/$3)')).filter(Boolean), t = lines.join(' ');
   for (const r of (D && D.rows || []).filter(r => r.kind === 'compute')) { const m = new RegExp(r.pattern, 'i').exec(t), op = m && MARK_OPS[r.op];

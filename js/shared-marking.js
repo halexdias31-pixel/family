@@ -44,7 +44,7 @@ function markNorm_(s) {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ')
     /* WHAT A PASTE OR A PHONE'S SMART PUNCTUATION ADDS (508): invisible characters go, curly quotes are straight, full-width digits are digits. */
-    .replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '')
+    .replace(MARK_INVIS, '')
     .replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"')
     .replace(/[\uff10-\uff19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xff10 + 48))
     .toLowerCase()
@@ -60,7 +60,7 @@ function markNorm_(s) {
     /* A THOUSANDS SEPARATOR IS A COMMA, A SPACE, OR A THIN SPACE, and which one you get depends on who printed the paper. § */
     .replace(/(\d)[,\u2009\u00a0 ](?=\d\d\d\b)/g, '$1')
     /* A FRACTION HAS FOUR SPELLINGS AND A CHILD TYPES ONE OF THEM. § */
-    .replace(/[\u2044\u2215]/g, '/')
+    .replace(MARK_FRASL, '/')
     .replace(/[\u00bc\u00bd\u00be\u2150-\u215e]/g, c => ' ' + {
       '\u00bc': '1/4', '\u00bd': '1/2', '\u00be': '3/4', '\u2150': '1/7', '\u2151': '1/9',
       '\u2152': '1/10', '\u2153': '1/3', '\u2154': '2/3', '\u2155': '1/5', '\u2156': '2/5',
@@ -69,7 +69,7 @@ function markNorm_(s) {
     .replace(/\s*\/\s*/g, '/')
     /* ---------- WHAT THE MATHS KEYPAD WRITES, WHICH IS A BRACKET ROUND EVERY SLOT § */
     .replace(/sqrt\s*/g, '√').replace(/(^|[^a-z])root\s*(?=[\d(])/g, '$1√')
-    .replace(/(^|[^a-z])pi(?![a-z])/g, '$1π')
+    .replace(MARK_PI, '$1π')
     .replace(/(\d)\s+(?=[√π])/g, '$1')
     /* the mixed-number key's whole box: (2) (1)/(3) is 2 1/3 */
     .replace(/(^|[^\w)])\((-?\d+)\)\s+(?=\(?\d+\)?\/)/g, '$1$2 ')
@@ -90,6 +90,9 @@ function markNorm_(s) {
        keypad's √ alone, ✔ or ☑ is ✓; ✘ or × alone is ✗. Only a whole answer or cell, so √9 stays a root. */
     .replace(/^[√✔☑]$/, '✓').replace(/^[✘×]$/, '✗');
 }
+/* what marking reads in more than one place, said once: invisible characters, a fraction slash, pi spelt out, the plain tags a key is
+   written in, the first character of an algebra atom, and the parts of an algebra tree that hold a tree */
+const MARK_INVIS = /[\u200b-\u200d\u2060\ufeff\u00ad]/g, MARK_FRASL = /[\u2044\u2215]/g, MARK_PI = /(^|[^a-z])pi(?![a-z])/g, MARK_TAGS = /<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, MARK_ATOM = /^[\d.a-zπ(√]/, ALG_KIDS = ['a', 'b', 'e'];
 /* A RAISED RUN IS A POWER, 10⁻¹⁴ as 10^-14 and 10²³ as 10^23, as the keypad stores it. */
 const MARK_SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
 /* The words a unit is spelt in, each to the one symbol markNorm_ keeps (the SI Brochure's names and symbols). because: world:standards */
@@ -114,7 +117,7 @@ function markExprRead_(s) {
   const src = markNorm_(s).replace(/\s+/g, ' '), T = [], re = /\s*(\d+(?:\.\d+)?|\.\d+|[a-zπ]|[-+×÷/^()√])/gy; let m, at = 0;
   while (at < src.length) { re.lastIndex = at; m = re.exec(src); if (!m) return null; T.push(m[1]); at = re.lastIndex; if (/^\s*$/.test(src.slice(at))) break; }
   let i = 0;
-  const peek = () => T[i], atom0 = t => t != null && (/^[\d.a-zπ(√]/.test(t));
+  const peek = () => T[i], atom0 = t => t != null && MARK_ATOM.test(t);
   const expr = () => { let L = term(); if (!L) return null; while (peek() === '+' || peek() === '-') { const o = T[i++], R = term(); if (!R) return null; const A = L; L = o === '+' ? v => A(v) + R(v) : v => A(v) - R(v); } return L; };
   const term = () => { let L = unary(); if (!L) return null;
     while (peek() === '×' || peek() === '÷' || peek() === '/' || atom0(peek())) { const o = atom0(peek()) ? '×' : T[i++], R = unary(); if (!R) return null; const A = L; L = o === '×' ? v => A(v) * R(v) : v => A(v) / R(v); } return L; };
@@ -192,12 +195,12 @@ const algPk_ = P => P.size === 0 ? [0, 1] : P.size === 1 && P.has('') ? P.get(''
 /* THE READING: markNorm_'s tokens to a tree that keeps the shape as written (for the form) and gives the value (exact, and at a point). */
 /* the characters as typed, and no more: markNorm_'s keypad tidying drops brackets round a fraction's top, which algebra needs */
 const algNorm_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&minus;/g, '-').replace(/&times;/g, '×').replace(/&divide;/g, '÷')
-  .replace(/&sup2;/g, '²').replace(/&sup3;/g, '³').replace(/&frasl;/g, '/').replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').toLowerCase().replace(/[−–—]/g, '-').replace(/\*/g, '×').replace(/[\u2044\u2215]/g, '/')
-  .replace(/[⁰¹²³⁴-⁹⁻]+/g, m => '^' + [...m].map(c => MARK_SUPS[c]).join('')).replace(/sqrt\s*/g, '√').replace(/(^|[^a-z])pi(?![a-z])/g, '$1π');
+  .replace(/&sup2;/g, '²').replace(/&sup3;/g, '³').replace(/&frasl;/g, '/').replace(MARK_INVIS, '').toLowerCase().replace(/[−–—]/g, '-').replace(/\*/g, '×').replace(MARK_FRASL, '/')
+  .replace(/[⁰¹²³⁴-⁹⁻]+/g, m => '^' + [...m].map(c => MARK_SUPS[c]).join('')).replace(/sqrt\s*/g, '√').replace(MARK_PI, '$1π');
 /* AN EXPRESSION AS A PAGE DRAWS IT, as typed: a fraction's bar (sup/frasl/sub, or the frac spans) as ((a)/(b)), a raised power as ^(n); null where markup or a sign is left that is no algebra */
 function markAlgText_(html) {
   let h = String(html || '').replace(/<span class="frac">\s*<span class="frac-n">/g, ' ((').replace(/<\/span>\s*<span class="frac-d">/g, ')/(').replace(/<\/span>\s*<\/span>/g, ')) ')
-    .replace(/<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, ' ').replace(/&sup2;/g, '<sup>2</sup>').replace(/&sup3;/g, '<sup>3</sup>');
+    .replace(MARK_TAGS, ' ').replace(/&sup2;/g, '<sup>2</sup>').replace(/&sup3;/g, '<sup>3</sup>');
   if (/[a-z0-9)]\s*<sup>[^<]*<\/sup>\s*(?:&frasl;|\u2044)/i.test(h)) return null; /* r<sup>4</sup>&frasl;<sub>…: a power, or a fraction's top? not sure, so not read */
   for (let k = 0; k < 6; k++) h = h.replace(/<sup>\s*([^<]*?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]*?)\s*<\/sub>/g, ' (($1)/($2)) ').replace(/<sup>\s*([^<]*?)\s*<\/sup>(?!\s*(?:&frasl;|\u2044))/g, '^($1)');
   h = h.replace(/(?:&frasl;|\u2044)\s*<sub>\s*([^<]*?)\s*<\/sub>/g, '/($1)').replace(/&frasl;|\u2044/g, '/').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;|\u2212|\u2013/g, '-').replace(/&nbsp;/g, ' ');
@@ -208,7 +211,7 @@ function algParse_(s, whole) {
   const src = algNorm_(/[<&]/.test(String(s)) ? markAlgText_(String(s).split('\n')[0]) || '\u0000' : String(s == null ? '' : s).split('\n')[0]).replace(/^\s*=/, '').replace(/\s+/g, ' ').trim(), T = [], re = /\s*(\d+(?:\.\d+)?|[a-zπ]|[-+×÷/^()√])/gy; let at = 0;
   if (!src) return null;
   while (at < src.length) { re.lastIndex = at; const m = re.exec(src); if (!m) return null; T.push(m[1]); at = re.lastIndex; if (/^\s*$/.test(src.slice(at))) break; }
-  let i = 0; const peek = () => T[i], atom0 = t => t != null && /^[\d.a-zπ(√]/.test(t);
+  let i = 0; const peek = () => T[i], atom0 = t => t != null && MARK_ATOM.test(t);
   const expr = () => { const a = []; let s = 1; for (;;) { const t = term(); if (!t) return null; a.push([s, t]); if (peek() !== '+' && peek() !== '-') break; s = T[i++] === '+' ? 1 : -1; } return a.length === 1 && a[0][0] === 1 ? a[0][1] : { t: 'add', a }; };
   const term = () => { let L = unary(); if (!L) return null;
     while (peek() === '×' || peek() === '÷' || peek() === '/' || atom0(peek())) { const imp = atom0(peek()), o = imp ? '×' : T[i++], R = unary(); if (!R) return null;
@@ -227,7 +230,7 @@ function algParse_(s, whole) {
     return null; };
   const e = expr(); return e && i === T.length ? e : null;
 }
-const algVars_ = (e, s) => { s = s || new Set(); if (e.t === 'v') s.add(e.n); ['a', 'b', 'e'].forEach(k => { if (e[k] && e[k].t) algVars_(e[k], s); }); if (e.t === 'add') e.a.forEach(p => algVars_(p[1], s)); if (e.t === 'mul') e.a.forEach(x => algVars_(x, s)); return s; };
+const algVars_ = (e, s) => { s = s || new Set(); if (e.t === 'v') s.add(e.n); ALG_KIDS.forEach(k => { if (e[k] && e[k].t) algVars_(e[k], s); }); if (e.t === 'add') e.a.forEach(p => algVars_(p[1], s)); if (e.t === 'mul') e.a.forEach(x => algVars_(x, s)); return s; };
 /* exact: { N, D } polynomials, or a throw */
 function algExact_(e) {
   const R = (N, D) => { const k = algPk_(D); if (!k || !k[0]) { if (k && !k[0]) ALG_NO(); return { N, D }; } return { N: algPmul_(N, algPc_([k[1], k[0]])), D: algPc_([1, 1]) }; };
@@ -287,7 +290,7 @@ function algCollected_(e) {
     if (d.length === 1 && !n.length && d[0][1].v[0] === 1) no = true; });
   return no ? 'no' : odd ? 'unsure' : 'yes';
 }
-const algHasBracketSum_ = e => !!e && (e.t === 'br' && (e.a.t === 'add' || algHasBracketSum_(e.a)) && algVars_(e.a).size > 0 || ['a', 'b', 'e'].some(k => e[k] && e[k].t && algHasBracketSum_(e[k])) || (e.t === 'add' && e.a.some(p => algHasBracketSum_(p[1]))) || (e.t === 'mul' && e.a.some(algHasBracketSum_)));
+const algHasBracketSum_ = e => !!e && (e.t === 'br' && (e.a.t === 'add' || algHasBracketSum_(e.a)) && algVars_(e.a).size > 0 || ALG_KIDS.some(k => e[k] && e[k].t && algHasBracketSum_(e[k])) || (e.t === 'add' && e.a.some(p => algHasBracketSum_(p[1]))) || (e.t === 'mul' && e.a.some(algHasBracketSum_)));
 /* whole-number coefficients of a polynomial (null where one is a fraction), their highest common factor, and the letters every term shares */
 const algInts_ = P => { const c = [...P.values()].map(t => t.c); return c.every(q => q[1] === 1) ? c.map(q => q[0]) : null; };
 const algCommonMono_ = P => { const t = [...P.values()]; if (!t.length) return {}; const m = {}; Object.keys(t[0].m).forEach(v => { const k = Math.min(...t.map(x => x.m[v] || 0)); if (k > 0) m[v] = k; }); return m; };
