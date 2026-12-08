@@ -10,6 +10,21 @@ function clearCache() {
   _open = {};
 }
 
+/* EVERY REQUEST STARTS FROM NOTHING (8 Dec, found by the Worker parity test): Apps Script may reuse one instance for many requests, and
+   whatever a global held from the last one (the row cache, a memoised property, a viewer, a buffer) leaked into the next: a warm instance
+   skipped an events_log row a fresh one wrote. doGet and doPost call this first, so warm and fresh answer and write the same. Every
+   top-level `let`/`var` (and mutable `const` object) the backend runs is put back here; tools/checks/request-fresh.js fails one left out. */
+function requestFresh_() {
+  clearCache();
+  WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
+  LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
+  ROLE_OLD_READ_ = null; ROLE_WAS_READ_ = null; REL_PROVEN_ = null; PAYERS_ = null; DOCKET_ON_ = null; DOCKET_RAW_ = false;
+  DOCKET_IDS_ON_ = null; TIDY_COUNT_ = null; ITEMS_GONE_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
+  NEW_ID_N_ = 0; langAt_ = null; langPick_ = '';
+  [LESSONS_BUF_, TIDY_PLAN_, VENUES_BUF_, WK4_BUF_, ITEMS_AGAIN_].forEach(a => { a.length = 0; });
+  [REL_SEEN_, ITEMS_BUF_, TICK_POOLS].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
+}
+
 /* ---------- WHICH FILE, AND WHAT IT IS CALLED IN THERE § */
 function sheetFor_(name) {
   const w = WHERE[name];

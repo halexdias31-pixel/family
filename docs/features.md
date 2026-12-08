@@ -1,81 +1,99 @@
-# Features (owner workshop, 6 Dec 2026)
+# Features — the owner's one inbox
 
-To build after the refactor converges. One rule over all of them: **one way fits all** — everything is an item on a Docket, chosen by the Finder, drawn by the one row and card, saved by the one save. Nothing hand-typed or arbitrary that can be derived. See also `docs/print-post.md`.
+Everything the owner has asked for or thought of, in one place, kept tidy. Add every new request here (and log it in `docs/owner-queue.md`); merge duplicates; move status as it changes. One rule over all of it: **one way fits all** — every item is drawn by the one row and card, found by the Finder, saved by the one save; nothing hand-typed that can be derived (`docs/derive.md`).
 
-## Learning
-- **Learning web.** One premise (sequences of numbers); everything else derived from it, geometry through coordinates. No manual or arbitrary step after the first source of truth. Curricula are views of the web; progression is derived; questions are generated from each node's definition at chosen depth.
-- **Exam-board inserts and formula sheets** are not stored separately: each paper's insert is the set of web nodes its questions need, drawn from the web.
-- **Past papers and other publishers** (boards, Corbettmaths 5-a-day, worksheets): one repeatable importer (`tools/paper-parse.js`, generalised so a source is data) reads the PDFs; no hand entry. Mark schemes through the same parser.
-- **One way to answer.** Every question, whatever its source, is answered and marked through the same answer path (typed, chosen, drawn, worked), so new sources need no new answer code.
-- **Graded difficulty, diagrams, missing figures** come from the same importer and web.
-- **Progress (students).** Which papers, worksheets and questions they have done, and an estimated grade from their marks by topic against grade boundaries.
-- **Speed reader.** A way to view any text item (one word at a time in a fixed spot), next to read-aloud.
+Status: **live** (on the site) · **built** (merged, not live yet or waiting on a step) · **in progress** · **waiting on owner** · **idea** (not started) · **parked**.
 
-## Students at home (owner, 7 Dec)
-- Students sign in with a handle and PIN, like the owner.
-- Learn is not limited by level: every item is there and students filter it themselves in the Finder.
-- A wrong answer can be tried again; each attempt is kept.
-- Nobody is notified when a student finishes something at home; the owner sees it at the next lesson.
-- Only the owner sets work; parents cannot.
-- A lesson's work is picked live from the Finder during the lesson, not set beforehand.
-- Students simply use the Finder and do questions, as now. Nothing to launch, nothing to change.
-- Parents see none of it: no notes, no scores.
-- Homework has a due date the owner sets.
-- The Docket sorts like Google Tasks: the viewer picks the sort order; nothing is arbitrary.
+## Order of work
+Matches "The queue" in `docs/standing-orders.md`.
+1. Importer: every new source is one entry in `data/settings/sources.json`.
+2. Marking coverage: handwritten answer sheets (1st Class Maths, Corbettmaths) where the site's own working agrees; more question types.
+3. Email any worksheet or paper to a student.
+4. Docket on one engine: prayers, chores, food, exercise as lists picked by the same rules.
+5. Print & post via Lulu (waits for the owner's sandbox keys).
+6. Database switch — not now; owner decides when.
+
+## Decisions (hold until he says otherwise)
+- No AI in marking: one mechanical marker by question type; never a wrong score ("Can not be marked yet" instead). Marking shows only the score, never the answer.
+- Children never see prices. No real names, addresses, emails or spreadsheet ids in the repo.
+- Merge every PR as soon as `checks` is green; never merge red. Backups before any Ledger deletion.
+- Students sign in with a handle and PIN, like the owner. Parents see nothing: no notes, no scores.
+- Only the owner sets work; lesson work is picked live from the Finder; nobody is notified when a student finishes at home.
+- Learn is not limited by level: students filter it themselves. A wrong answer can be retried; every attempt is kept.
 - Year groups come from the people data; never ask the owner.
+- The Docket sorts like Google Tasks: the viewer picks the order.
+- Messages are always tasks with replies (a thread under a task); no separate inbox.
+- Food: one fresh meat a week; fast days Wednesday and Friday (effectively vegan); breakfast has no beef or fish; water is the seventh food group.
+- A KS2 student's name is spelled with two n's, as in the people data — never "corrected".
+- Past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths).
+- Subjects are views of the learning web; the Finder goes general before specific by nesting; every menu is a Finder facet.
+- Dropped: calendar view, Google Tasks, Google Keep; user payments (Stripe) for print.
 
-## Chess (owner, 7 Dec)
-- Two people in the same room, on one device. Reuse the old chess from the attic.
-- It is a task that is never done (an open-ended exception to the done model).
+## Site speed & stability
+- The site "just works": every tap lands, never an empty body, last good payload drawn at once — **live**.
+- Docket and Learn match the approved mock-ups; minimal but responsive animation — **live**.
+- Sign-in sessions tidied and capped — **built** (`backend/access-job-authTidy8Dec.gs`).
+- Deploy waits for its one-off jobs before checking — **built** (`pages.yml`).
+- Sub-second loads via a database move — **parked** (see Later).
 
-## E-ink (owner, 7 Dec)
-- A Waveshare screen; reuse the earlier e-ink code.
-- Refreshes every 15 minutes.
-- Shows whatever the owner syncs it to on the site: a Finder selection, top of the list.
+## Learn & content
+- Learning web from one premise (sequences of numbers); curricula are views; questions generated from nodes — **in progress** (`docs/derive.md`, `docs/concept-web.md`).
+- Premise layers for every subject, reviewed before wiring in — **waiting on owner** (`docs/premises-draft.md`, "For the owner to decide").
+- One importer for every source (papers, worksheets, mark schemes) — **in progress**, queue 1 (`tools/gen/paper-pdfs.js`, `data/settings/sources.json`).
+- Sources given (permissions in `data/settings/source-names.json`) — **built / in progress**:
+  KS2 SATs all years (satspapersguide.co.uk/ks2-year-6-sats/ks2-year-6-sats-papers/) · KS1 SATs (satspapers.org.uk/Page.aspx?TId=4) · gov.uk STA 2024+ (OGL) · Medly KS4 (medlyai.com/uk/past-papers) · 1st Class Maths Edexcel and AQA (1stclassmaths.com/edexcelrevision, /aqarevision) · Corbettmaths (corbettmaths.com/contents/).
+- KS1/KS2 SATs complete from 2016, reading with booklets — **in progress**.
+- Edexcel GCSE Maths Higher papers from his folder — **built** (six short reads set inactive).
+- Exam inserts and formula sheets derived from the web, not stored — **idea**.
+- AQA English Literature public-domain set texts, automatically — **built** (`tools/import-texts.js`).
+- Student progress: what's done, estimated grade by topic — **idea**.
+- Speed reader (one word at a time) beside read-aloud — **idea**.
+- Eastern Orthodox icons as items under Religious Studies — **built** (kind `icon`, `data/icons.json`).
+- Video tasks: each video in one Drive folder is an item — **waiting on owner** (make the folder).
+- Media: music, audio, video, reels as one item, one player — **idea**.
 
-## Icons (owner, 7 Dec)
-- Bring back the Eastern Orthodox icons from the old site.
+## Marking
+- One mechanical marker for every question type; past papers exactly like worksheets — **in progress**, queue 2.
+- Handwritten answer sheets, only where the site's own working agrees — **in progress**, queue 2.
+- One attempt record for every press — **built**. Three done states (not, part, done) — **live**.
 
-## Not now
-- Firebase / database switch: not now.
+## Docket & food & exercise
+- Docket on one engine; rules as data (skip / only / cap / prefer) — **in progress**, queue 4 (`docs/rotations.md`, `js/shared-time.js`).
+- Fast days and one fresh meat a week as rotation rules, not food code — **in progress** (`kinds.json docket.list.rotate.food`).
+- Task model: one repeat format (every/unit/on), `lasts`, `at`, own ids, Area from title prefix — **built**.
+- The Docket as one list (Now, Today, Later), the Finder over its rows — **live**.
+- Reading plans (Bible, Wisdom, Fathers) advance only when ticked — **live**.
+- Lessons, birthdays, DBS renewals, place bookings as derived Docket items — **live**.
+- His own Docket edits (trash, liturgy, CGP, car records, tax, catechumen class, pet feeding…) — **live** (each logged in `docs/owner-queue.md`).
+- Info dump: one Docket task to dump text into; files to his Drive later — **idea** (v1).
+- Notifications: the Home Screen app pings before timed items — **idea**.
+- Gmail sync: useful emails become Docket items — **idea**.
 
-## Docket
-- **Homework.** A tutor sets any item or Finder selection on a student's Docket with a due date; the student and their parents see it; replies are a thread under that task (like an email chain); overdue homework stays at the top of the student's Docket; answers are marked on the site.
-- **Messages are tasks with replies** (owner, 7 Dec: always under a task, no separate inbox). Any item can carry a thread; a message is a task addressed to someone, with its history underneath, like an email chain. Parents see threads involving their child.
-- **AI assistant** is messaged the same way: a thread with the AI, which replies.
-- **Posts and comments** (the social side) are items others can see, with a thread underneath; a feed is a Finder view of them.
-- **Clubs and teams** are a shared Docket: one item with members; what is put on it shows on every member's Docket; its thread is the group chat.
-- **Video calls inside items.** An online lesson or a club item carries its own call (embedded, e.g. Jitsi or Daily); several people can join (the Discord idea). Calls only inside lessons or clubs a parent can see; no recording without consent.
-- **Gmail sync.** Useful emails become Docket items (e.g. a class link, a statement, homework submitted).
-- **Notifications.** The Home Screen app pings before timed Docket items (reminders, alarm-like pings); a full alarm stays with the phone's Clock app.
-- **E-ink screen.** Shows what its owner chooses (owner, 7 Dec: start with the top 5 Docket tasks, refreshed every few minutes; or a question to practise) and stays in sync.
-- **Run by voice, without AI (owner, 7 Dec).** Siri through Apple Shortcuts: "what's next", "add task ...", "mark ... done", "read me today's reading". Each Docket action (list what is due now or today, add, complete, read an item's body) is one simple, documented, authenticated backend call (HTTP and JSON), with a per-person token that works without an interactive PIN. Not built yet; nothing in the task model may block it.
-- Dropped: calendar view, Google Tasks, Google Keep.
+## Tutoring & students
+- Tutoring is Places and Tutors, on his reference card face — **live**.
+- People in the main menu; your own card is your settings — **live**.
+- One price formula and seats — **live**.
+- Homework: owner sets any item or selection with a due date; overdue stays on top; threads under the task — **idea**.
+- Messages and an AI assistant as threads under tasks — **idea**.
+- Posts/comments; clubs and teams as a shared Docket — **idea**.
+- Video calls inside lessons/clubs (Jitsi/Daily; no recording without consent) — **idea**.
+- Chess: two players on one device, a task never done — **built** (`js/chess.js`). More games (word/party, arcade, emulators, hometown racer) — **idea**.
 
-## Media
-- **One media item.** Music, audio, video and reels are items with a file; one player plays them all; a feed is a Finder view.
+## Sending & printing
+- Email any worksheet or paper to a student (Share › "Email to a student"), and mark the reply — **in progress**, queue 3.
+- Print & post via Lulu: any Finder selection; owner approves on his Docket and pays through his Lulu account — **built**, **waiting on owner** (sandbox keys) (`docs/print-post.md`, `backend/print-post.gs`).
+- Amazon Associates links on shop items (e.g. a lab kit) — **idea**.
 
-## Info dump (and Drive) — for now (owner, 7 Dec) just one Docket task you dump text into; the rest later
-- Version 1: drop anything in (text, notes, files). Text is kept as text; files (PDFs and others) go to the person's own folder in the owner's Google Drive. Sorting, summarising and reformatting come later (uni, organisations, tax, car).
+## Devices (e-ink, Siri)
+- E-ink (Waveshare ESP32-S3 1.54"): shows the Finder selection he syncs ("Show on e-ink"), every 15 minutes — **built** (`tools/eink`).
+- Siri via Apple Shortcuts, no AI: what's next, add, mark done, read today's reading; one authenticated call each — **idea**; which signal first (alarm, charger, NFC, car) — **waiting on owner**.
+- LEGO building instructions on his iPad (Technic 42212 first) — **live**.
 
-## Tools
-- **Games** — chess first (owner, 7 Dec: play a student or the computer; each game is a task). Then (bring back the ones removed on 26 Nov): chess; word and party games (Imposter, Charades); quick arcade games (Flappy-Bird style, Times-Tables-style maths); emulators where players load their own game files; racer roads built from the player's real hometown or location.
-- **Room organiser.** From photos and 3D scans (Matterport-style). Details later.
+## Business ideas
+- LEGO trade-in: batches of ≤100 pieces on a white backing with a calibration card and scale, ~5 photos with a shake between; plain code matches against the set's Rebrickable inventory; weights cross-check; minifigures checked — **idea**.
+- Garage — **idea** (details to come from the owner).
+- Room organiser from photos/3D scans — **idea**.
 
-## Business
-- **Print and post** — `docs/print-post.md` (Lulu Print API). For now (owner, 7 Dec): any Finder selection can be ordered; no payments; every order needs the owner's approval, then it is sent and the owner pays.
-- **Shop items from Amazon** (e.g. lab kit). Amazon has no simple ordering API for this; start with Amazon Associates links on the item (the parent buys on Amazon; the site earns a commission).
-- **Lego trade-in** (owner, 7 Dec: a child hands over a set; the owner evaluates it). The set is checked in batches: tip a batch into a clear plastic box, spread evenly, photo, shake, photo again (several photos per batch), empty, next batch, until done (e.g. five batches). Kit (owner, 7 Dec): phone on a fixed stand, white backing with even light, a printed ruler/calibration card in every shot, and a kitchen scale for each batch; batches of at most about 100 pieces, about five photos per batch with a shake between. Recognition is plain code (no trained model): each piece's colour, outline, size and studs are matched against only that set's known parts (Rebrickable inventory), and batch weights cross-check the totals. From all batch photos code counts the pieces against the set's known inventory to give a percentage complete; minifigures are checked for authenticity against the catalogue. Weighing against the set's known weight is a cheap cross-check.
-
-## Platform
-- **Database move** (e.g. Cloudflare) after the refactor, for sub-second loads.
-
-## Sources the owner has given (8 Dec)
-Each becomes one automatic source (one settings entry), never a one-off script.
-- KS2 SATs, maths and English, all years: https://www.satspapersguide.co.uk/ks2-year-6-sats/ks2-year-6-sats-papers/
-- KS1 SATs, all years: https://www.satspapers.org.uk/Page.aspx?TId=4
-- KS4 (GCSE) past papers: https://www.medlyai.com/uk/past-papers (owner reports permission from Medly)
-- 1st Class Maths, Edexcel: https://www.1stclassmaths.com/edexcelrevision (owner reports permission)
-- 1st Class Maths, AQA: https://www.1stclassmaths.com/aqarevision (owner reports permission)
-- Corbettmaths, all topics: https://corbettmaths.com/contents/ (owner reports permission)
-- gov.uk STA past test materials (2024 onwards; Open Government Licence)
+## Later / parked
+- Cloudflare Workers + D1 backend: phase 1 built beside the old one; phase 2 **waiting on owner** (account, API token, Workers Paid decision) (`docs/cloudflare-plan.md`).
+- Firebase / database switch — **parked**: not now; owner decides when.
