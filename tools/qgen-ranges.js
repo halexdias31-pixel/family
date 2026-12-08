@@ -15,7 +15,7 @@ const OUT = path.join(ROOT, 'data/settings/qgen-ranges.json');
 const MIN = 5;
 const S = v => (v == null ? '' : String(v));
 const plain = h => S(h).replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&deg;/g, '°').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ');
-const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const esc = s => s.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&');
 
 function run() {
   const priv = path.join(ROOT, 'data-private/questions.json');

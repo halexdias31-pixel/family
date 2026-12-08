@@ -73,7 +73,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     /* WORDS CLEAR OF A ROUND EDGE (owner, 1 Dec): a rule that rounds its corners and pads its sides pads at least as much as it rounds. */
     const pad = has('padding') || has('padding-inline') || has('padding-left');
     if (rad && pad && !rad.ok && !pad.ok && /(^|[\s,>])(input|textarea|select)\b|-in\b|-box\b|sign-type|many-sum/.test(r.sel)) {
-      const parts = pad.v.replace(/\/\*[\s\S]*?\*\//g, '').trim().split(/\s+(?![^(]*\))/);
+      const parts = pad.v.replace(require('./lib/gen.js').COMMENT_RE, '').trim().split(/\s+(?![^(]*\))/);
       const side = pad.p === 'padding' ? (parts[1] != null ? parts[1] : parts[0]) : pad.p === 'padding-inline' ? parts[0] : parts[0];
       const rr = remOf(rad.v.split(/\s+/)[0]), x = side === '0' ? 0 : remOf(side);
       if (rr > 0 && x >= 0 && x < rr - 1e-6) say(r, 'words on the curve', pad);
@@ -121,7 +121,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
      not at the left  nothing centred or pushed right: no text-align, justify, place or align-self of center/right/end, no auto margin but the body's
      stays put        no sticky or fixed part but the one path row (#s-stuff > p.chips:first-child)
      a second slant   no italic but a title (cite) or Greek or Hebrew in Latin letters ([lang$="-Latn"]); no weight but inherit (above) */
-  { const src = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''), blocks = src.match(/@media[^{]*prefers-color-scheme[^{]*\{[^{}]*\{[^{}]*\}\s*\}/g) || [];
+  { const src = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n').replace(require('./lib/gen.js').COMMENT_RE, ''), blocks = src.match(/@media[^{]*prefers-color-scheme[^{]*\{[^{}]*\{[^{}]*\}\s*\}/g) || [];
     if ((src.match(/prefers-color-scheme/g) || []).length > 1 || blocks.some(b => /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i.test(b))) say({ file: 'css/', line: 0, sel: '@media' }, 'a second scheme', null); }
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
     if ((/^(text-align|justify-content|justify-items|justify-self|place-content|place-items|place-self|align-self|text-align-last)$/.test(d.p) && /center|right|end\b/.test(d.v) && !/flex-start|start/.test(d.v)) || (/^margin(-left|-inline-start|-inline)?$/.test(d.p) && /\bauto\b/.test(d.v) && !/^body$/.test(r.sel.trim()))) say(r, 'not at the left', d);
@@ -219,11 +219,11 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     /* ONE MARK (owner, 4 Dec): a tick before a done item's title, and a part-done one's (owner, 5 Dec: not done, part done, done). because: site.form */
     if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v) && !(d.v === '"\\2713\\00a0"' && r.sel.split(',').every(x => /^\.(card|item)\[aria-pressed="(true|mixed)"\]/.test(x.trim())) && !tick++)) say(r, 'an icon', d); }));
   if (all.some(r => /(^|,)\s*pre\b/.test(r.sel) && r.decls.some(d => d.p === 'white-space' && /pre-wrap/.test(d.v))) === false) say({ file: 'css/', line: 0, sel: 'pre' }, 'sideways scroll', { p: 'white-space', v: 'pre lines do not wrap' });
-  files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } if (/@font-face/.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/' + f, line: 0, sel: '@font-face' }, 'a second face', null); });
+  files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } if (/@font-face/.test(src.replace(require('./lib/gen.js').COMMENT_RE, ''))) say({ file: 'css/' + f, line: 0, sel: '@font-face' }, 'a second face', null); });
   let html = ''; try { html = rootRead('index.html'); } catch (e) {}
   if (html && !/class="pill logo">@f\.</.test(html)) say({ file: 'index.html', line: 0, sel: '#topbar' }, 'the mark not a pill', null);
   /* ONE FONT (owner, 4 Dec: no brand font): the page loads no typeface of its own, and the path's root pill is words, never a picture. because: site.form */
-  const bare = html.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const bare = html.replace(/<!--[\s\S]*?-->/g, '').replace(require('./lib/gen.js').COMMENT_RE, '');
   if (/as=["\\]*font|fonts\.(googleapis|gstatic)|@font-face|font-family|\.woff2?\b|\.[ot]tf\b/.test(bare)) say({ file: 'index.html', line: 0, sel: 'font' }, 'a second face', null);
   let shell = ''; try { shell = rootRead('js/shell.js'); } catch (e) {}
   const mark = (shell.match(/^const MARK_ = .*$/m) || [''])[0];
@@ -297,7 +297,7 @@ const CHESS_ = { rules: { from: 51, to: 56 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
-    tokens += (src.replace(/\/\*[\s\S]*?\*\//g, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).filter(r => !TYPE_.test(r.sel)).length; });
+    tokens += (src.replace(require('./lib/gen.js').COMMENT_RE, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).filter(r => !TYPE_.test(r.sel)).length; });
   return { tokens, rules: n }; }
 function main() {
   const f = check().concat(reveals()).filter(x => x.at.split(':')[0] !== APPROVED_.file || APPROVED_.keep.test(x.rule)), by = {};
