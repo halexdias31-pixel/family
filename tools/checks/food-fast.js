@@ -1,11 +1,11 @@
 /* @family. — tools/checks/food-fast.js FAST DAYS (owner, 8 Dec: Wednesdays and Fridays are fast days, effectively vegan).
-   Run as the shared code runs (tools/lib/backend-vm.js), on a made-up food list with the spec's `fastDays` and `fastField` as data
+   Run as the shared code runs (tools/lib/backend-vm.js), on a made-up food list with an `only` rule (days 3, 5; field fast) as data
    (kinds.json docket.list.rotate.food): on a Wednesday the one pick (tickRot_) never names a row whose `fast` is not true, at every place in the
    turn, and a group with no fast row shows nothing; on a Thursday non-fast rows are picked; an unknown group (Sauce) is just another line. Pure. */
 'use strict';
 const ROWS = [{ name: 'Beef', group: 'Main', fast: 'false' }, { name: 'Lentils', group: 'Main', fast: 'true' }, { name: 'Salmon', group: 'Main', fast: '' },
   { name: 'Beans', group: 'Main', fast: true }, { name: 'Cheese', group: 'Dairy', fast: 'false' }, { name: 'Tahini', group: 'Sauce', fast: 'true' }, { name: 'Pesto', group: 'Sauce' }];
-const SPEC = { list: 'food', by: 'group', fastDays: [3, 5], fastField: 'fast' };
+const SPEC = { list: 'food', by: 'group', rules: [{ kind: 'only', days: [3, 5], field: 'fast', is: true }] };
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   $('tickPoolsSet_(' + JSON.stringify({ food: { spec: SPEC, rows: ROWS } }) + ');');
@@ -28,6 +28,6 @@ function faults(plant) {
 }
 module.exports = { fail: 'a non-fast food is picked on a fast day, or fast days hide food on other days', pass: 'Wednesday and Friday only fast food; Thursday any; Sauce just another line',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'fast days ignored', code: 'TICK_POOLS.food.spec.fastDays = [];' },
-    { what: 'fast every day', code: 'TICK_POOLS.food.spec.fastDays = [0, 1, 2, 3, 4, 5, 6];' }] };
+  breaks: [{ what: 'fast days ignored', code: 'TICK_POOLS.food.spec.rules[0].days = [];' },
+    { what: 'fast every day', code: 'TICK_POOLS.food.spec.rules[0].days = [0, 1, 2, 3, 4, 5, 6];' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('food-fast: ' + x)); console.log('food-fast: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

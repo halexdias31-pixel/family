@@ -373,15 +373,49 @@ function tickRotAll_(items, i, now, ctx) {
    cycle, recent (names bought or ticked lately: first, perishable before bulk, so bulk is used up), with (names it should go with),
    muscles (already worked: a row that works none new goes last, for balance) }. Rows the cycle does not suit are out; the rest turned by n, then ranked. */
 const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(',')).map(x => String(x).trim().toLowerCase()).filter(Boolean);
+/* ROTATION RULES AS DATA (owner, 8 Dec: nothing list-specific): a rotate entry's `rules` (kinds.json docket.list.rotate.<list>.rules), each one
+   of four kinds that work for any list: `skip` (a matching row is never picked), `only` (on `days`, 0 = Sunday, the cycle's day, only matching
+   rows), `cap` (at most `max` distinct matching rows each `per` day or week, Monday on, turned by the period) and `prefer` (by `field`, `order`
+   asc or desc: the better half stands twice in the turn, so it comes up more; the rest stay in). A condition (rule or `where`): plain keys equal
+   the row's (case aside); `field` with `is` (true/false or a word), `below` or `above` (a number); `missing`, a condition used when the field is empty. */
+const ruleVal_ = v => String(v == null ? '' : v).trim().toLowerCase();
+function ruleMatch_(r, c) {
+  if (!r || !c || typeof c !== 'object') return false;
+  const own = ['field', 'is', 'below', 'above', 'missing', 'kind', 'days', 'per', 'max', 'where', 'order', 'say'];
+  if (!Object.keys(c).filter(k => own.indexOf(k) < 0).every(k => ruleVal_(r[k]) === ruleVal_(c[k]))) return false;
+  if (!c.field) return true;
+  const v = ruleVal_(r[c.field]);
+  if (v === '') return c.missing ? ruleMatch_(r, c.missing) : false;
+  if (c.is != null) return typeof c.is === 'boolean' ? /^(true|yes|y|1)$/.test(v) === c.is && (c.is || /^(false|no|n|0)$/.test(v)) : v === ruleVal_(c.is);
+  const x = parseFloat(v);
+  if (c.below != null) return isFinite(x) && x < +c.below;
+  if (c.above != null) return isFinite(x) && x >= +c.above;
+  return true;
+}
+/* The rows the rules leave on the cycle's day `dy` ('YYYY-MM-DD'): skip, then only, then cap (from every row left, so a cap holds across groups). */
+function ruleRows_(rows, rules, dy) {
+  const R = Array.isArray(rules) ? rules : [], ms = Date.UTC(+dy.slice(0, 4), +dy.slice(5, 7) - 1, +dy.slice(8, 10)), wd = new Date(ms).getUTCDay(), day = Math.floor(ms / 864e5);
+  let out = (rows || []).filter(r => r && r.name);
+  R.filter(x => x && x.kind === 'skip').forEach(x => { out = out.filter(r => !ruleMatch_(r, x)); });
+  R.filter(x => x && x.kind === 'only' && (x.days || []).map(Number).indexOf(wd) >= 0).forEach(x => { out = out.filter(r => ruleMatch_(r, x)); });
+  R.filter(x => x && x.kind === 'cap').forEach(x => {
+    const hit = out.filter(r => ruleMatch_(r, x.where || {})), max = Math.max(0, Math.floor(+x.max) || 0), t = x.per === 'day' ? day : Math.floor((day - 4) / 7);
+    const keep = hit.length ? Array.from({ length: Math.min(max, hit.length) }, (_, j) => hit[(t * max + j) % hit.length]) : [];
+    out = out.filter(r => hit.indexOf(r) < 0 || keep.indexOf(r) >= 0); });
+  return out;
+}
 function pickRank_(rows, o) {
   o = o || {};
   const nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = String(o.cycle == null ? '' : o.cycle), recent = pickList_(o.recent), withs = pickList_(o.with), used = pickList_(o.muscles);
-  const ok = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.cycles).length || pickList_(r.cycles).indexOf(cyc) >= 0));
+  const ok0 = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.cycles).length || pickList_(r.cycles).indexOf(cyc) >= 0));
+  const pf = (Array.isArray(o.rules) ? o.rules : []).filter(x => x && x.kind === 'prefer' && x.field)[0], pv = r => { const x = parseFloat(r[pf.field]); return isFinite(x) ? (pf.order === 'desc' ? -x : x) : null; };
+  const pvs = pf ? ok0.map(pv).filter(x => x != null).sort((a, b) => a - b) : [], mid = pvs.length ? pvs[Math.floor((pvs.length - 1) / 2)] : null;
+  const ok = pf ? [].concat(...ok0.map(r => (pv(r) != null && pv(r) <= mid ? [r, r] : [r]))) : ok0;
   const n = Math.max(0, Math.floor(+o.n) || 0), k = ok.length ? n % ok.length : 0, turned = ok.slice(k).concat(ok.slice(0, k));
-  const key = r => { const j = recent.indexOf(nm(r.name)), b = nm(r.buy);
+  const key = r => { const j = recent.indexOf(nm(r.name)), f = (Array.isArray(o.rules) ? o.rules : []).filter(x => x && x.kind === 'fresh')[0], b = f ? (ruleMatch_(r, f) ? 'perishable' : 'bulk') : nm(r.buy);
     return [j < 0 ? 1 : 0, j < 0 ? 0 : (b === 'perishable' ? 0 : b === 'bulk' ? 1 : 2), (m => (m.length && used.length && m.every(x => used.indexOf(x) >= 0) ? 1 : 0))(pickList_(r.muscles)),
       withs.length && pickList_(r.goes).length && !pickList_(r.goes).some(g => withs.indexOf(g) >= 0) ? 1 : 0]; };
-  return turned.map((r, i) => ({ r, i, s: key(r) })).sort((a, b) => { for (let j = 0; j < a.s.length; j++) if (a.s[j] !== b.s[j]) return a.s[j] - b.s[j]; return a.i - b.i; }).map(x => x.r);
+  return turned.map((r, i) => ({ r, i, s: key(r) })).sort((a, b) => { for (let j = 0; j < a.s.length; j++) if (a.s[j] !== b.s[j]) return a.s[j] - b.s[j]; return a.i - b.i; }).map(x => x.r).filter((r, i, a) => a.indexOf(r) === i);
 }
 function tickRot_(items, i, now, ctx) {
   if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return tickRotAll_(items, i, now, ctx);
@@ -391,11 +425,9 @@ function tickRot_(items, i, now, ctx) {
   /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the cycle `firstPart`'s (data: kinds.json docket.list.rotate); later cycles drop it, and a row left with no style is out. */
   const first = String(cyc).split('/').pop() === String(S.firstPart || 1), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
   const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
-  /* FAST DAYS (owner, 8 Dec: Wednesdays and Fridays are fast days): on a day in the spec's `fastDays` (0 = Sunday; the cycle's own day, tickOn_),
-     only rows whose `fastField` is true are in; a group with none shows nothing. Data: kinds.json docket.list.rotate. */
-  const fd = Array.isArray(S.fastDays) ? S.fastDays.map(Number) : [], dy = String(cyc).slice(0, 10), wd = new Date(Date.UTC(+dy.slice(0, 4), +dy.slice(5, 7) - 1, +dy.slice(8, 10))).getUTCDay();
-  const fasting = !!S.fastField && fd.indexOf(wd) >= 0, isFast = r => r && (r[S.fastField] === true || /^(true|yes|y|1)$/i.test(String(r[S.fastField] == null ? '' : r[S.fastField]).trim()));
-  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length) && (!fasting || isFast(r)));
+  /* THE RULES (ruleRows_): skip, only, cap, as data on the rotate entry. */
+  const ruled = ruleRows_(P.rows, S.rules, String(cyc).slice(0, 10));
+  const inG = g => ruled.filter(r => nm(r[by]) === nm(g) && (!S.share || sty(r).length));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
   /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id; else the page's own, tickTicksN_ in js/learn.js), else by time; bought or ticked lately first;
      with `balance`, a row working only muscles this line's earlier picks work goes last. */
@@ -403,7 +435,7 @@ function tickRot_(items, i, now, ctx) {
   const recent = bought.concat(pickList_(ctx && ctx.recent));
   const lineOf = x => String((x && (x.line || x.id)) || ''), worked = !S.balance ? [] : [].concat(...items.slice(0, i).map((x, j) => (x && x.rotate === it.rotate && lineOf(x) === lineOf(it) && lineOf(it) && String(x.of).trim() !== '*'
     ? pickList_(((tickRot_(items, j, now, ctx) || {}).row || {}).muscles) : [])));
-  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), cycle: part, recent, muscles: worked });
+  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), cycle: part, recent, muscles: worked, rules: S.rules });
   const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';
