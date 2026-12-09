@@ -35,10 +35,13 @@ function faults(read, plant) {
     const got = F.keyOf(F.rowsOfLayout(text), marks, inQ);
     if (JSON.stringify(got) !== JSON.stringify(want)) out.push(JSON.stringify(text.split('\n')[0].trim()) + ' gives ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); });
   /* the markscheme step reads cells by the same flow */
-  if (!/require\('\.\/lib\/ms-flow\.js'\)/.test(read('tools/content.js')) || /\nfunction flow\(/.test(read('tools/content.js'))) out.push('tools/content.js has a second cell reader');
+  const ct = plant === 'flowkey' ? read('tools/content.js').replace(/const K = keyOf\([^;]*;/, 'const K = { answer: flow(r.cell) };') : read('tools/content.js');
+  if (!/require\('\.\/lib\/ms-flow\.js'\)/.test(ct) || /\nfunction flow\(/.test(ct)) out.push('tools/content.js has a second cell reader');
+  /* ONE KEY DECISION: the markscheme step takes a cell's key only through keyOf, as the papers' reader does; never its whole flow */
+  if (!/const K = keyOf\(r\.cell,/.test(ct) || /\bflow\(r\.cell\)/.test(ct)) out.push('tools/content.js markscheme keys a cell by its own decision (use ms-flow.js keyOf)');
   if (!/aqaTable = [^\n]*Marking guidance/.test(pp)) out.push('tools/gen/paper-pdfs.js keeps an AQA 8525 page (Marking guidance) as its key, not through the one reader');
   if (!/MSF\.keyOf\(MSF\.rowsOfLayout\(/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read AQA cells by the one reader');
   return out;
 }
 module.exports = { fail: 'a mark scheme cell gives a key it is not sure of', pass: 'AQA cells give a key only where sure, with their allow alternatives; columns and notes never a key',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the table columns kept', p: 'columns' }, { what: 'an allow alternative dropped', p: 'allow' }, { what: 'a note-only cell given a key', p: 'notes' }, { what: 'AQA 8525 pages kept as keys', p: 'cs' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the markscheme step keying a whole cell', p: 'flowkey' }, { what: 'the table columns kept', p: 'columns' }, { what: 'an allow alternative dropped', p: 'allow' }, { what: 'a note-only cell given a key', p: 'notes' }, { what: 'AQA 8525 pages kept as keys', p: 'cs' }] };
