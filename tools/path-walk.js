@@ -20,6 +20,7 @@ PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': 
 PLANTS['the slice limit over only the slices not in hand'] = t => t.replace('sum = need.reduce(', 'sum = want.reduce(');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
 let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
+const SEED0 = seed; /* said with any failure, a page that never settled too, so it can be walked again: PATH_SEED=<n> */
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 /* THE SCREEN, as compared: the visible words of each part, in order (a repaint's own attributes aside). */
 const screen = pg => pg.evaluate(() => [...(document.getElementById('s-stuff') || { children: [] }).children].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
@@ -124,4 +125,4 @@ if (process.argv[2] === '--breaks') {
   console.log('path-walk: ' + did.join(' › '));
   console.log('path-walk: seed ' + start + ', ' + did.length + ' steps: ' + (bad.length ? bad.length + ' failure(s)' : 'the body never empty, each screen the same as a fresh load at its address'));
   process.exit(bad.length ? 1 : 0);
-})().catch(e => { console.error('path-walk: ' + (e && e.unsettled ? 'the page never settled: ' + e.unsettled : (e && e.stack || e))); process.exit(1); });
+})().catch(e => { console.error('path-walk: ' + (e && e.unsettled ? 'the page never settled: ' + e.unsettled : (e && e.stack || e)) + '\npath-walk: seed ' + SEED0 + ' (walk it again: PATH_SEED=' + SEED0 + ' node tools/path-walk.js)'); process.exit(1); });
