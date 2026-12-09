@@ -3083,20 +3083,6 @@
    },
    "eink": "plan"
   },
-  "topic": {
-   "is": "thing",
-   "source": "world:dfe card data/things/topic.json (tools/gen.js, shape things)",
-   "loader": "tools/gen.js -> data/things/topic.json",
-   "find": {
-    "label": "learn"
-   },
-   "audience": [
-    "anyone"
-   ],
-   "thing": {
-    "words": "words"
-   }
-  },
   "tutor": {
    "facetsRead": ["focus"],
    "is": "record",
