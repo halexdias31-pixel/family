@@ -10,7 +10,7 @@ function faults(read, plant) {
   const out = [];
   let it = read('backend/items.gs'), ek = read('backend/eink.gs'), pa = read('backend/post-account.gs'), ln = read('js/learn.js');
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => true;');
-  if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || inSet_(', 'return inSet_(');
+  if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return (');
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
   if (plant === 'price') it = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*)\]/, "$1, 'price']");
   if (plant === 'nodone') { const a = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*), 'done'\]/, '$1]'); it = a; }
@@ -22,7 +22,7 @@ function faults(read, plant) {
     if (c.f(['P1', 'P2'], 'P9')) out.push('a person not on a shared task may see or write it (items.gs sharedOn_)');
     if (!c.f(['P1', 'P2'], 'P2')) out.push('a person on a shared task may not see it (items.gs sharedOn_)');
     if (c.f(['P1'], '')) out.push('a signed-out viewer counts as on a task (items.gs sharedOn_)'); }
-  if (it.indexOf('function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || inSet_(') < 0) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
+  if (it.indexOf('function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (') < 0) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
   if (!/if \(owners\.indexOf\(v\.id\) === -1 \|\| \(have && itemOwners_\(spec, have\.data\)\.indexOf\(v\.id\) === -1\)\)/.test(it)) out.push('itemWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
   /* NOBODY TAKES THEMSELVES OFF; AN UNKNOWN ACCOUNT IS REFUSED; A TASK IS SHARED WITH ANYONE. */
   if (it.indexOf("if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };") < 0) out.push('a person may take themselves off a shared task (items.gs itemSet_)');

@@ -269,7 +269,8 @@ function lessonViewAs_(viewer, ls) {
   if (id && id === S(ls.payerId)) return 'payer';
   if (rankAtLeast_(viewer, 'admin')) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';
-  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => pidOf_(p) === id))) return 'payer';
+  /* ONE IN THE LESSON'S SET (owner, 9 Dec: who sees a task is its set alone, never a relation): a carer the set names sees it as the payer does. */
+  if (id && lessonSetHas_(ls, id)) return 'payer';
   return '';
 }
 /** Refuse anything this person may not do — once, before any handler runs. */
