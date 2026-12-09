@@ -562,7 +562,8 @@ function tickWhen_(at, now) {
 }
 function tickNowNextOf_(items, now, leaves) {
   const g = tickSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: tickTitle_(items[i], now, items), tags });
-  return { name: text_('docket'), head: text_('docket'),
+  const nm = tickListKind_().name || text_('docket'); /* the one list's name (kinds.json task list: Tasks) */
+  return { name: nm, head: nm,
     rows: g.open.map(i => row(i, g.when[i] != null ? [tickWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [tickWhen_(g.when[i], now)]))) };
 }
 function tickSay_(m) {

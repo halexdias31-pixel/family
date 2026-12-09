@@ -457,7 +457,7 @@ function taskTidy_(raw) {
   try { t = JSON.parse(raw); } catch (e) { return raw; }
   if (!t || !Array.isArray(t.lists)) return raw;
   t = taskOneList_(t);
-  t.lists.forEach(function (L) { L.items = listTidy_('docket', L.items || []); });
+  t.lists.forEach(function (L) { L.items = listTidy_(ITEM_KIND_DETAILS.was[DOCKET_KIND], L.items || []); });
   /* A NEW ITEM ITS OWN ID (refactor 3g): once docket-ids-7dec is proven (so no tick is keyed by a title any more), an item saved with no id is
      given one (the slug of its first line, unique in the Docket). because: should.once */
   if (docketIdsOn_()) { const used = {}; docketItemsAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
@@ -538,7 +538,7 @@ const DOCKET_CELL_MAX = 49000;
 /* ONE LIST (owner, 25 Nov night): whatever lists come, their items are one list, "Docket", in their order, each made whole by the one tidy. */
 function docketTidy_(lists) {
   const all = [].concat(...(Array.isArray(lists) ? lists : []).map(l => (Array.isArray(l && l.items) ? l.items : [])));
-  return all.length ? [{ name: 'Docket', items: listTidy_('docket', all, 'whole') }] : [];
+  return all.length ? [{ name: 'Docket', items: listTidy_(ITEM_KIND_DETAILS.was[DOCKET_KIND], all, 'whole') }] : [];
 }
 /* THE OWNER'S ONE LIST'S ITEMS, in order, from their todo cell. */
 /* `docketItemsOf_` is post-booking.gs's, the one copy. */

@@ -32,7 +32,7 @@ const titleKey_ = t => titleHead_(t).replace(/\s+/g, ' ').toLowerCase();
 function docketIdFor_(x, used) { const b = tickSlug_(titleHead_(x && x.title)) || 'item'; let id = b, k = 2; while (used[id]) id = b + '-' + k++; used[id] = 1; return id; }
 const docketEsc_ = k => (DOCKET_OWN_.indexOf(k) !== -1 || k.charAt(0) === '~' ? '~' + k : k);
 const docketUnesc_ = k => (k.charAt(0) === '~' ? k.slice(1) : k);
-const docketIsRow_ = r => S(r && r.kind) === ITEM_KIND_DETAILS.rowsAs[DOCKET_KIND] && S(r && r.id).indexOf(DOCKET_ROW_) === 0;
+const docketIsRow_ = r => S(r && r.kind) === ITEM_KIND_DETAILS.was[DOCKET_KIND] && S(r && r.id).indexOf(DOCKET_ROW_) === 0;
 /* ONE STORE (owner, 9 Dec: the docket kind folds into ordinary tasks): the rows are the Docket, always; the old cell is read only by a move
    job (DOCKET_RAW_), and docket-cells-gone-9dec empties it once every person's rows are proven to read the same. */
 let DOCKET_ON_ = null, DOCKET_RAW_ = false;

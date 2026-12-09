@@ -489,7 +489,7 @@ const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((
 /* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): an item of a list kind that
    orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */
 const listOrdered_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-const listOwnCell_ = x => !!(x && (x.keyKind || (((KINDS_()[x.kind] || {}).list || {}).store || {}).cell)); /* read from one's own list (kinds.json task ask `stamp`) */
+const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds.json task ask `stamp`) */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its tracks) or the lines of its
    own words after its name (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_),
