@@ -65,7 +65,7 @@ const TABLE = (() => {
     return Object.assign({ board: nameOf(s) }, f, { card: Object.assign({ company: nameOf(s) }, f.card) }); };
   /* A SUBJECT, LEVEL OR TIER BY ITS ID (tools/lib/refs.js): content.json and expected-papers.json point to the one definition; the card shows its name */
   const R = require('./lib/refs.js'), named = c => { if (!c) return c; const o = Object.assign({}, c);
-    ['subject', 'level', 'tier'].forEach(k => { if (o[k] != null) o[k] = R.name(k, o[k]); });
+    R.FIELDS.forEach(k => { if (o[k] != null) o[k] = R.name(k, o[k]); });
     if (o.band_type === 'stage' && o.band_value != null) o.band_value = R.name('level', o.band_value); return o; };
   Object.values(exp).forEach(e => { e.subject = R.name('subject', e.subject); e.level = R.name('level', e.level); });
   return rd('content.json').families.map(f => Object.assign({}, f, f.card ? { card: named(f.card) } : {})).map(typed).map(ofSource).map(f => {

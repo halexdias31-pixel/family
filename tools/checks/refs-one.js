@@ -6,7 +6,7 @@ function faults(read) {
   const R = require('../lib/refs.js'), out = [];
   const one = (kind, v, at) => { try { R.name(kind, v, read); } catch (e) { out.push(at + ': ' + e.message); } };
   const J = f => JSON.parse(read(f));
-  J('data/settings/content.json').families.forEach(f => { const c = f.card || {}; ['subject', 'level', 'tier'].forEach(k => { if (c[k] != null) one(k, c[k], f.family + ' ' + k); });
+  J('data/settings/content.json').families.forEach(f => { const c = f.card || {}; R.FIELDS.forEach(k => { if (c[k] != null) one(k, c[k], f.family + ' ' + k); });
     if (c.band_type === 'stage' && c.band_value != null) one('level', c.band_value, f.family + ' band_value'); });
   J('data/settings/expected-papers.json').forEach(e => { one('subject', e.subject, e.spec + ' subject'); one('level', e.level, e.spec + ' level'); });
   (J('data/settings/sources.json').sources || []).forEach(s => ((s.days || {}).pages || []).forEach(p => (p.series || []).forEach(x => { if (x.tier != null) one('tier', x.tier, s.id + ' ' + x.code + ' tier'); })));

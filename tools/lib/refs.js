@@ -28,4 +28,6 @@ function name(kind, v, read) {
   if (!D[kind].has(v)) throw new Error('refs: no ' + kind + ' has the id ' + v + ' (data/settings: its one definition)');
   return D[kind].get(v);
 }
-module.exports = { name, slug, load };
+/* the card fields that hold an id of their own kind */
+const FIELDS = ['subject', 'level', 'tier'];
+module.exports = { name, slug, load, FIELDS };
