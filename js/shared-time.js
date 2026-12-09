@@ -100,6 +100,8 @@ function repeatAt_(x, now) {
   const r = repeatRead_(x), t = tickMin_(now); if (!r || r.min == null || t == null) return null;
   const s = tickMin_(whenRead_(x).start), P = r.min, A = s != null ? s : P % TICK_DAY_MIN === 0 || TICK_DAY_MIN % P === 0 ? 0 : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   return t < A ? null : A + Math.floor((t - A) / P) * P; }
+/* a calendar rule's parts ({ FREQ, INTERVAL, BYDAY, … }), from the one reader: tickOccur_ and a lesson's lessonOccurPure_ read it. */
+const repeatRule_ = x => { const r = {}; rruleOf_(x).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); }); return r; };
 function rruleOf_(i) { const r = repeatRead_(i); return r ? r.rule : ''; }
 const every_ = i => { const r = repeatRead_(i); return r ? r.parts : null; };
 /* HOW LONG IT KEEPS RUNNING BY ITSELF (refactor 3c, 7 Dec): `lasts` in minutes, once `runs` (still read; the owner's moved by lasts-7dec). */
@@ -241,9 +243,8 @@ const tickPlanName_ = id => { try { const c = typeof tickCellOf_ === 'function' 
 /* `o.span` 'rule' (a lesson's way, backend/booking.gs lessonOccurPure_): `ruleTo` bounds the rule's own occurrences, not where a move takes
    them; a one-off is kept whatever the window; an RDATE is kept up to `rdateTo`. Without it, every occurrence is kept within [from, to]. */
 function tickOccur_(it, from, to, o) {
-  const w = whenRead_(it), s = tickMin_(w.start), r = {}, list = v => (Array.isArray(v) ? v : []);
+  const w = whenRead_(it), s = tickMin_(w.start), r = repeatRule_(it), list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
-  rruleOf_(it).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
   const ex = new Set(list(it.exdate).map(tickMin_)), moved = {}, got = [], seen = new Set(), end = tickEnd_(it); /* sets: each date asked once, not every cancelled or found date read for it */

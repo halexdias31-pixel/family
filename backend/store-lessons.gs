@@ -43,10 +43,9 @@ function lessonRrulePure_(every) {
   return 'FREQ=' + (w ? 'WEEKLY' : 'DAILY') + (n === 1 ? '' : ';INTERVAL=' + n);
 }
 function lessonEveryPure_(rrule) {
-  const m = /^FREQ=(DAILY|WEEKLY)(?:;INTERVAL=([1-9]\d*))?$/.exec(String(rrule || ''));
-  if (!m) return 0;
-  const every = (m[1] === 'WEEKLY' ? 7 : 1) * (+m[2] || 1) * lessonParts_(); // because: world:standards (a week is 7 days, RFC 5545)
-  return lessonRrulePure_(every) === rrule ? every : 0;
+  /* read by the one repeat reader (js/shared-time.js repeatRead_), counted in the owner's day parts; kept only when it is the plain rule that says it. */
+  const r = repeatRead_({ rrule: String(rrule || '') }), days = r && r.min ? r.min / TICK_DAY_MIN : 0, every = days >= 1 && days % 1 === 0 ? days * lessonParts_() : 0;
+  return every && lessonRrulePure_(every) === rrule ? every : 0;
 }
 /* a lesson row (and its agreement row, or null) back as the lesson. */
 function lessonJoinPure_(r, a) {

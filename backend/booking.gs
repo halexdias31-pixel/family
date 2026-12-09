@@ -134,15 +134,14 @@ const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.ge
    is a lesson's own is only how its rule is read: UNTIL is its whole last day, any other FREQ a one-off, a daily or weekly rule with no day,
    UNTIL or COUNT none at all. Byte-identical to the old expander: tools/checks/lesson-dates.js and tools/checks/price-one.js. */
 function lessonOccurPure_(it, untilDay) {
-  const s = lsMin_(whenRead_(it).start), r = {}, list = v => (Array.isArray(v) ? v : S(v) ? S(v).split(',') : []);
+  const s = lsMin_(whenRead_(it).start), r = repeatRule_(it), list = v => (Array.isArray(v) ? v : S(v) ? S(v).split(',') : []);
   if (s == null) return [];
   const last = untilDay ? lsMin_(S(untilDay).slice(0, ISO_DAY_LEN) + 'T23:59') : null;
-  S(it.rrule).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const um = /^(\d{4})(\d\d)(\d\d)/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], 23, 59) / 6e4 : null;
   const bound = [last, until].filter(x => x != null), to = bound.length ? Math.min(...bound) : null;
   const rep = r.FREQ === 'DAILY' || r.FREQ === 'WEEKLY', none = rep && to == null && !(Math.floor(+r.COUNT) > 0); /* a rule with no bound and no COUNT has no last: none drawn */
   const at = v => { const m = lsMin_(v); return m == null ? '' : tickIso_(m); };
-  const t = { when: tickIso_(s), rrule: rep ? S(it.rrule).replace(/(^|;)UNTIL=[^;]*/i, '') : '', exdate: list(it.exdate).map(at).filter(Boolean), rdate: list(it.rdate).map(at).filter(Boolean),
+  const t = { when: tickIso_(s), rrule: rep ? rruleOf_(it).replace(/(^|;)UNTIL=[^;]*/i, '') : '', exdate: list(it.exdate).map(at).filter(Boolean), rdate: list(it.rdate).map(at).filter(Boolean),
     moved: list(it.moved).map(x => S(x).split('=')).filter(p => at(p[0]) && at(p[1])).map(p => at(p[0]) + '=' + at(p[1])) };
   return tickOccur_(t, s, to != null ? Math.max(to, s) : s + 20000 * 10080, { span: 'rule', ruleTo: none ? s - 1 : to != null ? to : Infinity, rdateTo: to != null ? to : Infinity }).map(tickIso_); // because: world:standards (a week is 10080 minutes)
 }

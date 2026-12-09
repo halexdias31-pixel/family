@@ -611,8 +611,8 @@ function birthdayItemsPure_(people, today) {
     const y = +p.dob.slice(0, 4), md = p.dob.slice(5), ty = +today.slice(0, 4);
     const on = yr => new Date(Date.UTC(yr, +md.slice(0, 2) - 1, +md.slice(3))).toISOString().slice(0, ISO_DAY_LEN); /* 29 Feb → 1 Mar in a common year */
     const at = on(ty) >= today ? ty : ty + 1;
-    return whenWrite_({ id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }),
-      rrule: 'FREQ=YEARLY', ahead: 0 }, { start: p.dob });
+    return whenWrite_(Object.assign(repeatWrite_({ id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }) },
+      { parts: null, rule: 'FREQ=YEARLY' }), { ahead: 0 }), { start: p.dob }); /* a yearly rule, by the one repeat writer */
   });
 }
 
