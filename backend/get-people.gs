@@ -58,7 +58,7 @@ let FIRST_LESSONS_ = null;
 function tutorSince_(r, qp) {
   if (!FIRST_LESSONS_) {
     FIRST_LESSONS_ = {};
-    read(TAB.jobs).rows.forEach(j => {
+    readKind_('booking').rows.forEach(j => {
       const id = S(j.job_id), who = id ? key(confirmedTutorOf_(id)) : '';
       if (!who) return;
       lessonDatesOf(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });
@@ -71,7 +71,7 @@ function tutorSince_(r, qp) {
 }
 /* HOW MANY REFERENCES THEIR APPLICATION NAMED (the latest application with any), a count only: names and contacts stay private. */
 function tutorRefs_(r) {
-  const mine = read(TAB.applications).rows.filter(a => S(a.person_id) === S(r.person_id))
+  const mine = readKind_('application').rows.filter(a => S(a.person_id) === S(r.person_id))
     .map(a => [a.ref1_name, a.ref2_name].filter(v => S(v)).length).filter(Boolean);
   return mine.length ? mine[mine.length - 1] : 0;
 }
@@ -94,7 +94,7 @@ function peopleClient_(r, viewerIsAdmin, payload) {
 
 function peopleClaims_(r, meRow, payload) {
   if (meRow && S(r.person_id) === S(meRow.person_id)) {
-    read(TAB.family).rows.forEach(f => {
+    readKind_('family_link').rows.forEach(f => {
       if (norm(f.state) !== 'asked') return;
       if (S(f.child_id) !== S(r.person_id)) return;
       const parent = findPerson(S(f.parent_id));
@@ -210,7 +210,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       // The rooms in this building, each with its own price and capacity. Empty for a venue
       // that's just one space, which is most of them.
       /* EACH BLANK CELL IS THE VENUE'S, decided in `roomTerms_` (booking.gs) — the same call `capacityFor`, `priceData_` and `waitlistPrice` make, so the room the § */
-      rooms: read(TAB.rooms).rows
+      rooms: readKind_('room').rows
         .filter(x => key(x.venue) === key(r.name) && ON_(x.active))
         .map(x => {
           const t = roomTerms_(x, r);
@@ -299,7 +299,7 @@ function factsFor_(viewer) {
   }
   /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
   const now = new Date(), born = {}, out = [];
-  read(TAB.people).rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = S(r.person_id).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
+  readKind_('person').rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = S(r.person_id).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
   /* A TEACHER IS SENT ONLY THE FACTS THAT SERVE THE TEACHING (owner, 3 Dec: PERSON_FACT_TEACHING, derived from the kinds' ends). because: should.private */
   const may = k => !mine || PERSON_FACT_TEACHING.indexOf(k) !== -1;
   Object.keys(born).forEach(w => {
@@ -307,7 +307,7 @@ function factsFor_(viewer) {
     if (may('age')) out.push({ who: w, what: 'age', value: String(ageOf_(born[w], now)), as_of: isoDate_(now) });
     if (may('school_year') && y <= SHARED_SETTINGS.school.uk.years.length) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) }); // because: world:isced
   });
-  return out.concat(read(TAB.facts).rows
+  return out.concat(readKind_('fact').rows
     .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && may(S(r.what).trim()) && S(r.who).trim() && (!mine || mine[key(r.who)])
       && !(born[S(r.who).trim()] && /^(school_year|age)$/.test(S(r.what).trim())))
     .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r.as_of instanceof Date ? isoDate_(r.as_of) : S(r.as_of) })));

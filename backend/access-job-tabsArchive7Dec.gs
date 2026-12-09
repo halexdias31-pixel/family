@@ -4,7 +4,7 @@
    write and read it: content.gs), so it stays. A re-run is "nothing to do". Proven on a book() by tools/checks/tabs-archive.js. because: should.once+should.safe */
 const TABS_ARCHIVE_ = ['docket_inbox', 'booking_inbox', 'docket_seed_28nov'], TABS_ARCHIVE_BACKUP_ = 'backup_tabs_archive_7dec';
 function tabsArchiveRun_() {
-  const ss = read(TAB.people).sheet.getParent(), here = TABS_ARCHIVE_.filter(n => tabFind_(ss, [n]));
+  const ss = readKind_('person').sheet.getParent(), here = TABS_ARCHIVE_.filter(n => tabFind_(ss, [n]));
   if (!here.length) return 'nothing to do';
   const H = ['tab', 'row', 'cells'], bk = tabSheet_(TABS_ARCHIVE_BACKUP_, H);
   here.forEach(n => {
@@ -18,4 +18,4 @@ function tabsArchiveRun_() {
   });
   return here.length + ' leftover tab(s) archived and deleted: ' + here.join(', ') + ' (each row in ' + TABS_ARCHIVE_BACKUP_ + ')';
 }
-function proofTabsArchive_() { const ss = read(TAB.people).sheet.getParent(), left = TABS_ARCHIVE_.filter(n => tabFind_(ss, [n])); return left.length ? 'still here: ' + left.join(', ') : ''; }
+function proofTabsArchive_() { const ss = readKind_('person').sheet.getParent(), left = TABS_ARCHIVE_.filter(n => tabFind_(ss, [n])); return left.length ? 'still here: ' + left.join(', ') : ''; }

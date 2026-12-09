@@ -4,7 +4,7 @@
    (`ref: 'people'`); an events-log actor or target that is no one's (or more than one person's) is emptied and noted as unmatched in its
    message, never guessed. A migrate_ job (access-migrate.gs); a re-run does nothing. */
 function refsTodo_() {
-  const todo = [], people = read(TAB.people).rows, isId = v => people.some(p => key(p.person_id) === key(v));
+  const todo = [], people = readKind_('person').rows, isId = v => people.some(p => key(p.person_id) === key(v));
   people.forEach(r => {
     let c = null; try { c = JSON.parse(S(r.lessons)); } catch (e) { c = null; }
     if (!c) return;
@@ -14,11 +14,11 @@ function refsTodo_() {
       || places.some(p => /^online \(/i.test(S(p.name)) && !S(p.learnerId) && mine.some(ls => S(ls.placeId) === S(p.id)));
     if (bad) todo.push({ lessonsOf: r, was: S(r.lessons) });
   });
-  read(TAB.receipts).rows.forEach(r => {
+  readKind_('receipt').rows.forEach(r => {
     let lines = []; try { lines = JSON.parse(S(r.lines) || '[]'); } catch (e) { return; }
     if (lines.some(l => l && l.ref !== 'people' && typeof l.v === 'string' && personIdOf_(l.v) && !isId(l.v))) todo.push({ receipt: r, was: S(r.lines) });
   });
-  read(TAB.events).rows.forEach(r => ['actor', 'target'].forEach(f => { if (S(r[f]) && !isId(r[f])) todo.push({ event: r, field: f, was: S(r[f]) }); }));
+  readKind_('booking_event').rows.forEach(r => ['actor', 'target'].forEach(f => { if (S(r[f]) && !isId(r[f])) todo.push({ event: r, field: f, was: S(r[f]) }); }));
   return todo;
 }
 /* a migrate_ job: the lessons cells (through lessonSave_), the receipts' lines, the events' unmatched names. because: should.oneway */

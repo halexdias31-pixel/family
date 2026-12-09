@@ -14,4 +14,4 @@ function configNamesJob_() {
     { tab: TAB.config, from: t => t.rows.filter(r => configOld_(r)), to: r => ({ key: CONFIG_NAMES_[configOld_(r)] }) }],
     said: l => l.length + ' config row(s): M, s, h and P named for what they do, values kept' };
 }
-function proofConfigNames_() { return read(TAB.config).rows.filter(r => configOld_(r)).map(r => S(r.key)).join(', '); }
+function proofConfigNames_() { return readKind_('setting').rows.filter(r => configOld_(r)).map(r => S(r.key)).join(', '); }

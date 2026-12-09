@@ -27,7 +27,7 @@ function wk4Day_(ymd, days) {
 function wk4Owner_() { const k = ownerMe_(); if (!k) throw new Error('no owner found'); return S(k.person_id); } // because: persons
 /* THE OTHER TUTOR: the spec's person id when that row has the spec's name, else the one person of that name; never guessed. */
 function wk4Tutor_() {
-  const sp = wk4Need_(), rows = read(TAB.people).rows, is = r => key(r.first_name || r.name) === key(sp.tutorName);
+  const sp = wk4Need_(), rows = readKind_('person').rows, is = r => key(r.first_name || r.name) === key(sp.tutorName);
   const p = rows.find(r => S(r.person_id) === sp.tutorId);
   if (p && is(p)) return sp.tutorId;
   const all = rows.filter(is);

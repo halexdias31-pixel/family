@@ -51,7 +51,7 @@ function mapsMinutes_(from, to, mode) {
 }
 /* THE OWNER WHOSE PLACES THESE ARE: the row whose lessons cell keeps places (else the site's owner); their home, mode and cached routes. */
 function routeOwner_() {
-  const R = read(TAB.people).rows, row = R.find(r => isOwner_(r)) || null;
+  const R = readKind_('person').rows, row = R.find(r => isOwner_(r)) || null;
   return row ? { row, home: placeWherePure_(row), mode: travelModePure_(row.travel_mode), routes: routesOf_(row) } : null;
 }
 /* THE LEADS FOR THESE EVENTS, any new pair asked once and kept in the owner's cell. */

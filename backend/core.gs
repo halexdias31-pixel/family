@@ -302,6 +302,15 @@ const STORE_TRIM_AT = SHARED_SETTINGS.storeTrim;
 var READ_LOG_ = null;
 /* A STEP TIMED BESIDE THE READS when `debugTiming` asks (a write, a check): its name and milliseconds. */
 function timed_(name, fn) { if (!READ_LOG_) return fn(); const a = Date.now(); try { return fn(); } finally { READ_LOG_.push(['(' + name + ')', Date.now() - a]); } }
+/* THE ONE READ BY KIND (owner direction, 9 Dec: one Ledger table of tasks plus details, eventually): code outside the store layer names a
+   kind, never a tab; its tab is the kind's kinds.json `sheet.tab` (through `via`), so a one-table move changes only this layer.
+   tools/checks/store-layer.js. because: should.once */
+function storeTabOf_(kind) {
+  const K = itemKind_(kind), sh = K && K.sheet ? (K.sheet.via ? (itemKind_(K.sheet.via) || {}).sheet : K.sheet) : null;
+  if (!sh || !sh.tab) throw new Error('no store for the kind ' + kind);
+  return sh.tab;
+}
+function readKind_(kind) { return read(storeTabOf_(kind)); }
 function read(name) {
   const hit = !!_cache[name], r0 = Date.now();
   const t = readTab_(name);

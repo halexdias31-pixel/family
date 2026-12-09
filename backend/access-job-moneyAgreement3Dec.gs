@@ -4,7 +4,7 @@
    "nothing to do". The old form still reads (lessonFlatPure_). because: site.holds+owner */
 /* each people row whose lessons cell holds a lesson with money on itself, not on its agreement. */
 function moneyAgreementTodo_(rows) {
-  return (rows || read(TAB.people).rows).filter(r => lessonsCellOf_(r).some(ls => !ls.agreement && agreementMoney_().some(k => ls[k] !== undefined)));
+  return (rows || readKind_('person').rows).filter(r => lessonsCellOf_(r).some(ls => !ls.agreement && agreementMoney_().some(k => ls[k] !== undefined)));
 }
 function proofMoneyAgreement_() { const n = moneyAgreementTodo_().length; return n ? n + ' lessons cell(s) still hold money on a lesson, not its agreement' : ''; }
 /* a migrate_ job: each lessons cell with money on a lesson, its money moved onto the agreement. */

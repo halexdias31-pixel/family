@@ -2,7 +2,7 @@
 /* a migrate_ job: each session row not yet a lesson is backed up whole, then made a lesson by the site's own path; the rows stay. */
 const sessionsToLessonsJob_ = () => ({ tab: TAB.items, kinds: ['session'], said: l => l.length + ' lesson(s) from the session rows (the rows kept)',
   from: img => { if (!img.sheet) throw new Error('no items tab'); const moved = {};
-    read(TAB.people).rows.forEach(r => lessonsCellOf_(r).forEach(ls => { if (S(ls.fromSession)) moved[S(ls.fromSession)] = true; }));
+    readKind_('person').rows.forEach(r => lessonsCellOf_(r).forEach(ls => { if (S(ls.fromSession)) moved[S(ls.fromSession)] = true; }));
     return img.rows.filter(r => S(r.kind) === 'session' && S(r.id) !== STORE_MARK).sort((a, b) => a._row - b._row).filter(r => !moved[sessRowData_(r).sid]); }, // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
   make: r => sessionToLesson_(sessRowData_(r)) });
 function sessRowData_(r) { let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { d = {}; } const o = {}; Object.keys(d).forEach(k => { o[k] = storeCell_(d[k]); });
@@ -32,7 +32,7 @@ function sessionToLesson_({ d, sid }) {
     const name = (online ? 'Online' : (S(d.place).trim() || S(d.address).trim())).slice(0, 80);
     const why = withWriteLock_(() => {
       clearCache();
-      const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
+      const t = readKind_('person'), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
       let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
       const list = c && Array.isArray(c.places) ? c.places : [];
       const was = online ? list.find(p => S(p.learnerId) === who.ids[0] && /^online/i.test(S(p.name))) || null : placeFindPure_(list, '', name);

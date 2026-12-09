@@ -167,7 +167,7 @@ const printProps_ = () => PropertiesService.getScriptProperties();
 function printOrder_(id) { try { return JSON.parse(printProps_().getProperty(PRINT_PROP_ + id) || 'null'); } catch (e) { return null; } }
 function printKeep_(o) { printProps_().setProperty(PRINT_PROP_ + o.id, JSON.stringify(o)); return o; }
 function printOrders_() { const all = printProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(PRINT_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); }
-const printOwnerRow_ = () => read(TAB.people).rows.find(r => isOwner_(r)) || null;
+const printOwnerRow_ = () => readKind_('person').rows.find(r => isOwner_(r)) || null;
 /* THE OWNER'S TASK TITLE (his Docket alone): what, how long, and Lulu's price. */
 const printTitlePure_ = (papers, pages, cost) => 'Approve print: ' + papers + (papers === 1 ? ' paper, ' : ' papers, ') + pages + ' pages, ~' + (cost ? '£' + Number(cost.amount).toFixed(2) : '£?');
 /* THE REQUESTER'S WORDS (their own task's notes): the step, and the tracking once posted. Never a price. */

@@ -141,7 +141,7 @@ function pushStep_() {
   if (!keys.priv || !keys.pub) return { skipped: 'no keys' };
   const pids = Object.keys(P.getProperties() || {}).filter(k => k.indexOf(PUSH_SUB_) === 0).map(k => k.slice(PUSH_SUB_.length));
   if (!pids.length) return { sent: 0 };
-  const people = read(TAB.people).rows, now = docketNow_(), out = { sent: 0 };
+  const people = readKind_('person').rows, now = docketNow_(), out = { sent: 0 };
   try { docketPoolsSet_(); } catch (e) { /* no pools: rotations stay unpicked */ }
   pids.forEach(pid => {
     const me = people.find(r => key(r.person_id) === key(pid)), sub = pushJson_(PUSH_SUB_ + pid, null);
