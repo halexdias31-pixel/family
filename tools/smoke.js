@@ -115,20 +115,20 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   if (await kid.evaluate(() => localStorage.getItem('familyData'))) bad.push('kept payload: a child\'s payload was kept (no copy is kept for one who may not see prices)');
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); /* the one card's circle is its tick (item 20) */
-    return b ? (b.value === '1') + '/tick' : ''; }, t);
+    return b ? (b.value === 'done') + '/tick' : ''; }, t);
   if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
   await kid.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box[data-task]'), null, { timeout: 30000 }).catch(() => {});
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   /* A TICK KEEPS THE LIST (owner, 5 Dec): the paint right after the tap still holds every card. */
   const kept = await kid.evaluate(t => { const L = () => document.querySelectorAll('#s-stuff .ans-box[data-task]').length, n = L();
-    const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); if (b) { b.value = b.value === '1' ? '' : '1'; b.closest('.card').querySelector('[data-t="submit"]').click(); } paint(); return [n, L()]; }, task);
+    const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } paint(); return [n, L()]; }, task);
   if (!kept[0] || kept[1] !== kept[0]) bad.push('Docket: a tick blanked the list, cards ' + JSON.stringify(kept));
   await kid.waitForTimeout(300);
   if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill its circle: ' + JSON.stringify(await tickOf(task)));
   /* DONE · UNDO (owner, 4 Dec): for five seconds after a tick the one reply pill takes it back. */
   const undo = await kid.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="undo"], #topbar [data-do="undo"], [data-do="undo"]'); if (b) b.click(); return b ? (b.getAttribute('aria-label') || b.textContent.trim()) : ''; });
   if (undo !== 'Done \u00b7 Undo') bad.push('Docket: no "Done \u00b7 Undo" pill after a tick, got ' + JSON.stringify(undo));
-  else { await kid.waitForTimeout(300); if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: Undo did not take the tick back: ' + JSON.stringify(await tickOf(task))); await kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); if (b) { b.value = b.value === '1' ? '' : '1'; b.closest('.card').querySelector('[data-t="submit"]').click(); } }, task); /* its circle again, never its name pill (that narrows the Finder) */ await kid.waitForTimeout(300); }
+  else { await kid.waitForTimeout(300); if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: Undo did not take the tick back: ' + JSON.stringify(await tickOf(task))); await kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } }, task); /* its circle again, never its name pill (that narrows the Finder) */ await kid.waitForTimeout(300); }
   /* ONE LIST, ONE BOUNDARY (owner, 7 Dec): today's items, then at most the one boundary, Later (tools/checks/docket-one-list.js). */
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p.day')].map(p => (p.firstElementChild || p).textContent.trim().replace(/ \u00b7 \d+$/, '')));
   if (heads.length > 1 || heads.some(h => h !== 'Later')) bad.push('Docket: not one boundary (Later), got ' + JSON.stringify(heads));

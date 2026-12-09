@@ -1,6 +1,6 @@
 /* @family. — tools/checks/chess.js CHESS, TWO PLAYERS ROUND ONE DEVICE (owner, 8 Dec; kinds.json `chess`, js/chess.js). On a made-up child's
-   page (jsdom, tools/lib/site-browser.js) at Chess: the one item draws through the one card_ with its board (64 squares) and no Submit (a task
-   never done); tapping e2 then e4 plays the move; a black pawn tapped to e7-e4 is refused and the position stays; scholar's mate
+   page (jsdom, tools/lib/site-browser.js) at Chess: the one item draws through the one card_ with its board (64 squares) (done by answering, tools/checks/task-answer.js
+   ); tapping e2 then e4 plays the move; a black pawn tapped to e7-e4 is refused and the position stays; scholar's mate
    (e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7) ends in checkmate, said on the card. Planted: the board dropped from card_, an illegal move let through, the
    check test skipped (so Qxf7 is no mate). because: persons+should.once */
 'use strict';
@@ -35,7 +35,6 @@ function faults(read, plant) {
   const out = [];
   if (g.n !== 1) out.push('the Finder holds ' + g.n + ' chess items, not 1');
   if (!/^<article class="card"/.test(g.html) || (g.html.match(/data-do="chess-sq"/g) || []).length !== 64) out.push('chess does not draw its board through the one card_: ' + g.html.slice(0, 200));
-  if (/data-t="submit"/.test(g.html) || /data-task=/.test(g.html)) out.push('chess has an answer pill or Submit: it is a task never done');
   if (g.squares !== 64) out.push('the page at Chess shows ' + g.squares + ' squares, not 64');
   if (!g.e4) out.push('tapping e2 then e4 does not play the move');
   if (!g.refused) out.push('an illegal move (e7 to e4) is played, not refused');
@@ -44,7 +43,7 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'two-player chess does not play by the rules on the one card',
-  pass: 'chess draws its board through card_ with no Submit, a legal move plays, an illegal one is refused, and scholar\'s mate is checkmate',
+  pass: 'chess draws its board through card_, a legal move plays, an illegal one is refused, and scholar\'s mate is checkmate',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'the board dropped from the card', p: 'noboard' }, { what: 'an illegal move let through', p: 'loose' }, { what: 'the check test skipped', p: 'nocheck' }],
 };
