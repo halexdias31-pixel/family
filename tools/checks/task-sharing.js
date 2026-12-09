@@ -42,7 +42,7 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'sharing a task is broken: a non-member sees or writes it, a member cannot, one leaves it, an unknown account is let in, or its price is not sent',
-  pass: 'a task is shared by account name: members see, tick, edit and reply; non-members do not; nobody leaves; no unknown account; its price sent like any detail',
+  pass: 'a task is shared by account name: members see, edit and reply, each ticking their own; non-members do not; nobody leaves; no unknown account; its price sent like any detail',
   run: (read, tr, b) => faults(read, b && b.p),
   breaks: [{ what: 'a non-member sees a shared task', p: 'nonmember' }, { what: 'a member does not see it', p: 'member' }, { what: 'one takes oneself off', p: 'self' },
     { what: 'the price left off a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'sharing gated by a relation', p: 'gate' }],
