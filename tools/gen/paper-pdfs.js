@@ -15,7 +15,7 @@ let CACHE = path.join(ROOT, '.cache', 'papers');
 const FETCH = require('../lib/fetch.js').fetcher({ delay: 1.5 });
 /* (a check reads its made-up papers from a cache of its own) */
 const useCache = dir => { CACHE = dir; };
-const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js');
+const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js'), MSF = require('../lib/ms-flow.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
@@ -320,7 +320,15 @@ async function read(chain, pid) {
       q.forEach(x => qText.set(x.id, x.text)); q.fromScheme = true;
     }
   }
-  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: x.marks != null ? x.marks : marksOf(x.text), sure: sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  /* AN AQA SCIENCE TABLE (Answers | Extra information | Mark | AO / Spec. Ref.): each cell read by the one cell reader (tools/lib/ms-flow.js),
+     its key taken only where it is sure, its "allow" notes as alternatives; any other cell gives no key (the row keeps what it holds, and an
+     unkeyed one says "Can not be marked yet"), never the table's columns run together as a key */
+  const aqaTable = /^P-AQA-/.test(pid) && /Extra information/.test(msLines.join('\n')), accepts = new Map(), cellRead = new Set();
+  if (aqaTable) a.forEach(x => { const p = placeOf(x.q, x.part), qw = words(qWords.get(p) || ''), mk = (q.find(y => placeOf(y.q, y.part) === p) || {}).marks;
+    const tick = /\btick\b/i.test(qw), opts = ' ' + norm(qw.split(/\btick\b/i).pop()) + ' ', inQ = tick ? k => opts.includes(' ' + norm(k) + ' ') : null;
+    const K = MSF.keyOf(MSF.rowsOfLayout(x.text), mk != null ? mk : marksOf(qWords.get(p) || ''), inQ);
+    cellRead.add(p); if (K) { answers.set(p, K.answer); if (K.accept) accepts.set(p, K.accept); } else answers.delete(p); });
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: x.marks != null ? x.marks : marksOf(x.text), sure: sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '', accept: accepts.get(placeOf(x.q, x.part)) || '', read: cellRead.has(placeOf(x.q, x.part)) }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
   const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
@@ -387,7 +395,7 @@ function judge(heldRows, got, noMs) {
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
-    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place))) ? 'marks differ' : '';
+    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs && !g.read ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place))) ? 'marks differ' : '';
     /* (a held figure the paper's own "[N mark(s)]" contradicts is corrected to it) */
     if (!why && want && g.marks && want !== g.marks) fix.push([r.row_id, g.marks]);
     if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
@@ -517,7 +525,7 @@ const insertIdOf = pid => {
 };
 
 /* A NEW PAPER'S ROWS FOR THE LEDGER: each minted card rides with its words (the document card alone), a row's answer only where there is one */
-const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : {});
+const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : {}, g.answer && g.accept ? { accept: g.accept } : {});
 function newRows(pid, got, cards, sheet) {
   const word = new Map(got.map(g => [g.id, g])), MI = require('../lib/mark-import.js');
   /* a sheet whose answers are handwritten (data/settings/sources.json `solutions.read: "handwritten"`; tools/worksheets.js fetched them to
@@ -530,7 +538,7 @@ function newRows(pid, got, cards, sheet) {
        twice alike, stands where none was computed (handKey); a read twice alike that disagrees leaves it unmarked */
     if (g) { let rule = MI.sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
       if (hand && hand.has(r.row_id)) { const h = hand.get(r.row_id), k = MI.handKey(w, h.reads, rule, h.specks, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (newRows.hand = newRows.hand || []).push([r.row_id, h.reads, k.why]); }
-      if (rule) w.accept = rule; }
+      if (rule && !w.accept) w.accept = rule; }
     return Object.assign(w, { card: JSON.stringify(r) }); });
 }
 /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs), from the rows made (each with its paper in paperOf) and the
