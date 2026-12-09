@@ -20,7 +20,8 @@ async function page(plant) {
   const kept = await g.evaluate(() => localStorage.getItem('familyGuest')); await g.close();
   if (!kept) out.push('guest: no payload kept for the next visit');
   else {
-    const s = await SB.open({ as: 'none', js, stall: true, seed: { familyGuest: kept }, ready: false, settle: 1500 });
+    const s = await SB.open({ as: 'none', js, stall: true, seed: { familyGuest: kept }, ready: false, settle: 0 });
+    await s.waitForFunction(() => !!window.PAYLOAD_KEPT && Object.keys(DATA || {}).length > 0, null, { timeout: 20000 }).catch(() => {});
     const got = await s.evaluate(() => ({ keys: Object.keys(DATA || {}).length, kept: !!window.PAYLOAD_KEPT }));
     if (!got.keys || !got.kept) out.push('guest: with the backend stalled, the kept payload was not drawn at once: ' + JSON.stringify(got));
     await s.close();
@@ -29,13 +30,14 @@ async function page(plant) {
   const tick = pg => pg.evaluate(() => { asked_(() => done_('t:instant', 'Instant', '1', 'right', { again: () => {} })); });
   const a = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
     hold: q => ((q.action === 'item' && q.item + ':' + q.door === 'attempt:save') ? new Promise(() => {}) : null) });
-  await tick(a); await a.waitForTimeout(200);
+  await tick(a); await a.waitForFunction(() => /t:instant/.test(localStorage.getItem('familyOutbox') || ''), null, { timeout: 20000 }).catch(() => {}); /* written, not slept for */
   const box = await a.evaluate(() => localStorage.getItem('familyOutbox')); await a.close();
   if (!box || box.indexOf('t:instant') === -1) out.push('outbox: a tick with no answer was not kept for the next open');
   else {
     const sent = [];
     const b = await SB.open({ as: 'child', js, seed: { familyOutbox: box }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 800,
       answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'attempt:save') ? (sent.push(q), { success: true, saved: 1 }) : null) });
+    await b.waitForFunction(() => !localStorage.getItem('familyOutbox'), null, { timeout: 20000 }).catch(() => {}); /* emptied, waited for, not 0.8 s */
     const left = await b.evaluate(() => localStorage.getItem('familyOutbox')); await b.close();
     if (!sent.some(q => JSON.stringify(q).indexOf('t:instant') !== -1)) out.push('outbox: the next open did not send the kept tick');
     if (left) out.push('outbox: sent, yet still kept: ' + left.slice(0, 120));

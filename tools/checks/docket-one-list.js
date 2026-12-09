@@ -4,7 +4,10 @@
    back; no To do / Done / All chips; every detail a pill, each once, no left slot. Planted: a done item hidden, and the next lesson drawn twice. because: should.once+word:time+persons */
 'use strict';
 const { spawnSync } = require('child_process');
-const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+/* ONE FIXED NOW (CI, 9 Dec: a run near midnight saw 'today' change between the made-up days and the page): Tuesday 8 Dec 2026, noon UTC,
+   for the made-up days and the page's clock alike. */
+const NOW = Date.UTC(2026, 11, 8, 12, 0);
+const day = n => new Date(NOW + n * 864e5).toISOString().slice(0, 10);
 const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
   { id: 'a1', title: 'Water the plants', every: 1, start: day(-3) + 'T00:00' },
   { id: 'a2', title: 'Pay the window cleaner', date: day(0), time: '23:50' },
@@ -27,7 +30,7 @@ async function page(plant, only) {
   const SB = require('../lib/site-browser.js');
   const lesson = () => { const at = day(1) + 'T18:00'; return { success: true, lessons: [{ id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: day(1), end: day(1), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
   const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(TODO()) } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? lesson() : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
-  const pg = await SB.open({ as: 'admin', at: '#kindLabel=Docket', answer, js: plant ? PLANTS[plant] : undefined, timeout: 60000 });
+  const pg = await SB.open({ as: 'admin', at: '#kindLabel=Docket', answer, js: plant ? PLANTS[plant] : undefined, timeout: 60000, now: NOW });
   await require('../lib/site-browser.js').settled(pg);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
@@ -50,7 +53,7 @@ async function page(plant, only) {
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.js, only: !!(plant && plant.drawn) }), encoding: 'utf8', timeout: 170000 });
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  const out = [], LAB = ['', 'Later', 'No date'], DAY_END = (() => { const d = new Date(); d.setHours(24, 0, 0, 0); return d; })();
+  const out = [], LAB = ['', 'Later', 'No date'];
   [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].filter(w => w[1]).forEach(([when, v]) => {
     TITLES.forEach(t => { const n = v.rows.filter(x => x.text.indexOf(t) !== -1).length; if (n !== 1) out.push(when + ': "' + t + '" is drawn ' + n + ' times'); });
     const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');

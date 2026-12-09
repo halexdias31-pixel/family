@@ -32,7 +32,8 @@ async function page(p, plant) {
   const SB = require('../lib/site-browser.js');
   const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(TODO), pools: p } : null);
   const js = plant && plant.client ? t => t.replace('d.pools && tickPoolsSet_(d.pools)', 'false') : undefined;
-  const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, timeout: 60000 });
+  /* THE PAGE'S CLOCK HELD ON A WEDNESDAY, a fast day (CI, 9 Dec: the check failed on the real Wednesdays and Fridays only): every run the same day. */
+  const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, timeout: 60000, now: Date.UTC(2026, 11, 9, 12, 0) });
   await require('../lib/site-browser.js').settled(pg);
   const t = await pg.evaluate(() => (document.getElementById('s-stuff') || {}).textContent || '');
   await pg.close(); SB.closeAll && SB.closeAll();
