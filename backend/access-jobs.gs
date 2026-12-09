@@ -15,6 +15,10 @@ const MIGRATIONS = [
   /* PROFILES SHARED BEFORE ROLES GO (owner, 9 Dec): each person's `shared_with` given the owner's account, their family links and their lessons' tutors, so no needed profile disappears when only sharing opens it (backup first). */
   /* THE SAME, AGAIN, WITH THE OWNER'S ACCOUNT FOUND ON ITS TUTOR ROW (9 Dec: the first run missed it, so the owner was not given profiles outside his lessons). */
   /* THE OWNER BY ADDRESS (9 Dec: profile-share-owner-9dec found nobody: isOwner_'s rank test fails on the owner's tutor row). */
+  /* THE OWNER, KIND-AGNOSTIC (9 Dec: owner2 timed out live; the owner's account is a tutor row): by address or role word on any people row. */
+  { id: 'profile-share-owner3-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner3_9dec'], retry: true,
+    what: 'each person\'s profile also shared with the owner\'s account (found by address or its owner role word on any people row); nobody taken off (each old value backed up first)',
+    change: () => profileShareJob_() },
   { id: 'profile-share-owner2-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner2_9dec'], retry: true,
     what: 'each person\'s profile also shared with the owner\'s account, found by its address; nobody taken off (each old value backed up first)',
     change: () => profileShareJob_() },
