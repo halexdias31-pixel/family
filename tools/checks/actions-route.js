@@ -13,7 +13,8 @@ function run(text, tracked, plant) {
   const jsList = files ? Object.keys(files).filter(f => /^js\/.*\.js$/.test(f)) : fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'kinds.js').map(f => 'js/' + f);
   const gs = gsList.map(read).join('\n');
   let routes = [];
-  try { routes = JSON.parse(kj).posts.actions.filter(a => a && a.handler); } catch (e) { return ['kinds.json does not parse']; }
+  /* AN OLD NAME FOLDED INTO THE ONE DOOR (kinds.json `item`) reaches its item's handler. */
+  try { const P = JSON.parse(kj).posts, I = P.items || {}; routes = P.actions.filter(a => a && (a.handler || (a.item && I[a.item] && I[a.item].handler))); } catch (e) { return ['kinds.json does not parse']; }
   const door = new Set(routes.map(a => a.name));
   const sent = new Set((kj.match(/"(?:action|route)":\s*"[A-Za-z]\w*"/g) || []).map(m => m.replace(/.*"(\w+)"$/, '$1')));
   /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind offers actions only as `actions` [{route, word, when?}], who may take one its route's roles;
