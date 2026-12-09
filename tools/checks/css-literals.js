@@ -6,11 +6,11 @@
 'use strict';
 const SKIP = /^(content|font-family|z-index|flex|aspect-ratio|grid-area|grid-template-columns)$/;
 function literals(src) {
-  const t = src.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/:root\s*\{[^}]*\}/g, m => m.replace(/[^\n]/g, ' '));
+  const t = src.replace(require('../lib/gen.js').COMMENT_RE, m => m.replace(/[^\n]/g, ' ')).replace(/:root\s*\{[^}]*\}/g, m => m.replace(/[^\n]/g, ' '));
   const out = [];
   t.split('\n').forEach((l, i) => l.replace(/^[^{]*\{/, '').split(';').forEach(d => {
     const m = /^\s*([\w-]+)\s*:\s*(.+)$/.exec(d); if (!m || /^--/.test(m[1]) || SKIP.test(m[1])) return;
-    const v = m[2].replace(/\}\s*$/, '').replace(/var\([^)]*\)/g, '').replace(/calc\((?:[^()]|\([^()]*\))*\)/g, '').replace(/env\([^)]*\)/g, '');
+    const v = m[2].replace(/\}\s*$/, '').replace(/(?:var|env)\([^)]*\)/g, '').replace(/calc\((?:[^()]|\([^()]*\))*\)/g, '');
     (v.match(/(?<![\w#.-])-?\d*\.?\d+(?:%|[a-z]+)?/g) || []).filter(x => !/^-?0(?:%|[a-z]+)?$/.test(x) && x !== '100%')
       .forEach(x => out.push({ line: i + 1, prop: m[1], value: x }));
   }));
