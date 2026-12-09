@@ -63,7 +63,7 @@ function audit(files) {
     while ((m = NUM.exec(raw))) if (setVals.has('n:' + m[1])) add('setting', 'n:' + m[1], m[1] + '  (' + setVals.get('n:' + m[1]) + ')', f, lineOf(raw, m.index));
   });
   /* data: each data file's leaves; a fact is one stated in two files */
-  Object.keys(files).filter(DATA).sort().forEach(f => { let j; try { j = JSON.parse(files[f]); } catch (e) { return; } if (!j || j.generated) return;
+  Object.keys(files).filter(DATA).sort().forEach(f => { let j; try { j = JSON.parse(files[f]); } catch (e) { return; } if (!j || j.generated || /^GENERATED\b/.test(j._about || '')) return; /* a generated file (its _about says so) is a copy, never a source */
     const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p)) return;
       if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', f, p); v.forEach((x, i) => walk(x, p + '.' + i)); }
       else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
