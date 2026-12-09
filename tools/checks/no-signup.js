@@ -7,7 +7,7 @@ function run(read, tracked, plant) {
   const kj = get('data/settings/kinds.json');
   if (/"name":\s*"(register|sign-create)"/.test(kj)) out.push('kinds.json posts a sign-up action');
   tracked.filter(f => /^backend\/[\w-]+\.gs$/.test(f)).forEach(f => { if (/function postRegister_\(/.test(get(f))) out.push(f + ': a sign-up handler'); });
-  tracked.filter(f => /^js\/[\w-]+\.js$/.test(f) && !/^js\/(core|kinds)\.js$/.test(f)).forEach(f => { const t = get(f);
+  tracked.filter(f => /^js\/[\w-]+\.js$/.test(f) && !require('./card-keys-read.js').GEN.test(f)).forEach(f => { const t = get(f);
     if (/sign-create|action:\s*'register'/.test(t)) out.push(f + ': a sign-up choice or register call'); });
   const fam = get('backend/post-family.gs');
   if (!/function postPersonSave_\([\s\S]*?newId_\('P'\)[\s\S]*?came_from: 'admin'/.test(fam)) out.push('the owner can no longer make an account (postPersonSave_)');
