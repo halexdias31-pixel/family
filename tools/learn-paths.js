@@ -23,6 +23,22 @@ async function walk() {
   SIGN.step = 'guest';
   learnLoad_(); for (let i = 0; i < 600 && !LEARN.index; i++) await new Promise(r => setTimeout(r, 100));
   if (!LEARN.index) throw new Error('the library did not come');
+  /* THE LIBRARY'S VALUES OF EACH FACET (counts.json, learn.js learnCounts_): over the cards and books as the Finder builds them
+     (stuffItemsBuild_), and again with an answer to each and with each exam chosen. A facet whose answer on any of those records any of these
+     changes, or a price, `moves` (asked afresh each paint, as before); one that moves, or has over 500 values, is `live` (counted as before). */
+  const facets = (ITEM_KINDS.facets || []).filter(f => f.active !== false);
+  const look1 = () => { FACET_PAINT_++; const recs = stuffItemsBuild_().filter(x => LIB_ROW_.has(REC_SRC_.get(x))), o = {}, per = {};
+    facets.forEach(f => { const v = new Set(), a = recs.map(x => { const l = facetOwn_(f, x); l.forEach(t => v.add(t)); return l.join('\u0001'); });
+      per[f.field] = a.join('\u0002'); if (v.size) o[f.field] = [...v].sort(); }); return { o, per }; };
+  const base0 = look1(), sets = base0.o, ctx = [];
+  LEARN.tried = Object.fromEntries(learnRows_().map(x => [learnKeyOf_(x), Object.assign({ typed: '1', given: '1', ok: true, v: 'right', at: 1 }, doneScore_('right') || {})]).filter(e => e[0]));
+  ctx.push(look1()); LEARN.tried = {};
+  const was = STUFF.filters; (sets.exam || []).forEach(e => { STUFF.filters = [{ field: 'exam', value: e }]; ctx.push(look1()); }); STUFF.filters = was;
+  const moves = facets.filter(f => f.money || ctx.some(c => c.per[f.field] !== base0.per[f.field])).map(f => f.field);
+  /* a facet of a value per paper or so (paperId: 3,500 names, 170 KB) is counted as before: a list that long costs more to send than to count */
+  const live = facets.filter(f => moves.indexOf(f.field) !== -1 || (sets[f.field] || []).length > 500).map(f => f.field);
+  live.forEach(k => { delete sets[k]; });
+  const counts = { sets, live, moves };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
   const shelf = capFirst_(KINDS_().question.find.label), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf);
   const look = base => {
@@ -47,21 +63,24 @@ async function walk() {
       ids: btoa(String.fromCharCode(...bits)), kinds, lang: lang_(), free: said(v) === said(w) } });
     if (base.length < LEARN_PATH_DEPTH_) v.rows.forEach(r => r.v.concat([ANY_]).forEach(x => todo.push(pathReduce_({ base, make: '' }, { t: 'add', field: r.f, value: x }).base)));
   }
-  return { out, depth: LEARN_PATH_DEPTH_, seen: seen.size };
+  return { out, depth: LEARN_PATH_DEPTH_, seen: seen.size, counts };
 }
 
 async function run() {
   const SB = require('./lib/site-browser.js');
+  /* a counts.json of an earlier build is never read while this one is counted */
+  fs.rmSync(path.join(OUT, '..', 'counts.json'), { force: true });
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnPathKey_ === 'function', timeout: 90000, settle: 0 });
   let r; try { r = await pg.evaluate(walk); r = await r; } finally { await pg.close(); await SB.done(); }
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   let bytes = 0;
   r.out.forEach(o => { const t = JSON.stringify(o.file); bytes += t.length; fs.writeFileSync(path.join(OUT, o.key + '.json'), t); });
+  fs.writeFileSync(path.join(OUT, '..', 'counts.json'), JSON.stringify(r.counts));
   const free = r.out.filter(o => o.file.free).length;
   console.log('learn-paths: ' + r.out.length + ' of ' + r.seen + ' addresses up to ' + r.depth + ' steps have a file (' + Math.round(bytes / 1024) + ' KB in all, '
-    + free + ' free of answers); the rest ask the library');
+    + free + ' free of answers); the rest ask the library. counts.json: ' + Object.keys(r.counts.sets).length + ' facets counted, live: ' + (r.counts.live.join(', ') || 'none'));
   if (!r.out.length) throw new Error('learn-paths: no path has a file, so every tap on Learn asks the whole library');
 }
 module.exports = { run, walk, OUT };
-module.exports.io = { reads: ['data/q/index.json', 'data/q/find.json', 'data/q/textbooks.json', 'data/q/texts.json', 'bundle/**', 'js/**', 'data/settings/**', 'index.html#files'], writes: ['data/q/path/**'] };
+module.exports.io = { reads: ['data/q/index.json', 'data/q/find.json', 'data/q/textbooks.json', 'data/q/texts.json', 'bundle/**', 'js/**', 'data/settings/**', 'index.html#files'], writes: ['data/q/path/**', 'data/q/counts.json'] };
 main(module, run);

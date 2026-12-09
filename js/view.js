@@ -230,7 +230,9 @@ function nextFacetsNow_(items) {
   const lk = items.length && items.every(x => ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null;
   const own = lk && new Set(['kindLabel'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1)).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
-  const scan = full => facetOrder_().forEach(facet => {
+  /* A FACET NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
+  const kindsIn = new Set(items.map(x => x && x.kind)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
+  const scan = full => facetOrder_().forEach(facet => { if (none(facet)) return;
     if (facet.heading /* a facet that orders a list heads it (shell.js headBefore_), never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */

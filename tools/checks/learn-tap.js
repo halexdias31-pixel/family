@@ -2,34 +2,48 @@
    CPU slowed 4x: 230 KB of the library's cards and books fetched, then ~8,500 records counted). The guest's page (tools/lib/site-browser.js):
    from the open, through Guest, until Learn's next choices are drawn with nothing in flight, every file of the library it fetched (data/q/) is
    summed as gzip sends it; over BUDGET_KB fails. Learn's first steps are files of their own (tools/learn-paths.js, js/learn.js
-   learnPathView_), about 1 KB each; measured 9 Dec: 1 KB, where the library was 230 KB. Planted: the library asked at Learn, as before.
+   learnPathView_), about 1 KB each; measured 9 Dec: 1 KB, where the library was 230 KB. Then A DEEP TAP (Answer › GCSE, read a while, then
+   AQA: four steps, past the files, so the library counts it): how many answers of a record to a facet were worked out on that tap
+   (facetOwnNow_), over ASKED_MAX fails; the library's values counted at build (learn.js learnCounts_), its steady answers kept across
+   paints (shell.js facetSteady_) and the tap's cards asked while the person read (nextWarm_) keep it low. Planted: the library asked at
+   Learn, as before; the build's counts not read.
    because: should.now (fetched when a person needs it, and only that) */
 'use strict';
 const { spawnSync } = require('child_process');
 const { gz, served } = require('./first-bytes.js'); /* the same bytes, counted the same way */
-const BUDGET_KB = 20;
-const PLANTS = { lib: t => t.replace('const pv = asking || door ? null : learnPathView_()', 'const pv = null') };
+const BUDGET_KB = 20, ASKED_MAX = 5000; /* measured 9 Dec: 944 (54,168 with the counts unread) */
+const COUNT = t => t.replace('const facetOwnNow_ = (f, x) => { if (f.school)', 'const facetOwnNow_ = (f, x) => { window.ASKED_N_ = (window.ASKED_N_ || 0) + 1; if (f.school)');
+const PLANTS = { lib: t => COUNT(t).replace('const pv = asking || door ? null : learnPathView_()', 'const pv = null'),
+  counts: t => COUNT(t).replace('const learnCounts_ = () => (LEARN.index && LEARN.counts) || null;', 'const learnCounts_ = () => null;') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), seen = [];
-  const pg = await SB.open({ as: 'none', js: PLANTS[plant], seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 90000, settle: 500 });
+  const pg = await SB.open({ as: 'none', js: PLANTS[plant] || COUNT, seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 90000, settle: 500 });
   const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
   await tap('Guest'); await pg.waitForTimeout(300); await tap('Learn');
   await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'kindLabel'), null, { timeout: 120000 });
+  const files0 = served(seen).length;
+  /* the deep tap: Answer, GCSE, a while to read (the warm-up asks the library and the next taps' cards), then AQA */
+  const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(LEARN.asked && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'kindLabel' && e.dataset.f !== 'itemAct'), null, { timeout: 120000 });
+  await tap('Answer'); await pg.waitForTimeout(300); await tap('GCSE'); await rows(); await pg.waitForTimeout(6000);
+  const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tap('AQA'); await pg.waitForTimeout(300); await rows();
+  const asked = (await pg.evaluate(() => window.ASKED_N_ || 0)) - n0, all = await pg.evaluate(() => window.ASKED_N_ || 0);
   await pg.close(); SB.closeAll && SB.closeAll();
+  seen.splice(files0);
   const files = [...new Set(served(seen).filter(f => /^data\/q\//.test(f)))];
   const by = files.map(f => [f, gz(f)]), sum = by.reduce((n, [, b]) => n + b, 0);
-  return { kb: Math.round(sum / 1024 * 10) / 10, by: by.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB') };
+  return { asked, all, kb: Math.round(sum / 1024 * 10) / 10, by: by.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB') };
 }
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('learn-tap: Guest, then Learn, fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing'));
-  return o.kb > BUDGET_KB ? ['the first tap on Learn fetched ' + o.kb + ' KB (gzip) of the library, over the ' + BUDGET_KB + ' KB budget: ' + o.by.join(', ')] : [];
+  if (!plant) console.log('learn-tap: Guest, then Learn, fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing') + '; the deep tap (AQA) worked out ' + o.asked + ' answers');
+  return (o.kb > BUDGET_KB ? ['the first tap on Learn fetched ' + o.kb + ' KB (gzip) of the library, over the ' + BUDGET_KB + ' KB budget: ' + o.by.join(', ')] : [])
+    .concat(o.asked > ASKED_MAX ? ['the deep tap (Answer › GCSE › AQA) worked out ' + o.asked + ' answers of records to facets, over the ' + ASKED_MAX + ' budget'] : []);
 }
 module.exports = {
   fail: 'the first tap on Learn fetches more than its budget', pass: 'the first tap on Learn fetches under ' + BUDGET_KB + ' KB: its own file, not the library',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the library asked at Learn, as before', p: 'lib' }],
+  breaks: [{ what: 'the library asked at Learn, as before', p: 'lib' }, { what: "the build's counts not read", p: 'counts' }],
   BUDGET_KB,
 };
 if (require.main === module && process.argv[2] === '--page') {
