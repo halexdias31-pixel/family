@@ -410,10 +410,10 @@ function paint() { STUFF.filters = STUFF.base.slice(); const r = paintPath_(); n
 /* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
    once a paint has settled, each choice in the row (a shelf at once; a deeper one once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
    screen, and its next choices kept (view.js nextFacetsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
-let NEXT_WARM_T_ = 0;
+let NEXT_WARM_T_ = 0, NEXT_WARM_NOT_ = false;
 const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
 function nextWarm_() {
-  if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin')) return;
+  if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin') || NEXT_WARM_NOT_) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
   const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
   /* AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
@@ -463,6 +463,7 @@ function paintPath_() {
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
   const all = asking || door ? [] : screenAll_(), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
+  NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
   if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'kindLabel' && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
