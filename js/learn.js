@@ -590,7 +590,7 @@ const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people |
 function itemShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || itemOwned_(x);
-  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), due: x.due || '', who }), { again: () => itemShareTyped_(x, who) });
+  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', who }), { again: () => itemShareTyped_(x, who) });
 }
 function itemPills_(x) {
   const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
