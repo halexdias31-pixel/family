@@ -387,7 +387,57 @@ const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').spl
    The site (js/learn.js learnMarkable_, which adds drawn keys) and the importer (tools/lib/mark-import.js markable) both ask here; held by
    tools/checks/one-markable.js. `A`: the question's ask (its key and accept fields); none: answer and accept. */
 const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!markRulesOf_(x, A).length || !!markTypeRule_(x, D));
-if (typeof module !== 'undefined') module.exports = { markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+/* THE ONE MARKER'S ENTRY FOR A TYPED ANSWER (owner, 9 Dec: one marker; no AI in marking; never a wrong score): the site (js/learn.js
+   learnMarkOf_) and an emailed sheet's reply (js/shared-print.js sheetMarkPure_) both mark here. `A` the question's ask (key, accept, or);
+   `D` the marking data (null until loaded, or where none is held: levels and PEEL rules are then not read). markAnswer_ gives true (right),
+   false (wrong) or null ("Can not be marked yet"). because: owner */
+function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or); }
+/* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA: undefined for a key marked by matching; null where nothing sure marks it; else the marks and the points met. */
+function markCriteria_(x, given, A, D) {
+  const key = x[A.key];
+  if (key == null && !markRulesOf_(x, A).length && !markTypeRule_(x, D)) return undefined; /* no scheme: the rule its import gave, or its type, may mark it */
+  /* a last line of strokes is two or more pen points (x,y x,y …); a typed 60,000 is words. */
+  const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
+  /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
+     stands, and what the key or an accept names is full marks. because: owner */
+  const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
+  const held = markRulesOf_(x, A), typed_ = !held.length && markTypeRule_(x, D), rules = typed_ ? [typed_] : held, /* a question with no scheme rule is marked by its type */ sound = rules.filter(r => markRuleSelf_(r, x, A, D));
+  if (rules.length && !sound.length && D) return null; /* no rule scores its own key: can not be marked yet, never a wrong score */
+  const R = sound.map(r => markRule_(r, typed, x, A.or, D, src)).filter(Boolean);
+  /* ALGEBRA (js/shared-marking.js markAlgebra_): the key or an accept as typed is full marks; a shape it can not decide can not be marked yet,
+     never a wrong score; a 0 from it leaves a held scheme's method marks to be read below. because: owner */
+  const alg = sound.length && sound.every(r => /^\s*rule:\s*(?:equiv|simplest)\s/i.test(r)), b = R.length ? R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p) : null;
+  const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
+  const asKey = typed.trim() && key != null && markCheck_(plain, typed.split('\n')[0], A);
+  if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
+  /* AN OPEN ANSWER MEETING NO POINT (owner: never a wrong score): a points rule's 0 is not sure, so can not be marked yet; a closed answer (a number, a set, an order) keeps its 0. */
+  if (b && !b.marks && !asKey && sound.length && sound.every(r => /^\s*rule:\s*points\b/i.test(r))) return null;
+  if (b && !(alg && !b.marks && key != null)) return asKey ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b);
+  const S = markScheme_(key, x.marks);
+  MARK_LEVEL.lastIndex = 0;
+  if (!S) { if (MARK_LEVEL.test(markLines_(key))) return null;
+    /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
+    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !markCheck_(x, typed.split('\n')[0], A) ? markMethod_(key, typed, of) : null;
+    return M && M.marks > 0 ? M : undefined; }
+  /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
+     scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
+  if (typed.trim() && markCheck_(x, typed.split('\n')[0], A)) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
+  /* A SCHEME'S POINTS ONLY ADD (owner: never a wrong score): an answer meeting none of its listed points can not be marked yet, never a confident 0. */
+  const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : null;
+}
+function markAnswer_(x, given, verdict, A, D) {
+  if (verdict === 'right') return true;
+  /* A STORED "WRONG" IS MARKED AGAIN (owner: never a wrong score; AQA 8525 June 2022 1A Q7 and others, keyed by a whole scheme page, kept 0 of 5):
+     it stands only while the marker today is sure it is wrong; where it can not be marked yet, it says so. because: owner */
+  if (!markKeyed_(x, A, D)) return null;
+  const g = String(given || ''), C = markCriteria_(x, g, A, D);
+  if (verdict === 'wrong' && !g.trim()) return false;
+  if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
+  if (!g.trim()) return false;
+  if (markCheck_(x, g.split('\n')[0], A)) return true;
+  return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
+}
+if (typeof module !== 'undefined') module.exports = { markAnswer_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
    of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
    calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the

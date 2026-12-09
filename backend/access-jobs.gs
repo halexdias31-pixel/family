@@ -4,6 +4,10 @@ const MIGRATIONS = [
   { id: 'replies-entries-9dec', proof: () => proofRepliesEntries_(), backups: ['backup_replies_entries_9dec'], retry: true,
     what: 'each old reply on a Docket item or a shared task written as an entry of the one pill (an attempt, verdict said), read back, then the replies field cut (each row backed up whole first)',
     change: () => repliesEntriesJob_() },
+  /* PROFILES SHARED BEFORE ROLES GO (owner, 9 Dec): each person's `shared_with` given the owner's account, their family links and their lessons' tutors, so no needed profile disappears when only sharing opens it (backup first). */
+  { id: 'profile-share-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_9dec'], retry: true,
+    what: 'each person\'s profile shared (`shared_with`) with the owner\'s account, the other end of each of their family links, and the tutor of each lesson they learn in or pay for; nobody taken off (each old value backed up first)',
+    change: () => profileShareJob_() },
   /* OLD RECORDS OF REMOVED FEATURES ARCHIVED (owner, 9 Dec): receipts, posts, products (the avatar shop) and their markers, the old AI settings, and each person's xp, credits, high scores and avatar fields (backup first). */
   { id: 'old-gone-9dec', proof: () => proofOldGone_(), backups: ['backup_old_gone_9dec'], retry: true,
     what: 'every receipt, post and product row (and its ~moved marker), the old AI settings, and each person\'s xp, credits, high_score_* and avatar fields cut, each kept whole in the backup first',
