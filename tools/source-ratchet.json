@@ -1,0 +1,15 @@
+{ "_about": "THE SOURCE-NAME RATCHET (owner, 9 Dec: every source is one entry in data/settings/sources.json): the only places the importer's code may name a source (tools/source-audit.js), each 'file id': how many times. tools/checks/source-ratchet.js fails on a place not here, and on a count here above what the code has, so this list only ever shrinks: move the difference into a sources.json property read generically, then lower or delete the entry.",
+  "allow": {
+    "tools/content.js AQA": 1,
+    "tools/content.js @FAMILY": 1,
+    "tools/drive-papers.js OCR": 1,
+    "tools/gen/paper-pdfs.js AQA": 1,
+    "tools/gen/paper-pdfs.js OCR": 1
+  },
+  "notes": {
+    "tools/content.js AQA": "the usage text's example (P-AQA-7408-), words not a branch",
+    "tools/content.js @FAMILY": "the fact register's about text, words not a branch",
+    "tools/drive-papers.js OCR": "optical character recognition, not the board",
+    "tools/gen/paper-pdfs.js AQA": "the AQA table reader (8525): parked by the owner (9 Dec), left alone; tools/checks/ms-cells.js reads it",
+    "tools/gen/paper-pdfs.js OCR": "a temp folder for optical character recognition, not the board"
+  } }

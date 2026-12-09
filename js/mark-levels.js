@@ -6,7 +6,7 @@
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
-  .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;|&lsquo;/g, "'"); /* because: owner (the site checks only by marks a person can read) */
+  .replace(/<[^>]*>/g, ' ').replace(markEntityRe_('text'), markEntity_); /* its entities by the one decoder (js/shared-marking.js) */ /* because: owner (the site checks only by marks a person can read) */
 /* A WORD'S STEM: its common English endings dropped, so "persuades", "persuading", "persuasive" meet. because: owner (the site checks only by marks a person can read) */
 const markStem_ = w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(ations?|ments?|nesses|ness|ingly|ings?|ively|ive|ions?|ies|ied|ers?|edly|ed|ly|es|s)$/, '')
   .replace(/(.)\1$/, '$1');

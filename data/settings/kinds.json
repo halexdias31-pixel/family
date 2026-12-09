@@ -599,7 +599,6 @@
   "docket": {
    "rowsAs": "task",
    "eink": "plan",
-   "facetsRead": ["scoreOf", "scoreGot"],
    "is": "thing",
    "facets": [
     {"field": "dkDay", "read": {"by": "fn", "col": "tickFacet_.day"}, "heading": {"quiet": ["today"]}, "active": true, "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE DOCKET ORDER (owner, recorded decision, as Google Tasks): today (or overdue), then Later (never hidden), earliest due first; the undated under No date, in the Finder order (js/learn.js tickPart_). It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."},
@@ -2807,27 +2806,6 @@
      "active": false
     },
     {
-     "field": "scoreOf",
-     "attempt": true,
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "cardScore_.of"
-     },
-     "note": "ONE SCORE FOR EVERY ITEM (owner, 7 Dec): its total, 'of N' (a question's marks, a task's 1), and once answered or done what was got, 0..N (js/shell.js cardScore_); done is got = N",
-     "active": true
-    },
-    {
-     "field": "scoreGot",
-     "attempt": true,
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "cardScore_.got"
-     },
-     "active": true
-    },
-    {
      "field": "needCalc",
      "step": false,
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
@@ -3211,7 +3189,7 @@
   },
   "task": {
    "is": "thing",
-   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the owner and seen by him alone (`madeBy`), read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "owner"}},
+   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the site's own account (`madeBy` `$site`: the person row the data marks as the site's, js/access.js siteAccount_) and seen by that account alone, read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "$site"}},
    "facets": [
     {
      "field": "taskList",
@@ -3361,83 +3339,7 @@
      "item_id"
     ]
    },
-   "audience": [],
-   "forms": {
-    "task-new": {
-     "ask": "find",
-     "store": true,
-     "skip": true,
-     "send": {
-      "t": "Save"
-     },
-     "say": "the \"New task\" card in Find (form.js storeSend_): one field a step, any left empty, sent as the one action `item` (mode write).",
-     "fields": [
-      {
-       "f": "title",
-       "given_by": "person",
-       "type": "text",
-       "label": "title-2"
-      },
-      {
-       "f": "notes",
-       "type": "long",
-       "label": "notes"
-      },
-      {
-       "f": "when",
-       "type": "date",
-       "label": "due"
-      },
-      {
-       "f": "repeat",
-       "type": "choice",
-       "label": "repeat",
-       "options": [
-        {
-         "v": "never",
-         "t": "Never"
-        },
-        {
-         "v": "daily",
-         "t": "Daily"
-        },
-        {
-         "v": "weekly",
-         "t": "Weekly"
-        },
-        {
-         "v": "monthly",
-         "t": "Monthly"
-        },
-        {
-         "v": "yearly",
-         "t": "Yearly"
-        }
-       ]
-      },
-      {
-       "f": "list",
-       "type": "text",
-       "label": "list"
-      },
-      {
-       "f": "person_id",
-       "type": "text",
-       "label": "person-id"
-      },
-      {
-       "f": "booking_id",
-       "type": "text",
-       "label": "booking-id"
-      },
-      {
-       "f": "item_id",
-       "type": "text",
-       "label": "item-id"
-      }
-     ]
-    }
-   }
+   "audience": []
   },
   "topic": {
    "is": "thing",
@@ -5195,6 +5097,27 @@
  },
  "site": {
   "facets": [
+   {
+    "field": "scoreOf",
+    "attempt": true,
+    "because": "site.form",
+    "read": {
+     "by": "fn",
+     "col": "cardScore_.of"
+    },
+    "note": "ONE SCORE FOR EVERY ITEM (owner, 7 Dec; 9 Dec: done is a mark): a site facet, so every card that can be answered or done carries it, no kind declaring it: its total, 'of N' (a question's marks, a task's 1), and once answered or done what was got, 0..N (js/shell.js cardScore_); done is got = N",
+    "active": true
+   },
+   {
+    "field": "scoreGot",
+    "attempt": true,
+    "because": "site.form",
+    "read": {
+     "by": "fn",
+     "col": "cardScore_.got"
+    },
+    "active": true
+   },
    {
     "field": "forLabel",
     "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
