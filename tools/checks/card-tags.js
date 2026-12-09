@@ -17,7 +17,7 @@ function load(read, plant) {
     grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.field)', 'true');
   if (plant === 'single') code = code.replace('view = view && view.length === 1 ? cardSibs_(x, all) : view;', '');
-  if (plant === 'heading') code = code.replace("(!x || learnAsk_(x) && x.kind !== 'docket' && !tickListed_(x) ? ''", "(!x ? ''");
+  if (plant === 'heading') code = code.replace("(!x || learnAsk_(x) && !tickListed_(x) ? ''", "(!x ? ''");
   if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
   if (plant === 'combined') code = code.replace("qNumber: v => 'Q' + v", "qNumber: v => 'Paper 1H \\u00b7 Q' + v");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');

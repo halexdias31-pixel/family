@@ -304,8 +304,8 @@ const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? car
   return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) })) /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say, the Finder alone narrows; as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
 /* A THING'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no facet says it. */
-const CARD_NAME_FIELD_ = x => (x && (x.kind === 'docket' || tickListed_(x)) ? 'dkTitle' : '');
-const cardOwnName_ = x => (!x || learnAsk_(x) && x.kind !== 'docket' && !tickListed_(x) ? '' : String((tickListed_(x) ? x.title : nameOf_(x)) || '').split('\n')[0].trim());
+const CARD_NAME_FIELD_ = x => (x && tickListed_(x) ? 'dkTitle' : '');
+const cardOwnName_ = x => (!x || learnAsk_(x) && !tickListed_(x) ? '' : String((tickListed_(x) ? x.title : nameOf_(x)) || '').split('\n')[0].trim());
 /* NO WORD TWICE ACROSS A CARD'S PILLS (owner, 6 Dec: "Past paper" then "Paper 1" says paper twice): each pill keeps only the words no pill
    before it said ("Past paper", "1"); a pill left with nothing is gone. Its facet and value stay, so a tap narrows as before. */
 const cardAtoms_ = pills => { const said = new Set(), w = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);

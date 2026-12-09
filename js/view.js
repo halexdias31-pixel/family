@@ -330,7 +330,7 @@ const kindActs_ = x => [].concat((KINDS_()[x.kind] || {}).actions || [], (typeof
 const CARD_TOOL_ = {};
 /* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
    (permissions `todo:save`, self). because: should.private+persons */
-const ownItem_ = x => !!(USER && x && x.kind === 'docket' && !x.learners && !x.agreement && typeof can_ === 'function' && can_(roleFor_(), 'item', 'todo:save'));
+const ownItem_ = x => !!(USER && x && (((KINDS_()[x.kind] || {}).list || {}).store || {}).cell && !x.learners && !x.agreement && typeof can_ === 'function' && can_(roleFor_(), 'item', 'todo:save'));
 /* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
    the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
 const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
@@ -366,7 +366,7 @@ const itemReply_ = (x, w, pid) => { w = String(w || '').replace(/\s+/g, ' ').tri
    view): read by the one door (items.gs mode `tasks`, admin only), each task's name and its replies, and a reply box under each; the reply is
    kept in the student's own task, so the privacy model is unchanged (parents: as the Docket, until the owner decides). because: persons */
 const STUDENT_TASKS_ = {};
-const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || x.kind !== 'person' || !may_('owner')) return '';
+const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || !(KINDS_()[x.kind] || {}).theirTasks || !may_('owner')) return '';
   if (!(pid in STUDENT_TASKS_)) { STUDENT_TASKS_[pid] = null; api({ action: 'item', mode: 'tasks', targetId: pid }).then(r => { STUDENT_TASKS_[pid] = r && r.ok ? r.items : []; paint(); }).catch(() => { STUDENT_TASKS_[pid] = []; paint(); }); }
   const T = STUDENT_TASKS_[pid]; if (!Array.isArray(T) || !T.length) return '';
   return T.map(t => pill_('reading', { join: '', html: [pill_('line', { text: t.title }), repliesPart_(t), pill_('form', { data: { reply: t.id, pid }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 2000 }, label: { w: 'your-reply' }, hint: { w: 'your-reply' } }), pill_('send', { text: { w: 'send' } })] })] })).join(''); };
