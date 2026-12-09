@@ -111,4 +111,7 @@ const globRe = g => new RegExp('^' + g.split('*').map(s => s.replace(new RegExp(
 const walkFiles = d => require('fs').readdirSync(require('path').join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkFiles(d + '/' + e.name) : [d + '/' + e.name]);
 const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const stepWrite = (name, out, build) => () => { const w = writeIfChanged(require('path').join(ROOT, out), build()); console.log(name + ': ' + (w ? 'wrote ' : 'unchanged ') + out); };
-module.exports = { globRe, walkFiles, slug, stepWrite, ROOT, read, S, blockInto, writeIfChanged, text, srcFiles, report, main, bare, SHARED_RE, BLOCK_RE, GENERATED_RE, COMMENT_RE, STRING_RE, RE_SPECIAL };
+/* TEXT INTO HTML, the tools' one way: &, < and > (escText); in an attribute, " too (escAttr) */
+const escText = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escAttr = s => escText(s).replace(/"/g, '&quot;');
+module.exports = { escText, escAttr, globRe, walkFiles, slug, stepWrite, ROOT, read, S, blockInto, writeIfChanged, text, srcFiles, report, main, bare, SHARED_RE, BLOCK_RE, GENERATED_RE, COMMENT_RE, STRING_RE, RE_SPECIAL };

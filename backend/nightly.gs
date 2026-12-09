@@ -14,7 +14,7 @@ function ownerNight_() {
   return { end: end, len: (first - end + DAY_MIN_) % DAY_MIN_ || DAY_MIN_, first: first };
 }
 /* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in, a day and a part of it as each person has it (js/shared-when.js whenOf_). because: site.holds */
-function localIso_() { return Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') + 'T' + Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'HH:mm'); }
+function localIso_() { return tzNow_('yyyy-MM-dd') + 'T' + tzNow_('HH:mm'); }
 function nightlyKeepBooked_() {
   const night = ownerNight_(), props = PropertiesService.getScriptProperties(), out = [];
   const jobs = nightlyJobs_();
@@ -86,7 +86,7 @@ function ledgerBackup_() {
   let folder = null;
   try { folder = DriveApp.getFolderById(S(props.getProperty('BACKUP_FOLDER_ID'))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
   if (!folder) { folder = DriveApp.createFolder('@family. Ledger backups'); props.setProperty('BACKUP_FOLDER_ID', folder.getId()); }
-  const day = Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd'), name = 'Ledger ' + day;
+  const day = tzNow_('yyyy-MM-dd'), name = 'Ledger ' + day;
   if (!folder.getFilesByName(name).hasNext()) DriveApp.getFileById(ledgerId_()).makeCopy(name, folder);
   const all = [], it = folder.getFiles();
   while (it.hasNext()) { const f = it.next(); if (/^Ledger \d{4}-\d{2}-\d{2}$/.test(f.getName())) all.push(f); }
@@ -117,7 +117,7 @@ function fitProperty_(list) {
 function alarm_(what) {
   try {
     const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]');
-    q.push(Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd HH:mm') + '  ' + S(what));
+    q.push(tzNow_('yyyy-MM-dd HH:mm') + '  ' + S(what));
     props.setProperty('ALARM_QUEUE', fitProperty_(q));
   } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
 }
@@ -158,7 +158,7 @@ function alarmFromCi_(p) {
    higher. Cells are every cell of every Ledger tab. The limits are Google's published ones (settings.json safety.google), the account's
    kind told apart by the email quota: more left than a consumer account's whole day is Workspace. Run in the owner's night, it reports
    the day just ended (QUOTA_USE keeps today and yesterday); `?quota=1` serves QUOTA_REPORT. */
-function quotaDay_(ago) { return Utilities.formatDate(new Date(Date.now() - (ago || 0) * DAY_MS_), SHARED_SETTINGS.tz, 'yyyy-MM-dd'); }
+function quotaDay_(ago) { return tzNow_('yyyy-MM-dd', new Date(Date.now() - (ago || 0) * DAY_MS_)); }
 function quotaUse_(kind, n) {
   try {
     const props = PropertiesService.getScriptProperties(), day = quotaDay_(), keep = [day, quotaDay_(1)];
@@ -189,7 +189,7 @@ function quotaWarn_(out) {
   alarm_('at today\'s rate a Google limit is passed by the day\'s end: ' + high.map(k => k + ' ' + Math.round(out[k] * 100) + '% of it').join(', '));
 }
 function quotaToday_() {
-  const now = new Date(), start = new Date(Utilities.formatDate(now, SHARED_SETTINGS.tz, "yyyy-MM-dd'T00:00:00XXX")).getTime();
+  const now = new Date(), start = new Date(tzNow_("yyyy-MM-dd'T00:00:00XXX", now)).getTime();
   quotaWarn_(quotaShares_(quotaDay_(), (now.getTime() - start) / DAY_MS_));
 }
 function quotaReport_() {

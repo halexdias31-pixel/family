@@ -162,13 +162,13 @@ function availFromGapsPure_(items, lessons, nowIso) {
   if (lo == null) return '';
   const hi = lo + AVAIL_DAYS.length * 1440, to = tickIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
-    const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
+    const d = Math.floor(m / 1440); busy[availCode_(pre[(d + 3) % 7], Math.floor((m % 1440) / 60))] = true; } };
   (items || []).forEach(it => { const st = S(whenRead_(it).start); if (!it || !st) return;
     const allDay = !/T\d\d:\d\d/.test(st), x = allDay ? whenWrite_(Object.assign({}, it), Object.assign(whenRead_(it), { start: st.slice(0, ISO_DAY_LEN) + 'T00:00' })) : it;
     lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(it.minutes) || 60))); });
   (lessons || []).forEach(l => whenRead_(l).dates.forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));
   const out = [];
-  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { const c = p + String(h).padStart(2, '0'); if (!busy[c]) out.push(c); }));
+  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { const c = availCode_(p, h); if (!busy[c]) out.push(c); }));
   return out.join(',');
 }
 /* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
@@ -176,7 +176,7 @@ function availFromGapsPure_(items, lessons, nowIso) {
 function lessonLengthsPure_(codes) {
   const have = availSet(codes);
   let best = 0;
-  AVAIL_DAYS.forEach(([p]) => { let run = 0; AVAIL_HOURS.forEach(h => { run = have[p + String(h).padStart(2, '0')] ? run + 1 : 0; best = Math.max(best, run); }); });
+  AVAIL_DAYS.forEach(([p]) => { let run = 0; AVAIL_HOURS.forEach(h => { run = have[availCode_(p, h)] ? run + 1 : 0; best = Math.max(best, run); }); });
   const out = [];
   const half = Math.round(60 / 2); /* a half hour */
   for (let m = half; m <= best * 60; m += half) out.push(m);
@@ -365,7 +365,7 @@ function jobCodes_(j) {
   if (!days.length || !raw || !isFinite(from)) return [];
   const hours = Math.max(1, N(j.hours_per_session) || N(config().h) || 2);
   const out = [];
-  days.forEach(d => { for (let h = from; h < from + hours && h < TICK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world (each change is from one time to a time after it)
+  days.forEach(d => { for (let h = from; h < from + hours && h < TICK_DAY_MIN / 60; h++) out.push(availCode_(d, h)); }); // because: world (each change is from one time to a time after it)
   return out;
 }
 

@@ -36,7 +36,7 @@ function einkShared_() {
   return p ? itemSharedTasks_(itemViewer_(p)).map(t => t.title) : [];
 }
 function einkSource_() { try { return JSON.parse(einkProps_().getProperty(EINK_PROP_) || 'null'); } catch (e) { return null; } }
-const einkNewKey_ = () => { const k = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); einkProps_().setProperty(EINK_KEY_PROP_, k); return k; };
+const einkNewKey_ = () => { const k = secretKey_(); einkProps_().setProperty(EINK_KEY_PROP_, k); return k; };
 /* THE SCREEN'S READ: plain text for the right key (docketSame_: every character compared), the refusal for any other. */
 function einkListOf_(key) {
   if (!docketSame_(key, einkProps_().getProperty(EINK_KEY_PROP_))) return { error: text_('err-eink-key'), why: 'key' };
