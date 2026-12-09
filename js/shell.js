@@ -59,7 +59,7 @@ const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ')
 /* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should.now+persons (a person notices only a few things at once) */
 const dayOf_ = t => { const d = new Date(t.slice(0, ISO_DAY_LEN) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, ISO_DAY_LEN) + 'T12:00')) / 864e5); /* because: world:standards */
   return n === 0 ? sayRaw_({ w: 'today' }) : n === 1 ? sayRaw_({ w: 'tomorrow' }) : sayRaw_({ when: d, opts: { weekday: 'short', day: 'numeric', month: 'short' } }); };
-const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\d/.test(t)) return { k: '~', at: 9e15, say: sayRaw_({ w: 'no-time' }) };
+const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!ISO_DAY_START_RE.test(t)) return { k: '~', at: 9e15, say: sayRaw_({ w: 'no-time' }) };
   const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, ISO_DAY_LEN)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : sayRaw_({ when: k + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) }; }; /* because: world:standards */
 /* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed things. */
 const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_(ISO_DAY_LEN), timeShare_('YYYY-MM'.length)];

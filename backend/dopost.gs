@@ -158,7 +158,7 @@ function profileOf_(r) {
   const dob = dobOut(r.date_of_birth);
   const out = { role: toAppRole(mainRole(r)), child: isChild_(r) };
   PROFILE_EDITABLE.concat(PROFILE_READONLY).forEach(f => {
-    out[f] = f.match(/^(m|tu|w|th|f|sa|su)\d\d$/) ? (avail[f] ? 'TRUE' : '')
+    out[f] = f.match(AVAIL_SLOT_RE) ? (avail[f] ? 'TRUE' : '')
            : PHOTO_FIELD.test(f) ? photos.photos
            : JOB_FIELD.test(f) ? jobs.jobs
            : QUAL_FIELD.test(f) ? S(quals[f])

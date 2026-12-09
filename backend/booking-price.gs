@@ -83,7 +83,7 @@ function serverPrice_(body, data) {
     n: N(body.n) || 1, loc: S(body.location), hosting: takesAllSeats_(body.location) || TRUE_(body.hosting), splitOthers: 0,
     day: S(body.day), time: S(body.time), hours: N(body.hours),
     hoursPerWeek: S(body.slots).split(',').filter(x => x.trim()).length,
-    sessionDates: dates, tutor: /^(no preference|any)$/i.test(tutor) ? '' : tutor, discount: disc,
+    sessionDates: dates, tutor: OPEN_TUTOR_RE.test(tutor) ? '' : tutor, discount: disc,
     slotCodes: S(body.slots).split(',').map(x => x.trim()).filter(Boolean),
   });
   /* NEVER MORE CHILDREN THAN THE TUTOR'S MAX (seatsCharged_): such a booking has no price. */

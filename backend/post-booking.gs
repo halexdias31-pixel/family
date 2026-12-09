@@ -140,7 +140,7 @@ function docketTake_(t, me, at, it) {
   return setCell(t, row, 'todo', JSON.stringify(got)) ? '' : 'The people tab has no todo column.';
 }
 /* A BOOKING WITH NO TUTOR NAMED ("No preference", "any" or blank). */
-const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || /^(no preference|any)$/i.test(S(body.tutor)));
+const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || OPEN_TUTOR_RE.test(S(body.tutor)));
 /* --- A REQUEST WITH NO TUTOR NAMED (owner, 28 Nov): a signed-in family's answers go to the owner with their name and contact; the owner makes it a lesson. */
 function postLessonRequest_(body, action, began) {
   const name = S(body.guestName).slice(0, NAME_MAX), contact = S(body.guestContact).slice(0, LINE_MAX);
@@ -250,3 +250,6 @@ function lessonNotify_(body, me, jobId, named) {
         message: S(body.message) ? text_('mail-booked-tutor-message', { message: S(body.message) }) : '' })) }) }); // because: persons (a person told once)
   }
 }
+
+/* A TUTOR LEFT OPEN by the asker ("no preference", "any"), said once (booking-price.gs reads it too). */
+const OPEN_TUTOR_RE = /^(no preference|any)$/i;

@@ -64,7 +64,7 @@ function videoShareSync_(f, row) {
 /* EVERY ROW, kept a few minutes (settings.json videos.keepMinutes) so a page load does not walk Drive. */
 function videosAll_() {
   const root = S(config()[VIDEOS_FOLDER_KEY] || '').trim();
-  if (!/^[A-Za-z0-9_-]{10,}$/.test(root)) return [];
+  if (!DRIVE_ID_RE.test(root)) return [];
   const V = SHARED_SETTINGS.videos, cache = CacheService.getScriptCache(), key = 'videos:' + root;
   const kept = cache.get(key);
   if (kept) { try { return JSON.parse(kept); } catch (err) { /* read again */ } }

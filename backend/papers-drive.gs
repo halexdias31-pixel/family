@@ -12,7 +12,7 @@ function postPapersDrive_(body) {
     if (got !== want) return { error: 'refused' };
     /* the folder: the Script Property, else the run's secret, else the Ledger's config row `papers_folder` (private: never sent to a phone) */
     const root = String(PropertiesService.getScriptProperties().getProperty('PAPERS_FOLDER') || body.folder || S(config()[PAPERS_FOLDER_KEY] || '')).trim();
-    if (!/^[A-Za-z0-9_-]{10,}$/.test(root)) return { error: 'no folder' };
+    if (!DRIVE_ID_RE.test(root)) return { error: 'no folder' };
     if (body.op === 'list') {
       const out = [], walk = (f, at) => {
         const fs = f.getFilesByType(MimeType.PDF);
@@ -41,3 +41,6 @@ function papersDriveUnder_(file, root) {
   }
   return false;
 }
+
+/* A DRIVE FILE OR FOLDER ID, said once (videos-drive.gs reads it too). */
+const DRIVE_ID_RE = /^[A-Za-z0-9_-]{10,}$/;
