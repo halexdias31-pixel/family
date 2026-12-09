@@ -291,8 +291,9 @@ const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).line
    pill is gone from every card. A question's place says Q1, its marks "2 marks". tools/checks/card-tags.js. because: should.once+site.form */
 /* ONE SCORE (owner, 7 Dec): every item's total, 'of N' (a question's marks, 1 for a task), and once answered or done what was got (0..N);
    both facets, so the Finder narrows by them. A function, not a const: facets read by `fn` find it on the page's global object. */
-function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), task = typeof tickListed_ === 'function' && tickListed_(x); if (!ask && !task) return {};
-  const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : '', tr = t && LEARN.tried[t];
+/* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
+function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x))) return {};
+  const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
   const unmarked = ask && tr && learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong') == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr && !unmarked ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
 /* A VALUE SAID BY ITS FACET'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */

@@ -15,7 +15,7 @@ let CACHE = path.join(ROOT, '.cache', 'papers');
 const FETCH = require('../lib/fetch.js').fetcher({ delay: 1.5 });
 /* (a check reads its made-up papers from a cache of its own) */
 const useCache = dir => { CACHE = dir; };
-const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js'), MSF = require('../lib/ms-flow.js');
+const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js'), MSF = require('../lib/ms-flow.js'), PDFT = require('../lib/pdf-text.js'), MARKER = require('../lib/mark-import.js'), PID = require('../lib/paper-id.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
@@ -127,8 +127,13 @@ function parts(text, paperId, loose, dotted) {
    its code at the right margin ("3a", "7ai", "12ii"; a roman numeral is a mark of the same part) with its marks just below ("2 marks").
    Read by those codes: a code counts when it is the next question or a new part of this one and its marks follow before another part's
    code (a page number there has none); each part is its lines since the last part's marks, through its own. `gap` says a number was skipped. */
+/* A PAPER'S SOURCE (data/settings/sources.json, the entry its id's board part names) and how that source's papers read (its `read`): `margin`
+   numbers read from the answer boxes' margin codes, `drawn` numbers drawn not printed (the scheme's run is the parts), `aural` questions read
+   aloud, `few` the fewest parts a paper of it has, `keyless` a part may be made without its key, `furniture` lines of its booklets that are the publisher's. No source by name. */
+let SOURCES; const sourceOf = pid => { const b = PID.board(pid), s = b && (SOURCES = SOURCES || require('../lib/sources.js').load()).byId(b); return s && s.kind === 'paper' ? s : {}; };
+const readOf = pid => sourceOf(pid).read || {};
 /* THE TEST'S KNOWN TOTAL, for a paper that prints none: its source's `totals` in data/settings/sources.json (pattern of ids → marks) */
-const knownTotal = pid => { if (!/^P-STA-/.test(pid)) return 0; const T = (require('../lib/sources.js').load().boards().STA || {}).totals || {};
+const knownTotal = pid => { const T = sourceOf(pid).totals || {};
   const k = Object.keys(T).find(r => new RegExp(r).test(pid)); return k ? +T[k] : 0; };
 const CODE = /(?:^|\s{6,})(\d{1,2})([a-h]?)(i{1,3}|iv|vi{0,3})?\s*$/, MARKLINE = /(?:^|\s{4,})(\d{1,2}) marks?\s*$/;
 function marginParts(text, paperId) {
@@ -210,7 +215,7 @@ const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').
 const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return out.startsWith(MATHS_MARK) ? out.slice(MATHS_MARK.length) : out; };
 /* a maths paper's text with its maths: the page's words with their positions (pdftotext -bbox) and its drawn lines (pdftocairo -svg) read with the layout */
 const withMaths = (file, t, src) => { if (!isMaths(file)) return t; src = src || file;
-  let geo = null; try { geo = { words: MATHS.bboxPages(execFileSync('pdftotext', ['-bbox', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 28 })),
+  let geo = null; try { geo = { words: MATHS.bboxPages(PDFT.pdftotext(src, ['-bbox'], { maxBuffer: 1 << 28 })),
     segs: MATHS.svgPages(execFileSync('pdftocairo', ['-svg', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 30 })) }; } catch (e) { geo = null; }
   /* each piece of text with its font's family (pdftohtml -xml), so a font whose codes are not its letters is read by its own map */
   /* and each font's glyph names behind its codes (its /Differences) */
@@ -226,7 +231,7 @@ const pdfText = file => {
   try { return pdfTextOf(file, src); } finally { if (src !== file) fs.rmSync(src, { force: true }); }
 };
 const pdfTextOf = (file, src) => {
-  const t = execFileSync('pdftotext', ['-layout', src, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }), pages = t.split('\f');
+  const t = PDFT.pdftotext(src, ['-layout']), pages = t.split('\f');
   const seen = new Map(); pages.forEach(p => new Set(p.split('\n').map(l => l.trim()).filter(Boolean)).forEach(l => seen.set(l, (seen.get(l) || 0) + 1)));
   const own = p => words(p).split('\n').filter(l => l && (seen.get(l) || 0) < Math.max(3, pages.length / 2) && !/^[\[(]?\d{0,3}\s*marks?\]?$|^(?:either|or)$/i.test(l));
   const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length);
@@ -267,7 +272,7 @@ async function read(chain, pid) {
   const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
   let q = parts(qpText, pid);
   /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
-  const margin = /^P-STA-/.test(pid) ? marginParts(qpText, pid) : [];
+  const margin = readOf(pid).margin ? marginParts(qpText, pid) : [];
   /* (or where its margin reads whole, no number skipped and its marks the paper's total, and its numbers do not) */
   const pageTotal = [...qpText.matchAll(/Total out of (\d{1,2})\b/gi)].reduce((t, m) => t + +m[1], 0) || knownTotal(pid);
   const sumOf = r => r.filter(x => !x.id.startsWith('S-')).reduce((t, x) => t + (x.marks != null ? x.marks : marksOf(x.text)), 0);
@@ -306,7 +311,7 @@ async function read(chain, pid) {
      -- when every one has its marks and they make the test's known total; each part's words are the paper's lines from its number at the
      left edge to the next number found. A question the scheme sets under "Aural questions" that prints no words is said to be read aloud;
      any other part with no words leaves the paper unread (never a short or wrong paper). */
-  if (/^P-STA-/.test(pid) && q.filter(x => !x.id.startsWith('S-')).length < 6 && a.length >= 6 && knownTotal(pid)) {
+  if (readOf(pid).drawn && q.filter(x => !x.id.startsWith('S-')).length < 6 && a.length >= 6 && knownTotal(pid)) {
     const mk = t => { const m = MARKS_SHORT_RE.exec(t); return m ? +m[1] : 0; };
     /* (a part whose run read the guidance's "1" in its place takes the marks on the scheme's last line numbered as it is: the paper's own, after the guidance) */
     const lineOf = x => { const re = new RegExp('^\\s{0,3}' + x.q + '\\s?' + (x.part || '') + '\\s{2,}'); let k = -1; msLines.forEach((l, i) => { if (re.test(l) && mk(l)) k = i; }); return k; };
@@ -354,7 +359,7 @@ async function read(chain, pid) {
   /* A PART WHOSE PRINTED MARK THE PAPER LOST (a box drawn round "1", leaving "mark" alone: STA) takes the marks its scheme states for it:
      "1m" closing a line, or the most an "Award 2 marks" / "Up to 3 marks" gives; never a figure guessed where the scheme says none */
   /* (a question the scheme sets under "Aural questions", its words spoken and its page a picture, is said to be read aloud) */
-  if (/^P-STA-/.test(pid) && msLines.length) { const aural = auralOf(msLines.join('\n'));
+  if (readOf(pid).aural && msLines.length) { const aural = auralOf(msLines.join('\n'));
     got.forEach(x => { if (aural.has(parseInt(x.place, 10))) x.words = 'This question is read aloud by the teacher.' + (x.words ? '\n' + x.words : ''); }); }
   got.forEach(x => { if (!x.marks && x.answer) x.marks = schemeMarks(x.answer) || x.marks; });
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
@@ -425,7 +430,7 @@ const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
    so a paper held under a resource id (RS...: the hand-imported 1MA1 papers) is the same paper a board or a folder names (7 Dec: the
    uploaded June 2024 papers were made again as new, beside the held ones) */
 const paperOfRow = r => { if (/^P-/.test(String(r.paper_id || ''))) return r.paper_id;
-  const m = /^Q-((?:[A-Z]+-)?[0-9A-Z]*\d[0-9A-Z]*-\d{4}-[0-9A-Z]+)-/.exec(String(r.row_id || '')); return m ? 'P-' + m[1] : r.paper_id; };
+  return PID.ofQuestion(r.row_id) || r.paper_id; };
 function mintFrom(all, chain, school) {
   /* A RETIRED PAPER (every row inactive: read short, job papers-short-7dec) is made again when it now reads whole: its ids are reused (the
      import replaces each by id, active again, full words), and an old part the new read lacks stays inactive. A paper with any active row is held. */
@@ -433,7 +438,7 @@ function mintFrom(all, chain, school) {
   const papers = new Set(live.map(r => r.paper_id).concat(live.map(paperOfRow))), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
   /* a board's ids carry it (P-AQA-8300-...); a board whose held ids carry none (Pearson's P-1MA1-...) is the empty board */
   /* (every held subject is one a cover may name, whatever its papers' ids: "English", held on generated papers, names the STA's English tests) */
-  all.forEach(r => { if (r.kind === 'document' && r.subject) subjects.add(r.subject); const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-\d{4}-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return; m[1] = m[1] || '';
+  all.forEach(r => { if (r.kind === 'document' && r.subject) subjects.add(r.subject); const m = PID.head(r.kind === 'document' && r.paper_id); if (!m) return;
     if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); });
   const quals = (chain && chain.qualifications) || [], exams = (school && school.exams) || {};
   const levels = (require('../lib/one-settings.js').values().levels || {}).list || [];
@@ -477,21 +482,21 @@ function mintFrom(all, chain, school) {
       rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
       return { rows };
     }
-    const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid); if (m) m[1] = m[1] || '';
+    const m = PID.parse(pid);
     if (!m) return { why: 'id not of the scheme' };
     /* a part printed over its own parts ("(a)" above "(a)(i)", "(a)(ii)"), with no marks and no answer of its own, is their stem */
     got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
     if (!got.length) return { why: 'no parts' };
     /* A SATS PAPER READ AS A FEW PARTS (an old KS2 maths paper read as 2 questions worth 36 marks, 8 Dec): its numbering was lost. Every
        STA test has many short questions; an essay paper of two or three parts (GCSE English) is not touched */
-    if (/^P-STA-/.test(pid) && got.length < 6) return { why: 'too few parts read' };
+    if (readOf(pid).few && got.length < readOf(pid).few) return { why: 'too few parts read' };
     /* A PAPER THAT PRINTS ITS TOTAL (data/settings/extract.json `total`) is made only when the parts read add up to it: a paper read short
        (its numbering lost after question 1) is never made (7 Dec: six 1MA1 papers went in with two or three parts) */
     if (facts.total && got.reduce((t, g) => t + (+g.marks || 0), 0) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     /* (a SATs paper read whole whose scheme does not give a part's answer: that part is made without its key, "can not be marked yet") */
-    if (got.some(g => !g.marks || (!noMs && !g.answer && !/^P-STA-/.test(pid)) || !g.words)) return { why: 'some part lacks marks or answer' };
-    if (/^P-STA-/.test(pid) && !noMs && !got.some(g => g.answer)) return { why: 'no answer read from its mark scheme' };
+    if (got.some(g => !g.marks || (!noMs && !g.answer && !readOf(pid).keyless) || !g.words)) return { why: 'some part lacks marks or answer' };
+    if (readOf(pid).keyless && !noMs && !got.some(g => g.answer)) return { why: 'no answer read from its mark scheme' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
     const k = kin.get(m[1] + '-' + m[2]), seen = cover(m[1], coverText), from = Object.assign({}, k || seen);
     /* a kin card of another subject (the STA's KS2 maths beside its KS2 reading): the subject the cover names, where it does not name the kin's */
@@ -515,7 +520,8 @@ function mintFrom(all, chain, school) {
 /* A READING BOOKLET AS AN INSERT'S TEXT (docs/library.md: paragraphs, a blank line between): its pages less the cover and contents (a
    page of few words), the page numbers, and the publisher's notes (copyright, acknowledgements, product codes); each paragraph one line. */
 function bookletText(raw) {
-  const furniture = /©|crown copyright|acknowledg|standards and testing agency|product code|isbn|this page is intentionally|^\s*sta\d|open government licence|^\s*(?:page\s*)?\d{1,3}\s*$/i;
+  const furniture = new RegExp(['©', 'crown copyright', 'acknowledg', 'product code', 'isbn', 'this page is intentionally', 'open government licence', '^\\s*(?:page\\s*)?\\d{1,3}\\s*$']
+    .concat(...require('../lib/sources.js').load().list.map(s => (s.read || {}).furniture || [])).join('|'), 'i');
   const pages = String(raw || '').split('\f').map(p => p.split('\n').filter(l => !furniture.test(l)).map(l => l.replace(/\s+/g, ' ').trim()));
   const out = [];
   /* the back page (where to get copies, whose texts these are) is the publisher's, not the booklet's */
@@ -608,7 +614,7 @@ async function words_main(argv) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf')), !hasMs(pid), (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet, chain.papers.find(x => x.paper_id === pid && x.role === 'qp')); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++;
-      newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[w.accept ? 1 : 0]++; made_rows.push(w); }); continue; }
+      newRows(pid, got, c.rows, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); if (/^W-/.test(pid) && w.html) sheetRules[MARKER.markable(w) ? 1 : 0]++; made_rows.push(w); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire, fix } = judge(held.get(pid), got, !hasMs(pid));
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
@@ -701,4 +707,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });

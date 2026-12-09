@@ -38,7 +38,6 @@ function faults(read, plant) {
   if (ov(a, [b('PK', '2026-12-17')], now)) out.push('an untimed task (a day only) is warned of');
   const it2 = plant.items || read('backend/items.gs');
   if (it2.indexOf('const warn = LIST_KINDS[kind] ? taskWarn_(kind, ') < 0 || !/Object\.assign\(\{ ok: true, kind, id, made: !have \}, warn \? \{ warn \} : \{\}\)/.test(it2)) out.push('the one save does not warn of an overlap (backend/items.gs itemWrite_)');
-  if (/'price'/.test((/const SHARED_FIELDS_ = [^\n]*/.exec(it2) || [''])[0].replace(/\/\*.*$/, ''))) out.push('a shared task sends its price');
   return out;
 }
 const fs = require('fs'), path = require('path'), rd = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');

@@ -52,7 +52,7 @@ function postPersonSave_(body, action, began) {
     const handle = handleMake_(draft);
     if (!handle) return refuse_('err-no-free-handle', 'no-handle');
     pin = authFreshPin_();
-    row = addRow(t, Object.assign(draft, { handle: handle, pin: authPinHash_(pin), credits: 0, xp: 0,
+    row = addRow(t, Object.assign(draft, { handle: handle, pin: authPinHash_(pin),
       came_from: 'admin', invited_by: S(body.personId), verified: 'TRUE' }));
     if (!row) return jsonOut({ error: text_('msg-the-people-tab-could-not-be') });
   }

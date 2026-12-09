@@ -42,16 +42,21 @@ function doneScore_(v) {
   const r = verdictOf_(t);
   return r && r.outOf > 0 ? { got: r.marks, of: r.outOf } : null;
 }
+/* THE ENTITIES THE SITE'S MARKING DECODES, ONE TABLE AND ONE DECODER (owner, 9 Dec): each entity's character, and the set each reader decodes
+   (cell: a scheme cell as markNorm_ reads it, the characters a child types; text: js/mark-levels.js markLines_, words for reading), in one
+   pass, so an "&amp;" never makes a second entity. because: should.once */
+const MARK_ENTITIES_ = { radic: '√', deg: '°', times: '×', divide: '÷', pi: 'π', pound: '£', euro: '€', minus: '−', lt: '<', gt: '>', amp: '&', nbsp: ' ',
+  quot: '"', '#39': "'", rsquo: "'", lsquo: "'" };
+const MARK_ENTITY_SETS_ = { cell: 'radic deg times divide pi pound euro minus lt gt amp nbsp', text: 'nbsp amp quot #39 rsquo lsquo' };
+const markEntityRe_ = set => new RegExp('&(' + MARK_ENTITY_SETS_[set].split(' ').join('|') + ');', 'g'); /* made per call: no state kept between requests */
+const markEntity_ = (m, k) => MARK_ENTITIES_[k];
 /* ---------- MARKING IT § */
 function markNorm_(s) {
   return String(s == null ? '' : s)
     /* ONLY A REAL TAG IS A TAG. § */
     .replace(/<\/?[a-z][a-z0-9]*(?=[\s\/>])[^>]*>/gi, ' ')
     /* AND THE ENTITIES A CELL IS WRITTEN IN ARE THE CHARACTERS A CHILD TYPES. § */
-    .replace(/&radic;/g, '√').replace(/&deg;/g, '°').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&pi;/g, 'π')
-    .replace(/&pound;/g, '£').replace(/&euro;/g, '€').replace(/&minus;/g, '−')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
+    .replace(markEntityRe_('cell'), markEntity_)
     /* WHAT A PASTE OR A PHONE'S SMART PUNCTUATION ADDS (508): invisible characters go, curly quotes are straight, full-width digits are digits. */
     .replace(MARK_INVIS, '')
     .replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"')

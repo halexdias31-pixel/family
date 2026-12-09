@@ -99,9 +99,9 @@ async function papers(boards, q) {
 /* ONE PAPER UNDER ANY ID OF ITS SERIES: its spec, year, season and paper (a June paper held as 05 or 06; the paper as its cover prints it
    where a held card says, P-1SC0-2406-1H being 1SC0/1BH), so a second source never makes again a paper held under another id */
 function heldKey(pid, printed) {
-  const m = /^P-(?:[A-Z]+-)?([0-9A-Z]*\d[0-9A-Z]*)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(String(pid || '')); if (!m) return '';
-  const paper = /\//.test(printed || '') ? String(printed).split('/').pop() : m[4];
-  return [m[1], m[2], m[3] === '05' ? '06' : m[3], paper.toUpperCase()].join('|');
+  const m = require('../lib/paper-id.js').parse(pid); if (!m) return '';
+  const paper = /\//.test(printed || '') ? String(printed).split('/').pop() : m[5];
+  return [m[2], m[3], m[4] === '05' ? '06' : m[4], paper.toUpperCase()].join('|');
 }
 /* the keys held: the chain's papers and the Ledger's cards (data/questions.json documents, their printed paper_code), key -> [ids] */
 function heldKeys(papers, questions) {

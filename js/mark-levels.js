@@ -6,7 +6,7 @@
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
-  .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;|&lsquo;/g, "'"); /* because: owner (the site checks only by marks a person can read) */
+  .replace(/<[^>]*>/g, ' ').replace(markEntityRe_('text'), markEntity_); /* its entities by the one decoder (js/shared-marking.js) */ /* because: owner (the site checks only by marks a person can read) */
 /* A WORD'S STEM: its common English endings dropped, so "persuades", "persuading", "persuasive" meet. because: owner (the site checks only by marks a person can read) */
 const markStem_ = w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(ations?|ments?|nesses|ness|ingly|ings?|ively|ive|ions?|ies|ied|ers?|edly|ed|ly|es|s)$/, '')
   .replace(/(.)\1$/, '$1');
@@ -383,7 +383,11 @@ function markRuleSelf_(rule, x, A, D) {
 }
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
-if (typeof module !== 'undefined') module.exports = { markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+/* CAN THE CODE MARK IT (ONE DECISION, owner 9 Dec: one path per job): a typed key, a rule the engine reads, or the rule its question type gives.
+   The site (js/learn.js learnMarkable_, which adds drawn keys) and the importer (tools/lib/mark-import.js markable) both ask here; held by
+   tools/checks/one-markable.js. `A`: the question's ask (its key and accept fields); none: answer and accept. */
+const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!markRulesOf_(x, A).length || !!markTypeRule_(x, D));
+if (typeof module !== 'undefined') module.exports = { markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
    of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
    calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the
