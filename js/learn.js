@@ -506,8 +506,19 @@ const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
+/* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
+   worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
+const SHARE_PARTS_ = [x => linkPills_(x), x => printPills_(x), x => sheetPills_(x), x => einkPills_(x)];
+/* A LINK: the page's own address (its path, pathAddr_), copied; said once copied. Nothing is sent. */
+const LINK = { said: '' };
+const linkPills_ = x => (x ? [LINK.said ? pill_('said', { text: LINK.said }) : pill_('choice', { do: 'item-link', text: { w: 'share-link' } })] : []);
+function linkTap_() {
+  const a = location.origin + location.pathname + pathAddr_(), cb = typeof navigator === 'object' && navigator.clipboard;
+  const said = ok => { LINK.said = ok ? sayRaw_({ w: 'link-copied' }) : a; paint(); };
+  if (cb && cb.writeText) cb.writeText(a).then(() => said(true), () => said(false)); else said(false);
+}
 function itemPills_(x) {
-  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = printPills_(x).concat(sheetPills_(x), einkPills_(x));
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x)));
   if (!ppl.length && !pr.length) return '';
   const k = pickKey_(x), set = itemSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) });
