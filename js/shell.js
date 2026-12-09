@@ -202,7 +202,7 @@ const ANY_ = '\u2217';
    backend/items.gs deletedPurge_ cuts it after its days, a backup first. tools/checks/deleted.js. because: should.once+persons */
 const DELETED_F_ = 'deleted', deletedOn_ = () => STUFF.filters.some(f => f.field === DELETED_F_ && f.value !== ANY_);
 const isDeleted_ = x => !!(x && x[DELETED_F_]);
-const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_ && f.field !== DELETED_F_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
+const kept_ = (items, but) => { const by = new Map(); STUFF.filters.filter(f => f.field !== DELETED_F_).forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   /* each chosen facet found once, not once a record (a facet not declared is one object for every record, so its answers are kept once) */
   const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]), del = deletedOn_();
   return items.filter(x => isDeleted_(x) === del && defs.every(([F, vs]) => facetOwn_(F, x).some(v => vs.has(spellKey_(v))))); };
