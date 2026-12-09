@@ -10,7 +10,7 @@ function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   const spec = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8')).details.task.rotate.exercise;
   if (!spec.balance) out.push('the exercise spec has no `balance`');
-  $('globalThis.KINDS_ = () => ({ docket: { list: { each: ["rotate"] } } });');
+  $('globalThis.KINDS_ = () => ({ task: { list: { each: ["rotate"] } } });');
   $('tickPoolsSet_(' + JSON.stringify({ exercise: { spec, rows: EX.map(([name, group, muscles]) => ({ name, group, muscles })) } }) + ');');
   if (plant && plant.code) $(plant.code);
   const mus = {}; EX.forEach(([n, , m]) => { mus[n] = m.split(','); });

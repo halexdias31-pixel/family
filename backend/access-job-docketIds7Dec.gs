@@ -12,7 +12,7 @@ const docketItemsAll_ = got => cellItems_(got).filter(x => x && typeof x === 'ob
    expansion is lent here for the one read. */
 function docketIdsCards_(items) {
   const had = typeof globalThis.KINDS_ !== 'undefined';
-  if (!had) globalThis.KINDS_ = () => ({ docket: { list: { each: ((LIST_KINDS.docket || {}).each) || [] } } });
+  if (!had) globalThis.KINDS_ = () => ({ task: { list: { each: ((LIST_KINDS.task || {}).each) || [] } } });
   try { return taskRead_(items); } finally { if (!had) delete globalThis.KINDS_; }
 }
 function docketIdsPure_(got) {

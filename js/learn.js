@@ -447,11 +447,15 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
   return { title: x.rotate ? tickTitle_(x, now, [x]) : title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
-/* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json docket place `options`: home, out…)
+/* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)
    is a word only in the place's sense, so it is said with what it is, "Place: out", as a rotation's pick says what it shares; a named place is its own name. because: word:word */
-const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().docket || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
+const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().task || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
   return s && (F.options || []).indexOf(s.toLowerCase()) !== -1 ? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s; };
-const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
+/* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): an item of a list kind that
+   orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */
+const listOrdered_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
+const listOwnCell_ = x => !!((((KINDS_()[x.kind] || {}).list || {}).store || {}).cell);
+const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its tracks) or the lines of its
    own words after its name (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the

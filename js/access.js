@@ -50,7 +50,7 @@ const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_i
    my account, a row that names me as its owner); else nothing, and the item takes no part in the step. */
 function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.personId, u.person_id, u.id].filter(Boolean).map(String);
   if (x.sharedId) return { say: text_('made-shared') };
-  const mine = (typeof tickListed_ === 'function' && tickListed_(x)) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1)
+  const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x)) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1)
     || (typeof itemOwned_ === 'function' && itemOwned_(x) && me.indexOf(String(x.person_id || '')) !== -1);
   return mine ? { say: text_('made-mine') } : {}; }
 function sees_(x, field, u = USER) {

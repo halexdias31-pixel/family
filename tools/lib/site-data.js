@@ -70,7 +70,10 @@ function seeWhoOf(aud, at) {
 }
 /* A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail): kinds.json `details.task`, the rules every list of tasks holding a `when` reads
    (its repeat rule, rotations, plans, places, `each`), given to each such list here, so no kind keeps them as its own. */
+/* A KIND STORED AS ANOTHER'S ROWS (`rowsAs`: the Docket's cell rows are tasks; owner, 9 Dec: all tasks are equal) keeps only its own name and
+   store; every list rule (order, fields, need, most) is that kind's, said once there. */
 function tasked(o) {
+  Object.values(o.kinds || {}).forEach(K => { const T = K && K.rowsAs && (o.kinds[K.rowsAs] || {}).list; if (T && K.list) { const { name, say, store, ...rules } = T; K.list = Object.assign({}, rules, K.list); } });
   const R = Object.fromEntries(Object.entries((o.details || {}).task || {}).filter(([k]) => k !== 'say'));
   Object.values(o.kinds || {}).forEach(K => { const L = K && K.list; if (L && (L.fields || []).some(f => f && f.f === 'when')) K.list = Object.assign({}, R, L); });
   return o;

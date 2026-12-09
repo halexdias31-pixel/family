@@ -48,8 +48,8 @@ const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace('
 /* ONE REPEAT RULE (owner, 3 Dec; NO PARTS OF THE DAY, owner, 9 Dec): a task comes back every N hours, days or weeks, or on a calendar rule;
    only exact times and repeats, no morning, afternoon or evening and no day-part cycles. because: should.once+persons (a person does some
    things again and again; one rule, one sense) */
-/* THE DOCKET'S LIST KIND (kinds.json docket.list): LIST_KINDS on the backend, ITEM_KINDS on the site; the one reader of it here. */
-const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {});
+/* THE TASK'S LIST KIND (kinds.json task.list; owner, 9 Dec: all tasks are equal): LIST_KINDS on the backend, ITEM_KINDS on the site; the one reader of it here. */
+const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.task) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).task || {}).list || {});
 const tickRepRule_ = () => (tickListKind_().repeatRule || {});
 /* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each unit, old word and simple RRULE FREQ is a number of hours. */
 /* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the item. `unit` hour, day and week
@@ -148,7 +148,7 @@ const tickTrackOf_ = (it, now) => { const T = (Array.isArray(it && it.tracks) ? 
    list.each: the kinds of expansion). because: should.once+persons */
 /* A POOL'S GROUPS (its spec's `by`, else `group`), each once in the order its named rows give them: the one reading of a rotating pool. */
 const tickPoolGroups_ = P => { const by = ((P || {}).spec || {}).by || 'group'; return [...new Set(((P || {}).rows || []).filter(r => r && r.name && r[by]).map(r => String(r[by])))]; };
-const TICK_EACH_ = () => { try { return (((KINDS_()['docket'] || {}).list || {}).each) || []; } catch (e) { return []; } };
+const TICK_EACH_ = () => { try { return (((KINDS_()['task'] || {}).list || {}).each) || []; } catch (e) { return []; } };
 const tickSlug_ = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function tickEach_(x) {
   const E = TICK_EACH_();

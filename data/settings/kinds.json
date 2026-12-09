@@ -36,7 +36,7 @@
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). No Reply: what is typed into the one pill is kept under the task (owner, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
-  "details": {"task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its rotations, its reading plans, its places and what each item expands into. Once the docket kind's alone.", "each": ["rotate", "tracks"], "rotate": {"say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each time it comes back, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only at the day's `firstMeal`-th occurrence, tickNth_); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `meals` (which of the day's occurrences it suits; 1 = the first, breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. RULES AS DATA (owner, 8 Dec: nothing list-specific): any entry's `rules`, each `skip` (a matching row never picked), `only` (on `days`, 0 = Sunday, only matching rows), `cap` (at most `max` distinct rows matching `where` each `per` day or week, Monday on), `prefer` (by `field`, `order` asc or desc, the better half comes up more), `fresh` (which rows are perishable, for bought-first) or `once` (no wrap: past the last row, nothing). ONE ENGINE (owner's queue, 8 Dec): a task's `list` and a reading plan's passages (no `loop`: the `once` rule) are picked by the same pickRank_; a condition's plain keys equal the row's, `field` with `is`, `below` or `above`, and `missing` when the field is empty (js/shared-time.js ruleRows_, ruleMatch_). Food: not in use skipped; Wednesdays and Fridays fast food only; one fresh protein (keeps under 7 days; `buy` only where `keeps` is missing) a week; quick food preferred.", "food": {"list": "food", "by": "group", "share": "styles", "any": "any", "lead": "Protein", "first": "breakfast", "firstMeal": 1, "boughtFirst": true, "rules": [{"kind": "skip", "field": "use", "is": false}, {"kind": "only", "days": [3, 5], "field": "fast", "is": true}, {"kind": "cap", "per": "week", "max": 1, "where": {"group": "Protein", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}}}, {"kind": "fresh", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}}, {"kind": "prefer", "field": "minutes", "order": "asc"}]}, "exercise": {"list": "exercise", "by": "group", "balance": true}}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "plans": {"say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js tickMarks_), nothing stored."}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a place row of the things tab (backend/store-lessons.gs), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
+  "details": {"task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its rotations, its reading plans, its places and what each item expands into. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "each": ["rotate", "tracks"], "own": ["id","title","tracks","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a rotation's row and a reading's bookmark are worked out from time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "rotate": {"say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each time it comes back, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only at the day's `firstMeal`-th occurrence, tickNth_); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `meals` (which of the day's occurrences it suits; 1 = the first, breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. RULES AS DATA (owner, 8 Dec: nothing list-specific): any entry's `rules`, each `skip` (a matching row never picked), `only` (on `days`, 0 = Sunday, only matching rows), `cap` (at most `max` distinct rows matching `where` each `per` day or week, Monday on), `prefer` (by `field`, `order` asc or desc, the better half comes up more), `fresh` (which rows are perishable, for bought-first) or `once` (no wrap: past the last row, nothing). ONE ENGINE (owner's queue, 8 Dec): a task's `list` and a reading plan's passages (no `loop`: the `once` rule) are picked by the same pickRank_; a condition's plain keys equal the row's, `field` with `is`, `below` or `above`, and `missing` when the field is empty (js/shared-time.js ruleRows_, ruleMatch_). Food: not in use skipped; Wednesdays and Fridays fast food only; one fresh protein (keeps under 7 days; `buy` only where `keeps` is missing) a week; quick food preferred.", "food": {"list": "food", "by": "group", "share": "styles", "any": "any", "lead": "Protein", "first": "breakfast", "firstMeal": 1, "boughtFirst": true, "rules": [{"kind": "skip", "field": "use", "is": false}, {"kind": "only", "days": [3, 5], "field": "fast", "is": true}, {"kind": "cap", "per": "week", "max": 1, "where": {"group": "Protein", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}}}, {"kind": "fresh", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}}, {"kind": "prefer", "field": "minutes", "order": "asc"}]}, "exercise": {"list": "exercise", "by": "group", "balance": true}}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "plans": {"say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js tickMarks_), nothing stored."}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a place row of the things tab (backend/store-lessons.gs), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
   "kinds": {
   "chess": {
    "is": "thing",
@@ -613,372 +613,11 @@
    "bodyAs": "item",
    "list": {
     "name": "Docket",
-    "order": {
-     "say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js tickSort_); tickCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); BY TIME (owner, 1 Dec): what is past has dropped out by itself (owner, 1 Dec: no done state, no tick), so now (standing, open), today's free gaps, then what is ahead (later, lessons); the two forms (add, book) have no time and come last.",
-     "because": "should",
-     "sections": [
-      "standing",
-      "open",
-      "free",
-      "later",
-      "lessons",
-      "add",
-      "book"
-     ]
-    },
     "say": "ONE LIST KIND (owner, 22 Nov, UNIFY NEXT 6; one list, names only, owner 25 Nov night): the owner's own lists are one kind of list, each item tidied by the one tidy (post-account.gs listTidy_). The Docket keeps its storage, the owner's `todo` cell as { v, lists: [{ name: \"Docket\", items }] } (one list); an item is its title, an 8h repeat or none, a date or none; no done state (owner, 1 Dec): a one-off with a time shows until its time has passed, then drops out when read (tickSort_, no write); one without a time stays until removed; a save keeps what the cell had (`save: as-is`), the import makes each item whole.",
     "store": {
      "cell": "todo",
      "wrap": "lists"
-    },
-    "most": 300,
-    "need": [
-     "title"
-    ],
-    "save": "as-is",
-    "kept": {
-     "fields": [
-      "pick",
-      "marks",
-      "markOn",
-      "chose",
-      "choseOn"
-     ],
-     "say": "POSITION BY TIME (task, 1 Dec; because: world+persons): a rotation's row and a reading's bookmark are worked out from time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."
-    },
-    "trackOnly": [
-     {
-      "field": "noAI",
-      "say": "No generative AI: tracked only, never help with its content"
-     }
-    ],
-    "own": ["id", "title", "tracks", "marks", "markOn", "before", "note", "course"],
-    "fields": [
-     {
-      "f": "id",
-      "type": "text",
-      "max": 40,
-      "say": "the item's id (S4, 30 Nov): made once (js/map.js tickNewId_), never its place in the list"
-     },
-     {
-      "f": "title",
-      "typed": "words",
-      "as": "words",
-      "given_by": "person",
-      "type": "text",
-      "max": 300
-     },
-     {
-      "f": "when",
-      "typed": "when",
-      "as": "when",
-      "type": "when",
-      "say": "ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same field): a day (due that day), a moment 'YYYY-MM-DDTHH:MM' (London's; with a repeat, its first), a list of moments (a lesson's booked dates), or { start, dates, day } for more than one; read only by js/shared-time.js whenRead_, written by whenSet_. Once `start`, `dates`, `date` and `due`."
-     },
-     {
-      "f": "at",
-      "typed": "time",
-      "as": "time",
-      "type": "time",
-      "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js TICK_TYPED; `title` is its words, the only free text). at: its fixed time of day, HH:MM (refactor 3d, 7 Dec: once `time`, still read, js/shared-time.js atOf_; an event's moment is `start`, a one-off's due day `date`)"
-     },
-     {
-      "f": "every",
-      "typed": "every",
-      "as": "repeat",
-      "type": "number",
-      "min": 1,
-      "max": 10000,
-      "say": "ONE REPEAT RULE (owner, 3 Dec; because: should+persons): it comes back every N parts of the person's day (N=1 every part, 3 daily, 21 weekly; never-ending is N=1 with no end); replaces repeat, again and rrule (js/shared-time.js every_)",
-      "because": "site.holds"
-     },
-     {
-      "f": "end",
-      "typed": "date",
-      "as": "end",
-      "type": "date",
-      "say": "AN END DATE (Mark 2, item 7): a repeat comes back no later than this day; none, it never ends (js/shared-time.js tickEnd_)",
-      "because": "site.holds"
-     },
-     {
-      "f": "people",
-      "typed": "people",
-      "as": "people",
-      "type": "titles",
-      "max": 40,
-      "say": "ITS SET OF PERSONS (owner, 3 Dec; because: should+persons): person ids; none is its owner alone",
-      "because": "site.holds"
-     },
-     {
-      "f": "list",
-      "typed": "list",
-      "as": "list",
-      "type": "titles",
-      "max": 300,
-      "say": "ONE LIST RULE (owner, 3 Dec; because: should+persons): each time it comes back it shows the next item (js/shared-time.js tickOption_); replaces options",
-      "because": "site.holds"
-     },
-     {
-      "f": "link",
-      "typed": "link",
-      "as": "link",
-      "type": "text",
-      "max": 300,
-      "say": "a URL (https://...)",
-      "because": "site.holds"
-     },
-     {
-      "f": "subject",
-      "typed": "pick",
-      "as": "subject",
-      "type": "text",
-      "max": 40,
-      "say": "a lesson's subject, picked from the subject records (its id)",
-      "because": "site.holds"
-     },
-     {
-      "f": "level",
-      "typed": "pick",
-      "as": "level",
-      "type": "text",
-      "max": 40,
-      "say": "a lesson's level, picked from the subject's levels (its id)",
-      "because": "site.holds"
-     },
-     {
-      "f": "repeat",
-      "rule": true,
-      "type": "choice",
-      "options": [
-       "daily",
-       "weekly",
-       "monthly",
-       "yearly"
-      ],
-      "def": "",
-      "say": "the old repeat words, read by the one reader (repeatRead_) as the task form's; NO PARTS OF THE DAY (owner, 9 Dec): no 8h, every 8 hours is every 8 hours (job day-parts-gone-9dec)"
-     },
-     {
-      "f": "lasts",
-      "type": "number",
-      "min": 0,
-      "max": 100000,
-      "say": "LASTS (refactor 3c, 7 Dec; once `runs`, still read): minutes it keeps running by itself once started, never part of the repeat (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/shared-time.js lasts_, tickSort_)"
-     },
-     {
-      "f": "minutes",
-      "typed": "minutes",
-      "as": "minutes",
-      "type": "number",
-      "min": 0,
-      "max": 1440,
-      "say": "hands-on minutes (owner, 27 Nov: the plan, js/map.js tickSort_)"
-     },
-     {
-      "f": "place",
-      "type": "choice",
-      "options": [
-       "home",
-       "out",
-       "desk",
-       "phone",
-       "anywhere"
-      ],
-      "def": "",
-      "say": "where it is done; the plan groups by place, home first, out last"
-     },
-     {
-      "f": "stay",
-      "type": "flag",
-      "say": "must be at its place when `runs` ends (owner, 28 Nov: the machine beeps; out during the run is fine): not offered when a leave covers its end; an open `out` item counts as a leave from when the plan would start it"
-     },
-     {
-      "f": "from",
-      "type": "time",
-      "say": "starts at or after (HH:MM, daily)"
-     },
-     {
-      "f": "until",
-      "rule": true,
-      "type": "time",
-      "say": "minutes + runs finish by (HH:MM, daily)"
-     },
-     {
-      "f": "days",
-      "rule": true,
-      "type": "text",
-      "max": 40,
-      "say": "which days (mon-sat; js/form.js clashDays_); none is every day"
-     },
-     {
-      "f": "group",
-      "type": "text",
-      "max": 40,
-      "say": "a group name `before` can name (e.g. meal); it orders nothing (owner, 28 Nov: anchor wake/meal/bed gone)"
-     },
-     {
-      "f": "options",
-      "type": "titles",
-      "max": 100,
-      "say": "a slot's choices; the line shows one per occurrence since the item's start, in turn (tickOption_, by time)"
-     },
-     {
-      "f": "steps",
-      "type": "titles",
-      "max": 8000,
-      "say": "OLD FORM (owner, 3 Dec: a task has no parts): read, never written; each step is its own task straight after the item (js/shared-time.js tickFlat_; the cell flattened by access-job-docketFlat3Dec.gs, docket_inbox writes each step its own row)"
-     },
-     {
-      "f": "tracks",
-      "type": "titles",
-      "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step from the exact time HH:MM (owner, 9 Dec: no parts of the day; js/shared-time.js tickTrackOf_); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js tickTrackOf_, tickMarks_). In the Ledger docket_inbox, separate them with |"
-     },
-     {
-      "f": "again",
-      "type": "flag",
-      "say": "NO END (owner, 3 Dec; because: persons, a body needs things again and again with no end): an item done again and again; its Did you…? is answered and kept as a time (js/learn.js learnHabit_), the item never closed, asked again at once. The person makes an item so, or not, themselves (`do` docketAgain)"
-     },
-     {
-      "f": "standing",
-      "type": "flag",
-      "say": "a standing line (owner, 28 Nov): never ticked, never gone, shown above everything, not open work (js/map.js tickSort_ `standing`)"
-     },
-     {
-      "f": "before",
-      "type": "titles",
-      "max": 300,
-      "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's repeating items carry it: owner 28 Nov); the plan puts it ahead of each open one (js/map.js tickSort_)"
-     },
-     {
-      "f": "rrule",
-      "rule": true,
-      "type": "text",
-      "max": 200,
-      "say": "how it repeats, as .ics RRULE: FREQ=HOURLY|DAILY|WEEKLY, INTERVAL, BYDAY (MO,WE), UNTIL (YYYYMMDD[THHMM]) or COUNT; none is once"
-     },
-     {
-      "f": "unit",
-      "type": "choice",
-      "options": ["hour", "day", "week", "month"],
-      "def": "",
-      "say": "ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md): with `every` N, it comes back every N of these: hour, day, week, month (no parts of the day, owner, 9 Dec); with `on` a week or month is a calendar rule with real dates (js/shared-time.js every_, rruleOf_)"
-     },
-     {
-      "f": "on",
-      "type": "titles",
-      "max": 4,
-      "say": "the days a calendar repeat falls on: weekdays MO..SU for unit week, days of the month 1..31 for unit month (rent, bills)"
-     },
-     {
-      "f": "rdate",
-      "rule": true,
-      "type": "titles",
-      "max": 16,
-      "say": "extra occurrences (RDATE), e.g. a different first one: Sat 14:30 once, then the rule's Wed 18:00"
-     },
-     {
-      "f": "exdate",
-      "rule": true,
-      "type": "titles",
-      "max": 16,
-      "say": "single occurrences cancelled (EXDATE), each its start"
-     },
-     {
-      "f": "moved",
-      "rule": true,
-      "type": "titles",
-      "max": 33,
-      "say": "single occurrences moved (RECURRENCE-ID), each '<its start>=<its new start>'; a lesson's learner swapped for that date only adds '=<out id>><in id>' (owner, 28 Nov: a sibling instead; backend/booking.gs lessonWhoPure_)"
-     },
-     {
-      "f": "through",
-      "rule": true,
-      "type": "text",
-      "max": 60,
-      "def": "@family",
-      "say": "a lesson's business (owner, 28 Nov): @family or another company's name; only @family carries a price, an invoice or tutor pay (backend/booking.gs lessonOursPure_)"
-     },
-     {
-      "f": "learners",
-      "type": "titles",
-      "max": 40,
-      "say": "a lesson's learners, person ids (owner, 28 Nov: siblings share one lesson)"
-     },
-     {
-      "f": "placeId",
-      "typed": "place",
-      "as": "place",
-      "type": "text",
-      "max": 40,
-      "say": "a lesson's place, one private record of the list's places"
-     },
-     {
-      "f": "course",
-      "type": "text",
-      "max": 120,
-      "say": "an assignment's course (the Assignments tool went into the Docket, owner 27 Nov)"
-     },
-     {
-      "f": "weight",
-      "type": "number",
-      "min": 0,
-      "max": 100,
-      "say": "an assignment's weight, per cent"
-     },
-     {
-      "f": "mark",
-      "type": "text",
-      "max": 40,
-      "say": "an assignment's mark"
-     },
-     {
-      "f": "noAI",
-      "type": "flag",
-      "say": "no generative AI: tracked only, nothing on the site helps with its content"
-     },
-     {
-      "f": "tracks",
-      "type": "titles",
-      "max": 60,
-      "say": "READING TRACKS (owner, 28 Nov): which step reads which track from which exact time, each '<step number>@<HH:MM>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js tickReading_; the plans are the person's own, `plans` above)"
-     },
-     {
-      "f": "rotate",
-      "type": "text",
-      "max": 40,
-      "say": "a rotating line (owner, 28 Nov): the key of docket.list.rotate whose rows it shows (food, exercise)"
-     },
-     {
-      "f": "of",
-      "type": "text",
-      "max": 40,
-      "say": "the rotating line's group of that list (one group), or '*' for every group of the list at once (one rule per list, owner 30 Nov)"
-     },
-     {
-      "f": "buys",
-      "type": "text",
-      "max": 40,
-      "say": "the Shopping item (owner, 28 Nov): its fold marks rows of this rotate list as bought"
-     },
-     {
-      "f": "bought",
-      "type": "titles",
-      "max": 300,
-      "say": "rows marked bought (no counts: owner 28 Nov); each comes first in its group until it is ticked as eaten"
-     },
-     {
-      "f": "replies",
-      "type": "titles",
-      "max": 2000,
-      "say": "THE OLD REPLY STORE, read by no code (owner, 9 Dec: replies are entries typed into the one pill, kept in the attempt record): each old line converted by job replies-entries-9dec, then cut; kept here only so no save drops one before the job has run"
-     },
-     {
-      "f": "deleted",
-      "type": "text",
-      "max": 40,
-      "say": "RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): when the item was deleted (ISO time); the Finder hides it unless Deleted is chosen, Restore clears it, backend/items.gs deletedPurge_ cuts it after settings.json safety.deletedDays, a backup first"
-     }
-    ]
+    }
    },
    "source": "the owner's Docket (owner, 20 Nov; one list, names only, 25 Nov night): their own `todo` cell, read by js/map.js tickItems_ as one card, drawn by tickCard_ like Google Tasks: each item one line, its tick and title, in the plan's order (tickSort_, owner 27 Nov: what can start now, wake items first on waking, a deadline waiting would miss, the unattended longest first, then by place, home first and out last, fewest minutes first; then what cannot yet, each saying when); a tapped line shows only Edit (its name) and Delete; a quick add at the foot (rules.json 1.82)",
    "find": {
@@ -3061,9 +2700,38 @@
      "tab": "tasks"
     },
     "save": "as-is",
+    "order": {
+     "say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js tickSort_); tickCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); BY TIME (owner, 1 Dec): what is past has dropped out by itself (owner, 1 Dec: no done state, no tick), so now (standing, open), today's free gaps, then what is ahead (later, lessons); the two forms (add, book) have no time and come last.",
+     "because": "should",
+     "sections": [
+      "standing",
+      "open",
+      "free",
+      "later",
+      "lessons",
+      "add",
+      "book"
+     ]
+    },
+    "most": 300,
+    "need": ["title"],
+    "trackOnly": [
+     {
+      "field": "noAI",
+      "say": "No generative AI: tracked only, never help with its content"
+     }
+    ],
     "fields": [
      {
+      "f": "id",
+      "type": "text",
+      "max": 40,
+      "say": "the item's id (S4, 30 Nov): made once (js/map.js tickNewId_), never its place in the list"
+     },
+     {
       "f": "title",
+      "typed": "words",
+      "as": "words",
       "given_by": "person",
       "type": "text",
       "max": 300
@@ -3074,9 +2742,89 @@
       "max": 8000
      },
      {
+      "f": "price",
+      "type": "number",
+      "unit": "pence",
+      "min": 0,
+      "max": 10000000,
+      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
+     },
+     {
       "f": "when",
+      "typed": "when",
+      "as": "when",
       "type": "when",
-      "say": "ONE WHEN (owner, 9 Dec): the day it is due, or its day and time (BOOKING IS ADDING A TASK, owner 9 Dec: a lesson is a task with a time, a place and a price); once `due`."
+      "say": "ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same field): a day (due that day), a moment 'YYYY-MM-DDTHH:MM' (London's; with a repeat, its first), a list of moments (a lesson's booked dates), or { start, dates, day } for more than one; read only by js/shared-time.js whenRead_, written by whenSet_. Once `start`, `dates`, `date` and `due`."
+     },
+     {
+      "f": "at",
+      "typed": "time",
+      "as": "time",
+      "type": "time",
+      "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js TICK_TYPED; `title` is its words, the only free text). at: its fixed time of day, HH:MM (refactor 3d, 7 Dec: once `time`, still read, js/shared-time.js atOf_; an event's moment is `start`, a one-off's due day `date`)"
+     },
+     {
+      "f": "every",
+      "typed": "every",
+      "as": "repeat",
+      "type": "number",
+      "min": 1,
+      "max": 10000,
+      "say": "ONE REPEAT RULE (owner, 3 Dec; because: should+persons): it comes back every N parts of the person's day (N=1 every part, 3 daily, 21 weekly; never-ending is N=1 with no end); replaces repeat, again and rrule (js/shared-time.js every_)",
+      "because": "site.holds"
+     },
+     {
+      "f": "end",
+      "typed": "date",
+      "as": "end",
+      "type": "date",
+      "say": "AN END DATE (Mark 2, item 7): a repeat comes back no later than this day; none, it never ends (js/shared-time.js tickEnd_)",
+      "because": "site.holds"
+     },
+     {
+      "f": "people",
+      "typed": "people",
+      "as": "people",
+      "type": "titles",
+      "max": 40,
+      "say": "ITS SET OF PERSONS (owner, 3 Dec; because: should+persons): person ids; none is its owner alone",
+      "because": "site.holds"
+     },
+     {
+      "f": "list",
+      "typed": "list",
+      "as": "list",
+      "type": "titles",
+      "max": 300,
+      "say": "ONE LIST RULE (owner, 3 Dec; because: should+persons): each time it comes back it shows the next item (js/shared-time.js tickOption_); replaces options; ONE TASK (owner, 9 Dec: all tasks are equal): a bare name (a tasks-tab row's list, \"Ideas\") is kept as written (post-account.gs listItemTidy_).",
+      "because": "site.holds"
+     },
+     {
+      "f": "link",
+      "typed": "link",
+      "as": "link",
+      "type": "text",
+      "max": 300,
+      "say": "a URL (https://...)",
+      "because": "site.holds"
+     },
+     {
+      "f": "subject",
+      "typed": "pick",
+      "as": "subject",
+      "type": "text",
+      "max": 40,
+      "say": "a lesson's subject, picked from the subject records (its id)",
+      "because": "site.holds"
+     },
+     {
+      "f": "level",
+      "typed": "pick",
+      "as": "level",
+      "type": "text",
+      "max": 40,
+      "say": "a lesson's level, picked from the subject's levels (its id)",
+      "because": "site.holds"
      },
      {
       "f": "repeat",
@@ -3089,44 +2837,233 @@
        "monthly",
        "yearly"
       ],
-      "def": ""
+      "def": "",
+      "say": "the old repeat words, read by the one reader (repeatRead_) as the task form's; NO PARTS OF THE DAY (owner, 9 Dec): no 8h, every 8 hours is every 8 hours (job day-parts-gone-9dec)"
      },
      {
-      "f": "list",
-      "type": "text",
-      "max": 80
-     },
-     {
-      "f": "end",
-      "type": "date",
-      "say": "ONE END FOR EVERYTHING (owner, 7 Dec): a repeat's last day (tickEnd_); a booked course of lessons ends on it."
+      "f": "lasts",
+      "type": "number",
+      "min": 0,
+      "max": 100000,
+      "say": "LASTS (refactor 3c, 7 Dec; once `runs`, still read): minutes it keeps running by itself once started, never part of the repeat (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/shared-time.js lasts_, tickSort_)"
      },
      {
       "f": "minutes",
+      "typed": "minutes",
+      "as": "minutes",
       "type": "number",
-      "min": 1,
+      "min": 0,
       "max": 1440,
-      "say": "how long it takes; two timed tasks of one person that overlap are warned of (items.gs taskClash_)."
+      "say": "hands-on minutes (owner, 27 Nov: the plan, js/map.js tickSort_)"
      },
      {
       "f": "place",
       "type": "text",
-      "max": 200,
-      "say": "ANY TASK MAY HAVE A PLACE (owner, 9 Dec): a place's name or an address."
+      "options": [
+       "home",
+       "out",
+       "desk",
+       "phone",
+       "anywhere"
+      ],
+      "say": "ANY TASK MAY HAVE A PLACE (owner, 9 Dec): a place's name or an address; `options` are the words the plan groups by (home first, out last), each said as a place (js/learn.js tickPlaceSay_).",
+      "max": 200
      },
      {
-      "f": "price",
-      "type": "number",
-      "unit": "pence",
-      "min": 0,
-      "max": 10000000,
-      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
+      "f": "stay",
+      "type": "flag",
+      "say": "must be at its place when `runs` ends (owner, 28 Nov: the machine beeps; out during the run is fine): not offered when a leave covers its end; an open `out` item counts as a leave from when the plan would start it"
      },
      {
-      "f": "link",
+      "f": "from",
+      "type": "time",
+      "say": "starts at or after (HH:MM, daily)"
+     },
+     {
+      "f": "until",
+      "rule": true,
+      "type": "time",
+      "say": "minutes + runs finish by (HH:MM, daily)"
+     },
+     {
+      "f": "days",
+      "rule": true,
       "type": "text",
+      "max": 40,
+      "say": "which days (mon-sat; js/form.js clashDays_); none is every day"
+     },
+     {
+      "f": "group",
+      "type": "text",
+      "max": 40,
+      "say": "a group name `before` can name (e.g. meal); it orders nothing (owner, 28 Nov: anchor wake/meal/bed gone)"
+     },
+     {
+      "f": "options",
+      "type": "titles",
+      "max": 100,
+      "say": "a slot's choices; the line shows one per occurrence since the item's start, in turn (tickOption_, by time)"
+     },
+     {
+      "f": "steps",
+      "type": "titles",
+      "max": 8000,
+      "say": "OLD FORM (owner, 3 Dec: a task has no parts): read, never written; each step is its own task straight after the item (js/shared-time.js tickFlat_; the cell flattened by access-job-docketFlat3Dec.gs, docket_inbox writes each step its own row)"
+     },
+     {
+      "f": "tracks",
+      "type": "titles",
+      "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step from the exact time HH:MM (owner, 9 Dec: no parts of the day; js/shared-time.js tickTrackOf_); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js tickTrackOf_, tickMarks_). In the Ledger docket_inbox, separate them with |"
+     },
+     {
+      "f": "again",
+      "type": "flag",
+      "say": "NO END (owner, 3 Dec; because: persons, a body needs things again and again with no end): an item done again and again; its Did you…? is answered and kept as a time (js/learn.js learnHabit_), the item never closed, asked again at once. The person makes an item so, or not, themselves (`do` docketAgain)"
+     },
+     {
+      "f": "standing",
+      "type": "flag",
+      "say": "a standing line (owner, 28 Nov): never ticked, never gone, shown above everything, not open work (js/map.js tickSort_ `standing`)"
+     },
+     {
+      "f": "before",
+      "type": "titles",
       "max": 300,
-      "say": "ANY TASK CAN CARRY A LINK (owner, 9 Dec): a URL (https://...), shown as a tag on the card that opens it (js/learn.js tickJoinPill_); a lesson's Meet link is its link."
+      "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's repeating items carry it: owner 28 Nov); the plan puts it ahead of each open one (js/map.js tickSort_)"
+     },
+     {
+      "f": "rrule",
+      "rule": true,
+      "type": "text",
+      "max": 200,
+      "say": "how it repeats, as .ics RRULE: FREQ=HOURLY|DAILY|WEEKLY, INTERVAL, BYDAY (MO,WE), UNTIL (YYYYMMDD[THHMM]) or COUNT; none is once"
+     },
+     {
+      "f": "unit",
+      "type": "choice",
+      "options": [
+       "hour",
+       "day",
+       "week",
+       "month"
+      ],
+      "def": "",
+      "say": "ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md): with `every` N, it comes back every N of these: hour, day, week, month (no parts of the day, owner, 9 Dec); with `on` a week or month is a calendar rule with real dates (js/shared-time.js every_, rruleOf_)"
+     },
+     {
+      "f": "on",
+      "type": "titles",
+      "max": 4,
+      "say": "the days a calendar repeat falls on: weekdays MO..SU for unit week, days of the month 1..31 for unit month (rent, bills)"
+     },
+     {
+      "f": "rdate",
+      "rule": true,
+      "type": "titles",
+      "max": 16,
+      "say": "extra occurrences (RDATE), e.g. a different first one: Sat 14:30 once, then the rule's Wed 18:00"
+     },
+     {
+      "f": "exdate",
+      "rule": true,
+      "type": "titles",
+      "max": 16,
+      "say": "single occurrences cancelled (EXDATE), each its start"
+     },
+     {
+      "f": "moved",
+      "rule": true,
+      "type": "titles",
+      "max": 33,
+      "say": "single occurrences moved (RECURRENCE-ID), each '<its start>=<its new start>'; a lesson's learner swapped for that date only adds '=<out id>><in id>' (owner, 28 Nov: a sibling instead; backend/booking.gs lessonWhoPure_)"
+     },
+     {
+      "f": "through",
+      "rule": true,
+      "type": "text",
+      "max": 60,
+      "def": "@family",
+      "say": "a lesson's business (owner, 28 Nov): @family or another company's name; only @family carries a price, an invoice or tutor pay (backend/booking.gs lessonOursPure_)"
+     },
+     {
+      "f": "learners",
+      "type": "titles",
+      "max": 40,
+      "say": "a lesson's learners, person ids (owner, 28 Nov: siblings share one lesson)"
+     },
+     {
+      "f": "placeId",
+      "typed": "place",
+      "as": "place",
+      "type": "text",
+      "max": 40,
+      "say": "a lesson's place, one private record of the list's places"
+     },
+     {
+      "f": "course",
+      "type": "text",
+      "max": 120,
+      "say": "an assignment's course (the Assignments tool went into the Docket, owner 27 Nov)"
+     },
+     {
+      "f": "weight",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "say": "an assignment's weight, per cent"
+     },
+     {
+      "f": "mark",
+      "type": "text",
+      "max": 40,
+      "say": "an assignment's mark"
+     },
+     {
+      "f": "noAI",
+      "type": "flag",
+      "say": "no generative AI: tracked only, nothing on the site helps with its content"
+     },
+     {
+      "f": "tracks",
+      "type": "titles",
+      "max": 60,
+      "say": "READING TRACKS (owner, 28 Nov): which step reads which track from which exact time, each '<step number>@<HH:MM>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js tickReading_; the plans are the person's own, `plans` above)"
+     },
+     {
+      "f": "rotate",
+      "type": "text",
+      "max": 40,
+      "say": "a rotating line (owner, 28 Nov): the key of docket.list.rotate whose rows it shows (food, exercise)"
+     },
+     {
+      "f": "of",
+      "type": "text",
+      "max": 40,
+      "say": "the rotating line's group of that list (one group), or '*' for every group of the list at once (one rule per list, owner 30 Nov)"
+     },
+     {
+      "f": "buys",
+      "type": "text",
+      "max": 40,
+      "say": "the Shopping item (owner, 28 Nov): its fold marks rows of this rotate list as bought"
+     },
+     {
+      "f": "bought",
+      "type": "titles",
+      "max": 300,
+      "say": "rows marked bought (no counts: owner 28 Nov); each comes first in its group until it is ticked as eaten"
+     },
+     {
+      "f": "replies",
+      "type": "titles",
+      "max": 2000,
+      "say": "THE OLD REPLY STORE, read by no code (owner, 9 Dec: replies are entries typed into the one pill, kept in the attempt record): each old line converted by job replies-entries-9dec, then cut; kept here only so no save drops one before the job has run"
+     },
+     {
+      "f": "deleted",
+      "type": "text",
+      "max": 40,
+      "say": "RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): when the item was deleted (ISO time); the Finder hides it unless Deleted is chosen, Restore clears it, backend/items.gs deletedPurge_ cuts it after settings.json safety.deletedDays, a backup first"
      }
     ]
    },

@@ -234,8 +234,10 @@ const partName_ = (f, v) => (facetSay_(f, v) || (f.field === 'qPart' && /^\d+$/.
    facet still to add: pills a person can choose). because: site.form */
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them
    apart, so the first, in the door order, stands. because: should.word (each thing one name) */
-/* EACH OWN LIST KIND (kinds.json `list.order`: the Docket) the signed-in person may see. because: persons */
-function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => ((KINDS_()[k] || {}).list || {}).order && sees_({ kind: k })) : []; }
+/* EACH OWN LIST KIND (kinds.json `list.order`, the task's: read by listOrdered_, as tickListed_ reads it) the signed-in person may see; a kind
+   whose rows another listed kind is stored as (the Docket's cell rows are tasks: `rowsAs`) is that door, never a second one. because: persons */
+function ownLists_() { if (!USER) return []; const K = KINDS_(), ks = Object.keys(K).filter(k => listOrdered_({ kind: k }) && sees_({ kind: k }));
+  return ks.filter(k => !ks.some(o => o !== k && (K[o] || {}).rowsAs === k)); }
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES facet f's row offers (nextRows_ draws the same). because: should.now */
