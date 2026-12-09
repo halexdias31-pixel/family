@@ -415,7 +415,12 @@ const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTim
 function nextWarm_() {
   if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin') || NEXT_WARM_NOT_) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
-  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].map(el => [el.dataset.f, el.dataset.v])
+  /* THE DOOR (signed out, nothing chosen) SHOWS NO SHELF YET, but Guest is one tap away (live, 9 Dec: that tap counted every record's values,
+     ~0.9 s, then Learn's head start came 1.5-2 s late): its shelves are the kinds the records in view carry, each worked out now. */
+  const door = !USER && !SIGN.step && !STUFF.filters.length;
+  const pills = door ? [...new Set([].concat(...screenAll_().map(x => facetOwn_(facetDef_('kindLabel'), x))))].map(v => ['kindLabel', v])
+    : [...s.querySelectorAll('[data-do="filter"]')].map(el => [el.dataset.f, el.dataset.v]);
+  const base = STUFF.base.slice(), make = STUFF.make, todo = pills
     .sort((a, b) => (a[1] === ANY_) - (b[1] === ANY_)).slice(0, 6); /* a real choice before Does not matter: the likelier tap first */
   /* A SHELF (Learn, from the home) IN ONE TURN, the first tap a return visit makes (live, 9 Dec: sliced, Learn's was not ready 1.5 s in);
      a deeper choice AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
