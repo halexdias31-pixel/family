@@ -52,13 +52,13 @@ function kindParts() {
   Object.entries(j.kinds).forEach(([k, v]) => take(k, v));
   Object.entries(j.stored || {}).forEach(([k, v]) => take(k, v));
   /* EACH KIND'S END AND ITS FIELDS' ENDS (tools/kinds.js endsOf, fieldEndsOf): items.gs sends a viewer only the fields their part serves. */
-  const KD = require('./kinds.js'), E = KD.endsOf(j.kinds), FE = KD.fieldEndsOf(j.kinds, E.end, (j.ledger || {}).columns);
-  Object.keys(kinds).forEach(k => { if (E.end[k]) kinds[k].end = E.end[k]; if (FE[k]) kinds[k].fieldEnd = FE[k]; });
+  const KD = require('./kinds.js'), E = KD.endsOf(j.kinds), FE = KD.fieldEndsOf(j.kinds, E.end, (j.ledger || {}).columns, KD.pricesOf(j)), ME = KD.moneyEndsOf(j.kinds);
+  Object.keys(kinds).forEach(k => { if (E.end[k]) kinds[k].end = E.end[k]; if (FE[k]) kinds[k].fieldEnd = FE[k]; if (ME[k]) kinds[k].moneyEnd = ME[k]; });
   /* EACH KIND'S ONE THING SHAPE (tools/lib/thing.js): its words, goal, set and time, for items.gs to store a new row in it. because: site.holds */
   Object.keys(kinds).forEach(k => { if (j.kinds[k]) kinds[k].thing = require('./lib/thing.js').itemOf(j.kinds[k], E.end[k]); });
   const L = j.ledger;
   return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst ITEM_STORE_KINDS = '
-    + JSON.stringify({ moved: L.moved || [], never: L.never, items: L.items, events: L.events, kinds }) + ';\n'
+    + JSON.stringify({ moved: L.moved || [], never: L.never, items: L.items, events: L.events, prices: KD.pricesOf(j), kinds }) + ';\n'
     /* THE KINDS KEPT IN CELLS (kinds.json `cells`): a column of a person's row, or config rows; saved by items.gs itemCellSave_. */
     + 'const ITEM_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';\n'
     /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.fields. */
