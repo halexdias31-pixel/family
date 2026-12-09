@@ -370,8 +370,6 @@ function listTidy_(kind, items, how) {
 function listItemTidy_(L, it, whole, n) {
   if (!whole && (!it || typeof it !== 'object')) return it;
   it = it && typeof it === 'object' ? it : {};
-  /* ONE WHEN (owner, 9 Dec): an item on the old names (start, dates, date, due) saved in the one form when nothing is lost (whenOne_). */
-  if (L.fields.some(F => F.type === 'when')) it = whenOne_(it);
   const out = whole ? {} : Object.assign({}, it), cut = (F, v) => (F.max ? S(v).slice(0, F.max) : S(v));
   L.fields.forEach(F => {
     const v = it[F.f];
@@ -404,8 +402,6 @@ function listItemTidy_(L, it, whole, n) {
   /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
      from time (js/shared.js tickCount_); a whole save carries the item's values through as they came, no code sets them. */
   if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
-  /* an item whenOne_ could not move keeps its old names whole (read by whenRead_'s fallback until when-one-9dec is proven). */
-  if (whole && L.fields.some(F => F.type === 'when')) WHEN_OLD_.forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
 /* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's items through the one tidy, as the docket saves (`as-is`). */

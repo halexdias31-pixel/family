@@ -10,7 +10,7 @@ const ITEMS = () => [
   { id: 'T1', title: 'Mend the gate' },
   { id: 'T2', title: 'Call  Mum' }, { id: 'T3', title: 'call mum' },
   { id: 'T4', title: 'Pray\nOur Father\nAmen' },
-  { id: 'L9', title: 'Lesson Maths', learners: ['P-E1'], tutorId: 'P002', dates: ['2026-11-13T16:00', '2026-11-20T16:00'], minutes: 60, subject: 'Maths', rrule: 'FREQ=WEEKLY', start: '2026-11-13T16:00' },
+  { id: 'L9', title: 'Lesson Maths', learners: ['P-E1'], tutorId: 'P002', when: { start: '2026-11-13T16:00', dates: ['2026-11-13T16:00', '2026-11-20T16:00'] }, minutes: 60, subject: 'Maths', rrule: 'FREQ=WEEKLY' },
   { id: 'R1', title: 'Read: Bible', every: 1, minutes: 5, tracks: ['9@00:00=bible'] }];
 const CELL = { v: 1, plans: [{ id: 'bible', name: 'Bible', from: '2026-11-01', read: 2, parts: [['texts/made-up/book', 1, 50]] }] };
 const TEXT = f => (f === 'data/texts/made-up/book.json' ? { work: 'Book', chapters: Array.from({ length: 50 }, (_, i) => ['Line of chapter ' + (i + 1)]) } : null);

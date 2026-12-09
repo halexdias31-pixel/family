@@ -33,8 +33,10 @@ function faults(plant) {
   const look = g => $('const g = ' + JSON.stringify(g) + '; tickCycleSet_(g); const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => { const t = tickMin_(now), T = now.replace(" ", "T");'
     + ' return [tickSay_(tickNowNextOf_(it, now, [])), tickSort_(it, now).open, tickOrder_(it, it.map((x, i) => i), now), it.map(x => [tickEv_(x), tickCount_(x, now), tickKey_(x, "docket", x.id || x.title, T, [], true), tickOccur_(x, t - 30 * 1440, t + 90 * 1440), whenRead_(x)])]; }));');
   const lessons = () => $('clearCache(); return JSON.stringify(allLessons_().map(x => x.ls).sort((a, b) => a.id < b.id ? -1 : 1).map(ls => [ls.id, whenRead_(ls), lessonOccurPure_(ls, "2027-06-30"), whenStrip_(ls)]));');
-  const before = look(OWN), bB = cell('PB'), bC = cell('PC'), lBefore = lessons();
-  if (!/2026-12-20T11:00/.test(lBefore)) return ['the lessons do not read (setup): ' + lBefore.slice(0, 300)];
+  /* BEFORE, read the old way: the old names as the reader read them until step 3 (whenOld_). */
+  $('globalThis.WHEN_NEW_ = whenRead_; whenRead_ = whenOld_;');
+  const before = look(OWN), bB = cell('PB'), bC = cell('PC');
+  $('whenRead_ = WHEN_NEW_;');
   const run = () => $('return MIGRATIONS.find(m => m.id === "when-one-9dec").run();');
   const s = run();
   if (/threw/.test(String(s)) || s === 'nothing to do') return ['the job: ' + s];
@@ -56,7 +58,11 @@ function faults(plant) {
   const gB = JSON.parse(cell('PB')).lists[0].items[0];
   if (gB.when !== '2026-12-12' || 'date' in gB) out.push('B\'s item: ' + JSON.stringify(gB));
   if (cell('PC') !== bC) out.push('a cell that is not a Docket changed');
-  if (canon(lessons()) !== canon(lBefore)) out.push('a lesson reads differently: ' + lessons().slice(0, 300));
+  /* EACH LESSON AS IT WAS WRITTEN: its rule's start and its booked dates (the old reader read them so), drawn the same. */
+  const LW = JSON.parse(lessons()), lw = id => (LW.find(l => l[0] === id) || [])[1] || {};
+  if (JSON.stringify(lw('L-A')) !== JSON.stringify({ start: '2026-12-12T10:00', dates: ['2026-12-12T10:00', '2026-12-20T11:00', '2027-01-09T10:00'], day: null })) out.push('L-A reads ' + JSON.stringify(lw('L-A')));
+  if (JSON.stringify(lw('L-B')) !== JSON.stringify({ start: '2026-12-08T16:30', dates: [], day: null })) out.push('L-B reads ' + JSON.stringify(lw('L-B')));
+  ['L-A', 'L-B'].forEach(id => { if (((LW.find(l => l[0] === id) || [])[2] || [])[0] !== lw(id).start) out.push(id + ' does not draw its rule from its start'); });
   const rows = x.bk.tabs.things.v.filter(r => r[1] === 'lesson');
   rows.forEach(r => { const t = JSON.parse(r[5]), f = JSON.parse(r[6]);
     if (r[0] === 'L-C') { if (!('start' in t)) out.push('the lesson tied to an agreement was moved'); return; }

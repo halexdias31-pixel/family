@@ -20,12 +20,12 @@ function lines(plant) {
     if (f) { parts.push(f); if (R(3) === 0) parts.push('INTERVAL=' + (1 + R(3)));
       if (/WEEKLY/.test(f) && R(3) === 0) parts.push('BYDAY=' + ['MO', 'WE', 'MO,TH', 'SA,SU'][R(4)]);
       if (R(4) === 0) parts.push('COUNT=' + (1 + R(20))); else if (R(4) === 0) parts.push('UNTIL=' + day().replace(/-/g, '')); }
-    const it = { start, rrule: parts.join(';') };
+    const it = { when: start, rrule: parts.join(';') }; /* its start as its one when (whenRead_) */
     if (R(4) === 0) it.exdate = start.slice(0, 16) + ',' + day() + 'T' + start.slice(11, 16);
     if (R(5) === 0) it.moved = [start.slice(0, 16) + '=' + day() + 'T' + tm()];
     if (R(6) === 0) it.rdate = [day() + 'T' + tm()];
     const until = R(10) === 0 ? '' : ['2026-12-31', '2027-06-30', day()][R(3)];
-    out.push(JSON.stringify(it) + ' ' + until + ' ' + JSON.stringify(occ(it, until)));
+    out.push(JSON.stringify(it).replace('"when":', '"start":') + ' ' + until + ' ' + JSON.stringify(occ(it, until)));
   }
   return out;
 }

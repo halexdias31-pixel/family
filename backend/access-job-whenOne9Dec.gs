@@ -4,6 +4,22 @@
    and counted by the proof. A task's `due` needs no row change: it is the task's time part, read under its new name `when` (kinds.json task).
    Each row backed up whole first (migrate_); a re-run is "nothing to do". Proven on a book() by tools/checks/when-one.js. The readers'
    fallback to the old names goes in a later PR, once this job is proven live (?jobs=done). because: should.once+should.safe */
+/* THE OLD NAMES, read here alone now (the readers' fallback went once this job was proven, 9 Dec): an event's `start`, a lesson's `dates`, a
+   day's `date`, a one-off's `due` (a repeat's `due` was never read), as whenRead_ read them before (an item holding `when` is never asked). */
+function whenOld_(x) {
+  const o = { start: null, dates: [], day: null }; if (!x || typeof x !== 'object') return o;
+  if (whenHas_(x.start)) o.start = x.start;
+  o.dates = [].concat(whenHas_(x.dates) ? x.dates : []).filter(whenHas_);
+  if (whenHas_(x.date)) o.day = x.date;
+  if (whenHas_(x.due) && !tickRep_(x)) { if (o.day == null) o.day = x.due; else o.dates.push(x.due); }
+  return o;
+}
+/* NO TIME LOST: each old time value of `x` that `y`'s when does not hold, as written. */
+const whenLost_ = (x, y) => { const keep = whenRead_(y), held = [keep.start, keep.day].concat(keep.dates).filter(whenHas_).map(String);
+  return [].concat(...WHEN_OLD_.map(f => [].concat(x && whenHas_(x[f]) ? x[f] : []))).filter(whenHas_).map(String).filter(v => held.indexOf(v) < 0); };
+/* an item in the one form (a copy), only when no time is lost and it reads the same; else the item as it is. */
+const whenOne_ = x => { if (!x || typeof x !== 'object' || whenHas_(x.when) || !WHEN_OLD_.some(f => whenHas_(x[f]))) return x;
+  const y = whenWrite_(Object.assign({}, x), whenOld_(x)); return whenLost_(x, y).length || JSON.stringify(whenRead_(y)) !== JSON.stringify(whenOld_(x)) ? x : y; };
 /* pure: the cell with each item that moves losslessly moved (whenOne_); null when none does. */
 function whenPure_(got) {
   let n = 0;
@@ -17,9 +33,9 @@ const whenStrip_ = o => { const c = JSON.parse(JSON.stringify(o)); WHEN_OLD_.for
 function whenLessonCells_(r) {
   const t = jsonOr_(r.time, {}), f = jsonOr_(r.fields, {});
   if (!WHEN_OLD_.some(k => t[k] !== undefined || f[k] !== undefined) || S(f.agreementId)) return null;
-  const was = lessonJoinPure_(r, null), cells = lessonItemsPure_(was, jsonOr_(r.set, []))[0];
+  const was = Object.assign(lessonJoinPure_(r, null), t.start !== undefined && t.when === undefined ? { start: t.start } : {}), cells = lessonItemsPure_(whenWrite_(Object.assign({}, was), whenOld_(was)), jsonOr_(r.set, []))[0];
   const now = lessonJoinPure_(Object.assign({}, r, { time: cells.time, fields: cells.fields }), null);
-  if (whenLost_(was, now).length || JSON.stringify(whenRead_(now)) !== JSON.stringify(whenRead_(was)) || !sameDeepPure_(whenStrip_(now), whenStrip_(was))) return null;
+  if (whenLost_(was, now).length || JSON.stringify(whenRead_(now)) !== JSON.stringify(whenOld_(was)) || !sameDeepPure_(whenStrip_(now), whenStrip_(was))) return null;
   return { time: cells.time, fields: cells.fields };
 }
 const whenOneJob_ = () => ({ parts: [
