@@ -17,10 +17,11 @@ const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
 const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths', 'Sort the shed'];
 const PLANTS = {
   score: t => t.replace("return { of: sayRaw_({ w: 'of-n', vars: { n } }),", "return { of: '',"),
-  now: t => t.replace("return { day: sayRaw_({ w: ['today'", "return { day: dm != null && dm <= tickMin_(now.replace(' ', 'T')) ? 'Now' : sayRaw_({ w: ['today'"), /* a second boundary: what has begun said Now, a heading of its own */
+  now: t => t.replace("return { day: tickDaySay_(dm),", "return { day: dm != null && dm <= tickMin_(now.replace(' ', 'T')) ? 'Now' : tickDaySay_(dm),"), /* a second boundary: what has begun said Now, a heading of its own */
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
   undated: t => t.replace("const tickPart_ = (m, d0) => (m == null ? 2 :", "const tickPart_ = (m, d0) => (m == null ? 1 :"), /* the undated mixed into Later, no "No date" */
-  twice: t => t.replace("return rest.concat(got.map((o, n) => [o, n])", "if (got.length) got.push(got[0]);\nreturn rest.concat(got.map((o, n) => [o, n])"), /* the adapter (listRows_) gives one row twice */
+  qdue: t => t.replace("x.due && !tickRep_(x) ? [x.due] : []", "[]"), /* a question's due never read: it sits under No date */
+  twice: t => t.replace("return got.map((o, n) => [o, n])", "if (got.length) got.push(got[0]);\nreturn got.map((o, n) => [o, n])"), /* the adapter (listRows_) gives one row twice */
 };
 async function page(plant, only) {
   const SB = require('../lib/site-browser.js');
@@ -33,7 +34,10 @@ async function page(plant, only) {
       return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('.ans-box[data-task]') || {}).value || '') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.card > div > p:not(.item)') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
-  if (only) { await pg.close(); SB.closeAll && SB.closeAll(); return { first, only: true }; } /* a break that shows as drawn: no taps */
+  /* EVERYTHING IS A TASK: a question among the Docket's rows takes the one order by its own `due` (made-up questions) */
+  const due = await pg.evaluate(d => listRows_(stuffItemsBuild_().concat([{ id: 'Q-none', kind: 'question', title: 'Q undated' }, { id: 'Q-due', kind: 'question', title: 'Q due', due: d }]))
+    .filter(x => x._m !== undefined).map(x => ({ title: String(x.title || '').split('\n')[0], m: x._m, day: (tickFacet_(x) || {}).day || '' })), day(1));
+  if (only) { await pg.close(); SB.closeAll && SB.closeAll(); return { first, due, only: true }; } /* a break that shows as drawn: no taps */
   const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } return !!b; });
   await require('../lib/site-browser.js').settled(pg);
   const done = await read();
@@ -41,7 +45,7 @@ async function page(plant, only) {
   await require('../lib/site-browser.js').settled(pg);
   const back = await read();
   await pg.close(); SB.closeAll && SB.closeAll();
-  return { first, tapped, done, back };
+  return { first, due, tapped, done, back };
 }
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.js, only: !!(plant && plant.drawn) }), encoding: 'utf8', timeout: 170000 });
@@ -57,6 +61,11 @@ function faults(plant) {
     if (v.chips.some(c => /^(To do|Done|All)$/.test(c))) out.push(when + ': To do / Done / All chips are drawn');
     v.rows.forEach(x => { if (new Set(x.pills).size !== x.pills.length) out.push(when + ': a card says a fact twice: ' + JSON.stringify(x.pills)); if (x.slot) out.push(when + ': a card has a left slot'); });
     LAB.forEach(l => { const at = v.rows.filter(x => x.lab === l).map(x => (x.at === '' ? Infinity : +x.at)); if (at.some((a, i) => i && a < at[i - 1])) out.push(when + ': ' + l + ' is not in time order: ' + at.join(',')); }); });
+  /* EVERYTHING IS A TASK: a question with a due day sits among the dated by it, under Later; one without, under No date; no case of its own */
+  const qd = (g.due || []).findIndex(x => x.title === 'Q due'), qn = (g.due || []).findIndex(x => x.title === 'Q undated'), ms = (g.due || []).map(x => x.m);
+  if (qd === -1 || qn === -1) out.push('a question on the Docket is not one of its rows');
+  else { if (g.due[qd].day !== 'Later' || g.due[qn].day !== 'No date') out.push('a question is not on the one order: due ' + g.due[qd].day + ', undated ' + g.due[qn].day);
+    const dated = ms.filter(m => m != null); if (dated.some((m, i) => i && m < dated[i - 1]) || ms.findIndex(m => m == null) < ms.map(m => m != null).lastIndexOf(true) && ms.findIndex(m => m == null) !== -1) out.push('the Docket with a question is not earliest due first, undated last: ' + ms.join(',')); }
   /* ONE BODY: a prayer's words under its name, its headings kept; its name the heading, never a pill. */
   const pr = g.first.rows.find(x => x.text.indexOf('Opening prayer') !== -1);
   if (!pr || JSON.stringify(pr.heads) !== JSON.stringify(['The Trisagion Hymn', "The Lord's Prayer"])) out.push('a prayer is not drawn with its headings by the one body: ' + JSON.stringify(pr && pr.heads));
@@ -75,7 +84,7 @@ function faults(plant) {
 module.exports = {
   fail: 'the Docket is not one list of every item once', pass: 'the Docket is one list in the Docket order (today, Later, No date): every item once, a done one in its place, no chips',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'no total said', js: 'score', drawn: true }, { what: 'a second boundary (Now)', js: 'now', drawn: true }, { what: 'a done item hidden', js: 'hide' }, { what: 'the undated in Later, no No date', js: 'undated', drawn: true }, { what: 'the next lesson drawn twice', js: 'twice', drawn: true }], /* drawn: it shows as first drawn, so its page takes no taps */
+  breaks: [{ what: 'no total said', js: 'score', drawn: true }, { what: 'a second boundary (Now)', js: 'now', drawn: true }, { what: 'a done item hidden', js: 'hide' }, { what: 'the undated in Later, no No date', js: 'undated', drawn: true }, { what: 'a question\'s due not read', js: 'qdue', drawn: true }, { what: 'the next lesson drawn twice', js: 'twice', drawn: true }], /* drawn: it shows as first drawn, so its page takes no taps */
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (o => page(o.plant, o.only))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
