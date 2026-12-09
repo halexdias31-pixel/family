@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* REPLIES INTO THE ONE PILL (owner, 9 Dec): each old reply line written as an entry (an attempt, `said`) in the one store, then the replies field cut (backup first). */
+  { id: 'replies-entries-9dec', proof: () => proofRepliesEntries_(), backups: ['backup_replies_entries_9dec'], retry: true,
+    what: 'each old reply on a Docket item or a shared task written as an entry of the one pill (an attempt, verdict said), read back, then the replies field cut (each row backed up whole first)',
+    change: () => repliesEntriesJob_() },
   /* ONE WAY TO STORE DONE (owner, 9 Dec): each shared task's `done` and each Docket item's old done/doneOn written as its attempt row (the one store), then cut (backup first). */
   { id: 'done-one-9dec', proof: () => proofDoneOne_(), backups: ['backup_done_one_9dec'], retry: true,
     what: 'each old done (a Docket item\'s done/doneOn, a shared task\'s done time) written as an attempt row of its person at its occurrence, read back, then the old field cut (each row backed up whole first)',

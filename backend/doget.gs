@@ -340,11 +340,20 @@ function attemptOf_(r) {
 }
 const attemptsAll_ = () => readKindCols_('submission', [colName_('personId'), 'key', 'answer', 'verdict', colName_('submittedAt'), colName_('eventId'), colName_('pressedAt'), 'feedback']).rows.map(attemptOf_);
 /* ONE READ OF THE TAB: this person's latest per key, and nobody else's (owner, 9 Dec: no summary of others' attempts, no progress anywhere). */
+/* THE ONE PILL'S ENTRIES (owner, 9 Dec: a private log, no messaging between people): whatever a person types into a task's pill is an
+   attempt; on a task (a `habit:` key) each is an entry under that occurrence (its whole key), newest last, sent to that person alone;
+   a question's answers are never entries. A note (`said`) is no done: the latest per key, the done state, passes over it.
+   tools/checks/pill-entries.js. because: should.once+persons */
+const entryKey_ = k => (/^habit:/.test(S(k)) ? S(k) : '');
+const entryOf_ = x => ({ at: x.when, words: x.typed, v: x.got });
+const ENTRY_GONE_ = ['back', 'forgot'];
 function submissionsBuild_(pid) {
-  const mine = {};
+  const mine = {}, entries = {};
   attemptsAll_().forEach(x => {
     const who = x.who, k = submissionKey_(x.key);
     if (!who || !k || key(who) !== key(pid)) return;
+    const b = entryKey_(k); if (b && x.typed && ENTRY_GONE_.indexOf(x.got) < 0) (entries[b] = entries[b] || []).push(entryOf_(x));
+    if (x.got === 'said') return;
     const was = mine[k];
     if (was && was.at > x.when) return;
     mine[k] = { answer: x.typed, verdict: x.got, at: x.when, id: x.id };
@@ -352,7 +361,8 @@ function submissionsBuild_(pid) {
   });
   /* A KEY ON A PART ID THAT IS GONE LANDS ON THE PART IT BECAME (answer-ids): never Unattempted for work that was done. */
   const land = m => { try { return qAliasMine_(m, QALIAS); } catch (err) { return m; } };
-  return { mine: land(mine) };
+  Object.keys(entries).forEach(b => entries[b].sort((p, q) => p.at - q.at));
+  return { mine: land(mine), entries };
 }
 /* EACH PERSON'S ANSWERS ARE THEIRS ALONE (owner, 9 Dec): no parent, carer, tutor or admin is sent another person's answers or a summary of
    them; tools/checks/answers-own.js. */
@@ -363,12 +373,12 @@ function submissionsFor_(me) {
   out.for = pid;
   /* THE KEY ONCE, BEFORE THE TAB IS READ — the stamp read after the read could be a press newer than what was read, and the copy would be filed under it. § */
   const keyMine = submissionsCacheKey_(pid);
-  let mine = null; try { const t = cacheGet_(keyMine); mine = t ? JSON.parse(t) : null; } catch (err) { mine = null; }
-  if (!mine) {
-    mine = submissionsBuild_(pid).mine;
-    try { cachePut_(keyMine, JSON.stringify(mine)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
+  let got = null; try { const t = cacheGet_(keyMine); got = t ? JSON.parse(t) : null; } catch (err) { got = null; }
+  if (!got || !got.mine) {
+    got = submissionsBuild_(pid);
+    try { cachePut_(keyMine, JSON.stringify(got)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
   }
-  out.mine = mine || {};
+  out.mine = got.mine || {}; out.entries = got.entries || {};
   return out;
 }
 
