@@ -69,7 +69,7 @@ function postPersonSave_(body, action, began) {
 /* THE NEW ACCOUNT'S HANDLE AND PIN MAILED TO THEIR OWN ADDRESS (`invite`): false when it could not go, so the admin is shown the PIN instead. */
 function adminInvite_(r, pin) {
   try {
-    accessMail_(S(r.email), 'mail-invite', { first: S(r.first_name), site: SITE_URL, handle: S(r.handle), pin: pin });
+    accessMail_(S(r.email), 'mail-invite', { first: firstNameOf_(r), site: SITE_URL, handle: S(r.handle), pin: pin });
     return true;
   } catch (err) { return false; }
 }

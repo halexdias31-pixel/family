@@ -84,7 +84,7 @@ function signInRow_(t0, r, body, by, was) {
 function linkMail_(r, token, asParent) {
   const said = S(r.handle) ? '@' + S(r.handle) : '';
   /* THE WORDS ARE data/settings/words.json `mail-confirm-*`; the parent's next step is the link's second half (`confirmFirst_`). */
-  accessMail_(S(r.email), 'mail-confirm', { first: S(r.first_name), link: siteLink_('verify', token),
+  accessMail_(S(r.email), 'mail-confirm', { first: firstNameOf_(r), link: siteLink_('verify', token),
     handleSaid: said ? text_('mail-confirm-or-handle', { handle: said }) : '' }, asParent ? text_('mail-confirm-parent-next') : '');
 }
 
@@ -194,9 +194,9 @@ function familyNamesOf_(r) {
     children: acceptedChildren(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
     siblings: siblingsOf(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
     claims: readKind_('family_link').rows
-      .filter(x => S(x.child_id) === meId && norm(x.state) === 'asked')
+      .filter(x => childIdOf_(x) === meId && norm(x.state) === 'asked')
       .map(x => {
-        const pr = findPerson(S(x.parent_id));
+        const pr = findPerson(parentIdOf_(x));
         return { rowIndex: x._row, from: pr ? nameFor_(pr) : 'Someone' };
       }),
   };
@@ -273,7 +273,7 @@ function submissionsAppend_(pid, items, sent) {
   /* THIS PERSON'S PRESSES ALREADY ON THE SHEET, BY ID — once, not a scan of the whole tab per item. */
   const seen = {};
   t.rows.forEach(r => {
-    if (key(r.person_id) === key(pid) && S(r.event_id)) seen[S(r.event_id)] = r;
+    if (key(pidOf_(r)) === key(pid) && S(r.event_id)) seen[S(r.event_id)] = r;
   });
   /* THE WHOLE OF A ROW ALREADY WRITTEN, read only when a retry needs its verdict and its time. */
   const whole = r => {

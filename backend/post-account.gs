@@ -174,7 +174,7 @@ function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, photos
       put.name_was = nameWasWith_(r.name_was, before);
     }
     /* AND THE HANDLE FOLLOWS THE FIRST NAME (`handleFollow_`). */
-    if (fields.first_name !== undefined) Object.assign(put, handleFollow_(t, r, S(fields.first_name)));
+    if (fields.first_name !== undefined) Object.assign(put, handleFollow_(t, r, firstNameOf_(fields)));
   }
   return { put: put, renamed: renamed, full: full };
 }
@@ -567,15 +567,15 @@ function postDocketImport_(body, action, began) {
    real: 2000 is the placeholder year, and 1 January 2000 is no date at all (core.gs dobOut). because: persons+word:time */
 function docketBirthdays_(me) {
   const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, isOwner_(me));
-  return birthdayItemsPure_(ps.map(p => ({ id: pidOf_(p), first: S(p.first_name).trim(), dob: isoDate_(p.date_of_birth) })),
+  return birthdayItemsPure_(ps.map(p => ({ id: pidOf_(p), first: firstNameOf_(p).trim(), dob: isoDate_(p.date_of_birth) })),
     docketNow_().slice(0, ISO_DAY_LEN));
 }
 /* DATED FACTS AS DOCKET ITEMS (owner, 6 Dec, round 2: a person's or a place's dates are Docket items, birthdays the model): worked out from
    the fields each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
-  const people = readKind_('person').rows, named = id => { const p = findPerson('', S(id)); return p ? S(p.first_name).trim() || fmtName_(p) : ''; };
-  return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: pidOf_(r), first: S(r.first_name).trim(), dbs: isoDate_(r.dbs_checked_on) })),
+  const people = readKind_('person').rows, named = id => { const p = findPerson('', S(id)); return p ? firstNameOf_(p).trim() || fmtName_(p) : ''; };
+  return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r.dbs_checked_on) })),
     allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
 }
@@ -606,7 +606,7 @@ function datedItemsPure_(tutors, lessons, today) {
    and his family links; anyone else: their family links only. */
 function birthdayPeoplePure_(rows, links, me, owner) {
   const id = S(me && me.person_id), ids = {};
-  (links || []).forEach(r => { const a = S(r.parent_id), b = S(r.child_id); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
+  (links || []).forEach(r => { const a = parentIdOf_(r), b = childIdOf_(r); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
   return (rows || []).filter(r => { const p = pidOf_(r); return p && p !== id &&
     (ids[p] || (owner && ['tutor', 'student', 'client'].some(x => hasRole(r, x)))); });
 }
@@ -697,7 +697,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed, done: done };
 }
 /* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
-const docketTried_ = pid => { const t = readKindCols_('submission', ['person_id', 'key']); return (t.rows || []).filter(r => key(r.person_id) === key(pid)).map(r => S(r.key)); };
+const docketTried_ = pid => { const t = readKindCols_('submission', ['person_id', 'key']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid)).map(r => S(r.key)); };
 /* a text file of the site's (data/texts/…), fetched once a call */
 const docketText_ = () => { const got = {}; return f => { if (f in got) return got[f]; let d = null;
   try { const res = UrlFetchApp.fetch(SITE_URL.replace(/\/$/, '') + '/' + f, { muteHttpExceptions: true }); d = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null; } catch (e) { d = null; }
