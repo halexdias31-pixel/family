@@ -169,7 +169,7 @@ const TAB = {
   /* What the Reels column shows. One row is one slide: a subject, a heading, a line or two, and a
      few words to find a photograph by — see SCHEMA.facts. */
   posts: 'posts', post_votes: 'post_votes',
-  post_reactions: 'post_reactions', post_comments: 'post_comments',
+  post_reactions: 'post_reactions',
   /* Phone notifications (492): switched off (owner, Mark 1); the rows stay stored. */
   push_tokens: 'push_tokens',
   family: 'family',
