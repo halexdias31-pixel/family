@@ -1,6 +1,6 @@
 /* @family. — tools/checks/auth-tidy.js SIGN-IN'S SCRIPT PROPERTIES TIDIED, PROVEN ON A FAKE PropertiesService (owner, 8 Dec):
-   backend/access-job-authTidy8Dec.gs and booking.gs authNewSession_. The tidy deletes expired and unreadable sessions, keeps each account's
-   newest AUTH.SESSIONS_KEPT, deletes expired PIN resets and nothing else, says counts only, and a re-run is "nothing to do"; a new session
+   backend/access-job-authTidy8Dec.gs and booking.gs authNewSession_. The tidy deletes unreadable sessions (none ends by time: owner, 9 Dec), keeps each account's
+   newest AUTH.SESSIONS_KEPT, deletes every leftover PIN reset and nothing else, says counts only, and a re-run is "nothing to do"; a new session
    leaves its account at most AUTH.SESSIONS_KEPT; AUTH_SECRET is rotated once (PIN_PEPPER and AUTH_PEPPER untouched, the value never said);
    LULU_API is set when unset and kept when set. Planted: the per-account cap dropped; the rotation skipped. because: should.once+should.safe */
 'use strict';
@@ -25,12 +25,12 @@ function faults(plant) {
   props.AUTH_SECRET = 'old-secret'; props.PIN_PEPPER = 'pep'; props.AUTH_PEPPER = 'pep2'; props.AUTH_TRIES_A = '3'; props.MIGRATED_x = '1';
   const said = $('return authTidyRun_();');
   if (/threw/.test(said)) return out.concat('the tidy: ' + said);
-  const want = ['AUTH_S_t11', 'AUTH_S_t10', 'AUTH_S_t9', 'AUTH_S_a1'].sort().join();
+  const want = ['AUTH_S_t11', 'AUTH_S_t10', 'AUTH_S_t9', 'AUTH_S_a1', 'AUTH_S_b1'] /* no session ends by time (owner, 9 Dec): b1, past its old end date, stays */.sort().join();
   const got = Object.keys(props).filter(k => k.indexOf('AUTH_S_') === 0).sort().join();
   if (got !== want) out.push('sessions left ' + got + ', want ' + want);
-  if (props.AUTH_RESET_A || !props.AUTH_RESET_B) out.push('the expired reset not deleted, or the live one deleted');
+  if (props.AUTH_RESET_A || props.AUTH_RESET_B) out.push('a reset left by the retired forgotten-PIN feature was not deleted');
   if (!props.AUTH_TRIES_A || !props.MIGRATED_x || props.PIN_PEPPER !== 'pep') out.push('a property it does not own was touched');
-  if (!/sessions 16 -> 4, resets 2 -> 1/.test(said)) out.push('it said ' + said);
+  if (!/sessions 16 -> 5, resets 2 -> 0/.test(said)) out.push('it said ' + said);
   if (/old-secret|pep/.test(said)) out.push('it said a value');
   if ($('return authTidyRun_();') !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofAuthTidy_();') !== '') out.push('the tidy proof does not hold');
@@ -55,7 +55,7 @@ function faults(plant) {
   if ($('return luluApiRun_();') !== 'nothing to do' || props.LULU_API !== LULU_) out.push("an owner's LULU_API was overwritten");
   return out;
 }
-module.exports = { fail: "sign-in's script properties are not tidied as the owner asked", pass: 'expired and excess sessions and expired resets deleted (each account its newest 3, a new sign-in too), AUTH_SECRET rotated once, LULU_API set when unset',
+module.exports = { fail: "sign-in's script properties are not tidied as the owner asked", pass: 'unreadable and excess sessions and leftover resets deleted (no session ends by time) (each account its newest 3, a new sign-in too), AUTH_SECRET rotated once, LULU_API set when unset',
   run: (t, tr, p) => faults(p), breaks: [
     { what: 'the per-account cap dropped', code: 'authSessionsDoomed_ = (o => (a, n, k, r) => o(a, n, 1e9, r))(authSessionsDoomed_);' },
     { what: 'the rotation skipped', code: 'authSecretRun_ = function () { authProps_().setProperty("AUTH_SECRET_ROTATED", "x"); return "AUTH_SECRET rotated"; };' }] };

@@ -29,35 +29,33 @@ async function served() {
 /* A CLOSED WALK'S LEFTOVER TICKS (a promise the page started, run after w.close()) are that walk's past, not a fault of the next. */
 let CLOSED = 0;
 process.on('uncaughtException', e => { if (CLOSED && /bundle\/|\bjs\//.test(String(e && e.stack))) return; console.error(e); process.exit(1); });
-/* SIGNED IN (item 41): by the site's own name box and digit keys, as the test account (repository secrets TEST_HANDLE, TEST_PIN: a made-up
+/* SIGNED IN (item 41): by the People › Sign in item, as the test account (repository secrets TEST_HANDLE, TEST_PIN: a made-up
    account, never the owner's). The PIN is typed into the page only; nothing here prints it or the handle. */
 const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN || '' };
 /* ONE SESSION PER RUN (owner, 8 Dec: every run's sign-ins piled up in the script properties; the site has no server sign-out): the first
-   signed-in walk signs in by the keys and keeps what the site stored; the cold open and every later walk reuse it, signing in no more. */
+   signed-in walk signs in by the item and keeps what the site stored; the cold open and every later walk reuse it, signing in no more. */
 let SESSION = '';
 async function signIn(w) {
-  const d = w.document, keys = () => [...d.querySelectorAll('[data-do="sign-digit"]')];
-  const until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
-  const box = await until(() => d.getElementById('in-name'), 60);
-  if (!box) return 'sign-in: no name box';
-  box.value = TEST.handle; box.dispatchEvent(new w.Event('change', { bubbles: true }));
-  if (!await until(() => keys().length, 40)) return 'sign-in: no digit keys after the name';
-  await wait(2500);
-  for (const k of TEST.pin) {
-    const b = await until(() => keys().find(x => x.textContent.trim() === k), 20);
-    if (!b) return 'sign-in: a digit key went missing';
-    b.click(); await wait(400);
-  }
+  /* PEOPLE › SIGN IN (owner, 9 Dec: no sign-in screen): People tapped on the Finder's home, then "handle PIN" typed into the Sign in item's
+     one pill and sent with Enter. */
+  const d = w.document, until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
+  const people = await until(() => [...d.querySelectorAll('#s-stuff [data-do="filter"]')].find(x => x.textContent.trim() === 'People'), 60);
+  if (!people) return 'sign-in: no People on the home';
+  people.click();
+  const box = await until(() => d.querySelector('#s-stuff [data-sign]'), 40);
+  if (!box) return 'sign-in: no Sign in item under People';
+  box.value = TEST.handle + ' ' + TEST.pin; box.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); box.value = '';
   /* WHERE THE TIME WENT (6 Dec: three runs said "not signed in" with the backend unchanged): the seconds until the PIN was answered and until
      the payload came, said either way, so a slow run names its slow step. Never the handle or PIN. */
   const t0 = Date.now(); let tUser = null, tIn = null;
   const ok = await until(() => { const st = w.eval('JSON.stringify([typeof USER !== "undefined" && !!USER, !!window.PAYLOAD_IN])'); const [u, p] = JSON.parse(st);
     if (u && tUser == null) tUser = Date.now(); if (u && p && tIn == null) tIn = Date.now(); return u && p; }, 60);
   const sec = t => (t == null ? 'not yet' : ((t - t0) / 1000).toFixed(1) + ' s');
-  console.log('live-check: sign-in timing: PIN answered ' + sec(tUser) + ', payload in ' + sec(tIn) + ' after the fourth digit');
+  console.log('live-check: sign-in timing: PIN answered ' + sec(tUser) + ', payload in ' + sec(tIn) + ' after the Sign in pill was sent');
   if (!ok)
     return 'sign-in: the test account was not signed in (' + JSON.stringify(w.eval('typeof SIGN === "object" ? SIGN.said : ""')) + '; PIN answered ' + sec(tUser) + ', payload ' + sec(tIn) + ', load failed: ' + JSON.stringify(w.eval('window.LOAD_FAILED || ""')) + ')';
   SESSION = w.localStorage.getItem('familyUser') || '';
+  w.eval('pathGo_({ t: "clear" })'); /* back to the home, where the walk starts */
   await wait(3000);
   return '';
 }
@@ -131,7 +129,7 @@ async function coldOpen() {
   return out;
 }
 /* THE SPEED, EVERY DEPLOY (owner.json, top priority: instant feel): as a guest at an iPhone-sized viewport in real Chrome, the time to a usable
-   home cold (Guest then Learn tappable), the return-visit draw (the same, the files cached), and the main-thread time of the taps Learn ›
+   home cold (Learn tappable), the return-visit draw (the same, the files cached), and the main-thread time of the taps Learn ›
    Answer › GCSE (the click to the next frame). Printed every run, so the Actions logs keep the history. Red only on gross regressions: home
    over 15 s, or the same tap over 1 s in all three runs. Skipped (said) when no Chrome is found. */
 async function speed() {
@@ -147,11 +145,10 @@ async function speed() {
       /* THE FIRST SCREEN'S BYTES (tools/checks/first-bytes.js, the same budget): the site's own files, as the wire sent them, until the home is read */
       if (!run) p.on('requestfinished', q => { if (new URL(q.url()).origin === new URL(SITE).origin) got.push(q.sizes().then(z => [new URL(q.url()).pathname, z.responseBodySize]).catch(() => [q.url(), 0])); });
       await p.goto(SITE + (run ? '' : '?_=' + Date.now()), { waitUntil: 'commit', timeout: 30000 });
-      await p.getByText('Guest', { exact: true }).first().waitFor({ timeout: 30000 });
+      await p.getByText('Learn', { exact: true }).first().waitFor({ timeout: 30000 }); /* the site opens on the Finder (owner, 9 Dec) */
       if (!run) { const usable = Date.now() - t0; await p.waitForTimeout(3000); const by = await Promise.all(got), kb = Math.round(by.reduce((n, [, b]) => n + b, 0) / 1024);
         console.log('live-check: first screen usable after ' + usable + ' ms, ' + kb + ' KB fetched by it and 3 s of reading: ' + by.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB').join(', '));
         if (kb > FIRST_BUDGET_KB) out.push('first screen: ' + kb + ' KB fetched, over the ' + FIRST_BUDGET_KB + ' KB budget'); }
-      await p.getByText('Guest', { exact: true }).first().click({ timeout: 30000 });
       await p.getByText('Learn', { exact: true }).first().waitFor({ timeout: 30000 });
       const home = Date.now() - t0; homes.push(home);
       await p.waitForTimeout(run ? 1500 : 4000);
@@ -177,15 +174,15 @@ async function speed() {
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
      so, when the secrets are absent). */
-  if (!bad.length) for (const p of [[], ['Guest', 'Learn', '~Maths'], ['Guest', 'Tutoring', 'Tutors']]) bad.push(...await walk(p));
+  if (!bad.length) for (const p of [[], ['Learn', '~Maths'], ['Tutoring', 'Tutors']]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
-  /* THE DOCKET WALK SIGNS IN BY THE KEYS (its timing said); the cold open and the Learn walks reuse that one session. */
+  /* THE DOCKET WALK SIGNS IN BY PEOPLE › SIGN IN (its timing said); the cold open and the Learn walks reuse that one session. */
   if (!bad.length && both) bad.push(...await walk(['Tasks'], true));
   if (!bad.length && both) bad.push(...await coldOpen());
   if (!bad.length && both) for (const p of [['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
   if (!bad.length) bad.push(...await speed());
   if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
-  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Guest › Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));
+  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));
   process.exit(bad.length ? 1 : 0);
 })();

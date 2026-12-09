@@ -5,48 +5,26 @@
 /* The part of signing in that comes after the row has been found, shared by the address door and the
    handle door so the two cannot drift: no PIN set, the lock, the PIN, the unconfirmed address, the
    session. See `verifyLogin`. */
-/* `was` IS AN OLD HANDLE THAT LET THEM IN (`handleWasRows_`, 342) — the reply then says what they are
-   called now, once, in the sheet the phone already opens for a sentence it must not lose. */
-function signInRow_(t0, r, body, by, was) {
-  /* A PIN SENT BY "Forgotten your PIN?" IS A PIN THIS ROW HAS, for as long as it lasts — see
-     `authResetUse_`. A row typed in with no PIN whose parent asked for one is exactly who it is for. */
-  /* ONE WHOSE TYPED HALF HAS BEEN RETIRED BY WRONG TRIES IS NOT ONE TO TYPE — its link still works
-     (`authResetKey_`), and the lock's sentence below says so. */
-  const emailed = authResetGet_(r);
-  if (!hasPin_(r) && !(emailed && !emailed.dead)) return jsonOut({ success: false, why: 'no-pin',
-    error: emailed ? 'Too many wrong tries at the PIN we emailed — open the sign-in link in that email instead.'
-                   : 'That account has no PIN set yet — ask a parent or your tutor for one.' });
+function signInRow_(t0, r, body, by) {
+  /* NO FORGOTTEN-PIN FEATURE (owner, 9 Dec): a row with no PIN is given one by the owner, on its card. */
+  if (!hasPin_(r)) return jsonOut({ success: false, why: 'no-pin',
+    error: 'That account has no PIN set yet — ask a parent or your tutor for one.' });
   /* LOCKED IS ANSWERED BEFORE THE PIN IS LOOKED AT, so guessing costs the same whether the
      guess was right or not — a lock that only applies to wrong answers tells a guesser when
      they have found the right one. */
   /* AND IT SAYS HOW LONG. § */
-  /* EXCEPT FOR THE PIN THAT WAS JUST EMAILED, which is the way out of the lock and would otherwise be refused exactly when it was asked for (181). § */
   const wait = authWaitMins_(r);
-  /* `took` IS WHAT USING THE EMAILED PIN DID (`authResetTake_`), when it was the emailed PIN that let
-     them in — the reply says what that changed. */
-  let took = null;
-  if (wait > 0) took = authResetUse_(t0, r, body.pin, true);
-  if (wait > 0 && !took) {
-    /* AND WHERE THE EMAILED PIN HAS BEEN USED UP BY SOMEBODY ELSE'S WRONG TRIES, the way that cannot be
-       — its link. Said only then: it is the one moment the owner, typing the right PIN, is refused. */
-    const now = authResetGet_(r);
-    return jsonOut({ success: false,
-      error: (wait === 1 ? 'Too many wrong PINs. Try again in a minute.'
-                         : text_('too-many-wrong-pins-try-again-in') + wait + ' minutes.')
-           + (now && now.dead ? ' If you asked for a new PIN, open the sign-in link in that email — it works now.' : '') });
-  }
-  /* HASHED, AND OLD ROWS MOVED ACROSS AS THEY ARRIVE — see `authCheckPin_`. The emailed PIN is
-     the second thing asked, and using it makes it the PIN. */
-  const pinOk = wait <= 0 && timed_('pin', () => authCheckPin_(t0, r, body.pin));
-  if (wait <= 0 && !pinOk) took = authResetUse_(t0, r, body.pin, false);
-  if (wait <= 0 && !pinOk && !took) {
+  if (wait > 0) return jsonOut({ success: false,
+    error: wait === 1 ? 'Too many wrong PINs. Try again in a minute.' : text_('too-many-wrong-pins-try-again-in') + wait + ' minutes.' });
+  /* HASHED, AND OLD ROWS MOVED ACROSS AS THEY ARRIVE — see `authCheckPin_`. */
+  const pinOk = timed_('pin', () => authCheckPin_(t0, r, body.pin));
+  if (!pinOk) {
     authWrong_(t0, r);
     /* ---------- A WRONG ADDRESS AND A WRONG PIN SAY DIFFERENT THINGS NOW § */
     return jsonOut({ success: false, why: 'wrong-pin',
       /* `by` IS WHICH DOOR WAS USED, not whether the row has an address: § */
       error: (by ? by === 'handle' : !norm(r.email)) ? 'Wrong PIN for that handle.' : 'Wrong PIN for that email address.' });
   }
-  /* ---------- AN UNCONFIRMED ADDRESS NO LONGER KEEPS ANYBODY OUT § */
   /* ---------- A ROW WITH NO ID IS GIVEN ONE BEFORE A SESSION IS MADE FOR IT § */
   if (!pidOf_(r)) {
     const id = newId_('P');
@@ -55,25 +33,8 @@ function signInRow_(t0, r, body, by, was) {
         error: text_('msg-your-details-are-right-but-this') });
     }
   }
-  /* ANYTHING ELSE IS SAID AS ITSELF, not folded into one of the sentences above — a sign-in
-     that failed on our side must not read as a wrong PIN, or somebody retypes a right one until
-     the throttle locks them out. */
-  /* A PENDING ROW TAKEN BACK BY ITS EMAILED PIN HAD ITS CHILDREN HELD (`authTakeBack_`), and whoever
-     has just signed in is told — in the shape Google's reply already has, so the phone reads one. */
-  /* AND A CHANGE OF ADDRESS IT CANCELLED (`authResetTake_`) is said beside it — one message, one sheet. */
-  const heldSaid = [authHeldSaid_(took ? N(took.childrenHeld) : 0), authMoveSaid_(took ? took.moveDropped : '')]
-    .filter(Boolean).join(' ');
-  const extra = heldSaid ? { childrenHeld: took ? N(took.childrenHeld) : 0,
-    moveDropped: took ? S(took.moveDropped) : '', message: heldSaid } : {};
-  /* ---------- SIGNED IN BY A HANDLE THAT HAS MOVED ON (342) § */
-  const wasSaid = S(was) && S(r.handle) && key(was) !== key(r.handle) ? S(was) : '';
-  if (wasSaid) {
-    extra.handleMoved = { was: wasSaid, now: S(r.handle) };
-    extra.message = [extra.message, 'Your handle is @' + S(r.handle) + ' now. @' + wasSaid
-      + ' still signs you in, but use @' + S(r.handle) + ' from now on.'].filter(Boolean).join(' ');
-  }
   timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}));
-  try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginReplyFor_(r, tok, Object.keys(extra).length ? extra : null)); }
+  try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginReplyFor_(r, tok, null)); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
       error: text_('msg-your-details-are-right-but-signing', { v1: String(err && err.message || err) })});

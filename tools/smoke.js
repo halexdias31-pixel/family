@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/smoke.js THE ONE FAST CHECK (owner, 4 Dec: one check under 3 minutes so a typo cannot blank the live site): the built
-   site, in jsdom, signed out: the home paints with no page error, then Guest, Learn and Maths, each with no page error. Then a made-up
+   site, in jsdom, signed out: the first paint is the Finder's home (no sign-in screen, no Guest), then Learn and Maths, each with no page error. Then a made-up
    signed-in child (tools/lib/site-browser.js fixture, no real data): her Docket paints, a tap fills a task, and the one item pill (js/view.js
    itemPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
 'use strict';
@@ -15,10 +15,16 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const MK = require('../js/shared-marking.js'), K = '<b><b>6.93 cm</b> (&radic;48)</b>', ACC = 'rule: count 1, each over 6.918, each under 6.938 | 6.928 | √48 | 4√3';
   ['6.93 cm (√48)', '6.93', '6.93cm', '4√3', '√48'].forEach(t => { if (!MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is right but was marked wrong'); });
   ['7', '48', '√3'].forEach(t => { if (MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is wrong but was marked right'); });
-  const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 60000 });
+  const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   if (!(await text(pg)).trim()) bad.push('home: drew nothing');
-  /* GUEST, LEARN, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
-  const steps = ['Guest', 'Learn']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
+  /* THE FIRST PAINT IS THE FINDER (owner, 9 Dec): a guest lands on the Finder's home, its shelves (Learn, People) choices at once; no sign-in
+     screen, no Guest button, no name box. */
+  const first = await pg.evaluate(() => ({ shelves: [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="type"]')].map(b => b.textContent.trim()),
+    door: !!document.querySelector('#in-name, .sign-box, [data-do="sign-guest"], [data-do="sign-digit"]') || [...document.querySelectorAll('#s-stuff [data-do]')].some(b => b.textContent.trim() === 'Guest') }));
+  if (first.door) bad.push('first paint: a sign-in screen or a Guest button is drawn');
+  ['Learn', 'People'].forEach(k => { if (first.shelves.indexOf(k) === -1) bad.push('first paint: the Finder home has no ' + k + ' shelf: ' + JSON.stringify(first.shelves)); });
+  /* LEARN, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
+  const steps = ['Learn']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
   for (let t of steps) {
     if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = 'Does not matter'; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
     else if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
@@ -29,49 +35,41 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (!maths && !bad.length) bad.push('Learn: Maths was never a choice in fourteen steps of what the rule asks');
   bad.push(...pg.errors.map(e => 'page error: ' + e));
   await pg.close();
-  /* SIGNING IN BY FOUR TAPS (owner, 4 Dec): a made-up handle and PIN against the fixture; each digit goes up into the path as a dot and stays,
-     and the fourth signs in and paints the signed-in home by itself, with no further tap. */
+  /* PEOPLE › SIGN IN (owner, 9 Dec): a made-up handle and PIN against the fixture, typed "handle PIN" into the Sign in item's one pill, as a
+     guest sees it under People; a wrong PIN is said on the item; the right one signs in, and the same item then says Sign out and takes "sign out". */
   const SI = { handle: 'testkid', pin: '1357' };
-  const inn = await SB.open({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000,
-    answer: q => (q.action !== 'verifyLogin' ? null : q.probe ? { probe: true, known: true } : q.pin === SI.pin
-      ? { success: true, name: 'Test Student', handle: SI.handle, personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' } : { success: false }) });
-  await inn.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, SI.handle);
-  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-digit"]'), null, { timeout: 15000 }).catch(() => {});
-  const dots = () => inn.evaluate(() => document.querySelectorAll('#s-stuff [data-do="sign-undigit"]').length);
-  /* the signed-in payload is slow, as live's is: the home's path must still stand at once, before it is in. */
-  await inn.evaluate(() => { const f = window.fetch; window.fetch = (u, op) => (!(op && op.body) && /script\.google\.com/.test(String(u)) ? new Promise(r => setTimeout(r, 4000)).then(() => f(u, op)) : f(u, op)); });
-  for (let i = 0; i < SI.pin.length; i++) {
-    const ok = await inn.evaluate(d => { const b = document.querySelector('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'); if (b) b.click(); return !!b; }, SI.pin[i]);
-    if (!ok) { bad.push('sign-in: no digit ' + (i + 1) + ' choice'); break; }
-    if (i < SI.pin.length - 1 && (await dots()) !== i + 1) bad.push('sign-in: after ' + (i + 1) + ' digit(s) the path holds ' + (await dots()) + ' dot(s)');
-  }
-  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 2000 }).catch(() => bad.push('sign-in: the 4th digit left the PIN screen standing (no handle on the path within 2s)'));
-  await inn.waitForFunction(() => /Tasks/.test((document.getElementById('s-stuff') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
-  const home = await inn.evaluate(() => ({ me: !!document.querySelector('#s-stuff [data-do="sign-name"]'), t: (document.getElementById('s-stuff') || {}).textContent || '' }));
-  if (!home.me || !/Learn/.test(home.t) || !/Tasks/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
+  const inn = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000,
+    answer: q => (q.action !== 'verifyLogin' ? null : q.name === SI.handle && q.pin === SI.pin
+      ? { success: true, name: 'Test Student', handle: SI.handle, personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' } : { success: false, error: 'Wrong PIN for that handle.' }) });
+  if (!(await SB.signInItem(inn, SI.handle, '2468'))) bad.push('sign-in: no Sign in item under People for a guest');
+  await inn.waitForFunction(() => /Wrong PIN/.test(document.getElementById('s-stuff').textContent), null, { timeout: 15000 }).catch(() => bad.push('sign-in: a wrong PIN was not said on the item'));
+  if (await inn.evaluate(() => !!USER)) bad.push('sign-in: a wrong PIN signed in');
+  await SB.signInItem(inn, SI.handle, SI.pin);
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 15000 }).catch(() => bad.push('sign-in: "handle PIN" did not sign in (no handle on the path)'));
+  await inn.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === 'Does not matter'); if (b) b.click(); });
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-sign]') && /Sign out/.test(document.querySelector('#s-stuff [data-sign]').closest('.card').textContent), null, { timeout: 15000 }).catch(() => bad.push('sign-in: signed in, the item does not say Sign out'));
+  await inn.evaluate(() => { const b = document.querySelector('#s-stuff [data-sign]'); if (b) { b.value = 'sign out'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } });
+  await inn.waitForFunction(() => !USER, null, { timeout: 5000 }).catch(() => bad.push('sign-out: "sign out" in the item did not sign out'));
   bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
   await inn.close();
   /* SIGN IN, THEN CHANGE PIN (owner, 4 Dec), on the one path, against the fixture: a made-up account the owner made (nobody signs up)
-     signs in with its four digits and lands on the signed-in home; then own settings › Change PIN › 4 wrong digits
+     signs in through People › Sign in; then own settings › Change PIN › 4 wrong digits
      (one reply pill) › 4 current and 4 new, saved on the eighth. */
   const NA = { handle: 'TestnewZ2026', pin: '2468', next: '1593' }, sent = [];
   let pinNow = NA.pin;
-  const mk = await SB.open({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000,
+  const mk = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000,
     answer: q => { if ((q.action === 'verifyLogin' && !q.probe) || (q.action === 'item' && q.item + ':' + q.door === 'pin:save')) sent.push(q.action === 'item' ? 'changePin' : q.action);
       if (q.action === 'register') sent.push('register');
-      if (q.action === 'verifyLogin' && q.probe) return { probe: true, known: true };
       if (q.action === 'verifyLogin') return q.name === NA.handle && q.pin === NA.pin ? { success: true, name: NA.handle, handle: NA.handle, personId: 'P-NEW', role: 'client', roles: ['client'], rank: 'member', token: 'tok-new' } : { success: false, error: 'bad register' };
       if ((q.action === 'item' && q.item + ':' + q.door === 'pin:save')) { if (q.currentPin !== pinNow) return { success: false, error: 'That is not your current PIN.' }; pinNow = q.newPin; return { success: true, token: 'tok-2' }; }
       return null; } });
   const tap = (sel) => mk.evaluate(sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }, sel);
   const digits = async ds => { for (const d of ds) if (!(await tap('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'))) return false; return true; };
-  await mk.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, NA.handle);
-  /* NOBODY SIGNS UP (owner.json, People): no Create account choice; an account the owner made signs in with its four digits. */
+  /* NOBODY SIGNS UP (owner.json, People): no Create account choice; an account the owner made signs in through People › Sign in. */
   if (await mk.evaluate(() => !!document.querySelector('[data-do="sign-create"]'))) bad.push('sign-up: a Create account choice is drawn');
-  await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-digit"]'), null, { timeout: 15000 }).catch(() => bad.push('sign-in: no digit keys after the handle'));
+  await SB.signInItem(mk, NA.handle, NA.pin, { home: true });
   {
-    if (!(await digits(NA.pin))) bad.push('sign-in: no digit keys');
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 3000 }).catch(() => bad.push('sign-in: the 4th digit did not land on the signed-in home'));
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 5000 }).catch(() => bad.push('sign-in: "handle PIN" did not land signed in'));
     if (sent[0] !== 'verifyLogin' || sent.indexOf('register') !== -1) bad.push('sign-in: sent ' + JSON.stringify(sent));
     /* PEOPLE, a tap on the home row, holds their own card, which is their settings (owner, 7 Dec; the handle pill steps back past the person, signing out: owner, 6 Dec; tools/path-walk.js holds it). */
     const PEOPLE = '#s-stuff [data-do="filter"][data-f="type"][data-v="People"]';

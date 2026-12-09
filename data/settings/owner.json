@@ -142,6 +142,14 @@
    "where": "backend/access-job-authTidy8Dec.gs"
   },
   {
+   "id": "sign-in-item",
+   "area": "Sharing and accounts",
+   "status": "built",
+   "name": "Open on the Finder; sign in from People",
+   "say": "No sign-in page and no Guest button; People › Sign in takes handle and PIN in its pill, and says Sign out once signed in. One handle, no timeouts, no forgotten PIN.",
+   "where": "js/sign.js"
+  },
+  {
    "id": "deploy-waits",
    "area": "Speed and stability",
    "status": "built",

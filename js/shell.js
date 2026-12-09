@@ -84,6 +84,8 @@ function stuffItemsBuild_() {
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
+    /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in item (Sign out once signed in) in People (sign.js signItem_). */
+    if ((K.find || {}).self) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextFacetsLib_) */ out.push(si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (sees_(x)) out.push(x); });
@@ -383,7 +385,7 @@ const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f =
 const ownCardOf_ = x => !!(USER && x && (KINDS_()[x.kind] || {}).find && KINDS_()[x.kind].find.self && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
 /* THE ONE CARD FOR EVERY ITEM (owner, 7 Dec): pills its facets the path left open, a body of its content only, then the one row; a kind's
    photo, name and body fields are its data (kinds.json card `photo`, `name`, `first`, `body`), never a card of its own. tools/checks/one-card.js */
-const card_ = (x, same, bare, all, view, tag, o) => { const C = (KINDS_()[x.kind] || {}).card || {}, own = ownCardOf_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return signCard_(x); /* the Sign in item: its own pill (sign.js) */ const C = (KINDS_()[x.kind] || {}).card || {}, own = ownCardOf_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
@@ -461,11 +463,10 @@ function paint() { STUFF.filters = STUFF.base.slice(); const r = paintPath_(); n
 let NEXT_WARM_T_ = 0, NEXT_WARM_NOT_ = false;
 const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
 function nextWarm_() {
-  if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin') || NEXT_WARM_NOT_) return;
+  if (typeof nextFacetsLib_ !== 'function' || NEXT_WARM_NOT_) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
-  /* THE DOOR (signed out, nothing chosen) SHOWS NO SHELF YET, but Guest is one tap away (live, 9 Dec: that tap counted every record's values,
-     ~0.9 s, then Learn's head start came 1.5-2 s late): its shelves are the kinds the records in view carry, each worked out now. */
-  const door = !USER && !SIGN.step && !STUFF.filters.length;
+  /* NO DOOR (owner, 9 Dec: the site opens on the Finder for everyone); the home's shelves are warmed as any row's choices. */
+  const door = false;
   /* THE FIRST REAL CHOICE OF EVERY ROW IN ONE TURN (live, 9 Dec: sliced, the row under Learn was not ready 1.5 s in, and its first choice is the
      likeliest tap), and every shelf (a type choice: the first tap a visit makes); the rest AT MOST ~25 MS A TURN (a facet's count at a
      time), so the person's own taps, and the page's own work, come between them. Each is [field, value, whole]. */
@@ -520,19 +521,16 @@ function paintPath_() {
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;
-  /* SIGNED OUT, NOTHING CHOSEN: the path is the mark alone, the one row Guest and the name box (form: sign-in is the one path). ONE SCREEN
-     (owner, 4 Dec): the door is drawn by the one assignment below, never a page of its own; one's own settings are one's own card in People
-     (owner, 7 Dec: no screen per end). because: site.form */
-  const door = !USER && !SIGN.step && !STUFF.filters.length;
-  /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
-  const asking = !USER && SIGN.step === 'pin';
+  /* NO SIGN-IN SCREEN AND NO GUEST BUTTON (owner, 9 Dec): anyone lands on the Finder's home as a guest; signing in is the People › Sign in
+     item (sign.js). because: site.form */
+  const door = false, asking = false;
   if (!asking) learnSeed_(); /* the library is asked by the path that needs it (learn.js learnWant_), never here */
   /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
   /* THE PATH'S OWN FILE (learn.js learnPathView_): its rows stand for the library's, and nothing of the library is counted. because: should.now */
   const pv = asking || door ? null : learnPathView_(), lean = !!pv;
   if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
-  const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), f = pv && pv !== 'coming' ? facetDef_(pv.f) : items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), real = items.filter(x => !signItemOf_(x)) /* the Sign in item is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? facetDef_(pv.f) : real.length > 1 && !listed ? nextFacet(real) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(items);
   NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
@@ -559,15 +557,15 @@ function paintPath_() {
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, back to that point (their home), as every path pill; sign-out is on Me alone. because: site.form */
-  const path = [MARK_(), guestPill_(), USER ? pill_('choice', { do: 'sign-name', on: true, text: handleSay_(USER) }) : '']
+  const path = [MARK_(), USER ? pill_('choice', { do: 'sign-name', on: true, text: handleSay_(USER) }) : '']
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     /* A DOES NOT MATTER THE PERSON CHOSE IS ON THE PATH (owner, 7 Dec: to change his mind, as every step): "Any year", from the facet's own
        label (anySay_); tapped, that step opens again. One the Finder passed by itself (a row of one real choice) is not theirs, so no pill.
        tools/checks/any-pill.js. because: site.form */
     .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-facet', vars: { facet: anySay_(x.field).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
-    .concat(signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }) /* THE PIN IS BEING CHECKED: the wait pill at the path's end, at once (owner, 5 Dec) */] : [waitPill_()]));
-  const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
+    .concat([waitPill_()]);
+  const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT); /* LOAD BEFORE SHOWING (form). because: site.form */
   /* THE LAST-KNOWN SCREEN STAYS while a signed-in person's payload is on its way (index.html drew it before the code came): no blank body, no
      path or menu drawn and then taken back (owner, item 42). because: should.now (all shown is true now: it is replaced the moment the fresh one is in) */
   if (busy && !WAIT.n && s.hasAttribute('data-was')) return;
@@ -578,8 +576,8 @@ function paintPath_() {
   const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).concat([deletedPill_(all)].filter(Boolean)) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCardOf_, drawn by the one card). */
-    .concat(USER ? [signRow_(false)] : [], ROW_END_)
-    .concat([allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
+    .concat([ROW_END_])
+    .concat([allowsPart_()].filter(Boolean).flatMap(x => [x, ROW_END_]));
   const row = row0; /* every choice a pill in the row, a paper too (owner, 6 Dec: a collection is never a card) */
   const parts = busy ? [] : [].concat(listed && !items.length ? ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k }))).map(newPart_) : []) /* an empty list: its make */
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
@@ -627,8 +625,6 @@ const DO_ = {
   make: el => { STUFF.make = el.dataset.k; MAKE_.got = {}; paint(); }, unmake: () => { STUFF.make = ''; MAKE_.got = {}; paint(); },
   'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
-  'sign-guest': () => { SIGN.step = 'guest'; paint(); },
-  'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; pathGo_({ t: 'clear' }); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { STUFF.base = [{ field: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }]; STUFF.filters = STUFF.base.slice(); paint(); }, /* an old Me pill opens People */
   'sign-name': () => pathGo_({ t: 'signout' }), /* the person's own pill: off the path, signed out, as any pill steps back. because: site.form */
   'sign-digit': el => signDigit_(el.dataset.d),
@@ -661,12 +657,12 @@ document.addEventListener('click', e => { const el = e.target.closest && !e.targ
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (!USER && SIGN.step === 'guest') p.set('_guest', '1'); /* the Guest pill is on the path, so in the address */ const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.base.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); const q = p.toString(); return q ? '#' + q : ''; }
 function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; try { if (USER) localStorage.setItem('familyPath', JSON.stringify({ p: USER.personId || '', a })); } catch (e) { /* no storage: this visit only */ } if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
-function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.make = ''; if (SIGN.step === 'guest') SIGN.step = '';
+function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.base = []; STUFF.filters = []; STUFF.make = '';
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
-  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ field: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ field: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first facet */ else if (k === '_guest') { if (!USER) SIGN.step = 'guest'; } else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
+  p.forEach((v, k) => { if (k === '_me') STUFF.base.push({ field: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }); /* THE OLD SETTINGS ADDRESS opens People, where your own card is (owner, 7 Dec) */ else if (k === 'kindEnd') STUFF.base.push({ field: 'type', value: v }); /* AN OLD END ADDRESS (kindEnd=Learn) is the same value of the first facet */ else if (k === '_guest') { /* an old Guest address: everyone is a guest until signed in */ } else if (k === '_make') STUFF.make = v; else STUFF.base.push({ field: k, value: v }); }); STUFF.filters = STUFF.base.slice(); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
 document.addEventListener('DOMContentLoaded', () => { let last = ''; try { const k = JSON.parse(localStorage.getItem('familyPath') || 'null'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); } catch (e) { /* none kept */ }

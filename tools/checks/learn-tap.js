@@ -1,6 +1,6 @@
 /* @family. — tools/checks/learn-tap.js THE FIRST TAP ON LEARN, UNDER A BUDGET (owner, 9 Dec: the first tap on Learn took ~10 s on an iPhone 13,
    CPU slowed 4x: 230 KB of the library's cards and books fetched, then ~8,500 records counted). The guest's page (tools/lib/site-browser.js):
-   from the open, through Guest, until Learn's next choices are drawn with nothing in flight, every file of the library it fetched (data/q/) is
+   from the open, through Learn, until Learn's next choices are drawn with nothing in flight, every file of the library it fetched (data/q/) is
    summed as gzip sends it; over BUDGET_KB fails. Learn's first steps are files of their own (tools/learn-paths.js, js/learn.js
    learnPathView_), about 1 KB each; measured 9 Dec: 1 KB, where the library was 230 KB. Then A DEEP TAP (Answer › GCSE, read a while, then
    AQA: four steps, past the files, so the library counts it): how many answers of a record to a facet were worked out on that tap
@@ -17,9 +17,9 @@ const PLANTS = { slice: t => COUNT(t).replace("const learnSliceOf_ = r => {", "c
   counts: t => COUNT(t).replace('const learnCounts_ = () => (LEARN.index && LEARN.counts) || null;', 'const learnCounts_ = () => null;') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), seen = [];
-  const pg = await SB.open({ as: 'none', js: PLANTS[plant] || COUNT, seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 90000, settle: 500 });
+  const pg = await SB.open({ as: 'none', js: PLANTS[plant] || COUNT, seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 90000, settle: 500 });
   const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
-  await tap('Guest'); await pg.waitForTimeout(300); await tap('Learn');
+  await tap('Learn'); /* the site opens on the Finder (owner, 9 Dec): no Guest tap */
   await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type'), null, { timeout: 120000 });
   const files0 = served(seen).length;
   /* the deep tap: Answer, GCSE, a while to read (the warm-up asks the library and the next taps' cards), then AQA */
@@ -41,7 +41,7 @@ async function page(plant) {
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('learn-tap: Guest, then Learn, fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing') + '; the deep tap (AQA) worked out ' + o.asked + ' answers, the slice tap (Edexcel) ' + o.slice);
+  if (!plant) console.log('learn-tap: Learn fetched ' + o.kb + ' KB (gzip) of the library: ' + (o.by.join(', ') || 'nothing') + '; the deep tap (AQA) worked out ' + o.asked + ' answers, the slice tap (Edexcel) ' + o.slice);
   return (o.kb > BUDGET_KB ? ['the first tap on Learn fetched ' + o.kb + ' KB (gzip) of the library, over the ' + BUDGET_KB + ' KB budget: ' + o.by.join(', ')] : [])
     .concat(o.slice > SLICE_MAX ? ['the slice tap (Answer › GCSE › Edexcel) worked out ' + o.slice + ' answers of records to facets, over the ' + SLICE_MAX + ' budget'] : [])
     .concat(o.asked > ASKED_MAX ? ['the deep tap (Answer › GCSE › AQA) worked out ' + o.asked + ' answers of records to facets, over the ' + ASKED_MAX + ' budget'] : []);

@@ -18,11 +18,11 @@ const PLANTS = {
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = [];
   const pg = await SB.open({ as: 'none', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true && typeof LEARN === 'object', timeout: 90000, settle: 500, now: Date.UTC(2026, 11, 9, 12, 0) }); /* the page's clock held (site-browser `now`): the key holds the minute, and a slow machine's read crossed one (flaked under the full run) */
-  /* THE LIBRARY COMES WHEN LEARN IS CHOSEN (learn.js learnWant_, owner 9 Dec), so Guest, then Learn; then the next taps under Learn are warmed while the person reads. */
+  /* THE LIBRARY COMES WHEN LEARN IS CHOSEN (learn.js learnWant_, owner 9 Dec), so Learn; then the next taps under Learn are warmed while the person reads. */
   const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
   /* LEARN'S FIRST STEPS ARE FILES OF THEIR OWN (tools/learn-paths.js, learn.js learnPathView_): the next taps' files are asked while the person
      reads (warmed), and Learn's file says what the whole library counted afresh says; deeper, the library's next choices are kept as before. */
-  await tap('Guest'); await pg.waitForTimeout(300); await tap('Learn');
+  await tap('Learn'); /* the site opens on the Finder (owner, 9 Dec): no Guest tap */
   const warmed = () => Object.keys(LEARN.paths).some(f => LEARN.paths[f] && typeof LEARN.paths[f] === 'object' && LEARN.paths[f].base.length > 1)
     || [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('Learn') !== -1 && (JSON.parse(k) || []).length > 1);
   await pg.waitForFunction(warmed, null, { timeout: 30000 }).catch(() => {});

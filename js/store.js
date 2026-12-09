@@ -122,7 +122,7 @@ const payloadNotMine_ = d => !!(USER && USER.token && d && typeof d === 'object'
 function sessionEnded_() {
   const who = (USER && (USER.email || USER.handle || USER.name)) || '';
   USER = null; saveUser_();
-  if (typeof SIGN === 'object') { SIGN.step = 'pin'; SIGN.who = who; SIGN.pin = []; SIGN.said = { w: 'signed-out-please-sign-in-again' }; }
+  if (typeof SIGN === 'object') { SIGN.step = ''; SIGN.at = 'item'; SIGN.who = who; SIGN.pin = []; SIGN.said = { w: 'signed-out-please-sign-in-again' }; } /* said on the People › Sign in item */
 }
 /* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
 /* ANSWERS APPLY IN ORDER (owner, item 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the

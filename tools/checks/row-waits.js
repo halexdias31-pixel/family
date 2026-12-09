@@ -1,18 +1,18 @@
 /* @family. — tools/checks/row-waits.js THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC the screen was "@f. · HalexD2026" and
    nothing else for 17 s; the deploy's live-check: "sign-in: a digit key went missing" while the name was looked up): with the backend slow
-   (tools/lib/site-browser.js `delay`), (1) the PIN's keys stay while the name is being looked up, and (2) a signed-in home with its payload
+   (tools/lib/site-browser.js `delay`), (1) the People › Sign in item's pill stays while a sign-in is checked, and (2) a signed-in home with its payload
    still on its way already offers its ends from what is in hand, both within a second. No waiting look is asked for. Planted: the row
    blanked while anything is on its way (the old rule). because: should.now+persons */
 'use strict';
 const PLANT = t => t.replace('const row0 = (!door ? nextRows_(', 'const row0 = busy ? [] : (!door ? nextRows_('); /* the bundle drops indents and comments: no leading spaces */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), js = plant ? PLANT : undefined, wait = ms => new Promise(r => setTimeout(r, ms));
-  /* (1) the name looked up slowly: the keys stand */
-  const a = await SB.open({ as: 'none', js, ready: () => !!document.querySelector('#in-name'), settle: 0, timeout: 60000, delay: q => (q.action === 'verifyLogin' ? 4000 : 0),
-    answer: q => (q.action === 'verifyLogin' ? { probe: true, known: true } : null) });
-  await a.evaluate(() => { const b = document.getElementById('in-name'); b.value = 'testkid'; b.dispatchEvent(new Event('change', { bubbles: true })); });
+  /* (1) a sign-in checked slowly (People › Sign in, owner 9 Dec): the item and its pill stand */
+  const a = await SB.open({ as: 'none', js, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), settle: 0, timeout: 60000, delay: q => (q.action === 'verifyLogin' ? 4000 : 0),
+    answer: q => (q.action === 'verifyLogin' ? { success: false, error: 'Wrong PIN for that handle.' } : null) });
+  await SB.signInItem(a, 'testkid', '1357');
   await wait(1000);
-  const keys = await a.evaluate(() => ({ n: document.querySelectorAll('#s-stuff [data-do="sign-digit"]').length, waiting: WAIT.n > 0 }));
+  const keys = await a.evaluate(() => ({ n: document.querySelectorAll('#s-stuff [data-sign]').length, waiting: WAIT.n > 0 }));
   await a.close();
   /* (2) signed in, the payload slow: the ends are offered */
   const b = await SB.open({ as: 'child', js, ready: false, settle: 0, timeout: 60000, delay: q => (!q.action ? 8000 : 0) });
@@ -26,14 +26,14 @@ function faults(plant) {
   const ins = [{ plant: '' }, { plant: 'blank' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant ? 1 : 0];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
-  /* the name is no longer looked up before the keys (nobody signs up, so nothing hangs on whether it is known): the keys must simply be there within a second with the backend slow. */
-  if (g.keys.n < 10) out.push('the PIN keys went while the name was looked up (' + g.keys.n + ' keys)');
+  /* the Sign in item's pill stays while its sign-in is checked, the backend slow. */
+  if (g.keys.n < 1) out.push('the Sign in pill went while its sign-in was checked');
   if (g.home.payload) out.push('the payload came at once, so the slow home was not tried');
   if (!g.home.ends.length) out.push('a signed-in home with its payload on its way offers no ends: "@f." and the name alone');
   return out;
 }
 module.exports = {
-  fail: 'the row waits for what is on its way', pass: 'the keys stay while the name is looked up; a signed-in home offers its ends before its payload is in',
+  fail: 'the row waits for what is on its way', pass: 'the Sign in pill stays while a sign-in is checked; a signed-in home offers its ends before its payload is in',
   run: (t, tr, p) => faults(p), breaks: [{ what: 'the row blanked while anything is on its way', p: 'blank' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
