@@ -218,10 +218,10 @@ const MIGRATIONS = [
   { id: 'price-tutor-5dec', proof: () => proofPriceTutor_(), backups: ['backup_price_tutor_5dec'], retry: true,
     what: "P003's rate 15, min and max students 1; nothing else (backup first)",
     change: () => ({ parts: [
-      { tab: TAB.people, from: t => priceTutorRow_(t), to: () => Object.assign({}, PRICE_TUTOR_SET_) }] }) },
+      { tab: storeTabOf_('person'), from: t => priceTutorRow_(t), to: () => Object.assign({}, PRICE_TUTOR_SET_) }] }) },
   { id: 'price-agreement-5dec', proof: () => priceAgreementWrong_(), backups: ['backup_price_agreement_5dec'], retry: true,
     what: "agreement A-L-mx7v7sof08b5d's stored amounts set to what the formula gives: £30 a lesson, £30 to the tutor (backup first)",
-    change: () => ({ tab: TAB.things, kinds: ['agreement'], from: t => lessonRowsOf_(t, 'agreement').filter(r => S(r.id) === PRICE_AGREEMENT_ID_ && priceAgreementWrong_(r)),
+    change: () => ({ tab: storeThingsTab_(), kinds: ['agreement'], from: t => lessonRowsOf_(t, 'agreement').filter(r => S(r.id) === PRICE_AGREEMENT_ID_ && priceAgreementWrong_(r)),
       to: r => { const f = jsonOr_(r.fields, {}); Object.assign(f, PRICE_AGREEMENT_SET_); return { fields: JSON.stringify(f) }; },
       said: l => l.length + ' agreement(s) set to the formula\'s amounts' }) },
   /* THE OWNER'S WEEK (owner, 4 Dec): each weekly lesson set as he said it on its own record, two new places, his Sunday task, one lesson ended, two names capitalised. */
@@ -238,10 +238,10 @@ const MIGRATIONS = [
   /* ROWS LOST IN THE THINGS COPY (4 Dec): two runs at once wrote over each other's rows; each items row things lacks, never deleted since, copied again. */
   { id: 'things-again-4dec', proof: () => itemsMove_().map(k => { const n = itemsLost_(k).length; return n ? k + ' ' + n : ''; }).filter(Boolean).join(', '), backups: ['backup_things_again_4dec'], retry: true,
     what: 'every items row the things copy lost (two runs at once) copied into things again; nothing deleted',
-    change: () => ({ parts: itemsMove_().map(k => ({ tab: TAB.items, kinds: [k], from: t => itemsLost_(k, t), make: r => itemsAgain_(k, r) })), said: () => itemsAgainFlush_() }) },
+    change: () => ({ parts: itemsMove_().map(k => ({ tab: storeItemsTab_(), kinds: [k], from: t => itemsLost_(k, t), make: r => itemsAgain_(k, r) })), said: () => itemsAgainFlush_() }) },
   ...itemsMove_().map(k => ({ id: itemsJob_(k), proof: () => proofItems_(k), backups: ['backup_things_' + k], retry: true,
     what: 'the ' + k + ' rows copied from the items tab into the things tab and proven the same (items kept)',
-    change: () => ({ tab: TAB.items, kinds: [k], from: t => itemsFrom_(k, t), make: r => itemsMake_(k, r), said: () => itemsFlush_(k) }) })),
+    change: () => ({ tab: storeItemsTab_(), kinds: [k], from: t => itemsFrom_(k, t), make: r => itemsMake_(k, r), said: () => itemsFlush_(k) }) })),
   /* NOTICES LIVE IN THE DOCKET (owner, 4 Dec): each alert kept before then made a task in its person's notices list (backup tab first; a re-run a no-op; alerts kept). */
   { id: 'notices-tasks-4dec',
     proof: () => proofNoticesTasks_(),

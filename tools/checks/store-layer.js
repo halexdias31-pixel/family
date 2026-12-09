@@ -20,7 +20,8 @@ function columns(read, list) {
 function places(read, list, plant) {
   const K = JSON.parse(read('data/settings/kinds.json')), tabs = new Set();
   ['kinds', 'stored'].forEach(s => Object.values(K[s] || {}).forEach(v => { const t = v && v.sheet && v.sheet.tab; if (t) tabs.add(t); }));
-  const quoted = new RegExp("['\"](" + [...tabs].filter(t => /^\w+$/.test(t)).join('|') + ")['\"]", 'g');
+  /* a tab's name only where the store is asked for it (a read, a sheet, an image): `=== 'events'` (stored as events) or a payload key is a word, not a tab */
+  const quoted = new RegExp("\\b(?:read|readCols_|storeImg_|getSheetByName|findSheet_|sheetFor_|tabSheet_|insertSheet)\\(\\s*['\"](" + [...tabs].filter(t => /^\w+$/.test(t)).join('|') + ")['\"]", 'g');
   const out = [];
   list.filter(f => /^backend\/[^/]+\.gs$/.test(f) && STORE_LAYER.indexOf(f.slice(8)) === -1 && !ALLOWED_(f.slice(8))).forEach(f => {
     let s = read(f); if (plant === 'named' && f === 'backend/items.gs') s += "\nfunction plantedRead_() { return read(TAB.people); }\n";
