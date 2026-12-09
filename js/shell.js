@@ -408,14 +408,14 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 const screenAll_ = () => listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
 function paint() { STUFF.filters = STUFF.base.slice(); const r = paintPath_(); nextWarmLater_(); return r; }
 /* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
-   once a paint has settled, each choice now in the row is followed as its tap would (pathReduce_, then the passes of one real choice), off
+   once a paint has settled, each shelf in the row (Learn, the Docket: a kindLabel choice, the tap that counts the most records) is followed as its tap would (pathReduce_, then the passes of one real choice), off
    screen, and its next choices kept (view.js nextFacetsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
 let NEXT_WARM_T_ = 0;
 const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
 function nextWarm_() {
   if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin')) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
-  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
+  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"][data-f="kindLabel"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
   /* one choice a turn, so the person's own taps come between them */
   const one = () => { const t = todo.shift(); if (!t || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return; nextWarmOne_(base, make, t[0], t[1]); NEXT_WARM_T_ = setTimeout(one, 30); };
   one();
