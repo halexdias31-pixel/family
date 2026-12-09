@@ -489,6 +489,8 @@ node js/check.js                  # names used but never declared. Run after eve
 npm run check                     # the core checks (js/check-all.js); --all adds secondary; -v per check. Before pushing.
 FLOW_PART=1/4 node js/check-flow.js   # the journeys through the real app, in four parts
 node check/ui.js --screen=tools   # one screen of the layout check; --shots writes PNGs
+node tools/shots.js shoot <dir>          # key screens (home, Learn, questions and a card, Docket, People; guest and admin; 390 and 1280 px) in chromium, the checks' fixture; manual, never CI
+node tools/shots.js compare <a> <b>      # pixel compare two shot sets (shoot main twice first: a region that moves between two runs is noise)
 node check/live.js --sheets s.json --out /tmp/p.json && node check/ui.js --payload=/tmp/p.json
 node check/digest-dry.js --sheets s.json --week 2026-10-18 --out /tmp/sunday   # Sunday's emails, nothing sent
 ```
