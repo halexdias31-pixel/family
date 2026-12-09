@@ -335,7 +335,7 @@ const ownItem_ = x => !!(USER && x && x.kind === 'docket' && !x.learners && !x.a
    the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
 const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
 const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
-/* ONE CHANGE TO ONE'S OWN DOCKET ITEM (Delete, Reply): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
+/* ONE CHANGE TO ONE'S OWN DOCKET ITEM (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
 const itemCellChange_ = (x, items, rows, again) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = items(l.items || []); }); return c; };
@@ -352,9 +352,24 @@ const REPLY_SEP_ = '\t';
 const repliesOf_ = x => [].concat((x && x.replies) || []).map(r => String(r).split(REPLY_SEP_)).filter(a => a.length >= 3 && a.slice(2).join(' ').trim())
   .map(a => ({ at: a[0], by: a[1], w: a.slice(2).join(' ') }));
 const repliesPart_ = x => { const R = repliesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => pill_('line', { html: [pill_('time', { attrs: { datetime: r.at }, text: r.at.replace('T', ' ') }), USER && r.by === USER.personId ? pill_('said', { text: { w: 'you' } }) : '', esc(r.w)] })) }) : ''; };
-const itemReply_ = (x, w) => { w = String(w || '').replace(/\s+/g, ' ').trim(); if (!w || !ownItem_(x)) return;
-  const line = localMinIso_() + REPLY_SEP_ + ((USER && USER.personId) || '') + REPLY_SEP_ + w, same = itemCellSame_(itemCellKey_(x)), add = it => Object.assign({}, it, { replies: [].concat(it.replies || [], line) });
-  itemCellChange_(x, its => its.map(it => (same(it) ? add(it) : it)), rows => rows.map(r => (same({ id: r.line != null ? r.line : r.id, title: r.title }) ? add(r) : r)), () => itemReply_(x, w)); };
+/* A REPLY SENT: the one door (items.gs mode `reply`) keeps it in the task, stamping its time and writer; one's own task is answered at once
+   on screen, a failed send puts it back. `pid`: the student whose task it is (the owner replying on it, studentTasksPart_), else one's own. */
+const itemReply_ = (x, w, pid) => { w = String(w || '').replace(/\s+/g, ' ').trim(); if (!w || !(pid ? may_('owner') : ownItem_(x))) return;
+  const key = itemCellKey_(x), same = itemCellSame_(key), line = localMinIso_() + REPLY_SEP_ + ((USER && USER.personId) || '') + REPLY_SEP_ + w, add = it => Object.assign({}, it, { replies: [].concat(it.replies || [], line) });
+  const rows = pid ? null : DATA[x.kind + 's'], D = KIND_ANSWER_.docketImport = KIND_ANSWER_.docketImport || {}, S_ = pid ? STUDENT_TASKS_[pid] : null;
+  if (Array.isArray(rows)) keep_(x.kind + 's', rows.map(r => (same({ id: r.line != null ? r.line : r.id, title: r.title }) ? add(r) : r)));
+  if (Array.isArray(S_)) STUDENT_TASKS_[pid] = S_.map(t => (t.id === key ? add(t) : t)); paint();
+  saved_(asked_(() => api({ action: 'item', mode: 'reply', task: key, words: w, targetId: pid || '' })).then(r => {
+    if (r && r.ok && !pid && D.todo) { let c = {}; try { c = JSON.parse(D.todo); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = (l.items || []).map(it => (same(it) ? Object.assign({}, it, { replies: r.replies }) : it)); }); D.todo = JSON.stringify(c); if (r.base) D.base = r.base; }
+    return r; }), { undo: () => { if (Array.isArray(rows)) keep_(x.kind + 's', rows); if (Array.isArray(S_)) STUDENT_TASKS_[pid] = S_; paint(); }, again: () => itemReply_(x, w, pid) }); };
+/* A STUDENT'S TASKS ON THEIR CARD, FOR THE OWNER (coordinator, 9 Dec: homework is a task he gives a student; he replies on it from his own
+   view): read by the one door (items.gs mode `tasks`, admin only), each task's name and its replies, and a reply box under each; the reply is
+   kept in the student's own task, so the privacy model is unchanged (parents: as the Docket, until the owner decides). because: persons */
+const STUDENT_TASKS_ = {};
+const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || x.kind !== 'person' || !may_('owner')) return '';
+  if (!(pid in STUDENT_TASKS_)) { STUDENT_TASKS_[pid] = null; api({ action: 'item', mode: 'tasks', targetId: pid }).then(r => { STUDENT_TASKS_[pid] = r && r.ok ? r.items : []; paint(); }).catch(() => { STUDENT_TASKS_[pid] = []; paint(); }); }
+  const T = STUDENT_TASKS_[pid]; if (!Array.isArray(T) || !T.length) return '';
+  return T.map(t => pill_('reading', { join: '', html: [pill_('line', { text: t.title }), repliesPart_(t), pill_('form', { data: { reply: t.id, pid }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 2000 }, label: { w: 'your-reply' }, hint: { w: 'your-reply' } }), pill_('send', { text: { w: 'send' } })] })] })).join(''); };
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
   const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (t.tap !== 'reply' || ownItem_(x)) /* Reply: on one's own task, kept in it */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
@@ -399,8 +414,8 @@ function reply_(send, then) {
     .catch(() => { STORE.said = { w: 'not-saved' }; paint(); });
 }
 document.addEventListener('submit', e => {
-  if (e.target && e.target.dataset && e.target.dataset.reply != null) { e.preventDefault(); const k = e.target.dataset.reply, x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k);
-    if (x) { itemReply_(x, e.target.elements.w && e.target.elements.w.value); CARD_TOOL_[k] = ''; } return; }
+  if (e.target && e.target.dataset && e.target.dataset.reply != null) { e.preventDefault(); const k = e.target.dataset.reply, pid = e.target.dataset.pid, x = pid ? (STUDENT_TASKS_[pid] || []).find(t => t.id === k) : (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k);
+    if (x) { itemReply_(x, e.target.elements.w && e.target.elements.w.value, pid); if (!pid) CARD_TOOL_[k] = ''; } return; }
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
   e.preventDefault();
