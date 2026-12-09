@@ -86,7 +86,7 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
   const reads = {}; Object.keys(o.kinds).forEach(k => [].concat(o.kinds[k].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(k); }));
   return [].concat((o.site || {}).facets || [], ...Object.keys(o.kinds).map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) })))); }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
 /* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */
-const OWN_PARTS = ['facets', 'cardFields', 'tier', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */
+const OWN_PARTS = ['facets', 'cardFields', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */
 /* EVERY POSTED ACTION AND ITEM DOOR (one schema, 30 Nov): kinds.json `posts`, with each kind's own `verbs` as its kind:verb items. */
 function posts() {
   const j = json('data/settings/kinds.json'), P = JSON.parse(JSON.stringify(j.posts)), items = Object.assign({}, P.items);
