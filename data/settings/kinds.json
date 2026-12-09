@@ -2258,47 +2258,6 @@
     "anyone"
    ]
   },
-  "subject": {
-   "is": "thing",
-   "cardFields": {
-    "tiles": "book-with:book:Book",
-    "notes": "drawn from its spec (cardKind_, master template)",
-    "icon": "book"
-   },
-   "source": "world:dfe card data/things/subject.json (tools/gen.js, shape things); its prices and tutors from the Ledger (people/pricing)",
-   "loader": "subjectRows() -> find-aloud.js",
-   "find": {
-    "label": "subjects"
-   },
-   "shape": "Card",
-   "bodyAs": "reference",
-   "card": {
-    "tags": [
-     "levels",
-     "focus"
-    ],
-    "lines": true,
-    "parts": [
-     {
-      "list": [
-       "surcharge",
-       "levels",
-       "noTutors"
-      ]
-     }
-    ]
-   },
-   "live": {
-    "levels": "kcLevels_(row)",
-    "tutors": "kcTutorNames_(row)"
-   },
-   "audience": [
-    "anyone"
-   ],
-   "thing": {
-    "words": "name"
-   }
-  },
   "task": {
    "is": "thing",
    "items": {
