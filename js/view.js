@@ -345,8 +345,12 @@ const itemCellChange_ = (x, items, rows, again) => {
   const had = DATA[x.kind + 's'];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(x.kind + 's', rows(had)); paint();
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(x.kind + 's', had); paint(); }, again }); };
-const itemDelete_ = x => { const same = itemCellSame_(itemCellKey_(x)), gone = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
-  itemCellChange_(x, its => its.filter(it => !same(it)), rows => rows.filter(r => !gone(r)), () => itemDelete_(x)); };
+/* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks): Delete sets the item's `deleted` detail (when), Restore on a deleted one clears it;
+   the item stays in the cell, hidden by the Finder unless "Deleted" is chosen (shell.js kept_); backend/items.gs deletedPurge_ cuts it later,
+   a backup first. The one save, no new action. tools/checks/deleted.js. */
+const itemDelete_ = x => { const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title }), back = isDeleted_(x);
+  const mark = it => { const o = Object.assign({}, it); if (back) delete o[DELETED_F_]; else o[DELETED_F_] = new Date().toISOString(); return o; };
+  itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => itemDelete_(x)); };
 /* A REPLY ON A TASK (owner.json decision, 9 Dec: messages are replies on a task; no separate inbox, chat or comment kind). Kept on the task
    itself (kinds.json docket `replies`: one line each, at, by, words, a tab between), in its owner's own Docket, so it is seen by whoever sees
    the task and by nobody else; shown on the one card (repliesPart_). tools/checks/task-replies.js. because: should.once+persons */
@@ -374,7 +378,7 @@ const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.pers
   return T.map(t => pill_('reading', { join: '', html: [pill_('line', { text: t.title }), repliesPart_(t), pill_('form', { data: { reply: t.id, pid }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 2000 }, label: { w: 'your-reply' }, hint: { w: 'your-reply' } }), pill_('send', { text: { w: 'send' } })] })] })).join(''); };
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (t.tap !== 'reply' || ownItem_(x)) /* Reply: on one's own task, kept in it */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (t.tap !== 'reply' || ownItem_(x)) /* Reply: on one's own task, kept in it */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'calc' ? pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] })

@@ -98,6 +98,8 @@
   "send": "Send",
   "submit": "Submit",
   "delete": "Delete",
+  "deleted": "Deleted",
+  "restore": "Restore",
   "reply": "Reply",
   "your-reply": "your reply",
   "edit-words": "Edit words",

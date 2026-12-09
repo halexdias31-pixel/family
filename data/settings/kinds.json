@@ -1251,6 +1251,12 @@
       "type": "titles",
       "max": 2000,
       "say": "MESSAGES ARE REPLIES ON A TASK (owner.json decision, 9 Dec): each reply one line, `at<TAB>by<TAB>words` (by: the writer's person_id), kept on the task in its owner's own Docket, so whoever sees the task sees its replies and nobody else; no separate inbox, chat or comment kind (post_comments and lesson_comments are gone)."
+     },
+     {
+      "f": "deleted",
+      "type": "text",
+      "max": 40,
+      "say": "RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): when the item was deleted (ISO time); the Finder hides it unless Deleted is chosen, Restore clears it, backend/items.gs deletedPurge_ cuts it after settings.json safety.deletedDays, a backup first"
      }
     ]
    },

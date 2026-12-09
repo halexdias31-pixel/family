@@ -192,6 +192,8 @@ function itemWrite_(body, v) {
     const say = clashOf_(spec.clash, Object.assign({}, have ? have.data : {}, given), itemRows_(kind).map(it => Object.assign({}, it.data, { [spec.clash.id]: it.id })));
     if (say) return { error: say, why: 'clash' };
   }
+  /* A SAVE OF A DELETED ITEM RESTORES IT (the one save; owner.json decision, Tasks): its `deleted` detail cleared. */
+  given = deletedRestore_(have, given);
   if (have) setCells(t, have._row, given);
   else addRow(t, given);
   clearCache();
@@ -342,9 +344,58 @@ function itemDeleteOf_(kind, body, v) {
   /* ALREADY GONE IS DONE, not an error: two taps, two devices. */
   if (!have) return { ok: true, kind, gone: false };
   if (!v.admin && itemOwners_(spec, have.data).indexOf(v.id) === -1) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
-  delRow(read((spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab), have._row);
+  /* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): a delete is a detail, `deleted` (when), never a row cut; the Finder
+     hides it unless "Deleted" is chosen; a save clears it (restore); deletedPurge_ cuts it after safety.deletedDays, a backup first. */
+  deletedMark_(read((spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab), have._row, new Date().toISOString());
   clearCache();
-  return { ok: true, kind, id: have.id, gone: true };
+  return { ok: true, kind, id: have.id, gone: true, deleted: true };
+}
+/* THE ONE DELETED DETAIL on a row: its tab given the column when it has none (a moved kind's row holds any field). */
+const DELETED_F = 'deleted', DELETED_PURGE_DAY = 'DELETED_PURGE_DAY';
+function deletedMark_(t, row, when) {
+  if (!t.moved && t.sheet && t.headers.indexOf(DELETED_F) < 0) { tabPut_(t.sheet, 1, t.headers.length + 1, [[DELETED_F]]); t.headers.push(DELETED_F); }
+  setCells(t, row, { [DELETED_F]: when });
+}
+/* A SAVE OF A DELETED ITEM: its `deleted` cleared unless the save names it. */
+function deletedRestore_(have, given) {
+  return have && S(have.data[DELETED_F]) && given[DELETED_F] === undefined ? Object.assign({}, given, { [DELETED_F]: '' }) : given;
+}
+/* PAST ITS DAYS: a `deleted` time older than safety.deletedDays. */
+function deletedOld_(when, now) {
+  const at = Date.parse(S(when));
+  return !!S(when) && isFinite(at) && (now - at) > SHARED_SETTINGS.safety.deletedDays * 864e5;
+}
+/* KEPT WHOLE BEFORE IT GOES: core.gs deletedBackup_ (the sheet touched in core alone). */
+/* THE PURGE (keepWarm, once a day): every kind's rows and every Docket item deleted more than safety.deletedDays ago, backed up, then cut. */
+function deletedPurge_(force) {
+  const P = PropertiesService.getScriptProperties(), day = new Date().toISOString().slice(0, 10);
+  if (!force && P.getProperty(DELETED_PURGE_DAY) === day) return { skipped: 'done today' };
+  const now = Date.now(), at = new Date().toISOString(), out = { rows: 0, items: 0 };
+  const K = ITEM_STORE_KINDS.kinds;
+  Object.keys(K).forEach(kind => {
+    const sh = K[kind].sheet;
+    if (!sh || sh.via || sh.to === 'events' || sh.blob) return;
+    const old = itemRows_(kind).filter(it => deletedOld_(it.data[DELETED_F], now));
+    if (!old.length) return;
+    deletedBackup_(old.map(it => [at, kind, it.id, JSON.stringify(recordCells_(it.data))]));
+    const t = read(sh.tab);
+    old.slice().sort((a, b) => b._row._row - a._row._row).forEach(it => delRow(t, it._row));
+    out.rows += old.length;
+  });
+  const t = read(TAB.people);
+  t.rows.forEach(r => {
+    let c = null; try { c = JSON.parse(S(r.todo) || 'null'); } catch (e) { c = null; }
+    if (!c || !Array.isArray(c.lists)) return;
+    const gone = [];
+    c.lists.forEach(L => { L.items = (L.items || []).filter(it => { const o = it && deletedOld_(it[DELETED_F], now); if (o) gone.push(it); return !o; }); });
+    if (!gone.length) return;
+    deletedBackup_(gone.map(it => [at, 'docket', S(r.person_id) + ':' + S(it.id || it.title), JSON.stringify(it)]));
+    setCell(t, r, 'todo', JSON.stringify(c));
+    out.items += gone.length;
+  });
+  clearCache();
+  P.setProperty(DELETED_PURGE_DAY, day);
+  return out;
 }
 /* ---------- A KIND STORED IN CELLS (kinds.json `cells`, owner 29 Nov): `store.in` "person" (a column of a person's row) or "config" (key rows of */
 /* the config tab). `store.whose`: "self" (the token's row, or `targetId` when an admin, or a parent for their own child) or a field naming the */
@@ -537,6 +588,7 @@ function itemDocket_(body, v) {
   const item = S(body.item);
   if (!item) return { error: text_('err-not-found'), why: 'item' };
   const have = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
+  if (have && S(have.data[DELETED_F])) return itemWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
   return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);
 }
