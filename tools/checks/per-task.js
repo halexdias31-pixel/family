@@ -15,7 +15,7 @@ function faults(read, plant) {
   if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return false && (');
   if (plant === 'lesson') bk = bk.replace('  if (id && lessonSetHas_(ls, id)) return \'payer\';\n', "  if (id && lessonSetHas_(ls, id)) return 'payer';\n  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => pidOf_(p) === id))) return 'payer';\n");
   /* THE DOOR, RUN: a child P2 looked after by P1 and taught by P3; a task shared with P4 and P5, made by P4. */
-  const code = ['itemOwnerOnly_', 'itemSetWords_', 'sharedOn_'].map(n => line(it, new RegExp('const ' + n + ' = [^\\n]*\\n'))).join('') +
+  const code = ['itemSetWords_', 'sharedOn_'].map(n => line(it, new RegExp('const ' + n + ' = [^\\n]*\\n'))).join('') +
     ['itemMaySee_', 'itemPeople_', 'itemOwners_', 'itemSharedWith_'].map(n => fn(it, n)).join('');
   if (code.split('\n').filter(Boolean).length < 8) out.push('backend/items.gs has lost a piece of the one see rule (itemMaySee_, itemPeople_, itemSharedWith_, sharedOn_)');
   else {

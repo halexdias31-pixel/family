@@ -17,8 +17,12 @@ const PLANTS = {
 /* THE BACKEND'S OWN CODE, in a box: videos-drive.gs and the one set rule (items.gs itemMaySee_). */
 function backend(read, plant) {
   const out = [], P = PLANTS[plant] || (t => t), items = read('backend/items.gs');
-  const rule = (items.match(/^const itemOwnerOnly_ = .*$/m) || [''])[0] + '\n' + (items.match(/^function itemMaySee_\([\s\S]*?\n\}/m) || [''])[0];
-  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), itemViewer_: row => ({ row, admin: !!row.admin, owner: !!row.owner }) };
+  const rule = ['sharedOn_', 'itemSetWords_'].map(n => (items.match(new RegExp('^const ' + n + ' = .*$', 'm')) || [''])[0]).join('\n') + '\n' +
+    ['itemOwners_', 'itemPeople_', 'itemSharedWith_', 'itemMaySee_'].map(n => (items.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}', 'm')) || [''])[0]).join('\n');
+  const people = [{ person_id: 'P000', owner: true }, { person_id: 'P001' }, { person_id: 'P-E1' }];
+  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
+    readKind_: () => ({ rows: people }), isOwner_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '',
+    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.admin, owner: !!row.owner }) };
   try { vm.runInNewContext(rule + '\n' + P(read('backend/videos-drive.gs')) + '\nthis.row = videoRowOf_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
   const V = JSON.parse(read('data/settings/settings.json')).videos;
   const a = box.row({ id: 'AAAAAAAAAA1', name: 'Sunset_walk (2024).mp4', videoMediaMetadata: { width: 1080, height: 1920, durationMillis: 45000 } }, ['shared'], V);
