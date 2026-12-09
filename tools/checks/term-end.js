@@ -27,8 +27,8 @@ function faults(plant) {
   if (plant && plant.pure) $('termEndPure_ = ' + plant.pure + ';');
   const te = $('return tdTermEnd_("2026-12-05") + " " + tdTermEnd_("2026-12-18") + " " + tdTermEnd_("2026-12-19");');
   if (!plant && te !== '2026-12-18 2026-12-18 2027-03-25') out.push('tdTermEnd_ (2026-12-05, 12-18, 12-19): ' + te);
-  if ($('return lessonEnd_({}, { start: "2026-12-07T16:00", rrule: "FREQ=WEEKLY" });') !== '2026-12-18') out.push('a booking with no end does not end with the term');
-  if ($('return lessonEnd_({ end: "2026-12-10" }, { start: "2026-12-07T16:00", rrule: "FREQ=WEEKLY" });') !== '2026-12-10') out.push('an end asked is not kept');
+  if ($('return lessonEnd_({}, { when: "2026-12-07T16:00", rrule: "FREQ=WEEKLY" });') !== '2026-12-18') out.push('a booking with no end does not end with the term');
+  if ($('return lessonEnd_({ end: "2026-12-10" }, { when: "2026-12-07T16:00", rrule: "FREQ=WEEKLY" });') !== '2026-12-10') out.push('an end asked is not kept');
   const run = () => $('return migrate_(Object.assign({ id: "term-end-5dec", backup: "backup_term_end_5dec" }, termEndJob_()));');
   const said = String(run());
   if (/threw/.test(said)) { out.push('the job stopped: ' + said); return out; }

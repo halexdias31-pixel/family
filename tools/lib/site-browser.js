@@ -35,7 +35,7 @@ function fixtureAnswer(q, user) {
   if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
   if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
   const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
-  const ls = { id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
+  const ls = { id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
     learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { tutor: 'tutor', client: 'family', student: 'self' }[user.role] };
   if (user.rank !== 'student') ls.agreement = { set: ['P-E2', 'P002'], perLessonPence: 3000 };
   return { success: true, lessons: [ls] };

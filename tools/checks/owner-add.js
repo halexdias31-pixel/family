@@ -32,7 +32,7 @@ function faults(plant) {
   if ($('return proofOwnerAdd_();') !== '') out.push('the proof does not hold after the job');
   /* EACH TASK'S DAYS, as the Docket reads them. */
   const days = (t, a, b) => { const x = items.find(i => i.title === t); if (!x) return ''; const M = B.$('tickMin_'), iso = B.$('tickIso_');
-    return x.start ? [...B.$('tickOccur_')(x, M(a), M(b))].map(iso).join(' ') : x.date + 'T' + x.time; };
+    const w = B.$('whenOld_')(x); return w.start ? [...B.$('tickOccur_')(B.$('whenWrite_')(Object.assign({}, x), w), M(a), M(b))].map(iso).join(' ') : w.day + 'T' + x.time; };
   const bills = days('Pay bills', '2027-01-01', '2027-04-01'), rent = days('Pay rent', '2027-01-01', '2027-04-01'), leap = days('Pay rent', '2028-02-01', '2028-03-01');
   if (bills !== '2027-01-25T00:00 2027-02-25T00:00 2027-03-25T00:00') out.push('Pay bills: ' + bills);
   if (rent !== '2027-01-31T00:00 2027-02-28T00:00 2027-03-31T00:00') out.push('Pay rent: ' + rent);

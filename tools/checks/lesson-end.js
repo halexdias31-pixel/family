@@ -27,7 +27,7 @@ function faults(plant) {
   if (/threw/.test(said)) { out.push('the job stopped: ' + said); return out; }
   const L = JSON.parse($('clearCache(); return JSON.stringify(allLessons_().map(x => x.ls));') || '[]'), by = id => L.find(x => x.id === id) || {};
   if (JSON.stringify(by('L-ENDED').dates) !== JSON.stringify(days(1, 4))) out.push('the ended lesson keeps dates past its end: ' + (by('L-ENDED').dates || []).length + ' date(s)');
-  if (by('L-ENDED').end !== '2026-12-04' || by('L-ENDED').start !== '2026-11-30T09:30' || by('L-ENDED').perLessonPence !== 4000) out.push('the ended lesson changed beyond its dates');
+  if (by('L-ENDED').end !== '2026-12-04' || JSON.parse($('clearCache(); const r = lessonRowsOf_(lessonImg_(), "lesson").find(x => x.id === "L-ENDED"); return r ? r.time : "{}";')).start !== '2026-11-30T09:30' || by('L-ENDED').perLessonPence !== 4000) out.push('the ended lesson changed beyond its dates');
   if (JSON.stringify(by('L-RUNS').dates) !== JSON.stringify(days(2, 17))) out.push('a lesson inside its end changed');
   if (said.indexOf('L-ENDED: 36 date(s) past its end dropped') < 0) out.push('the report lacks the trimmed lesson: ' + said);
   if (!bk.tabs.backup_lesson_end_7dec || bk.tabs.backup_lesson_end_7dec.v.length < 2) out.push('no backup written');

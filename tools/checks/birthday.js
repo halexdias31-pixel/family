@@ -11,12 +11,12 @@ function faults(plant) {
   /* on rows: each made-up item first written to a person's Docket rows on a book() and read back (tools/lib/docket-rows.js). */
   const via = it => (plant && plant.rows ? require('../lib/docket-rows.js').trip(it) : it);
   const list = (it, a, b) => [...occ(via(it), M(a), M(b))].map(iso).join(' ');
-  const leap = { title: 'L', start: '2012-02-29', rrule: 'FREQ=YEARLY', ahead: 0 };
+  const leap = { title: 'L', when: '2012-02-29', rrule: 'FREQ=YEARLY', ahead: 0 };
   const got = list(leap, '2026-01-01', '2029-12-31');
   if (got !== '2026-03-01T00:00 2027-03-01T00:00 2028-02-29T00:00 2029-03-01T00:00') out.push('29 February every year: ' + got);
-  const plain = list({ start: '2015-07-04', rrule: 'FREQ=YEARLY' }, '2026-01-01', '2027-12-31');
+  const plain = list({ when: '2015-07-04', rrule: 'FREQ=YEARLY' }, '2026-01-01', '2027-12-31');
   if (plain !== '2026-07-04T00:00 2027-07-04T00:00') out.push('a yearly day: ' + plain);
-  if (list({ start: '2030-07-04', rrule: 'FREQ=YEARLY' }, '2026-01-01', '2029-12-31')) out.push('a yearly day before its start');
+  if (list({ when: '2030-07-04', rrule: 'FREQ=YEARLY' }, '2026-01-01', '2029-12-31')) out.push('a yearly day before its start');
   const mk = (plant && plant.items) || $('birthdayItemsPure_');
   const its = mk([{ id: 'P1', first: 'Ann', dob: '2012-02-29' }, { id: 'P2', first: 'Bo', dob: '2000-05-06' }, { id: 'P3', first: 'Cy', dob: '2000-01-01' }], '2026-12-05');
   const t = its.map(x => x.title).join(' | ');
