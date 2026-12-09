@@ -1,7 +1,7 @@
 /* @family. — tools/checks/body-content.js A CARD'S BODY IS CONTENT ONLY; A COLLECTION IS NEVER A CARD (owner, 7 Dec: a worksheet drawn as a card
    whose body was "Subject: Maths / Key stage: KS4 / Band type: grade / …"). In the site (tools/lib/site-browser.js, jsdom) as a made-up child, every
    kind held (up to 40 of each, the library's papers among them) is drawn by the one card (js/shell.js card_): no line of its body says one of
-   its own fields as "Key: value" (view.js fieldWords_). And the card list never takes a record of a parent kind (kinds.json lib.joined.kind).
+   its own fields as "Key: value" (view.js fieldWords_). And the card list never takes a record of a parent kind (kinds.json library.activities.question.joined.kind).
    Planted: the field lines back; a paper offered as a card. because: site.form+should.word */
 'use strict';
 const { spawnSync } = require('child_process');

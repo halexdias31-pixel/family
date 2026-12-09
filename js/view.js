@@ -598,8 +598,8 @@ const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) ||
 /* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): an item with its own answer (a question) is answered by it, every other item by the word done; no kind is marked to be one. because: should.once */
 const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* WHAT IT ASKS, SAID (facets.json `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
-/* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds `lib.joined`). because: should.true */
-const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(KINDS_()).some(q => (KINDS_()[q] || {}).answer && ((((KINDS_()[q] || {}).sheet) || {}).lib || {}).joined && KINDS_()[q].sheet.lib.joined.kind === k);
+/* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds.json `library` `joined`). because: should.true */
+const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(LIBS_()).some(q => (KINDS_()[q] || {}).answer && (LIBS_()[q].joined || {}).kind === k);
 /* WHICH KIND, SAID (facets.json `tutorOrPlace`): a kind with its own words (words.json `kind-<kind>`: Tutors, Venues) is a choice on its shelf; others say nothing. because: should.word */
 function kindIsSay_(x) { const w = 'kind-' + x.kind; return { say: typeof WORDS_FILE === 'object' && WORDS_FILE[w] ? sayRaw_({ w }) : '' }; }
 /* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each

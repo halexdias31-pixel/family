@@ -1,14 +1,14 @@
 /* @family. — js/learn.js THE LIBRARY AND THE QUESTIONS AS KINDS (owner, 1 Dec: the one axiom, `learn`). The papers, the textbooks and the
    questions are records like any other, drawn by the one view rule (view.js) and the one access rule (access.js); nothing here draws a screen.
-   Where they come from is each kind's own fact (kinds.json `sheet.lib`): the index (question `slices`, built by tools/split-library.js) when
+   Where they come from is each learning activity's own fact (kinds.json `library`, keyed by activity): the index (question `slices`, built by tools/split-library.js) when
    the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
 /* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `w_work`), said in their published case (view.js sayCase_). because: word:word */
 const WORK_TITLES_ = new Set();
 const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {}, paths: {} };
-const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
+const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
-const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
+const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
 /* THE ONE LOADER (store.js get_), each file asked once a visit and kept in memory, so back and forward are instant; a file that did not come is
    asked again next time. (pills) because: should.now+site.form */
 const LEARN_GOT_ = new Map();
@@ -110,11 +110,11 @@ const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(S
 /* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
    papers' card kind, and each library kind on the questions' shelf but the questions, which come in slices). Never on a path: once a step
    is chosen the library itself is asked. because: word:derive */
-const learnStubs_ = () => { const J = libOf_('question').joined || {}, shelf = (KINDS_().question || {}).find || {};
-  return [J.kind].concat(Object.keys(KINDS_()).filter(k => k !== 'question' && Object.keys(libOf_(k)).length && ((KINDS_()[k].find || {}).label === shelf.label)))
+const learnStubs_ = () => { const J = libOf_('question').joined || {};
+  return [J.kind].concat(Object.keys(LIBS_()).filter(k => k !== 'question' && libOf_(k).name && libOf_(k).shelf === libOf_('question').shelf))
     .filter((k, i, a) => k && a.indexOf(k) === i && KINDS_()[k]).map(k => ({ kind: k, _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
-const learnWire_ = x => { const L = libOf_(x.kind); if (!L.prefix) return '';
+const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
 /* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined field the question does not hold itself; null is none. because: word:derive (least work: a copy is work that helps nobody) */
 function learnJoin_(r, card) {
@@ -162,7 +162,7 @@ function learnScheme_(x) {
   if (!S || !t || x[S.field]) return null;
   x[S.field] = S.question;
   if (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1) return null;
-  const hide = libOf_(x.kind).private || [], m = {};
+  const hide = libOf_(libAct_(x)).private || [], m = {};
   Object.keys(x).forEach(f => { if (hide.indexOf(f) === -1) m[f] = x[f]; });
   const has = S.shows.filter(f => f === A.key || (x[f] != null && x[f] !== ''));
   has.forEach(f => { if (x[f] != null) m[f] = x[f]; });
@@ -235,7 +235,7 @@ function learnWords_(shown) {
     if (g) (gen[g] = gen[g] || []).push([t, x.row_id]); else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
-    const ids = ask.filter(t => t.split(':')[0] === pre), kind = Object.keys(KINDS_()).find(k => libOf_(k).prefix === pre);
+    const ids = ask.filter(t => t.split(':')[0] === pre), kind = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
     api({ action: 'item', door: 'get', kind, ids }).then(d => got(ids, d && d.success !== false ? d.items || {} : null)).catch(() => got(ids, null));
   });
 }

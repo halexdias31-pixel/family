@@ -59,7 +59,7 @@ function libItemsReply_(body) {
 /* ONE WAY TO THE SERVER (step 2, slice 1): items of one kind by id, as the table allows. Beside libItems, not instead of it. */
 /* A library kind is read by libItems' own steps (signed in, the same reader), so it can never give more than libItems did. */
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
-/* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json sheet.lib), said once there. because: word:derive (least work: a copy is work that helps nobody) */
+/* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json library), said once there. because: word:derive (least work: a copy is work that helps nobody) */
 const readItemsLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(f => f.kind === kind);
 /* THE TABLE'S ITEM KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`; an insert is made for its questions, so it goes with them. because: persons (a thing belongs with the end it was made for) */
 const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 'library', project: 'library', insert: 'question' };
