@@ -1,4 +1,5 @@
 /* @family. — 20_people.gs (3 of 8) WHO SOMEBODY IS, and what follows from that: § */
+const HANDLE_SPECIAL_RE = /[.*+?^$()|[\]\\]/g; /* a handle pattern's special characters, all but {} (its {n} is filled after), said once */
 
 
 /* A person may hold SEVERAL roles — a parent who also tutors, an admin who teaches. § */
@@ -334,9 +335,9 @@ function handleLawFirst_(r) {
   return l.charAt(0).toUpperCase() + l.slice(1);
 }
 /* THE FORMAT AS A MATCHER, so a username already in it is never moved by the old template's migrations. */
-const handleLawRe_ = () => new RegExp('^' + HANDLE_FORMAT.pattern.replace(/[.*+?^$()|[\]\\]/g, '\\$&')
+const handleLawRe_ = () => new RegExp('^' + HANDLE_FORMAT.pattern.replace(HANDLE_SPECIAL_RE, '\\$&')
   .replace('{First}', '([A-Z][a-z]*)').replace('{Pick}', '(?:' + (HANDLE_FORMAT.picks.join('|') || 'x') + ')').replace('{Initial}', '[A-Z]?').replace('{Year}', '\\d{4}')
-  + '(?:' + HANDLE_FORMAT.counter.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{n}', '\\d+') + ')?$');
+  + '(?:' + HANDLE_FORMAT.counter.replace(HANDLE_SPECIAL_RE, '\\$&').replace('{n}', '\\d+') + ')?$');
 /* `taken(h)` says a candidate is not free; `pick(n)` draws 0..n-1 (Math.random for a joiner, seeded for the admin's rename). */
 function handleLaw_(r, taken, seen, pick) {
   const draw = pick || (n => Math.floor(Math.random() * n));

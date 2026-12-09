@@ -3,6 +3,7 @@
    level bands ("Level 3 7-9 marks"), its indicative points (the bullets after "indicative content" / "may include"), each point's own because: owner
    alternatives ("/", " or "), and what its level descriptors ask of form (quotation, paragraphs, development). No per-question code: a because: owner (the site checks only by marks a person can read)
    scheme gives these or the question stays "Can't be marked yet". Accuracy is refined later; every decision here is the scheme's. because: owner (the site checks only by marks a person can read) */
+const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
   .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;|&lsquo;/g, "'"); /* because: owner (the site checks only by marks a person can read) */
 /* A WORD'S STEM: its common English endings dropped, so "persuades", "persuading", "persuasive" meet. because: owner (the site checks only by marks a person can read) */
@@ -74,7 +75,7 @@ const markHave_ = toks => new Set(toks.concat(toks.filter(t => t.length > 3 && /
 /* A NUMBER AS AN ANSWER WRITES IT: 3, -2.5, 61/40, 2 1/3, 8.9 × 10^8. */
 const markNumRe_ = /-?\d+(?:\.\d+)?\s*[×x]\s*10\^-?\d+|-?\d+ \d+\/\d+|-?\d+(?:\.\d+)?\/\d+(?:\.\d+)?|-?\d+(?:\.\d+)?/g;
 const markNumVal_ = t => { let m;
-  if ((m = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/.exec(t))) return +m[1] * Math.pow(10, +m[2]);
+  if ((m = STD_FORM_RE.exec(t))) return +m[1] * Math.pow(10, +m[2]);
   if ((m = /^(-?)(\d+) (\d+)\/(\d+)$/.exec(t))) return (m[1] ? -1 : 1) * (+m[2] + m[3] / m[4]);
   if ((m = /^(-?[\d.]+)\/([\d.]+)$/.exec(t))) return m[1] / m[2];
   return +t; };
@@ -114,7 +115,7 @@ function markNumbers_(body, given, x, of) {
     else if (c === 'lowest') ok = ok && nums.every(n => { const f = /(\d+)\/(\d+)$/.exec(n.t); return f ? markGcd_(+f[1], +f[2]) === 1 && +f[2] > 1 : Number.isInteger(n.v); });
     else if (c === 'mixed') ok = ok && nums.every(n => { const f = /^-?(\d+) (\d+)\/(\d+)$/.exec(n.t); return f ? +f[2] < +f[3] : !/\//.test(n.t); });
     else if (/^standard/.test(c)) { const v = /^standard (-?[\d.]+)$/.exec(c), want = v ? +v[1] : null;
-      ok = ok && nums.length === 1 && (() => { const s = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/.exec(nums[0].t); if (!s || Math.abs(+s[1]) < 1 || Math.abs(+s[1]) >= 10) return false;
+      ok = ok && nums.length === 1 && (() => { const s = STD_FORM_RE.exec(nums[0].t); if (!s || Math.abs(+s[1]) < 1 || Math.abs(+s[1]) >= 10) return false;
         if (want != null) return markSame_(nums[0].v, want);
         const keys = [x && x.answer].concat(String(x && x.accept || '').split('|')).filter(k => k && !/^\s*rule:/i.test(k)).map(k => markNumsOf_(k)[0]).filter(Boolean);
         return keys.some(k => markSame_(k.v, nums[0].v)); })(); }

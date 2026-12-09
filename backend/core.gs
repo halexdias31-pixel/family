@@ -1,4 +1,6 @@
 /* @family. — 10_core.gs (2 of 8) READING AND WRITING THE SHEET, and the small helpers everything uses. § */
+const WEB_ADDRESS_RE = /^https?:\/\/\S+$/i; /* a whole web address, said once */
+const JS_NAME_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/; /* a plain JavaScript name, said once */
 
 
 /* Drop the per-request cache. § */
@@ -599,7 +601,7 @@ function jsonOut(obj) {
   viewerNet_(obj);
   const body = JSON.stringify(obj);
   /* WRAPPED AND SERVED AS A SCRIPT, when a callback was asked for. § */
-  if (JSONP_CB && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(JSONP_CB)) {
+  if (JSONP_CB && JS_NAME_RE.test(JSONP_CB)) {
     return ContentService.createTextOutput(JSONP_CB + '(' + body + ');')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
@@ -886,7 +888,7 @@ function sheetWatchStatus() {
 
 /** The reply, from a body that is already JSON. Wrapped exactly as `jsonOut` wraps one. */
 function jsonRaw_(body) {
-  if (JSONP_CB && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(JSONP_CB)) {
+  if (JSONP_CB && JS_NAME_RE.test(JSONP_CB)) {
     return ContentService.createTextOutput(JSONP_CB + '(' + body + ');')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
@@ -1083,7 +1085,7 @@ function jobsIn(fields) {
 }
 /* A PHOTOGRAPH IS A LINK, AND ANYTHING ELSE IS REFUSED BY NAME rather than kept. § */
 function photosRefusal_(fields) {
-  const bad = photosList_(fields.photos).findIndex(v => !/^https?:\/\/\S+$/i.test(v));
+  const bad = photosList_(fields.photos).findIndex(v => !WEB_ADDRESS_RE.test(v));
   return bad === -1 ? '' : 'Photo ' + (bad + 1) + ' is not a link. Paste the address of the picture — it starts https://';
 }
 
@@ -1094,7 +1096,7 @@ function photoChoice_(v) {
 }
 function photoRefusal_(v) {
   const s = S(v).trim();
-  if (!s || /^https?:\/\/\S+$/i.test(s) || photoChoice_(s)) return '';
+  if (!s || WEB_ADDRESS_RE.test(s) || photoChoice_(s)) return '';
   return 'Your picture must be a photo, or one of the pictures — "' + s.slice(0, TAG_MAX) // because: should.now (a refused value only as long as a person needs)
     + '" is none of them, so nothing was saved.';
 }
