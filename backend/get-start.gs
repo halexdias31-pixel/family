@@ -138,7 +138,6 @@ function getPayloadRest_(meAsked) {
     /* Sent, but nothing displays them yet — the shape is settled and the presentation isn't. § */
     exams: [], birthdays: [], highlights: [],
     /* AN ADMIN'S DISCOUNT CODES (docs/history/353) — filled below for an admin and nobody else. */
-    promoCodes: [],
     facts: [],
     questions: [], boxers: [], fights: [],
     /* ---------- EMPTY FOR EVERYBODY, AND FILLED FOR ONE PERSON § */
