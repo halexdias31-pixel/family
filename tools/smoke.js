@@ -51,26 +51,28 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (!home.me || !/Learn/.test(home.t) || !/Docket/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
   bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
   await inn.close();
-  /* CREATE ACCOUNT, THEN CHANGE PIN (owner, 4 Dec), on the one path, against the fixture: a made-up handle nobody has shows Create account
-     beside the digits; chosen, four digits make the account and land on the signed-in home; then own settings › Change PIN › 4 wrong digits
+  /* SIGN IN, THEN CHANGE PIN (owner, 4 Dec), on the one path, against the fixture: a made-up account the owner made (nobody signs up)
+     signs in with its four digits and lands on the signed-in home; then own settings › Change PIN › 4 wrong digits
      (one reply pill) › 4 current and 4 new, saved on the eighth. */
   const NA = { handle: 'TestnewZ2026', pin: '2468', next: '1593' }, sent = [];
   let pinNow = NA.pin;
   const mk = await SB.open({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000,
-    answer: q => { if (q.action === 'register' || (q.action === 'item' && q.item + ':' + q.door === 'pin:save')) sent.push(q.action === 'item' ? 'changePin' : q.action);
-      if (q.action === 'verifyLogin' && q.probe) return { probe: true, known: false };
-      if (q.action === 'register') return q.handle === NA.handle && q.pin === NA.pin ? { success: true, name: NA.handle, handle: NA.handle, personId: 'P-NEW', role: 'client', roles: ['client'], rank: 'member', token: 'tok-new' } : { success: false, error: 'bad register' };
+    answer: q => { if ((q.action === 'verifyLogin' && !q.probe) || (q.action === 'item' && q.item + ':' + q.door === 'pin:save')) sent.push(q.action === 'item' ? 'changePin' : q.action);
+      if (q.action === 'register') sent.push('register');
+      if (q.action === 'verifyLogin' && q.probe) return { probe: true, known: true };
+      if (q.action === 'verifyLogin') return q.name === NA.handle && q.pin === NA.pin ? { success: true, name: NA.handle, handle: NA.handle, personId: 'P-NEW', role: 'client', roles: ['client'], rank: 'member', token: 'tok-new' } : { success: false, error: 'bad register' };
       if ((q.action === 'item' && q.item + ':' + q.door === 'pin:save')) { if (q.currentPin !== pinNow) return { success: false, error: 'That is not your current PIN.' }; pinNow = q.newPin; return { success: true, token: 'tok-2' }; }
       return null; } });
   const tap = (sel) => mk.evaluate(sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }, sel);
   const digits = async ds => { for (const d of ds) if (!(await tap('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'))) return false; return true; };
   await mk.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, NA.handle);
-  await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-create"]'), null, { timeout: 15000 }).catch(() => bad.push('create: no Create account choice for a new handle'));
-  if (await tap('#s-stuff [data-do="sign-create"]')) {
-    if (!(await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-create"][aria-pressed="true"], #s-stuff [data-do="sign-create"].on')))) bad.push('create: Create account did not go up into the path');
-    if (!(await digits(NA.pin))) bad.push('create: no digit keys after Create account');
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 3000 }).catch(() => bad.push('create: the 4th digit did not land on the signed-in home'));
-    if (sent[0] !== 'register') bad.push('create: no register call, sent ' + JSON.stringify(sent));
+  /* NOBODY SIGNS UP (owner.json, People): no Create account choice; an account the owner made signs in with its four digits. */
+  if (await mk.evaluate(() => !!document.querySelector('[data-do="sign-create"]'))) bad.push('sign-up: a Create account choice is drawn');
+  await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-digit"]'), null, { timeout: 15000 }).catch(() => bad.push('sign-in: no digit keys after the handle'));
+  {
+    if (!(await digits(NA.pin))) bad.push('sign-in: no digit keys');
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 3000 }).catch(() => bad.push('sign-in: the 4th digit did not land on the signed-in home'));
+    if (sent[0] !== 'verifyLogin' || sent.indexOf('register') !== -1) bad.push('sign-in: sent ' + JSON.stringify(sent));
     /* PEOPLE, a tap on the home row, holds their own card, which is their settings (owner, 7 Dec; the handle pill steps back past the person, signing out: owner, 6 Dec; tools/path-walk.js holds it). */
     const PEOPLE = '#s-stuff [data-do="filter"][data-f="kindLabel"][data-v="People"]';
     await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('People: no People choice on the signed-in home row'));
