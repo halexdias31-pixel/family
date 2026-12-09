@@ -415,17 +415,19 @@ const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTim
 function nextWarm_() {
   if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin') || NEXT_WARM_NOT_) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
-  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
-  /* AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
+  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].map(el => [el.dataset.f, el.dataset.v])
+    .sort((a, b) => (a[1] === ANY_) - (b[1] === ANY_)).slice(0, 6); /* a real choice before Does not matter: the likelier tap first */
+  /* A SHELF (Learn, from the home) IN ONE TURN, the first tap a return visit makes (live, 9 Dec: sliced, Learn's was not ready 1.5 s in);
+     a deeper choice AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
   let gen = null;
   const one = () => { if (window.closed || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
     /* IT WAITS WHILE A FILE IS ON ITS WAY (a slice of the library, a book; the payload not counted): what comes paints first, so a head start
        never holds back the screen it would change (path-walk under load: slices painting one by one behind it never settled) */
     if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
     if (!gen) { if (!todo.length) return;
-      const t = todo.shift(); gen = nextWarmSteps_(base, make, t[0], t[1]); }
+      const t = todo.shift(); gen = nextWarmSteps_(base, make, t[0], t[1]); gen.shelf = t[0] === 'kindLabel'; }
     const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
-    try { while (!r.done && Date.now() - t0 < 25) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
+    try { while (!r.done && (gen.shelf || Date.now() - t0 < 25)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
     if (r.done) gen = null;
     NEXT_WARM_T_ = setTimeout(one, 0); };
   one();
@@ -439,8 +441,10 @@ function* nextWarmSteps_(base, make, field, value) {
     const all = screenAll_(), items = joinedOf_(kept_(all)), key = JSON.stringify(STUFF.filters), n = typeof FACET_N_ === 'object' ? FACET_N_ : null;
     if (items.length < 2 || items.every(tickListed_)) return;
     const lib = nextFacetsLib_(items, key, n); if (!lib) return;
-    const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_);
-    for (const facet of facetOrder_()) { if (ends.has(facet)) continue; yield;
+    const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.field);
+    const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
+    /* only the facets the first look asks (view.js nextFacetsNow_ scan: answered by the first, middle and last card, not chosen, its parent open) */
+    for (const facet of facetOrder_()) { STUFF.filters = path.slice(); if (ends.has(facet) || facet.heading || asked.indexOf(facet.field) !== -1 || probe.some(x => !facetOwn_(facet, x).length) || !underOpen_(facet, items)) continue; yield;
       STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, facet, endAt); } finally { ENDS_NOW_ = null; } }
     yield; STUFF.filters = path.slice();
     const f = nextFacet(items);
