@@ -97,7 +97,7 @@ function stuffItemsBuild_() {
      fewer records: all counted afresh. */
   if (FACET_AT_[0] !== DATA || FACET_AT_[1] !== out.length) {
     const id = x => (x.row_id || x.id || x.paper_id ? x.kind + '|' + (x.row_id || x.id || x.paper_id) : null), fresh = FACET_AT_[0] !== DATA || !(out.length > FACET_AT_[1]) || out.some(x => !id(x));
-    if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); FACET_LIB_ = null; }
+    if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); FACET_LIB_ = null; FACET_SL_ = new Set(); }
     const add = out.filter(x => !FACET_SEEN_.has(id(x)));
     /* A PLAIN COLUMN COUNTED BY ITS WORDS (every fresh page counted each facet over every record through facetOwn_, 0.75 s a page): a facet
        read from a column as it is (no function, money, cut, school, subject or kind) answers its words split at commas, so those are counted
@@ -110,13 +110,21 @@ function stuffItemsBuild_() {
     /* THE LIBRARY'S VALUES COUNTED AT BUILD (learn.js learnCounts_): added once to this count, and its cards and books asked nothing of those facets */
     const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, addLib = L && FACET_LIB_ !== L;
     if (addLib) FACET_LIB_ = L;
-    const restKind = new Map(), rest = L ? add.filter(x => { const r = REC_SRC_.get(x); return !(r && LIB_ROW_.has(r)); }) : add; /* what the build did not count */
+    const slSets = new Set(), rest = L ? add.filter(x => { const r = REC_SRC_.get(x); if (!r) return true; if (LIB_ROW_.has(r)) return false;
+      const s = typeof learnSliceSets_ === 'function' && learnSliceSets_(r); if (s) { if (!FACET_SL_.has(s)) slSets.add(s); return false; } return true; }) : add; /* what the build did not count */
+    /* a facet counted at build for each slice but not for the cards (`sliceLive` aside: paperId, too long a list for the cards): the cards counted as before */
+    const restB = L ? add.filter(x => { const r = REC_SRC_.get(x); return !(r && SLICE_ROW_.has(r) && learnSliceSets_(r)); }) : add, restBKind = new Map();
+    restB.forEach(x => { const l = restBKind.get(x.kind) || (restBKind.set(x.kind, []), restBKind.get(x.kind)); l.push(x); });
+    const recsB = f => (f.kinds ? [].concat(...f.kinds.map(k => restBKind.get(k) || [])) : restB);
+    slSets.forEach(s => FACET_SL_.add(s)); const restKind = new Map();
     rest.forEach(x => { const l = restKind.get(x.kind) || (restKind.set(x.kind, []), restKind.get(x.kind)); l.push(x); });
     const recsRest = f => (f.kinds ? [].concat(...f.kinds.map(k => restKind.get(k) || [])) : rest);
     (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f));
-      const plain = facetPlain_(f), pre = !!L && (L.live || []).indexOf(f.field) === -1;
+      const plain = facetPlain_(f), pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && Object.keys(LEARN.tried).length);
       if (pre && addLib) (L.sets[f.field] || []).forEach(t => v.add(t));
-      for (const x of (pre ? recsRest(f) : recs(f))) { const w = plain ? x[facetCol_(f, x)] : null;
+      const preSl = pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && Object.keys(LEARN.tried).length));
+      if (preSl) slSets.forEach(s => (s[f.field] || []).forEach(t => v.add(t)));
+      for (const x of (pre ? recsRest(f) : preSl ? recsB(f) : recs(f))) { const w = plain ? x[facetCol_(f, x)] : null;
         if (plain && typeof w === 'string') { if (w.indexOf(',') === -1) { const s = w.trim(); if (s) v.add(s); } else { const ps = w.split(',').map(s => s.trim()).filter(Boolean); (f.primary ? ps.slice(0, 1) : ps).forEach(s => v.add(s)); } }
         else for (const t of facetOwn_(f, x)) v.add(t); } });
     add.forEach(x => FACET_SEEN_.add(id(x)));
@@ -127,7 +135,7 @@ function stuffItemsBuild_() {
 /* GENERAL BEFORE SPECIFIC, ONE RULE (owner, 7 Dec: no typed order number): a facet with fewer distinct values across every record the viewer
    may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; then the order
    the facets are written in kinds.json. The Finder's ties and a card's pills both follow it. because: persons+should.once */
-let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map(), FACET_LIB_ = null;
+let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map(), FACET_LIB_ = null, FACET_SL_ = new Set();
 /* A FACET READ FROM A COLUMN AS IT IS (no function, money, cut, school, subject or kind): its words split at commas (stuffItemsBuild_, tools/learn-paths.js). */
 const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'subject' && !f.money && !f.cut;
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
@@ -168,12 +176,12 @@ const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
 const FACET_PURE_ = new WeakMap();
 const facetPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
 let STEADY_ = [null, null];
-const facetSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves)]; return !STEADY_[1].has(f.field); };
+const facetSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves), new Set(L.tried || [])]; return !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !Object.keys(LEARN.tried).length); }; /* one moved only by answers is steady while the viewer has none */
 const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return facetOwnNow_(f, x);
   const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
   const src = (facetPure_(f) || facetSteady_(f)) && REC_SRC_.get(x);
-  if (src && (facetPure_(f) || LIB_ROW_.has(src))) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; return o !== undefined ? o : (p[i] = facetOwnNow_(f, x)); }
+  if (src && (facetPure_(f) || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : facetOwnNow_(f, x)); }
   let s = x[FACET_SYM_];
   if (!s) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
   else if (s.at !== FACET_PAINT_) { s.at = FACET_PAINT_; s.v = []; }
@@ -199,7 +207,20 @@ const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
 const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x || !y ? (x ? -1 : y ? 1 : 0) : x[0] - y[0] || x[1] - y[1]; };
 /* ONE NAME, ONE CHIP: values that spell the same name (spellKey_: case, spaces, marks) are one answer, said as first met. because: word:word (the site uses each word in one sense only) */
-const facetValues = (items, f) => { const m = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
+/* EACH RECORD'S ANSWERS TO ONE FACET, IN THE LIST'S ORDER, ONCE A PAINT (live, 9 Dec: a slice's ~9,000 questions asked each facet one call at a
+   time, ~2 s at 4x): a question's answer to a facet that does not move is read straight from its slice's build (learn.js learnSliceAns_, a
+   place per row); every other answer as facetOwn_ gives it. The same answers, read in one pass. */
+const FACET_ANS_ = new WeakMap();
+function facetAnswers_(items, f) {
+  let c = FACET_ANS_.get(items); if (!c || c.at !== FACET_PAINT_) FACET_ANS_.set(items, c = { at: FACET_PAINT_, m: new Map(), slots: null });
+  const had = c.m.get(f); if (had) return had;
+  if (!c.slots) c.slots = typeof learnSliceOf_ === 'function' ? items.map(x => { const r = REC_SRC_.get(x), s = r && SLICE_ROW_.has(r) && learnSliceOf_(r);
+    if (!s || !s.cols || !s.ids) return null; const p = learnSliceAt_(s, r); return p === undefined ? null : [s, p]; }) : [];
+  const steady = facetSteady_(f), a = new Array(items.length);
+  for (let i = 0; i < items.length; i++) { const sl = steady && c.slots[i];
+    if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; } else a[i] = facetOwn_(f, items[i]); }
+  c.m.set(f, a); return a; }
+const facetValues = (items, f) => { const m = new Map(), A = facetAnswers_(items, f); items.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
 const facetWhy_ = () => '';
 /* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `lib.joined`: a paper's fields are joined onto its questions): while any record it
    is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: word:word (the site uses each word in one sense only), persons */
@@ -219,7 +240,8 @@ const isDeleted_ = x => !!(x && x[DELETED_F_]);
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.filter(f => f.field !== DELETED_F_).forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   /* each chosen facet found once, not once a record (a facet not declared is one object for every record, so its answers are kept once) */
   const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]), del = deletedOn_();
-  return items.filter(x => isDeleted_(x) === del && defs.every(([F, vs]) => facetOwn_(F, x).some(v => vs.has(spellKey_(v))))); };
+  const A = defs.map(([F]) => facetAnswers_(items, F));
+  return items.filter((x, i) => isDeleted_(x) === del && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
 /* THE "DELETED" CHOICE: in the row while the path hides any deleted thing under it. */
 const deletedPill_ = all => { if (deletedOn_() || !all.some(isDeleted_)) return '';
   const was = STUFF.filters; STUFF.filters = was.concat([{ field: DELETED_F_, value: 'x' }]); const n = kept_(all).length; STUFF.filters = was;

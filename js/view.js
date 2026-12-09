@@ -129,7 +129,8 @@ const endAt_ = x => { const ends = ITEM_KINDS.ends || [], e = ends.indexOf((ITEM
 function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
   const at = new Map(); let covered = 0;
-  items.forEach((x, i) => { const l = facetOwn_(facet, x); if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
+  const A = facetAnswers_(items, facet);
+  items.forEach((x, i) => { const l = A[i]; if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
     l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
   if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
   return { at, covered };
@@ -256,7 +257,7 @@ function nextFacetsNow_(items) {
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): facet A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other facet holds inside
      one of its values; facets that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
-  const vals = new Map(ok.map(([f]) => [f, items.map(x => new Set(facetOwn_(f, x).map(spellKey_)))]));
+  const vals = new Map(ok.map(([f]) => [f, facetAnswers_(items, f).map(l => new Set(l.map(spellKey_)))]));
   const nests = (A, B) => { const a = vals.get(A), b = vals.get(B), inside = new Map(); let any = false;
     for (let i = 0; i < items.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
       for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }
@@ -343,6 +344,7 @@ function kindAsks_(tag) {
 function kindRows_(R) {
   let at = [[askPath_(DATA, R.from)[0], {}]]; /* because: word:derive (least work: a copy is work that helps nobody) */
   (R.open || []).forEach(f => { at = [].concat(...at.map(([v, o]) => (v && typeof v === 'object' ? Object.keys(v).map(n => [v[n], Object.assign({}, o, { [f]: n })]) : []))); });
+  if (!at.some(([v]) => v && typeof v === 'object')) return []; /* none (a guest's answers): no library looked up */
   const nm = R.named ? Object.assign({}, R.named, { map: askPath_(DATA, R.named.from)[0] }) : null;
   const of = R.of || {}, by = of.field ? new Map(learnRows_().map(x => [learnWire_(x), x])) : new Map();
   return at.filter(([v]) => v && typeof v === 'object').map(([v, o]) => { const r = Object.assign({}, v, o), x = by.get(r[of.field]);

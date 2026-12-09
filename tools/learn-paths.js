@@ -24,21 +24,42 @@ async function walk() {
   learnLoad_(); for (let i = 0; i < 600 && !LEARN.index; i++) await new Promise(r => setTimeout(r, 100));
   if (!LEARN.index) throw new Error('the library did not come');
   /* THE LIBRARY'S VALUES OF EACH FACET (counts.json, learn.js learnCounts_): over the cards and books as the Finder builds them
-     (stuffItemsBuild_), and again with an answer to each and with each exam chosen. A facet whose answer on any of those records any of these
-     changes, or a price, `moves` (asked afresh each paint, as before); one that moves, or has over 500 values, is `live` (counted as before). */
-  const facets = (ITEM_KINDS.facets || []).filter(f => f.active !== false);
-  const look1 = () => { FACET_PAINT_++; const recs = stuffItemsBuild_().filter(x => LIB_ROW_.has(REC_SRC_.get(x))), o = {}, per = {};
-    facets.forEach(f => { const v = new Set(), a = recs.map(x => { const l = facetOwn_(f, x); l.forEach(t => v.add(t)); return l.join('\u0001'); });
-      per[f.field] = a.join('\u0002'); if (v.size) o[f.field] = [...v].sort(); }); return { o, per }; };
-  const base0 = look1(), sets = base0.o, ctx = [];
+     (recOf_, as stuffItemsBuild_), and each slice's over its questions (<slice>.counts.json, learn.js learnSliceSets_); every record asked again (the cards,
+     the books and a sample of slices) with an answer to each and with each exam chosen. A facet whose answer on any record any of these changes, or a price,
+     `moves` (asked afresh each paint, as before); one that moves, or has over 500 values among the cards, is `live` (counted as before). */
+  const facets = (ITEM_KINDS.facets || []).filter(f => f.active !== false), n = LEARN.index.slices.length;
+  for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
+  const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };
+  const look1 = keep => { FACET_PAINT_++; const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, REC_SRC_.get(x)]) /* the records as stuffItemsBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
+    facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); recs.forEach(([x, r]) => { if (f.kinds && f.kinds.indexOf(x.kind) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
+      const l = facetOwn_(f, x); if (!keep) h = hash(h, l.join('\u0001'));
+      if (keep && SLICE_ROW_.has(r)) { const i = SLICE_ROW_.get(r), c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size);
+        if (l.length) { const a = (c.f[f.field] = c.f[f.field] || { at: new Map(), v: [] }), k = JSON.stringify(l); if (!a.at.has(k)) a.at.set(k, a.at.size + 1); a.v[c.ids.get(r.row_id)] = a.at.get(k); } }
+      if (!keep || !l.length) return; if (LIB_ROW_.has(r)) l.forEach(t => v.add(t)); else { const i = SLICE_ROW_.get(r), m = (sl[i] = sl[i] || {}); l.forEach(t => (m[f.field] = m[f.field] || new Set()).add(t)); } });
+      per[f.field] = h; if (keep && v.size) o[f.field] = [...v].sort(); }); return { o, per, sl, col }; };
+  const all0 = look1(true), sets = all0.o;
+  /* what moves is a fact of the facets' own code over a record, proven on the cards, the books and a sample of slices (every seventh, each
+     subject's level by turn): five passes over every question cost two minutes of a build */
+  const kept = LEARN.slices; LEARN.slices = Object.fromEntries(Object.keys(kept).filter(i => i % 7 === 0).map(i => [i, kept[i]]));
+  const base0 = look1(false), ctx = [];
   LEARN.tried = Object.fromEntries(learnRows_().map(x => [learnKeyOf_(x), Object.assign({ typed: '1', given: '1', ok: true, v: 'right', at: 1 }, doneScore_('right') || {})]).filter(e => e[0]));
-  ctx.push(look1()); LEARN.tried = {};
-  const was = STUFF.filters; (sets.exam || []).forEach(e => { STUFF.filters = [{ field: 'exam', value: e }]; ctx.push(look1()); }); STUFF.filters = was;
+  ctx.push(look1(false)); LEARN.tried = {};
+  const was = STUFF.filters; (sets.exam || []).forEach(e => { STUFF.filters = [{ field: 'exam', value: e }]; ctx.push(look1(false)); }); STUFF.filters = was;
   const moves = facets.filter(f => f.money || ctx.some(c => c.per[f.field] !== base0.per[f.field])).map(f => f.field);
+  /* one moved only by the viewer's answers (`tried`: scoreGot) is counted from the build's values while the viewer has none */
+  const tried = facets.filter(f => !f.money && ctx[0].per[f.field] !== base0.per[f.field] && ctx.slice(1).every(c => c.per[f.field] === base0.per[f.field])).map(f => f.field);
   /* a facet of a value per paper or so (paperId: 3,500 names, 170 KB) is counted as before: a list that long costs more to send than to count */
-  const live = facets.filter(f => moves.indexOf(f.field) !== -1 || (sets[f.field] || []).length > 500).map(f => f.field);
+  const live = facets.filter(f => (moves.indexOf(f.field) !== -1 && tried.indexOf(f.field) === -1) || (sets[f.field] || []).length > 500).map(f => f.field);
+  const sliceLive = facets.filter(f => moves.indexOf(f.field) !== -1 && tried.indexOf(f.field) === -1).map(f => f.field); /* each slice's own lists are short */
   live.forEach(k => { delete sets[k]; });
-  const counts = { sets, live, moves };
+  /* AND EACH QUESTION'S OWN ANSWERS (`ids`, the rows by row_id; `cols`, each facet that does not move: its answers once and a place per row), so
+     the Finder asks a question that came nothing it was asked at build (learn.js learnSliceAns_) */
+  const slices = LEARN.index.slices.map((s, i) => { const m = all0.sl[i] || {}, o = {}, c = all0.col[i] || { ids: new Map(), f: {} }, cols = {};
+    Object.keys(m).forEach(k => { if (sliceLive.indexOf(k) === -1) o[k] = [...m[k]].sort(); });
+    Object.keys(c.f).forEach(k => { if (moves.indexOf(k) !== -1) return; const a = c.f[k]; cols[k] = [[...a.at.keys()].map(j => JSON.parse(j)), Array.from({ length: c.ids.size }, (_, p) => a.v[p] || 0)]; });
+    return { file: s.file, sets: { sets: o, ids: [...c.ids.keys()], cols, moves } }; });
+  LEARN.slices = {}; LEARN.sliceCounts = {}; FACET_PAINT_++;
+  const counts = { sets, live, sliceLive, moves, tried };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
   const shelf = capFirst_(KINDS_().question.find.label), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf);
   const look = base => {
@@ -63,24 +84,28 @@ async function walk() {
       ids: btoa(String.fromCharCode(...bits)), kinds, lang: lang_(), free: said(v) === said(w) } });
     if (base.length < LEARN_PATH_DEPTH_) v.rows.forEach(r => r.v.concat([ANY_]).forEach(x => todo.push(pathReduce_({ base, make: '' }, { t: 'add', field: r.f, value: x }).base)));
   }
-  return { out, depth: LEARN_PATH_DEPTH_, seen: seen.size, counts };
+  return { out, depth: LEARN_PATH_DEPTH_, seen: seen.size, counts, slices };
 }
 
 async function run() {
   const SB = require('./lib/site-browser.js');
   /* a counts.json of an earlier build is never read while this one is counted */
   fs.rmSync(path.join(OUT, '..', 'counts.json'), { force: true });
+  const old = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const p = path.join(d, e.name); if (e.isDirectory()) old(p); else if (/\.counts\.json$/.test(e.name)) fs.rmSync(p); });
+  old(path.join(OUT, '..'));
   const pg = await SB.open({ as: 'none', ready: () => window.PAYLOAD_IN === true && typeof learnPathKey_ === 'function', timeout: 90000, settle: 0 });
   let r; try { r = await pg.evaluate(walk); r = await r; } finally { await pg.close(); await SB.done(); }
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   let bytes = 0;
   r.out.forEach(o => { const t = JSON.stringify(o.file); bytes += t.length; fs.writeFileSync(path.join(OUT, o.key + '.json'), t); });
   fs.writeFileSync(path.join(OUT, '..', 'counts.json'), JSON.stringify(r.counts));
+  let sb = 0; r.slices.forEach(x => { const t = JSON.stringify(x.sets); sb += t.length; fs.writeFileSync(path.join(ROOT, x.file.replace(/\.json$/, '.counts.json')), t); });
+  console.log('learn-paths: ' + r.slices.length + ' slices counted (' + Math.round(sb / 1024) + ' KB of values beside them)');
   const free = r.out.filter(o => o.file.free).length;
   console.log('learn-paths: ' + r.out.length + ' of ' + r.seen + ' addresses up to ' + r.depth + ' steps have a file (' + Math.round(bytes / 1024) + ' KB in all, '
     + free + ' free of answers); the rest ask the library. counts.json: ' + Object.keys(r.counts.sets).length + ' facets counted, live: ' + (r.counts.live.join(', ') || 'none'));
   if (!r.out.length) throw new Error('learn-paths: no path has a file, so every tap on Learn asks the whole library');
 }
 module.exports = { run, walk, OUT };
-module.exports.io = { reads: ['data/q/index.json', 'data/q/find.json', 'data/q/textbooks.json', 'data/q/texts.json', 'bundle/**', 'js/**', 'data/settings/**', 'index.html#files'], writes: ['data/q/path/**', 'data/q/counts.json'] };
+module.exports.io = { reads: ['data/q/index.json', 'data/q/find.json', 'data/q/textbooks.json', 'data/q/texts.json', 'bundle/**', 'js/**', 'data/settings/**', 'index.html#files'], writes: ['data/q/path/**', 'data/q/counts.json', 'data/q/**/*.counts.json'] };
 main(module, run);
