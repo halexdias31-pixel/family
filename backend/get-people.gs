@@ -69,7 +69,7 @@ function tutorSince_(r, qp) {
   return qy && (!ly || qy <= ly) ? { year: String(qy), from: 'qualification' } : { year: String(ly), from: 'lesson' };
 }
 function peopleClient_(r, viewerIsAdmin, payload) {
-  if (viewerIsAdmin && ruleHolds_('booksFor', r)) {
+  if (viewerIsAdmin) {
     /* AND THEIR CHILDREN, so the booking form can ask WHICH of them once a client is chosen.
        Names only — the same rule as the list itself, and for the same reason. */
     payload.clients.push({

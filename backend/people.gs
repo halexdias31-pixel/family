@@ -36,25 +36,7 @@ function rolesOf(row) {
 }
 /* A ROLE CELL AS WRITTEN: each role id as its fact word; any other word (a title) as it is. */
 const roleCell_ = list => list.map(x => (ROLES_.ids[x] ? ROLES_.ids[x].fact : x)).join(', ');
-/* WHO TEACHES: settings.json roleRules.teaches. because: should.once */
-/* A RULE OF WHO MAY, AS DATA (settings.json roleRules): true when the row meets any of its terms, a role held or a permission word it may. */
-function ruleHolds_(name, r) {
-  const R = (SHARED_SETTINGS.roleRules || {})[name];
-  if (!R) throw new Error('no role rule called ' + name);
-  return !!r && ruleTerm_(R, r);
-}
-/* ONE TERM: any / all of terms, not a term, a role, a permission word, a field's value, or another rule. */
-function ruleTerm_(t, r) {
-  if (t.any) return t.any.some(x => ruleTerm_(x, r));
-  if (t.all) return t.all.every(x => ruleTerm_(x, r));
-  if (t.not) return !ruleTerm_(t.not, r);
-  if (t.role) return rolesOf(r).indexOf(norm(t.role)) !== -1;
-  if (t.may) return t.may === 'admin' && isOwner_(r); /* the one may word left: the owner (by email) */
-  if (t.field) return norm(r[t.field]) === norm(t.is);
-  if (t.rule) return ruleHolds_(t.rule, r);
-  throw new Error('a role rule term with nothing to ask: ' + JSON.stringify(t));
-}
-const teaches_ = r => ruleHolds_('teaches', r);
+const teaches_ = r => !!r && (relationsOf_(r).teaches || isOwner_(r)); /* a listed tutor, or the owner */
 /* Which role the site should treat as their MAIN one when it has to pick just one — the most
    privileged they hold, so an admin who is also a parent gets the admin view. */
 function mainRole(row) {
@@ -70,7 +52,7 @@ function titlesOf(row) {
 
 /* A TUTOR WHO TICKED THE BOX AND HAS NOT BEEN SAID YES TO — see `LISTED_PENDING`. An admin is never
    pending: they are the person who says yes, so their own tick is its own approval. */
-function tutorPending_(row) { return ruleHolds_('tutorPending', row); } /* settings.json roleRules.tutorPending */
+function tutorPending_(row) { return !!row && norm(row.listed) === norm(LISTED_PENDING) && !isOwner_(row); }
 
 /* ---------- ONE RANK PER ACCOUNT (400): Student < Client < Staff < Admin, each holding everything below ----------
    Read from the `role` cell, so old rows keep working (docs/accounts.md). A pending tutor keeps their other rank. */
@@ -82,12 +64,6 @@ function rankOf(row) {
   return ROLES_.ids[id].rank;
 }
 
-/* ---------- WHAT A PERSON IS ALLOWED TO ACT AS, WHICH IS NOT ALWAYS WHAT THE CELL SAYS § */
-function actingRole_(row) {
-  const r = rolesOf(row).filter(x => !(ROLES_.ids[x] && ROLES_.ids[x].pending && tutorPending_(row)));
-  if (!r.length) return ROLE_IDS[ROLE_IDS.length - 1];
-  return ROLE_IDS.find(x => r.indexOf(x) !== -1) || ROLES_.default;
-}
 
 
 /* Find a person by ID FIRST, then by name. § */
@@ -735,13 +711,11 @@ function relOfRow_(row, id, listed, age) {
 /* NO FAMILY ROW WIDENS WHAT ANYBODY SEES (owner, 9 Dec). */
 function netKin_(v) { return {}; }
 /* WHO IS CALLED BY THEIR FIRST NAME TO SOMEBODY ELSE: a child (to everybody, 333), and a grown-up who
-   is neither acting as a tutor nor an admin (342) — `actingRole_`, so a Tutor tick nobody has said yes
+   is neither the owner nor a listed tutor (342), so a Tutor tick nobody has said yes
    to is not a public card. */
 function namePrivate_(r) {
   if (!r) return false;
-  if (minorName_(r)) return true;
-  const a = actingRole_(r);
-  return a !== 'tutor' && a !== 'admin';
+  return minorName_(r) || !(isOwner_(r) || relationsOf_(r).teaches);
 }
 /* THE ADDRESS AN EMAIL GOES TO, AS A VIEWER: § */
 function mailViewer_(to) {

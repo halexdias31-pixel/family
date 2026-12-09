@@ -16,7 +16,7 @@ function getQuestions_(payload) {
 function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payload) {
   // --- jobs ---------------------------------------------------------------------------------
   const meRow = meAskedName ? findPerson(meAskedName) : null;
-  const viewerTutor = ruleHolds_('teachesNow', meRow);
+  const viewerTutor = !!meRow && (isOwner_(meRow) || relationsOf_(meRow).teaches);
   jobsTab.forEach(j => {
     const jobId = jobIdOf_(j) || String(j._row);
     const cs = clientsIn(jobId), ts = tutorsIn(jobId);
