@@ -74,7 +74,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 3000 }).catch(() => bad.push('sign-in: the 4th digit did not land on the signed-in home'));
     if (sent[0] !== 'verifyLogin' || sent.indexOf('register') !== -1) bad.push('sign-in: sent ' + JSON.stringify(sent));
     /* PEOPLE, a tap on the home row, holds their own card, which is their settings (owner, 7 Dec; the handle pill steps back past the person, signing out: owner, 6 Dec; tools/path-walk.js holds it). */
-    const PEOPLE = '#s-stuff [data-do="filter"][data-f="kindLabel"][data-v="People"]';
+    const PEOPLE = '#s-stuff [data-do="filter"][data-f="type"][data-v="People"]';
     await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('People: no People choice on the signed-in home row'));
     await tap(PEOPLE);
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('People: no Sign out on their own card')); /* in its one row (kinds.json actions, self) */
@@ -156,7 +156,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   /* ONE STEP IN, THEN THE PAPER'S ADDRESS (the screen is a function of the address, tools/path-walk.js walks the steps): Learn is tapped, then
      the address of one sliced maths paper is opened at once, as a link would, and the walk below takes only what is left to a question. */
   await kid.evaluate(() => { const ix = LEARN.index || {}, T = kept_(learnRows_()).filter(x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id] && /math/i.test(x.subject || '')).pop(); window.__T = T;
-    if (!T) return; const q = ['kindLabel=Learn', 'itemAct=Answer']; ['exam', 'tier', 'examBoard', 'examYear', 'examMonth', 'paperId'].forEach(f => { const d = facetDef_(f), w = d && facetOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
+    if (!T) return; const q = ['type=Learn', 'activity=Answer']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = facetDef_(f), w = d && facetOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
     location.hash = q.join('&'); });
   await SB.settled(kid);
   for (let i = 0; i < 24 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))); i++) {

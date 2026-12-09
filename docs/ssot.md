@@ -11,7 +11,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | ownerDay | root (`parts`); `bounds`/`night` derived by tools/owner-day.js | |
 | dbsYears | root | kept for now (coordinator, 6 Dec) |
 | schoolYear | root | |
-| factWords, senses | root | senses are Wikidata sense ids; every facet label is a sensed word or listed in `labelGaps` (tools/checks/label-senses.js; 7 Dec: grade, question, calculator sensed, 25 gaps listed) |
+| factWords, senses | root | senses are Wikidata sense ids; a Finder step is named by its own field name, never by hand (tools/checks/step-names.js, 9 Dec) |
 | notifyKinds | root | words in words.json `notify-<kind>-*` |
 | choices | root (ways); each `value` points to its home, never a copy | checked by tools/choices.js |
 | sources | root | |

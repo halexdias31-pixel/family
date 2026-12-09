@@ -32,7 +32,7 @@ function resolve(o, rel, seen) {
   return walk(o);
 }
 /* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): kinds.json names each label by its words.json key. A facet carries none:
-   its label is its field's words.json `field-<name>` (js/view.js fieldWords_; tools/checks/finder-derived.js). */
+   its name is its field name by the one rule (js/view.js fieldWords_; tools/checks/step-names.js). */
 const LABEL_FILES = ['data/settings/kinds.json'];
 /* phrasebook(): every key's text, an old key (`aliases`) reading its one key's. */
 function phrasebook() {

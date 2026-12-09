@@ -32,11 +32,11 @@ function backendFaults(plant) {
 
   /* (1) only the owner */
   const lines = Array.from({ length: E.lines + 3 }, (_, i) => 'Question ' + (i + 1) + '  of  the set');
-  const no = call('PTUT', { op: 'sync', path: 'kindLabel=Questions', words: 'Questions', lines });
+  const no = call('PTUT', { op: 'sync', path: 'type=Questions', words: 'Questions', lines });
   if (!no.error || props.EINK) out.push('one who is not the owner synced the screen: ' + JSON.stringify(no));
 
   /* (2) the owner syncs a selection; the screen reads its top lines */
-  const r = call('POWN', { op: 'sync', path: 'kindLabel=Questions&subject=Maths', words: 'Questions › Maths', lines });
+  const r = call('POWN', { op: 'sync', path: 'type=Questions&subject=Maths', words: 'Questions › Maths', lines });
   if (!r.success || !r.key) { out.push('the owner\'s sync failed: ' + JSON.stringify(r)); return out; }
   const want = ['eink-list', '= Questions › Maths', '~ ' + E.refreshMinutes].concat(lines.slice(0, E.lines).map(l => '- ' + l.replace(/\s+/g, ' '))).join('\n');
   const got = screen(r.key);
@@ -45,7 +45,7 @@ function backendFaults(plant) {
   if (asAction.text !== want) out.push('the action\'s op list (anyone with the key) does not answer as the address does: ' + JSON.stringify(asAction));
 
   /* (3) the Docket whole: the site's plan at this minute */
-  call('POWN', { op: 'sync', path: 'kindLabel=Docket', words: 'Docket', kind: 'docket', lines: ['Stale line from the sync'] });
+  call('POWN', { op: 'sync', path: 'type=Docket', words: 'Docket', kind: 'docket', lines: ['Stale line from the sync'] });
   const plan = JSON.parse($('return JSON.stringify(tickNowNextOf_(' + JSON.stringify(ITEMS) + ', ' + JSON.stringify(NOW) + ', []).rows.map(r => r.title));'));
   const dk = screen(r.key);
   if (dk !== ['eink-list', '= Docket', '~ ' + E.refreshMinutes].concat(plan.slice(0, E.lines).map(t => '- ' + t.split('\n')[0])).join('\n') || /Stale/.test(dk) || plan.length < 2)

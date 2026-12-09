@@ -8,7 +8,7 @@
    anonymised owner Docket (tools/fixtures/owner-docket.js) and seeded random tasks of every schema field, at several seeds:
    - THE DOCKET HOLDS FOR EVERY TASK (refactor 3b): each card a non-empty body or pills, no "· N" in its title, never "Untitled", exactly the
      one action row; no two cards alike (one key each); completing one (Submit) never removes it.
-   - CATEGORY PREFIXES ARE A FACET (refactor 3e): "Car: …", "Tool: …", "Money: …", "Home: …", "Site: …" each carry the area pill (dkArea) of
+   - CATEGORY PREFIXES ARE A FACET (refactor 3e): "Car: …", "Tool: …", "Money: …", "Home: …", "Site: …" each carry the area pill (region) of
      their prefix, read from the title (js/shared-time.js taskArea_), and no other card carries one.
    - A FACET THAT ORDERS A LIST HEADS IT (3i, #1687's one boundary): today's rows first, unheaded, then one "Later" heading right before the
      first later row; never a card pill, never a step; no Docket-only screen code (tickListPart_).
@@ -50,7 +50,7 @@ async function page(seed, now, plant, docket, lessons) {
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
   const js = t => count(plant ? PLANTS[plant](t) : t);
-  const pg = await SB.open({ as: 'child', at: '#kindLabel=Tasks', answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
+  const pg = await SB.open({ as: 'child', at: '#type=Tasks', answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
   await SB.settled(pg);
   /* lessons: each lesson row, the per-date work, and the timed lesson's pills */
   const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => e.getAttribute('data-k')).filter(k => /^habit:[a-z]+:L\d+@/.test(k)));
@@ -63,14 +63,14 @@ async function page(seed, now, plant, docket, lessons) {
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: ([...c.querySelectorAll(':scope > div > p')].find(p => !p.classList.contains('item') && !p.classList.contains('chips')) || {}).textContent || '',
     pills: c.querySelectorAll('p.item .pill').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
-    area: (c.querySelector('[data-f="dkArea"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="dkArea"])')].map(p => p.textContent.trim().toLowerCase()) })));
-  /* the one boundary, read off the screen in order: each card's side (dkDay, by its row) and each heading */
+    area: (c.querySelector('[data-f="region"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="region"])')].map(p => p.textContent.trim().toLowerCase()) })));
+  /* the one boundary, read off the screen in order: each card's side (day, by its row) and each heading */
   const heads = await pg.evaluate(() => {
-    const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = facetDef_('dkDay'), byK = new Map(rows.map(x => [x._t, x]));
+    const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = facetDef_('day'), byK = new Map(rows.map(x => [x._t, x]));
     const seq = [...document.querySelectorAll('#s-stuff > *, #s-stuff .day, #s-stuff article.card')].filter((e, i, a) => a.indexOf(e) === i)
-      .map(e => (e.matches('article.card') ? { card: e.dataset.k || '', day: byK.has(e.dataset.k) ? (facetOwn_(F, byK.get(e.dataset.k))[0] || '') : '', pill: !!e.querySelector('[data-f="dkDay"]') }
+      .map(e => (e.matches('article.card') ? { card: e.dataset.k || '', day: byK.has(e.dataset.k) ? (facetOwn_(F, byK.get(e.dataset.k))[0] || '') : '', pill: !!e.querySelector('[data-f="day"]') }
         : /\bday\b/.test(e.className) ? { head: e.textContent.trim() } : null)).filter(Boolean);
-    return { later, none, seq, step: nextFacets(rows).some(g => g.some(c => c.facet.field === 'dkDay')), listPart: typeof tickListPart_ === 'function' }; });
+    return { later, none, seq, step: nextFacets(rows).some(g => g.some(c => c.facet.field === 'day')), listPart: typeof tickListPart_ === 'function' }; });
   const before = await read(), first = before.find(c => c.rows) || {};
   await pg.evaluate(k => { const c = [...document.querySelectorAll('#s-stuff article.card')].find(x => x.getAttribute('data-k') === k);
     const b = c && c.querySelector('[data-t="submit"]'); if (b) b.click(); }, first.k);

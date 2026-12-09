@@ -22,7 +22,7 @@ async function page(plant) {
       const k = x ? learnKeyOf_(x) : '', html = x ? card_(x, null, false, rows, rows) : '';
       if (k) LEARN.tried[k] = { given: '1', ok: true, at: Date.now() };
       const after = listRows_(stuffItemsBuild_().filter(y => y.madeBy && y.list === 'Ideas')).map(y => y.id);
-      return { by: xs.map(y => madeByOf_(y)).filter((v, i, a) => a.indexOf(v) === i), site: siteAccount_(), ids: xs.map(y => y.id), label: x ? facetOwn_(facetDef_('taskList'), x).join() : '', html, k, stays: !!x && after.indexOf(x.id) !== -1 };
+      return { by: xs.map(y => madeByOf_(y)).filter((v, i, a) => a.indexOf(v) === i), site: siteAccount_(), ids: xs.map(y => y.id), label: x ? facetOwn_(facetDef_('onList'), x).join() : '', html, k, stays: !!x && after.indexOf(x.id) !== -1 };
     });
     await pg.close();
   }

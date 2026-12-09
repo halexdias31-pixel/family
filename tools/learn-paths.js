@@ -70,7 +70,7 @@ async function walk() {
     const done = rows.map(r => r.v.map(v => doneUnder_(cap.all, facetDef_(r.f), v) ? 1 : 0).join('')).join('|');
     return { pass: STUFF.filters.slice(base.length).map(c => c.field), f: cap.f.field, rows, n: cap.items.length, done, items: cap.items };
   };
-  const out = [], seen = new Set(), todo = [[{ field: 'kindLabel', value: shelf }]];
+  const out = [], seen = new Set(), todo = [[{ field: 'type', value: shelf }]];
   while (todo.length) {
     const base = todo.shift(), b = JSON.stringify(base); if (seen.has(b)) continue; seen.add(b);
     LEARN.tried = {}; const v = look(base); if (!v) continue;

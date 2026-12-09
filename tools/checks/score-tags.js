@@ -1,4 +1,4 @@
-/* @family. — tools/checks/score-tags.js DONE IS A MARK, SHOWN THE SAME ON EVERY CARD (owner, 9 Dec): the score facets (scoreOf, scoreGot)
+/* @family. — tools/checks/score-tags.js DONE IS A MARK, SHOWN THE SAME ON EVERY CARD (owner, 9 Dec): the score facets (outOf, got)
    are site facets, read by the one js/shell.js cardScore_ for every card that has an answer key, no kind declaring them and no kind case:
    a plain task (a Docket item, chess) says "of 1" and, once done, got 1; a question its marks, "of N", and what it scored. On a made-up
    admin's page (tools/lib/site-browser.js, jsdom), every answerable card carries "of N", and one ticked done gets its "1" at the next paint.
@@ -11,7 +11,7 @@ async function page(plant) {
   for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffItemsBuild_().some(x => x.kind === 'chess'))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const O = facetDef_('scoreOf'), G = facetDef_('scoreGot'), all = stuffItemsBuild_().filter(x => learnKeyOf_(x) && (learnAsk_(x) || !learnWire_(x)));
+    const O = facetDef_('outOf'), G = facetDef_('got'), all = stuffItemsBuild_().filter(x => learnKeyOf_(x) && (learnAsk_(x) || !learnWire_(x)));
     const say = x => facetOwn_(O, x).join(), kinds = {};
     all.forEach(x => { const k = x.kind + (learnAsk_(x) ? '/q' : ''); kinds[k] = kinds[k] || { n: 0, scored: 0, of: {} }; kinds[k].n++; if (say(x)) { kinds[k].scored++; kinds[k].of[say(x)] = 1; } });
     const c = all.find(x => x.kind === 'chess' && !LEARN.tried[learnKeyOf_(x)]); let got = null;
@@ -24,8 +24,8 @@ async function page(plant) {
 function faults(plant, read) {
   const out = [];
   if (read) { const K = JSON.parse(read('data/settings/kinds.json')), site = ((K.site || {}).facets || []).map(f => f.field);
-    if (!['scoreOf', 'scoreGot'].every(f => site.indexOf(f) !== -1)) out.push('the score facets are not site facets (kinds.json site.facets): a kind must declare them, so some cards show none');
-    Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.field)).some(f => /^score(Of|Got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }
+    if (!['outOf', 'got'].every(f => site.indexOf(f) !== -1)) out.push('the score facets are not site facets (kinds.json site.facets): a kind must declare them, so some cards show none');
+    Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.field)).some(f => /^(outOf|got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }
   const ins = [{ plant: '' }, { plant: 'kind' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant ? 1 : 0];
   if (!g || g.error) return out.concat(['the page did not open: ' + ((g && g.error) || '')]);
   if (!g.chess) out.push('no chess item on the admin\'s page to tick');

@@ -4,17 +4,17 @@
    that pill alone (js/shell.js pathReduce_). Planted: the pill hidden again; taking off a pill takes off another (the reducer). because: site.form */
 'use strict';
 const vm = require('vm');
-const AT = '#kindLabel=Learn&itemAct=%E2%88%97&_guest=1';
+const AT = '#type=Learn&activity=%E2%88%97&_guest=1';
 const PLANT = t => t.replace('x.value === ANY_ ? (i < STUFF.base.length ?', 'x.value === ANY_ ? (false ?');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff > p.chips:first-child'), timeout: 90000 });
   await SB.settled(pg);
   const path = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')].map(b => b.textContent.trim()));
-  const before = await path(), want = await pg.evaluate(() => sayRaw_({ w: 'any-facet', vars: { facet: anySay_('itemAct').toLowerCase() } }));
+  const before = await path(), want = await pg.evaluate(() => sayRaw_({ w: 'any-facet', vars: { facet: anySay_('activity').toLowerCase() } }));
   const tapped = await pg.evaluate(w => { const b = [...document.querySelectorAll('#s-stuff [data-do="unfilter"]')].find(x => x.textContent.trim() === w); if (b) b.click(); return !!b; }, want);
   await SB.settled(pg);
-  const after = { path: await path(), hash: await pg.evaluate(() => location.hash), row: await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="itemAct"]')].length) };
+  const after = { path: await path(), hash: await pg.evaluate(() => location.hash), row: await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="activity"]')].length) };
   await pg.close(); SB.closeAll && SB.closeAll();
   return { before, want, tapped, after };
 }
@@ -24,13 +24,13 @@ function faults(read, plant) {
   /* the reducer, pure: taking the second of three pills off leaves the other two */
   const sh = plant === 'reducer' ? read('js/shell.js').replace('base.splice(i, 1);', 'base.splice(Math.max(0, i - 1), 1);') : read('js/shell.js'), src = (/^function pathReduce_\(st, act\) \{[\s\S]*?\n\}$/m.exec(sh) || [''])[0], box = { ANY_: '∗' };
   try { vm.runInNewContext(src + '\nthis.r = pathReduce_;', box); } catch (e) { return ['pathReduce_ does not load: ' + e.message]; }
-  const base = [{ field: 'kindLabel', value: 'Learn' }, { field: 'itemAct', value: '∗' }, { field: 'exam', value: '∗' }], r = box.r({ base, make: '' }, { t: 'remove', i: 1 });
-  if (JSON.stringify(r.base.map(f => f.field)) !== '["kindLabel","exam"]') out.push('taking a Does not matter pill off took ' + JSON.stringify(r.base) + ', not that pill alone');
+  const base = [{ field: 'type', value: 'Learn' }, { field: 'activity', value: '∗' }, { field: 'exam', value: '∗' }], r = box.r({ base, make: '' }, { t: 'remove', i: 1 });
+  if (JSON.stringify(r.base.map(f => f.field)) !== '["type","exam"]') out.push('taking a Does not matter pill off took ' + JSON.stringify(r.base) + ', not that pill alone');
   const ins = [{ plant: '' }, { plant: 'hide' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant === 'hide' ? 1 : 0];
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
   if (!/^Any \S/.test(g.want)) out.push('the pill is not said "Any <facet>": ' + JSON.stringify(g.want));
   if (g.before.indexOf(g.want) === -1) out.push('a fresh load of ' + AT + ' has no "' + g.want + '" pill on the path: ' + JSON.stringify(g.before));
-  else if (!g.tapped || g.after.path.indexOf(g.want) !== -1 || /itemAct=/.test(g.after.hash) || !g.after.row) out.push('tapping "' + g.want + '" did not open that step again: ' + JSON.stringify(g.after));
+  else if (!g.tapped || g.after.path.indexOf(g.want) !== -1 || /activity=/.test(g.after.hash) || !g.after.row) out.push('tapping "' + g.want + '" did not open that step again: ' + JSON.stringify(g.after));
   return out;
 }
 module.exports = {

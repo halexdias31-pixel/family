@@ -31,7 +31,7 @@ async function page(plant) {
   await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 }).catch(() => {});
   const got = await pg.evaluate(() => {
     const say = o => JSON.stringify((o || []).map(g => g.map(c => [c.facet.field, c.values.map(String)])));
-    const path = JSON.stringify([{ field: 'kindLabel', value: 'Learn' }]);
+    const path = JSON.stringify([{ field: 'type', value: 'Learn' }]);
     const was = STUFF.filters; STUFF.filters = JSON.parse(path); FACET_PAINT_++;
     const items = () => joinedOf_(kept_(screenAll_()));
     const it = items(); nextFacets(it); const kept = NEXT_FACETS_LIB_.get(path); FACET_PAINT_++;
@@ -41,7 +41,7 @@ async function page(plant) {
     const same = (a, b) => !!a && !!b && a.key.every((v, i) => v === b.key[i]) && a.src.length === b.src.length && a.src.every((v, i) => v === b.src[i]);
     const r = { kept: kept ? say(kept.out) : null, fresh, freshRows, lib: !!k0 };
     /* a payload row changed in place, under a path where the kind's own items are in view (Media: the icons, built rows, not the library's) */
-    STUFF.filters = [{ field: 'kindLabel', value: 'Media' }]; FACET_PAINT_++;
+    STUFF.filters = [{ field: 'type', value: 'Media' }]; FACET_PAINT_++;
     const path2 = JSON.stringify(STUFF.filters), it2 = items(), k02 = nextFacetsLib_(it2, path2, N());
     const other = it2.map(x => REC_SRC_.get(x)).find(s => s && learnRows_().indexOf(s) === -1);
     if (other) { const f = Object.keys(other).find(k => typeof other[k] === 'string') || 'note', o = other[f]; other[f] = String(o) + ' (changed)';
@@ -64,7 +64,7 @@ async function page(plant) {
     /* what each path keeps, kept (view.js keptKept_): the same as a fresh look, path after path, and a row changed is looked at afresh */
     const ids = l => l.map(x => x.kind + '|' + (x.row_id || x.id || x.paper_id || x.title || '')).join(',');
     const look = p => { STUFF.filters = p; FACET_PAINT_++; const all = screenAll_(); return [ids(keptKept_(all)), ids(kept_(all))]; };
-    const pa = [{ field: 'kindLabel', value: 'Learn' }], pb = pa.concat([{ field: 'itemAct', value: 'Answer' }]);
+    const pa = [{ field: 'type', value: 'Learn' }], pb = pa.concat([{ field: 'activity', value: 'Answer' }]);
     look(pa); const a1 = look(pa), b1 = look(pb), a2 = look(pa);
     r.keptSame = a1[0] === a1[1] && b1[0] === b1[1] && a2[0] === a2[1] && b1[0] !== a1[0];
     STUFF.filters = was; FACET_PAINT_++; return r;
