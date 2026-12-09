@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 9 Dec: before roles go, each profile is shared with the owner's account, both ends of its family links and its lessons' tutors (job profile-share-9dec, backup first; tools/checks/profile-share.js).
 - [ ] 9 Dec: accounts all alike, no roles, relations or admin powers; seeing only by sharing (owner.json People, 9 Dec). Owner-only things become shared-only tasks or Claude-side actions.
 - [ ] 9 Dec: languages parked.
 - [ ] 9 Dec: sign-in stays; a profile photo is an image file on the profile task; a lesson is never auto-done (owner.json; tools/checks/past-stays.js).

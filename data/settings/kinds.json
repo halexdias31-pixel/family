@@ -1583,7 +1583,8 @@
     ],
     "id": "person_id",
     "owner": [
-     "person_id"
+     "person_id",
+     "shared_with"
     ],
     "kindBy": {
      "relation": "teaches",
