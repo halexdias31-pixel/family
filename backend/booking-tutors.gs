@@ -13,11 +13,11 @@ function tutorHoursSaid_(r) {
    day) and of each lesson they teach (its own `dates`, less its cancelled ones). [[from, to]] in minutes. Pure. */
 function tutorBusyPure_(items, lessons, untilDay) {
   const out = [];
-  (items || []).forEach(it => { if (!it || !S(it.start)) return;
-    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, ISO_DAY_LEN) + 'T00:00' }) : it;
+  (items || []).forEach(it => { const st = S(whenRead_(it).start); if (!it || !st) return;
+    const allDay = !/T\d\d:\d\d/.test(st), x = allDay ? whenWrite_(Object.assign({}, it), Object.assign(whenRead_(it), { start: st.slice(0, ISO_DAY_LEN) + 'T00:00' })) : it;
     lessonOccurPure_(x, untilDay).forEach(o => { const m = lsMin_(o); if (m != null) out.push([m, m + (allDay ? 1440 : Math.max(1, N(it.minutes) || 60))]); }); });
   (lessons || []).forEach(l => { const off = [].concat((l && l.exdate) || [], (l && l.cancelled) || []);
-    ((l && l.dates) || []).forEach(o => { const m = lsMin_(o); if (m != null && off.indexOf(o) < 0) out.push([m, m + Math.max(1, N(l.minutes) || 60)]); }); });
+    whenRead_(l).dates.forEach(o => { const m = lsMin_(o); if (m != null && off.indexOf(o) < 0) out.push([m, m + Math.max(1, N(l.minutes) || 60)]); }); });
   return out;
 }
 /* WHO CAN TAKE A LESSON (owner, 29 Nov), derived, never ticked: the subject and level among what they teach (their qualifications, when they

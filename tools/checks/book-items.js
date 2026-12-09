@@ -8,11 +8,11 @@ function faults(plant) {
   const L = [{ id: 'L1', place: 'Hall', days: 7, next: '2026-12-10' }, { id: 'L2', place: 'Pool', days: '2', next: '2027-01-01' }, { id: 'L3', place: 'Home', days: '', next: '2026-12-08' },
     { id: 'L4', place: 'Gym', days: 0, next: '2026-12-08' }, { id: 'L5', place: 'Barn', days: 3, next: '' }, { id: 'L6', place: 'Old', days: 3, next: '2026-11-01' }];
   const got = B.bookItemsPure_(L, '2026-12-06'), out = [];
-  const want = [{ id: 'book-L1-2026-12-10', title: 'Book Hall for Thu 10 Dec', start: '2026-12-03' }, { id: 'book-L2-2027-01-01', title: 'Book Pool for Fri 1 Jan 2027', start: '2026-12-30' }];
+  const want = [{ id: 'book-L1-2026-12-10', title: 'Book Hall for Thu 10 Dec', when: { start: '2026-12-03' } }, { id: 'book-L2-2027-01-01', title: 'Book Pool for Fri 1 Jan 2027', when: { start: '2026-12-30' } }];
   if (JSON.stringify(got) !== JSON.stringify(want)) out.push('the booking items are ' + JSON.stringify(got));
   if (!/^Book Hall for /.test((got[0] || {}).title || '')) out.push('a title does not say the place: ' + JSON.stringify(got[0]));
   got.forEach(x => { const o = B.$('tickOccur_')(x, 0, B.$('tickMin_')('2030-01-01')).map(B.$('tickIso_'));
-    if (o.length !== 1 || o[0] !== x.start + 'T00:00') out.push(x.id + ' does not fall once on its day: ' + JSON.stringify(o)); });
+    if (o.length !== 1 || o[0] !== x.when.start + 'T00:00') out.push(x.id + ' does not fall once on its day: ' + JSON.stringify(o)); });
   return out;
 }
 module.exports = {

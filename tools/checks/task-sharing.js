@@ -31,10 +31,10 @@ function faults(read, plant) {
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
   else { const c = vm.createContext({}); vm.runInContext(S + sf + sr[0] + 'this.f = sharedRowPure_;', c);
-    const o = c.f('T1', { title: 'Homework: p. 12', due: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: 'P1,P2', replies: '2026-12-09T10:00\tP2\tdone q1' });
+    const o = c.f('T1', { title: 'Homework: p. 12', when: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: 'P1,P2', replies: '2026-12-09T10:00\tP2\tdone q1' });
     const money = Object.keys(o).filter(k => /price|pence|cost|fee|amount/i.test(k));
     if (money.length) out.push('a shared task sends a price to whoever is on it, a child included: ' + money.join(', '));
-    if (o.title !== 'Homework: p. 12' || o.due !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' || o.replies.length !== 1) out.push('a shared task is not sent with its title, due, people and replies: ' + JSON.stringify(o)); }
+    if (o.title !== 'Homework: p. 12' || o.when !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' || o.replies.length !== 1) out.push('a shared task is not sent with its title, due, people and replies: ' + JSON.stringify(o)); }
   /* ONE DONE FOR ALL (owner.json: anyone on a shared task ticks it done): member A's tick, run, is written on the shared row; member B's
      Docket, read from that row, shows it done. */
   let vw = read('js/view.js');

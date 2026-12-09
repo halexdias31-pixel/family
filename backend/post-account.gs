@@ -370,6 +370,8 @@ function listTidy_(kind, items, how) {
 function listItemTidy_(L, it, whole, n) {
   if (!whole && (!it || typeof it !== 'object')) return it;
   it = it && typeof it === 'object' ? it : {};
+  /* ONE WHEN (owner, 9 Dec): an item on the old names (start, dates, date, due) saved in the one form when nothing is lost (whenOne_). */
+  if (L.fields.some(F => F.type === 'when')) it = whenOne_(it);
   const out = whole ? {} : Object.assign({}, it), cut = (F, v) => (F.max ? S(v).slice(0, F.max) : S(v));
   L.fields.forEach(F => {
     const v = it[F.f];
@@ -383,6 +385,8 @@ function listItemTidy_(L, it, whole, n) {
     else if (F.type === 'time') k = TASK_FORM_.time.test(S(v)) ? S(v) : '';
     /* A MOMENT (an event's `start`, ONE TIME LIST 27 Nov): a day and a time, or a bare day for all day. */
     else if (F.type === 'moment') k = TASK_FORM_.moment.test(S(v)) ? S(v) : '';
+    /* ONE WHEN (owner, 9 Dec): a day, a moment, a list of them or { start, dates, day }, kept as it is when in its form (whenOk_). */
+    else if (F.type === 'when') k = v != null && v !== '' && whenOk_(v) ? v : '';
     else if (F.type === 'url') k = /^https?:\/\//i.test(S(v)) ? cut(F, v) : '';
     else if (F.type === 'number') { const x = Number(S(v).replace(/[%\s]/g, '')); k = S(v) !== '' && isFinite(x) && x >= F.min && x <= F.max ? x : ''; }
     else if (F.type === 'choice') { const w = F.word ? assignWord_(v) : S(v); k = F.options.indexOf(w) !== -1 ? w : F.def; }
@@ -400,6 +404,8 @@ function listItemTidy_(L, it, whole, n) {
   /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
      from time (js/shared.js tickCount_); a whole save carries the item's values through as they came, no code sets them. */
   if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
+  /* an item whenOne_ could not move keeps its old names whole (read by whenRead_'s fallback until when-one-9dec is proven). */
+  if (whole && L.fields.some(F => F.type === 'when')) WHEN_OLD_.forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
 /* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's items through the one tidy, as the docket saves (`as-is`). */
@@ -584,17 +590,17 @@ function docketBookings_() {
 function bookItemsPure_(lessons, today) {
   return (lessons || []).filter(l => l && l.id && l.place && Math.floor(+l.days) >= 1 && ISO_DAY_RE.test(S(l.next)) && l.next >= today).map(l => {
     const d = new Date(Date.UTC(+l.next.slice(0, 4), +l.next.slice(5, 7) - 1, +l.next.slice(8, 10) - Math.floor(+l.days))).toISOString().slice(0, ISO_DAY_LEN);
-    return { id: 'book-' + l.id + '-' + l.next, title: text_('dk-book-place', { place: l.place, day: fmtDate(l.next) }), start: d }; });
+    return whenWrite_({ id: 'book-' + l.id + '-' + l.next, title: text_('dk-book-place', { place: l.place, day: fmtDate(l.next) }) }, { start: d }); });
 }
 /* Pure. A date `n` years on (29 February to 1 March in a common year, as a birthday). */
 const yearsOnPure_ = (iso, n) => { const y = +iso.slice(0, 4) + n, m = +iso.slice(5, 7), d = +iso.slice(8, 10); return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, ISO_DAY_LEN); };
 function datedItemsPure_(tutors, lessons, today) {
   const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => ISO_DAY_RE.test(S(v)) && S(v) !== '2000-01-01';
-  return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => ({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }), start: yearsOnPure_(t.dbs, Y) })) : [])
+  return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => whenWrite_({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }) }, { start: yearsOnPure_(t.dbs, Y) })) : [])
     /* ONE LAST LESSON PER LEARNER, SUBJECT AND DAY (owner, 6 Dec: one learner's Monday and Tuesday Maths, both ending 18 Dec, said it twice): the
        item says who and what ends, so two lessons that end together are one. */
     .concat((lessons || []).filter(l => l && l.id && l.what && day(l.end) && l.end >= today).filter((l, k, a) => a.findIndex(o => o.what === l.what && o.end === l.end) === k)
-      .map(l => ({ id: 'ends-' + l.id, title: text_('dk-agreement-ends', { what: l.what }), start: l.end })));
+      .map(l => whenWrite_({ id: 'ends-' + l.id, title: text_('dk-agreement-ends', { what: l.what }) }, { start: l.end })));
 }
 /* WHOSE BIRTHDAYS: the rows of `rows` whose birthdays `me` sees, never `me`. The owner: every tutor, child (student) and parent (client),
    and his family links; anyone else: their family links only. */
@@ -609,8 +615,8 @@ function birthdayItemsPure_(people, today) {
     const y = +p.dob.slice(0, 4), md = p.dob.slice(5), ty = +today.slice(0, 4);
     const on = yr => new Date(Date.UTC(yr, +md.slice(0, 2) - 1, +md.slice(3))).toISOString().slice(0, ISO_DAY_LEN); /* 29 Feb → 1 Mar in a common year */
     const at = on(ty) >= today ? ty : ty + 1;
-    return { id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }),
-      start: p.dob, rrule: 'FREQ=YEARLY', ahead: 0 };
+    return whenWrite_({ id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }),
+      rrule: 'FREQ=YEARLY', ahead: 0 }, { start: p.dob });
   });
 }
 
@@ -676,7 +682,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
     else if (hit.length > 1) said = text_('dk-say-which', { list: hit.map(name).join(', ') });
     else if (act === 'done') {
       const x = hit[0], iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, hi = lo + TICK_DAY_MIN;
-      const lesson = Array.isArray(x.learners) || !!x.tutorId, at = lesson ? [].concat(x.dates || []).map(v => tickMin_(v)).filter(m => m != null && m >= lo && m < hi).concat(x.start != null ? tickOccur_(x, lo, hi) : [])[0] : null;
+      const lesson = Array.isArray(x.learners) || !!x.tutorId, xw = whenRead_(x), at = lesson ? xw.dates.map(v => tickMin_(v)).filter(m => m != null && m >= lo && m < hi).concat(xw.start != null ? tickOccur_(x, lo, hi) : [])[0] : null;
       const key = tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, C.tried || [], true, at == null ? null : at);
       if (!key) said = text_('dk-say-no-such', { what: name(x) });
       else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }

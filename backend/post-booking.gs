@@ -31,7 +31,7 @@ const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[
    priced or is not ours. because: should.once+owner */
 function lessonMoneyOf_(ls) {
   if (!ls || !lessonOursPure_(ls)) return {};
-  const tutor = findPerson('', S(ls.tutorId)), dates = Array.isArray(ls.dates) ? ls.dates : [], minutes = Math.round(N(ls.minutes) || 60);
+  const tutor = findPerson('', S(ls.tutorId)), dates = whenRead_(ls).dates, minutes = Math.round(N(ls.minutes) || 60);
   if (!tutor || !dates.length) return {};
   const place = S(ls.placeId) ? (allPlaces_().find(p => S(p.id) === S(ls.placeId)) || null) : null;
   const b = { subject: ls.subject, level: ls.level, venue: place ? S(place.name) : S(ls.venue), meet: ls.meet };
@@ -65,7 +65,7 @@ function lessonEnd_(body, it) {
   const asked = S(body.end || body.endDate).slice(0, ISO_DAY_LEN), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule)); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   if (ISO_DAY_RE.test(asked)) return asked;
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
-  return S(it.rrule) ? tdTermEnd_(S(it.start).slice(0, ISO_DAY_LEN)) : S(it.start).slice(0, ISO_DAY_LEN);
+  const st = S(whenRead_(it).start); return S(it.rrule) ? tdTermEnd_(st.slice(0, ISO_DAY_LEN)) : st.slice(0, ISO_DAY_LEN);
 }
 /* THE CLASH CHECK AND THE ONE WRITE, under the lock: the lesson into its learner's cell; `also` (in the same lock) e.g. takes the item off a Docket. */
 function lessonKeep_(got, also) {
@@ -73,7 +73,7 @@ function lessonKeep_(got, also) {
   const early = withWriteLock_(() => {
     clearCache();
     const busy = allLessons_().filter(x => S(x.ls.id) !== S(got.ls.id) && (S(x.ls.tutorId) === S(got.ls.tutorId) || S(x.ls.learnerId) === S(got.ls.learnerId))).map(x => x.ls);
-    const clash = lessonClashPure_(got.ls.dates, got.ls.minutes, busy);
+    const clash = lessonClashPure_(whenRead_(got.ls).dates, got.ls.minutes, busy);
     if (clash) return jsonOut({ error: text_('msg-that-clashes-with-another-lesson-at', { v1: clash.replace('T', ' ') }), why: 'clash' });
     if (also) { const why = also(readKind_('person')); if (why) return jsonOut({ error: why }); }
     const why = lessonPut_(got.ls);
@@ -84,8 +84,9 @@ function lessonKeep_(got, also) {
 }
 function lessonTell_(saved, me, tutor) {
   /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
-  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, ISO_DAY_LEN), time: saved.dates[0].slice(ISO_DAY_LEN + 1, ISO_MIN_LEN), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
-    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: N(lessonFlatPure_(saved).totalPence) / 100, requestedTutor: personDisplayName(tutor) }), // because: word:agree (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
+  const sd = whenRead_(saved).dates;
+  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: sd[0].slice(0, ISO_DAY_LEN), time: sd[0].slice(ISO_DAY_LEN + 1, ISO_MIN_LEN), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
+    dates: sd.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: N(lessonFlatPure_(saved).totalPence) / 100, requestedTutor: personDisplayName(tutor) }), // because: word:agree (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
     personDisplayName(me), saved.id, true);
 }
 /* `quiet` (the booking inbox, owner 3 Dec): a booking the owner enters through the inbox is told by the owner himself, so nothing is sent. */
@@ -95,8 +96,8 @@ function postAddLesson_(body, action, began, quiet) {
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
   /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
   if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone) }), action, began);
-  const it = { id: newId_('L-'), start: S(body.start).slice(0, ISO_MIN_LEN), rrule: S(body.rrule).slice(0, LINE_MAX), // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-    rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_) };
+  const it = whenWrite_({ id: newId_('L-'), rrule: S(body.rrule).slice(0, LINE_MAX), // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+    rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_) }, { start: S(body.start).slice(0, ISO_MIN_LEN) });
   const got = lessonShape_(me, body, it);
   if (got.error) return jsonOut(got);
   const saved = lessonKeep_(got);
@@ -110,9 +111,9 @@ function postMakeLesson_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
-  const items = docketItemsOf_(me), at = items.findIndex(x => x && (S(body.itemId) ? S(x.id) === S(body.itemId) : S(x.title) === S(body.title) && S(x.start) === S(body.start)));
+  const items = docketItemsOf_(me), at = items.findIndex(x => x && (S(body.itemId) ? S(x.id) === S(body.itemId) : S(x.title) === S(body.title) && S(whenRead_(x).start) === S(body.start)));
   const it = at >= 0 ? items[at] : null;
-  if (!it || lsMin_(it.start) == null) return jsonOut({ error: text_('msg-only-an-event-on-your-docket'), why: 'not-an-event' });
+  if (!it || lsMin_(whenRead_(it).start) == null) return jsonOut({ error: text_('msg-only-an-event-on-your-docket'), why: 'not-an-event' });
   const ev = JSON.parse(JSON.stringify(it));
   if (!S(ev.id)) ev.id = newId_('L-');
   delete ev.done; delete ev.doneOn;
@@ -186,7 +187,7 @@ function postLessons_(body, action, began) {
       o.place = { name: placeNameOf_(pl), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
     /* NO PAYMENT STATUS, INVOICE OR RECEIPT (owner, Mark 1): the agreement keeps its price only. */
     /* AN OPEN-ENDED LESSON (no end date) keeps going: its dates drawn afresh a year ahead of today. */
-    if (!S(x.ls.end) && S(x.ls.rrule)) o.dates = lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, ISO_DAY_LEN));
+    if (!S(x.ls.end) && S(x.ls.rrule)) whenWrite_(o, Object.assign(whenRead_(o), { dates: lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, ISO_DAY_LEN)) }));
     out.push(o); });
   return jsonOut({ success: true, lessons: out });
 }

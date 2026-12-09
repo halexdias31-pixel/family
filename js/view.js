@@ -351,7 +351,7 @@ let NOW_MIN_ = [NaN, ''];
 const nowMinute_ = () => { const m = Math.floor(Date.now() / 6e4); if (m !== NOW_MIN_[0]) NOW_MIN_ = [m, new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN)]; return NOW_MIN_[1]; };
 function timeOf_(x) {
   const now = nowMinute_(), K = KINDS_()[x && x.kind] || {};
-  for (const f of [].concat(K.order || [])) { const v = x[f];
+  for (const f of [].concat(K.order || [])) { const v = f === 'when' ? (w => (w.dates.length ? w.dates : w.start != null ? w.start : w.day))(whenRead_(x)) : x[f];
     if (Array.isArray(v) && v.length) { const s = v.map(String).sort(); return s.find(t => t >= now) || s[s.length - 1]; }
     if (v != null && v !== '' && typeof v !== 'object') return String(v); }
   return '';
@@ -567,9 +567,9 @@ const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (th
 const CARD_NEXT_ = 2; /* because: word:time (things are in a place at a time, and change takes time) */
 function cardNext_(x) {
   const now = tickMin_(new Date().toISOString()), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
-  if (x.start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
-  else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = HH_MM_PARTS_RE.exec(String(v)); /* because: world:standards */
-    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
+  if (whenRead_(x).start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
+  else { const w = whenRead_(x); [{ v: w.dates.concat(w.day != null ? [w.day] : []) }].concat(cardTimes_(x.kind).filter(f => f !== 'when' && WHEN_OLD_.indexOf(f) < 0).map(f => ({ v: x[f] }))).forEach(({ v: V }) => [].concat(V == null ? [] : V).forEach(v => { const hm = HH_MM_PARTS_RE.exec(String(v)); /* because: world:standards */
+    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); } /* because: world:standards */
   const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }

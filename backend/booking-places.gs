@@ -74,7 +74,7 @@ function placeEventsOn_(days, docketItems) {
   const add = (pre, it, pl) => lessonOccurPure_(it, last).map(a => S(a).slice(0, ISO_MIN_LEN)).filter(a => days.indexOf(a.slice(0, ISO_DAY_LEN)) >= 0)
     .forEach(a => out.push({ key: pre + '@' + a, at: a, place: pl }));
   allLessons_().forEach(x => { const pl = placeFindPure_(places, S(x.ls.placeId), ''); if (pl) add('L:' + S(x.ls.id), x.ls, pl); });
-  (docketItems || []).forEach((it, n) => { const pl = it && S(it.placeId) && it.start ? placeFindPure_(places, S(it.placeId), '') : null; if (pl) add('D:' + n, it, pl); });
+  (docketItems || []).forEach((it, n) => { const pl = it && S(it.placeId) && whenRead_(it).start ? placeFindPure_(places, S(it.placeId), '') : null; if (pl) add('D:' + n, it, pl); });
   return out;
 }
 /* THE OWNER'S DOCKET EVENTS' LEADS TODAY (by their place in the list): what tickSort_ reads as `lead`, worked out, never stored. */

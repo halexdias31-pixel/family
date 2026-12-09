@@ -23,7 +23,7 @@ const PLANTS = {
   now: t => t.replace("return { day: tickDaySay_(dm),", "return { day: dm != null && dm <= tickMin_(now.replace(' ', 'T')) ? 'Now' : tickDaySay_(dm),"), /* a second boundary: what has begun said Now, a heading of its own */
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
   undated: t => t.replace("const tickPart_ = (m, d0) => (m == null ? 2 :", "const tickPart_ = (m, d0) => (m == null ? 1 :"), /* the undated mixed into Later, no "No date" */
-  qdue: t => t.replace("x.due && !tickRep_(x) ? [x.due] : []", "[]"), /* a question's due never read: it sits under No date */
+  qdue: t => t.replace("w.day != null && !tickRep_(x) ? [w.day] : []", "[]"), /* a question's due never read: it sits under No date */
   twice: t => t.replace("return got.map((o, n) => [o, n])", "if (got.length) got.push(got[0]);\nreturn got.map((o, n) => [o, n])"), /* the adapter (listRows_) gives one row twice */
 };
 async function page(plant, only) {
