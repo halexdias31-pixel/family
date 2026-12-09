@@ -24,7 +24,9 @@ const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 /* THE SCREEN, as compared: the visible words of each part, in order (a repaint's own attributes aside). */
 const screen = pg => pg.evaluate(() => [...(document.getElementById('s-stuff') || { children: [] }).children].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
 const under = pg => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > *')].slice(1).some(e => e.textContent.trim() || e.querySelector('input, svg, img')));
-const settle = pg => require('./lib/site-browser.js').settled(pg); /* the page settled (nothing in flight, the screen still), not 1.2 s each step */
+/* A PAGE THAT NEVER SETTLES IS A FAILURE OF THE WALK, SAID WITH ITS STEPS (9 Dec: a planted break that asks slice after slice without end threw
+   out of the walk, so --breaks counted it not caught): the walk stops there, the failure is its own line. */
+const settle = pg => require('./lib/site-browser.js').settled(pg).catch(e => { throw Object.assign(new Error('never settled'), { unsettled: String(e && e.message || e) }); }); /* the page settled (nothing in flight, the screen still), not 1.2 s each step */
 /* ONE INSTANT FOR EVERY PAGE (a countdown once differed by a minute between the walked screen and its fresh load): the walk compares screens
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
@@ -43,7 +45,7 @@ if (process.argv[2] === '--breaks') {
   Promise.all(Object.keys(BREAKS).map(k => new Promise(done => { let out = '', err = '';
     const c = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { PATH_PLANT: k, PATH_SCRIPT: BREAKS[k], PATH_SEED: '1' }) });
     c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
-    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body|signed in, but|a facet skipped)/.test(err);
+    c.on('close', code => { const caught = code === 1 && /path-walk: (the screen differs|taking off|an empty body|signed in, but|a facet skipped|the page never settled)/.test(err);
       if (caught) console.log('path-walk --breaks: caught: ' + k); else console.error('path-walk --breaks: a planted break was not caught: ' + k + '\n' + (out + err).slice(-600));
       done(caught); }); }))).then(r => process.exit(r.every(Boolean) ? 0 : 1));
 } else
@@ -120,4 +122,4 @@ if (process.argv[2] === '--breaks') {
   console.log('path-walk: ' + did.join(' › '));
   console.log('path-walk: seed ' + start + ', ' + did.length + ' steps: ' + (bad.length ? bad.length + ' failure(s)' : 'the body never empty, each screen the same as a fresh load at its address'));
   process.exit(bad.length ? 1 : 0);
-})().catch(e => { console.error('path-walk: ' + (e && e.stack || e)); process.exit(1); });
+})().catch(e => { console.error('path-walk: ' + (e && e.unsettled ? 'the page never settled: ' + e.unsettled : (e && e.stack || e))); process.exit(1); });
