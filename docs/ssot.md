@@ -28,7 +28,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | term-dates.json | derived (councils' published dates, tools/gen.js), copied into SHARED_SETTINGS.termDates |
 | brand.json | root for the name, slogan, site, phone, logos and the print palette (`ink`, `accent`, `ground`: a flyer's colours, read by no code, not the site's); `google_client_id` removed (D2) |
 | email-look.json | root for the mail palette (D1 checked: a design of its own, mail cannot read var(); only its page black equals --dark, and its greys, gold, green and red have no site token) |
-| facts.json, premises.json, definitions.json, laws.json, countries.json, london-boroughs.json, dialling-codes.json, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, gallery-approved.json, default-pictures.json, curriculum/rules.json | root |
+| facts.json, premises.json, definitions.json, laws.json, countries.json, london-boroughs.json, dialling-codes.json, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, default-pictures.json, curriculum/rules.json | root |
 | isced.json | root (UNESCO); see D4 |
 | concepts.json, views/uk.json, english-words.json, qgen-derived.json, qgen-english.json, qgen-facts.json, qgen-ranges.json, subjects-register.json, oldest-living.json, taxonomy.json | derived (each says GENERATED, by its tool) |
 | qgen.json | root (templates) |

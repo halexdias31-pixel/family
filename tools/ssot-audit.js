@@ -19,7 +19,7 @@ const ROOT = path.join(__dirname, '..');
 const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^js\/shared-marking\.js$/, /^js\/mark-levels\.js$/, /^data\/settings\/marking\.json$/, /^backend\/(event|log|globals)/];
 const SOURCE = f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f) || /^tools\/.+\.js$/.test(f) && !/^tools\/(fixtures|ssot-audit)/.test(f));
 const DATA = f => /^data\/settings\/[^/]+\.json$/.test(f) && !DATA_SKIP.test(f);
-const DATA_SKIP = /concepts|taxonomy|definitions|facts|qgen|english-words|question-|gallery|idea-places|laws|premises|oldest/;
+const DATA_SKIP = /concepts|taxonomy|definitions|facts|qgen|english-words|question-|idea-places|laws|premises|oldest/;
 const stripGen = t => t.replace(/([A-Z_]+):(BEGIN|start)[\s\S]*?\1:(END|end)/g, m => m.replace(/[^\n]/g, ''));
 const stripComments = t => t.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 /* A SETTING'S KEY NAME (snake_case or camelCase, e.g. travel_fee, tutorPending) written in code is a lookup BY that key, a reference, not a
