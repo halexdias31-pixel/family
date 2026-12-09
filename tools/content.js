@@ -54,12 +54,12 @@ const STAGES = ['source', 'spec', 'parts', 'figures', 'keys', 'card', 'import'];
 /* settings.json `levels` (UNIFY NEXT 2, 22 Nov): content.json never copies them; a field it does write wins. */
 const TABLE = (() => {
   const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', f), 'utf8'));
-  const exp = {}; rd('expected-papers.json').forEach(e => { exp[e.label] = e; });
+  const exp = {}; rd('expected-papers.json').forEach(e => { exp[e.spec] = e; });
   const stage = {}; require('./lib/one-settings.js').values().levels.list.forEach(l => { stage[l.level] = l.stages[0]; });
   /* ONE DEFAULT, NOT 63 COPIES (S4, 30 Nov): a family's papers are question sets unless its card names another type (null: none) */
   const typed = f => { const c = Object.assign({ document_type: 'Question set' }, f.card); if (c.document_type === null) delete c.document_type; return Object.assign({}, f, { card: c }); };
   return rd('content.json').families.map(typed).map(f => {
-    const e = f.qualification && exp[f.qualification];
+    const e = f.spec && exp[f.spec];
     if (!e) return f;
     const from = { subject: e.subject, level: e.level, exam_board: e.board, company: e.board };
     if (stage[e.level]) from.key_stage = stage[e.level];
@@ -194,8 +194,8 @@ function card(spec) {
   const exp = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', 'expected-papers.json'), 'utf8'));
   docs.forEach(d => {
     const fam = familyOf(d.paper_id);
-    if (fam && fam.qualification && !exp.some(e => e.label === fam.qualification))
-      console.log('card: ' + fam.qualification + ' is not in data/settings/expected-papers.json — add its line there');
+    if (fam && fam.spec && !exp.some(e => e.spec === fam.spec))
+      console.log('card: spec ' + fam.spec + ' is not in data/settings/expected-papers.json — add its line there');
   });
   return spec;
 }
