@@ -1,0 +1,32 @@
+/* @family. — tools/checks/made-by.js MADE BY ON EVERY TASK (owner, 9 Dec: "made by" is recorded automatically on every task, and the Finder can
+   step on it). The task kind keeps a `made_by` column and a Finder facet on it (kinds.json task `facets`, `find.facetCols`); the one save
+   (backend/items.gs itemWrite_) stamps a new row's `made_by` with its writer, whatever was sent, and never changes an existing row's. Each
+   break is planted and must be caught. because: should.once+persons */
+'use strict';
+function faults(read, plant) {
+  const out = [];
+  let K = {}; try { K = JSON.parse(plant && plant.kinds != null ? plant.kinds : read('data/settings/kinds.json')); } catch (e) { return ['kinds.json does not parse']; }
+  const it = plant && plant.items != null ? plant.items : read('backend/items.gs');
+  const t = (K.kinds || {}).task || {};
+  if (((t.sheet || {}).columns || []).indexOf('made_by') < 0) out.push('the task kind has no made_by column');
+  if (!(t.facets || []).some(f => f.active && ((f.read || {}).col === 'made_by'))) out.push('the Finder cannot step on made by (no task facet on made_by)');
+  const w = /function itemWrite_\([\s\S]*?\n}\n/.exec(it);
+  if (!w) out.push('backend/items.gs has no itemWrite_');
+  else {
+    if (it.indexOf("const MADE_BY_F = colName_('madeBy');") < 0) out.push('items.gs: MADE_BY_F is not made_by');
+    if (!/delete given\[MADE_BY_F\]; if \(!have && v\.id\) given\[MADE_BY_F\] = v\.id;/.test(w[0])) out.push('itemWrite_ does not stamp a new task\'s made_by with its writer (or lets one be sent or changed)');
+  }
+  return out;
+}
+module.exports = {
+  fail: 'made by is not recorded on every new task, or the Finder cannot step on it',
+  pass: 'every new task is stamped made_by its writer by the one save, never changed after; the Finder steps on it',
+  run: (read, tracked, plant) => faults(read, plant),
+  breaks: [
+    { what: 'made-by missing on a new task', items: "const MADE_BY_F = colName_('madeBy');\nfunction itemWrite_(body, v) {\n}\n" },
+    { what: 'no made_by column', kinds: JSON.stringify({ kinds: { task: { sheet: { columns: ['task_id'] }, facets: [], find: {} } } }) }],
+};
+if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
+  const f = faults(R); f.forEach(x => console.error('made-by: ' + x));
+  const caught = module.exports.breaks.every(b => faults(R, b).length); if (!caught) console.error('made-by: a planted break was not caught');
+  console.log('made-by: ' + (f.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(f.length || !caught ? 1 : 0); }
