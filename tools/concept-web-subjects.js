@@ -37,7 +37,7 @@ function draft(sub) {
   });
   /* rule (a): level order under one heading, between statements that share a term */
   const STOP = new Set('a an the of and or in to for with on by as at from into its their this that these those'.split(' '));
-  const lem = w => w.replace(/ies$/, 'y').replace(require('./lib/patterns.js').ES_PLURAL, '$1').replace(/([^su])s$/, '$1');
+  const lem = require('./lib/patterns.js').singular;
   const termsOf = c => new Set(String(c.label).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !STOP.has(w)).map(lem));
   const TM = new Map(); const shares = (a, b) => { if (!TM.has(a)) TM.set(a, termsOf(a)); if (!TM.has(b)) TM.set(b, termsOf(b)); const A = TM.get(a); return [...TM.get(b)].some(w => A.has(w)); };
   const under = {}; concepts.forEach(c => { (under[c._parent] = under[c._parent] || []).push(c); });
