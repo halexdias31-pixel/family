@@ -43,6 +43,11 @@ const FIRM = [[{ answer: '<b>coordinator</b> &mdash; the coordinator takes the i
   [{ marks: 1, answer: '12', accept: 'rule: count 1, each eq 12' }, '13', false],
   [{ marks: 2, answer: '<p>any two from:</p><ul><li>fast / rapid</li><li>automatic / involuntary</li></ul>' }, 'it is quick', null],
   [{ answer: 'Any three of <b>1, 2, 4, 5, 10, 20</b> with no wrong ones, B2', accept: '1, 2, 4 | 2, 5, 10' }, '1, 2, 3', false]];
+/* A WHOLE SCHEME PAGE AS THE KEY (AQA 8525 June 2022 1A Q7, June 2023 1B Q1.5 and 1C Q8, June 2024 1B Q2.4, June 2025 1C Q9: headers, "2 marks
+   for AO3", "MARK SCHEME – GCSE COMPUTER SCIENCE"), each answered, and kept as "wrong" by an older marker: its own key scores, any other
+   answer can not be marked yet, never 0. Made-up words in the same shape. [ids, typed, stored verdict, verdict] */
+const PAGE = '<p>2 marks for AO3 (design), 3 marks for AO3 (program)                                5</p><p>Program Design</p><p>Mark A for using meaningful variable names;</p><p>MARK SCHEME – GCSE COMPUTER SCIENCE – 8525/1A – JUNE 2022</p><p>Question    Part    Marking guidance    Total marks</p>';
+const PAGES = ['8525-2206-1A-07', '8525-2306-1B-015', '8525-2306-1C-08', '8525-2406-1B-024', '8525-2506-1C-09'].flatMap(id => [[id, PAGE, 'wrong', true], [id, '42', 'wrong', null], [id, '42', 'sent', null]]);
 const STRONG = 'The writer uses the metaphor "beyond redemption" to suggest that the hyena is utterly hopeless, which makes the reader feel disgust. ' +
   'The adjective "classy" is ironic: it implies the opposite, and emphasises how ugly the animal is.\n\nFurthermore, the simile "like the symptoms of a skin disease" ' +
   'creates a vivid image of sickness, conveying revulsion. The phrase "receding hairline" personifies the hyena, so that the reader sees it as a shabby, ' +
@@ -69,6 +74,7 @@ function marker(read, plant) {
   if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
   if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
   if (plant === 'points0') crit = crit.replace(/\n\s*if \(b && !b\.marks && !asKey[^\n]*/, '');
+  const mo = s => plant === 'stored' ? s.replace("if (verdict === 'right') return true;", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';") : s;
   if (plant === 'zero') crit = crit.replace('return P && P.marks > 0 ? P : null;', 'return P;');
   if (plant === 'gap') crit = crit.replace("if (rules.length && !sound.length && D) return null;", '');
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
@@ -76,8 +82,8 @@ function marker(read, plant) {
   const box = { module: undefined, WORDS_FILE: {} };
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
     'const learnMarkData_ = () => ({ rows: ' + read('data/settings/marking.json') + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
-    ['learnPlain_', 'learnCheck_', 'learnMarkOf_'].map(grab).join('\n') + '\nconst learnMarkable_ = x => true;\n' + crit +
-    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g) => learnMarkOf_(x, g, \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
+    ['learnPlain_', 'learnCheck_', 'learnMarkOf_'].map(grab).map(mo).join('\n') + '\nconst learnMarkable_ = x => true;\n' + crit +
+    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g, v) => learnMarkOf_(x, g, v || \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
   box.mark.rule = box.rule; box.mark.method = box.method; box.mark.of = box.markOf; return box.mark;
 }
 /* the forms a key declares typed: its accepts, and each rule's expression (its words after the first comma dropped). */
@@ -95,6 +101,7 @@ function faults(read, plant, library) {
   ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
     if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
     else if (!Array.isArray(m.met) || !Array.isArray(m.missed)) out.push('levels: the result does not say which criteria were met'); });
+  PAGES.forEach(([id, g, v, want]) => { const r = mark.of({ marks: 5, answer: PAGE }, g, v); if (r !== want) out.push('AQA ' + id + ': ' + JSON.stringify(g.slice(0, 20)) + ' kept ' + v + ' is ' + r + ', not ' + want); });
   FIRM.forEach(([x, g, want]) => { const r = mark.of(Object.assign({ marks: 1 }, x), g); if (r !== want) out.push(JSON.stringify(g) + ' against ' + JSON.stringify(x.answer.slice(0, 40)) + ' is ' + r + ', not ' + want); });
   ROWS.forEach(([x, g, want]) => { if (mark(x, g) !== want) out.push(JSON.stringify(g) + (want ? ' is not full marks' : ' is full marks') + ' against ' + JSON.stringify(x.accept)); });
   if (library) Object.keys(library).forEach(id => { const x = Object.assign({ marks: 1 }, library[id]);
@@ -106,7 +113,7 @@ const held = read => { try { return JSON.parse(read('data-private/questions.json
 module.exports = {
   fail: 'a key does not score its own forms', pass: 'every key scores its own forms: equivalent expressions score, wrong ones do not',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
-  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }, { what: 'a scheme\'s unmatched answer given a confident 0', p: 'zero' }, { what: 'a points rule\'s unmatched answer given a confident 0', p: 'points0' }].concat(
+  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }, { what: 'a scheme\'s unmatched answer given a confident 0', p: 'zero' }, { what: 'a points rule\'s unmatched answer given a confident 0', p: 'points0' }, { what: 'a stored wrong standing where the marker is not sure', p: 'stored' }].concat(
     [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };
