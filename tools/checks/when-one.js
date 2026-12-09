@@ -19,11 +19,10 @@ const OWN = { v: 1, lists: [{ name: 'Docket', items: [
   { id: 'weekly', title: 'Weekly', every: 21, due: '2026-12-01' },
   { id: 'plain', title: 'Plain', minutes: 5 }] }] };
 const B = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', date: '2026-12-12' }] }] };
-const lesson = (id, time, f) => [id, 'lesson', '"Maths"', 'lesson', '["PT","PL","PP"]', JSON.stringify(Object.assign({ minutes: 60, end: '2027-03-27' }, time)),
+const lesson = (id, time, f) => [id, 'lesson', '"Maths"', 'lesson', '["PT","PL"]', JSON.stringify(Object.assign({ minutes: 60, end: '2027-03-27' }, time)),
   JSON.stringify(Object.assign({ id, learnerId: 'PL', tutorId: 'PT', payerId: 'PP', placeId: '', learners: ['PL'] }, f || {}))];
-const OLD = ['start', 'dates', 'date', 'due'];
 function faults(plant) {
-  const out = [], x = L().book(OWN), $ = x.$;
+  const out = [], x = L().book(OWN), $ = x.$, OLD = JSON.parse($('return JSON.stringify(WHEN_OLD_);')); /* the old names, from the reader */
   x.bk.tabs.things.v.push(x.person('B', 'PB', B).slice(), x.person('C', 'PC', 'not json').slice(),
     lesson('L-A', { start: '2026-12-12T10:00', every: 21 }, { dates: ['2026-12-12T10:00', '2026-12-20T11:00', '2027-01-09T10:00'] }),
     lesson('L-B', { start: '2026-12-08T16:30', every: 21 }),

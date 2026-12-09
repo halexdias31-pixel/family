@@ -16,7 +16,7 @@ const OK_ = {
 /* THE ONE STORAGE FALLBACK besides the reader: a lesson row's old `time.start` (store-lessons.gs), until when-one-9dec is proven. */
 const FILE_OK_ = { 'backend/store-lessons.gs': { t: 'a lesson row\'s time part on its old name (the storage fallback)', o: 'the lesson given that old value, for whenRead_\'s fallback' } };
 function faults(read, tracked, plant) {
-  const out = [], files = tracked.filter(f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f)) && !/^backend\/access-job-/.test(f));
+  const out = [], files = tracked.filter(f => f.split('/').length === 2 && ((f.startsWith('js/') && f.endsWith('.js')) || (f.startsWith('backend/') && f.endsWith('.gs') && !f.startsWith('backend/access-job-'))));
   if (!files.includes('js/shared-time.js')) return ['js/shared-time.js is not tracked'];
   files.forEach(f => {
     let src = read(f); if (plant && plant.file === f) src += '\n' + plant.add;
