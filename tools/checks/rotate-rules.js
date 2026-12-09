@@ -1,6 +1,6 @@
 /* @family. — tools/checks/rotate-rules.js ROTATION RULES AS DATA (owner, 8 Dec: nothing list-specific). Run as the shared code runs
    (tools/lib/backend-vm.js): each rule kind (skip, only, cap, prefer) proven on a made-up chores list, and the real food rules
-   (kinds.json docket.list.rotate.food.rules) on a made-up food list: a `use: false` row is never picked; one fresh protein a week (`keeps`
+   (kinds.json details.task.rotate.food.rules) on a made-up food list: a `use: false` row is never picked; one fresh protein a week (`keeps`
    under 7 days, `buy` only where `keeps` is missing); tuna still picked; quick rows more often than slow, slow still in. Pure. */
 'use strict';
 const CHORES = [{ name: 'Hoover', group: 'Clean', mins: '30', use: 'true' }, { name: 'Dust', group: 'Clean', mins: '5', loud: 'false' },
@@ -19,7 +19,7 @@ const FOOD = [{ name: 'Chicken', group: 'Protein', keeps: '3', styles: 'any', mi
 const WEEKS = [['2026-12-07', '2026-12-08', '2026-12-10', '2026-12-12'], ['2026-12-14', '2026-12-17', '2026-12-19'], ['2026-12-21', '2026-12-24']];
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
-  const food = Object.assign({}, require('../../data/settings/kinds.json').kinds.docket.list.rotate.food);
+  const food = Object.assign({}, require('../../data/settings/kinds.json').details.task.rotate.food);
   food.rules = food.rules.filter(r => r.kind !== 'only'); /* fast days are tools/checks/food-fast.js's */
   $('tickPoolsSet_(' + JSON.stringify({ food: { spec: food, rows: FOOD }, chores: { spec: { list: 'chores', by: 'group', rules: CHORE_RULES }, rows: CHORES } }) + ');');
   $('tickCycleSet_({ cycle: "owner" });');

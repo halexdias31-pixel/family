@@ -11,7 +11,7 @@ function run(read, tracked, plant) {
   READERS.forEach(f => { if (!/require\([^)]*lib\/extract\.js['"]\)/.test(src(f))) bad.push(f + ' reads papers without the one extractor (tools/lib/extract.js)'); });
   /* a schema field's pattern written into a reader is a bypass */
   const schema = JSON.parse(src('data/settings/extract.json'));
-  READERS.forEach(f => { if (/total mark for this paper|Paper\\s\+\[Rr\]eference/i.test(src(f))) bad.push(f + ' holds its own cover pattern (it belongs in data/settings/extract.json)'); });
+  READERS.forEach(f => { if (/total mark for this paper|Total out of|Paper\\s\+\[Rr\]eference/i.test(src(f))) bad.push(f + ' holds its own cover pattern (it belongs in data/settings/extract.json)'); });
   /* the kept records: each holds every field its text has */
   const E = require(path.join(ROOT, 'tools/lib/extract.js'));
   const recs = plant && plant.records ? plant.records : (fs.existsSync(CACHE) ? fs.readdirSync(CACHE).filter(f => f.endsWith('.facts.json')).map(f => {
@@ -24,6 +24,7 @@ module.exports = { run,
   fail: 'a source bypasses the one extractor, or a paper lacks a field its PDF has',
   pass: 'every source goes through tools/lib/extract.js; every kept paper holds the full schema',
   breaks: [
+    { what: 'a reader with its own page-total pattern', files: { 'tools/gen/paper-pdfs.js': "require('../lib/extract.js'); const t = /Total out of (\\d{1,2})/gi;" } },
     { what: 'a reader that drops the extractor', files: { 'tools/drive-papers.js': "const fs = require('fs'); // reads covers itself" } },
     { what: 'a paper missing its total', records: [{ id: 'P-1MA1-0000-1H', text: 'Paper Reference 1MA1/1H\nThe total mark for this paper is 80', facts: { spec: '1MA1', paper: '1H' } }] }
   ] };
