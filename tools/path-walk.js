@@ -26,7 +26,9 @@ const screen = pg => pg.evaluate(() => [...(document.getElementById('s-stuff') |
 const under = pg => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > *')].slice(1).some(e => e.textContent.trim() || e.querySelector('input, svg, img')));
 /* A PAGE THAT NEVER SETTLES IS A FAILURE OF THE WALK, SAID WITH ITS STEPS (9 Dec: a planted break that asks slice after slice without end threw
    out of the walk, so --breaks counted it not caught): the walk stops there, the failure is its own line. */
-const settle = pg => require('./lib/site-browser.js').settled(pg).catch(e => { throw Object.assign(new Error('never settled'), { unsettled: String(e && e.message || e) }); }); /* the page settled (nothing in flight, the screen still), not 1.2 s each step */
+/* UP TO 40 S: one paint of a whole level's library slices is 6-7 s of jsdom alone, and a loaded CI runner doubled it past settled()'s 15 s (9 Dec, a
+   random walk on shard 3) */
+const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 40000 }).catch(e => { throw Object.assign(new Error('never settled'), { unsettled: String(e && e.message || e) }); }); /* the page settled (nothing in flight, the screen still), not 1.2 s each step */
 /* ONE INSTANT FOR EVERY PAGE (a countdown once differed by a minute between the walked screen and its fresh load): the walk compares screens
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
