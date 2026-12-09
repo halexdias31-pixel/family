@@ -58,6 +58,7 @@
      "featureArea": "{area}"
     }
    },
+   "task": true,
    "facets": [
     {
      "field": "featureStatus",
@@ -78,10 +79,6 @@
    },
    "list": {
     "name": "Ideas",
-    "order": {
-     "say": "A SEEDLING IS A TASK (owner, 8 Dec): a listed item, answered by its one answer pill as every task is (js/learn.js tickAnswer_; the owner wants the answer to be the word done, data/settings/owner.json model); answered, it stays, marked.",
-     "because": "should"
-    },
     "need": [
      "title"
     ],
@@ -3842,7 +3839,7 @@
    ],
    "thing": {"words": "title"},
    "find": {"label": "videos"},
-   "list": {"name": "Videos", "order": {"say": "A VIDEO IS A TASK (owner, 7 Dec): a listed item, answered by its one pill, key 1 (js/learn.js tickAnswer_).", "because": "should"}, "need": ["title"], "fields": [{"f": "title", "type": "text"}, {"f": "minutes", "type": "number"}, {"f": "videoType", "type": "text"}, {"f": "videoYear", "type": "text"}, {"f": "videoCategory", "type": "text"}, {"f": "play", "type": "text"}, {"f": "see", "type": "text"}]},
+   "list": {"name": "Videos", "need": ["title"], "fields": [{"f": "title", "type": "text"}, {"f": "minutes", "type": "number"}, {"f": "videoType", "type": "text"}, {"f": "videoYear", "type": "text"}, {"f": "videoCategory", "type": "text"}, {"f": "play", "type": "text"}, {"f": "see", "type": "text"}]},
    "card": {"because": "should", "play": ["play"], "hide": ["id", "kind", "play", "see", "minutes", "videoType", "videoYear", "videoCategory"]}
   },
   "venue": {

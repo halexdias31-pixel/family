@@ -510,7 +510,7 @@ const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) ||
   people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean),
   choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
-const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || tickListed_(x) || ((x.again || rruleOf_(x) || tickRep_(x)) && learnHabit_(x)) ? 'tick' : 'read'); /* a habit only where it can be one (learnHabit_ asks the clock): the same answer, without asking every record. because: should.now */
+const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || tickListed_(x) || !!(KINDS_()[x.kind] || {}).task || ((x.again || rruleOf_(x) || tickRep_(x)) && learnHabit_(x)) ? 'tick' : 'read'); /* a habit only where it can be one (learnHabit_ asks the clock): the same answer, without asking every record. because: should.now */
 /* WHAT IT ASKS, SAID (facets.json `itemAct`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds `lib.joined`). because: should.true */
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(KINDS_()).some(q => (KINDS_()[q] || {}).answer && ((((KINDS_()[q] || {}).sheet) || {}).lib || {}).joined && KINDS_()[q].sheet.lib.joined.kind === k);
