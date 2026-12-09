@@ -22,7 +22,7 @@ const CELLS = [['      9                                                     1  
   /* AQA 8525 (computer science): a page of marking guidance is no key */
   ['      2 marks for AO3 (design), 3 marks for AO3 (program)                                5\n      Program Design\n      Mark A for using meaningful variable names;\n\f            MARK SCHEME – GCSE COMPUTER SCIENCE – 8525/1A – JUNE 2022\n', 5, null, null],
   ['      osmosis                                                   2       AO1\n', 2, null, null]];
-function faults(read, plant) {
+function faults(read, plant, tracked) {
   let src = read('tools/lib/ms-flow.js');
   let pp = read('tools/gen/paper-pdfs.js'); if (plant === 'cs') pp = pp.replace('/Extra information|Marking guidance/', '/Extra information/');
   if (plant === 'columns') src = src.replace("if (FURN.test(x.t)) return;", '');
@@ -34,14 +34,12 @@ function faults(read, plant) {
   CELLS.forEach(([text, marks, opts, want]) => { const inQ = opts ? k => new RegExp('(^|[^a-z0-9])' + k + '(?![a-z0-9])', 'i').test(opts) : null;
     const got = F.keyOf(F.rowsOfLayout(text), marks, inQ);
     if (JSON.stringify(got) !== JSON.stringify(want)) out.push(JSON.stringify(text.split('\n')[0].trim()) + ' gives ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); });
-  /* the markscheme step reads cells by the same flow */
-  const ct = plant === 'flowkey' ? read('tools/content.js').replace(/const K = keyOf\([^;]*;/, 'const K = { answer: flow(r.cell) };') : read('tools/content.js');
-  if (!/require\('\.\/lib\/ms-flow\.js'\)/.test(ct) || /\nfunction flow\(/.test(ct)) out.push('tools/content.js has a second cell reader');
-  /* ONE KEY DECISION: the markscheme step takes a cell's key only through keyOf, as the papers' reader does; never its whole flow */
-  if (!/const K = keyOf\(r\.cell,/.test(ct) || /\bflow\(r\.cell\)/.test(ct)) out.push('tools/content.js markscheme keys a cell by its own decision (use ms-flow.js keyOf)');
+  /* ONE CELL READER: tools/gen/paper-pdfs.js is the only tool that reads a scheme's cells (tools/lib/ms-flow.js); no second bounder */
+  (tracked || []).concat(plant === 'second' ? ['tools/content.js'] : []).filter(f => /^tools\/.*\.(?:js|py)$/.test(f) && !f.startsWith('tools/checks/') && !['tools/gen/paper-pdfs.js', 'tools/lib/ms-flow.js'].includes(f))
+    .forEach(f => { const t = plant === 'second' && f === 'tools/content.js' ? "const { keyOf } = require('./lib/ms-flow.js');" : read(f); if (/require\([^)]*ms-flow\.js['"]\)|aqa-ms-cells/.test(t)) out.push(f + ' reads mark scheme cells beside tools/gen/paper-pdfs.js (one reader)'); });
   if (!/aqaTable = [^\n]*Marking guidance/.test(pp)) out.push('tools/gen/paper-pdfs.js keeps an AQA 8525 page (Marking guidance) as its key, not through the one reader');
   if (!/MSF\.keyOf\(MSF\.rowsOfLayout\(/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read AQA cells by the one reader');
   return out;
 }
 module.exports = { fail: 'a mark scheme cell gives a key it is not sure of', pass: 'AQA cells give a key only where sure, with their allow alternatives; columns and notes never a key',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the markscheme step keying a whole cell', p: 'flowkey' }, { what: 'the table columns kept', p: 'columns' }, { what: 'an allow alternative dropped', p: 'allow' }, { what: 'a note-only cell given a key', p: 'notes' }, { what: 'AQA 8525 pages kept as keys', p: 'cs' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p, tracked), breaks: [{ what: 'a second cell reader', p: 'second' }, { what: 'the table columns kept', p: 'columns' }, { what: 'an allow alternative dropped', p: 'allow' }, { what: 'a note-only cell given a key', p: 'notes' }, { what: 'AQA 8525 pages kept as keys', p: 'cs' }] };
