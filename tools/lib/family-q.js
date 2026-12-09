@@ -146,7 +146,9 @@ function wordsOf(q, textOf) {
   if (q.t.choice_right) w.choice_right = q.t.choice_right;
   return w;
 }
-const versionHash = w => sha(JSON.stringify(['html', 'choices', 'choice_right', 'accept', 'answer'].map(k => S(w[k])))).slice(0, 12);
+/* A QUESTION'S WORD FIELDS, said once, in the order its version hash reads them; lib_has says them in the library's order. */
+const WORD_FIELDS = ['html', 'choices', 'choice_right', 'accept', 'answer'], LIB_HAS_ORDER = [0, 4, 3, 1, 2].map(i => WORD_FIELDS[i]);
+const versionHash = w => sha(JSON.stringify(WORD_FIELDS.map(k => S(w[k])))).slice(0, 12);
 
 /* VERSIONS: each question's version brought up to its words; a changed hash makes the next version. reg.questions: {base: {v, h, kind, idea, tests, t, was: [v…]}} */
 function version(reg, qs, textOf) {
@@ -184,7 +186,7 @@ function rowsOf(qs, ideaName, ideaSubject, reg, old) {
         if (o) rows.push(Object.assign({}, o, { active: 'False' }));
       });
       rows.push({ row_id: q.id, paper_id: pid, question: String(n + 1), kind: 'question', marks: '1', answer_type: 'short', active: 'True',
-        lib_has: ['html', 'answer', 'accept', 'choices', 'choice_right'].filter(k => q.words[k]).join(' '), function_verified: 'True', lib_pending: 'True',
+        lib_has: LIB_HAS_ORDER.filter(k => q.words[k]).join(' '), function_verified: 'True', lib_pending: 'True',
         idea_id: idea, tests: q.tests.join(' ') });
     });
   });

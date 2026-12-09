@@ -7,7 +7,7 @@ const WAS = '["knowing","again","teaching","own","site","business"]';
 function faults(plant) {
   const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), out = [];
   let src = fs.readFileSync(path.join(ROOT, 'tools/kinds.js'), 'utf8');
-  if (plant && plant.typed) src += "\nconst ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];\n";
+  if (plant && plant.typed) src += '\nconst ENDS = [' + JSON.parse(WAS).map(e => "'" + e + "'").join(', ') + '];\n';
   if (/\[\s*'(knowing|again|teaching|own|site|business)'\s*,\s*'(knowing|again|teaching|own|site|business)'/.test(src)) out.push('tools/kinds.js types a list of ends again (the kinds\' goals say them)');
   const KD = require('../kinds.js'), K = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).kinds;
   const got = JSON.stringify(KD.endsOf(K).ends);
