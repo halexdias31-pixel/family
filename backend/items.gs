@@ -185,7 +185,7 @@ function itemWrite_(body, v) {
   /* A SAVE OF A DELETED ITEM RESTORES IT (the one save; owner.json decision, Tasks): its `deleted` detail cleared. */
   given = deletedRestore_(have, given);
   /* A PERSON ON TWO OVERLAPPING TIMED TASKS IS WARNED (owner, 9 Dec), never refused: the one rule (js/shared-time.js taskOverlap_). */
-  const warn = kind === 'task' ? taskWarn_(Object.assign({}, have ? have.data : {}, given, { task_id: id }), id) : '';
+  const warn = LIST_KINDS[kind] ? taskWarn_(kind, Object.assign({}, have ? have.data : {}, given, { task_id: id }), id) : ''; /* any list kind's timed rows (a task, a lesson booked as one) */
   if (have) setCells(t, have._row, given);
   else addRow(t, given);
   clearCache();
@@ -193,8 +193,8 @@ function itemWrite_(body, v) {
 }
 
 /* THE OVERLAP WARNING FOR A TASK AS IT WOULD BE: its words, or ''. */
-function taskWarn_(next, id) {
-  const rows = itemRows_('task').filter(it => it.id !== id && !S(it.data[DELETED_F])).map(it => Object.assign({}, it.data, { task_id: it.id }));
+function taskWarn_(kind, next, id) {
+  const rows = itemRows_(kind).filter(it => it.id !== id && !S(it.data[DELETED_F])).map(it => Object.assign({}, it.data, { task_id: it.id }));
   const c = taskOverlap_(next, rows, localIso_(), 120);
   return c ? text_('msg-task-overlaps', { with: c.with || '?', at: c.at.replace('T', ' ') }) : '';
 }
@@ -598,7 +598,7 @@ function itemDocket_(body, v) {
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
    task's own words go: its title, notes, when (its due day), the set by account name and its replies, never a price (children never see prices).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'done', 'end', 'time', 'minutes', 'place']; /* a place and a time go to everyone on it (a lesson's student); a price never (the owner's own row holds it) */
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place', 'done']; /* a place and a time go to everyone on it (a lesson's student); a price never (the owner's own row holds it) */
 function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });

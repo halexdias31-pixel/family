@@ -653,7 +653,7 @@ function taskOverlap_(item, rows, now, days) {
   const set = x => String((x && x.person_id) || '').split(',').map(s => s.trim()).filter(Boolean), start = x => { const w = whenRead_(x), tm = atOf_(x);
     return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
   const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
-    const len = Math.max(1, +x.minutes || 0), y = Object.assign({}, x, { when: s }); delete y.start; delete y.date; delete y.due;
+    const len = Math.max(1, +x.minutes || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
     return tickOccur_(y, t0 - len, t1).map(m => [m, m + len]); };
   const me = set(item), mine = spans(item), id = String(item.task_id || item.id || '');
   if (!me.length || !mine.length) return null;
