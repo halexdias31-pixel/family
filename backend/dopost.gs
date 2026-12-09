@@ -90,7 +90,7 @@ function postRun_(body, action, began) {
   /* ---------- WHO THE REPLY IS FOR (342) § */
   {
     const need = permNeed_(action);
-    netViewerSet_(need === 'self' || need === 'admin' ? findPerson('', S(body.personId)) : authWhoIs_(body.token));
+    netViewerSet_(need === 'self' ? findPerson('', S(body.personId)) : authWhoIs_(body.token));
   }
 
   /* EVERY ACTION BY NAME (1130): the handlers live in backend/post-*.gs; one that returns nothing is an unknown action, as the old chain was. */

@@ -281,20 +281,18 @@ function accessDenied(action, body) {
   return gateDenied_(need, body);
 }
 
-/* THE GATE AT ONE LEVEL (anyone, self, admin): '' lets them through; the item door asks it at `self`. */
+/* THE GATE AT ONE LEVEL (anyone, self; the owner's own doors ask isOwner_ in their handler): '' lets them through; the item door asks it at `self`. */
 function gateDenied_(need, body) {
   if (need === 'anyone') return '';
   /* THE OLD ADMIN CHECK READ A NAME OFF THE REQUEST and is left to the token branch below, which
      resolves the person before asking whether they are an admin. */
   /* `clientName` counts as being signed in. § */
   /* ---------- BEING SIGNED IN IS A TOKEN, NOT A NAME § */
-  if (need === 'self' || need === 'admin') {
+  if (need === 'self') {
     const who = authWhoIs_(body.token);
     if (!who) return text_('err-sign-in-again');
     body.name = personDisplayName(who);
     body.personId = pidOf_(who);
-    /* ADMIN IS ASKED OF THE ROW THE TOKEN RESOLVED TO, not of its display name looked up again. § */
-    if (need === 'admin' && !isOwner_(who)) return text_('err-not-authorised');
     /* NAMING SOMEBODY ELSE AS THE ADMIN IS OVER. Anything reading `adminName` gets the signed-in
        person, so the two can no longer disagree. */
     if (S(body.adminName)) body.adminName = body.name;

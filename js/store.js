@@ -31,7 +31,7 @@ function guestUnkept_(b) {
   if (USER || !b || !DATA.permissions) return false;
   const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
   const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
-  return !!r && !can_('anyone', r[0], r[1]) && (can_('child', r[0], r[1]) || can_('member', r[0], r[1]));
+  return !!r && !can_('anyone', r[0], r[1]) && can_('member', r[0], r[1]);
 }
 /* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does a thing a person asked for (a request sent from a tap, Enter or
    change), one more pill, not filled, stands at the end of the path, in the facts' word for it; no other pill changes what it says or does;

@@ -11,6 +11,12 @@ function run() {
   const gs = srcFiles('backend', /\.gs$/).map(f => text(f)).join('\n');
   const table = re => { const m = gs.match(re); if (!m) { bad.push('backend/: no ' + re); return {}; } return new Function('return ' + m[1])(); };
   const P = table(/const PERMISSIONS = (\{[\s\S]*?\n\});/), IP = table(/const ITEM_PERMISSIONS = (\{[\s\S]*?\n\});/);
+  /* THE OWNER'S OWN DOORS (owner, 9 Dec: no roles): a door whose handler asks ownerOnly_ first, or an itemSave_ kind in ITEM_OWNER_KINDS_,
+     is the owner's alone whatever its tier says, so it is held as admin's. */
+  const guarded = kv => { const e = A.items[kv] || {}, h = e.handler || e.other, k = kv.split(':')[0];
+    if (h === 'itemSave_') return new RegExp('const ITEM_OWNER_KINDS_ = \\{[^}]*\\b' + k + ': true').test(gs);
+    return !!h && new RegExp('function ' + h + '\\(body, action, began\\) \\{\\n  \\{ const no = ownerOnly_\\(body\\); if \\(no\\) return no; \\}').test(gs); };
+  Object.keys(IP).forEach(kv => { if (guarded(kv)) IP[kv] = ['admin']; });
   const names = src => new Set([...((src || '').matchAll(/^\s*'?([\w:]+)'?:/mg))].map(m => m[1]));
   const posted = names((require('../lib/gs-src.js').gsSrc('dopost').match(/function postActions_\(\) \{\s*return \{([\s\S]*?)\};/) || [])[1]);
   const runs = names((require('../lib/gs-src.js').gsSrc('access').match(/const RUNNABLE = \{([\s\S]*?)\};/) || [])[1]);
@@ -18,6 +24,9 @@ function run() {
   /* VIDEOS (9 Dec): `videos` was written ["signedIn"], a word no tier is, so nobody could ask; that typo is fixed, and video:fetch is
      open to the signed-in on purpose (the owner: open to all later). This is the one name allowed wider than its frozen tiers. */
   const MEANT_WIDER = { videos: ['member', 'child', 'admin'] };
+  /* A LIBRARY ROW IS ITS MAKER'S (owner, 9 Dec: made_by decides, never a role): any signed-in person may save or delete one, and the
+     one write (itemWrite_) keeps each to the rows whose made_by names them. */
+  const MEANT_WIDER_ITEMS = Object.fromEntries(['question', 'content', 'practical'].flatMap(k => [[k + ':save', ['member']], [k + ':delete', ['member']]]));
   /* NOBODY SIGNS UP (owner.json decisions, People, 9 Dec): `register` is gone on purpose; tools/checks/no-signup.js holds it gone. */
   /* BOOKING IS ADDING A TASK (owner, 9 Dec): `makeLesson` (lesson:make), never called by the site, is gone; a lesson is a task with a time, place and price. */
   const MEANT_GONE = { register: true, makeLesson: true, childAllows: true /* no relations (owner, 9 Dec) */ };
@@ -38,7 +47,7 @@ function run() {
     if (w.length) bad.push(n + ': now open to ' + w.join(', ') + ' (was ' + was.join(', ') + ')');
   });
   /* EVERY ITEM DOOR: no wider than it was, and no wider than any old name that is now its alias. */
-  Object.keys(before.items).forEach(kv => { const w = wider(IP[kv], before.items[kv]); if (w.length) bad.push('item ' + kv + ': now open to ' + w.join(', ')); });
+  Object.keys(before.items).forEach(kv => { const w = wider(IP[kv], before.items[kv].concat(MEANT_WIDER_ITEMS[kv] || [])); if (w.length) bad.push('item ' + kv + ': now open to ' + w.join(', ')); });
   let aliases = 0;
   A.actions.filter(a => a.item).forEach(a => {
     aliases++;
