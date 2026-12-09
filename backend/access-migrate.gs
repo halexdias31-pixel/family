@@ -41,7 +41,7 @@ function migrate_(job) {
   });
   if (!list.length) return 'nothing to do'; // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
   /* THE BACKUP FIRST: one line per old value (tab, id, field, was); a line already held is not added again; nothing changes until all read back. because: should.safe */
-  const H = ['tab', 'id', 'field', 'was'], bk = tabSheet_(job.backup, H);
+  const H = TAB_HEADS.backup, bk = tabSheet_(job.backup, H);
   const lines = [].concat(...list.map(x => (x.drop || x.make ? [[x.p.tab, migrateKey_(x.row), '*', migrateCells_(x.t, x.row)]]
     : x.f.map(k => [x.p.tab, migrateKey_(x.row), k, S(x.row[k])]))));
   const keyOf = v => v.map(S).join('\u0001'), held = () => { const n = bk.getLastRow(); return tabRows_(bk, 2, n - 1, H.length).map(keyOf); }; // because: persons (the owner reads what the job did; sheet rows count from the header, 1)

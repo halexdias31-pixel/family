@@ -5,10 +5,11 @@
    (a paper read short of its printed total, or of too few parts, is never made), minted under the one id scheme with its answers'
    rules (tools/lib/mark-import.js), and packed for the Ledger (paper-pdfs packs). because: word:derive */
 'use strict';
+const Z_INDEX = 'https://zz.test/subjects', Z_PAPERS = 'https://zz.test/s/maths/spec-9999/papers', Z_QP = 'https://zz.test/f/q.pdf'; /* the made-up source's pages */
 const path = require('path'), fs = require('fs'), os = require('os');
 const ROOT = path.join(__dirname, '../..');
 /* THE MADE-UP SOURCE: data only */
-const SOURCE = { id: 'ZZX', kind: 'paper', permission: 'made up for this check', index: 'https://zz.test/subjects', subject: 'href="(/s/[a-z]+)"',
+const SOURCE = { id: 'ZZX', kind: 'paper', permission: 'made up for this check', index: Z_INDEX, subject: 'href="(/s/[a-z]+)"',
   spec: 'href="(?:https://zz\\.test)?/s/[a-z]+/spec-(\\d{4})"', resources: '/papers', listing: '<a href="(?<url>[^"]+\\.pdf)">(?<name>[^<]+)</a>',
   file: '^ZZX-(?<code>\\d{4})-(?<paper>\\d)-(?<role>QP|MS)-(?<month>JUN)(?<yy>\\d\\d)$', roles: { QP: 'qp', MS: 'ms' } };
 const QP = ['ZZX GCSE Mathematics', 'Paper 1', 'The total mark for this paper is 4', '\f',
@@ -16,9 +17,9 @@ const QP = ['ZZX GCSE Mathematics', 'Paper 1', 'The total mark for this paper is
   '2    (a)   Work out 5 x 6', '', '                                                        (1)', '',
   '     (b)   Work out 9 - 2', '', '                                                        (2)', ''].join('\n');
 const MS = ['Question    Answer    Mark', '1     7     B1', '2     (a)   30    B1', '      (b)   7     B2'].join('\n');
-const WEB = { 'https://zz.test/subjects': '<a href="/s/maths">Maths</a>', 'https://zz.test/s/maths': '<a href="/s/maths/spec-9999">Spec</a>',
-  'https://zz.test/s/maths/spec-9999/papers': '<a href="https://zz.test/f/q.pdf">ZZX-9999-1-QP-JUN25</a> <a href="https://zz.test/f/m.pdf">ZZX-9999-1-MS-JUN25</a>',
-  'https://zz.test/f/q.pdf': QP, 'https://zz.test/f/m.pdf': MS };
+const WEB = { [Z_INDEX]: '<a href="/s/maths">Maths</a>', 'https://zz.test/s/maths': '<a href="/s/maths/spec-9999">Spec</a>',
+  [Z_PAPERS]: '<a href="https://zz.test/f/q.pdf">ZZX-9999-1-QP-JUN25</a> <a href="https://zz.test/f/m.pdf">ZZX-9999-1-MS-JUN25</a>',
+  [Z_QP]: QP, 'https://zz.test/f/m.pdf': MS };
 const PID = 'P-ZZX-9999-2506-1';
 async function flow(web, source, nopack) {
   const FETCH = require(path.join(ROOT, 'tools/lib/fetch.js')), RC = require(path.join(ROOT, 'tools/gen/regulator-chain.js')), P = require(path.join(ROOT, 'tools/gen/paper-pdfs.js'));
@@ -56,13 +57,13 @@ function check(r) {
 /* THE PLANTS: each a way the pipeline or the data could go wrong, which the check must see */
 const PLANTS = {
   listing: { what: 'the source\'s listing read by a pattern that misses its files', source: Object.assign({}, SOURCE, { listing: '<a data-x="(?<url>[^"]+\\.pdf)">(?<name>[^<]+)</a>' }) },
-  scheme: { what: 'the mark scheme gone from its page', web: Object.assign({}, WEB, { 'https://zz.test/s/maths/spec-9999/papers': WEB['https://zz.test/s/maths/spec-9999/papers'].replace(/ <a href="https:\/\/zz\.test\/f\/m\.pdf">[^<]*<\/a>/, '') }) },
+  scheme: { what: 'the mark scheme gone from its page', web: Object.assign({}, WEB, { [Z_PAPERS]: WEB[Z_PAPERS].replace(/ <a href="https:\/\/zz\.test\/f\/m\.pdf">[^<]*<\/a>/, '') }) },
   ids: { what: 'the paper read under another id (its paper group read as the year)', source: Object.assign({}, SOURCE, { file: SOURCE.file.replace('(?<paper>\\d)', '(?<paper>\\d)(?<x>)').replace('(?<yy>\\d\\d)', '(?<yy>\\d)\\d') }) },
   unpacked: { what: 'nothing packed for the Ledger', nopack: true },
   guardless: { what: 'a paper read short of its printed total taken as made', short: 'made' }
 };
 /* THE GUARD: the same paper printing a total its parts do not make (a question lost in the reading) is never made */
-const SHORT = Object.assign({}, WEB, { 'https://zz.test/f/q.pdf': QP.replace('this paper is 4', 'this paper is 5') });
+const SHORT = Object.assign({}, WEB, { [Z_QP]: QP.replace('this paper is 4', 'this paper is 5') });
 function flowSync(plant) {
   const r = require('child_process').spawnSync(process.execPath, [__filename, '--flow', plant || ''], { encoding: 'utf8', maxBuffer: 1 << 24 });
   const m = /@@(.*)$/s.exec(r.stdout || ''); if (!m) throw new Error('the pipeline did not run: ' + String(r.stderr || r.stdout).slice(0, 300));

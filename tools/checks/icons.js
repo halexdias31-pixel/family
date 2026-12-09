@@ -26,9 +26,9 @@ function faults(read, plant) {
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
   if (g.n !== rows.length || g.rs !== rows.length) out.push('the Finder holds ' + g.n + ' icons (' + g.rs + ' under Religious Studies), not ' + rows.length);
-  if (!/^<article class="card"/.test(g.html) || g.html.indexOf('src="data/icons/master/christ_pantokrator.jpg"') === -1) out.push('Christ Pantokrator does not draw its master image through the one card_: ' + g.html.slice(0, 300));
+  if (!require('../lib/patterns.js').CARD_START.test(g.html) || g.html.indexOf('src="data/icons/master/christ_pantokrator.jpg"') === -1) out.push('Christ Pantokrator does not draw its master image through the one card_: ' + g.html.slice(0, 300));
   if (g.html.indexOf('right hand blessing') === -1) out.push('Christ Pantokrator\'s card does not show its identifying marks');
-  if (/data-t="submit"/.test(g.html) || /data-task=/.test(g.html)) out.push('an icon has an answer pill or Submit: it is a reference item');
+  if (require('../lib/patterns.js').SUBMIT_BUTTON.test(g.html) || /data-task=/.test(g.html)) out.push('an icon has an answer pill or Submit: it is a reference item');
   const want = feasts.map(f => 'icon:icon-' + f.id).sort().join();
   if (g.kept.slice().sort().join() !== want) out.push('Religious Studies › Feast keeps ' + g.kept.length + ' items (' + g.kept.slice(0, 3).join(', ') + ' ...), not the ' + feasts.length + ' feast icons alone');
   return out;

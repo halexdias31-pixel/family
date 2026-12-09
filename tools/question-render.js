@@ -110,8 +110,8 @@ function words() {
 }
 function rows() {
   const out = {};
-  fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8').split('\n').forEach(l => { const m = /"row_id":"([^"]+)"/.exec(l); if (!m) return;
-    if (!/"kind":"question"/.test(l) || /"active":"False"/.test(l)) return; try { out[m[1]] = JSON.parse(l.replace(/,\s*$/, '')); } catch (e) { /* not a row */ } });
+  fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8').split('\n').forEach(l => { const m = require('./lib/patterns.js').ROW_ID_JSON.exec(l); if (!m) return;
+    if (!require('./lib/patterns.js').KIND_QUESTION_JSON.test(l) || require('./lib/patterns.js').INACTIVE_JSON.test(l)) return; try { out[m[1]] = JSON.parse(l.replace(/,\s*$/, '')); } catch (e) { /* not a row */ } });
   return out;
 }
 

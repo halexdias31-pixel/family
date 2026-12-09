@@ -37,8 +37,8 @@ const KS1T = '<p id="KS1_ENG">English</p><table class="Tbl dHnd"><tr><th>Year</t
   + '<tr><td>2019</td>' + td(['p1', '']) + td(['p2', '']) + td(['pi', '']) + td(['pm', '']) + '</tr></table>';
 const WANTT = 'P-STA-KS1-2019-GPS2 ms gm|P-STA-KS1-2019-GPS2 qp g2|P-STA-KS1-2019-P1 ms pm|P-STA-KS1-2019-P1 qp p1|P-STA-KS1-2019-P2 ms pm|P-STA-KS1-2019-P2 qp p2'
   + '|P-STA-KS1-2019-R1 ms rm|P-STA-KS1-2019-R1 qp r1|P-STA-KS1-2019-R2 insert rb|P-STA-KS1-2019-R2 ms rm|P-STA-KS1-2019-R2 qp ra';
-const gotT = (b, html) => BP.files(b, html, 'https://x.test/').map(f => f.paper_id + ' ' + f.role + ' ' + f.url.split('/').pop()).sort().join('|');
-const got = (b, html) => BP.files(b, html, 'https://x.test/').map(f => f.paper_id + ' ' + f.role).sort().join('|');
+const gotT = (b, html) => BP.files(b, html, require('../lib/made-up.js').PAPERS_SITE).map(f => f.paper_id + ' ' + f.role + ' ' + f.url.split('/').pop()).sort().join('|');
+const got = (b, html) => BP.files(b, html, require('../lib/made-up.js').PAPERS_SITE).map(f => f.paper_id + ' ' + f.role).sort().join('|');
 
 function run(read, tracked, plant) {
   plant = plant || {};
@@ -47,7 +47,7 @@ function run(read, tracked, plant) {
   const chain = J('data/settings/curriculum/england/chain.json'), ins = plant.inserts || J('data/inserts.json'), idOf = plant.idOf || P.insertIdOf;
   const byId = new Map(ins.map(r => [r.insert_id, r]));
   const lacking = chain.papers.filter(x => x.role === 'insert' && /^P-STA-/.test(x.paper_id)).map(x => x.paper_id).filter(pid => {
-    const c = byId.get(idOf(pid)); return !c || String(c.for_papers).split(',').map(s => s.trim()).indexOf(pid) < 0 || !/\bsource_text\b/.test(c.lib_has || '') || c.active !== 'True'; });
+    const c = byId.get(idOf(pid)); return !c || String(c.for_papers).split(',').map(s => s.trim()).indexOf(pid) < 0 || !require('../lib/patterns.js').SOURCE_TEXT_WORD.test(c.lib_has || '') || c.active !== 'True'; });
   if (lacking.length) bad.push('reading booklets with no insert card for their paper: ' + lacking.slice(0, 5).join(' ') + (lacking.length > 5 ? ' …' : ''));
   /* (2) the booklet's own words only */
   const t = (plant.bookletText || P.bookletText)(BOOKLET), ps = t.split('\n\n');

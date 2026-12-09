@@ -92,7 +92,7 @@ function specNode(ref, T, X) {
    (lemmatised, or sharing its first six letters: trigonometry / trigonometric; '&' is 'and') stands in the node's name, and of those the node with the fewest other words, then the broadest, then the
    earliest. A topic no node name holds maps to none. Cached per tree. */
 const TSTOP = new Set('a an the of and or in to for with on by as at from into its their'.split(' '));
-const tlem = w => w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss|s)es$/, '$1').replace(/([^su])s$/, '$1');
+const tlem = w => w.replace(/ies$/, 'y').replace(require('./patterns.js').ES_PLURAL, '$1').replace(/([^su])s$/, '$1');
 const twords = x => String(x).toLowerCase().replace(/&/g, ' and ').replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(w => w && !TSTOP.has(w)).map(tlem);
 const TOPIC_CACHE = new WeakMap();
 /* how many of a topic's words a node's name says (a 6-letter stem counts): the papers' node yields to the name rule's when that says more of

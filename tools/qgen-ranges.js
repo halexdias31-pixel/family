@@ -29,8 +29,8 @@ function run() {
   /* the board questions' words by topic (papers only: a generated question's numbers are what is being derived) */
   const byNode = {};
   fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8').split('\n').forEach(l => {
-    const m = /"row_id":"([^"]+)"/.exec(l), d = /"dfe":"([^"]*)"/.exec(l);
-    if (!m || !d || /^Q-GEN-/.test(m[1]) || !/"kind":"question"/.test(l) || !words[m[1]]) return;
+    const m = require('./lib/patterns.js').ROW_ID_JSON.exec(l), d = require('./lib/patterns.js').DFE_JSON.exec(l);
+    if (!m || !d || /^Q-GEN-/.test(m[1]) || !require('./lib/patterns.js').KIND_QUESTION_JSON.test(l) || !words[m[1]]) return;
     const t = plain(words[m[1]].html);
     d[1].split(/[\s,]+/).filter(Boolean).forEach(n => { (byNode[n] = byNode[n] || []).push(t); });
   });

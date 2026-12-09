@@ -23,7 +23,7 @@ const PLANTS = {
 async function page(plant, only) {
   const SB = require('../lib/site-browser.js');
   const lesson = () => { const at = day(1) + 'T18:00'; return { success: true, lessons: [{ id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: day(1), end: day(1), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
-  const answer = q => (q.action === 'docketImport' ? { success: true, todo: JSON.stringify(TODO()) } : q.action === 'lessons' ? lesson() : /tick|done|try|answer|submit/i.test(q.action || '') ? { success: true } : null);
+  const answer = q => (q.action === 'docketImport' ? { success: true, todo: JSON.stringify(TODO()) } : q.action === 'lessons' ? lesson() : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
   const pg = await SB.open({ as: 'admin', at: '#kindLabel=Docket', answer, js: plant ? PLANTS[plant] : undefined, timeout: 60000 });
   await require('../lib/site-browser.js').settled(pg);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';

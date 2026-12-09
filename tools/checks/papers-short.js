@@ -19,7 +19,7 @@ function faults(plant) {
   const tab = $('return LIB_FILES.questions.tab;');
   const row = id => JSON.parse($('const c = { row_id: ' + JSON.stringify(id) + ', paper_id: "P-x", active: "True" }, j = JSON.stringify({ html: "<p>w</p>", card: JSON.stringify(c) }); return JSON.stringify(libRowOut_({ id: ' + JSON.stringify(id) + ', json: j, sum: libSum_(j) }));'));
   const others = ['Q-1MA1-2411-3H-2', 'D-P-1MA1-2306-1H'];
-  mk(tab, [['id', 'sum', 'parts', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6']].concat(IDS.concat(others).map(row)));
+  mk(tab, [require('../lib/made-up.js').SATS_HEAD].concat(IDS.concat(others).map(row)));
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]);
   if (plant && plant.to) $('papersShortTo_ = ' + plant.to + ';');
   const before = JSON.stringify(bk.tabs[tab].v.filter(r => others.includes(String(r[0]).slice(1))));

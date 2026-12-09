@@ -12,10 +12,10 @@ function pool() {
   if (memo) return memo;
   const status = (J('data/question-status.json').status) || {}, byNode = {}, subjectOf = {};
   fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8').split('\n').forEach(l => {
-    const m = /"row_id":"([^"]+)"/.exec(l); if (!m || /"active":"False"/.test(l)) return;
+    const m = require('./patterns.js').ROW_ID_JSON.exec(l); if (!m || require('./patterns.js').INACTIVE_JSON.test(l)) return;
     const s = /"subject":"([^"]*)"/.exec(l); if (s && s[1]) (subjectOf[s[1]] = subjectOf[s[1]] || []).push(m[1]);
-    if (!/"kind":"question"/.test(l) || status[m[1]] === 'broken') return;
-    const g = /^(.+)-[0-9a-f]{8}(-|$)/.exec(m[1]), d = /"dfe":"([^"]*)"/.exec(l);
+    if (!require('./patterns.js').KIND_QUESTION_JSON.test(l) || status[m[1]] === 'broken') return;
+    const g = /^(.+)-[0-9a-f]{8}(-|$)/.exec(m[1]), d = require('./patterns.js').DFE_JSON.exec(l);
     if (g && d) d[1].split(/[\s,]+/).filter(Boolean).forEach(n => (byNode[n] = byNode[n] || new Set()).add(g[1]));
   });
   return (memo = { byNode, subjectOf });
