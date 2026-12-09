@@ -1,6 +1,6 @@
 /* @family. — tools/checks/repeat-one.js ONE REPEAT FORMAT, PROVEN ON A BOOK() FIRST (refactor 3c, 7 Dec): backend/access-job-repeatOne7Dec.gs
    through migrate_ on an in-memory Ledger holding the anonymised owner Docket (tools/fixtures/owner-docket.js) with an end-dated rule and an
-   hourly one added: backup first; every `every: N` is unit cycle, the rent's monthly rule is unit month on 1 (no rrule left), the end-dated rule
+   hourly one added: backup first; every `every: N` keeps a unit, the rent's monthly rule is unit month on 1 (no rrule left), the end-dated rule
    is left as it was; and what the Docket says (tickSay_ of tickNowNextOf_) and each item's next occurrences are the same before and after at
    several times over three weeks. As cell and as rows (an overflow row past ~n kept once); a re-run "nothing to do"; the proof holds.
    Planted: a converter that turns a month into cycles with the identity check fooled, and a rule reader blind to the new fields. because: should.safe */
@@ -25,7 +25,7 @@ function faults(plant) {
     if (r) return ['the overflow row was not added: ' + r]; }
   if (plant && plant.code) $(plant.code);
   const items = () => { const r = JSON.parse($('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "POWN") || {});')); const g = JSON.parse(r.todo || 'null'); return g; };
-  const look = g => JSON.parse($('const g = ' + JSON.stringify(g) + '; tickCycleSet_(g); const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => ({ say: tickSay_(tickNowNextOf_(it, now, [])),'
+  const look = g => JSON.parse($('const g = ' + JSON.stringify(g) + '; const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => ({ say: tickSay_(tickNowNextOf_(it, now, [])),'
     + ' occ: it.map(x => tickOccur_(x, tickMin_(now.replace(" ", "T")), tickMin_(now.replace(" ", "T")) + 40 * TICK_DAY_MIN).slice(0, 5)), n: it.map(x => [every_(x), tickCount_(x, now)]) })));'));
   const before = look(items());
   const said = $('return migrate_(Object.assign({ id: "repeat-one-7dec", backup: "backup_repeat_one_7dec" }, repeatOneJob_()));');
@@ -34,7 +34,8 @@ function faults(plant) {
   const after = look(g);
   NOWS.forEach((now, k) => { if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) out.push('at ' + now + ' the Docket differs after the job: ' + JSON.stringify(before[k]).slice(0, 160) + ' / ' + JSON.stringify(after[k]).slice(0, 160)); });
   if (by('Rent').unit !== 'month' || JSON.stringify(by('Rent').on) !== '["1"]' || by('Rent').rrule) out.push('Rent is ' + JSON.stringify(by('Rent')));
-  if (by('Throw trash away').unit !== 'cycle' || by('Weekly service').unit !== 'cycle') out.push('every N alone is not unit cycle: ' + JSON.stringify([by('Throw trash away'), by('Weekly service')]));
+  /* the fixture is in hours now (no parts of the day, 9 Dec: day-parts-gone-9dec): every N keeps its unit */
+  if (by('Throw trash away').unit !== 'hour' || by('Weekly service').unit !== 'week') out.push('every N lost its unit: ' + JSON.stringify([by('Throw trash away'), by('Weekly service')]));
   if (by('Course').rrule !== 'FREQ=WEEKLY;BYDAY=WE;UNTIL=20270301' || by('Course').unit) out.push('an end-dated rule was changed: ' + JSON.stringify(by('Course')));
   if (plant && plant.rows) { const n = bk.tabs.things.v.slice(1).filter(r => r[1] === 'task' && JSON.stringify(r).indexOf('One-off today') >= 0).length; if (n !== 1) out.push('the row past ~n was dropped or doubled (' + n + ')'); }
   if (!bk.tabs.backup_repeat_one_7dec || bk.tabs.backup_repeat_one_7dec.v.length < 2) out.push('no backup written');

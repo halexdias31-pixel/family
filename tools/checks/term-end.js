@@ -16,14 +16,13 @@ function faults(plant) {
   const lesson = (id, time, f) => [id, 'lesson', '"Maths"', 'lesson', '["PT","PL"]', JSON.stringify(time), JSON.stringify(Object.assign({ id, learnerId: 'PL', tutorId: 'PT', perLessonPence: 4000 }, f || {}))];
   const wk = ['2026-12-12', '2026-12-19', '2027-01-09'].map(d => d + 'T16:00');
   mk('things', [require('../lib/backend-vm.js').HEAD.things,
-    lesson('L-OPEN', { start: '2026-11-07T10:00', minutes: 60, every: 21 }, {}),
-    lesson('L-MAR', { start: '2026-12-02T16:00', minutes: 60, every: 21, end: '2027-03-27' }, { rrule: 'FREQ=WEEKLY;BYDAY=SA', dates: wk }),
-    lesson('L-SHORT', { start: '2026-11-04T16:00', minutes: 60, every: 21, end: '2026-12-09' }, {}),
+    lesson('L-OPEN', { start: '2026-11-07T10:00', minutes: 60, hours: 168 }, {}),
+    lesson('L-MAR', { start: '2026-12-02T16:00', minutes: 60, hours: 168, end: '2027-03-27' }, { rrule: 'FREQ=WEEKLY;BYDAY=SA', dates: wk }),
+    lesson('L-SHORT', { start: '2026-11-04T16:00', minutes: 60, hours: 168, end: '2026-12-09' }, {}),
     lesson('L-ONCE', { start: '2027-01-09T09:00', minutes: 60, end: '2027-01-09' }, {})]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
-  $('SHARED_SETTINGS.ownerDay = { bounds: [0, 480, 960] };');
   if (plant && plant.pure) $('termEndPure_ = ' + plant.pure + ';');
   const te = $('return tdTermEnd_("2026-12-05") + " " + tdTermEnd_("2026-12-18") + " " + tdTermEnd_("2026-12-19");');
   if (!plant && te !== '2026-12-18 2026-12-18 2027-03-25') out.push('tdTermEnd_ (2026-12-05, 12-18, 12-19): ' + te);

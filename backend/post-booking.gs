@@ -63,7 +63,6 @@ function lessonKeep_(got, also) {
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
-  tickCycleSet_(got);
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
 }
 /* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as

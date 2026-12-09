@@ -20,7 +20,6 @@ function faults(plant) {
     lesson('L-PLAIN', { start: '2026-11-30T18:30', minutes: 120, end: '2026-12-18', every: 21 }, {})]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
-  $('SHARED_SETTINGS.ownerDay = { bounds: [0, 480, 960] };');
   if (plant && plant.pure) $('lessonEndPure_ = ' + plant.pure + ';');
   const run = () => $('return migrate_(Object.assign({ id: "lesson-end-7dec", backup: "backup_lesson_end_7dec" }, lessonEndJob_()));');
   const said = String(run());

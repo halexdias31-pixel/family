@@ -3,17 +3,16 @@
    10:00, 15:00, 20:00)"). Two parts. THE ONE READER: no file of js/ or backend/ reads a task's repeat fields (`every`, `unit`, `rrule`,
    `repeat`) or parses an RRULE's FREQ except js/shared-time.js repeatRead_/repeatWrite_ (and the places named below with why). THE ANCHOR, run
    as the shared code runs (tools/lib/backend-vm.js): repeatAt_ and tickOccur_ give the owner's own examples, a chosen start anchors there, no
-   start anchors at 00:00, and the owner's 8-hour waves (no start) stay at 00:00, 08:00, 16:00. Planted: a second repeat parser; the anchor at
+   start anchors at 00:00, and every 8 hours (no start) is 00:00, 08:00, 16:00. Planted: a second repeat parser; the anchor at
    1970 instead of 00:00 of the day; a chosen start ignored. because: should.once+word:time */
 'use strict';
 const FIELD = /(?:\.|\[['"])(every|unit|rrule|repeat)\b(?!\s*\()|FREQ=\(/g;
 /* WHERE ELSE A REPEAT FIELD IS NAMED, AND WHY (each a substring of its line). */
 const OK_ = {
-  'js/shared-time.js': [['repeatCal_ = ', 'the calendar test repeatRead_ asks'], ['if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule', 'tickTyped_: the old form into the typed fields, from every_ (the reader)'],
-    ['x.every = n; delete x.repeat', 'tickTyped_: the old form into the typed fields, from every_ (the reader)'], ['else if (x.repeat) left.push', 'tickTyped_: an unread old word kept as words']],
+  'js/shared-time.js': [['repeatCal_ = ', 'the calendar test repeatRead_ asks'], ['const n = x.unit ? null : repeatRead_(x)', 'tickTyped_: the old form into the typed fields, by the one reader and writer'], ['else if (x.repeat) left.push', 'tickTyped_: an unread old word kept as words']],
   'backend/post-booking-shape.gs': [['it.rrule', 'a booking request\'s rule checked and kept (lessons)']],
   'backend/post-booking.gs': [['rrule', 'a booking request\'s rule (lessons)']],
-  'backend/store-lessons.gs': [['o.rrule', 'a lesson row\'s rule moved to and from its stored `every` (lessonEveryPure_ reads it by repeatRead_)'], ['ls.rrule', 'a lesson row\'s rule on its storage names']] };
+  'backend/store-lessons.gs': [['o.rrule', 'a lesson row\'s rule moved to and from its stored `hours` (lessonEveryPure_ reads it by repeatRead_)'], ['ls.rrule', 'a lesson row\'s rule on its storage names']] };
 function text(read, tracked, plant) {
   const out = [], files = tracked.filter(f => f.split('/').length === 2 && ((f.startsWith('js/') && f.endsWith('.js') && f !== 'js/kinds.js' && f !== 'js/core.js') || (f.startsWith('backend/') && f.endsWith('.gs') && !f.startsWith('backend/access-job-') && f !== 'backend/cards-gen.gs' && f !== 'backend/constants.gs')));
   if (!files.includes('js/shared-time.js')) return ['js/shared-time.js is not tracked'];
@@ -33,18 +32,18 @@ function text(read, tracked, plant) {
 function anchor(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   if (plant && plant.code) $(plant.code);
-  const at = (x, cyc, nows) => JSON.parse($('tickCycleSet_({ cycle: ' + JSON.stringify(cyc) + ' }); const x = ' + JSON.stringify(x) + '; return JSON.stringify(' + JSON.stringify(nows) + '.map(n => { const a = repeatAt_(x, n); return a == null ? null : tickIso_(a).slice(11); }));'));
-  const occ = (x, cyc, from, to) => JSON.parse($('tickCycleSet_({ cycle: ' + JSON.stringify(cyc) + ' }); return JSON.stringify(tickOccur_(' + JSON.stringify(x) + ', tickMin_(' + JSON.stringify(from) + '), tickMin_(' + JSON.stringify(to) + ')).map(m => tickIso_(m).slice(11)));'));
+  const at = (x, cyc, nows) => JSON.parse($('const x = ' + JSON.stringify(x) + '; return JSON.stringify(' + JSON.stringify(nows) + '.map(n => { const a = repeatAt_(x, n); return a == null ? null : tickIso_(a).slice(11); }));'));
+  const occ = (x, cyc, from, to) => JSON.parse($('return JSON.stringify(tickOccur_(' + JSON.stringify(x) + ', tickMin_(' + JSON.stringify(from) + '), tickMin_(' + JSON.stringify(to) + ')).map(m => tickIso_(m).slice(11)));'));
   const eq = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) out.push(what + ': ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
   const fromNine = { every: 5, unit: 'hour', when: '2026-12-01T09:00' }, noStart = { every: 5, unit: 'hour' };
   eq('every 5 hours from 09:00', at(fromNine, [], ['2026-12-01 09:10', '2026-12-01 14:10', '2026-12-01 19:10', '2026-12-02 00:10', '2026-12-02 05:10']), ['09:00', '14:00', '19:00', '00:00', '05:00']);
   eq('every 5 hours from 09:00 (its occurrences)', occ(fromNine, [], '2026-12-01T09:00', '2026-12-02T05:00'), ['09:00', '14:00', '19:00', '00:00', '05:00']);
   eq('every 5 hours, no start', at(noStart, [], ['2026-12-02 00:10', '2026-12-02 05:10', '2026-12-02 10:10', '2026-12-02 15:10', '2026-12-02 20:10', '2026-12-02 23:59', '2026-12-03 00:10']), ['00:00', '05:00', '10:00', '15:00', '20:00', '20:00', '00:00']);
-  eq('the 8-hour waves, no start', at({ every: 1 }, 'owner', ['2026-12-02 01:00', '2026-12-02 09:00', '2026-12-02 17:00']), ['00:00', '08:00', '16:00']);
-  eq('every 8 hours from 09:00', at({ every: 1, when: '2026-12-01T09:00' }, 'owner', ['2026-12-02 08:59', '2026-12-02 09:00', '2026-12-02 17:30']), ['01:00', '09:00', '17:00']);
-  eq('daily from 07:30', at({ every: 1, unit: 'day', when: '2026-12-01T07:30' }, 'owner', ['2026-12-02 07:00', '2026-12-02 08:00']), ['07:30', '07:30']);
+  eq('every 8 hours, no start: from 00:00 (no parts of the day)', at({ every: 8, unit: 'hour' }, [], ['2026-12-02 01:00', '2026-12-02 09:00', '2026-12-02 17:00']), ['00:00', '08:00', '16:00']);
+  eq('every 8 hours from 09:00', at({ every: 8, when: '2026-12-01T09:00' }, [], ['2026-12-02 08:59', '2026-12-02 09:00', '2026-12-02 17:30']), ['01:00', '09:00', '17:00']);
+  eq('daily from 07:30', at({ every: 1, unit: 'day', when: '2026-12-01T07:30' }, [], ['2026-12-02 07:00', '2026-12-02 08:00']), ['07:30', '07:30']);
   /* one writer: what repeatWrite_ writes, repeatRead_ reads back the same */
-  const rt = $('tickCycleSet_({ cycle: "owner" }); return JSON.stringify([{ every: 1 }, { every: 3 }, { every: 21 }, { every: 2 }, { every: 5, unit: "hour" }, { rrule: "FREQ=MONTHLY;BYMONTHDAY=25" }, { every: 2, unit: "week", on: ["MO"] }, { repeat: "daily" }].map(x => { const r = repeatRead_(x), y = repeatWrite_({}, r), b = repeatRead_(y); return JSON.stringify(r) === JSON.stringify(b) ? "" : JSON.stringify([x, y, r, b]); }).filter(Boolean));');
+  const rt = $('return JSON.stringify([{ every: 8 }, { every: 1, unit: "day" }, { every: 1, unit: "week" }, { every: 16 }, { every: 5, unit: "hour" }, { rrule: "FREQ=MONTHLY;BYMONTHDAY=25" }, { every: 2, unit: "week", on: ["MO"] }, { repeat: "daily" }].map(x => { const r = repeatRead_(x), y = repeatWrite_({}, r), b = repeatRead_(y); return JSON.stringify(r) === JSON.stringify(b) ? "" : JSON.stringify([x, y, r, b]); }).filter(Boolean));');
   if (rt !== '[]') out.push('a repeat does not round-trip through repeatWrite_: ' + rt);
   return out;
 }

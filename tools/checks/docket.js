@@ -35,7 +35,6 @@ const PLANTS = {
   noarea: t => t.replace("const m = /^\\s*([A-Z][A-Za-z]{1,15}):\\s+\\S/.exec(", "const m = null && /x/.exec("),
   quiet: t => t.replace("return v && v !== w && quiet.indexOf(v) === -1 ? pill_('day',", "return false && v && v !== w && quiet.indexOf(v) === -1 ? pill_('day',"),
   /* lessons */
-  anytime: t => t.replace('const tm = tickTimeOf_(x),', "const tm = String(x.time || String(x.start || '').slice(11, 16)),"),
   range: t => t.replace('when: [day, at].filter(Boolean)', "when: [day, at ? at + '\\u2013' + at : ''].filter(Boolean)"),
   first: t => t.replace('today = over ? [] : from(lo, hi);', 'today = over ? [] : from(lo, hi).slice(0, 1);'),
   unbounded: t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];'),
@@ -184,7 +183,7 @@ module.exports = {
   /* the run: all three; a break: the one its plant is for */
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
   breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'the heading never drawn', p: 'quiet' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
-    .concat([{ what: 'a lesson\'s rule drawn beside its booked dates', p: 'both' }, { what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'lesson dates not bounded to the week before per-date work', p: 'unbounded' }, { what: 'only the first of several lessons today drawn', p: 'first' }, { what: 'a timed lesson said Any time', p: 'anytime' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
+    .concat([{ what: 'a lesson\'s rule drawn beside its booked dates', p: 'both' }, { what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'lesson dates not bounded to the week before per-date work', p: 'unbounded' }, { what: 'only the first of several lessons today drawn', p: 'first' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
     .concat([{ what: 'the small row only after an answer', p: 'big' }, { what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a card pill tappable again', p: 'tappable' }, { what: 'no Submit pill on a card that asks', p: 'nosubmit' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };
 if (require.main === module && process.argv[2] === '--page') {

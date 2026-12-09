@@ -24,13 +24,13 @@ const lesson = (id, time, f) => [id, 'lesson', '"Maths"', 'lesson', '["PT","PL"]
 function faults(plant) {
   const out = [], x = L().book(OWN), $ = x.$, OLD = JSON.parse($('return JSON.stringify(WHEN_OLD_);')); /* the old names, from the reader */
   x.bk.tabs.things.v.push(x.person('B', 'PB', B).slice(), x.person('C', 'PC', 'not json').slice(),
-    lesson('L-A', { start: '2026-12-12T10:00', every: 21 }, { dates: ['2026-12-12T10:00', '2026-12-20T11:00', '2027-01-09T10:00'] }),
-    lesson('L-B', { start: '2026-12-08T16:30', every: 21 }),
+    lesson('L-A', { start: '2026-12-12T10:00', hours: 168 }, { dates: ['2026-12-12T10:00', '2026-12-20T11:00', '2027-01-09T10:00'] }),
+    lesson('L-B', { start: '2026-12-08T16:30', hours: 168 }),
     lesson('L-C', { start: '2026-12-09T17:00' }, { agreementId: 'A-L-C' }));
   if (plant && plant.rows) { const f = L().on($); if (f) return [f]; }
   if (plant && plant.code) $(plant.code);
   const cell = pid => $('clearCache(); return read(TAB.people).rows.find(r => r.person_id === "' + pid + '").todo;');
-  const look = g => $('const g = ' + JSON.stringify(g) + '; tickCycleSet_(g); const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => { const t = tickMin_(now), T = now.replace(" ", "T");'
+  const look = g => $('const g = ' + JSON.stringify(g) + '; const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => { const t = tickMin_(now), T = now.replace(" ", "T");'
     + ' return [tickSay_(tickNowNextOf_(it, now, [])), tickSort_(it, now).open, tickOrder_(it, it.map((x, i) => i), now), it.map(x => [tickEv_(x), tickCount_(x, now), tickKey_(x, "docket", x.id || x.title, T, [], true), tickOccur_(x, t - 30 * 1440, t + 90 * 1440), whenRead_(x)])]; }));');
   const lessons = () => $('clearCache(); return JSON.stringify(allLessons_().map(x => x.ls).sort((a, b) => a.id < b.id ? -1 : 1).map(ls => [ls.id, whenRead_(ls), lessonOccurPure_(ls, "2027-06-30"), whenStrip_(ls)]));');
   /* BEFORE, read the old way: the old names as the reader read them until step 3 (whenOld_). */

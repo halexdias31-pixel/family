@@ -614,16 +614,6 @@
      "active": true
     },
     {
-     "field": "dkPart",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.part"
-     },
-     "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part and kind, each read from the task (js/learn.js tickFacet_)",
-     "active": true
-    },
-    {
      "field": "dkKind",
      "because": "site.form",
      "read": {
@@ -802,7 +792,7 @@
      "tracks"
     ],
     "rotate": {
-     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the cycle `firstPart`); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `cycles` (parts of the day it suits; 1 = breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. RULES AS DATA (owner, 8 Dec: nothing list-specific): any entry's `rules`, each `skip` (a matching row never picked), `only` (on `days`, 0 = Sunday, only matching rows), `cap` (at most `max` distinct rows matching `where` each `per` day or week, Monday on), `prefer` (by `field`, `order` asc or desc, the better half comes up more), `fresh` (which rows are perishable, for bought-first) or `once` (no wrap: past the last row, nothing). ONE ENGINE (owner's queue, 8 Dec): a task's `list` and a reading plan's passages (no `loop`: the `once` rule) are picked by the same pickRank_; a condition's plain keys equal the row's, `field` with `is`, `below` or `above`, and `missing` when the field is empty (js/shared-time.js ruleRows_, ruleMatch_). Food: not in use skipped; Wednesdays and Fridays fast food only; one fresh protein (keeps under 7 days; `buy` only where `keeps` is missing) a week; quick food preferred.",
+     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each time it comes back, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only at the day's `firstMeal`-th occurrence, tickNth_); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `meals` (which of the day's occurrences it suits; 1 = the first, breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. RULES AS DATA (owner, 8 Dec: nothing list-specific): any entry's `rules`, each `skip` (a matching row never picked), `only` (on `days`, 0 = Sunday, only matching rows), `cap` (at most `max` distinct rows matching `where` each `per` day or week, Monday on), `prefer` (by `field`, `order` asc or desc, the better half comes up more), `fresh` (which rows are perishable, for bought-first) or `once` (no wrap: past the last row, nothing). ONE ENGINE (owner's queue, 8 Dec): a task's `list` and a reading plan's passages (no `loop`: the `once` rule) are picked by the same pickRank_; a condition's plain keys equal the row's, `field` with `is`, `below` or `above`, and `missing` when the field is empty (js/shared-time.js ruleRows_, ruleMatch_). Food: not in use skipped; Wednesdays and Fridays fast food only; one fresh protein (keeps under 7 days; `buy` only where `keeps` is missing) a week; quick food preferred.",
      "food": {
       "list": "food",
       "by": "group",
@@ -810,7 +800,7 @@
       "any": "any",
       "lead": "Protein",
       "first": "breakfast",
-      "firstPart": 1,
+      "firstMeal": 1,
       "boughtFirst": true,
       "rules": [
        {"kind": "skip", "field": "use", "is": false},
@@ -827,11 +817,11 @@
      }
     },
     "repeatRule": {
-     "say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec): one table js/shared-time.js every_ reads. `units` each a count of parts of the person's day (`parts`) and whole days (`days`, each the day's parts, TICK_CYCLE); the old words (`words`), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL) each name a unit; an RRULE holding any of `freqNot` is not a simple repeat.",
-     "units": {"part": {"parts": 1}, "day": {"days": 1}, "week": {"days": 7}},
-     "words": {"8h": "part", "daily": "day", "weekly": "week"},
-     "again": "part",
-     "freq": {"HOURLY": "part", "DAILY": "day", "WEEKLY": "week"},
+     "say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat; `wordRules` the words that are calendar rules.",
+     "units": {"hour": 1, "day": 24, "week": 168},
+     "words": {"daily": 24, "weekly": 168},
+     "again": 24,
+     "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168},
      "freqNot": ["BYDAY", "UNTIL", "COUNT"],
      "wordRules": {"monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}
     },
@@ -932,10 +922,13 @@
       "rule": true,
       "type": "choice",
       "options": [
-       "8h"
+       "daily",
+       "weekly",
+       "monthly",
+       "yearly"
       ],
       "def": "",
-      "say": "8h means each cycle (owner, 28 Nov): one cycle for every repeating item, starting 06:00, 12:00 and 18:00 London (js/map.js TICK_CYCLE)"
+      "say": "the old repeat words, read by the one reader (repeatRead_) as the task form's; NO PARTS OF THE DAY (owner, 9 Dec): no 8h, every 8 hours is every 8 hours (job day-parts-gone-9dec)"
      },
      {
       "f": "lasts",
@@ -1010,7 +1003,7 @@
      {
       "f": "tracks",
       "type": "titles",
-      "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step in the block that starts at HH:MM, one of his record's own `cycle` times (never typed here); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js tickTrackOf_, tickMarks_). In the Ledger docket_inbox, separate them with |"
+      "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step from the exact time HH:MM (owner, 9 Dec: no parts of the day; js/shared-time.js tickTrackOf_); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js tickTrackOf_, tickMarks_). In the Ledger docket_inbox, separate them with |"
      },
      {
       "f": "again",
@@ -1026,7 +1019,7 @@
       "f": "before",
       "type": "titles",
       "max": 300,
-      "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's cycle items carry it: owner 28 Nov, the old cycle tier as data); the plan puts it ahead of each open one (js/map.js tickSort_)"
+      "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's repeating items carry it: owner 28 Nov); the plan puts it ahead of each open one (js/map.js tickSort_)"
      },
      {
       "f": "rrule",
@@ -1038,9 +1031,9 @@
      {
       "f": "unit",
       "type": "choice",
-      "options": ["hour", "cycle", "day", "week", "month"],
+      "options": ["hour", "day", "week", "month"],
       "def": "",
-      "say": "ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md): with `every` N, it comes back every N of these: cycle (one part of the person's day), day, week, month; with `on` a week or month is a calendar rule with real dates (js/shared-time.js every_, rruleOf_)"
+      "say": "ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md): with `every` N, it comes back every N of these: hour, day, week, month (no parts of the day, owner, 9 Dec); with `on` a week or month is a calendar rule with real dates (js/shared-time.js every_, rruleOf_)"
      },
      {
       "f": "on",
@@ -1119,7 +1112,7 @@
       "f": "tracks",
       "type": "titles",
       "max": 60,
-      "say": "READING TRACKS (owner, 28 Nov): which step reads which track in which cycle, each '<step number>@<cycle start>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js tickReading_; the plans are the person's own, `plans` above)"
+      "say": "READING TRACKS (owner, 28 Nov): which step reads which track from which exact time, each '<step number>@<HH:MM>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js tickReading_; the plans are the person's own, `plans` above)"
      },
      {
       "f": "rotate",
