@@ -30,7 +30,7 @@ function reportTidy_(r) {
 function migrateOldRows_() {
   const log = [];
   /* PEOPLE: old role words into today's four (the legacy-parent sign-in path read `parent` as `client`). */
-  const pt = read(TAB.people);
+  const pt = readKind_('person');
   (pt.rows || []).forEach(r => {
     const list = S(r.role).split(/[,\n]/).map(x => norm(x)).filter(Boolean);
     if (!list.length) return;
@@ -39,7 +39,7 @@ function migrateOldRows_() {
     if (setCell(pt, r, 'role', now.join(', '))) log.push('people row ' + r._row + ': role ' + list.join(', ') + ' -> ' + now.join(', '));
   });
   /* REPORTS: the three blanks `reportRow_` used to fill on every read. */
-  const rt = read(TAB.reports);
+  const rt = readKind_('report');
   (rt.rows || []).forEach(r => {
     const out = reportTidy_(r);
     const keys = Object.keys(out);

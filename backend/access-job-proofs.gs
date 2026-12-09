@@ -6,7 +6,7 @@ function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(
    named children is not a learner), and an online one's Meet link from its notes. { sid: what is wrong }. */
 /* because: word:derive (a check the code runs by itself) */
 function sessionWrong_() {
-  const img = storeImg_(TAB.items, ['session']), people = read(TAB.people).rows, bad = {};
+  const img = storeImg_(TAB.items, ['session']), people = readKind_('person').rows, bad = {};
   img.rows.filter(r => S(r.kind) === 'session').forEach(r => {
     let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { d = {}; }
     const sid = S(d.session_id) || S(r.id), want = sessDays_(d.days).join(',');
@@ -25,13 +25,13 @@ function sessionWrong_() {
   return bad;
 }
 function proofNoAvailability_() {
-  const t = read(TAB.people);
+  const t = readKind_('person');
   if (t.headers.indexOf('availability') !== -1) return 'the people headers still name availability';
   const n = t.rows.filter(r => Object.prototype.hasOwnProperty.call(r, 'availability')).length;
   return n ? n + ' person record(s) still have availability' : '';
 }
 function proofPlaceLead_() {
-  const n = read(TAB.people).rows.filter(r => /"lead"\s*:/.test(S(r.lessons)) || /"lead"\s*:/.test(S(r.todo))).length;
+  const n = readKind_('person').rows.filter(r => /"lead"\s*:/.test(S(r.lessons)) || /"lead"\s*:/.test(S(r.todo))).length;
   return n ? n + ' person record(s) still hold a typed lead' : '';
 }
 function proofVenuePhotos_() {
@@ -41,6 +41,6 @@ function proofVenuePhotos_() {
 }
 /* every PIN hashed, but a number cell of four or more digits, which hashes at its owner's sign-in (hashPins_) */
 function proofPinsHashed_() {
-  const n = read(TAB.people).rows.filter(r => S(r.pin) && !authPinHashed_(r.pin) && !(typeof r.pin === 'number' && String(r.pin).length >= 4)).length;
+  const n = readKind_('person').rows.filter(r => S(r.pin) && !authPinHashed_(r.pin) && !(typeof r.pin === 'number' && String(r.pin).length >= 4)).length;
   return n ? n + ' PIN(s) still plain' : '';
 }

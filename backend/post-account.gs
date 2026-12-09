@@ -5,7 +5,7 @@
 
 /* --- small per-person saves -------------------------------------------------------------- */
 function postSavePerson_(body, field, value) {
-  const t = read(TAB.people);
+  const t = readKind_('person');
   const r = findPerson(S(body.name), S(body.personId));
   if (!r) return refuse_('err-person-not-found', 'not-found');
   if (t.headers.indexOf(field) < 0) {
@@ -32,7 +32,7 @@ function postMyProfile_(body, action, began) {
 function postLensOpen_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
-  const r = read(TAB.people).rows.find(x => S(x.person_id) === S(body.targetId));
+  const r = readKind_('person').rows.find(x => S(x.person_id) === S(body.targetId));
   if (!r) return refuse_('err-no-that-person', 'not-found');
   /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
   return jsonOut(settingsOf_(r));
@@ -100,7 +100,7 @@ function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSe
     return text_('err-no-column-admin', { cols: packedMissing.join(', ') });
   }
   /* QUALIFICATIONS AND LIBRARY CARDS ARE ROWS ON TABS OF THEIR OWN now (see `SCHEMA.people`), so the question is whether the TAB is there — a tab `ensureSchema` § */
-  const tabMissing = [qualsSent && !read(TAB.facts).sheet && 'facts',].filter(Boolean);
+  const tabMissing = [qualsSent && !readKind_('fact').sheet && 'facts',].filter(Boolean);
   if (tabMissing.length) {
     return ('The spreadsheet has no tab called: ' + tabMissing.join(', ')
       + '. Open the site once as an admin to make it — nothing was saved.');
@@ -198,7 +198,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each field's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
-  const t = read(TAB.people), iAmAdmin = !!v.admin, adminEditing = S(r.person_id) !== v.id;
+  const t = readKind_('person'), iAmAdmin = !!v.admin, adminEditing = S(r.person_id) !== v.id;
   const fields = body.fields || {};
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;
@@ -487,7 +487,7 @@ function propFolder_(prop, name) {
   return f;
 }
 function postVideoPart_(body, action, began) {
-  const t = read(TAB.people);
+  const t = readKind_('person');
   const r = findPerson(S(body.name), S(body.personId));
   if (!r) return refuse_('err-person-not-found', 'not-found');
   if (t.headers.indexOf('video_file') < 0) {
@@ -566,7 +566,7 @@ function postDocketImport_(body, action, began) {
    and `ahead: 0` keeps it off every day but its own (js/shared-time.js tickSort_; FREQ=YEARLY in tickOccur_). An age only when the year is
    real: 2000 is the placeholder year, and 1 January 2000 is no date at all (core.gs dobOut). because: persons+word:time */
 function docketBirthdays_(me) {
-  const ps = birthdayPeoplePure_(read(TAB.people).rows, acceptedLinks(), me, isOwner_(me));
+  const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, isOwner_(me));
   return birthdayItemsPure_(ps.map(p => ({ id: S(p.person_id), first: S(p.first_name).trim(), dob: isoDate_(p.date_of_birth) })),
     docketNow_().slice(0, ISO_DAY_LEN));
 }
@@ -574,7 +574,7 @@ function docketBirthdays_(me) {
    the fields each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
-  const people = read(TAB.people).rows, named = id => { const p = findPerson('', S(id)); return p ? S(p.first_name).trim() || fmtName_(p) : ''; };
+  const people = readKind_('person').rows, named = id => { const p = findPerson('', S(id)); return p ? S(p.first_name).trim() || fmtName_(p) : ''; };
   return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: S(r.person_id), first: S(r.first_name).trim(), dbs: isoDate_(r.dbs_checked_on) })),
     allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
@@ -716,7 +716,7 @@ function docketSame_(a, b) {
    (each event's `lead` worked out, never saved), the lessons in his set (shared, never saved into his cell) and, when asked, his kept answer keys.
    null when there is no owner. */
 function docketPlanOf_(withTried) {
-  const me = read(TAB.people).rows.find(r => isOwner_(r));
+  const me = readKind_('person').rows.find(r => isOwner_(r));
   if (!me || !S(me.person_id)) return null;
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }

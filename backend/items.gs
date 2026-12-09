@@ -385,7 +385,7 @@ function deletedPurge_(force) {
     old.slice().sort((a, b) => b._row._row - a._row._row).forEach(it => delRow(t, it._row));
     out.rows += old.length;
   });
-  const t = read(TAB.people);
+  const t = readKind_('person');
   t.rows.forEach(r => {
     let c = null; try { c = JSON.parse(S(r.todo) || 'null'); } catch (e) { c = null; }
     if (!c || !Array.isArray(c.lists)) return;
@@ -405,7 +405,7 @@ function deletedPurge_(force) {
 /* row (`who`/`whoId`). `store.from`: where the fields are in the request ("set" for an object of them; else the body). `store.partial`: only */
 /* the fields sent are written. `pre`/`post` name a declared precondition and answer (ITEM_HOOKS_), e.g. the Docket's stale-base check. */
 function itemCellWhose_(spec, body, v) {
-  const st = spec.store, t = read(TAB.people);
+  const st = spec.store, t = readKind_('person');
   if (st.whose === 'target') {
     /* NAMED BY id (targetId) or by name (target); a name two rows answer to is refused rather than guessed. */
     const target = S(body.targetId) || S(body.target);
@@ -475,7 +475,7 @@ function itemCellSave_(kind, spec, body, v) {
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
   let it = made.item;
   if (st.in === 'config') {
-    const t = read(TAB.config);
+    const t = readKind_('setting');
     if (!t.sheet) return { error: text_('msg-there-is-no-config-tab-to') };
     if (H.tidy) it = H.tidy(it, body, t);
     const no = H.pre ? H.pre(it, body, t) : '';
@@ -483,7 +483,7 @@ function itemCellSave_(kind, spec, body, v) {
     Object.keys(it).forEach(k => { const row = t.rows.find(x => norm(x.key) === k);
       if (row) setCell(t, row, 'value', it[k]); else addRow(t, { key: k, value: it[k], what_it_does: S(st.note) }); });
     if (Object.keys(it).length) clearCache();
-    return H.post ? H.post(it, body, read(TAB.config)) : { success: true, item: it };
+    return H.post ? H.post(it, body, readKind_('setting')) : { success: true, item: it };
   }
   const w = itemCellWhose_(spec, body, v);
   if (w.error) return w;
@@ -633,7 +633,7 @@ function taskReplyWhose_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const want = S(body.targetId) || v.id;
   if (want !== v.id && !v.admin) return errOf_('err-not-authorised', 'owner');
-  const t = read(TAB.people), r = t.rows.find(x => S(x.person_id) === want);
+  const t = readKind_('person'), r = t.rows.find(x => S(x.person_id) === want);
   if (!r) return errOf_('err-no-that-account', 'not-found');
   let c = null; try { c = JSON.parse(S(r.todo) || '{}'); } catch (e) { c = null; }
   return { t, r, c: c && Array.isArray(c.lists) ? c : { lists: [] } };

@@ -10,13 +10,13 @@ function personIdOf_(v) {
   if (v && typeof v === 'object') return S(v.person_id);
   const want = key(v);
   if (!want) return '';
-  const rows = read(TAB.people).rows, byId = rows.find(r => key(r.person_id) === want);
+  const rows = readKind_('person').rows, byId = rows.find(r => key(r.person_id) === want);
   if (byId) return S(byId.person_id);
   const hits = rows.filter(r => key(personDisplayName(r)) === want || key(S(r.first_name) + ' ' + S(r.last_name)) === want);
   return hits.length === 1 ? S(hits[0].person_id) : '';
 }
 function personNameOf_(v) {
-  const k = key(v), r = k ? read(TAB.people).rows.find(x => key(x.person_id) === k) : null;
+  const k = key(v), r = k ? readKind_('person').rows.find(x => key(x.person_id) === k) : null;
   return r ? personDisplayName(r) : S(v);
 }
 
@@ -25,7 +25,7 @@ function personNameOf_(v) {
 /** A double-tapped Submit sends the same id twice. On a Pay that's two charges. */
 
 function eventsForJob(jobId) {
-  return read(TAB.events).rows
+  return readKind_('booking_event').rows
     .filter(r => S(r.job_id) === S(jobId))
     .map(r => ({ at: fmtDate(r.at), actor: personNameOf_(r.actor), seat: S(r.role),
                  action: S(r.action), target: personNameOf_(r.target), message: S(r.message) }));
@@ -78,7 +78,7 @@ function spaceOf_(label) {
   const at = parts[0], roomName = parts.slice(1).join('—').trim();
   const venue = placesTab_().rows.find(x => key(x.name) === key(at)) || null;
   const room = roomName
-    ? (read(TAB.rooms).rows.find(x => key(x.venue) === key(at) && key(x.name) === key(roomName)) || null)
+    ? (readKind_('room').rows.find(x => key(x.venue) === key(at) && key(x.name) === key(roomName)) || null)
     : null;
   return { venue, room, terms: room ? roomTerms_(room, venue) : null };
 }
@@ -320,7 +320,7 @@ function busyHours(tutorName, from, to) {
   if (!S(tutorName)) return out;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
-  read(TAB.jobs).rows.forEach(j => {
+  readKind_('booking').rows.forEach(j => {
     const id = S(j.job_id) || String(j._row);
     if (!id) return;
     /* A JOB NOBODY IS IN IS NOT BUSY TIME. `jobStatusOf` reads a cancelled session from the roster,
@@ -378,7 +378,7 @@ function spaceBusy(label, from, to) {
   if (!sp.room) return out;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
-  read(TAB.jobs).rows.forEach(j => {
+  readKind_('booking').rows.forEach(j => {
     if (key(j.venue) !== key(label)) return;
     const id = S(j.job_id) || String(j._row);
     if (!id || jobStatusOf(id) === 'cancelled') return;
@@ -402,7 +402,7 @@ function spaceBusy(label, from, to) {
 /* ---------- daily trigger § */
 /* because: should.once (the site derives all that follows from the facts: a booking whose last time is past is finished) */
 function closeFinishedJobs() {
-  const t = read(TAB.jobs);
+  const t = readKind_('booking');
   const today = new Date(); today.setHours(0, 0, 0, 0);
   t.rows.forEach(j => {
     const dates = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
@@ -570,7 +570,7 @@ function authWhoIs_(token) {
   let s = null;
   try { s = JSON.parse(authProps_().getProperty(authSessionKey_(given)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
   if (!s || !s.id || N(s.until) < Date.now()) return null;
-  const row = read(TAB.people).rows.find(x => S(x.person_id) === S(s.id)) || null;
+  const row = readKind_('person').rows.find(x => S(x.person_id) === S(s.id)) || null;
   /* A ROLE THAT NEVER SIGNS IN (settings.json roles `signIn: false`, a contact): no token is ever theirs. */
   return row && relationsOf_(row).signsIn === false ? null : row;
 }
@@ -591,7 +591,7 @@ function authTakeBack_(t, r) {
 function authHoldChildren_(r) {
   const id = S(r && r.person_id);
   if (!id) return 0;
-  const fam = read(TAB.family);
+  const fam = readKind_('family_link');
   let held = 0;
   fam.rows.forEach(x => {
     if (S(x.parent_id) !== id) return;

@@ -5,7 +5,7 @@
    because: should.once+should.safe */
 const ITEMS_ARCHIVE_ = 'backup_items_archive_7dec';
 function itemsArchiveRun_() {
-  const ss = read(TAB.people).sheet.getParent();
+  const ss = readKind_('person').sheet.getParent();
   if (!tabFind_(ss, [TAB.items])) return 'nothing to do';
   const all = PropertiesService.getScriptProperties().getProperties(), open = itemsMove_().filter(k => !(all['MIGRATED_' + itemsJob_(k)] && all['PROVEN_' + itemsJob_(k)]));
   if (open.length) throw new Error('kinds not yet moved and proven: ' + open.join(', ') + ' - nothing changed');
@@ -13,4 +13,4 @@ function itemsArchiveRun_() {
   clearCache();
   return 'the items tab archived whole as ' + ITEMS_ARCHIVE_;
 }
-function proofItemsArchive_() { const ss = read(TAB.people).sheet.getParent(); return tabFind_(ss, [TAB.items]) ? 'the items tab is still there' : ''; }
+function proofItemsArchive_() { const ss = readKind_('person').sheet.getParent(); return tabFind_(ss, [TAB.items]) ? 'the items tab is still there' : ''; }

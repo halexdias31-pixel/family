@@ -11,7 +11,7 @@ function getRun_(p, migrated) {
   /* Both checks, and one message for both. "That name is not an admin" tells somebody trying
      addresses which half they got right. */
   /* ---------- IT COMPARED THE PIN AGAINST A CELL THAT IS EMPTY ON EVERY HASHED ROW § */
-  const tRun = read(TAB.people);
+  const tRun = readKind_('person');
   const runWait = who ? authWaitMins_(who) : 0;
   if (runWait > 0) {
     return jsonOut({ error: text_('too-many-wrong-pins-try-again-in') + runWait

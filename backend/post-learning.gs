@@ -86,7 +86,7 @@ function readItemsOwn_(kind, how, body, began, verb) {
   if (!want && !how.blank) return jsonOut({ error: text_('msg-whose-nobody-was-asked-for') });
   const o = { token: body.token, name: b.name, personId: self, targetId: want, target: want };
   if (how.logged && want !== self) {
-    const r = read(TAB.people).rows.find(x => S(x.person_id) === want);
+    const r = readKind_('person').rows.find(x => S(x.person_id) === want);
     if (r) lensLog_(me, r, 'readItems:' + kind, ['(opened)']);
   }
   return how.other(o, kind + ':' + (verb || 'read'), began);

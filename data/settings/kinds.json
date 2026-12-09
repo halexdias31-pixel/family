@@ -556,7 +556,6 @@
      "roles": []
     }
    },
-   "tier": "core",
    "cardFields": {
     "notes": "its own file writes it; findCard cuts it into the parts",
     "facts": true,
@@ -1373,7 +1372,6 @@
   },
   "insert": {
    "is": "thing",
-   "tier": "core",
    "cardFields": {
     "notes": "its own file writes it; findCard cuts it into the parts",
     "facts": true,
@@ -1440,7 +1438,6 @@
   },
   "level": {
    "is": "thing",
-   "tier": "core",
    "cardFields": {
     "tiles": "book-with:book:Book",
     "notes": "drawn from its spec (cardKind_, master template)",
@@ -2718,7 +2715,6 @@
      "roles": []
     }
    },
-   "tier": "core",
    "cardFields": {
     "notes": "drawn from its spec (cardKind_, master template)",
     "icon": "tools"
@@ -2818,7 +2814,6 @@
      "roles": []
     }
    },
-   "tier": "core",
    "cardFields": {
     "notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)",
     "own": true
@@ -5256,6 +5251,11 @@
    },
    {
     "field": "kindLabel",
+    "read": {
+     "by": "fn",
+     "col": "kindSay_"
+    },
+    "whole": true,
     "note": "THE DOORS (owner, 28 Nov): the first question, its answers exactly the kinds.json front doors, Docket and Find (Settings is your own profile, never a chip). Each kind's door is generated (kindUnder_); everything below is facetOrder_'s. Before: Learn, Videos, Coming soon, Profiles, Booking, Settings, Tools by hand (find.under)",
     "active": true
    },

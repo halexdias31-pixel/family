@@ -75,7 +75,7 @@ function lessonKeep_(got, also) {
     const busy = allLessons_().filter(x => S(x.ls.id) !== S(got.ls.id) && (S(x.ls.tutorId) === S(got.ls.tutorId) || S(x.ls.learnerId) === S(got.ls.learnerId))).map(x => x.ls);
     const clash = lessonClashPure_(whenRead_(got.ls).dates, got.ls.minutes, busy);
     if (clash) return jsonOut({ error: text_('msg-that-clashes-with-another-lesson-at', { v1: clash.replace('T', ' ') }), why: 'clash' });
-    if (also) { const why = also(read(TAB.people)); if (why) return jsonOut({ error: why }); }
+    if (also) { const why = also(readKind_('person')); if (why) return jsonOut({ error: why }); }
     const why = lessonPut_(got.ls);
     if (why) return jsonOut({ error: why });
     saved = got.ls;

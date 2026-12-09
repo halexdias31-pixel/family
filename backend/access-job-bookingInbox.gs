@@ -23,7 +23,7 @@ function bookingInboxText_(raw, withTime) {
   return S(raw).trim();
 }
 function bookingInboxRun_() {
-  const t = read(TAB.people), ss = t.sheet && t.sheet.getParent();
+  const t = readKind_('person'), ss = t.sheet && t.sheet.getParent();
   if (!ss) return 'no ledger'; // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
   let ib = ss.getSheetByName(BOOKING_INBOX_TAB);
   /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxItems_), each by the one run. */
@@ -90,7 +90,7 @@ function bookingInboxAt_(ib, w, r) {
 /* A PERSON'S OWN PLACES (their lessons cell), read; never throws. */
 /* A LEARNER'S SUBJECTS (their `subjects` facts, split on , ; |) and level (their latest `course` fact). */
 function bookingInboxFacts_(p) {
-  const mine = read(TAB.facts).rows.filter(r => key(r.who) === key(p.person_id)), of = w => mine.filter(r => S(r.what).trim() === w).map(r => S(r.value).trim()).filter(Boolean);
+  const mine = readKind_('fact').rows.filter(r => key(r.who) === key(p.person_id)), of = w => mine.filter(r => S(r.what).trim() === w).map(r => S(r.value).trim()).filter(Boolean);
   const subjects = [].concat(...of('subjects').map(v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean))).filter((x, i, a) => a.findIndex(y => key(y) === key(x)) === i);
   return { subjects, level: of('course').slice(-1)[0] || '' };
 }

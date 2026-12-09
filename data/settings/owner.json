@@ -47,6 +47,7 @@
   "Then: refactor until it is super stable."
  ],
  "order": [
+  "Refactor and fewer SSOTs first, before marking and imports (owner, 9 Dec): kind becomes just a detail (tools/kind-props.js only down), facts said once (tools/ssot-audit.js).",
   "Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).",
   "Unification decisions (each marked Unification in the decisions): one way to complete, lists as Finder selections, Share, homework and messages as tasks.",
   "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
@@ -56,6 +57,9 @@
  ],
  "decisions": [
   "Tasks: there is no own Docket: the whole site is the Docket. Made by is just a detail, so my tasks is a Finder selection (owner, 9 Dec).",
+  "Unification: kind is just a detail, like any other (owner, 9 Dec). Everything is a task; any task can carry any detail; the Finder derives its steps from details, \"What kind\" one facet among them. Behaviour follows the details an item has (an answer: answerable; a time: on the Docket; a price: hidden from children), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js, only down). The Ledger keeps its tabs for now (one table is a later step).",
+  "Unification: the Docket is just a Finder selection, a saved path, not a special screen (owner, 9 Dec; settled): the tasks that have a time and involve me (made by me or shared with me), in its order rules (overdue at the top, Later, No date).",
+  "Unification: idea seedlings are just the owner's own tasks (owner, 9 Dec): made by him, on his Docket, never shared, no `feature` kind; still drawn from owner.json, every idea shown to the owner alone (tools/checks/owner.js, by made-by).",
   "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects all merge into details. Direction: the Ledger becomes one table of tasks plus their details, in place of many tabs; the database move is deferred (owner, 9 Dec).",
   "Tasks: one when: a task's due date and a lesson's time are the same field, `when` (a date, a date-time, a lesson's dates; the repeat rule beside it), read and written in one place; the old fields move by an owner job, and their fallback goes once it is proven. Any task can have a length (as food already shows, e.g. 5 minutes) and a place (owner, 9 Dec).",
   "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items under No date, in Finder order; giving a question a due date moves it up.",

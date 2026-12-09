@@ -13,7 +13,7 @@
 /* THE FORM'S FILLING: the person by id (none for a new one) and the parents a child can go on. */
 function postPersonGet_(body, action, began) {
   const want = S(body.targetId);
-  const r = want ? read(TAB.people).rows.find(x => S(x.person_id) === want) : null;
+  const r = want ? readKind_('person').rows.find(x => S(x.person_id) === want) : null;
   if (want && !r) return refuse_('err-no-that-person', 'not-found');
   /* THEIR NOTIFICATIONS, AS THEIR OWN CARD DRAWS THEM: an admin ticks them on the Edit form through `setNotify` with targetId. */
   let notify = null;
@@ -23,7 +23,7 @@ function postPersonGet_(body, action, began) {
 
 /* MADE OR CHANGED. No `targetId` is a new person: a fresh PIN shown once, a handle by the template, joined today. */
 function postPersonSave_(body, action, began) {
-  const t = read(TAB.people);
+  const t = readKind_('person');
   const want = S(body.targetId);
   const r = want ? t.rows.find(x => S(x.person_id) === want) : null;
   if (want && !r) return jsonOut({ error: text_('msg-we-could-not-find-that-person') });
@@ -76,7 +76,7 @@ function adminInvite_(r, pin) {
 
 /* REMOVED, with their family links. Never yourself, and never the last admin. */
 function postPersonDelete_(body, action, began) {
-  const t = read(TAB.people);
+  const t = readKind_('person');
   const r = t.rows.find(x => S(x.person_id) === S(body.targetId));
   if (!r) return jsonOut({ error: text_('msg-we-could-not-find-that-person-2') });
   if (S(r.person_id) === S(body.personId)) return jsonOut({ error: text_('msg-you-cannot-delete-yourself') });
@@ -102,7 +102,7 @@ function postChildAllows_(body, action, began) {
   if (!Array.isArray(want)) return jsonOut({ error: text_('allows-not-yours'), why: 'bad-allows' });
   const fields = DIGEST_TAG_FIELDS; /* Find's questions (kinds.json facets, generated) */
   const keep = allowsOf_({ allows: JSON.stringify(want) }).filter(x => fields.indexOf(x.field) !== -1 && x.value.length <= LINE_MAX);
-  const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === childId);
+  const t = readKind_('person'), row = t.rows.find(r => S(r.person_id) === childId);
   if (!row) return refuse_('err-no-account', 'not-found');
   setCell(t, row, 'allows', keep.length ? JSON.stringify(keep) : '');
   clearCache();
