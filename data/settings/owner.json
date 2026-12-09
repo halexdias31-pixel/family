@@ -85,7 +85,7 @@
   "People and places (personal places too) are items in the Finder like everything else.",
   "Lessons are tasks. Settled: never ask again.",
   "No payments or invoices on the site for now (removed; they come back later); an item may carry a price detail.",
-  "Homework is not a feature and the owner does not set work: it is a normal task about the homework, with a due date, seen by the student and their parents like any other task.",
+  "Homework is not a feature and there is no form for adding to someone else's Docket: the owner adds a task to his OWN Docket (with a due date), then adds other people to that task (shares it), and they see it like any other task. Not to be built yet (owner, 9 Dec).",
   "The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now; they are not items yet.",
   "Buttons and tags work the same way everywhere, always: fewer, reliable controls, no per-kind variants (the owner's worry, 9 Dec).",
   "There are no lesson requests: a booking is immediate and confirmed when made.",
