@@ -12,7 +12,7 @@
 const fs = require('fs'), path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 
-const lem = w => w.replace(/ies$/, 'y').replace(require('./lib/patterns.js').ES_PLURAL, '$1').replace(/([^su])s$/, '$1');
+const lem = require('./lib/patterns.js').singular;
 const key = s => String(s || '').toLowerCase().trim().split(/[^a-z0-9]+/).filter(Boolean).map(lem).join(' ');
 
 function link() {

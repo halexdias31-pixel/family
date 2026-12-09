@@ -161,7 +161,7 @@ function topicTags(concepts, M) {
   const DROPW = new Set(['including', 'numbers', 'number', 'problems', 'facts', 'same', 'other', 'example', 'different', 'given', 'taking', 'using', 'up']);
   const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !/^\d+$/.test(w)))]; };
   /* no is-a from the world (owner, 1 Dec): genus is the definitions' alone */
-  const lem = w => w.replace(/ies$/, 'y').replace(require('./lib/patterns.js').ES_PLURAL, '$1').replace(/([^su])s$/, '$1');
+  const lem = require('./lib/patterns.js').singular;
   const wordsOf = x => String(x).toLowerCase().replace(/[^a-z0-9 -]+/g, ' ').split(/[\s-]+/).filter(w => w && !STOPW.has(w)).map(lem);
   const linked = concepts.filter(c => own[c.id]).map(c => ({ id: c.id, w: wordsOf(own[c.id]) }));
   void 0; const headsOf = c => (c.statements || []).map(x => { const n = M && M.X.by[String(x).replace(/^[a-z]+:/, '')]; const p = n && M.X.by[n.parent]; return p ? String(p.name) : ''; }).filter(Boolean);

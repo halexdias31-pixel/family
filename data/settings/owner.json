@@ -9,10 +9,11 @@
   "parked": "not now; the owner decides when"
  },
  "model": [
-  "@family is one Docket, and the whole site is it: everything is a task with details (a question, a worksheet, a paper, a lesson, a video, chess, food, prayers), found by the Finder, drawn by the one row and card, saved by the one save; nothing hand-typed that can be derived.",
-  "Any task is completed one way: answer it. A question's answer is its tick (never ticked by hand); any other task's correct answer is the word done. A wrong answer stays not done but shows it was tried; a partly right one is partly done; every attempt is kept.",
-  "Ticking never hides a task; it only marks it (the task changes colour). A repeating task unticks itself when it repeats. Every tick and attempt is per person.",
-  "A web app for students and families, open to anyone; not a marketing site."
+  "@family is a web app for students and families, open to anyone; not a marketing site.",
+  "Everything is a task, and all tasks are equal: they differ only by their details (kind is just one detail). Any task can carry any detail and hold text, photos and files.",
+  "The Finder is the only way to find anything; the one row and card draw every task; the one save keeps it; nothing hand-typed that can be derived.",
+  "Done is a mark, given only by answering through the one pill; every attempt is kept and ticking only marks, never hides.",
+  "What anyone sees comes only from sharing: every account is the same, with no roles and no special powers."
  ],
  "how": {
   "Never stop": [
@@ -37,7 +38,7 @@
   ],
   "Hard rules": [
    "No AI in marking: one mechanical marker by question type. Never a wrong score: Can not be marked yet instead. Marking shows only the score, never the answer.",
-   "Children never see prices. No real names, addresses, emails or spreadsheet ids in the repository. Never git add -A; never commit build output.",
+   "No real names, addresses, emails or spreadsheet ids in the repository. Never git add -A; never commit build output.",
    "Merge every PR as soon as checks is green on its head. Never merge red; never empty commits, close/reopen or cancelled runs to kick CI.",
    "Backups before any Ledger deletion."
   ]
@@ -47,69 +48,55 @@
   "Then: refactor until it is super stable."
  ],
  "order": [
-  "Refactor and fewer SSOTs first, before marking and imports (owner, 9 Dec): kind becomes just a detail (tools/kind-props.js only down), facts said once (tools/ssot-audit.js).",
+  "Refactoring and fewer SSOTs come first, before marking and imports (owner, 9 Dec): kind becomes just a detail (tools/kind-props.js only down), facts said once (tools/ssot-audit.js).",
   "Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).",
-  "Unification decisions (each marked Unification in the decisions): one way to complete, lists as Finder selections, Share, homework and messages as tasks.",
+  "Unification decisions (the decisions below): one way to complete (the one pill), lists as Finder steps, Share, homework and messages as tasks.",
   "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
   "Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.",
   "Print and post via Lulu (built; waits for the owner's sandbox keys).",
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
-  "A task's length blocks time: a 3-hour lesson at 13:00 makes you busy until 16:00, and the Docket treats you as busy then and fits untimed tasks after it; any timed task with a length (owner, 9 Dec).",
-  "Birthdays: shown ahead like any dated task, under Later, not only on the day; no `ahead: 0` exception (owner, 9 Dec). tools/checks/birthday.js.",
-  "Past lessons and events stay visible, like overdue tasks, ticked or not; nothing \"drops once over\" (owner, 9 Dec). tools/checks/past-stays.js.",
-  "Items stay visible forever all over the site: done items never drop out, no time-based hiding anywhere (owner, 9 Dec).",
-  "Booking a lesson is just adding a task (a time, a place, a price, shared with the student) through the one add-task form and the one save; the price a plain detail (owner, 9 Dec: children may see prices).",
-  "Unification: done is a mark (owner, 9 Dec): a plain task is worth 1 mark and done scores 1 of 1; a question out of 3 scores 1, 2 or 3 of 3; numerator and denominator show as tags, the same for everything. The one store for done is the one store for marks: an attempt with a score out of a total, done being full marks (js/shared-marking.js doneScore_).",
-  "Unification: one way to store done (owner, 9 Dec): every done, tick and answer is one attempt row per item and occurrence (the submissions; a repeat's per occurrence, a shared task's one row everyone on it reads, the latest winning), written by the one writer and read by the one reader (js/learn.js doneOf_). No item field says done: a shared task's `done` time and the old done/doneOn were converted by job done-one-9dec (Business socials confirmed done).",
-  "Tasks: there is no own Docket: the whole site is the Docket. Made by is just a detail, so my tasks is a Finder selection (owner, 9 Dec).",
-  "Unification: kind is just a detail, like any other (owner, 9 Dec). Everything is a task; any task can carry any detail; the Finder derives its steps from details, \"What kind\" one facet among them. Behaviour follows the details an item has (an answer: answerable; a time: on the Docket; a price: hidden from children), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js, only down). The Ledger keeps its tabs for now (one table is a later step).",
-  "Unification: the Docket is just a Finder selection, not a special screen (owner, 9 Dec; settled; corrected: no saved Finder paths and no typing or search in the Finder): one reaches one's tasks by choosing Finder steps, a made by me / shared with me detail and the category My tasks, shown in the Docket's order rules (overdue at the top, Later, No date).",
-  "Unification: everything gets done (owner, 9 Dec; settled): icons and mark schemes are tasks that hold images or text, with no reference-item exception; any item without its own answer is answered done; Learn's Read becomes Do (Answer: questions, their papers and mark schemes; Do: everything else).",
-  "Unification: media is a task holding a file of any type, an image, a video or audio (owner, 9 Dec): the same idea as tasks hold files, said once; the icon kind merges into media (planned after every item answerable).",
-  "Unification: all tasks are created equal and differ only by details (owner, 9 Dec): the owner's own tasks are not a Docket kind but ordinary tasks with a category detail such as My tasks (beside Question and the rest), found by filtering; the docket kind folds into ordinary tasks, questions and those tasks the same kind of thing.",
-  "Unification: idea seedlings are just the owner's own tasks (owner, 9 Dec): made by him, on his Docket, never shared, no `feature` kind; still drawn from owner.json, every idea shown to the owner alone (tools/checks/owner.js, by made-by).",
-  "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects all merge into details. Direction: the Ledger becomes one table of tasks plus their details, in place of many tabs; the database move is deferred (owner, 9 Dec).",
-  "Tasks: one when: a task's due date and a lesson's time are the same field, `when` (a date, a date-time, a lesson's dates; the repeat rule beside it), read and written in one place; the old fields move by an owner job, and their fallback goes once it is proven. Any task can have a length (as food already shows, e.g. 5 minutes) and a place (owner, 9 Dec).",
-  "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items under No date, in Finder order; giving a question a due date moves it up.",
-  "Tasks: a lesson is a shared task with a time (settled, never ask again); a booking is immediate and confirmed when made, with no lesson requests. Every task, chess included, is completed by answering (to carry out after speed); games are not completed by their result.",
-  "Tasks: an info card is itself a task; students cannot add notes or files to it (owner, 9 Dec).",
-  "Tasks: prayers and readings are ordinary daily tasks. The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now. Food: one fresh meat a week; fast days Wednesday and Friday (effectively vegan); breakfast has no beef or fish; water is the seventh food group.",
-  "Tasks: deleting a task, shared ones included, is recoverable for 30 days (settled). No Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI. Buy links stay an idea, not built.",
-  "Sharing: anyone can share any task with anyone (students with each other, with their parents, with the owner; food plan, exercise and prayers included), but only with accounts: you type the account name. A place or a device (e.g. the e-ink screen) can have an account; sharing to the e-ink displays the task. A club is a task shared by many (owner, 9 Dec).",
-  "Sharing: anyone on a shared task can tick it done and edit it; nobody can remove themselves from it (owner, 9 Dec).",
-  "Sharing: homework is not a feature: you make a task with a due date and share it, and they see it like any other task.",
-  "Sharing: Share is the one place to send something anywhere, the same menu on every card: the card as an image (PNG), a link, email a worksheet, print and post, the e-ink. Students share and print whole papers through it too. Reply is not Share: messages are replies on a task, with no separate inbox (to carry out after speed). Notifications for shared tasks and replies are not a concern now (owner, 9 Dec).",
-  "Finder: every list is a Finder selection (the Docket, my tasks, a worksheet, a paper, a food list, an e-ink screen); no separate list types, and no saved places, featured or spotlight (owner, 9 Dec).",
-  "Finder: its steps are derived from whatever details the tasks carry. It goes general before specific by nesting (facet A before B when every value of B falls inside one of A); non-nesting facets by the learning web's build order. No step order is typed; entropy ordering was rejected.",
-  "Finder: the Finder is the only way to find anything; there are no separate pages. Every menu is a Finder facet; the main menu is derived from the data's goals; long term the home page is the Finder's first choice (owner, 9 Dec).",
-  "Finder: all subjects matter equally, with no hand-picked subject lists. Subjects are views of the learning web; a board's named subject is another view onto the same web; until a subject has a web, the register's view is its only one.",
-  "Finder: people and places (personal places too) are items like everything else; paper sources are not items.",
-  "People: no roles, only sharing. Owner only means shared only with the owner's account. The one remaining distinction is a person who does not see prices (owner, 9 Dec).",
-  "People: only the owner makes accounts; nobody signs up (owner, 9 Dec).",
-  "People: what anyone sees comes from the task, with no exceptions. A parent sees a child's task only when it is shared with them.",
-    "People: who sees what is decided only per task (owner, 9 Dec): a task shared with three people is seen by those three, plus whoever made it; no relation (family, teaches) widens it; children still never see prices. Lessons are seen by their own set (learner, tutor, payer, carers); tools/checks/per-task.js.",
-  "People: each person's answers are visible only to that person (owner, 9 Dec): no parent, carer, tutor or admin is sent them, nor any summary of others' attempts (backend/doget.gs submissionsFor_; tools/checks/answers-own.js).",
-    "People: each student's view is private: the owner does not see students' attempts, and there is no view of the kids' work (owner, 9 Dec).",
-  "People: students get everything the owner gets where it applies (the instant feel, emailing worksheets). Tutoring is Places and Tutors. People includes oneself, and your own card is your settings.",
-  "People: a person's profile is a task about them (photo, details, files), shared with whoever should see it; there is no special profile page (owner, 9 Dec).",
-  "People: year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
-  "Learning: marks are settled, never ask again: full marks show as tags, e.g. \"3 of\" plus a \"3\" tag showing the marks.",
-  "Learning: no progress anywhere: past attempts show only on the question itself (owner, 9 Dec).",
-  "Learning: answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student sets the question step to \"Doesn't matter\" in the Finder, so the answers show as their own items.",
-  "Learning: not limited by level: students filter it themselves. A wrong answer can be retried. Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
+  "Tasks: everything is a task; all tasks are equal and differ only by details; kind is just a detail, and category and kind are the same single detail (owner, 9 Dec). Behaviour follows the details an item has (an answer: answerable; a time: on the Docket), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js).",
+  "Tasks: the owner's own tasks are ordinary tasks with a category detail such as My tasks (beside Question and the rest); Docket is just a name for them, not a kind or a screen.",
+  "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects are details. Direction: the Ledger becomes one table of tasks plus their details; the database move is deferred.",
+  "Tasks: any task can hold text, photos and files of any type (replaces the info dump and the Drive replacement). Media is a task holding a file of any type (image, video, audio); icons are media with an image; mark schemes are tasks holding text. An info card is itself a task. Files on tasks are stored in the owner's Google Drive behind the scenes, the task pointing to them.",
+  "Tasks: one when for every task: a due date and a lesson's time are the same field, `when` (the repeat rule beside it), read and written in one place. Any task has a length and a place; a task's length blocks that time on the Docket (a 3-hour lesson at 13:00 keeps you busy until 16:00; untimed tasks fit after it), with one overlap warning for any timed task (tools/checks/task-book.js).",
+  "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest first, with their dates; later ones under Later; undated items under No date, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js).",
+  "Tasks: items stay visible forever: done items never drop out, past lessons and events stay, no time-based hiding anywhere (tools/checks/past-stays.js). Deleting a task, shared ones included, is recoverable for 30 days.",
+  "Tasks: one repeat rule, the same detail on every task (js/shared-time.js repeatRead_ / repeatWrite_): every N hours/days is anchored at the chosen start time (every 5 hours from 09:00: 09:00, 14:00, 19:00...); with no start chosen, at 00:00. Missed repeats don't pile up: a repeating task resets at its next occurrence (brush teeth missed today is fresh tomorrow).",
+  "Tasks: food, exercise, prayer and reading lists become ordinary tasks picked through Finder steps, not a rotate engine with per-kind rules. The fast rule is kept: Wednesday and Friday are fast days (effectively vegan); one fresh meat a week; breakfast has no beef or fish; water is the seventh food group.",
+  "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
+  "Done & marks: done is a mark: a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything.",
+  "Done & marks: one way to store done: every done, tick and answer is one attempt record per item and occurrence (a repeat's per occurrence), written by the one writer and read by the one reader (js/learn.js doneOf_). No item field says done.",
+  "Done & marks: answering is the only way to complete, and every item is answerable. Lessons are never auto-done: someone ticks them. Chess is completed by answering too, never by a game's result.",
+  "Done & marks: ONE pill: whatever is typed is kept under the task. On a plain task exactly done completes it and anything else is a message (replaces the Reply button; no separate inbox). On a question it is marked as the answer.",
+  "Done & marks: question answers are private to the person who typed them; entries on a shared task are seen by everyone on it. A wrong answer can be retried and stays not done but shows it was tried.",
+  "Sharing & accounts: anyone can share any task with any account; everyone on a shared task sees it, can tick it and edit it; nobody can remove themselves from it. Made by is recorded automatically.",
+  "Sharing & accounts: what anyone sees comes only from sharing. No roles and no relationships (family, teaches) control anything (tools/checks/per-task.js).",
+  "Sharing & accounts: every account is the same, with no special powers at all; the owner makes accounts by asking Claude, and nobody signs up. Sign-in stays.",
+  "Sharing & accounts: a profile is a task about the person, shared like any task; accounts and profiles are the same thing (an account is a profile that can sign in). A profile photo is an image on the profile task. Your own card is your settings.",
+  "Sharing & accounts: children can see prices; price hiding is removed. Price is just a detail on a task.",
+  "Sharing & accounts: each person's answers are visible only to them: no summaries of others' attempts and no progress view (tools/checks/answers-own.js).",
+  "Sharing & accounts: the Share menu, the same on every card: copy link, image of the card, share with people, email a worksheet, print and post, and Show on e-ink (sends that one task to the screen). The e-ink screen is not an account.",
+  "Sharing & accounts: homework is a task the owner adds to his own list and shares with people. A club is a task shared by many. Booking a lesson is adding a task (with a time, a place and a price); no lesson requests. No payments or invoices.",
+  "Finder: the Finder is the only way to find anything; there are no separate pages. Every menu is a Finder facet; long term the home page is the Finder's first choice.",
+  "Finder: the Docket is reached by choosing Finder steps (e.g. made by me / shared with me). There are no saved Finder paths and no typing or search in the Finder. Every list (a worksheet, a paper, a food list) is a Finder selection; no featured or spotlight.",
+  "Finder: its steps are derived from whatever details the tasks carry, general before specific by nesting (facet A before B when every value of B falls inside one of A); non-nesting facets by the learning web's build order. No step order is typed; entropy ordering was rejected.",
+  "Finder: all subjects matter equally, with no hand-picked subject lists. Subjects are views of the learning web; until a subject has a web, the register's view is its only one. People and places are items like everything else; paper sources are not items.",
+  "Learning: answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student sets the question step to Doesn't matter in the Finder. Past attempts show only on the question itself.",
+  "Learning: not limited by level: students filter it themselves. Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
+  "Learning: every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository.",
   "Learning: past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths).",
   "Learning: premise layers for every subject, cut to the most fundamental presuppositions, reviewed by the owner before any is wired into the live site.",
-  "Site: the whole site, learning content included, is open to anyone, guest or not. Sign-in is to be eliminated eventually (owner, 9 Dec).",
-  "Site: a phone remembers a person's tasks one way for everyone, no special path for children. A child's stored copy holds no price (every `see.hide.prices` field cut before it is kept) and is cleared on sign-out (js/store.js dataKeep_; tools/checks/kept-child.js). Measured in jsdom with the backend 6 s late: a child's Docket opened in about 7 s before, about 0.2 s after.",
-  "Site: the one card: the title is unique to an item; pills are shared facets, each once; the body is the content. Buttons and tags work the same way everywhere: fewer, reliable controls, no per-kind variants.",
+  "Learning: year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
+  "Learning: info cards are generated automatically from the learning web and cannot be edited.",
+  "Site: the whole site, learning content included, is open to anyone, guest or not. A phone remembers a person's tasks one way for everyone (js/store.js dataKeep_), cleared on sign-out.",
+  "Site: the one card: the title is unique to an item; pills are shared facets, each once; the body is the content. Buttons and tags work the same everywhere: fewer, reliable controls, no per-kind variants.",
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
-  "Site: languages: Brazilian Portuguese first, universal eventually (a feature idea) (owner, 9 Dec).",
-  "Site: no payments or invoices for now (they come back later); price is just a detail on a task (a lesson's, for example), hidden from children. Dropped: user payments (Stripe) for print; the owner pays through his own Lulu account.",
-  "Site: the importer stays in this repository; it is not moved to a private one (closed, owner, 9 Dec).",
-  "Repeat (9 Dec): repeat is ONE detail any task can have, the same everywhere, read only by js/shared-time.js repeatRead_ and written by repeatWrite_. \"Repeats every N hours/days/…\" is anchored at the start the person picks (every 5 hours from 09:00: 09:00, 14:00, 19:00, 00:00, 05:00…); with no start chosen, at 00:00 at the start of the day (00:00, 05:00, 10:00, 15:00, 20:00).",
-  "Rotations (9 Dec): food, exercise, prayer and reading rotations become one repeating task that picks its next item from a Finder selection (e.g. Food › group › fasting-safe on fast days), not a rotate engine with per-kind rules; today's rules (skip/only/cap/prefer/fresh/once) are said as Finder filters plus a pick order; fast days kept (Wed/Fri: only `fast` items; an empty pool hides the line). Done step by step, each proven by a before/after walk of the Docket."
+  "Site: languages are parked; notifications are parked (built but untested on a phone); the speed reader is pinned; Gmail sync is an idea.",
+  "Process: refactoring and fewer SSOTs come first, before marking and imports. Capture, don't start. Check owner.json before asking; never re-ask settled things.",
+  "Process: the owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared."
  ],
  "features": [
   {
@@ -165,7 +152,7 @@
    "area": "Learn and content",
    "status": "idea",
    "name": "Information card per topic part",
-   "say": "Each part of a topic in the learning web has a fact card to read before filtering to its questions; still being thought through. All derived from the web, never hand-written.",
+   "say": "Each part of a topic in the learning web has a fact card to read before filtering to its questions, generated automatically from the web; never edited.",
    "where": ""
   },
   {
@@ -237,7 +224,7 @@
    "area": "Learn and content",
    "status": "built",
    "name": "Orthodox icons as items",
-   "say": "Under Religious Studies.",
+   "say": "Under Religious Studies; media with an image.",
    "where": "data/icons.json"
   },
   {
@@ -245,7 +232,7 @@
    "area": "Learn and content",
    "status": "idea",
    "name": "Media",
-   "say": "Videos, reels, clips, music and audio as one media kind with one player, in place of the reels and music apps; each video in one Drive folder becomes an item.",
+   "say": "A task holding a file of any type (videos, reels, clips, music, audio) with one player, in place of the reels and music apps; icons are media with an image.",
    "where": ""
   },
   {
@@ -276,24 +263,16 @@
    "id": "docket-engine",
    "area": "Docket, food and exercise",
    "status": "progress",
-   "name": "Docket on one engine",
-   "say": "Prayers, chores, food, exercise as lists picked by the same rules (skip / only / cap / prefer) held as data.",
+   "name": "Lists as Finder steps",
+   "say": "Prayers, chores, food, exercise and reading become ordinary tasks picked through Finder steps.",
    "where": "docs/rotations.md"
-  },
-  {
-   "id": "fast-days",
-   "area": "Docket, food and exercise",
-   "status": "progress",
-   "name": "Fast days as rotation rules",
-   "say": "Fast days and one fresh meat a week as rules, not food code.",
-   "where": "data/settings/kinds.json"
   },
   {
    "id": "task-model",
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "One task model",
-   "say": "One repeat format (every/unit/on), lasts, at, own ids, Area from the title prefix.",
+   "say": "One repeat format (every/unit/on) anchored at the chosen start, lasts, at, own ids, Area from the title prefix.",
    "where": "js/shared-time.js"
   },
   {
@@ -317,7 +296,7 @@
    "area": "Docket, food and exercise",
    "status": "live",
    "name": "Derived Docket items",
-   "say": "Lessons, birthdays, DBS renewals, place bookings.",
+   "say": "Birthdays, DBS renewals, place bookings.",
    "where": "js/learn.js"
   },
   {
@@ -333,7 +312,7 @@
    "area": "Docket, food and exercise",
    "status": "progress",
    "name": "Students' phones remember their Docket",
-   "say": "Like everyone's: everything is about unification.",
+   "say": "Like everyone's, one way for all.",
    "where": ""
   },
   {
@@ -341,15 +320,15 @@
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "Share a task with people",
-   "say": "Under a task's Share, type an account name (a person, a place or a device such as the e-ink screen; only existing accounts). Everyone on it sees it in their own Docket, ticks it, edits it and replies; nobody can take themselves off; children never see prices. Homework: his own task with a due date, shared. A club: a task shared by many. The family and teaching visibility is kept until he decides. For the e-ink: make an account with the handle eink and share with it.",
+   "say": "Under a task's Share, type an account name (only existing accounts). Everyone on it sees it, ticks it and edits it; nobody can take themselves off.",
    "where": "backend/items.gs"
   },
   {
    "id": "notifications",
    "area": "Docket, food and exercise",
-   "status": "waiting",
+   "status": "parked",
    "name": "Notifications are Docket items due now",
-   "say": "No separate feature: what is due now on the Docket is the notification; must work on the iPhone Home Screen app. Built (Web Push on Apps Script, empty pushes, own items only, no prices); waits on the owner running setPushKeys once, then Share > Turn on notifications on his phone.",
+   "say": "What is due now on the Docket is the notification. Built (Web Push on Apps Script) but untested on a phone.",
    "where": "backend/push.gs"
   },
   {
@@ -365,7 +344,7 @@
    "area": "Docket, food and exercise",
    "status": "idea",
    "name": "Tasks hold files",
-   "say": "A task you add for yourself holds any amount of text, photos and files of any type: your own tasks are your personal drive (replaces the info dump and the Drive replacement).",
+   "say": "Any task holds any amount of text, photos and files of any type: your own tasks are your personal drive.",
    "where": ""
   },
   {
@@ -397,15 +376,15 @@
    "area": "Tutoring and students",
    "status": "live",
    "name": "One price formula and seats",
-   "say": "One formula for every lesson.",
+   "say": "One formula for every lesson; children can see prices.",
    "where": "js/core-price.js"
   },
   {
    "id": "messages",
    "area": "Tutoring and students",
    "status": "built",
-   "name": "Messages under a task",
-   "say": "Replies on any task, in place of a separate inbox or Discord.",
+   "name": "Messages through the one pill",
+   "say": "Anything typed under a task that is not done is a message, in place of a Reply button, an inbox or Discord.",
    "where": "js/view.js repliesPart_ / itemReply_; kinds.json docket `replies`"
   },
   {
@@ -421,7 +400,7 @@
    "area": "Tutoring and students",
    "status": "built",
    "name": "Chess",
-   "say": "Two players on one device; to be completed by answering like every task.",
+   "say": "Two players on one device; completed by answering like every task.",
    "where": "js/chess.js"
   },
   {
@@ -437,7 +416,7 @@
    "area": "Sending and printing",
    "status": "progress",
    "name": "Email work to a student",
-   "say": "Under Share: email a worksheet or paper to a student, and mark the reply.",
+   "say": "Under Share: email a worksheet or paper to a student.",
    "where": "js/learn.js"
   },
   {
@@ -445,7 +424,7 @@
    "area": "Sending and printing",
    "status": "waiting",
    "name": "Print and post live",
-   "say": "Any Finder selection printed and posted via Lulu; the owner approves on his Docket and pays through his Lulu account; waits for his sandbox keys.",
+   "say": "Any Finder selection printed and posted via Lulu; the owner pays through his Lulu account; waits for his sandbox keys.",
    "where": "docs/print-post.md"
   },
   {
@@ -461,7 +440,7 @@
    "area": "Devices",
    "status": "built",
    "name": "E-ink display",
-   "say": "Shows the Finder selection he syncs, every 15 minutes. The e-ink screen is a person you can Share a task with: sharing a task (an icon, say) to it displays that task.",
+   "say": "Shows the Finder selection he syncs, every 15 minutes; Show on e-ink in Share sends one task to it. It is not an account.",
    "where": "tools/eink"
   },
   {
@@ -515,9 +494,9 @@
   {
    "id": "languages",
    "area": "Later",
-   "status": "idea",
+   "status": "parked",
    "name": "Languages",
-   "say": "The site in other languages, Brazilian Portuguese first, eventually universal.",
+   "say": "The site in other languages, Brazilian Portuguese first, eventually universal. Parked.",
    "where": ""
   }
  ],
@@ -526,21 +505,23 @@
   "A per-student progress view.",
   "Teach this next.",
   "A daily Ledger backup.",
-  "Garage or warehouse (a hope, not a plan)."
+  "Garage or warehouse (a hope, not a plan).",
+  "Lesson requests.",
+  "Saved Finder paths, and typing or search in the Finder.",
+  "Roles, relationships or special powers for any account.",
+  "Hiding prices from children."
  ],
  "open": [
-  "Without sign-in, how does a person reach their tasks?",
-  "A task's length: does it push later tasks back, or is it only a label?",
-  "Sharing a whole Finder selection (e.g. a paper) as one thing.",
-  "Does a child differ from anyone else only by not seeing prices?",
-  "Who sees a lesson's price?",
-  "Languages: buttons only, or content too?",
+  "Should places be accounts no one signs into?",
+  "Tasks at the same time: in what order?",
+  "Chess as marked questions.",
+  "Corbett handwriting marking.",
+  "The 3 Edexcel 9MA0 June 2024 papers need PDFs from the owner.",
   "Repeating shared tasks.",
+  "Sharing a whole Finder selection (e.g. a paper) as one thing.",
   "Tasks inside tasks (recommended: no nesting; a group is a Finder selection).",
-  "Kind becoming just another detail.",
-  "Every source producing tasks.",
+  "Languages: buttons only, or content too?",
   "Settings becoming tasks later.",
-  "Speed reader: pinned, undecided.",
   "Low priority: maybe a fake-AI contact in messaging."
  ]
 }
