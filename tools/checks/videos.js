@@ -17,8 +17,9 @@ const PLANTS = {
 /* THE BACKEND'S OWN CODE, in a box: videos-drive.gs and the one set rule (items.gs itemMaySee_). */
 function backend(read, plant) {
   const out = [], P = PLANTS[plant] || (t => t), items = read('backend/items.gs');
-  const rule = ['sharedOn_', 'itemSetWords_'].map(n => (items.match(new RegExp('^const ' + n + ' = .*$', 'm')) || [''])[0]).join('\n') + '\n' +
-    ['itemOwners_', 'itemPeople_', 'itemSharedWith_', 'itemMaySee_'].map(n => (items.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}', 'm')) || [''])[0]).join('\n');
+  const { SEE_CONSTS, SEE_FNS } = require('./per-task.js');
+  const rule = SEE_CONSTS.map(n => (items.match(new RegExp('^const ' + n + ' = .*$', 'm')) || [''])[0]).join('\n') + '\n' +
+    SEE_FNS.map(n => (items.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}', 'm')) || [''])[0]).join('\n');
   const people = [{ person_id: 'P000', owner: true }, { person_id: 'P001' }, { person_id: 'P-E1' }];
   const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
     readKind_: () => ({ rows: people }), isOwner_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '',
