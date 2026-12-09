@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
-const strip = t => t.replace(require('../lib/gen.js').COMMENT_RE, ' ').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+const strip = t => t.replace(require('../lib/gen.js').COMMENT_RE, ' ').split('\n').filter(l => l.trim().indexOf('//') !== 0).join('\n');
 function run(read, tracked, plant) {
   const out = [], swap = (f, t) => (plant && plant.file === f ? t.replace(plant.find, plant.put) : t);
   fs.readdirSync(path.join(ROOT, 'backend')).filter(f => f.endsWith('.gs')).forEach(f => {
