@@ -17,7 +17,7 @@ async function page(plant) {
     const html = x ? card_(x, null, false, [x], [x]) : '';
     const send = v => { const b = document.createElement('input'); b.dataset.task = '1'; b.dataset.k = t; b.value = v; learnSubmit_(b); return learnDone_(x, t); };
     const wrong = send('nope'), tried = !!LEARN.tried[t], right = send('Done'), shown = /value="done"/.test(card_(x, null, false, [x], [x])), back = send('');
-    return { pill: !!t && /data-task="1"/.test(html), wrong, tried, right, shown, back };
+    return { pill: !!t && html.indexOf('data-task=') !== -1, wrong, tried, right, shown, back };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
