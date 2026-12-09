@@ -3162,6 +3162,16 @@
      "note": "a task: never, daily, weekly, monthly, yearly",
      "active": true,
      "because": "persons"
+    },
+    {
+     "field": "taskMadeBy",
+     "read": {
+      "by": "row",
+      "col": "made_by"
+     },
+     "note": "a task: the account that made it, stamped by the one save (owner, 9 Dec)",
+     "active": true,
+     "because": "persons"
     }
    ],
    "shape": "Card",
@@ -3257,7 +3267,8 @@
      "end",
      "minutes",
      "place",
-     "price"
+     "price",
+     "made_by"
     ]
    },
    "find": {
