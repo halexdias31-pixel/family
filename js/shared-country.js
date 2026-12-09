@@ -51,7 +51,7 @@ const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
 /* ONE PLURAL (job R, 21 Nov): the word for n of a thing, `many` for an irregular (copy, copies); tools/one-plural.js keeps it the only one. */
 const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* Money always with pence: £12.00, and a minus sign before the pound. */
-/* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. A price shown at all is the caller's may_('prices'). */
+/* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. Everyone sees prices (owner, 9 Dec). */
 /* THE PLACE'S OWN FORMAT (owner queue 29 Nov, 10): a person's or place's country (settings.json schoolYear.country when none) names the Intl locale every date, time, count and sum is said in. */
 /* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons+should.private): a teacher what serves the teaching, a carer (a family
    member, a child) what looking after needs, the owner (an admin) everything keeping needs: roles.serves, by role id, derived at build
@@ -59,9 +59,9 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* A PRICE IS A DETAIL (owner, 9 Dec: kind is just a detail): kinds.json `details.price`, the price fields of every kind alike (the backend's
    ITEM_STORE_KINDS.prices, the phone's ITEM_KINDS.prices). */
 const priceFields_ = () => (typeof ITEM_STORE_KINDS === 'object' && ITEM_STORE_KINDS.prices) || (typeof ITEM_KINDS === 'object' && ITEM_KINDS.prices) || [];
-/* WHO MAY SEE THIS FIELD (Mark 2 step 4: one privacy check, run by the phone and the backend alike): every price field (and any a kind's
-   `see.hide.prices` adds) is kept from one who may not see money, a kind's `see.hide.admin` from all but the owner. because: should.private+owner */
-const seeHides_ = (hide, admin, noMoney) => ((noMoney && [].concat((hide || {}).prices || [], priceFields_())) || []).concat((!admin && (hide || {}).admin) || []);
+/* WHO MAY SEE THIS FIELD (Mark 2 step 4: one privacy check, run by the phone and the backend alike): a kind's `see.hide.admin` from all but
+   the owner. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else). because: should.private+owner */
+const seeHides_ = (hide, admin) => (!admin && (hide || {}).admin) || [];
 /* A FIELD'S END: its own (tools/kinds.js fieldEndsOf), else a price field's the kind's money end (an exchange or an offer), else the kind's. */
 const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f]
   : (spec || {}).moneyEnd && priceFields_().indexOf(f) !== -1 ? spec.moneyEnd : (spec || {}).end || ''; };
