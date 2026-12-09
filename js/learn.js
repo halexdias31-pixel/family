@@ -12,7 +12,7 @@ const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name ===
 /* THE ONE LOADER (store.js get_), each file asked once a visit and kept in memory, so back and forward are instant; a file that did not come is
    asked again next time. (pills) because: should.now+site.form */
 const LEARN_GOT_ = new Map();
-const LEARN_SAID_ = new WeakMap(); /* per index: which facets any paper card answers (learnWant_) */
+const LEARN_SAID_ = new WeakMap(), LEARN_CARDS_ = new WeakMap(), LEARN_PROBE_ = new WeakMap(); /* per index: which facets any paper card answers (learnWant_) */
 const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
   if (!LEARN_GOT_.has(u)) LEARN_GOT_.set(u, get_(u).then(d => { if (d == null) LEARN_GOT_.delete(u); return d; }));
   return LEARN_GOT_.get(u); };
@@ -73,10 +73,16 @@ function learnLoad_() {
     if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
-      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } })))
+      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } }))
+      .concat([learnGet_(f.replace(/[^/]*$/, '') + 'counts.json').then(c => { LEARN.counts = c && c.sets ? c : null; })]))
       .then(() => { LEARN.index = ix; });
   }).then(() => paint());
 }
+/* THE LIBRARY'S OWN VALUES, COUNTED ONCE AT BUILD (tools/learn-paths.js counts.json; live, 9 Dec: a deep tap counted ~8,500 records over every
+   facet, ~1.8 s of a phone's main thread at 4x): for each facet, the values the paper cards and books answer, the same for every viewer (`live`: those an answer or a choice changes, counted as before).
+   stuffItemsBuild_ adds them once and asks those records nothing of these facets. LIB_ROW_ holds the records they stand for. */
+const LIB_ROW_ = new WeakSet();
+const learnCounts_ = () => (LEARN.index && LEARN.counts) || null;
 /* THE FINDER'S CARDS READ BACK (tools/split-library.js findColumns): each column's values once and a place per card; `at` (the card's slice)
    and `gen` (its generated words) laid on the index as before, row_id the paper's id with D- when the file left it out. because: word:derive */
 function learnFind_(ix, f) {
@@ -118,6 +124,7 @@ function learnRowsNow_() {
   /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
   const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }, c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {}));
   LEARN.books.filter(on).forEach(r => out.push(r));
+  out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) out.push(learnJoin_(r, cards.get(r[J.by]))); }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
@@ -161,10 +168,13 @@ function learnSlicesNeed_(items) {
   /* A CHOICE A PAPER'S CARD CAN ANSWER (some card in the index answers it: its level, its source) puts out a card that does not answer it
      (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths held 419 cards, most of no level at all, so their 7 slices were over the limit and
      none came: one paper card was all it showed). because: site.form */
-  const J = libOf_('question').joined || {}, cards = (ix.cards || []).map(c => Object.assign({}, c, { kind: J.kind }));
+  /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its facets afresh, ~0.25 s at 4x) */
+  const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, { kind: J.kind }); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js facetOwn_) */
+  const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + Object.keys(LEARN.tried).length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => facetOwn_(f, c).length)));
   const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = facetDef_(f.field), vs = facetOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
-  const probe = typeof kept_ === 'function' ? cards.filter(fit) : [];
+  const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
+  if (P.size > 40) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
      A-Level, since with AQA's in hand what was left fitted, so Mark scheme | Question showed where a fresh load shows the boards): what is
      fetched is a function of the address alone, as a fresh load would ask. */

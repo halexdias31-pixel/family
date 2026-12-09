@@ -98,7 +98,7 @@ function stuffItemsBuild_() {
      fewer records: all counted afresh. */
   if (FACET_AT_[0] !== DATA || FACET_AT_[1] !== out.length) {
     const id = x => (x.row_id || x.id || x.paper_id ? x.kind + '|' + (x.row_id || x.id || x.paper_id) : null), fresh = FACET_AT_[0] !== DATA || !(out.length > FACET_AT_[1]) || out.some(x => !id(x));
-    if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); }
+    if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); FACET_LIB_ = null; }
     const add = out.filter(x => !FACET_SEEN_.has(id(x)));
     /* A PLAIN COLUMN COUNTED BY ITS WORDS (every fresh page counted each facet over every record through facetOwn_, 0.75 s a page): a facet
        read from a column as it is (no function, money, cut, school, subject or kind) answers its words split at commas, so those are counted
@@ -108,9 +108,16 @@ function stuffItemsBuild_() {
        other record answers it. A phone's first paint, and every check's, asked every record every facet. */
     const byKind = new Map(); add.forEach(x => { const l = byKind.get(x.kind) || (byKind.set(x.kind, []), byKind.get(x.kind)); l.push(x); });
     const recs = f => (f.kinds ? [].concat(...f.kinds.map(k => byKind.get(k) || [])) : add);
+    /* THE LIBRARY'S VALUES COUNTED AT BUILD (learn.js learnCounts_): added once to this count, and its cards and books asked nothing of those facets */
+    const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, addLib = L && FACET_LIB_ !== L;
+    if (addLib) FACET_LIB_ = L;
+    const restKind = new Map(), rest = L ? add.filter(x => { const r = REC_SRC_.get(x); return !(r && LIB_ROW_.has(r)); }) : add; /* what the build did not count */
+    rest.forEach(x => { const l = restKind.get(x.kind) || (restKind.set(x.kind, []), restKind.get(x.kind)); l.push(x); });
+    const recsRest = f => (f.kinds ? [].concat(...f.kinds.map(k => restKind.get(k) || [])) : rest);
     (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f));
-      const plain = !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'subject' && !f.money && !f.cut;
-      for (const x of recs(f)) { const w = plain ? x[facetCol_(f, x)] : null;
+      const plain = facetPlain_(f), pre = !!L && (L.live || []).indexOf(f.field) === -1;
+      if (pre && addLib) (L.sets[f.field] || []).forEach(t => v.add(t));
+      for (const x of (pre ? recsRest(f) : recs(f))) { const w = plain ? x[facetCol_(f, x)] : null;
         if (plain && typeof w === 'string') { if (w.indexOf(',') === -1) { const s = w.trim(); if (s) v.add(s); } else { const ps = w.split(',').map(s => s.trim()).filter(Boolean); (f.primary ? ps.slice(0, 1) : ps).forEach(s => v.add(s)); } }
         else for (const t of facetOwn_(f, x)) v.add(t); } });
     add.forEach(x => FACET_SEEN_.add(id(x)));
@@ -121,7 +128,9 @@ function stuffItemsBuild_() {
 /* GENERAL BEFORE SPECIFIC, ONE RULE (owner, 7 Dec: no typed order number): a facet with fewer distinct values across every record the viewer
    may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; then the order
    the facets are written in kinds.json. The Finder's ties and a card's pills both follow it. because: persons+should.once */
-let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map();
+let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map(), FACET_LIB_ = null;
+/* A FACET READ FROM A COLUMN AS IT IS (no function, money, cut, school, subject or kind): its words split at commas (stuffItemsBuild_, tools/learn-paths.js). */
+const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'subject' && !f.money && !f.cut;
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => FACET_N_[f.field] || Infinity, last = attemptLast_;
@@ -159,10 +168,13 @@ const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const FACET_PURE_ = new WeakMap();
 const facetPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
+let STEADY_ = [null, null];
+const facetSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves)]; return !STEADY_[1].has(f.field); };
 const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return facetOwnNow_(f, x);
   const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++);
-  const src = facetPure_(f) && REC_SRC_.get(x);
-  if (src) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; return o !== undefined ? o : (p[i] = facetOwnNow_(f, x)); }
+  /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
+  const src = (facetPure_(f) || facetSteady_(f)) && REC_SRC_.get(x);
+  if (src && (facetPure_(f) || LIB_ROW_.has(src))) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; return o !== undefined ? o : (p[i] = facetOwnNow_(f, x)); }
   let s = x[FACET_SYM_];
   if (!s) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
   else if (s.at !== FACET_PAINT_) { s.at = FACET_PAINT_; s.v = []; }
@@ -453,6 +465,8 @@ function nextWarm_() {
       /* A NEXT PATH WITH A FILE OF ITS OWN (learn.js learnPathFile_) is that file asked now, never worked out here. */
       const nb = pathReduce_({ base, make }, { t: 'add', field: t[0], value: t[1] }).base;
       if (!make && typeof learnPathFile_ === 'function' && learnPathFile_(nb)) { learnPathAsk_(nb); NEXT_WARM_T_ = setTimeout(one, 0); return; }
+      /* THE LAST STEP WITH A FILE (its next taps have none): the library is asked now, while the person reads, so the deeper tap finds it in hand */
+      if (!make && typeof learnPathFile_ === 'function' && learnPathFile_(base) && !LEARN.asked) learnLoad_();
       gen = nextWarmSteps_(base, make, t[0], t[1]); gen.shelf = t[2]; }
     const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
     try { while (!r.done && (gen.shelf || Date.now() - t0 < 25)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
@@ -468,6 +482,7 @@ function* nextWarmSteps_(base, make, field, value) {
     STUFF.filters = path.slice(); FACET_PAINT_++;
     const all = screenAll_(), items = joinedOf_(keptKept_(all)), key = JSON.stringify(STUFF.filters), n = typeof FACET_N_ === 'object' ? FACET_N_ : null;
     if (items.length < 2 || items.every(tickListed_)) return;
+    if (typeof learnSlicesNeed_ === 'function') learnSlicesNeed_(items); /* what the tap will ask of the cards, kept by path (learn.js) */
     const lib = nextFacetsLib_(items, key, n); if (!lib) return;
     const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.field);
     const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
