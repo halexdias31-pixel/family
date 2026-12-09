@@ -25,4 +25,16 @@ function load(read) {
     permissions: () => Object.fromEntries(list.filter(s => s.permission).map(s => [s.publisher && s.publisher.name || s.company || s.id, s.permission]))
   };
 }
-module.exports = { load, FILE };
+/* ONE SCHEME FOR A PAPER'S VARIANTS (AQA 8525/1A, 1B, 1C: one paper in three programming languages, one mark scheme "8525/1" whose cover
+   names all three): a question paper with no scheme of its own, whose id is a scheme's id and one capital letter, shares that scheme -- held
+   by `variant`, the code its scheme must print ("8525/1B"); the reader (tools/gen/paper-pdfs.js) drops it where the scheme does not print it,
+   so a scheme is never matched to a paper it does not name. Returns the entries to add. */
+function variantSchemes(papers) {
+  const ms = new Map(papers.filter(x => x.role === 'ms').map(x => [x.paper_id, x])), add = [];
+  papers.forEach(x => { const m = /^(P-[A-Z]+-(\w+)-\d{4}-(\d+))([A-Z])$/.exec(x.paper_id); if (x.role !== 'qp' || !m || ms.has(x.paper_id) || !ms.has(m[1])) return;
+    add.push(Object.assign({}, ms.get(m[1]), { paper_id: x.paper_id, variant: m[2] + '/' + m[3] + m[4] })); });
+  return add;
+}
+/* does a scheme's text name the variant it is shared with (its code, spaces aside)? */
+const namesVariant = (text, variant) => !variant || String(text || '').replace(/\s+/g, '').includes(variant);
+module.exports = { load, FILE, variantSchemes, namesVariant };
