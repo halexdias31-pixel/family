@@ -23,12 +23,9 @@ function faults(plant) {
   { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   if (plant && plant.code) $(plant.code);
   const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => isOwner_(r)).todo;'));
-  const parts = () => $('const c = JSON.parse(read(TAB.people).rows.find(r => isOwner_(r)).todo); tickCycleSet_(c); return TICK_CYCLE.join(" ");');
   const who = () => $('clearCache(); const rs = read(TAB.people).rows; return JSON.stringify({ owner: (rs.find(r => isOwner_(r)) || {}).person_id || "", ranks: rs.map(r => r.person_id + ":" + rankOf(r)).join(" "), roles: rs.map(r => r.role || "").join("|") });');
   const before = JSON.parse(who());
   if (before.owner !== 'POWN') out.push('before the job the owner is not found as the Ledger finds him: ' + JSON.stringify(before));
-  const was = parts();
-  if (was !== $('return SHARED_SETTINGS.ownerDay.bounds.join(" ");')) out.push('before the job the old id did not read as the owner setting: ' + was);
   if ($('return proofOwnerWords_();') === '') out.push('the proof holds before the job ran');
   const run = () => $('return migrate_(Object.assign({ id: "owner-words-6dec", backup: "backup_owner_words_6dec" }, ownerWordsJob_()));');
   const said = run();
@@ -40,11 +37,9 @@ function faults(plant) {
   if (JSON.stringify(srt(c.lists)) !== JSON.stringify(srt(lists))) out.push('the job changed the lists: ' + JSON.stringify(c.lists));
   if ($('return proofOwnerWords_();') !== '') out.push('the proof does not hold after: ' + $('return proofOwnerWords_();'));
   if (run() !== 'nothing to do') out.push('a re-run had something to do');
-  if (parts() !== was) out.push('the day parts moved: ' + was + ' then ' + parts());
   const after = JSON.parse(who());
   if (after.owner !== 'POWN' || after.ranks !== before.ranks) out.push('the job changed who is the owner or a rank: ' + JSON.stringify(before) + ' then ' + JSON.stringify(after));
   if (after.roles !== 'owner|teacher, owner|child') out.push('the role cells are ' + JSON.stringify(after.roles));
-  if ($('return proofOwnerDay_();') !== '') out.push('the keeper-day-3dec proof broke: ' + $('return proofOwnerDay_();'));
   return out;
 }
 module.exports = {

@@ -46,7 +46,7 @@ function lines(plant) {
       if (!t.title) return;
       const row = { person_id: t.personId, first_name: t.title.split(' ')[0], last_name: t.title.split(' ')[1], role: 'tutor' };
       const iso = ds.map(x => x.split('/').reverse().join('-') + 'T' + time);
-      const b = { subject: subj.join(', '), level, venue: v.title === 'Online' ? '' : v.title, meet: v.title === 'Online' ? 'https://meet.invalid/x' : '' };
+      const b = { subject: subj.join(', '), level, venue: v.title === 'Online' ? '' : v.title, link: v.title === 'Online' ? 'https://meet.invalid/x' : '' };
       let c;
       try { c = JSON.stringify(lessonPrice(b, row, iso, hours * 60, n)); } catch (e) { c = 'error ' + e.message; }
       out.push(key + ' lesson ' + c);

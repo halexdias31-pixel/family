@@ -22,8 +22,7 @@ function faults(plant) {
   const food = Object.assign({}, require('../../data/settings/kinds.json').details.task.rotate.food);
   food.rules = food.rules.filter(r => r.kind !== 'only'); /* fast days are tools/checks/food-fast.js's */
   $('tickPoolsSet_(' + JSON.stringify({ food: { spec: food, rows: FOOD }, chores: { spec: { list: 'chores', by: 'group', rules: CHORE_RULES }, rows: CHORES } }) + ');');
-  $('tickCycleSet_({ cycle: "owner" });');
-  const bd = JSON.parse($('return JSON.stringify(TICK_CYCLE);')), at = d => d + ' ' + bd[1].slice(0, 2) + ':30';
+  const bd = ['00:00', '08:00', '16:00'] /* an every-8-hours meal's times from 00:00 */, at = d => d + ' ' + bd[1].slice(0, 2) + ':30';
   if (plant && plant.code) $(plant.code);
   const pick = (list, now, of, n) => JSON.parse($('const L = [{ id: "F", title: "X", rotate: ' + JSON.stringify(list) + ', of: ' + JSON.stringify(of) + ', every: 1, start: "2026-12-01T00:00" }];'
     + ' const r = tickRot_(L, 0, ' + JSON.stringify(now) + ', ' + JSON.stringify({ ticks: { F: n } }) + '); return JSON.stringify(r && r.row ? r.row.name : null);'));

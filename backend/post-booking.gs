@@ -13,7 +13,7 @@
 /* THE BOOKING MOVES (Request, Accept, Decline, Withdraw, Pay) WERE HERE: a booking is booked at once (owner, 3 Dec, book-at-once). */
 
 /* --- A LESSON (owner, 27 Nov: BOOKING IS ADDING TO THE ONE LIST; NO ACCEPT/DECLINE; 28 Nov: BOOKING WITHOUT PAYMENTS) ------------------------
-   A lesson is one Docket event (start, rrule, rdate, exdate, moved) with who (tutor, learner, payer), a place or an online `meet` (a Google Meet
+   A lesson is one Docket event (start, rrule, rdate, exdate, moved) with who (tutor, learner, payer), a place or an online `link` (a Google Meet
    link, the Join button on every copy) and its price by the one formula (priceFrom, through serverPrice_). No money moves on the site: no checkout,
    no refund, no early-start tick; the owner keeps a private per-term `paid` tick (lessonPaid). Inside the tutor's availability it is confirmed
    at once and the tutor is told (their availability is their yes in advance). Lessons run every week from the start date to the end date, no holiday
@@ -29,7 +29,7 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
   const d0 = dates[0], wd = (Math.floor(lsMin_(d0) / 1440) + 3) % 7;
   let P = null;
   try {
-    P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: S(b.subject), level: S(b.level), n: n || 1, location: S(b.venue) || (lessonMeet_(b.meet) ? 'Online' : ''),
+    P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: S(b.subject), level: S(b.level), n: n || 1, location: S(b.venue) || (lessonMeet_(b.link) ? 'Online' : ''),
       day: LESSON_DAYS_[wd], time: d0.slice(11, 16), hours: minutes / 60, slots: 'x', dates: dates.map(LESSON_DMY_).join(',') });
   } catch (e) { P = null; }
   if (!P || !(N(P.price) > 0)) return null;
@@ -63,7 +63,6 @@ function lessonKeep_(got, also) {
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
-  tickCycleSet_(got);
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
 }
 /* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as

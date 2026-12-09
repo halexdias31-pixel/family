@@ -18,7 +18,7 @@ function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 10, 20, 10, 0) }), out = [];
   if (plant === 'rule') B.$("(() => { const k = tickKey_; tickKey_ = (x, kind, id, now, tried, listed, occ) => k(x, kind, id, now, tried, listed, null); })()");
   if (plant === 'first') B.$("docketAnswer_ = eval('(' + String(docketAnswer_).replace('else if (hit.length > 1)', 'else if (false)') + ')')");
-  B.ctx = B; B.$('tickCycleSet_(' + JSON.stringify(CELL) + ')');
+  B.ctx = B; 
   const ask = q => B.$('(q => { const r = docketAnswer_(' + JSON.stringify(ITEMS()) + ', ' + JSON.stringify(NOW) + ', q, [], { tried: [], cell: ' + JSON.stringify(CELL) + ', text: ' + TEXT.toString() + ' }); return JSON.stringify({ say: r.say, done: r.done }); })(' + JSON.stringify(q) + ')');
   const say = q => { try { return JSON.parse(ask(q)); } catch (e) { return { say: 'threw: ' + e.message, done: null }; } };
   let r = say({ do: 'done', what: 'mend THE  gate' });

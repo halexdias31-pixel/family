@@ -33,8 +33,9 @@ function lessonShape_(me, body, it, opts) {
   if (!(minutes > 0)) return { error: text_('msg-how-long-is-the-lesson') };
   if (lsMin_(whenRead_(it).start) == null) return { error: text_('msg-when-is-the-first-lesson') };
   if (it.rrule && !/^(RRULE:)?FREQ=(WEEKLY|DAILY)(;[A-Z]+=[A-Z0-9,]+)*$/i.test(it.rrule)) return { error: text_('msg-that-repeat-is-not-one-the') };
-  const meet = (place && lessonMeet_(place.meet)) || lessonMeet_(body.meet);
-  if (S(body.meet) && !lessonMeet_(body.meet)) return { error: text_('msg-an-online-lesson-takes-a-google') };
+  /* ONE LINK (owner, 9 Dec: any task can carry a link): an online lesson's Meet link is its `link`, the place's or the one sent; no `meet` field. */
+  const link = (place && lessonMeet_(place.link)) || lessonMeet_(body.link);
+  if (S(body.link) && !lessonMeet_(body.link)) return { error: text_('msg-an-online-lesson-takes-a-google') };
   /* FROM TODAY (or the first one) TO THE END DATE, EVERY WEEK, NO HOLIDAY SKIPPED: money counts forward only (owner, 28 Nov). */
   /* NO END DATE (owner, 29 Nov): open-ended, every week until stopped; its dates are drawn a year ahead (lessonHorizonPure_), end ''. */
   const end = lessonEnd_(body, it);
@@ -55,7 +56,7 @@ function lessonShape_(me, body, it, opts) {
   const lsPlace = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
   const lsBad = itemKind_('booking').fields.filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsPlace : lsRoom).bad).filter(Boolean);
   if (lsBad.length) return { error: lsBad.join(' '), why: 'fields' };
-  const pb = Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet });
+  const pb = Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), link });
   let price = ours ? lessonPrice_(pb, tutor, dates, minutes) : {};
   if (!price) return { error: text_('msg-that-lesson-could-not-be-priced') };
   /* LEARNERS THAT VARY EACH WEEK (owner, 30 Nov): every possible learner held; one lesson priced for 1, 2, … of them by the same rules, each
@@ -73,7 +74,7 @@ function lessonShape_(me, body, it, opts) {
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], term: S(plan.term.name), from, end,
     tutorId: pidOf_(tutor), learnerId: pidOf_(learner), learners: group.map(x => pidOf_(x)), payerId: pidOf_(payer), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
-    venue: lsPlace, room: lsRoom, meet,
+    venue: lsPlace, room: lsRoom, link,
     paid: {}, bookedAt: now }, seat || {});
   whenWrite_(ls, { start: whenRead_(it).start, dates });
   /* ITS MONEY IS ITS AGREEMENT'S (booking.gs agreementMoney_): set to those who agreed, never a child. because: site.holds+owner */

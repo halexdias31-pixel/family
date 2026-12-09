@@ -119,17 +119,6 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
   }
 }
 
-function peopleChild_(r, maySeeChildren, vis, payload) {
-  if (hasRole(r, 'student') && maySeeChildren && (!vis || vis[pidOf_(r)])) {
-    payload.students.push({
-      /* ---------- `siblings` AND `friends` WERE HERE, AND THEY WENT TO EVERY STUDENT § */
-      /* THE FIRST NAME, AS IT ALWAYS WAS — for everybody on the board, child or not: § */
-      name: kidFirst_(r) || nameFor_(r, true),
-      handle: S(r.handle)
-    });
-  }
-}
-
 function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
   // --- people -> tutors + students ---------------------------------------------------------
   people.forEach((r, i) => {
@@ -147,15 +136,9 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
       const qp = qualsParts_(r);
       payload.tutors.push(tutorOut_(r, i, name, listed, qp, placesTab));
     }
-    /* ---------- CHILDREN ARE NOT SENT TO STRANGERS § */
-    /* THE TOKEN, NOT THE QUERY STRING. `?person=<any id>` or `?name=<any name>` made somebody a
-       student or a parent for the length of one request, and `maySeeChildren` is what sends every
-       child's row to the phone. */
+    /* NO LIST OF CHILDREN BY ROLE (owner, 9 Dec: every account is the same; a profile is seen only by those it is shared with). */
     const meRow = meAsked;
     payload.clients = payload.clients || [];
-    const iAmChild = !!meRow && hasRole(meRow, 'student');
-    const iAmParent = !!meRow && hasRole(meRow, 'client');
-    const maySeeChildren = viewerIsAdmin || iAmChild || iAmParent;
 
     /* ---------- WHO AN ADMIN MAY BOOK ON BEHALF OF § */
     peopleClient_(r, viewerIsAdmin, payload);
@@ -166,7 +149,6 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
     /* ---------- EVERYONE, FOR AN ADMIN'S PEOPLE COLUMN § */
     peopleEveryone_(r, viewerIsAdmin, payload);
 
-    peopleChild_(r, maySeeChildren, vis, payload);
   });
 }
 
@@ -284,29 +266,24 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
   }
 }
 
-/* ---------- `payload.personFacts` (kinds.json person.facts): an admin every fact, a tutor their own students', anybody else NONE (null). */
-/* A fact whose `what` is not on PERSON_FACT_KEYS (generated from kinds.json) is dropped. */
+/* ---------- `payload.personFacts` (kinds.json person.facts): the facts of each person whose profile is shared with the viewer (their own
+   included), by the one sharing question (profileSharedWith_); no role or relation opens one (owner, 9 Dec). Signed out, none (null).
+   A fact whose `what` is not on PERSON_FACT_KEYS (generated from kinds.json) is dropped. tools/checks/profile-seen.js. */
+function profileSharedWith_(viewer, r) { const me = key(pidOf_(viewer || {})); return !!me && itemOwners_(itemKind_('person'), r || {}).map(key).indexOf(me) !== -1; }
 function factsFor_(viewer) {
-  if (!viewer || isChild_(viewer)) return null;
-  const admin = whoMay_(viewer, 'admin');
-  if (!teaches_(viewer)) return null; /* an admin or a tutor (settings.json roleRules.teaches) */
-  let mine = null;
-  if (!admin) {
-    mine = {};
-    bookedCircles_().forEach(c => { if (c.teach.some(t => key(pidOf_(t)) === key(pidOf_(viewer)))) c.learn.forEach(s => { mine[key(pidOf_(s))] = 1; }); });
-  }
+  if (!viewer || !pidOf_(viewer)) return null;
+  const mine = {};
+  readKind_('person').rows.forEach(r => { if (profileSharedWith_(viewer, r)) mine[key(pidOf_(r))] = 1; });
   /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
   const now = new Date(), born = {}, out = [];
-  readKind_('person').rows.forEach(r => { const d = sheetDate(r[colName_('dateOfBirth')]), w = pidOf_(r).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
-  /* A TEACHER IS SENT ONLY THE FACTS THAT SERVE THE TEACHING (owner, 3 Dec: PERSON_FACT_TEACHING, derived from the kinds' ends). because: should.private */
-  const may = k => !mine || PERSON_FACT_TEACHING.indexOf(k) !== -1;
+  readKind_('person').rows.forEach(r => { const d = sheetDate(r[colName_('dateOfBirth')]), w = pidOf_(r).trim(); if (d && w && mine[key(w)]) born[w] = d; });
   Object.keys(born).forEach(w => {
     const y = schoolYearOf_(born[w], now);
-    if (may('age')) out.push({ who: w, what: 'age', value: String(ageOf_(born[w], now)), as_of: isoDate_(now) });
-    if (may('school_year') && y <= SHARED_SETTINGS.school.uk.years.length) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) }); // because: world:isced
+    out.push({ who: w, what: 'age', value: String(ageOf_(born[w], now)), as_of: isoDate_(now) });
+    if (y <= SHARED_SETTINGS.school.uk.years.length) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) }); // because: world:isced
   });
   return out.concat(readKind_('fact').rows
-    .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && may(S(r.what).trim()) && S(r.who).trim() && (!mine || mine[key(r.who)])
+    .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && S(r.who).trim() && mine[key(r.who)]
       && !(born[S(r.who).trim()] && /^(school_year|age)$/.test(S(r.what).trim())))
     .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r[colName_('asOf')] instanceof Date ? isoDate_(r[colName_('asOf')]) : S(r[colName_('asOf')]) })));
 }

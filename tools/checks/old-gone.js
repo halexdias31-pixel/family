@@ -62,5 +62,5 @@ module.exports = { fail: 'old records of removed features are not archived, or c
   breaks: [{ what: 'products kept', code: 'OLD_GONE_KINDS_.splice(OLD_GONE_KINDS_.indexOf("product"), 1);' },
     { what: 'a high score kept', code: 'oldGoneField_ = k => ' + JSON.stringify(FIELDS) + '.indexOf(k) >= 0;' },
     { what: 'the job without a backup', code: 'tabPut_ = function () {};' },
-    { what: 'xp read again', file: 'backend/get-people.gs', find: 'handle: S(r.handle)\n', put: 'handle: S(r.handle), xp: N(r.xp)\n' }] };
+    { what: 'xp read again', file: 'backend/get-people.gs', find: 'title: name, handle: S(r.handle),', put: 'title: name, handle: S(r.handle), xp: N(r.xp),' }] };
 if (require.main === module) { const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults().concat(named(rd, null)); f.forEach(x => console.error('old-gone: ' + x)); console.log('old-gone: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

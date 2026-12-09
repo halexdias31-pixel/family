@@ -30,7 +30,7 @@ function docketIdsTickKey_(k) { return 'habit:docket:' + k + '@'; }
 function docketIdsJob_() {
   docketPoolsSet_();
   const people = readKind_('person').rows.filter(r => S(r.person_id) && S(r.todo) !== ''), plan = {};
-  people.forEach(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } tickCycleSet_(g); const p = g && typeof g === 'object' ? docketIdsPure_(g) : null; if (p) plan[S(r.person_id)] = p; });
+  people.forEach(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } const p = g && typeof g === 'object' ? docketIdsPure_(g) : null; if (p) plan[S(r.person_id)] = p; });
   return { parts: [
     { tab: TAB.people, from: t => t.rows.filter(r => plan[S(r.person_id)]), to: r => ({ todo: JSON.stringify(plan[S(r.person_id)].got) }) },
     /* each tick row known by its own press id, as owner-reading-id-7dec did. */

@@ -114,7 +114,6 @@ function pushFreshPure_(due, sent, now) {
 /* ONE PERSON'S DOCKET, PLANNED AS THE SITE PLANS IT: their own cell and the lessons in their set. */
 function pushDueOf_(me, now) {
   let got = null; try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
-  tickCycleSet_(got);
   const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   let shared = []; try { shared = docketSharedOf_(me); } catch (e) { shared = []; }
   return pushDuePure_(items.concat(shared), now, tickLeaves_(items, now));

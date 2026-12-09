@@ -1,19 +1,17 @@
 /* @family. — nightly.gs THE NIGHT'S SAFETY JOBS (owner, 30 Nov: nothing waits on the owner; they run and tidy by themselves).
    Each job is a daily time trigger kept booked by the admin-load setup (setup.gs KEEP_BOOKED `nightly`), so no one installs anything. */
 
-/* WHEN THE JOBS RUN (because: owner+persons): in the owner's night, the part of his day that holds rest (owner, 4 Dec: every person's day starts
-   at 00:00; three equal parts, the night the first, 00:00–08:00). SHARED_SETTINGS.ownerDay holds the parts tools/owner-day.js derives from settings.json ownerDay.
-   The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts. */
+/* WHEN THE JOBS RUN (because: owner): between two exact times, settings.json nightly (00:00 to 08:00; owner, 9 Dec: no parts of the day).
+   The jobs are spread evenly over that window in nightlyJobs_' order, each at the hour its share starts. */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should.once (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
-/* because: owner (his night is one of his day parts, derived, never typed) */
 /* the owner's settled way (data/settings/settings.json choices): choices:copy-time. because: owner */
 function ownerNight_() {
-  const N = SHARED_SETTINGS.ownerDay.night, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.starts), first = m(N.ends);
+  const N = SHARED_SETTINGS.nightly, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.from), first = m(N.to);
   return { end: end, len: (first - end + DAY_MIN_) % DAY_MIN_ || DAY_MIN_, first: first };
 }
-/* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in, a day and a part of it as each person has it (js/shared-when.js whenOf_). because: site.holds */
+/* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in. because: site.holds */
 function localIso_() { return tzNow_('yyyy-MM-dd') + 'T' + tzNow_('HH:mm'); }
 function nightlyKeepBooked_() {
   const night = ownerNight_(), props = PropertiesService.getScriptProperties(), out = [];
@@ -193,8 +191,8 @@ function quotaToday_() {
   quotaWarn_(quotaShares_(quotaDay_(), (now.getTime() - start) / DAY_MS_));
 }
 function quotaReport_() {
-  /* THE OWNER'S DAY, not the machine's hour (one time model, js/shared-when.js): before his first part it is still his day before. because: owner+site.holds */
-  const day = ownerWhen_(localIso_()).day !== localIso_().slice(0, ISO_DAY_LEN) ? quotaDay_(1) : quotaDay_();
+  /* TODAY IN THE SITE'S ZONE (every day starts at 00:00; owner, 9 Dec: no parts of the day). because: site.holds */
+  const day = quotaDay_();
   const out = quotaShares_(day, 1);
   let cells = 0;
   SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });

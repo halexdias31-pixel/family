@@ -401,7 +401,7 @@ function tickChapterOf_(file, c) {
    text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
 function tickReadBlocks_(x) {
   if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return [];
-  const cell = tickCellOf_(); tickCycleSet_(cell);
+  const cell = tickCellOf_();
   /* THE PLAN'S TICKS: this card's ticked occurrences before the one in hand (an unticked one repeats; a tick moves it on next time). */
   const k = learnKeyOf_(x), pre = k.replace(/@[^@]*$/, '@'), ticks = Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length;
   const R = tickReadings_(x, localMinIso_(), cell, ticks), out = [];
@@ -425,10 +425,10 @@ const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) 
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
-function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
+function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
-  return { day: tickDaySay_(dm), part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
+  return { day: tickDaySay_(dm),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : whenRead_(x).start || rruleOf_(x) ? 'event' : 'dk-task' }),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
@@ -472,7 +472,6 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
    tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
-  tickCycleSet_(tickCellOf_());
   const items = all.filter(tickListed_), rest = all.filter(x => !tickListed_(x));
   const now = localMinIso_(), g = tickSort_(items, now, []), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
@@ -526,7 +525,7 @@ const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test
 const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
   const pl = x && x.placeId ? [].concat(((typeof DATA === 'object' && DATA) || {}).places || [], stuffItemsBuild_()).find(p => p && String(p.id) === String(x.placeId) && p !== x) : null;
   const dv = itemDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the item's root (kinds.json `derive`). because: word:derive */
-  return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
+  return [x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
   return u ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
 /* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one item door's `set` mode, as a row on the thing's own

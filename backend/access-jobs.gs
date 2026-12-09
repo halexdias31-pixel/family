@@ -15,6 +15,10 @@ const MIGRATIONS = [
   /* PROFILES SHARED BEFORE ROLES GO (owner, 9 Dec): each person's `shared_with` given the owner's account, their family links and their lessons' tutors, so no needed profile disappears when only sharing opens it (backup first). */
   /* THE SAME, AGAIN, WITH THE OWNER'S ACCOUNT FOUND ON ITS TUTOR ROW (9 Dec: the first run missed it, so the owner was not given profiles outside his lessons). */
   /* THE OWNER BY ADDRESS (9 Dec: profile-share-owner-9dec found nobody: isOwner_'s rank test fails on the owner's tutor row). */
+  /* THE OWNER, KIND-AGNOSTIC (9 Dec: owner2 timed out live; the owner's account is a tutor row): by address or role word on any people row. */
+  { id: 'profile-share-owner3-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner3_9dec'], retry: true,
+    what: 'each person\'s profile also shared with the owner\'s account (found by address or its owner role word on any people row); nobody taken off (each old value backed up first)',
+    change: () => profileShareJob_() },
   { id: 'profile-share-owner2-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner2_9dec'], retry: true,
     what: 'each person\'s profile also shared with the owner\'s account, found by its address; nobody taken off (each old value backed up first)',
     change: () => profileShareJob_() },
@@ -375,13 +379,6 @@ const MIGRATIONS = [
     change: bookAtOnceJob_ },
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
   /* Ran and cut so their kinds move to things (4 Dec): options-focus-3dec, drop-foods-terms-1dec, options-derived-30nov. */
-  /* HIS DAY PARTS FROM THE OWNER SETTING (owner, 3 Dec: three equal parts from 05:00; docket-cycle-1dec's 06:00, 12:00, 18:00 replaced). */
-  { id: 'keeper-day-3dec',
-    proof: () => proofOwnerDay_(),
-    retry: true,
-    what: "the owner's day parts read from the owner setting (three equal parts from 00:00), his cell's cycle a pointer to it (backup tab first)",
-    backups: ['backup_keeper_day_3dec'],
-    change: ownerDayJob_ },
   /* THE OWNER'S WORD (owner, 6 Dec): his todo cell's cycle id 'keeper' written 'owner' (backup tab first; a re-run a no-op). */
   { id: 'owner-words-6dec',
     proof: () => proofOwnerWords_(),
@@ -449,4 +446,12 @@ const MIGRATIONS = [
     what: "the people tab's typed availability column removed: free time is the gaps in each Docket (the column kept whole in backup_people_availability_30nov first)",
     backups: ['backup_people_availability_30nov'],
     change: peopleAvailJob_ },
+  /* ONE LINK (owner, 9 Dec: any task can carry a link): each lesson's and place's `meet` written as its `link` (backup first). */
+  { id: 'meet-link-9dec', proof: () => proofMeetLink_(), backups: ['backup_meet_link_9dec'], retry: true,
+    what: 'each lesson\'s and place\'s Google Meet link (`meet`) written as its one `link` detail, any row whose link differs left as it was (each row backed up whole first)',
+    change: () => meetLinkJob_() },
+  /* NO PARTS OF THE DAY (owner, 9 Dec): each Docket's `cycle` gone and its repeats in hours (the same periods), each row's `cycles` its `meals`, each lesson's `every` its `hours` (backup first). */
+  { id: 'day-parts-gone-9dec', proof: () => proofDayParts_(), backups: ['backup_day_parts_gone_9dec'], retry: true,
+    what: 'every person\'s Docket: its parts of the day (`cycle`) gone and each repeat written in hours, the same period (the owner\'s 8-hour routines every 8 hours from 00:00); each food or exercise row\'s `cycles` named `meals`; each lesson\'s `every` in day parts written as `hours` (each row backed up whole first)',
+    change: () => dayPartsJob_() },
 ];

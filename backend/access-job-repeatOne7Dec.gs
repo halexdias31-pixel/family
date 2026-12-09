@@ -34,14 +34,14 @@ function repeatSame_(a, b, now) {
 const repeatNow_ = () => S(docketNow_()) || new Date().toISOString().slice(0, 16).replace('T', ' ');
 /* pure: the cell with each item that converts identically converted; null when none does. */
 function repeatOnePure_(got, now) {
-  tickCycleSet_(got); let n = 0;
+  let n = 0;
   ((got && got.lists) || []).forEach(L => { if (!L || !Array.isArray(L.items)) return;
     L.items.forEach((it, k) => { const x = repeatNew_(it); if (x && repeatSame_(it, x, now)) { L.items[k] = x; n++; } }); });
   return n ? got : null;
 }
 function proofRepeatOne_() {
   const g = ownerCell_();
-  const now = repeatNow_(); tickCycleSet_(g);
+  const now = repeatNow_();
   return cellItems_(g).some(it => { const x = repeatNew_(it); return x && repeatSame_(it, x, now); }) ? 'an item could still move to the one repeat format' : '';
 }
 const repeatOneJob_ = () => ({ parts: [ownerTodoJob_(got => repeatOnePure_(got, repeatNow_()))],

@@ -18,14 +18,13 @@ function profileShareWantPure_(people, links, lessons) {
 /* pure: the `shared_with` a person's row should hold: what it holds plus what is wanted, in order, nobody taken off. */
 const profileShareCellPure_ = (have, want) => { const h = S(have).split(',').map(S).filter(Boolean); (want || []).forEach(w => { if (h.indexOf(w) < 0) h.push(w); }); return h.join(','); };
 /* THE OWNER'S ACCOUNT BY ITS ADDRESS ALONE (ownerEmail_): the second run found nobody through isOwner_, whose rank test a tutor row fails. */
-/* else, with no owner address known, the row that names itself the owner (its `role` words). */
+/* KIND-AGNOSTIC (9 Dec: the owner's account is a `tutor` row, which isOwner_'s rank test missed in a job): any row on the people store,
+   person or tutor alike, whose address is the owner's (ownerEmail_) or whose `role` words name the owner. */
 const profileShareIsOwner_ = r => { let e = ''; try { e = norm(ownerEmail_()); } catch (err) { e = ''; }
-  return e ? norm(S(r && r.email)) === e : S(r && r.role).split(',').map(norm).indexOf('owner') !== -1; };
+  return (!!e && norm(S(r && r.email)) === e) || S(r && r.role).split(',').map(norm).indexOf('owner') !== -1; };
 function profileShareWant_() {
-  /* THE OWNER'S ACCOUNT may be held as a tutor row (kinds.json person `kindBy`), so both are asked who it is; only person rows are shared. */
-  const tutors = (() => { try { return readKind_('tutor').rows; } catch (err) { return []; } })();
-  const people = readKind_('person').rows.map(r => ({ id: pidOf_(r), owner: profileShareIsOwner_(r) }))
-    .concat(tutors.filter(profileShareIsOwner_).map(r => ({ id: pidOf_(r), owner: true, only: true })));
+  /* EVERY ROW ON THE PEOPLE STORE (a tutor row rides on it); a tutor row is asked who it is, but only person rows are shared. */
+  const people = readKind_('person').rows.filter(r => S(pidOf_(r))).map(r => ({ id: pidOf_(r), owner: profileShareIsOwner_(r), only: norm(S(r.kind)) === 'tutor' }));
   const links = readKind_('family_link').rows.map(f => ({ parent: parentIdOf_(f), child: childIdOf_(f), state: S(f.state) }));
   let lessons = [];
   try { lessons = allLessons_().map(x => ({ tutor: S(x.ls.tutorId), learners: [].concat(x.ls.learners || [], x.ls.learnerId || []).map(S), payer: S(x.ls.payerId) })); } catch (err) { /* no lessons */ }

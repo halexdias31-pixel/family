@@ -1,8 +1,8 @@
 /* @family. — store-lessons.gs LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec; fact `site`: a lesson is a task of a teacher and a
    person they teach, at a time; a place where lessons are is a thing; an agreement is a thing with those who agreed as its set, the money
    agreed one of its parts; no child is in money's set). Each is one row of the things tab:
-     lesson     words its subject; set its tutor, learner(s), their carers and the owner; time { start, minutes, every, end }; its other fields (ids only)
-                every: done again after that number of the day parts of the owner, as the `every` of a Docket task (a plain daily or weekly rrule
+     lesson     words its subject; set its tutor, learner(s), their carers and the owner; time { when, minutes, hours, end }; its other fields (ids only)
+                hours: done again after that number of hours, as a Docket task's every N hours (a plain daily or weekly rrule
                 only; any other rrule stays in its fields as said); end: the last day of it and of its agreement
      agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
      place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
@@ -21,7 +21,7 @@ function lessonItemsPure_(ls, set) {
   const { subject, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
   WHEN_OLD_.forEach(f => { delete o[f]; }); delete o.when;
   const time = {}; if (when !== undefined) time.when = when; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
-  const every = lessonEveryPure_(o.rrule); if (every) { time.every = every; delete o.rrule; }
+  const hours = lessonEveryPure_(o.rrule); if (hours) { time.hours = hours; delete o.rrule; }
   /* ONE LESSON, ITS MONEY IN IT (step 4, 7 Dec: lesson + agreement -> one lesson): what was agreed is the lesson's own `money`, its set
      (the payer and the tutor, never a child) inside it; the lesson as the site reads it is the same (lessonJoinPure_ gives `agreement` back). */
   const a = null;
@@ -35,17 +35,16 @@ function lessonItemsPure_(ls, set) {
   if (a) out.push(a);
   return out;
 }
-/* THE PARTS OF THE OWNER'S DAY (settings.json ownerDay), the unit of `every`. because: site.holds (again after a number of parts of the day) */
-const lessonParts_ = () => { try { return SHARED_SETTINGS.ownerDay.bounds.length || 1; } catch (e) { return 1; } };
-/* AGAIN AFTER N DAY PARTS <-> the plain rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
-function lessonRrulePure_(every) {
-  const days = every / lessonParts_(), w = days % 7 === 0, n = w ? days / 7 : days; // because: world:standards (a week is 7 days, RFC 5545)
+/* AGAIN AFTER N HOURS (owner, 9 Dec: no parts of the day; once `every` in the owner's day parts, moved by day-parts-gone-9dec) <-> the plain
+   rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
+function lessonRrulePure_(hours) {
+  const days = hours / 24, w = days % 7 === 0, n = w ? days / 7 : days; // because: world:standards (a day is 24 hours, a week 7 days, RFC 5545)
   return 'FREQ=' + (w ? 'WEEKLY' : 'DAILY') + (n === 1 ? '' : ';INTERVAL=' + n);
 }
 function lessonEveryPure_(rrule) {
-  /* read by the one repeat reader (js/shared-time.js repeatRead_), counted in the owner's day parts; kept only when it is the plain rule that says it. */
-  const r = repeatRead_({ rrule: String(rrule || '') }), days = r && r.min ? r.min / TICK_DAY_MIN : 0, every = days >= 1 && days % 1 === 0 ? days * lessonParts_() : 0;
-  return every && lessonRrulePure_(every) === rrule ? every : 0;
+  /* read by the one repeat reader (js/shared-time.js repeatRead_), in hours; kept only when it is the plain rule that says it. */
+  const r = repeatRead_({ rrule: String(rrule || '') }), days = r && r.min ? r.min / TICK_DAY_MIN : 0, hours = days >= 1 && days % 1 === 0 ? days * 24 : 0;
+  return hours && lessonRrulePure_(hours) === rrule ? hours : 0;
 }
 /* a lesson row (and its agreement row, or null) back as the lesson. */
 function lessonJoinPure_(r, a) {
@@ -54,7 +53,7 @@ function lessonJoinPure_(r, a) {
   if (t.when !== undefined) o.when = t.when;
   if (t.minutes !== undefined) o.minutes = t.minutes;
   if (t.end !== undefined) o.end = t.end;
-  if (t.every) o.rrule = lessonRrulePure_(t.every);
+  if (t.hours) o.rrule = lessonRrulePure_(t.hours);
   /* the money in the lesson (since lesson-money-7dec), else the old agreement row. */
   if (o.money && typeof o.money === 'object') {
     const m = Object.assign({}, o.money); delete o.money; delete o.agreementId;
@@ -77,12 +76,11 @@ function placeItemPure_(p, owner) {
 }
 function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = itemJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
-   Meet link as `meet` (online when it has one; any other link kept as `link`), every other cell under its own name, blanks left out. Pure. */
+   link as `link` (online when it is a Meet link; owner, 9 Dec: one link detail, no `meet`), every other cell under its own name, blanks left out. Pure. */
 const VENUE_AS_PLACE = { venue_id: 'id', town: 'address' }; // because: site.holds (the venues columns said in the place words)
-function venuePlacePure_(v, meetOf) {
+function venuePlacePure_(v) {
   const o = { venue: true };
   Object.keys(v || {}).filter(k => k[0] !== '_' && String(v[k] == null ? '' : v[k]).trim() !== '').forEach(k => { o[VENUE_AS_PLACE[k] || k] = String(v[k]).trim(); });
-  const m = meetOf ? meetOf(o.link) : ''; if (m) { o.meet = m; delete o.link; }
   return o;
 }
 /* THE SAME, whatever the order of keys. */
@@ -122,9 +120,9 @@ function lessonPut_(ls) {
 /* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
 function allPlaces_() { return lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_); }
 /* THE PLACES IN THE VENUES COLUMNS (refactor round 1: one place reader): each place that came from a venue (`venue`) as its venues row was
-   read, venuePlacePure_ undone (id the venue_id, address the town, meet the link), each cell as the sheet hands it (storeCellOut_), every
+   read, venuePlacePure_ undone (id the venue_id, address the town), each cell as the sheet hands it (storeCellOut_), every
    column there, blank ''. { sheet, headers, rows } as read(tab) gave it; placeSet_ its one write. because: site.holds+should.once */
-const PLACE_AS_VENUE = { id: 'venue_id', address: 'town', meet: 'link' }; // because: site.holds (the place words said in the venues columns)
+const PLACE_AS_VENUE = { id: 'venue_id', address: 'town' }; // because: site.holds (the place words said in the venues columns)
 function venueRowPure_(p, cols) {
   const r = {}; (cols || []).filter(h => h !== 'name').concat('name').forEach(h => { r[h] = ''; }); // the name last, from the words, as the store read it
   Object.keys(p || {}).filter(k => k !== 'venue').forEach(k => { r[PLACE_AS_VENUE[k] || k] = storeCellOut_(p[k]); });
@@ -140,7 +138,7 @@ function placeSet_(t, row, values) {
   if (!h) return [];
   const p = placeJoinPure_(h), changed = [];
   Object.keys(values || {}).forEach(f => {
-    const k = VENUE_AS_PLACE[f] || (f === 'link' && S(p.meet) ? 'meet' : f), v = String(values[f] == null ? '' : values[f]).trim();
+    const k = VENUE_AS_PLACE[f] || f, v = String(values[f] == null ? '' : values[f]).trim();
     if (S(p[k]) === v) return;
     if (v === '') delete p[k]; else p[k] = v;
     row[f] = storeCellOut_(v); changed.push(f);
