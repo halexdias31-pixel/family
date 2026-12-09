@@ -12,12 +12,12 @@ function reads(read, tracked, plant) {
   tracked.filter(f => top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job-') !== 0)).forEach(f => { let s = read(f);
     if (plant === 'replies' && f === 'js/view.js') s = s.replace('const entriesPart_ = x => {', 'const entriesPart_ = x => { const old = x.replies;');
     if (/\.replies\b|\['replies'\]|replies:/.test(nc(s))) out.push(f + ' reads or writes a reply store outside the one store (the pill\'s entries, js/learn.js entriesOf_)'); });
-  let ln = read('js/learn.js'); if (plant === 'part') ln = ln.replace('const TASK_RIGHT_ = v => /^done$/i.test(', 'const TASK_RIGHT_ = v => /done/i.test(');
+  let ln = read('js/learn.js'); if (plant === 'part') ln = ln.replace("const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right';", 'const TASK_RIGHT_ = v => /done/i.test(v);');
   const m = /const TASK_RIGHT_ = [^\n]*\n/.exec(ln);
   if (!m) out.push('js/learn.js has no TASK_RIGHT_ (what completes a plain task)');
-  else { const C = vm.createContext({}); vm.runInContext(m[0] + 'this.f = TASK_RIGHT_;', C);
+  else { const C = vm.createContext({ SHARED_SETTINGS: { outcomes: JSON.parse(read('data/settings/settings.json')).outcomes.value } }); vm.runInContext((/function outcomeOf_\(typed\) \{[\s\S]*?\n}\n/.exec(read('js/shared-marking.js')) || [''])[0] + m[0] + 'this.f = TASK_RIGHT_;', C); /* a done outcome (owner, 9 Dec: done, cancelled late, absent) */
     if (!C.f('done') || !C.f(' DONE ') || !C.f('Done')) out.push('"done" does not complete a plain task');
-    ['done with part 1', 'not done', 'done!', '1', 'ok'].forEach(w => { if (C.f(w)) out.push('"' + w + '" completes a plain task: only exactly "done" does; anything else is a message'); }); }
+    ['done with part 1', 'not done', 'done!', '1', 'ok', 'cancelled', 'cancelled late, ill'].forEach(w => { if (C.f(w)) out.push('"' + w + '" completes a plain task: only a whole done outcome does (done, cancelled late, absent); anything else is a message'); }); }
   return out;
 }
 function book(plant, read) {
