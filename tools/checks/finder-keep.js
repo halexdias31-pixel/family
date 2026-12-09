@@ -32,22 +32,27 @@ async function page(plant) {
     const k0 = nextFacetsLib_(it, path, N());
     const same = (a, b) => !!a && !!b && a.key.every((v, i) => v === b.key[i]) && a.src.length === b.src.length && a.src.every((v, i) => v === b.src[i]);
     const r = { kept: kept ? say(kept.out) : null, fresh, lib: !!k0, warm: [...NEXT_FACETS_LIB_.keys()].some(k => { try { return JSON.parse(k).length > 1; } catch (e) { return false; } }) };
-    /* a payload row changed in place */
-    const other = it.map(x => REC_SRC_.get(x)).find(s => s && learnRows_().indexOf(s) === -1);
+    /* a payload row changed in place, under a path where the kind's own items are in view (Media: the icons, built rows, not the library's) */
+    STUFF.filters = [{ field: 'kindLabel', value: 'Media' }]; FACET_PAINT_++;
+    const path2 = JSON.stringify(STUFF.filters), it2 = items(), k02 = nextFacetsLib_(it2, path2, N());
+    const other = it2.map(x => REC_SRC_.get(x)).find(s => s && learnRows_().indexOf(s) === -1);
     if (other) { const f = Object.keys(other).find(k => typeof other[k] === 'string') || 'note', o = other[f]; other[f] = String(o) + ' (changed)';
-      r.rowChanged = !same(k0, nextFacetsLib_(items(), path, N())); other[f] = o; } else r.rowChanged = 'no payload row in view';
+      r.rowChanged = !same(k02, nextFacetsLib_(items(), path2, N())); other[f] = o; } else r.rowChanged = 'no payload row in view';
+    STUFF.filters = JSON.parse(path); FACET_PAINT_++;
     /* the viewer's answers changed */
     const t = LEARN.tried; LEARN.tried = Object.assign({}, t, { 'finder-keep': { given: '1', ok: true } });
     r.triedChanged = !same(k0, nextFacetsLib_(items(), path, N())); LEARN.tried = t;
     /* a new payload: the same rows in new objects keep the head start (a return visit's fresh copy); a row's words changed is a new key. The
        rows in view that are not the library's (a kind's own items, or the payload's) are copied, then one is changed. */
     const d = DATA; DATA = JSON.parse(JSON.stringify(d)); r.sameKept = same(k0, nextFacetsLib_(items(), path, N())); DATA = d; items();
-    const xo = other && it.find(x => REC_SRC_.get(x) === other), K = xo && KINDS_()[xo.kind], arr = K && (Array.isArray(K.items) ? K.items : Array.isArray(d[xo.kind + 's']) ? d[xo.kind + 's'] : null);
+    STUFF.filters = JSON.parse(path2); FACET_PAINT_++;
+    const xo = other && it2.find(x => REC_SRC_.get(x) === other), K = xo && KINDS_()[xo.kind], arr = K && (Array.isArray(K.items) ? K.items : Array.isArray(d[xo.kind + 's']) ? d[xo.kind + 's'] : null);
     if (arr && arr.indexOf(other) !== -1) { const was = arr.slice(), i = arr.indexOf(other);
-      arr.splice(0, arr.length, ...JSON.parse(JSON.stringify(was))); r.copyKept = same(k0, nextFacetsLib_(items(), path, N()));
+      arr.splice(0, arr.length, ...JSON.parse(JSON.stringify(was))); r.copyKept = same(k02, nextFacetsLib_(items(), path2, N()));
       const row = arr[i], f = Object.keys(row).find(k => typeof row[k] === 'string') || 'note'; row[f] = String(row[f]) + ' (changed)';
-      r.dataChanged = !same(k0, nextFacetsLib_(items(), path, N())); arr.splice(0, arr.length, ...was); items(); }
+      r.dataChanged = !same(k02, nextFacetsLib_(items(), path2, N())); arr.splice(0, arr.length, ...was); items(); }
     else r.dataChanged = 'no row in view outside the library';
+    STUFF.filters = JSON.parse(path); FACET_PAINT_++;
     /* what each path keeps, kept (view.js keptKept_): the same as a fresh look, path after path, and a row changed is looked at afresh */
     const ids = l => l.map(x => x.kind + '|' + (x.row_id || x.id || x.paper_id || x.title || '')).join(',');
     const look = p => { STUFF.filters = p; FACET_PAINT_++; const all = screenAll_(); return [ids(keptKept_(all)), ids(kept_(all))]; };
