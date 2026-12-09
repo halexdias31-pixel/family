@@ -49,10 +49,10 @@ function libMachineRowOk_(r) {
   if (r.card == null) return /^Q-/.test(id) && !!words;
   let c = null;
   try { c = JSON.parse(String(r.card)); } catch (err) { return false; }
-  if (!c || typeof c !== 'object' || Array.isArray(c) || c.row_id !== id || !/^[PW]-/.test(String(c.paper_id))) return false;
+  if (!c || typeof c !== 'object' || Array.isArray(c) || c.row_id !== id || !/^[PW]-/.test(String(c[colName_('paperId')]))) return false;
   const priv = LIB_FILES.questions.private;
   if (Object.keys(c).some(k => priv.indexOf(k) !== -1 || (c[k] !== null && typeof c[k] === 'object'))) return false;
-  return /^Q-/.test(id) ? !!words : (id === 'D-' + c.paper_id && r.html == null && r.answer == null);
+  return /^Q-/.test(id) ? !!words : (id === 'D-' + c[colName_('paperId')] && r.html == null && r.answer == null);
 }
 
 /* ONE BOOKLET THE DOOR TAKES: an insert's id and its text, nothing else (its public card comes by git, data/inserts.json). */

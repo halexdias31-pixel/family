@@ -7,16 +7,16 @@
    read. `personIdOf_`: the id of a row, an id, or a name that is exactly one person's; '' otherwise (a name nobody or two people have stays
    as it was written). `personNameOf_`: the name for an id, or the value as it is. */
 function personIdOf_(v) {
-  if (v && typeof v === 'object') return S(v.person_id);
+  if (v && typeof v === 'object') return pidOf_(v);
   const want = key(v);
   if (!want) return '';
-  const rows = readKind_('person').rows, byId = rows.find(r => key(r.person_id) === want);
-  if (byId) return S(byId.person_id);
-  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(S(r.first_name) + ' ' + S(r.last_name)) === want);
-  return hits.length === 1 ? S(hits[0].person_id) : '';
+  const rows = readKind_('person').rows, byId = rows.find(r => key(pidOf_(r)) === want);
+  if (byId) return pidOf_(byId);
+  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want);
+  return hits.length === 1 ? pidOf_(hits[0]) : '';
 }
 function personNameOf_(v) {
-  const k = key(v), r = k ? readKind_('person').rows.find(x => key(x.person_id) === k) : null;
+  const k = key(v), r = k ? readKind_('person').rows.find(x => key(pidOf_(x)) === k) : null;
   return r ? personDisplayName(r) : S(v);
 }
 
@@ -26,7 +26,7 @@ function personNameOf_(v) {
 
 function eventsForJob(jobId) {
   return readKind_('booking_event').rows
-    .filter(r => S(r.job_id) === S(jobId))
+    .filter(r => jobIdOf_(r) === S(jobId))
     .map(r => ({ at: fmtDate(r.at), actor: personNameOf_(r.actor), seat: S(r.role),
                  action: S(r.action), target: personNameOf_(r.target), message: S(r.message) }));
 }
@@ -264,12 +264,12 @@ function placeFindPure_(places, id, name) {
 /* HOW `viewer` STANDS TO A LESSON: payer (or a parent of the learner), learner (an adult), child (the learner, a child), admin, tutor, or ''. */
 function lessonViewAs_(viewer, ls) {
   if (!viewer || !ls) return '';
-  const id = S(viewer.person_id);
+  const id = pidOf_(viewer);
   if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) || (id !== S(ls.payerId) && moneyBarred_(viewer)) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
   if (id && id === S(ls.payerId)) return 'payer';
   if (rankAtLeast_(viewer, 'admin')) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';
-  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => S(p.person_id) === id))) return 'payer';
+  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => pidOf_(p) === id))) return 'payer';
   return '';
 }
 /** Refuse anything this person may not do — once, before any handler runs. */
@@ -293,7 +293,7 @@ function gateDenied_(need, body) {
     const who = authWhoIs_(body.token);
     if (!who) return text_('err-sign-in-again');
     body.name = personDisplayName(who);
-    body.personId = S(who.person_id);
+    body.personId = pidOf_(who);
     /* ADMIN IS ASKED OF THE ROW THE TOKEN RESOLVED TO, not of its display name looked up again. § */
     if (need === 'admin' && !whoMay_(who, 'admin')) return text_('err-not-authorised');
     /* NAMING SOMEBODY ELSE AS THE ADMIN IS OVER. Anything reading `adminName` gets the signed-in
@@ -321,7 +321,7 @@ function busyHours(tutorName, from, to) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
   readKind_('booking').rows.forEach(j => {
-    const id = S(j.job_id) || String(j._row);
+    const id = jobIdOf_(j) || String(j._row);
     if (!id) return;
     /* A JOB NOBODY IS IN IS NOT BUSY TIME. `jobStatusOf` reads a cancelled session from the roster,
        so an hour is released the moment the last person leaves — no cleanup, no second path. */
@@ -380,7 +380,7 @@ function spaceBusy(label, from, to) {
   const lo = from || today, hi = to || lo;
   readKind_('booking').rows.forEach(j => {
     if (key(j.venue) !== key(label)) return;
-    const id = S(j.job_id) || String(j._row);
+    const id = jobIdOf_(j) || String(j._row);
     if (!id || jobStatusOf(id) === 'cancelled') return;
     const when = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (when.length && (when[when.length - 1] < lo || when[0] > hi)) return;
@@ -493,13 +493,13 @@ function authWrong_(t, r) {
   if (!tos.length) return;
   try {
     alertOrThrow_(null, 'security', { to: tos.join(','), email: () => ({ subject: text_('mail-attempts-subject'),
-      lines: emailLines_(text_('mail-attempts-kid-body', { said: said, first: S(r.first_name) || 'them' })) }) });
+      lines: emailLines_(text_('mail-attempts-kid-body', { said: said, first: firstNameOf_(r) || 'them' })) }) });
   } catch (err) { /* a failed courtesy note must not undo the work already done */ }
 }
 
 /* ---------- WHO IS WRITTEN TO FOR A CHILD WITH NO ADDRESS OF THEIR OWN § */
 function authGrownUps_(r) {
-  const tos = acceptedParents(S(r && r.person_id))
+  const tos = acceptedParents(pidOf_(r))
     .filter(p => !addressPending_(p)).map(p => S(p.email)).filter(Boolean);
   const typed = S(r && r.parent_email);
   if (typed && !addressPending_(r) && tos.map(norm).indexOf(norm(typed)) === -1) tos.push(typed);
@@ -542,7 +542,7 @@ function authNewSession_(t, r) {
     authSessionsDoomed_(props.getProperties(), Date.now(), AUTH.SESSIONS_KEPT - 1).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   props.setProperty(authSessionKey_(token),
-    JSON.stringify({ id: S(r.person_id), until: Date.now() + AUTH.SESSION_DAYS * 864e5 }));
+    JSON.stringify({ id: pidOf_(r), until: Date.now() + AUTH.SESSION_DAYS * 864e5 }));
   authClearThrottle_(t, r);
   return token;
 }
@@ -570,7 +570,7 @@ function authWhoIs_(token) {
   let s = null;
   try { s = JSON.parse(authProps_().getProperty(authSessionKey_(given)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
   if (!s || !s.id || N(s.until) < Date.now()) return null;
-  const row = readKind_('person').rows.find(x => S(x.person_id) === S(s.id)) || null;
+  const row = readKind_('person').rows.find(x => pidOf_(x) === S(s.id)) || null;
   /* A ROLE THAT NEVER SIGNS IN (settings.json roles `signIn: false`, a contact): no token is ever theirs. */
   return row && relationsOf_(row).signsIn === false ? null : row;
 }
@@ -589,12 +589,12 @@ function authTakeBack_(t, r) {
 }
 
 function authHoldChildren_(r) {
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   if (!id) return 0;
   const fam = readKind_('family_link');
   let held = 0;
   fam.rows.forEach(x => {
-    if (S(x.parent_id) !== id) return;
+    if (parentIdOf_(x) !== id) return;
     const st = norm(x.state);
     if (st !== 'accepted' && st !== 'asked') return;
     if (setCell(fam, x, 'state', 'held')) held++;
@@ -615,7 +615,7 @@ function authHeldSaid_(n) {
 
 /* A PIN CHANGED, A PIN RESET, A ROW TAKEN BACK: § */
 function authEndSession_(t, r) {
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   if (!id) return;
   try {
     const props = authProps_(), all = props.getProperties();

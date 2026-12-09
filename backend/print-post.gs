@@ -57,14 +57,14 @@ const printPod_ = pages => { const b = printBinding_(pages); return b ? PRINT_()
 function printShipTo_(row) {
   const parts = S(row && row.address).split(/[\n,]+/).map(s => s.trim()).filter(Boolean), pc = S(row && row.postcode);
   if (parts.length < 2 || !pc) return null;
-  const name = (S(row.first_name) + ' ' + S(row.last_name)).trim() || S(row.handle) || S(row.title);
+  const name = (firstNameOf_(row) + ' ' + lastNameOf_(row)).trim() || S(row.handle) || S(row.title);
   return { name, street1: parts[0], street2: parts.slice(1, -1).join(', ') || undefined, city: parts[parts.length - 1], postcode: pc,
     country_code: PRINT_().country || 'GB', phone_number: S(row.phone || row.mobile || row.phone_number), email: S(row.email) };
 }
 /* WHERE IT GOES: the requester's own address, else the first parent's who has one (a child's home is their parent's). */
 function printHomeOf_(row) {
   if (printShipTo_(row)) return row;
-  return (acceptedParents(S(row && row.person_id)) || []).find(p => printShipTo_(p)) || null;
+  return (acceptedParents(pidOf_(row)) || []).find(p => printShipTo_(p)) || null;
 }
 /* LULU'S PRICE FOR THE PACK SENT THERE (pounds, with its currency), or null when Lulu would not say. */
 function printCost_(pages, ship) {
@@ -195,7 +195,7 @@ function printAsk_(body, v) {
   if (!ship) return { error: text_('print-no-address'), why: 'address' };
   const content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
   const when = Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'd MMMM yyyy');
-  const cover = ['@family. printed copy', 'For: ' + (S(v.row.handle) || S(v.row.first_name)), 'What: ' + (S(body.words).slice(0, 200) || papers.map(p => p.name).join(', ')), 'Date: ' + when,
+  const cover = ['@family. printed copy', 'For: ' + (S(v.row.handle) || firstNameOf_(v.row)), 'What: ' + (S(body.words).slice(0, 200) || papers.map(p => p.name).join(', ')), 'Date: ' + when,
     papers.length + (papers.length === 1 ? ' paper' : ' papers') + (ms ? ', with mark schemes' : '')].concat(papers.map(p => '- ' + p.name));
   const laid = printLayPure_(cover, printBlocksPure_(papers, content, ms));
   while (laid.length < (P.minPages || 2)) laid.push([]);
@@ -204,10 +204,10 @@ function printAsk_(body, v) {
   const id = 'PR' + Date.now().toString(36), file = DriveApp.createFile(printBlob_(printPdfPure_(laid), id + '.pdf'));
   const cost = printCost_(pages, ship), owner = printOwnerRow_();
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
-  const o = { id, key, who: v.id, home: S(home.person_id), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
+  const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
     cost, file: file.getId(), step: 'requested', at: new Date().toISOString() };
   const mine = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), item_id: 'print:' + key, person_id: v.id } }, v);
-  const his = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, item_id: 'print:' + id, person_id: S(owner.person_id) } }, itemViewer_(owner));
+  const his = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, item_id: 'print:' + id, person_id: pidOf_(owner) } }, itemViewer_(owner));
   o.myTask = S(mine && (mine.id || (mine.item && mine.item.task_id))); o.ownerTask = S(his && (his.id || (his.item && his.item.task_id)));
   printKeep_(o);
   return { ok: true, key, step: o.step, said: printNotesPure_(o.step) };

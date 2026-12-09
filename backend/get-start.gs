@@ -138,7 +138,6 @@ function getPayloadRest_(meAsked) {
     /* Sent, but nothing displays them yet — the shape is settled and the presentation isn't. § */
     exams: [], birthdays: [], highlights: [],
     /* AN ADMIN'S DISCOUNT CODES (docs/history/353) — filled below for an admin and nobody else. */
-    promoCodes: [],
     facts: [],
     questions: [], boxers: [], fights: [],
     /* ---------- EMPTY FOR EVERYBODY, AND FILLED FOR ONE PERSON § */
@@ -189,7 +188,7 @@ function payloadValidations_(opts) {
 function payloadDropdowns_(opts, placesTab) {
   return {
       levels: opts.level || [], subjects: opts.subject || [], days: opts.weekday || [],
-      times: opts.start_time || [], boroughs: opts.borough || [],
+      times: opts[colName_('startTime')] || [], boroughs: opts.borough || [],
       locations: placesTab.map(v => S(v.name)).filter(Boolean),
       /* `linkCategories: []` went with the links: sent empty, and read by nothing in `js/`. */
       services: opts.service || [], topics: [], checklists: {},

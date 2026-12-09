@@ -48,9 +48,9 @@ function signInRow_(t0, r, body, by, was) {
   }
   /* ---------- AN UNCONFIRMED ADDRESS NO LONGER KEEPS ANYBODY OUT § */
   /* ---------- A ROW WITH NO ID IS GIVEN ONE BEFORE A SESSION IS MADE FOR IT § */
-  if (!S(r.person_id)) {
+  if (!pidOf_(r)) {
     const id = newId_('P');
-    if (!setCell(t0, r, 'person_id', id)) {
+    if (!setCell(t0, r, colName_('personId'), id)) {
       return jsonOut({ success: false, why: 'server',
         error: text_('msg-your-details-are-right-but-this') });
     }
@@ -72,7 +72,7 @@ function signInRow_(t0, r, body, by, was) {
     extra.message = [extra.message, 'Your handle is @' + S(r.handle) + ' now. @' + wasSaid
       + ' still signs you in, but use @' + S(r.handle) + ' from now on.'].filter(Boolean).join(' ');
   }
-  timed_('event', () => recordEvent_(S(r.person_id), 'sign-in', by || 'email', 'people:' + S(r.person_id), {}));
+  timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}));
   try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginReplyFor_(r, tok, Object.keys(extra).length ? extra : null)); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
@@ -84,7 +84,7 @@ function signInRow_(t0, r, body, by, was) {
 function linkMail_(r, token, asParent) {
   const said = S(r.handle) ? '@' + S(r.handle) : '';
   /* THE WORDS ARE data/settings/words.json `mail-confirm-*`; the parent's next step is the link's second half (`confirmFirst_`). */
-  accessMail_(S(r.email), 'mail-confirm', { first: S(r.first_name), link: siteLink_('verify', token),
+  accessMail_(S(r.email), 'mail-confirm', { first: firstNameOf_(r), link: siteLink_('verify', token),
     handleSaid: said ? text_('mail-confirm-or-handle', { handle: said }) : '' }, asParent ? text_('mail-confirm-parent-next') : '');
 }
 
@@ -158,7 +158,7 @@ function profileOf_(r) {
   const jobs = jobsOut(r.jobs);
   const quals = qualsOut(r);
   /* ---------- AND THE DATE OF BIRTH, WHICH WAS BEING SENT AS A JAVASCRIPT DATE STRING § */
-  const dob = dobOut(r.date_of_birth);
+  const dob = dobOut(r[colName_('dateOfBirth')]);
   const out = { role: toAppRole(mainRole(r)), child: isChild_(r) };
   PROFILE_EDITABLE.concat(PROFILE_READONLY).forEach(f => {
     out[f] = f.match(AVAIL_SLOT_RE) ? (avail[f] ? 'TRUE' : '')
@@ -166,7 +166,7 @@ function profileOf_(r) {
            : JOB_FIELD.test(f) ? jobs.jobs
            : QUAL_FIELD.test(f) ? S(quals[f])
            : f === 'venues_ok' ? placesFor_(r, placesTab_().rows).join(', ')
-           : f === 'date_of_birth' ? S(dobIn(dob))
+           : f === colName_('dateOfBirth') ? S(dobIn(dob))
            /* ---------- AND AN EXAM DATE AS `yyyy-mm-dd`, WHICH IS WHAT THE PICKER CAN HOLD § */
            : DATE_COLS.indexOf(f) !== -1 ? isoDate_(r[f])
            : S(r[f]);
@@ -177,7 +177,7 @@ function profileOf_(r) {
   PHONE_FIELDS.forEach(f => { out[f] = S(ph[f]); });
   /* A NEW ADDRESS WAITING TO BE PROVED (`authMove*_`), or blank. § */
   /* THE UPLOADED INTRO VIDEO'S DRIVE ID, for the Photos card's player — written only by `videoPart`. */
-  out.video_file = S(r.video_file);
+  out[colName_('videoFile')] = S(r[colName_('videoFile')]);
   out.email_moving = S((authMoveGet_(r) || {}).to);
   /* WHICH EMAILS REACH THIS PERSON AND WHICH THEY HAVE TURNED OFF — `notifyOf_` in people.gs, the Notifications card's whole list. § */
   out.notify = notifyOf_(r);
@@ -186,17 +186,17 @@ function profileOf_(r) {
 
 /* ---------- THE NAMES OF SOMEBODY'S OWN FAMILY, FOR THE SIGN-IN REPLY AND FOR `myProfile` § */
 function familyNamesOf_(r) {
-  const meId = S(r && r.person_id);
+  const meId = pidOf_(r);
   /* A CHILD IS SENT NO PARENT'S NAME (386); a claim waiting on them still says who asked, or it cannot be answered. */
   const vis = seesWhom_(r);
   const out = {
-    parents:  acceptedParents(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
-    children: acceptedChildren(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
-    siblings: siblingsOf(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
+    parents:  acceptedParents(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
+    children: acceptedChildren(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
+    siblings: siblingsOf(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
     claims: readKind_('family_link').rows
-      .filter(x => S(x.child_id) === meId && norm(x.state) === 'asked')
+      .filter(x => childIdOf_(x) === meId && norm(x.state) === 'asked')
       .map(x => {
-        const pr = findPerson(S(x.parent_id));
+        const pr = findPerson(parentIdOf_(x));
         return { rowIndex: x._row, from: pr ? nameFor_(pr) : 'Someone' };
       }),
   };
@@ -229,7 +229,7 @@ function loginReplyFor_(r, token, extra) {
                    offers it on every request, and the sheet holds only its digest. */
                 token: token || '',
                 // The session's real identity from here on. Names are for logging in.
-                personId: S(r.person_id),
+                personId: pidOf_(r),
                 /* WHAT THEIR CARERS ALLOW THEM TO SEE (allowsOf_, post-family.gs); [] is no limit. because: word:allow */
                 allows: allowsOf_(r),
                 /* THE LANGUAGE THEY READ (js/shared-country.js lang_); blank is their browser's. because: word:reads */
@@ -251,7 +251,7 @@ function loginReplyFor_(r, token, extra) {
                 profile: profileOf_(r),
                 /* THE TUTOR AGREEMENT — so the box draws ticked and locked on every phone the
                    person signs in on, not only the one they ticked it on. */
-                agreementSignedAt: S(r.agreement_signed_at), agreementVersion: S(r.agreement_version) };
+                agreementSignedAt: S(r[colName_('agreementSignedAt')]), agreementVersion: S(r[colName_('agreementVersion')]) };
   /* NOT THEIR FAMILY'S NAMES (live-check, 6 Dec): familyNamesOf_ asks seesWhom_, which walks every job's participants through the whole
      events log (3-5 s live) before the PIN was answered; the site reads none of parents/children/siblings/claims/kids off this reply, and
      `myProfile` and the payload's `family` still carry them. */
@@ -264,7 +264,7 @@ function loginReplyFor_(r, token, extra) {
 }
 /* ---------- ONE ROW PER PRESS, APPENDED § */
 function submissionsAppend_(pid, items, sent) {
-  const t = readKindCols_('submission', ['person_id', 'event_id']);
+  const t = readKindCols_('submission', [colName_('personId'), colName_('eventId')]);
   if (!t.sheet) return { error: text_('msg-the-sheet-has-no-submissions-tab') };
   const has = c => t.headers.indexOf(c) !== -1;
   const now = new Date(), nowMs = now.getTime();
@@ -273,7 +273,7 @@ function submissionsAppend_(pid, items, sent) {
   /* THIS PERSON'S PRESSES ALREADY ON THE SHEET, BY ID — once, not a scan of the whole tab per item. */
   const seen = {};
   t.rows.forEach(r => {
-    if (key(r.person_id) === key(pid) && S(r.event_id)) seen[S(r.event_id)] = r;
+    if (key(pidOf_(r)) === key(pid) && eventIdOf_(r)) seen[eventIdOf_(r)] = r;
   });
   /* THE WHOLE OF A ROW ALREADY WRITTEN, read only when a retry needs its verdict and its time. */
   const whole = r => {
@@ -282,7 +282,7 @@ function submissionsAppend_(pid, items, sent) {
     t.headers.forEach((h, i) => { if (h) r[h] = v[i]; });
     return r;
   };
-  const pressedMs = r => answerAtMs_(r.pressed_at) || answerAtMs_(r.submitted_at);
+  const pressedMs = r => answerAtMs_(r[colName_('pressedAt')]) || answerAtMs_(r[colName_('submittedAt')]);
   const saved = {};
   let wrote = 0;
   items.forEach(it => {
@@ -305,8 +305,8 @@ function submissionsAppend_(pid, items, sent) {
     const row = { person_id: pid, key: k, answer: "'" + answer, verdict: verdict, submitted_at: now };
     if (has('label')) row.label = attemptLabel_(it && it.label);
     if (has('words')) row.words = attemptWords_(it && it.words);
-    if (has('event_id')) row.event_id = id;
-    if (has('pressed_at')) row.pressed_at = "'" + iso;
+    if (has(colName_('eventId'))) row[colName_('eventId')] = id;
+    if (has(colName_('pressedAt'))) row[colName_('pressedAt')] = "'" + iso;
     /* PHOTOS OF THE WORKING (501): Drive links, space-separated; only `markWorking` sends them. */
     if (has('photos') && it && it.photos) row.photos = S(it.photos).split(' ').filter(u => WORKING_LINK.test(u)).join(' ');
     /* NO AI MARKS AND NO AI FEEDBACK (owner, 7 Dec: all marking is mechanical, docs/derive.md "One marker"): nothing writes `feedback`. */
@@ -315,10 +315,10 @@ function submissionsAppend_(pid, items, sent) {
     /* THE ROW IN MEMORY HOLDS WHAT WAS MEANT, not the apostrophes — and its id, so a second item with the
        same id in this request is the same press. */
     made.answer = answer;
-    made.event_id = id;
-    made.pressed_at = iso;
+    made[colName_('eventId')] = id;
+    made[colName_('pressedAt')] = iso;
     seen[id] = made;
-    saved[id] = { key: k, verdict: verdict, at: has('pressed_at') ? at : nowMs };
+    saved[id] = { key: k, verdict: verdict, at: has(colName_('pressedAt')) ? at : nowMs };
     wrote++;
   });
   return { saved: saved, wrote: wrote };

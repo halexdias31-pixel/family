@@ -56,4 +56,10 @@ LS.push({ id: "L11", start: "2026-11-30T18:30", minutes: 120, end: "2026-12-18",
 const LESSONS = () => LS.map(l => Object.assign({ kind: 'lesson', minutes: 60, rrule: '', tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], from: l.start.slice(0, 10), as: 'self' }, l));
 /* THE TWO CLOCKS the Docket is read at: Sunday 6 Dec 2026 at noon, and the Monday after at 08:00 (the owner's clock). */
 const SUN = Date.UTC(2026, 11, 6, 12, 0), MON = Date.UTC(2026, 11, 7, 8, 0);
-module.exports = { CELL, POOLS, random, LESSONS, SUN, MON };
+/* ONE WHEN (owner, 9 Dec; step 3: the readers read `when` alone): each shape's start, dates and date written as its one `when` object
+   ({ start, dates, day }, as js/shared-time.js whenRead_ reads it), the shapes above kept as the Ledger first held them. */
+const oneWhen = x => { if (!x || typeof x !== 'object' || x.when != null) return x; const y = Object.assign({}, x), w = {};
+  if (y.start != null && y.start !== '') w.start = y.start; if (Array.isArray(y.dates) && y.dates.length) w.dates = y.dates; if (y.date != null && y.date !== '') w.day = y.date;
+  delete y.start; delete y.dates; delete y.date; if (Object.keys(w).length) y.when = w; return y; };
+const CELL_ = () => { const c = CELL(); c.lists.forEach(L => { L.items = L.items.map(oneWhen); }); return c; };
+module.exports = { CELL: CELL_, POOLS, random: (seed, n) => random(seed, n).map(oneWhen), LESSONS: () => LESSONS().map(oneWhen), SUN, MON, oneWhen };

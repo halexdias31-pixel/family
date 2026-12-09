@@ -16,10 +16,10 @@ function sheetKeep_(o) { sheetProps_().setProperty(SHEET_PROP_ + o.id, JSON.stri
 /* WHERE IT GOES: the person's own email, else the first parent's who has one. */
 function sheetEmailOf_(row) {
   if (S(row && row.email)) return S(row.email);
-  const p = (acceptedParents(S(row && row.person_id)) || []).find(r => S(r.email));
+  const p = (acceptedParents(pidOf_(row)) || []).find(r => S(r.email));
   return p ? S(p.email) : '';
 }
-const sheetWho_ = row => S(row && row.handle) || S(row && row.first_name) || S(row && row.title);
+const sheetWho_ = row => S(row && row.handle) || firstNameOf_(row) || S(row && row.title);
 /* THE EMAIL ITSELF (pure but for the words): subject with its tag, the sheet's cards, how to reply, the source. */
 function sheetMailPure_(id, papers, content, words) {
   const what = S(words).slice(0, 200) || papers.map(p => p.name).join(', '), sheet = sheetEmailPure_(papers, content, text_, SITE_URL);
@@ -37,7 +37,7 @@ function sheetSendOp_(body) {
   const mail = sheetMailPure_(id, papers, content, body.words);
   const laid = printLayPure_([BRAND_NAME + ' ' + mail.subject.replace(SHEET_TAG, '').trim(), 'For: ' + sheetWho_(row)].concat(papers.map(p => '- ' + p.name)), printBlocksPure_(papers, content, false));
   mailSend_({ to, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: BRAND_NAME, attachments: [printBlob_(printPdfPure_(laid), 'sheet-' + id + '.pdf')] }, false, itemViewer_(row));
-  sheetKeep_({ id, who: S(row.person_id), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows })), at: new Date().toISOString(), read: [] });
+  sheetKeep_({ id, who: pidOf_(row), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows })), at: new Date().toISOString(), read: [] });
   return { ok: true, id, said: text_('sheet-sent', { who: sheetWho_(row) }) };
 }
 

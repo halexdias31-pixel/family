@@ -19,7 +19,7 @@ function reportTidy_(r) {
   const out = {};
   const kind = norm(r.kind);
   if (!kind) out.kind = 'question';
-  if (!S(r.item_id) && (kind || 'question') === 'question' && S(r.question_id)) out.item_id = 'q:' + S(r.question_id);
+  if (!rowItemIdOf_(r) && (kind || 'question') === 'question' && questionIdOf_(r)) out[colName_('itemId')] = 'q:' + questionIdOf_(r);
   const s = norm(r.status);
   if (!s) out.status = 'open';
   else if (s === 'not a problem') out.status = 'dismissed';

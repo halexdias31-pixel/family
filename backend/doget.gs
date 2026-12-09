@@ -96,7 +96,7 @@ function getAsks_(out, p, askedBy_) {
   JSONP_CB = '';
   /* KEPT PER VIEWER (owner, 8 Dec: speed): each ask's answer is kept GET_ASKS_TTL s under the payload's own generation and this viewer's
      submissions stamp, so any write the payload would see (a new generation, the Ledger changed by hand, their own tick) asks again. */
-  const pid = S(viewer.person_id), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + submissionsStamp_(pid) + '|' + new Date().toDateString() + '|';
+  const pid = pidOf_(viewer), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + submissionsStamp_(pid) + '|' + new Date().toDateString() + '|';
   GET_ASKS_.forEach(a => {
     try {
       const kept = cacheGet_(key + a.ask);
@@ -123,7 +123,7 @@ function getCached_(p, askedBy_, mark) {
      one property read, before the cache is asked, which is the only order in which the answer can
      decide which copy comes back. */
   const cacheViewer = askedBy_();
-  const cacheKey = payloadKey_(p, cacheViewer ? S(cacheViewer.person_id) : '');
+  const cacheKey = payloadKey_(p, cacheViewer ? pidOf_(cacheViewer) : '');
   /* THE NET IS TOLD HERE TOO (342), because a hit returns from just below with a fresh half
      (`freshFor_`) the net has to say for this same person. */
   netViewerSet_(cacheViewer);
@@ -257,27 +257,27 @@ function getKeepAndSend_(payload, cacheKey) {
 /* ---------- `payload.family`, BUILT FOR ONE VIEWER — AND FOR THE SIGN-IN REPLY § */
 function familyOf_(me) {
   const out = { familyFor: '', family: [] };
-  if (!me || !S(me.person_id)) return out;
+  if (!me || !pidOf_(me)) return out;
   const famCard_ = (r, rel) => ({
-    personId: S(r.person_id), title: nameFor_(r, true), relation: rel,
+    personId: pidOf_(r), title: nameFor_(r, true), relation: rel,
     handle: S(r.handle), image: S(r.photo) || '',
     /* A CHILD'S LIMITS, to the carers who set them (postChildAllows_). because: word:child */
     ...(rel === 'child' ? { allows: allowsOf_(r) } : {}),
   });
   /* Once each, and never yourself — a row linked to itself by a slip in the sheet would
      otherwise draw your own card a second time under "Your child". */
-  const meId = S(me.person_id), seen = {};
+  const meId = pidOf_(me), seen = {};
   /* WHOSE FAMILY THIS IS, said in the payload. § */
   out.familyFor = meId;
   const addAll = (rows, rel) => rows.forEach(r => {
-    const id = S(r.person_id);
+    const id = pidOf_(r);
     if (!id || id === meId || seen[rel + id]) return;
     seen[rel + id] = true;
     out.family.push(famCard_(r, rel));
   });
   /* AND ONLY WHOM THEY MAY SEE (386): a child is sent no parent, a parent no co-parent. */
   const vis = seesWhom_(me);
-  const add = (rows, rel) => addAll(rows.filter(r => !vis || vis[S(r.person_id)]), rel);
+  const add = (rows, rel) => addAll(rows.filter(r => !vis || vis[pidOf_(r)]), rel);
   add(acceptedParents(meId), 'parent');
   add(acceptedChildren(meId), 'child');
   /* ---------- AND YOUR BROTHERS AND SISTERS § */
@@ -336,10 +336,10 @@ function submissionsTouched_(pid) {
    { id, who, key, typed, got, when, came, feedback }: what was entered, the verdict, when it was pressed and when it reached the sheet. The
    submissions rows are its store; every reader takes attempts through attemptsAll_. because: should.once */
 function attemptOf_(r) {
-  const came = answerAtMs_(r.submitted_at);
-  return { id: S(r.event_id), who: S(r.person_id), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r.pressed_at) || came, came: came, feedback: S(r.feedback) };
+  const came = answerAtMs_(r[colName_('submittedAt')]);
+  return { id: eventIdOf_(r), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r[colName_('pressedAt')]) || came, came: came, feedback: S(r.feedback) };
 }
-const attemptsAll_ = () => readKindCols_('submission', ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.map(attemptOf_);
+const attemptsAll_ = () => readKindCols_('submission', [colName_('personId'), 'key', 'answer', 'verdict', colName_('submittedAt'), colName_('eventId'), colName_('pressedAt'), 'feedback']).rows.map(attemptOf_);
 /* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
 function submissionsBuild_(pid, people, kids) {
   const mine = {}, sum = {}, of = {}, want = {};
@@ -378,16 +378,16 @@ function submissionsBuild_(pid, people, kids) {
    them, and those who teach them, for the teaching, may know it): the children they look after and the students they teach. because: word:look-after+word:teach */
 function submissionsKidsOf_(me) {
   if (!me || isChild_(me)) return [];
-  const meId = S(me.person_id), ids = {};
+  const meId = pidOf_(me), ids = {};
   /* the owner's settled way (data/settings/settings.json choices): choices:carer-answers. because: owner */
-  try { acceptedChildren(meId).forEach(r => { ids[S(r.person_id)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
-  try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(meId))) c.learn.forEach(x => { ids[S(x.person_id)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
+  try { acceptedChildren(meId).forEach(r => { ids[pidOf_(r)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
+  try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(pidOf_(t)) === key(meId))) c.learn.forEach(x => { ids[pidOf_(x)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
   return Object.keys(ids).filter(id => id && key(id) !== key(meId));
 }
 function submissionsFor_(me, isAdmin) {
   const out = { for: '', mine: {} };
-  if (!me || !S(me.person_id)) return out;
-  const pid = S(me.person_id);
+  if (!me || !pidOf_(me)) return out;
+  const pid = pidOf_(me);
   out.for = pid;
   /* THE KEYS ONCE, BEFORE THE TAB IS READ — the stamp read after the read could be a press newer than what was read, and the copy would be filed under it. § */
   const keyMine = submissionsCacheKey_(pid), keyPeople = isAdmin ? submissionsCacheKey_('*people') : '';
