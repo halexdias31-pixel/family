@@ -129,10 +129,10 @@ function owner(read, plant) {
 /* LESSONS: the expected rows on the Sunday and on the Monday */
 const PILLS = { at: '18:30', length: '2 h' };
 const PER_DATE_MAX = 50;
-const WANT = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": [], "L7": ["2026-12-07T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"]};
+const WANT = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": ["2026-12-04T09:30"], "L7": ["2026-12-07T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"]};
 WANT.L10 = ["2026-12-07T09:00"];
 WANT.L11 = ["2026-12-07T18:30"];
-const WANT_MON = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30", "2026-12-14T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": [], "L7": ["2026-12-07T13:15", "2026-12-09T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"], "L10": ["2026-12-07T09:00", "2026-12-07T15:00", "2026-12-14T09:00"], "L11": ["2026-12-07T18:30", "2026-12-14T18:30"]};
+const WANT_MON = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30", "2026-12-14T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": ["2026-12-04T09:30"], "L7": ["2026-12-07T13:15", "2026-12-09T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"], "L10": ["2026-12-07T09:00", "2026-12-07T15:00", "2026-12-14T09:00"], "L11": ["2026-12-07T18:30", "2026-12-14T18:30"]};
 function lessonsOn(g, WANT, day) {
   const no = opened(g); if (no) return no;
   const { rows, perDate, cards } = g;
@@ -184,7 +184,7 @@ module.exports = {
   /* the run: all three; a break: the one its plant is for */
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
   breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'the heading never drawn', p: 'quiet' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
-    .concat([{ what: 'a lesson\'s rule drawn beside its booked dates', p: 'both' }, { what: 'a lesson past its end still drawn', p: 'end' }, { what: 'lesson dates not bounded to the week before per-date work', p: 'unbounded' }, { what: 'only the first of several lessons today drawn', p: 'first' }, { what: 'a timed lesson said Any time', p: 'anytime' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
+    .concat([{ what: 'a lesson\'s rule drawn beside its booked dates', p: 'both' }, { what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'lesson dates not bounded to the week before per-date work', p: 'unbounded' }, { what: 'only the first of several lessons today drawn', p: 'first' }, { what: 'a timed lesson said Any time', p: 'anytime' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
     .concat([{ what: 'the small row only after an answer', p: 'big' }, { what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a card pill tappable again', p: 'tappable' }, { what: 'no Submit pill on a card that asks', p: 'nosubmit' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };
 if (require.main === module && process.argv[2] === '--page') {

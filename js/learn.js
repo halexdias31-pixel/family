@@ -476,12 +476,12 @@ function listRows_(all) {
       const xw = whenRead_(x), listed = xw.dates.map(v => tickMin_(v)).filter(m => m != null && m >= lo);
       /* today's, then the first after today: a listed lesson's from its dates; a ruled one's from windows that double from one day until one is found or its end passes (each window bounded before any per-date work). */
       const from = (a, z) => (listed.length ? listed.filter(m => m >= a && m < z) : xw.start != null ? tickOccur_(x, a, z) : []).filter(keep).filter((m, k, l) => l.indexOf(m) === k).sort((p, q) => p - q);
-      const today = from(lo, hi);
+      const over = endM != null && endM < lo, today = over ? [] : from(lo, hi); /* ended: nothing today or after is worked, only its last */
       let next = null;
-      if (listed.length) next = listed.filter(m => m >= hi).sort((p, q) => p - q).find(keep); /* sorted first, so only the dates up to the next one kept are looked at */
+      if (over) next = null; else if (listed.length) next = listed.filter(m => m >= hi).sort((p, q) => p - q).find(keep); /* sorted first, so only the dates up to the next one kept are looked at */
       else if (xw.start != null) for (let w = 1; next == null && w <= 1024 && !(endM != null && hi + (w >> 1) * TICK_DAY_MIN > endM); w *= 2) next = from(hi + (w >> 1) * TICK_DAY_MIN, hi + w * TICK_DAY_MIN)[0];
       let occ = today.concat(next != null ? [next] : []);
-      if (!occ.length) { const past = (xw.dates.length ? xw.dates.map(v => tickMin_(v)).filter(m => m != null) : xw.start != null ? tickOccur_(x, lo - 400 * TICK_DAY_MIN, lo - 1) : []).filter(keep).sort((p, q) => p - q).pop(); if (past != null) occ = [past]; } /* nothing today or after: its last one stays */
+      if (!occ.length) { const past = (xw.dates.length ? xw.dates.map(v => tickMin_(v)).filter(m => m != null && m < lo && (endM == null || m <= endM)) : xw.start != null ? tickOccur_(x, lo - 400 * TICK_DAY_MIN, lo - 1) : []).sort((p, q) => q - p).find(keep); if (past != null) occ = [past]; } /* nothing today or after: its last one stays (keep asked from the last back, so the dates before it are never worked) */
       if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: whenWrite_(Object.assign({}, x, { rrule: '' }), { dates: [tickIso_(m)] }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); }
       return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
