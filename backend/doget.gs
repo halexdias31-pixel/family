@@ -336,10 +336,10 @@ function submissionsTouched_(pid) {
    { id, who, key, typed, got, when, came, feedback }: what was entered, the verdict, when it was pressed and when it reached the sheet. The
    submissions rows are its store; every reader takes attempts through attemptsAll_. because: should.once */
 function attemptOf_(r) {
-  const came = answerAtMs_(r.submitted_at);
-  return { id: eventIdOf_(r), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r.pressed_at) || came, came: came, feedback: S(r.feedback) };
+  const came = answerAtMs_(r[colName_('submittedAt')]);
+  return { id: eventIdOf_(r), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r[colName_('pressedAt')]) || came, came: came, feedback: S(r.feedback) };
 }
-const attemptsAll_ = () => readKindCols_('submission', ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.map(attemptOf_);
+const attemptsAll_ = () => readKindCols_('submission', [colName_('personId'), 'key', 'answer', 'verdict', colName_('submittedAt'), colName_('eventId'), colName_('pressedAt'), 'feedback']).rows.map(attemptOf_);
 /* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
 function submissionsBuild_(pid, people, kids) {
   const mine = {}, sum = {}, of = {}, want = {};

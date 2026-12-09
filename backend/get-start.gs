@@ -188,7 +188,7 @@ function payloadValidations_(opts) {
 function payloadDropdowns_(opts, placesTab) {
   return {
       levels: opts.level || [], subjects: opts.subject || [], days: opts.weekday || [],
-      times: opts.start_time || [], boroughs: opts.borough || [],
+      times: opts[colName_('startTime')] || [], boroughs: opts.borough || [],
       locations: placesTab.map(v => S(v.name)).filter(Boolean),
       /* `linkCategories: []` went with the links: sent empty, and read by nothing in `js/`. */
       services: opts.service || [], topics: [], checklists: {},

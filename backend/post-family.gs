@@ -28,7 +28,7 @@ function postPersonSave_(body, action, began) {
   const r = want ? t.rows.find(x => pidOf_(x) === want) : null;
   if (want && !r) return jsonOut({ error: text_('msg-we-could-not-find-that-person') });
   if (r && pidOf_(r) === S(body.personId)) return jsonOut({ error: text_('msg-your-own-card-is-changed-with') });
-  const lacking = ['handle', 'pin', 'date_of_birth'].filter(c => t.headers.indexOf(c) === -1);
+  const lacking = ['handle', 'pin', colName_('dateOfBirth')].filter(c => t.headers.indexOf(c) === -1);
   if (lacking.length) return refuse_('err-no-column-setup', 'no-column', { cols: lacking.join(', '), setup: '?setup=1' });
   const said = adminPersonRefusal_(t, body, r);
   if (said) return jsonOut({ error: nothingSaved_(said) });
@@ -40,11 +40,11 @@ function postPersonSave_(body, action, began) {
     /* THE HANDLE FOLLOWS THE FIRST NAME (`handleFollow_`); the old one stays in handle_was and still signs in. */
     Object.assign(put, handleFollow_(t, r, first));
     const before = personDisplayName(r);
-    if (t.headers.indexOf('name_was') !== -1 && key(before) && key(before) !== key(first + ' ' + last)) {
-      put.name_was = nameWasWith_(r.name_was, before);
+    if (t.headers.indexOf(colName_('nameWas')) !== -1 && key(before) && key(before) !== key(first + ' ' + last)) {
+      put[colName_('nameWas')] = nameWasWith_(r[colName_('nameWas')], before);
     }
     /* AN ADDRESS THE ADMIN TYPED IS VOUCHED FOR — no link to open, and any move waiting on one is dropped. */
-    if (norm(email) !== norm(r.email)) { put.verified = 'TRUE'; put.verify_token = ''; authMoveDrop_(r); }
+    if (norm(email) !== norm(r.email)) { put.verified = 'TRUE'; put[colName_('verifyToken')] = ''; authMoveDrop_(r); }
     setCells(t, r, put);
   } else {
     const id = newId_('P');
