@@ -5,7 +5,9 @@
    exercise, never the bare titles, never a quote mark. The page runs in a child process (the runner is synchronous). because: should.now+owner */
 'use strict';
 const path = require('path'), { spawnSync } = require('child_process');
-const FOOD = [['Eggs', 'Protein'], ['Rice', 'Carbs'], ['Broccoli', 'Veg']], EX = [['Push-ups', 'Push'], ['Squats', 'Legs']];
+/* [name, group, fast]: on a fast day (kinds.json docket rotate.food rules `only`, Wednesday and Friday) only fast rows stand, so some are fast,
+   as the owner's are; else the check failed every Wednesday and Friday with no food to name. */
+const FOOD = [['Eggs', 'Protein', false], ['Rice', 'Carbs', true], ['Broccoli', 'Veg', true]], EX = [['Push-ups', 'Push'], ['Squats', 'Legs']];
 const TODO = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Food', rotate: 'food', of: '*', every: 1, start: '2026-12-01T00:00' },
   { title: 'Exercise', rotate: 'exercise', of: '*', every: 1, start: '2026-12-01T00:00' }] }] };
 /* THE POOLS AS THE BACKEND SENDS THEM. */
@@ -18,7 +20,7 @@ function pools(plant) {
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   const thing = (id, kind, words, f) => [id, kind, words, '', '', '', JSON.stringify(f)];
   mk('things', [require('../lib/backend-vm.js').HEAD.things,
-    ...FOOD.map(([n, g], i) => thing('F' + i, 'food', JSON.stringify(n), { group: g, styles: 'any', place: 'home' })),
+    ...FOOD.map(([n, g, fast], i) => thing('F' + i, 'food', JSON.stringify(n), { group: g, styles: 'any', place: 'home', fast })),
     thing('FW', 'food', 'Water', { group: 'Water', styles: 'any', place: 'home' }),
     ...EX.map(([n, g], i) => thing('E' + i, 'exercise', JSON.stringify(n), { group: g }))]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
