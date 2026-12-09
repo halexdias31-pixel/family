@@ -324,6 +324,8 @@ function learnCriteria_(x, given) {
   const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
   const asKey = typed.trim() && key != null && learnCheck_(plain, typed.split('\n')[0]);
   if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
+  /* AN OPEN ANSWER MEETING NO POINT (owner: never a wrong score): a points rule's 0 is not sure, so can not be marked yet; a closed answer (a number, a set, an order) keeps its 0. */
+  if (b && !b.marks && !asKey && sound.length && sound.every(r => /^\s*rule:\s*points\b/i.test(r))) return null;
   if (b && !(alg && !b.marks && key != null)) return asKey ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b);
   const S = markScheme_(key, x.marks);
   MARK_LEVEL.lastIndex = 0;
