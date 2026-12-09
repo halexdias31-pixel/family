@@ -282,7 +282,7 @@ function handleFirstSeen_(rows) {
 function handleJoined_(r, seen) {
   const own = r && S(r.joined_on) ? sheetDate(r.joined_on) : null;
   if (own) return { when: own, from: 'joined_on' };
-  const act = seen && r && seen[S(r.person_id)];
+  const act = seen && r && seen[pidOf_(r)];
   if (act) return { when: act, from: 'activity' };
   return { when: new Date(), from: 'now' };
 }
@@ -564,7 +564,7 @@ function ensurePersonIds_() {
   if (t.moved) {
     const at = Date.now();
     let made = 0;
-    t.rows.forEach((r, i) => { if (!S(r.person_id)) { setCell(t, r, 'person_id', 'P' + at + '-' + i); made++; } });
+    t.rows.forEach((r, i) => { if (!pidOf_(r)) { setCell(t, r, 'person_id', 'P' + at + '-' + i); made++; } });
     clearCache();
     return made;
   }
@@ -668,10 +668,10 @@ function siblingsOf(personId) {
    its learners and their carers, and its learners and their carers see its teachers. null is no rule: nobody signed in, or the owner (in
    every set). Otherwise a set of ids. because: should.private */
 function seesWhom_(me) {
-  if (!me || !S(me.person_id)) return null;
+  if (!me || !pidOf_(me)) return null;
   if (whoMay_(me, 'admin')) return null;
-  const meId = S(me.person_id), ids = {}, has = rows => rows.some(r => S(r.person_id) === meId);
-  const put = rows => rows.forEach(r => { if (r && S(r.person_id)) ids[S(r.person_id)] = true; });
+  const meId = pidOf_(me), ids = {}, has = rows => rows.some(r => pidOf_(r) === meId);
+  const put = rows => rows.forEach(r => { if (r && pidOf_(r)) ids[pidOf_(r)] = true; });
   ids[meId] = true;
   put(childrenOf(meId));
   bookedCircles_().forEach(ring => {
@@ -696,11 +696,11 @@ function bookedCircles_() {
     ps.filter(p => p.seat === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
       if (isChild_(c)) { children.push(c); return; }
       families.push(c);
-      const kids = childrenOf(S(c.person_id));
+      const kids = childrenOf(pidOf_(c));
       const mine = kids.filter(k => named.some(n => n === key(kidFirst_(k)) || n === key(personDisplayName(k)) || n === key(k.handle)));
       (named.length ? mine : kids).forEach(k => children.push(k));
     });
-    children.forEach(st => acceptedParents(S(st.person_id)).forEach(pr => { if (families.indexOf(pr) === -1) families.push(pr); }));
+    children.forEach(st => acceptedParents(pidOf_(st)).forEach(pr => { if (families.indexOf(pr) === -1) families.push(pr); }));
     out.push({ jobId, teach: tutors, learn: children, kin: families });
   });
   return out;
@@ -709,7 +709,7 @@ function bookedCircles_() {
 function seesPerson_(vis, row) {
   if (!vis) return true;
   if (!row) return false;
-  if (vis[S(row.person_id)]) return true;
+  if (vis[pidOf_(row)]) return true;
   return rankOf(row) === 'admin';
 }
 
@@ -852,7 +852,7 @@ function moneyBarred_(r) {
   if (!r) return true;
   const rel = relationsOf_(r);
   return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, owner: rel.owner || whoMay_(r, 'admin'),
-    teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[S(r.person_id)] });
+    teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[pidOf_(r)] });
 }
 
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not
@@ -1229,11 +1229,11 @@ function alert_(person, kind, msg) {
   const say = x => (typeof x === 'function' ? inLang_(S(p && p.language), x) : x);
   msg = Object.assign({}, msg || {}, { email: say(msg && msg.email), push: say(msg && msg.push) });
   const m = msg.email ? emailOf_(msg.email) : msg;
-  if (p && S(p.person_id) && NOTIFY_KINDS[S(kind)]) {
+  if (p && pidOf_(p) && NOTIFY_KINDS[S(kind)]) {
     try {
       /* A NOTICE IS A SHARED TASK IN THE PERSON'S LIST (owner, 4 Dec): no notifications place; the notice is one task, its set the person, in their `notices` list. because: should.oneway+site.holds */
       const cap = f => ((((itemKind_('task') || {}).list || {}).fields || (itemKind_('task') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
-      itemPut_('task', null, { task_id: Utilities.getUuid(), person_id: S(p.person_id), list: NOTICE_LIST_,
+      itemPut_('task', null, { task_id: Utilities.getUuid(), person_id: pidOf_(p), list: NOTICE_LIST_,
         title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), notes: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('notes')), due: Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') });
     } catch (err) { /* the list is best-effort here; the channel still carries it */ }
   }
@@ -1316,7 +1316,7 @@ function adminCount_(t) { return t.rows.filter(x => whoMay_(x, 'admin')).length;
 
 /* A PERSON AS THE ADMIN'S FORM READS THEM. `lastName` is a box the child-name net leaves whole (`kidWholeOk_`). */
 function adminPersonOut_(r) {
-  const pid = S(r.person_id);
+  const pid = pidOf_(r);
   const fam = readKind_('family_link').rows.filter(f => norm(f.state) === 'accepted');
   return { personId: pid, firstName: S(r.first_name), lastName: S(r.last_name), roles: rolesOf(r),
            email: S(r.email), dob: isoDate_(r.date_of_birth), handle: S(r.handle),
@@ -1328,13 +1328,13 @@ function adminPersonOut_(r) {
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */
 /* because: word:name (grown-ups by their whole name) */
 function adminParentChoices_() {
-  return readKind_('person').rows.filter(r => S(r.person_id) && hasRole(r, 'client'))
-    .map(r => ({ personId: S(r.person_id), name: personDisplayName(r) }))
+  return readKind_('person').rows.filter(r => pidOf_(r) && hasRole(r, 'client'))
+    .map(r => ({ personId: pidOf_(r), name: personDisplayName(r) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 /* THE CARD THE COLUMN DRAWS, in `everyone`'s shape (doget.gs), so a saved person is drawn without a reload. */
 function adminPersonCard_(r) {
-  return Object.assign({ personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
+  return Object.assign({ personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle),
     role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo) });
 }
 
@@ -1345,7 +1345,7 @@ function adminPersonRefusal_(t, body, r) {
   const roles = adminRolesIn_(body.roles);
   if (!roles.length) return 'Tick at least one role.';
   if (email && !(r && norm(r.email) === norm(email)) && !FORM_TESTS.email(email)) return text_('email-does-not-look-right');
-  const mine = x => !!r && S(x.person_id) === S(r.person_id);
+  const mine = x => !!r && pidOf_(x) === pidOf_(r);
   if (email && t.rows.some(x => !mine(x) && norm(x.email) === norm(email))) return 'Somebody else already has that email address.';
   const clash = findPerson((first + ' ' + last).trim());
   if (clash && !mine(clash)) return 'There is already somebody called ' + first + ' ' + last + '.';
@@ -1358,7 +1358,7 @@ function adminPersonRefusal_(t, body, r) {
   }
   const want = Array.isArray(body.parentIds) ? body.parentIds.map(S).filter(Boolean) : [];
   for (let i = 0; i < want.length; i++) {
-    const p = t.rows.find(x => S(x.person_id) === want[i]);
+    const p = t.rows.find(x => pidOf_(x) === want[i]);
     if (!p) return 'One of the parents ticked is not on the people tab any more.';
     if (mine(p)) return 'Nobody is their own parent.';
     /* `linkChild`'S RULE: no child onto an account whose address nobody has proved, even by an admin. */
@@ -1372,7 +1372,7 @@ function adminPersonRefusal_(t, body, r) {
 function adminParentsSet_(child, want) {
   const fam = readKind_('family_link');
   if (!fam.sheet) return false;
-  const cid = S(child.person_id);
+  const cid = pidOf_(child);
   fam.rows.filter(f => S(f.child_id) === cid && norm(f.state) === 'accepted' && want.indexOf(S(f.parent_id)) === -1)
     .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f));
   want.forEach((pid, i) => {
@@ -1388,7 +1388,7 @@ function adminParentsSet_(child, want) {
 /* REMOVED WHOLE: every family row naming them, their sessions, then the row. Bookings keep the name they had. */
 /* because: should.private+persons (a person's data removed whole when asked) */
 function adminPersonDelete_(t, r) {
-  const fam = readKind_('family_link'), pid = S(r.person_id);
+  const fam = readKind_('family_link'), pid = pidOf_(r);
   if (fam.sheet) {
     fam.rows.filter(f => S(f.parent_id) === pid || S(f.child_id) === pid)
       .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f, true)); /* the law says it must not keep these records. because: site.holds */
@@ -1422,11 +1422,11 @@ function personAge_(r) {
 
 /* ---------- THEIR LATEST APPLICATION, AS THE APPLICANT MAY SEE IT — the status and the day, nothing an admin wrote ---------- */
 function applicationOf_(r) {
-  if (!r || !S(r.person_id)) return null;
+  if (!r || !pidOf_(r)) return null;
   let t;
   try { t = readKind_('application'); } catch (err) { return null; }
   if (!t || !t.sheet) return null;
-  const mine = t.rows.filter(x => S(x.person_id) === S(r.person_id));
+  const mine = t.rows.filter(x => pidOf_(x) === pidOf_(r));
   if (!mine.length) return null;
   const last = mine[mine.length - 1];
   return { id: S(last.application_id), status: norm(last.status) || 'new', at: appMs_(last.at), statusAt: appMs_(last.status_at) };

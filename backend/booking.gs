@@ -7,13 +7,13 @@
    read. `personIdOf_`: the id of a row, an id, or a name that is exactly one person's; '' otherwise (a name nobody or two people have stays
    as it was written). `personNameOf_`: the name for an id, or the value as it is. */
 function personIdOf_(v) {
-  if (v && typeof v === 'object') return S(v.person_id);
+  if (v && typeof v === 'object') return pidOf_(v);
   const want = key(v);
   if (!want) return '';
   const rows = readKind_('person').rows, byId = rows.find(r => key(r.person_id) === want);
-  if (byId) return S(byId.person_id);
+  if (byId) return pidOf_(byId);
   const hits = rows.filter(r => key(personDisplayName(r)) === want || key(S(r.first_name) + ' ' + S(r.last_name)) === want);
-  return hits.length === 1 ? S(hits[0].person_id) : '';
+  return hits.length === 1 ? pidOf_(hits[0]) : '';
 }
 function personNameOf_(v) {
   const k = key(v), r = k ? readKind_('person').rows.find(x => key(x.person_id) === k) : null;
@@ -264,12 +264,12 @@ function placeFindPure_(places, id, name) {
 /* HOW `viewer` STANDS TO A LESSON: payer (or a parent of the learner), learner (an adult), child (the learner, a child), admin, tutor, or ''. */
 function lessonViewAs_(viewer, ls) {
   if (!viewer || !ls) return '';
-  const id = S(viewer.person_id);
+  const id = pidOf_(viewer);
   if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) || (id !== S(ls.payerId) && moneyBarred_(viewer)) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
   if (id && id === S(ls.payerId)) return 'payer';
   if (rankAtLeast_(viewer, 'admin')) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';
-  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => S(p.person_id) === id))) return 'payer';
+  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => pidOf_(p) === id))) return 'payer';
   return '';
 }
 /** Refuse anything this person may not do — once, before any handler runs. */
@@ -293,7 +293,7 @@ function gateDenied_(need, body) {
     const who = authWhoIs_(body.token);
     if (!who) return text_('err-sign-in-again');
     body.name = personDisplayName(who);
-    body.personId = S(who.person_id);
+    body.personId = pidOf_(who);
     /* ADMIN IS ASKED OF THE ROW THE TOKEN RESOLVED TO, not of its display name looked up again. § */
     if (need === 'admin' && !whoMay_(who, 'admin')) return text_('err-not-authorised');
     /* NAMING SOMEBODY ELSE AS THE ADMIN IS OVER. Anything reading `adminName` gets the signed-in
@@ -542,7 +542,7 @@ function authNewSession_(t, r) {
     authSessionsDoomed_(props.getProperties(), Date.now(), AUTH.SESSIONS_KEPT - 1).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   props.setProperty(authSessionKey_(token),
-    JSON.stringify({ id: S(r.person_id), until: Date.now() + AUTH.SESSION_DAYS * 864e5 }));
+    JSON.stringify({ id: pidOf_(r), until: Date.now() + AUTH.SESSION_DAYS * 864e5 }));
   authClearThrottle_(t, r);
   return token;
 }
@@ -570,7 +570,7 @@ function authWhoIs_(token) {
   let s = null;
   try { s = JSON.parse(authProps_().getProperty(authSessionKey_(given)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
   if (!s || !s.id || N(s.until) < Date.now()) return null;
-  const row = readKind_('person').rows.find(x => S(x.person_id) === S(s.id)) || null;
+  const row = readKind_('person').rows.find(x => pidOf_(x) === S(s.id)) || null;
   /* A ROLE THAT NEVER SIGNS IN (settings.json roles `signIn: false`, a contact): no token is ever theirs. */
   return row && relationsOf_(row).signsIn === false ? null : row;
 }

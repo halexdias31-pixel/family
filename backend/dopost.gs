@@ -48,7 +48,7 @@ function signInRow_(t0, r, body, by, was) {
   }
   /* ---------- AN UNCONFIRMED ADDRESS NO LONGER KEEPS ANYBODY OUT § */
   /* ---------- A ROW WITH NO ID IS GIVEN ONE BEFORE A SESSION IS MADE FOR IT § */
-  if (!S(r.person_id)) {
+  if (!pidOf_(r)) {
     const id = newId_('P');
     if (!setCell(t0, r, 'person_id', id)) {
       return jsonOut({ success: false, why: 'server',
@@ -72,7 +72,7 @@ function signInRow_(t0, r, body, by, was) {
     extra.message = [extra.message, 'Your handle is @' + S(r.handle) + ' now. @' + wasSaid
       + ' still signs you in, but use @' + S(r.handle) + ' from now on.'].filter(Boolean).join(' ');
   }
-  timed_('event', () => recordEvent_(S(r.person_id), 'sign-in', by || 'email', 'people:' + S(r.person_id), {}));
+  timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}));
   try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginReplyFor_(r, tok, Object.keys(extra).length ? extra : null)); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
@@ -190,9 +190,9 @@ function familyNamesOf_(r) {
   /* A CHILD IS SENT NO PARENT'S NAME (386); a claim waiting on them still says who asked, or it cannot be answered. */
   const vis = seesWhom_(r);
   const out = {
-    parents:  acceptedParents(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
-    children: acceptedChildren(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
-    siblings: siblingsOf(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
+    parents:  acceptedParents(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
+    children: acceptedChildren(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
+    siblings: siblingsOf(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
     claims: readKind_('family_link').rows
       .filter(x => S(x.child_id) === meId && norm(x.state) === 'asked')
       .map(x => {
@@ -229,7 +229,7 @@ function loginReplyFor_(r, token, extra) {
                    offers it on every request, and the sheet holds only its digest. */
                 token: token || '',
                 // The session's real identity from here on. Names are for logging in.
-                personId: S(r.person_id),
+                personId: pidOf_(r),
                 /* WHAT THEIR CARERS ALLOW THEM TO SEE (allowsOf_, post-family.gs); [] is no limit. because: word:allow */
                 allows: allowsOf_(r),
                 /* THE LANGUAGE THEY READ (js/shared-country.js lang_); blank is their browser's. because: word:reads */

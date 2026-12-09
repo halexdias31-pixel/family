@@ -131,7 +131,7 @@ function docketItemsOf_(p) {
 }
 /* THE ITEM OFF THE DOCKET (it is now the lesson, kept once): '' or why not. */
 function docketTake_(t, me, at, it) {
-  const row = t.rows.find(r => S(r.person_id) === S(me.person_id));
+  const row = t.rows.find(r => pidOf_(r) === pidOf_(me));
   let got = null; try { got = JSON.parse(S(row && row.todo)); } catch (e) { got = null; }
   if (!got || !Array.isArray(got.lists)) return 'Your Docket could not be read.';
   let n = 0, gone = false;
@@ -176,8 +176,8 @@ function postLessons_(body, action, began) {
     if (x.ls.varies) o.who = lessonAllWhoPure_(x.ls).map(id => { const p = findPerson('', id); return { id, name: p ? S(p.first_name) || fmtName_(p) : id }; });
     /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): their siblings from shared parents (siblingsOf), to the payer and the owner only. */
     if (as === 'payer' || as === 'admin') { o.swaps = {};
-      lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = siblingsOf(id).filter(c => as === 'admin' || acceptedChildren(S(me.person_id)).some(k => S(k.person_id) === S(c.person_id)))
-        .map(c => ({ id: S(c.person_id), name: fmtName_(c) })); }); }
+      lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = siblingsOf(id).filter(c => as === 'admin' || acceptedChildren(pidOf_(me)).some(k => pidOf_(k) === pidOf_(c)))
+        .map(c => ({ id: pidOf_(c), name: fmtName_(c) })); }); }
     /* ITS PLACE to everyone it is shared with (the address is how they get there), never to anyone else. */
     const pl = placeFindPure_(places, S(x.ls.placeId), '');
     if (pl) { const pre = 'L:' + S(x.ls.id) + '@', mine = {}, n = nextOf(x.ls);
