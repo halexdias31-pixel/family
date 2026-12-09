@@ -1,6 +1,6 @@
 /* @family. — tools/checks/task-sharing.js SHARING A TASK WITH PEOPLE (owner.json decisions, Sharing, 9 Dec): a task carries its people (its
    `person_id` set, a comma list of accounts); anyone adds anyone by typing an account name, an existing account only (a place or a device,
-   the e-ink screen, may have one); everyone on it sees it, ticks it and edits it; nobody takes themselves off; replies are seen by all on it;
+   the e-ink screen, may have one); everyone on it sees it, ticks it and edits it; nobody takes themselves off; what each types into its pill is their own (tools/checks/pill-entries.js);
    its details go to all on it, its price too (owner, 9 Dec: a price is a plain detail). One door (backend/items.gs `item`, mode set), its one sharing question (itemSharedWith_). because: should.once+persons */
 'use strict';
 const vm = require('vm');
@@ -31,18 +31,17 @@ function faults(read, plant) {
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
   else { const c = vm.createContext({}); vm.runInContext(S + sf + sr[0] + 'this.f = sharedRowPure_;', c);
-    const o = c.f('T1', { title: 'Homework: p. 12', when: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: 'P1,P2', replies: '2026-12-09T10:00\tP2\tdone q1' });
+    const o = c.f('T1', { title: 'Homework: p. 12', when: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: 'P1,P2' });
     if (o.price !== '2500') out.push('a shared task does not carry its price like any other detail');
-    if (o.title !== 'Homework: p. 12' || o.when !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' || o.replies.length !== 1) out.push('a shared task is not sent with its title, due, people and replies: ' + JSON.stringify(o)); }
+    if (o.title !== 'Homework: p. 12' || o.when !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' ) out.push('a shared task is not sent with its title, due and people: ' + JSON.stringify(o)); }
   /* ONE DONE FOR ALL (owner.json: anyone on a shared task ticks it done): the one attempt record, tools/checks/done-one.js. */
   if (pa.indexOf('shared: itemSharedTasks_(itemViewer_(me))') < 0) out.push('a task shared with a person is not in their Docket (post-account.gs postDocketImport_ `shared`)');
-  if (it.indexOf('if (S(body.shared)) {') < 0) out.push('a reply on a shared task is not kept on the task for everyone on it (items.gs itemReplyAdd_)');
   if (ln.indexOf('sharePart_(x)') < 0 || ln.indexOf("data: { share: pickKey_(x) }") < 0) out.push('the one card has no box to share a task by account name (js/learn.js sharePart_)');
   return out;
 }
 module.exports = {
   fail: 'sharing a task is broken: a non-member sees or writes it, a member cannot, one leaves it, an unknown account is let in, or its price is not sent',
-  pass: 'a task is shared by account name: members see, edit and reply, each ticking their own; non-members do not; nobody leaves; no unknown account; its price sent like any detail',
+  pass: 'a task is shared by account name: members see and edit it, each ticking their own; non-members do not; nobody leaves; no unknown account; its price sent like any detail',
   run: (read, tr, b) => faults(read, b && b.p),
   breaks: [{ what: 'a non-member sees a shared task', p: 'nonmember' }, { what: 'a member does not see it', p: 'member' }, { what: 'one takes oneself off', p: 'self' },
     { what: 'the price left off a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'sharing gated by a relation', p: 'gate' }],

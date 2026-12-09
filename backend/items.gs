@@ -132,6 +132,7 @@ function itemMayWrite_(kind, spec, v) {
   if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self' || (w === 'staff' && v.staff));
   return itemMay_(kind, 'save', itemRole_(v));
 }
+const MADE_BY_F = colName_('madeBy');
 function itemWrite_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind);
   let given = body.item;
@@ -167,6 +168,9 @@ function itemWrite_(body, v) {
   if (!have && words && t.headers.indexOf(words) !== -1 && !S(given[words])) return { error: text_('err-needs-words'), why: 'words' };
   const own = (spec.sheet.owner || [])[0];
   if (own && !have && v.id && !S(given[own])) given = Object.assign({}, given, { [own]: v.id });
+  /* MADE BY, STAMPED BY THE ONE SAVE (owner, 9 Dec: recorded automatically on every task, a detail the Finder steps on): a new row of a kind
+     with a `made_by` column is its writer's, whatever was sent; an existing row's is never changed. tools/checks/made-by.js. */
+  if (t.headers.indexOf(MADE_BY_F) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F]; if (!have && v.id) given[MADE_BY_F] = v.id; }
   const hidden = itemHidden_(spec, v);
   /* THE FIELDS: the kind's own columns (its tab's headers, or what the item already holds), none hidden from this viewer. */
   const known = t.headers;
@@ -429,7 +433,7 @@ const ITEM_HOOKS_ = {
     pre: (it, body, r, v, P) => profilePre_(P, body, r, v),
     tidy: (it, body, r, P) => profileCells_(P, r),
     post: (it, body, r, wrote, P) => profileAfter_(P, r, wrote) },
-  /* A LESSON COMMENT (lesson_comments) WAS HERE: a message is a reply on a task (owner.json, 9 Dec; kinds.json docket `replies`). */
+  /* A LESSON COMMENT (lesson_comments) WAS HERE: no messages between people; what is typed into a task's pill is the typer's own (owner, 9 Dec). */
   /* A TIMETABLE IS SEVEN DAYS OF LISTS. */
   timetable: { pre: (it) => { let t = null; try { t = JSON.parse(S(it.timetable)); } catch (e) { t = null; }
     return t && Array.isArray(t.days) && t.days.length === 7 && t.days.every(Array.isArray) ? '' : 'That is not a timetable — nothing was saved.'; } },
@@ -596,13 +600,12 @@ function itemDocket_(body, v) {
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
-   task's own words go: its title, notes, when (its due day), the set by account name, its replies, its time, place and price (owner, 9 Dec: a price is a plain detail).
+   task's own words go: its title, notes, when (its due day), the set by account name, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
 const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
-  o.replies = S(data.replies).split('\n').filter(Boolean);
   return o;
 }
 function itemSharedTasks_(v) {
@@ -611,46 +614,8 @@ function itemSharedTasks_(v) {
   const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(K, it.data), v.id) && itemOwners_(K, it.data).length > 1);
   return rows.map(it => sharedRowPure_(it.id, it.data, name)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
-/* A REPLY ON A SHARED TASK: kept on the task row, seen by everyone on it; written by one of them only (itemWrite_ holds that). */
-function sharedReplyAdd_(body, v, words) {
-  const have = itemRows_('task').find(it => it.id === S(body.shared));
-  if (!have || !sharedOn_(itemOwners_(itemKind_('task'), have.data), v.id)) return errOf_('err-not-found', 'task');
-  const replies = S(have.data.replies).split('\n').filter(Boolean).concat([localIso_(), v.id, words].join('\t')); /* the writer from the token, never the request */
-  const r = itemWrite_({ kind: 'task', item: { task_id: have.id, replies: replies.join('\n') } }, v);
-  return r.ok ? { ok: true, task: have.id, replies } : r;
-}
-
-/* ---------- A REPLY ON A TASK (owner.json decision, 9 Dec: messages are replies on a task). The reply is kept in the task itself, in its
-   owner's own Docket (kinds.json docket `replies`: at, by, words, a tab between), so the privacy model is the Docket's: a person replies on
-   their own tasks; an admin (the owner) may read a student's tasks and reply on one, the reply stored in the student's task. The time and the
-   writer are stamped here, never taken from the request. tools/checks/task-replies.js. because: should.once+persons */
-function taskReplyWhose_(body, v) {
-  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  const want = S(body.targetId) || v.id;
-  if (want !== v.id && !v.admin) return errOf_('err-not-authorised', 'owner');
-  const t = readKind_('person'), r = t.rows.find(x => pidOf_(x) === want);
-  if (!r) return errOf_('err-no-that-account', 'not-found');
-  let c = null; try { c = JSON.parse(S(r.todo) || '{}'); } catch (e) { c = null; }
-  return { t, r, c: c && Array.isArray(c.lists) ? c : { lists: [] } };
-}
-const taskReplyItems_ = c => [].concat(...c.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))).filter(it => it && typeof it === 'object' && S(it.id));
-function itemTasksOf_(body, v) {
-  const w = taskReplyWhose_(body, v); if (w.error) return w;
-  return { ok: true, personId: pidOf_(w.r), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(whenRead_(it).day), replies: [].concat(it.replies || []).map(S) })) };
-}
-function itemReplyAdd_(body, v) {
-  const words = S(body.words).replace(/\s+/g, ' ').trim().slice(0, 2000);
-  if (!words) return errOf_('msg-write-a-reply-first', 'words');
-  if (S(body.shared)) { if (!v.row) return errOf_('err-sign-in-first', 'signed-out'); return withWriteLock_(() => sharedReplyAdd_(body, v, words)); }
-  return withWriteLock_(() => {
-    const w = taskReplyWhose_(body, v); if (w.error) return w;
-    const it = taskReplyItems_(w.c).find(x => S(x.id) === S(body.task));
-    if (!it) return errOf_('err-not-found', 'task');
-    it.replies = [].concat(it.replies || [], localIso_() + '\t' + v.id + '\t' + words);
-    setCell(w.t, w.r, 'todo', JSON.stringify(w.c));
-    return { ok: true, task: S(it.id), replies: it.replies, base: taskBase_(S(w.r.todo)) };
-  });
-}
+/* `sharedReplyAdd_`, `itemTasksOf_` AND `itemReplyAdd_` WERE HERE: the Reply button and its store (a task's `replies` field) folded into the
+   one pill's entries, each private to whoever typed it (owner, 9 Dec; js/learn.js entriesOf_); old replies converted by job replies-entries-9dec. */
 
 /* THE HANDLER: `anyone` at the gate (access.gs); the token, not the request, says who asks. */
 function itemAnswer_(body) {
@@ -663,8 +628,6 @@ function itemAnswer_(body) {
   if (mode === 'set') return itemSet_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);
   if (mode === 'docket') return itemDocket_(body, v);
-  if (mode === 'tasks') return itemTasksOf_(body, v); /* a person's own tasks, or a student's for an admin, with their replies */
-  if (mode === 'reply') return itemReplyAdd_(body, v); /* a reply on a task, kept in it */
   if (mode === 'print') return printAnswer_(body, v); /* print and post (backend/print-post.gs) */
   if (mode === 'sheet') return sheetAnswer_(body, v); /* email a sheet to a student, and mark the reply (backend/email-sheet.gs) */
   if (mode === 'push') return pushAnswer_(body, v); /* Docket items due now, on the phone (backend/push.gs) */

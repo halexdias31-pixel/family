@@ -193,10 +193,6 @@ function markTyped_(given, key, accept, or) {
   const keys = markKeyForms_(key).concat(String(accept == null ? '' : accept).split(or || '|')).map(markPlain_).filter(Boolean);
   return keys.indexOf(markPlain_(given)) !== -1 || markAccepts_(given, key, accept, or);
 }
-/* CAN markTyped_ ALONE MARK IT: a key, and every `rule:` its accepts hold is one markAccepts_ reads (an expression, a range). Any other rule
-   (levels, points, method) is js/mark-levels.js's, read in the site alone: unmarked by email, never a made-up verdict. because: owner */
-const markTypedCan_ = (key, accept, or) => !!markPlain_(key) && markKeyFirm_(key, accept, or) && !/^\s*rule:/i.test(String(key))
-  && String(accept == null ? '' : accept).split(or || '|').filter(a => /^\s*rule:/i.test(a)).every(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) || /^\s*rule:\s*(?:each over|each under)[\s\d.,-]*(?:each (?:over|under)[\s\d.-]*)?$/i.test(a.trim()));
 /* A LEAD-IN IS NOT A QUESTION (owner: "Can not be marked yet" only for a question that is asked): a row with no key, no accept, no options,
    no cells and no drawn key whose id is a lead-in by its own name (a 5-a-day's `-pre`, a `-stem`), or whose question number has parts held
    beside it (Q-…-3 with Q-…-3a, Q-…-7-0 with Q-…-7a, Q-…-2a with Q-…-2ai): its words introduce the parts, which are the questions. `has(id)`
@@ -471,4 +467,4 @@ function algKeyOf_(form, text) {
       if (algPk_(D)) s = algPrint_(algPmul_(N, algPc_(algQ_(1, algPk_(D)[0])))); else s = (N.size > 1 ? '(' + algPrint_(N) + ')' : algPrint_(N)) + '/' + (D.size > 1 ? '(' + algPrint_(D) + ')' : '(' + algPrint_(D) + ')'); } }
   if (!s) return null; const K = algParse_(s); if (!K || algSame_(K, e) !== true || markAlgebra_('simplest', form + ' ' + s, s, 1) === null || markAlgebra_('simplest', form + ' ' + s, s, 1).marks !== 1) return null; return s;
 }
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markLeadIn_, markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markTypedCan_, markKeyFirm_, markKeyForms_, markAlgebra_, algSame_, algKeyOf_ });
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markLeadIn_, markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markKeyFirm_, markKeyForms_, markAlgebra_, algSame_, algKeyOf_ });

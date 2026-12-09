@@ -170,7 +170,7 @@ const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
-  return markTyped_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js), as an emailed sheet's reply is marked. because: owner */
+  return markCheck_(x, given, A); /* the scheme's forms, units aside (js/mark-levels.js markCheck_). because: owner */
 }
 /* LOST MATHS IS WITHHELD (owner, 6 Dec: AQA 2018 1H drew its column vectors as boxes): words carrying a private-use glyph (U+E000-F8FF, a
    PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
@@ -187,6 +187,19 @@ function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
   return { m: Object.assign({}, (D.submissions || {}).mine || {}) };
 }
+/* WHAT IS TYPED INTO A TASK'S ONE PILL, KEPT UNDER THAT OCCURRENCE AND SEEN ONLY BY WHOEVER TYPED IT (owner, 9 Dec: a private log, no
+   messaging between people): the person's own entries of the card's key (the payload's `submissions.entries`, backend doget.gs, only their
+   own rows), with those sent from here and not yet read back (ENTRY_HOLD), each once, newest last. A question's answers are never entries.
+   Read here only. tools/checks/pill-entries.js. because: should.once+persons */
+const ENTRY_HOLD = {};
+const entryKeyOf_ = x => (typeof learnAsk_ === 'function' && learnAsk_(x) ? '' : learnKeyOf_(x) || ''); /* a task's key (a Docket line's, chess's); never a question's */
+function entriesOf_(x) {
+  const k = x && entryKeyOf_(x); if (!k) return [];
+  const D = (typeof DATA === 'object' && DATA) || {}, seen = new Set();
+  return [].concat(((D.submissions || {}).entries || {})[k] || [], ENTRY_HOLD[k] || [])
+    .filter(e => { const id = [e.at, e.words].join('\u0001'); if (!e || !e.words || seen.has(id)) return false; seen.add(id); return true; })
+    .sort((p, q) => (+p.at || 0) - (+q.at || 0));
+}
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers stand as answered on their cards, each once a visit, right or
    wrong, it stays answered: nothing is asked again. because: should.grow, true-now */
 LEARN.seeded = new Set();
@@ -194,7 +207,7 @@ function learnSeed_() {
   const { m } = doneOf_();
   Object.keys(m).forEach(t => { const r = m[t] || {}, v = r.verdict;
     if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
-    if (v === 'back' || v === 'forgot') return; /* taken back (a Docket item's I did it), or an older forget row: nothing stands said. because: persons */
+    if (v === 'back' || v === 'forgot' || v === 'said') return; /* taken back, an older forget row, or a note: nothing stands said. because: persons */
     const given = String(r.answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
     LEARN.tried[t] = Object.assign({ typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
 }
@@ -302,16 +315,15 @@ function learnGiven_(el, x) {
 /* A GIVEN ANSWER MARKED BY CODE, never by a person: a stored verdict stands, but one kept unmarked (`sent`) is marked on read once a marker
    for its key exists; null while none does — no verdict is made up. The answer is `typed\nink`, as learnGiven_ sends it. because: word:shows (a false thing shown makes a person know less), learn */
 function learnMarkOf_(x, given, verdict) {
+  const A = learnAsk_(x);
+  /* a typed answer: the one marker (js/mark-levels.js markAnswer_), as an emailed sheet's reply is marked. because: owner */
+  if (A && !x[learnForm_(x).drawn]) return markAnswer_(x, given, verdict, A, learnMarkData_());
   if (verdict === 'right') return true;
-  /* A STORED "WRONG" IS MARKED AGAIN (owner: never a wrong score; AQA 8525 June 2022 1A Q7 and others, keyed by a whole scheme page, kept 0 of 5):
-     it stands only while the marker today is sure it is wrong; where it can not be marked yet, it says so. because: owner */
+  /* a drawn answer: the geometric marker, where its own example scores */
   if (!learnMarkable_(x)) return null;
-  const g = String(given || ''), ink = g.split('\n').pop(), C = learnCriteria_(x, g);
+  const g = String(given || ''), C = learnCriteria_(x, g);
   if (verdict === 'wrong' && !g.trim()) return false;
-  if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
-  if (!g.trim()) return false;
-  if (learnCheck_(x, g.split('\n')[0])) return true;
-  const A = learnAsk_(x); return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
+  return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
 }
 /* THE MARKING DATA BY QUESTION TYPE (data/settings/marking.json: the level rule sets, word lists, PEEL boxes) and the spelling list
    (data/word-freq.json), asked for once when a long answer is first marked; until both are in, a levels or PEEL rule is not read. because: owner */
@@ -325,38 +337,10 @@ function learnMarkData_() {
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
    that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: owner */
 function learnCriteria_(x, given) {
-  const A = learnAsk_(x), key = A && x[A.key];
+  const A = learnAsk_(x);
   if (A && x[learnForm_(x).drawn]) { const L0 = String(given || '').split('\n'), ink = L0[L0.length - 1]; /* a drawn answer: its strokes, the last line */
     return learnDrawSound_(x) ? learnDrawn_(x, /^\d+,\d+/.test(ink) ? ink : '') : null; }
-  if (!A || (key == null && !markRulesOf_(x, A).length && !markTypeRule_(x, learnMarkData_()))) return undefined; /* no scheme: the rule its import gave, or its type, may mark it */
-  /* a last line of strokes is two or more pen points (x,y x,y …); a typed 60,000 is words. */
-  const L = String(given || '').split('\n'), typed = /^\d+,\d+ \d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
-  /* THE ONE MARKER (docs/derive.md "One marker"): each `rule:` the accept holds, read by js/mark-levels.js markRule_; the best of them
-     stands, and what the key or an accept names is full marks. because: owner */
-  const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
-  const D = learnMarkData_(), held = markRulesOf_(x, A), typed_ = !held.length && markTypeRule_(x, D), rules = typed_ ? [typed_] : held, /* a question with no scheme rule is marked by its type */ sound = rules.filter(r => markRuleSelf_(r, x, A, D));
-  if (rules.length && !sound.length && D) return null; /* no rule scores its own key: can not be marked yet, never a wrong score */
-  const R = sound.map(r => markRule_(r, typed, x, A.or, D, src)).filter(Boolean);
-  /* ALGEBRA (js/shared-marking.js markAlgebra_): the key or an accept as typed is full marks; a shape it can not decide can not be marked yet,
-     never a wrong score; a 0 from it leaves a held scheme's method marks to be read below. because: owner */
-  const alg = sound.length && sound.every(r => /^\s*rule:\s*(?:equiv|simplest)\s/i.test(r)), b = R.length ? R.reduce((p, r) => r.marks / r.of > p.marks / p.of ? r : p) : null;
-  const plain = Object.assign({}, x, { [A.accept]: String(x[A.accept] || '').split(A.or).filter(a => !/^\s*rule:/i.test(a)).join(A.or) }); /* the rules are the engine's alone */
-  const asKey = typed.trim() && key != null && learnCheck_(plain, typed.split('\n')[0]);
-  if (alg && typed.trim() && (!b || !b.marks)) { if (asKey) { const of = Number(x.marks) || 1; return { marks: of, of, level: 0, met: [], missed: [] }; } if (!b) return null; }
-  /* AN OPEN ANSWER MEETING NO POINT (owner: never a wrong score): a points rule's 0 is not sure, so can not be marked yet; a closed answer (a number, a set, an order) keeps its 0. */
-  if (b && !b.marks && !asKey && sound.length && sound.every(r => /^\s*rule:\s*points\b/i.test(r))) return null;
-  if (b && !(alg && !b.marks && key != null)) return asKey ? { marks: b.of, of: b.of, level: 0, met: b.met.concat(b.missed), missed: [] } : Object.assign({ level: 0 }, b);
-  const S = markScheme_(key, x.marks);
-  MARK_LEVEL.lastIndex = 0;
-  if (!S) { if (MARK_LEVEL.test(markLines_(key))) return null;
-    /* METHOD MARKS (js/mark-levels.js markMethod_): a wrong final answer whose working shows the scheme's written-out M1 calculations earns them */
-    const of = Number(x.marks) || 0, M = of > 1 && typed.trim() && !learnCheck_(x, typed.split('\n')[0]) ? markMethod_(key, typed, of) : null;
-    return M && M.marks > 0 ? M : undefined; }
-  /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
-     scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
-  if (typed.trim() && learnCheck_(x, typed.split('\n')[0])) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
-  /* A SCHEME'S POINTS ONLY ADD (owner: never a wrong score): an answer meeting none of its listed points can not be marked yet, never a confident 0. */
-  const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : null;
+  return A ? markCriteria_(x, given, A, learnMarkData_()) : undefined;
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:covers */
 let learnPen_ = null;
@@ -410,7 +394,7 @@ function tickReadBlocks_(x) {
 }
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
-const TASK_RIGHT_ = v => /^(done|1)$/i.test(String(v || '').trim());
+const TASK_RIGHT_ = v => /^done$/i.test(String(v || '').trim()); /* exactly "done", any case, the whole entry (owner, 9 Dec); anything else is a private note */
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed item are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
   return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) }); };
@@ -698,12 +682,14 @@ const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; }, LEARN_INK_REST_MS); } /* the strokes kept; Submit sends them */
-/* A WRONG ANSWER TO A TASK, KEPT AS EVERY ATTEMPT IS (done_ with the verdict wrong): tried, not done. */
-function taskTried_(t, v) { if (!t) return; const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return;
-  LEARN.tried[t] = { typed: v, ink: '', given: v, ok: false, at: Date.now() }; learnKeep_(t, x, {}); paint(); }
+/* A NOTE ON A TASK (owner, 9 Dec: the one pill, a private log): anything typed that is not "done" is kept under that occurrence as an entry
+   (done_ with the verdict `said`: not marked, not wrong, no done), shown at once (ENTRY_HOLD), seen only by whoever typed it. */
+function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return; const b = entryKeyOf_(x); if (!b) return;
+  const e = { at: Date.now(), words: v, v: 'said' }; (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push(e);
+  done_(t, itemCore_(x).name || t, v, 'said', { undo: () => { ENTRY_HOLD[b] = (ENTRY_HOLD[b] || []).filter(y => y !== e); paint(); }, again: () => taskSaid_(t, v) }); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
     if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t); return; } /* right: done; cleared: taken back */
-    if (v && !done) taskTried_(t, v); return; } /* wrong: kept, tried, not done */
+    if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); [].slice.call(document.querySelectorAll('.ans-box')).forEach(box => { if (box.dataset.k === t) box.value = ''; }); } return; } /* not done: a private note, kept under it */
   learnSend_(b.dataset.k); };
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey && !b.dataset.task && b.tagName === 'INPUT') e.preventDefault(); }); /* Enter sends nothing: Submit does */
