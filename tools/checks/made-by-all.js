@@ -14,7 +14,7 @@ function faults(text, plant) {
   const ls = Object.defineProperty({ made_by: 'PM', shared_with: 'PA' }, '_set', { value: ['PT'] });
   if (!has(ls, 'PM') || !has(ls, 'PA') || !has(ls, 'PT')) out.push('a lesson does not open to its made_by and shared_with beside its set');
   if (has(ls, 'PX')) out.push('a lesson opens to someone outside it');
-  const rows = B.$('madeByOwnerRows_')({ rows: [{ kind: 'booking', id: 'B1' }, { kind: 'booking', id: 'B2', made_by: 'PQ' }, { kind: 'food', id: 'F1' }, { kind: 'lesson', id: '~moved' }] });
+  const rows = B.$('madeByOwnerRows_')({ rows: [{ kind: 'booking', id: 'B1' }, { kind: 'booking', id: 'B2', fields: '{"made_by":"PQ"}' }, { kind: 'food', id: 'F1' }, { kind: 'lesson', id: '~moved' }] });
   if (rows.length !== 1 || rows[0].id !== 'B1') out.push('the made-by-owner job would stamp a row it should not (one with a maker, another kind, a marker)');
   return out;
 }

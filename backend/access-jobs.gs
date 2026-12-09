@@ -1,6 +1,10 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
   /* MADE BY ON EVERY ROW THE OWNER CREATED (owner, 9 Dec: one made_by and shared_with for every stored kind): bookings, records, settings, lessons, places, tasks and facts with none given the owner's account (backup first). */
+  /* THE SAME, WRITTEN THROUGH THE STORE (made-by-owner-9dec failed live: a things row has no made_by column). */
+  { id: 'made-by-owner2-9dec', proof: () => proofMadeByOwner_(), backups: ['backup_made_by_owner2_9dec'], retry: true,
+    what: 'every booking, record, setting, lesson, place, task and fact row with no made_by given the owner\'s account, written through the store (each old value backed up first)',
+    change: () => madeByOwnerJob_() },
   { id: 'made-by-owner-9dec', proof: () => proofMadeByOwner_(), backups: ['backup_made_by_owner_9dec'], retry: true,
     what: 'every booking, record, setting, lesson, place, task and fact row with no made_by given the owner\'s account (each old value backed up first)',
     change: () => madeByOwnerJob_() },
