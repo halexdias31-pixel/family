@@ -226,7 +226,7 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.fi
    `lib.joined.kind`: a paper onto its questions, by paper_id) holds other things. It shapes the Finder's choices; it is never a card. */
 const PARENT_KINDS_ = () => new Set(Object.keys(KINDS_()).map(k => (libOf_(k).joined || {}).kind).filter(Boolean));
 const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);
-const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || chipName_(all, f, v) });
+const filterPill_ = (all, f, v, name) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || (name != null ? name : chipName_(all, f, v)) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
 const partName_ = (f, v) => (facetSay_(f, v) || (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.' + v
   : f.field === 'marks' && /^\d+$/.test(String(v)) ? { w: 'n-marks', vars: { n: v } } : '')); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
@@ -244,11 +244,16 @@ const rowReal_ = (all, items, f) => { const vs = nextFacets(items).flatMap(g => 
 /* THE FIRST STEP, FROM THE DATA (owner.json Finder: never a written list): each kind in view that is not only named by others, and each own
    list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
 const homeKinds_ = all => [...new Set(all.map(x => x.kind).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => endAt_({ kind: a }) - endAt_({ kind: b }));
-function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
+/* THE NEXT ROWS AS DATA: each facet's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
+   a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
+function nextRowsData_(all, items, f) { const out = [];
+  (f ? nextFacets(items) : []).forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < 2) return; /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+    const n = {}; vs.forEach(v => { const c = chipName_(all, facet, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: facet.field, v: vs, n }); }));
+  return out; }
+function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
-  next.forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < 2) return; /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
-    putAny(g.end, facet); vs.forEach(v => put(g.end, filterPill_(all, facet, v))); }));
+  (pv ? pv.rows : nextRowsData_(all, items, f)).forEach(r => { const facet = facetDef_(r.f); putAny(r.end, facet); r.v.forEach(v => put(r.end, filterPill_(all, facet, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a facet already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
@@ -441,7 +446,11 @@ function nextWarm_() {
        never holds back the screen it would change (path-walk under load: slices painting one by one behind it never settled) */
     if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
     if (!gen) { if (!todo.length) return;
-      const t = todo.shift(); gen = nextWarmSteps_(base, make, t[0], t[1]); gen.shelf = t[2]; }
+      const t = todo.shift();
+      /* A NEXT PATH WITH A FILE OF ITS OWN (learn.js learnPathFile_) is that file asked now, never worked out here. */
+      const nb = pathReduce_({ base, make }, { t: 'add', field: t[0], value: t[1] }).base;
+      if (!make && typeof learnPathFile_ === 'function' && learnPathFile_(nb)) { learnPathAsk_(nb); NEXT_WARM_T_ = setTimeout(one, 0); return; }
+      gen = nextWarmSteps_(base, make, t[0], t[1]); gen.shelf = t[2]; }
     const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
     try { while (!r.done && (gen.shelf || Date.now() - t0 < 25)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
     if (r.done) gen = null;
@@ -482,12 +491,15 @@ function paintPath_() {
   if (!asking) learnSeed_(); /* the library is asked by the path that needs it (learn.js learnWant_), never here */
   /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
-  const all = asking || door ? [] : screenAll_(), items = joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
-  learnWant_(items);
+  /* THE PATH'S OWN FILE (learn.js learnPathView_): its rows stand for the library's, and nothing of the library is counted. because: should.now */
+  const pv = asking || door ? null : learnPathView_(), lean = !!pv;
+  if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
+  const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), f = pv && pv !== 'coming' ? facetDef_(pv.f) : items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  if (!lean) learnWant_(items);
   NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
-  if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
+  if (!lean && f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
     STUFF.filters.push({ field: f.field, value: ANY_ }); return paintPath_(); }
   /* THE FIRST STEP TOO (owner.json Finder: no exceptions): one shelf alone is passed by itself; never in the address, so back and a fresh load pass it alike. */
   if (!door && !asking && !STUFF.filters.length && !STUFF.make && all.length && homeKinds_(all).length === 1) { STUFF.filters.push({ field: 'kindLabel', value: kindSay_({ kind: homeKinds_(all)[0] }) }); return paintPath_(); }
@@ -525,7 +537,7 @@ function paintPath_() {
   /* THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC, "@f. · HalexD2026" and nothing else for 17 s; live-check: "a digit key
      went missing" while the name was looked up): the next choices and the sign-in keys are drawn from what is in hand (the guest's library,
      the kept copy) whatever is still on its way; only the cards wait, with no waiting look. tools/checks/row-waits.js. because: should.now+persons */
-  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed).concat([deletedPill_(all)].filter(Boolean)) : [])
+  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).concat([deletedPill_(all)].filter(Boolean)) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCardOf_, drawn by the one card). */
     .concat(USER ? [signRow_(false)] : [], ROW_END_)

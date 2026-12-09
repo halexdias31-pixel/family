@@ -20,18 +20,26 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true && typeof LEARN === 'object', timeout: 90000, settle: 500, now: Date.UTC(2026, 11, 9, 12, 0) }); /* the page's clock held (site-browser `now`): the key holds the minute, and a slow machine's read crossed one (flaked under the full run) */
   /* THE LIBRARY COMES WHEN LEARN IS CHOSEN (learn.js learnWant_, owner 9 Dec), so Guest, then Learn; then the next taps under Learn are warmed while the person reads. */
   const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
+  /* LEARN'S FIRST STEPS ARE FILES OF THEIR OWN (tools/learn-paths.js, learn.js learnPathView_): the next taps' files are asked while the person
+     reads (warmed), and Learn's file says what the whole library counted afresh says; deeper, the library's next choices are kept as before. */
   await tap('Guest'); await pg.waitForTimeout(300); await tap('Learn');
-  await pg.waitForFunction(() => !!LEARN.index && [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('Learn') !== -1 && (JSON.parse(k) || []).length > 1), null, { timeout: 30000 }).catch(() => {});
+  const warmed = () => Object.keys(LEARN.paths).some(f => LEARN.paths[f] && typeof LEARN.paths[f] === 'object' && LEARN.paths[f].base.length > 1)
+    || [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('Learn') !== -1 && (JSON.parse(k) || []).length > 1);
+  await pg.waitForFunction(warmed, null, { timeout: 30000 }).catch(() => {});
+  const warm = await pg.evaluate(warmed), file = await pg.evaluate(() => { const v = learnPathView_(); return v && typeof v === 'object' ? JSON.stringify(v.rows) : null; });
+  await pg.evaluate(() => learnLoad_());
+  await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 }).catch(() => {});
   const got = await pg.evaluate(() => {
     const say = o => JSON.stringify((o || []).map(g => g.map(c => [c.facet.field, c.values.map(String)])));
-    const path = JSON.stringify([{ field: 'kindLabel', value: 'Learn' }]), kept = NEXT_FACETS_LIB_.get(path);
+    const path = JSON.stringify([{ field: 'kindLabel', value: 'Learn' }]);
     const was = STUFF.filters; STUFF.filters = JSON.parse(path); FACET_PAINT_++;
     const items = () => joinedOf_(kept_(screenAll_()));
-    const it = items(), fresh = say(nextFacetsNow_(it));
+    const it = items(); nextFacets(it); const kept = NEXT_FACETS_LIB_.get(path); FACET_PAINT_++;
+    const fresh = say(nextFacetsNow_(it)), freshRows = JSON.stringify(nextRowsData_(screenAll_(), items(), nextFacet(items())));
     const N = () => (typeof FACET_N_ === 'object' ? FACET_N_ : null);
     const k0 = nextFacetsLib_(it, path, N());
     const same = (a, b) => !!a && !!b && a.key.every((v, i) => v === b.key[i]) && a.src.length === b.src.length && a.src.every((v, i) => v === b.src[i]);
-    const r = { kept: kept ? say(kept.out) : null, fresh, lib: !!k0, warm: [...NEXT_FACETS_LIB_.keys()].some(k => { try { return JSON.parse(k).length > 1; } catch (e) { return false; } }) };
+    const r = { kept: kept ? say(kept.out) : null, fresh, freshRows, lib: !!k0 };
     /* a payload row changed in place, under a path where the kind's own items are in view (Media: the icons, built rows, not the library's) */
     STUFF.filters = [{ field: 'kindLabel', value: 'Media' }]; FACET_PAINT_++;
     const path2 = JSON.stringify(STUFF.filters), it2 = items(), k02 = nextFacetsLib_(it2, path2, N());
@@ -61,7 +69,8 @@ async function page(plant) {
     r.keptSame = a1[0] === a1[1] && b1[0] === b1[1] && a2[0] === a2[1] && b1[0] !== a1[0];
     STUFF.filters = was; FACET_PAINT_++; return r;
   });
-  await pg.close();
+  await pg.close(); got.warm = warm;
+  if (file !== got.freshRows) out.push("Learn's own file does not say what the library counted afresh says: " + String(file).slice(0, 160) + ' / ' + String(got.freshRows).slice(0, 160));
   if (!got.lib) out.push('the Learn path was not kept at all (nextFacetsLib_ gave nothing for the library)');
   if (!got.warm) out.push('no next tap under Learn was worked out while the person read (nothing kept for a deeper path)');
   if (got.kept == null) out.push('the Learn row was not kept for its path');

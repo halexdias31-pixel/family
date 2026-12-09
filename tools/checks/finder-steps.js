@@ -8,7 +8,7 @@
 'use strict';
 const PLANTS = {
   home: t => t.replace("if (ks.length) putAny(endAt_({ kind: ks[ks.length - 1] }), { field: 'kindLabel' }); }", '}'),
-  step: t => t.replace('putAny(g.end, facet); vs.forEach', 'vs.forEach'),
+  step: t => t.replace('putAny(r.end, facet); r.v.forEach', 'r.v.forEach'),
   one: t => t.replace('rowReal_(all, items, f) === 1) {', 'rowReal_(all, items, f) === -1) {'),
   back: t => t.replace("addEventListener('popstate', () => { addrRead_(); paint(); });", "addEventListener('popstate', () => { addrRead_(); STUFF.base.pop(); paint(); });"),
 };
