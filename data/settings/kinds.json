@@ -6721,12 +6721,6 @@
     "word": "try-again"
    },
    {
-    "name": "ins-print",
-    "client": true,
-    "word": "print",
-    "icon": "print"
-   },
-   {
     "name": "file-view",
     "client": true,
     "icon": "open"

@@ -77,7 +77,7 @@
   "Learn is not limited by level: students filter it themselves. A wrong answer can be retried.",
   "Prayers and readings are ordinary daily tasks.",
   "Unification (to carry out after speed): messages are replies on a task; no separate inbox or messaging feature.",
-  "Unification (to carry out after speed): Share is the one place to send something anywhere: a link, email a worksheet, print and post, the e-ink.",
+  "Unification: Share is the one place to send something anywhere, the same menu on every card: the card as an image (PNG, so people can share a profile, for example), a link, email a worksheet, print and post, the e-ink. Reply is not Share. Students share and print whole papers through it too.",
   "Unification (to carry out after speed): every list is a Finder selection (the Docket, a worksheet, a paper, a food list, an e-ink screen); no separate list types.",
   "Unification (to carry out after speed): every task, chess included, is completed by answering (the model above); chess is no longer a never-done exception.",
   "Docket order (proposed; the owner did not object): dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items below under No date, in Finder order; giving a question a due date moves it up.",
@@ -91,7 +91,6 @@
   "There are no lesson requests: a booking is immediate and confirmed when made.",
   "Answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student goes back in the Finder and sets the question step to \"Doesn't matter\", so the answers show as their own items.",
   "No Docket calendar view, and no Google Tasks or Keep sync.",
-  "Share means sharing an image (PNG) of the card or task itself, so people can share a profile, for example. Reply is not Share.",
   "Paper sources are not items in the Finder.",
   "Parents have no special rule: a parent sees their own Docket, and sees a child's homework only when that task is shared with them (a task's people). What anyone sees comes from the task, with no exceptions."
  ],
@@ -529,7 +528,6 @@
   "Garage or warehouse (a hope, not a plan)."
  ],
  "open": [
-  "How students share and print whole papers (the print service) when Share is an image of a card.",
   "Deleting a task: gone for good, or recoverable for a while?"
  ]
 }
