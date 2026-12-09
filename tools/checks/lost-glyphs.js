@@ -10,7 +10,7 @@ const ROWS = [
   { id: 'd', kind: 'library', html: '<p> a dingbat in a book</p>', want: false }];
 function faults(read, plant) {
   const learn = read('js/learn.js'), shell = read('js/shell.js'), out = [];
-  const src = (learn.match(/^const LOST_GLYPH_ = .*$/m) || [''])[0] + '\n' + (learn.match(/^const lostGlyphs_ = .*$/m) || [''])[0];
+  const src = 'const KINDS_ = () => (' + JSON.stringify(JSON.parse(read('data/settings/kinds.json')).kinds) + ');\n' + (learn.match(/^const LOST_GLYPH_ = .*$/m) || [''])[0] + '\n' + (learn.match(/^const lostGlyphs_ = .*$/m) || [''])[0];
   const box = {}; try { vm.runInNewContext(src + (plant === 'blind' ? '\nlostGlyphs_ = () => false;' : '') + '\nthis.f = lostGlyphs_;', box); } catch (e) { return ['js/learn.js lostGlyphs_ does not load: ' + e.message]; }
   ROWS.forEach(r => { if (box.f(r) !== r.want) out.push('row ' + r.id + (r.want ? ' with a lost glyph is shown' : ' is withheld, though whole')); });
   const sh = plant === 'unasked' ? shell.replace(' && !lostGlyphs_(x)', '') : shell;

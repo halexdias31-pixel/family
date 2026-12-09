@@ -16,11 +16,11 @@ function faults(read, plant) {
   let sm = read('js/shared-marking.js'), ln = read('js/learn.js');
   if (plant === 'key') sm = sm.replace(".some(f => (x[f] != null && x[f] !== '')", ".filter(() => false).some(f => (x[f] != null && x[f] !== '')");
   if (plant === 'parts') sm = sm.replace("has(base + p) && base + p !== id", "true");
-  if (plant === 'site') ln = ln.replace("x.kind === 'question' && markLeadIn_(", "false && markLeadIn_(");
+  if (plant === 'site') ln = ln.replace("return markLeadIn_(", "return false && markLeadIn_(");
   const box = { WORDS_FILE: {} }; try { vm.runInNewContext(sm + '\nthis.L = markLeadIn_;', box); } catch (e) { return ['the marker does not load: ' + e.message]; }
   const out = [];
   ROWS.forEach(([id, x, want]) => { const got = box.L(id, x, i => HELD.has(i)); if (got !== want) out.push(id + ' ' + JSON.stringify(x) + (want ? ' is a lead-in, read as a question' : ' is a question, read as a lead-in')); });
-  if (!/x\.kind === 'question' && markLeadIn_\(x\.row_id, x, learnHas_\(x\)\) \? null : A/.test(ln)) out.push('js/learn.js learnAsk_ does not leave a lead-in without its answer box');
+  if (!/return markLeadIn_\(x\.row_id, x, learnHas_\(x\)\) \? null : A/.test(ln)) out.push('js/learn.js learnAsk_ does not leave a lead-in without its answer box');
   return out;
 }
 module.exports = { fail: 'a lead-in is asked as a question, or a question is taken for a lead-in', pass: 'lead-ins (a number with its parts, a -pre, a -stem) ask nothing; every keyed or lone question is asked',

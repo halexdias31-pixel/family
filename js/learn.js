@@ -159,7 +159,7 @@ const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((KINDS_()[x.kind] || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
 const learnAsk_ = x => { const A = (KINDS_()[x.kind] || {}).answer || null; if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;
-  return x.kind === 'question' && markLeadIn_(x.row_id, x, learnHas_(x)) ? null : A; };
+  return markLeadIn_(x.row_id, x, learnHas_(x)) ? null : A; };
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {
@@ -170,7 +170,7 @@ function learnCheck_(x, given) {
    PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
    is read again. tools/checks/lost-glyphs.js. because: should.true+persons */
 const LOST_GLYPH_ = /[\ue000-\uf8ff]/;
-const lostGlyphs_ = x => !!x && x.kind === 'question' && ['html', 'text', 'words', 'answer'].some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
+const lostGlyphs_ = x => !!x && (((KINDS_()[x.kind] || {}).answer || {}).lostGlyphs || []).some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
