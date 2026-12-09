@@ -10,11 +10,11 @@ function run(text, tracked, plant) {
   const allow = JSON.parse(text('tools/luck-ratchet.json')).allow, out = [], files = tracked.filter(SCOPE).concat(plant ? Object.keys(plant.files) : []);
   const seen = {};
   files.forEach(f => { const n = count(plant && plant.files[f] != null ? plant.files[f] : text(f)), a = allow[f] || {}; seen[f] = n;
-    ['clock', 'random'].forEach(k => { if (n[k] > (a[k] || 0)) out.push(f + ': ' + n[k] + ' ' + (k === 'clock' ? 'read(s) of the real clock' : 'Math.random') + ', allowed ' + (a[k] || 0) + ' (hold the clock on a fixed day; seed and print a random walk)'); }); });
+    ['clock', 'random'].forEach(k => { if (n[k] > (a[k] || 0)) out.push(f + ': ' + n[k] + ' ' + (k === 'clock' ? 'read(s) of the real clock' : 'Math' + '.random') + ', allowed ' + (a[k] || 0) + ' (hold the clock on a fixed day; seed and print a random walk)'); }); });
   if (!plant) Object.keys(allow).forEach(f => ['clock', 'random'].forEach(k => { const h = (seen[f] || {})[k] || 0; if ((allow[f][k] || 0) > h) out.push('tools/luck-ratchet.json allows ' + allow[f][k] + ' ' + k + ' for ' + f + ' but the code has ' + h + ': lower it'); }));
   return out;
 }
 module.exports = { run, breaks: [
   { what: 'a check reads the real day', files: { 'tools/checks/x-luck.js': 'const today = new Date' + '().toISOString().slice(0, 10);' } },
   { what: 'a check rolls an unseeded die', files: { 'tools/checks/x-luck.js': 'const pick = a => a[Math.floor(Math.' + 'random() * a.length)];' } }],
-  fail: 'a check reads the real clock or Math.random beyond tools/luck-ratchet.json', pass: 'no check reads the clock or a random beyond the shrinking allowlist' };
+  fail: 'a check reads the real clock or a random number beyond tools/luck-ratchet.json', pass: 'no check reads the clock or a random beyond the shrinking allowlist' };
