@@ -316,7 +316,7 @@ function readKind_(kind) { return read(storeTabOf_(kind)); }
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
 const storeThings_ = kinds => storeImg_(TAB.things, kinds);
 const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
-const storeThingsTab_ = () => TAB.things;
+const storeThingsTab_ = () => TAB.things, storeItemsTab_ = () => TAB.items;
 const storeSheetIn_ = (ss, tab) => ss.getSheetByName(tab);
 const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
 function read(name) {
