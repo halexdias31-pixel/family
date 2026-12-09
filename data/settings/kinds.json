@@ -3325,8 +3325,8 @@
      },
      {
       "f": "when",
-      "type": "date",
-      "say": "ONE WHEN (owner, 9 Dec): the day it is due; once `due`."
+      "type": "when",
+      "say": "ONE WHEN (owner, 9 Dec): the day it is due, or its day and time (BOOKING IS ADDING A TASK, owner 9 Dec: a lesson is a task with a time, a place and a price); once `due`."
      },
      {
       "f": "repeat",
@@ -3345,6 +3345,32 @@
       "f": "list",
       "type": "text",
       "max": 80
+     },
+     {
+      "f": "end",
+      "type": "date",
+      "say": "ONE END FOR EVERYTHING (owner, 7 Dec): a repeat's last day (tickEnd_); a booked course of lessons ends on it."
+     },
+     {
+      "f": "minutes",
+      "type": "number",
+      "min": 1,
+      "max": 1440,
+      "say": "how long it takes; two timed tasks of one person that overlap are warned of (items.gs taskClash_)."
+     },
+     {
+      "f": "place",
+      "type": "text",
+      "max": 200,
+      "say": "ANY TASK MAY HAVE A PLACE (owner, 9 Dec): a place's name or an address."
+     },
+     {
+      "f": "price",
+      "type": "number",
+      "unit": "pence",
+      "min": 0,
+      "max": 10000000,
+      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
      }
     ]
    },
@@ -3365,7 +3391,11 @@
      "person_id",
      "booking_id",
      "item_id",
-     "replies"
+     "replies",
+     "end",
+     "minutes",
+     "place",
+     "price"
     ]
    },
    "find": {
@@ -6924,11 +6954,6 @@
     "was": "lessonPaid",
     "roles": ["admin"],
     "handler": "postLessonPaid_"
-   },
-   "lesson:make": {
-    "was": "makeLesson",
-    "roles": "grownUp",
-    "handler": "postMakeLesson_"
    },
    "allows:save": {
     "was": "childAllows",

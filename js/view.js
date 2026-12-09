@@ -474,7 +474,7 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
 /* choices:reply */
 function reply_(send, then) {
   STORE.said = null;
-  return asked_(send).then(d => { const ok = !!(d && (d.ok || d.success)); STORE.said = ok ? { w: 'saved' } : d && d.error ? String(d.error) : { w: 'not-saved' }; if (ok && then) then(d); paint(); })
+  return asked_(send).then(d => { const ok = !!(d && (d.ok || d.success)); STORE.said = ok ? (d.warn ? String(d.warn) : { w: 'saved' }) : d && d.error ? String(d.error) : { w: 'not-saved' }; if (ok && then) then(d); paint(); })
     .catch(() => { STORE.said = { w: 'not-saved' }; paint(); });
 }
 document.addEventListener('submit', e => {
@@ -517,10 +517,11 @@ const mayMake_ = k => { const K = KINDS_()[k] || {}, who = (K.new || {}).who || 
 /* THE PICKS FOR ONE FIELD: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a field
    not needed may be left (Any). The field's name is the pill before them. because: site.form */
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
-  const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|number)$/.test(t) ? []
+  const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|when|number)$/.test(t) ? []
     : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
   return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, fieldSay_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
-    + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: [pill_('typed', { attrs: { type: t === 'number' ? 'number' : t === 'date' ? 'date' : 'text', enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: fieldWords_(k, F.f), label: fieldWords_(k, F.f) })] })); }; /* the pills. because: site.form */
+    + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
+      pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: fieldWords_(k, F.f), label: fieldWords_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
 /* THE ONE WRITE, its answer said by the one reply (reply_). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());

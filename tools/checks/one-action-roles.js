@@ -19,7 +19,8 @@ function run() {
      open to the signed-in on purpose (the owner: open to all later). This is the one name allowed wider than its frozen tiers. */
   const MEANT_WIDER = { videos: ['member', 'child', 'admin'] };
   /* NOBODY SIGNS UP (owner.json decisions, People, 9 Dec): `register` is gone on purpose; tools/checks/no-signup.js holds it gone. */
-  const MEANT_GONE = { register: true };
+  /* BOOKING IS ADDING A TASK (owner, 9 Dec): `makeLesson` (lesson:make), never called by the site, is gone; a lesson is a task with a time, place and price. */
+  const MEANT_GONE = { register: true, makeLesson: true };
   let names_ = 0;
   Object.keys(before.actions).forEach(n => {
     names_++;

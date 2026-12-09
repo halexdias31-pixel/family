@@ -56,10 +56,11 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+  "A task's length blocks time: a 3-hour lesson at 13:00 makes you busy until 16:00, and the Docket treats you as busy then and fits untimed tasks after it; any timed task with a length (owner, 9 Dec).",
   "Birthdays: shown ahead like any dated task, under Later, not only on the day; no `ahead: 0` exception (owner, 9 Dec). tools/checks/birthday.js.",
   "Past lessons and events stay visible, like overdue tasks, ticked or not; nothing \"drops once over\" (owner, 9 Dec). tools/checks/past-stays.js.",
   "Items stay visible forever all over the site: done items never drop out, no time-based hiding anywhere (owner, 9 Dec).",
-  "Booking a lesson is just adding a task (a time, a place, a price, shared with the student) through the one add-task form and the one save; prices stay hidden from children (owner, 9 Dec).",
+  "Booking a lesson is just adding a task (a time, a place, a price, shared with the student) through the one add-task form and the one save; the price a plain detail (owner, 9 Dec: children may see prices).",
   "Unification: done is a mark (owner, 9 Dec): a plain task is worth 1 mark and done scores 1 of 1; a question out of 3 scores 1, 2 or 3 of 3; numerator and denominator show as tags, the same for everything. The one store for done is the one store for marks: an attempt with a score out of a total, done being full marks (js/shared-marking.js doneScore_).",
   "Unification: one way to store done (owner, 9 Dec): every done, tick and answer is one attempt row per item and occurrence (the submissions; a repeat's per occurrence, a shared task's one row everyone on it reads, the latest winning), written by the one writer and read by the one reader (js/learn.js doneOf_). No item field says done: a shared task's `done` time and the old done/doneOn were converted by job done-one-9dec (Business socials confirmed done).",
   "Tasks: there is no own Docket: the whole site is the Docket. Made by is just a detail, so my tasks is a Finder selection (owner, 9 Dec).",
