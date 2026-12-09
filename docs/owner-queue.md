@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 9 Dec: the docket kind folds into tasks, part 2a: its task rules (repeat rule, rotations for food and exercise, reading plans, places, `each`) are no longer the docket kind's but kinds.json `details.task`, given to every list of tasks holding a `when` (tools/lib/site-data.js tasked): the Docket and the tasks tab alike. The Docket's list, order, ticking, repeats and picks unchanged (walks; docket, food, rotate, repeat checks). 862 per-kind paths.
 - [ ] 9 Dec: accounts all alike, no roles, relations or admin powers; seeing only by sharing (owner.json People, 9 Dec). Owner-only things become shared-only tasks or Claude-side actions.
 - [ ] 9 Dec: languages parked.
 - [ ] 9 Dec: sign-in stays; a profile photo is an image file on the profile task; a lesson is never auto-done (owner.json; tools/checks/past-stays.js).

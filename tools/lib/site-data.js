@@ -53,7 +53,7 @@ function labelled(o, w) {
 /* json(rel): the parsed file, its labels in words when it is one of LABEL_FILES. */
 function json(rel) {
   const o = raw(rel);
-  if (o && rel === 'data/settings/kinds.json') audienced(o);
+  if (o && rel === 'data/settings/kinds.json') { audienced(o); tasked(o); }
   return o && LABEL_FILES.includes(rel) ? labelled(o) : o;
 }
 /* WHO SEES AN ITEM, FROM RELATIONSHIPS (owner, 29 Nov): a kind declares `audience`, the relationships to an item's subject (its `sheet.owner` */
@@ -67,6 +67,13 @@ function seeWhoOf(aud, at) {
   if (w.indexOf('anyone') !== -1) return 'anyone';
   if (w.indexOf('signedIn') !== -1) return 'signedIn';
   return w.concat('admin').join(', ');
+}
+/* A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail): kinds.json `details.task`, the rules every list of tasks holding a `when` reads
+   (its repeat rule, rotations, plans, places, `each`), given to each such list here, so no kind keeps them as its own. */
+function tasked(o) {
+  const R = Object.fromEntries(Object.entries((o.details || {}).task || {}).filter(([k]) => k !== 'say'));
+  Object.values(o.kinds || {}).forEach(K => { const L = K && K.list; if (L && (L.fields || []).some(f => f && f.f === 'when')) K.list = Object.assign({}, R, L); });
+  return o;
 }
 function audienced(o) {
   Object.entries(o.kinds || {}).forEach(([k, K]) => {
