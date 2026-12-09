@@ -36,8 +36,8 @@ function run() {
     if (!was) { bad.push(a.name + ': an alias with no old tiers'); return; }
     const w = wider(IP[a.item], was);
     if (w.length) bad.push('item ' + a.item + ' (for ' + a.name + '): open to ' + w.join(', ') + ' (was ' + was.join(', ') + ')');
-    /* A CHILD REFUSED MONEY at doPost by the action name; the door does not ask, so a door may not stand for a member-not-child name. */
-    if (was.indexOf('member') !== -1 && was.indexOf('child') === -1) bad.push(a.name + ': a member-not-child name cannot be an item door');
+    /* A CHILD REFUSED MONEY at doPost by the action name; a door may stand for a member-not-child name only while the door asks it too (itemsWrite_). */
+    if (was.indexOf('member') !== -1 && was.indexOf('child') === -1 && !/function itemsWrite_[\s\S]*?=== 'child' && itemMay_\(item, verb, 'member'\) && !itemMay_\(item, verb, 'child'\)[^\n]*KID_ASK_PARENT/.test(gs)) bad.push(a.name + ': a member-not-child name cannot be an item door while itemsWrite_ lets a child through');
   });
   /* A NEW ITEM DOOR (not before, not an alias's) must be argued for here, not slipped in. */
   const aliased = new Set(A.actions.filter(a => a.item).map(a => a.item));

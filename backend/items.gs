@@ -589,7 +589,8 @@ function itemAnswer_(body) {
 function postItem_(body, action, began) {
   const door = S(body.door);
   if (door === 'get' || door === 'list') return postReadItems_(body, 'item', began, door === 'list' ? 'list' : 'read');
-  if (door === 'save' || door === 'delete') {
+  /* ONE DOOR (owner, 9 Dec): save, delete, or any other verb kinds.json `posts` `items` names for this kind (answer:save, lesson:fetch…). */
+  if (door === 'save' || door === 'delete' || (/^\w+$/.test(door) && Object.prototype.hasOwnProperty.call(itemDoors_(), S(body.item) + ':' + door))) {
     /* SIGNED IN: the token names the person, never the request. */
     const denied = gateDenied_('self', body);
     if (denied) return jsonOut(denied === text_('err-sign-in-again') ? { error: denied, why: 'signed-out' } : { error: denied });
