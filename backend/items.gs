@@ -22,20 +22,6 @@ function itemViewer_(row) {
   });
   return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
-/* THOSE A TEACHER TEACHES (owner, 29 Nov): the learners of jobs they teach (bookedCircles_), derived once per request on first need. */
-function itemChildren_(v) {
-  if (v.children) return v.children;
-  const mine = {};
-  try {
-    bookedCircles_().forEach(c => {
-      if (!c.teach.some(t => pidOf_(t) === v.id)) return;
-      c.learn.forEach(p => { if (p && pidOf_(p)) mine[pidOf_(p)] = 1; });
-    });
-  } catch (err) { /* no circles is the safe answer: no children */ }
-  return (v.children = mine);
-}
-/* THE VIEWER'S RELATIONS as the set rule reads them (reachOf_), built once per request. */
-const itemReach_ = v => v.reach || (v.reach = reachOf_(v.id, v.family, Object.keys(itemChildren_(v))));
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
 
@@ -553,9 +539,9 @@ function itemSet_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
   if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   /* AN ACCOUNT, BY ITS NAME (owner, 9 Dec: you type the account name; a place or a device, the e-ink screen, may have one): its id or its
-     handle, an existing account only; a list kind's thing (a task, kinds.json `list`) is shared with anyone, any other thing only with people already linked (Mark 1). */
+     handle, an existing account only; any thing is shared with any account (owner.json Sharing, 9 Dec: anyone can share any task with anyone); no relation gate. */
   const person = findPerson(who, who), pid = person ? pidOf_(person) : '';
-  const linked = !!pid && (!!spec.list || !own || v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id]);
+  const linked = !!pid;
   if (!linked) return { error: text_(pid ? 'msg-nobody-by-that-id-is-on' : 'msg-no-account-by-that-name'), why: 'who' };
   /* NOBODY TAKES THEMSELVES OFF A SHARED THING (owner, 9 Dec). */
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
