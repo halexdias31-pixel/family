@@ -311,6 +311,14 @@ function storeTabOf_(kind) {
   return sh.tab;
 }
 function readKind_(kind) { return read(storeTabOf_(kind)); }
+/* A ROW AS AN ITEM, one field at a time (the row<->item mapping): a row's person, by the store's column. */
+/* THE ONE ROW<->ITEM NAME RULE (owner direction, 9 Dec): an item's field (firstName) is its store column (first_name), said here alone, so a
+   one-table move changes only this. Outside the layer a column is asked for by its field: r[colName_('firstName')]. tools/checks/store-layer.js. */
+const colName_ = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+const pidOf_ = r => S(r && r.person_id);
+const firstNameOf_ = r => S(r && r.first_name), lastNameOf_ = r => S(r && r.last_name);
+const parentIdOf_ = r => S(r && r.parent_id), childIdOf_ = r => S(r && r.child_id); /* a family link's two people */
+const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_was), eventIdOf_ = r => S(r && r.event_id), rowItemIdOf_ = r => S(r && r.item_id), jobIdOf_ = r => S(r && r.job_id), questionIdOf_ = r => S(r && r.question_id); /* a person's old handles and names; a row's event, item, job and question */
 /* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the things and events images (the
    items tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }

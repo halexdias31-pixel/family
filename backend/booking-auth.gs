@@ -59,7 +59,7 @@ function hashPins_() {
   const left = todo.length - sure.length;
   if (!sure.length) return { hashed: 0, already: t.rows.filter(r => authPinHashed_(r.pin)).length, leftForSignIn: left };
   authPepper_();
-  const backup = JSON.stringify(sure.map(r => [S(r.person_id), typeof r.pin === 'number' ? 'n' + r.pin : S(r.pin)]));
+  const backup = JSON.stringify(sure.map(r => [pidOf_(r), typeof r.pin === 'number' ? 'n' + r.pin : S(r.pin)]));
   const tag = 'PIN_BACKUP_' + Date.now();
   const props = {};
   for (let i = 0, n = 0; i < backup.length; i += 8000, n++) props[tag + '_' + n] = backup.slice(i, i + 8000);
@@ -80,7 +80,7 @@ function authPinBackupDrop_(r) {
   try {
     const p = authProps_(), all = p.getProperties(), tags = {};
     Object.keys(all).filter(k => k.indexOf('PIN_BACKUP_') === 0).forEach(k => { const m = /^(PIN_BACKUP_\d+)_(\d+)$/.exec(k); if (m) (tags[m[1]] = tags[m[1]] || [])[+m[2]] = all[k]; });
-    const pid = S(r && r.person_id);
+    const pid = pidOf_(r);
     Object.keys(tags).forEach(tag => {
       const parts = tags[tag], list = JSON.parse(parts.join('')), keep = list.filter(x => x[0] !== pid);
       if (keep.length === list.length) return;

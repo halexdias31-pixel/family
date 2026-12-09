@@ -54,7 +54,7 @@ function lines(plant) {
       V.__row = row;
       $('findPerson = () => __row; allPlaces_ = () => []');
       let m;
-      try { m = JSON.stringify(lessonMoneyOf({ tutorId: t.personId, dates: iso, minutes: hours * 60, subject: b.subject, level, venue: b.venue, meet: b.meet,
+      try { m = JSON.stringify(lessonMoneyOf({ tutorId: t.personId, when: iso, minutes: hours * 60, subject: b.subject, level, venue: b.venue, meet: b.meet,
         varies: true, learners: Array.from({ length: n }, (_, j) => 'L' + j) })); } catch (e) { m = 'error ' + e.message; }
       out.push(key + ' seats ' + m);
     }))))));

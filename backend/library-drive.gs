@@ -339,7 +339,7 @@ function libImportKeepBooked_() {
 }
 /* AN IMPORT IS AN EVENT (Mark 2, step 2: one log): one events_log row per file imported, by `library-import`, never a person's row. */
 function libDriveLog_(by, name, one) {
-  recordEvent_('library-import', 'import', 'imported', name, { by: (by && (S(by.person_id) || S(by.handle))) || '', counts: one.counts,
+  recordEvent_('library-import', 'import', 'imported', name, { by: (by && (pidOf_(by) || S(by.handle))) || '', counts: one.counts,
     written: one.written, note: one.note || '' });
 }
 

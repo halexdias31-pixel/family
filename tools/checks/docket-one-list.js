@@ -9,14 +9,14 @@ const { spawnSync } = require('child_process');
 const NOW = Date.UTC(2026, 11, 8, 12, 0);
 const day = n => new Date(NOW + n * 864e5).toISOString().slice(0, 10);
 const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
-  { id: 'a1', title: 'Water the plants', every: 1, start: day(-3) + 'T00:00' },
-  { id: 'a2', title: 'Pay the window cleaner', date: day(0), time: '23:50' },
-  { id: 'a3', title: 'Post the parcel', date: day(2), time: '10:00' },
+  { id: 'a1', title: 'Water the plants', every: 1, when: day(-3) + 'T00:00' },
+  { id: 'a2', title: 'Pay the window cleaner', when: day(0), time: '23:50' },
+  { id: 'a3', title: 'Post the parcel', when: day(2), time: '10:00' },
   { id: 'a4', title: 'Mend the gate' },
   { id: 'a8', title: 'Sort the shed' },
-  { id: 'a5', title: 'Birthday of Pat Made-up', start: '2001-' + day(0).slice(5) + 'T00:00', rrule: 'FREQ=YEARLY', ahead: 0 },
-  { id: 'a6', title: 'Book the boiler check', date: day(1), time: '09:00' },
-  { id: 'a7', title: 'Opening prayer\nThe Trisagion Hymn\nHoly God, Holy Mighty, have mercy on us.\nThe Lord\'s Prayer\nOur Father, Who art in heaven, hallowed be Thy', every: 1, start: day(-3) + 'T00:00' }] }] });
+  { id: 'a5', title: 'Birthday of Pat Made-up', when: '2001-' + day(0).slice(5) + 'T00:00', rrule: 'FREQ=YEARLY', ahead: 0 },
+  { id: 'a6', title: 'Book the boiler check', when: day(1), time: '09:00' },
+  { id: 'a7', title: 'Opening prayer\nThe Trisagion Hymn\nHoly God, Holy Mighty, have mercy on us.\nThe Lord\'s Prayer\nOur Father, Who art in heaven, hallowed be Thy', every: 1, when: day(-3) + 'T00:00' }] }] });
 const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths', 'Sort the shed'];
 const PLANTS = {
   score: t => t.replace("return { of: sayRaw_({ w: 'of-n', vars: { n } }),", "return { of: '',"),
@@ -28,7 +28,7 @@ const PLANTS = {
 };
 async function page(plant, only) {
   const SB = require('../lib/site-browser.js');
-  const lesson = () => { const at = day(1) + 'T18:00'; return { success: true, lessons: [{ id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: day(1), end: day(1), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
+  const lesson = () => { const at = day(1) + 'T18:00'; return { success: true, lessons: [{ id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: day(1), end: day(1), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
   const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(TODO()) } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? lesson() : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
   const pg = await SB.open({ as: 'admin', at: '#kindLabel=Docket', answer, js: plant ? PLANTS[plant] : undefined, timeout: 60000, now: NOW });
   await require('../lib/site-browser.js').settled(pg);
@@ -38,7 +38,7 @@ async function page(plant, only) {
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   /* EVERYTHING IS A TASK: a question among the Docket's rows takes the one order by its own `due` (made-up questions) */
-  const due = await pg.evaluate(d => listRows_(stuffItemsBuild_().concat([{ id: 'Q-none', kind: 'question', title: 'Q undated' }, { id: 'Q-due', kind: 'question', title: 'Q due', due: d }]))
+  const due = await pg.evaluate(d => listRows_(stuffItemsBuild_().concat([{ id: 'Q-none', kind: 'question', title: 'Q undated' }, { id: 'Q-due', kind: 'question', title: 'Q due', when: d }]))
     .filter(x => x._m !== undefined).map(x => ({ title: String(x.title || '').split('\n')[0], m: x._m, day: (tickFacet_(x) || {}).day || '' })), day(1));
   if (only) { await pg.close(); SB.closeAll && SB.closeAll(); return { first, due, only: true }; } /* a break that shows as drawn: no taps */
   const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } return !!b; });

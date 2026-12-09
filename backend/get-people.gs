@@ -8,20 +8,20 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     /* A TITLE IS A SEPARATE FIELD RATHER THAN A LONGER `role` STRING, because `role` is one word: § */
     titles: titlesOf(r),
     /* ---------- WHO THEY ARE, NOT WHAT THEY ARE CALLED § */
-    personId: S(r.person_id),
+    personId: pidOf_(r),
     listed: listed,      // so the site can show which ones are hidden, and offer the switch
     /* AND WHICH OF THE HIDDEN ONES ASKED — a Tutor box ticked in Settings (`LISTED_PENDING`). § */
     pending: tutorPending_(r),
     /* THE HANDLE OR NOTHING — never the first name in its place. § */
     title: name, handle: S(r.handle),
     subtitle: S(r.city) || 'London',
-    dbs: TRUE_(r.dbs_checked),
+    dbs: TRUE_(r[colName_('dbsChecked')]),
     /* SAFETY, AS THE FACTS (owner, 30 Nov: the profile from first principles): when the DBS was checked (the date, never the number), and how
        many references their application named. EXPERIENCE, NEVER TYPED: the earliest year stored, a qualification's or their first lesson here (owner, 1 Dec), and which it is. */
-    dbsOn: fmtDate(r.dbs_checked_on), refs: tutorRefs_(r), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
+    dbsOn: fmtDate(r[colName_('dbsCheckedOn')]), refs: tutorRefs_(r), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
     travelKm: N(r.travel_km),
     /* When they last confirmed their details are current. § */
-    detailsConfirmed: fmtDate(r.details_confirmed),
+    detailsConfirmed: fmtDate(r[colName_('detailsConfirmed')]),
     /* AND THE BUSINESS'S CUT OF THAT SEAT, THIS TUTOR'S OWN (docs/history/345) — '' for a blank cell, which is the config tab's `B`, and nought for nought, which is § */
     /* A TUTOR'S OWN CUT IS IGNORED SINCE 8 NOV: config B is the one share, so none is sent. */
     /* WHO MANAGES THEM, a person id ('' is the admin) — the site's `chainShares_` walks it to split the extra-seat money. */
@@ -59,7 +59,7 @@ function tutorSince_(r, qp) {
   if (!FIRST_LESSONS_) {
     FIRST_LESSONS_ = {};
     readKind_('booking').rows.forEach(j => {
-      const id = S(j.job_id), who = id ? key(confirmedTutorOf_(id)) : '';
+      const id = jobIdOf_(j), who = id ? key(confirmedTutorOf_(id)) : '';
       if (!who) return;
       lessonDatesOf(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });
     });
@@ -71,7 +71,7 @@ function tutorSince_(r, qp) {
 }
 /* HOW MANY REFERENCES THEIR APPLICATION NAMED (the latest application with any), a count only: names and contacts stay private. */
 function tutorRefs_(r) {
-  const mine = readKind_('application').rows.filter(a => S(a.person_id) === S(r.person_id))
+  const mine = readKind_('application').rows.filter(a => pidOf_(a) === pidOf_(r))
     .map(a => [a.ref1_name, a.ref2_name].filter(v => S(v)).length).filter(Boolean);
   return mine.length ? mine[mine.length - 1] : 0;
 }
@@ -83,25 +83,25 @@ function peopleClient_(r, viewerIsAdmin, payload) {
     payload.clients.push({
       name: nameFor_(r),
       /* ITS ID, so the booking names the payer and the server finds the learner among their children (owner, 30 Nov: admin books a client in). Admin only. */
-      id: S(r.person_id),
+      id: pidOf_(r),
       /* BY FIRST NAME — the owner, 10 Oct: *"dont show children's last name"* (`nameFor_`, people.gs).
          The ticklist these fill is what goes into `for_children`, so the booking keeps the name
          the admin saw. */
-      children: childrenOf(S(r.person_id)).map(c => nameFor_(c)),
+      children: childrenOf(pidOf_(r)).map(c => nameFor_(c)),
     });
   }
 }
 
 function peopleClaims_(r, meRow, payload) {
-  if (meRow && S(r.person_id) === S(meRow.person_id)) {
+  if (meRow && pidOf_(r) === pidOf_(meRow)) {
     readKind_('family_link').rows.forEach(f => {
       if (norm(f.state) !== 'asked') return;
-      if (S(f.child_id) !== S(r.person_id)) return;
-      const parent = findPerson(S(f.parent_id));
+      if (childIdOf_(f) !== pidOf_(r)) return;
+      const parent = findPerson(parentIdOf_(f));
       payload.claims.push({
         rowIndex: f._row,
-        from: parent ? nameFor_(parent) : S(f.parent_id),
-        asked: S(f.asked_on),
+        from: parent ? nameFor_(parent) : parentIdOf_(f),
+        asked: S(f[colName_('askedOn')]),
       });
     });
   }
@@ -114,14 +114,14 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
          blank one, so a hand-typed child is seen to need one ("New PIN" gives it them). */
       /* A CHILD BY FIRST NAME (`nameFor_`) — the admin included, who reads the surname in the sheet.
          The card prints the handle, so two children called Sam are told apart by it. */
-      personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
+      personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle),
       role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo),
     });
   }
 }
 
 function peopleChild_(r, maySeeChildren, vis, payload) {
-  if (hasRole(r, 'student') && maySeeChildren && (!vis || vis[S(r.person_id)])) {
+  if (hasRole(r, 'student') && maySeeChildren && (!vis || vis[pidOf_(r)])) {
     payload.students.push({
       /* ---------- `siblings` AND `friends` WERE HERE, AND THEY WENT TO EVERY STUDENT § */
       /* THE FIRST NAME, AS IT ALWAYS WAS — for everybody on the board, child or not: § */
@@ -209,7 +209,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       comfort: S(r.tutors_happy_here).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
       // The rooms in this building, each with its own price and capacity. Empty for a venue
       // that's just one space, which is most of them.
-      /* EACH BLANK CELL IS THE VENUE'S, decided in `roomTerms_` (booking.gs) — the same call `capacityFor`, `priceData_` and `waitlistPrice` make, so the room the § */
+      /* EACH BLANK CELL IS THE VENUE'S, decided in `roomTerms_` (booking.gs) — the same call `capacityFor` and `priceData_` make, so the room the § */
       rooms: readKind_('room').rows
         .filter(x => key(x.venue) === key(r.name) && ON_(x.active))
         .map(x => {
@@ -295,11 +295,11 @@ function factsFor_(viewer) {
   let mine = null;
   if (!admin) {
     mine = {};
-    bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(viewer.person_id))) c.learn.forEach(s => { mine[key(s.person_id)] = 1; }); });
+    bookedCircles_().forEach(c => { if (c.teach.some(t => key(pidOf_(t)) === key(pidOf_(viewer)))) c.learn.forEach(s => { mine[key(pidOf_(s))] = 1; }); });
   }
   /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
   const now = new Date(), born = {}, out = [];
-  readKind_('person').rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = S(r.person_id).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
+  readKind_('person').rows.forEach(r => { const d = sheetDate(r[colName_('dateOfBirth')]), w = pidOf_(r).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
   /* A TEACHER IS SENT ONLY THE FACTS THAT SERVE THE TEACHING (owner, 3 Dec: PERSON_FACT_TEACHING, derived from the kinds' ends). because: should.private */
   const may = k => !mine || PERSON_FACT_TEACHING.indexOf(k) !== -1;
   Object.keys(born).forEach(w => {
@@ -310,7 +310,7 @@ function factsFor_(viewer) {
   return out.concat(readKind_('fact').rows
     .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && may(S(r.what).trim()) && S(r.who).trim() && (!mine || mine[key(r.who)])
       && !(born[S(r.who).trim()] && /^(school_year|age)$/.test(S(r.what).trim())))
-    .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r.as_of instanceof Date ? isoDate_(r.as_of) : S(r.as_of) })));
+    .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r[colName_('asOf')] instanceof Date ? isoDate_(r[colName_('asOf')]) : S(r[colName_('asOf')]) })));
 }
 
 /* SCHOOL YEAR FROM DATE OF BIRTH (settings.json schoolYear): the year group on `now` by the country's cut-off; Reception 0, below it negative. */

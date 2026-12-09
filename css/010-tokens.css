@@ -35,11 +35,11 @@
   --ink-2: color-mix(in srgb, var(--act) 60%, var(--ink-bright));
   --ink-mute: color-mix(in srgb, var(--ink-2) 75%, var(--bg));
   --ink-bright: var(--light);
-  --done-fill: color-mix(in srgb, var(--ink-mute) 30%, var(--bg));
   --bar-fill: color-mix(in srgb, var(--act) 18%, var(--bg));
   --hover-fill: color-mix(in srgb, var(--act) 14%, var(--bg));
   --quick: .15s;
-  --ring: calc(var(--space) * 3.5);
+  --bold: 600; /* ONE STRONG WEIGHT: a title, a heading, an initial, the Undo word. because: site.form */
+  --line-small: 1.6; /* ONE SMALL PILL'S LINE: a card row's pills, the answer pill and its actions. because: site.form (owner: buttons and tags the same everywhere) */
   --ratio: 1.125; /* ROOT: one step of the type scale */
   --fs-small: calc(var(--fs-text) / var(--ratio));
   --safe-top: env(safe-area-inset-top, 0px); /* because: persons (clear of the phone's own bars) */

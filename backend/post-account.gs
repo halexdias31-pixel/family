@@ -32,25 +32,25 @@ function postMyProfile_(body, action, began) {
 function postLensOpen_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
-  const r = readKind_('person').rows.find(x => S(x.person_id) === S(body.targetId));
+  const r = readKind_('person').rows.find(x => pidOf_(x) === S(body.targetId));
   if (!r) return refuse_('err-no-that-person', 'not-found');
   /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
   return jsonOut(settingsOf_(r));
 }
 /* WHO CHANGED SOMEBODY ELSE'S ROW: an events_log row (`lens`) of ids and the field names, never the values. Not written for your own row. */
 function lensLog_(me, r, action, fields) {
-  if (!me || !r || S(me.person_id) === S(r.person_id)) return;
-  recordEvent_(S(me.person_id), 'lens', action, 'people:' + S(r.person_id), { fields: fields || [] });
+  if (!me || !r || pidOf_(me) === pidOf_(r)) return;
+  recordEvent_(pidOf_(me), 'lens', action, 'people:' + pidOf_(r), { fields: fields || [] });
 }
 /* ONE PERSON'S SETTINGS AS THE SETTINGS CARDS READ THEM: yours by `myProfile`, somebody else's by `lensOpen`. */
 function settingsOf_(me) {
   /* AND THE NAMES, said as the sign-in reply says them — `nameFor_` and `familyNamesOf_`. § */
   /* AND THE HANDLE, which the business may have moved (342). */
-  return Object.assign({ success: true, personId: S(me.person_id), name: nameFor_(me),
+  return Object.assign({ success: true, personId: pidOf_(me), name: nameFor_(me),
                    handle: S(me.handle),
                    profile: profileOf_(me),
-                   agreementSignedAt: S(me.agreement_signed_at),
-                   agreementVersion: S(me.agreement_version),
+                   agreementSignedAt: S(me[colName_('agreementSignedAt')]),
+                   agreementVersion: S(me[colName_('agreementVersion')]),
                    role: toAppRole(mainRole(me)), roles: rolesOf(me).map(toAppRole),
                    tutorPending: tutorPending_(me), rank: rankOf(me), application: applicationOf_(me),
                    /* AND WHETHER THE ADDRESS IS PROVED YET — stale on the phone exactly as the role was: § */
@@ -65,7 +65,7 @@ function postGetProfile_(body, action, began) {
   const appRole = toAppRole(mainRole(r));
   const out = profileOf_(r);
   return jsonOut({ success: true, profile: out, role: appRole, name: personDisplayName(r),
-                   personId: S(r.person_id) });
+                   personId: pidOf_(r) });
 }
 
 /* --- profile writes ---------------------------------------------------------------------- */
@@ -76,7 +76,7 @@ function profileSent_(fields, allowed, sent, HOUR) {
   const libSent   = false;
   const qualsSent = sent(QUAL_FIELD) && QUAL_FIELDS.some(f => allowed.indexOf(f) !== -1);
   const phoneSent = sent(PHONE_FIELD) && allowed.indexOf('phone') !== -1;
-  const dobSent   = sent(DOB_FIELD) && allowed.indexOf('date_of_birth') !== -1;
+  const dobSent   = sent(DOB_FIELD) && allowed.indexOf(colName_('dateOfBirth')) !== -1;
   const photosSent = sent(PHOTO_FIELD) && PHOTO_FIELDS.some(f => allowed.indexOf(f) !== -1);
   const jobsSent = sent(JOB_FIELD) && JOB_FIELDS.some(f => allowed.indexOf(f) !== -1);
   /* THE VENUES ARE ON ANOTHER TAB — `placesWrites_` in core.gs says why there is no column here. */
@@ -94,7 +94,7 @@ function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSe
       + 'Open the site once as an admin to add it — nothing was saved.');
   }
   const packedMissing = [phoneSent && 'phone',
-                         dobSent && 'date_of_birth', photosSent && 'photos', jobsSent && 'jobs']
+                         dobSent && colName_('dateOfBirth'), photosSent && 'photos', jobsSent && 'jobs']
     .filter(c => c && !has(c));
   if (packedMissing.length) {
     return text_('err-no-column-admin', { cols: packedMissing.join(', ') });
@@ -156,25 +156,25 @@ function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, photos
   if (photosSent) put.photos = photosIn(fields);
   if (jobsSent) put.jobs = jobsIn(fields);
   if (phoneSent) put.phone = phoneIn(fields);
-  if (dobSent) put.date_of_birth = dobIn(fields);
+  if (dobSent) put[colName_('dateOfBirth')] = dobIn(fields);
   wanted.forEach(f => { put[f] = fields[f]; });
   /* THE ADDRESS, BY THE PLAN ABOVE: written only when it is the same one or a PENDING row's correction. */
   if (mailPlan === 'keep' || mailPlan === 'waiting' || mailPlan === 'move') delete put.email;
-  if (mailPlan === 'correct') put.verify_token = mailKey;
+  if (mailPlan === 'correct') put[colName_('verifyToken')] = mailKey;
   /* THE STAMP GOES ON WITH THE WRITE, NOT BEFORE IT: § */
   if (pricingChanged_(r, priceAsked).length) put.pricing_changed_at = new Date();
-  const renamed = fields.first_name !== undefined || fields.last_name !== undefined;
+  const renamed = fields[colName_('firstName')] !== undefined || fields[colName_('lastName')] !== undefined;
   let full = '';
   if (renamed) {
-    full = (S(fields.first_name !== undefined ? fields.first_name : r.first_name) + ' ' +
-            S(fields.last_name  !== undefined ? fields.last_name  : r.last_name)).trim();
+    full = (S(fields[colName_('firstName')] !== undefined ? fields[colName_('firstName')] : r[colName_('firstName')]) + ' ' +
+            S(fields[colName_('lastName')]  !== undefined ? fields[colName_('lastName')]  : r[colName_('lastName')])).trim();
     /* ---------- AND THE NAME THEY HAD GOES ONTO `name_was` § */
     const before = personDisplayName(r);
-    if (t.headers.indexOf('name_was') !== -1 && key(before) && key(before) !== key(full)) {
-      put.name_was = nameWasWith_(r.name_was, before);
+    if (t.headers.indexOf(colName_('nameWas')) !== -1 && key(before) && key(before) !== key(full)) {
+      put[colName_('nameWas')] = nameWasWith_(r[colName_('nameWas')], before);
     }
     /* AND THE HANDLE FOLLOWS THE FIRST NAME (`handleFollow_`). */
-    if (fields.first_name !== undefined) Object.assign(put, handleFollow_(t, r, S(fields.first_name)));
+    if (fields[colName_('firstName')] !== undefined) Object.assign(put, handleFollow_(t, r, firstNameOf_(fields)));
   }
   return { put: put, renamed: renamed, full: full };
 }
@@ -182,7 +182,7 @@ function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, photos
 /* THE OWN-TAB ROWS AND THE VENUE CELLS; venue cells go onto `wrote`, own rows are counted. */
 function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
   let rowsMoved = 0;
-  if (qualsSent) rowsMoved += writeQualFacts_(S(r.person_id), qualsIn(fields)).changed;
+  if (qualsSent) rowsMoved += writeQualFacts_(pidOf_(r), qualsIn(fields)).changed;
   /* AND THE VENUES, AFTER THE ROW, so a refusal above has already stopped both. Only the venue
      cells that actually change are written. */
   if (placeTab) {
@@ -198,7 +198,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each field's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
-  const t = readKind_('person'), iAmAdmin = !!v.admin, adminEditing = S(r.person_id) !== v.id;
+  const t = readKind_('person'), iAmAdmin = !!v.admin, adminEditing = pidOf_(r) !== v.id;
   const fields = body.fields || {};
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;
@@ -289,7 +289,7 @@ function profileMailPlan_(r, wanted, fields) {
     try {
       if (mailPlan === 'correct') {
         mailKey = 'V' + Utilities.getUuid().replace(/-/g, '');
-        linkMail_({ first_name: r.first_name, email: mailWant, handle: r.handle }, mailKey, hasRole(r, 'client'));
+        linkMail_({ first_name: r[colName_('firstName')], email: mailWant, handle: r.handle }, mailKey, hasRole(r, 'client'));
       } else {
         mailKey = 'M' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
         moveMail_(mailWant, mailKey);
@@ -309,7 +309,7 @@ function profileMailAfter_(r, mail) {
   }
   /* A LINK HAS JUST GONE, so "Send the link again" counts its quarter hour from now (`resendLink`). */
   if (mailPlan === 'correct' || mailPlan === 'move') {
-    try { authProps_().setProperty('AUTH_LINK_' + S(r.person_id), String(Date.now())); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+    try { authProps_().setProperty('AUTH_LINK_' + pidOf_(r), String(Date.now())); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
   }
 }
 
@@ -370,8 +370,6 @@ function listTidy_(kind, items, how) {
 function listItemTidy_(L, it, whole, n) {
   if (!whole && (!it || typeof it !== 'object')) return it;
   it = it && typeof it === 'object' ? it : {};
-  /* ONE WHEN (owner, 9 Dec): an item on the old names (start, dates, date, due) saved in the one form when nothing is lost (whenOne_). */
-  if (L.fields.some(F => F.type === 'when')) it = whenOne_(it);
   const out = whole ? {} : Object.assign({}, it), cut = (F, v) => (F.max ? S(v).slice(0, F.max) : S(v));
   L.fields.forEach(F => {
     const v = it[F.f];
@@ -404,8 +402,6 @@ function listItemTidy_(L, it, whole, n) {
   /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
      from time (js/shared.js tickCount_); a whole save carries the item's values through as they came, no code sets them. */
   if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
-  /* an item whenOne_ could not move keeps its old names whole (read by whenRead_'s fallback until when-one-9dec is proven). */
-  if (whole && L.fields.some(F => F.type === 'when')) WHEN_OLD_.forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
 /* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's items through the one tidy, as the docket saves (`as-is`). */
@@ -490,18 +486,18 @@ function postVideoPart_(body, action, began) {
   const t = readKind_('person');
   const r = findPerson(S(body.name), S(body.personId));
   if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (t.headers.indexOf('video_file') < 0) {
+  if (t.headers.indexOf(colName_('videoFile')) < 0) {
     return jsonOut({ error: text_('msg-the-people-tab-has-no-video') });
   }
   if (!teaches_(r)) return jsonOut({ error: text_('msg-only-a-tutor-has-an-intro') });
-  const old = S(r.video_file);
+  const old = S(r[colName_('videoFile')]);
   /* THE OLD VIDEO IS KEPT, only no more linked (because: site.holds: what a person made is kept for all time). */
-  if (body.remove === true || norm(body.remove) === 'true') { setCell(t, r, 'video_file', ''); return jsonOut({ success: true, videoFile: '' }); }
+  if (body.remove === true || norm(body.remove) === 'true') { setCell(t, r, colName_('videoFile'), ''); return jsonOut({ success: true, videoFile: '' }); }
   const size = Math.floor(N(body.size)), part = Math.floor(N(body.part)), parts = Math.floor(N(body.parts));
   const mime = S(body.mime) || 'video/mp4';
   if (!/^video\//i.test(mime)) return jsonOut({ error: text_('msg-that-is-not-a-video-choose') });
   if (!(size > 0) || size > VIDEO_MAX_BYTES) return jsonOut({ error: text_('msg-a-video-can-be-100-mb') });
-  const cache = CacheService.getScriptCache(), ck = 'vid:' + S(r.person_id) + ':' + S(body.upload).slice(0, TAG_MAX);
+  const cache = CacheService.getScriptCache(), ck = 'vid:' + pidOf_(r) + ':' + S(body.upload).slice(0, TAG_MAX);
   const token = ScriptApp.getOAuthToken();
   let st = null;
   try { st = JSON.parse(cache.get(ck) || 'null'); } catch (err) { st = null; }
@@ -510,7 +506,7 @@ function postVideoPart_(body, action, began) {
       const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
         method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
         headers: { Authorization: 'Bearer ' + token, 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
-        payload: JSON.stringify({ name: 'intro-' + (S(r.person_id) || 'tutor') + '-' + Date.now(), parents: [videoFolder_().getId()] }) });
+        payload: JSON.stringify({ name: 'intro-' + (pidOf_(r) || 'tutor') + '-' + Date.now(), parents: [videoFolder_().getId()] }) });
       const loc = (res.getAllHeaders() || {}).Location || (res.getAllHeaders() || {}).location;
       if (!loc) return jsonOut({ error: text_('msg-drive-would-not-start-the-upload', { v1: res.getResponseCode() }) });
       st = { url: String(loc), at: 0 };
@@ -527,7 +523,7 @@ function postVideoPart_(body, action, began) {
     const id = S(JSON.parse(res.getContentText() || '{}').id);
     if (!id) return jsonOut({ error: text_('msg-drive-kept-the-video-but-sent') });
     DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    setCell(t, r, 'video_file', id);
+    setCell(t, r, colName_('videoFile'), id);
     return jsonOut({ success: true, done: true, videoFile: id });
   } catch (err) {
     return jsonOut({ error: text_('msg-could-not-save-the-video', { v1: driveTrouble_(err, whoMay_(r, 'admin')) })});
@@ -547,10 +543,10 @@ function docketTidy_(lists) {
 /* `docketItemsOf_` is post-booking.gs's, the one copy. */
 function postDocketImport_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
+  if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
-  const target = S(me.person_id);
+  const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
   if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
   const lists = docketTidy_(body.lists);
@@ -567,15 +563,15 @@ function postDocketImport_(body, action, began) {
    real: 2000 is the placeholder year, and 1 January 2000 is no date at all (core.gs dobOut). because: persons+word:time */
 function docketBirthdays_(me) {
   const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, isOwner_(me));
-  return birthdayItemsPure_(ps.map(p => ({ id: S(p.person_id), first: S(p.first_name).trim(), dob: isoDate_(p.date_of_birth) })),
+  return birthdayItemsPure_(ps.map(p => ({ id: pidOf_(p), first: firstNameOf_(p).trim(), dob: isoDate_(p[colName_('dateOfBirth')]) })),
     docketNow_().slice(0, ISO_DAY_LEN));
 }
 /* DATED FACTS AS DOCKET ITEMS (owner, 6 Dec, round 2: a person's or a place's dates are Docket items, birthdays the model): worked out from
    the fields each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
-  const people = readKind_('person').rows, named = id => { const p = findPerson('', S(id)); return p ? S(p.first_name).trim() || fmtName_(p) : ''; };
-  return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: S(r.person_id), first: S(r.first_name).trim(), dbs: isoDate_(r.dbs_checked_on) })),
+  const people = readKind_('person').rows, named = id => { const p = findPerson('', S(id)); return p ? firstNameOf_(p).trim() || fmtName_(p) : ''; };
+  return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r[colName_('dbsCheckedOn')]) })),
     allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
 }
@@ -605,9 +601,9 @@ function datedItemsPure_(tutors, lessons, today) {
 /* WHOSE BIRTHDAYS: the rows of `rows` whose birthdays `me` sees, never `me`. The owner: every tutor, child (student) and parent (client),
    and his family links; anyone else: their family links only. */
 function birthdayPeoplePure_(rows, links, me, owner) {
-  const id = S(me && me.person_id), ids = {};
-  (links || []).forEach(r => { const a = S(r.parent_id), b = S(r.child_id); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
-  return (rows || []).filter(r => { const p = S(r.person_id); return p && p !== id &&
+  const id = pidOf_(me), ids = {};
+  (links || []).forEach(r => { const a = parentIdOf_(r), b = childIdOf_(r); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
+  return (rows || []).filter(r => { const p = pidOf_(r); return p && p !== id &&
     (ids[p] || (owner && ['tutor', 'student', 'client'].some(x => hasRole(r, x)))); });
 }
 function birthdayItemsPure_(people, today) {
@@ -633,10 +629,10 @@ function docketAgainPure_(raw, id, on) {
 }
 function postDocketAgain_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
+  if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   const cell = docketAgainPure_(S(me.todo), body.itemId, TRUE_(body.again));
   if (cell == null) return refuse_('err-not-found', 'not-found');
-  return postSavePerson_({ personId: S(me.person_id) }, 'todo', cell);
+  return postSavePerson_({ personId: pidOf_(me) }, 'todo', cell);
 }
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
@@ -697,7 +693,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed, done: done };
 }
 /* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
-const docketTried_ = pid => { const t = readKindCols_('submission', ['person_id', 'key']); return (t.rows || []).filter(r => key(r.person_id) === key(pid)).map(r => S(r.key)); };
+const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid)).map(r => S(r.key)); };
 /* a text file of the site's (data/texts/…), fetched once a call */
 const docketText_ = () => { const got = {}; return f => { if (f in got) return got[f]; let d = null;
   try { const res = UrlFetchApp.fetch(SITE_URL.replace(/\/$/, '') + '/' + f, { muteHttpExceptions: true }); d = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null; } catch (e) { d = null; }
@@ -717,7 +713,7 @@ function docketSame_(a, b) {
    null when there is no owner. */
 function docketPlanOf_(withTried) {
   const me = readKind_('person').rows.find(r => isOwner_(r));
-  if (!me || !S(me.person_id)) return null;
+  if (!me || !pidOf_(me)) return null;
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
   tickCycleSet_(got);
@@ -728,7 +724,7 @@ function docketPlanOf_(withTried) {
   Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
      owner is in every set): planned with his own items, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
-  return { me: me, got: got, items: items, shared: docketSharedOf_(me), tried: withTried ? docketTried_(S(me.person_id)) : [] };
+  return { me: me, got: got, items: items, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
 }
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 function docketAddress_(p) {
@@ -743,15 +739,15 @@ function docketAddress_(p) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
     const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', items: r.items }] })));
     if (cell.length > DOCKET_CELL_MAX) return say(text_('err-docket-saved'));
-    const out = JSON.parse(postSavePerson_({ personId: S(me.person_id) }, 'todo', cell).getContent());
+    const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
   }
   /* DONE IS THE SITE'S TICK (postSubmitAnswer_'s own write, under the lock): one row of their submissions, answer 1, right. */
   if (r.done) {
-    let out = {}; const busy = withWriteLock_(() => { clearCache(); out = submissionsAppend_(S(me.person_id), [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }], Date.now()); },
+    let out = {}; const busy = withWriteLock_(() => { clearCache(); out = submissionsAppend_(pidOf_(me), [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }], Date.now()); },
       { keepPayload: 'after', busy: () => null });
     if (busy || out.error || !out.wrote) return say(text_('err-docket-saved'));
-    submissionsTouched_(S(me.person_id));
+    submissionsTouched_(pidOf_(me));
   }
   return say(r.say);
 }

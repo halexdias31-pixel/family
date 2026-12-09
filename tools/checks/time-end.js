@@ -11,7 +11,7 @@ function faults(plant) {
   /* on rows: each made-up item first written to a person's Docket rows on a book() and read back (tools/lib/docket-rows.js). */
   const via = it => (plant && plant.rows ? require('../lib/docket-rows.js').trip(it) : it);
   const list = (it, a, b) => [...occ(via(it), M(a), M(b))].map(iso).join(' ');
-  const wk = { title: 'Bins', start: '2026-12-01T07:00', rrule: 'FREQ=WEEKLY', minutes: 5 };
+  const wk = { title: 'Bins', when: '2026-12-01T07:00', rrule: 'FREQ=WEEKLY', minutes: 5 };
   const all = list(wk, '2026-11-01', '2027-02-01'), cut = list(Object.assign({ end: '2026-12-22' }, wk), '2026-11-01', '2027-02-01');
   if (all !== '2026-12-01T07:00 2026-12-08T07:00 2026-12-15T07:00 2026-12-22T07:00 2026-12-29T07:00 2027-01-05T07:00 2027-01-12T07:00 2027-01-19T07:00 2027-01-26T07:00') out.push('a weekly task with no end: ' + all);
   if (cut !== '2026-12-01T07:00 2026-12-08T07:00 2026-12-15T07:00 2026-12-22T07:00') out.push('a weekly task ending 2026-12-22 (that day kept): ' + cut);
@@ -19,22 +19,22 @@ function faults(plant) {
   if (ex !== '2026-12-01T07:00 2026-12-15T07:00 2026-12-22T07:00') out.push('an exception with an end: ' + ex);
   const at = list(Object.assign({ end: '2026-12-15T06:00' }, wk), '2026-11-01', '2027-02-01');
   if (at !== '2026-12-01T07:00 2026-12-08T07:00') out.push('an end at a moment: ' + at);
-  const ev = { title: 'Water', start: '2026-12-01T00:00', every: 1 }, evEnd = list(Object.assign({ end: '2026-12-02' }, ev), '2026-12-01', '2026-12-10');
+  const ev = { title: 'Water', when: '2026-12-01T00:00', every: 1 }, evEnd = list(Object.assign({ end: '2026-12-02' }, ev), '2026-12-01', '2026-12-10');
   if (evEnd !== '2026-12-01T00:00 2026-12-02T00:00') out.push('every part, ending 2026-12-02: ' + evEnd);
-  const ls = { kind: 'lesson', learners: ['P1'], start: '2026-12-01T16:00', rrule: 'FREQ=WEEKLY', end: '2026-12-08' };
+  const ls = { kind: 'lesson', learners: ['P1'], when: '2026-12-01T16:00', rrule: 'FREQ=WEEKLY', end: '2026-12-08' };
   const lsAt = list(ls, '2026-11-01', '2027-01-01'); if (lsAt !== '2026-12-01T16:00 2026-12-08T16:00') out.push('a lesson\'s end not read by the one time model: ' + lsAt);
   const ended = $('tickEnded_'), rep = { title: 'Stretch', every: 3, end: '2026-12-04' };
   if (!ended(rep, '2026-12-05 09:00') || ended(rep, '2026-12-04 23:59') || ended({ every: 3 }, '2030-01-01 00:00')) out.push('tickEnded_: wrong side of the end');
   const g = $('tickSort_')([rep, { title: 'Read', every: 3 }], '2026-12-05 09:00', []);
   if (g.open.concat(g.later).indexOf(0) >= 0 || g.open.concat(g.later).indexOf(1) < 0) out.push('tickSort_: a repeat past its end is still in the Docket');
   /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec): the 25th every month; the last day, February's 28th or 29th; the 31st only where it exists. */
-  const bills = list({ title: 'Bills', start: '2026-12-25T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=25' }, '2026-12-01', '2027-04-30');
+  const bills = list({ title: 'Bills', when: '2026-12-25T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=25' }, '2026-12-01', '2027-04-30');
   if (bills !== '2026-12-25T09:00 2027-01-25T09:00 2027-02-25T09:00 2027-03-25T09:00 2027-04-25T09:00') out.push('monthly on the 25th: ' + bills);
-  const rent = list({ title: 'Rent', start: '2026-12-31T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' }, '2026-12-01', '2027-05-01');
+  const rent = list({ title: 'Rent', when: '2026-12-31T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' }, '2026-12-01', '2027-05-01');
   if (rent !== '2026-12-31T09:00 2027-01-31T09:00 2027-02-28T09:00 2027-03-31T09:00 2027-04-30T09:00') out.push('monthly on the last day: ' + rent);
-  const leap = list({ title: 'Rent', start: '2028-01-31T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' }, '2028-02-01', '2028-03-01');
+  const leap = list({ title: 'Rent', when: '2028-01-31T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' }, '2028-02-01', '2028-03-01');
   if (leap !== '2028-02-29T09:00') out.push('the last day of a leap February: ' + leap);
-  const d31 = list({ title: 'X', start: '2027-01-31T09:00', rrule: 'FREQ=MONTHLY' }, '2027-01-01', '2027-06-01');
+  const d31 = list({ title: 'X', when: '2027-01-31T09:00', rrule: 'FREQ=MONTHLY' }, '2027-01-01', '2027-06-01');
   if (d31 !== '2027-01-31T09:00 2027-03-31T09:00 2027-05-31T09:00') out.push('monthly on the 31st (no 31st, no occurrence): ' + d31);
   return out;
 }

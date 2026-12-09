@@ -63,7 +63,12 @@ const TABLE = (() => {
   const srcs = require('./lib/sources.js').load().list, nameOf = x => x.company || (x.publisher || {}).name;
   const ofSource = f => { const s = srcs.find(x => nameOf(x) && (f.source ? x.id === f.source : f.family.startsWith('P-' + x.id + '-'))); if (!s || (f.board && f.board !== nameOf(s))) return f;
     return Object.assign({ board: nameOf(s) }, f, { card: Object.assign({ company: nameOf(s) }, f.card) }); };
-  return rd('content.json').families.map(typed).map(ofSource).map(f => {
+  /* A SUBJECT, LEVEL OR TIER BY ITS ID (tools/lib/refs.js): content.json and expected-papers.json point to the one definition; the card shows its name */
+  const R = require('./lib/refs.js'), named = c => { if (!c) return c; const o = Object.assign({}, c);
+    R.FIELDS.forEach(k => { if (o[k] != null) o[k] = R.name(k, o[k]); });
+    if (o.band_type === 'stage' && o.band_value != null) o.band_value = R.name('level', o.band_value); return o; };
+  Object.values(exp).forEach(e => { e.subject = R.name('subject', e.subject); e.level = R.name('level', e.level); });
+  return rd('content.json').families.map(f => Object.assign({}, f, f.card ? { card: named(f.card) } : {})).map(typed).map(ofSource).map(f => {
     const e = f.spec && exp[f.spec];
     if (!e) return f;
     const from = { subject: e.subject, level: e.level, exam_board: e.board, company: e.board };

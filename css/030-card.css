@@ -7,11 +7,11 @@
    its own green edge and title (the mock-up). The old per-screen looks went with it: the Docket's tappable card ([data-do="tick"]
    as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
 article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-color: var(--card-line); border-radius: calc(var(--space) * 2); background: var(--card-fill); color: var(--ink-mute); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
-.card > div > .item { color: var(--ink-bright); font-weight: 600; margin: 0; }
+.card > div > .item { color: var(--ink-bright); font-weight: var(--bold); margin: 0; }
 .card > div > .words, .card > div > p:not(.item) { color: var(--ink-mute); font-size: var(--fs-small); line-height: normal; margin: 0; }
 .day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-mute); font-size: var(--fs-small); }
 [data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink-bright); font-size: var(--fs-small); }
-[data-do="undo"] > span:last-child { color: var(--act); font-weight: 600; }
+[data-do="undo"] > span:last-child { color: var(--act); font-weight: var(--bold); }
 /* EVERY TAPPABLE THING FEELS THE TAP (owner, 5 Dec: the animation rule lifted; minimal, but responsive): a hand cursor, a hover where there
    is a pointer, a quick press, and a new screen fading in when the address changes (shell.js paint sets data-enter). because: persons */
 button, a[href], [data-do] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--quick), color var(--quick), border-color var(--quick), transform var(--quick); }
@@ -23,26 +23,26 @@ button:active, a[href]:active { transform: scale(.96); }
 #s-stuff > p.chips:first-child > :last-child { box-shadow: 0 0 0 calc(var(--hair) * 2) var(--bg), 0 0 0 calc(var(--hair) * 4) var(--ink-2); }
 /* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold
    white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. because: should (the owner's approval) */
-.card > div > .item > .pill, .card > div > .item > button, .card > div > .item > a[href] { min-height: 0; min-width: 0; padding: 0 var(--space); line-height: 1.6; font-size: var(--fs-small); color: var(--ink-2); border-color: var(--card-line); }
-.card > div > .item:has(> .pill) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin-top: calc(var(--space) * .5); }
+.card > div > .item > .pill, .card > div > .item > button, .card > div > .item > a[href] { min-height: 0; min-width: 0; padding: 0 var(--space); line-height: var(--line-small); font-size: var(--fs-small); color: var(--ink-2); border-color: var(--card-line); }
+.card > div > .item:has(> .pill) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin-top: calc(var(--space) * .5); }
 .card > div > .item:has(> .pill) + .words > p { color: var(--ink-mute); font-size: var(--fs-small); font-weight: normal; } /* its topic, the grey line under its words */
 /* THE DEMO'S LAST THREE (owner, 6 Dec, "do what you must"): each one rule, its values derived. */
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */
 .card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--space)); justify-content: center; }
-/* the path's pills a step smaller than the words under them (still a fingertip tall) */
-#s-stuff > p.chips:first-child > * { font-size: var(--fs-small); }
-.words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin: 0; } /* the one body's heading (view.js textBody_) */
+/* the path's pills: their side room one space, a step smaller than the words under them (still a fingertip tall); one rule */
+#s-stuff > p.chips:first-child > * { padding: 0 var(--space); font-size: var(--fs-small); }
+.words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin: 0; } /* the one body's heading (view.js textBody_) */
 .words > * + * { margin-top: calc(var(--space) / 2); } /* its headings and paragraphs apart, from the one space */
 .card > div > .item > button[aria-pressed="true"] { color: var(--bg); border-color: var(--act); } /* a chosen pill in a card row reads on its fill */
 .frac, .vec { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; } /* a fraction over its line, a column vector (js/shared-typeset.js) */
 .frac-s { font-size: 0; border-top: var(--hair) solid currentColor; } /* the slash kept for copying and reading aloud, drawn as the fraction's line */
 .vec { border-left: var(--hair) solid currentColor; border-right: var(--hair) solid currentColor; border-radius: var(--space); padding: 0 calc(var(--space) / 2); }
-.card .ans-box, .card [data-toggles] > button { display: inline-flex; field-sizing: content; width: auto; min-width: 0; max-width: 100%; min-height: 0; padding: 0 var(--space); line-height: 1.6; font-size: var(--fs-small); margin: 0 calc(var(--space) / 2) calc(var(--space) / 2) 0; } /* EVERY PILL ONE SMALL SIZE (owner, 7 Dec): the answer pill as small as its placeholder, growing only as it is typed in, and the five actions, the facet pills' size */
+.card .ans-box, .card [data-toggles] > button { display: inline-flex; field-sizing: content; width: auto; min-width: 0; max-width: 100%; min-height: 0; padding: 0 var(--space); line-height: var(--line-small); font-size: var(--fs-small); margin: 0 calc(var(--space) / 2) calc(var(--space) / 2) 0; } /* EVERY PILL ONE SMALL SIZE (owner, 7 Dec): the answer pill as small as its placeholder, growing only as it is typed in, and the five actions, the facet pills' size */
 .ans:not(:has(.ans-draw)):has(.ans-box), .ans:not(:has(.ans-draw)):has(.ans-box) > p, .ans:not(:has(.ans-draw)):has(.ans-box) + .chips { display: inline; margin: 0; } /* THE ANSWER AND THE ACTIONS ONE ROW (owner, 7 Dec), wrapping as words do */
 /* A TUTOR OR A PLACE: ITS FACE (owner's reference design, 7 Dec; shell.js faceCard_): all centred, a large round photo, else its initial; its pills the card's one pill colour. */
 article.card.face, .card.face p { text-align: center; justify-content: center; }
-.face-photo { display: flex; align-items: center; justify-content: center; width: calc(var(--target) * 3); height: calc(var(--target) * 3); margin: 0 auto var(--space); border-radius: 50%; background: var(--card-line) center / cover no-repeat; color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; }
+.face-photo { display: flex; align-items: center; justify-content: center; width: calc(var(--target) * 3); height: calc(var(--target) * 3); margin: 0 auto var(--space); border-radius: calc(var(--target) * 1.5); background: var(--card-line) center / cover no-repeat; color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); }
 /* CHESS (owner, 8 Dec; js/chess.js): the board is the card's body, eight by eight, its squares the board's own buttons; every value from the roots. */
 .card .chess, .card .chess-promo { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 70vh); margin: var(--space) auto; container-type: inline-size; }
 .card .chess > *, .card .chess-promo > * { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; font-size: 10cqw; line-height: 1; font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; font-variant-emoji: text; background: var(--fill-light); color: var(--light); -webkit-text-stroke: var(--hair) var(--dark); paint-order: stroke fill; }
