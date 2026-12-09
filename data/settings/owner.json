@@ -98,6 +98,7 @@
   "Learning: premise layers for every subject, cut to the most fundamental presuppositions, reviewed by the owner before any is wired into the live site.",
   "Learning: year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
   "Learning: info cards are generated automatically from the learning web and cannot be edited.",
+  "Learning: answers have two sources today, the site's own computed answer and the mark scheme; use the mark scheme where it helps, because it guarantees the right answer. Corbett handwritten answers: trying a stronger open-source handwriting reader is approved, trusted only if it is never wrong on a gold set.",
   "Site: the whole site, learning content included, is open to anyone: no sign-in page and no Guest button; it opens straight on the Finder, unlocked. To sign in, go to People, where a Sign in item (a task everyone sees) takes your handle and PIN in its pill. A phone remembers a person's tasks one way for everyone (js/store.js dataKeep_), cleared on sign-out.",
   "Site: the one card: the title is unique to an item; pills are shared facets, each once; the body is the content. Buttons and tags work the same everywhere: fewer, reliable controls, no per-kind variants.",
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
@@ -536,6 +537,7 @@
   "Hiding prices from children."
  ],
  "open": [
+  "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers need PDFs from the owner (Medly covers GCSE only).",
   "Languages: buttons only, or content too?",
