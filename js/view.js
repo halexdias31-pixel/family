@@ -246,7 +246,7 @@ function nextFacetsNow_(items) {
   scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
-  const kinds = groups.map(g => Object.assign(g.filter(c => /^kind(Label|End)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
+  const kinds = groups.map(g => Object.assign(g.filter(c => /^(type|kindEnd)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
   if (kinds.length) return kinds; /* the kinds are the row while they split. because: site.form */
   /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */

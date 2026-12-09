@@ -25,7 +25,7 @@ function faults(plant, read) {
   const out = [];
   if (read) { const K = JSON.parse(read('data/settings/kinds.json')), site = ((K.site || {}).facets || []).map(f => f.field);
     if (!['outOf', 'got'].every(f => site.indexOf(f) !== -1)) out.push('the score facets are not site facets (kinds.json site.facets): a kind must declare them, so some cards show none');
-    Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.field)).some(f => /^score(Of|Got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }
+    Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.field)).some(f => /^(outOf|got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }
   const ins = [{ plant: '' }, { plant: 'kind' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant ? 1 : 0];
   if (!g || g.error) return out.concat(['the page did not open: ' + ((g && g.error) || '')]);
   if (!g.chess) out.push('no chess item on the admin\'s page to tick');
