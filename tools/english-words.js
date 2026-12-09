@@ -213,7 +213,7 @@ function sentences(text) {
   if (cur) out.push(cur);
   return out;
 }
-/* PASSAGES BY STAGE, as long as real papers' texts (sources/english-extract-lengths.json, tools/english-lengths.py: the median words of a text of
+/* PASSAGES BY STAGE, as long as real papers' texts (sources/english-extract-lengths.json, tools/english-lengths.js: the median words of a text of
    the KS1 and KS2 reading booklets and of the GCSE Language source extracts; KS3 between), within 15% of it, cut at sentence ends, quotation
    marks kept; from the same novels, 10 a stage spread through them */
 /* a passage whose quotation marks each open before they close, and all close inside it */
