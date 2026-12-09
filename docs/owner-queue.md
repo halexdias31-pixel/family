@@ -427,3 +427,4 @@ L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js
 - Owner answers (9 Dec): learning resources shared with everyone, answers own; imported made-by is the source; questions undeletable; texting via Twilio (idea); shared-task done still open.
 - Owner decisions (9 Dec): shared-task done is per person; one handle, stay signed in, no forgotten PIN, no sign-in page (Sign in item under People); Finder top level derived, Does not matter everywhere, single-option steps skipped, back steps back.
 - Owner decisions (9 Dec): settings become ordinary tasks (settled); site emails stopped for now; XP, credits, high scores, avatars, old AI settings removed; old records archived and deleted.
+- Owner decisions (9 Dec): an AI account, Daive, like any other (replaces the fake-AI contact idea); 9MA0 PDFs must come from the owner (Medly is GCSE only).
