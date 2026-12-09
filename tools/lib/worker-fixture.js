@@ -6,9 +6,9 @@ const M = require('../fixtures/made-up.js');
 const PIN = '1357';
 function tabs() {
   const thing = (id, kind, words, fields) => [id, kind, words, '', '', '', JSON.stringify(fields)];
-  const people = Object.values(M.USERS).map(u => thing(u.personId, 'person', u.name.split(' ')[0], {
+  const people = Object.values(M.USERS).map(u => thing(u.personId, 'person', u.name.split(' ')[0], Object.assign({
     person_id: u.personId, role: u.role, first_name: u.name.split(' ')[0], last_name: u.name.split(' ')[1], handle: u.handle,
-    email: u.handle + '@x.invalid', pin: PIN, joined_on: '2026-01-05' }));
+    email: u.handle + '@x.invalid', pin: PIN, joined_on: '2026-01-05' }, /tutor/.test(u.role) ? { listed: 'TRUE' } : {})));
   return {
     things: [require('./backend-vm.js').HEAD.things].concat(people,
       [thing('V1', 'place', JSON.stringify('Made-up Library'), { venue: true, id: 'V1', borough: 'Nowhere', postcode: 'ZZ1 1ZZ' })]),
