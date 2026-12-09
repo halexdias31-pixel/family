@@ -365,10 +365,11 @@ function algUniGcd_(a, b) {
     const l = a[a.length - 1]; return a.map(c => algQmul_(c, algQ_(l[1], l[0]))); } catch (e) { return null; }
 }
 const algUniPoly_ = (a, v) => a.reduce((P, c, k) => algPut_(P, k ? { [v]: k } : {}, c), new Map());
-const ALG_FORM = { simplify: algSimplified_, expand: e => algHasBracketSum_(e) ? 'no' : algCollected_(e) || 'unsure', factorise: algFactorised_ };
+/* tidy: a key's own expression in any simplified form is full; equal but not plainly simplified can not be marked (a scheme's oe may or may not take it) */
+const ALG_FORM = { tidy: e => algSimplified_(e) === 'yes' ? 'yes' : 'unsure', simplify: algSimplified_, expand: e => algHasBracketSum_(e) ? 'no' : algCollected_(e) || 'unsure', factorise: algFactorised_ };
 /* `rule: equiv E` / `rule: simplest <form> E` against a typed answer: { marks, of, met, missed }, or null where it can not be marked */
 function markAlgebra_(type, body, given, of) {
-  const m = type === 'simplest' ? /^\s*(simplify|expand|factori[sz]e)\s+(.+)$/i.exec(body) : [null, '', body]; if (!m || !String(given || '').trim()) return null;
+  const m = type === 'simplest' ? /^\s*(simplify|expand|factori[sz]e|tidy)\s+(.+)$/i.exec(body) : [null, '', body]; if (!m || !String(given || '').trim()) return null;
   const form = m[1] && m[1].toLowerCase().replace('factorize', 'factorise'), G = algParse_(given); if (!G) return null;
   const same = algSame_(G, String(m[2]).trim()); if (same === null) return null;
   if (!same) return { marks: 0, of, met: [], missed: ['equal to ' + m[2].trim()] };
