@@ -313,6 +313,8 @@ function storeTabOf_(kind) {
 function readKind_(kind) { return read(storeTabOf_(kind)); }
 /* A ROW AS AN ITEM, one field at a time (the row<->item mapping): a row's person, by the store's column. */
 const pidOf_ = r => S(r.person_id);
+const firstNameOf_ = r => S(r.first_name), lastNameOf_ = r => S(r.last_name);
+const parentIdOf_ = r => S(r.parent_id), childIdOf_ = r => S(r.child_id); /* a family link's two people */
 /* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the things and events images (the
    items tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }

@@ -110,18 +110,18 @@ function findPerson(nameOrId, altId) {
      into a search term. */
   const alt = (altId && typeof altId !== 'object') ? key(altId) : '';
   if (alt) {
-    const byAlt = rows.find(r => key(r.person_id) === alt);
+    const byAlt = rows.find(r => key(pidOf_(r)) === alt);
     if (byAlt) return byAlt;
   }
   const want = key(nameOrId);
   if (!want) return null;
   // An exact id match wins outright.
-  const byId = rows.find(r => key(r.person_id) === want);
+  const byId = rows.find(r => key(pidOf_(r)) === want);
   if (byId) return byId;
   /* ---------- AND AN E-MAIL ADDRESS, MATCHED AS AN ADDRESS RATHER THAN AS A NAME § */
   const mail = norm(nameOrId);
   return rows.find(r =>
-    key(S(r.first_name) + ' ' + S(r.last_name)) === want ||
+    key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want ||
     key(r.handle) === want ||
     (mail.indexOf('@') !== -1 && norm(r.email) === mail))
     /* AN OLD HANDLE STILL FINDS ITS PERSON — a renamed first name moves the handle, never the links to it. */
@@ -132,9 +132,9 @@ function findPerson(nameOrId, altId) {
 function emailRefusal_(want, me) {
   const mail = norm(want);
   if (!mail) return '';                       // clearing your address is not taking anybody's
-  const mine = me ? key(me.person_id) : '';
+  const mine = me ? key(pidOf_(me)) : '';
   const clash = readKind_('person').rows.some(r => {
-    if (mine && key(r.person_id) === mine) return false;      // your own row is not a clash
+    if (mine && key(pidOf_(r)) === mine) return false;      // your own row is not a clash
     return !!norm(r.email) && norm(r.email) === mail;
   });
   return clash ? 'That e-mail address is already on another account.' : '';
@@ -180,11 +180,11 @@ function handleTrouble_(want, me, wordsOnly) {
   if (wordsOnly) return '';
   /* ---------- TAKEN, AND AGAINST ALL THREE COLUMNS § */
   /* ---------- AND AGAINST EVERY HANDLE SOMEBODY ELSE USED TO HAVE (342) § */
-  const mine = me ? key(me.person_id) : '';
+  const mine = me ? key(pidOf_(me)) : '';
   const clash = readKind_('person').rows.some(r => {
-    if (mine && key(r.person_id) === mine) return false;       // your own row is not a clash
+    if (mine && key(pidOf_(r)) === mine) return false;       // your own row is not a clash
     return key(r.handle) === key(raw)
-        || key(S(r.first_name) + ' ' + S(r.last_name)) === key(raw)
+        || key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === key(raw)
         || S(r.handle_was).split(',').some(w => key(w) === key(raw));
   });
   if (clash) return '"' + shown + '" is taken.';
@@ -369,7 +369,7 @@ function handleFollow_(t, r, first) {
   if (!t || !t.headers || !r || handleColsLacking_(t).length) return {};
   const draft = Object.assign({}, r, { first_name: first });
   const has = S(r.handle);
-  if (!S(first) || key(first) === key(r.first_name) || (has && handleInShape_(has, draft))) return {};
+  if (!S(first) || key(first) === key(firstNameOf_(r)) || (has && handleInShape_(has, draft))) return {};
   const made = handleLawRe_().test(has) ? handleLaw_(draft, want => handleTrouble_(want, r), null)
     : handleTemplate_(draft, want => handleTrouble_(want, r), null);
   if (!made || key(made) === key(has)) return {};
@@ -486,8 +486,8 @@ function managerRefusal_(me, asked) {
   if (!me || !asked || !Object.prototype.hasOwnProperty.call(asked, MANAGER_FIELD)) return '';
   const want = S(asked[MANAGER_FIELD]);
   if (!want || want === S(me[MANAGER_FIELD])) return '';
-  if (key(want) === key(me.person_id)) return 'You cannot be your own manager.';
-  const row = readKind_('person').rows.find(r => key(r.person_id) === key(want));
+  if (key(want) === key(pidOf_(me))) return 'You cannot be your own manager.';
+  const row = readKind_('person').rows.find(r => key(pidOf_(r)) === key(want));
   if (!teaches_(row)) return 'Your manager has to be one of the tutors.';
   return '';
 }
@@ -548,8 +548,8 @@ function peopleNamed(name) {
   const want = key(name);
   if (!want) return [];
   return readKind_('person').rows.filter(r =>
-    key(r.person_id) === want ||
-    key(S(r.first_name) + ' ' + S(r.last_name)) === want ||
+    key(pidOf_(r)) === want ||
+    key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want ||
     key(r.handle) === want ||
     S(r.handle_was).split(',').some(w => key(w) === want));
 }
@@ -644,22 +644,22 @@ function typedKids_(personRow) {
 
 /** The children who accepted this parent. */
 function acceptedChildren(personId) {
-  const ids = acceptedLinks().filter(r => S(r.parent_id) === S(personId)).map(r => S(r.child_id));
+  const ids = acceptedLinks().filter(r => parentIdOf_(r) === S(personId)).map(r => childIdOf_(r));
   return ids.map(id => findPerson(id)).filter(Boolean);
 }
 
 /** The parents this child accepted. */
 function acceptedParents(personId) {
-  const ids = acceptedLinks().filter(r => S(r.child_id) === S(personId)).map(r => S(r.parent_id));
+  const ids = acceptedLinks().filter(r => childIdOf_(r) === S(personId)).map(r => parentIdOf_(r));
   return ids.map(id => findPerson(id)).filter(Boolean);
 }
 
 /** Everyone who shares a parent with this child — themselves excluded. */
 function siblingsOf(personId) {
-  const parents = acceptedLinks().filter(r => S(r.child_id) === S(personId)).map(r => S(r.parent_id));
+  const parents = acceptedLinks().filter(r => childIdOf_(r) === S(personId)).map(r => parentIdOf_(r));
   const ids = [...new Set(acceptedLinks()
-    .filter(r => parents.indexOf(S(r.parent_id)) !== -1 && S(r.child_id) !== S(personId))
-    .map(r => S(r.child_id)))];
+    .filter(r => parents.indexOf(parentIdOf_(r)) !== -1 && childIdOf_(r) !== S(personId))
+    .map(r => childIdOf_(r)))];
   return ids.map(id => findPerson(id)).filter(Boolean);
 }
 
@@ -716,15 +716,15 @@ function seesPerson_(vis, row) {
 /* THE CHILDREN ON SOMEBODY'S ACCOUNT. § */
 function childrenOf(parentId) {
   const ids = [...new Set(acceptedLinks()
-    .filter(r => S(r.parent_id) === S(parentId))
-    .map(r => S(r.child_id)))];
+    .filter(r => parentIdOf_(r) === S(parentId))
+    .map(r => childIdOf_(r)))];
   return ids.map(id => findPerson(id)).filter(Boolean);
 }
 
 /* FIRST AND LAST, AND NOTHING ELSE. `full_name` was the same fact typed a third time and the people
    tab's redesign dropped it — see `SCHEMA.people`. */
 function personDisplayName(r) {
-  return (S(r.first_name) + ' ' + S(r.last_name)).trim();
+  return (firstNameOf_(r) + ' ' + lastNameOf_(r)).trim();
 }
 
 /* A CHILD IS CALLED BY THEIR FIRST NAME — TO EVERYBODY, IN EVERYTHING THE SERVER SAYS THE OWNER, 10 OCT: § */
@@ -734,7 +734,7 @@ function netViewerSet_(row) {
   /* BY THE ONE RULE (roles.js viewerOf_): who they are to what they are sent. */
   const admin = whoMay_(row, 'admin'), child = isChild_(row);
   const vw = viewerOf_({ owner: admin, teaches: hasRole(row, 'tutor'), child, noMoney: moneyBarred_(row) });
-  NET_VIEWER_ = { id: key(row.person_id), admin, child, noMoney: vw.noMoney, see: vw.see };
+  NET_VIEWER_ = { id: key(pidOf_(row)), admin, child, noMoney: vw.noMoney, see: vw.see };
   return NET_VIEWER_;
 }
 
@@ -804,7 +804,7 @@ function netKin_(v) {
   if (v.kin && v.kin.rows === rows && v.kin.n === rows.length) return v.kin.ids;
   const ids = {};
   rows.forEach(f => {
-    if (key(f.child_id) === v.id && NET_KIN_STATES.indexOf(norm(f.state)) !== -1 && key(f.parent_id)) ids[key(f.parent_id)] = true;
+    if (key(childIdOf_(f)) === v.id && NET_KIN_STATES.indexOf(norm(f.state)) !== -1 && key(parentIdOf_(f))) ids[key(parentIdOf_(f))] = true;
   });
   v.kin = { rows: rows, n: rows.length, ids: ids };
   return ids;
@@ -904,7 +904,7 @@ function nameToOthers_(r, cardHasHandle) {
   if (!r) return '';
   if (!namePrivate_(r)) return personDisplayName(r);
   const first = kidFirst_(r);
-  if (!cardHasHandle && S(r.first_name) && S(r.handle) && kidFirstShared_(r)) {
+  if (!cardHasHandle && firstNameOf_(r) && S(r.handle) && kidFirstShared_(r)) {
     return first + ' (@' + S(r.handle) + ')';
   }
   return first;
@@ -948,9 +948,9 @@ function kidNamesIndex_() {
   m.rows.forEach(r => { if (!namePrivate_(r)) pub[kidNameKey_(personDisplayName(r))] = true; });
   const grown = m.rows.filter(r => !isChild_(r) && namePrivate_(r) && !pub[kidNameKey_(personDisplayName(r))]);
   /* because: word:name (a private name is never shown to others) */
-  const pidOf = r => key(r.person_id) || '?';
-  kids.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r)); });
-  grown.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r), pidOf(r)); });
+  const pidOf = r => key(pidOf_(r)) || '?';
+  kids.forEach(r => { if (lastNameOf_(r)) add(personDisplayName(r), nameToOthers_(r)); });
+  grown.forEach(r => { if (lastNameOf_(r)) add(personDisplayName(r), nameToOthers_(r), pidOf(r)); });
   kids.forEach(r => {
     const shown = nameToOthers_(r);
     S(r.name_was).split(/[,\n]/).forEach(w => { if (key(w) && key(w) !== key(personDisplayName(r))) add(w, shown); });
@@ -1084,7 +1084,7 @@ function mailOut_(o) {
       if (!r) { keep.push(a); return; }
       const admin = ownerEmail_();
       if (!admin) { console.log('parent email held: no admin address to send it to. Subject: ' + S(o.subject)); return; }
-      const who = (S(r.first_name) || text_('mail-parent-a-parent')) + (S(r.handle) ? ' (@' + S(r.handle) + ')' : '');
+      const who = (firstNameOf_(r) || text_('mail-parent-a-parent')) + (S(r.handle) ? ' (@' + S(r.handle) + ')' : '');
       const said = text_('mail-parent-forward-said', { who: who, address: a });
       const c = Object.assign({}, o, { to: admin, subject: text_('mail-parent-forward-subject', { who: who, subject: S(o.subject) }), body: said + '\n\n' + S(o.body) });
       /* THE NOTE GOES INSIDE THE CARD (`emailFrame_`), first, never ahead of the document. */
@@ -1184,7 +1184,7 @@ function notifyParent_(r) {
   /* A FAMILY TAB THAT CANNOT BE READ IS NOBODY'S CHILD — the roles still decide, which is what the card drew before this was asked. § */
   const id = S(r && r.person_id);
   if (!id) return false;
-  try { return acceptedLinks().some(l => S(l.parent_id) === id); } catch (err) { return false; }
+  try { return acceptedLinks().some(l => parentIdOf_(l) === id); } catch (err) { return false; }
 }
 function notifyHow_(r, K, parent) {
   if (!K) return [];
@@ -1318,12 +1318,12 @@ function adminCount_(t) { return t.rows.filter(x => whoMay_(x, 'admin')).length;
 function adminPersonOut_(r) {
   const pid = pidOf_(r);
   const fam = readKind_('family_link').rows.filter(f => norm(f.state) === 'accepted');
-  return { personId: pid, firstName: S(r.first_name), lastName: S(r.last_name), roles: rolesOf(r),
+  return { personId: pid, firstName: firstNameOf_(r), lastName: lastNameOf_(r), roles: rolesOf(r),
            email: S(r.email), dob: isoDate_(r.date_of_birth), handle: S(r.handle),
            /* AND WHAT AN ADMIN'S EDIT ON THEIR CARD SHOWS (edit-person): the contact cells and the other side of the family links. */
            phone: S(r.phone), address: S(r.address), postcode: S(r.postcode), listed: S(r.listed),
-           parentIds: fam.filter(f => S(f.child_id) === pid).map(f => S(f.parent_id)),
-           childIds: fam.filter(f => S(f.parent_id) === pid).map(f => S(f.child_id)) };
+           parentIds: fam.filter(f => childIdOf_(f) === pid).map(f => parentIdOf_(f)),
+           childIds: fam.filter(f => parentIdOf_(f) === pid).map(f => childIdOf_(f)) };
 }
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */
 /* because: word:name (grown-ups by their whole name) */
@@ -1354,7 +1354,7 @@ function adminPersonRefusal_(t, body, r) {
   const dobSaid = dobRefusal_(dob);
   if (dobSaid) return dobSaid;
   if (r && whoMay_(r, 'admin') && roles.indexOf('admin') === -1 && adminCount_(t) <= 1) {
-    return S(r.first_name) + ' is the last admin — make somebody else an admin first.';
+    return firstNameOf_(r) + ' is the last admin — make somebody else an admin first.';
   }
   const want = Array.isArray(body.parentIds) ? body.parentIds.map(S).filter(Boolean) : [];
   for (let i = 0; i < want.length; i++) {
@@ -1373,10 +1373,10 @@ function adminParentsSet_(child, want) {
   const fam = readKind_('family_link');
   if (!fam.sheet) return false;
   const cid = pidOf_(child);
-  fam.rows.filter(f => S(f.child_id) === cid && norm(f.state) === 'accepted' && want.indexOf(S(f.parent_id)) === -1)
+  fam.rows.filter(f => childIdOf_(f) === cid && norm(f.state) === 'accepted' && want.indexOf(parentIdOf_(f)) === -1)
     .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f));
   want.forEach((pid, i) => {
-    const had = fam.rows.find(f => S(f.child_id) === cid && S(f.parent_id) === pid);
+    const had = fam.rows.find(f => childIdOf_(f) === cid && parentIdOf_(f) === pid);
     if (had && norm(had.state) === 'accepted') return;
     if (had) { setCells(fam, had, { state: 'accepted', answered_on: new Date() }); return; }
     addRow(fam, { link_id: newId_('F'), parent_id: pid, child_id: cid,
@@ -1390,7 +1390,7 @@ function adminParentsSet_(child, want) {
 function adminPersonDelete_(t, r) {
   const fam = readKind_('family_link'), pid = pidOf_(r);
   if (fam.sheet) {
-    fam.rows.filter(f => S(f.parent_id) === pid || S(f.child_id) === pid)
+    fam.rows.filter(f => parentIdOf_(f) === pid || childIdOf_(f) === pid)
       .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f, true)); /* the law says it must not keep these records. because: site.holds */
   }
   authEndSession_(t, r);

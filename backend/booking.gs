@@ -10,13 +10,13 @@ function personIdOf_(v) {
   if (v && typeof v === 'object') return pidOf_(v);
   const want = key(v);
   if (!want) return '';
-  const rows = readKind_('person').rows, byId = rows.find(r => key(r.person_id) === want);
+  const rows = readKind_('person').rows, byId = rows.find(r => key(pidOf_(r)) === want);
   if (byId) return pidOf_(byId);
-  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(S(r.first_name) + ' ' + S(r.last_name)) === want);
+  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want);
   return hits.length === 1 ? pidOf_(hits[0]) : '';
 }
 function personNameOf_(v) {
-  const k = key(v), r = k ? readKind_('person').rows.find(x => key(x.person_id) === k) : null;
+  const k = key(v), r = k ? readKind_('person').rows.find(x => key(pidOf_(x)) === k) : null;
   return r ? personDisplayName(r) : S(v);
 }
 
@@ -493,7 +493,7 @@ function authWrong_(t, r) {
   if (!tos.length) return;
   try {
     alertOrThrow_(null, 'security', { to: tos.join(','), email: () => ({ subject: text_('mail-attempts-subject'),
-      lines: emailLines_(text_('mail-attempts-kid-body', { said: said, first: S(r.first_name) || 'them' })) }) });
+      lines: emailLines_(text_('mail-attempts-kid-body', { said: said, first: firstNameOf_(r) || 'them' })) }) });
   } catch (err) { /* a failed courtesy note must not undo the work already done */ }
 }
 
@@ -594,7 +594,7 @@ function authHoldChildren_(r) {
   const fam = readKind_('family_link');
   let held = 0;
   fam.rows.forEach(x => {
-    if (S(x.parent_id) !== id) return;
+    if (parentIdOf_(x) !== id) return;
     const st = norm(x.state);
     if (st !== 'accepted' && st !== 'asked') return;
     if (setCell(fam, x, 'state', 'held')) held++;

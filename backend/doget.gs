@@ -381,7 +381,7 @@ function submissionsKidsOf_(me) {
   const meId = pidOf_(me), ids = {};
   /* the owner's settled way (data/settings/settings.json choices): choices:carer-answers. because: owner */
   try { acceptedChildren(meId).forEach(r => { ids[pidOf_(r)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
-  try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(meId))) c.learn.forEach(x => { ids[pidOf_(x)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
+  try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(pidOf_(t)) === key(meId))) c.learn.forEach(x => { ids[pidOf_(x)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
   return Object.keys(ids).filter(id => id && key(id) !== key(meId));
 }
 function submissionsFor_(me, isAdmin) {

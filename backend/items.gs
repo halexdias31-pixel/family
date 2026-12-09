@@ -18,7 +18,7 @@ function itemViewer_(row) {
   const id = pidOf_(row), cares = [];
   itemRows_('family_link').forEach(it => {
     const r = it.data;
-    if (norm(r.state) === 'accepted' && S(r.parent_id) === id) cares.push(S(r.child_id));
+    if (norm(r.state) === 'accepted' && parentIdOf_(r) === id) cares.push(childIdOf_(r));
   });
   return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
@@ -449,7 +449,7 @@ const ITEM_HOOKS_ = {
       if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
       if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
       if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId)).person_id)) return 'An admin chooses their own emails. Nothing was changed.';
-      if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (S(r.first_name) || 'they') + ' is emailed');
+      if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (firstNameOf_(r) || 'they') + ' is emailed');
       if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
       return ''; },
     tidy: (it, body) => { const K = NOTIFY_KINDS[S(body.kind)]; return { [K.col]: TRUE_(it.on) ? 'yes' : 'no' }; },

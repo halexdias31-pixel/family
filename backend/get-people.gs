@@ -96,11 +96,11 @@ function peopleClaims_(r, meRow, payload) {
   if (meRow && pidOf_(r) === pidOf_(meRow)) {
     readKind_('family_link').rows.forEach(f => {
       if (norm(f.state) !== 'asked') return;
-      if (S(f.child_id) !== pidOf_(r)) return;
-      const parent = findPerson(S(f.parent_id));
+      if (childIdOf_(f) !== pidOf_(r)) return;
+      const parent = findPerson(parentIdOf_(f));
       payload.claims.push({
         rowIndex: f._row,
-        from: parent ? nameFor_(parent) : S(f.parent_id),
+        from: parent ? nameFor_(parent) : parentIdOf_(f),
         asked: S(f.asked_on),
       });
     });
@@ -295,7 +295,7 @@ function factsFor_(viewer) {
   let mine = null;
   if (!admin) {
     mine = {};
-    bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(viewer.person_id))) c.learn.forEach(s => { mine[key(s.person_id)] = 1; }); });
+    bookedCircles_().forEach(c => { if (c.teach.some(t => key(pidOf_(t)) === key(pidOf_(viewer)))) c.learn.forEach(s => { mine[key(pidOf_(s))] = 1; }); });
   }
   /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
   const now = new Date(), born = {}, out = [];
