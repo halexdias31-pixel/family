@@ -452,17 +452,17 @@ function pricingRefusal_(me, fields, isAdmin) {
   /* TWO SHAPES THE PRICE CANNOT USE, refused for an admin too. § */
   const got = f => Object.prototype.hasOwnProperty.call(fields, f) ? fields[f] : me[f];
   /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: owner). Blank stays allowed — it is the open rate. */
-  const rate = S(got('rate_per_hour'));
+  const rate = S(got(colName_('ratePerHour')));
   if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) > 0)) {
     return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should.now (a refused value only as long as a person needs)
   }
-  const seat = S(got('extra_seat_rate'));
+  const seat = S(got(colName_('extraSeatRate')));
   if (seat !== '' && !(N(seat) >= 0 && N(seat) <= SEAT_RATE_MAX && !isNaN(Number(seat)))) {
     /* "THE" RATE, NOT "YOUR" RATE: an admin on somebody else's row is told this too (the review of 345). */
     return 'An extra seat costs at most what the first student does — as a share of the rate, 0 to ' + SEAT_RATE_MAX
          + ', where 0.5 is half the rate for each extra student.';
   }
-  const lo = S(got('min_students')), hi = S(got('max_students'));
+  const lo = S(got(colName_('minStudents'))), hi = S(got(colName_('maxStudents')));
   if (lo !== '' && hi !== '' && N(lo) > N(hi)) {
     return 'The fewest students (' + lo + ') is more than the most (' + hi + ').';
   }
@@ -471,7 +471,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   if (isAdmin || !pricingChanged_(me, fields).length) return '';
   /* ONE DATE AND NO COUNTER: the rule is "has a month passed", and a row that has never changed has
      no cell and is free. */
-  const last = sheetDate(me.pricing_changed_at);
+  const last = sheetDate(me[colName_('pricingChangedAt')]);
   if (!last) return '';
   const next = new Date(last.getTime() + PRICING_COOLDOWN_DAYS * 864e5);
   if (next <= new Date()) return '';
@@ -527,14 +527,14 @@ function hoursRefusal_(me, asked) {
   const has = f => Object.prototype.hasOwnProperty.call(asked, f);
   const moved = LESSON_FIELDS.filter(f => has(f) && S(asked[f]) !== S(me[f]));
   if (!moved.length) return '';
-  const end = f => f === 'min_hours' ? 'shortest' : 'longest';
+  const end = f => f === colName_('minHours') ? 'shortest' : 'longest';
   const off = moved.find(f => S(asked[f]) !== '' && LESSON_OPTIONS.indexOf(S(asked[f])) === -1);
   if (off) {
     return 'The ' + end(off) + ' session has to be a whole number of hours from ' + LESSON_OPTIONS[0] + ' to '
          + LESSON_OPTIONS[LESSON_OPTIONS.length - 1] + '.';
   }
   const got = f => has(f) ? asked[f] : me[f];
-  const lo = hoursRank_(got('min_hours')), hi = hoursRank_(got('max_hours'));
+  const lo = hoursRank_(got(colName_('minHours'))), hi = hoursRank_(got(colName_('maxHours')));
   const low = lo == null ? 1 : lo;
   if (hi != null && !isNaN(low) && !isNaN(hi) && low > hi) {
     return 'The shortest session (' + low + ' ' + plural_(low, 'hour') + ') is longer than the longest ('
