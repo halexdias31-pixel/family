@@ -97,7 +97,18 @@
   "A club is just a task shared by many people: no new distinction, you share one thing with many people (owner, 9 Dec).",
   "No assistant: the Docket plus the Finder are the assistant, with no AI (owner, 9 Dec).",
   "E-ink is a person you can Share a task with; sharing a task to the e-ink screen displays it (owner, 9 Dec).",
-  "Games are not tasks completed by their result (owner, 9 Dec)."
+  "Games are not tasks completed by their result (owner, 9 Dec).",
+  "Shared tasks (owner, 9 Dec): anyone on a shared task can tick it done and edit it; nobody can remove themselves from it.",
+  "Anyone can share a task with anyone (students with each other, students with their parents, anyone with the owner), with no special cases (owner, 9 Dec).",
+  "Notifications for shared tasks and replies are not a concern now (owner, 9 Dec).",
+  "One when: a task’s due date and a lesson’s time are the same field (owner, 9 Dec).",
+  "Any task can have a length (as food already shows, e.g. 5 minutes) and any task can have a place (owner, 9 Dec).",
+  "Overdue tasks stay at the top forever (owner, 9 Dec).",
+  "The owner does not see students’ attempts: each sees only their own; there is no view of the kids’ work (owner, 9 Dec).",
+  "Marks: settled, never ask again. Full marks show as tags, e.g. \"3 of\" plus a \"3\" tag showing the marks (owner, 9 Dec).",
+  "An info card is itself a task; students cannot add notes or files to it (owner, 9 Dec).",
+  "Accounts: only the owner makes them; nobody signs up (owner, 9 Dec).",
+  "The whole site, learning content included, is open to anyone, guest or not; he aims to remove sign-in options and will decide how later (owner, 9 Dec)."
  ],
  "features": [
   {
@@ -491,6 +502,14 @@
    "name": "Database switch",
    "say": "Firebase or another; not now.",
    "where": ""
+  },
+  {
+   "id": "languages",
+   "area": "Later",
+   "status": "idea",
+   "name": "Languages",
+   "say": "The site in other languages, Brazilian Portuguese first, eventually universal.",
+   "where": ""
   }
  ],
  "rejected": [
@@ -503,6 +522,8 @@
  "open": [
   "Deleting a task: gone for good, or recoverable for a while?",
   "Speed reader: pinned, undecided.",
-  "Low priority, undecided: maybe a fake-AI contact in messaging. Messaging overall is not figured out yet."
+  "Low priority, undecided: maybe a fake-AI contact in messaging. Messaging overall is not figured out yet.",
+  "The importer/extractor is valuable research the owner wants kept private, but the repository is public on GitHub: how to keep it private (options to come from the coordinator).",
+  "Tasks inside tasks: still open (recommended: no nesting; a group is a Finder selection)."
  ]
 }
