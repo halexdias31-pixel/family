@@ -38,6 +38,8 @@ function fetchTo(url, file) {
 function chainOf(country) {
   const dir = path.join(ROOT, 'data/settings/curriculum', country), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
   /* and what an uploaded folder gave (tools/drive-papers.js drive.json, git-ignored): the same entries, read the same way */
+  /* a paper's variants share its one scheme where the scheme names them (tools/lib/sources.js variantSchemes) */
+  chain.papers = chain.papers.concat(require('../lib/sources.js').variantSchemes(chain.papers));
   const found = ['crawled.json', 'drive.json', 'worksheets.json'].map(n => path.join(dir, n)).filter(f => fs.existsSync(f)); if (!found.length) return chain;
   const have = new Set(chain.papers.map(x => x.paper_id + '|' + x.role)), add = [];
   found.flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push(Object.assign({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }, x.sheet ? { sheet: x.sheet } : {})); } });
@@ -255,8 +257,11 @@ function markBesideNext(mine, qText) {
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
 async function read(chain, pid) {
-  const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp'), ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
+  const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp');
+  let ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
   if (!qp) return null;
+  /* a scheme shared by a paper's variants stands only where its own text names this variant (else none: never a key from another paper) */
+  if (ms && ms.variant && !require('../lib/sources.js').namesVariant(pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), ms.variant)) ms = null;
   /* a worksheet's text as its layout says it prints (data/settings/sources.json `text`: its cover dropped, "1." numbers as "1") */
   const sheetText = t => ((qp.sheet || {}).text || []).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
   const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
