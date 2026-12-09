@@ -19,7 +19,7 @@ const PLANTS = {
 async function page(o) {
   const SB = require('../lib/site-browser.js');
   const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(CELL) } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? { success: true, lessons: [] } : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
-  const pg = await SB.open({ as: 'admin', at: '#kindLabel=Docket', answer, js: o.plant ? PLANTS[o.plant] : undefined, now: o.now, timeout: 60000 });
+  const pg = await SB.open({ as: 'admin', at: '#kindLabel=Tasks', answer, js: o.plant ? PLANTS[o.plant] : undefined, now: o.now, timeout: 60000 });
   await require('../lib/site-browser.js').settled(pg);
   if (o.tried) { await pg.evaluate(ks => { ks.forEach(k => { LEARN.tried[k] = { typed: 'Done', given: 'Done', ok: null, at: Date.now() - 864e5 }; }); paint(); }, o.tried); }
   await require('../lib/site-browser.js').settled(pg);

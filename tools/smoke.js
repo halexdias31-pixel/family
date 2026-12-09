@@ -46,9 +46,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     if (i < SI.pin.length - 1 && (await dots()) !== i + 1) bad.push('sign-in: after ' + (i + 1) + ' digit(s) the path holds ' + (await dots()) + ' dot(s)');
   }
   await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 2000 }).catch(() => bad.push('sign-in: the 4th digit left the PIN screen standing (no handle on the path within 2s)'));
-  await inn.waitForFunction(() => /Docket/.test((document.getElementById('s-stuff') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
+  await inn.waitForFunction(() => /Tasks/.test((document.getElementById('s-stuff') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
   const home = await inn.evaluate(() => ({ me: !!document.querySelector('#s-stuff [data-do="sign-name"]'), t: (document.getElementById('s-stuff') || {}).textContent || '' }));
-  if (!home.me || !/Learn/.test(home.t) || !/Docket/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
+  if (!home.me || !/Learn/.test(home.t) || !/Tasks/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
   bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
   await inn.close();
   /* SIGN IN, THEN CHANGE PIN (owner, 4 Dec), on the one path, against the fixture: a made-up account the owner made (nobody signs up)
@@ -120,7 +120,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     if (!c || !c.d) bad.push('kept payload: a child\'s payload was not kept for the next open (one path for every signed-in person)'); }
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); /* the one card's circle is its tick (item 20) */
     return b ? (b.value === 'done') + '/tick' : ''; }, t);
-  if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
+  if (!(await pick(kid, 'Tasks'))) bad.push('signed in: no Tasks choice');
   await kid.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box[data-task]'), null, { timeout: 30000 }).catch(() => {});
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   /* A TICK KEEPS THE LIST (owner, 5 Dec): the paint right after the tap still holds every card. */
@@ -149,7 +149,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (doc !== 'Open docs.google.com') bad.push('Docket: a Google Doc link is not labelled "Open docs.google.com": ' + JSON.stringify(doc));
   /* THE SAME ITEM PILL ON A QUESTION: Learn, then Answer, Maths, a paper whose questions are here, else the first choice each time, until a question asks. CI has no library words
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
-  await pick(kid, 'Docket');
+  await pick(kid, 'Tasks');
   if (!(await pick(kid, 'Learn'))) bad.push('signed in: no Learn choice');
   const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
   await kid.waitForTimeout(800);

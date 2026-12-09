@@ -317,7 +317,8 @@ function learnHabit_(x) {
   const now = localMinIso_().replace(' ', 'T');
   /* PAST ITS END IT STAYS AND IS STILL ASKED (owner, 9 Dec: nothing drops out by time; was Mark 2, item 7). */
   /* ITS OCCURRENCE'S KEY, the one rule (js/shared-time.js tickKey_), the plain-text address's do=done keys by too. because: should.once */
-  const t = tickKey_(x, x.kind, id, now, Object.keys(LEARN.tried), tickListed_(x));
+  /* ITS KEY AS IT ALWAYS WAS (owner, 9 Dec: all tasks are equal, no tick lost): a task read from one's own list keys as `habit:docket:` (its `keyKind`). */
+  const t = tickKey_(x, x.keyKind || x.kind, id, now, Object.keys(LEARN.tried), tickListed_(x));
   return t ? { t, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
@@ -488,7 +489,7 @@ const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((
 /* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): an item of a list kind that
    orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */
 const listOrdered_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-const listOwnCell_ = x => !!((((KINDS_()[x.kind] || {}).list || {}).store || {}).cell);
+const listOwnCell_ = x => !!(x && (x.keyKind || (((KINDS_()[x.kind] || {}).list || {}).store || {}).cell)); /* read from one's own list (kinds.json task ask `stamp`) */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its tracks) or the lines of its
    own words after its name (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_),
