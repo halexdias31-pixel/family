@@ -19,8 +19,8 @@ function faults(plant) {
   if (ex !== '2026-12-01T07:00 2026-12-15T07:00 2026-12-22T07:00') out.push('an exception with an end: ' + ex);
   const at = list(Object.assign({ end: '2026-12-15T06:00' }, wk), '2026-11-01', '2027-02-01');
   if (at !== '2026-12-01T07:00 2026-12-08T07:00') out.push('an end at a moment: ' + at);
-  const ev = { title: 'Water', when: '2026-12-01T00:00', every: 1 }, evEnd = list(Object.assign({ end: '2026-12-02' }, ev), '2026-12-01', '2026-12-10');
-  if (evEnd !== '2026-12-01T00:00 2026-12-02T00:00') out.push('every part, ending 2026-12-02: ' + evEnd);
+  const ev = { title: 'Water', when: '2026-12-01T00:00', every: 1, unit: 'day' }, evEnd = list(Object.assign({ end: '2026-12-02' }, ev), '2026-12-01', '2026-12-10');
+  if (evEnd !== '2026-12-01T00:00 2026-12-02T00:00') out.push('every day, ending 2026-12-02: ' + evEnd);
   const ls = { kind: 'lesson', learners: ['P1'], when: '2026-12-01T16:00', rrule: 'FREQ=WEEKLY', end: '2026-12-08' };
   const lsAt = list(ls, '2026-11-01', '2027-01-01'); if (lsAt !== '2026-12-01T16:00 2026-12-08T16:00') out.push('a lesson\'s end not read by the one time model: ' + lsAt);
   const ended = $('tickEnded_'), rep = { title: 'Stretch', every: 3, end: '2026-12-04' };

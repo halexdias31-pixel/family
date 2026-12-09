@@ -29,7 +29,7 @@ const readingCyclesJob_ = () => ownerTodoJob_(got => {
   if (plans.some(p => !p.parts.length)) throw new Error('a reading cycle came out empty - nothing changed');
   got.plans = (Array.isArray(got.plans) ? got.plans : []).filter(p => !p || READ_IDS_.indexOf(p.id) < 0).concat(plans);
   /* the task that reads them, in every part of the owner's day. */
-  const bounds = SHARED_SETTINGS.ownerDay.bounds || ['00:00'];
+  const bounds = ['00:00', '08:00', '16:00'] /* the exact times it wrote (no parts of the day since 9 Dec) */;
   (got.lists || []).forEach(L => (L && L.items || []).forEach(x => {
     const tr = Array.isArray(x && x.tracks) ? x.tracks : [];
     if (!tr.some(t => READ_IDS_.some(id => String(t).slice(-id.length - 1) === '=' + id))) return;

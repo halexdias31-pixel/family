@@ -9,8 +9,7 @@ const SPEC = { list: 'food', by: 'group', rules: [{ kind: 'only', days: [3, 5], 
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   $('tickPoolsSet_(' + JSON.stringify({ food: { spec: SPEC, rows: ROWS } }) + ');');
-  $('tickCycleSet_({ cycle: "owner" });');
-  const bd = JSON.parse($('return JSON.stringify(TICK_CYCLE);')), at = d => d + ' ' + bd[1].slice(0, 2) + ':30';
+  const bd = ['00:00', '08:00', '16:00'] /* an every-8-hours meal's times from 00:00 */, at = d => d + ' ' + bd[1].slice(0, 2) + ':30';
   if (plant && plant.code) $(plant.code);
   const pick = (now, of, n) => JSON.parse($('const L = [{ id: "F", title: "Food", rotate: "food", of: ' + JSON.stringify(of) + ', every: 1, start: "2026-12-01T00:00" }];'
     + ' const r = tickRot_(L, 0, ' + JSON.stringify(now) + ', ' + JSON.stringify({ ticks: { F: n } }) + '); return JSON.stringify(r && r.row ? r.row.name : null);'));

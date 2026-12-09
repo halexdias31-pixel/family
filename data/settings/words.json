@@ -309,7 +309,6 @@
   "err-no-that-account": "We could not find that account.",
   "err-busy-resend": "Waiting — it will be sent again.",
   "err-no-people-tab": "no people tab",
-  "field-dkPart": "Day part",
   "field-featureArea": "Area",
   "dk-part-n": "part {n}",
   "field-dkShare": "Shared",

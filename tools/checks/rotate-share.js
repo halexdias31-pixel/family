@@ -10,9 +10,9 @@ function faults(plant) {
   $('tickPoolsSet_(' + JSON.stringify({ food: { spec: spec.rotate.food, rows: FOOD.map(([name, group, styles]) => ({ name, group, styles, place: 'home', fast: true })) },
     exercise: { spec: spec.rotate.exercise, rows: EX.map(([name, group]) => ({ name, group })) } }) + ');');
   if (plant && plant.code) $(plant.code);
-  const line = [{ id: 'F1', title: 'Meal', rotate: 'food', of: '*', every: 1, start: '2026-12-01T00:00' }, { id: 'E1', title: 'Workout', rotate: 'exercise', of: '*', every: 1, start: '2026-12-01T00:00' }];
+  const line = [{ id: 'F1', title: 'Meal', rotate: 'food', of: '*', every: 8, unit: 'hour', start: '2026-12-01T00:00' }, { id: 'E1', title: 'Workout', rotate: 'exercise', of: '*', every: 8, unit: 'hour', start: '2026-12-01T00:00' }];
   ['2026-12-05 07:30', '2026-12-05 12:30', '2026-12-05 19:00', '2026-12-09 07:30', '2026-12-20 16:30'].forEach(now => {
-    const r = JSON.parse($('const L = ' + JSON.stringify(line) + ', E = tickEachAll_(L), st = tickRotAll_(L, 0, ' + JSON.stringify(now) + ').style, part = String(tickOn_(' + JSON.stringify(now) + ')).split("/").pop();' +
+    const r = JSON.parse($('const L = ' + JSON.stringify(line) + ', E = tickEachAll_(L), st = tickRotAll_(L, 0, ' + JSON.stringify(now) + ').style, part = String(Math.floor(+' + JSON.stringify(now.slice(11, 13)) + ' / 8) + 1); /* which of the day\'s 8-hourly occurrences, from 00:00 */' +
       'return JSON.stringify({ st, part, f: E.filter(x => x.line === "F1").map(x => tickShare_(x, ' + JSON.stringify(now) + ')), e: E.filter(x => x.line === "E1").map(x => tickShare_(x, ' + JSON.stringify(now) + ')), stored: JSON.stringify(E) });'));
     if (!r.st) out.push(now + ': the food line chose no style (fixture)');
     r.f.forEach((s, k) => { if (s !== 'Meal: ' + r.st) out.push(now + ': food pick ' + k + ' says ' + JSON.stringify(s) + ', not "Meal: ' + r.st + '"'); });

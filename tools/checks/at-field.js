@@ -24,7 +24,7 @@ function faults(plant) {
     if (r) return ['the overflow row was not added: ' + r]; }
   if (plant && plant.pure) $('atPure_ = ' + plant.pure + ';');
   const cellNow = () => JSON.parse(JSON.parse($('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "POWN") || {});')).todo || 'null');
-  const look = g => $('const g = ' + JSON.stringify(g) + '; tickCycleSet_(g); const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => [tickSay_(tickNowNextOf_(it, now, [])), tickSort_(it, now).open, tickOrder_(it, it.map((x, i) => i), now)]));');
+  const look = g => $('const g = ' + JSON.stringify(g) + '; const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => [tickSay_(tickNowNextOf_(it, now, [])), tickSort_(it, now).open, tickOrder_(it, it.map((x, i) => i), now)]));');
   const before = look(cellNow());
   if (plant && plant.code) $(plant.code);
   const said = $('return migrate_(Object.assign({ id: "at-7dec", backup: "backup_at_7dec" }, atJob_()));');

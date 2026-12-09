@@ -45,67 +45,75 @@ function whenWrite_(x, w) {
 const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace(' ', 'T')); if (Array.isArray(v)) return v.every(m);
   if (v && typeof v === 'object') return Object.keys(v).every(k => ['start', 'dates', 'day'].indexOf(k) >= 0) && (v.start == null || m(v.start)) && (v.day == null || m(v.day)) && (v.dates == null || (Array.isArray(v.dates) && v.dates.every(m)));
   return m(v); };
-/* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, TICK_CYCLE): N=1 every part, a day's
-   parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
-   because: should.once+persons (a person does some things again and again; one rule, one sense) */
+/* ONE REPEAT RULE (owner, 3 Dec; NO PARTS OF THE DAY, owner, 9 Dec): a task comes back every N hours, days or weeks, or on a calendar rule;
+   only exact times and repeats, no morning, afternoon or evening and no day-part cycles. because: should.once+persons (a person does some
+   things again and again; one rule, one sense) */
 /* THE DOCKET'S LIST KIND (kinds.json docket.list): LIST_KINDS on the backend, ITEM_KINDS on the site; the one reader of it here. */
 const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {});
 const tickRepRule_ = () => (tickListKind_().repeatRule || {});
-/* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each old word, `again` and a simple RRULE FREQ name a unit of parts and days. */
-/* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the item. `unit` 'cycle' is one part of
-   the person's day (what `every: N` alone and FREQ=HOURLY meant), 'day' and 'week' whole days and weeks of parts; 'week' with `on` (weekdays,
-   MO..SU) and 'month' with `on` (days of the month) are calendar rules and keep real dates (rent, bills): they are read as the RRULE they are
-   (rruleOf_). An item with no `unit` reads as before. */
-/* THE REPEAT UNITS: the docket's `unit` field's options in kinds.json (cycle, day, week, month), never typed here. */
+/* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each unit, old word and simple RRULE FREQ is a number of hours. */
+/* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the item. `unit` hour, day and week
+   are fixed periods ( `every: N` alone is N hours); 'week' with `on` (weekdays, MO..SU) and 'month' with `on` (days of the month) are
+   calendar rules and keep real dates (rent, bills): they are read as the RRULE they are (rruleOf_). */
+/* THE REPEAT UNITS: the docket's `unit` field's options in kinds.json (hour, day, week, month), never typed here. */
 const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'unit') || {}).options || [];
 const repeatOn_ = i => (Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
 const repeatCal_ = i => !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length)));
 /* ONE REPEAT, ONE READER (owner, 9 Dec: "Repeat is ONE detail any task can have, the same everywhere"): repeatRead_ is the only reader of a
    task's repeat (its `every`, `unit`, `on`, and the old `rrule`, `repeat`, `again`); repeatWrite_ the only writer. It gives null (no repeat)
-   or { parts, min, rule }: a fixed repeat every `parts` parts of the person's day (`min` minutes: unit hour, cycle, day, week), or a calendar
+   or { hours, min, rule }: a fixed repeat every `hours` hours (`min` minutes: unit hour, day, week), or a calendar
    rule (`rule`, an RRULE: week or month with `on`, or an rrule that is not a simple FREQ). tools/checks/repeat-reader.js finds any other reader.
    THE ANCHOR (owner, 9 Dec): a fixed repeat counts from the start the person chose (every 5 hours from 09:00: 09:00, 14:00, 19:00, 00:00, …);
    with no start, from 00:00 at the start of the day (00:00, 05:00, 10:00, 15:00, 20:00, and again from 00:00), repeatAt_. */
-const repeatPartMin_ = () => TICK_DAY_MIN / (TICK_CYCLE.length || 1);
+const TICK_HOUR_MIN = 60; // because: world:standards (an hour is 60 minutes)
 function repeatRead_(i) {
   if (!i || typeof i !== 'object') return null;
-  const L = TICK_CYCLE.length || 1, Q = tickRepRule_(), U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; }, on = repeatOn_(i);
+  const Q = tickRepRule_(), U = u => (u == null ? null : +u > 0 ? +u : null), on = repeatOn_(i);
   const N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i);
   /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (a word naming an RRULE, repeatRule.words), read here like any. */
   const wr = (w => (/^FREQ=/.test(w) ? w : ''))(String((Q.words || {})[String(i.repeat || '').toLowerCase()] || ''));
   const rule = i.rrule ? String(i.rrule) : wr ? wr : !cal ? '' : i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '')
     : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(',');
-  let parts = null;
-  if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) parts = cal ? null : i.unit === 'hour' ? N * L / 24 : i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L;
-  else if (Math.floor(+i.every) >= 1) parts = Math.floor(+i.every);
-  else if (i.again === true && Q.again) parts = U(Q.again);
-  else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase()) && !wr) parts = U(Q.words[String(i.repeat || '').toLowerCase()]);
+  let hours = null;
+  if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) hours = cal ? null : N * (U((Q.units || {})[i.unit]) || 0);
+  else if (+i.every > 0) hours = +i.every;
+  else if (i.again === true && Q.again) hours = U(Q.again);
+  else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase()) && !wr) hours = U(Q.words[String(i.repeat || '').toLowerCase()]);
   else { const R = rule.toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
-    if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) parts = U(u) * k; }
-  if (!(parts > 0)) parts = null;
-  return parts == null && !rule ? null : { parts, min: parts == null ? null : parts * repeatPartMin_(), rule }; }
+    if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) hours = U(u) * k; }
+  if (!(hours > 0)) hours = null;
+  return hours == null && !rule ? null : { hours, min: hours == null ? null : Math.round(hours * TICK_HOUR_MIN), rule }; }
 /* the shortest repeat fields that repeatRead_ reads back as `r` (null clears it): a fixed repeat as `every` N `unit`, a rule as `rrule`. */
 function repeatWrite_(x, r) {
   ['every', 'unit', 'on', 'rrule', 'repeat', 'again'].forEach(f => delete x[f]);
   if (!r) return x;
-  if (r.parts == null || r.rule) { x.rrule = String(r.rule); if (r.parts == null || (repeatRead_(x) || {}).parts === r.parts) return x; }
-  const L = TICK_CYCLE.length || 1, h = r.parts * 24 / L;
-  if (r.parts % (7 * L) === 0 && r.parts > L) { x.every = r.parts / (7 * L); x.unit = 'week'; }
-  else if (r.parts % L === 0 && r.parts > 1) { x.every = r.parts / L; x.unit = 'day'; }
-  else if (Number.isInteger(r.parts)) x.every = r.parts;
+  if (r.hours == null || r.rule) { x.rrule = String(r.rule); if (r.hours == null || (repeatRead_(x) || {}).hours === r.hours) return x; }
+  const h = r.hours, W = 7 * 24;
+  if (h % W === 0) { x.every = h / W; x.unit = 'week'; }
+  else if (h % 24 === 0) { x.every = h / 24; x.unit = 'day'; }
   else { x.every = h; x.unit = 'hour'; }
   return x; }
 /* THE ANCHOR RULE (owner, 9 Dec), the one place: the minute the occurrence in force at `now` began, for a fixed repeat; null when none
    (no repeat, a calendar rule, or before its start). From the chosen start; with none, from 00:00 of the day (a period that is a whole number
    of days, or divides the day, runs on from 1970-01-01 00:00, the same thing). */
+const repeatAnchor_ = (x, P, t) => { const s = tickMin_(whenRead_(x).start); return s != null ? s : P % TICK_DAY_MIN === 0 || TICK_DAY_MIN % P === 0 ? 0 : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN; };
 function repeatAt_(x, now) {
   const r = repeatRead_(x), t = tickMin_(now); if (!r || r.min == null || t == null) return null;
-  const s = tickMin_(whenRead_(x).start), P = r.min, A = s != null ? s : P % TICK_DAY_MIN === 0 || TICK_DAY_MIN % P === 0 ? 0 : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
+  const P = r.min, A = repeatAnchor_(x, P, t);
   return t < A ? null : A + Math.floor((t - A) / P) * P; }
+/* WHICH OF THE DAY'S OCCURRENCES (owner, 9 Dec: no parts of the day, only exact times): the occurrence in force at `now` counted from the
+   first of its own day, 1 on; 1 for anything that does not come back within a day. Read from the task's own times (repeatAt_), never a
+   part of the day: every 8 hours from 00:00 is 1 at 00:00, 2 at 08:00, 3 at 16:00 (the first meal is 1). { day, n }. */
+function tickNth_(x, now) {
+  const t = tickMin_(now), r = repeatRead_(x), a = repeatAt_(x, now), d = v => tickIso_(v).slice(0, ISO_DAY_LEN);
+  if (t == null) return { day: String(now || '').slice(0, ISO_DAY_LEN), n: 1 };
+  if (a == null || !r || r.min >= TICK_DAY_MIN) return { day: d(a != null ? a : t), n: 1 };
+  const P = r.min, A = repeatAnchor_(x, P, t), d0 = Math.floor(a / TICK_DAY_MIN) * TICK_DAY_MIN, first = A >= d0 ? A : A + Math.ceil((d0 - A) / P) * P;
+  return { day: d(a), n: Math.floor((a - first) / P) + 1 }; }
 /* a calendar rule's parts ({ FREQ, INTERVAL, BYDAY, … }), from the one reader: tickOccur_ and a lesson's lessonOccurPure_ read it. */
 const repeatRule_ = x => { const r = {}; rruleOf_(x).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); }); return r; };
 function rruleOf_(i) { const r = repeatRead_(i); return r ? r.rule : ''; }
-const every_ = i => { const r = repeatRead_(i); return r ? r.parts : null; };
+const every_ = i => { const r = repeatRead_(i); return r ? r.hours : null; };
 /* HOW LONG IT KEEPS RUNNING BY ITSELF (refactor 3c, 7 Dec): `lasts` in minutes, once `runs` (still read; the owner's moved by lasts-7dec). */
 const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ? it.lasts : it.runs)) || 0) || 0);
 /* ONE TIME OF DAY (refactor 3d, 7 Dec): `at` (HH:MM), once `time` (still read; the owner's moved by at-7dec). An event's moment is `start`,
@@ -123,14 +131,11 @@ const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
-/* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the owner's is the id 'owner', his three equal parts from
-   00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.ownerDay, derived by tools/owner-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
-   None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
-const TICK_CYCLE = ['00:00'];
-/* because: persons (each person's day has the parts they choose, read from their own record, said once there) */
-const tickCycleSet_ = cell => { const c = (cell && (cell.cycle === 'owner' || cell.cycle === 'keeper' /* the old id, until owner-words-6dec has rewritten it */) ? SHARED_SETTINGS.ownerDay.bounds : cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => HH_MM_RE.test(x)).sort(); TICK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => TICK_CYCLE.push(x)); };
-const tickOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = TICK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (TICK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + TICK_CYCLE.length; };
-const tickTrackOf_ = (it, on) => { const hm = TICK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
+/* A TRACK IS AT AN EXACT TIME ('n@HH:MM=plan', owner, 9 Dec: no parts of the day): the tracks in force at `now` are those of the latest
+   time of the item's tracks at or before now's time of day (before the first, the last, from the day before). */
+const tickTrackOf_ = (it, now) => { const T = (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(Boolean);
+  const hm = String(now || '').slice(11, 16), ts = [...new Set(T.map(m => m[2]))].sort(), at = ts.filter(x => x <= hm).pop() || ts[ts.length - 1];
+  return T.filter(m => m[2] === at).map(m => ({ step: +m[1], id: m[3] })); };
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
    tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
    and the readings its tracks give at its number ('n@HH:MM=plan', from 1); tracks at no step stay with the item. Pure and lossless: the old
@@ -167,14 +172,14 @@ const tickEachAll_ = items => { const out = [].concat(...(Array.isArray(items) ?
   return out; };
 /* THE CHOICE A LINE'S PICKS SHARE, DERIVED (owner, 6 Dec: [Meal: bowl], [Workout: part 2]): a pick of a rotating line is said with what all
    its picks share, the line's own name and, where its list shares a style (kinds.json docket list.rotate `share`), the style the lead chose
-   (tickRot_), else the part of the day they are for. Read at each draw from the line, the pools and the time; nothing is stored. because: should.once+persons */
+   (tickRot_), else which of the day's occurrences it is (tickNth_). Read at each draw from the line, the pools and the time; nothing is stored. because: should.once+persons */
 function tickShare_(x, now) {
   if (!x || !x.rotate || x.line == null || typeof TICK_POOLS !== 'object' || !TICK_POOLS[x.rotate]) return '';
   const P = TICK_POOLS[x.rotate], S = P.spec || {};
   const sib = Array.isArray(x._each) && x._each.indexOf(x) !== -1 ? x._each
     : tickPoolGroups_(P).map(g => (String(g) === String(x.of) ? x : Object.assign({}, x, { of: g })));
   const name = String(x.title || '').split(' · ')[0];
-  const v = S.share ? ((tickRot_(sib, sib.indexOf(x), now) || {}).style || '') : text_('dk-part-n', { n: String(tickOn_(now)).split('/').pop() });
+  const v = S.share ? ((tickRot_(sib, sib.indexOf(x), now) || {}).style || '') : text_('dk-part-n', { n: tickNth_(x, now).n });
   return name && v ? name + ': ' + v : '';
 }
 /* ONE TASK SCHEMA, ONE VALIDATOR (refactor 3a, 7 Dec): the schema is kinds.json docket.list `fields` (each `f` and `type`); taskFaults_ is
@@ -216,14 +221,14 @@ function tickFlat_(items) {
   }));
 }
 /* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
-   from time alone: the count of the item's occurrences since its own `start` (its rrule, tickOccur_), else of whole cycles (8h) or days since then;
+   from time alone: the count of the item's occurrences since its own `start` (its rrule, tickOccur_), else of its repeats or days since then;
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
 const tickCount_ = (it, now) => { const w = whenRead_(it), t = tickMin_(now), s = tickMin_(w.start);
   if (t == null) return 0;
   if (s != null && rruleOf_(it)) return Math.max(0, tickOccur_(it, s, t).length - 1);
   const t0 = s == null ? 0 : s, d = Math.floor(t / TICK_DAY_MIN) - Math.floor(t0 / TICK_DAY_MIN);
   if (!tickRep_(it)) return Math.max(0, d);
-  return Math.max(0, Math.floor((t - t0) / repeatPartMin_())); }; /* parts since the anchor (repeatAt_'s rule): the chosen start, else 00:00 */
+  const P = repeatRead_(it).min; return Math.max(0, Math.floor((t - repeatAnchor_(it, P, t)) / P)); }; /* occurrences since the anchor (repeatAt_'s rule): the chosen start, else 00:00 */
 /* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
    `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
 const tickChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
@@ -234,7 +239,7 @@ const tickPassage_ = (p, n) => { const C = tickChapters_(p), cut = Array.isArray
   const r = pickRank_(rows, { n, rules: p && p.loop ? [] : [{ kind: 'once' }] })[0]; return r ? { at: r.at, done: false } : { at: [], done: true }; };
 /* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the plan's place (tickPlanN_). */
 const tickReadings_ = (it, now, cell, ticks) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
-  return tickTrackOf_(it, tickOn_(now)).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
+  return tickTrackOf_(it, now).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
     return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? tickPassage_(p, tickPlanN_(p, it, now, t.id, ticks)) : { at: [], done: false }); }); };
 /* A PLAN ADVANCES ONLY WHEN TICKED (owner, 7 Dec: an unticked chapter repeats): its place is the chapters read before (`read`, set once
    from what the person said they had read) plus this plan's ticks since (`ticks`, the count of its card's ticked occurrences before the one
@@ -386,8 +391,8 @@ function tickSort_(items, now, leaves) {
   const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
   g.open.sort(by);
   /* BEFORE (owner, 28 Nov: "Brush teeth has to go before breakfast"): an open item whose `before` names another open one (its title or its `group`,
-     any case: `meal` for every item of the meal group; `one-offs` for every open item with no `repeat` and no `start`; `*` for every other open item: owner 28 Nov, "it should still be at the top", whenever the
-     cycle is begun, until ticked) is placed ahead of it, absolutely, over a deadline at risk too; two `*` items keep the list's order between them;
+     any case: `meal` for every item of the meal group; `one-offs` for every open item with no `repeat` and no `start`; `*` for every other open item: owner 28 Nov, "it should still be at the top", whenever its
+     occurrence is begun, until ticked) is placed ahead of it, absolutely, over a deadline at risk too; two `*` items keep the list's order between them;
      everything else keeps the order above. An event stays on top, never
      jumped. A ticked one is not open, so it binds nothing. Each in turn, in that order, comes after whatever must go before it (pulled
      up just ahead of it, theirs ahead of them); a cycle is broken where it closes on itself, so both stay listed, each once. tools/docket-before.js. */
@@ -452,13 +457,13 @@ function tickRotAll_(items, i, now, ctx) {
     rows, fits: [].concat(...per.map(x => x.fits.filter(f => f !== x.row))), style: per.length ? per[0].style : '' };
 }
 /* ONE PICK (refactor 7 Dec; owner: food is one list, exercise balanced): every rotating list's row is chosen by this one pure rule, its
-   constraints as data on the row: `cycles` (the parts of the day it suits, "1,2,3"; 1 = breakfast), `goes` (what it combines with), `buy`
+   constraints as data on the row: `meals` (which of the day's occurrences it suits, "1,2,3"; 1 = the first, breakfast; tickNth_), `goes` (what it combines with), `buy`
    (bulk or perishable), `muscles` (exercise). o: { n (its place: the item's ticks, as a reading's, tickPlanN_; else its count by time),
-   cycle, recent (names bought or ticked lately: first, perishable before bulk, so bulk is used up), with (names it should go with),
-   muscles (already worked: a row that works none new goes last, for balance) }. Rows the cycle does not suit are out; the rest turned by n, then ranked. */
+   meal (which of the day's occurrences, tickNth_), recent (names bought or ticked lately: first, perishable before bulk, so bulk is used up), with (names it should go with),
+   muscles (already worked: a row that works none new goes last, for balance) }. Rows the meal does not suit are out; the rest turned by n, then ranked. */
 const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(',')).map(x => String(x).trim().toLowerCase()).filter(Boolean);
 /* ROTATION RULES AS DATA (owner, 8 Dec: nothing list-specific): a rotate entry's `rules` (kinds.json docket.list.rotate.<list>.rules), each one
-   of four kinds that work for any list: `skip` (a matching row is never picked), `only` (on `days`, 0 = Sunday, the cycle's day, only matching
+   of four kinds that work for any list: `skip` (a matching row is never picked), `only` (on `days`, 0 = Sunday, the occurrence's day, only matching
    rows), `cap` (at most `max` distinct matching rows each `per` day or week, Monday on, turned by the period) and `prefer` (by `field`, `order`
    asc or desc: the better half stands twice in the turn, so it comes up more; the rest stay in) and `once` (no wrap: past the
    last row, nothing; a reading plan without `loop`, tickPassage_). A condition (rule or `where`): plain keys equal
@@ -477,7 +482,7 @@ function ruleMatch_(r, c) {
   if (c.above != null) return isFinite(x) && x >= +c.above;
   return true;
 }
-/* The rows the rules leave on the cycle's day `dy` ('YYYY-MM-DD'): skip, then only, then cap (from every row left, so a cap holds across groups). */
+/* The rows the rules leave on the occurrence's day `dy` ('YYYY-MM-DD'): skip, then only, then cap (from every row left, so a cap holds across groups). */
 function ruleRows_(rows, rules, dy) {
   const R = Array.isArray(rules) ? rules : [], ms = Date.UTC(+dy.slice(0, 4), +dy.slice(5, 7) - 1, +dy.slice(8, 10)), wd = new Date(ms).getUTCDay(), day = Math.floor(ms / 864e5);
   let out = (rows || []).filter(r => r && r.name);
@@ -491,8 +496,8 @@ function ruleRows_(rows, rules, dy) {
 }
 function pickRank_(rows, o) {
   o = o || {};
-  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = String(o.cycle == null ? '' : o.cycle), recent = pickList_(o.recent), withs = pickList_(o.with), used = pickList_(o.muscles);
-  const ok0 = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.cycles).length || pickList_(r.cycles).indexOf(cyc) >= 0));
+  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = String(o.meal == null ? '' : o.meal), recent = pickList_(o.recent), withs = pickList_(o.with), used = pickList_(o.muscles);
+  const ok0 = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.meals).length || pickList_(r.meals).indexOf(cyc) >= 0));
   const pf = (Array.isArray(o.rules) ? o.rules : []).filter(x => x && x.kind === 'prefer' && x.field)[0], pv = r => { const x = parseFloat(r[pf.field]); return isFinite(x) ? (pf.order === 'desc' ? -x : x) : null; };
   const pvs = pf ? ok0.map(pv).filter(x => x != null).sort((a, b) => a - b) : [], mid = pvs.length ? pvs[Math.floor((pvs.length - 1) / 2)] : null;
   const ok = pf ? [].concat(...ok0.map(r => (pv(r) != null && pv(r) <= mid ? [r, r] : [r]))) : ok0;
@@ -508,21 +513,21 @@ function tickRot_(items, i, now, ctx) {
   if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return tickRotAll_(items, i, now, ctx);
   const it = items && items[i], P = it && it.rotate && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
-  const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = tickOn_(now), by = S.by || 'group';
-  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the cycle `firstPart`'s (data: kinds.json docket.list.rotate); later cycles drop it, and a row left with no style is out. */
-  const first = String(cyc).split('/').pop() === String(S.firstPart || 1), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
+  const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), nth = tickNth_(it, now), by = S.by || 'group';
+  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the `firstMeal`'s, which of the day's occurrences (tickNth_; data: kinds.json docket.list.rotate); later ones drop it, and a row left with no style is out. */
+  const first = nth.n === (+S.firstMeal || 1), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
   const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   /* THE RULES (ruleRows_): skip, only, cap, as data on the rotate entry. */
-  const ruled = ruleRows_(P.rows, S.rules, String(cyc).slice(0, 10));
+  const ruled = ruleRows_(P.rows, S.rules, nth.day);
   const inG = g => ruled.filter(r => nm(r[by]) === nm(g) && (!S.share || sty(r).length));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
   /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id; else the page's own, tickTicksN_ in js/learn.js), else by time; bought or ticked lately first;
      with `balance`, a row working only muscles this line's earlier picks work goes last. */
-  const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null, part = String(cyc).split('/').pop();
+  const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null, part = String(nth.n);
   const recent = bought.concat(pickList_(ctx && ctx.recent));
   const lineOf = x => String((x && (x.line || x.id)) || ''), worked = !S.balance ? [] : [].concat(...items.slice(0, i).map((x, j) => (x && x.rotate === it.rotate && lineOf(x) === lineOf(it) && lineOf(it) && String(x.of).trim() !== '*'
     ? pickList_(((tickRot_(items, j, now, ctx) || {}).row || {}).muscles) : [])));
-  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), cycle: part, recent, muscles: worked, rules: S.rules });
+  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), meal: part, recent, muscles: worked, rules: S.rules });
   const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';
@@ -540,7 +545,7 @@ function tickRot_(items, i, now, ctx) {
 /* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next item. The old
    `options` is read the same for each person. because: should.once+persons */
 function tickOption_(it, now) {
-  const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = every_(it) >= 1 ? every_(it) : 1; /* the one repeat reader */
+  const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = 1; /* tickCount_ counts the repeat's own occurrences */
   return (pickRank_(o.map(x => ({ name: String(x) })), { n: Math.floor(tickCount_(it, now) / N) })[0] || {}).name || ''; /* the one pick (pickRank_). because: should.once */
 }
 function tickTitle_(it, now, items) {
@@ -580,11 +585,11 @@ const TICK_TYPE_OK = {
 const tickTypeBad_ = it => tickTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !TICK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
 const tickSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
-/* A REPEAT, SAID AS GOOGLE TASKS SAYS IT (owner, 4 Dec: never "part"): N parts of a day of L equal parts said in hours, days or weeks; a
+/* A REPEAT, SAID AS GOOGLE TASKS SAYS IT (owner, 4 Dec: never "part"): N hours said in hours, days or weeks; a
    monthly or yearly rrule as such; the words in words.json (rep-*). because: should.word+persons (a day is 24 hours; one sense only) */
 const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(), m = /MONTHLY|YEARLY/.exec(R); if (m) return text_(m[0] === 'MONTHLY' ? 'rep-monthly' : 'rep-yearly');
-  const n = Math.floor(+v), L = TICK_CYCLE.length || 1, W = 7 * L; if (!(n >= 1)) return '';
-  return n === L ? text_('rep-daily') : n === W ? text_('rep-weekly') : n % W === 0 ? text_('rep-weeks', { n: n / W }) : n % L === 0 ? text_('rep-days', { n: n / L }) : text_('rep-hours', { n: n * 24 / L }); }; /* because: site.holds+persons */
+  const n = +v, L = 24, W = 7 * L; if (!(n > 0)) return '';
+  return n === L ? text_('rep-daily') : n === W ? text_('rep-weekly') : n % W === 0 ? text_('rep-weeks', { n: n / W }) : n % L === 0 ? text_('rep-days', { n: n / L }) : text_('rep-hours', { n }); }; /* because: site.holds+persons */
 /* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
 const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
@@ -613,7 +618,7 @@ function tickTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => HH_MM_RE.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
   { const w = whenRead_(x); if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(w.day || '')))) { whenWrite_(x, Object.assign(w, { day: m[1] })); if (!atOf_(x)) x.at = m[2]; } } /* because: site.holds+persons (each person's thing, its words and time) */
-  const n = x.unit ? null : every_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
+  const n = x.unit ? null : repeatRead_(x); if (n && n.hours != null && !n.rule) repeatWrite_(x, n);
   else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
   ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !atOf_(x)) x.at = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
@@ -637,8 +642,7 @@ function tickKey_(x, kind, id, now, tried, listed, occ) {
   if (o == null) {
     if (x.again) { const p = 'habit:' + kind + ':' + id + '@n'; o = 'n' + [].concat(tried || []).filter(k => String(k).indexOf(p) === 0).length; }
     else if (s != null && rruleOf_(x)) { const oc = tickOccur_(x, s, m), f = oc.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; o = oc.length ? tickIso_(oc[oc.length - 1]) : f != null ? tickIso_(f) : null; }
-    else if (tickRep_(x)) { const N = every_(x), P = repeatRead_(x).min, a = repeatAt_(x, now), onBound = s == null ? TICK_DAY_MIN % P === 0 || P % TICK_DAY_MIN === 0 : s % repeatPartMin_() === 0;
-      o = a != null && !onBound ? (s == null ? tickIso_(a) : 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N)) : N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); }
+    else if (tickRep_(x)) { const a = repeatAt_(x, now); /* an occurrence is its exact start (owner, 9 Dec: only exact times) */ o = tickIso_(a != null ? a : repeatAnchor_(x, repeatRead_(x).min, m)); }
     else if (listed) o = 'once';
   }
   return o ? 'habit:' + kind + ':' + id + '@' + o : '';

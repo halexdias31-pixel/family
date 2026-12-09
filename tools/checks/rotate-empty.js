@@ -8,8 +8,7 @@ const SPEC = { list: 'kit', by: 'group', rules: [{ kind: 'only', days: [3, 5], f
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   $('tickPoolsSet_(' + JSON.stringify({ kit: { spec: SPEC, rows: ROWS } }) + ');');
-  $('tickCycleSet_({ cycle: "owner" });');
-  const bd = JSON.parse($('return JSON.stringify(TICK_CYCLE);')), at = d => d + ' ' + bd[1].slice(0, 2) + ':30';
+  const bd = ['00:00', '08:00', '16:00'] /* an every-8-hours meal's times from 00:00 */, at = d => d + ' ' + bd[1].slice(0, 2) + ':30';
   if (plant && plant.code) $(plant.code);
   const shown = now => JSON.parse($('const L = [{ id: "M", title: "Kit", rotate: "kit", of: "Main", every: 1, start: "2026-12-01T00:00" }, { id: "D", title: "Kit", rotate: "kit", of: "Dairy", every: 1, start: "2026-12-01T00:00" }];'
     + ' const g = tickSort_(L, ' + JSON.stringify(now) + ', []); return JSON.stringify(g.standing.concat(g.open, g.later).map(i => L[i].of).sort());'));
