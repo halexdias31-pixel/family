@@ -43,9 +43,14 @@ async function replay(plant) {
   const tabs = () => { const t = F.tabs(); const B0 = BV.load({ google: google({ book: { ss: null }, props: new Map(), cache: new Map(), outbox: [] }), console: { log() {} } }); t.lib_questions = F.libTab(B0.$); return t; };
   const run = async reuse => { const g = await W.gasSide(google, tabs(), reuse, plant), v = {}, rep = [];
     W.CALLS.forEach(([m, o], i) => { const a = g.call(m, W.fill(o, v), i); rep.push(a); ['token', 'base'].forEach(k => { v[k] = W.said(a, k) || v[k]; }); });
+    /* THE LEDGER CHANGED BETWEEN TWO REQUESTS (the owner edits a person's row in the sheet): the next request must read it, never what an
+       earlier request read; a warm instance holding its read cache answers with the old name. */
+    g.edit(bk => { const t = bk.tabs.things, r = t && t.v.find(x => x[1] === 'person' && String(x[0]) === W.U.tutor.personId);
+      if (r) { const d = JSON.parse(r[6]); d.first_name = 'Edited'; r[6] = JSON.stringify(d); r[2] = 'Edited'; } });
+    rep.push(g.call('GET', W.fill({ person: W.U.tutor.personId, token: '$token', asks: '1', _: '3' }, v), W.CALLS.length));
     return { rep, st: g.state() }; };
   const fresh = await run(false), warm = await run(true), out = [];
-  W.CALLS.forEach(([, , what], i) => { if (fresh.rep[i] !== warm.rep[i]) out.push(what + ': a warm instance answers otherwise\n    fresh: ' + fresh.rep[i].slice(0, 200) + '\n    warm:  ' + warm.rep[i].slice(0, 200)); });
+  W.CALLS.concat([[, , 'the signed-in open after the Ledger was edited elsewhere']]).forEach(([, , what], i) => { if (fresh.rep[i] !== warm.rep[i]) out.push(what + ': a warm instance answers otherwise\n    fresh: ' + fresh.rep[i].slice(0, 200) + '\n    warm:  ' + warm.rep[i].slice(0, 200)); });
   const tn = [...new Set(Object.keys(fresh.st.tabs).concat(Object.keys(warm.st.tabs)))].sort();
   tn.forEach(n => { const a = fresh.st.tabs[n] || [], b = warm.st.tabs[n] || [];
     if (JSON.stringify(a) === JSON.stringify(b)) return;
