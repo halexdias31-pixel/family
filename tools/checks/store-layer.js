@@ -8,7 +8,7 @@ const STORE_LAYER = ['core.gs', 'constants.gs', 'cards-gen.gs', 'setup.gs', 'sto
 function places(read, list, plant) {
   const K = JSON.parse(read('data/settings/kinds.json')), tabs = new Set();
   ['kinds', 'stored'].forEach(s => Object.values(K[s] || {}).forEach(v => { const t = v && v.sheet && v.sheet.tab; if (t) tabs.add(t); }));
-  const quoted = new RegExp("['\"](" + [...tabs].map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ")['\"]", 'g');
+  const quoted = new RegExp("['\"](" + [...tabs].filter(t => /^\w+$/.test(t)).join('|') + ")['\"]", 'g');
   const out = [];
   list.filter(f => /^backend\/[^/]+\.gs$/.test(f) && STORE_LAYER.indexOf(f.slice(8)) === -1).forEach(f => {
     let s = read(f); if (plant && f === 'backend/items.gs') s += "\nfunction plantedRead_() { return read(TAB.people); }\n";
