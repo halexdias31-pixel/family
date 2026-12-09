@@ -63,7 +63,7 @@ function readListing(html) {
   const out = [], tok = /<a\s[^>]*href="([^"]+\.pdf)"[^>]*>([\s\S]*?)<\/a>|([^<]+)/g;
   let day = null, m;
   /* every tag but a link goes, so a date the page splits across spans ("1</span><span>8th August") reads whole */
-  const body = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<(?!\/?a[\s>])[^>]*>/g, '');
+  const body = html.replace(new RegExp(require('./lib/patterns.js').SCRIPT_STYLE_BLOCK.source, 'g'), '').replace(/<(?!\/?a[\s>])[^>]*>/g, '');
   while ((m = tok.exec(body))) {
     if (m[3]) { let d, last = null; DATE.lastIndex = 0; while ((d = DATE.exec(m[3]))) last = d; if (last) day = mmdd(last); continue; }
     const words = text(m[2]).replace(/&#8211;|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();

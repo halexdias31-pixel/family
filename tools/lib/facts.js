@@ -6,6 +6,7 @@
    Scope, first: AQA 8461/8462/8463 Foundation cards (not Higher, `[H]` lines skipped). A question points at facts by `{<fact id>|<part>}`
    (resolve below); tools/lib/family-q.js makes them, tools/one-fact.js holds both. */
 'use strict';
+const TAIL_PUNCT = /[)"'”’\].,;:!?]+$/;
 const crypto = require('crypto');
 const { S } = require('./gen.js');
 
@@ -87,9 +88,9 @@ function part(text, spec) {
   else if (k === 'term') out = S(text).split(DASH)[0].trim();
   else if (k === 'def') out = S(text).split(DASH).slice(1).join(' — ').trim();
   else if (k === 'word') out = bare(tk[i]);
-  else if (k === 'span') { const s = tk.slice(i, to + 1); s[0] = s[0].replace(/^[("'“‘[]+/, ''); s[s.length - 1] = bare(s[s.length - 1]) === '' ? s[s.length - 1] : s[s.length - 1].replace(/[)"'”’\].,;:!?]+$/, ''); out = s.join(' '); }
+  else if (k === 'span') { const s = tk.slice(i, to + 1); s[0] = s[0].replace(/^[("'“‘[]+/, ''); s[s.length - 1] = bare(s[s.length - 1]) === '' ? s[s.length - 1] : s[s.length - 1].replace(TAIL_PUNCT, ''); out = s.join(' '); }
   else if (k === 'gap') {
-    const lead = (tk[i].match(/^[("'“‘[]+/) || [''])[0], tail = (tk[to].match(/[)"'”’\].,;:!?]+$/) || [''])[0];
+    const lead = (tk[i].match(/^[("'“‘[]+/) || [''])[0], tail = (tk[to].match(TAIL_PUNCT) || [''])[0];
     out = tk.slice(0, i).concat([lead + GAP + tail], tk.slice(to + 1)).join(' ');
   } else throw new Error('facts: no part "' + k + '"');
   if (p.includes('nostate')) out = out.replace(/\((?:s|l|g|aq)\)/g, '');

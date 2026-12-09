@@ -13,6 +13,7 @@
 
    because: word:derive (least work: code does it, not a person) */
 'use strict';
+const TEXT_WORD = /[A-Za-z0-9\u00C0-\u024F']+/g;
 const ACT_IVX_RE = /^ACT ([IVX]+)\.?$/; /* said once (tools/ssot-audit.js) */
 const IVX_RE = /^([IVX]+|\d+)\.?$/; /* said once (tools/ssot-audit.js) */
 const THE_PROLOGUE_RE = /^(THE )?PROLOGUE$/; /* said once (tools/ssot-audit.js) */
@@ -179,7 +180,7 @@ function ccelMend(xml, files) {
   ccelVerses(xml).forEach(([p, v]) => {
     if (!p) return;
     /* the paragraph found by its last words, spacing and punctuation aside (the texts were tidied as they were read) */
-    const tok = p.match(/[A-Za-z0-9\u00C0-\u024F']+/g) || []; if (tok.length < 3) { miss++; return; }
+    const tok = p.match(TEXT_WORD) || []; if (tok.length < 3) { miss++; return; }
     const re = new RegExp(tok.slice(-6).map(t => t.replace(require('./lib/gen.js').RE_SPECIAL, '\\$&')).join("[^A-Za-z0-9\u00C0-\u024F']+") + "[^A-Za-z0-9\u00C0-\u024F' ]*");
     const vt = (v.match(/[A-Za-z']+/g) || []).join(' ');
     let done = false;
@@ -205,7 +206,7 @@ function ccelRun(argv) {
     console.log(s.dir + ' (' + s.url.split('/').pop() + '): ' + r.put + ' verse(s) put back in ' + files.filter(x => x.changed).map(x => x.n).join(', ') + (r.miss ? '; ' + r.miss + ' with no paragraph found' : ''));
     /* each file's source words: every source paragraph and verse line found in it */
     /* a source paragraph counts for the file that holds its words (spacing and punctuation aside), with the verse that follows it */
-    const toks = t => (String(t).match(/[A-Za-z0-9\u00C0-\u024F']+/g) || []).join(' ');
+    const toks = t => (String(t).match(TEXT_WORD) || []).join(' ');
     const V = new Map(ccelVerses(xml)), units = [...xml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m => flat(m[1])).filter(u => u.split(' ').length >= 6);
     files.forEach(x => { const all = ' ' + toks(x.j.chapters.map(c => c.join(' ')).join(' ')) + ' ';
       const got = units.filter(u => all.includes(' ' + toks(u) + ' '));

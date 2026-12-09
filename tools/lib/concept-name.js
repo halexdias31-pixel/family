@@ -6,6 +6,7 @@
      to the phrase it holds. Title-cased first letter.
    `ok(name)` is the check: a noun phrase (it ends on a noun) of dictionary words (an-array-of-english-words), so no fragment passes. */
 'use strict';
+const NOT_WORD_CH = /[^A-Za-z0-9'-]/g, NOT_PHRASE_CH = /[^A-Za-z0-9' -]/g;
 const THE_THEIR_RE = /^(the|a|an|their|its)\s+/i; /* said once (tools/ssot-audit.js) */
 const nlp = require('compromise');
 const DICT = new Set(require('an-array-of-english-words'));
@@ -65,9 +66,9 @@ function fromStatement(text, COMMAND) {
       if (T[j]) return mods.concat(T[j].w).map(w => w.replace(/[^A-Za-z'-]/g, '')).filter(Boolean).join(' ');
     }
     if (p.every(t => HOLDER.has(t.n) || t.n === 'and' || t.tags.has('Adjective')) || HOLDER.has(head) && p.length === 1) { i = next; continue; }
-    let words = p.map((t, j) => t.w.replace(/[^A-Za-z0-9'-]/g, '') + (j < p.length - 1 && /,/.test(t.post) ? ',' : '')).filter(Boolean);
+    let words = p.map((t, j) => t.w.replace(NOT_WORD_CH, '') + (j < p.length - 1 && /,/.test(t.post) ? ',' : '')).filter(Boolean);
     /* "X of Y": the of-phrase belongs to the name (properties of shapes, number of seconds) */
-    if (T[next] && T[next].n === 'of' && !/[,;:.]/.test(p[p.length - 1].post)) { const q = phraseAt(T, next + 1, COMMAND).p; const qw = q.map((t, j) => t.w.replace(/[^A-Za-z0-9'-]/g, '') + (j < q.length - 1 && /,/.test(t.post) ? ',' : '')).filter(Boolean); if (qw.length) words = words.concat('of', qw); }
+    if (T[next] && T[next].n === 'of' && !/[,;:.]/.test(p[p.length - 1].post)) { const q = phraseAt(T, next + 1, COMMAND).p; const qw = q.map((t, j) => t.w.replace(NOT_WORD_CH, '') + (j < q.length - 1 && /,/.test(t.post) ? ',' : '')).filter(Boolean); if (qw.length) words = words.concat('of', qw); }
     /* the source's own hyphens back (one-digit, multi-step) */
     const src = clean(text).toLowerCase();
     /* a leading verb in -ing ("knowing percentage …") is the statement's action, not its object */
@@ -86,7 +87,7 @@ function nameOf(c, COMMAND) {
   if (c.from === 'idea' && ok(idea, true)) return idea;
   for (const K of [COMMAND, null]) { const n = cap(fromStatement(c.name, K).toLowerCase().replace(/,\s*/g, ', ')); if (ok(n)) return n; }
   /* the object phrase failed the check (a pronoun, a misprint in the source): the statement's first noun phrase that passes */
-  const alt = nlp(clean(c.name)).nouns().out('array').map(x => cap(x.replace(THE_THEIR_RE, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/(\s+\S{1,2})+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()).replace(/^(\w+ )*?(\w+) of /, (m, a, h) => HOLDER.has(h) ? '' : m)).find(x => ok(x) && !(COMMAND && COMMAND.has(x.toLowerCase())) && !x.toLowerCase().split(' ').every(w => HOLDER.has(w)));
+  const alt = nlp(clean(c.name)).nouns().out('array').map(x => cap(x.replace(THE_THEIR_RE, '').replace(NOT_PHRASE_CH, ' ').replace(/(\s+\S{1,2})+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()).replace(/^(\w+ )*?(\w+) of /, (m, a, h) => HOLDER.has(h) ? '' : m)).find(x => ok(x) && !(COMMAND && COMMAND.has(x.toLowerCase())) && !x.toLowerCase().split(' ').every(w => HOLDER.has(w)));
   return alt || '';
 }
 
@@ -136,7 +137,7 @@ function ok(name, given) {
 /* THE NEXT DISTINGUISHING NOUN: the statement's first noun phrase (after its name) that passes the check and is not in `taken`. */
 function nextNoun(c, name, taken, COMMAND) {
   const have = new Set(name.toLowerCase().split(/\s+/));
-  return nlp(clean(c.name)).nouns().out('array').map(x => x.replace(THE_THEIR_RE, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase())
+  return nlp(clean(c.name)).nouns().out('array').map(x => x.replace(THE_THEIR_RE, '').replace(NOT_PHRASE_CH, ' ').replace(/\s+/g, ' ').trim().toLowerCase())
     .map(x => { const w = x.split(' '); while (w.length && COMMAND && (COMMAND.has(w[0]) || w[0] === 'and')) w.shift(); return w.join(' '); })
     .filter(x => x && ok(x) && !x.split(' ').every(w => have.has(w)) && !taken.has(x)).sort((a, b) => a.split(' ').length - b.split(' ').length)[0] || '';
 }

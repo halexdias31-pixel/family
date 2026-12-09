@@ -66,7 +66,7 @@ function disallowed(robots) {
   return out;
 }
 const allowedBy = rules => u => { let p; try { const x = new URL(u); p = x.pathname + x.search; } catch (e) { return false; }
-  return !rules.some(r => { const re = new RegExp('^' + r.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$')); return re.test(p); }); };
+  return !rules.some(r => { const re = new RegExp('^' + r.replace(new RegExp(require('../lib/patterns.js').REGEX_SPECIAL.source, 'g'), '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$')); return re.test(p); }); };
 const robotsOf = new Map();
 async function robots(origin) {
   if (!robotsOf.has(origin)) { let t = ''; try { t = await get(origin + '/robots.txt'); } catch (e) { /* none: all allowed */ } robotsOf.set(origin, { text: t, ok: allowedBy(disallowed(t)) }); }

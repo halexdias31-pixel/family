@@ -10,7 +10,7 @@ let SLOTS = [];
 const iso = d => d.toISOString().slice(0, 10), md = d => iso(d).slice(5);
 const DATE_RE = /(?:(20\d\d)\s*(?:-|–|to|\/)\s*(?:20)?(\d\d)\b)|(?:\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+(20\d\d))?)/gi;
 function text_(html) {
-  return html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&ndash;|&#8211;/g, '–')
+  return html.replace(new RegExp(require('../lib/patterns.js').SCRIPT_STYLE_BLOCK.source, 'gi'), ' ').replace(/<[^>]+>/g, ' ').replace(new RegExp(require('../lib/patterns.js').NBSP_ENTITY.source, 'g'), ' ').replace(/&ndash;|&#8211;/g, '–')
     .replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 }
 /* EVERY DATE ON A PAGE, its year from the page's own year words (an academic-year heading, or the last date that named a year). */

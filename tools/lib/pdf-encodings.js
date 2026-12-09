@@ -3,6 +3,7 @@
    its codes afresh in every paper, but the glyph names are the original font's, so a map kept by glyph name holds for every paper set in
    that font (tools/lib/paper-maths.js FONT_MAPS). Read straight from the file: plain objects and compressed object streams (PDF 1.5). */
 'use strict';
+const PDF_OBJ_SRC = /(\d+)\s+0\s+obj\b/;
 const STREAM_RE = /^([\s\S]*?)stream\r?\n/; /* said once (tools/ssot-audit.js) */
 const LENGTH_RE = /\/Length\s+(\d+)(?!\s+\d+\s+R)/; /* said once (tools/ssot-audit.js) */
 const BASEFONT_RE = /\/BaseFont\s*\/([^\s/<>\[\]]+)/; /* said once (tools/ssot-audit.js) */
@@ -45,7 +46,7 @@ function decrypter(s) {
 }
 /* every object's text by number: plain "n 0 obj ... endobj", and those packed in /Type /ObjStm streams */
 function objects(buf) {
-  const s = buf.toString('latin1'), out = new Map(), re = /(\d+)\s+0\s+obj\b/g, streams = []; let m;
+  const s = buf.toString('latin1'), out = new Map(), re = new RegExp(PDF_OBJ_SRC.source, 'g'), streams = []; let m;
   while ((m = re.exec(s))) {
     /* a stream's bytes are skipped by its /Length, so nothing inside one is read as an object */
     const head = s.slice(re.lastIndex, re.lastIndex + 2000), st = STREAM_RE.exec(head), len = st && LENGTH_RE.exec(st[1]);
@@ -132,7 +133,7 @@ function repairToUnicode(buf) {
   /* WORD'S ActualText OVER A MATH LETTER: Word wraps a math letter in an /ActualText span that names it as some other letter, twice
      (<FEFF D835DC51 D835DC51> over the glyph of A), and readers take the span's text over the glyph's. Such a span is emptied, so the glyph
      reads through its (mended) ToUnicode. Only a span whose text is one math letter written twice is touched. */
-  { const re = /(\d+)\s+0\s+obj\b/g; let m; const done = new Set();
+  { const re = new RegExp(PDF_OBJ_SRC.source, 'g'); let m; const done = new Set();
     while ((m = re.exec(s))) { const num = +m[1]; if (done.has(num)) continue; done.add(num);
       const head = s.slice(re.lastIndex, re.lastIndex + 600); if (!/stream\r?\n/.test(head) || /\/Type\s*\/(?:ObjStm|XRef)|\/Subtype\s*\/Image|\/Length1/.test(head.split('stream')[0])) continue;
       const raw = rawStream(s, num); if (!raw || !/FlateDecode/.test(raw.dict)) continue;
