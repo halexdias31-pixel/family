@@ -1,5 +1,5 @@
 /* @family. — tools/checks/repeat-rule.js THE REPEAT RULE IS DATA (refactor round 1 c, 6 Dec): js/shared-time.js every_ reads kinds.json
-   docket.list.repeatRule; here it answers exactly as the code it replaced (kept below as the reference) for every old word, `again`, RRULE
+   details.task.repeatRule (every list of tasks with a when); here it answers exactly as the code it replaced (kept below as the reference) for every old word, `again`, RRULE
    shape, INTERVAL and lesson flag, at one, three and four parts a day. because: should.once */
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
@@ -10,7 +10,7 @@ const old = (i, L) => { if (!i) return null; const n = Math.floor(+i.every); if 
   return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: L, WEEKLY: 7 * L })[f[1]] * k : null; };
 function faults(plant) {
   const out = [], K = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8'));
-  const list = JSON.parse(JSON.stringify(K.kinds.docket.list)); if (plant && plant.rule) Object.assign(list.repeatRule, plant.rule);
+  const list = JSON.parse(JSON.stringify(Object.assign({}, K.details.task, K.kinds.docket.list))); if (plant && plant.rule) Object.assign(list.repeatRule, plant.rule);
   const src = fs.readFileSync(path.join(ROOT, 'js/shared-time.js'), 'utf8');
   const body = src.slice(src.indexOf('const tickListKind_'), src.indexOf('const tickRep_ ='));
   const cases = [];

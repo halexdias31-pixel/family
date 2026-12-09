@@ -1,5 +1,5 @@
 /* @family. — tools/checks/exercise-balance.js EXERCISE IS BALANCED (owner, 7 Dec): run as the shared code runs, an Exercise line (`of: "*"`)
-   on a made-up list whose rows carry `muscles`, the spec's `balance` on (data: kinds.json docket.list.rotate.exercise): at every place in
+   on a made-up list whose rows carry `muscles`, the spec's `balance` on (data: kinds.json details.task.rotate.exercise): at every place in
    the turn no pick works only muscles another pick already works when its group has a row that works a new one; over a whole turn
    every row of every group comes up (variety); and each pick as its own item (tickEach_) is byte for byte the line's. Pure; nothing stored. */
 'use strict';
@@ -8,7 +8,7 @@ const EX = [['Push-ups', 'Push', 'chest,triceps'], ['Dips', 'Push', 'triceps,sho
   ['Calf raises', 'Legs', 'calves'], ['Plank', 'Core', 'abs'], ['Leg raises', 'Core', 'quads'], ['Side plank', 'Core', 'obliques']];
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
-  const spec = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8')).kinds.docket.list.rotate.exercise;
+  const spec = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8')).details.task.rotate.exercise;
   if (!spec.balance) out.push('the exercise spec has no `balance`');
   $('globalThis.KINDS_ = () => ({ docket: { list: { each: ["rotate"] } } });');
   $('tickPoolsSet_(' + JSON.stringify({ exercise: { spec, rows: EX.map(([name, group, muscles]) => ({ name, group, muscles })) } }) + ');');

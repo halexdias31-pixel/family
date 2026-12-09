@@ -641,7 +641,7 @@ function postDocketAgain_(body, action, began) {
    site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
-/* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json docket.list.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from
+/* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json details.task.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from
    that list's own tab (food, exercise: the one source), for js/map.js tickRot_ (TICK_POOLS). Sent with the Docket's read; set before the address answers. */
 /* A ROW'S WORDS AS WORDS: a JSON-encoded cell decoded as itemJson_ reads it ("\"Eggs\"" is Eggs), a plain cell (the Water row) as it is. */
 function docketWords_(v) { const w = itemJson_(v); return typeof w === 'string' ? w : S(v); }
