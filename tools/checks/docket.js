@@ -26,7 +26,6 @@
    Planted: a Docket button back on the card. because: should.once+site.form */
 'use strict';
 const F = require('../fixtures/owner-docket.js');
-const SEEDS = [11, 2024, 77];
 /* THE PAGES: three seeds, the lessons on both days (the first and last on the Monday, the second on the Sunday); each plant on the first. */
 const RUNS = [{ seed: 11, now: F.MON }, { seed: 2024, now: F.SUN }, { seed: 77, now: F.MON }];
 const PLANTS = {

@@ -193,7 +193,6 @@ function topicTags(concepts, M) {
   });
   /* TWO CONCEPTS ANYWHERE IN THE WEB WITH ONE NAME (distinct across the whole web) (two concepts given the same title, say): each adds the fewest of its own terms no other has,
      then its statement's next distinguishing noun; what is left the same is reported (the same idea twice: merge them in the web). */
-  const umb = c => { const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise'); return ps.filter(p => !ps.some(q => q !== p && reach(q).has(p))).sort().join('|'); };
   for (let round = 0; round < 2; round++) {
     const grp = {}; concepts.forEach(c => { const k = label[c.id].toLowerCase(); (grp[k] = grp[k] || []).push(c.id); });
     Object.values(grp).forEach(ids => {
