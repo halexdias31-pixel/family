@@ -15,13 +15,13 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     /* THE HANDLE OR NOTHING — never the first name in its place. § */
     title: name, handle: S(r.handle),
     subtitle: S(r.city) || 'London',
-    dbs: TRUE_(r.dbs_checked),
+    dbs: TRUE_(r[colName_('dbsChecked')]),
     /* SAFETY, AS THE FACTS (owner, 30 Nov: the profile from first principles): when the DBS was checked (the date, never the number), and how
        many references their application named. EXPERIENCE, NEVER TYPED: the earliest year stored, a qualification's or their first lesson here (owner, 1 Dec), and which it is. */
-    dbsOn: fmtDate(r.dbs_checked_on), refs: tutorRefs_(r), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
+    dbsOn: fmtDate(r[colName_('dbsCheckedOn')]), refs: tutorRefs_(r), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
     travelKm: N(r.travel_km),
     /* When they last confirmed their details are current. § */
-    detailsConfirmed: fmtDate(r.details_confirmed),
+    detailsConfirmed: fmtDate(r[colName_('detailsConfirmed')]),
     /* AND THE BUSINESS'S CUT OF THAT SEAT, THIS TUTOR'S OWN (docs/history/345) — '' for a blank cell, which is the config tab's `B`, and nought for nought, which is § */
     /* A TUTOR'S OWN CUT IS IGNORED SINCE 8 NOV: config B is the one share, so none is sent. */
     /* WHO MANAGES THEM, a person id ('' is the admin) — the site's `chainShares_` walks it to split the extra-seat money. */
@@ -101,7 +101,7 @@ function peopleClaims_(r, meRow, payload) {
       payload.claims.push({
         rowIndex: f._row,
         from: parent ? nameFor_(parent) : parentIdOf_(f),
-        asked: S(f.asked_on),
+        asked: S(f[colName_('askedOn')]),
       });
     });
   }
@@ -299,7 +299,7 @@ function factsFor_(viewer) {
   }
   /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
   const now = new Date(), born = {}, out = [];
-  readKind_('person').rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = pidOf_(r).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
+  readKind_('person').rows.forEach(r => { const d = sheetDate(r[colName_('dateOfBirth')]), w = pidOf_(r).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
   /* A TEACHER IS SENT ONLY THE FACTS THAT SERVE THE TEACHING (owner, 3 Dec: PERSON_FACT_TEACHING, derived from the kinds' ends). because: should.private */
   const may = k => !mine || PERSON_FACT_TEACHING.indexOf(k) !== -1;
   Object.keys(born).forEach(w => {
@@ -310,7 +310,7 @@ function factsFor_(viewer) {
   return out.concat(readKind_('fact').rows
     .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && may(S(r.what).trim()) && S(r.who).trim() && (!mine || mine[key(r.who)])
       && !(born[S(r.who).trim()] && /^(school_year|age)$/.test(S(r.what).trim())))
-    .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r.as_of instanceof Date ? isoDate_(r.as_of) : S(r.as_of) })));
+    .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r[colName_('asOf')] instanceof Date ? isoDate_(r[colName_('asOf')]) : S(r[colName_('asOf')]) })));
 }
 
 /* SCHOOL YEAR FROM DATE OF BIRTH (settings.json schoolYear): the year group on `now` by the country's cut-off; Reception 0, below it negative. */

@@ -52,7 +52,7 @@ function lessonEveryPure_(rrule) {
 function lessonJoinPure_(r, a) {
   const o = jsonOr_(r.fields, {}), w = itemJson_(r.words), t = jsonOr_(r.time, {});
   if (w !== undefined) o.subject = w;
-  if (t.when !== undefined) o.when = t.when; else if (t.start !== undefined) o.start = t.start; /* the old name, until when-one-9dec */
+  if (t.when !== undefined) o.when = t.when;
   if (t.minutes !== undefined) o.minutes = t.minutes;
   if (t.end !== undefined) o.end = t.end;
   if (t.every) o.rrule = lessonRrulePure_(t.every);
