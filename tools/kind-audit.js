@@ -11,8 +11,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SOURCE = f => /^js\/[^/]+\.js$/.test(f) && f !== 'js/kinds.js' || /^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f);
-const strip = t => t.replace(/([A-Z_]+):(BEGIN|start)[\s\S]*?\1:(END|end)/g, m => m.replace(/[^\n]/g, ''))
-  .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+const { stripGen, stripComments } = require('./ssot-audit.js'), strip = t => stripComments(stripGen(t));
 const lineOf = (t, i) => t.slice(0, i).split('\n').length;
 function audit(files) {
   const ids = Object.keys(JSON.parse(files['data/settings/kinds.json']).kinds), Q = "['\"`](" + ids.join('|') + ")['\"`]", out = [];

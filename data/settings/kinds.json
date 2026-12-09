@@ -694,6 +694,7 @@
    }
   },
   "docket": {
+   "push": true, "pushSay": "A PUSH ON ITS CARD (js/learn.js pushPills_): an item of this kind can ask to be pushed to the viewer's device.",
    "facetsRead": ["scoreOf", "scoreGot"],
    "is": "thing",
    "facets": [
@@ -3444,6 +3445,7 @@
    }
   },
   "task": {
+   "push": true, "pushSay": "A PUSH ON ITS CARD (js/learn.js pushPills_): an item of this kind can ask to be pushed to the viewer's device.",
    "is": "thing",
    "facets": [
     {
