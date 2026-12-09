@@ -346,20 +346,6 @@
     "words": "subject"
    }
   },
-  "concept": {
-   "is": "thing",
-   "source": "world:dfe card data/things/concept.json (tools/gen.js, shape things)",
-   "loader": "tools/gen.js -> data/things/concept.json",
-   "find": {
-    "label": "learn"
-   },
-   "audience": [
-    "anyone"
-   ],
-   "thing": {
-    "words": "words"
-   }
-  },
   "content": {
    "is": "thing",
    "verbs": {

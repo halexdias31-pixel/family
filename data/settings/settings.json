@@ -430,7 +430,8 @@
        "data/things/concept.json": {
          "shape": "things",
          "every": "build",
-         "kind": "concept",
+         "kind": "task",
+         "activity": "concept",
          "because": "world:dfe",
          "from": "data/settings/concepts.json",
          "each": "concepts.*",
