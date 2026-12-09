@@ -198,7 +198,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each field's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
-  const t = readKind_('person'), iAmAdmin = !!v.admin, adminEditing = pidOf_(r) !== v.id;
+  const t = readKind_('person'), iAmAdmin = !!v.owner, adminEditing = pidOf_(r) !== v.id;
   const fields = body.fields || {};
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;

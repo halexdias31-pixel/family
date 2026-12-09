@@ -14,12 +14,12 @@ function itemKind_(kind) {
 /* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
-  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [], reach: {} };
+  if (!row) return { row: null, id: '', owner: false, family: [], children: null, reach: null };
   const id = pidOf_(row), cares = []; /* no relations (owner, 9 Dec) */
-  return { row, id, admin: isOwner_(row), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
+  return { row, id, owner: isOwner_(row), family: cares, children: null, reach: null };
 }
-/* THE ROLE permissions.json names (anyone, member, child, admin). */
-function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
+/* THE ROLE permissions.json names: every account is the same (owner, 9 Dec), so a guest or a member. */
+function itemRole_(v) { return !v.row ? 'anyone' : 'member'; }
 
 /* WHOSE AN ITEM IS: the values of its kind's `owner` columns (a cell may list several, comma-separated). */
 /* ONE FIELD FOR EVERYONE (owner, 9 Dec): every stored kind's people are its `made_by` and its `shared_with`, beside any owner column the
@@ -53,26 +53,21 @@ const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1
 const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', 'staff'].indexOf(norm(w)) !== -1);
 function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (itemSetWords_(via) && sharedOn_(itemPeople_(spec, data), v.id)); }
 
-/* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
-/* `see.hide.admin` for all but an admin, and outside `sheet.show` when the kind has one. */
+/* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for everyone, */
+/* `see.hide.admin` for all but the owner, and outside `sheet.show` when the kind has one. */
 function itemHidden_(spec, v) {
-  const seen = seeHides_((spec.see || {}).hide, itemSees_(v).admin);
+  const seen = seeHides_((spec.see || {}).hide, !!v.owner);
   return f => {
-    if (v.admin) return false;
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
     if (seen.indexOf(f) !== -1) return true;
     if (spec.sheet.show && spec.sheet.show.indexOf(f) === -1 && [].concat(spec.sheet.id || []).indexOf(f) === -1) return true;
     return false;
   };
 }
-/* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
-/* THE VIEWER BY THE ONE RULE (roles.js viewerOf_). */
-const itemSees_ = v => viewerOf_(v.row && { owner: v.admin, teaches: v.staff, child: v.child });
-const itemPart_ = v => itemSees_(v).part;
+/* EVERY FIELD THAT IS NOT HIDDEN (owner, 9 Dec: no roles, no parts): who sees the item is decided by its set alone (itemMaySee_). */
 function itemShape_(spec, data, v) {
-  const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
-  const party = v.admin || partyTo_(data, [v.id]);
-  Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f) && (party || partSees_(part, fieldEnd_(spec, f)))) out[f] = data[f]; });
+  const hidden = itemHidden_(spec, v), out = {};
+  Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f)) out[f] = data[f]; });
   return out;
 }
 
@@ -124,8 +119,10 @@ function itemRead_(body, v) {
 function itemMayWrite_(kind, spec, v) {
   if (!v.row) return false;
   if (S((spec.see || {}).who).split(',').map(norm).indexOf('owner') !== -1) return true; /* an `owner` kind: anyone signed in keeps their own (plain sharing) */
-  if (v.admin) return true;
-  if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self' || (w === 'staff' && v.staff));
+  /* A LIST KIND WITH A SET (a task, a food: owner, 9 Dec, anyone shares any task with anyone): any account writes it, and itemWrite_ keeps
+     each to the rows whose set names them. */
+  if (LIST_KINDS[kind] && (spec.sheet.owner || []).length) return true;
+  if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self');
   return itemMay_(kind, 'save', itemRole_(v));
 }
 const MADE_BY_F = colName_('madeBy');
@@ -408,7 +405,7 @@ function itemCellWhose_(spec, body, v) {
     if (!S(body.targetId) && peopleNamed(target).length > 1) return { error: text_('msg-more-than-one-account-answers-to', { v1: target }) };
     const r = findPerson(target);
     if (!r) return { error: text_('msg-profile-not-found') };
-    if (pidOf_(r) !== v.id && !v.admin) return { error: text_('msg-not-authorised-to-edit-that-profile') };
+    if (pidOf_(r) !== v.id) return { error: text_('msg-not-authorised-to-edit-that-profile') };
     return { t, r, other: pidOf_(r) !== v.id };
   }
   if (st.whose === 'who') {
@@ -420,7 +417,7 @@ function itemCellWhose_(spec, body, v) {
   const r = t.rows.find(x => pidOf_(x) === want);
   if (!r) return { error: text_('err-no-that-account'), why: 'not-found' };
   const mine = profileSet_(r).indexOf(S(v.id)) !== -1;
-  if (!v.admin && !(st.family && mine)) return { error: text_('err-not-authorised'), why: 'owner' };
+  if (!(st.family && mine)) return { error: text_('err-not-authorised'), why: 'owner' };
   return { t, r, other: true };
 }
 const ITEM_HOOKS_ = {
@@ -443,8 +440,7 @@ const ITEM_HOOKS_ = {
     pre: (it, body, r, v) => { const k = S(body.kind), K = Object.prototype.hasOwnProperty.call(NOTIFY_KINDS, k) ? NOTIFY_KINDS[k] : null;
       if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
       if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
-      if (isOwner_(r) && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId))[colName_('personId')])) return 'An admin chooses their own emails. Nothing was changed.';
-      if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (firstNameOf_(r) || 'they') + ' is emailed');
+      if (v && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (firstNameOf_(r) || 'they') + ' is emailed');
       if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
       return ''; },
     tidy: (it, body) => { const K = NOTIFY_KINDS[S(body.kind)]; return { [K.col]: TRUE_(it.on) ? 'yes' : 'no' }; },
@@ -526,7 +522,7 @@ function itemEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = itemKind_(kind);
   if (!spec || spec.sheet.to !== 'events') return { error: text_('msg-there-is-no-event-called', { v1: kind }), why: 'kind' };
-  const ev = { at: new Date(), who: v.admin && S(body.who) ? S(body.who) : v.id, kind, what: S(body.what), item: S(body.item),
+  const ev = { at: new Date(), who: v.id, kind, what: S(body.what), item: S(body.item),
                data: JSON.stringify(body.data && typeof body.data === 'object' ? body.data : {}) };
   /* AN EVENT KIND IS NOT MOVED YET: it is appended to its own tab, in that tab's columns. */
   {
@@ -573,7 +569,7 @@ function itemSet_(body, v) {
    ask for anyone's (`who`). No per-kind history and no "past answers" door. because: should.once+should.private */
 function itemTimeline_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  const who = v.admin && S(body.who) ? S(body.who) : v.id;
+  const who = v.id;
   const all = storeEvents_([]), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
   const rows = storeEvents_(kinds).rows.filter(r => key(r.who) === key(who))
     .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), item: S(r.item), data: itemJson_(r.data) || {} }))
