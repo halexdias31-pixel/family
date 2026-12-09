@@ -141,18 +141,8 @@ function report(m) {
   };
 }
 
-function tag(rows, m) {
-  const of = {};
-  m.cards.forEach(c => { of[c.key] = c; });
-  let n = 0;
-  rows.forEach(r => {
-    const c = of['ct:' + r.book_id + '-' + r.chapter];
-    if (!c || S(r.anim) || Number(r.chapter) === 0) return;
-    const want = { part_of: c.node || '', specs: c.specs.join(' '), idea_id: c.idea || '' };
-    Object.keys(want).forEach(k => { if (r[k] !== want[k]) { r[k] = want[k]; n++; } });
-  });
-  return n;
-}
+/* TAG: the one tagger (tools/lib/ideas.js tag): a science card's rows take its node, specs and idea the same way */
+const tag = ID.tag;
 
 /* MERGE: tools/lib/ideas.js merge, told the science way: the point card is kept and keeps its title; a broad card's items may go to any
    point card of its nodes (its own idea first); an animation follows the first of its key words that names one. */
