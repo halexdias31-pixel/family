@@ -16,7 +16,7 @@ function faults(read, plant) {
   if (plant === 'nodone') { const a = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*), 'done'\]/, '$1]'); it = a; }
   if (plant === 'unknown') it = it.replace('const linked = !!pid && (', 'const linked = (');
   /* A MEMBER SEES AND WRITES; A NON-MEMBER NEITHER (run, not read). */
-  const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim());\n';
+  const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim()); const pidOf_ = r => S(r.person_id);\n';
   if (!on) out.push('backend/items.gs has no sharedOn_ (is this person on the task?)');
   else { const c = vm.createContext({}); vm.runInContext(S + on + 'this.f = sharedOn_;', c);
     if (c.f(['P1', 'P2'], 'P9')) out.push('a person not on a shared task may see or write it (items.gs sharedOn_)');
@@ -26,7 +26,7 @@ function faults(read, plant) {
   if (!/if \(owners\.indexOf\(v\.id\) === -1 \|\| \(have && itemOwners_\(spec, have\.data\)\.indexOf\(v\.id\) === -1\)\)/.test(it)) out.push('itemWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
   /* NOBODY TAKES THEMSELVES OFF; AN UNKNOWN ACCOUNT IS REFUSED; A TASK IS SHARED WITH ANYONE. */
   if (it.indexOf("if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };") < 0) out.push('a person may take themselves off a shared task (items.gs itemSet_)');
-  if (it.indexOf('const person = findPerson(who, who), pid = person ? S(person.person_id) : \'\';') < 0 || it.indexOf('const linked = !!pid && (!!spec.list || !own || ') < 0) out.push('itemSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
+  if (it.indexOf('const person = findPerson(who, who), pid = person ? pidOf_(person) : \'\';') < 0 || it.indexOf('const linked = !!pid && (!!spec.list || !own || ') < 0) out.push('itemSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
   /* WHAT A SHARED TASK SENDS: its own words, never a price (children never see prices). */
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
