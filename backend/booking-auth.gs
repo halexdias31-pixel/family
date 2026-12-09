@@ -59,7 +59,7 @@ function hashPins_() {
   const left = todo.length - sure.length;
   if (!sure.length) return { hashed: 0, already: t.rows.filter(r => authPinHashed_(r.pin)).length, leftForSignIn: left };
   authPepper_();
-  const backup = JSON.stringify(sure.map(r => [S(r.person_id), typeof r.pin === 'number' ? 'n' + r.pin : S(r.pin)]));
+  const backup = JSON.stringify(sure.map(r => [pidOf_(r), typeof r.pin === 'number' ? 'n' + r.pin : S(r.pin)]));
   const tag = 'PIN_BACKUP_' + Date.now();
   const props = {};
   for (let i = 0, n = 0; i < backup.length; i += 8000, n++) props[tag + '_' + n] = backup.slice(i, i + 8000);

@@ -170,7 +170,7 @@ function pushAddress_(p) {
 /* ---------- THE ACTION: item, mode push. `key` the public key; `on` keeps this phone's subscription for the signed-in person; `off` drops it. */
 function pushAnswer_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  const P = pushProps_(), pid = S(v.row.person_id), op = S(body.op), pub = S(P.getProperty(PUSH_PUB_));
+  const P = pushProps_(), pid = pidOf_(v.row), op = S(body.op), pub = S(P.getProperty(PUSH_PUB_));
   if (op === 'off') { pushForget_(pid); return { success: true, said: text_('push-off-done') }; }
   if (!pub) return { error: text_('push-keys-missing'), why: 'keys' };
   if (op === 'key') return { success: true, key: pub };
