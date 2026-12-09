@@ -329,7 +329,7 @@
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "Share a task with people",
-   "say": "Under a task's Share, type an account name (only existing accounts). Everyone on it sees it, ticks it and edits it; nobody can take themselves off.",
+   "say": "Under a task's Share, type an account name (only existing accounts). Everyone on it sees it and edits it, each ticking it for themselves; nobody can take themselves off.",
    "where": "backend/items.gs"
   },
   {
