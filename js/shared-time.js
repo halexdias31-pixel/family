@@ -528,11 +528,34 @@ const tickSelectRows_ = it => { const q = tickSelectRead_(it && it.select), P = 
   if (!q.by) return rows;
   const key = r => { const v = r[q.by], n = +v; return v === '' || v == null || !isFinite(n) ? String(v == null ? '' : v) : n; };
   return rows.map((r, i) => [r, i]).sort((a, b) => { const x = key(a[0]), y = key(b[0]); return typeof x === typeof y ? (x < y ? -1 : x > y ? 1 : a[1] - b[1]) : typeof x === 'number' ? -1 : 1; }).map(a => a[0]); };
-function tickSelect_(it, now, ctx) {
-  const q = tickSelectRead_(it && it.select); if (!q) return null;
+/* ITS PLACE: `from` plus its ticks (ctx.ticks by id, else tickTicksN_), else (not `ticked`) its occurrences. */
+function tickSelectN_(it, now, ctx) {
+  const q = tickSelectRead_(it && it.select); if (!q) return 0;
   const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null;
   const t = tk && it.id != null && tk[it.id] != null ? tk[it.id] : typeof tickTicksN_ === 'function' ? tickTicksN_(it) : null;
-  return pickRank_(tickSelectRows_(it), { n: q.from + (t == null ? (q.ticked ? 0 : tickCount_(it, now)) : Math.max(0, Math.floor(+t) || 0)), rules: q.once ? [{ kind: 'once' }] : [] })[0] || null;
+  return q.from + (t == null ? (q.ticked ? 0 : tickCount_(it, now)) : Math.max(0, Math.floor(+t) || 0));
+}
+/* ONLY ITS OWN ROWS SENT (owner's coordinator, 9 Dec: never the whole kind): a Docket read sends each select task a window of its rows,
+   resolved on the backend by this same code (tickSelectWindow_): the rows at places n0, n0+1, ... (one before its place then, its place,
+   the next, for warm-ahead) and the selection's length. Keyed by the task's id, else its first line. */
+const tickSelectKey_ = it => String(it && it.id != null ? it.id : String((it && it.title) || '').split('\n')[0]);
+const TICK_WINDOW_ = 3;
+function tickSelectWindow_(it, now, ctx) {
+  const q = tickSelectRead_(it && it.select); if (!q) return null;
+  const rows = tickSelectRows_(it), n = tickSelectN_(it, now, ctx), n0 = Math.max(0, n - 1), out = [];
+  for (let k = 0; k < TICK_WINDOW_; k++) { const r = pickRank_(rows, { n: n0 + k, rules: q.once ? [{ kind: 'once' }] : [] })[0]; if (r) out.push(r); }
+  return { n0, rows: out, total: rows.length, reads: rows.some(r => r && r.chapters) };
+}
+/* the window sent for this task, or null when the kind's rows are whole (the backend's own read, a check). */
+const tickSelectWin_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[q.kind] : null;
+  return P && !Array.isArray(P.rows) && P.window ? P.window[tickSelectKey_(it)] || { n0: 0, rows: [], total: 0 } : null; };
+function tickSelect_(it, now, ctx) {
+  const q = tickSelectRead_(it && it.select); if (!q) return null;
+  const n = tickSelectN_(it, now, ctx), W = tickSelectWin_(it);
+  if (!W) return pickRank_(tickSelectRows_(it), { n, rules: q.once ? [{ kind: 'once' }] : [] })[0] || null;
+  if (!W.total || (q.once && n >= W.total)) return null;
+  const k = q.once ? n - W.n0 : (((n - W.n0) % W.total) + W.total) % W.total;
+  return k >= 0 && k < W.rows.length ? W.rows[k] : null;
 }
 /* A SELECTED ROW'S CHAPTERS (owner, 9 Dec: a reading is a task over rows of kind reading): a row's `chapters` is `file:c,file:c,...` (a
    file under data/, a chapter number), read as [[file, c], ...]. */
@@ -540,8 +563,8 @@ const tickChaptersOf_ = v => String(v == null ? '' : v).split(',').map(c => /^\s
 /* A TASK'S READING: null unless its selection's rows carry chapters; else the selected row's chapters (`at`), and `done` when a `once`
    selection is read past its last row. The site's card (js/learn.js tickReadBlocks_) and the address's read (backend docketAnswer_) say it. */
 function tickReading_(it, now, ctx) {
-  const q = tickSelectRead_(it && it.select); if (!q || !tickSelectRows_(it).some(r => r && r.chapters)) return null;
-  const r = tickSelect_(it, now, ctx); return { at: r ? tickChaptersOf_(r.chapters) : [], done: !r && q.once };
+  const q = tickSelectRead_(it && it.select), W = q ? tickSelectWin_(it) : null; if (!q || !(W ? W.reads : tickSelectRows_(it).some(r => r && r.chapters))) return null;
+  const r = tickSelect_(it, now, ctx); return { at: r ? tickChaptersOf_(r.chapters) : [], done: !r && q.once && (!W || tickSelectN_(it, now, ctx) >= W.total) };
 }
 function tickOption_(it, now) {
   if (it && it.select) return ((tickSelect_(it, now) || {}).name) || '';

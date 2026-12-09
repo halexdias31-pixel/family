@@ -549,7 +549,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(docketItemsOf_(me)), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPoolsSent_(docketItemsOf_(me), docketNow_(), docketTried_(pidOf_(me))), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -662,6 +662,20 @@ function docketPools_(items) {
   return out;
 }
 const docketPoolsSet_ = items => tickPoolsSet_(docketPools_(items));
+/* WHAT A DOCKET READ SENDS (never the whole kind of a selection): the rotations' pools as they are, and for each kind a task selects only
+   a window of each such task's rows (js/shared-time.js tickSelectWindow_: one before its place, its place, the next), resolved here by the
+   shared code with its ticks from the tried keys, as the site counts them. tools/checks/select-window.js. */
+function docketPoolsSent_(items, now, tried) {
+  const all = docketPools_(items), sel = (Array.isArray(items) ? items : []).filter(x => x && tickSelectRead_(x.select)), kinds = [...new Set(sel.map(x => tickSelectRead_(x.select).kind))];
+  if (!kinds.length) return all;
+  tickPoolsSet_(all);
+  const out = Object.assign({}, all), T = Array.isArray(tried) ? tried : [];
+  kinds.forEach(k => { if (all[k] && all[k].spec) return; const window = {};
+    sel.filter(x => tickSelectRead_(x.select).kind === k).forEach(x => { const key = tickSelectKey_(x);
+      window[key] = tickSelectWindow_(x, now, { ticks: { [x.id]: T.filter(t => t.indexOf('habit:docket:' + key + '@') === 0).length } }); });
+    out[k] = { window }; });
+  return out;
+}
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
    { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves, ctx) {
