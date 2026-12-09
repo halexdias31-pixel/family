@@ -212,7 +212,7 @@ function itemField_(F, v) {
     const opts = Array.isArray(F.options) ? F.options : itemOptions_(F.options);
     return opts.indexOf(s) !== -1 ? { v: s } : say('must be one of ' + opts.join(', ') + '.');
   }
-  if (t === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(s) ? { v: s } : say('must be a date (yyyy-mm-dd).');
+  if (t === 'date') return ISO_DAY_RE.test(s) ? { v: s } : say('must be a date (yyyy-mm-dd).');
   if (t === 'number') {
     const x = Number(s);
     if (!isFinite(x)) return say('must be a number.');
@@ -375,7 +375,7 @@ const ITEM_HOOKS_ = {
     post: (it, body, r, wrote, P) => profileAfter_(P, r, wrote) },
   /* A LESSON COMMENT (owner, 30 Nov): one day's words sent ({day, words}), folded into the learner's {day: words} cell; empty words clear it. */
   lesson_comments: {
-    pre: (it, body) => /^\d{4}-\d{2}-\d{2}$/.test(S(body.day)) ? '' : text_('msg-pick-a-day'),
+    pre: (it, body) => ISO_DAY_RE.test(S(body.day)) ? '' : text_('msg-pick-a-day'),
     tidy: (it, body, r) => { let all = {}; try { all = JSON.parse(S(r.lesson_comments) || '{}') || {}; } catch (e) { all = {}; }
       const w = S(body.words).slice(0, SHARED_SETTINGS.limits.cellMax); /* because: world:standards (a Sheets cell holds at most cellMax characters) */ if (w) all[S(body.day)] = w; else delete all[S(body.day)];
       return { lesson_comments: JSON.stringify(all) }; } },

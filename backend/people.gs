@@ -1308,7 +1308,7 @@ function adminRolesIn_(v) {
 function adminDobFields_(v) {
   const t = S(v);
   if (!t) return { dob_d: '', dob_m: '', dob_y: '' };
-  const m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const m = t.match(ISO_DAY_PARTS_RE);
   return m ? { dob_d: m[3], dob_m: m[2], dob_y: m[1] } : null;
 }
 function adminCount_(t) { return t.rows.filter(x => whoMay_(x, 'admin')).length; }
