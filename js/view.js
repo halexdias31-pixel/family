@@ -199,7 +199,7 @@ function nextFacetsLib_(items, path, n) {
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER]); } catch (e) { return null; }
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, ITEM_KINDS.facets || [], ITEM_KINDS.ends || []]); /* and the facets as declared */ } catch (e) { return null; }
   if (other.length > 2000) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
 }

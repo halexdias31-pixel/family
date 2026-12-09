@@ -12,7 +12,7 @@ async function page(plant) {
   const got = await pg.evaluate(() => {
     const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false), by = n => F.find(f => f.field === n);
     const a = by('exam'), b = by('tier'); if (!a || !b) return { err: 'no exam or tier facet' };
-    const was = Object.assign({}, FACET_N_), run = (sa, sb, items) => { FACET_N_ = Object.assign({}, was, { exam: sa, tier: sb }); const f = nextFacet(items); return f ? f.field : ''; };
+    const was = Object.assign({}, FACET_N_), run = (sa, sb, items) => { FACET_N_ = { exam: sa, tier: sb }; /* only the two facets weighed: the page's own counts (the door counts its records ahead, js/shell.js nextWarm_) are not what this asks */ const f = nextFacet(items); return f ? f.field : ''; };
     const mk = (n, ea, tb) => Array.from({ length: n }, (_, i) => ({ kind: 'question', id: 'Q' + i, name: 'Q' + i, exam: ea(i), tier: tb(i) }));
     /* tier inside exam: T1, T2 only under GCSE; T3, T4 only under A-Level */
     const inExam = mk(8, i => (i < 4 ? 'GCSE' : 'A-Level'), i => 'T' + (1 + (i >> 1)));
