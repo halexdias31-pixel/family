@@ -11,6 +11,15 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 const put = (q, r) => { if (r && r.ok && r.type === 'basic') { const c = r.clone(), p = new URL(q.url).pathname;
   caches.open(CACHE).then(k => k.keys().then(ks => Promise.all(ks.filter(x => new URL(x.url).pathname === p && x.url !== q.url).map(x => k.delete(x)))).then(() => k.put(q, c))).catch(() => {}); } return r; };
+/* DOCKET ITEMS DUE NOW (backend/push.gs): a push carries no words; this asks the backend, with this phone's secret token (kept by js/learn.js
+   pushTap_ in the family-push cache), for its person's due-now titles, and always shows one notification (iOS ends a subscription whose pushes
+   show nothing). A tap opens the Docket. */
+self.addEventListener('push', e => e.waitUntil(caches.open('family-push').then(c => c.match('/push-token')).then(r => (r ? r.json() : null))
+  .then(k => (k && k.api && k.token ? fetch(k.api + '?push=' + encodeURIComponent(k.token)).then(r => r.json()) : null)).catch(() => null)
+  .then(d => { const t = d && Array.isArray(d.titles) ? d.titles : [];
+    return self.registration.showNotification(t.length ? t[0] : (d && d.head) || 'Docket', { body: t.length > 1 ? t.slice(1).join('\n') : (d && d.head) || 'Something on your Docket is due now.', tag: 'docket-due', icon: 'icon-192.png', data: { url: './' } }); })));
+self.addEventListener('notificationclick', e => { e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => (cs.length ? cs[0].focus() : self.clients.openWindow((e.notification.data && e.notification.data.url) || './')))); });
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
   if (q.method !== 'GET' || u.origin !== self.location.origin || /\.txt$/.test(u.pathname)) return;

@@ -24,6 +24,8 @@ function doGet(e) {
     if (p.docket != null || p.do != null) return docketAddress_(p);
     /* THE E-INK SCREEN (eink.gs einkAddress_): `?eink=<key>`, the item action's mode `eink` op `list` as plain text. */
     if (p.eink != null) return einkAddress_(p);
+    /* A PHONE'S DUE-NOW TITLES (push.gs pushAddress_): `?push=<token>`, asked by sw.js when an (empty) push arrives. */
+    if (p.push != null) return pushAddress_(p);
     /* `?alarm=ci&run=<id>`: a red workflow on main, checked against GitHub itself (nightly.gs alarmFromCi_). */
     if (p.alarm != null) return jsonRaw_(JSON.stringify(alarmFromCi_(p)));
     /* `?quota=1`: last night's percentages of the daily limits, numbers only (nightly.gs quotaNightly; tools/quota.js warns in CI). */

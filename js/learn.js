@@ -508,7 +508,36 @@ const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, 
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
-const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printPills_(x), x => sheetPills_(x), x => einkPills_(x)];
+const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printPills_(x), x => sheetPills_(x), x => einkPills_(x), x => pushPills_(x)];
+/* DOCKET ITEMS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket items that are due now; iPhone: the site opened from its
+   Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
+   subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
+   asks with, kept in the device's cache, never in the page's storage. Each person is sent their own items only (backend/push.gs). */
+const PUSH = { said: '' };
+const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
+const pushCan_ = () => typeof navigator === 'object' && 'serviceWorker' in navigator && typeof window === 'object' && 'PushManager' in window && typeof Notification === 'function';
+function pushPills_(x) {
+  if (!USER || !x || (x.kind !== 'docket' && x.kind !== 'task')) return [];
+  return (PUSH.said ? [pill_('said', { text: PUSH.said })] : []).concat([pill_('choice', { do: 'item-push', text: { w: 'push-on' } })]);
+}
+const pushKeyBytes_ = s => { const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+function pushTap_() {
+  const say = w => { PUSH.said = sayRaw_({ w }); paint(); };
+  if (!pushCan_()) return say('push-no-support');
+  say('push-asking');
+  /* THE PERMISSION FIRST, IN THIS TAP (iOS asks only from a user's tap). */
+  Notification.requestPermission().then(p => {
+    if (p !== 'granted') return say('push-denied');
+    return asked_(() => api({ action: 'item', mode: 'push', op: 'key' })).then(r => {
+      if (!r || !r.key) { PUSH.said = (r && r.error) || sayRaw_({ w: 'push-keys-missing' }); return paint(); }
+      return navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription().then(old => old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes_(r.key) })))
+        .then(sub => asked_(() => api({ action: 'item', mode: 'push', op: 'on', sub: JSON.parse(JSON.stringify(sub)) })))
+        .then(o => { if (!o || !o.token) { PUSH.said = (o && o.error) || sayRaw_({ w: 'push-bad-sub' }); return paint(); }
+          return caches.open(PUSH_CACHE_).then(c => c.put(PUSH_KEY_URL_, new Response(JSON.stringify({ api: API, token: o.token }), { headers: { 'Content-Type': 'application/json' } })))
+            .then(() => { PUSH.said = o.said || sayRaw_({ w: 'push-on-done' }); paint(); }); });
+    });
+  }).catch(() => say('push-no-support'));
+}
 /* THE CARD AS AN IMAGE (owner, 9 Dec: share a profile, a task, any card): the card as drawn, without its tools row, drawn into a PNG (an SVG
    foreignObject on a canvas, no library); shared as a file where the device can (Web Share), else saved. Every kind alike. A price never
    goes into it (children never see prices): any price pill or field is taken out first. Nothing is sent. */
