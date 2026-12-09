@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE WAY TO STORE DONE (owner, 9 Dec): each shared task's `done` and each Docket item's old done/doneOn written as its attempt row (the one store), then cut (backup first). */
+  { id: 'done-one-9dec', proof: () => proofDoneOne_(), backups: ['backup_done_one_9dec'], retry: true,
+    what: 'each old done (a Docket item\'s done/doneOn, a shared task\'s done time) written as an attempt row of its person at its occurrence, read back, then the old field cut (each row backed up whole first)',
+    change: () => doneOneJob_() },
   /* ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same field): every Docket item and lesson's `start`, `dates`, `date` and `due` written as `when`, each only when no time is lost and it reads the same (backup first). */
   { id: 'when-one-9dec', proof: () => proofWhenOne_(), backups: ['backup_when_one_9dec'], retry: true,
     what: 'every person\'s Docket items and every lesson: their time (`start`, `dates`, `date`, `due`) written as the one field `when`, each only when no time is lost and it reads the same; any other left as it was (each row backed up whole first)',

@@ -577,7 +577,7 @@ const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(),
   return n === L ? text_('rep-daily') : n === W ? text_('rep-weekly') : n % W === 0 ? text_('rep-weeks', { n: n / W }) : n % L === 0 ? text_('rep-days', { n: n / L }) : text_('rep-hours', { n: n * 24 / L }); }; /* because: site.holds+persons */
 /* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
-const TICK_COPY_ = ['doneOn', 'marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
+const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
 const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.tracks; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
 function tickUnparent_(items) {
   const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
