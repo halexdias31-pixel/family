@@ -291,8 +291,9 @@ function tickSort_(items, now, leaves) {
       if (m < TICK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
       if (+it.ahead === 0 && it.ahead !== '' && it.ahead != null) return; /* `ahead: 0` (a birthday, owner 5 Dec): shown on its day only, never before. because: persons */
       g.later.push(i); g.when[i] = m < 7 * TICK_DAY_MIN ? m : null; return; }
-    /* A DATED ONE-OFF WHOSE DAY HAS PASSED DROPS OUT BY ITSELF (owner, 1 Dec); an undated one stays until removed. */
-    if (!tickRep_(it) && it.date && String(it.date) < day) return;
+    /* OVERDUE TASKS STAY AT THE TOP FOREVER (owner's Docket order, data/settings/owner.json): a dated one-off whose day has passed is open
+       work, never dropped. tools/checks/overdue-stays.js. */
+    if (!tickRep_(it) && it.date && String(it.date) < day) return g.open.push(i);
     if (tickEnded_(it, now)) return; /* past its end date it drops out by itself (Mark 2, item 7) */
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
