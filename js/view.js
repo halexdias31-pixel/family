@@ -366,7 +366,7 @@ const itemReply_ = (x, w, pid) => { w = String(w || '').replace(/\s+/g, ' ').tri
    view): read by the one door (items.gs mode `tasks`, admin only), each task's name and its replies, and a reply box under each; the reply is
    kept in the student's own task, so the privacy model is unchanged (parents: as the Docket, until the owner decides). because: persons */
 const STUDENT_TASKS_ = {};
-const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || !(KINDS_()[x.kind] || {}).theirTasks || !may_('owner')) return '';
+const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || ![x.id, x.personId, x.person_id].filter(v => v != null && v !== '').every(v => String(v) === pid) || !may_('owner')) return '';
   if (!(pid in STUDENT_TASKS_)) { STUDENT_TASKS_[pid] = null; api({ action: 'item', mode: 'tasks', targetId: pid }).then(r => { STUDENT_TASKS_[pid] = r && r.ok ? r.items : []; paint(); }).catch(() => { STUDENT_TASKS_[pid] = []; paint(); }); }
   const T = STUDENT_TASKS_[pid]; if (!Array.isArray(T) || !T.length) return '';
   return T.map(t => pill_('reading', { join: '', html: [pill_('line', { text: t.title }), repliesPart_(t), pill_('form', { data: { reply: t.id, pid }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 2000 }, label: { w: 'your-reply' }, hint: { w: 'your-reply' } }), pill_('send', { text: { w: 'send' } })] })] })).join(''); };
