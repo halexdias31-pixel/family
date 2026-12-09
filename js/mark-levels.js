@@ -300,8 +300,19 @@ function markRule_(rule, given, x, or, D, source) {
 /* THE QUESTION'S TYPE GIVES ITS RULE (docs/derive.md "One wood chipper"): the first row of kind `type` in marking.json whose `row` pattern
    matches the question's id (board, spec, series, paper, position) names the rule every question of that type is marked by, scheme or none.
    A held scheme's own rule only refines it. because: owner */
-const markTypeRule_ = (x, D) => { const al = markAlgebraKey_(x, D); if (al) return al; const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
+const markTypeRule_ = (x, D) => { const al = markAlgebraKey_(x, D) || markExprKey_(x, D); if (al) return al; const v = x && x.answer == null ? markComputed_(x.html, D) : null; /* computed only where no scheme gives the key: the scheme wins */ if (v != null) return Array.isArray(v) ? 'rule: count ' + v.length + ', ' + v.map((n, i) => 'at ' + (i + 1) + ' eq ' + n).join(', ') : 'rule: count 1, each eq ' + v; const id = String(x && (x.row_id || x.id) || '').split('|')[0];
   const r = id && (D && D.rows || []).find(r => r.kind === 'type' && new RegExp(r.row).test(id)); return r ? 'rule: ' + r.rule : null; };
+/* AN EXPRESSION KEY IN ANY EQUAL, SIMPLIFIED FORM (marking.json `compute` rows of op expression: "find an expression for", "the nth term"):
+   the scheme's key, where it is algebra in the question's own letters and simplified itself, gives `rule: simplest tidy K`: an equal answer
+   in a simplified form (3 + 3n, 3(n + 1)) is full, an unequal one 0, an equal one left unsimplified can not be marked (never a wrong score).
+   No key, a letter that could be a unit or a vector (g, m, s, l, p, h, i, j) the question does not name, two letters running (cm), an = or words in the key: null, and the key marks alone. because: owner */
+function markExprKey_(x, D) {
+  if (!x || x.answer == null || /\bnobracket\b/i.test(String(x.accept || ''))) return null; /* a scheme that wants no bracket keeps its own rule */ const t = markPlain_(x.html);
+  if (!(D && D.rows || []).some(r => r.kind === 'compute' && r.op === 'expression' && new RegExp(r.pattern, 'i').test(t))) return null;
+  const k = markAlgText_(String(x.answer).split(/&mdash;|—/)[0]); if (!k || /[a-z]{2}/i.test(k.replace(/\s+/g, ''))) return null;
+  const e = algParse_(k); if (!e) return null; const vs = [...algVars_(e)]; if (!vs.length || vs.some(v => /[gmslphij]/.test(v) && !new RegExp('(^|[^a-z])' + v + '(?![a-z])').test(t))) return null;
+  const R = markAlgebra_('simplest', 'tidy ' + k, k, 1); return R && R.marks === 1 ? 'rule: simplest tidy ' + k : null;
+}
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
    a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
@@ -368,7 +379,7 @@ function markRuleSelf_(rule, x, A, D) {
 }
 /* THE RULES OF A QUESTION read by the engine: its accept's `rule:` parts other than expr/eqn (shared-marking.js reads those). */
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
-if (typeof module !== 'undefined') module.exports = { markAlgebraKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
+if (typeof module !== 'undefined') module.exports = { markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
 /* METHOD MARKS FROM THE SCHEME'S OWN NOTES (docs/derive.md "One marker": M1/A1/B1 read by rule, no hand-typing): each `M<n> for …` clause
    of the key's notes that writes a calculation out (`28 + 10`, `81 − 45 (= 36)`) is a method point, met when the typed working shows that
    calculation (its numbers and operation, either order where the operation allows) or its result written as `= r`. The accuracy mark is the
