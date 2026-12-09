@@ -412,7 +412,8 @@
        "data/things/spec.json": {
          "shape": "things",
          "every": "build",
-         "kind": "spec",
+         "kind": "task",
+         "activity": "spec",
          "because": "world:dfe",
          "from": "data/spec/*.json",
          "each": "*",
