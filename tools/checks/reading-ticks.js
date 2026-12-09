@@ -15,7 +15,7 @@ const CELL = { v: 1, plans: [
   lists: [{ name: 'Docket', items: [{ id: 'R1', title: require('../lib/made-up.js').READING_TITLE, every: 1, minutes: 5, place: 'home', tracks: TR }, { id: 'W1', title: 'Walk', every: 1 }] }] };
 const PLANTS = {
   each: t => t.replace('const R = x && x.select ? tickReading_(', 'const R = false && x && x.select ? tickReading_('),
-  time: t => t.replace('n: q.from + (t == null ?', 'n: q.from + tickCount_(it, now) + (t == null ?'),
+  time: t => t.replace('return q.from + (t == null ?', 'return q.from + tickCount_(it, now) + (t == null ?'),
 };
 async function page(o) {
   const SB = require('../lib/site-browser.js');
