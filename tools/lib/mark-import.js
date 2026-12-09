@@ -70,7 +70,8 @@ function handKey(row, reads, rule, specks, trust) {
 function handLines(pdf, sheet) {
   const fs = require('fs'), keep = pdf + '.hand.json';
   if (fs.existsSync(keep)) return JSON.parse(fs.readFileSync(keep, 'utf8')).lines;
-  const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'hand-read.py'), pdf, sheet], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = require('child_process').spawnSync('python3', [path.join(ROOT, 'tools', 'hand-read.py'), pdf, sheet], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+    input: require('./pdf-text.js').pdftotext(sheet, ['-bbox'], { quiet: true, maxBuffer: 1 << 28 }) }); /* the sheet's words with positions, by the one PDF-to-text path */
   if (r.status) { console.log('hand-read: ' + path.basename(pdf) + ' not read (' + String(r.stderr || r.error || '').trim().split('\n').pop() + ')'); return null; }
   fs.writeFileSync(keep, r.stdout); return JSON.parse(r.stdout).lines;
 }
