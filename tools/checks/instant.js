@@ -43,7 +43,8 @@ async function page(plant) {
   /* 3. a save that never gets through */
   const c = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
     fail: q => q.action === 'submitAnswer' });
-  await tick(c); await c.waitForTimeout(1200);
+  await tick(c); /* waited for, not slept: a loaded runner took longer than a fixed 1.2 s (CI, 9 Dec); the same pill is required */
+  await c.waitForFunction(() => { const b = document.querySelector('[data-do="retry"]'); return !!b && /No connection/.test(b.textContent || b.getAttribute('aria-label') || ''); }, null, { timeout: 20000 }).catch(() => {});
   const said = await c.evaluate(() => { const b = document.querySelector('[data-do="retry"]'); return b ? b.textContent.trim() || b.getAttribute('aria-label') || '' : ''; }); await c.close();
   if (said.indexOf('No connection') === -1) out.push('failed save: after its retries, not said with a pill to retry: ' + JSON.stringify(said));
   SB.closeAll && SB.closeAll(); return out;
