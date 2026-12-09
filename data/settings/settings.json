@@ -394,7 +394,8 @@
        "data/things/tag.json": {
          "shape": "things",
          "every": "build",
-         "kind": "tag",
+         "kind": "task",
+         "activity": "tag",
          "because": "world:dfe",
          "from": "data/settings/subjects-register.json",
          "each": "subjects.*.boards.*",
