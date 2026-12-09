@@ -8,7 +8,7 @@ const ARIA_LABEL_RE = /aria-label="([^"]*)"/; /* said once (tools/ssot-audit.js)
 /* THE LETTERS A QUESTION NAMES as corners: "triangle ABC", "angle ABC", "side AB", "AB = 5 cm", "ABCDE is a pentagon" */
 const SHAPE = 'triangle|angle|side|sides|line|lines|segment|quadrilateral|rectangle|square|kite|parallelogram|trapezium|rhombus|polygon|pentagon|hexagon|heptagon|octagon|points?|vertex|vertices|chord|arc|sector';
 const NAMES = new RegExp('\\b(?:' + SHAPE + ')\\s+((?:[A-Z]\\s?){2,8})\\b|\\b([A-Z]{2,8})\\s*(?:=|is an?\\s+(?:' + SHAPE + '))|∠\\s*([A-Z]{3})', 'g');
-const plain = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;|&#\d+;/gi, ' ').replace(/\s+/g, ' ');
+const plain = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(new RegExp(require('./site-re.js')('js/mark-levels.js', 'HTML_ENTITY_RE').source, 'gi'), ' ').replace(/\s+/g, ' ');
 function named(html) {
   const out = new Set(), t = plain(html);
   let m;

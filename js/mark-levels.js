@@ -3,6 +3,7 @@
    level bands ("Level 3 7-9 marks"), its indicative points (the bullets after "indicative content" / "may include"), each point's own because: owner
    alternatives ("/", " or "), and what its level descriptors ask of form (quotation, paragraphs, development). No per-question code: a because: owner (the site checks only by marks a person can read)
    scheme gives these or the question stays "Can't be marked yet". Accuracy is refined later; every decision here is the scheme's. because: owner (the site checks only by marks a person can read) */
+const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
   .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;|&lsquo;/g, "'"); /* because: owner (the site checks only by marks a person can read) */
@@ -173,7 +174,7 @@ function markSumFrom_(body, given, of) {
 const LEVELS_GLUE = new Set(('a an the of to in on at for with by from and or but as is are was were be been being it its this that these those he she they his her '
   + 'their him them i we you me my our your there here has have had do does did will would can could may might must should so because which who when while then '
   + 'than also very just not no into out up down over under about all some any more most less if what where why how').split(' '));
-const levelsPlain_ = s => markLines_(s).replace(/&(rsquo|lsquo|#8217|#8216|apos);/g, "'").replace(/&(rdquo|ldquo|#8220|#8221);/g, '"').replace(/&[a-z]+;|&#\d+;/g, ' ')
+const levelsPlain_ = s => markLines_(s).replace(/&(rsquo|lsquo|#8217|#8216|apos);/g, "'").replace(/&(rdquo|ldquo|#8220|#8221);/g, '"').replace(HTML_ENTITY_RE, ' ')
   .replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').toLowerCase().replace(/n't\b/g, ' not').replace(/'s\b/g, '');
 const levelsWords_ = s => String(s).replace(/[-–—\/]/g, ' ').match(/[a-z0-9]+/g) || [];
 const levelsList_ = (rows, name) => { const r = rows.find(r => r.kind === 'levels-words' && r.name === name); return r ? String(r.words).split('/').map(w => w.trim().toLowerCase()).filter(Boolean) : []; };
@@ -387,7 +388,7 @@ if (typeof module !== 'undefined') module.exports = { markAlgebraKey_, markExprK
    key's: method alone earns at most the marks less one. Clauses in words only (`any start`) are not read: they add nothing. because: owner */
 const MARK_CALC = /(-?\d+(?:\.\d+)?)\s*([+×÷*\/-]|−|&minus;|&times;|&divide;|\bx\b)\s*(-?\d+(?:\.\d+)?)(?:\s*\(?\s*=\s*(-?\d+(?:\.\d+)?)\)?)?/g;
 function markMethod_(scheme, typed, of) {
-  const text = markLines_(scheme).replace(/&minus;|−/g, '-').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&[a-z]+;|&#\d+;/g, ' '), pts = [];
+  const text = markLines_(scheme).replace(/&minus;|−/g, '-').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(HTML_ENTITY_RE, ' '), pts = [];
   const re = /\bM(\d)\b(?:\s*,?\s*dependent)?\s+for\s+([\s\S]*?)(?=;|\.\s|\b[MAB]\d\b|$)/g; let m;
   while ((m = re.exec(text))) { const calcs = []; let c; MARK_CALC.lastIndex = 0;
     while ((c = MARK_CALC.exec(m[2]))) calcs.push({ a: +c[1], op: c[2] === 'x' || c[2] === '*' ? '×' : c[2] === '/' ? '÷' : c[2], b: +c[3], r: c[4] != null ? +c[4] : null });
