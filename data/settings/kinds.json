@@ -3186,22 +3186,6 @@
    "audience": [
     "anyone"
    ],
-   "groups": {
-    "because": "should",
-    "say": "THE WORKSHEET MAKERS: a maker is a Source and its sheet has no exam board, except boardMakers, whose sheets keep one (DIGEST_BOARD_SOURCES).",
-    "makers": [
-     "1st Class Maths",
-     "Corbett Maths",
-     "Access Tuition",
-     "GL Assessment",
-     "Physics & Maths Tutor",
-     "@family"
-    ],
-    "boardMakers": [
-     "Physics & Maths Tutor",
-     "@family"
-    ]
-   },
    "thing": {
     "words": "name"
    }

@@ -290,7 +290,6 @@
      "gen": {
        "data/settings/subjects-register.json": {
          "shape": "qualification-register",
-         "url": "https://register-api.ofqual.gov.uk/api/Qualifications",
          "availability": "Available to learners",
          "because": "world:dfe",
          "types": "GCSE (9 to 1); GCE A Level; GCE AS Level",
