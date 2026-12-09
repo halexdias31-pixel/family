@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const FILE = 'data/settings/sources.json', ROOT = path.join(__dirname, '..', '..');
-const META = ['kind', 'permission', 'publisher'];
+const META = ['kind', 'permission', 'publisher', 'read', 'spec_code']; /* (how its papers read and its spec codes: the importer's, not the layout's) */
 const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 function load(read) {
   const S = JSON.parse((read || disk)(FILE)), list = S.sources || [];

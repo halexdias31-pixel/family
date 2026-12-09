@@ -4,6 +4,9 @@
   {
    "id": "AQA",
    "kind": "paper",
+   "spec_code": {
+    "ids": { "P-AQA-8463-2306-1H": "8463/1H", "P-AQA-8463-2306-2H": "8463/2H", "P-AQA-8464P-2306-1H": "8464/P/1H" }
+   },
    "permission": "the board's public past papers page (free to download for teaching)",
    "publisher": {
     "name": "AQA",
@@ -78,6 +81,14 @@
     "english reading": "R",
     "english grammar, punctuation and spelling": "GPS",
     "mathematics": "P"
+   },
+   "read": {
+    "margin": true,
+    "drawn": true,
+    "aural": true,
+    "few": 6,
+    "keyless": true,
+    "furniture": ["standards and testing agency", "^\\s*sta\\d"]
    },
    "totals": {
     "^P-STA-KS2-20(?:0[3-9]|1[0-5])-R$": 50,
@@ -535,6 +546,11 @@
    "id": "EDEXCEL",
    "kind": "library",
    "permission": "",
+   "spec_code": {
+    "when": { "exam_board": "Edexcel", "subject": "Maths", "level": "GCSE" },
+    "paper": "^[123]$",
+    "code": "1MA1/"
+   },
    "publisher": {
     "name": "Edexcel",
     "find": "register",
@@ -573,7 +589,9 @@
    "publisher": {
     "name": "@family",
     "find": "made",
-    "split": "generated"
+    "split": "generated",
+    "sets": "P-FAM-AQA-",
+    "pack": "@family science questions from the library: AQA 8461/8462/8463 Foundation, one set per idea"
    }
   }
  ]

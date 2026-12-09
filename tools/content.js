@@ -349,14 +349,17 @@ const INSERT = {
 
 /* SPEC CODES (was tools/set-spec-codes.py, UNIFY AFTER 2, 23 Nov): spec_code on the papers whose code their own columns determine, so a
    tutor holding a paper can type the code on its cover. A cell already typed from a cover wins, and one that disagrees is a fault, not
-   overwritten. Every Edexcel GCSE maths past paper with questions must come out with a 1MA1 code, or the rule found fewer than exist. */
-const SPEC_AQA = { 'P-AQA-8463-2306-1H': '8463/1H', 'P-AQA-8463-2306-2H': '8463/2H', 'P-AQA-8464P-2306-1H': '8464/P/1H' };
+   overwritten. Each source's `spec_code` in data/settings/sources.json says its codes: `ids` (a paper id's code), or `when` (the paper's
+   columns) with `paper` (its paper number's pattern) and `code` (the code's head, then the paper and its tier's letter). Every past paper
+   with questions that a `when` rule fits must come out with its code, or the rule found fewer than exist. */
 const SPEC_TIER = { Higher: 'H', Foundation: 'F' };
-const edexcelMaths = r => r.exam_board === 'Edexcel' && r.subject === 'Maths' && r.level === 'GCSE' && !/specimen/i.test(r.name || '');
+const SPEC_RULES = require('./lib/sources.js').load().list.map(s => s.spec_code).filter(Boolean);
+const SPEC_IDS = Object.assign({}, ...SPEC_RULES.map(x => x.ids || {})), SPEC_WHEN = SPEC_RULES.filter(x => x.when);
+const fits = (x, r) => Object.keys(x.when).every(k => r[k] === x.when[k]) && !/specimen/i.test(r.name || '');
 function specWanted(r) {
-  if (SPEC_AQA[r.paper_id]) return SPEC_AQA[r.paper_id];
-  const n = String(r.paper || '').trim(), t = SPEC_TIER[r.tier || ''];
-  return edexcelMaths(r) && /^[123]$/.test(n) && t ? '1MA1/' + n + t : '';
+  if (SPEC_IDS[r.paper_id]) return SPEC_IDS[r.paper_id];
+  const n = String(r.paper || '').trim(), t = SPEC_TIER[r.tier || ''], x = SPEC_WHEN.find(x => fits(x, r));
+  return x && new RegExp(x.paper).test(n) && t ? x.code + n + t : '';
 }
 const SPECCODE = {
   derive(c) {
@@ -370,8 +373,8 @@ const SPECCODE = {
       if (have) { if (have !== want) throw new Error(r.paper_id + ' already says spec_code ' + have + ' and this rule would write ' + want); kept++; return; }
       r.spec_code = want; c.filled++;
     });
-    const lost = docs.filter(r => edexcelMaths(r) && !/^1MA1\//.test(String(r.spec_code || '')));
-    if (lost.length) throw new Error('an Edexcel GCSE maths past paper came out with no 1MA1 code: ' + lost.map(r => r.paper_id).join(', '));
+    SPEC_WHEN.forEach(x => { const lost = docs.filter(r => fits(x, r) && !String(r.spec_code || '').startsWith(x.code));
+      if (lost.length) throw new Error((/^[AEIOU]/i.test(x.when.exam_board) ? 'an ' : 'a ') + [x.when.exam_board, x.when.level, x.when.subject.toLowerCase()].join(' ') + ' past paper came out with no ' + x.code.replace(/\/$/, '') + ' code: ' + lost.map(r => r.paper_id).join(', ')); });
     console.log('spec_code: ' + c.filled + ' filled, ' + kept + ' already right, ' + skipped + ' papers this rule cannot name' + (c.apply ? '' : ' (--apply writes them)'));
   },
   write(c) {
@@ -466,7 +469,7 @@ const IDEAS = {
     else if (r.gone || r.moved) IM.writeWords('textbooks', words);
     c.m = c.ID.measure(c.tb.rows);
     const m = c.m, files = m.cards.map(x => ({ board: x.board, spec: x.spec, level: x.level })).filter(x => x.board && x.spec);
-    const boards = ['AQA', 'Edexcel', 'OCR'].filter(b => files.some(x => x.board === b)).map(b => ({ board: b,
+    const boards = [...new Set(require('./lib/sources.js').load().list.filter(s => s.publisher).map(s => s.publisher.name))].sort().filter(b => files.some(x => x.board === b)).map(b => ({ board: b,
       specs: [...new Set(files.filter(x => x.board === b).map(x => x.spec))].map(code => ({ code, level: files.find(x => x.board === b && x.spec === code).level,
         spec: (m.cards.find(x => x.board === b && x.spec === code).specs[0] || '').split(':')[0] })) }));
     /* THE QUESTIONS' IDEA NAMES (qideas) ARE KEPT; tools/one-topic.js says when they are stale. */
@@ -544,7 +547,7 @@ const FAMILY = {
   },
   write(c) {
     const apply = process.argv.includes('--apply');
-    const q = IM.cards('questions'), mine = r => S(r.paper_id).startsWith('P-FAM-AQA-');
+    const q = IM.cards('questions'), mine = r => S(r.paper_id).startsWith(FAM.sets);
     const old = {}; q.rows.filter(mine).forEach(r => { old[r.row_id] = r; });
     const name = {}, sub = {};
     c.cards.forEach(x => { if (!name[x.idea]) { name[x.idea] = x.title; sub[x.idea] = x.subject; } });
@@ -565,7 +568,7 @@ const FAMILY = {
     fs.writeFileSync(c.regFile, JSON.stringify(out, null, 0).replace(/,"(?=[^"]+":\[")/g, ',\n"').replace(/\},"(Q-FAM-)/g, '},\n"$1') + '\n');
     const tf = path.join(ROOT, 'data', 'settings', 'question-ideas.json'), T = JSON.parse(fs.readFileSync(tf, 'utf8'));
     const st = T.science.set;
-    Object.keys(st).forEach(k => { if (k.startsWith('P-FAM-AQA-')) delete st[k]; });
+    Object.keys(st).forEach(k => { if (k.startsWith(FAM.sets)) delete st[k]; });
     rows.filter(r => r.kind === 'document').forEach(r => { st[r.paper_id] = c.qs.find(x => c.Q.SET(x.idea) === r.paper_id).idea; });
     fs.writeFileSync(tf, JSON.stringify(T, null, 1) + '\n');
     console.log('family: wrote data/questions.json, data-private/questions.json, ' + c.F.FILE + ', data/settings/question-ideas.json science.set');
@@ -573,10 +576,12 @@ const FAMILY = {
   pack(c) {
     const i = process.argv.indexOf('--ledger'), dir = i === -1 ? null : process.argv[i + 1];
     if (!dir) return;
-    IM.pack(dir, c.qs.map(x => x.id), '@family science questions from the library: AQA 8461/8462/8463 Foundation, one set per idea (' + c.qs.length + ' questions)');
+    IM.pack(dir, c.qs.map(x => x.id), FAM.pack + ' (' + c.qs.length + ' questions)');
   },
 };
 const { S } = require('./lib/gen.js');
+/* the @family source's own sets (their ids' head, their pack's words): data/settings/sources.json, the source whose publisher makes them */
+const FAM = (require('./lib/sources.js').load().list.find(s => s.publisher && s.publisher.find === 'made') || {}).publisher || {};
 const argOut = () => { const i = process.argv.indexOf('--out'); return i === -1 ? null : process.argv[i + 1]; };
 
 /* ---------- THE RUN: a source's step list (data/settings/content.json sources) ---------- */
