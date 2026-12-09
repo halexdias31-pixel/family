@@ -11,7 +11,7 @@ function faults(read, plant) {
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => true;');
   if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || inSet_(', 'return inSet_(');
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
-  if (plant === 'price') it = it.replace("const SHARED_FIELDS_ = ['title', 'notes', 'due', 'repeat'];", "const SHARED_FIELDS_ = ['title', 'notes', 'due', 'repeat', 'price'];");
+  if (plant === 'price') it = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*)\]/, "$1, 'price']");
   if (plant === 'unknown') it = it.replace('const linked = !!pid && (', 'const linked = (');
   /* A MEMBER SEES AND WRITES; A NON-MEMBER NEITHER (run, not read). */
   const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim());\n';
