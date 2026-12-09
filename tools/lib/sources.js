@@ -10,6 +10,9 @@ const META = ['kind', 'permission', 'publisher'];
 const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 function load(read) {
   const S = JSON.parse((read || disk)(FILE)), list = S.sources || [];
+  /* A SERIES' TIER BY ITS ID (tools/lib/refs.js: settings.json levels' tiers are the one definition); a series with no name is named by its tier */
+  const R = require('./refs.js');
+  list.forEach(s => ((s.days || {}).pages || []).forEach(p => (p.series || []).forEach(x => { if (x.tier != null) x.tier = R.name('tier', x.tier, read && (f => { try { return read(f); } catch (e) { return disk(f); } })); if (x.name == null) x.name = x.tier; })));
   const layout = (s, drop) => Object.fromEntries(Object.entries(s).filter(([k]) => !META.concat(drop || []).includes(k)));
   const of = kind => list.filter(s => s.kind === kind);
   return {

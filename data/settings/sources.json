@@ -367,27 +367,23 @@
        {
         "name": "Numeracy",
         "code": "N",
-        "tier": "Foundation"
+        "tier": "foundation"
        },
        {
-        "name": "Foundation",
         "code": "F",
-        "tier": "Foundation"
+        "tier": "foundation"
        },
        {
-        "name": "Foundation Plus",
         "code": "FP",
-        "tier": "Foundation Plus"
+        "tier": "foundation-plus"
        },
        {
-        "name": "Higher",
         "code": "H",
-        "tier": "Higher"
+        "tier": "higher"
        },
        {
-        "name": "Higher Plus",
         "code": "HP",
-        "tier": "Higher Plus"
+        "tier": "higher-plus"
        }
       ]
      },
