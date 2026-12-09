@@ -405,6 +405,14 @@
    "where": ""
   },
   {
+   "id": "meet-links",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "Lesson Meet links",
+   "say": "When a lesson is booked, the backend creates the Calendar event with its Meet link and invites the student and tutor as guests, so nobody has to be let in.",
+   "where": ""
+  },
+  {
    "id": "video-calls",
    "area": "Tutoring and students",
    "status": "idea",
@@ -443,6 +451,14 @@
    "name": "Email work to a student",
    "say": "Under Share: email a worksheet or paper to a student.",
    "where": "js/learn.js"
+  },
+  {
+   "id": "weekly-email",
+   "area": "Sending and printing",
+   "status": "idea",
+   "name": "Weekly email",
+   "say": "Rebuilt later, unified; sent as HTML with proper links (avoiding Gmail's redirect page), like every future email.",
+   "where": ""
   },
   {
    "id": "print-post",
@@ -539,7 +555,7 @@
  "open": [
   "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
   "Corbett handwriting marking.",
-  "The 3 Edexcel 9MA0 June 2024 papers need PDFs from the owner (Medly covers GCSE only).",
+  "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
   "Languages: buttons only, or content too?",
   "Daive: does it reply under tasks, or do tasks?"
  ]
