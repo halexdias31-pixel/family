@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), FILE = path.join(ROOT, 'backend/access-jobs.gs');
-const URL_ = (/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+const URL_ = (require('./lib/patterns.js').APPS_SCRIPT_URL.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
 /* ONE ENTRY'S TEXT: its one comment line just above, then `{ id: '<id>'` to its matching close brace and comma. */
 function strip(src, id) {
   const at = src.indexOf("{ id: '" + id + "'");

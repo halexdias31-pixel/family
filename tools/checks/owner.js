@@ -42,7 +42,7 @@ function faults(read, tracked, plant) {
     else {
       if (g.admin.ids.slice().sort().join() !== built.join()) out.push('the owner\'s Finder holds ' + g.admin.ids.length + ' seedlings, not ' + built.length);
       if (g.admin.label !== 'Ideas') out.push('a seedling is not under Ideas: ' + g.admin.label);
-      if (!/^<article class="card"/.test(g.admin.html) || !/data-task=/.test(g.admin.html)) out.push('a seedling is not drawn by the one card with its tick: ' + g.admin.html.slice(0, 200));
+      if (!require('../lib/patterns.js').CARD_START.test(g.admin.html) || !/data-task=/.test(g.admin.html)) out.push('a seedling is not drawn by the one card with its tick: ' + g.admin.html.slice(0, 200));
       if (!g.admin.stays) out.push('a ticked seedling disappeared: a tick only marks');
       if (g.student.ids.length) out.push('a student is shown ' + g.student.ids.length + ' seedlings: they are the owner\'s alone');
     }

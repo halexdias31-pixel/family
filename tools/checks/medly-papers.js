@@ -55,7 +55,7 @@ function run(read, tracked, plant) {
   /* (4) a card for every insert */
   const ins = plant.inserts || J('data/inserts.json'), byId = new Map(ins.map(r => [r.insert_id, r]));
   const lacking = chain.papers.filter(x => x.role === 'insert' && only.test(x.paper_id) && MEDLY.test(x.url)).map(x => x.paper_id).filter(pid => {
-    const c = byId.get(P.insertIdOf(pid)) || ins.find(r => String(r.for_papers || '').split(',').map(s => s.trim()).indexOf(pid) >= 0); return !c || String(c.for_papers).split(',').map(s => s.trim()).indexOf(pid) < 0 || !/\bsource_text\b/.test(c.lib_has || '') || c.active !== 'True'; });
+    const c = byId.get(P.insertIdOf(pid)) || ins.find(r => String(r.for_papers || '').split(',').map(s => s.trim()).indexOf(pid) >= 0); return !c || String(c.for_papers).split(',').map(s => s.trim()).indexOf(pid) < 0 || !require('../lib/patterns.js').SOURCE_TEXT_WORD.test(c.lib_has || '') || c.active !== 'True'; });
   if (lacking.length) bad.push('inserts taken from Medly with no card for their paper: ' + lacking.slice(0, 5).join(' '));
   return bad;
 }

@@ -34,7 +34,7 @@ function faults(read, plant) {
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
   if (g.n !== 1) out.push('the Finder holds ' + g.n + ' chess items, not 1');
-  if (!/^<article class="card"/.test(g.html) || (g.html.match(/data-do="chess-sq"/g) || []).length !== 64) out.push('chess does not draw its board through the one card_: ' + g.html.slice(0, 200));
+  if (!require('../lib/patterns.js').CARD_START.test(g.html) || (g.html.match(/data-do="chess-sq"/g) || []).length !== 64) out.push('chess does not draw its board through the one card_: ' + g.html.slice(0, 200));
   if (g.squares !== 64) out.push('the page at Chess shows ' + g.squares + ' squares, not 64');
   if (!g.e4) out.push('tapping e2 then e4 does not play the move');
   if (!g.refused) out.push('an illegal move (e7 to e4) is played, not refused');

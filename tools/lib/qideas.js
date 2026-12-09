@@ -10,7 +10,7 @@ const { S } = require('./gen.js');
 const ID = require('./ideas.js');
 
 const TABLE = 'data/settings/question-ideas.json';
-const CODE = /^\s*(?:[A-Z]{1,2}\d+[a-z]?|\d+(?:\.\d+)+|L\d)\s+/;
+const CODE = require('./patterns.js').SPEC_NUMBER_LEAD;
 const table = () => SD.json(TABLE) || { set: {}, topic: {}, budget: 0 };
 const atoms = v => S(v).split(',').map(s => s.trim()).filter(Boolean);
 
