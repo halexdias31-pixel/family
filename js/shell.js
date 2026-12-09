@@ -526,6 +526,7 @@ const DO_ = {
   'item-set': itemSetPerson_,
   'item-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
   'item-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
+  'item-push': () => pushTap_(), /* Docket items due now on this phone, under Share (learn.js pushPills_) */
   'item-eink': el => einkTap_(el), /* the e-ink screen's source, under Share (learn.js einkPills_) */
   'item-image': el => imageTap_(el), /* the card as a PNG, under Share (learn.js imagePills_) */
   'item-link': () => linkTap_(), /* the page's link, copied, under Share (learn.js linkPills_) */

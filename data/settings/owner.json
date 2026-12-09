@@ -327,10 +327,10 @@
   {
    "id": "notifications",
    "area": "Docket, food and exercise",
-   "status": "progress",
+   "status": "waiting",
    "name": "Notifications are Docket items due now",
-   "say": "No separate feature: what is due now on the Docket is the notification; must work on the iPhone Home Screen app.",
-   "where": ""
+   "say": "No separate feature: what is due now on the Docket is the notification; must work on the iPhone Home Screen app. Built (Web Push on Apps Script, empty pushes, own items only, no prices); waits on the owner running setPushKeys once, then Share > Turn on notifications on his phone.",
+   "where": "backend/push.gs"
   },
   {
    "id": "gmail-sync",
