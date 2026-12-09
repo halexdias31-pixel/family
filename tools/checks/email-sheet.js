@@ -17,10 +17,10 @@ function faults(read, plant) {
   const B = V().load({ at: true, google });
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('SHARED_SETTINGS.mail = { send: true };'); /* the sheet's own words are checked as if the one mail switch were on (owner, 9 Dec: it is off) */
-  $(`const ppl = [{ person_id: 'PKID', handle: 'kid', first_name: 'Made', role: 'student' }, { person_id: 'PPAR', first_name: 'Made', email: 'parent@example.invalid' },
+  $(`const ppl = [{ person_id: 'PKID', handle: 'kid', first_name: 'Made', role: 'student', shared_with: 'PPAR' }, { person_id: 'PPAR', first_name: 'Made', email: 'parent@example.invalid' },
       { person_id: 'POWN', first_name: 'Made', email: 'owner@example.invalid', role: 'admin' }, { person_id: 'PTEEN', handle: 'teen', email: 'teen@example.invalid', role: 'student' }];
     globalThis.__subs = [];
-    read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null; acceptedParents = id => (id === 'PKID' ? [ppl[1]] : []);
+    read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
     isOwner_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: isOwner_(row), owner: isOwner_(row), child: !!row && row.role === 'student' });
     withWriteLock_ = fn => { fn(); }; clearCache = () => {}; submissionsTouched_ = () => {};
     submissionsAppend_ = (pid, items) => { items.forEach(it => __subs.push(Object.assign({ pid }, it))); return { wrote: items.length, saved: {} }; };

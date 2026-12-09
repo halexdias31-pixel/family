@@ -86,9 +86,9 @@ function postLessons_(body, action, began) {
     if (!S(o.title)) o.title = lessonHeading_(o.learner, x.ls.subject); // js/shared-names.js
     /* A VARYING LESSON'S LEARNERS BY NAME, for "who came" (owner, 30 Nov). */
     if (x.ls.varies) o.who = lessonAllWhoPure_(x.ls).map(id => { const p = findPerson('', id); return { id, name: p ? firstNameOf_(p) || fmtName_(p) : id }; });
-    /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): their siblings from shared parents (siblingsOf), to the payer and the owner only. */
+    /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): the profiles shared with the viewer, to the payer and the owner only. */
     if (as === 'payer' || as === 'admin') { o.swaps = {};
-      lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = siblingsOf(id).filter(c => as === 'admin' || acceptedChildren(pidOf_(me)).some(k => pidOf_(k) === pidOf_(c)))
+      lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = sharedProfiles_(pidOf_(me)).filter(c => pidOf_(c) !== id)
         .map(c => ({ id: pidOf_(c), name: fmtName_(c) })); }); }
     /* ITS PLACE to everyone it is shared with (the address is how they get there), never to anyone else. */
     const pl = placeFindPure_(places, S(x.ls.placeId), '');

@@ -5,12 +5,12 @@ function lessonShape_(me, body, it, opts) {
   /* WHO IT IS FOR: an id, else a child of theirs by name (the booking form's), else themselves. */
   /* AN ADMIN BOOKING A CLIENT IN (owner, 30 Nov): the name is looked for among the named payer and their children, not the admin's own. */
   const fam = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
-  const pool = fam ? [fam].concat(acceptedChildren(pidOf_(fam))) : acceptedChildren(pidOf_(me));
+  const pool = fam ? [fam].concat(sharedProfiles_(pidOf_(fam))) : sharedProfiles_(pidOf_(me));
   const byName = S(body.learner) ? pool.find(c => key(personDisplayName(c)) === key(body.learner) || key(firstNameOf_(c)) === key(body.learner) || key(nameFor_(c)) === key(body.learner)) : null;
   if (fam && !byName && !S(body.learnerId)) return { error: text_('msg-who-is-the-lesson-for') };
   const learner = S(body.learnerId) ? findPerson('', S(body.learnerId)) : (byName || me);
   if (!learner) return { error: text_('msg-who-is-the-lesson-for') };
-  const yours = p => pidOf_(p) === pidOf_(me) || acceptedChildren(pidOf_(me)).some(c => pidOf_(c) === pidOf_(p));
+  const yours = p => pidOf_(p) === pidOf_(me) || sharedProfiles_(pidOf_(me)).some(c => pidOf_(c) === pidOf_(p));
   /* SIBLINGS (owner, 28 Nov): one lesson, its learners; the first is where it is kept. */
   const more = (Array.isArray(body.learnerIds) ? body.learnerIds : S(body.learnerIds).split(',')).map(x => S(x).trim()).filter(Boolean).map(x => findPerson('', x));
   if (more.some(x => !x)) return { error: text_('msg-who-is-the-lesson-for') };
@@ -22,9 +22,9 @@ function lessonShape_(me, body, it, opts) {
   /* ITS PLACE, one private record (placeId, else a place's name); Online carries the Meet link. */
   const place = placeFindPure_(allPlaces_(), S(body.placeId || it.placeId), S(body.place || body.venue));
   if (S(body.placeId) && !place) return { error: text_('msg-that-place-is-not-one-of') };
-  /* THE PAYER: the booker, or (an admin making it) the one named, else a parent of the learner, else the learner. */
+  /* THE PAYER: the booker, or (an admin making it) the one named, else the booker. */
   const named = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
-  const payer = named || (admin && !mine ? (acceptedParents(pidOf_(learner))[0] || learner) : me);
+  const payer = named || me;
   const tutor = findPerson(S(body.tutor), S(body.tutorId));
   if (!teaches_(tutor)) return { error: text_('msg-choose-a-tutor') };
   if (pidOf_(tutor) === pidOf_(learner)) return { error: text_('msg-a-tutor-cannot-book-a-lesson') };

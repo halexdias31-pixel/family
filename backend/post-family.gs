@@ -56,10 +56,6 @@ function postPersonSave_(body, action, began) {
       came_from: 'admin', invited_by: S(body.personId), verified: 'TRUE' }));
     if (!row) return jsonOut({ error: text_('msg-the-people-tab-could-not-be') });
   }
-  if (Array.isArray(body.parentIds) && !adminParentsSet_(row, body.parentIds.map(S).filter(Boolean))) {
-    clearCache();
-    return jsonOut({ error: text_('msg-saved-but-the-family-tab-could') });
-  }
   clearCache();
   const invited = !r && !!email && !!body.invite && adminInvite_(row, pin);
   return jsonOut({ success: true, made: !r, person: adminPersonCard_(row), first: first,
@@ -84,27 +80,4 @@ function postPersonDelete_(body, action, began) {
   if (!adminPersonDelete_(t, r)) return jsonOut({ error: text_('msg-the-people-tab-could-not-be-2') });
   clearCache();
   return jsonOut({ success: true, deleted: S(body.targetId) });
-}
-
-/* WHAT A CHILD MAY SEE (persons: a child chooses within what those who look after them allow) ---------------------------------
-   A carer (an accepted parent of the child) sets, from Find's own choices, the facet values the child may see: a list of {field, value}
-   kept in the child's `allows` cell; [] (or blank) is no limit. Only a field Find asks about (kinds.json facets) is kept. because: word:allow */
-function allowsOf_(r) {
-  let v = []; try { v = JSON.parse(S(r && r.allows) || '[]'); } catch (e) { v = []; }
-  return Array.isArray(v) ? v.filter(x => x && S(x.field) && S(x.value)).map(x => ({ field: S(x.field), value: S(x.value) })) : [];
-}
-function postChildAllows_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
-  const childId = S(body.childId);
-  if (!acceptedChildren(pidOf_(me)).some(c => pidOf_(c) === childId)) return jsonOut({ error: text_('allows-not-yours'), why: 'not-your-child' });
-  let want = body.allows; if (typeof want === 'string') { try { want = JSON.parse(want || '[]'); } catch (e) { want = null; } }
-  if (!Array.isArray(want)) return jsonOut({ error: text_('allows-not-yours'), why: 'bad-allows' });
-  const fields = DIGEST_TAG_FIELDS; /* Find's questions (kinds.json facets, generated) */
-  const keep = allowsOf_({ allows: JSON.stringify(want) }).filter(x => fields.indexOf(x.field) !== -1 && x.value.length <= LINE_MAX);
-  const t = readKind_('person'), row = t.rows.find(r => pidOf_(r) === childId);
-  if (!row) return refuse_('err-no-account', 'not-found');
-  setCell(t, row, 'allows', keep.length ? JSON.stringify(keep) : '');
-  clearCache();
-  return jsonOut({ success: true, allows: keep });
 }

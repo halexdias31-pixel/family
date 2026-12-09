@@ -52,7 +52,7 @@ function settingsOf_(me) {
                    agreementSignedAt: S(me[colName_('agreementSignedAt')]),
                    agreementVersion: S(me[colName_('agreementVersion')]),
                    role: toAppRole(mainRole(me)), roles: rolesOf(me).map(toAppRole),
-                   tutorPending: tutorPending_(me), rank: rankOf(me), application: applicationOf_(me),
+                   tutorPending: tutorPending_(me), rank: rankOf(me),
                    /* AND WHETHER THE ADDRESS IS PROVED YET — stale on the phone exactly as the role was: § */
                    pendingEmail: pendingEmailOf_(me),
                    /* THE OWNER (18 Nov, `isOwner_`): what kinds.json `see.who: "owner"` asks on the phone. */

@@ -30,10 +30,10 @@ function faults(read, plant) {
   const B = V().load({ at: true, google });
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   /* the made-up people: a child (no address), their parent (the address), the owner */
-  $(`const ppl = [{ person_id: 'PKID', handle: 'kid', first_name: 'Made', role: 'student' }, { person_id: 'PPAR', first_name: 'Made', last_name: 'Parent', address: '1 Made Up Road, Nowhere Town', postcode: 'ZZ1 1ZZ', email: 'parent@example.invalid', phone: '00000' },
+  $(`const ppl = [{ person_id: 'PKID', handle: 'kid', first_name: 'Made', role: 'student', shared_with: 'PPAR' }, { person_id: 'PPAR', first_name: 'Made', last_name: 'Parent', address: '1 Made Up Road, Nowhere Town', postcode: 'ZZ1 1ZZ', email: 'parent@example.invalid', phone: '00000' },
       { person_id: 'POWN', first_name: 'Made', last_name: 'Owner', email: 'owner@example.invalid', role: 'admin' }];
     globalThis.__tasks = {}; globalThis.__gone = [];
-    read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null; acceptedParents = id => (id === 'PKID' ? [ppl[1]] : []);
+    read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
     isOwner_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: isOwner_(row), owner: isOwner_(row), child: !!row && row.role === 'student' });
     newId_ = p => p + Object.keys(__tasks).length;
     itemWrite_ = (b, v) => { const t = b.item; __tasks[t.task_id] = Object.assign({}, __tasks[t.task_id] || {}, t, { by: v.id }); return { ok: true, kind: 'task', id: t.task_id }; };

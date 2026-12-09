@@ -6682,11 +6682,6 @@
     ],
     "handler": "postLibImport_"
    },
-   "allows:save": {
-    "was": "childAllows",
-    "roles": "grownUp",
-    "handler": "postChildAllows_"
-   },
    "video:part": {
     "was": "videoPart",
     "roles": "grownUp",

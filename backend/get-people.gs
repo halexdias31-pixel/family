@@ -18,7 +18,7 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     dbs: TRUE_(r[colName_('dbsChecked')]),
     /* SAFETY, AS THE FACTS (owner, 30 Nov: the profile from first principles): when the DBS was checked (the date, never the number), and how
        many references their application named. EXPERIENCE, NEVER TYPED: the earliest year stored, a qualification's or their first lesson here (owner, 1 Dec), and which it is. */
-    dbsOn: fmtDate(r[colName_('dbsCheckedOn')]), refs: tutorRefs_(r), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
+    dbsOn: fmtDate(r[colName_('dbsCheckedOn')]), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
     travelKm: N(r[colName_('travelKm')]),
     /* When they last confirmed their details are current. § */
     detailsConfirmed: fmtDate(r[colName_('detailsConfirmed')]),
@@ -68,13 +68,6 @@ function tutorSince_(r, qp) {
   if (!qy && !ly) return { year: '', from: '' };
   return qy && (!ly || qy <= ly) ? { year: String(qy), from: 'qualification' } : { year: String(ly), from: 'lesson' };
 }
-/* HOW MANY REFERENCES THEIR APPLICATION NAMED (the latest application with any), a count only: names and contacts stay private. */
-function tutorRefs_(r) {
-  const mine = readKind_('application').rows.filter(a => pidOf_(a) === pidOf_(r))
-    .map(a => [a.ref1_name, a.ref2_name].filter(v => S(v)).length).filter(Boolean);
-  return mine.length ? mine[mine.length - 1] : 0;
-}
-
 function peopleClient_(r, viewerIsAdmin, payload) {
   if (viewerIsAdmin && ruleHolds_('booksFor', r)) {
     /* AND THEIR CHILDREN, so the booking form can ask WHICH of them once a client is chosen.
@@ -86,22 +79,6 @@ function peopleClient_(r, viewerIsAdmin, payload) {
       /* BY FIRST NAME — the owner, 10 Oct: *"dont show children's last name"* (`nameFor_`, people.gs).
          The ticklist these fill is what goes into `for_children`, so the booking keeps the name
          the admin saw. */
-      children: childrenOf(pidOf_(r)).map(c => nameFor_(c)),
-    });
-  }
-}
-
-function peopleClaims_(r, meRow, payload) {
-  if (meRow && pidOf_(r) === pidOf_(meRow)) {
-    readKind_('family_link').rows.forEach(f => {
-      if (norm(f.state) !== 'asked') return;
-      if (childIdOf_(f) !== pidOf_(r)) return;
-      const parent = findPerson(parentIdOf_(f));
-      payload.claims.push({
-        rowIndex: f._row,
-        from: parent ? nameFor_(parent) : parentIdOf_(f),
-        asked: S(f[colName_('askedOn')]),
-      });
     });
   }
 }
@@ -142,9 +119,6 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
 
     /* ---------- WHO AN ADMIN MAY BOOK ON BEHALF OF § */
     peopleClient_(r, viewerIsAdmin, payload);
-
-    /* ---------- CLAIMS WAITING ON THIS PERSON § */
-    peopleClaims_(r, meRow, payload);
 
     /* ---------- EVERYONE, FOR AN ADMIN'S PEOPLE COLUMN § */
     peopleEveryone_(r, viewerIsAdmin, payload);
