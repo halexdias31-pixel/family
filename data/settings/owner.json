@@ -404,10 +404,10 @@
   {
    "id": "messages",
    "area": "Tutoring and students",
-   "status": "idea",
+   "status": "built",
    "name": "Messages under a task",
    "say": "Replies on any task, in place of a separate inbox or Discord.",
-   "where": ""
+   "where": "js/view.js repliesPart_ / itemReply_; kinds.json docket `replies`"
   },
   {
    "id": "assistant",
