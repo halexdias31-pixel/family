@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-/* @step — the profile-roles check (rule 1.75, rewritten 1 Dec against the one access rule, js/access.js `sees_`): signed in as each role, no price field is shown to a child, every price field to an admin, and Find holds something for each */
+/* @step — the profile-roles check (rule 1.75, rewritten 1 Dec against the one access rule, js/access.js `sees_`): signed in as each role, every price field is shown (owner, 9 Dec: prices are hidden from nobody), and Find holds something for each */
 /* @family. — tools/profile-roles.js THE PROFILE-ROLES CHECK (rule 1.75, owner 20 Nov; root plan 1 Dec). The hand-made Settings doors it held are
    gone (docs/root-plan.md); what it guards is now the one access rule. For each role (child, family, tutor, admin) the served app (bundles,
    tools/lib/payload.json as the backend's answer, an iPhone 13) is signed in and asked, for every record Find holds and every price field its
-   kind keeps (kinds.json `see.hide.prices`), whether `sees_` shows it. A child shown a price, an admin denied one, or a role whose Find is
+   kind keeps (kinds.json `details.price.fields`), whether `sees_` shows it. Any role denied a price, or a role whose Find is
    empty (the app did not start) fails the build. `--prove` breaks the rule and fails unless the break is caught. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 'use strict';
 const SB = require('./lib/site-browser.js');
@@ -16,7 +16,7 @@ async function run() {
   const look = async (role, brk) => {
     const pg = await SB.open({ user: role.user, words: false, ready: () => typeof DATA !== 'undefined' && DATA && (DATA.tutors || []).length && DATA.permissions && typeof sees_ === 'function' && typeof stuffItemsBuild_ === 'function' });
     try {
-      if (brk) await pg.evaluate(() => { sees_ = () => true; });
+      if (brk) await pg.evaluate(() => { const was = sees_; sees_ = (x, f, u) => ((ITEM_KINDS.prices || []).indexOf(f) !== -1 ? false : was(x, f, u)); });
       return await pg.evaluate(() => {
         const items = stuffItemsBuild_(), shown = [], hidden = [];
         const prices = () => ITEM_KINDS.prices || []; /* the price detail's fields, every kind alike */
@@ -40,9 +40,8 @@ async function run() {
       ROLES.forEach((role, i) => {
         const g = got[i];
         if (!g.n) bad.push(role.see + ': Find holds nothing — the app did not start');
-        if (role.see === 'child' && g.shown.length) bad.push('child shown a price: ' + [...new Set(g.shown)].slice(0, 5).join(', '));
         if (g.allow.length) bad.push(role.see + ': not within what carers allow: ' + g.allow.join('; '));
-        if (role.see === 'admin' && g.hidden.length) bad.push('admin denied a price: ' + [...new Set(g.hidden)].slice(0, 5).join(', '));
+        if (g.hidden.length) bad.push(role.see + ' denied a price: ' + [...new Set(g.hidden)].slice(0, 5).join(', '));
       });
       return bad;
     };
@@ -54,7 +53,7 @@ async function run() {
     if (bad.length) throw new Error('profile-roles: ' + bad.length + ' wrong');
     if (PROVE) {
       const broke = judge(await Promise.all(ROLES.map(r => look(r, true))));
-      if (!broke.length) throw new Error('profile-roles --prove: a rule that shows every price to a child was not caught');
+      if (!broke.length) throw new Error('profile-roles --prove: a rule that hides prices was not caught');
       console.log('  --prove: the break was caught (' + broke.length + ')');
     }
   } finally { await SB.done(); }

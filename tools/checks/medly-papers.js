@@ -1,4 +1,4 @@
-/* @family. — tools/checks/medly-papers.js MEDLY'S GCSE PAPERS, ONE LAYOUT, NEVER A PAPER TWICE (owner, 8 Dec: permission from Medly).
+/* @family. — tools/checks/medly-papers.js MEDLY'S GCSE AND A-LEVEL PAPERS, ONE LAYOUT, NEVER A PAPER TWICE (owner, 8 Dec: permission from Medly).
    (1) the MEDLY layout (data/settings/sources.json) reads a page as Medly prints it into the boards' own ids: a label naming its paper
    ("(1MA1/1H)", "1BI0/1F", OCR's "(J351/01)"), Edexcel maths and combined science where the label does not (the page's subject and the
    label's paper and tier), each row's question paper, insert and mark scheme; a specimen paper and a malformed code are left out.
@@ -21,8 +21,10 @@ const SCI = '<h1>Edexcel<!-- --> <!-- -->GCSE<!-- --> <!-- -->Combined Biology<!
   + row('Paper 1: Thematic Study 1H10/10 Option 10', 'https://x.test/h.pdf', 'https://x.test/hm.pdf') + '</tbody></table>';
 const OCR = '<h1>OCR<!-- --> <!-- -->GCSE<!-- --> <!-- -->English Language</h1><h2>2023</h2><h3>November</h3><table><thead><tr><th>Paper</th><th>Question Paper</th><th>Insert</th><th>Mark Scheme</th></tr></thead><tbody>'
   + row('(J351/01) Paper 1: Communicating Information and Ideas', 'https://x.test/o.pdf', 'https://x.test/oi.pdf', 'https://x.test/om.pdf') + row('(J247F/01) Paper 1 -Foundation', 'https://x.test/f.pdf', 'https://x.test/fm.pdf') + '</tbody></table>';
-const WANT = 'P-1MA1-1911-2F ms|P-1MA1-1911-2F qp|P-1MA1-2406-1H ms|P-1MA1-2406-1H qp|P-1BI0-2206-1H ms|P-1BI0-2206-1H qp|P-1SC0-2206-1BH ms|P-1SC0-2206-1BH qp|P-OCR-J351-2311-01 insert|P-OCR-J351-2311-01 ms|P-OCR-J351-2311-01 qp';
-const got = b => [PAGE, SCI, OCR].flatMap(h => BP.files(b, h, require('../lib/made-up.js').PAPERS_SITE)).map(f => f.paper_id + ' ' + f.role).sort().join('|');
+const AL = '<h1>Edexcel<!-- --> <!-- -->A-Level<!-- --> <!-- -->Mathematics</h1><h2>2024</h2><h3>June</h3><table><tbody>'
+  + row('(9MA0/01) Paper 1: Pure Mathematics 1', 'https://x.test/a1.pdf', 'https://x.test/a1m.pdf') + row('(9MA0/31) Paper 31: Statistics', 'https://x.test/a3.pdf', 'https://x.test/a3m.pdf') + '</tbody></table>';
+const WANT = 'P-9MA0-2406-31 ms|P-9MA0-2406-31 qp|P-9MA0-2406-P1 ms|P-9MA0-2406-P1 qp|P-1MA1-1911-2F ms|P-1MA1-1911-2F qp|P-1MA1-2406-1H ms|P-1MA1-2406-1H qp|P-1BI0-2206-1H ms|P-1BI0-2206-1H qp|P-1SC0-2206-1BH ms|P-1SC0-2206-1BH qp|P-OCR-J351-2311-01 insert|P-OCR-J351-2311-01 ms|P-OCR-J351-2311-01 qp';
+const got = b => [PAGE, SCI, OCR, AL].flatMap(h => BP.files(b, h, require('../lib/made-up.js').PAPERS_SITE)).map(f => f.paper_id + ' ' + f.role).sort().join('|');
 const MEDLY = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/newcontent-/;
 
 function run(read, tracked, plant) {
@@ -36,7 +38,7 @@ function run(read, tracked, plant) {
   const one = BP.files(b, PAGE, require('../lib/made-up.js').PAPERS_SITE).find(f => f.role === 'qp' && /2406/.test(f.paper_id));
   if (!one || one.url !== 'https://x.test/q1.pdf?alt=media&token=1') bad.push('a file\'s address is not read whole (&amp; kept, or its query lost): ' + (one && one.url));
   /* (5) Medly's pages only, its permission recorded */
-  if ([].concat(b.index || []).some(u => !/^https:\/\/www\.medlyai\.com\/uk\/past-papers\/gcse\/(?:edexcel|ocr)$/.test(u))) bad.push('the MEDLY layout reads pages other than Medly\'s Edexcel and OCR GCSE indexes');
+  if ([].concat(b.index || []).some(u => !/^https:\/\/www\.medlyai\.com\/uk\/past-papers\/(?:gcse\/(?:edexcel|ocr)|a-level\/edexcel)$/.test(u))) bad.push('the MEDLY layout reads pages other than Medly\'s Edexcel and OCR GCSE and Edexcel A-level indexes');
   const perm = (plant.names || { permissions: SRC.permissions() }).permissions || {};
   if (!/Medly/i.test(Object.keys(perm).join(' '))) bad.push('Medly\'s permission is not recorded (the `permission` of its sources.json entry)');
   /* (2) one paper under any id of its series */
@@ -65,8 +67,9 @@ module.exports = { run,
   fail: 'Medly\'s papers must be read into the boards\' own ids, with their schemes and inserts, and never a paper already held',
   pass: 'the MEDLY layout reads every paper into its board\'s id, no held paper is taken twice, every insert has its card, the permission is recorded',
   breaks: [
-    { what: 'the uncoded Edexcel maths label not read', boards: boardsWith(L => { L.file = L.file.replace('^Paper (?<n>[123])', '^Paper X(?<n>[123])'); }) },
+    { what: 'the uncoded Edexcel maths label not read', boards: boardsWith(L => { L.file = L.file.map(f => f.replace('^Paper (?<n>[123])', '^Paper X(?<n>[123])')); }) },
     { what: 'the insert column taken as the mark scheme', boards: boardsWith(L => { L.listing = L.listing.replace('url_insert', 'url_ms2'); }) },
+    { what: 'A-level papers 01 and 02 read as 01, not the held P1', boards: boardsWith(L => { L.file = L.file.slice(1); }) },
     { what: 'specimen papers let in', boards: boardsWith(L => { L.series = L.series.filter(s => !/Specimen/.test(s)); }) },
     { what: 'Pearson ids written with a board part', boards: boardsWith(L => { L.words.edexcel = 'EDX-'; }) },
     { what: 'AQA\'s pages read again', boards: boardsWith(L => { L.index = L.index.concat('https://www.medlyai.com/uk/past-papers/gcse/aqa'); }) },
