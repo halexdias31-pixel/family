@@ -21,7 +21,7 @@ function pools(plant) {
   const thing = (id, kind, words, f) => [id, kind, words, '', '', '', JSON.stringify(f)];
   mk('things', [require('../lib/backend-vm.js').HEAD.things,
     ...FOOD.map(([n, g, fast], i) => thing('F' + i, 'food', JSON.stringify(n), { group: g, styles: 'any', place: 'home', fast })),
-    thing('FW', 'food', 'Water', { group: 'Water', styles: 'any', place: 'home' }),
+    thing('FW', 'food', 'Water', { group: 'Water', styles: 'any', place: 'home', fast: true }) /* water is fasting-safe: a group with no fast row is hidden on a fast day (tickSort_) */,
     ...EX.map(([n, g], i) => thing('E' + i, 'exercise', JSON.stringify(n), { group: g }))]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   if (plant && plant.words) $('docketWords_ = v => S(v);');
