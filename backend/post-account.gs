@@ -605,7 +605,7 @@ function datedItemsPure_(tutors, lessons, today) {
 /* WHOSE BIRTHDAYS: the rows of `rows` whose birthdays `me` sees, never `me`. The owner: every tutor, child (student) and parent (client),
    and his family links; anyone else: their family links only. */
 function birthdayPeoplePure_(rows, links, me, owner) {
-  const id = S(me && me.person_id), ids = {};
+  const id = pidOf_(me), ids = {};
   (links || []).forEach(r => { const a = parentIdOf_(r), b = childIdOf_(r); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
   return (rows || []).filter(r => { const p = pidOf_(r); return p && p !== id &&
     (ids[p] || (owner && ['tutor', 'student', 'client'].some(x => hasRole(r, x)))); });

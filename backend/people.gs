@@ -125,7 +125,7 @@ function findPerson(nameOrId, altId) {
     key(r.handle) === want ||
     (mail.indexOf('@') !== -1 && norm(r.email) === mail))
     /* AN OLD HANDLE STILL FINDS ITS PERSON — a renamed first name moves the handle, never the links to it. */
-    || rows.find(r => S(r.handle_was).split(',').some(w => key(w) === want)) || null;
+    || rows.find(r => handleWasOf_(r).split(',').some(w => key(w) === want)) || null;
 }
 
 /* AN E-MAIL ADDRESS THAT ALREADY ANSWERS TO SOMEBODY ELSE. § */
@@ -185,7 +185,7 @@ function handleTrouble_(want, me, wordsOnly) {
     if (mine && key(pidOf_(r)) === mine) return false;       // your own row is not a clash
     return key(r.handle) === key(raw)
         || key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === key(raw)
-        || S(r.handle_was).split(',').some(w => key(w) === key(raw));
+        || handleWasOf_(r).split(',').some(w => key(w) === key(raw));
   });
   if (clash) return '"' + shown + '" is taken.';
 
@@ -383,12 +383,12 @@ function handleFollow_(t, r, first) {
 function handleWasRows_(rows, typed) {
   const want = key(typed);
   if (!want) return [];
-  return (rows || []).filter(r => S(r.handle_was).split(',').some(w => handleAnswers_(w, r.first_name, want)));
+  return (rows || []).filter(r => handleWasOf_(r).split(',').some(w => handleAnswers_(w, r.first_name, want)));
 }
 /* THE ENTRY AS IT IS STORED — what the reply says the child used to be, not what they typed. */
 function handleWasEntry_(r, typed) {
   const want = key(typed);
-  return S(r && r.handle_was).split(',').map(w => w.trim())
+  return handleWasOf_(r).split(',').map(w => w.trim())
     .find(w => w && handleAnswers_(w, r && r.first_name, want)) || '';
 }
 
@@ -551,7 +551,7 @@ function peopleNamed(name) {
     key(pidOf_(r)) === want ||
     key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want ||
     key(r.handle) === want ||
-    S(r.handle_was).split(',').some(w => key(w) === want));
+    handleWasOf_(r).split(',').some(w => key(w) === want));
 }
 
 /** Give every row a permanent id. Rows that predate this have none, which is how they were
@@ -625,7 +625,7 @@ function acceptedLinks() {
 function childNamesOf(personRow) {
   /* BY FIRST NAME (`nameFor_`): these fill the booking form's "Which of your children?", and what is
      ticked there is written into `for_children` and read by the tutor. The owner, 10 Oct. */
-  const linked = acceptedChildren(S(personRow && personRow.person_id)).map(c => nameFor_(c));
+  const linked = acceptedChildren(pidOf_(personRow)).map(c => nameFor_(c));
   if (linked.length) return linked;
   return typedKids_(personRow).map(k => k.shown);
 }
@@ -686,7 +686,7 @@ function bookedCircles_() {
   try { jobs = readKind_('booking').rows; } catch (err) { return []; }
   const out = [];
   jobs.forEach(j => {
-    const jobId = S(j.job_id) || String(j._row);
+    const jobId = jobIdOf_(j) || String(j._row);
     let ps = [];
     try { ps = participantsOf(jobId); } catch (err) { ps = []; }
     const tutors = ps.filter(p => p.seat === 'tutor').map(p => findPerson(p.name)).filter(Boolean);
@@ -858,7 +858,7 @@ function moneyBarred_(r) {
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not
    fall back to the one word it has). */
 function kidFirst_(r) {
-  const first = S(r && r.first_name);
+  const first = firstNameOf_(r);
   if (first) return first;
   return S(r && r.handle) ? '@' + S(r.handle) : '';
 }
@@ -953,11 +953,11 @@ function kidNamesIndex_() {
   grown.forEach(r => { if (lastNameOf_(r)) add(personDisplayName(r), nameToOthers_(r), pidOf(r)); });
   kids.forEach(r => {
     const shown = nameToOthers_(r);
-    S(r.name_was).split(/[,\n]/).forEach(w => { if (key(w) && key(w) !== key(personDisplayName(r))) add(w, shown); });
+    nameWasOf_(r).split(/[,\n]/).forEach(w => { if (key(w) && key(w) !== key(personDisplayName(r))) add(w, shown); });
   });
   grown.forEach(r => {
     const shown = nameToOthers_(r);
-    S(r.name_was).split(/[,\n]/).forEach(w => { if (key(w) && key(w) !== key(personDisplayName(r))) add(w, shown, pidOf(r)); });
+    nameWasOf_(r).split(/[,\n]/).forEach(w => { if (key(w) && key(w) !== key(personDisplayName(r))) add(w, shown, pidOf(r)); });
   });
   if (alts.length) {
     /* LONGEST FIRST, so `Mary Ann Kind` is taken whole before a `Mary Ann` could be. */
@@ -1170,7 +1170,7 @@ function roleDefault_(field, roles) {
 /* ---------- AND WHEN IT SAYS NO, IT IS WRITTEN DOWN, NOT DROPPED § */
 function notifyHeld_(r, kind, subject) {
   try {
-    console.log('notify held: ' + S(kind) + ' email not sent to ' + (S(r && r.person_id) || 'a row with no id')
+    console.log('notify held: ' + S(kind) + ' email not sent to ' + (pidOf_(r) || 'a row with no id')
       + ' — their ' + S((NOTIFY_KINDS[S(kind)] || {}).col) + ' says no. Subject: ' + S(subject));
   } catch (err) { /* a log that cannot be written must not stop the action that was being told about */ }
 }
@@ -1182,7 +1182,7 @@ function notifyRoles_(r) {
 }
 function notifyParent_(r) {
   /* A FAMILY TAB THAT CANNOT BE READ IS NOBODY'S CHILD — the roles still decide, which is what the card drew before this was asked. § */
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   if (!id) return false;
   try { return acceptedLinks().some(l => parentIdOf_(l) === id); } catch (err) { return false; }
 }

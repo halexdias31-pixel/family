@@ -1,11 +1,11 @@
 /* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketItemsOf_) and the lessons they teach (availFromGapsPure_). */
 function tutorAvail_(r) {
-  const id = S(r && r.person_id), now = tickIso_(Math.floor(Date.now() / 6e4));
+  const id = pidOf_(r), now = tickIso_(Math.floor(Date.now() / 6e4));
   return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
 }
 /* THE HOURS A PROFILE SAYS (audit 1 Dec, item 10): only gaps in a Docket the tutor has filled; an empty Docket is no stored hours, so none are said. */
 function tutorHoursSaid_(r) {
-  const id = S(r && r.person_id), has = docketItemsOf_(r).length || (id && allLessons_().some(x => S(x.ls.tutorId) === id));
+  const id = pidOf_(r), has = docketItemsOf_(r).length || (id && allLessons_().some(x => S(x.ls.tutorId) === id));
   return has ? tutorAvail_(r) : '';
 }
 /* WHAT A TUTOR IS DOING ON THE ACTUAL DATES (owner, 29 Nov: per date, never a weekly pattern): every occurrence, up to `untilDay`, of each
@@ -36,6 +36,6 @@ function canTakePure_(quals, subject, level, dates, minutes, busy) {
 }
 /* THIS TUTOR'S OTHER LESSONS up to `untilDay` (tutorBusyPure_ over the lessons they teach only: their Docket is theirs, not a gate). because: owner+should.now */
 function tutorBusy_(r, untilDay) {
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   return tutorBusyPure_([], id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], untilDay);
 }

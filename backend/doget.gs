@@ -337,7 +337,7 @@ function submissionsTouched_(pid) {
    submissions rows are its store; every reader takes attempts through attemptsAll_. because: should.once */
 function attemptOf_(r) {
   const came = answerAtMs_(r.submitted_at);
-  return { id: S(r.event_id), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r.pressed_at) || came, came: came, feedback: S(r.feedback) };
+  return { id: eventIdOf_(r), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r.pressed_at) || came, came: came, feedback: S(r.feedback) };
 }
 const attemptsAll_ = () => readKindCols_('submission', ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.map(attemptOf_);
 /* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
