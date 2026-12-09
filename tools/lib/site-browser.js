@@ -105,7 +105,10 @@ function page(dom, net) {
         if (go && k === 'Enter' && el && 'value' in el && el.value !== el._sbWas) { el._sbWas = el.value; ev(el, 'Event', 'change'); } key('keyup', k); },
     },
     pending: () => net.n,
-    close: async () => { net.closed = true; try { w.close(); } catch (e) {} },
+    /* CLOSED, THEN TORN DOWN ONCE ITS LAST WORK HAS RUN (CI, 9 Dec, #2015: work already under way when close() came, a page event jsdom had
+       queued or an answer already read, painted into the torn-down window, "location is not defined", and the page process died): close()
+       stops every timer and ask at once (above); the window itself goes a few seconds later, so what was already running ends in a live window. */
+    close: async () => { net.closed = true; const t = setTimeout(() => { try { w.close(); } catch (e) {} }, 3000); if (t.unref) t.unref(); },
   };
 }
 

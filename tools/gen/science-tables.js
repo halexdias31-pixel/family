@@ -40,7 +40,7 @@ function codata(url) {
 function objectives(AOPDF) {
   const tmp = path.join(require('os').tmpdir(), 'family-aos-' + process.pid + '.pdf');
   if (left() < 10) throw spent(); cp.execFileSync('curl', ['-sS', '-m', String(Math.min(120, left())), '-f', '-o', tmp, AOPDF]);
-  const txt = cp.execFileSync('pdftotext', ['-layout', tmp, '-']).toString(); fs.unlinkSync(tmp);
+  const txt = require('../lib/pdf-text.js').pdftotext(tmp, ['-layout']); fs.unlinkSync(tmp);
   const rows = []; let cur = null;
   txt.split('\n').forEach(l => {
     const m = /^\s*(AO\d)\s{2,}(.*?:)\s{2,}(\d+%)\s*$/.exec(l);

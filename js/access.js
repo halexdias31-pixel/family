@@ -5,8 +5,7 @@
 
 const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
-/* MADE BY A ROLE ALONE (owner, 9 Dec: the owner's ideas are his own tasks): an item whose `madeBy` names a role is that role's alone, whatever its kind. */
-const kindWho_ = x => { if (x && x.madeBy) return [String(x.madeBy)]; const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = KINDS_()[m ? m.kind : (x || {}).kind];
+const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = KINDS_()[m ? m.kind : (x || {}).kind];
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
    one row — it is a library card (its Find label is the `libcard` kind's own); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each thing in its set). because: should.private */
@@ -37,8 +36,19 @@ const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? 
   return Object.keys(by).every(f => { const own = facetOwn_(facetDef_(f), x); return !own.length || own.some(v => by[f].indexOf(spellKey_(v)) !== -1); }); };
 /* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its fields. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */
+/* THE SITE'S OWN ACCOUNT (owner, 9 Dec: no roles, every account the same): the person row the data marks as the site's (the backend's
+   isOwner_, said to that account alone by its sign-in reply's `owner`, else a tutor row's), by its account id; `$site` in a built item's
+   `madeBy` (kinds.json task items: the owner.json ideas) is that account. Another viewer is not told it, and sees none of them. */
+const siteAccount_ = () => { const u = typeof USER === 'object' && USER, t = ((typeof DATA === 'object' && DATA && DATA.tutors) || []).find(r => r && r.owner === true);
+  return String((u && u.owner === true && (u.personId || u.person_id || u.id)) || (t && (t.personId || t.person_id)) || ''); };
+const madeByOf_ = x => (x.madeBy === '$site' ? siteAccount_() : String(x.madeBy));
+/* MADE BY YOU, OR SHARED WITH YOU (owner, 9 Dec: who sees a task is decided only by the task): an item that says who made it is seen by that
+   account, and by those it is shared with (a shared task reaches only its members), never by a role. */
+const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String), by = madeByOf_(x);
+  return !!x.sharedId || (!!by && me.indexOf(by) !== -1); };
 function sees_(x, field, u = USER) {
   if (!x) return false;
+  if (!field && x.madeBy) return madeSeen_(x, u);
   if (field) return kindHides_(x.kind, u).indexOf(field) === -1 && fieldServes_(x, field, u);
   if (u) return allowedFor_(x, u);
   return readable_('anyone', x);

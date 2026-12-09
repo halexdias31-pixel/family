@@ -19,7 +19,7 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     /* SAFETY, AS THE FACTS (owner, 30 Nov: the profile from first principles): when the DBS was checked (the date, never the number), and how
        many references their application named. EXPERIENCE, NEVER TYPED: the earliest year stored, a qualification's or their first lesson here (owner, 1 Dec), and which it is. */
     dbsOn: fmtDate(r[colName_('dbsCheckedOn')]), refs: tutorRefs_(r), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
-    travelKm: N(r.travel_km),
+    travelKm: N(r[colName_('travelKm')]),
     /* When they last confirmed their details are current. § */
     detailsConfirmed: fmtDate(r[colName_('detailsConfirmed')]),
     /* AND THE BUSINESS'S CUT OF THAT SEAT, THIS TUTOR'S OWN (docs/history/345) — '' for a blank cell, which is the config tab's `B`, and nought for nought, which is § */
@@ -188,7 +188,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
   placesTab.forEach((r, i) => {
     const title = S(r.name);
     if (!title) return;
-    const rate = N(r.cost_per_hour);
+    const rate = N(r[colName_('costPerHour')]);
     payload.venues.push({
       id: i, type: 'venue', title,
       borough: S(r.borough), city: S(r.city),
@@ -202,11 +202,11 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       /* One is the floor everywhere. A blank minimum used to mean zero, so a venue nobody had
          filled in offered "0 students" and a tutor with no limits offered a session of no hours
          — neither is a thing you can book. */
-      maxCapacity: N(r.max_students), minCapacity: N(r.min_students) || 1,
-      takesAllSeats: TRUE_(r.takes_all_seats),
-      minHours: N(r.min_hours) || 1, maxHours: N(r.max_hours),
-      minNoticeDays: N(r.notice_days),
-      comfort: S(r.tutors_happy_here).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
+      maxCapacity: N(r[colName_('maxStudents')]), minCapacity: N(r[colName_('minStudents')]) || 1,
+      takesAllSeats: TRUE_(r[colName_('takesAllSeats')]),
+      minHours: N(r[colName_('minHours')]) || 1, maxHours: N(r[colName_('maxHours')]),
+      minNoticeDays: N(r[colName_('noticeDays')]),
+      comfort: S(r[colName_('tutorsHappyHere')]).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
       // The rooms in this building, each with its own price and capacity. Empty for a venue
       // that's just one space, which is most of them.
       /* EACH BLANK CELL IS THE VENUE'S, decided in `roomTerms_` (booking.gs) — the same call `capacityFor` and `priceData_` make, so the room the § */

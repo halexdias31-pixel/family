@@ -1,7 +1,7 @@
 /* @family. — tools/checks/task-sharing.js SHARING A TASK WITH PEOPLE (owner.json decisions, Sharing, 9 Dec): a task carries its people (its
    `person_id` set, a comma list of accounts); anyone adds anyone by typing an account name, an existing account only (a place or a device,
    the e-ink screen, may have one); everyone on it sees it, ticks it and edits it; nobody takes themselves off; replies are seen by all on it;
-   a child never sees a price. One door (backend/items.gs `item`, mode set), its one sharing question (itemSharedWith_). because: should.once+persons */
+   its details go to all on it, its price too (owner, 9 Dec: a price is a plain detail). One door (backend/items.gs `item`, mode set), its one sharing question (itemSharedWith_). because: should.once+persons */
 'use strict';
 const vm = require('vm');
 const line = (src, re) => { const m = re.exec(src); return m ? m[0] : ''; };
@@ -11,7 +11,7 @@ function faults(read, plant) {
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => true;');
   if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return (');
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
-  if (plant === 'price') it = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*)\]/, "$1, 'price']");
+  if (plant === 'price') it = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*), 'price'\]/, '$1]');
   if (plant === 'gate') it = it.replace('const linked = !!pid;', 'const linked = !!pid && (!!spec.list || v.admin || pid === v.id || !!itemReach_(v)[pid]);');
   if (plant === 'unknown') it = it.replace('const linked = !!pid;', 'const linked = true;');
   /* A MEMBER SEES AND WRITES; A NON-MEMBER NEITHER (run, not read). */
@@ -27,13 +27,12 @@ function faults(read, plant) {
   if (it.indexOf("if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };") < 0) out.push('a person may take themselves off a shared task (items.gs itemSet_)');
   if (it.indexOf('const person = findPerson(who, who), pid = person ? pidOf_(person) : \'\';') < 0 || it.indexOf('const linked = !!pid;') < 0) out.push('itemSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
   { const m = /function itemSet_\(body, v\) \{[\s\S]*?\n}\n/.exec(it); if (!m || /itemReach_|itemViewer_\(person\)|acceptedParents|childrenOf/.test(m[0])) out.push('sharing is gated by a relation (itemSet_ lets only linked people be added; owner.json: anyone shares any task with any account)'); }
-  /* WHAT A SHARED TASK SENDS: its own words, never a price (children never see prices). */
+  /* WHAT A SHARED TASK SENDS: its details, its price like any other (owner, 9 Dec). */
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
   else { const c = vm.createContext({}); vm.runInContext(S + sf + sr[0] + 'this.f = sharedRowPure_;', c);
     const o = c.f('T1', { title: 'Homework: p. 12', when: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: 'P1,P2', replies: '2026-12-09T10:00\tP2\tdone q1' });
-    const money = Object.keys(o).filter(k => /price|pence|cost|fee|amount/i.test(k));
-    if (money.length) out.push('a shared task sends a price to whoever is on it, a child included: ' + money.join(', '));
+    if (o.price !== '2500') out.push('a shared task does not carry its price like any other detail');
     if (o.title !== 'Homework: p. 12' || o.when !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' || o.replies.length !== 1) out.push('a shared task is not sent with its title, due, people and replies: ' + JSON.stringify(o)); }
   /* ONE DONE FOR ALL (owner.json: anyone on a shared task ticks it done): the one attempt record, tools/checks/done-one.js. */
   if (pa.indexOf('shared: itemSharedTasks_(itemViewer_(me))') < 0) out.push('a task shared with a person is not in their Docket (post-account.gs postDocketImport_ `shared`)');
@@ -42,11 +41,11 @@ function faults(read, plant) {
   return out;
 }
 module.exports = {
-  fail: 'sharing a task is broken: a non-member sees or writes it, a member cannot, one leaves it, an unknown account is let in, or a price is sent',
-  pass: 'a task is shared by account name: members see, tick, edit and reply; non-members do not; nobody leaves; no unknown account; no price',
+  fail: 'sharing a task is broken: a non-member sees or writes it, a member cannot, one leaves it, an unknown account is let in, or its price is not sent',
+  pass: 'a task is shared by account name: members see, edit and reply, each ticking their own; non-members do not; nobody leaves; no unknown account; its price sent like any detail',
   run: (read, tr, b) => faults(read, b && b.p),
   breaks: [{ what: 'a non-member sees a shared task', p: 'nonmember' }, { what: 'a member does not see it', p: 'member' }, { what: 'one takes oneself off', p: 'self' },
-    { what: 'a price sent on a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'sharing gated by a relation', p: 'gate' }],
+    { what: 'the price left off a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'sharing gated by a relation', p: 'gate' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
   const f = faults(R); f.forEach(x => console.error('task-sharing: ' + x)); console.log('task-sharing: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

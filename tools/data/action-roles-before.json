@@ -12,9 +12,6 @@
    "admin"
   ],
   "videos": [],
-  "lessonPaid": [
-   "admin"
-  ],
   "makeLesson": [
    "member",
    "admin"

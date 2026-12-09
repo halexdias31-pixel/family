@@ -49,13 +49,13 @@ function priceData_() {
   return {
     tutors: readKind_('person').rows.filter(r => personDisplayName(r) && teaches_(r))
       .map(r => ({ title: personDisplayName(r), personId: pidOf_(r), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, owner: whoMay_(r, 'admin'),
-                   rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager), minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
-                   subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult),
+                   rate: N(r[colName_('ratePerHour')]), extraSeat: N(r[colName_('extraSeatRate')]), manager: S(r.manager), minStudents: N(r[colName_('minStudents')]) || 1, maxStudents: N(r[colName_('maxStudents')]),
+                   subjectMult: S(r[colName_('subjectMult')]), levelMult: S(r[colName_('levelMult')]), dayMult: S(r.day_mult), timeMult: S(r.time_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
                    teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: placesFor_(r, placeRows) })),
     venues: placesTab_().rows.filter(r => S(r.name)).map(r => ({
-      title: S(r.name), link: S(r.link), postcode: S(r.postcode), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
-      minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
+      title: S(r.name), link: S(r.link), postcode: S(r.postcode), bestRate: N(r[colName_('costPerHour')]), takesAllSeats: TRUE_(r[colName_('takesAllSeats')]),
+      minCapacity: N(r[colName_('minStudents')]) || 1, maxCapacity: N(r[colName_('maxStudents')]),
       rooms: rooms.filter(x => key(x.venue) === key(r.name) && ON_(x.active)).map(x => {
         const t = roomTerms_(x, r);
         return { name: S(x.name), rate: t.rate, concession: t.concession, min: t.min, max: t.max };

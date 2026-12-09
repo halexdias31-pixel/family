@@ -62,32 +62,30 @@ function book(plant, read) {
   if (!bk.tabs[bkName] || bk.tabs[bkName].v.length < 3) out.push('the job ran with no backup of its rows');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofDoneOne_();') !== '') out.push('the proof does not hold: ' + $('return proofDoneOne_();'));
-  /* ONE DONE FOR ALL: member B's tick on T2 is in member A's row, and stands on A's card through the one reader. */
-  $('submissionsAppend_("PB", [{ id: "sdone1abcdefgh", key: "habit:docket:shared-T2@once", answer: "1", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
-  let items = read('backend/items.gs');
-  if (plant && plant.p === 'pertick') items = items.replace('sharedTicksPure_(it.id, itemOwners_(K, it.data), A)', 'sharedTicksPure_(it.id, [v.id], A)');
-  if (plant && plant.p === 'pertick') $('itemSharedTasks_ = ' + /function itemSharedTasks_[\s\S]*?\n}\n/.exec(items)[0].replace('function itemSharedTasks_', 'function') + '; return "";');
+  /* EVERYONE TICKS THEIR OWN (owner, 9 Dec): member B's done on T2 is NOT done on member A's card; A still reads A's own done, 1 of 1. */
+  $('submissionsAppend_("PB", [{ id: "sdone1abcdefgh", key: "habit:docket:shared-T2@once", answer: "done", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   const rowsA = JSON.parse($('clearCache(); return JSON.stringify(itemSharedTasks_({ row: {}, id: "PA" }));') || '[]');
-  const t2 = rowsA.find(x => x.sharedId === 'T2');
-  if (!t2 || !t2.ticks || !t2.ticks['habit:docket:shared-T2@once']) out.push('a shared task ticked by one member is not seen by another (its row\'s ticks): ' + JSON.stringify(t2));
-  else {
-    const ln = read('js/learn.js'), one = ONE_RE.exec(ln), seed = /LEARN\.seeded = new Set\(\);\nfunction learnSeed_\(\) \{[\s\S]*?\n}\n/.exec(ln);
-    if (!one || !seed) out.push('js/learn.js has no one reader (doneOf_, learnSeed_)');
-    else { const mk = read('js/shared-marking.js'), sc = /function verdictOf_\(v\) \{[\s\S]*?\n}\n/.exec(mk), ds = /function doneScore_\(v\) \{[\s\S]*?\n}\n/.exec(mk);
-      const C = vm.createContext({ LEARN: { tried: {} }, DATA: { submissions: { mine: {} }, dockets: rowsA }, markResult_: (marks, outOf) => ({ marks, outOf }) });
-      vm.runInContext((sc ? sc[0] : '') + (ds ? ds[0] : '') + one[0] + seed[0] + 'learnSeed_();', C);
-      const got = C.LEARN.tried['habit:docket:shared-T2@once'];
-      if (!got) out.push('a shared tick by one member does not stand on another\'s card (js/learn.js doneOf_)');
-      else if (got.got !== 1 || got.of !== 1) out.push('a done is not read as a mark, 1 of 1 (js/shared-marking.js doneScore_): ' + JSON.stringify(got)); }
-  }
+  const ln0 = read('js/learn.js'), ln = plant && plant.p === 'pertick' ? ln0.replace("  return { m: Object.assign({}, (D.submissions || {}).mine || {}) };",
+    "  const m = Object.assign({}, (D.submissions || {}).mine || {}); [].concat(D.dockets || []).forEach(x => Object.assign(m, x.ticks || {})); return { m };") : ln0;
+  /* B's attempt as an old shared row carried it (#1991's ticks): a reader taking it would make B's done A's. */
+  rowsA.forEach(x => { if (x.sharedId === 'T2') x.ticks = { 'habit:docket:shared-T2@once': { answer: 'done', verdict: 'right', at: 1 } }; });
+  if (rowsA.some(x => x.sharedId === 'T2' && /habit:docket:shared-T2/.test(JSON.stringify(Object.assign({}, x, { ticks: undefined }))))) out.push('a shared row sends another member\'s done (backend items.gs itemSharedTasks_)');
+  const one = ONE_RE.exec(ln), seed = /LEARN\.seeded = new Set\(\);\nfunction learnSeed_\(\) \{[\s\S]*?\n}\n/.exec(ln);
+  if (!one || !seed) out.push('js/learn.js has no one reader (doneOf_, learnSeed_)');
+  else { const mk = read('js/shared-marking.js'), sc = /function verdictOf_\(v\) \{[\s\S]*?\n}\n/.exec(mk), ds = /function doneScore_\(v\) \{[\s\S]*?\n}\n/.exec(mk);
+    const C = vm.createContext({ LEARN: { tried: {} }, DATA: { submissions: { mine: { 'habit:docket:shared-T1@once': { answer: '1', verdict: 'right', at: 1 } } }, dockets: rowsA }, markResult_: (marks, outOf) => ({ marks, outOf }) });
+    vm.runInContext((sc ? sc[0] : '') + (ds ? ds[0] : '') + one[0] + seed[0] + 'learnSeed_();', C);
+    if (C.LEARN.tried['habit:docket:shared-T2@once']) out.push('one member\'s done on a shared task is done on another\'s card: everyone ticks their own (js/learn.js doneOf_)');
+    const own = C.LEARN.tried['habit:docket:shared-T1@once'];
+    if (!own || own.got !== 1 || own.of !== 1) out.push('a person\'s own done is not read as a mark, 1 of 1 (js/shared-marking.js doneScore_): ' + JSON.stringify(own)); }
   return out;
 }
 module.exports = {
   fail: 'done is stored or read more than one way, or the job converting the old stores loses a done, ticks the wrong occurrence or runs with no backup',
-  pass: 'every done is one attempt row per item and occurrence, read by one reader; the old stores converted on a book(), backup first; a shared tick seen by all',
+  pass: 'every done is one attempt row per item and occurrence, read by one reader; the old stores converted on a book(), backup first; each person ticks their own',
   run: (read, tracked, b) => reads(read, tracked, b && b.p).concat(book(b, read)),
   breaks: [{ what: 'a second done store read outside the one reader', p: 'second' }, { what: 'the job without a backup', p: 'nobackup' },
-    { what: 'a legacy done lost', code: 'doneOneWrite_ = function () { return ""; };' }, { what: 'a shared tick not seen by another member', p: 'pertick' },
+    { what: 'a legacy done lost', code: 'doneOneWrite_ = function () { return ""; };' }, { what: 'one member\'s done seen as done by another', p: 'pertick' },
     { what: 'a repeat occurrence ticked for the wrong occurrence', code: 'doneOldAt_ = function () { return "2026-12-09T10:00"; };' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');

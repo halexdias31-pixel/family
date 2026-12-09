@@ -596,33 +596,20 @@ function itemDocket_(body, v) {
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
-   task's own words go: its title, notes, when (its due day), the set by account name and its replies, never a price (children never see prices).
+   task's own words go: its title, notes, when (its due day), the set by account name, its replies, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place']; /* a place and a time go to everyone on it (a lesson's student) */
-function sharedRowPure_(id, data, nameOf, ticks) {
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
+function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
   o.replies = S(data.replies).split('\n').filter(Boolean);
-  o.ticks = ticks || {};
   return o;
-}
-/* ONE DONE FOR EVERYONE ON A SHARED TASK (owner, 9 Dec: one way to store done, the attempt record): a shared task's done is no field of
-   its own; it is the latest attempt of anyone on it, per key (its occurrence: `habit:<kind>:shared-<id>@…`, js/shared-time.js tickKey_),
-   from the one attempt record (attemptsAll_), sent on the row as `ticks` and read on each member's card by the one reader (js/learn.js
-   doneOf_). Taken back by anyone (`back`), it is open for all. tools/checks/done-one.js. because: should.once+persons */
-const sharedKeyRe_ = id => new RegExp('^habit:[^:@]+:shared-' + reEsc_(id) + '@');
-function sharedTicksPure_(id, people, attempts) {
-  const re = sharedKeyRe_(id), on = [].concat(people || []).map(S), out = {};
-  [].concat(attempts || []).forEach(a => { if (!a || on.indexOf(S(a.who)) < 0 || !re.test(S(a.key))) return;
-    const k = S(a.key), was = out[k]; if (was && was.at > a.when) return; out[k] = { answer: a.typed, verdict: a.got, at: a.when }; });
-  return out;
 }
 function itemSharedTasks_(v) {
   if (!v || !v.row) return [];
   const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = itemKind_('task');
   const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(K, it.data), v.id) && itemOwners_(K, it.data).length > 1);
-  const A = rows.length ? attemptsAll_() : [];
-  return rows.map(it => sharedRowPure_(it.id, it.data, name, sharedTicksPure_(it.id, itemOwners_(K, it.data), A)));
+  return rows.map(it => sharedRowPure_(it.id, it.data, name)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
 /* A REPLY ON A SHARED TASK: kept on the task row, seen by everyone on it; written by one of them only (itemWrite_ holds that). */
 function sharedReplyAdd_(body, v, words) {
