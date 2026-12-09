@@ -89,7 +89,8 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   bad.push(...mk.errors.map(e => 'create/change PIN, page error: ' + e));
   await mk.close();
   /* A SIGNED-IN OPEN IS NEVER ONLY EMPTY CARDS (owner, 5 Dec: 6-10 s of shapes on his phone). The backend stalled: with this person's last
-     payload kept (store.js dataKeep_), their screen is drawn from it at once; with none, the path alone until it comes. A child's is never kept. */
+     payload kept (store.js dataKeep_), their screen is drawn from it at once; with none, the path alone until it comes. One path for everyone (owner, 9 Dec): a child's is kept
+     too, with no price in it, and cleared on sign-out (tools/checks/kept-child.js times it and plants both breaks). */
   const ad = await SB.open({ as: 'admin' });
   const keptCopy = await ad.evaluate(() => localStorage.getItem('familyData'));
   await ad.close();
@@ -113,7 +114,12 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   await cold.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
-  if (await kid.evaluate(() => localStorage.getItem('familyData'))) bad.push('kept payload: a child\'s payload was kept (no copy is kept for one who may not see prices)');
+  { const keys = new Set(); const walk = o => { if (o && typeof o === 'object') { if (o.see && o.see.hide && o.see.hide.prices) [].concat(o.see.hide.prices).forEach(f => keys.add(f)); Object.values(o).forEach(walk); } };
+    walk(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../data/settings/kinds.json'), 'utf8')));
+    const has = v => (Array.isArray(v) ? v.some(has) : v && typeof v === 'object' ? Object.keys(v).some(f => keys.has(f) || has(v[f])) : false);
+    let c = null; try { c = JSON.parse(await kid.evaluate(() => localStorage.getItem('familyData')) || 'null'); } catch (e) { c = null; }
+    if (!c || !c.d) bad.push('kept payload: a child\'s payload was not kept for the next open (one path for every signed-in person)');
+    else if (has(c.d)) bad.push('kept payload: a child\'s stored copy holds a price'); }
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); /* the one card's circle is its tick (item 20) */
     return b ? (b.value === 'done') + '/tick' : ''; }, t);
   if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
@@ -170,6 +176,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (aid.extra) bad.push('Learn: a sign or clear pill is still drawn under a question');
   if (aid.num !== 'decimal') bad.push('Learn: a number answer does not open the decimal keypad: ' + JSON.stringify(aid.num));
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
+  /* SIGNED OUT, NOTHING OF HERS STAYS (owner, 9 Dec): her kept copy is cleared. */
+  await kid.evaluate(() => pathGo_({ t: 'signout' })); await kid.waitForTimeout(200);
+  if (await kid.evaluate(() => localStorage.getItem('familyData'))) bad.push('kept payload: signing out left a child\'s stored copy on the phone');
   await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
   console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints as one list (today, then Later), an online lesson shows its Join link, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
