@@ -103,7 +103,7 @@ function sheetReplyPure_(text) {
 }
 /* EACH ANSWER MARKED BY THE SITE'S ONE MARKER (js/mark-levels.js markAnswer_, as js/learn.js learnMarkOf_ marks a typed answer): right or
    wrong where it is sure; `sent` (never a made-up verdict: "Can not be marked yet") for a drawn answer or where the marker is not sure. `D` the
-   marking data where held (none: levels and PEEL rules are not read, as on the site before it loads). */
+   marking data (the backend's from backend/cards-gen.gs MARK_DATA, backend/email-sheet.gs sheetMarkData_), so it marks exactly as the site. */
 function sheetMarkPure_(papers, content, answers, A, D) {
   const a = A || { key: 'answer', accept: 'accept', or: '|' };
   return sheetRows_(papers, content).filter(q => answers[q.n] != null && String(answers[q.n]).trim()).map(q => {

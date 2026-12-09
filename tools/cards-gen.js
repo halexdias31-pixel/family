@@ -177,7 +177,10 @@ function sharedInto(file) {
   fs.writeFileSync(path.join(ROOT, file), src);
 }
 function run() {
-  const body = build();
+  /* AND THE MARKING DATA (owner, 9 Dec: an emailed sheet marks exactly as the site): data/settings/marking.json and data/word-freq.json, as the
+     site fetches them (js/learn.js learnMarkData_), so the backend's markAnswer_ reads levels and PEEL rules too. */
+  const body = build() + '\n/* from data/settings/marking.json and data/word-freq.json (tools/cards-gen.js): the marker\'s data, as the site loads it */\nconst MARK_DATA = '
+    + JSON.stringify({ rows: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/marking.json'), 'utf8')), words: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words }) + ';\n';
   sharedInto('js/core.js');
   sharedInto('backend/constants.gs');
   /* THE BACKEND'S VERSION, FROM ITS CODE (owner queue 29 Nov, 9): a hash of every file Apps Script runs (this one's body included), so a
@@ -192,4 +195,4 @@ function run() {
 module.exports = { cardTags, run, build, inkOf };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/**", "data/specs.json", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/predicates-fig.js"], "writes": ["js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
+module.exports.io = {"reads": ["data/settings/**", "data/word-freq.json", "data/specs.json", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/predicates-fig.js"], "writes": ["js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
