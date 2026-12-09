@@ -28,9 +28,6 @@
   "tools/checks/tabs-archive.js": {
    "clock": 1
   },
-  "tools/checks/task-answer.js": {
-   "clock": 2
-  },
   "tools/checks/tick-counts.js": {
    "clock": 1
   },

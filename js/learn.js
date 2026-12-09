@@ -187,6 +187,19 @@ function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
   return { m: Object.assign({}, (D.submissions || {}).mine || {}) };
 }
+/* WHAT IS TYPED INTO A TASK'S ONE PILL, KEPT UNDER THAT OCCURRENCE AND SEEN ONLY BY WHOEVER TYPED IT (owner, 9 Dec: a private log, no
+   messaging between people): the person's own entries of the card's key (the payload's `submissions.entries`, backend doget.gs, only their
+   own rows), with those sent from here and not yet read back (ENTRY_HOLD), each once, newest last. A question's answers are never entries.
+   Read here only. tools/checks/pill-entries.js. because: should.once+persons */
+const ENTRY_HOLD = {};
+const entryKeyOf_ = x => (typeof learnAsk_ === 'function' && learnAsk_(x) ? '' : learnKeyOf_(x) || ''); /* a task's key (a Docket line's, chess's); never a question's */
+function entriesOf_(x) {
+  const k = x && entryKeyOf_(x); if (!k) return [];
+  const D = (typeof DATA === 'object' && DATA) || {}, seen = new Set();
+  return [].concat(((D.submissions || {}).entries || {})[k] || [], ENTRY_HOLD[k] || [])
+    .filter(e => { const id = [e.at, e.words].join('\u0001'); if (!e || !e.words || seen.has(id)) return false; seen.add(id); return true; })
+    .sort((p, q) => (+p.at || 0) - (+q.at || 0));
+}
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers stand as answered on their cards, each once a visit, right or
    wrong, it stays answered: nothing is asked again. because: should.grow, true-now */
 LEARN.seeded = new Set();
@@ -194,7 +207,7 @@ function learnSeed_() {
   const { m } = doneOf_();
   Object.keys(m).forEach(t => { const r = m[t] || {}, v = r.verdict;
     if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
-    if (v === 'back' || v === 'forgot') return; /* taken back (a Docket item's I did it), or an older forget row: nothing stands said. because: persons */
+    if (v === 'back' || v === 'forgot' || v === 'said') return; /* taken back, an older forget row, or a note: nothing stands said. because: persons */
     const given = String(r.answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
     LEARN.tried[t] = Object.assign({ typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
 }
@@ -381,7 +394,7 @@ function tickReadBlocks_(x) {
 }
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
-const TASK_RIGHT_ = v => /^(done|1)$/i.test(String(v || '').trim());
+const TASK_RIGHT_ = v => /^done$/i.test(String(v || '').trim()); /* exactly "done", any case, the whole entry (owner, 9 Dec); anything else is a private note */
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed item are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
   return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) }); };
@@ -669,12 +682,14 @@ const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; }, LEARN_INK_REST_MS); } /* the strokes kept; Submit sends them */
-/* A WRONG ANSWER TO A TASK, KEPT AS EVERY ATTEMPT IS (done_ with the verdict wrong): tried, not done. */
-function taskTried_(t, v) { if (!t) return; const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return;
-  LEARN.tried[t] = { typed: v, ink: '', given: v, ok: false, at: Date.now() }; learnKeep_(t, x, {}); paint(); }
+/* A NOTE ON A TASK (owner, 9 Dec: the one pill, a private log): anything typed that is not "done" is kept under that occurrence as an entry
+   (done_ with the verdict `said`: not marked, not wrong, no done), shown at once (ENTRY_HOLD), seen only by whoever typed it. */
+function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return; const b = entryKeyOf_(x); if (!b) return;
+  const e = { at: Date.now(), words: v, v: 'said' }; (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push(e);
+  done_(t, itemCore_(x).name || t, v, 'said', { undo: () => { ENTRY_HOLD[b] = (ENTRY_HOLD[b] || []).filter(y => y !== e); paint(); }, again: () => taskSaid_(t, v) }); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
     if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t); return; } /* right: done; cleared: taken back */
-    if (v && !done) taskTried_(t, v); return; } /* wrong: kept, tried, not done */
+    if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); [].slice.call(document.querySelectorAll('.ans-box')).forEach(box => { if (box.dataset.k === t) box.value = ''; }); } return; } /* not done: a private note, kept under it */
   learnSend_(b.dataset.k); };
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey && !b.dataset.task && b.tagName === 'INPUT') e.preventDefault(); }); /* Enter sends nothing: Submit does */
