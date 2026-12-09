@@ -6960,12 +6960,7 @@
    }
   },
   "see": {
-   "type:Student": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
+   "type:Student": "all",
    "type:Parent": [
     "family",
     "tutor",
@@ -6988,54 +6983,14 @@
    "type:Site": [
     "admin"
    ],
-   "own:account:picture": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "own:account:figure": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "own:account:name": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "own:account:handle": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "set:account:about-you": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "set:account:contact-address": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "acct:pin": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "acct:roles": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
+   "own:account:picture": "all",
+   "own:account:figure": "all",
+   "own:account:name": "all",
+   "own:account:handle": "all",
+   "set:account:about-you": "all",
+   "set:account:contact-address": "all",
+   "acct:pin": "all",
+   "acct:roles": "all",
    "staff:lego": [
     "tutor",
     "admin"
@@ -7043,24 +6998,9 @@
    "staff:apply": [
     "family"
    ],
-   "acct:notify": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "acct:workfile": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
-   "acct:progress": [
-    "child",
-    "family",
-    "tutor",
-    "admin"
-   ],
+   "acct:notify": "all",
+   "acct:workfile": "all",
+   "acct:progress": "all",
    "set:staff:about-you": [
     "tutor",
     "admin"
