@@ -4,6 +4,10 @@ const MIGRATIONS = [
   { id: 'outcomes-9dec', proof: () => proofOutcomes_(), backups: ['backup_outcomes_9dec'], retry: true,
     what: 'each lesson\'s old cancelledBy, credit and came written as its tutor\'s entry (an outcome or a note) on its occurrence, read back, then cut (each lesson row backed up whole first); then the owner\'s first two entries (a late cancel, a note), each once',
     run: () => outcomesRun_() },
+  /* REPLIES INTO THE ONE PILL (owner, 9 Dec): each old reply line written as an entry (an attempt, `said`) in the one store, then the replies field cut (backup first). */
+  { id: 'replies-entries-9dec', proof: () => proofRepliesEntries_(), backups: ['backup_replies_entries_9dec'], retry: true,
+    what: 'each old reply on a Docket item or a shared task written as an entry of the one pill (an attempt, verdict said), read back, then the replies field cut (each row backed up whole first)',
+    change: () => repliesEntriesJob_() },
   /* PROFILES SHARED BEFORE ROLES GO (owner, 9 Dec): each person's `shared_with` given the owner's account, their family links and their lessons' tutors, so no needed profile disappears when only sharing opens it (backup first). */
   { id: 'profile-share-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_9dec'], retry: true,
     what: 'each person\'s profile shared (`shared_with`) with the owner\'s account, the other end of each of their family links, and the tutor of each lesson they learn in or pay for; nobody taken off (each old value backed up first)',

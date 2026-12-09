@@ -1,6 +1,6 @@
 /* @family. — tools/checks/outcomes.js AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec; owner.json): no attendance
    feature. Run in the backend vm (the code both sides share): "done", "cancelled late" and "absent" are done, 1 of 1; "cancelled" and any
-   other words (a private note) are kept, not done; the backend takes the note verdict. A lesson's old cancelledBy, credit and came become its
+   other words (a private note) are kept, not done; the backend takes the note verdict (`said`). A lesson's old cancelledBy, credit and came become its
    tutor's entries on their own occurrences (outcomeEntriesPure_), the outcome written last so it stands. Each entry is its typer's alone
    (backend/doget.gs submissionsBuild_: another person is never sent it). No code outside the one store keeps an outcome (a lesson's
    cancelledBy, came, credit, an attendance field, an outcome word typed in code). because: should.once+should.private */
@@ -37,14 +37,15 @@ function own(read, plant) {
   const out = []; let dg = read('backend/doget.gs');
   if (plant === 'shown') dg = dg.replace("    if (!who || !k || key(who) !== key(pid)) return;\n", "    if (!who || !k || (key(who) !== key(pid) && k.indexOf('habit:lesson:') !== 0)) return;\n");
   const m = require('./answers-own.js').BUILD_RE.exec(dg);
+  const help = require('./answers-own.js').helpOf(dg);
   if (!m) return ['backend/doget.gs has no submissionsBuild_(pid)'];
   const S = v => (v == null ? '' : String(v).trim());
   const c = vm.createContext({ S, key: v => S(v).toLowerCase(), qAliasMine_: x => x, QALIAS: {}, submissionKey_: k => k,
     attemptsAll_: () => [{ who: 'PT', key: 'habit:lesson:L1@2026-12-09T13:15', typed: 'cancelled late', got: 'right', when: 1, id: 'x1' },
-      { who: 'PT', key: 'habit:lesson:L2@2026-12-07T18:30', typed: 'a note', got: 'note', when: 2, id: 'x2' }] });
-  try { vm.runInContext(m[0] + 'this.b = submissionsBuild_;', c);
-    if (Object.keys(c.b('PL').mine).length) out.push('an entry is visible to another person (the learner is sent the tutor\'s outcome or note)');
-    if (Object.keys(c.b('PT').mine).length !== 2) out.push('the tutor is not sent their own entries');
+      { who: 'PT', key: 'habit:lesson:L2@2026-12-07T18:30', typed: 'a note', got: 'said', when: 2, id: 'x2' }] });
+  try { vm.runInContext(help + m[0] + 'this.b = submissionsBuild_;', c);
+    if (/habit:lesson/.test(JSON.stringify(c.b('PL')))) out.push('an entry is visible to another person (the learner is sent the tutor\'s outcome or note)');
+    if (!/L1@/.test(JSON.stringify(c.b('PT'))) || !/L2@/.test(JSON.stringify(c.b('PT')))) out.push('the tutor is not sent their own entries');
   } catch (e) { out.push('submissionsBuild_ does not run: ' + e.message); }
   return out;
 }
