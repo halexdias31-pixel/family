@@ -6,13 +6,15 @@
    "nothing to do", the proof holds; a shared tick by one member is in the other's row and stands on their card. because: should.once+should.safe */
 'use strict';
 const V = () => require('../lib/backend-vm.js'), vm = require('vm');
-const nc = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+const nc = s => s.replace(require('../lib/gen.js').COMMENT_RE, '');
+const ONE_RE = /function doneOf_\(\) \{[\s\S]*?\n}\n/;
 /* A SECOND DONE STORE READ (outside the one reader). */
 function reads(read, tracked, plant) {
-  const out = [], files = tracked.filter(f => (/^js\/[^/]+\.js$/.test(f) && !/-gen/.test(f)) || (/^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f) && !/-gen/.test(f)));
+  const out = [], top = (f, d, e) => f.indexOf(d + '/') === 0 && f.split('/').length === 2 && f.slice(-e.length) === e && f.indexOf('-gen') < 0;
+  const files = tracked.filter(f => top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job-') !== 0));
   files.forEach(f => { let s = read(f);
     if (plant === 'second' && f === 'js/learn.js') s = s.replace('const sharedSeed_ = () => learnSeed_();', 'const sharedSeed_ = () => { learnSeed_(); [].concat(DATA.dockets || []).forEach(x => { if (x.done) LEARN.tried[learnKeyOf_(x)] = { v: "sent" }; }); };');
-    const one = f === 'js/learn.js' ? (/function doneOf_\(\) \{[\s\S]*?\n}\n/.exec(s) || [''])[0] : '', c = nc(s.replace(one, ''));
+    const one = f === 'js/learn.js' ? (ONE_RE.exec(s) || [''])[0] : '', c = nc(s.replace(one, ''));
     if (/\.doneOn\b(?![^\n]*\bdelete\b)|['"]doneOn['"]/.test(c.replace(/delete \w+\.doneOn;?/g, ''))) out.push(f + ' reads an item\'s doneOn: done is read only through js/learn.js doneOf_');
     if (/^js\//.test(f) && (/\b(?:x|it|item|row)\.done\b/.test(c) || /submissions[^;\n]{0,12}\.mine\b/.test(c) || /(?<!ctx)\.ticks\b/.test(c))) out.push(f + ' reads a done outside the one reader (js/learn.js doneOf_)');
     if (/^backend\//.test(f) && /\b(?:data|it\.data|have\.data)\.done\b|\bdata\[['"]done['"]\]|SHARED_FIELDS_ = \[[^\]]*'done'/.test(c)) out.push(f + ' keeps or reads a done on a task row');
@@ -61,7 +63,7 @@ function book(plant, read) {
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofDoneOne_();') !== '') out.push('the proof does not hold: ' + $('return proofDoneOne_();'));
   /* ONE DONE FOR ALL: member B's tick on T2 is in member A's row, and stands on A's card through the one reader. */
-  $('submissionsAppend_("PB", [{ id: "sdone1abcdefgh", key: "habit:docket:shared-T2@once", answer: "1", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }], Date.now()); clearCache(); return "";');
+  $('submissionsAppend_("PB", [{ id: "sdone1abcdefgh", key: "habit:docket:shared-T2@once", answer: "1", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   let items = read('backend/items.gs');
   if (plant && plant.p === 'pertick') items = items.replace('sharedTicksPure_(it.id, itemOwners_(K, it.data), A)', 'sharedTicksPure_(it.id, [v.id], A)');
   if (plant && plant.p === 'pertick') $('itemSharedTasks_ = ' + /function itemSharedTasks_[\s\S]*?\n}\n/.exec(items)[0].replace('function itemSharedTasks_', 'function') + '; return "";');
@@ -69,7 +71,7 @@ function book(plant, read) {
   const t2 = rowsA.find(x => x.sharedId === 'T2');
   if (!t2 || !t2.ticks || !t2.ticks['habit:docket:shared-T2@once']) out.push('a shared task ticked by one member is not seen by another (its row\'s ticks): ' + JSON.stringify(t2));
   else {
-    const ln = read('js/learn.js'), one = /function doneOf_\(\) \{[\s\S]*?\n}\n/.exec(ln), seed = /LEARN\.seeded = new Set\(\);\nfunction learnSeed_\(\) \{[\s\S]*?\n}\n/.exec(ln);
+    const ln = read('js/learn.js'), one = ONE_RE.exec(ln), seed = /LEARN\.seeded = new Set\(\);\nfunction learnSeed_\(\) \{[\s\S]*?\n}\n/.exec(ln);
     if (!one || !seed) out.push('js/learn.js has no one reader (doneOf_, learnSeed_)');
     else { const C = vm.createContext({ LEARN: { tried: {} }, DATA: { submissions: { mine: {} }, dockets: rowsA } }); vm.runInContext(one[0] + seed[0] + 'learnSeed_();', C);
       if (!C.LEARN.tried['habit:docket:shared-T2@once']) out.push('a shared tick by one member does not stand on another\'s card (js/learn.js doneOf_)'); }
