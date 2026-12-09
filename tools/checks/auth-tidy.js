@@ -4,6 +4,7 @@
    leaves its account at most AUTH.SESSIONS_KEPT; AUTH_SECRET is rotated once (PIN_PEPPER and AUTH_PEPPER untouched, the value never said);
    LULU_API is set when unset and kept when set. Planted: the per-account cap dropped; the rotation skipped. because: should.once+should.safe */
 'use strict';
+const LULU_ = 'https://api.lulu.com'; /* an owner's own LULU_API, kept */
 const V = () => require('../lib/backend-vm.js');
 function faults(plant) {
   const out = [], props = {};
@@ -50,8 +51,8 @@ function faults(plant) {
   $('return luluApiRun_();');
   if (props.LULU_API !== 'https://api.sandbox.lulu.com') out.push('LULU_API not set to the sandbox');
   if (props.LULU_CLIENT_KEY || props.LULU_CLIENT_SECRET) out.push('a Lulu key was set');
-  props.LULU_API = 'https://api.lulu.com';
-  if ($('return luluApiRun_();') !== 'nothing to do' || props.LULU_API !== 'https://api.lulu.com') out.push("an owner's LULU_API was overwritten");
+  props.LULU_API = LULU_;
+  if ($('return luluApiRun_();') !== 'nothing to do' || props.LULU_API !== LULU_) out.push("an owner's LULU_API was overwritten");
   return out;
 }
 module.exports = { fail: "sign-in's script properties are not tidied as the owner asked", pass: 'expired and excess sessions and expired resets deleted (each account its newest 3, a new sign-in too), AUTH_SECRET rotated once, LULU_API set when unset',

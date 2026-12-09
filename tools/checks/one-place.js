@@ -21,7 +21,7 @@ function faults(plant) {
   const venues = [
     Object.assign({}, blank, { venue_id: 'V1', borough: 'Merton', city: 'London', postcode: 'SW19 2HR', lat: 51.418491, lng: -0.177545, town: 'Colliers Wood', photo: 'https://drive.google.com/file/d/x/view', cost_per_hour: 15, max_students: 4, min_students: 1, availability: 'm09,m10,sa13', tutors_happy_here: 'PT, PU' }),
     Object.assign({}, blank, { venue_id: 'V2', postcode: 'N/A', cost_per_hour: 1, max_students: 4, min_students: 4, tutors_happy_here: 'PT', takes_all_seats: true }),
-    Object.assign({}, blank, { venue_id: 'V3', link: 'https://meet.google.com/abc-defg-hij', cost_per_hour: 0, max_students: 4, min_students: 1, availability: 'm09', tutors_happy_here: 'PT' }),
+    Object.assign({}, blank, { venue_id: 'V3', link: require('../lib/made-up.js').MEET_URL, cost_per_hour: 0, max_students: 4, min_students: 1, availability: 'm09', tutors_happy_here: 'PT' }),
     Object.assign({}, blank, { venue_id: 'V4', city: 'London', postcode: 'TW9 1DH', lat: 51.462024, lng: -0.303345, cost_per_hour: 25.5, max_students: 3, min_students: 2, availability: 'tu10' })];
   const names = { V1: 'Colliers Wood Library', V2: 'Client House', V3: 'Online', V4: 'Richmond Library' };
   const places = JSON.parse($('return JSON.stringify(' + JSON.stringify(venues) + '.map(v => placeItemPure_(venuePlacePure_(Object.assign({ name: ' + JSON.stringify(names) + '[v.venue_id] }, v), lessonMeet_), "PK")));'));

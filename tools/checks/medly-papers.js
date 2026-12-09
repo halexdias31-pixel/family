@@ -22,7 +22,7 @@ const SCI = '<h1>Edexcel<!-- --> <!-- -->GCSE<!-- --> <!-- -->Combined Biology<!
 const OCR = '<h1>OCR<!-- --> <!-- -->GCSE<!-- --> <!-- -->English Language</h1><h2>2023</h2><h3>November</h3><table><thead><tr><th>Paper</th><th>Question Paper</th><th>Insert</th><th>Mark Scheme</th></tr></thead><tbody>'
   + row('(J351/01) Paper 1: Communicating Information and Ideas', 'https://x.test/o.pdf', 'https://x.test/oi.pdf', 'https://x.test/om.pdf') + row('(J247F/01) Paper 1 -Foundation', 'https://x.test/f.pdf', 'https://x.test/fm.pdf') + '</tbody></table>';
 const WANT = 'P-1MA1-1911-2F ms|P-1MA1-1911-2F qp|P-1MA1-2406-1H ms|P-1MA1-2406-1H qp|P-1BI0-2206-1H ms|P-1BI0-2206-1H qp|P-1SC0-2206-1BH ms|P-1SC0-2206-1BH qp|P-OCR-J351-2311-01 insert|P-OCR-J351-2311-01 ms|P-OCR-J351-2311-01 qp';
-const got = b => [PAGE, SCI, OCR].flatMap(h => BP.files(b, h, 'https://x.test/')).map(f => f.paper_id + ' ' + f.role).sort().join('|');
+const got = b => [PAGE, SCI, OCR].flatMap(h => BP.files(b, h, require('../lib/made-up.js').PAPERS_SITE)).map(f => f.paper_id + ' ' + f.role).sort().join('|');
 const MEDLY = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/newcontent-/;
 
 function run(read, tracked, plant) {
@@ -33,7 +33,7 @@ function run(read, tracked, plant) {
   if (!b) return ['no MEDLY source in data/settings/sources.json'];
   const g = got(b);
   if (g !== WANT.split('|').sort().join('|')) bad.push('the MEDLY layout reads ' + g + ', want ' + WANT);
-  const one = BP.files(b, PAGE, 'https://x.test/').find(f => f.role === 'qp' && /2406/.test(f.paper_id));
+  const one = BP.files(b, PAGE, require('../lib/made-up.js').PAPERS_SITE).find(f => f.role === 'qp' && /2406/.test(f.paper_id));
   if (!one || one.url !== 'https://x.test/q1.pdf?alt=media&token=1') bad.push('a file\'s address is not read whole (&amp; kept, or its query lost): ' + (one && one.url));
   /* (5) Medly's pages only, its permission recorded */
   if ([].concat(b.index || []).some(u => !/^https:\/\/www\.medlyai\.com\/uk\/past-papers\/gcse\/(?:edexcel|ocr)$/.test(u))) bad.push('the MEDLY layout reads pages other than Medly\'s Edexcel and OCR GCSE indexes');

@@ -13,4 +13,6 @@ const READING_TRACKS = ['00:00', '08:00', '16:00'].map(h => READING_PLANS.map(p 
 const READING_TITLE = 'Read 5 minutes: Bible, wisdom and Church Fathers';
 /* an owner-shaped tool task's old title */
 const INFO_TOOL = 'Tool: Info dump: lecture summariser, uni overview, outside-organisation info and notepad in one';
-module.exports = { INFO_TOOL, FOOD, EX, READING_PLANS, READING_TRACKS, READING_TITLE };
+/* a made-up online room's address, a made-up papers site, and the SATs marks tab's header */
+const MEET_URL = 'https://meet.google.com/abc-defg-hij', PAPERS_SITE = 'https://x.test/', SATS_HEAD = ['id', 'sum', 'parts', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+module.exports = { MEET_URL, PAPERS_SITE, SATS_HEAD, INFO_TOOL, FOOD, EX, READING_PLANS, READING_TRACKS, READING_TITLE };

@@ -16,7 +16,7 @@ function faults(plant) {
   const ran = (id, days) => [new Date(NOW - days * DAY).toISOString(), 'job', 'migrate', 'migrated', id, '{}'];
   mk('things', [require('../lib/backend-vm.js').HEAD.things, ['POWN', 'person', '"Owner"', '', '[]', '{}', '{}']]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log, ran('new', 1), ran('old', 8), ran('open', 30)]);
-  ['backup_new', 'backup_old', 'backup_open', 'backup_nobody'].forEach(n => mk(n, [['tab', 'id', 'field', 'was'], ['things', 'x', 'f', 'v']]));
+  ['backup_new', 'backup_old', 'backup_open', 'backup_nobody'].forEach(n => mk(n, [require('../lib/backend-vm.js').HEAD.backup, ['things', 'x', 'f', 'v']]));
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('MIGRATIONS.length = 0; [["new", true], ["old", true], ["open", true]].forEach(([id, p]) => MIGRATIONS.push({ id: id, backups: ["backup_" + id], proof: () => "", run: () => "nothing to do" }));');
   if (plant && plant.code) $(plant.code);

@@ -37,8 +37,8 @@ const KS1T = '<p id="KS1_ENG">English</p><table class="Tbl dHnd"><tr><th>Year</t
   + '<tr><td>2019</td>' + td(['p1', '']) + td(['p2', '']) + td(['pi', '']) + td(['pm', '']) + '</tr></table>';
 const WANTT = 'P-STA-KS1-2019-GPS2 ms gm|P-STA-KS1-2019-GPS2 qp g2|P-STA-KS1-2019-P1 ms pm|P-STA-KS1-2019-P1 qp p1|P-STA-KS1-2019-P2 ms pm|P-STA-KS1-2019-P2 qp p2'
   + '|P-STA-KS1-2019-R1 ms rm|P-STA-KS1-2019-R1 qp r1|P-STA-KS1-2019-R2 insert rb|P-STA-KS1-2019-R2 ms rm|P-STA-KS1-2019-R2 qp ra';
-const gotT = (b, html) => BP.files(b, html, 'https://x.test/').map(f => f.paper_id + ' ' + f.role + ' ' + f.url.split('/').pop()).sort().join('|');
-const got = (b, html) => BP.files(b, html, 'https://x.test/').map(f => f.paper_id + ' ' + f.role).sort().join('|');
+const gotT = (b, html) => BP.files(b, html, require('../lib/made-up.js').PAPERS_SITE).map(f => f.paper_id + ' ' + f.role + ' ' + f.url.split('/').pop()).sort().join('|');
+const got = (b, html) => BP.files(b, html, require('../lib/made-up.js').PAPERS_SITE).map(f => f.paper_id + ' ' + f.role).sort().join('|');
 
 function run(read, tracked, plant) {
   plant = plant || {};
