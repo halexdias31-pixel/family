@@ -21,8 +21,6 @@ function postVerifyLogin_(body, action, began) {
   /* ---------- A HANDLE OR AN EMAIL, AND A PIN (refactor S2: one identity lookup, identityRows_) */
   /* A LEADING `@` IS DROPPED, because every card on the site prints a handle as `@halex_kind42`. */
   const typed = body.email || body.name, found = identityRows_(t0.rows, typed), rows = found.rows;
-  /* A CHILD DOES NOT SIGN IN ALONE, FOR NOW (owner, Mark 1) — by either door. */
-  if (rows.length === 1 && isChild_(rows[0])) return jsonOut({ success: false, why: 'child', error: text_('msg-child-not-alone') });
   if (rows.length === 1) return signInRow_(t0, rows[0], body, found.by, found.old ? handleWasEntry_(rows[0], typed) : '');
   if (rows.length > 1) return jsonOut({ success: false, error: text_('msg-that-handle-is-on-more-than') });
   return jsonOut({ success: false, why: 'not-found',

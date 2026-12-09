@@ -1,6 +1,5 @@
 /* @family. — tools/fixtures/made-up.js THE ONE SET OF MADE-UP DATA (owner, Mark 2 step 10): every check's people are here and nowhere else;
-   no real name, address or id. The site's accounts and whom they reach (tools/lib/site-browser.js, the smoke test), and every person shape
-   the price rule is tried against (tools/checks/adult-money.js). */
+   no real name, address or id. The site's accounts and whom they reach (tools/lib/site-browser.js, the smoke test). */
 'use strict';
 /* EACH ROLE'S ACCOUNT, as the phone keeps it in localStorage `familyUser`. */
 const USERS = {

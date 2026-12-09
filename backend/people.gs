@@ -48,22 +48,13 @@ function ruleTerm_(t, r) {
   if (t.any) return t.any.some(x => ruleTerm_(x, r));
   if (t.all) return t.all.every(x => ruleTerm_(x, r));
   if (t.not) return !ruleTerm_(t.not, r);
-  if (t.role) return hasRole(r, t.role);
-  if (t.may) return whoMay_(r, t.may);
+  if (t.role) return rolesOf(r).indexOf(norm(t.role)) !== -1;
+  if (t.may) return t.may === 'admin' && isOwner_(r); /* the one may word left: the owner (by email) */
   if (t.field) return norm(r[t.field]) === norm(t.is);
   if (t.rule) return ruleHolds_(t.rule, r);
   throw new Error('a role rule term with nothing to ask: ' + JSON.stringify(t));
 }
 const teaches_ = r => ruleHolds_('teaches', r);
-function hasRole(row, want) { return rolesOf(row).indexOf(norm(want)) !== -1; }
-/* WHO ARE YOU (who-1): one row, ONE QUESTION, as the site's `may_` (data-who.js). No row = a guest. */
-/* The fixed words are settings.json `roles.may` by the shared `mayWord_`; else PERMISSIONS (permissions.json). */
-function whoMay_(row, what) {
-  const role = !row ? ROLES_.guest.tier : rankTier_(rankOf(row));
-  const fixed = mayWord_(what, role, rankOf(row), what === 'owner' && !!row && !!S(row.email) && norm(row.email) === norm(ownerEmail_()));
-  if (fixed !== undefined) return fixed;
-  return Object.prototype.hasOwnProperty.call(PERMISSIONS, what) && PERMISSIONS[what].indexOf(role) !== -1;
-}
 /* Which role the site should treat as their MAIN one when it has to pick just one — the most
    privileged they hold, so an admin who is also a parent gets the admin view. */
 function mainRole(row) {
@@ -90,9 +81,6 @@ function rankOf(row) {
   const id = ROLE_IDS.find(x => held.indexOf(x) !== -1 && !(ROLES_.ids[x].pending && pending)) || ROLES_.default;
   return ROLES_.ids[id].rank;
 }
-/* AT LEAST THIS RANK — the one comparison every gate asks. */
-/* because: word:shows (who may see and do what) */
-function rankAtLeast_(row, want) { return RANKS.indexOf(rankOf(row)) >= RANKS.indexOf(want) && !!row; }
 
 /* ---------- WHAT A PERSON IS ALLOWED TO ACT AS, WHICH IS NOT ALWAYS WHAT THE CELL SAYS § */
 function actingRole_(row) {
@@ -673,8 +661,7 @@ function bookedCircles_() {
     const named = S(j[colName_('forChildren')]).split(/[,\n]/).map(x => key(x.trim())).filter(Boolean);
     const children = [], families = [];
     ps.filter(p => p.seat === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
-      if (isChild_(c)) { children.push(c); return; }
-      families.push(c);
+      children.push(c); families.push(c); /* every account is the same (owner, 9 Dec): each seat is a learner and kin */
       const kids = sharedProfiles_(pidOf_(c));
       const mine = kids.filter(k => named.some(n => n === key(kidFirst_(k)) || n === key(personDisplayName(k)) || n === key(k.handle)));
       (named.length ? mine : kids).forEach(k => children.push(k));
@@ -701,18 +688,11 @@ function personDisplayName(r) {
 /* ---------- WHO THE NET IS WORKING FOR (342) § */
 function netViewerSet_(row) {
   if (!row) { NET_VIEWER_ = null; return NET_VIEWER_; }
-  /* BY THE ONE RULE (roles.js viewerOf_): who they are to what they are sent. */
-  const admin = isOwner_(row), child = isChild_(row);
-  const vw = viewerOf_({ owner: admin, teaches: hasRole(row, 'tutor'), child });
-  NET_VIEWER_ = { id: key(pidOf_(row)), admin, child, see: vw.see };
+  /* EVERY ACCOUNT IS THE SAME (owner, 9 Dec): who they are is their id, and whether they are the owner (by email). */
+  NET_VIEWER_ = { id: key(pidOf_(row)), admin: isOwner_(row) };
   return NET_VIEWER_;
 }
 
-/* WHAT A CHILD IS TOLD INSTEAD OF A PRICE, by a refused action and by the phone (`KID_ASK_PARENT`, core.js). */
-const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to book this one. Nothing was booked.';
-/* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */
-
-function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
 /* EVERY REPLY THROUGH THE ONE NET (Mark 2, 38): the doors (core.gs jsonOut, doget.gs getKeepAndSend_ and freshFor_) call this and nothing else,
    so what one viewer is sent is filtered once, by the one rule: no child's surname (prices reach everyone: owner, 9 Dec). */
 function viewerNet_(obj) {
@@ -759,7 +739,7 @@ function netKin_(v) { return {}; }
    to is not a public card. */
 function namePrivate_(r) {
   if (!r) return false;
-  if (isChild_(r)) return true;
+  if (minorName_(r)) return true;
   const a = actingRole_(r);
   return a !== 'tutor' && a !== 'admin';
 }
@@ -774,30 +754,10 @@ function mailViewer_(to) {
 
 /* ---------- A WHOLE NAME TYPED TO SEE WHETHER IT IS SOMEBODY'S ACCOUNT (342, the review) § */
 
-/* THE CHILD RELATION ITSELF (fact `persons`: one a carer looks after), as the role table ranks it: the one place a rank names it. because: persons */
-function isChild_(r) {
-  return !!r && rankOf(r) === relRank_({ cared: true });
-}
-/* KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: an adult is not a child; `owner`: no child is in the set of money): a date of birth
-   at or over the age the law where they are sets, or one who answers for the site, teaches, looks after a child (a carer: the adults the law names), or is the payer in an agreement; and never one
-   the relations make a child. Whose age is not known is not known to be an adult. Pure. because: owner+persons */
-function provenAdultPure_(f) {
-  return !!f && !f.child && (f.adultAge === true || !!f.owner || !!f.teaches || !!f.cares || !!f.payer);
-}
-/* THE PAYERS OF EVERY AGREEMENT, once per request (core.gs requestFresh_ forgets them: kept across requests, a warm instance skipped a write). because: owner */
-let PAYERS_ = null;
-function payerIds_() {
-  if (PAYERS_) return PAYERS_;
-  PAYERS_ = {};
-  try { allLessons_().forEach(x => { if (S(x.ls && x.ls.payerId)) PAYERS_[S(x.ls.payerId)] = true; }); } catch (err) { /* none known */ }
-  return PAYERS_;
-}
-/* KEPT OUT OF MONEY'S SET (no price, no agreement, no receipt) until known to be an adult. because: owner+persons */
-function moneyBarred_(r) {
-  if (!r) return true;
-  const rel = relationsOf_(r);
-  return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, owner: rel.owner || isOwner_(r),
-    teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[pidOf_(r)] });
+/* WHOSE SURNAME STAYS PRIVATE (owner, 10 Oct: "dont show children's last name"): one under the age the law where they live sets, from their
+   own row alone (relationsOf_ `cared`), never a role. because: persons */
+function minorName_(r) {
+  return !!r && relationsOf_(r).cared;
 }
 
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not
@@ -841,7 +801,7 @@ function kidFirstShared_(r) {
 /* A person's name as it may leave the server, TO THIS REQUEST'S VIEWER (`NET_VIEWER_`). § */
 function nameFor_(r, cardHasHandle) {
   if (!r) return '';
-  if (!isChild_(r) && netSeesWhole_(r[colName_('personId')])) return personDisplayName(r);
+  if (!minorName_(r) && netSeesWhole_(r[colName_('personId')])) return personDisplayName(r);
   return nameToOthers_(r, cardHasHandle);
 }
 /* The name as anybody who is not this person or an admin may have it: § */
@@ -887,11 +847,11 @@ function kidNamesIndex_() {
     if (pid) out.adult[k] = pid;
     alts.push(full.split(/\s+/).map(word).join('\\s+'));
   };
-  const kids = m.rows.filter(isChild_);
+  const kids = m.rows.filter(minorName_);
   /* THE GROWN-UPS WHO ARE NOT ON A PUBLIC CARD (342) — and not one whose whole name a tutor or an admin also answers to: § */
   const pub = {};
   m.rows.forEach(r => { if (!namePrivate_(r)) pub[kidNameKey_(personDisplayName(r))] = true; });
-  const grown = m.rows.filter(r => !isChild_(r) && namePrivate_(r) && !pub[kidNameKey_(personDisplayName(r))]);
+  const grown = m.rows.filter(r => !minorName_(r) && namePrivate_(r) && !pub[kidNameKey_(personDisplayName(r))]);
   /* because: word:name (a private name is never shown to others) */
   const pidOf = r => key(pidOf_(r)) || '?';
   kids.forEach(r => { if (lastNameOf_(r)) add(personDisplayName(r), nameToOthers_(r)); });
@@ -1275,14 +1235,14 @@ function adminPersonOut_(r) {
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */
 /* because: word:name (grown-ups by their whole name) */
 function adminParentChoices_() {
-  return readKind_('person').rows.filter(r => pidOf_(r) && hasRole(r, 'client'))
+  return readKind_('person').rows.filter(r => pidOf_(r))
     .map(r => ({ personId: pidOf_(r), name: personDisplayName(r) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 /* THE CARD THE COLUMN DRAWS, in `everyone`'s shape (doget.gs), so a saved person is drawn without a reload. */
 function adminPersonCard_(r) {
   return Object.assign({ personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle),
-    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo) });
+    role: ROLE_LABEL, image: S(r.photo) });
 }
 
 /* EVERY REFUSAL BEFORE A CELL IS WRITTEN: '' or the sentence. `r` is the row being edited, or null for a new one. */

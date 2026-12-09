@@ -66,7 +66,7 @@ const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 
 function readItemsRole_(me) {
   if (!me) return 'anyone';
   if (isOwner_(me)) return 'admin';
-  return netViewerIsChild_() ? 'child' : 'member';
+  return 'member';
 }
 /* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `itemDoors_` (kinds.json `posts` `items`). */
 /* `self` is your own only; `other` is somebody else's, an admin's alone; `logged` leaves a lens_log row of ids; `blank` lets an admin ask for none (a new person's form). */
@@ -124,9 +124,7 @@ function itemDoor_(item, verb, body, began) {
   if (!how || !how.self) return jsonOut({ error: text_('msg-that-kind-cannot-be-here-yet', { v1: (verb === 'save' ? 'saved' : 'deleted') }), why: 'kind' });
   const b = Object.assign({}, body, { action: item + ':' + verb });
   const me = findPerson('', S(b.personId));
-  /* THE PRIVACY RULES IN ONE PLACE: who may write is the kind:verb's tiers (itemMay_); a child does not spend money (398): a door open to */
-  /* members and not to children asks a parent, as doPost does for the old name (permChildDenied_); whose row is the handler's own `self`. */
-  if (me && readItemsRole_(me) === 'child' && itemMay_(item, verb, 'member') && !itemMay_(item, verb, 'child')) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
+  /* THE PRIVACY RULES IN ONE PLACE: who may write is the kind:verb's tiers (itemMay_); whose row is the handler's own `self`. */
   if (!me || !pidOf_(me) || !itemMay_(item, verb, readItemsRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
   return how.self(b, item + ':' + verb, began);
 }

@@ -289,7 +289,7 @@ function profileMailPlan_(r, wanted, fields) {
     try {
       if (mailPlan === 'correct') {
         mailKey = 'V' + Utilities.getUuid().replace(/-/g, '');
-        linkMail_({ first_name: r[colName_('firstName')], email: mailWant, handle: r.handle }, mailKey, hasRole(r, 'client'));
+        linkMail_({ first_name: r[colName_('firstName')], email: mailWant, handle: r.handle }, mailKey, false);
       } else {
         mailKey = 'M' + secretKey_();
         moveMail_(mailWant, mailKey);
@@ -572,7 +572,7 @@ function docketBirthdays_(me) {
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
   const people = readKind_('person').rows, named = id => { const p = findPerson('', S(id)); return p ? firstNameOf_(p).trim() || fmtName_(p) : ''; };
-  return datedItemsPure_(people.filter(r => hasRole(r, 'tutor')).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r[colName_('dbsCheckedOn')]) })),
+  return datedItemsPure_(people.filter(r => S(r[colName_('dbsCheckedOn')])).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r[colName_('dbsCheckedOn')]) })),
     allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
 }
@@ -605,7 +605,7 @@ function birthdayPeoplePure_(rows, links, me, owner) {
   const id = pidOf_(me), ids = {};
   (links || []).forEach(r => { const a = parentIdOf_(r), b = childIdOf_(r); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
   return (rows || []).filter(r => { const p = pidOf_(r); return p && p !== id &&
-    (ids[p] || (owner && ['tutor', 'student', 'client'].some(x => hasRole(r, x)))); });
+    (ids[p] || owner); });
 }
 function birthdayItemsPure_(people, today) {
   return people.filter(p => p && p.id && p.first && ISO_DAY_RE.test(p.dob) && p.dob !== '2000-01-01').map(p => {

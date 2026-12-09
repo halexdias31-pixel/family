@@ -131,10 +131,6 @@ function postRun_(body, action, began) {
     const need = permNeed_(action);
     netViewerSet_(need === 'self' || need === 'admin' ? findPerson('', S(body.personId)) : authWhoIs_(body.token));
   }
-  /* ---------- A CHILD DOES NOT SPEND MONEY (398): she is sent no price, so a parent books and pays. */
-  if (netViewerIsChild_() && permChildDenied_(action)) {
-    return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
-  }
 
   /* EVERY ACTION BY NAME (1130): the handlers live in backend/post-*.gs; one that returns nothing is an unknown action, as the old chain was. */
   const actions = postActions_();
@@ -159,7 +155,7 @@ function profileOf_(r) {
   const quals = qualsOut(r);
   /* ---------- AND THE DATE OF BIRTH, WHICH WAS BEING SENT AS A JAVASCRIPT DATE STRING § */
   const dob = dobOut(r[colName_('dateOfBirth')]);
-  const out = { role: toAppRole(mainRole(r)), child: isChild_(r) };
+  const out = { role: toAppRole(mainRole(r)) };
   PROFILE_EDITABLE.concat(PROFILE_READONLY).forEach(f => {
     out[f] = f.match(AVAIL_SLOT_RE) ? (avail[f] ? 'TRUE' : '')
            : PHOTO_FIELD.test(f) ? photos.photos
@@ -202,7 +198,7 @@ function loginReplyFor_(r, token, extra) {
   const appRole = toAppRole(mainRole(r));
   const appRoles = rolesOf(r).map(toAppRole);
   /* `nameFor_`, EVEN FOR THEMSELVES — a child is called by their first name on their own screen too (the owner, 10 Oct: *"dont show children's last name"*), and it § */
-  const out = { success: true, role: appRole, roles: appRoles, child: isChild_(r), name: nameFor_(r),
+  const out = { success: true, role: appRole, roles: appRoles, name: nameFor_(r),
                 /* A TUTOR TICK THE BUSINESS HAS NOT SAID YES TO — see `LISTED_PENDING`. The phone
                    reads it for its staff test (`isTutorRole`) and for the line on the roles card. */
                 tutorPending: tutorPending_(r),

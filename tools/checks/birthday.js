@@ -28,7 +28,7 @@ function faults(plant) {
     { person_id: 'C', role: 'client' }, { person_id: 'X', role: 'contact' }, { person_id: 'Y', role: 'contact' }];
   const links = [{ parent_id: 'O', child_id: 'X' }, { parent_id: 'C', child_id: 'K' }];
   const ids = (me, o) => who(rows, links, { person_id: me }, o).map(r => r.person_id).sort().join(',');
-  if (ids('O', true) !== 'C,K,T,X') out.push('the owner sees: ' + ids('O', true) + ' (want C,K,T,X: the tutor with no link too)');
+  if (ids('O', true) !== 'C,K,T,X,Y') out.push('the owner sees: ' + ids('O', true) + ' (want C,K,T,X,Y: every account, no role picks them)');
   if (ids('C', false) !== 'K') out.push('another viewer sees: ' + ids('C', false) + ' (want K, their link only)');
   const sort = (plant && plant.sort) || $('tickSort_'), now = '2027-03-01 09:00', g = sort(its, now, []), dayBefore = sort(its, '2027-02-28 09:00', []);
   if (g.open.indexOf(0) < 0) out.push('not shown on the day (1 March in a common year)');
