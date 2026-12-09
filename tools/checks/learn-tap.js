@@ -6,11 +6,9 @@
    because: should.now (fetched when a person needs it, and only that) */
 'use strict';
 const { spawnSync } = require('child_process');
-const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const ROOT = path.join(__dirname, '..', '..');
+const { gz, served } = require('./first-bytes.js'); /* the same bytes, counted the same way */
 const BUDGET_KB = 20;
 const PLANTS = { lib: t => t.replace('const pv = asking || door ? null : learnPathView_()', 'const pv = null') };
-const gz = f => { try { return zlib.gzipSync(fs.readFileSync(path.join(ROOT, f))).length; } catch (e) { return 0; } };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), seen = [];
   const pg = await SB.open({ as: 'none', js: PLANTS[plant], seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 90000, settle: 500 });
@@ -18,7 +16,7 @@ async function page(plant) {
   await tap('Guest'); await pg.waitForTimeout(300); await tap('Learn');
   await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'kindLabel'), null, { timeout: 120000 });
   await pg.close(); SB.closeAll && SB.closeAll();
-  const files = [...new Set(seen.map(s => new URL(s.url)).filter(u => /^(localhost|127\.0\.0\.1)$/.test(u.hostname)).map(u => decodeURIComponent(u.pathname).replace(/^\/(plain\/)?/, '')).filter(f => /^data\/q\//.test(f)))];
+  const files = [...new Set(served(seen).filter(f => /^data\/q\//.test(f)))];
   const by = files.map(f => [f, gz(f)]), sum = by.reduce((n, [, b]) => n + b, 0);
   return { kb: Math.round(sum / 1024 * 10) / 10, by: by.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB') };
 }
