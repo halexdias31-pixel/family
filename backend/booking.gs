@@ -505,28 +505,9 @@ function authGrownUps_(r) {
   return tos;
 }
 
-/* A successful sign-in, a PIN reset by e-mail and a PIN change all clear it: § */
+/* A successful sign-in and a PIN change both clear it: § */
 function authClearThrottle_(t, r) {
   try { authProps_().deleteProperty(authThrottleKey_(r)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
-}
-
-/* A FORGOTTEN PIN IS SENT BESIDE THE OLD ONE, AND REPLACES IT ONLY WHEN IT IS USED "FORGOTTEN YOUR PIN?" § */
-function authResetKey_(r) { return 'AUTH_RESET_' + S(r[colName_('personId')] || personDisplayName(r)); }
-
-function authResetPut_(r, held) {
-  try { authProps_().setProperty(authResetKey_(r), JSON.stringify(held)); return true; }
-  catch (err) { return false; }
-}
-
-function authResetDrop_(r) {
-  try { authProps_().deleteProperty(authResetKey_(r)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
-}
-
-/* WHAT THE PERSON TAKING A ROW BACK IS TOLD ABOUT A CHANGE OF ADDRESS THAT WAS WAITING — `authResetTake_` cancels it. § */
-function authMoveSaid_(to) {
-  if (!S(to)) return '';
-  return 'A change of this account\'s email to ' + S(to) + ' was waiting to be confirmed, and it has been '
-       + 'cancelled. If you asked for it, type the new address again in Settings.';
 }
 
 /* ---------- SESSIONS, KEPT OFF THE SHEET § */
@@ -535,28 +516,30 @@ function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
 function authNewSession_(t, r) {
   const token = Utilities.getUuid() + Utilities.getUuid();
   const props = authProps_();
-  /* THE PILE-UP STOPPED (owner, 8 Dec: one account held dozens): every expired session goes, and each account keeps its newest
+  /* THE PILE-UP STOPPED (owner, 8 Dec: one account held dozens): every unreadable session goes, and each account keeps its newest
      AUTH.SESSIONS_KEPT less one, so with this one it holds at most AUTH.SESSIONS_KEPT. */
   timed_('sweep', () => { try {
     authSessionsDoomed_(props.getProperties(), Date.now(), AUTH.SESSIONS_KEPT - 1).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   props.setProperty(authSessionKey_(token),
-    JSON.stringify({ id: pidOf_(r), until: Date.now() + AUTH.SESSION_DAYS * 864e5 }));
+    JSON.stringify({ id: pidOf_(r), made: Date.now() })); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
   authClearThrottle_(t, r);
   return token;
 }
 
-/* THE SESSIONS (AUTH_S_*) THAT GO, from all the script properties: expired or unreadable, and each account's beyond its newest `keep`
-   (newest by `until`, which is made + SESSION_DAYS). Pure; with `resets`, expired AUTH_RESET_* too. because: should.once */
+/* THE SESSIONS (AUTH_S_*) THAT GO, from all the script properties: unreadable ones, and each account's beyond its newest `keep` (newest by
+   `made`, or an older session's `until`). No session ends by time (owner, 9 Dec: signed in until Sign out). With `resets`, every
+   AUTH_RESET_* left from the retired forgotten-PIN feature too. Pure. because: should.once */
 function authSessionsDoomed_(all, now, keep, resets) {
   const out = [], byId = {};
   Object.keys(all || {}).forEach(k => {
-    const isS = k.indexOf('AUTH_S_') === 0, isR = resets && k.indexOf('AUTH_RESET_') === 0;
-    if (!isS && !isR) return;
+    const isS = k.indexOf('AUTH_S_') === 0;
+    if (resets && k.indexOf('AUTH_RESET_') === 0) { out.push(k); return; }
+    if (!isS) return;
     let v = null;
     try { v = JSON.parse(all[k]); } catch (err) { v = null; }
-    if (!v || !(N(v.until) >= now) || (isS && !S(v.id))) { out.push(k); return; }
-    if (isS) (byId[S(v.id)] = byId[S(v.id)] || []).push([k, N(v.until)]);
+    if (!v || !S(v.id)) { out.push(k); return; }
+    (byId[S(v.id)] = byId[S(v.id)] || []).push([k, N(v.made || v.until)]);
   });
   Object.keys(byId).forEach(id => byId[id].sort((a, b) => b[1] - a[1]).slice(Math.max(0, keep)).forEach(x => out.push(x[0])));
   return out;
@@ -568,35 +551,14 @@ function authWhoIs_(token) {
   if (!given) return null;
   let s = null;
   try { s = JSON.parse(authProps_().getProperty(authSessionKey_(given)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
-  if (!s || !s.id || N(s.until) < Date.now()) return null;
+  if (!s || !s.id) return null; /* no timeout (owner, 9 Dec) */
   const row = readKind_('person').rows.find(x => pidOf_(x) === S(s.id)) || null;
   /* A ROLE THAT NEVER SIGNS IN (settings.json roles `signIn: false`, a contact): no token is ever theirs. */
   return row && relationsOf_(row).signsIn === false ? null : row;
 }
 
-/* ---------- A PENDING ADDRESS PROVED BY ITS OWNER: CONFIRMED, AND THE LINK RETIRED § */
-function authConfirmed_(t, r) {
-  setCell(t, r, 'verified', 'TRUE');
-  setCell(t, r, colName_('verifyToken'), '');
-  clearCache();
-}
 
-/* ---------- AND THE CHILDREN THE REGISTRANT PUT ON IT ARE HELD, NOT HANDED OVER § */
-function authTakeBack_(t, r) {
-  authConfirmed_(t, r);
-  return 0; /* no family links to hold (owner, 9 Dec) */
-}
-
-/* WHAT THE PERSON WHO HAS JUST TAKEN A ROW BACK IS TOLD ABOUT ITS CHILDREN — laid over the sign-in reply by each door that can take one back. § */
-function authHeldSaid_(n) {
-  if (!n) return '';
-  return 'Your email is confirmed now. The account was in use before anybody had confirmed it, so the '
-       + (n === 1 ? 'child' : n + ' children') + ' on it ' + (n === 1 ? 'has' : 'have')
-       + ' been taken off until we have checked who they belong to. Get in touch with us and we will put '
-       + 'them back.';
-}
-
-/* A PIN CHANGED, A PIN RESET, A ROW TAKEN BACK: § */
+/* A PIN CHANGED: § */
 function authEndSession_(t, r) {
   const id = pidOf_(r);
   if (!id) return;

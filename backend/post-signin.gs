@@ -13,7 +13,7 @@
 function postVerifyLogin_(body, action, began) {
   const t0 = readKind_('person');
   /* `probe` WITH NO PIN: only whether an account answers to the name or email, so Find's PIN step can offer Make an account (owner, 15 Nov). */
-  /* No PIN is checked and no attempt is counted; it says no more than forgotPin's refusals already do. */
+  /* No PIN is checked and no attempt is counted; it says no more than a wrong PIN's reply already does. */
   if (body.probe === true) {
     const n = identityRows_(t0.rows, S(body.email || body.name)).rows.length;
     return jsonOut({ success: false, probe: true, known: n > 0 });
@@ -21,7 +21,7 @@ function postVerifyLogin_(body, action, began) {
   /* ---------- A HANDLE OR AN EMAIL, AND A PIN (refactor S2: one identity lookup, identityRows_) */
   /* A LEADING `@` IS DROPPED, because every card on the site prints a handle as `@halex_kind42`. */
   const typed = body.email || body.name, found = identityRows_(t0.rows, typed), rows = found.rows;
-  if (rows.length === 1) return signInRow_(t0, rows[0], body, found.by, found.old ? handleWasEntry_(rows[0], typed) : '');
+  if (rows.length === 1) return signInRow_(t0, rows[0], body, found.by);
   if (rows.length > 1) return jsonOut({ success: false, error: text_('msg-that-handle-is-on-more-than') });
   return jsonOut({ success: false, why: 'not-found',
     /* NO EXAMPLE HANDLE (342): § */
@@ -43,7 +43,6 @@ function postChangePin_(body, action, began) {
   if (pinWeak_(next)) return jsonOut({ success: false, error: text_('msg-pick-something-less-guessable-than-that') });
   authSetPin_(t, row, next);
   authClearThrottle_(t, row);
-  authResetDrop_(row);
   authEndSession_(t, row);
   clearCache();
   notify(personDisplayName(r), () => text_('mail-pin-changed-subject'), () => text_('mail-pin-changed-body', { brand: BRAND_NAME }), 'security');

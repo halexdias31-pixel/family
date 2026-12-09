@@ -15,7 +15,7 @@ const gz = f => { try { return zlib.gzipSync(fs.readFileSync(path.join(ROOT, f))
 const served = seen => seen.map(s => new URL(s.url)).filter(u => /^(localhost|127\.0\.0\.1)$/.test(u.hostname)).map(u => decodeURIComponent(u.pathname).replace(/^\/(plain\/)?/, ''));
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), seen = [];
-  const pg = await SB.open({ as: 'none', js: PLANTS[plant], seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 90000, settle: 3000 });
+  const pg = await SB.open({ as: 'none', js: PLANTS[plant], seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 90000, settle: 3000 });
   const first = await pg.evaluate(() => [].concat((window.FIRST || []).map(f => f + '.js'), [window.BUNDLE ? 'style.min.css' : 'style.css']));
   await pg.close(); SB.closeAll && SB.closeAll();
   const files = ['index.html'].concat(first).concat(served(seen));

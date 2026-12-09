@@ -42,8 +42,7 @@ async function look(brk) {
   const bad = [];
   let r;
   try {
-    /* ONE PATH (site.form, owner 4 Dec): the guest pill chosen first, then Find is the next row. */
-    await pg.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="sign-guest"]'); if (b) b.click(); });
+    /* THE SITE OPENS ON THE FINDER (owner, 9 Dec): a guest is on it at once, no Guest tap. */
     /* EVERY KIND LOADED FIRST (30 Nov: `ready` is the first items, and later loaders such as hist's land after, so the guest's list was
        read half-loaded and the check failed by timing). Waits for the student's kinds, up to 20s; a kind truly missing still fails below. */
     await pg.waitForFunction(s => { const m = [...new Set(stuffItemsBuild_().map(x => x.kind))]; return s.every(k => m.indexOf(k) !== -1); },

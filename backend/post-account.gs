@@ -303,7 +303,6 @@ function profileMailPlan_(r, wanted, fields) {
 function profileMailAfter_(r, mail) {
   const mailPlan = mail.plan, mailWant = mail.want, mailKey = mail.key;
   if (mailPlan === 'correct' || mailPlan === 'keep') authMoveDrop_(r);
-  if (mailPlan === 'correct') authResetDrop_(r);
   if (mailPlan === 'move') {
     authMovePut_(r, { to: mailWant, key: mailKey, at: Date.now(), until: Date.now() + AUTH.MOVE_DAYS * 864e5 });
   }

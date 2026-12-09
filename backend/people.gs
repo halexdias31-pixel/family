@@ -87,9 +87,7 @@ function findPerson(nameOrId, altId) {
   return rows.find(r =>
     key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want ||
     key(r.handle) === want ||
-    (mail.indexOf('@') !== -1 && norm(r.email) === mail))
-    /* AN OLD HANDLE STILL FINDS ITS PERSON — a renamed first name moves the handle, never the links to it. */
-    || rows.find(r => handleWasOf_(r).split(',').some(w => key(w) === want)) || null;
+    (mail.indexOf('@') !== -1 && norm(r.email) === mail)) || null; /* ONE HANDLE PER ACCOUNT (owner, 9 Dec): an old handle finds nobody */
 }
 
 /* AN E-MAIL ADDRESS THAT ALREADY ANSWERS TO SOMEBODY ELSE. § */
@@ -328,7 +326,7 @@ function handleColsLacking_(t) {
   return ['handle', colName_('handleWas'), colName_('handleChangedAt')].filter(c => !t || !t.headers || t.headers.indexOf(c) === -1);
 }
 
-/* THE HANDLE FOLLOWS THE FIRST NAME (one rule): the cells a changed `first` on row `r` also writes, {} when it already fits. The old handle goes to handle_was and still signs in. */
+/* THE HANDLE FOLLOWS THE FIRST NAME (one rule): the cells a changed `first` on row `r` also writes, {} when it already fits. The old handle goes to handle_was, kept as a record only: it signs nobody in (owner, 9 Dec). */
 function handleFollow_(t, r, first) {
   if (!t || !t.headers || !r || handleColsLacking_(t).length) return {};
   const draft = Object.assign({}, r, { first_name: first });
@@ -342,32 +340,16 @@ function handleFollow_(t, r, first) {
   return out;
 }
 
-/* ---------- THE ROWS AN OLD HANDLE STILL SIGNS IN (342) § */
-/* EACH ENTRY ANSWERS AS A CURRENT HANDLE DOES (`handleAnswers_`) — exactly, or with a long first name spelled out where the handle keeps nine letters of it. § */
-function handleWasRows_(rows, typed) {
-  const want = key(typed);
-  if (!want) return [];
-  return (rows || []).filter(r => handleWasOf_(r).split(',').some(w => handleAnswers_(w, r[colName_('firstName')], want)));
-}
-/* THE ENTRY AS IT IS STORED — what the reply says the child used to be, not what they typed. */
-function handleWasEntry_(r, typed) {
-  const want = key(typed);
-  return handleWasOf_(r).split(',').map(w => w.trim())
-    .find(w => w && handleAnswers_(w, r && r[colName_('firstName')], want)) || '';
-}
-
-/* ---------- THE ROWS A TYPED HANDLE IS, FOR SIGNING IN AND FOR A FORGOTTEN PIN § */
+/* ---------- THE ROWS A TYPED HANDLE IS, FOR SIGNING IN § */
 /* identityRows_ (refactor S2): THE ONE IDENTITY LOOKUP — what was typed is a handle (a leading `@` dropped) or an email,
-   answered from the people rows. A current handle wins over an old one (342); an email matches the row's address.
+   answered from the people rows. Only the current handle answers (owner, 9 Dec); an email matches the row's address.
    Returns { rows, by: 'handle'|'email', old } — `old` true when only a handle somebody had before answered. */
 function identityRows_(rows, typed) {
   const m = norm(typed).replace(/^@+/, '');
   if (!m) return { rows: [], by: 'handle', old: false };
   if (m.indexOf('@') !== -1) return { rows: (rows || []).filter(x => norm(x.email) === m), by: 'email', old: false };
-  const now = handleRows_(rows, typed);
-  if (now.length) return { rows: now, by: 'handle', old: false };
-  const was = handleWasRows_(rows, typed);
-  return { rows: was, by: 'handle', old: was.length > 0 };
+  /* ONE HANDLE PER ACCOUNT (owner, 9 Dec): only the current handle answers; an old one in handle_was signs nobody in. */
+  return { rows: handleRows_(rows, typed), by: 'handle', old: false };
 }
 function handleRows_(rows, typed) {
   const want = key(typed);

@@ -37,7 +37,7 @@ function postPersonSave_(body, action, began) {
                 email: email, date_of_birth: dobIn(adminDobFields_(body.dob)) };
   let row = r, pin = '';
   if (r) {
-    /* THE HANDLE FOLLOWS THE FIRST NAME (`handleFollow_`); the old one stays in handle_was and still signs in. */
+    /* THE HANDLE FOLLOWS THE FIRST NAME (`handleFollow_`); the old one stays in handle_was as a record only (it signs nobody in). */
     Object.assign(put, handleFollow_(t, r, first));
     const before = personDisplayName(r);
     if (t.headers.indexOf(colName_('nameWas')) !== -1 && key(before) && key(before) !== key(first + ' ' + last)) {

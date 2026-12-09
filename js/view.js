@@ -449,6 +449,7 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'pin') { signPinChange_(); return; }
   /* SUBMIT (owner, 7 Dec): the one thing that sends what was typed or drawn in the card's answer pill and marks it; a task's key is 1. */
   if (t === 'delete') { const x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k); if (x) itemDelete_(x); return; }
+  if (t === 'submit' && k === SIGN_ITEM_ID) { const b = el.closest('.card') && el.closest('.card').querySelector('[data-sign]'); signAnswer_(b && b.value, b); return; } /* the Sign in item (sign.js) */
   if (t === 'submit') { const b = el.closest('.card') && el.closest('.card').querySelector('.ans-box[data-k], .ans-pad[data-k]'); if (b) learnSubmit_(b); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }

@@ -68,8 +68,8 @@ function viewerOf_(rel) {
 }
 /* SHARED:END */
 /* SIGNING IN'S NUMBERS (booking.gs, booking-auth.gs, post-account.gs): data/settings/settings.json `signIn`, named as the code reads them. */
-const AUTH = (s => ({ SESSION_DAYS: s.sessionDays, FREE_TRIES: s.freeTries, WAITS: s.waits, QUIET_HOURS: s.quietHours,
-  RESET_MISSES: s.resetMisses, MOVE_DAYS: s.moveDays, SESSIONS_KEPT: s.sessionsKept }))(SHARED_SETTINGS.signIn);
+const AUTH = (s => ({ FREE_TRIES: s.freeTries, WAITS: s.waits, QUIET_HOURS: s.quietHours,
+  MOVE_DAYS: s.moveDays, SESSIONS_KEPT: s.sessionsKept }))(SHARED_SETTINGS.signIn);
 
 /* @family. — backend (hermes) Rewritten against the eleven-tab database. § */
 
