@@ -7,6 +7,7 @@ const { text, srcFiles, read } = require('../lib/gen.js');
 
 function run() {
   const bad = [], before = read('tools/data/action-roles-before.json'), A = require('../lib/site-data.js').posts();
+  const FOLDED = {}; Object.keys(A.items).forEach(kv => { if (A.items[kv].was) FOLDED[A.items[kv].was] = kv; });
   const gs = srcFiles('backend', /\.gs$/).map(f => text(f)).join('\n');
   const table = re => { const m = gs.match(re); if (!m) { bad.push('backend/: no ' + re); return {}; } return new Function('return ' + m[1])(); };
   const P = table(/const PERMISSIONS = (\{[\s\S]*?\n\});/), IP = table(/const ITEM_PERMISSIONS = (\{[\s\S]*?\n\});/);
@@ -14,6 +15,9 @@ function run() {
   const posted = names((require('../lib/gs-src.js').gsSrc('dopost').match(/function postActions_\(\) \{\s*return \{([\s\S]*?)\};/) || [])[1]);
   const runs = names((require('../lib/gs-src.js').gsSrc('access').match(/const RUNNABLE = \{([\s\S]*?)\};/) || [])[1]);
   const wider = (now, was) => (now || []).filter(r => was.indexOf(r) === -1);
+  /* VIDEOS (9 Dec): `videos` was written ["signedIn"], a word no tier is, so nobody could ask; that typo is fixed, and video:fetch is
+     open to the signed-in on purpose (the owner: open to all later). This is the one name allowed wider than its frozen tiers. */
+  const MEANT_WIDER = { videos: ['member', 'child', 'admin'] };
   let names_ = 0;
   Object.keys(before.actions).forEach(n => {
     names_++;
@@ -23,9 +27,9 @@ function run() {
       if (!runs.has(n.slice(5))) bad.push(n + ': no longer a job');
       return;
     }
-    /* AN OLD NAME FOLDED INTO THE ONE DOOR (`folded`, 9 Dec) may be gone once the site sends its kind:verb; that door is held to its old tiers. */
-    const f = (before.folded || {})[n];
-    if (!posted.has(n) && f) { if (!IP[f] && was.length) bad.push(n + ': folded into ' + f + ', which the door does not answer'); const w = wider(IP[f], was); if (w.length) bad.push('item ' + f + ' (was ' + n + '): open to ' + w.join(', ')); return; }
+    /* AN OLD NAME FOLDED INTO THE ONE DOOR (kinds.json posts.items `was`, 9 Dec) may be gone once the site sends its kind:verb; that door is held to its old tiers. */
+    const f = FOLDED[n];
+    if (!posted.has(n) && f) { if (!IP[f] && was.length) bad.push(n + ': folded into ' + f + ', which the door does not answer'); const w = wider(IP[f], was.concat(MEANT_WIDER[n] || [])); if (w.length) bad.push('item ' + f + ' (was ' + n + '): open to ' + w.join(', ')); return; }
     if (!posted.has(n)) bad.push(n + ': no longer answered (postActions_)');
     const w = wider(P[n], was);
     if (w.length) bad.push(n + ': now open to ' + w.join(', ') + ' (was ' + was.join(', ') + ')');
@@ -44,7 +48,7 @@ function run() {
   });
   /* A NEW ITEM DOOR (not before, not an alias's) must be argued for here, not slipped in. */
   const aliased = new Set(A.actions.filter(a => a.item).map(a => a.item));
-  const folded = new Set(Object.values(before.folded || {}));
+  const folded = new Set(Object.values(FOLDED));
   Object.keys(IP).forEach(kv => { if (!before.items[kv] && !aliased.has(kv) && !folded.has(kv)) bad.push('item ' + kv + ': new, with no old name it stands for'); });
   return bad;
 }
