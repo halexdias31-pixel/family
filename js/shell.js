@@ -417,19 +417,22 @@ function nextWarm_() {
   /* THE DOOR (signed out, nothing chosen) SHOWS NO SHELF YET, but Guest is one tap away (live, 9 Dec: that tap counted every record's values,
      ~0.9 s, then Learn's head start came 1.5-2 s late): its shelves are the kinds the records in view carry, each worked out now. */
   const door = !USER && !SIGN.step && !STUFF.filters.length;
-  const pills = door ? [...new Set([].concat(...screenAll_().map(x => facetOwn_(facetDef_('kindLabel'), x))))].map(v => ['kindLabel', v])
-    : [...s.querySelectorAll('[data-do="filter"]')].map(el => [el.dataset.f, el.dataset.v]);
+  /* THE FIRST REAL CHOICE OF EVERY ROW IN ONE TURN (live, 9 Dec: sliced, the row under Learn was not ready 1.5 s in, and its first choice is the
+     likeliest tap), and every shelf (a kindLabel choice: the first tap a visit makes); the rest AT MOST ~25 MS A TURN (a facet's count at a
+     time), so the person's own taps, and the page's own work, come between them. Each is [field, value, whole]. */
+  const firsts = new Set();
+  const pills = door ? [...new Set([].concat(...screenAll_().map(x => facetOwn_(facetDef_('kindLabel'), x))))].map(v => ['kindLabel', v, true])
+    : [...s.querySelectorAll('[data-do="filter"]')].map(el => { const row = el.parentNode, real = el.dataset.v !== ANY_, first = real && !firsts.has(row);
+      if (first) firsts.add(row); return [el.dataset.f, el.dataset.v, first || el.dataset.f === 'kindLabel']; });
   const base = STUFF.base.slice(), make = STUFF.make, todo = pills
-    .sort((a, b) => (a[1] === ANY_) - (b[1] === ANY_)).slice(0, 6); /* a real choice before Does not matter: the likelier tap first */
-  /* A SHELF (Learn, from the home) IN ONE TURN, the first tap a return visit makes (live, 9 Dec: sliced, Learn's was not ready 1.5 s in);
-     a deeper choice AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
+    .sort((a, b) => (b[2] - a[2]) || (a[1] === ANY_) - (b[1] === ANY_)).slice(0, 6); /* the whole ones, then a real choice before Does not matter */
   let gen = null;
   const one = () => { if (window.closed || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
     /* IT WAITS WHILE A FILE IS ON ITS WAY (a slice of the library, a book; the payload not counted): what comes paints first, so a head start
        never holds back the screen it would change (path-walk under load: slices painting one by one behind it never settled) */
     if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
     if (!gen) { if (!todo.length) return;
-      const t = todo.shift(); gen = nextWarmSteps_(base, make, t[0], t[1]); gen.shelf = t[0] === 'kindLabel'; }
+      const t = todo.shift(); gen = nextWarmSteps_(base, make, t[0], t[1]); gen.shelf = t[2]; }
     const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
     try { while (!r.done && (gen.shelf || Date.now() - t0 < 25)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
     if (r.done) gen = null;
