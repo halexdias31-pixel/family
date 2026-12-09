@@ -59,7 +59,6 @@
      "featureArea": "{area}"
     }
    },
-   "task": true,
    "facets": [
     {
      "field": "featureStatus",
@@ -185,7 +184,6 @@
    "find": {
     "label": "chess"
    },
-   "task": true,
    "card": {
     "draw": "chessBoard_",
     "hide": [
@@ -3676,7 +3674,6 @@
   },
   "video": {
    "is": "record",
-   "task": true,
    "source": "VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done).",
    "audience": ["signedIn"],
    "ask": {"say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).", "from": [{"item": "video:fetch", "path": ["videos"]}]},

@@ -610,7 +610,8 @@ const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) ||
   people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean),
   choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
-const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || tickListed_(x) || !!(KINDS_()[x.kind] || {}).task || ((x.again || rruleOf_(x) || tickRep_(x)) && learnHabit_(x)) ? 'tick' : 'read'); /* a habit only where it can be one (learnHabit_ asks the clock): the same answer, without asking every record. because: should.now */
+/* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): an item with its own answer (a question) is answered by it, every other item by the word done; no kind is marked to be one. because: should.once */
+const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* WHAT IT ASKS, SAID (facets.json `itemAct`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds `lib.joined`). because: should.true */
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(KINDS_()).some(q => (KINDS_()[q] || {}).answer && ((((KINDS_()[q] || {}).sheet) || {}).lib || {}).joined && KINDS_()[q].sheet.lib.joined.kind === k);
@@ -631,7 +632,7 @@ function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + 
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
   return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
-function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'read' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
+function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'tick' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
