@@ -994,8 +994,7 @@
        "data/settings/curriculum/uk/english.json": "tools/spec-tree.js",
        "data/settings/curriculum/uk/maths.json": "tools/spec-tree.js",
        "data/settings/curriculum/uk/science.json": "tools/spec-tree.js",
-       "data/settings/curriculum/uk/sources/english-extract-lengths.json": "tools/english-lengths.py",
-       "data/settings/gallery-approved.json": "tools/gallery.js"
+       "data/settings/curriculum/uk/sources/english-extract-lengths.json": "tools/english-lengths.py"
      }
    },
    "made:owner": {
