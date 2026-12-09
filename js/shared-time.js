@@ -279,6 +279,8 @@ function tickSort_(items, now, leaves) {
   };
   items.forEach((it, i) => {
     if (!it) return;
+    /* AN EMPTY ROTATION IS NOT SHOWN (owner, 9 Dec: no empty "Food · Protein" on a fast day): a rotating line whose pool is read but leaves no row after its rules (tickRot_) is not on the list, whatever its list. tools/checks/rotate-empty.js. */
+    if (it.rotate && (r => !!r && !r.row)(tickRot_(items, i, now))) return;
     /* A STANDING LINE (owner, 28 Nov): never ticked, never gone, above everything, not open work. */
     if (it.standing === true) return g.standing.push(i);
     /* NO DONE STATE (owner, 1 Dec: no tick anywhere): an event is pinned at its time, open once its occurrence in hand has begun, else later
