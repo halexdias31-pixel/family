@@ -1,4 +1,5 @@
 /* @family. — js/shared-levels.js LEVELS, KEY STAGES AND EXAM SERIES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
+const YEAR_RE = /\b(19|20)\d{2}\b/; /* a year of 1900-2099, said once */
 /* ---------- from js/data-text.js ---------- */
 /* ---------- WHEN SOMETHING HAPPENED § */
 /* AN ISO DAY AND MINUTE'S LENGTH, from the format itself. */
@@ -99,7 +100,7 @@ function yearOf(x) {
   const own = String((x && x.year) || '').trim();
 
   /* ---------- THE COLUMN HOLDS DATES, NOT YEARS § */
-  const inOwn = own.match(/\b(19|20)\d{2}\b/);
+  const inOwn = own.match(YEAR_RE);
   if (inOwn) return inOwn[0];
 
   /* A short label that is not a date and not a year — "Spec", "Sample" — is somebody being
@@ -107,7 +108,7 @@ function yearOf(x) {
      through is what produced the mess above. */
   if (own && own.length <= 9 && !/\s/.test(own)) return own;
 
-  const m = String((x && x.examWave) || '').match(/\b(19|20)\d{2}\b/);
+  const m = String((x && x.examWave) || '').match(YEAR_RE);
   return m ? m[0] : '';
 }
 /* THE NAME OF AN EXAM SERIES, FROM THE MONTH IT SAT IN. § */

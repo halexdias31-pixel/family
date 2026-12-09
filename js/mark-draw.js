@@ -4,12 +4,14 @@
    shape's vertices or angle, a graph's plotted points, bars, sectors, intervals, arcs. Its frame (grid squares, the figure's own units, an axis
    read from the figure's labels) and its tolerances are data; part marks a piece. A shape-only sketch is not marked (no AI). Brought back
    whole from js/find-pen.js (060ee600), unchanged but for the sketch. because: owner */
+const SVG_TRANSFORM_RE = /\btransform\s*=/; /* an SVG transform attribute, said once */
+const SVG_VIEWBOX_RE = /viewBox\s*=\s*["']\s*([-\d.eE+]+)[\s,]+([-\d.eE+]+)[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/; /* an SVG viewBox and its four numbers, said once */
 const FULL_TURN = 360, HALF_TURN = FULL_TURN / 2;
 /* ---------- A DRAWN ANSWER IS MARKED BY ITS GEOMETRY (366) */
 /* The figure as numbers: its viewBox, its ruled grid (`padGrid_`) and its numeric labels, which give an axis its scale. */
 function drawFig_(svg) {
   const s = String(svg || '');
-  const m = /viewBox\s*=\s*["']\s*([-\d.eE+]+)[\s,]+([-\d.eE+]+)[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/.exec(s);
+  const m = SVG_VIEWBOX_RE.exec(s);
   const vb = m ? [+m[1], +m[2], +m[3], +m[4]] : [0, 0, 340, 340];
   /* a figure wrapped whole in one translate (the metric-units dial): its items are in the group's units, so the frame shifts by it */
   const tm = /^<svg\b[^>]*>\s*<g\s+transform\s*=\s*["']\s*translate\(\s*([-\d.eE+]+)(?:[\s,]+([-\d.eE+]+))?\s*\)\s*["']\s*>/.exec(s.trim());
@@ -18,7 +20,7 @@ function drawFig_(svg) {
   (s.match(/<text\b[^>]*>[\s\S]*?<\/text>/g) || []).forEach(t => {
     /* a number moved or hidden by the figure's placement (fig-place.js `data-fp`: its own transform before, `-` for none) is read where it was drawn */
     const fp = /\bdata-fp\s*=\s*["']([^"']*)["']/.exec(t);
-    if (fp ? fp[1] !== '-' : /\btransform\s*=/.test(t)) return;
+    if (fp ? fp[1] !== '-' : SVG_TRANSFORM_RE.test(t)) return;
     const num = k => { const r = new RegExp('\\s' + k + '\\s*=\\s*["\']\\s*([-\\d.eE+]+)').exec(t); return r ? +r[1] : NaN; };
     /* a tick drawn as a dash after the number ("40 \u2212") is not part of it */
     const words = t.replace(/<[^>]*>/g, '').replace(/&minus;|\u2212|&#8722;/g, '-').replace(/&[a-z#0-9]+;/gi, '').trim().replace(/\s+-$/, '');
@@ -880,7 +882,7 @@ function padGrid_(svg) {
   const s = String(svg || '');
   if (!s) return null;
   if (PAD_GRIDS.has(s)) return PAD_GRIDS.get(s);
-  const m = /viewBox\s*=\s*["']\s*([-\d.eE+]+)[\s,]+([-\d.eE+]+)[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/.exec(s);
+  const m = SVG_VIEWBOX_RE.exec(s);
   let out = null;
   if (m) {
     const vb = [+m[1], +m[2], +m[3], +m[4]];
@@ -892,9 +894,9 @@ function padGrid_(svg) {
     const num = (t, k) => { const r = new RegExp('\\b' + k + '\\s*=\\s*["\']\\s*([-\\d.eE+]+)').exec(t); return r ? +r[1] : 0; };
     /* NOTHING INSIDE A TRANSFORM OR A DEFINITION: its numbers are not where it is drawn. */
     const plain = s.replace(/<(defs|clipPath|pattern|mask|symbol)\b[\s\S]*?<\/\1>/g, '').replace(/<g\b[^>]*\btransform\s*=[\s\S]*?<\/g>/g, '');
-    (plain.match(/<line\b[^>]*>/g) || []).forEach(t => { if (!/\btransform\s*=/.test(t)) seg(num(t, 'x1'), num(t, 'y1'), num(t, 'x2'), num(t, 'y2')); });
+    (plain.match(/<line\b[^>]*>/g) || []).forEach(t => { if (!SVG_TRANSFORM_RE.test(t)) seg(num(t, 'x1'), num(t, 'y1'), num(t, 'x2'), num(t, 'y2')); });
     (plain.match(/<path\b[^>]*>/g) || []).forEach(t => {
-      if (/\btransform\s*=/.test(t)) return;
+      if (SVG_TRANSFORM_RE.test(t)) return;
       const d = /\bd\s*=\s*["']([^"']*)["']/.exec(t);
       /* ONLY ABSOLUTE MOVES AND LINES: anything curved or relative is a drawing, not a ruled grid. */
       if (!d || /[^MLHVZmz\d\s,.eE+-]/.test(d[1]) || /[a-y]/.test(d[1].replace(/[eE]/g, ''))) return;
