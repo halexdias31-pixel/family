@@ -104,11 +104,6 @@ function bookingGs(rows) {
     + 'function levelOf_(roles) {\n'
     + "  return roles.indexOf('anyone') !== -1 ? 'anyone' : roles.indexOf('member') !== -1 ? 'self' : roles.indexOf('admin') !== -1 ? 'admin' : '';\n"
     + '}\n\n'
-    + '/* A CHILD REFUSED WHAT A MEMBER MAY DO (398, money): the action\'s tiers name member and not child. */\n'
-    + 'function permChildDenied_(action) {\n'
-    + '  const r = Object.prototype.hasOwnProperty.call(PERMISSIONS, action) ? PERMISSIONS[action] : null;\n'
-    + "  return !!r && r.indexOf('member') !== -1 && r.indexOf('child') === -1;\n"
-    + '}\n\n'
     + '/* Each item kind:verb → the tiers allowed. Not listed → refused. */\n'
     + 'const ITEM_PERMISSIONS = {\n' + Object.keys(it).sort().map(a => "  '" + a + "': [" + ROLES.filter(r => it[a][r]).map(q).join(', ') + '],').join('\n') + '\n};\n\n'
     + '/* WHETHER THIS TIER MAY kind:verb. */\n'

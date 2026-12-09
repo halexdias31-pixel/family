@@ -33,7 +33,6 @@ function faults(text, plant) {
     if (/\bkidNamesOff_\(/.test(src(f))) out.push(f + ': strips a reply by hand, not through viewerNet_');
   });
   /* items.gs asks no role at all (owner, 9 Dec: every account the same; only an item's set decides), so it has no viewer to check. */
-  if (!/viewerOf_\(/.test(src('backend/people.gs').split('function netViewerSet_')[1] || '')) out.push('netViewerSet_: the net\'s viewer is not the one rule');
   if (!/viewerOf_\(/.test(src('js/access.js'))) out.push('js/access.js: the site\'s viewer is not the one rule');
   return out;
 }

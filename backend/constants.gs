@@ -330,7 +330,7 @@ function secretKey_() { return (Utilities.getUuid() + Utilities.getUuid()).repla
 /* ---------- PEOPLE --------------------------------------------------------------------------- */
 /* THE ROLES ARE settings.json `roles` (owner, 17 Nov): ids in order of precedence, each its label, aliases, app word, rank and tier. */
 /* ROLES_, ROLE_IDS, ROLE_ALIASES, RANKS and rankTier_ are the SHARED block's (data/settings/roles.js), the site's too. */
-const ROLE_LABEL = Object.fromEntries(ROLE_IDS.map(r => [r, ROLES_.ids[r].label]));
+const ROLE_LABEL = 'Account'; /* every account is the same (owner, 9 Dec): one label */
 /* ---------- A TITLE IS A ROLE THAT DECIDES NOTHING, AND SAYING SO IS THE WHOLE POINT § */
 const ROLE_TITLES = ROLES_.titles;
 /* ---------- THE ROLES A PERSON MAY TICK FOR THEMSELVES, AND THE ONE THEY MAY NOT § */

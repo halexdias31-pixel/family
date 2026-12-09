@@ -197,7 +197,6 @@
   "msg-that-kind-cannot-be-read-here": "That kind cannot be read here yet.",
   "msg-that-handle-is-on-more-than": "That handle is on more than one account — ask us to sort it out.",
   "msg-sign-in-with-the-email-on": "No account answers to that handle or email.",
-  "msg-child-not-alone": "A child signs in with a parent or tutor for now.",
   "msg-that-is-not-your-current-pin": "That is not your current PIN.",
   "msg-a-pin-is-4-numbers": "A PIN is 4 numbers.",
   "msg-that-is-the-pin-you-already": "That is the PIN you already have.",

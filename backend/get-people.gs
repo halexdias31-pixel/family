@@ -4,7 +4,7 @@
 /* ONE TUTOR CARD, AS SENT. */
 function tutorOut_(r, i, name, listed, qp, placesTab) {
   return {
-    id: i, type: 'tutor', role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, child: isChild_(r),
+    id: i, type: 'tutor', role: ROLE_LABEL,
     /* A TITLE IS A SEPARATE FIELD RATHER THAN A LONGER `role` STRING, because `role` is one word: § */
     titles: titlesOf(r),
     /* ---------- WHO THEY ARE, NOT WHAT THEY ARE CALLED § */
@@ -91,7 +91,7 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
       /* A CHILD BY FIRST NAME (`nameFor_`) — the admin included, who reads the surname in the sheet.
          The card prints the handle, so two children called Sam are told apart by it. */
       personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle),
-      role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo),
+      role: ROLE_LABEL, image: S(r.photo),
     });
   }
 }
