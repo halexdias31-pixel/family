@@ -2227,37 +2227,6 @@
     "words": "name"
    }
   },
-  "spec": {
-   "is": "thing",
-   "cardFields": {
-    "notes": "its own file writes it; findCard cuts it into the parts: the section tree, folded, each point its lessons and questions as tiles",
-    "icon": "doc",
-    "own": true
-   },
-   "source": "world:dfe card data/things/spec.json (tools/gen.js, shape things); each specification's own file data/specs.json",
-   "loader": "js/library.js -> find-history.js",
-   "find": {
-    "label": "specification"
-   },
-   "shape": "Card",
-   "bodyAs": "reference",
-   "card": {
-    "name": "code",
-    "tags": [
-     "board",
-     "qualification",
-     "subject",
-     "level"
-    ],
-    "lines": true,
-    "parts": [
-     "spec"
-    ]
-   },
-   "audience": [
-    "anyone"
-   ]
-  },
   "task": {
    "is": "thing",
    "items": {
