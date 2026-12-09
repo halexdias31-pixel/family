@@ -44,7 +44,7 @@ function find() {
   /* 6. THE HELPERS ANSWER AS THE TABLE SAYS, run once over every tier and rank. */
   const ctx = { SHARED_SETTINGS: { roles } };
   vm.runInNewContext(helpers + ';this.mayWord_=mayWord_;this.rankTier_=rankTier_;', ctx);
-  if (ctx.mayWord_('admin', 'admin', 'admin', false) !== true || ctx.mayWord_('prices', 'child', 'student', false) !== false
+  if (ctx.mayWord_('admin', 'admin', 'admin', false) !== true
     || ctx.mayWord_('owner', 'admin', 'admin', false) !== false || ctx.mayWord_('nosuchword', 'admin', 'admin', true) !== undefined
     || ctx.rankTier_('student') !== 'child') bad.push('data/settings/roles.js: mayWord_/rankTier_ do not answer as settings.json `roles` says');
   return { bad, files: files.length, lists: count };

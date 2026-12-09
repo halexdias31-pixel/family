@@ -59,7 +59,7 @@ function json(rel) {
 /* WHO SEES AN ITEM, FROM RELATIONSHIPS (owner, 29 Nov): a kind declares `audience`, the relationships to an item's subject (its `sheet.owner` */
 /* columns) that see it: self, parent (family_link), tutor, signedIn (any account), anyone (a guest too), owner (the one owner, no other admin). */
 /* An admin sees every item but an owner one. `see.who` is DERIVED here, in the words the site and backend read (itemMaySee_); never hand-written. */
-/* Prices are no relationship: `see.hide.prices` stays a fact on the fields, never sent to a child or guest. */
+/* Prices are no relationship, and hidden from nobody (owner, 9 Dec). */
 const AUDIENCE_WORDS = { self: 'self', parent: 'family', tutor: 'staff', signedIn: 'signedIn', anyone: 'anyone', guest: 'anyone', owner: 'owner' };
 function seeWhoOf(aud, at) {
   const w = (aud || []).map(a => { if (!AUDIENCE_WORDS[a]) throw new Error('kinds.json ' + at + ': audience "' + a + '" is not one of ' + Object.keys(AUDIENCE_WORDS).join(', ')); return AUDIENCE_WORDS[a]; });

@@ -5,6 +5,11 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 9 Dec: accounts all alike, no roles, relations or admin powers; seeing only by sharing (owner.json People, 9 Dec). Owner-only things become shared-only tasks or Claude-side actions.
+- [ ] 9 Dec: languages parked.
+- [ ] 9 Dec: REVERSAL of the old price rule (owner.json Site, 9 Dec). Gone: kidPricesOff_, kinds.json kidPriceKeys/kidPriceVars and the `details.price` hide (now `details.price.fields`), seeHides_'s price part, js/store.js priceless_, kid-prices-server, the price parts of kept-child, task-sharing, per-task, adult-money, one-viewer, smoke and the ci.js line in CLAUDE.md.
+- [ ] 9 Dec: profiles as shared tasks; accounts are profiles that sign in (owner.json People).
+- [ ] 9 Dec: made-by on every task, a Finder step (owner.json Tasks).
 - [ ] 9 Dec: sharing has no relation gate (owner.json Sharing: anyone shares any task with any account): items.gs itemSet_ adds any existing account, the "linked people only" rule and the unused reach helpers gone. Checked by tools/checks/task-sharing.js (planted: sharing gated by a relation; an unknown account let in).
 - [ ] 9 Dec: one repeat (owner.json's Repeat decision). Step 1: one reader/writer js/shared-time.js repeatRead_/repeatWrite_ (every, unit incl. new `hour`, on, rrule, repeat, again); every_, rruleOf_, tickCount_, tickKey_, tickOccur_'s every-N branch and tickOption_ read through it; the anchor rule in one place (repeatAt_): a chosen start anchors there, none anchors at 00:00 of the day. Walk (owner-docket fixture, 2 cycles x 280 moments): the owner's own shapes count, key, rotate, occur and sort identically; visible change only for a fixed repeat whose start is off a cycle bound (every 8 hours from 09:00 now 09:00/17:00/01:00, was the 08:00/16:00/00:00 waves) and a no-start repeat that neither divides the day nor is whole days (every 16 hours now 00:00, 16:00 each day). Checked by tools/checks/repeat-reader.js (planted: a second repeat parser, no start anchored at 1970, a chosen start ignored).
 - [ ] 9 Dec: rotations as a repeating task picking from a Finder selection (owner.json's Rotations decision); after step 1 of one repeat.

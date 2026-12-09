@@ -14,13 +14,13 @@ function itemKind_(kind) {
 /* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
-  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, noMoney: true, staff: false, family: [], reach: {} };
+  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [], reach: {} };
   const id = pidOf_(row), cares = [];
   itemRows_('family_link').forEach(it => {
     const r = it.data;
     if (norm(r.state) === 'accepted' && parentIdOf_(r) === id) cares.push(childIdOf_(r));
   });
-  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
+  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
@@ -58,9 +58,9 @@ const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', '
 function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (itemSetWords_(via) && sharedOn_(itemPeople_(spec, data), v.id)); }
 
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
-/* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
+/* `see.hide.admin` for all but an admin, and outside `sheet.show` when the kind has one. */
 function itemHidden_(spec, v) {
-  const seen = seeHides_((spec.see || {}).hide, itemSees_(v).admin, itemSees_(v).noMoney);
+  const seen = seeHides_((spec.see || {}).hide, itemSees_(v).admin);
   return f => {
     if (v.admin) return false;
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
@@ -71,7 +71,7 @@ function itemHidden_(spec, v) {
 }
 /* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
 /* THE VIEWER BY THE ONE RULE (roles.js viewerOf_). */
-const itemSees_ = v => viewerOf_(v.row && { owner: v.admin, teaches: v.staff, child: v.child, noMoney: v.noMoney });
+const itemSees_ = v => viewerOf_(v.row && { owner: v.admin, teaches: v.staff, child: v.child });
 const itemPart_ = v => itemSees_(v).part;
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
@@ -588,9 +588,9 @@ function itemDocket_(body, v) {
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
-   task's own words go: its title, notes, when (its due day), the set by account name and its replies, never a price (children never see prices).
+   task's own words go: its title, notes, when (its due day), its price, the set by account name and its replies (prices are hidden from nobody, owner 9 Dec).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'done'];
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'price', 'done'];
 function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
