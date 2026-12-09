@@ -560,7 +560,7 @@ function itemSet_(body, v) {
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
-  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
+  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
     if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
@@ -593,7 +593,7 @@ function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const item = S(body.item);
   if (!item) return { error: text_('err-not-found'), why: 'item' };
-  const have = itemRows_('task').find(it => S(it.data.item_id) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
+  const have = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
   if (have && S(have.data[DELETED_F])) return itemWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
   return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);

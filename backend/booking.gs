@@ -26,7 +26,7 @@ function personNameOf_(v) {
 
 function eventsForJob(jobId) {
   return readKind_('booking_event').rows
-    .filter(r => S(r.job_id) === S(jobId))
+    .filter(r => jobIdOf_(r) === S(jobId))
     .map(r => ({ at: fmtDate(r.at), actor: personNameOf_(r.actor), seat: S(r.role),
                  action: S(r.action), target: personNameOf_(r.target), message: S(r.message) }));
 }
@@ -321,7 +321,7 @@ function busyHours(tutorName, from, to) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
   readKind_('booking').rows.forEach(j => {
-    const id = S(j.job_id) || String(j._row);
+    const id = jobIdOf_(j) || String(j._row);
     if (!id) return;
     /* A JOB NOBODY IS IN IS NOT BUSY TIME. `jobStatusOf` reads a cancelled session from the roster,
        so an hour is released the moment the last person leaves — no cleanup, no second path. */
@@ -380,7 +380,7 @@ function spaceBusy(label, from, to) {
   const lo = from || today, hi = to || lo;
   readKind_('booking').rows.forEach(j => {
     if (key(j.venue) !== key(label)) return;
-    const id = S(j.job_id) || String(j._row);
+    const id = jobIdOf_(j) || String(j._row);
     if (!id || jobStatusOf(id) === 'cancelled') return;
     const when = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (when.length && (when[when.length - 1] < lo || when[0] > hi)) return;
@@ -499,7 +499,7 @@ function authWrong_(t, r) {
 
 /* ---------- WHO IS WRITTEN TO FOR A CHILD WITH NO ADDRESS OF THEIR OWN § */
 function authGrownUps_(r) {
-  const tos = acceptedParents(S(r && r.person_id))
+  const tos = acceptedParents(pidOf_(r))
     .filter(p => !addressPending_(p)).map(p => S(p.email)).filter(Boolean);
   const typed = S(r && r.parent_email);
   if (typed && !addressPending_(r) && tos.map(norm).indexOf(norm(typed)) === -1) tos.push(typed);
@@ -589,7 +589,7 @@ function authTakeBack_(t, r) {
 }
 
 function authHoldChildren_(r) {
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   if (!id) return 0;
   const fam = readKind_('family_link');
   let held = 0;
@@ -615,7 +615,7 @@ function authHeldSaid_(n) {
 
 /* A PIN CHANGED, A PIN RESET, A ROW TAKEN BACK: § */
 function authEndSession_(t, r) {
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   if (!id) return;
   try {
     const props = authProps_(), all = props.getProperties();
