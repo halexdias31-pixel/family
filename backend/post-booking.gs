@@ -17,9 +17,7 @@
    link, the Join button on every copy) and its price by the one formula (priceFrom, through serverPrice_). No money moves on the site: no checkout,
    no refund, no early-start tick; the owner keeps a private per-term `paid` tick (lessonPaid). Inside the tutor's availability it is confirmed
    at once and the tutor is told (their availability is their yes in advance). Lessons run every week from the start date to the end date, no holiday
-   skipped (owner, 28 Nov); a single lesson can be moved. "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
-   it leaves the Docket cell and is kept once, a lesson thing (store-lessons.gs), which every Docket in its set reads (lessons);
-   money counts only from that day (`from`) to the end date. A guest is asked to sign in (owner, 30 Nov).
+   skipped (owner, 28 Nov); a single lesson can be moved. A new booking is a task (owner, 9 Dec: a time, a place, a price, shared). A guest is asked to sign in (owner, 30 Nov).
    tools/lesson-book.js checks it. */
 const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
 const LESSON_DAYS_ = SHARED_SETTINGS.days.map(([, day]) => day);
@@ -105,40 +103,12 @@ function postAddLesson_(body, action, began, quiet) {
   if (!quiet) lessonTell_(saved, me, got.tutor);
   return jsonOut({ success: true, lesson: lessonForViewerPure_(saved, lessonViewAs_(me, saved) || 'payer') });
 }
-/* --- MAKE IT A LESSON (owner, 28 Nov): a Docket event of the asker's becomes a lesson, the same item (its id, title, times and repeats kept); it
-   leaves the asker's Docket cell and is kept once, shared to the learner's and the payer's Dockets from today. */
-function postMakeLesson_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
-  const items = docketItemsOf_(me), at = items.findIndex(x => x && (S(body.itemId) ? S(x.id) === S(body.itemId) : S(x.title) === S(body.title) && S(whenRead_(x).start) === S(body.start)));
-  const it = at >= 0 ? items[at] : null;
-  if (!it || lsMin_(whenRead_(it).start) == null) return jsonOut({ error: text_('msg-only-an-event-on-your-docket'), why: 'not-an-event' });
-  const ev = JSON.parse(JSON.stringify(it));
-  if (!S(ev.id)) ev.id = newId_('L-');
-  delete ev.done; delete ev.doneOn;
-  const got = lessonShape_(me, body, ev);
-  if (got.error) return jsonOut(got);
-  const saved = lessonKeep_(got, t => docketTake_(t, me, at, it));
-  if (!saved || !saved.id) return saved;
-  lessonTell_(saved, me, got.tutor);
-  return jsonOut({ success: true, lesson: lessonForViewerPure_(saved, lessonViewAs_(me, saved) || 'payer') });
-}
+/* MAKE IT A LESSON (makeLesson) WAS HERE: gone (owner, 9 Dec: booking is adding a task, the one form and the one save). */
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
   tickCycleSet_(got);
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
-}
-/* THE ITEM OFF THE DOCKET (it is now the lesson, kept once): '' or why not. */
-function docketTake_(t, me, at, it) {
-  const row = t.rows.find(r => pidOf_(r) === pidOf_(me));
-  let got = null; try { got = JSON.parse(S(row && row.todo)); } catch (e) { got = null; }
-  if (!got || !Array.isArray(got.lists)) return 'Your Docket could not be read.';
-  let n = 0, gone = false;
-  got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; L.items = L.items.filter(x => { const hit = n++ === at && JSON.stringify(x) === JSON.stringify(it); if (hit) gone = true; return !hit; }); });
-  if (!gone) return 'Your Docket changed: open it again and try once more.';
-  return setCell(t, row, 'todo', JSON.stringify(got)) ? '' : 'The people tab has no todo column.';
 }
 /* A BOOKING WITH NO TUTOR NAMED ("No preference", "any" or blank). */
 const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || OPEN_TUTOR_RE.test(S(body.tutor)));

@@ -105,4 +105,10 @@ function main(mod, run) {
   const fail = e => { console.error(e && e.message || e); process.exit(1); };
   try { const p = run(); if (p && typeof p.then === 'function') p.catch(fail); } catch (e) { fail(e); }
 }
-module.exports = { ROOT, read, S, blockInto, writeIfChanged, text, srcFiles, report, main, bare, SHARED_RE, BLOCK_RE, GENERATED_RE, COMMENT_RE, STRING_RE, RE_SPECIAL };
+/* ONE OF EACH SMALL HELPER the tools shared by copy (tools/ssot-audit.js `logic`): a glob of one `*` per path part as a pattern, every file
+   under a folder, a name's slug, and a step's one generated file written when it changed */
+const globRe = g => new RegExp('^' + g.split('*').map(s => s.replace(new RegExp(require('./patterns.js').REGEX_SPECIAL.source, 'g'), '\\$&')).join('[^/]*') + '$');
+const walkFiles = d => require('fs').readdirSync(require('path').join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkFiles(d + '/' + e.name) : [d + '/' + e.name]);
+const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const stepWrite = (name, out, build) => () => { const w = writeIfChanged(require('path').join(ROOT, out), build()); console.log(name + ': ' + (w ? 'wrote ' : 'unchanged ') + out); };
+module.exports = { globRe, walkFiles, slug, stepWrite, ROOT, read, S, blockInto, writeIfChanged, text, srcFiles, report, main, bare, SHARED_RE, BLOCK_RE, GENERATED_RE, COMMENT_RE, STRING_RE, RE_SPECIAL };
