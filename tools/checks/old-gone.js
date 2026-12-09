@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const V = () => require('../lib/backend-vm.js');
 const ROOT = path.join(__dirname, '../..');
 const OLD = ['receipt', 'post', 'product'], AI = ['gemini_model', 'gemini_model_fallback', 'ai_marks_per_day', 'ai_thinking', 'ai_thinking_essay', 'assistant_questions_per_day', 'rewrite_coach_per_day'];
-const KEEP = ['family_link', 'application', 'report'];
+const KEEP = ['family_link', 'application', 'report'], FIELDS = ['xp', 'credits', 'avatar', 'avatar_owned'];
 function faults(plant) {
   const out = [], bk = V().book();
   const B = V().load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
@@ -35,10 +35,10 @@ function faults(plant) {
   const rows = bk.tabs.things.v.slice(1), kinds = rows.map(r => r[1]);
   const left = rows.filter(r => OLD.indexOf(r[1]) >= 0 || AI.indexOf(r[0]) >= 0).map(r => r[1] + ' ' + r[0]);
   if (left.length) out.push('old rows left: ' + left.join(', '));
-  const want = ['person', 'task', 'setting'].concat(KEEP);
+  const want = ['A', 'T1', 'travel_fee'].map(id => (rows.find(r => r[0] === id) || [])[1] || 'gone ' + id).concat(KEEP);
   if (JSON.stringify(kinds) !== JSON.stringify(want)) out.push('other rows changed: ' + kinds.join(', '));
   const p = JSON.parse($('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "P1") || {});'));
-  const old = Object.keys(p).filter(k => ['xp', 'credits', 'avatar', 'avatar_owned'].indexOf(k) >= 0 || /^high_score_/.test(k)).filter(k => String(p[k]) !== '');
+  const old = Object.keys(p).filter(k => FIELDS.indexOf(k) >= 0 || /^high_score_/.test(k)).filter(k => String(p[k]) !== '');
   if (old.length) out.push('old person fields left: ' + old.join(', '));
   if (p.favourite_colour !== 'blue' || p.first_name !== 'Made') out.push('a kept person field changed: ' + JSON.stringify(p).slice(0, 200));
   const bkp = bk.tabs.backup_old_gone_9dec, n = bkp ? bkp.v.length - 1 : 0, need = 4 + AI.length + 5;
@@ -60,7 +60,7 @@ function named(read, plant) {
 module.exports = { fail: 'old records of removed features are not archived, or code still names what went', pass: 'receipts, posts, products, the old AI settings and the old person fields archived on a book(), each backed up, others kept; no code names them',
   run: (t, tr, p) => (p && p.file ? named(t, p) : faults(p).concat(named(t, null))),
   breaks: [{ what: 'products kept', code: 'OLD_GONE_KINDS_.splice(OLD_GONE_KINDS_.indexOf("product"), 1);' },
-    { what: 'a high score kept', code: 'oldGoneField_ = k => ["xp", "credits", "avatar", "avatar_owned"].indexOf(k) >= 0;' },
+    { what: 'a high score kept', code: 'oldGoneField_ = k => ' + JSON.stringify(FIELDS) + '.indexOf(k) >= 0;' },
     { what: 'the job without a backup', code: 'tabPut_ = function () {};' },
     { what: 'xp read again', file: 'backend/get-people.gs', find: 'handle: S(r.handle)\n', put: 'handle: S(r.handle), xp: N(r.xp)\n' }] };
 if (require.main === module) { const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), f = faults().concat(named(rd, null)); f.forEach(x => console.error('old-gone: ' + x)); console.log('old-gone: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
