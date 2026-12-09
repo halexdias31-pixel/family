@@ -14,7 +14,7 @@ function columns(read, list) {
   Object.values((K.ledger || {}).columns || {}).forEach(l => [].concat(l || []).forEach(c => { if (/^[a-z]+(_[a-z0-9]+)+$/.test(c)) cols.add(c); }));
   const re = new RegExp("(?:\\.|['\"])(" + [...cols].join('|') + ")\\b", 'g'), out = [];
   list.filter(f => /^backend\/[^/]+\.gs$/.test(f) && STORE_LAYER.indexOf(f.slice(8)) === -1 && !ALLOWED_(f.slice(8)))
-    .forEach(f => read(f).split('\n').forEach((l, i) => { (l.match(re) || []).forEach(() => out.push(f + ':' + (i + 1))); }));
+    .forEach(f => read(f).split('\n').forEach((l, i) => { if (/^\s*(\/\*|\*|\/\/)/.test(l)) return; /* a comment's words are not code */ (l.match(re) || []).forEach(() => out.push(f + ':' + (i + 1))); }));
   return out;
 }
 function places(read, list, plant) {

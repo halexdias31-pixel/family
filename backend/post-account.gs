@@ -89,7 +89,7 @@ function profileSent_(fields, allowed, sent, HOUR) {
 
 /* A PACKED COLUMN OR AN OWN TAB THE SENT FIELDS NEED AND THE SHEET LACKS, in words, or "". */
 function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
-  if (placeTab && placeTab.headers.indexOf('tutors_happy_here') === -1) {
+  if (placeTab && placeTab.headers.indexOf(colName_('tutorsHappyHere')) === -1) {
     return ('The venues tab has no column for: tutors_happy_here. '
       + 'Open the site once as an admin to add it — nothing was saved.');
   }
@@ -129,8 +129,8 @@ function profileRefused_(r, wanted, fields, iAmAdmin) {
 function profileRowNo_(r, has, wanted, fields, priceAsked) {
   const priceMoved = pricingMoved_(r, priceAsked).length > 0;
   /* THE STAMP'S COLUMN IS CHECKED HERE NOW. § */
-  if (priceMoved && !has('pricing_changed_at')) {
-    return text_('err-no-column-admin', { cols: 'pricing_changed_at' });
+  if (priceMoved && !has(colName_('pricingChangedAt'))) {
+    return text_('err-no-column-admin', { cols: colName_('pricingChangedAt') });
   }
   /* ---------- AND THE AGE RANGE, WHICH IS NOT THE QUOTE AND HAS NO CLOCK § */
   const ageNo = ageRefusal_(r, priceAsked);
@@ -162,7 +162,7 @@ function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, photos
   if (mailPlan === 'keep' || mailPlan === 'waiting' || mailPlan === 'move') delete put.email;
   if (mailPlan === 'correct') put[colName_('verifyToken')] = mailKey;
   /* THE STAMP GOES ON WITH THE WRITE, NOT BEFORE IT: § */
-  if (pricingChanged_(r, priceAsked).length) put.pricing_changed_at = new Date();
+  if (pricingChanged_(r, priceAsked).length) put[colName_('pricingChangedAt')] = new Date();
   const renamed = fields[colName_('firstName')] !== undefined || fields[colName_('lastName')] !== undefined;
   let full = '';
   if (renamed) {

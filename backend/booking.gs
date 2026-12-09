@@ -62,12 +62,12 @@ function jobStatusOf(jobId) {
 function roomTerms_(room, venue) {
   const v = venue || {};
   return {
-    rate: S(room.rate_per_hour) === '' ? N(v.cost_per_hour) : N(room.rate_per_hour),
+    rate: S(room[colName_('ratePerHour')]) === '' ? N(v[colName_('costPerHour')]) : N(room[colName_('ratePerHour')]),
     /* NOT THE VENUE'S. A concession is a second price on this one room, and a venue has no column
        for one — blank is "no concession rate", which is what it already meant. */
-    concession: N(room.concession_rate),
-    min: N(room.min_capacity) || N(v.min_students) || 1,
-    max: N(room.max_capacity) || N(v.max_students),
+    concession: N(room[colName_('concessionRate')]),
+    min: N(room[colName_('minCapacity')]) || N(v[colName_('minStudents')]) || 1,
+    max: N(room[colName_('maxCapacity')]) || N(v[colName_('maxStudents')]),
     availability: S(room.availability) || S(v.availability),
   };
 }
@@ -95,17 +95,17 @@ function capacityOfPlace_(name) {
   // room with no capacity typed, falls back to the building's — `roomTerms_` does the falling back.
   const sp = spaceOf_(name);
   if (sp.terms && sp.terms.max) return sp.terms.max;
-  return sp.venue ? N(sp.venue.max_students) : 0;
+  return sp.venue ? N(sp.venue[colName_('maxStudents')]) : 0;
 }
 function capacityOfPerson_(name) {
   const p = findPerson(name);
-  return p ? N(p.max_students) : 0;
+  return p ? N(p[colName_('maxStudents')]) : 0;
 }
 
 /* A VENUE WHOSE ROW SAYS `takes_all_seats` (owner, 8 Nov: the client's house) — a field, not a name; same as `takesAllSeats_` on the phone. */
 function takesAllSeats_(loc) {
   const v = S(loc) ? spaceOf_(loc).venue : null;
-  return !!v && TRUE_(v.takes_all_seats);
+  return !!v && TRUE_(v[colName_('takesAllSeats')]);
 }
 
 /* THE SEAT CAP A NEW BOOKING MEETS (owner, 7 Nov): the smaller of the tutor's and the place's — every venue row, Home and Online too. Same rule as `seatLimits` on the phone. */
@@ -114,7 +114,7 @@ function takesAllSeats_(loc) {
 /* REFUNDS WERE HERE: no money moves on the site (book-at-once), so the site owes nobody money back. */
 
 function lessonDatesOf(j) {
-  return S(j.session_dates).split(',').map(x => x.trim()).filter(Boolean);
+  return S(j[colName_('sessionDates')]).split(',').map(x => x.trim()).filter(Boolean);
 }
 
 /* ========== A LESSON IS AN EVENT ON THE ONE LIST (owner, 27 Nov: BOOKING IS ADDING TO THE ONE LIST; NO ACCEPT/DECLINE; MONEY) ==========
@@ -357,13 +357,13 @@ function slotCodes_(v) {
 /* ---------- A JOB'S BOOKED HOURS, AS CODES (434) ---------- */
 /* `slot_codes` when the row has it; an older row's weekday + start + length otherwise — what the backfill writes, so both read alike. */
 function jobCodes_(j) {
-  const kept = slotCodes_(j && j.slot_codes);
+  const kept = slotCodes_(j && j[colName_('slotCodes')]);
   if (kept.length) return kept;
   const days = String(S(j && j.weekday)).split(',').map(x => dayCode_(norm(x))).filter(Boolean);
-  const raw = S(j && j.start_time);
-  const from = Number(String(fmtTime(j && j.start_time)).split(':')[0]);
+  const raw = S(j && j[colName_('startTime')]);
+  const from = Number(String(fmtTime(j && j[colName_('startTime')])).split(':')[0]);
   if (!days.length || !raw || !isFinite(from)) return [];
-  const hours = Math.max(1, N(j.hours_per_session) || N(config().h) || 2);
+  const hours = Math.max(1, N(j[colName_('hoursPerSession')]) || N(config().h) || 2);
   const out = [];
   days.forEach(d => { for (let h = from; h < from + hours && h < TICK_DAY_MIN / 60; h++) out.push(availCode_(d, h)); }); // because: world (each change is from one time to a time after it)
   return out;
@@ -454,7 +454,7 @@ function authFreshPin_() {
 }
 
 /* ---------- THE THROTTLE, KEPT OFF THE SHEET § */
-function authThrottleKey_(r) { return 'AUTH_TRIES_' + S(r.person_id || personDisplayName(r)); }
+function authThrottleKey_(r) { return 'AUTH_TRIES_' + S(r[colName_('personId')] || personDisplayName(r)); }
 
 function authThrottle_(r) {
   try { return JSON.parse(authProps_().getProperty(authThrottleKey_(r)) || '{}'); }
@@ -501,7 +501,7 @@ function authWrong_(t, r) {
 function authGrownUps_(r) {
   const tos = acceptedParents(pidOf_(r))
     .filter(p => !addressPending_(p)).map(p => S(p.email)).filter(Boolean);
-  const typed = S(r && r.parent_email);
+  const typed = S(r && r[colName_('parentEmail')]);
   if (typed && !addressPending_(r) && tos.map(norm).indexOf(norm(typed)) === -1) tos.push(typed);
   return tos;
 }
@@ -512,7 +512,7 @@ function authClearThrottle_(t, r) {
 }
 
 /* A FORGOTTEN PIN IS SENT BESIDE THE OLD ONE, AND REPLACES IT ONLY WHEN IT IS USED "FORGOTTEN YOUR PIN?" § */
-function authResetKey_(r) { return 'AUTH_RESET_' + S(r.person_id || personDisplayName(r)); }
+function authResetKey_(r) { return 'AUTH_RESET_' + S(r[colName_('personId')] || personDisplayName(r)); }
 
 function authResetPut_(r, held) {
   try { authProps_().setProperty(authResetKey_(r), JSON.stringify(held)); return true; }
@@ -578,7 +578,7 @@ function authWhoIs_(token) {
 /* ---------- A PENDING ADDRESS PROVED BY ITS OWNER: CONFIRMED, AND THE LINK RETIRED § */
 function authConfirmed_(t, r) {
   setCell(t, r, 'verified', 'TRUE');
-  setCell(t, r, 'verify_token', '');
+  setCell(t, r, colName_('verifyToken'), '');
   clearCache();
 }
 
@@ -598,7 +598,7 @@ function authHoldChildren_(r) {
     const st = norm(x.state);
     if (st !== 'accepted' && st !== 'asked') return;
     if (setCell(fam, x, 'state', 'held')) held++;
-    setCell(fam, x, 'answered_on', new Date());
+    setCell(fam, x, colName_('answeredOn'), new Date());
   });
   if (held) clearCache();
   return held;
@@ -627,7 +627,7 @@ function authEndSession_(t, r) {
 }
 
 /* A NEW EMAIL ADDRESS WAITS BESIDE THE OLD ONE UNTIL IT IS PROVED — BY THE ACCOUNT, SIGNED IN FOUND BY ROUND THREE OF THE PR #130 REVIEW, AND OLDER THAN IT: § */
-function authMoveKey_(r) { return 'AUTH_MOVE_' + S(r && (r.person_id || personDisplayName(r))); }
+function authMoveKey_(r) { return 'AUTH_MOVE_' + S(r && (r[colName_('personId')] || personDisplayName(r))); }
 
 function authMoveGet_(r) {
   let m = null;
