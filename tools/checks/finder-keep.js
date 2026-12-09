@@ -2,14 +2,17 @@
    1.2-1.5 s working out the library's next choices over ~16,000 questions; js/view.js nextFacetsLib_, js/shell.js nextWarm_). On the guest's
    page (tools/lib/site-browser.js): (1) once the home has settled, the Learn row's path is already worked out (warmed while the person reads),
    and what is kept is what a fresh count gives; (2) the key changes when a payload row changes in place, when the viewer's answers change, and
-   when a new payload comes, so a kept answer is never one the data no longer gives. Planted: no warming; a payload row's words not in the key;
+   when a new payload's rows differ, so a kept answer is never one the data no longer gives, while a new payload of the very same rows (a return
+   visit's fresh copy) keeps it. Planted: no warming; a payload row's words not in the key; a payload row known by its copy; the payload object in the key;
    the answers not in the key. because: should.now+should.true */
 'use strict';
 const { spawnSync } = require('child_process');
 const PLANTS = {
   warm: t => t.replace('const r = paintPath_(); nextWarmLater_(); return r; }', 'return paintPath_(); }'),
-  rows: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other]);', 'said = JSON.stringify([LEARN.tried || {}]);'),
-  tried: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other]);', 'said = JSON.stringify([other]);'),
+  rows: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other,', 'said = JSON.stringify([LEARN.tried || {},'),
+  tried: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other,', 'said = JSON.stringify([other,'),
+  data: t => t.replace('key: [path, rows, said,', 'key: [path, rows, said, DATA,'),
+  copy: t => t.replace('if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); }', 'src[i] = r; if (!mine.has(r)) other.push(r);'),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = [];
@@ -33,8 +36,15 @@ async function page(plant) {
     /* the viewer's answers changed */
     const t = LEARN.tried; LEARN.tried = Object.assign({}, t, { 'finder-keep': { given: '1', ok: true } });
     r.triedChanged = !same(k0, nextFacetsLib_(items(), path, N())); LEARN.tried = t;
-    /* a new payload */
-    const d = DATA; DATA = Object.assign({}, d); r.dataChanged = !same(k0, nextFacetsLib_(items(), path, N())); DATA = d;
+    /* a new payload: the same rows in new objects keep the head start (a return visit's fresh copy); a row's words changed is a new key. The
+       rows in view that are not the library's (a kind's own items, or the payload's) are copied, then one is changed. */
+    const d = DATA; DATA = JSON.parse(JSON.stringify(d)); r.sameKept = same(k0, nextFacetsLib_(items(), path, N())); DATA = d; items();
+    const xo = other && it.find(x => REC_SRC_.get(x) === other), K = xo && KINDS_()[xo.kind], arr = K && (Array.isArray(K.items) ? K.items : Array.isArray(d[xo.kind + 's']) ? d[xo.kind + 's'] : null);
+    if (arr && arr.indexOf(other) !== -1) { const was = arr.slice(), i = arr.indexOf(other);
+      arr.splice(0, arr.length, ...JSON.parse(JSON.stringify(was))); r.copyKept = same(k0, nextFacetsLib_(items(), path, N()));
+      const row = arr[i], f = Object.keys(row).find(k => typeof row[k] === 'string') || 'note'; row[f] = String(row[f]) + ' (changed)';
+      r.dataChanged = !same(k0, nextFacetsLib_(items(), path, N())); arr.splice(0, arr.length, ...was); items(); }
+    else r.dataChanged = 'no row in view outside the library';
     STUFF.filters = was; FACET_PAINT_++; return r;
   });
   await pg.close();
@@ -43,7 +53,9 @@ async function page(plant) {
   else if (got.kept !== got.fresh) out.push('what was kept for Learn is not what a fresh count gives: ' + got.kept.slice(0, 160) + ' / ' + got.fresh.slice(0, 160));
   if (got.rowChanged !== true) out.push('a payload row changed in place, and the kept next choices were still offered: ' + got.rowChanged);
   if (!got.triedChanged) out.push("the viewer's answers changed, and the kept next choices were still offered");
-  if (!got.dataChanged) out.push('a new payload came, and the kept next choices were still offered');
+  if (got.dataChanged !== true) out.push('a new payload whose rows differ came, and the kept next choices were still offered: ' + got.dataChanged);
+  if (!got.sameKept) out.push('a new payload with the very same rows came, and the head start was thrown away (the next tap counts it all again)');
+  if (!got.copyKept) out.push('the rows in view outside the library came again as new copies of the same words, and the head start was thrown away');
   SB.closeAll && SB.closeAll(); return out;
 }
 function faults(plant) {
@@ -53,7 +65,7 @@ function faults(plant) {
 module.exports = {
   fail: 'the next choices are worked out again on every tap, or kept when stale', pass: 'the next tap is worked out while the person reads, and never kept stale',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'no warming', p: 'warm' }, { what: "a payload row's words not in the key", p: 'rows' }, { what: 'the answers not in the key', p: 'tried' }],
+  breaks: [{ what: 'no warming', p: 'warm' }, { what: "a payload row's words not in the key", p: 'rows' }, { what: 'the answers not in the key', p: 'tried' }, { what: 'a payload row known by its copy, not its words', p: 'copy' }, { what: 'the payload object itself in the key', p: 'data' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

@@ -183,8 +183,9 @@ function nextFacets(items) {
 /* ACROSS PAINTS, FOR THE LIBRARY (live, 9 Dec: a tap on Learn worked the next choices out over ~16,000 questions and 88 facets afresh, 1.2-1.5 s
    of a phone's main thread): kept by path (the last 12; shell.js nextWarm_ fills the next taps' while the person reads); while every record in view is a library row (learn.js learnRows_, the same row objects) or a payload row (known by what it says), none a
    Docket task, the path, the viewer,
-   the payload, the counts, the viewer's answers (LEARN.tried) and the minute are all the same, the choices are the ones worked out last time.
+   the payload rows' words, the counts, the viewer's answers (LEARN.tried) and the minute are all the same, the choices are the ones worked out last time.
    Anything else in view (a Docket, a person, a lesson) is asked afresh each paint, as before. tools/checks/finder-keep.js. because: should.now */
+const PAYLOAD_ROW_ = {}; /* a payload row's place in the list; its words are in the key */
 const NEXT_FACETS_LIB_ = new Map(); /* by path, the last 12 */
 const sameSrc_ = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 function nextFacetsLib_(items, path, n) {
@@ -194,11 +195,13 @@ function nextFacetsLib_(items, path, n) {
   nextFacetsLib_.rows = rows;
   const src = new Array(items.length), other = [];
   for (let i = 0; i < items.length; i++) { const x = items[i], r = REC_SRC_.get(x); if (!r || (typeof tickListed_ === 'function' && tickListed_(x))) return null;
-    src[i] = r; if (!mine.has(r)) other.push(r); }
-  /* a record that is not a library row (an icon, a film from the payload) is known by what it says, so a row changed in place is a new key */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other]); } catch (e) { return null; }
+    if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
+  /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
+     rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
+     is a new key. So are the counts and the viewer, by what they say. */
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER]); } catch (e) { return null; }
   if (other.length > 2000) return null;
-  return { src, key: [path, n, typeof DATA === 'object' ? DATA : null, typeof USER === 'undefined' ? null : USER, rows, said, Math.floor(Date.now() / 60000)] };
+  return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
 }
 function nextFacetsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
