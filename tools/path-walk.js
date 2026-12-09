@@ -16,6 +16,8 @@ const PLANTS = {
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:qNumber|qPart|qSub|marks)"/.test(h));'),
 };
 PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': !said(F); });', ': false; });');
+/* SEED 482109 (A-Level › AQA › off showed Mark scheme | Question where the boards had been): the slice limit over only what is not in hand. */
+PLANTS['the slice limit over only the slices not in hand'] = t => t.replace('sum = need.reduce(', 'sum = want.reduce(');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
 let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
@@ -30,7 +32,8 @@ const NOW = Date.now();
 const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7' };
+  'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7',
+  'the slice limit over only the slices not in hand': 'at=kindLabel=Learn&itemAct=%E2%88%97&exam=A-Level,choose=AQA,off' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
@@ -51,7 +54,7 @@ if (process.argv[2] === '--breaks') {
   /* WHAT EACH CHOICE TOOK OVER: the screen and path length before it, so taking it off can be held to them. */
   const before = [];
   const pathLen = () => pg.evaluate(() => STUFF.base.filter(f => f.value !== ANY_).length);
-  const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : process.argv[2] === '--fixed' ? BREAKS['a choice the paper card cannot answer puts it out'].split(',') : null; /* --fixed: that walk unplanted, in every run (tools/ci.js) */
+  const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : process.argv[2] === '--fixed' ? BREAKS[process.argv[3] || 'a choice the paper card cannot answer puts it out'].split(',') : null; /* --fixed: that walk unplanted, in every run (tools/ci.js) */
   /* a script that starts `guest` walks as nobody signed in (the made-up child sees her own things, not the whole library) */
   if (SCRIPT && SCRIPT[0] === 'guest') { SCRIPT.shift(); await pg.close(); user = 'none'; pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); }
   for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {
