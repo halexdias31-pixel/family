@@ -99,7 +99,9 @@
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
   "Site: languages: Brazilian Portuguese first, universal eventually (a feature idea) (owner, 9 Dec).",
   "Site: no payments or invoices for now (they come back later); price is just a detail on a task (a lesson's, for example), hidden from children. Dropped: user payments (Stripe) for print; the owner pays through his own Lulu account.",
-  "Site: the importer stays in this repository; it is not moved to a private one (closed, owner, 9 Dec)."
+  "Site: the importer stays in this repository; it is not moved to a private one (closed, owner, 9 Dec).",
+  "Repeat (9 Dec): repeat is ONE detail any task can have, the same everywhere, read only by js/shared-time.js repeatRead_ and written by repeatWrite_. \"Repeats every N hours/days/…\" is anchored at the start the person picks (every 5 hours from 09:00: 09:00, 14:00, 19:00, 00:00, 05:00…); with no start chosen, at 00:00 at the start of the day (00:00, 05:00, 10:00, 15:00, 20:00).",
+  "Rotations (9 Dec): food, exercise, prayer and reading rotations become one repeating task that picks its next item from a Finder selection (e.g. Food › group › fasting-safe on fast days), not a rotate engine with per-kind rules; today's rules (skip/only/cap/prefer/fresh/once) are said as Finder filters plus a pick order; fast days kept (Wed/Fri: only `fast` items; an empty pool hides the line). Done step by step, each proven by a before/after walk of the Docket."
  ],
  "features": [
   {
