@@ -37,7 +37,7 @@ module.exports = {
     { what: 'a print button on the bottom row', file: 'js/view.js', from: "pill_('choice', { do: 'card-tool'", to: "pill_('choice', { do: 'item-print'" },
     { what: 'a per-kind special case in Share', file: 'js/learn.js', from: "if (!USER || !x || !may_('owner')) return [];", to: "if (!USER || !x || x.kind === 'docket' || !may_('owner')) return [];" },
     { what: 'a price shown in print and post', file: 'js/learn.js', from: "pill_('said', { text: said })", to: "pill_('said', { text: said + x.price })" },
-    { what: 'print-off says something else', file: 'data/settings/words.json', from: '"print-off": "Print and post is', to: '"print-off": "Printing failed, was' },
+    { what: 'print-off says something else', file: 'data/settings/words.json', from: '"print-off": "Print and post is not set up', to: '"print-off": "Print and post is off' },
     { what: 'a dead print action back in kinds.json', file: 'data/settings/kinds.json', from: '"name": "file-view",', to: '"name": "ins-print", "client": true }, { "name": "file-view",' }
   ]
 };
