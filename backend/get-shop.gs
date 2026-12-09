@@ -26,7 +26,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
 
     const confirmedTutor = ts[0];
     const caps = [capacityFor('person', confirmedTutor && confirmedTutor.name),
-                  capacityFor('venue', j.venue), N(j.max_students)].filter(x => x > 0);
+                  capacityFor('venue', j.venue), N(j[colName_('maxStudents')])].filter(x => x > 0);
     const maxKids = caps.length ? Math.min.apply(null, caps) : 4;
     const dates = lessonDatesOf(j);
 
@@ -36,7 +36,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
     const iAmIn = viewerIsAdmin
       || (!!meAskedName && cs.some(c => key(c.name) === key(meAskedName)))
       || (!!meAskedName && ts.some(t2 => key(t2.name) === key(meAskedName)));
-    const openToOthers = TRUE_(j.open_to_others);
+    const openToOthers = TRUE_(j[colName_('openToOthers')]);
     const seatsGoing = Math.max(0, maxKids - cs.length);
     /* NO PREFERENCE IS OPEN TO EVERY APPROVED TUTOR until one is chosen: tutors apply, the client picks. */
     const canApply = viewerTutor && TRUE_(j.stealable) && !confirmedTutor && !ts.some(t2 => key(t2.name) === key(meAskedName));
@@ -78,30 +78,30 @@ function jobCardWhat_(j, x, viewerIsAdmin, cfg) {
     status: jobStatusOf(jobId),
     subject: S(j.subject), level: S(j.level), service: S(j.service),
     title: (S(j.level) + ' ' + S(j.subject)).trim(),
-    subtitle: (S(j.weekday) || 'TBD') + ' @ ' + (fmtTime(j.start_time) || 'TBD'),
-    day: S(j.weekday), time: fmtTime(j.start_time),
+    subtitle: (S(j.weekday) || 'TBD') + ' @ ' + (fmtTime(j[colName_('startTime')]) || 'TBD'),
+    day: S(j.weekday), time: fmtTime(j[colName_('startTime')]),
     /* EVERY BOOKED HOUR, so the saved card's week shows the ticks the client chose (434). */
     slotCodes: typeof jobCodes_ === 'function' ? jobCodes_(j).join(',') : '',
     location: S(j.venue) || 'Online',
     room: S(j.room),
     /* WHAT A SEAT COSTS. A class row carried no price at all — so the card read `j.price`, found nothing, and printed "Your seat £0.00" on a list that is priced § */
-    price: tutorOnly ? '' : N(j.price_total),
-    tutorPay: (viewerIsAdmin || iTeach) && S(j.tutor_pay) !== '' ? N(j.tutor_pay) : '',
-    adminKeeps: viewerIsAdmin && S(j.admin_profit) !== '' ? N(j.admin_profit) : '',
+    price: tutorOnly ? '' : N(j[colName_('priceTotal')]),
+    tutorPay: (viewerIsAdmin || iTeach) && S(j[colName_('tutorPay')]) !== '' ? N(j[colName_('tutorPay')]) : '',
+    adminKeeps: viewerIsAdmin && S(j[colName_('adminProfit')]) !== '' ? N(j[colName_('adminProfit')]) : '',
     /* THE ROOM AND CARD FEES, so the admin's card adds up: client pays = tutor + this + admin. */
-    feesKept: viewerIsAdmin ? money_(N(j.venue_cost) + N(j.card_fees)) : '',
+    feesKept: viewerIsAdmin ? money_(N(j[colName_('venueCost')]) + N(j[colName_('cardFees')])) : '',
     /* AND WHICH TERM, so the card can say when. `term_name` is the column; `term` is what I
        called it and it does not exist. */
-    term: S(j.term_name),
+    term: S(j[colName_('termName')]),
     tags: [S(j.venue) || 'Online', S(j.service) || 'Group'].filter(Boolean),
     capacity: cs.length + '/' + maxKids + ' in',
     currentKids: cs.length, maxKids, spotsLeft: Math.max(0, maxKids - cs.length),
     isFull: cs.length >= maxKids,
     weeks: dates.length, dates: dates.join(', '),
-    hours: N(j.hours_per_session) || N(cfg.h) || N(cfg.hours_per_session) || 2,
+    hours: N(j[colName_('hoursPerSession')]) || N(cfg.h) || N(cfg[colName_('hoursPerSession')]) || 2,
     startDate: dates[0] || '', endDate: dates[dates.length - 1] || '',
     /* ---------- WHEN IT WAS ASKED FOR, WHICH HAS BEEN WRITTEN AND NEVER SENT § */
-    createdAt: fmtDate(j.created_at)
+    createdAt: fmtDate(j[colName_('createdAt')])
   };
 }
 
@@ -112,7 +112,7 @@ function jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab) {
     /* THE CHILDREN, as a list. The roster puts a name on a seat and says "Child" for the rest,
        so a tutor opening a session knows who to expect. */
     forChildren: iAmIn && namesOk
-      ? S(j.for_children).split(/[,\n]/).map(x => x.trim()).filter(Boolean) : [],
+      ? S(j[colName_('forChildren')]).split(/[,\n]/).map(x => x.trim()).filter(Boolean) : [],
     /* The TUTOR is not private — who teaches a session is the thing somebody deciding whether
        to join most wants to know, and every tutor is already listed publicly. */
     /* ---------- WHOSE BOOKING IT IS, SAID PLAINLY § */
@@ -122,11 +122,11 @@ function jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab) {
     requestedTutor: (confirmedTutor && confirmedTutor.name) || text_('no-preference'),
     tutorStatus: tutorStatusOf(jobId),
     /* ---------- WHO BOOKS THE ROOM, WHICH THE RECEIPT HAS BEEN ANSWERING FOR ITSELF § */
-    clientHosts: TRUE_(j.client_hosts),
+    clientHosts: TRUE_(j[colName_('clientHosts')]),
     /* ---------- AND WHO THE BOOKING IS SPLIT WITH, TO THE PERSON WHO CHOSE THEM § */
     splitEmails: (viewerIsAdmin
                   || (!!meAskedName && cs[0] && key(cs[0].name) === key(meAskedName)))
-      ? S(j.split_emails) : '',
+      ? S(j[colName_('splitEmails')]) : '',
     stealable: TRUE_(j.stealable),
     // Emitted in the shape the frontend already reads, so nothing there had to change. The
     // numbering is presentational now — there are no fixed slots behind it.

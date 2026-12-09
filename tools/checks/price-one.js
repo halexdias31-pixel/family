@@ -1,7 +1,7 @@
 /* @family. — tools/checks/price-one.js ONE PRICE, PROVEN (refactor S4a): every price the backend works out, over the made-up grid
    (tools/fixtures/made-up.js PRICE: every tutor, place, setting, subject set, discount, seat count and run of dates, levels, days, times and
-   lengths in turn), run as the backend runs it (tools/lib/backend-vm.js): serverPrice_ (a booking), lessonPrice_ (a lesson's pence) and
-   lessonMoneyOf_ (a lesson priced seat by seat). The lines must hash to tools/fixtures/prices.sha256, worked out on the path before S4a, so no
+   lengths in turn), run as the backend runs it (tools/lib/backend-vm.js): serverPrice_ (a booking), lessonPrice_ (a lesson's pence; the seat-by-seat
+   lesson money went with the booking fold, 9 Dec). The lines must hash to tools/fixtures/prices.sha256, worked out on the path before S4a, so no
    amount moves. And no backend file works pounds into pence or splits a price itself: js/core-price.js does (lessonPence_, seatPence_).
    `node tools/checks/price-one.js --lines` prints the lines, to compare two trees. because: owner (one formula, the owner's, 5 Dec) */
 'use strict';
@@ -28,7 +28,7 @@ function lines(plant) {
   V.__price = () => data;
   $('priceData_ = () => __price()');
   if (plant && plant.code) $(plant.code);
-  const serverPrice = $('serverPrice_'), lessonPrice = $('lessonPrice_'), lessonMoneyOf = $('lessonMoneyOf_');
+  const serverPrice = $('serverPrice_'), lessonPrice = $('lessonPrice_');
   /* a planted break needs only a slice to show it is caught */
   const tutors = PRICE.tutors.concat([{ title: '' }]).slice(0, plant ? 1 : 99);
   let i = 0;
@@ -50,13 +50,6 @@ function lines(plant) {
       let c;
       try { c = JSON.stringify(lessonPrice(b, row, iso, hours * 60, n)); } catch (e) { c = 'error ' + e.message; }
       out.push(key + ' lesson ' + c);
-      if (n < 2) return;
-      V.__row = row;
-      $('findPerson = () => __row; allPlaces_ = () => []');
-      let m;
-      try { m = JSON.stringify(lessonMoneyOf({ tutorId: t.personId, when: iso, minutes: hours * 60, subject: b.subject, level, venue: b.venue, meet: b.meet,
-        varies: true, learners: Array.from({ length: n }, (_, j) => 'L' + j) })); } catch (e) { m = 'error ' + e.message; }
-      out.push(key + ' seats ' + m);
     }))))));
   });
   return out;

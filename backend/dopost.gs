@@ -242,7 +242,6 @@ function loginReplyFor_(r, token, extra) {
                 timetable: S(r.timetable),
                 /* THE PHOTOGRAPH. Neither field was in this reply, so the You screen has been falling back to a letter in a circle for everybody since the rewrite — it reads § */
                 photo: S(r.photo),
-                xp: N(r.xp), credits: N(r.credits),
                 /* `ticks:` WAS HERE, counted off the document rows. § */
                 /* The address, as the profile keeps it. */
                 address: S(r.address), postcode: S(r.postcode),

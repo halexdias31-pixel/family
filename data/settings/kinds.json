@@ -1655,8 +1655,6 @@
      "phone",
      "date_of_birth",
      "favourite_colour",
-     "xp",
-     "credits",
      "children",
      "joined_on",
      "exam_small_date",
@@ -4368,8 +4366,6 @@
     "referrals_email",
     "approvals_email",
     "channel",
-    "xp",
-    "credits",
     "friends",
     "notepad",
     "todo",
@@ -6822,11 +6818,6 @@
      "admin"
     ],
     "handler": "postLibImport_"
-   },
-   "lesson:paid": {
-    "was": "lessonPaid",
-    "roles": ["admin"],
-    "handler": "postLessonPaid_"
    },
    "allows:save": {
     "was": "childAllows",
