@@ -6891,11 +6891,6 @@
     ],
     "handler": "postLibImport_"
    },
-   "lesson:paid": {
-    "was": "lessonPaid",
-    "roles": ["admin"],
-    "handler": "postLessonPaid_"
-   },
    "allows:save": {
     "was": "childAllows",
     "roles": "grownUp",
