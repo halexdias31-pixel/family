@@ -16,7 +16,7 @@
    unreachable with the reason), and how it compares with the papers already found.
    Usage: node tools/gen.js <the crawled.json card> -- [country] [--board=OCR] [--pages=N] because: world:dfe */
 'use strict';
-const fs = require('fs'), path = require('path'), https = require('https'), http = require('http'), crypto = require('crypto'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), https = require('https'), http = require('http'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..', '..');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const COUNTRY = process.argv.slice(2).find(a => !a.startsWith('--')) || 'england';
@@ -44,7 +44,7 @@ async function pdf(url, name) {
   if (!fs.existsSync(f)) { const b = await get(url, true); fs.mkdirSync(PDFS, { recursive: true }); fs.writeFileSync(f, b); }
   return f;
 }
-const cover = f => { try { return execFileSync('pdftotext', ['-l', '3', '-layout', f, '-'], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return ''; } };
+const cover = f => require('../lib/pdf-text.js').pdftotext(f, ['-l', '3', '-layout'], { quiet: true, stdio: ['ignore', 'pipe', 'ignore'] });
 async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { /* a page or file that does not answer is passed over */ } } })); }
 
 /* ---------- 1. BOARDS: their sites, from the register's links ---------- */
