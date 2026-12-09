@@ -158,7 +158,34 @@ function nextFacets(items) {
   const path = JSON.stringify(STUFF.filters);
   const n = typeof FACET_N_ === 'object' ? FACET_N_ : null; /* the counts that order the facets are asked too */
   if (NEXT_FACETS_.items === items && NEXT_FACETS_.at === FACET_PAINT_ && NEXT_FACETS_.path === path && NEXT_FACETS_.n === n) return NEXT_FACETS_.out;
-  const out = nextFacetsNow_(items); NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out }; return out;
+  const lib = nextFacetsLib_(items, path, n);
+  const was = lib && NEXT_FACETS_LIB_.get(path);
+  if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) {
+    NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out: was.out }; return was.out; }
+  const out = nextFacetsNow_(items); NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out };
+  if (lib) { NEXT_FACETS_LIB_.delete(path); NEXT_FACETS_LIB_.set(path, { key: lib.key, src: lib.src, out });
+    if (NEXT_FACETS_LIB_.size > 12) NEXT_FACETS_LIB_.delete(NEXT_FACETS_LIB_.keys().next().value); }
+  return out;
+}
+/* ACROSS PAINTS, FOR THE LIBRARY (live, 9 Dec: a tap on Learn worked the next choices out over ~16,000 questions and 88 facets afresh, 1.2-1.5 s
+   of a phone's main thread): kept by path (the last 12; shell.js nextWarm_ fills the next taps' while the person reads); while every record in view is a library row (learn.js learnRows_, the same row objects) or a payload row (known by what it says), none a
+   Docket task, the path, the viewer,
+   the payload, the counts, the viewer's answers (LEARN.tried) and the minute are all the same, the choices are the ones worked out last time.
+   Anything else in view (a Docket, a person, a lesson) is asked afresh each paint, as before. tools/checks/finder-keep.js. because: should.now */
+const NEXT_FACETS_LIB_ = new Map(); /* by path, the last 12 */
+const sameSrc_ = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+function nextFacetsLib_(items, path, n) {
+  if (typeof learnRows_ !== 'function' || typeof REC_SRC_ !== 'object') return null;
+  const rows = learnRows_(); if (!rows.length || !items.length) return null;
+  const mine = nextFacetsLib_.rows === rows ? nextFacetsLib_.set : (nextFacetsLib_.set = new Set(rows));
+  nextFacetsLib_.rows = rows;
+  const src = new Array(items.length), other = [];
+  for (let i = 0; i < items.length; i++) { const x = items[i], r = REC_SRC_.get(x); if (!r || (typeof tickListed_ === 'function' && tickListed_(x))) return null;
+    src[i] = r; if (!mine.has(r)) other.push(r); }
+  /* a record that is not a library row (an icon, a film from the payload) is known by what it says, so a row changed in place is a new key */
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other]); } catch (e) { return null; }
+  if (other.length > 2000) return null;
+  return { src, key: [path, n, typeof DATA === 'object' ? DATA : null, typeof USER === 'undefined' ? null : USER, rows, said, Math.floor(Date.now() / 60000)] };
 }
 function nextFacetsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
