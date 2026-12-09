@@ -2355,20 +2355,6 @@
     "words": "name"
    }
   },
-  "tag": {
-   "is": "thing",
-   "source": "world:dfe card data/things/tag.json (tools/gen.js, shape things)",
-   "loader": "tools/gen.js -> data/things/tag.json",
-   "find": {
-    "label": "learn"
-   },
-   "audience": [
-    "anyone"
-   ],
-   "thing": {
-    "words": "words"
-   }
-  },
   "task": {
    "is": "thing",
    "items": {

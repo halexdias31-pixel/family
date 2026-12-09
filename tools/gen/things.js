@@ -35,7 +35,7 @@ function shape(c) {
   const all = entries(source(c.from), String(c.each).split('.')), rows = new Map(), record = c.is === 'record';
   all.forEach(e => {
     const row = record ? Object.assign(c.activity ? { activity: c.activity } : {}, { from: fill(c.rowFrom, e), to: fill(c.to, e), why: fill(c.why || '', e) })
-      : { id: fill(c.id, e), words: fill(c.words, e), links: [...new Set((c.links || []).flatMap(l => entries(e.v, String(l.each || '').split('.').filter(Boolean)).map(x => fill(l.to, e, x.v))))] };
+      : { ...(c.activity ? { activity: c.activity } : {}), id: fill(c.id, e), words: fill(c.words, e), links: [...new Set((c.links || []).flatMap(l => entries(e.v, String(l.each || '').split('.').filter(Boolean)).map(x => fill(l.to, e, x.v))))] };
     if (record ? !row.from || !row.to : !row.id || !row.words) return;
     const key = record ? row.from + '>' + row.to : row.id;
     if (!rows.has(key)) rows.set(key, row);
