@@ -105,7 +105,7 @@ function page(dom, net) {
         if (go && k === 'Enter' && el && 'value' in el && el.value !== el._sbWas) { el._sbWas = el.value; ev(el, 'Event', 'change'); } key('keyup', k); },
     },
     pending: () => net.n,
-    close: async () => { try { w.close(); } catch (e) {} },
+    close: async () => { net.closed = true; try { w.close(); } catch (e) {} },
   };
 }
 
@@ -152,7 +152,10 @@ async function open0(opts) {
       w.document.addEventListener('focusin', e => { if (e.target && 'value' in e.target) e.target._sbWas = e.target.value; }, true);
       w.document.addEventListener('focusout', e => { const t = e.target; if (t && 'value' in t && t.value !== t._sbWas) { t._sbWas = t.value;
         t.dispatchEvent(new w.Event('change', { bubbles: true })); } }, true);
-      w.fetch = (u, op) => { const url = new URL(String(u && u.url || u), w.location.href).href; net.n++;
+      /* A CLOSED PAGE HEARS NO ANSWER (CI, 9 Dec: instant's page closed while the library index was still coming; its answer then painted into
+         the closed window, "location is not defined", and the whole page process died): an answer that lands after close() is never delivered. */
+      w.fetch = (u, op) => { const p = fetch1(u, op); return p.then(r => (net.closed ? new Promise(() => {}) : r), e => (net.closed ? new Promise(() => {}) : Promise.reject(e))); };
+      const fetch1 = (u, op) => { const url = new URL(String(u && u.url || u), w.location.href).href; net.n++;
         /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
         const fin = r => { const t = r.text(); t.then(() => net.n--, () => net.n--); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
         /* `stall`: the backend never answers (a slow phone line), to prove what is drawn before it does. */
