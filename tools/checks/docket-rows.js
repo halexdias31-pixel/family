@@ -18,7 +18,9 @@ function faults(plant) {
   const tasks = () => s('clearCache(); return JSON.stringify(read(TAB.tasks).rows.map(r => Object.assign({}, r)));');
   const tasksBefore = tasks();
   const cells = () => JSON.parse(s('clearCache(); return JSON.stringify(read(TAB.people).rows.map(r => [r.person_id, r.todo === undefined ? null : r.todo]));'));
-  const before = cells();
+  /* ONE STORE (9 Dec): before the move, a person with no rows reads no Docket (the old cell is read only by a move job) */
+  if (cells().some(([, v]) => v !== '' && v !== null)) out.push('a Docket was read from the old cell: ' + JSON.stringify(cells()).slice(0, 120));
+  const before = JSON.parse(s('return JSON.stringify(docketRawPeople_().map(p => [p.pid, p.todo === undefined ? "" : p.todo]));'));
   const f = L().on($);
   if (f) { out.push(f); return out; }
   if (s('return migrate_(Object.assign({ id: DOCKET_JOB, backup: "backup_docket_rows_5dec" }, docketRowsJob_()));') !== 'nothing to do') out.push('a re-run of the move was not "nothing to do"');

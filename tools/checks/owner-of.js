@@ -17,6 +17,7 @@ function faults(plant, twins) {
   const person = (id, pid, todo) => [id, 'person', '', '', '', '', JSON.stringify({ id, first_name: 'Secretname', person_id: pid, todo: JSON.stringify(todo) })];
   mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', own), person('B', 'POTHER', twins ? own : other)]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
+  { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   if (plant && plant.code) $(plant.code);
   if ($('return String(read(TAB.people).rows.some(r => isOwner_(r)));') !== 'false') return ['the book has an owner isOwner_ finds, so it proves nothing'];
   const said = $('return migrate_(Object.assign({ id: "lasts-7dec", backup: "backup_lasts_7dec" }, lastsJob_()));');
@@ -28,7 +29,8 @@ function faults(plant, twins) {
   }
   if (/threw/.test(said)) return ['the job stopped: ' + said];
   if (cell('POWN').lists[0].items[0].lasts !== 90) out.push('the owner\'s item was not changed: ' + JSON.stringify(cell('POWN')));
-  if (JSON.stringify(cell('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
+  const srt = v => (Array.isArray(v) ? v.map(srt) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = srt(v[k]), o), {}) : v); /* key order aside: the Docket is rows */
+  if (JSON.stringify(srt(cell('POTHER'))) !== JSON.stringify(srt(other))) out.push('another person\'s cell changed');
   return out;
 }
 module.exports = { fail: 'an owner job cannot find the owner, or picks the wrong person', pass: 'the owner found by his day when isOwner_ finds nobody; two such stop the job, counts only',

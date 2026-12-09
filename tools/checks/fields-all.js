@@ -10,7 +10,7 @@ function faults(plant) {
   const B = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk', every: 1 }] }] };
   const x = L().book(A), $ = x.$;
   x.bk.tabs.things.v.push(x.person('B', 'PB', B).slice(), x.person('C', 'PC', 'not json').slice());
-  if (plant && plant.rows) { const f = L().on($); if (f) return [f]; }
+  { const f = L().on($); if (f) return [f]; } /* ONE STORE (9 Dec): the Docket is rows, always */
   if (plant && plant.code) $(plant.code);
   const cell = pid => $('clearCache(); return read(TAB.people).rows.find(r => r.person_id === "' + pid + '").todo;');
   const look = g => $('const g = ' + JSON.stringify(g) + '; const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => [tickSay_(tickNowNextOf_(it, now, [])), tickSort_(it, now).open, tickOrder_(it, it.map((x, i) => i), now)]));');

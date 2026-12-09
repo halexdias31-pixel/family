@@ -27,7 +27,7 @@ function faults(plant) {
   const tick = (pid, key, n) => $('return JSON.stringify(submissionsAppend_("' + pid + '", [{ id: "sreadid' + n + 'abcdef", key: ' + JSON.stringify(key) + ', answer: "Done", verdict: "sent", at: Date.UTC(2026, 11, 7, 9, 0), label: "x" }], Date.now()));');
   tick('POWN', old + 'bible-year@2026-12-07/1', 1); tick('POWN', old + 'bible-year@2026-12-07/2', 2); tick('POWN', old + 'fathers@2026-12-07/2', 3);
   tick('POWN', 'habit:docket:' + TITLE + '@2026-12-07/1', 4); tick('POTHER', old + 'bible-year@2026-12-07/1', 5);
-  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
+  { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   if (plant && plant.pure) $('ownerReadingIdPure_ = ' + plant.pure + ';');
   if (plant && plant.keys) $('ownerReadingNew_ = () => ' + JSON.stringify(old) + ';');
   const cellOf = pid => { const r = $('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "' + pid + '") || {});'); try { return JSON.parse(JSON.parse(r).todo || 'null'); } catch (e) { return null; } };
