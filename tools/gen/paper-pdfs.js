@@ -383,6 +383,10 @@ async function read(chain, pid) {
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
    Then the machine's words and answers stand under our ids (ids never change) and the hand-made ones are gone. */
 function judge(heldRows, got, noMs) {
+  /* PER-PART ACCEPTANCE (9 Dec): a paper whose scheme keyed some of its parts goes through with those keys; a part with no answer read gets
+     none ("Can not be marked yet"). A scheme that keyed nothing still holds the paper back, as do the guards for a real misread (a place not
+     read, marks that differ, no words). */
+  const partly = got.some(x => x.answer);
   const byPlace = new Map(got.map(x => [x.place, x]));
   const pre = heldRows[0].row_id.slice(0, heldRows[0].row_id.lastIndexOf('-', heldRows[0].row_id.length - 1) + 1);
   const prefix = heldRows.reduce((p, r) => { while (!r.row_id.startsWith(p)) p = p.slice(0, -1); return p; }, heldRows[0].row_id);
@@ -400,7 +404,7 @@ function judge(heldRows, got, noMs) {
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
-    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs && !g.read ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place))) ? 'marks differ' : '';
+    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs && !g.read && !partly ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place))) ? 'marks differ' : '';
     /* (a held figure the paper's own "[N mark(s)]" contradicts is corrected to it) */
     if (!why && want && g.marks && want !== g.marks) fix.push([r.row_id, g.marks]);
     if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
@@ -463,7 +467,7 @@ function mintFrom(all, chain, school) {
       if (!sheet || !sheet.name) return { why: 'a worksheet with no index entry' };
       got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
       if (!got.length) return { why: 'no parts' };
-      if (got.some(g => !g.marks || (!noMs && !g.answer) || !g.words)) return { why: 'some part lacks marks or answer' };
+      if (got.some(g => !g.marks || (!noMs && !g.answer && !got.some(x => x.answer)) || !g.words)) return { why: 'some part lacks marks or answer' };
       if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
       const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) },
         sheet.grade != null ? { band_value: String(sheet.grade) } : {}, sheet.url ? { source_url: sheet.url } : {}, sheet.answers ? { description: 'Answers (marked by eye): ' + sheet.answers } : {});
