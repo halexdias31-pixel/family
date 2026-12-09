@@ -86,13 +86,18 @@ function spaceOf_(label) {
 /** The seat cap for a job: the lowest of the tutor's, the venue's and the job's own. */
 function capacityFor(kind, name) {
   if (!name) return 0;
-  if (kind === 'venue') {
-    // "Richmond Library — Small room 1" narrows to that room's own capacity; a bare venue name, or a
-    // room with no capacity typed, falls back to the building's — `roomTerms_` does the falling back.
-    const sp = spaceOf_(name);
-    if (sp.terms && sp.terms.max) return sp.terms.max;
-    return sp.venue ? N(sp.venue.max_students) : 0;
-  }
+  return (Object.prototype.hasOwnProperty.call(CAPACITY_BY_, kind) ? CAPACITY_BY_[kind] : capacityOfPerson_)(name);
+}
+/* EACH KIND'S SEAT CAP BY ITS OWN READER (a place's rooms and building; anybody else a person's own `max_students`). */
+const CAPACITY_BY_ = { venue: name => capacityOfPlace_(name) };
+function capacityOfPlace_(name) {
+  // "Richmond Library — Small room 1" narrows to that room's own capacity; a bare venue name, or a
+  // room with no capacity typed, falls back to the building's — `roomTerms_` does the falling back.
+  const sp = spaceOf_(name);
+  if (sp.terms && sp.terms.max) return sp.terms.max;
+  return sp.venue ? N(sp.venue.max_students) : 0;
+}
+function capacityOfPerson_(name) {
   const p = findPerson(name);
   return p ? N(p.max_students) : 0;
 }

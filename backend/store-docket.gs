@@ -32,7 +32,7 @@ const titleKey_ = t => titleHead_(t).replace(/\s+/g, ' ').toLowerCase();
 function docketIdFor_(x, used) { const b = tickSlug_(titleHead_(x && x.title)) || 'item'; let id = b, k = 2; while (used[id]) id = b + '-' + k++; used[id] = 1; return id; }
 const docketEsc_ = k => (DOCKET_OWN_.indexOf(k) !== -1 || k.charAt(0) === '~' ? '~' + k : k);
 const docketUnesc_ = k => (k.charAt(0) === '~' ? k.slice(1) : k);
-const docketIsRow_ = r => S(r && r.kind) === 'task' && S(r && r.id).indexOf(DOCKET_ROW_) === 0;
+const docketIsRow_ = r => S(r && r.kind) === ITEM_KIND_DETAILS.rowsAs[DOCKET_KIND] && S(r && r.id).indexOf(DOCKET_ROW_) === 0;
 let DOCKET_ON_ = null, DOCKET_RAW_ = false;
 function docketRowsOn_() {
   if (DOCKET_RAW_) return false;

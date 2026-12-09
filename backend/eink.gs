@@ -24,9 +24,11 @@ function einkText_(heading, lines, set) {
 }
 /* THE SOURCE'S LINES NOW (pure given its plan): a Docket's from the site's plan at `now`; any other, the lines kept at sync. */
 function einkLinesPure_(src, plan, now) {
-  if (src && src.kind === 'docket' && plan) return tickNowNextOf_(plan.items.concat(plan.shared), now, tickLeaves_(plan.items, now)).rows.map(r => r.title);
+  if (src && einkPlanKind_(src.kind) && plan) return tickNowNextOf_(plan.items.concat(plan.shared), now, tickLeaves_(plan.items, now)).rows.map(r => r.title);
   return (src && src.lines) || [];
 }
+/* A SOURCE DRAWN FROM THE LIVE PLAN, not lines kept at sync: a kind whose kinds.json `eink` is `plan` (ITEM_KIND_DETAILS, cards-gen). */
+const einkPlanKind_ = k => Object.prototype.hasOwnProperty.call(ITEM_KIND_DETAILS.eink, S(k)) && ITEM_KIND_DETAILS.eink[S(k)] === 'plan';
 function einkSource_() { try { return JSON.parse(einkProps_().getProperty(EINK_PROP_) || 'null'); } catch (e) { return null; } }
 const einkNewKey_ = () => { const k = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); einkProps_().setProperty(EINK_KEY_PROP_, k); return k; };
 /* THE SCREEN'S READ: plain text for the right key (docketSame_: every character compared), the refusal for any other. */
@@ -34,7 +36,7 @@ function einkListOf_(key) {
   if (!docketSame_(key, einkProps_().getProperty(EINK_KEY_PROP_))) return { error: text_('err-eink-key'), why: 'key' };
   const src = einkSource_();
   if (!src) return { text: einkText_(text_('eink-none'), []) };
-  const plan = src.kind === 'docket' ? docketPlanOf_(false) : null;
+  const plan = einkPlanKind_(src.kind) ? docketPlanOf_(false) : null;
   return { text: einkText_(src.words, einkLinesPure_(src, plan, docketNow_())) };
 }
 /* doGet's `?eink=<key>`: always plain text (the refusal too, which the screen reads as no list and keeps its last). */
@@ -45,7 +47,7 @@ function einkAddress_(p) {
 /* SYNC: what the owner's site sends (js/learn.js einkTap_), each part held to its type and length. */
 function einkSyncPure_(body, at) {
   const lines = (Array.isArray(body.lines) ? body.lines : []).map(einkLine_).filter(Boolean).slice(0, Number(EINK_().lines));
-  return { path: S(body.path).slice(0, SHARED_SETTINGS.limits.favUrlMax), words: einkLine_(body.words) || text_('eink-none'), kind: S(body.kind) === 'docket' ? 'docket' : '', lines: lines, at: at };
+  return { path: S(body.path).slice(0, SHARED_SETTINGS.limits.favUrlMax), words: einkLine_(body.words) || text_('eink-none'), kind: einkPlanKind_(S(body.kind)) ? S(body.kind) : '', lines: lines, at: at };
 }
 function einkAnswer_(body, v) {
   const op = S(body.op);

@@ -693,6 +693,8 @@
    }
   },
   "docket": {
+   "rowsAs": "task",
+   "eink": "plan",
    "facetsRead": ["scoreOf", "scoreGot"],
    "is": "thing",
    "facets": [

@@ -67,7 +67,10 @@ function kindParts() {
     + 'const SCHEMA = ' + JSON.stringify(L.columns || {}) + ';\n'
     /* ONE FACT, ONE CELL (owner, 30 Nov): kinds.json `ledger.refs` (fields holding an id) and `ledger.typed` (free text), read by core.gs writeGuard_. */
     + 'const LEDGER_REFS = ' + JSON.stringify(L.refs || {}) + ';\n'
-    + 'const LEDGER_TYPED = ' + JSON.stringify(L.typed || {}) + ';';
+    + 'const LEDGER_TYPED = ' + JSON.stringify(L.typed || {}) + ';\n'
+    /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (kinds.json each kind's `rowsAs`: the kind its rows are stored as; `eink`: `plan` when the
+       e-ink screen draws it from the live plan), so no backend code names a kind. */
+    + 'const ITEM_KIND_DETAILS = ' + JSON.stringify(['rowsAs', 'eink'].reduce((o, w) => (o[w] = Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => v[w] !== undefined).map(([k, v]) => [k, v[w]])), o), {})) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */
 function listParts() {
