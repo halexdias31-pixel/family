@@ -268,27 +268,7 @@ function importInserts(list) {
    an "(improvement)"-style heading, or after a line that ends a sentence; any other line continues the one above. A note in the
    Extra information column starts at allow / ignore / do not / max / if / must …, else continues the note above. The table's own
    header words, repeated on a page a cell runs onto, are dropped. */
-const NOTE = /^(allow |ignore |do not |accept |reject |max |if |must |dependent|MP\d|or$|an answer|scores |the mark|alternative|approach|correct |ecf|award|credit)/i;
-const HEAD = /^(Answers|Extra|information|Mark|Marks|AO|\/|Spec\.|Ref\.|Extra information|\s)*$/;
-function flow(rows) {
-  const pts = [];
-  let cur = null;
-  for (let [a, e, m] of rows) {
-    a = a.replace(/\s*\bAnswers$/, '').trim();
-    e = e.replace(/\s*\b(Extra information|Extra|information)$/, '').replace(/^(Extra information|information)$/, '').trim();
-    if (HEAD.test(a) && HEAD.test(e) && HEAD.test(m || '')) continue;
-    if (a) {
-      const fresh = !cur || /^\d/.test((m || '').trim()) || /^(•|any |or$|either|approach|alternative|\(\w+\):?$)/i.test(a) || /[.:]$/.test(cur.a);
-      if (fresh) { cur = { a, e: [] }; pts.push(cur); } else cur.a += ' ' + a;
-    }
-    if (e) {
-      if (!cur) { cur = { a: '', e: [] }; pts.push(cur); }
-      if (!cur.e.length || NOTE.test(e)) cur.e.push(e); else cur.e[cur.e.length - 1] += ' ' + e;
-    }
-  }
-  return pts.map(p => [p.a, ...p.e].filter(Boolean).join(' | ')).join('; ')
-    .replace(/\( +/g, '(').replace(/ +\)/g, ')').replace(/\s+/g, ' ').trim();
-}
+const { flow } = require('./lib/ms-flow.js'); /* one reader of a scheme's cell (tools/lib/ms-flow.js), shared with the papers' reader */
 
 const MS = {
   cells(c) {
