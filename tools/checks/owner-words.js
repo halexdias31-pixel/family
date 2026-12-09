@@ -20,6 +20,7 @@ function faults(plant) {
   mk('config', [['key', 'value'], ['owner_email', 'own@example.test']]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
+  { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   if (plant && plant.code) $(plant.code);
   const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => isOwner_(r)).todo;'));
   const parts = () => $('const c = JSON.parse(read(TAB.people).rows.find(r => isOwner_(r)).todo); tickCycleSet_(c); return TICK_CYCLE.join(" ");');

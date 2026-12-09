@@ -27,7 +27,7 @@ function faults(plant) {
     lesson('L-A', { start: '2026-12-12T10:00', every: 21 }, { dates: ['2026-12-12T10:00', '2026-12-20T11:00', '2027-01-09T10:00'] }),
     lesson('L-B', { start: '2026-12-08T16:30', every: 21 }),
     lesson('L-C', { start: '2026-12-09T17:00' }, { agreementId: 'A-L-C' }));
-  if (plant && plant.rows) { const f = L().on($); if (f) return [f]; }
+  { const f = L().on($); if (f) return [f]; } /* ONE STORE (9 Dec): the Docket is rows, always */
   if (plant && plant.code) $(plant.code);
   const cell = pid => $('clearCache(); return read(TAB.people).rows.find(r => r.person_id === "' + pid + '").todo;');
   const look = g => $('const g = ' + JSON.stringify(g) + '; tickCycleSet_(g); const it = g.lists[0].items; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => { const t = tickMin_(now), T = now.replace(" ", "T");'

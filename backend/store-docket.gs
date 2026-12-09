@@ -110,7 +110,7 @@ function docketRead_(t) {
   const all = () => by || (by = docketAll_(docketImg_()));
   const lazy = t.rows.length && t.rows.every(r => Object.prototype.hasOwnProperty.call(r, 'todo'));
   t.rows.forEach(r => {
-    const make = () => { const b = all()[S(r.person_id)]; return b && b.head ? docketCellOf_(b.head.d, b.rows.map(x => x.d)) : undefined; }; /* no rows yet: the cell, until docket-cells-gone-9dec empties it */
+    const make = () => { const b = all()[S(r.person_id)]; return b && b.head ? docketCellOf_(b.head.d, b.rows.map(x => x.d)) : ''; }; /* no rows: no Docket (the old cell is never read but by a move job) */
     if (!lazy) { const v = make(); if (v !== undefined) r.todo = v; return; }
     let v = r.todo, done = false;
     Object.defineProperty(r, 'todo', { enumerable: true, configurable: true,
