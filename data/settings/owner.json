@@ -90,7 +90,10 @@
   "Buttons and tags work the same way everywhere, always: fewer, reliable controls, no per-kind variants (the owner's worry, 9 Dec).",
   "There are no lesson requests: a booking is immediate and confirmed when made.",
   "Answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student goes back in the Finder and sets the question step to \"Doesn't matter\", so the answers show as their own items.",
-  "No Docket calendar view, and no Google Tasks or Keep sync."
+  "No Docket calendar view, and no Google Tasks or Keep sync.",
+  "Share means sharing an image (PNG) of the card or task itself, so people can share a profile, for example. Reply is not Share.",
+  "Paper sources are not items in the Finder.",
+  "Parents have no special rule: a parent sees their own Docket, and sees a child's homework only when that task is shared with them (a task's people). What anyone sees comes from the task, with no exceptions."
  ],
  "features": [
   {
@@ -526,10 +529,7 @@
   "Garage or warehouse (a hope, not a plan)."
  ],
  "open": [
-  "Whether Reply and Share are one thing.",
-  "Sources as items.",
-  "One wording file.",
-  "Delete means hide.",
-  "Whether parents see their child's Docket."
+  "How students share and print whole papers (the print service) when Share is an image of a card.",
+  "Deleting a task: gone for good, or recoverable for a while?"
  ]
 }
