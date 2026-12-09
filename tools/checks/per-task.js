@@ -3,6 +3,8 @@
    the door's own itemMaySee_ (backend/items.gs) over made-up rows, and a lesson's viewers (backend/booking.gs lessonViewAs_) from its set alone.
    because: should.private+persons */
 'use strict';
+/* THE ONE SEE RULE'S PIECES in backend/items.gs (videos.js reads them from here). */
+const SEE_CONSTS = ['itemSetWords_', 'sharedOn_'], SEE_FNS = ['itemMaySee_', 'itemPeople_', 'itemOwners_', 'itemSharedWith_'];
 const vm = require('vm');
 const fn = (src, name) => { const m = new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n}(\\n|$)').exec(src) || new RegExp('function ' + name + '\\([^\\n]*\\n').exec(src); return m ? m[0] : ''; };
 const line = (src, re) => { const m = re.exec(src); return m ? m[0] : ''; };
@@ -15,8 +17,8 @@ function faults(read, plant) {
   if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return false && (');
   if (plant === 'lesson') bk = bk.replace('  if (id && lessonSetHas_(ls, id)) return \'payer\';\n', "  if (id && lessonSetHas_(ls, id)) return 'payer';\n  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => pidOf_(p) === id))) return 'payer';\n");
   /* THE DOOR, RUN: a child P2 looked after by P1 and taught by P3; a task shared with P4 and P5, made by P4. */
-  const code = ['itemOwnerOnly_', 'itemSetWords_', 'sharedOn_'].map(n => line(it, new RegExp('const ' + n + ' = [^\\n]*\\n'))).join('') +
-    ['itemMaySee_', 'itemPeople_', 'itemOwners_', 'itemSharedWith_'].map(n => fn(it, n)).join('');
+  const code = SEE_CONSTS.map(n => line(it, new RegExp('const ' + n + ' = [^\\n]*\\n'))).join('') +
+    SEE_FNS.map(n => fn(it, n)).join('');
   if (code.split('\n').filter(Boolean).length < 8) out.push('backend/items.gs has lost a piece of the one see rule (itemMaySee_, itemPeople_, itemSharedWith_, sharedOn_)');
   else {
     const reach = { P1: { P1: ['self'], P2: ['family'] }, P3: { P3: ['self'], P2: ['staff'] } };
@@ -41,7 +43,7 @@ function faults(read, plant) {
   else if (lv.indexOf('lessonSetHas_(ls, id)') < 0) out.push('a lesson is not seen by the people in its set (lessonViewAs_)');
   return out;
 }
-module.exports = {
+module.exports = { SEE_CONSTS, SEE_FNS,
   fail: 'who sees what is not decided per task: a relation grants visibility, a non-member sees a task, or a member does not',
   pass: 'who sees what is decided per task alone: members see, non-members and relations do not; a lesson by its set',
   run: (read, tr, b) => faults(read, b && b.p),

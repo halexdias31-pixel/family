@@ -31,10 +31,8 @@ function itemOwners_(spec, data) {
 }
 
 /* THE SEE-WORDS (kinds.json `see.who`): anyone, signedIn, self, family, staff, admin — any one is enough; `owner` (18 Nov) is the owner alone, no other admin. */
-const itemOwnerOnly_ = spec => S((spec.see || {}).who).split(',').map(norm).indexOf('owner') !== -1;
+/* NO ROLE SEES MORE (owner, 9 Dec): an admin, the owner and an `owner` kind are seen by sharing alone, like everything else. tools/checks/no-roles.js. */
 function itemMaySee_(spec, data, v) {
-  if (itemOwnerOnly_(spec)) return !!v.owner;
-  if (v.admin) return true;
   const words = S((spec.see || {}).who || 'admin').split(',').map(norm);
   if (words.indexOf('anyone') !== -1) return true;
   if (!v.row) return false;
@@ -124,9 +122,9 @@ function itemRead_(body, v) {
 /* ---------- WRITE: one item upserted. The kind's `edit` words, else its permissions.json `save` row, else an admin; */
 /* a non-admin writes only an item that is theirs, never another owner onto it, and never a field they would not be sent. */
 function itemMayWrite_(kind, spec, v) {
-  if (itemOwnerOnly_(spec)) return !!v.owner;
-  if (v.admin) return true;
   if (!v.row) return false;
+  if (S((spec.see || {}).who).split(',').map(norm).indexOf('owner') !== -1) return true; /* an `owner` kind: anyone signed in keeps their own (plain sharing) */
+  if (v.admin) return true;
   if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self' || (w === 'staff' && v.staff));
   return itemMay_(kind, 'save', itemRole_(v));
 }
@@ -174,7 +172,7 @@ function itemWrite_(body, v) {
   const known = t.headers;
   const bad = Object.keys(given).filter(f => known.indexOf(f) === -1 || hidden(f));
   if (bad.length) return { error: text_('msg-these-fields-cannot-be-written', { v1: bad.join(', ') }), why: 'fields', fields: bad };
-  if (!v.admin) {
+  {
     const next = Object.assign({}, have ? have.data : {}, given);
     const owners = itemOwners_(spec, next);
     if (owners.indexOf(v.id) === -1 || (have && itemOwners_(spec, have.data).indexOf(v.id) === -1)) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
@@ -343,7 +341,7 @@ function itemDeleteOf_(kind, body, v) {
   const have = itemFind_(kind, spec, made, body);
   /* ALREADY GONE IS DONE, not an error: two taps, two devices. */
   if (!have) return { ok: true, kind, gone: false };
-  if (!v.admin && itemOwners_(spec, have.data).indexOf(v.id) === -1) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
+  if (itemOwners_(spec, have.data).indexOf(v.id) === -1) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
   /* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): a delete is a detail, `deleted` (when), never a row cut; the Finder
      hides it unless "Deleted" is chosen; a save clears it (restore); deletedPurge_ cuts it after safety.deletedDays, a backup first. */
   deletedMark_(read((spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab), have._row, new Date().toISOString());

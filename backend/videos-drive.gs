@@ -77,8 +77,12 @@ function videosAll_() {
 /* THE ROWS THIS VIEWER MAY SEE (the one set rule, each row's own `see`); a guest none. */
 function videosFor_(viewerRow, rows) {
   if (!viewerRow) return [];
-  const v = itemViewer_(viewerRow);
-  return (rows || videosAll_()).filter(r => itemMaySee_({ see: { who: r.see }, sheet: {} }, r, v));
+  const v = itemViewer_(viewerRow), own = videosOwner_();
+  /* A FILE NOT SHARED IS THE OWNER'S (his Drive): made by him, so plain sharing sends it to him alone (owner, 9 Dec: no role sees more). */
+  return (rows || videosAll_()).filter(r => itemMaySee_({ see: { who: r.see }, sheet: {} }, r.see === 'owner' ? Object.assign({ [colName_('madeBy')]: own }, r) : r, v));
+}
+function videosOwner_() {
+  try { const r = readKind_('person').rows.find(x => isOwner_(x)); return r ? pidOf_(r) : ''; } catch (err) { return ''; }
 }
 
 /* THE ACTION `videos` (kinds.json posts: signed in only; js/view.js kindAsks_ asks it for the kind's `ask`). */
