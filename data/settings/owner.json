@@ -62,14 +62,15 @@
   "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects are details. Direction: the Ledger becomes one table of tasks plus their details; the database move is deferred.",
   "Tasks: any task can hold text, photos and files of any type (replaces the info dump and the Drive replacement). Media is a task holding a file of any type (image, video, audio); icons are media with an image; mark schemes are tasks holding text. An info card is itself a task. Files on tasks are stored in the owner's Google Drive behind the scenes, the task pointing to them.",
   "Tasks: one when for every task: a due date and a lesson's time are the same field, `when` (the repeat rule beside it), read and written in one place. Any task has a length and a place; a task's length blocks that time on the Docket (a 3-hour lesson at 13:00 keeps you busy until 16:00; untimed tasks fit after it), with one overlap warning for any timed task (tools/checks/task-book.js).",
-  "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest first, with their dates; later ones under Later; undated items under No date, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js).",
+  "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest first, with their dates; later ones under Later; undated items under No date, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js). Tasks due at the same moment keep the order they were added.",
   "Tasks: items stay visible forever: done items never drop out, past lessons and events stay, no time-based hiding anywhere (tools/checks/past-stays.js). Deleting a task, shared ones included, is recoverable for 30 days.",
-  "Tasks: one repeat rule, the same detail on every task (js/shared-time.js repeatRead_ / repeatWrite_): every N hours/days is anchored at the chosen start time (every 5 hours from 09:00: 09:00, 14:00, 19:00...); with no start chosen, at 00:00. Missed repeats don't pile up: a repeating task resets at its next occurrence (brush teeth missed today is fresh tomorrow).",
+  "Tasks: one repeat rule, the same detail on every task (js/shared-time.js repeatRead_ / repeatWrite_): every N hours/days is anchored at the chosen start time (every 5 hours from 09:00: 09:00, 14:00, 19:00...); with no start chosen, at 00:00. Missed repeats don't pile up: a repeating task resets at its next occurrence (brush teeth missed today is fresh tomorrow). A shared repeating task ticked by one person is done for everyone for that occurrence, fresh again next time.",
   "Tasks: food, exercise, prayer and reading lists become ordinary tasks picked through Finder steps, not a rotate engine with per-kind rules. The fast rule is kept: Wednesday and Friday are fast days (effectively vegan); one fresh meat a week; breakfast has no beef or fish; water is the seventh food group.",
   "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
+  "Tasks: no tasks inside tasks; every group comes from Finder steps (settled).",
   "Done & marks: done is a mark: a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything.",
   "Done & marks: one way to store done: every done, tick and answer is one attempt record per item and occurrence (a repeat's per occurrence), written by the one writer and read by the one reader (js/learn.js doneOf_). No item field says done.",
-  "Done & marks: answering is the only way to complete, and every item is answerable. Lessons are never auto-done: someone ticks them. Chess is completed by answering too, never by a game's result.",
+  "Done & marks: answering is the only way to complete, and every item is answerable. Lessons are never auto-done: someone ticks them.",
   "Done & marks: ONE pill: whatever is typed is kept under the task. On a plain task exactly done completes it and anything else is a message (replaces the Reply button; no separate inbox). On a question it is marked as the answer.",
   "Done & marks: question answers are private to the person who typed them; entries on a shared task are seen by everyone on it. A wrong answer can be retried and stays not done but shows it was tried.",
   "Sharing & accounts: anyone can share any task with any account; everyone on a shared task sees it, can tick it and edit it; nobody can remove themselves from it. Made by is recorded automatically.",
@@ -79,7 +80,9 @@
   "Sharing & accounts: children can see prices; price hiding is removed. Price is just a detail on a task.",
   "Sharing & accounts: each person's answers are visible only to them: no summaries of others' attempts and no progress view (tools/checks/answers-own.js).",
   "Sharing & accounts: the Share menu, the same on every card: copy link, image of the card, share with people, email a worksheet, print and post, and Show on e-ink (sends that one task to the screen). The e-ink screen is not an account.",
-  "Sharing & accounts: homework is a task the owner adds to his own list and shares with people. A club is a task shared by many. Booking a lesson is adding a task (with a time, a place and a price); no lesson requests. No payments or invoices.",
+  "Sharing & accounts: A club is a task shared by many. Booking a lesson is adding a task (with a time, a place and a price); no lesson requests. No payments or invoices.",
+  "Sharing & accounts: places (venues) are accounts no one signs into; lessons are shared with them like with a person (implementation later).",
+  "Sharing & accounts: no sharing a group of tasks: all learning resources are already open to everyone. Homework is not a feature, just a task the owner makes and shares.",
   "Finder: the Finder is the only way to find anything; there are no separate pages. Every menu is a Finder facet; long term the home page is the Finder's first choice.",
   "Finder: the Docket is reached by choosing Finder steps (e.g. made by me / shared with me). There are no saved Finder paths and no typing or search in the Finder. Every list (a worksheet, a paper, a food list) is a Finder selection; no featured or spotlight.",
   "Finder: its steps are derived from whatever details the tasks carry, general before specific by nesting (facet A before B when every value of B falls inside one of A); non-nesting facets by the learning web's build order. No step order is typed; entropy ordering was rejected.",
@@ -388,6 +391,14 @@
    "where": "js/view.js repliesPart_ / itemReply_; kinds.json docket `replies`"
   },
   {
+   "id": "texting",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "Texting",
+   "say": "Texts (SMS) through a service such as Twilio; the owner likes it, pending his choice of service.",
+   "where": ""
+  },
+  {
    "id": "video-calls",
    "area": "Tutoring and students",
    "status": "idea",
@@ -400,8 +411,16 @@
    "area": "Tutoring and students",
    "status": "built",
    "name": "Chess",
-   "say": "Two players on one device; completed by answering like every task.",
+   "say": "Two players on one device; a game played against people, not marked questions.",
    "where": "js/chess.js"
+  },
+  {
+   "id": "chess-multiplayer",
+   "area": "Tutoring and students",
+   "status": "idea",
+   "name": "Chess with friends",
+   "say": "Chess: 2- and 4-player play with friends (like chess.com's 4-player chess).",
+   "where": ""
   },
   {
    "id": "games",
@@ -512,14 +531,8 @@
   "Hiding prices from children."
  ],
  "open": [
-  "Should places be accounts no one signs into?",
-  "Tasks at the same time: in what order?",
-  "Chess as marked questions.",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers need PDFs from the owner.",
-  "Repeating shared tasks.",
-  "Sharing a whole Finder selection (e.g. a paper) as one thing.",
-  "Tasks inside tasks (recommended: no nesting; a group is a Finder selection).",
   "Languages: buttons only, or content too?",
   "Settings becoming tasks later.",
   "Low priority: maybe a fake-AI contact in messaging."

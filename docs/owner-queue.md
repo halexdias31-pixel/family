@@ -418,3 +418,4 @@ L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js
 - ~~Backend deploy route (clasp)~~; ~~faster build~~ (superseded: no full build, `--fast`).
 - ~~Booking is adding a task (owner, 9 Dec): when/minutes/end/place/price on the one task form and save, price hidden from children, lesson:make gone, the booking inbox writes a task, one overlap warning for any timed task~~ (tools/checks/task-book.js).
 - Owner.json consolidated (9 Dec): decisions grouped by theme (Tasks, Done & marks, Sharing & accounts, Finder, Learning, Site, Process), contradicted and stale wording removed, open questions refreshed.
+- Owner decisions (9 Dec): places are accounts no one signs into; same-moment tasks keep added order; chess is played against people (2-/4-player idea); shared repeats done for everyone per occurrence; no tasks inside tasks; no sharing groups; texting idea.
