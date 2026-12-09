@@ -334,7 +334,8 @@ function learnCriteria_(x, given) {
   /* WHAT THE KEY OR AN ACCEPT ALREADY NAMES IS FULL MARKS (owner, 7 Dec: a key must score itself; "100" against a worked answer's bullets
      scored 0): a scheme's points can only add marks to a typed answer, never take away what matches. because: owner */
   if (typed.trim() && learnCheck_(x, typed.split('\n')[0])) return { marks: S.of, of: S.of, level: 0, met: S.said, missed: [] };
-  return markByScheme_(S, typed, src);
+  /* A SCHEME'S POINTS ONLY ADD (owner: never a wrong score): an answer meeting none of its listed points can not be marked yet, never a confident 0. */
+  const P = markByScheme_(S, typed, src); return P && P.marks > 0 ? P : null;
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:covers */
 let learnPen_ = null;
