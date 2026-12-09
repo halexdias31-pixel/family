@@ -22,6 +22,7 @@ function faults(read, plant) {
   else {
     const reach = { P1: { P1: ['self'], P2: ['family'] }, P3: { P3: ['self'], P2: ['staff'] } };
     const c = vm.createContext({ S: v => (v == null ? '' : String(v).trim()), norm: v => String(v == null ? '' : v).trim().toLowerCase(),
+      colName_: k => ({ personId: 'person_id', learnerId: 'learner_id' })[k] || k,
       inSet_: (about, r, via) => about.some(id => ((r || {})[id] || []).some(h => via.indexOf(h) !== -1)), itemReach_: v => reach[v.id] || {} });
     try { vm.runInContext(code + 'this.see = itemMaySee_;', c); } catch (e) { out.push('the one see rule does not run: ' + e.message); return out; }
     const V = id => ({ row: { person_id: id }, id, admin: false, owner: false }), task = { sheet: { owner: ['person_id'] }, see: { who: 'admin' } };
