@@ -48,8 +48,7 @@ function doneScore_(v) {
 const MARK_ENTITIES_ = { radic: '√', deg: '°', times: '×', divide: '÷', pi: 'π', pound: '£', euro: '€', minus: '−', lt: '<', gt: '>', amp: '&', nbsp: ' ',
   quot: '"', '#39': "'", rsquo: "'", lsquo: "'" };
 const MARK_ENTITY_SETS_ = { cell: 'radic deg times divide pi pound euro minus lt gt amp nbsp', text: 'nbsp amp quot #39 rsquo lsquo' };
-const MARK_ENTITY_RES_ = {};
-const markEntityRe_ = set => MARK_ENTITY_RES_[set] || (MARK_ENTITY_RES_[set] = new RegExp('&(' + MARK_ENTITY_SETS_[set].split(' ').join('|') + ');', 'g'));
+const markEntityRe_ = set => new RegExp('&(' + MARK_ENTITY_SETS_[set].split(' ').join('|') + ');', 'g'); /* made per call: no state kept between requests */
 const markEntity_ = (m, k) => MARK_ENTITIES_[k];
 /* ---------- MARKING IT § */
 function markNorm_(s) {
