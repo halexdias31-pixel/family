@@ -92,7 +92,11 @@
   "Answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student goes back in the Finder and sets the question step to \"Doesn't matter\", so the answers show as their own items.",
   "No Docket calendar view, and no Google Tasks or Keep sync.",
   "Paper sources are not items in the Finder.",
-  "Parents have no special rule: a parent sees their own Docket, and sees a child's homework only when that task is shared with them (a task's people). What anyone sees comes from the task, with no exceptions."
+  "Parents have no special rule: a parent sees their own Docket, and sees a child's homework only when that task is shared with them (a task's people). What anyone sees comes from the task, with no exceptions.",
+  "A club is just a task shared by many people: no new distinction, you share one thing with many people (owner, 9 Dec).",
+  "No assistant: the Docket plus the Finder are the assistant, with no AI (owner, 9 Dec).",
+  "E-ink is a person you can Share a task with; sharing a task to the e-ink screen displays it (owner, 9 Dec).",
+  "Games are not tasks completed by their result (owner, 9 Dec)."
  ],
  "features": [
   {
@@ -138,9 +142,9 @@
   {
    "id": "finder-derived",
    "area": "Learn and content",
-   "status": "idea",
+   "status": "built",
    "name": "The Finder derived, not written",
-   "say": "Its steps and their order worked out from the items' own data, not hand-written lists; fewer sources of truth; to refactor.",
+   "say": "Its steps and their order worked out from the items' own data, not hand-written lists; fewer sources of truth; to refactor. (PRs #1884 and #1893.)",
    "where": "js/view.js"
   },
   {
@@ -210,9 +214,9 @@
   {
    "id": "speed-reader",
    "area": "Learn and content",
-   "status": "idea",
+   "status": "parked",
    "name": "Speed reader",
-   "say": "One word at a time, beside read-aloud.",
+   "say": "One word at a time, beside read-aloud. Pinned: the owner has not decided.",
    "where": ""
   },
   {
@@ -312,14 +316,6 @@
    "where": "docs/owner-queue.md"
   },
   {
-   "id": "info-dump",
-   "area": "Docket, food and exercise",
-   "status": "idea",
-   "name": "Info dump",
-   "say": "One Docket task to dump text into; files to his Drive later.",
-   "where": ""
-  },
-  {
    "id": "student-docket",
    "area": "Docket, food and exercise",
    "status": "progress",
@@ -344,11 +340,11 @@
    "where": ""
   },
   {
-   "id": "drive",
+   "id": "tasks-hold-files",
    "area": "Docket, food and exercise",
    "status": "idea",
-   "name": "Drive replacement",
-   "say": "His files as items in the site, in place of Google Drive.",
+   "name": "Tasks hold files",
+   "say": "A task you add for yourself holds any amount of text, photos and files of any type: your own tasks are your personal drive (replaces the info dump and the Drive replacement).",
    "where": ""
   },
   {
@@ -392,27 +388,11 @@
    "where": "js/view.js repliesPart_ / itemReply_; kinds.json docket `replies`"
   },
   {
-   "id": "assistant",
-   "area": "Tutoring and students",
-   "status": "idea",
-   "name": "AI-free assistant?",
-   "say": "An assistant in a thread under a task, answering by rules not AI; to be decided.",
-   "where": ""
-  },
-  {
-   "id": "clubs",
-   "area": "Tutoring and students",
-   "status": "idea",
-   "name": "Clubs and teams",
-   "say": "Posts and comments; a club or team as a shared Docket.",
-   "where": ""
-  },
-  {
    "id": "video-calls",
    "area": "Tutoring and students",
    "status": "idea",
    "name": "Video calls",
-   "say": "Inside lessons and clubs (Jitsi/Daily); no recording without consent.",
+   "say": "Inside lessons and shared tasks (Jitsi/Daily); no recording without consent.",
    "where": ""
   },
   {
@@ -451,8 +431,8 @@
    "id": "amazon",
    "area": "Sending and printing",
    "status": "idea",
-   "name": "Amazon Associates links",
-   "say": "On shop items, such as a lab kit.",
+   "name": "Buy links",
+   "say": "A buy link on any item (food, LEGO, books) so it can be reordered.",
    "where": ""
   },
   {
@@ -460,16 +440,8 @@
    "area": "Devices",
    "status": "built",
    "name": "E-ink display",
-   "say": "Shows the Finder selection he syncs, every 15 minutes.",
+   "say": "Shows the Finder selection he syncs, every 15 minutes. The e-ink screen is a person you can Share a task with: sharing a task (an icon, say) to it displays that task.",
    "where": "tools/eink"
-  },
-  {
-   "id": "eink-icons",
-   "area": "Devices",
-   "status": "idea",
-   "name": "Icons on prayers and e-ink",
-   "say": "Each prayer shows its icon, on the site and on the e-ink.",
-   "where": ""
   },
   {
    "id": "siri",
@@ -482,9 +454,9 @@
   {
    "id": "siri-more",
    "area": "Devices",
-   "status": "idea",
+   "status": "parked",
    "name": "More Siri shortcuts",
-   "say": "Beyond done and read; which signal first (alarm, charger, NFC, car) is the owner's choice.",
+   "say": "Beyond done and read; which signal first (alarm, charger, NFC, car) is the owner's choice. Not developed further for now (owner, 9 Dec).",
    "where": ""
   },
   {
@@ -528,6 +500,8 @@
   "Garage or warehouse (a hope, not a plan)."
  ],
  "open": [
-  "Deleting a task: gone for good, or recoverable for a while?"
+  "Deleting a task: gone for good, or recoverable for a while?",
+  "Speed reader: pinned, undecided.",
+  "Low priority, undecided: maybe a fake-AI contact in messaging. Messaging overall is not figured out yet."
  ]
 }
