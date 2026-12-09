@@ -428,3 +428,4 @@ L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js
 - Owner decisions (9 Dec): shared-task done is per person; one handle, stay signed in, no forgotten PIN, no sign-in page (Sign in item under People); Finder top level derived, Does not matter everywhere, single-option steps skipped, back steps back.
 - Owner decisions (9 Dec): settings become ordinary tasks (settled); site emails stopped for now; XP, credits, high scores, avatars, old AI settings removed; old records archived and deleted.
 - Owner decisions (9 Dec): an AI account, Daive, like any other (replaces the fake-AI contact idea); 9MA0 PDFs must come from the owner (Medly is GCSE only).
+- Owner (9 Dec): two answer sources today, mark scheme used where it helps; one source undecided (leaning mark scheme); stronger open-source handwriting reader for Corbett approved, gold-set gated.
