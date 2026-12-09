@@ -37,7 +37,7 @@ const PLANTS = {
   /* lessons */
   anytime: t => t.replace('const tm = tickTimeOf_(x),', "const tm = String(x.time || String(x.start || '').slice(11, 16)),"),
   range: t => t.replace('when: [day, at].filter(Boolean)', "when: [day, at ? at + '\\u2013' + at : ''].filter(Boolean)"),
-  first: t => t.replace('const today = from(lo, hi);', 'const today = from(lo, hi).slice(0, 1);'),
+  first: t => t.replace('today = over ? [] : from(lo, hi);', 'today = over ? [] : from(lo, hi).slice(0, 1);'),
   unbounded: t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];'),
   both: t => t.replace('(listed.length ? listed.filter(m => m >= a && m < z) : xw.start != null ? tickOccur_(x, a, z) : [])', '(listed.filter(m => m >= a && m < z).concat(xw.start != null ? tickOccur_(x, a, z) : []))').replace('if (listed.length) next = ', 'if (false) next = '),
   end: t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (tickLesson_(i)) return null; const v') /* the one end (tickEnd_) not read for lessons */,
