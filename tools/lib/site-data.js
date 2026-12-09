@@ -31,7 +31,8 @@ function resolve(o, rel, seen) {
   root = o;
   return walk(o);
 }
-/* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): kinds.json (its facets too) name each label by its words.json key. */
+/* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): kinds.json names each label by its words.json key. A facet carries none:
+   its label is its field's words.json `field-<name>` (js/view.js fieldWords_; tools/checks/finder-derived.js). */
 const LABEL_FILES = ['data/settings/kinds.json'];
 /* phrasebook(): every key's text, an old key (`aliases`) reading its one key's. */
 function phrasebook() {
@@ -45,9 +46,6 @@ function labelled(o, w) {
   (function walk(x) {
     if (Array.isArray(x)) return x.forEach(walk);
     if (!x || typeof x !== 'object') return;
-    /* A FACET'S LABEL IS ITS FIELD'S NAME (owner, 29 Nov: labels = field names; words only where a name needs to read better): no `label`
-       reads the words.json key the name makes (subTopic -> sub-topic), so a label equal to it is never typed. */
-    if (typeof x.field === 'string' && x.label === undefined) { const k = x.field.replace(/_/g, '-').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase(); if (typeof w[k] === 'string') x.label = k; }
     for (const [k, v] of Object.entries(x)) if (k === 'label' && typeof v === 'string' && typeof w[v] === 'string') x[k] = w[v]; else walk(v);
   })(o);
   return o;
@@ -79,7 +77,7 @@ function audienced(o) {
   return o;
 }
 const kinds = () => json('data/settings/kinds.json').kinds;
-/* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js facetOrder_ orders them by rule); facets(true) with labels as written, phrasebook keys. */
+/* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js facetOrder_ orders them by rule); facets(true) as written. */
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
   if (asWritten) return [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []));
   /* WHICH KINDS CARRY IT (owner, 7 Dec: counts over every record that can carry it): a kind's own facet is carried by that kind and by every
