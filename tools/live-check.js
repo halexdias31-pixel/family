@@ -10,6 +10,7 @@ const { cardShapes } = require('./lib/empty-shape.js');
 const ROOT = path.join(__dirname, '..');
 const SITE = process.env.LIVE_SITE || ('https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/'); /* LIVE_SITE: the same checks against a local server */
 const [sha, stamp] = process.argv.slice(2);
+const FIRST_BUDGET_KB = require('./checks/first-bytes.js').BUDGET_KB;
 const wait = ms => new Promise(o => setTimeout(o, ms));
 const get = f => fetch(SITE + f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => t.trim()).catch(() => '');
 
@@ -139,8 +140,14 @@ async function speed() {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   try {
     for (let run = 0; run < 3; run++) {
-      const p = await ctx.newPage(), t0 = Date.now();
+      const p = await ctx.newPage(), t0 = Date.now(), got = [];
+      /* THE FIRST SCREEN'S BYTES (tools/checks/first-bytes.js, the same budget): the site's own files, as the wire sent them, until the home is read */
+      if (!run) p.on('requestfinished', q => { if (new URL(q.url()).origin === new URL(SITE).origin) got.push(q.sizes().then(z => [new URL(q.url()).pathname, z.responseBodySize]).catch(() => [q.url(), 0])); });
       await p.goto(SITE + (run ? '' : '?_=' + Date.now()), { waitUntil: 'commit', timeout: 30000 });
+      await p.getByText('Guest', { exact: true }).first().waitFor({ timeout: 30000 });
+      if (!run) { const usable = Date.now() - t0; await p.waitForTimeout(3000); const by = await Promise.all(got), kb = Math.round(by.reduce((n, [, b]) => n + b, 0) / 1024);
+        console.log('live-check: first screen usable after ' + usable + ' ms, ' + kb + ' KB fetched by it and 3 s of reading: ' + by.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB').join(', '));
+        if (kb > FIRST_BUDGET_KB) out.push('first screen: ' + kb + ' KB fetched, over the ' + FIRST_BUDGET_KB + ' KB budget'); }
       await p.getByText('Guest', { exact: true }).first().click({ timeout: 30000 });
       await p.getByText('Learn', { exact: true }).first().waitFor({ timeout: 30000 });
       const home = Date.now() - t0; homes.push(home);

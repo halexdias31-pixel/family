@@ -163,6 +163,7 @@ async function open0(opts) {
         w[n] = function (cb, ...a) { return f.call(w, typeof cb === 'function' ? function (...b) { if (!net.closed) return cb.apply(this, b); } : cb, ...a); }; });
       w.fetch = (u, op) => { if (net.closed) return new Promise(() => {}); const p = fetch1(u, op); return p.then(r => (net.closed ? new Promise(() => {}) : r), e => (net.closed ? new Promise(() => {}) : Promise.reject(e))); };
       const fetch1 = (u, op) => { const url = new URL(String(u && u.url || u), w.location.href).href; net.n++;
+        if (o.seen) o.seen.push({ url }); /* `seen`: every address the page asks, in order (tools/checks/first-bytes.js) */
         /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
         const fin = r => { const t = r.text(); t.then(() => net.n--, () => net.n--); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
         /* `stall`: the backend never answers (a slow phone line), to prove what is drawn before it does. */

@@ -28,20 +28,41 @@ function learnPrefetch_(items, f) {
     if (i != null && !LEARN.slices[i] && ix.slices && ix.slices[i]) learnGet_(ix.slices[i].file);
   });
 }
-/* THE INDEX AND THE BOOKS, once a visit. because: should.now (fetched once: a person needs it once) */
+/* THE FINDER IS THE ONLY LOADER (owner, 9 Dec: the phone app hung; every open read a 6.6 MB index and the books before anyone asked for
+   Learn): nothing of the library is fetched until a path needs it, that is, a step is chosen (a shelf, a deep address), or a card in view is
+   a library record (a Docket task about a question). Until then the home's shelves stand from one bare record per library kind (learnStubs_),
+   so the first screen is the same. Then the small root (index.json), the Finder's cards (find.json, column by column) and the books, once a
+   visit; a slice of questions only for the cards a path keeps (learnWant_). tools/checks/first-bytes.js holds the bytes before the first
+   screen to a budget. because: should.now (fetched when a person needs it) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (LEARN.asked || !f) return;
   LEARN.asked = true;
-  learnGet_(f).then(ix => {
+  learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => {
     /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left LEARN.asked set and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
     if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
-    LEARN.index = ix;
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
-      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } })));
+      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } })))
+      .then(() => { LEARN.index = ix; });
   }).then(() => paint());
 }
+/* THE FINDER'S CARDS READ BACK (tools/split-library.js findColumns): each column's values once and a place per card; `at` (the card's slice)
+   and `gen` (its generated words) laid on the index as before, row_id the paper's id with D- when the file left it out. because: word:derive */
+function learnFind_(ix, f) {
+  const cards = Array.from({ length: f.n || 0 }, () => ({})), at = Object.assign({}, ix.at || {}), gen = Object.assign({}, ix.gen || {});
+  Object.keys(f.cols || {}).forEach(k => { const [vals, v] = f.cols[k]; v.forEach((p, i) => { if (p) cards[i][k] = vals[p - 1]; }); });
+  cards.forEach(c => { if (c.at != null) at[c.paper_id] = c.at; if (c.gen) gen[c.paper_id] = c.gen; delete c.at; delete c.gen; if (c.row_id == null) c.row_id = 'D-' + c.paper_id; });
+  return Object.assign({}, ix, { cards, at, gen });
+}
+/* DOES THE SCREEN NEED THE LIBRARY YET: a step chosen, or a library record in view (a Docket task names a paper). */
+const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(STUFF.make).name) || (items || []).some(x => x && x.paper_id != null && !x._stub));
+/* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
+   papers' card kind, and each library kind on the questions' shelf but the questions, which come in slices). Never on a path: once a step
+   is chosen the library itself is asked. because: word:derive */
+const learnStubs_ = () => { const J = libOf_('question').joined || {}, shelf = (KINDS_().question || {}).find || {};
+  return [J.kind].concat(Object.keys(KINDS_()).filter(k => k !== 'question' && Object.keys(libOf_(k)).length && ((KINDS_()[k].find || {}).label === shelf.label)))
+    .filter((k, i, a) => k && a.indexOf(k) === i && KINDS_()[k]).map(k => ({ kind: k, _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(x.kind); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
@@ -56,12 +77,12 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = null;
-function learnRows_() { const key = [LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : 'n');
+function learnRows_() { const key = [LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
   if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
   const r = learnRowsNow_(); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
 function learnRowsNow_() {
   const ix = LEARN.index;
-  if (!ix) return [];
+  if (!ix) return LEARN.asked ? [] : learnStubs_();
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
   /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
@@ -100,6 +121,7 @@ const learnShort_ = x => { const t = learnWire_(x);
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnWant_(items) {
+  if (!LEARN.asked && learnNeeded_(items)) { learnLoad_(); return; }
   const ix = LEARN.index;
   if (!ix || !ix.at) return;
   /* THE SLICES THE ADDRESS NEEDS, NOT ONLY THOSE OF THE ROWS IN HAND (path-walk seed 814108: a fresh load of Learn › Maths › Edexcel › A-Level ›
