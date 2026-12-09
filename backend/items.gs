@@ -22,20 +22,6 @@ function itemViewer_(row) {
   });
   return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
-/* THOSE A TEACHER TEACHES (owner, 29 Nov): the learners of jobs they teach (bookedCircles_), derived once per request on first need. */
-function itemChildren_(v) {
-  if (v.children) return v.children;
-  const mine = {};
-  try {
-    bookedCircles_().forEach(c => {
-      if (!c.teach.some(t => pidOf_(t) === v.id)) return;
-      c.learn.forEach(p => { if (p && pidOf_(p)) mine[pidOf_(p)] = 1; });
-    });
-  } catch (err) { /* no circles is the safe answer: no children */ }
-  return (v.children = mine);
-}
-/* THE VIEWER'S RELATIONS as the set rule reads them (reachOf_), built once per request. */
-const itemReach_ = v => v.reach || (v.reach = reachOf_(v.id, v.family, Object.keys(itemChildren_(v))));
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
 
@@ -55,20 +41,21 @@ function itemMaySee_(spec, data, v) {
   if (words.indexOf('anyone') !== -1) return true;
   if (!v.row) return false;
   if (words.indexOf('signedin') !== -1) return true;
-  /* ONE SET CHECK (should): the ids the item is about (its owner columns, and the person or learner it names) against the viewer's relations. */
+  /* ONE SET CHECK (should): the viewer's own id against the ids the item names (its owner columns, its person or learner); never a relation. */
   // because: word:derive (the schema's id columns a row names its people by)
   return itemSharedWith_(spec, data, v, words);
 }
-/* THE ITEM'S PEOPLE, the one privacy question of the door (owner, 9 Dec: in time, access is decided only by sharing — who a task is shared
-   with — and no roles but "does not see prices"): its owner columns and the person or learner it names. Today the see-words above
-   still widen it by relation (`via`: the viewer's own id, or one they look after or teach); later `via` is the viewer alone. */
+/* THE ITEM'S PEOPLE, the one privacy question of the door (owner, 9 Dec: who sees what is decided ONLY per task: a task shared with three
+   people is seen by those three, plus whoever made it; no relation, "family" or "teaches", widens it; children still never see prices):
+   its owner columns and the person or learner it names. tools/checks/per-task.js holds it. */
 function itemPeople_(spec, data) {
   return itemOwners_(spec, data).concat([colName_('personId'), colName_('learnerId')].map(c => S(data[c])).filter(Boolean));
 }
-/* SHARING ONLY ADDS (owner, 9 Dec): a person in the item's set (its owner columns: a task's `person_id`, a comma list) may see it, as they may
-   write it (itemWrite_); the relation reach above is kept until the owner decides. tools/checks/task-sharing.js. because: should.once+persons */
+/* SHARING ONLY (owner, 9 Dec): a person in the item's set may see it, as they may write it (itemWrite_); a kind no see-word opens to its
+   people (`admin` alone) still opens to those its owner columns name (a task's `person_id`, a comma list). because: should.once+persons */
 const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;
-function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || inSet_(itemPeople_(spec, data), itemReach_(v), via); }
+const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', 'staff'].indexOf(norm(w)) !== -1);
+function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (itemSetWords_(via) && sharedOn_(itemPeople_(spec, data), v.id)); }
 
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
 /* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
@@ -88,7 +75,7 @@ const itemSees_ = v => viewerOf_(v.row && { owner: v.admin, teaches: v.staff, ch
 const itemPart_ = v => itemSees_(v).part;
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
-  const party = v.admin || partyTo_(data, [v.id].concat(v.family || []));
+  const party = v.admin || partyTo_(data, [v.id]);
   Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f) && (party || partSees_(part, fieldEnd_(spec, f)))) out[f] = data[f]; });
   return out;
 }
@@ -552,9 +539,9 @@ function itemSet_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
   if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   /* AN ACCOUNT, BY ITS NAME (owner, 9 Dec: you type the account name; a place or a device, the e-ink screen, may have one): its id or its
-     handle, an existing account only; a list kind's thing (a task, kinds.json `list`) is shared with anyone, any other thing only with people already linked (Mark 1). */
+     handle, an existing account only; any thing is shared with any account (owner.json Sharing, 9 Dec: anyone can share any task with anyone); no relation gate. */
   const person = findPerson(who, who), pid = person ? pidOf_(person) : '';
-  const linked = !!pid && (!!spec.list || !own || v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id]);
+  const linked = !!pid;
   if (!linked) return { error: text_(pid ? 'msg-nobody-by-that-id-is-on' : 'msg-no-account-by-that-name'), why: 'who' };
   /* NOBODY TAKES THEMSELVES OFF A SHARED THING (owner, 9 Dec). */
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };

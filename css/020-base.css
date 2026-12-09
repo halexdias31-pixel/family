@@ -46,7 +46,6 @@ cite, [lang$="-Latn"] { font-style: italic; }
    alone (no "1 of 1"). because: site.form+persons (see clearly only what stands out) */
 /* THE FOUR TYPES, each told apart and the same within its type (owner, 4 Dec): the path, small filled pills; the choices, outlined pills;
    an item, a full-width card, its title bold and its details smaller; done, a tick and the fill. A little space after the path and the row. because: site.form+persons (see clearly only what stands out) */
-#s-stuff > p.chips:first-child > * { padding: 0 var(--space); }
 #s-stuff > p.chips:has(+ .card) { padding-bottom: var(--space); }
 .card > div > .words { border: 0; padding: 0; min-height: 0; }
 .card > p:first-child, .item { font-weight: bold; }

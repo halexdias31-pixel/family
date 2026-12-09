@@ -56,6 +56,10 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+  "Birthdays: shown ahead like any dated task, under Later, not only on the day; no `ahead: 0` exception (owner, 9 Dec). tools/checks/birthday.js.",
+  "Past lessons and events stay visible, like overdue tasks, ticked or not; nothing \"drops once over\" (owner, 9 Dec). tools/checks/past-stays.js.",
+  "Items stay visible forever all over the site: done items never drop out, no time-based hiding anywhere (owner, 9 Dec).",
+  "Booking a lesson is just adding a task (a time, a place, a price, shared with the student) through the one add-task form and the one save; prices stay hidden from children (owner, 9 Dec).",
   "Tasks: there is no own Docket: the whole site is the Docket. Made by is just a detail, so my tasks is a Finder selection (owner, 9 Dec).",
   "Unification: kind is just a detail, like any other (owner, 9 Dec). Everything is a task; any task can carry any detail; the Finder derives its steps from details, \"What kind\" one facet among them. Behaviour follows the details an item has (an answer: answerable; a time: on the Docket; a price: hidden from children), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js, only down). The Ledger keeps its tabs for now (one table is a later step).",
   "Unification: the Docket is just a Finder selection, a saved path, not a special screen (owner, 9 Dec; settled): the tasks that have a time and involve me (made by me or shared with me), in its order rules (overdue at the top, Later, No date).",
@@ -79,6 +83,7 @@
   "People: no roles, only sharing. Owner only means shared only with the owner's account. The one remaining distinction is a person who does not see prices (owner, 9 Dec).",
   "People: only the owner makes accounts; nobody signs up (owner, 9 Dec).",
   "People: what anyone sees comes from the task, with no exceptions. A parent sees a child's task only when it is shared with them.",
+    "People: who sees what is decided only per task (owner, 9 Dec): a task shared with three people is seen by those three, plus whoever made it; no relation (family, teaches) widens it; children still never see prices. Lessons are seen by their own set (learner, tutor, payer, carers); tools/checks/per-task.js.",
   "People: each student's view is private: the owner does not see students' attempts, and there is no view of the kids' work (owner, 9 Dec).",
   "People: students get everything the owner gets where it applies (the instant feel, emailing worksheets). Tutoring is Places and Tutors. People includes oneself, and your own card is your settings.",
   "People: a person's profile is a task about them (photo, details, files), shared with whoever should see it; there is no special profile page (owner, 9 Dec).",

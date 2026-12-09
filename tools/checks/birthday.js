@@ -1,7 +1,7 @@
 /* @family. — tools/checks/birthday.js A BIRTHDAY EVERY YEAR, ON THE DAY (owner, 5 Dec): the backend's birthdayItemsPure_ and the one time
    model's FREQ=YEARLY (js/shared-time.js tickOccur_), run as the backend runs them (tools/lib/backend-vm.js), made-up people only: 29 February
    falls on 1 March in a common year and on itself in a leap year; an age only when the year is real (2000 the placeholder, 1 January 2000 no
-   date); nothing before the day (tickSort_ drops it from later). because: word:time+persons */
+   date); shown ahead under Later like any dated task (owner, 9 Dec), open on the day. because: word:time+persons */
 'use strict';
 let B;
 function faults(plant) {
@@ -30,9 +30,9 @@ function faults(plant) {
   const ids = (me, o) => who(rows, links, { person_id: me }, o).map(r => r.person_id).sort().join(',');
   if (ids('O', true) !== 'C,K,T,X') out.push('the owner sees: ' + ids('O', true) + ' (want C,K,T,X: the tutor with no link too)');
   if (ids('C', false) !== 'K') out.push('another viewer sees: ' + ids('C', false) + ' (want K, their link only)');
-  const sort = $('tickSort_'), now = '2027-03-01 09:00', g = sort(its, now, []), dayBefore = sort(its, '2027-02-28 09:00', []);
+  const sort = (plant && plant.sort) || $('tickSort_'), now = '2027-03-01 09:00', g = sort(its, now, []), dayBefore = sort(its, '2027-02-28 09:00', []);
   if (g.open.indexOf(0) < 0) out.push('not shown on the day (1 March in a common year)');
-  if (dayBefore.open.concat(dayBefore.later).length) out.push('shown before the day');
+  if (dayBefore.later.indexOf(0) < 0 || dayBefore.open.indexOf(0) >= 0) out.push('not shown ahead under Later the day before (owner, 9 Dec)');
   return out;
 }
 module.exports = {
@@ -41,6 +41,7 @@ module.exports = {
   pass: 'birthdays yearly, 29 February on 1 March, an age only from a real year',
   breaks: [{ what: 'yearly read as once', occur: (it, a, b) => B.$('tickOccur_')(Object.assign({}, it, { rrule: '' }), a, b) },
     { what: 'owner by links only', who: (r, l, m) => B.$('birthdayPeoplePure_')(r, l, m, false) },
+    { what: 'hidden before its day', sort: (its, now, l) => { const g = B.$('tickSort_')(its, now, l); return Object.assign({}, g, { later: g.later.filter(i => +its[i].ahead !== 0) }); } },
     { what: 'placeholder year aged', items: (p, d) => B.$('birthdayItemsPure_')(p.map(x => Object.assign({}, x, { dob: x.dob.replace(/^2000-05/, '2001-05') })), d) }],
 };
 if (require.main === module) {
