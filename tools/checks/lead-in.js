@@ -14,7 +14,7 @@ const ROWS = [['Q-X-3', { html: 'A bag holds counters.' }, true], ['Q-X-7-0', { 
   ['Q-X-3', { html: 'Pick one.', choices: 'A | B', choice_right: 'A' }, false], ['Q-X-3', { html: 'Draw it.', draw_answer: '{}' }, false]];
 function faults(read, plant) {
   let sm = read('js/shared-marking.js'), ln = read('js/learn.js');
-  if (plant === 'key') sm = sm.replace("['answer', 'accept', 'choice_right', 'choices', 'cells', 'draw_answer'].some(", "[].some(");
+  if (plant === 'key') sm = sm.replace(".some(f => (x[f] != null && x[f] !== '')", ".filter(() => false).some(f => (x[f] != null && x[f] !== '')");
   if (plant === 'parts') sm = sm.replace("has(base + p) && base + p !== id", "true");
   if (plant === 'site') ln = ln.replace("x.kind === 'question' && markLeadIn_(", "false && markLeadIn_(");
   const box = { WORDS_FILE: {} }; try { vm.runInNewContext(sm + '\nthis.L = markLeadIn_;', box); } catch (e) { return ['the marker does not load: ' + e.message]; }
