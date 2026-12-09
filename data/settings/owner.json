@@ -66,7 +66,7 @@
   "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest first, with their dates; later ones under Later; undated items under No date, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js). Tasks due at the same moment keep the order they were added.",
   "Tasks: items stay visible forever: done items never drop out, past lessons and events stay, no time-based hiding anywhere (tools/checks/past-stays.js). Deleting a task, shared ones included, is recoverable for 30 days.",
   "Tasks: one repeat rule, the same detail on every task (js/shared-time.js repeatRead_ / repeatWrite_): every N hours/days is anchored at the chosen start time (every 5 hours from 09:00: 09:00, 14:00, 19:00...); with no start chosen, at 00:00. Missed repeats don't pile up: a repeating task resets at its next occurrence (brush teeth missed today is fresh tomorrow).",
-  "Tasks: food, exercise, prayer and reading lists become ordinary tasks picked through Finder steps, not a rotate engine with per-kind rules. The fast rule is kept: Wednesday and Friday are fast days (effectively vegan); one fresh meat a week; breakfast has no beef or fish; water is the seventh food group.",
+  "Tasks: food, exercise, prayer and reading lists become ordinary tasks picked through Finder steps; the settings themselves (food rules, the exercise list, prayer and reading plans) become ordinary tasks with details (settled), not a rotate engine with per-kind rules. The fast rule is kept: Wednesday and Friday are fast days (effectively vegan); one fresh meat a week; breakfast has no beef or fish; water is the seventh food group.",
   "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
   "Tasks: no tasks inside tasks; every group comes from Finder steps (settled).",
   "Done & marks: done is a mark: a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything.",
@@ -93,7 +93,7 @@
   "Finder: the top level is derived too, never a fixed list; every menu runs automatically from general to specific. Does not matter appears on every step; a step with only one option is skipped automatically. Phone back (or swipe) steps back one Finder step, and the address bar always matches where you are.",
   "Learning: answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student sets the question step to Doesn't matter in the Finder. Past attempts show only on the question itself.",
   "Learning: not limited by level: students filter it themselves. Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
-  "Learning: every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository.",
+  "Learning: every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository; no code names a source: how its papers read (`read`), its spec codes (`spec_code`) and its own sets are properties of its entry (owner, 9 Dec; tools/checks/source-ratchet.js, allowlist tools/source-ratchet.json, only shrinks).",
   "Learning: past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths).",
   "Learning: premise layers for every subject, cut to the most fundamental presuppositions, reviewed by the owner before any is wired into the live site.",
   "Learning: year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
@@ -102,6 +102,7 @@
   "Site: the one card: the title is unique to an item; pills are shared facets, each once; the body is the content. Buttons and tags work the same everywhere: fewer, reliable controls, no per-kind variants.",
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
   "Site: languages are parked; notifications are parked (built but untested on a phone); the speed reader is pinned; Gmail sync is an idea.",
+  "Site: all site emails are stopped for now; a weekly email is rebuilt later, unified. XP, credits, high scores, avatars and the old AI settings are removed; old records from removed features are archived and deleted.",
   "Process: refactoring and fewer SSOTs come first, before marking and imports. Capture, don't start. Check owner.json before asking; never re-ask settled things.",
   "Process: the owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared."
  ],
@@ -537,7 +538,6 @@
  "open": [
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers need PDFs from the owner.",
-  "Settings becoming tasks later.",
   "Low priority: maybe a fake-AI contact in messaging."
  ]
 }
