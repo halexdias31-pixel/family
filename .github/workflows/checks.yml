@@ -13,14 +13,14 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
-  # TWO RUNNERS SIDE BY SIDE (7 Dec: one runner took 3-4 minutes): each builds, then runs its half of tools/ci.js (CI_SHARD, split by the
+  # THREE RUNNERS SIDE BY SIDE (7 Dec: one runner took 3-4 minutes; 9 Dec: two took just over 3): each builds, then runs its half of tools/ci.js (CI_SHARD, split by the
   # measured CPU in tools/ci-weights.json); every rule, walk, page and break still runs, once, in one of them.
   shard:
     name: checks shard ${{ matrix.shard }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
@@ -43,7 +43,7 @@ jobs:
           mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
           node tools/build.js --fast
       - name: Syntax, price, privacy, smoke
-        env: { CI_SHARD: '${{ matrix.shard }}/2', FAMILY_REAL_NAMES: '${{ secrets.FAMILY_REAL_NAMES }}' }
+        env: { CI_SHARD: '${{ matrix.shard }}/3', FAMILY_REAL_NAMES: '${{ secrets.FAMILY_REAL_NAMES }}' }
         run: node tools/ci.js
   # THE ONE STATUS (`checks`: the merge rule, pages.yml and tools/checks/deploy-tip.js read it): green only when every shard is.
   checks:
