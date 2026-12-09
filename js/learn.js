@@ -506,8 +506,37 @@ const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
+/* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
+   worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
+const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printPills_(x), x => sheetPills_(x), x => einkPills_(x)];
+/* THE CARD AS AN IMAGE (owner, 9 Dec: share a profile, a task, any card): the card as drawn, without its tools row, drawn into a PNG (an SVG
+   foreignObject on a canvas, no library); shared as a file where the device can (Web Share), else saved. Every kind alike. A price never
+   goes into it (children never see prices): any price pill or field is taken out first. Nothing is sent. */
+const imagePills_ = x => (x ? [pill_('choice', { do: 'item-image', text: { w: 'share-image' } })] : []);
+const imageOf_ = card => { const c = card.cloneNode(true);
+  c.querySelectorAll('[data-toggles], .chips, input, button, [data-f*="price" i], [data-f*="pence" i], [data-f*="cost" i]').forEach(n => n.remove());
+  const r = card.getBoundingClientRect(), w = Math.max(1, Math.ceil(r.width) || 480), h = Math.max(1, Math.ceil(r.height) || 320), cs = getComputedStyle(document.body);
+  const css = [].slice.call(document.styleSheets).map(sh => { try { return [].slice.call(sh.cssRules).map(q => q.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily + '"><style>' + css.replace(/</g, '\\3c ') + '</style>' + new XMLSerializer().serializeToString(c) + '</div></foreignObject></svg>';
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); if (!g) return no(new Error('no canvas')); g.scale(2, 2); g.drawImage(im, 0, 0); cv.toBlob(b => (b ? ok(b) : no(new Error('no png'))), 'image/png'); }; im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); };
+function imageTap_(el) {
+  const card = el.closest && el.closest('article.card'); if (!card) return;
+  const name = (String((card.querySelector('p:not(.item)') || {}).textContent || 'card').trim().replace(/[^\w -]+/g, '').slice(0, 60) || 'card') + '.png';
+  return imageOf_(card).then(b => { const f = typeof File === 'function' ? new File([b], name, { type: 'image/png' }) : null, n = typeof navigator === 'object' ? navigator : {};
+    if (f && n.canShare && n.canShare({ files: [f] }) && n.share) return n.share({ files: [f], title: name }).catch(() => {});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
+  () => { STORE.said = { w: 'share-image-failed' }; paint(); });
+}
+/* A LINK: the page's own address (its path, pathAddr_), copied; said once copied. Nothing is sent. */
+const LINK = { said: '' };
+const linkPills_ = x => (x ? [LINK.said ? pill_('said', { text: LINK.said }) : pill_('choice', { do: 'item-link', text: { w: 'share-link' } })] : []);
+function linkTap_() {
+  const a = location.origin + location.pathname + pathAddr_(), cb = typeof navigator === 'object' && navigator.clipboard;
+  const said = ok => { LINK.said = ok ? sayRaw_({ w: 'link-copied' }) : a; paint(); };
+  if (cb && cb.writeText) cb.writeText(a).then(() => said(true), () => said(false)); else said(false);
+}
 function itemPills_(x) {
-  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = printPills_(x).concat(sheetPills_(x), einkPills_(x));
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x)));
   if (!ppl.length && !pr.length) return '';
   const k = pickKey_(x), set = itemSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) });
