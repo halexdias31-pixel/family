@@ -26,6 +26,7 @@
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
    Run by tools/build.js (generators). because: word:derive (least work: code does it, not a person) */
 'use strict';
+const YEAR_19C = /\((1[89]\d\d)\)/, FIRST_ED = /^First edition/, CONTRACTION = /\b[A-Za-z]+(n’t|’ll|’re|’ve|’m)\b/;
 /* the year bands the lists are split into */
 const YEAR_BANDS = ['y12', 'y34', 'y56'];
 const fs = require('fs');
@@ -143,8 +144,8 @@ function glossaryTerms() {
 function novels() {
   const dir = path.join(ROOT, 'data/pdtexts'), out = [];
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
-    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
-    if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = YEAR_19C.exec((t.sources[0] || {}).text || '');
+    if (!y || +y[1] < 1800 || +y[1] > 1899 || !FIRST_ED.test(t.texts[0] || '')) return;
     const ss = [].concat(...t.cards.map(c => sentences(String(c[0]))))
       .map(x => x.replace(/'/g, '’')).filter(x => { if (/["“”]/.test(x)) return false; const n = x.split(' ').length; return n >= 12 && n <= 30 && !/[{}|\\_]/.test(x); });
     const k = Math.max(1, Math.floor(ss.length / 8));
@@ -171,8 +172,8 @@ function underlined() {
 function novelSentences() {
   const dir = path.join(ROOT, 'data/pdtexts'), out = [];
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
-    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
-    if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = YEAR_19C.exec((t.sources[0] || {}).text || '');
+    if (!y || +y[1] < 1800 || +y[1] > 1899 || !FIRST_ED.test(t.texts[0] || '')) return;
     [].concat(...t.cards.map(c => sentences(String(c[0])))).forEach(x => {
       x = x.replace(/'/g, '’'); if (/["“”{}|\\_—;:()]/.test(x) || /^[A-Z]{2}/.test(x)) return; out.push(x);
     });
@@ -183,8 +184,8 @@ function punctuation() {
   const S = novelSentences(), n = x => x.split(' ').length, mark = { '.': 'full stop', '?': 'question mark', '!': 'exclamation mark' }, end = [], apo = [];
   Object.keys(mark).forEach(m => { const ss = S.filter(x => x.endsWith(m) && n(x) >= 6 && n(x) <= 20), k = Math.max(1, Math.floor(ss.length / 20));
     for (let i = 0; i < ss.length && end.filter(e => e.endsWith('|' + mark[m])).length < 20; i += k) end.push(ss[i].slice(0, -1) + '|' + m + '|' + mark[m]); });
-  const ss = S.filter(x => n(x) >= 5 && n(x) <= 20 && /\b[A-Za-z]+(n’t|’ll|’re|’ve|’m)\b/.test(x)), k = Math.max(1, Math.floor(ss.length / 30));
-  for (let i = 0; i < ss.length && apo.length < 30; i += k) { const w = /\b[A-Za-z]+(n’t|’ll|’re|’ve|’m)\b/.exec(ss[i])[0]; apo.push(ss[i].replace(w, w.replace('’', '')) + '|' + w); }
+  const ss = S.filter(x => n(x) >= 5 && n(x) <= 20 && CONTRACTION.test(x)), k = Math.max(1, Math.floor(ss.length / 30));
+  for (let i = 0; i < ss.length && apo.length < 30; i += k) { const w = CONTRACTION.exec(ss[i])[0]; apo.push(ss[i].replace(w, w.replace('’', '')) + '|' + w); }
   return { end, apo };
 }
 /* THE GCSE ASSESSMENT OBJECTIVES (the DfE GCSE English language subject content, its "Assessment objectives" page): { AO1: text, ... } */
@@ -228,8 +229,8 @@ function passages() {
   Object.keys(M).forEach(s => { const n = N[s]; med[n] = M[s]; out[n] = []; });
   const dir = path.join(ROOT, 'data/pdtexts'), runs = [];
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
-    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
-    if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = YEAR_19C.exec((t.sources[0] || {}).text || '');
+    if (!y || +y[1] < 1800 || +y[1] > 1899 || !FIRST_ED.test(t.texts[0] || '')) return;
     const ss = [].concat(...t.cards.map(c => sentences(String(c[0]).replace(/'/g, '’'))));
     for (let i = 0; i < ss.length; i += 20) if (/^[“"A-Z]/.test(ss[i]) && opensFirst(ss[i])) runs.push({ title: t.title.replace(/'/g, '’'), ss: ss.slice(i, i + 200) });
   });

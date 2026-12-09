@@ -13,5 +13,10 @@ module.exports = {
   INACTIVE_JSON: /"active":"False"/,
   DFE_JSON: /"dfe":"([^"]*)"/,
   SOURCE_TEXT_WORD: /\bsource_text\b/,
-  SUBMIT_BUTTON: /data-t="submit"/
+  SUBMIT_BUTTON: /data-t="submit"/,
+  SVG_BLOCK: /<svg[\s\S]*?<\/svg>/,
+  SCRIPT_STYLE_BLOCK: /<(script|style)[\s\S]*?<\/\1>/,
+  CONTROL_CHARS: /[\u0000-\u0008\u000b\u000e-\u001f]/,
+  NBSP_ENTITY: /&nbsp;|&#160;/,
+  REGEX_SPECIAL: /[.+?^${}()|[\]\\]/
 };

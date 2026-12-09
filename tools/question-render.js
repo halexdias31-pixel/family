@@ -29,7 +29,7 @@ function codeHash() {
 }
 const pageRead = () => { try { return JSON.parse(fs.readFileSync(PAGE, 'utf8')); } catch (e) { return { code: '', rows: {} }; } };
 const S = v => (v == null ? '' : String(v));
-const plain = h => S(h).replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&deg;/g, '°').replace(/&pi;/g, 'π').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+const plain = h => S(h).replace(new RegExp(require('./lib/patterns.js').SVG_BLOCK.source, 'g'), ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&deg;/g, '°').replace(/&pi;/g, 'π').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
 
 /* ---------- WORDS ---------- */
 const WORD_CHECKS = [

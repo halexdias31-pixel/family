@@ -13,6 +13,7 @@
    reaches down to first principles; a root is only a concept that needs nothing).
    Nothing the site loads reads the file yet (the country tree stays live). Also writes the UK country view, data/settings/views/uk.json (migration step 2). Checked by tools/one-web.js. Run by tools/build.js. because: word:derive (least work: code does it, not a person) */
 'use strict';
+const NAME_TERM = /[<>≤≥]\s*\d+|[a-z0-9-]+/g;
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 const SD = require('./lib/site-data.js');
@@ -197,12 +198,12 @@ function topicTags(concepts, M) {
     const grp = {}; concepts.forEach(c => { const k = label[c.id].toLowerCase(); (grp[k] = grp[k] || []).push(c.id); });
     Object.values(grp).forEach(ids => {
       if (ids.length < 2) return;
-      const base = new Set(content_(label[ids[0]])), T = {}; ids.forEach(id => { T[id] = [...new Set(termsOf(by[id]).concat(String(by[id].name).toLowerCase().replace(/(\d) (?=\d{3})/g, '$1').match(/[<>≤≥]\s*\d+|[a-z0-9-]+/g) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !K.has(w)))].filter(w => !base.has(w) && !base.has(lem(w)) && ![...base].some(b => lem(b) === lem(w)) && nounish(w)); });
+      const base = new Set(content_(label[ids[0]])), T = {}; ids.forEach(id => { T[id] = [...new Set(termsOf(by[id]).concat(String(by[id].name).toLowerCase().replace(/(\d) (?=\d{3})/g, '$1').match(NAME_TERM) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !K.has(w)))].filter(w => !base.has(w) && !base.has(lem(w)) && ![...base].some(b => lem(b) === lem(w)) && nounish(w)); });
       const taken = new Set();
       ids.forEach(id => {
         const O = ids.filter(x => x !== id).map(x => new Set(T[x])); let pick = null; const t = T[id];
         for (let k = 1; k <= Math.min(3, t.length) && !pick; k++) { const go = (st, acc) => { if (pick) return; if (acc.length === k) { if (!O.some(o => acc.every(w => o.has(w))) && !taken.has(acc.join(', '))) pick = acc.slice(); return; } for (let i = st; i < t.length; i++) go(i + 1, acc.concat(t[i])); }; go(0, []); }
-        const raw = x => (String(by[x].name).toLowerCase().match(/[<>≤≥]\s*\d+|[a-z0-9-]+/g) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && w !== 'including');
+        const raw = x => (String(by[x].name).toLowerCase().match(NAME_TERM) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && w !== 'including');
         /* last: the first word of its statement no sibling's statement has (its own verb: "read" against "solve") */
         const verb = () => { const O2 = ids.filter(x => x !== id).map(x => new Set(raw(x))); return raw(id).find(w => !O2.some(o => o.has(w)) && !taken.has(w) && !base.has(w) && ![...base].some(b => lem(b) === lem(w))) || ''; };
         let x = pick ? pick.join(', ') : CN.nextNoun(by[id], label[id], taken, K) || '';

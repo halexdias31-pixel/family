@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT } = require('../lib/gen.js');
-const glob = g => new RegExp('^' + g.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$');
+const glob = g => new RegExp('^' + g.split('*').map(s => s.replace(new RegExp(require('../lib/patterns.js').REGEX_SPECIAL.source, 'g'), '\\$&')).join('[^/]*') + '$');
 const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
 function shape(c) {
   const re = glob(c.file), files = walk('data').filter(f => re.test(f));

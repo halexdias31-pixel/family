@@ -4,13 +4,15 @@
    tools/checks/typeset-vec.js. because: should.once */
 const vecHtml_ = s => String(s).replace(/\u27ee([^\u27ee\u27ef]*)\u27ef/g, (m, in_) => { const es = in_.split(/\s*[,;]\s*|\s+/).map(t => t.trim()).filter(Boolean);
   return es.length ? cardBlock_({ type: 'group', tag: 'span', look: 'vec', blocks: es.map(e => ({ type: 'group', tag: 'span', look: 'vec-e', inner: e })) }) : m; });
+/* A FRACTION SLASH, as entity or character (no g: each use that walks makes its own). */
+const TYPESET_SLASH_RE = /&frasl;|\u2044|&#8260;/;
 /* `typeset_` — A FRACTION IS DRAWN OVER ITS LINE, AND A POWER IS RAISED. § */
 function typeset_(html) {
   let s = String(html == null ? '' : html);
   if (s.indexOf('\u27ee') !== -1) s = vecHtml_(s);
   /* NOTHING TO DO IS THE COMMON CASE -- most of the library is prose -- so it is the first thing
      asked, before a regex is built or a tag is read. */
-  if (s.indexOf('^') === -1 && !/&frasl;|\u2044|&#8260;/.test(s)) return s;
+  if (s.indexOf('^') === -1 && !TYPESET_SLASH_RE.test(s)) return s;
   const k = { s: s };
   typesetKit_(k);
   typesetTerms_(k);
@@ -199,7 +201,7 @@ function typesetPowers_(k) {
 function typesetFracs_(k) {
   const { where, openOf, shutOf, termBack, termFwd, GAP, gapBack, stack, FN } = k;
   /* ---------- THEN EVERY FRACTION SLASH, left to right -------------------------------------------- */
-  const SL = /&frasl;|\u2044|&#8260;/g;
+  const SL = new RegExp(TYPESET_SLASH_RE.source, 'g');
   for (let from = 0; ;) {
     SL.lastIndex = from;
     const m = SL.exec(k.s);

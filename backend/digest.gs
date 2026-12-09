@@ -4,7 +4,8 @@ function digestSlim_(html) {
   const end = html.indexOf('</style>');
   if (end < 0) return html;
   const count = {};
-  html.replace(/ style="([^"<>{}]*)"/g, (m, v) => { count[v] = (count[v] || 0) + 1; return m; });
+  const styleAttr = / style="([^"<>{}]*)"/;
+  html.replace(new RegExp(styleAttr.source, 'g'), (m, v) => { count[v] = (count[v] || 0) + 1; return m; });
   /* because: word:derive (repeated styles said once) */
   const save = v => count[v] * (v.length + 9) - (v.length + 6) - count[v] * 6;
   const pick = Object.keys(count).filter(v => count[v] > 1 && save(v) > 0).sort((a, b) => save(b) - save(a) || (a < b ? -1 : 1));
@@ -19,7 +20,7 @@ function digestSlim_(html) {
   });
   const body = html.slice(end).replace(/<([a-z][a-z0-9]*)\b([^<>]*)>/gi, (m, tag, attrs) => {
     let a = /^table$/i.test(tag) ? attrs.replace(/ border="0"/, '') : attrs;
-    const st = / style="([^"<>{}]*)"/.exec(a);
+    const st = styleAttr.exec(a);
     if (st && name[st[1]]) {
       const c = name[st[1]];
       a = a.replace(st[0], '');

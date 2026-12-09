@@ -4,6 +4,7 @@
 /* Concatenates js/ in index.html's FILES order into bundle/first.js (EAGER), bundle/later.js (LATER less LAZY) and bundle/lazy.js (LAZY); OFF never. And style.css -> style.min.css. */
 /* The js/ files stay the source; edit those. tools/build.js runs this after the generators. */
 'use strict';
+const CUSTOM_PROP = /--([\w-]+):\s*([^;]+);/g;
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'bundle');
@@ -52,7 +53,7 @@ function text(files) {
    One that names a colour only known on the page (`var(--tag)`) keeps the mix, after a plain fallback declaration (its second colour). */
 function mixCss(src) {
   const root = ((/:root\s*\{([\s\S]*?)\n\}/.exec(src) || [])[1] || '').replace(require('./lib/gen.js').COMMENT_RE, ''), decl = {};
-  for (const m of root.matchAll(/--([\w-]+):\s*([^;]+);/g)) if (!(m[1] in decl)) decl[m[1]] = m[2].trim();
+  for (const m of root.matchAll(CUSTOM_PROP)) if (!(m[1] in decl)) decl[m[1]] = m[2].trim();
   const rgb = (v, seen = 0, D = decl) => {
     v = String(v || '').trim();
     if (v === 'transparent') return [0, 0, 0, 0];
@@ -74,7 +75,7 @@ function mixCss(src) {
   /* THE LIGHT SCREEN (css/010-tokens.css, owner 6 Dec): its :root swaps a few roots; every mixed token is written again inside it, worked out
      from the light roots, so a flattened colour is never the dark screen's on a light page. */
   src = src.replace(/(@media[^{]*prefers-color-scheme:\s*light[^{]*\{\s*:root\s*\{)([^{}]*)\}/, (all, head, body) => {
-    const D = Object.assign({}, decl); for (const m of body.matchAll(/--([\w-]+):\s*([^;]+);/g)) D[m[1]] = m[2].trim();
+    const D = Object.assign({}, decl); for (const m of body.matchAll(CUSTOM_PROP)) D[m[1]] = m[2].trim();
     const more = Object.keys(decl).filter(k => !new RegExp('--' + k + '\\s*:').test(body) && /color-mix\(/.test(decl[k])).map(k => ' --' + k + ': ' + (D[k] = decl[k].replace(RE, mix(D))) + ';').join(''); /* in order, each mix after the ones it names */
     return head + body.replace(RE, mix(D)).replace(/;?\s*$/, ';') + more + ' }'; });
   const fixed = src.replace(RE, mix(decl));

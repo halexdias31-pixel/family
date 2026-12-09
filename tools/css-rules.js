@@ -15,6 +15,7 @@
    A declaration that is meant may say so on its own line: a `css-ok: <reason>` comment after it. Out: one line per finding, then
    `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. because: should.grow (a person sees every page laid out the same) */
 'use strict';
+const DECL_SRC = /(--[\w-]+)\s*:\s*([^;]+);/, VAR_ANY = /var\([^)]*\)/g, VAR_NAME = /var\((--[\w-]+)\)/g, NOT_SEL = /:not\([^)]*\)/g, HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const OPEN_COMMENT_RE = /\/\*[\s\S]*$/; /* said once (tools/ssot-audit.js) */
 const CONST_MARK_RE = /^const MARK_ = .*$/m; /* said once (tools/ssot-audit.js) */
 const VAR_RE = /^var\((--[\w-]+)\)$/; /* said once (tools/ssot-audit.js) */
@@ -24,7 +25,7 @@ const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'css');
 
 const LIT = /(?:^|[\s(,])-?\d*\.?\d+(px|rem|em|ch|vw|vh|pt)\b/;
-const tokenOnly = v => !LIT.test(v.replace(/var\([^)]*\)/g, ''));
+const tokenOnly = v => !LIT.test(v.replace(VAR_ANY, ''));
 function rules(src) {
   const out = [], s = src.replace(/\/\*(?![\s\S]*?css-ok)[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
   const re = /([^{}]+)\{([^{}]*)\}/g; let m;
@@ -40,7 +41,7 @@ function rules(src) {
 /* A RADIUS IS A PILL'S WHEN IT RESOLVES (through the tokens) to more than a tap: every box it sits on becomes a disc as it grows. */
 let TOK = null;
 let READ = f => fs.readFileSync(path.join(DIR, f), 'utf8');
-const tokens = () => TOK || (TOK = (() => { const t = {}; fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { const re = /(--[\w-]+)\s*:\s*([^;]+);/g; let m; let src = ''; try { src = READ(f); } catch (e) { return; } while ((m = re.exec(src))) if (!(m[1] in t)) t[m[1]] = m[2].replace(OPEN_COMMENT_RE, '').trim(); }); return t; })());
+const tokens = () => TOK || (TOK = (() => { const t = {}; fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { const re = new RegExp(DECL_SRC.source, 'g'); let m; let src = ''; try { src = READ(f); } catch (e) { return; } while ((m = re.exec(src))) if (!(m[1] in t)) t[m[1]] = m[2].replace(OPEN_COMMENT_RE, '').trim(); }); return t; })());
 function remOf(v, d = 0) {
   if (d > 20) return NaN; v = String(v).trim();
   const w = /^var\((--[\w-]+)(?:,\s*([^)]*))?\)$/.exec(v); if (w) return remOf(tokens()[w[1]] != null ? tokens()[w[1]] : (w[2] || ''), d + 1);
@@ -155,13 +156,13 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
      the place they type in (input, textarea: every one the front end writes), the words they read (.words), a figure (figure) and the drawing
      surface (.ans-draw) with the choices; and no other rule gives any of them its own edge, ends, padding or fill (only the chosen fill). because: site.form */
   if (shaped.length === 1) {
-    const one = shaped[0].sel.split(',').map(x => x.trim()), keyOf = x => x.replace(/:not\([^)]*\)/g, '');
+    const one = shaped[0].sel.split(',').map(x => x.trim()), keyOf = x => x.replace(NOT_SEL, '');
     let drawn = []; try { drawn = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && f !== 'cards-render.js').map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).join('\n').match(/<(input|textarea|figure)\b/g) || []; } catch (e) {}
     const need = [...new Set(['button', 'a[href]', '.pill', 'input', 'textarea', '.words', 'figure', '.ans-draw'].concat(drawn.map(t => t.slice(1))))];
     need.filter(k => !one.some(x => keyOf(x) === k)).forEach(k => say(shaped[0], 'not the one pill', { p: 'selector', v: k + ' is not drawn by the one pill rule' }));
     const kinds = need.map(k => k.replace(/[.[\]]/g, m => '\\' + m)), hit = new RegExp('(^|[\\s>+~,(])(' + kinds.join('|') + ')(?=[\\[:.#\\s>+~),]|$)');
     all.forEach(r => { if (r === shaped[0] || r.sel.split(',').every(x => /\[aria-pressed="true"\]|:focus-visible/.test(x))) return;
-      const own = r.sel.split(',').map(x => x.trim()).filter(x => hit.test(x) && !/\s/.test(x.replace(/:not\([^)]*\)/g, '')));
+      const own = r.sel.split(',').map(x => x.trim()).filter(x => hit.test(x) && !/\s/.test(x.replace(NOT_SEL, '')));
       if (own.length) r.decls.forEach(d => { if (!d.ok && /^(border(-.*)?|padding(-.*)?|background(-color)?|box-shadow|outline)$/.test(d.p)) say(r, 'not the one pill', d); }); });
   }
   all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok && !(r.sel.trim() === '*' && d.v === 'inherit') && !(d.v === 'bold' && r.sel.split(',').every(x => /^(\.card > p:first-child|\.item)$/.test(x.trim())) && !bold++)) say(r, 'a second weight of word', d); /* ONE BOLD (owner, 4 Dec): an item's title. because: site.form */ });
@@ -170,7 +171,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
      and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: word:covers */
   const all_ = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n');
   const light = {}; const lm = /prefers-color-scheme:\s*light\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(all_);
-  if (lm) { const re = /(--[\w-]+)\s*:\s*([^;]+);/g; let m; while ((m = re.exec(lm[1]))) light[m[1]] = m[2].trim(); }
+  if (lm) { const re = new RegExp(DECL_SRC.source, 'g'); let m; while ((m = re.exec(lm[1]))) light[m[1]] = m[2].trim(); }
   const hex = (v, over, d = 0) => { if (d > 20 || v == null) return null; v = String(v).trim(); const h = /^#([0-9a-f]{6})$/i.exec(v); if (h) return h[1];
     const w = VAR_RE.exec(v); return w ? hex(over[w[1]] != null ? over[w[1]] : tokens()[w[1]], over, d + 1) : null; };
   const lum = h => { const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
@@ -214,8 +215,8 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
   const LITC = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(red|blue|green|white|black|gr[ae]y|yellow|orange|purple|pink|silver|gold|navy|teal)\b/i;
   const chain = (t, d = 0) => { if (t === '--bg' || t === '--act') return 'two'; const v = tokens()[t]; if (v == null || d > 20) return ''; const w = VAR_RE.exec(String(v).trim()); return w ? chain(w[1], d + 1) : (LITC.test(v) ? 'other' : ''); };
   all.forEach(r => r.decls.forEach(d => { if (d.ok || !COLOUR.test(d.p)) return;
-    const vars = [...d.v.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]);
-    if (LITC.test(d.v.replace(/var\([^)]*\)/g, ' ')) || vars.some(t => chain(t) === 'other')) say(r, 'a third colour', d); }));
+    const vars = [...d.v.matchAll(VAR_NAME)].map(m => m[1]);
+    if (LITC.test(d.v.replace(VAR_ANY, ' ')) || vars.some(t => chain(t) === 'other')) say(r, 'a third colour', d); }));
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
     if (d.p === 'font-family' || (d.p === 'font' && !INHERIT_INITIAL_RE.test(d.v) && !/var\(--font\)/.test(d.v))) say(r, 'a second face', d);
     if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--measure)')) say(r, 'a second width share', d);
@@ -227,13 +228,13 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
   let html = ''; try { html = rootRead('index.html'); } catch (e) {}
   if (html && !/class="pill logo">@f\.</.test(html)) say({ file: 'index.html', line: 0, sel: '#topbar' }, 'the mark not a pill', null);
   /* ONE FONT (owner, 4 Dec: no brand font): the page loads no typeface of its own, and the path's root pill is words, never a picture. because: site.form */
-  const bare = html.replace(/<!--[\s\S]*?-->/g, '').replace(require('./lib/gen.js').COMMENT_RE, '');
+  const bare = html.replace(HTML_COMMENT, '').replace(require('./lib/gen.js').COMMENT_RE, '');
   if (/as=["\\]*font|fonts\.(googleapis|gstatic)|@font-face|font-family|\.woff2?\b|\.[ot]tf\b/.test(bare)) say({ file: 'index.html', line: 0, sel: 'font' }, 'a second face', null);
   let shell = ''; try { shell = rootRead('js/shell.js'); } catch (e) {}
   const mark = (shell.match(CONST_MARK_RE) || [''])[0];
   if (shell && (!mark || /html:|<svg|<img|innerHTML/.test(mark.replace(/\/\*.*$/, '')))) say({ file: 'js/shell.js', line: 0, sel: 'MARK_' }, 'a picture in a path pill', null);
   let words = ''; try { words = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8')).words || {}); } catch (e) {}
-  [['index.html', html.replace(/<!--[\s\S]*?-->/g, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
+  [['index.html', html.replace(HTML_COMMENT, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
   return found;
 }
 /* AN ICON OR EMOJI: a bullet, a tick or cross, an arrow, a geometric or dingbat sign, a pictograph. because: site.form (every pill says what it is in words) */
@@ -241,7 +242,7 @@ const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]
 const SPACE = ['--space', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
 /* OFF THE ONE UNIT: anything left once 0, auto, env(), the spacing tokens, whole numbers and calc() are taken out. */
 function offUnit(v) {
-  let w = v.replace(/env\([^()]*(\([^()]*\))?[^()]*\)/g, ' ').replace(/var\((--[\w-]+)\)/g, (m, t) => (SPACE.indexOf(t) !== -1 ? ' ' : ' BAD '));
+  let w = v.replace(/env\([^()]*(\([^()]*\))?[^()]*\)/g, ' ').replace(VAR_NAME, (m, t) => (SPACE.indexOf(t) !== -1 ? ' ' : ' BAD '));
   w = w.replace(/calc|auto|!important/g, ' ').replace(/[()+*\s-]/g, ' ').replace(/\b\d+\b/g, ' ');
   return /\S/.test(w);
 }

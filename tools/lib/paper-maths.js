@@ -13,6 +13,11 @@
    Each is written as a marker (⟦f:3␟64⟧) that words keep as text; html() makes it the site's markup (inline-styled spans, <sup>), so it
    survives the safe-HTML pass and needs no stylesheet. Checked by tools/checks/paper-maths.js. because: owner (nothing hand-typed: a rule) */
 'use strict';
+const PATH_PT_SRC = /[ML]\s*([-\d.e]+)\s+([-\d.e]+)/; /* one M or L point of an SVG path */
+const NOT_LINE_PATH = /[^MLZ\s\d.eE+-]/; /* anything but straight lines in a path */
+const MARK_ANY_RE = /\u27e6[a-z]:([^\u27e6\u27e7]*)\u27e7/g;
+const MARK_KIND_RE = /⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g;
+const NON_ALNUM = /[^0-9A-Za-z]/;
 const SHORT_LABEL_RE = /^[\u2212\-]?(?:\d{1,3}|[a-z])$/; /* said once (tools/ssot-audit.js) */
 const SEP = '␟', OPEN = '⟦', SHUT = '⟧';
 const mark = (k, parts) => OPEN + k + ':' + parts.join(SEP) + SHUT;
@@ -99,7 +104,7 @@ function vectors(rows, bars) {
 /* a row's runs of text: words set at most two spaces apart */
 const runs = s => { const out = [], re = /\S+(?: {1,2}\S+)*/g; let m; while ((m = re.exec(s))) out.push({ from: m.index, to: m.index + m[0].length, t: m[0] }); return out; };
 /* a run of maths: short, of figures, letters and signs; a marker already written in it counts as its content */
-const mathy = t0 => { const t = String(t0).replace(/\u27e6[a-z]:([^\u27e6\u27e7]*)\u27e7/g, (m, b) => b.split(SEP).join('')); return t.length <= 14 && /^[0-9A-Za-z.,+\u2212\-()\u00d7\u00f7 \u03b8\u03c0\u221a]+$/.test(t) && !/[A-Za-z]{4,}/.test(t) && t.indexOf(OPEN) === -1; };
+const mathy = t0 => { const t = String(t0).replace(MARK_ANY_RE, (m, b) => b.split(SEP).join('')); return t.length <= 14 && /^[0-9A-Za-z.,+\u2212\-()\u00d7\u00f7 \u03b8\u03c0\u221a]+$/.test(t) && !/[A-Za-z]{4,}/.test(t) && t.indexOf(OPEN) === -1; };
 /* a run's centre as printed: a marker counts as its content's width (a root written over "3" is still one figure wide) */
 const printedW = t => { let u = String(t); for (let k = 0; k < 4; k++) u = u.replace(/\u27e6([a-z]):([^\u27e6\u27e7]*)\u27e7/g, (m, kd, b) => (kd === 's' || kd === 'r' ? ' ' : '') + b.split(SEP).join(' ')); return u.length; };
 const cen = x => x.from + printedW(x.t) / 2;
@@ -203,9 +208,9 @@ function powersAt(ps, below, words, barOnly) {
 /* ---------- WHAT THE PAGE DRAWS: roots and fraction bars, from positions (pdftotext -bbox) and drawn lines (pdftocairo -svg) ---------- */
 const flat = s => String(s).replace(/\s+/g, '');
 /* a bar's words against a row's run, by their figures and Latin letters alone (a sign the text layer reads in another font may differ) */
-const alnum = s => String(s).replace(/[^0-9A-Za-z]/g, '');
+const alnum = s => String(s).replace(new RegExp(NON_ALNUM.source, 'g'), '');
 /* a marker read as its content (a power inside a numerator is still its words) */
-const flatM = s => flat(String(s).replace(/\u27e6[a-z]:([^\u27e6\u27e7]*)\u27e7/g, (m, b) => b.split(SEP).join('')));
+const flatM = s => flat(String(s).replace(MARK_ANY_RE, (m, b) => b.split(SEP).join('')));
 /* pdftotext -bbox's words, a list per page */
 function bboxPages(xhtml) {
   return String(xhtml).split(/<page\b/).slice(1).map(p => { const out = [], re = /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/g; let m;
@@ -216,18 +221,18 @@ function bboxPages(xhtml) {
 function svgPages(svg) {
   svg = String(svg);
   /* A RULE SET AS A GLYPH (a fraction's bar, a radical's bar in a 3B2 font): a glyph whose outline is one thin rectangle, wherever it is used */
-  const bars = {}; svg.replace(/<g id="(glyph-[\d-]+)">\s*<path[^>]*?d="([^"]*)"/g, (m, id, d) => { if (/[^MLZ\s\d.eE+-]/.test(d)) return m;
-    const pts = [...d.matchAll(/[ML]\s*([-\d.e]+)\s+([-\d.e]+)/g)].map(x => [+x[1], +x[2]]); if (pts.length < 4 || pts.length > 6) return m;
+  const bars = {}; svg.replace(/<g id="(glyph-[\d-]+)">\s*<path[^>]*?d="([^"]*)"/g, (m, id, d) => { if (NOT_LINE_PATH.test(d)) return m;
+    const pts = [...d.matchAll(new RegExp(PATH_PT_SRC.source, 'g'))].map(x => [+x[1], +x[2]]); if (pts.length < 4 || pts.length > 6) return m;
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
     if (h <= 0.9 && w >= 1) bars[id] = { x0: Math.min(...xs), x1: Math.max(...xs), y: (Math.max(...ys) + Math.min(...ys)) / 2 }; return m; });
   return svg.split(/<page\b/).slice(1).map(p => { const out = [], re = /<path fill="none"[^>]*?d="([^"]*)"(?:[^>]*?transform="matrix\(([^)]*)\)")?/g; let m;
     while ((m = re.exec(p))) { if (/[^MLml\s\d.eE+-]/.test(m[1])) continue;
-      const t = m[2] ? m[2].split(/[\s,]+/).map(Number) : [1, 0, 0, 1, 0, 0], pts = [], q = /[ML]\s*([-\d.e]+)\s+([-\d.e]+)/g; let k;
+      const t = m[2] ? m[2].split(/[\s,]+/).map(Number) : [1, 0, 0, 1, 0, 0], pts = [], q = new RegExp(PATH_PT_SRC.source, 'g'); let k;
       while ((k = q.exec(m[1]))) { const x = +k[1], y = +k[2]; pts.push([t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]); }
       for (let i = 1; i < pts.length; i++) out.push({ x0: pts[i - 1][0], y0: pts[i - 1][1], x1: pts[i][0], y1: pts[i][1] }); }
     /* a rule filled as a thin rectangle (how Word and 3B2 draw a fraction's bar) */
-    p.replace(/<path fill-rule="[^"]*" fill="[^"]*"[^>]*?d="([^"]*)"(?:[^>]*?transform="matrix\(([^)]*)\)")?/g, (mm, d, tr) => { if (/[^MLZ\s\d.eE+-]/.test(d)) return mm;
-      const t = tr ? tr.split(/[\s,]+/).map(Number) : [1, 0, 0, 1, 0, 0], pts = [...d.matchAll(/[ML]\s*([-\d.e]+)\s+([-\d.e]+)/g)].map(x => [t[0] * +x[1] + t[2] * +x[2] + t[4], t[1] * +x[1] + t[3] * +x[2] + t[5]]);
+    p.replace(/<path fill-rule="[^"]*" fill="[^"]*"[^>]*?d="([^"]*)"(?:[^>]*?transform="matrix\(([^)]*)\)")?/g, (mm, d, tr) => { if (NOT_LINE_PATH.test(d)) return mm;
+      const t = tr ? tr.split(/[\s,]+/).map(Number) : [1, 0, 0, 1, 0, 0], pts = [...d.matchAll(new RegExp(PATH_PT_SRC.source, 'g'))].map(x => [t[0] * +x[1] + t[2] * +x[2] + t[4], t[1] * +x[1] + t[3] * +x[2] + t[5]]);
       if (pts.length < 4 || pts.length > 6) return mm; const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
       if (h <= 1.2 && w >= 3) out.push({ x0: Math.min(...xs), y0: (Math.max(...ys) + Math.min(...ys)) / 2, x1: Math.max(...xs), y1: (Math.max(...ys) + Math.min(...ys)) / 2 });
       /* (and an upright one: a table's cell wall, which tells its rules from a fraction's bar) */
@@ -294,7 +299,7 @@ function applyRoots(rows, d, late) {
     const want = d.rowAt ? d.rowAt(r.y) : null, better = (i, b) => (score(rows[i]) !== score(rows[b]) ? score(rows[i]) > score(rows[b]) : want != null && Math.abs(i - want) < Math.abs(b - want));
     const find = re => rows.reduce((best, s, i) => (ok(re, s) && (best < 0 || better(i, best)) ? i : best), -1);
     /* (a sign glyph's root sits in a run the layout joins: "3+5 n" holds the 5 before n) */
-    const around = core => new RegExp((r.before ? (r.sign ? '(' + reEsc(r.before) + '\\s*)' : '((?:^|\\s)' + reEsc(r.before) + '\\s+)') : '(^|\\s)') + core + (r.after && !(r.sign && /[^0-9A-Za-z]/.test(r.after)) ? '(?=\\s*' + reEsc(r.after) + ')' : r.sign ? '' : '(?=\\s|$)'));
+    const around = core => new RegExp((r.before ? (r.sign ? '(' + reEsc(r.before) + '\\s*)' : '((?:^|\\s)' + reEsc(r.before) + '\\s+)') : '(^|\\s)') + core + (r.after && !(r.sign && NON_ALNUM.test(r.after)) ? '(?=\\s*' + reEsc(r.after) + ')' : r.sign ? '' : '(?=\\s|$)'));
     const said = mark(r.index ? 'r' : 's', r.index ? [r.index, under.join(' ')] : [under.join(' ')]);
     /* its index on the same row ("3 64"), or on a row of its own just above (a small 4 over "b") */
     let re = around((r.index ? reEsc(r.index) + '\\s{0,3}' : '') + body), k = find(re);
@@ -342,7 +347,7 @@ function inlinePowers(words, skip) {
 function applyInline(rows, found, rowAt) {
   found.forEach(f => {
     /* a closing bracket is a word of its own, whatever comes before it */
-    const re = new RegExp('(' + (/^[)\]]$/.test(f.base) ? '' : '(?:^|[\\s(=+\\u2212\\u2013\\u00d7])') + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + (f.next && !/[^0-9A-Za-z]/.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : f.next ? '(?![0-9A-Za-z])' : '(?=\\s|$)'));
+    const re = new RegExp('(' + (/^[)\]]$/.test(f.base) ? '' : '(?:^|[\\s(=+\\u2212\\u2013\\u00d7])') + reEsc(f.base) + ')\\s?' + reEsc(f.pow) + (f.next && !NON_ALNUM.test(f.next) ? '(?=\\s*' + reEsc(f.next) + ')' : f.next ? '(?![0-9A-Za-z])' : '(?=\\s|$)'));
     /* (a next word in a font read by its own map may read otherwise in the text: only letters and figures are matched on) */
     const want = rowAt ? rowAt(f.y) : null;
     const k = rows.reduce((best, s, i) => (re.test(s) && (best < 0 || (want != null && Math.abs(i - want) < Math.abs(best - want))) ? i : best), -1); if (k < 0) return;
@@ -481,7 +486,7 @@ function page(text, words, segs) {
      scalar product's dot belongs */
   const dot = r => r.replace(/(^|[\s\]\u23a4\u23a5\u23a6)\u239e\u239f\u23a0\u27e7])\ufffd(?=[\[\u23a1\u23a2\u23a3(\u239b\u239c\u239d])/g, '$1\u22c5');
   const marks = r => r.replace(/([\u0300-\u036f\u20d0-\u20ff])\1+/g, '$1').replace(/(^|[\s(|=])([\u0304\u0305]) ?(\p{L})/gu, (m, pre, acc, letter) => pre + letter + acc);
-  return rows.map(r => marks(dot(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, '')))).join('\n');
+  return rows.map(r => marks(dot(leftovers(r).replace(/[\u0008\ufffd]{3,}/g, '').replace(new RegExp(require('./patterns.js').CONTROL_CHARS.source, 'g'), '')))).join('\n');
 }
 /* a whole document: pages split at form feeds, as pdftotext writes them; geo = { words: bboxPages(...), segs: svgPages(...) } */
 const layout = (text, geo) => fontFix(text, geo && geo.pieces, geo && geo.encodings).split('\f').map((p, i) => page(p, geo && geo.words && geo.words[i], geo && geo.segs && geo.segs[i])).join('\f');
@@ -493,7 +498,7 @@ function toHtml(s) {
   for (let k = 0, t = String(s); ; k++) { const u = toHtml1(t); if (u === t || k > 4) return u; t = u; }
 }
 function toHtml1(s) {
-  return String(s).replace(/⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g, (all, k, body) => { const p = body.split(SEP);
+  return String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
     if (k === 'f') return '<span class="m-frac" style="' + STACK + '"><span style="border-bottom:1px solid currentColor;padding:0 .2em">' + p[0] + '</span><span style="padding:0 .2em">' + p[1] + '</span></span>';
     if (k === 'p') return '<sup>' + p[0] + '</sup>';
     if (k === 'q') return '<sup><span class="m-frac" style="' + STACK + ';font-size:.85em"><span style="border-bottom:1px solid currentColor;padding:0 .1em">' + p[0] + '</span><span style="padding:0 .1em">' + p[1] + '</span></span></sup>';
@@ -503,7 +508,7 @@ function toHtml1(s) {
     return '<span class="m-vec" style="' + STACK + ';padding:0 .35em;border-left:' + side + ';border-right:' + side + ';' + round + '">' + p.map(x => '<span>' + x + '</span>').join('') + '</span>'; });
 }
 /* the same markers as plain words (an answer compared as text): a fraction "3/64", a vector "(−2, 3)", a power "^2", a root "3√64" */
-const toPlain = s => String(s).replace(/⟦([fvmbpqrs]):([^⟦⟧]*)⟧/g, (all, k, body) => { const p = body.split(SEP);
+const toPlain = s => String(s).replace(MARK_KIND_RE, (all, k, body) => { const p = body.split(SEP);
   return k === 'f' ? p[0] + '/' + p[1] : k === 'p' ? '^' + p[0] : k === 'q' ? '^(' + p[0] + '/' + p[1] + ')' : k === 's' ? '\u221a' + p[0] : k === 'r' ? p[0] + '√' + p[1] : '(' + p.join(', ') + ')'; });
 
 module.exports = { inlinePowers, applyInline, fontPieces, fontFix, FONT_MAPS, layout, page, vectors, fractions, powers, drawn, applyRoots, applyRaised, bboxPages, svgPages, leftovers, toHtml, toPlain, mark, SEP, PUA };

@@ -4,6 +4,7 @@
    field and value, so the same address); the one card (js/view.js itemCard_) has no left slot; and the Docket's task card is the same card
    (js/learn.js draws each by shell.js card_, its pills cardSplit_'s). One card in view says only what tells it from its siblings. Planted: a fixed facet said, every open facet on a lone card, a card pill that goes elsewhere, a left slot back. because: should.once+site.form */
 'use strict';
+const ITEM_CARD_SRC = /^const itemCard_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m;
 const vm = require('vm');
 const FACETS = [{ field: 'kindLabel', sort_order: 1 }, { field: 'subject', sort_order: 2 }, { field: 'documentType', sort_order: 2.5 }, { field: 'examBoard', sort_order: 3 }, { field: 'source', sort_order: 3.5 }, { field: 'year', sort_order: 4 },
   { field: 'paperId', sort_order: 5 }, { field: 'topic', sort_order: 6 }, { field: 'qNumber', sort_order: 7 }, { field: 'marks', sort_order: 8 }, { field: 'note', sort_order: 9 }, { field: 'dkKind', sort_order: 9.5 }];
@@ -61,8 +62,8 @@ function faults(read, plant) {
     if (!c.o || c.o[c.o.length - 1] !== 'scoreOf') out.push('the score is not last in the one order: ' + JSON.stringify(c.o)); }
   /* THE ONE CARD: no left slot; the Docket's card is it, with the same pills. */
   const view = plant === 'slot' ? read('js/view.js').replace("pill_('body', { join: ''", "pill_('slot', { text: o.slot }), pill_('body', { join: ''") : read('js/view.js');
-  const card = (/^const itemCard_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m.exec(view) || [''])[0];
-  const vw = plant === 'title' ? view.replace("o.title ? pill_('line', { html: o.title }) : ''", "o.title ? pill_('title', { html: o.title }) : ''") : view, cd = (/^const itemCard_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m.exec(vw) || [''])[0];
+  const card = (ITEM_CARD_SRC.exec(view) || [''])[0];
+  const vw = plant === 'title' ? view.replace("o.title ? pill_('line', { html: o.title }) : ''", "o.title ? pill_('title', { html: o.title }) : ''") : view, cd = (ITEM_CARD_SRC.exec(vw) || [''])[0];
   if (/o\.title \? pill_\('title'/.test(cd) || (cd.match(/pill_\('title'/g) || []).length !== 1) out.push('a card draws a title or heading outside its body (js/view.js itemCard_)');
   if (!card) out.push('js/view.js itemCard_ not found'); else if (/'slot'|class: 'slot'/.test(card) || /slot: \[/.test(view)) out.push('the one card has a left slot');
   /* the Docket's task is the one card (shell.js card_, its pills cardSplit_'s): the Finder draws the list's rows (learn.js listRows_) by it, no card of its own */

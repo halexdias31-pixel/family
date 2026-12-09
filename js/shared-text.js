@@ -3,6 +3,8 @@
 /* ---------- A GRID OR TABLE WITH BLANKS IS ANSWERED IN THE ONE BOX, ITS PARTS IN ORDER (359; owner, 22 Nov) */
 /* `cells` READ: one entry a blank, in reading order -- `{ label, ways }`, and `ways` empty for a blank not asked. */
 /* THE NAMED CHARACTER REFERENCES THE SITE'S TEXT USES (WHATWG HTML), one table for cards, attributes and cells. because: world:standards */
+/* AN ENTITY REFERENCE (&rsquo; &#8217; &#x2019;); no g, each use derives its own. */
+const HTML_ENTITY_REF_RE = /&(#x[0-9a-f]+|#\d+|[a-z]+);/i;
 const HTML_ENT = { frasl: '\u2044', times: '\u00d7', pi: '\u03c0', minus: '\u2212', ne: '\u2260', nbsp: '\u00a0', plusmn: '\u00b1', radic: '\u221a',
   rho: '\u03c1', theta: '\u03b8', lambda: '\u03bb', infin: '\u221e', lt: '<', gt: '>', amp: '&', hellip: '\u2026', rarr: '\u2192', prime: '\u2032',
   int: '\u222b', asymp: '\u2248', cup: '\u222a', cap: '\u2229', mu: '\u03bc', sigma: '\u03c3', epsilon: '\u03b5', alpha: '\u03b1', phi: '\u03c6',
@@ -10,7 +12,7 @@ const HTML_ENT = { frasl: '\u2044', times: '\u00d7', pi: '\u03c0', minus: '\u221
   rdquo: '\u201d', ldquo: '\u201c', mdash: '\u2014', pound: '\u00a3', micro: '\u00b5' };
 function cellsOf_(x) {
   /* an HTML entity (`&rsquo;`) is its character first, so its `;` never splits a blank; a label is up to 60 characters (17 Nov) */
-  const raw = String((x && x.cells) || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#'
+  const raw = String((x && x.cells) || '').replace(new RegExp(HTML_ENTITY_REF_RE.source, 'gi'), (m, e) => e[0] === '#'
     ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
     : (HTML_ENT[e] || HTML_ENT[e.toLowerCase()] || m)).replace(/\u00a0/g, ' ').trim();
   if (!raw) return [];

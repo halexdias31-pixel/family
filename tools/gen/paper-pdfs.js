@@ -59,7 +59,7 @@ const LABEL_MS = new RegExp(LABEL.source.replace(')\\*?((?:', ')(?:\\.(?!\\s{0,4
    space, and a page whose every line is pushed right (a margin note set upright down its edge, "DO NOT WRITE IN THIS AREA") is brought
    back to its own left edge, so a number at that edge is read where it is printed */
 function pageLeft(text) {
-  return String(text).replace(/[\u0000-\u0008\u000b\u000e-\u001f]/g, ' ').split('\f').map(pg => {
+  return String(text).replace(new RegExp(require('../lib/patterns.js').CONTROL_CHARS.source, 'g'), ' ').split('\f').map(pg => {
     const L = pg.split('\n'), lines = L.filter(l => l.trim() && !NOT_WRITE_RE.test(l));
     const ind = lines.length ? Math.min(...lines.map(l => l.search(/\S/))) : 0;
     /* a page's own number, a bare figure set in from the margin as its last line of print (before its barcode), is no question's number

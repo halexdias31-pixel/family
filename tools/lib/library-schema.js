@@ -221,7 +221,7 @@ const CELLS_EXEMPT = {
   'Q-OCR-J248-1906-02-17a': 'one of its three blanks is the displayed formula of butane to draw, which a cell cannot hold',
 };
 function fillIn(html) {
-  const t = S(html).replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(new RegExp(require('./site-re.js')('js/mark-levels.js', 'HTML_ENTITY_RE').source, 'gi'), ' ').replace(/\s+/g, ' ');
+  const t = S(html).replace(new RegExp(require('./patterns.js').SVG_BLOCK.source, 'gi'), ' ').replace(/<[^>]+>/g, ' ').replace(new RegExp(require('./patterns.js').NBSP_ENTITY.source, 'g'), ' ').replace(new RegExp(require('./site-re.js')('js/mark-levels.js', 'HTML_ENTITY_RE').source, 'gi'), ' ').replace(/\s+/g, ' ');
   for (const re of FILL_IN) { const m = re.exec(t); if (m) return m[0]; }
   return '';
 }
