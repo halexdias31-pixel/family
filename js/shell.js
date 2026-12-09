@@ -408,29 +408,44 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 const screenAll_ = () => listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
 function paint() { STUFF.filters = STUFF.base.slice(); const r = paintPath_(); nextWarmLater_(); return r; }
 /* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
-   once a paint has settled, each shelf in the row (Learn, the Docket: a kindLabel choice, the tap that counts the most records) is followed as its tap would (pathReduce_, then the passes of one real choice), off
+   once a paint has settled, each choice in the row (a shelf at once; a deeper one once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
    screen, and its next choices kept (view.js nextFacetsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
 let NEXT_WARM_T_ = 0;
 const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
 function nextWarm_() {
   if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin')) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
-  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"][data-f="kindLabel"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
-  /* one choice a turn, so the person's own taps come between them */
-  const one = () => { const t = todo.shift(); if (!t || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return; nextWarmOne_(base, make, t[0], t[1]); NEXT_WARM_T_ = setTimeout(one, 30); };
+  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
+  /* AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
+  let gen = null;
+  const one = () => { if (JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
+    if (!gen) { if (!todo.length) return;
+      /* a deeper choice waits while a file is on its way: what comes paints first, so a head start never holds back the screen it would change */
+      if (todo[0][0] !== 'kindLabel' && STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
+      const t = todo.shift(); gen = nextWarmSteps_(base, make, t[0], t[1]); }
+    const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
+    try { while (!r.done && Date.now() - t0 < 25) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
+    if (r.done) gen = null;
+    NEXT_WARM_T_ = setTimeout(one, 0); };
   one();
 }
-function nextWarmOne_(base, make, field, value) {
-  const was = STUFF.filters;
-  try { STUFF.filters = pathReduce_({ base, make }, { t: 'add', field, value }).base.slice(); FACET_PAINT_++;
-    for (let i = 0; i < 6; i++) {
-      const all = screenAll_(), items = joinedOf_(kept_(all));
-      if (items.length < 2 || items.every(tickListed_) || !nextFacetsLib_(items, JSON.stringify(STUFF.filters), typeof FACET_N_ === 'object' ? FACET_N_ : null)) break;
-      const f = nextFacet(items);
-      if (!(f && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'kindLabel' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) break;
-      STUFF.filters.push({ field: f.field, value: ANY_ });
-    } } catch (e) { /* only a head start: the tap works it out itself */ }
-  STUFF.filters = was; FACET_PAINT_++;
+/* ONE CHOICE FOLLOWED AS ITS TAP WOULD (pathReduce_, then the passes of one real choice), off screen, a facet a step (view.js answerEnds_
+   kept by path); the path is put back by the caller after every step. */
+function* nextWarmSteps_(base, make, field, value) {
+  const path = pathReduce_({ base, make }, { t: 'add', field, value }).base.slice();
+  for (let i = 0; i < 6; i++) {
+    STUFF.filters = path.slice(); FACET_PAINT_++;
+    const all = screenAll_(), items = joinedOf_(kept_(all)), key = JSON.stringify(STUFF.filters), n = typeof FACET_N_ === 'object' ? FACET_N_ : null;
+    if (items.length < 2 || items.every(tickListed_)) return;
+    const lib = nextFacetsLib_(items, key, n); if (!lib) return;
+    const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_);
+    for (const facet of facetOrder_()) { if (ends.has(facet)) continue; yield;
+      STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, facet, endAt); } finally { ENDS_NOW_ = null; } }
+    yield; STUFF.filters = path.slice();
+    const f = nextFacet(items);
+    if (!(f && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'kindLabel' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) return;
+    path.push({ field: f.field, value: ANY_ });
+  }
 }
 function paintPath_() {
   FACET_PAINT_++; /* what a record answers is asked afresh each paint (facetOwn_) */
