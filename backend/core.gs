@@ -757,7 +757,7 @@ const KEEP_WARM_FN = 'keepWarm';
 /* The trigger's handler. Public: a trigger cannot call a name ending _. */
 /* AND THE SETUP (owner, 30 Nov: nothing waits on a person): every five minutes the one-off jobs still pending and the keep-booked jobs run here,
    so no job waits for an admin to open the site. `autoMigrate_` reads only script properties when nothing is due. */
-function keepWarm() { const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } try { pushStep_(); } catch (err) { Logger.log('keepWarm push: ' + err); } return out; }
+function keepWarm() { const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } try { pushStep_(); } catch (err) { Logger.log('keepWarm push: ' + err); } try { deletedPurge_(); } catch (err) { Logger.log('keepWarm deleted: ' + err); } return out; }
 function keepWarm_() {
   try {
     const url = webAppUrl_();
@@ -1315,3 +1315,16 @@ function sheetDate(v) {
  * `fmtDate` gives the day, which is enough for a booking and useless for a conversation — two
  * messages on the same afternoon would show the same thing and could not be told apart.
  */
+
+/* KEPT WHOLE BEFORE IT GOES (owner: backups before any Ledger deletion): rows appended to backup_deleted (when, kind, id, the item as JSON)
+   and read back; throws, so nothing is cut, when the backup does not read back. */
+function deletedBackup_(lines) {
+  if (!lines.length) return;
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('LEDGER_ID'));
+  const bk = ss.getSheetByName('backup_deleted') || ss.insertSheet('backup_deleted');
+  if (!bk.getLastRow()) tabPut_(bk, 1, 1, [['at', 'kind', 'id', 'item']], true);
+  const from = bk.getLastRow() + 1;
+  tabPut_(bk, from, 1, lines, true);
+  const back = tabRows_(bk, from, lines.length, 4);
+  if (JSON.stringify(back.map(r => r.map(S))) !== JSON.stringify(lines.map(r => r.map(S)))) throw new Error('the deleted backup did not read back - nothing purged');
+}
