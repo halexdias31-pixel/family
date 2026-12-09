@@ -5,15 +5,15 @@
    when they name exactly one person; session rows' `who` (their person_id says it) and `learners` as ids. A name nobody or two people
    have, and free text anybody typed (notes, messages, a booking's typed children), stay as they are. Backup first; proof after. */
 function namesToIdsTodo_() {
-  const todo = [], people = read(TAB.people).rows;
+  const todo = [], people = readKind_('person').rows;
   const one = v => { const id = personIdOf_(v); return id && people.some(p => S(p.person_id) === id) ? id : ''; };
-  read(TAB.family).rows.forEach(r => { if (S(r.child_id) && S(r.child_typed)) todo.push({ tab: TAB.family, r, field: 'child_typed', to: '' }); });
-  read(TAB.receipts).rows.forEach(r => { if (!S(r.person_name)) return;
+  readKind_('family_link').rows.forEach(r => { if (S(r.child_id) && S(r.child_typed)) todo.push({ tab: TAB.family, r, field: 'child_typed', to: '' }); });
+  readKind_('receipt').rows.forEach(r => { if (!S(r.person_name)) return;
     const id = S(r.person_id) || one(r.person_name);
     if (!id) return;
     if (!S(r.person_id)) todo.push({ tab: TAB.receipts, r, field: 'person_id', to: id });
     todo.push({ tab: TAB.receipts, r, field: 'person_name', to: '' }); });
-  read(TAB.events).rows.forEach(r => ['actor', 'target'].forEach(f => { const v = S(r[f]); if (!v) return;
+  readKind_('booking_event').rows.forEach(r => ['actor', 'target'].forEach(f => { const v = S(r[f]); if (!v) return;
     const id = one(v); if (id && id !== v) todo.push({ tab: TAB.events, r, field: f, to: id }); }));
   storeImg_(TAB.items, ['session']).rows.filter(r => S(r.kind) === 'session').forEach(r => {
     let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { return; }

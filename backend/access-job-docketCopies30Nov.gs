@@ -17,7 +17,7 @@ function docketCopiesPure_(items, lessonStarts, now) {
   return { items: kept, gone, notes };
 }
 function docketCopiesPlan_() {
-  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  const t = readKind_('person'), me = t.rows.find(r => isOwner_(r));
   if (!me) throw new Error('no owner found');
   let got = null; try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
   if (!got || !Array.isArray(got.lists)) return { t, me, cell: null };

@@ -6,7 +6,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* ---------- THE DISCOUNT CODES, TO AN ADMIN ALONE (docs/history/353) § */
   if (viewerIsAdmin) {
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    read(TAB.promo_codes).rows.forEach(r => {
+    readKind_('promo_code').rows.forEach(r => {
       if (!S(r.code)) return;
       const ends = S(r.expires) ? sheetDate(r.expires) : null;
       const spent = N(r.max_uses) > 0 && N(r.used) >= N(r.max_uses);
@@ -25,7 +25,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
     placesTab_().rows.forEach(v => {
       const at = S(v.name);
       if (!at) return;
-      const labels = [at].concat(read(TAB.rooms).rows
+      const labels = [at].concat(readKind_('room').rows
         .filter(x => key(x.venue) === key(at) && ON_(x.active) && S(x.name))
         .map(x => at + ' \u2014 ' + S(x.name)));
       labels.forEach(label => {

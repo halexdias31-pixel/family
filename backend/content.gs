@@ -189,7 +189,7 @@ function reportedItems_() {
 const FLAG_NOTE = 'Flagged';
 const flagRow_ = r => S(r.note).split('\n')[0] === FLAG_NOTE && (!norm(r.status) || norm(r.status) === 'open' || norm(r.status) === 'pending');
 function myFlags_(pid) {
-  const t = read(TAB.claude_notes);
+  const t = readKind_('claude_note');
   if (!t.sheet || !S(pid)) return [];
   const out = [];
   t.rows.forEach(r => { if (S(r.made_by) === S(pid) && flagRow_(r) && out.indexOf(S(r.item_id)) === -1) out.push(S(r.item_id)); });
@@ -206,7 +206,7 @@ function myFlags_(pid) {
 
 /* ---------- NOTES FOR CLAUDE (484): every open row of `claude_notes`, in the order they were written, and the plain-text file a session reads ---------- */
 function claudeNotesOpen_() {
-  const t = read(TAB.claude_notes);
+  const t = readKind_('claude_note');
   if (!t.sheet) return [];
   /* because: word:time (notes in the order they were written) */
   const at = v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0);

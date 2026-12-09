@@ -20,7 +20,7 @@ function lessonSave_(t, row, list, places, routes) {
 /* EVERY THINGS ROW THE CELLS SAY, first copy of an id winning: [{ c (cells), was (the lesson or place), of }]. */
 function lessonsWanted_() {
   const out = [], seen = {};
-  read(TAB.people).rows.forEach(r => {
+  readKind_('person').rows.forEach(r => {
     const c = lessonsCellAll_(r);
     (Array.isArray(c.lessons) ? c.lessons : []).forEach(ls => lessonItemsPure_(ls, lessonSetOf_(ls)).forEach(x => { const k = x.kind + ':' + x.id; if (!seen[k]) { seen[k] = 1; out.push({ c: x, was: ls }); } }));
     (Array.isArray(c.places) ? c.places : []).forEach(p => { const x = placeItemPure_(p, r.person_id), k = 'place:' + x.id; if (!seen[k]) { seen[k] = 1; out.push({ c: x, was: p }); } });
@@ -33,7 +33,7 @@ function proofLessonsItems_() {
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS), bad = [];
   const ag = {}; img.rows.filter(r => S(r.kind) === 'agreement').forEach(a => { ag[S(a.id)] = a; });
-  read(TAB.people).rows.forEach(r => {
+  readKind_('person').rows.forEach(r => {
     const c = lessonsCellAll_(r);
     (Array.isArray(c.lessons) ? c.lessons : []).forEach(ls => { const h = thingHeld_(img, { kind: 'lesson', id: S(ls.id) });
       if (!h || !sameDeepPure_(lessonJoinPure_(h, ag[agreementIdOf_(ls.id)] || null), ls)) bad.push('lesson ' + S(ls.id)); }); // because: should.safe (the proof's words the owner reads)

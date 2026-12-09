@@ -7,6 +7,6 @@ function fieldsAllJob_(pure) {
   return { tab: TAB.people, from: t => t.rows.filter(r => S(r.person_id) && (g => g && pure(JSON.parse(JSON.stringify(g))))(fieldsAllCell_(r))),
     to: r => ({ todo: JSON.stringify(pure(fieldsAllCell_(r))) }), said: l => l.length + " person(s)' Docket changed" };
 }
-const fieldsAllLeft_ = f => read(TAB.people).rows.filter(r => { const g = fieldsAllCell_(r); return g && [].concat(...g.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))).some(x => x && typeof x === 'object' && f in x); }).length;
+const fieldsAllLeft_ = f => readKind_('person').rows.filter(r => { const g = fieldsAllCell_(r); return g && [].concat(...g.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))).some(x => x && typeof x === 'object' && f in x); }).length;
 function proofLastsAll_() { const n = fieldsAllLeft_('runs'); return n ? n + ' person(s) still hold `runs`' : ''; }
 function proofAtAll_() { const n = fieldsAllLeft_('time'); return n ? n + ' person(s) still hold `time`' : ''; }

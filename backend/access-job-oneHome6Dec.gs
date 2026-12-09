@@ -6,4 +6,4 @@ function oneHomeJob_() {
   return { tab: TAB.config, from: t => t.rows.filter(r => oneHomeGone_(S(r.key).trim())), to: () => null,
     said: l => l.length + ' calendar override row(s) removed' };
 }
-function proofOneHome_() { return read(TAB.config).rows.map(r => S(r.key).trim()).filter(oneHomeGone_).join(', '); }
+function proofOneHome_() { return readKind_('setting').rows.map(r => S(r.key).trim()).filter(oneHomeGone_).join(', '); }

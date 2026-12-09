@@ -4,7 +4,7 @@ const PRICE_OLD_KEYS_ = ['formula_per_hour', 'formula_tutor', 'formula_profit', 
 /* ITS PROOF: the five old letters gone, and each formula_* row holds the wording CONFIG_DEFAULTS seeds (seeded on purpose). because: should.once */
 const PRICE_GONE_KEYS_ = ['w', 'B', 'c', 'b', 'a'];
 function proofPriceFormula_() {
-  const rows = read(TAB.config).rows, key = r => S(r.key).trim();
+  const rows = readKind_('setting').rows, key = r => S(r.key).trim();
   const left = rows.filter(r => PRICE_GONE_KEYS_.indexOf(key(r)) !== -1).map(key);
   const off = CONFIG_DEFAULTS.filter(d => /^formula_/.test(d[0])).filter(d => !rows.some(r => key(r) === d[0] && S(r.what_it_does) === S(d[2]))).map(d => d[0] + ' wording');
   return left.concat(off).join(', ');
@@ -29,5 +29,5 @@ function priceAgreementWrong_(row) {
   const f = jsonOr_(a.fields, {});
   return Object.keys(PRICE_AGREEMENT_SET_).filter(k => N(f[k]) !== PRICE_AGREEMENT_SET_[k]).map(k => k + ' ' + JSON.stringify(f[k])).join(', ');
 }
-function proofPriceTutor_() { const r = priceTutorRow_(read(TAB.people))[0];
+function proofPriceTutor_() { const r = priceTutorRow_(readKind_('person'))[0];
   return !r ? 'no ' + PRICE_TUTOR_ID_ : Object.keys(PRICE_TUTOR_SET_).filter(k => S(r[k]) !== S(PRICE_TUTOR_SET_[k])).map(k => PRICE_TUTOR_ID_ + ' ' + k).join(', '); }

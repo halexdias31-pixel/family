@@ -3,7 +3,7 @@
 const cellItems_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items : [])));
 const cellPairs_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])));
 /* THE OWNER AND HIS DOCKET CELL, parsed (null when none or not JSON): the one read every owner job takes. because: should.once */
-function ownerMe_() { return ownerOf_(read(TAB.people).rows); }
+function ownerMe_() { return ownerOf_(readKind_('person').rows); }
 function ownerCell_() { const me = ownerMe_(); try { return JSON.parse(S(me && me.todo)); } catch (e) { return null; } }
 /* EVERY ONE OF `want` ({ title }) IS IN THE CELL, matched on its first line (titleKey_): the proof every "add these" owner job takes. */
 const cellHasTitles_ = (got, want) => { const have = cellItems_(got).map(x => titleKey_(x && x.title)); return want.every(t => have.indexOf(titleKey_(t.title)) >= 0); };
@@ -14,7 +14,7 @@ const cellHasTitles_ = (got, want) => { const have = cellItems_(got).map(x => ti
 function ownerOf_(rows) {
   rows = Array.isArray(rows) ? rows : [];
   const me = rows.find(r => isOwner_(r)); if (me) return me;
-  clearCache(); const fresh = read(TAB.people).rows, again = fresh.find(r => isOwner_(r));
+  clearCache(); const fresh = readKind_('person').rows, again = fresh.find(r => isOwner_(r));
   if (again) return rows.find(r => S(r.person_id) === S(again.person_id)) || again;
   const day = fresh.filter(r => { try { const g = JSON.parse(S(r.todo)); return !!g && (g.cycle === 'owner' || g.cycle === 'keeper'); } catch (e) { return false; } });
   return day.length === 1 ? (rows.find(r => S(r.person_id) === S(day[0].person_id)) || day[0]) : null;

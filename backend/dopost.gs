@@ -193,7 +193,7 @@ function familyNamesOf_(r) {
     parents:  acceptedParents(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
     children: acceptedChildren(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
     siblings: siblingsOf(meId).filter(x => !vis || vis[S(x.person_id)]).map(x => nameFor_(x)),
-    claims: read(TAB.family).rows
+    claims: readKind_('family_link').rows
       .filter(x => S(x.child_id) === meId && norm(x.state) === 'asked')
       .map(x => {
         const pr = findPerson(S(x.parent_id));

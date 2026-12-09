@@ -70,7 +70,7 @@ function doGet(e) {
 
     if (p.debugTiming) return jsonOut({ version: BACKEND_VERSION, timings,
       counts: { people: people.length, venues: placesTab.length, jobs: jobsTab.length,
-                options: read(TAB.options).rows.length } });
+                options: readKind_('option').rows.length } });
 
     /* `payload.timings` WAS HERE on every load, read by nothing; `?debugTiming=1` above is how the timings are asked for (433). */
     /* ---------- KEPT, AND THEN SENT § */
@@ -156,9 +156,9 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   mark('config');
 
 
-  const people = read(TAB.people).rows;
+  const people = readKind_('person').rows;
   const placesTab = placesTab_().rows;
-  const jobsTab = read(TAB.jobs).rows;
+  const jobsTab = readKind_('booking').rows;
   mark('records');
 
   const payload = getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, placesTab);
