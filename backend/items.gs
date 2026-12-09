@@ -57,8 +57,15 @@ function itemMaySee_(spec, data, v) {
   if (words.indexOf('signedin') !== -1) return true;
   /* ONE SET CHECK (should): the ids the item is about (its owner columns, and the person or learner it names) against the viewer's relations. */
   // because: word:derive (the schema's id columns a row names its people by)
-  return inSet_(itemOwners_(spec, data).concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean)), itemReach_(v), words);
+  return itemSharedWith_(spec, data, v, words);
 }
+/* THE ITEM'S PEOPLE, the one privacy question of the door (owner, 9 Dec: in time, access is decided only by sharing — who a task is shared
+   with — and no roles but "does not see prices"): its owner columns and the person or learner it names. Today the see-words above
+   still widen it by relation (`via`: the viewer's own id, or one they look after or teach); later `via` is the viewer alone. */
+function itemPeople_(spec, data) {
+  return itemOwners_(spec, data).concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean));
+}
+function itemSharedWith_(spec, data, v, via) { return inSet_(itemPeople_(spec, data), itemReach_(v), via); }
 
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
 /* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
