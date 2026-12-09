@@ -6,6 +6,9 @@
      pattern  — the same regular expression written twice;
      text     — the same sentence (a string of 3+ words) written twice, or a words.json text written again in code;
      setting  — a value settings.json already holds, written again as a literal in code;
+     logic    — one function written twice: two functions (js/, backend/, tools/ less its checks) whose bodies are the same once their own
+                parameters and locals are renamed in order and every string and number is one mark (30 tokens or more); make it one shared
+                function (js/shared-*.js for site and backend, tools/lib/ for the tools);
      word     — one text under two keys of data/settings/words.json, case, spacing and a closing stop aside (wordSame), or one key written
                 twice in the file (JSON keeps the last silently); the second key belongs in `aliases`;
      data     — a value stated in two data files (data/settings/*.json): a name or sentence (12+ characters with a space), an address, or a
@@ -18,10 +21,24 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 /* Areas other agents are changing: their duplicates are reported, marked "held", and left for them. */
-const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^js\/shared-marking\.js$/, /^js\/mark-levels\.js$/, /^data\/settings\/marking\.json$/, /^backend\/(event|log|globals)/];
+const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^backend\/(event|log|globals)/];
 const SOURCE = f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f) || /^tools\/.+\.js$/.test(f) && !/^tools\/(fixtures|ssot-audit)/.test(f));
 const DATA = f => /^data\/settings\/[^/]+\.json$/.test(f) && !DATA_SKIP.test(f);
 const DATA_SKIP = /concepts|taxonomy|definitions|facts|qgen|english-words|question-|idea-places|laws|premises|oldest/;
+/* A FUNCTION'S BODY, NORMALISED (logic): its own parameters and locals renamed V0, V1… in order of first naming, strings S, numbers N, no
+   spaces; a body of 30 tokens or more counts. Returns [{ name, line, key }] for one file's text (comments and generated blocks already out). */
+function bodies(t) {
+  const out = [], re = /(?:function\s+([\w$]+)\s*\(([^)]*)\)\s*\{|(?:const|let|var)\s+([\w$]+)\s*=\s*(?:\(([^)]*)\)|([\w$]+))\s*=>\s*)/g; let m;
+  while ((m = re.exec(t))) { const i = re.lastIndex; let body;
+    if (t[i - 1] === '{' || t[i] === '{') { const s0 = t[i - 1] === '{' ? i - 1 : i; let d = 0, j = s0; for (; j < t.length; j++) { if (t[j] === '{') d++; else if (t[j] === '}') { d--; if (!d) break; } } body = t.slice(s0, j + 1); }
+    else { let d = 0, j = i; for (; j < t.length; j++) { const c = t[j]; if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) { if (!d) break; d--; } else if ((c === ';' || c === ',' || c === '\n') && !d) break; } body = t.slice(i, j); }
+    const params = (m[2] || m[4] || m[5] || '').split(',').map(x => x.trim().replace(/=.*$/, '')).filter(Boolean);
+    let b = body.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, 'S').replace(/\b\d+(\.\d+)?\b/g, 'N');
+    const names = [...new Set(params.concat([...b.matchAll(/(?:const|let|var)\s+([\w$]+)/g)].map(x => x[1])))].filter(n => /^[\w$]+$/.test(n));
+    names.forEach((n, k) => { b = b.replace(new RegExp('(?<![\\w$.])' + n.replace(/\$/g, '\\$') + '(?![\\w$])', 'g'), 'V' + k); });
+    b = b.replace(/\s+/g, ''); if ((b.match(/[\w$]+|[^\w$]/g) || []).length >= 30) out.push({ name: m[1] || m[3], line: t.slice(0, m.index).split('\n').length, key: b }); }
+  return out;
+}
 /* TWO WORDS.JSON TEXTS ARE ONE where only case, spacing or a closing full stop differs ("Answer" and "answer", "Title" and "title") */
 const wordSame = v => String(v).toLowerCase().replace(/\s+/g, ' ').replace(/[\s.]+$/, '').trim();
 const stripGen = t => t.replace(/([A-Z_]+):(BEGIN|start)[\s\S]*?\1:(END|end)/g, m => m.replace(/[^\n]/g, ''));
@@ -66,6 +83,8 @@ function audit(files) {
     const NUM = /(?<![\w.$'"-])(\d+(?:\.\d+)?)(?![\w.'"])/g;
     while ((m = NUM.exec(raw))) if (setVals.has('n:' + m[1])) add('setting', 'n:' + m[1], m[1] + '  (' + setVals.get('n:' + m[1]) + ')', f, lineOf(raw, m.index));
   });
+  /* logic: one function body in two places */
+  Object.keys(files).filter(f => SOURCE(f) && !/^tools\/checks\//.test(f)).sort().forEach(f => bodies(stripComments(stripGen(files[f]))).forEach(x => add('logic', x.key, x.name + '()', f, x.line)));
   /* word: words.json's texts, and its keys, each once */
   { const W = files['data/settings/words.json']; if (W) { let j = {}; try { j = JSON.parse(W); } catch (e) { j = {}; }
     Object.entries(j.words || {}).forEach(([k, v]) => { if (typeof v === 'string' && v.trim()) add('word', 'T:' + wordSame(v), v + '  (' + k + ')', 'data/settings/words.json', k); });
@@ -80,7 +99,7 @@ function audit(files) {
       else if (typeof v === 'string' && v.length >= 12 && (/ /.test(v) || /^https?:/.test(v))) add('data', 'S:' + v, v, f, p); };
     walk(j, ''); });
   const out = [];
-  facts.forEach(x => { if (x.kind === 'data' && x.files.size < 2) return; if (x.kind === 'word' && x.at.size < 2) return; const n = x.at.size, need = x.kind === 'setting' || x.kind === 'text' && x.files.has('data/settings/words.json') ? 1 : 2;
+  facts.forEach(x => { if (x.kind === 'data' && x.files.size < 2) return; if ((x.kind === 'word' || x.kind === 'logic') && x.at.size < 2) return; const n = x.at.size, need = x.kind === 'setting' || x.kind === 'text' && x.files.has('data/settings/words.json') ? 1 : 2;
     if (n < need) return; if (x.kind === 'setting' && n < 1) return;
     const held = [...x.files].some(f => HELD.some(r => r.test(f)));
     out.push({ kind: x.kind, show: x.show, at: [...x.at], held, score: n * Math.min(80, x.show.length) }); });
@@ -97,7 +116,7 @@ function trackedFiles() {
 function report(found) {
   const by = k => found.filter(x => x.kind === k).length;
   const L = ['# One fact, one place — duplicate facts', '', 'Generated by `node tools/ssot-audit.js --write`; never edit. The ratchet is tools/ssot-ratchet.json.', '',
-    '**' + found.length + ' duplicate facts** — ' + ['list', 'url', 'pattern', 'text', 'setting', 'data', 'word'].map(k => by(k) + ' ' + k).join(', ') + '. Held (another agent\'s area): ' + found.filter(x => x.held).length + '.', '',
+    '**' + found.length + ' duplicate facts** — ' + ['list', 'url', 'pattern', 'text', 'setting', 'data', 'word', 'logic'].map(k => by(k) + ' ' + k).join(', ') + '. Held (another agent\'s area): ' + found.filter(x => x.held).length + '.', '',
     '| # | kind | fact | places |', '|---|---|---|---|'];
   found.forEach((x, i) => L.push('| ' + (i + 1) + ' | ' + x.kind + (x.held ? ' (held)' : '') + ' | `' + x.show.slice(0, 90).replace(/\|/g, '\\|').replace(/`/g, "'") + '` | ' + x.at.slice(0, 6).join(', ') + (x.at.length > 6 ? ' +' + (x.at.length - 6) : '') + ' |'));
   return L.join('\n') + '\n';

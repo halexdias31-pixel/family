@@ -97,7 +97,7 @@ function part(text, spec) {
   if (p.includes('plain')) out = out.replace(/[₀-₉]/g, d => String(d.charCodeAt(0) - 0x2080)).replace(/[⁰¹²³⁴-⁹]/g, d => String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d)));
   return tight ? out.replace(/\s+/g, '') : out;
 }
-const esc = t => S(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = t => require('./gen.js').escText(S(t));
 /* RESOLVE a question's words: every {<fact id>…} replaced by that fact's part (HTML-escaped when `html`). Unknown id: throws. */
 const TOKEN = /\{((?:sc\.[a-z]+\.[a-z0-9-]+)\.f\d+)((?:\|[a-z]+(?::[0-9-]+)?)*)\}/g;
 function resolve(tmpl, textOf, html) {

@@ -329,6 +329,14 @@ function tickSort_(items, now, leaves) {
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
   const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? unknownMin(it) : num(it.minutes));
   const g = { standing: [], open: [], later: [], when: {} }, ev = {};
+  /* A TASK'S LENGTH BLOCKS TIME (owner, 9 Dec: a 3-hour lesson at 13:00 makes you busy until 16:00): every timed item with a known length
+     (its `when` a moment, or its day and `time`, and `minutes`), each occurrence in the next eight days, is a busy span (minutes from today's
+     00:00); an untimed item is fitted only where it meets none. tools/checks/busy-blocks.js. */
+  const t00 = tickMin_(day + 'T00:00'), busy = [];
+  items.forEach(it => { if (!it || !(num(it.minutes) > 0)) return; const w = whenRead_(it), tm = atOf_(it);
+    const st = w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null;
+    if (st == null) return; const y = Object.assign({}, it, { when: st });
+    tickOccur_(y, t00 - num(it.minutes), t00 + 8 * TICK_DAY_MIN).forEach(m => busy.push({ s: m - t00, e: m - t00 + num(it.minutes) })); });
   /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
@@ -340,9 +348,9 @@ function tickSort_(items, now, leaves) {
       let s = Math.max(at - d * TICK_DAY_MIN, f == null ? 0 : f);
       for (let k = 0; k < TICK_DAY_MIN && s < TICK_DAY_MIN; k++) {
         if (u != null && s + need > u) break;
-        const E = d * TICK_DAY_MIN + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
-        if (!hit) return d * TICK_DAY_MIN + s;
-        s = Math.max(hit.e - d * TICK_DAY_MIN - need, s + 1);
+        const S0 = d * TICK_DAY_MIN + s, E = S0 + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null, held = busy.find(x => x.s < E && x.e > S0);
+        if (!hit && !held) return S0;
+        s = Math.max(hit ? hit.e - d * TICK_DAY_MIN - need : 0, held ? held.e - d * TICK_DAY_MIN : 0, s + 1);
       }
     }
     return null;
@@ -644,4 +652,25 @@ function tickChapterLines_(F, c) {
     : { say: (F.work || F.book || '') + ' ' + c, lines: L[c - 1].map(tickWords_) };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
   return { say: s ? String(s.say || s.title || c) : String(c), lines: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_) : [], paras: true };
+}
+/* A PERSON ON TWO OVERLAPPING TIMED TASKS IS WARNED (owner, 9 Dec: one double-booking rule for every task, a lesson's too): the task as it
+   would be against the others, each timed one (its `when` day and `time`, or its `start`) worked through its repeats and end for the next
+   `days` days from `now`; two overlap when they share a person (`person_id`, a comma set) and their spans [start, start + minutes) meet (an
+   unknown length, one minute). Pure: the first clash as { with, at } (its title, the minute it begins), else null. Saved all the same.
+   tools/checks/task-clash.js. because: word:time+persons */
+function taskOverlap_(item, rows, now, days) {
+  const set = x => String((x && x.person_id) || '').split(',').map(s => s.trim()).filter(Boolean), start = x => { const w = whenRead_(x), tm = atOf_(x);
+    return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
+  const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
+    const len = Math.max(1, +x.minutes || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
+    return tickOccur_(y, t0 - len, t1).map(m => [m, m + len]); };
+  const me = set(item), mine = spans(item), id = String(item.task_id || item.id || '');
+  if (!me.length || !mine.length) return null;
+  for (const r of rows || []) {
+    if (id && String(r.task_id || r.id || '') === id) continue;
+    if (!set(r).some(p => me.indexOf(p) !== -1)) continue;
+    const hit = spans(r).find(([a, b]) => mine.some(([c, d]) => a < d && c < b));
+    if (hit) return { with: String(r.title || ''), at: tickIso_(hit[0]) };
+  }
+  return null;
 }

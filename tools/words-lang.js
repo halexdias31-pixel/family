@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged } = require('./lib/gen.js');
 const WJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8'));
-const SV_ = k => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))[k] || {}).value;
+const SV_ = k => require('./lib/one-settings.js').values()[k]; /* a setting's value, read the one way */
 const factWords = () => SV_('factWords') || [];
 /* WHAT SHOWS ON SCREEN: each fact word the page says (a literal W_('…') in js/), and in each language W_ gives its word there or, with
    none, the English one, never '' (a fact word with no translation falls back visibly; the build stops otherwise). because: persons */

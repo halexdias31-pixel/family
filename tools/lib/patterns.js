@@ -20,3 +20,5 @@ module.exports = {
   NBSP_ENTITY: /&nbsp;|&#160;/,
   REGEX_SPECIAL: /[.+?^${}()|[\]\\]/
 };
+/* AN ENGLISH WORD'S SINGULAR, roughly (ies -> y, a -es after ch/sh/x/s, a last s not after s or u): the one lemma the topic and concept tools match words by */
+module.exports.singular = w => w.replace(/ies$/, 'y').replace(module.exports.ES_PLURAL, '$1').replace(/([^su])s$/, '$1');

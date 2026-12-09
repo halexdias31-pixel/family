@@ -194,7 +194,7 @@ function printAsk_(body, v) {
   const home = printHomeOf_(v.row), ship = home && printShipTo_(home);
   if (!ship) return { error: text_('print-no-address'), why: 'address' };
   const content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
-  const when = Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'd MMMM yyyy');
+  const when = tzNow_('d MMMM yyyy');
   const cover = ['@family. printed copy', 'For: ' + (S(v.row.handle) || firstNameOf_(v.row)), 'What: ' + (S(body.words).slice(0, 200) || papers.map(p => p.name).join(', ')), 'Date: ' + when,
     papers.length + (papers.length === 1 ? ' paper' : ' papers') + (ms ? ', with mark schemes' : '')].concat(papers.map(p => '- ' + p.name));
   const laid = printLayPure_(cover, printBlocksPure_(papers, content, ms));

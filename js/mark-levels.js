@@ -6,7 +6,7 @@
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
-  .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;|&lsquo;/g, "'"); /* because: owner (the site checks only by marks a person can read) */
+  .replace(/<[^>]*>/g, ' ').replace(markEntityRe_('text'), markEntity_); /* its entities by the one decoder (js/shared-marking.js) */ /* because: owner (the site checks only by marks a person can read) */
 /* A WORD'S STEM: its common English endings dropped, so "persuades", "persuading", "persuasive" meet. because: owner (the site checks only by marks a person can read) */
 const markStem_ = w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(ations?|ments?|nesses|ness|ingly|ings?|ively|ive|ions?|ies|ied|ers?|edly|ed|ly|es|s)$/, '')
   .replace(/(.)\1$/, '$1');
@@ -319,18 +319,19 @@ function markExprKey_(x, D) {
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
    a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
+/* AN EQUATION IN ONE LETTER ("2x + 3 = 11"), as the difference of its two sides at a value of that letter; null where it is not one (solve, quadratic). */
+const markOneLetter_ = q => { const p = q.split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
+  const v = [...new Set(L.vars.concat(R.vars))]; if (v.length !== 1) return null; return t => L.f({ [v[0]]: t }) - R.f({ [v[0]]: t }); };
 const MARK_OPS = {
   value: m => { const e = markExprRead_(m[1]); return e && !e.vars.length ? e.f({}) : null; },
   'percent-of': m => +m[1] * +m[2] / 100,
   'percent-change': m => +m[2] * (1 + (/^in/i.test(m[1]) ? 1 : -1) * +m[3] / 100),
   'as-percent': m => +m[2] ? +m[1] / +m[2] * 100 : null,
   'fraction-of': m => { const a = +(m[1] || m[3]), b = +(m[2] || m[4]); return b ? a / b * +m[5] : null; },
-  solve: m => { const p = m[1].split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
-    const v = [...new Set(L.vars.concat(R.vars))]; if (v.length !== 1) return null; const f = t => L.f({ [v[0]]: t }) - R.f({ [v[0]]: t }), f0 = f(0), f1 = f(1);
+  solve: m => { const f = markOneLetter_(m[1]); if (!f) return null; const f0 = f(0), f1 = f(1);
     return Math.abs(f(2) - 2 * f1 + f0) > 1e-9 || f1 === f0 ? null : -f0 / (f1 - f0); },
   /* a quadratic in one letter: both real roots (a repeated root once), read off its values at three points */
-  quadratic: m => { const p = m[1].split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
-    const v = [...new Set(L.vars.concat(R.vars))]; if (v.length !== 1) return null; const f = t => L.f({ [v[0]]: t }) - R.f({ [v[0]]: t });
+  quadratic: m => { const f = markOneLetter_(m[1]); if (!f) return null;
     const c = f(0), a = (f(1) + f(-1)) / 2 - c, b = (f(1) - f(-1)) / 2; if (Math.abs(f(2) - (4 * a + 2 * b + c)) > 1e-9 || !a) return null;
     const D = b * b - 4 * a * c; if (D < 0) return null; const r = [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)]; return D ? r : [r[0]]; },
   /* two linear equations in x and y (one to a line of the question): x, then y */

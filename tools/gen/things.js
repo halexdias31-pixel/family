@@ -10,8 +10,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT } = require('../lib/gen.js');
-const re = g => new RegExp('^' + g.split('*').map(s => s.replace(new RegExp(require('../lib/patterns.js').REGEX_SPECIAL.source, 'g'), '\\$&')).join('[^/]*') + '$');
-const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+const { globRe: re, walkFiles: walk } = require('../lib/gen.js');
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 /* the card's source: one file, or every file a glob names, as a list */
 const source = from => /\*/.test(from) ? walk(from.split('/').slice(0, from.split('/').findIndex(s => /\*/.test(s))).join('/')).filter(f => re(from).test(f)).sort().map(read) : read(from);

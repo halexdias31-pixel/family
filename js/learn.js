@@ -667,27 +667,25 @@ function sheetTap_(el) {
   sheetAsk_(key, { op: 'send', who: el.dataset.p, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
 }
 /* SHOW ON E-INK UNDER SHARE (owner, 8 Dec, queue 5: no new buttons, as Email to a student): on any card of a Finder selection the owner alone
-   sees "Show on e-ink"; tapped, that selection (its path, its words, and the first lines the site lists for it, in its own order: STUFF.sel,
-   each card's heading as cardFace_ draws it) becomes his desk screen's source (backend/eink.gs, the one action `item`, mode eink). The Docket
-   alone, chosen whole, is sent as the Docket: the backend plans it afresh at every refresh by the same plan. Then the screen's address (the
-   backend's own, with its secret key) is said, to type into the screen's installer (tools/eink/install.html); "New screen address" renews
+   sees "Show on e-ink"; tapped, exactly that task (owner, 9 Dec: the screen is not an account) becomes his desk screen's source
+   (backend/eink.gs, the one action `item`, mode eink): its title, as the card draws it, the heading and the one line. Then the screen's
+   address (the backend's own, with its secret key) is said, to type into the screen's installer (tools/eink/install.html); "New screen address" renews
    the key. because: should.once+owner */
 const EINK = { said: '', key: '' };
-const einkDocket_ = () => { const f = (STUFF.filters || []).filter(c => c && c.value !== ANY_); return f.length === 1 && f[0].field === 'kindLabel' && f[0].value === kindSay_({ kind: 'docket' }); };
 const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
 function einkPills_(x) {
   if (!USER || !x || !may_('owner')) return [];
-  const show = pill_('choice', { do: 'item-eink', data: { op: 'sync' }, text: { w: 'eink-show' } });
+  const show = pill_('choice', { do: 'item-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
   if (!EINK.said) return [show];
   return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'item-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);
 }
-/* WHAT IS SENT (pure but for the screen's state): the selection's address, its words, the Docket kind when it is the Docket whole, its first lines. */
-const einkSyncOf_ = () => ({ op: 'sync', path: pathAddr_().replace(/^#/, ''), kind: einkDocket_() ? 'docket' : '',
-  words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a '),
-  lines: ((STUFF.sel) || []).slice(0, SHARED_SETTINGS.eink.lines).map(y => String(cardFace_(y, [], cardHides_(y)).head || '').split('\n')[0]) });
+/* WHAT IS SENT: EXACTLY THE ONE TASK CHOSEN (owner, 9 Dec: the screen is not an account; Share > Show on e-ink on a task sends that task, and
+   the screen shows it): its address, and its title's first line as both the heading and the one line. tools/checks/eink-one-task.js. */
+const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head || x.title || '').split('\n')[0];
+  return { op: 'sync', path: pathAddr_().replace(/^#/, ''), kind: '', words: t, lines: [t] }; };
 function einkTap_(el) {
   EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
-  asked_(() => api(Object.assign({ action: 'item', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_()))).then(r => {
+  asked_(() => api(Object.assign({ action: 'item', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffItemsBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
     EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 function itemSetPerson_(el) {

@@ -73,11 +73,14 @@ const kindOf_ = x => (KINDS_()[x && x.kind] || {}).find || {};
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
 const REC_SRC_ = new WeakMap();
+/* A KIND'S FIXED ITEMS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
+const KIND_WITH_ = new WeakMap();
+const kindItemsWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c.items === K.items) return c.rows; const rows = K.items.concat(kept); KIND_WITH_.set(kept, { items: K.items, rows }); return rows; };
 const recOf_ = (r, k) => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); REC_SRC_.set(x, r); return x; };
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : K.items /* a kind's own fixed items (kinds.json `items`: chess, owner 8 Dec) */ || DATA[k + 's'] || DATA[(K.sheet || {}).tab];
+    const K = KINDS_()[k], kept = DATA[k + 's'] || DATA[(K.sheet || {}).tab], rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
@@ -283,8 +286,9 @@ const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).line
    pill is gone from every card. A question's place says Q1, its marks "2 marks". tools/checks/card-tags.js. because: should.once+site.form */
 /* ONE SCORE (owner, 7 Dec): every item's total, 'of N' (a question's marks, 1 for a task), and once answered or done what was got (0..N);
    both facets, so the Finder narrows by them. A function, not a const: facets read by `fn` find it on the page's global object. */
-function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), task = typeof tickListed_ === 'function' && tickListed_(x); if (!ask && !task) return {};
-  const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : '', tr = t && LEARN.tried[t];
+/* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
+function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x))) return {};
+  const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
   const unmarked = ask && tr && learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong') == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr && !unmarked ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
 /* A VALUE SAID BY ITS FACET'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */

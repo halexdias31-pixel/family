@@ -38,81 +38,6 @@
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Reply, only on an item the viewer owns, adds a reply to that task (its `replies` field), shown on the card (owner.json: messages are replies on a task, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "reply", "tap": "reply"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "details": {"_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
   "kinds": {
-  "feature": {
-   "is": "thing",
-   "source": "data/settings/owner.json `features` (the owner's one document)",
-   "say": "SEEDLINGS (owner, 8 Dec: every feature he has told us about has a bare-bones presence in the site, so nothing is forgotten): each feature of data/settings/owner.json whose status is `idea` is one item, read at build (tools/lib/site-data.js kindItems_, `path` and `only`), drawn by the one card (js/shell.js card_) with its one line and its status pill, the owner's alone, in the Finder under Ideas. Everything is a task: it is a listed item, ticked by its one pill, and a tick only marks it, never hides it. No second list: the json is the one. Proven by tools/checks/owner.js.",
-   "audience": [
-    "owner"
-   ],
-   "items": {
-    "from": "data/settings/owner.json",
-    "path": "features",
-    "only": {
-     "status": "idea"
-    },
-    "as": {
-     "id": "feature-{id}",
-     "title": "{name}",
-     "words": "{say}",
-     "featureStatus": "{status}",
-     "featureArea": "{area}"
-    }
-   },
-   "facets": [
-    {
-     "field": "featureStatus",
-     "active": true,
-     "say": "the feature's status in data/settings/owner.json"
-    },
-    {
-     "field": "featureArea",
-     "active": true,
-     "say": "the area of the site it belongs to, as owner.json groups it"
-    }
-   ],
-   "thing": {
-    "words": "title"
-   },
-   "find": {
-    "label": "ideas"
-   },
-   "list": {
-    "name": "Ideas",
-    "need": [
-     "title"
-    ],
-    "fields": [
-     {
-      "f": "title",
-      "type": "text"
-     },
-     {
-      "f": "words",
-      "type": "text"
-     },
-     {
-      "f": "featureStatus",
-      "type": "text"
-     },
-     {
-      "f": "featureArea",
-      "type": "text"
-     }
-    ]
-   },
-   "card": {
-    "body": [
-     "words"
-    ],
-    "hide": [
-     "id",
-     "kind",
-     "words",
-     "featureArea"
-    ]
-   }
-  },
   "icon": {
    "is": "thing",
    "source": "data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md)",
@@ -618,7 +543,6 @@
   "docket": {
    "rowsAs": "task",
    "eink": "plan",
-   "facetsRead": ["scoreOf", "scoreGot"],
    "is": "thing",
    "facets": [
     {"field": "dkDay", "read": {"by": "fn", "col": "tickFacet_.day"}, "heading": {"quiet": ["today"]}, "active": true, "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE DOCKET ORDER (owner, recorded decision, as Google Tasks): today (or overdue), then Later (never hidden), earliest due first; the undated under No date, in the Finder order (js/learn.js tickPart_). It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."},
@@ -1507,10 +1431,7 @@
    "find": {
     "label": "partners",
     "from": "store",
-    "new": "New partner",
-    "facetCols": {
-     "partnerStatus": "status"
-    }
+    "new": "New partner"
    },
    "card": {
     "lines": true,
@@ -2829,27 +2750,6 @@
      "active": false
     },
     {
-     "field": "scoreOf",
-     "attempt": true,
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "cardScore_.of"
-     },
-     "note": "ONE SCORE FOR EVERY ITEM (owner, 7 Dec): its total, 'of N' (a question's marks, a task's 1), and once answered or done what was got, 0..N (js/shell.js cardScore_); done is got = N",
-     "active": true
-    },
-    {
-     "field": "scoreGot",
-     "attempt": true,
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "cardScore_.got"
-     },
-     "active": true
-    },
-    {
      "field": "needCalc",
      "step": false,
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
@@ -3233,14 +3133,33 @@
   },
   "task": {
    "is": "thing",
+   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the owner and seen by him alone (`madeBy`), read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "owner"}},
    "facets": [
     {
      "field": "taskList",
+     "read": {
+      "by": "row",
+      "col": "list"
+     },
      "note": "a task (owner, 17 Nov): its list",
      "active": true
     },
     {
+     "field": "featureStatus",
+     "active": true,
+     "say": "an idea's status in data/settings/owner.json"
+    },
+    {
+     "field": "featureArea",
+     "active": true,
+     "say": "the area of the site an idea belongs to, as owner.json groups it"
+    },
+    {
      "field": "taskRepeat",
+     "read": {
+      "by": "row",
+      "col": "repeat"
+     },
      "note": "a task: never, daily, weekly, monthly, yearly",
      "active": true,
      "because": "persons"
@@ -3269,8 +3188,8 @@
      },
      {
       "f": "when",
-      "type": "date",
-      "say": "ONE WHEN (owner, 9 Dec): the day it is due; once `due`."
+      "type": "when",
+      "say": "ONE WHEN (owner, 9 Dec): the day it is due, or its day and time (BOOKING IS ADDING A TASK, owner 9 Dec: a lesson is a task with a time, a place and a price); once `due`."
      },
      {
       "f": "repeat",
@@ -3289,6 +3208,32 @@
       "f": "list",
       "type": "text",
       "max": 80
+     },
+     {
+      "f": "end",
+      "type": "date",
+      "say": "ONE END FOR EVERYTHING (owner, 7 Dec): a repeat's last day (tickEnd_); a booked course of lessons ends on it."
+     },
+     {
+      "f": "minutes",
+      "type": "number",
+      "min": 1,
+      "max": 1440,
+      "say": "how long it takes; two timed tasks of one person that overlap are warned of (items.gs taskClash_)."
+     },
+     {
+      "f": "place",
+      "type": "text",
+      "max": 200,
+      "say": "ANY TASK MAY HAVE A PLACE (owner, 9 Dec): a place's name or an address."
+     },
+     {
+      "f": "price",
+      "type": "number",
+      "unit": "pence",
+      "min": 0,
+      "max": 10000000,
+      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
      }
     ]
    },
@@ -3309,7 +3254,11 @@
      "person_id",
      "booking_id",
      "item_id",
-     "replies"
+     "replies",
+     "end",
+     "minutes",
+     "place",
+     "price"
     ]
    },
    "find": {
@@ -5169,6 +5118,27 @@
  "site": {
   "facets": [
    {
+    "field": "scoreOf",
+    "attempt": true,
+    "because": "site.form",
+    "read": {
+     "by": "fn",
+     "col": "cardScore_.of"
+    },
+    "note": "ONE SCORE FOR EVERY ITEM (owner, 7 Dec; 9 Dec: done is a mark): a site facet, so every card that can be answered or done carries it, no kind declaring it: its total, 'of N' (a question's marks, a task's 1), and once answered or done what was got, 0..N (js/shell.js cardScore_); done is got = N",
+    "active": true
+   },
+   {
+    "field": "scoreGot",
+    "attempt": true,
+    "because": "site.form",
+    "read": {
+     "by": "fn",
+     "col": "cardScore_.got"
+    },
+    "active": true
+   },
+   {
     "field": "forLabel",
     "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
     "active": false
@@ -6868,11 +6838,6 @@
     "was": "lessonPaid",
     "roles": ["admin"],
     "handler": "postLessonPaid_"
-   },
-   "lesson:make": {
-    "was": "makeLesson",
-    "roles": "grownUp",
-    "handler": "postMakeLesson_"
    },
    "allows:save": {
     "was": "childAllows",

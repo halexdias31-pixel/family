@@ -2,8 +2,9 @@
    whose rows are lessons booked by the owner on someone's behalf. Columns (BOOKING_INBOX_COLS, the header written by the backend when the tab is
    missing): learner, tutor (blank: the owner), subject, level, place (a name among the places of the tutor, else of the owner: a place is the site's, not per tutor; an online one keeps its meet link), start (local yyyy-mm-dd hh:mm, Europe/London),
    minutes, repeat (an RRULE); subject and level may be empty: then the learner's own facts give them, end (yyyy-mm-dd), delete (yes: the row is dropped unbooked), result (written by the backend). On every admin page load
-   (setupOnAdminLoad_, everyLoad), like the docket inbox: each row is put through postAddLesson_ as the owner (lessonShape_, the clash check and the
-   one write under the lock in lessonKeep_, the price by the rules, with nothing sent: a booking the owner enters here is told by the owner himself, the owner said). A person is
+   (setupOnAdminLoad_, everyLoad), like the docket inbox: BOOKING IS ADDING A TASK (owner, 9 Dec): each row becomes one task by the one save
+   (items.gs itemWrite_, as the owner): its day, time, minutes, repeat, end, place and price (by the rules, serverPrice_), shared with the learner
+   and the tutor (its `person_id` set); the price stays the owner's and the payer's, never a child's (the one net). Nothing is sent. A person is
    found by exact name or handle among everyone (the owner sees all); none or two is refused. A refused row stays with its reason in `result`; done
    rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should.once (fewest steps: each thing is written in one place) */
 const BOOKING_INBOX_TAB = 'booking_inbox', BOOKING_INBOX_BACKUP = 'backup_booking_inbox';
@@ -59,23 +60,23 @@ function bookingInboxFrom_(t, ss, src) {
     if (L.p && (!subject || !level)) { const F = bookingInboxFacts_(L.p);
       if (!subject) { if (F.subjects.length === 1) subject = F.subjects[0]; else why.push(F.subjects.length ? 'which subject? the learner has ' + F.subjects.join(', ') : 'which subject? the learner has none on record'); }
       if (!level) level = F.level; }
-    let placeId = '';
+    /* A PLACE IS A TASK'S DETAIL (owner, 9 Dec): its name as written, once found among the tutor's or the owner's places. */
+    let place = '';
     if (txt('place') && T.p) { const pl = placeFindPure_(placesOf_(T.p.person_id), '', txt('place')) || placeFindPure_(placesOf_(me.person_id), '', txt('place'));
-      if (pl) placeId = S(pl.id); else why.push('no place "' + txt('place') + '" among the tutor\'s or the owner\'s places'); } // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
+      if (pl) place = placeNameOf_(pl); else why.push('no place "' + txt('place') + '" among the tutor\'s or the owner\'s places'); } // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
     let out = null;
     if (!why.length) {
-      const rr = txt('repeat');
-      out = postAddLesson_({ personId: S(me.person_id), learnerId: S(L.p.person_id), tutorId: S(T.p.person_id), subject, level,
-        placeId, start, minutes: txt('minutes'), rrule: rr.replace(/^RRULE:/i, ''), end: txt('end') }, 'addLesson', Date.now(), true);
-      if (out && typeof out.getContent === 'function') { try { out = JSON.parse(out.getContent()); } catch (e) { out = { error: 'no answer' }; } } // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
-      if (!out || !out.success) why.push(S(out && out.error) || 'not booked'); // because: persons (the owner reads why a row was left)
+      const task = bookingInboxTaskPure_({ start, minutes: txt('minutes'), repeat: txt('repeat'), end: txt('end'), place, subject, level,
+        learner: fmtName_(L.p), people: [me, L.p, T.p].map(pidOf_), price: bookingInboxPrice_(T.p, subject, level, start, txt('minutes'), place) });
+      if (task.why) why.push(task.why);
+      else { out = itemWrite_({ kind: 'task', item: task.item }, itemViewer_(me)); if (!out || !out.ok) why.push(S(out && out.error) || 'not booked'); } // because: persons (the owner reads why a row was left)
     }
     /* A REFUSED ROW KEEPS ITS CELLS (3 Dec): the reason goes beside them, on the row that still holds them now (another run may have moved or
        taken rows since this one read them); no such row, nothing is written. because: should.safe (it can be fixed and tried again) */
     if (why.length) { said.push('row ' + (i + 2) + ': ' + why.join('; ')); src.mark(i, r, why.join('; ')); return; }
     done.push(i);
     const bk = ss.getSheetByName(BOOKING_INBOX_BACKUP) || ss.insertSheet(BOOKING_INBOX_BACKUP);
-    bk.appendRow([new Date()].concat(r.map(S)).concat([S(out.lesson && out.lesson.id)]));
+    bk.appendRow([new Date()].concat(r.map(S)).concat([S(out && out.id)]));
   });
   done.forEach(i => src.mark(i, rows[i], INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
   return done.length + ' row(s) done' + (said.length ? '; refused and left: ' + said.join(' / ') : ''); /* because: persons (the owner reads what the inbox did) */
@@ -93,4 +94,26 @@ function bookingInboxFacts_(p) {
   const mine = readKind_('fact').rows.filter(r => key(r.who) === key(p.person_id)), of = w => mine.filter(r => S(r.what).trim() === w).map(r => S(r.value).trim()).filter(Boolean);
   const subjects = [].concat(...of('subjects').map(v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean))).filter((x, i, a) => a.findIndex(y => key(y) === key(x)) === i);
   return { subjects, level: of('course').slice(-1)[0] || '' };
+}
+/* A BOOKING ROW AS ONE TASK (owner, 9 Dec), pure: { item } or { why }. A weekly or daily RRULE is the task's repeat; any other is refused with its reason. */
+const BOOKING_REPEAT_ = { WEEKLY: 'weekly', DAILY: 'daily', MONTHLY: 'monthly', YEARLY: 'yearly' };
+function bookingInboxTaskPure_(b) {
+  const rr = S(b.repeat).replace(/^RRULE:/i, '').trim(), parts = {}, u = rr && /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(rr);
+  rr.split(';').filter(Boolean).forEach(x => { const m = /^([A-Z]+)=(.*)$/i.exec(x); parts[m ? m[1].toUpperCase() : '?'] = m ? m[2].toUpperCase() : x; });
+  const f = parts.FREQ && BOOKING_REPEAT_[parts.FREQ], wd = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][(Math.floor(Date.UTC(+S(b.start).slice(0, 4), +S(b.start).slice(5, 7) - 1, +S(b.start).slice(8, 10)) / 864e5) + 3) % 7];
+  /* the start's own weekday (BYDAY) is the same repeat; anything else a task's repeat cannot say is refused with its reason */
+  if (rr && (!f || Object.keys(parts).some(k => k !== 'FREQ' && k !== 'UNTIL' && !(k === 'BYDAY' && parts.BYDAY === wd)))) return { why: 'repeat "' + rr + '" is not daily, weekly, monthly or yearly from its start (an UNTIL at most)' };
+  const end = S(b.end).slice(0, 10) || (u ? u[1] + '-' + u[2] + '-' + u[3] : '');
+  const item = { task_id: newId_('T-'), title: [b.learner, b.subject, b.level].map(S).filter(Boolean).join(' \u2014 '), when: S(b.start).slice(0, 16),
+    person_id: (b.people || []).map(S).filter((x, i, a) => x && a.indexOf(x) === i).join(',') };
+  if (rr) item.repeat = f;
+  if (end) item.end = end;
+  if (S(b.minutes)) item.minutes = S(b.minutes);
+  if (S(b.place)) item.place = S(b.place);
+  if (S(b.price)) item.price = S(b.price);
+  return { item };
+}
+/* ITS PRICE BY THE RULES (serverPrice_ through lessonPrice_), pence a lesson; '' when it cannot be priced. */
+function bookingInboxPrice_(tutor, subject, level, start, minutes, place) {
+  try { const p = lessonPrice_({ subject, level, venue: place }, tutor, [start], N(minutes) || 60, 1); return p && p.perLessonPence > 0 ? String(p.perLessonPence) : ''; } catch (e) { return ''; }
 }
