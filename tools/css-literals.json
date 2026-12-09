@@ -1,0 +1,1 @@
+{ "_about": "THE RAW CSS VALUE RATCHET: the most raw values a css/*.css rule may write outside :root (tools/checks/css-literals.js). Only ever lower it.", "max": 7 }
