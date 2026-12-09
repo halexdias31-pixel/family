@@ -64,40 +64,6 @@ function levelsIn_(cell) {
   });
   return out;
 }
-/* WHAT LEVEL A THING IS TAUGHT AT, FROM WHICHEVER OF THE TWO COLUMNS HAS IT. § */
-/* Every level, as a list (O1); none in either column, its key stage's (`ksFallback_`). */
-/* The funnel asks this of every item for every list, and a cell holds one of a few dozen spellings: each is read once. */
-const LEVELS_IN = new Map();
-const levelsMemo_ = cell => {
-  const k = Array.isArray(cell) ? cell.join(',') : String(cell == null ? '' : cell);
-  let v = LEVELS_IN.get(k);
-  if (!v) { v = Object.freeze(levelsIn_(k)); LEVELS_IN.set(k, v); }
-  return v;
-};
-function levelsOf_(x) {
-  const band = (x && x.bandType === 'stage' && x.bandValue) ? String(x.bandValue) : '';
-  const own = levelsMemo_(band || (x && x.level) || (x && x.row && x.row.level) || '');
-  return own.length ? own : levelsMemo_(ksFallback_(x));
-}
-/* ---------- A KEY STAGE, SAID AS THE QUALIFICATION AT THE END OF IT § */
-/* Off LEVEL_TABLE: the level on the ladder (a rung) whose stages hold it — KS5 is A-Level, not AS. */
-function ksLevel_(k) {
-  const l = LEVEL_TABLE.find(e => e.rung && e.stages.some(s => spellKey_(s) === spellKey_(k)));
-  return l ? l.level : String(k || '');
-}
-/* The `key_stage` cell as a list — `KS3, KS4` is two key stages, as the facet has always read it. */
-function keyStagesOf_(x) {
-  return String((x && x.keystage) || '').split(',').map(s => s.trim()).filter(Boolean);
-}
-/* ---------- WHERE A ROW HAS NO LEVEL, ITS KEY STAGE SAYS ONE § */
-/* because: world:dfe (a key stage names its levels) */
-function ksFallback_(x) {
-  const yr = (x && x.bandType === 'year') ? Number(x.bandValue) : NaN;
-  const st = (SHARED_SETTINGS.school.uk.years.find(y => y.year === yr) || {}).stage; // because: world:dfe (a school year is in one key stage)
-  if (st) return ksLevel_(st);
-  const ks = keyStagesOf_(x).filter(k => /^ks[1-5]$/i.test(k)).sort();
-  return ks.length ? ksLevel_(ks[ks.length - 1]) : '';
-}
 function yearOf(x) {
   const own = String((x && x.year) || '').trim();
 
@@ -126,19 +92,3 @@ function seriesOf_(m) {
 /* THE TWO SEASON WORDS ARE CONSTANTS BECAUSE TWO OTHER PLACES HAVE TO AGREE WITH THEM, and a word spelled out in three files is the fault this whole file is § */
 const SERIES_SUMMER = 'Summer';
 const SERIES_AUTUMN = 'Autumn';
-/* ---------- A PAST PAPER WITH NO SITTING OF ITS OWN TAKES ITS PAPER'S § */
-function waveFromDoc_(x) {
-  const r = (x && x.row) || x || {};
-  /* ONE QUESTION SET (UNIFY item 3): a board's set has a sitting, read off its board tag, not a kind of its own. */
-  if (!String((x && x.examBoard) || r.exam_board || '').trim()) return '';
-  const doc = docById_(paperIdOf_(r)) || {};
-  /* AND THE NAME, WHICH IS WHAT THE COVER PRINTS. § */
-  const named = /\s[\u2014\u2013]\s([A-Za-z]{3,9})\s+((?:19|20)\d{2})\s*$/.exec(String(doc.name || r.name || ''));
-  const fromName = named ? MONTH_NAMES.findIndex(m => m.toLowerCase().startsWith(named[1].toLowerCase().slice(0, 3))) + 1 : 0;
-  const mth = Number((x && x.month) || r.month || doc.month || 0) || fromName;
-  const yr = yearOf(x) || String(doc.year || '').trim() || (named ? named[2] : '');
-  /* A YEAR WITH NO MONTH IS NOT A SITTING, and it is refused rather than returned bare: § */
-  const series = seriesOf_(mth);
-  return series && /^(19|20)\d{2}$/.test(yr) ? series + ' ' + yr : '';
-}
-const paperIdOf_ = r => (r && (r.paperId || r.paper_id || r.paper)) || '';

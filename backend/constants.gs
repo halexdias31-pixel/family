@@ -66,7 +66,6 @@ function viewerOf_(rel) {
   return { see, part: ({ [SEE_ROLES[3]]: 'admin', [SEE_ROLES[2]]: 'tutor', [SEE_ROLES[0]]: 'student', [SEE_ROLES[1]]: 'client' })[see] || '',
     admin: !!x && !!x.keeper, noMoney: !!x && (!!x.child || !!x.noMoney) };
 }
-const partOf_ = rel => viewerOf_(rel).part;
 /* SHARED:END */
 /* SIGNING IN'S NUMBERS (booking.gs, booking-auth.gs, post-account.gs): data/settings/settings.json `signIn`, named as the code reads them. */
 const AUTH = (s => ({ SESSION_DAYS: s.sessionDays, FREE_TRIES: s.freeTries, WAITS: s.waits, QUIET_HOURS: s.quietHours,

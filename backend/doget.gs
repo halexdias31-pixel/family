@@ -143,7 +143,6 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   mark('who');
   const meAskedName = meAsked ? personDisplayName(meAsked) : '';
   /* `?person=` IS NO LONGER READ FOR IDENTITY ANYWHERE IN THIS FUNCTION. § */
-  const meAskedId = meAsked ? S(meAsked.person_id) : '';
   const viewerIsAdmin = !!meAsked && whoMay_(meAsked, 'admin');
   /* AND THE NET IS TOLD (342): § */
   netViewerSet_(meAsked);
