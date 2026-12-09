@@ -92,7 +92,7 @@
   "People: each person's answers are visible only to that person (owner, 9 Dec): no parent, carer, tutor or admin is sent them, nor any summary of others' attempts (backend/doget.gs submissionsFor_; tools/checks/answers-own.js).",
   "People: each student's view is private: the owner does not see students' attempts, and there is no view of the kids' work (owner, 9 Dec).",
   "People: students get everything the owner gets where it applies (the instant feel, emailing worksheets). Tutoring is Places and Tutors. People includes oneself, and your own card is your settings.",
-  "People: a person's profile is a task about them (photo, details, files), seen only by the people it is shared with, like any task; there is no special profile page. Profiles and accounts are the same thing: an account is a profile that can sign in (owner, 9 Dec).",
+  "People: a person's profile is a task about them (details and files; the profile photo is just an image file on the profile task, as tasks hold files), seen only by the people it is shared with, like any task; there is no special profile page. Profiles and accounts are the same thing: an account is a profile that can sign in (owner, 9 Dec).",
   "People: year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
   "Learning: marks are settled, never ask again: full marks show as tags, e.g. \"3 of\" plus a \"3\" tag showing the marks.",
   "Learning: no progress anywhere: past attempts show only on the question itself (owner, 9 Dec).",
@@ -100,7 +100,7 @@
   "Learning: not limited by level: students filter it themselves. A wrong answer can be retried. Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
   "Learning: past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths).",
   "Learning: premise layers for every subject, cut to the most fundamental presuppositions, reviewed by the owner before any is wired into the live site.",
-  "Site: the whole site, learning content included, is open to anyone, guest or not. Sign-in is to be eliminated eventually (owner, 9 Dec).",
+  "Site: the whole site, learning content included, is open to anyone, guest or not. Sign-in stays; it is not to be eliminated (owner, 9 Dec).",
   "Site: a phone remembers a person's tasks one way for everyone, no special path for children; the stored copy is cleared on sign-out (js/store.js dataKeep_; tools/checks/kept-child.js). Measured in jsdom with the backend 6 s late: a child's Docket opened in about 7 s before, about 0.2 s after.",
   "Site: the one card: the title is unique to an item; pills are shared facets, each once; the body is the content. Buttons and tags work the same way everywhere: fewer, reliable controls, no per-kind variants.",
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
@@ -108,7 +108,8 @@
   "Site: no payments or invoices for now (they come back later); price is just a detail on a task (a lesson's, for example). Prices are hidden from nobody: children see prices like everyone else (owner, 9 Dec, reversing the old rule). Dropped: user payments (Stripe) for print; the owner pays through his own Lulu account.",
   "Site: the importer stays in this repository; it is not moved to a private one (closed, owner, 9 Dec).",
   "Repeat (9 Dec): repeat is ONE detail any task can have, the same everywhere, read only by js/shared-time.js repeatRead_ and written by repeatWrite_. \"Repeats every N hours/days/…\" is anchored at the start the person picks (every 5 hours from 09:00: 09:00, 14:00, 19:00, 00:00, 05:00…); with no start chosen, at 00:00 at the start of the day (00:00, 05:00, 10:00, 15:00, 20:00).",
-  "Rotations (9 Dec): food, exercise, prayer and reading rotations become one repeating task that picks its next item from a Finder selection (e.g. Food › group › fasting-safe on fast days), not a rotate engine with per-kind rules; today's rules (skip/only/cap/prefer/fresh/once) are said as Finder filters plus a pick order; fast days kept (Wed/Fri: only `fast` items; an empty pool hides the line). Done step by step, each proven by a before/after walk of the Docket."
+  "Rotations (9 Dec): food, exercise, prayer and reading rotations become one repeating task that picks its next item from a Finder selection (e.g. Food › group › fasting-safe on fast days), not a rotate engine with per-kind rules; today's rules (skip/only/cap/prefer/fresh/once) are said as Finder filters plus a pick order; fast days kept (Wed/Fri: only `fast` items; an empty pool hides the line). Done step by step, each proven by a before/after walk of the Docket.",
+  "Tasks: a lesson is never done by itself when its time passes; someone ticks it done, like any task (owner, 9 Dec; tools/checks/past-stays.js)."
  ],
  "features": [
   {
@@ -528,7 +529,6 @@
   "Garage or warehouse (a hope, not a plan)."
  ],
  "open": [
-  "Without sign-in, how does a person reach their tasks?",
   "A task's length: does it push later tasks back, or is it only a label?",
   "Sharing a whole Finder selection (e.g. a paper) as one thing.",
   "Repeating shared tasks.",

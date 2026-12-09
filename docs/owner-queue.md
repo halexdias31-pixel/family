@@ -7,6 +7,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
 - [ ] 9 Dec: accounts all alike, no roles, relations or admin powers; seeing only by sharing (owner.json People, 9 Dec). Owner-only things become shared-only tasks or Claude-side actions.
 - [ ] 9 Dec: languages parked.
+- [ ] 9 Dec: sign-in stays; a profile photo is an image file on the profile task; a lesson is never auto-done (owner.json; tools/checks/past-stays.js).
 - [ ] 9 Dec: REVERSAL of the old price rule (owner.json Site, 9 Dec). Gone: kidPricesOff_, kinds.json kidPriceKeys/kidPriceVars and the `details.price` hide (now `details.price.fields`), seeHides_'s price part, js/store.js priceless_, kid-prices-server, the price parts of kept-child, task-sharing, per-task, adult-money, one-viewer, smoke and the ci.js line in CLAUDE.md.
 - [ ] 9 Dec: profiles as shared tasks; accounts are profiles that sign in (owner.json People).
 - [ ] 9 Dec: made-by on every task, a Finder step (owner.json Tasks).
