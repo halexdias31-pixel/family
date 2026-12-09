@@ -337,12 +337,18 @@ const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id :
 const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
 /* ONE CHANGE TO ONE'S OWN DOCKET ITEM (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
-const itemCellChange_ = (x, items, rows, again) => {
+const itemCellChange_ = (x, items, rows, again, pid) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = items(l.items || []); }); return c; };
-  const D = KIND_ANSWER_.docketImport = KIND_ANSWER_.docketImport || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
-  const had = DATA[x.kind + 's'];
+  /* ANOTHER PERSON'S DOCKET (`pid`, the owner adding to a student's): their cell is not held here, so the first send is answered stale with it,
+     and the change is made on that; the backend lets an admin alone (items.gs itemCellWhose_). */
+  const D = pid ? {} : (KIND_ANSWER_.docketImport = KIND_ANSWER_.docketImport || {}), was = D.todo, send = (base, raw) => api(Object.assign({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) }, pid ? { targetId: pid } : {}));
+  const had = pid ? null : DATA[x.kind + 's'];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(x.kind + 's', rows(had)); paint();
-  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(x.kind + 's', had); paint(); }, again }); };
+  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; if (pid) { delete STUDENT_TASKS_[pid]; paint(); } return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(x.kind + 's', had); paint(); }, again }); };
+/* A TASK ADDED (the one make form, kinds.json docket `new`): into one's own Docket, or, for the owner, a student's (`pid`); the student may
+   delete it like any of their own. because: should.once */
+const itemCellAdd_ = (k, it, pid) => { if (!it.title) return;
+  itemCellChange_({ kind: k }, its => its.concat([it]), rows => rows.concat([Object.assign({ kind: k }, it)]), () => itemCellAdd_(k, it, pid), pid); };
 const itemDelete_ = x => { const same = itemCellSame_(itemCellKey_(x)), gone = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   itemCellChange_(x, its => its.filter(it => !same(it)), rows => rows.filter(r => !gone(r)), () => itemDelete_(x)); };
 /* A REPLY ON A TASK (owner.json decision, 9 Dec: messages are replies on a task; no separate inbox, chat or comment kind). Kept on the task
@@ -368,8 +374,8 @@ const itemReply_ = (x, w, pid) => { w = String(w || '').replace(/\s+/g, ' ').tri
 const STUDENT_TASKS_ = {};
 const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || x.kind !== 'person' || !may_('owner')) return '';
   if (!(pid in STUDENT_TASKS_)) { STUDENT_TASKS_[pid] = null; api({ action: 'item', mode: 'tasks', targetId: pid }).then(r => { STUDENT_TASKS_[pid] = r && r.ok ? r.items : []; paint(); }).catch(() => { STUDENT_TASKS_[pid] = []; paint(); }); }
-  const T = STUDENT_TASKS_[pid]; if (!Array.isArray(T) || !T.length) return '';
-  return T.map(t => pill_('reading', { join: '', html: [pill_('line', { text: t.title }), repliesPart_(t), pill_('form', { data: { reply: t.id, pid }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 2000 }, label: { w: 'your-reply' }, hint: { w: 'your-reply' } }), pill_('send', { text: { w: 'send' } })] })] })).join(''); };
+  const T = STUDENT_TASKS_[pid], add = newPart_('docket', pid); if (!Array.isArray(T)) return add;
+  return add + T.map(t => pill_('reading', { join: '', html: [pill_('line', { text: t.title }), repliesPart_(t), pill_('form', { data: { reply: t.id, pid }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 2000 }, label: { w: 'your-reply' }, hint: { w: 'your-reply' } }), pill_('send', { text: { w: 'send' } })] })] })).join(''); };
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
   const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (t.tap !== 'reply' || ownItem_(x)) /* Reply: on one's own task, kept in it */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
@@ -437,7 +443,8 @@ function kindMake_() {
    already held, else typed); the thing exists once its last field is filled, sent as the one action `item` (mode write). A thing is changed by
    tapping one of its field pills and picking the new value, the same picker, the same write: tasks, lessons, a person's own fields (their
    settings) alike. No per-kind form. tools/checks/one-make.js. because: should.oneway+site.form */
-const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
+/* A KIND KEPT IN A CELL (the Docket: kinds.json docket `new.cell`) is made with the fields its `new.fields` names, in that order. */
+const fieldsOf_ = k => { const K = KINDS_()[k] || {}, N = (K.new || {}).fields, l0 = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f]))), l = Array.isArray(N) ? N.map(f => l0.find(F => F.f === f)).filter(Boolean) : l0;
   const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
   const snake = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
   return l.filter(F => F && F.f && own.indexOf(snake(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
@@ -447,22 +454,23 @@ const makeSay_ = k => (((KINDS_()[k] || {}).list || {}).name) || kindSay_({ kind
 const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(v) ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v);
 /* WHO MAY MAKE OR CHANGE A KIND: signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
 const mayMake_ = k => { const K = KINDS_()[k] || {}, who = (K.new || {}).who || (K.edit || {}).who;
-  return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
+  return !!USER && !!(K.sheet || (K.new || {}).cell) && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
 /* THE PICKS FOR ONE FIELD: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a field
    not needed may be left (Any). The field's name is the pill before them. because: site.form */
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|number)$/.test(t) ? []
-    : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
+    : ((KINDS_()[k] || {}).new || {}).cell ? [] /* a task's words are typed, never picked */ : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
   return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, fieldSay_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: [pill_('typed', { attrs: { type: t === 'number' ? 'number' : t === 'date' ? 'date' : 'text', enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: fieldWords_(k, F.f), label: fieldWords_(k, F.f) })] })); }; /* the pills. because: site.form */
-const MAKE_ = { got: {}, at: null, change: '' };
+const MAKE_ = { got: {}, at: null, change: '', for: '' };
 /* THE ONE WRITE, its answer said by the one reply (reply_). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());
 /* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
-function newPart_(k) {
-  if (!mayMake_(k)) return '';
+/* `pid`: the person whose Docket it goes in, when not one's own (the owner on a student's card, studentTasksPart_): the one difference. */
+function newPart_(k, pid) {
+  if (!mayMake_(k) || (pid && !may_('owner'))) return '';
   const say = makeSay_(k) + ' +';
-  if (STUFF.make !== k) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: { k }, text: say })] }); /* the pills. because: site.form */
+  if (STUFF.make !== k || (MAKE_.for || '') !== (pid || '')) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: pid ? { k, pid } : { k }, text: say })] }); /* the pills. because: site.form */
   const next = fieldsOf_(k).find(F => !(F.f in MAKE_.got));
   return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: say })] /* the pills. because: site.form */
       .concat(Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => pill_('said', { text: fieldSay_(k, f, MAKE_.got[f]) })), next ? [pill_('said', { text: fieldWords_(k, next.f) })] : []) }) /* the pills. because: site.form */
@@ -470,6 +478,7 @@ function newPart_(k) {
 }
 const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) return; MAKE_.got[f] = v;
   if (fieldsOf_(k).some(F => !(F.f in MAKE_.got))) return paint();
+  if ((K.new || {}).cell) { const it = Object.assign({}, ...Object.keys(MAKE_.got).filter(g => MAKE_.got[g] !== '').map(g => ({ [g]: MAKE_.got[g] }))), pid = MAKE_.for; MAKE_.got = {}; STUFF.make = ''; MAKE_.for = ''; return itemCellAdd_(k, it, pid); }
   const item = Object.assign({ [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || '') }, ...Object.keys(MAKE_.got).filter(g => MAKE_.got[g] !== '').map(g => ({ [g]: MAKE_.got[g] })));
   MAKE_.got = {}; writeItem_(k, item); };
 /* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */

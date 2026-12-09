@@ -499,7 +499,7 @@ const allowSet_ = el => { const c = parentKids_().find(k => k.personId === el.da
 const go = () => paint();
 const DO_ = {
   /* ONE WAY TO MAKE, ONE WAY TO CHANGE (view.js newPart_, changePills_). because: should.oneway+site.form */
-  make: el => { STUFF.make = el.dataset.k; MAKE_.got = {}; paint(); }, unmake: () => { STUFF.make = ''; MAKE_.got = {}; paint(); },
+  make: el => { STUFF.make = el.dataset.k; MAKE_.for = el.dataset.pid || ''; MAKE_.got = {}; paint(); }, unmake: () => { STUFF.make = ''; MAKE_.for = ''; MAKE_.got = {}; paint(); },
   'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },

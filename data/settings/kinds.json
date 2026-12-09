@@ -1259,6 +1259,14 @@
    "find": {
     "label": "docket"
    },
+   "new": {
+    "cell": "todo",
+    "fields": [
+     "title",
+     "date"
+    ],
+    "say": "THE ONE ADD-TASK FORM (coordinator, 9 Dec): a task's words and its due date, asked by the one make form (js/view.js newPart_) and kept by the one todo save; on a student's card the owner adds to their Docket the same way, the person the one difference (admin only, backend/items.gs itemCellWhose_). No homework kind: homework is a task."
+   },
    "audience": [
     "signedIn"
    ],
