@@ -3370,7 +3370,7 @@
       "unit": "pence",
       "min": 0,
       "max": 10000000,
-      "say": "A PRICE IS A DETAIL (owner, 9 Dec): in pence; hidden from children and guests by the one price rule (kinds.json details.price), never asked of them."
+      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
      }
     ]
    },

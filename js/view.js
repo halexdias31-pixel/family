@@ -506,9 +506,7 @@ function kindMake_() {
 const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
   const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
   const snake = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
-  /* A FIELD THE VIEWER MAY NOT SEE IS NEVER ASKED NOR SHOWN (owner, 9 Dec: a price is a detail hidden from children): kindHides_, the one price rule. */
-  const hid = typeof kindHides_ === 'function' ? kindHides_(k) : [];
-  return l.filter(F => F && F.f && own.indexOf(snake(F.f)) === -1 && hid.indexOf(F.f) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
+  return l.filter(F => F && F.f && own.indexOf(snake(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
 /* A KIND'S NAME AS A THING TO MAKE: its list's own name (Films, Media), else its kind's name. because: word:word (the site uses each word in one sense only) */
 const makeSay_ = k => (((KINDS_()[k] || {}).list || {}).name) || kindSay_({ kind: k });
 /* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
