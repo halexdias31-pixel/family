@@ -64,7 +64,7 @@ function printShipTo_(row) {
 /* WHERE IT GOES: the requester's own address, else the first parent's who has one (a child's home is their parent's). */
 function printHomeOf_(row) {
   if (printShipTo_(row)) return row;
-  return (acceptedParents(S(row && row.person_id)) || []).find(p => printShipTo_(p)) || null;
+  return (acceptedParents(pidOf_(row)) || []).find(p => printShipTo_(p)) || null;
 }
 /* LULU'S PRICE FOR THE PACK SENT THERE (pounds, with its currency), or null when Lulu would not say. */
 function printCost_(pages, ship) {

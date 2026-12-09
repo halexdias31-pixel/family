@@ -59,7 +59,7 @@ function tutorSince_(r, qp) {
   if (!FIRST_LESSONS_) {
     FIRST_LESSONS_ = {};
     readKind_('booking').rows.forEach(j => {
-      const id = S(j.job_id), who = id ? key(confirmedTutorOf_(id)) : '';
+      const id = jobIdOf_(j), who = id ? key(confirmedTutorOf_(id)) : '';
       if (!who) return;
       lessonDatesOf(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });
     });
@@ -209,7 +209,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       comfort: S(r.tutors_happy_here).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
       // The rooms in this building, each with its own price and capacity. Empty for a venue
       // that's just one space, which is most of them.
-      /* EACH BLANK CELL IS THE VENUE'S, decided in `roomTerms_` (booking.gs) — the same call `capacityFor`, `priceData_` and `waitlistPrice` make, so the room the § */
+      /* EACH BLANK CELL IS THE VENUE'S, decided in `roomTerms_` (booking.gs) — the same call `capacityFor` and `priceData_` make, so the room the § */
       rooms: readKind_('room').rows
         .filter(x => key(x.venue) === key(r.name) && ON_(x.active))
         .map(x => {

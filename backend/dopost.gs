@@ -186,7 +186,7 @@ function profileOf_(r) {
 
 /* ---------- THE NAMES OF SOMEBODY'S OWN FAMILY, FOR THE SIGN-IN REPLY AND FOR `myProfile` § */
 function familyNamesOf_(r) {
-  const meId = S(r && r.person_id);
+  const meId = pidOf_(r);
   /* A CHILD IS SENT NO PARENT'S NAME (386); a claim waiting on them still says who asked, or it cannot be answered. */
   const vis = seesWhom_(r);
   const out = {
@@ -273,7 +273,7 @@ function submissionsAppend_(pid, items, sent) {
   /* THIS PERSON'S PRESSES ALREADY ON THE SHEET, BY ID — once, not a scan of the whole tab per item. */
   const seen = {};
   t.rows.forEach(r => {
-    if (key(pidOf_(r)) === key(pid) && S(r.event_id)) seen[S(r.event_id)] = r;
+    if (key(pidOf_(r)) === key(pid) && eventIdOf_(r)) seen[eventIdOf_(r)] = r;
   });
   /* THE WHOLE OF A ROW ALREADY WRITTEN, read only when a retry needs its verdict and its time. */
   const whole = r => {

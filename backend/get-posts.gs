@@ -1,43 +1,8 @@
 /* @family. — doGet's payload: what is the viewer's own. Called from doGet in doget.gs (1140). */
 
 
-/* Discount codes, seat prices, answers. */
+/* Answers. (Discount codes and waiting-list seat prices went with payments: nothing read them.) */
 function getViewerBits_(meAsked, viewerIsAdmin, payload) {
-  /* ---------- THE DISCOUNT CODES, TO AN ADMIN ALONE (docs/history/353) § */
-  if (viewerIsAdmin) {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    readKind_('promo_code').rows.forEach(r => {
-      if (!S(r.code)) return;
-      const ends = S(r.expires) ? sheetDate(r.expires) : null;
-      const spent = N(r.max_uses) > 0 && N(r.used) >= N(r.max_uses);
-      payload.promoCodes.push({
-        code: S(r.code), type: S(r.type) === '%' ? '%' : '£', value: N(r.value),
-        absorbedBy: /^shared/i.test(S(r.absorbed_by)) ? text_('shared-with-tutor') : 'Business',
-        off: !ON_(r.active) ? 'switched off' : (ends && ends < today) ? 'expired' : spent ? 'used up' : '',
-      });
-    });
-  }
-
-  /* ---------- WHAT A WAITING-LIST SEAT COSTS, WORKED OUT HERE § */
-  /* AND ONE PER ROOM, UNDER THE LABEL THE PHONE LOOKS IT UP BY. § */
-  try {
-    payload.waitlistSeat = {};
-    placesTab_().rows.forEach(v => {
-      const at = S(v.name);
-      if (!at) return;
-      const labels = [at].concat(readKind_('room').rows
-        .filter(x => key(x.venue) === key(at) && ON_(x.active) && S(x.name))
-        .map(x => at + ' \u2014 ' + S(x.name)));
-      labels.forEach(label => {
-        const w = waitlistPrice(label);
-        if (w) payload.waitlistSeat[label] = {
-          perHour: w.perSeatHour, perSession: w.perSeatSession,
-          seats: w.seats, hours: w.hours,
-        };
-      });
-    });
-  } catch (err) { payload.waitlistSeat = {}; }
-
   /* ---------- WHAT THIS PERSON LAST SENT FOR EACH QUESTION, AND — FOR AN ADMIN — HOW EVERYBODY IS DOING § */
   try {
     payload.submissions = submissionsFor_(meAsked, viewerIsAdmin);
