@@ -223,7 +223,7 @@ function learnMarkable_(x) {
   const A = learnAsk_(x);
   if (!A) return false;
   if (x[learnForm_(x).drawn]) return learnDrawSound_(x);
-  return x[A.key] != null || !!markRulesOf_(x, A).length || !!markTypeRule_(x, learnMarkData_()); /* a paper with no scheme is markable by the rule its import gave it, or its question type */
+  return markKeyed_(x, A, learnMarkData_()); /* the one decision (js/mark-levels.js markKeyed_): a key, a rule its import gave it, or its question type */
 }
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
