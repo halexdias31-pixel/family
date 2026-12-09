@@ -643,7 +643,6 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
-    "look": "prac tb ct lib-c",
     "id": "kcContentId_(row)",
     "tags": [
      "subject",
@@ -1444,7 +1443,6 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
-    "look": "insh",
     "id": [
      "id",
      "insert_id"
@@ -1487,7 +1485,6 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
-    "look": "is-level",
     "tags": [
      "subjects",
      "focus"
@@ -1537,7 +1534,6 @@
    "shape": "Card",
    "bodyAs": "item",
    "card": {
-    "look": "lib-c"
    },
    "audience": [
     "anyone"
@@ -1609,7 +1605,6 @@
     }
    },
    "card": {
-    "look": "kc-facts",
     "lines": true,
     "name": "business",
     "tags": [
@@ -1789,7 +1784,6 @@
     "selfSay": "PEOPLE (owner, 7 Dec; data/settings/owner.json: People includes oneself, and your own card is your settings): the signed-in person is one of its rows (js/shell.js stuffItemsBuild_), so People stands on the home row by this kind's own end like every other kind; their own card holds their settings, sign out and change PIN (shell.js ownCard_). Other people's rows are those the backend sends and sees_ allows."
    },
    "card": {
-    "look": "is-prof kc-facts",
     "id": [
      "personId",
      "id"
@@ -1803,8 +1797,7 @@
     "parts": [
      "door",
      "facts"
-    ],
-    "tiles": "peopleOpts_(raw)"
+    ]
    },
    "audience": [
     "self",
@@ -2820,7 +2813,6 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
-    "look": "prac kc-facts",
     "id": [
      "id",
      "practical_id"
@@ -3117,7 +3109,6 @@
    "shape": "Card",
    "bodyAs": "question",
    "card": {
-    "look": "qCardLook_(entry)",
     "id": [
      "row_id",
      "id"
@@ -3147,7 +3138,6 @@
      ],
      "properSay": "a detail line is in sentence case (Calculating with decimals); these proper names keep their capital"
     },
-    "tagLook": "qcard-tags",
     "name": "qCardName_(row)",
     "tags": [
      "subject",
@@ -3192,7 +3182,6 @@
       }
      }
     },
-    "toolRow": true,
     "letter": {
      "say": "THE QUESTION CARD AS THE SUNDAY EMAIL DRAWS IT (57a-62a): renderCard with an inline ink fills these styles, {token} from the email ink and the sizes here; mail clients read inline styles only.",
      "labels": {
@@ -3295,7 +3284,6 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
-    "look": "insh spec-sheet",
     "name": "code",
     "tags": [
      "board",
@@ -3327,7 +3315,6 @@
    "shape": "Card",
    "bodyAs": "reference",
    "card": {
-    "look": "is-subject",
     "tags": [
      "levels",
      "focus"
@@ -3457,7 +3444,6 @@
     }
    },
    "card": {
-    "look": "kc-facts",
     "lines": true,
     "name": "title",
     "tags": [
@@ -3642,7 +3628,6 @@
     "photo": ["photos", "image", "mediaUrl"],
     "first": true,
     "body": ["description"],
-    "look": "is-widget is-prof",
     "quals": {
      "_about": "THE CARD SHOWS ONLY THE BEST AT A LEVEL (owner, 18 Nov): at most this many per level row, by grade (each scale from its source, data/settings/grade-scales.json, higher first; ties keep stored order); a level not named shows all. Everything stays stored.",
      "A-Level": 2,
@@ -3676,7 +3661,6 @@
      "limits": "n",
      "hours": "slots"
     },
-    "tagLook": "prof-tags prof-who-tags",
     "pills": "profPills_(item, entryRow)",
     "tagRows": "profTagRows_(raw)"
    },
@@ -3844,7 +3828,6 @@
     "photo": ["photos", "image"],
     "name": "title",
     "body": ["description"],
-    "look": "venue-door",
     "tags": [
      "focus",
      "borough",
