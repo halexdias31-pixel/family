@@ -408,7 +408,7 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 const screenAll_ = () => listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
 function paint() { STUFF.filters = STUFF.base.slice(); const r = paintPath_(); nextWarmLater_(); return r; }
 /* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
-   once a paint has settled, each choice in the row (a shelf at once; a deeper one once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
+   once a paint has settled, each choice in the row (once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
    screen, and its next choices kept (view.js nextFacetsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
 let NEXT_WARM_T_ = 0, NEXT_WARM_NOT_ = false;
 const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
@@ -418,10 +418,11 @@ function nextWarm_() {
   const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
   /* AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
   let gen = null;
-  const one = () => { if (JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
+  const one = () => { if (window.closed || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
+    /* IT WAITS WHILE A FILE IS ON ITS WAY (a slice of the library, a book; the payload not counted): what comes paints first, so a head start
+       never holds back the screen it would change (path-walk under load: slices painting one by one behind it never settled) */
+    if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
     if (!gen) { if (!todo.length) return;
-      /* a deeper choice waits while a file is on its way: what comes paints first, so a head start never holds back the screen it would change */
-      if (todo[0][0] !== 'kindLabel' && STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
       const t = todo.shift(); gen = nextWarmSteps_(base, make, t[0], t[1]); }
     const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
     try { while (!r.done && Date.now() - t0 < 25) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
