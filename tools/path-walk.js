@@ -34,6 +34,9 @@ const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen 
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7',
   'the slice limit over only the slices not in hand': 'at=kindLabel=Learn&itemAct=%E2%88%97&exam=A-Level,choose=AQA,off' };
+/* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
+   while featureArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
+const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
@@ -54,7 +57,7 @@ if (process.argv[2] === '--breaks') {
   /* WHAT EACH CHOICE TOOK OVER: the screen and path length before it, so taking it off can be held to them. */
   const before = [];
   const pathLen = () => pg.evaluate(() => STUFF.base.filter(f => f.value !== ANY_).length);
-  const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : process.argv[2] === '--fixed' ? BREAKS[process.argv[3] || 'a choice the paper card cannot answer puts it out'].split(',') : null; /* --fixed: that walk unplanted, in every run (tools/ci.js) */
+  const SCRIPT = process.env.PATH_SCRIPT ? process.env.PATH_SCRIPT.split(',') : process.argv[2] === '--fixed' ? (FIXED[process.argv[3]] || BREAKS[process.argv[3] || 'a choice the paper card cannot answer puts it out']).split(',') : null; /* --fixed: that walk unplanted, in every run (tools/ci.js) */
   /* a script that starts `guest` walks as nobody signed in (the made-up child sees her own things, not the whole library) */
   if (SCRIPT && SCRIPT[0] === 'guest') { SCRIPT.shift(); await pg.close(); user = 'none'; pg = await SB.open({ as: user, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); }
   for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {

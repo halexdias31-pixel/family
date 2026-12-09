@@ -42,7 +42,7 @@ const child = (args, quiet) => new Promise(done => { let out = '', err = ''; con
 /* ONE QUEUE, LONGEST FIRST (the runner has four cores; four walks beside four rule workers were eight processes on them, and a long rule
    that the alphabet put last ran alone at the end): the walks, then each rule that opens the site (tools/lib/site-browser.js or a page
    process of its own), then the rest, by the same few workers. */
-const WALKS_ALL = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed'], ['path-walk.js', '--fixed', 'the slice limit over only the slices not in hand']].map(a => [path.join(__dirname, a[0])].concat(a.slice(1)));
+const WALKS_ALL = [['smoke.js'], ['path-walk.js'], ['path-walk.js', '--breaks'], ['path-walk.js', '--fixed'], ['path-walk.js', '--fixed', 'the slice limit over only the slices not in hand'], ['path-walk.js', '--fixed', 'seed 791915: Ideas a facet skipped']].map(a => [path.join(__dirname, a[0])].concat(a.slice(1)));
 const heavy = f => /site-browser|spawnSync\(process\.execPath|spawn\(process\.execPath/.test(fs.readFileSync(path.join(DIR, f), 'utf8'));
 /* ONE OF n SHARDS (CI_SHARD=i/n, checks.yml: the runs side by side, one `checks` status over them): every walk and rule is in exactly one
    shard, dealt heaviest first to the lightest shard by its measured CPU (tools/ci-weights.json; unmeasured: 10 s if it opens pages, else 0.5 s).
