@@ -405,7 +405,7 @@ function itemCellWhose_(spec, body, v) {
   }
   if (st.whose === 'who') {
     const r = findPerson(S(body.who), S(body.whoId));
-    return r ? { t, r } : { error: text_('err-no-such-person'), why: 'not-found' };
+    return r ? { t, r } : { error: text_('err-no-that-person'), why: 'not-found' };
   }
   const want = S(body.targetId);
   if (!want || want === v.id) return { t, r: t.rows.find(x => pidOf_(x) === v.id) || v.row };
