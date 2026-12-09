@@ -28,21 +28,21 @@ async function page(plant) {
   /* 2. a tick with no signal, then a new open with the signal back */
   const tick = pg => pg.evaluate(() => { asked_(() => done_('t:instant', 'Instant', '1', 'right', { again: () => {} })); });
   const a = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
-    hold: q => (q.action === 'submitAnswer' ? new Promise(() => {}) : null) });
+    hold: q => ((q.action === 'item' && q.item + ':' + q.door === 'attempt:save') ? new Promise(() => {}) : null) });
   await tick(a); await a.waitForTimeout(200);
   const box = await a.evaluate(() => localStorage.getItem('familyOutbox')); await a.close();
   if (!box || box.indexOf('t:instant') === -1) out.push('outbox: a tick with no answer was not kept for the next open');
   else {
     const sent = [];
     const b = await SB.open({ as: 'child', js, seed: { familyOutbox: box }, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 800,
-      answer: q => (q.action === 'submitAnswer' ? (sent.push(q), { success: true, saved: 1 }) : null) });
+      answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'attempt:save') ? (sent.push(q), { success: true, saved: 1 }) : null) });
     const left = await b.evaluate(() => localStorage.getItem('familyOutbox')); await b.close();
     if (!sent.some(q => JSON.stringify(q).indexOf('t:instant') !== -1)) out.push('outbox: the next open did not send the kept tick');
     if (left) out.push('outbox: sent, yet still kept: ' + left.slice(0, 120));
   }
   /* 3. a save that never gets through */
   const c = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
-    fail: q => q.action === 'submitAnswer' });
+    fail: q => (q.action === 'item' && q.item + ':' + q.door === 'attempt:save') });
   await tick(c); /* waited for, not slept: a loaded runner took longer than a fixed 1.2 s (CI, 9 Dec); the same pill is required */
   await c.waitForFunction(() => { const b = document.querySelector('[data-do="retry"]'); return !!b && /No connection/.test(b.textContent || b.getAttribute('aria-label') || ''); }, null, { timeout: 20000 }).catch(() => {});
   const said = await c.evaluate(() => { const b = document.querySelector('[data-do="retry"]'); return b ? b.textContent.trim() || b.getAttribute('aria-label') || '' : ''; }); await c.close();

@@ -1294,10 +1294,10 @@
     }
    },
    "ask": {
-    "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docketImport `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site.",
+    "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docket:fetch `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site.",
     "from": [
      {
-      "action": "docketImport",
+      "item": "docket:fetch",
       "body": {
        "read": true
       },
@@ -1322,7 +1322,7 @@
       "flat": true
      },
      {
-      "action": "lessons",
+      "item": "lesson:fetch",
       "path": [
        "lessons"
       ]
@@ -3837,7 +3837,7 @@
    "task": true,
    "source": "VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done).",
    "audience": ["signedIn"],
-   "ask": {"say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).", "from": [{"action": "videos", "path": ["videos"]}]},
+   "ask": {"say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).", "from": [{"item": "video:fetch", "path": ["videos"]}]},
    "facets": [
     {"field": "videoType", "because": "site.form", "active": true, "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"},
     {"field": "videoYear", "because": "site.form", "active": true},

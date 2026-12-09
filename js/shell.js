@@ -494,7 +494,7 @@ const allowsPart_ = () => { const kids = parentKids_(); if (!kids.length) return
   return row.length ? pill_('row', { html: row }) : ''; };
 const allowSet_ = el => { const c = parentKids_().find(k => k.personId === el.dataset.c); if (!c) return;
   const allows = el.dataset.how === 'only' ? STUFF.filters.map(f => ({ field: f.field, value: f.value })) : [];
-  api({ action: 'childAllows', personId: USER.personId || '', childId: c.personId, allows: JSON.stringify(allows) })
+  api({ action: 'item', door: 'save', item: 'allows', personId: USER.personId || '', childId: c.personId, allows: JSON.stringify(allows) })
     .then(d => { if (d && d.success) { c.allows = d.allows || []; paint(); } }).catch(() => {}); };
 const go = () => paint();
 const DO_ = {

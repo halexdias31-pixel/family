@@ -57,10 +57,10 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const NA = { handle: 'TestnewZ2026', pin: '2468', next: '1593' }, sent = [];
   let pinNow = NA.pin;
   const mk = await SB.open({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000,
-    answer: q => { if (q.action === 'register' || q.action === 'changePin') sent.push(q.action);
+    answer: q => { if (q.action === 'register' || (q.action === 'item' && q.item + ':' + q.door === 'pin:save')) sent.push(q.action === 'item' ? 'changePin' : q.action);
       if (q.action === 'verifyLogin' && q.probe) return { probe: true, known: false };
       if (q.action === 'register') return q.handle === NA.handle && q.pin === NA.pin ? { success: true, name: NA.handle, handle: NA.handle, personId: 'P-NEW', role: 'client', roles: ['client'], rank: 'member', token: 'tok-new' } : { success: false, error: 'bad register' };
-      if (q.action === 'changePin') { if (q.currentPin !== pinNow) return { success: false, error: 'That is not your current PIN.' }; pinNow = q.newPin; return { success: true, token: 'tok-2' }; }
+      if ((q.action === 'item' && q.item + ':' + q.door === 'pin:save')) { if (q.currentPin !== pinNow) return { success: false, error: 'That is not your current PIN.' }; pinNow = q.newPin; return { success: true, token: 'tok-2' }; }
       return null; } });
   const tap = (sel) => mk.evaluate(sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }, sel);
   const digits = async ds => { for (const d of ds) if (!(await tap('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'))) return false; return true; };

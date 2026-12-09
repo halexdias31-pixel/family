@@ -148,7 +148,7 @@ async function pull(name) {
   const map = {};
   let from = 0, total = Infinity;
   while (from < total) {
-    const d = await post({ action: 'libExport', file: name, from: from, count: 500 });
+    const d = await post({ action: 'item', door: 'export', item: 'library', file: name, from: from, count: 500 });
     total = d.total;
     (d.rows || []).forEach(r => { if (r.id && r.content) map[r.id] = r.content; });
     if (!(d.rows || []).length) break;
@@ -227,7 +227,7 @@ async function push(name) {
   const ids = Object.keys(map).filter(id => all || was[id] !== JSON.stringify(map[id]));
   if (!ids.length) { console.log(name + ': nothing changed since the last push'); return; }
   for (const pack of packsOf({ [name]: rowsOf(name, map, baseOf(name), ids) }, 'tools push')) {
-    const d = await post({ action: 'libImport', pack: pack });
+    const d = await post({ action: 'item', door: 'import', item: 'library', pack: pack });
     pack.files[name].forEach(r => { was[r.id] = JSON.stringify(map[r.id]); });
     const c = (d.counts || {})[name] || {};
     console.log(name + ': ' + (c.added || 0) + ' added, ' + (c.replaced || 0) + ' replaced, ' + (c.same || 0) + ' the same' + (c.emptied ? ', ' + c.emptied + ' emptied' : ''));

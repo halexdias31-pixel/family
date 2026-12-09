@@ -12,7 +12,7 @@ const SB = require('./lib/site-browser.js');
 
 /* EVERY SAVE A STUDENT MAKES, as the phone posts it (kinds.json `posts` names; item doors by kind). */
 const SAVES = [
-  { action: 'submitAnswer', personId: '', items: [{ key: 'q:ZZ-GUEST-1', answer: '6' }] },
+  { action: 'item', door: 'save', item: 'attempt', personId: '', items: [{ key: 'q:ZZ-GUEST-1', answer: '6' }] },
   { action: 'item', door: 'save', item: 'answer', key: 'q:ZZ-GUEST-1', answer: '6' },
   { action: 'markWorking', key: 'q:ZZ-GUEST-1' },
   { action: 'workFileSave', name: 'zz.txt' },

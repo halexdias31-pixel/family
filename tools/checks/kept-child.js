@@ -26,8 +26,8 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js'), user = SB.USERS.child;
   /* the child's payload as live sends it (its asks with it, doget.gs getAsks_), with prices planted where none belong */
   const body = JSON.parse(SB.shaped(SB.PAYLOAD(), user));
-  body.asks = { docketImport: { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: TASK, price: 1234 }] }] } },
-    lessons: { success: true, lessons: [] }, videos: { success: true, videos: [] } };
+  body.asks = { 'docket:fetch': { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: TASK, price: 1234 }] }] } },
+    'lesson:fetch': { success: true, lessons: [] }, 'video:fetch': { success: true, videos: [] } };
   body.price = 999; (body.people || [])[0] && Object.assign(body.people[0], { rate: 40, totalPence: 5000 });
   const answer = q => (!q.action ? body : null), delay = () => SLOW_MS;
   const shown = async pg => { const T = Date.now() + 30000;
