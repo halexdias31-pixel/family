@@ -341,9 +341,8 @@ function attemptOf_(r) {
 }
 const attemptsAll_ = () => readKindCols_('submission', [colName_('personId'), 'key', 'answer', 'verdict', colName_('submittedAt'), colName_('eventId'), colName_('pressedAt'), 'feedback']).rows.map(attemptOf_);
 /* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
-function submissionsBuild_(pid, people, kids) {
-  const mine = {}, sum = {}, of = {}, want = {};
-  (kids || []).forEach(c => { want[key(c)] = of[S(c)] = {}; });
+function submissionsBuild_(pid, people) {
+  const mine = {}, sum = {};
   attemptsAll_().forEach(x => {
     const who = x.who, k = submissionKey_(x.key);
     if (!who || !k) return;
@@ -354,8 +353,8 @@ function submissionsBuild_(pid, people, kids) {
       const when = SUBMISSION_CARRIED.test(x.id) ? x.when : x.came;
       if (when >= p.at) p.at = when;
     }
-    const into = key(who) === key(pid) ? mine : want[key(who)];
-    if (!into) return;
+    if (key(who) !== key(pid)) return;
+    const into = mine;
     const was = into[k];
     if (was && was.at > x.when) return;
     into[k] = { answer: x.typed, verdict: x.got, at: x.when, id: x.id };
@@ -363,8 +362,7 @@ function submissionsBuild_(pid, people, kids) {
   });
   /* A KEY ON A PART ID THAT IS GONE LANDS ON THE PART IT BECAME (answer-ids): never Unattempted for work that was done. */
   const land = m => { try { return qAliasMine_(m, QALIAS); } catch (err) { return m; } };
-  const out = { mine: land(mine), of: {} };
-  Object.keys(of).forEach(c => { out.of[c] = land(of[c]); });
+  const out = { mine: land(mine) };
   if (people) {
     out.people = {};
     Object.keys(sum).forEach(who => {
@@ -374,16 +372,7 @@ function submissionsBuild_(pid, people, kids) {
   }
   return out;
 }
-/* WHOSE WORK ELSE THIS VIEWER MAY READ (persons: what is known about a person belongs to them; only the person, those who look after
-   them, and those who teach them, for the teaching, may know it): the children they look after and the students they teach. because: word:look-after+word:teach */
-function submissionsKidsOf_(me) {
-  if (!me || isChild_(me)) return [];
-  const meId = pidOf_(me), ids = {};
-  /* the owner's settled way (data/settings/settings.json choices): choices:carer-answers. because: owner */
-  try { acceptedChildren(meId).forEach(r => { ids[pidOf_(r)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
-  try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(pidOf_(t)) === key(meId))) c.learn.forEach(x => { ids[pidOf_(x)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
-  return Object.keys(ids).filter(id => id && key(id) !== key(meId));
-}
+/* EACH PERSON'S ANSWERS ARE THEIRS ALONE (owner, 9 Dec): no parent, carer or tutor is sent another person's answers; tools/checks/answers-own.js. */
 function submissionsFor_(me, isAdmin) {
   const out = { for: '', mine: {} };
   if (!me || !pidOf_(me)) return out;
@@ -393,13 +382,8 @@ function submissionsFor_(me, isAdmin) {
   const keyMine = submissionsCacheKey_(pid), keyPeople = isAdmin ? submissionsCacheKey_('*people') : '';
   const kept = k => { try { const t = cacheGet_(k); return t ? JSON.parse(t) : null; } catch (err) { return null; } };
   let mine = kept(keyMine), people = isAdmin ? kept(keyPeople) : null;
-  /* EACH CHILD'S COPY IS KEPT UNDER THEIR OWN STAMP, so a child's new press refreshes what their parent and tutor read. */
-  const kids = submissionsKidsOf_(me), of = {}, kidKey = {};
-  kids.forEach(c => { kidKey[c] = submissionsCacheKey_(c); const k = kept(kidKey[c]); if (k) of[c] = k; });
-  const missing = kids.filter(c => !of[c]);
-  if (!mine || (isAdmin && !people) || missing.length) {
-    const built = submissionsBuild_(pid, isAdmin, missing);
-    Object.keys(built.of).forEach(c => { of[c] = built.of[c]; try { cachePut_(kidKey[c], JSON.stringify(of[c])); } catch (err) { /* a miss just rebuilds */ } });
+  if (!mine || (isAdmin && !people)) {
+    const built = submissionsBuild_(pid, isAdmin);
     mine = built.mine;
     try { cachePut_(keyMine, JSON.stringify(mine)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
     if (isAdmin) {
@@ -408,10 +392,6 @@ function submissionsFor_(me, isAdmin) {
     }
   }
   out.mine = mine || {};
-  if (kids.length) out.kids = of;
-  /* WHOSE EACH CHILD'S ANSWERS ARE, in the one form this viewer is shown that child (nameFor_ to NET_VIEWER_; the safe first-name form when unset);
-     never cached, since parent and tutor may be shown different forms. because: word:shows */
-  if (kids.length) { out.kidNames = {}; kids.forEach(c => { let n = ''; try { n = nameFor_(findPerson(c)); } catch (err) { n = ''; } out.kidNames[c] = n; }); }
   if (isAdmin) out.people = people || {};
   return out;
 }
