@@ -17,7 +17,7 @@ async function page(plant) {
   /* (2) signed in, the payload slow: the ends are offered */
   const b = await SB.open({ as: 'child', js, ready: false, settle: 0, timeout: 60000, delay: q => (!q.action ? 8000 : 0) });
   await wait(1500);
-  const home = await b.evaluate(() => ({ ends: [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="kindLabel"]')].map(x => x.textContent.trim()), payload: !!window.PAYLOAD_IN }));
+  const home = await b.evaluate(() => ({ ends: [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="type"]')].map(x => x.textContent.trim()), payload: !!window.PAYLOAD_IN }));
   await b.close(); SB.closeAll && SB.closeAll();
   return { keys, home };
 }

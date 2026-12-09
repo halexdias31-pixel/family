@@ -380,7 +380,7 @@
    },
    "facets": [
     {
-     "field": "wWork",
+     "field": "writing",
      "read": {
       "by": "writing",
       "col": "work"
@@ -389,13 +389,13 @@
      "active": true
     },
     {
-     "field": "specTopic",
+     "field": "examTopic", "read": {"by": "row", "col": "specTopic"},
      "web": true,
      "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first",
      "active": true
     },
     {
-     "field": "specPoint",
+     "field": "examSubTopic", "read": {"by": "row", "col": "specPoint"},
      "web": true,
      "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file",
      "active": true
@@ -598,7 +598,7 @@
    }
   },
   "libcard": {
-   "facetsRead": ["wWork", "source"],
+   "facetsRead": ["writing", "madeBy"],
    "is": "thing",
    "source": "THE BIBLE IN THE LIBRARY (owner, 4 Dec: one path, no reader of its own): one thing per chapter, read from data/texts (tools/lib/texts.js, the one reader; tools/lib/bible-rows.js; written beside the question index by tools/split-library.js: the chapters to data/q/texts.json, each book's words to data/q/texts/<book>.json; the set texts of a subject (tools/import-texts.js, tools/lib/text-rows.js) the same way, under their subject, board and level). Found Library › Bible › book › chapter (facets wWork, wBook under it, wChapter under that); its verses are the one thing's words, a line each, with the one Docket toggle inside (js/learn.js tickItemPill_)",
    "loader": "tools/split-library.js -> js/learn.js learnLoad_ (index.slim.texts) and learnWords_ (index.gen)",
@@ -642,7 +642,7 @@
    }
   },
   "paper": {
-   "facetsRead": ["source"],
+   "facetsRead": ["madeBy"],
    "is": "thing",
    "source": "data/questions.json paper_id (+ data/expected-papers.json)",
    "shape": "Card",
@@ -1935,12 +1935,12 @@
    },
    "facets": [
     {
-     "field": "bandValue",
+     "field": "grade", "read": {"by": "row", "col": "bandValue"},
      "note": "band_type grade; OFF 4 Dec (owner: a row of 5 6 7 8 GCSE Higher mixed grades and tiers; tier is its own choice)",
      "active": false
     },
     {
-     "field": "verified",
+     "field": "answerChecked",
      "read": {
       "by": "fn",
       "col": "verifyTags_.verified"
@@ -1949,7 +1949,7 @@
      "active": false
     },
     {
-     "field": "paperSide",
+     "field": "questionOrMarkScheme",
      "because": "should.grow",
      "read": {
       "by": "row",
@@ -1965,7 +1965,7 @@
      "active": true
     },
     {
-     "field": "qNumber",
+     "field": "questionNumber",
      "under": "paperId",
      "read": {
       "by": "row",
@@ -1976,8 +1976,8 @@
      "active": true
     },
     {
-     "field": "qPart",
-     "under": "qNumber",
+     "field": "part",
+     "under": "questionNumber",
      "read": {
       "by": "fn",
       "col": "qSplitOf_.part"
@@ -1986,8 +1986,8 @@
      "active": true
     },
     {
-     "field": "qSub",
-     "under": "qPart",
+     "field": "subPart",
+     "under": "part",
      "read": {
       "by": "fn",
       "col": "qSplitOf_.sub"
@@ -2002,13 +2002,13 @@
      "active": false
     },
     {
-     "field": "needCalc",
+     "field": "calculator", "read": {"by": "row", "col": "needCalc"},
      "step": false,
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
      "active": true
     },
     {
-     "field": "source",
+     "field": "madeBy",
      "read": {
       "by": "fn",
       "col": "sourceOf_.say"
@@ -2404,7 +2404,7 @@
    },
    "facets": [
     {
-     "field": "taskList",
+     "field": "onList",
      "read": {
       "by": "row",
       "col": "list"
@@ -2413,17 +2413,17 @@
      "active": true
     },
     {
-     "field": "featureStatus",
+     "field": "progress", "read": {"by": "row", "col": "featureStatus"},
      "active": true,
      "say": "an idea's status in data/settings/owner.json"
     },
     {
-     "field": "featureArea",
+     "field": "siteArea", "read": {"by": "row", "col": "featureArea"},
      "active": true,
      "say": "the area of the site an idea belongs to, as owner.json groups it"
     },
     {
-     "field": "taskRepeat",
+     "field": "repeats",
      "read": {
       "by": "row",
       "col": "repeat"
@@ -2433,7 +2433,7 @@
      "because": "persons"
     },
     {
-     "field": "taskMadeBy",
+     "field": "author",
      "read": {
       "by": "row",
       "col": "made_by"
@@ -2443,7 +2443,7 @@
      "because": "persons"
     },
     {
-     "field": "dkDay",
+     "field": "day",
      "read": {
       "by": "fn",
       "col": "tickFacet_.day"
@@ -2457,7 +2457,7 @@
      "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE DOCKET ORDER (owner, recorded decision, as Google Tasks): today (or overdue), then Later (never hidden), earliest due first; the undated under No date, in the Finder order (js/learn.js tickPart_). It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."
     },
     {
-     "field": "toolName",
+     "field": "tool",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2468,7 +2468,7 @@
      "active": true
     },
     {
-     "field": "dkKind",
+     "field": "taskKind",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2477,7 +2477,7 @@
      "active": true
     },
     {
-     "field": "dkOutcome",
+     "field": "outcome",
      "because": "owner",
      "read": {
       "by": "fn",
@@ -2487,7 +2487,7 @@
      "active": true
     },
     {
-     "field": "dkArea",
+     "field": "region",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2497,7 +2497,7 @@
      "active": true
     },
     {
-     "field": "dkTitle",
+     "field": "taskName",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2507,7 +2507,7 @@
      "active": true
     },
     {
-     "field": "dkShare",
+     "field": "shared",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2517,7 +2517,7 @@
      "active": true
     },
     {
-     "field": "dkWhen",
+     "field": "whenDue",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2526,7 +2526,7 @@
      "active": true
     },
     {
-     "field": "dkLength",
+     "field": "length",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2535,7 +2535,7 @@
      "active": true
     },
     {
-     "field": "dkIn",
+     "field": "howSoon",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2544,7 +2544,7 @@
      "active": true
     },
     {
-     "field": "dkPlace",
+     "field": "location",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2553,7 +2553,7 @@
      "active": true
     },
     {
-     "field": "dkWho",
+     "field": "withWho",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2562,7 +2562,7 @@
      "active": true
     },
     {
-     "field": "dkSubject",
+     "field": "taskSubject",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -2977,8 +2977,8 @@
     "from": "store",
     "new": "New task",
     "facetCols": {
-     "taskList": "list",
-     "taskRepeat": "repeat"
+     "onList": "list",
+     "repeats": "repeat"
     }
    },
    "card": {
@@ -3353,12 +3353,12 @@
      "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"
     },
     {
-     "field": "videoYear",
+     "field": "released", "read": {"by": "row", "col": "videoYear"},
      "because": "site.form",
      "active": true
     },
     {
-     "field": "videoCategory",
+     "field": "category", "read": {"by": "row", "col": "videoCategory"},
      "because": "site.form",
      "active": true,
      "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"
@@ -3369,11 +3369,11 @@
      "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
     },
     {
-     "field": "iconTradition",
+     "field": "tradition", "read": {"by": "row", "col": "iconTradition"},
      "active": true
     },
     {
-     "field": "iconCentury",
+     "field": "century", "read": {"by": "row", "col": "iconCentury"},
      "active": true
     }
    ],
@@ -3456,7 +3456,7 @@
     {"field": "bestRate", "per": "hour", "money": true},
     {"field": "minCapacity", "count": "student"},
     {
-     "field": "venueArea",
+     "field": "locality",
      "read": {
       "by": "row",
       "col": "venueArea"
@@ -3465,7 +3465,7 @@
      "active": true
     },
     {
-     "field": "venueFor",
+     "field": "goodFor",
      "read": {
       "by": "row",
       "col": "venueFor"
@@ -3474,7 +3474,7 @@
      "active": true
     },
     {
-     "field": "venueSize",
+     "field": "holds",
      "read": {
       "by": "row",
       "col": "venueSize"
@@ -4952,7 +4952,7 @@
  "site": {
   "facets": [
    {
-    "field": "scoreOf",
+    "field": "outOf",
     "attempt": true,
     "because": "site.form",
     "read": {
@@ -4963,7 +4963,7 @@
     "active": true
    },
    {
-    "field": "scoreGot",
+    "field": "got",
     "attempt": true,
     "because": "site.form",
     "read": {
@@ -4973,12 +4973,12 @@
     "active": true
    },
    {
-    "field": "forLabel",
+    "field": "purpose", "read": {"by": "row", "col": "forLabel"},
     "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
     "active": false
    },
    {
-    "field": "kindLabel",
+    "field": "type",
     "read": {
      "by": "fn",
      "col": "kindSay_"
@@ -4988,12 +4988,12 @@
     "active": true
    },
    {
-    "field": "kindOwn",
+    "field": "subkind", "read": {"by": "row", "col": "kindOwn"},
     "note": "the kind under a kind (610); under Learn (26 Nov) it tells Questions, Answers, Inserts, Practicals, Projects, Specification, Library and the rest apart; asked again (owner, 24 Nov: the main menu holds Practice, not Questions, Answers and Inserts): Questions, Answers and Inserts under Practice",
     "active": false
    },
    {
-    "field": "profileType",
+    "field": "accountType",
     "read": {
      "by": "row",
      "col": "profileType"
@@ -5002,7 +5002,7 @@
     "active": true
    },
    {
-    "field": "settingFor",
+    "field": "whoFor",
     "read": {
      "by": "row",
      "col": "settingFor"
@@ -5020,7 +5020,7 @@
     "active": true
    },
    {
-    "field": "subjectOption",
+    "field": "option",
     "under": "subject",
     "read": {
      "by": "fn",
@@ -5031,7 +5031,7 @@
     "active": true
    },
    {
-    "field": "kindIs",
+    "field": "tutorOrPlace",
     "read": {
      "by": "fn",
      "col": "kindIsSay_.say"
@@ -5040,7 +5040,7 @@
     "active": true
    },
    {
-    "field": "madeWhose",
+    "field": "whose",
     "read": {
      "by": "fn",
      "col": "madeWhose_.say"
@@ -5049,7 +5049,7 @@
     "active": true
    },
    {
-    "field": "itemAct",
+    "field": "activity",
     "read": {
      "by": "fn",
      "col": "itemActSay_.say"
@@ -5067,17 +5067,17 @@
     "active": true
    },
    {
-    "field": "histKind",
+    "field": "genre", "read": {"by": "row", "col": "histKind"},
     "note": "history database only (459, 461): which table, and the timelines (batch F); a history topic (16 Nov, data/library/history/) answers its own name",
     "active": true
    },
    {
-    "field": "wText",
+    "field": "translationOrEdition", "read": {"by": "row", "col": "wText"},
     "note": "every writing (520, 546): whose translation or edition (King James Version (1611)); its language is the Language question",
     "active": true
    },
    {
-    "field": "mScope",
+    "field": "carOrPart",
     "read": {
      "by": "fn",
      "col": "mechScope_",
@@ -5111,7 +5111,7 @@
     "active": true
    },
    {
-    "field": "histEra",
+    "field": "era",
     "read": {
      "by": "fn",
      "col": "histErasOf_"
@@ -5120,7 +5120,7 @@
     "active": true
    },
    {
-    "field": "histRole",
+    "field": "historicRole", "read": {"by": "row", "col": "histRole"},
     "note": "historical figures only: a list cell, one tag each",
     "active": true
    },
@@ -5130,7 +5130,7 @@
     "active": true
    },
    {
-    "field": "personYears",
+    "field": "years",
     "read": {
      "by": "fn",
      "col": "personYears_"
@@ -5139,7 +5139,7 @@
     "active": true
    },
    {
-    "field": "personFrom",
+    "field": "origin", "read": {"by": "row", "col": "personFrom"},
     "note": "a person (batch D): a boxer's country, a figure's birthplace",
     "active": true
    },
@@ -5166,13 +5166,13 @@
     "active": true
    },
    {
-    "field": "keystage",
+    "field": "keyStage", "read": {"by": "row", "col": "keystage"},
     "school": "stage",
     "note": "a comma in the cell is a list: a sheet may be KS1 and KS2",
     "active": true
    },
    {
-    "field": "yearGroup",
+    "field": "schoolYear", "read": {"by": "row", "col": "yearGroup"},
     "note": "band_type year. Not \"Year\" — that is the year a paper was sat",
     "active": true
    },
@@ -5244,7 +5244,7 @@
     "active": true
    },
    {
-    "field": "examMonth",
+    "field": "month",
     "because": "should",
     "note": "May, June, November — the month and never the season; any item's own date too (a 5-a-day's); a bout's month too (boutMonth merged in, step 9); asked after the year (owner, 4 Dec)",
     "active": true,
@@ -5254,7 +5254,7 @@
     }
    },
    {
-    "field": "examDay",
+    "field": "dayOfMonth",
     "read": {
      "by": "fn",
      "col": "itemDate_.day"
@@ -5273,13 +5273,13 @@
     }
    },
    {
-    "field": "needs",
+    "field": "whatYouNeed", "read": {"by": "row", "col": "needs"},
     "step": false,
     "note": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)",
     "active": true
    },
    {
-    "field": "myTried",
+    "field": "attempted",
     "step": false,
     "read": {
      "by": "fn",
@@ -5289,7 +5289,7 @@
     "active": true
    },
    {
-    "field": "myResult",
+    "field": "result",
     "step": false,
     "read": {
      "by": "fn",
@@ -5315,16 +5315,16 @@
     "kind": "level",
     "fields": [
      "level",
-     "keystage",
-     "yearGroup",
-     "bandValue"
+     "keyStage",
+     "schoolYear",
+     "grade"
     ]
    },
    {
     "kind": "board",
     "fields": [
      "examBoard",
-     "source"
+     "madeBy"
     ]
    },
    {
@@ -5338,16 +5338,16 @@
      "pcType",
      "cCategory",
      "wForm",
-     "profileType",
-     "toolName"
+     "accountType",
+     "tool"
     ]
    },
    {
     "kind": "number",
     "fields": [
-     "qNumber",
-     "qPart",
-     "qSub"
+     "questionNumber",
+     "part",
+     "subPart"
     ],
     "join": true
    },

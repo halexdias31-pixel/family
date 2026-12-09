@@ -2,14 +2,14 @@
    SSOTs, not automatic. Just fix it"): a made-up kind with made-up fields, declared only as a kind and its facets (no Finder code, no list
    of steps, no order), is found on the page in the right place: its kind among the kinds; its general field first (the one every other
    value lies inside, then the fewest values in view), whatever order the facets are written in; the next step the fewest values left; its
-   labels its words.json `field-<name>`, and no facet in kinds.json names another words entry as its `label` (each label said once); and no kind
+   name its field's own name, even with a words.json `field-<name>` planted (tools/checks/step-names.js), and no facet in kinds.json names another words entry as its `label` (each label said once); and no kind
    in kinds.json carries a hand-written Finder list (`find.facets`) again.
    because: should.once+persons */
 'use strict';
 /* the order of the steps as written, in place of the nesting and the values in view */
 const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0])', 'ITEM_KINDS.facets.indexOf(a[0]) - ITEM_KINDS.facets.indexOf(b[0])');
 /* a hand-written list of steps back: only fields named in code are asked */
-const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(kindLabel|itemAct|exam|subject|examBoard|examYear|paperId|qNumber)$/.test(f.field) || ");
+const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|paperId|questionNumber)$/.test(f.field) || ");
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => typeof nextFacets === 'function' && typeof ITEM_KINDS === 'object' && typeof DATA === 'object', timeout: 90000,
@@ -25,7 +25,7 @@ async function page(plant) {
       const recs = stuffItemsBuild_(), mine = joinedOf_(kept_(recs.filter(x => x.kind === 'gizmo'))), g = nextFacets(mine), c = (g[0] || [])[0];
       return { n: mine.length, all: recs.filter(x => x.kind === 'gizmo').length, field: c ? c.facet.field : '', values: c ? c.values.length : 0 }; };
     const kinds = (() => { STUFF.filters = []; if (typeof FACET_PAINT_ === 'number') FACET_PAINT_++; const recs = stuffItemsBuild_();
-      return [...new Set([].concat(...recs.map(x => facetOwn_(facetDef_('kindLabel'), x))))]; })();
+      return [...new Set([].concat(...recs.map(x => facetOwn_(facetDef_('type'), x))))]; })();
     const out = { kinds, root: walk([]), maker: walk([{ field: 'gizmoMaker', value: 'Acme' }]), any: walk([{ field: 'gizmoMaker', value: ANY_ }]),
       label: anySay_('gizmoMaker'), plain: anySay_('gizmoColour') };
     STUFF.filters = []; STUFF.base = []; return out; });
@@ -40,12 +40,12 @@ function faults(plant) {
   if (g.root.field !== 'gizmoMaker') out.push('every model lies inside one maker, but ' + (g.root.field || 'nothing') + ' was asked first');
   if (g.maker.n !== 12 || g.maker.field !== 'gizmoColour') out.push('under Acme, colour (3 values) should come before model (4): got ' + (g.maker.field || 'nothing') + ' over ' + g.maker.n);
   if (g.any.field !== 'gizmoColour') out.push('"Does not matter" for maker should leave colour next: got ' + (g.any.field || 'nothing'));
-  if (g.label !== 'Who made it') out.push('a field\'s label is not its words.json field-<name>: ' + g.label);
+  if (g.label !== 'Gizmo maker') out.push('a step is not named by its own field (a hand label was read): ' + g.label);
   if (g.plain !== 'Gizmo colour') out.push('a field with no words is not said by its own name: ' + g.plain);
   const K = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8'));
-  if (plant && plant.list) K.kinds.media.find.facets = ['kindLabel', 'subject'];
+  if (plant && plant.list) K.kinds.media.find.facets = ['type', 'subject'];
   if (plant && plant.label) K.kinds.question.facets[0].label = 'grade';
-  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && 'label' in f) out.push(f.field + ': a facet names its label (' + f.label + '); its words are its words.json field-' + f.field + ' instead'); });
+  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && 'label' in f) out.push(f.field + ': a facet names its label (' + f.label + '); its name is its field\'s own name'); });
   Object.keys(K.kinds).forEach(k => { if (((K.kinds[k] || {}).find || {}).facets) out.push(k + ': a hand-written Finder list (find.facets) is back; declare the fields as its `facets` instead'); });
   return out;
 }

@@ -25,9 +25,9 @@ async function run() {
         Object.keys(ITEM_KINDS.kinds || {}).forEach(k => prices(k).forEach(f => (sees_({ kind: k }, f) ? shown : hidden).push(k + '.' + f)));
         /* WITHIN WHAT CARERS ALLOW, run (persons): a record whose Find kind is not among the allowed is not drawn, one whose kind is, is,
            and none allowed is no limit. because: persons */
-        const allow = [], x = items.find(i => facetOwn_(facetDef_('kindLabel'), i).length), was = USER && USER.allows;
-        if (USER && x) { const own = facetOwn_(facetDef_('kindLabel'), x)[0];
-          [[[{ field: 'kindLabel', value: 'zz-no-kind' }], false], [[{ field: 'kindLabel', value: own }], true], [[], true]].forEach(([a, want]) => {
+        const allow = [], x = items.find(i => facetOwn_(facetDef_('type'), i).length), was = USER && USER.allows;
+        if (USER && x) { const own = facetOwn_(facetDef_('type'), x)[0];
+          [[[{ field: 'type', value: 'zz-no-kind' }], false], [[{ field: 'type', value: own }], true], [[], true]].forEach(([a, want]) => {
             USER.allows = a; if (sees_(x) !== want) allow.push((want ? 'hides' : 'shows') + ' ' + own + ' when allowed ' + JSON.stringify(a)); });
           USER.allows = was; } else allow.push('no record with a Find kind to ask');
         return { n: items.length, shown, hidden, allow };

@@ -3,7 +3,7 @@
    on the page, at several steps of Learn, the facet offered offers every value its records in view hold, none missing; and the counts that
    rank the facets (js/shell.js FACET_N_) are the distinct values over every record, never a sample. because: should.now+persons */
 'use strict';
-const STEPS = ['#kindLabel=Learn&_guest=1', '#kindLabel=Learn&itemAct=Answer&_guest=1', '#kindLabel=Learn&itemAct=Answer&exam=GCSE&_guest=1', '#kindLabel=Learn&subject=Maths&_guest=1'];
+const STEPS = ['#type=Learn&_guest=1', '#type=Learn&activity=Answer&_guest=1', '#type=Learn&activity=Answer&exam=GCSE&_guest=1', '#type=Learn&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
   /* a read left out: places answer minHours, the tutor's facet, but are no longer said to carry it */
   unread: t => t.replace('"field":"minHours","count":"hour","kinds":["tutor","venue"]', '"field":"minHours","count":"hour","kinds":["tutor"]'),

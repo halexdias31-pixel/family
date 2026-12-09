@@ -45,7 +45,7 @@ const LEARN_PATH_DEPTH_ = 3;
 const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field, String(c.value)])); let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
 const learnPathFile_ = base => { const f = libOf_('question').slices;
-  return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'kindLabel' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
+  return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
 const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !Object.keys(LEARN.tried).length)
   && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab]); return !Array.isArray(rows) || !rows.length; });
 /* THE PATH'S FILE FOR THE ADDRESS: the file, 'coming' while it is on its way, or null (none, not this deep, or not true for this viewer). */
@@ -464,11 +464,11 @@ const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) 
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
 function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
-  /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
+  /* ITS SIDE OF THE ONE BOUNDARY (day, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : whenRead_(x).start || rruleOf_(x) ? 'event' : 'dk-task' }),
-    /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
+    /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json taskName..taskSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
     share: tickShare_(x, localMinIso_()),
     area: taskArea_(x),
@@ -510,7 +510,7 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
    `list.order`: the Docket) as the Finder's rows, from the data as it is today (each person's Docket cell, their lessons; 3h moves them to
    records whose `set` holds the viewer, and this is the one place that changes): every item once, a lesson each of its occurrences today and
    then its next (its own row and key), in the plan's order (tickSort_, tickOrder_), an item said before today and not come round again gone.
-   A DONE ITEM STAYS IN ITS PLACE (owner, 6 Dec), its circle filled. Drawn by the one Finder (shell.js paintPath_), headed by dkDay.
+   A DONE ITEM STAYS IN ITS PLACE (owner, 6 Dec), its circle filled. Drawn by the one Finder (shell.js paintPath_), headed by day.
    tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
@@ -539,14 +539,14 @@ function listRows_(all) {
       return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
   /* THE DOCKET ORDER (owner's recorded decision, as Google Tasks): earliest due first (overdue and today unheaded, then "Later", never
-     hidden), each with its date; the undated below under "No date", in the Finder's order. One rule for every kind (tickPart_, dkDay).
+     hidden), each with its date; the undated below under "No date", in the Finder's order. One rule for every kind (tickPart_, day).
      Each row its occurrence's key and minute (_t, _m). tools/checks/docket-dates.js */
   /* EVERYTHING IS A TASK (owner): a row of any other kind on the Docket (a question) joins the same order by its own due day (tickDueAt_ reads `due`), never a case of its own. */
   rest.forEach(x => got.push({ x, m: tickDueAt_(x, now) }));
   return got.map((o, n) => [o, n]).sort((a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1])
     .map(([o]) => Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: o.m == null ? null : o.m }));
 }
-/* AN ITEM'S SIDE OF THE DOCKET ORDER: 0 due today or overdue, 1 later, 2 no date. The one rule (listRows_ sorts by it, dkDay heads by it). */
+/* AN ITEM'S SIDE OF THE DOCKET ORDER: 0 due today or overdue, 1 later, 2 no date. The one rule (listRows_ sorts by it, day heads by it). */
 const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
 const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */

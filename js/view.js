@@ -228,7 +228,7 @@ function nextFacetsNow_(items) {
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
      own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a thing belongs with the end it was made for) */
   const lk = items.length && items.every(x => ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null;
-  const own = lk && new Set(['kindLabel'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1)).map(f => f.field)));
+  const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1)).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   /* A FACET NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(items.map(x => x && x.kind)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
@@ -271,7 +271,8 @@ const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null
 
 /* ANY OTHER PART IS A FIELD (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
-   a field's name is its words.json `field-<name>`, else its own name in words; a sum in pence (its schema `unit`, else a name ending Pence) is
+   A FIELD'S NAME IS ITS OWN NAME, SAID BY ONE RULE (owner, 9 Dec: no hand-written step or field label): its words split at each capital, a
+   trailing Id or unit dropped; a name that reads badly is renamed, never labelled (tools/checks/step-names.js); a sum in pence (its schema `unit`, else a name ending Pence) is
    money in the settings' currency (fmtMoney_); a date or moment is said in the place's locale (Intl, locale_). because: world:standards */
 const fieldDef_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).fields) || []).find(d => d.f === p) || {};
 const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
@@ -289,8 +290,7 @@ const fieldNames_ = () => fieldNames__ || (fieldNames__ = new Set(Object.values(
    its number in the unit's own words (Intl), never the key. because: world:standards */
 const fieldSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
 const fieldUnit_ = (k, p) => fieldDef_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[fieldSuffix_(p)] || '');
-const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORDS_FILE['field-' + p]; if (typeof w === 'string') return w;
-  const u = fieldUnit_(k, p), s = String(p).replace(u === 'pence' ? /Pence$/ : u && fieldSuffix_(p) ? new RegExp(fieldSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
+const fieldWords_ = (k, p) => { const u = fieldUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && fieldSuffix_(p) ? new RegExp(fieldSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
   return capFirst_(s); };
 const fieldSay_ = (k, p, v) => {
   if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
@@ -594,10 +594,10 @@ const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) ||
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
 /* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): an item with its own answer (a question) is answered by it, every other item by the word done; no kind is marked to be one. because: should.once */
 const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
-/* WHAT IT ASKS, SAID (facets.json `itemAct`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
+/* WHAT IT ASKS, SAID (facets.json `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds `lib.joined`). because: should.true */
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(KINDS_()).some(q => (KINDS_()[q] || {}).answer && ((((KINDS_()[q] || {}).sheet) || {}).lib || {}).joined && KINDS_()[q].sheet.lib.joined.kind === k);
-/* WHICH KIND, SAID (facets.json `kindIs`): a kind with its own words (words.json `kind-<kind>`: Tutors, Venues) is a choice on its shelf; others say nothing. because: should.word */
+/* WHICH KIND, SAID (facets.json `tutorOrPlace`): a kind with its own words (words.json `kind-<kind>`: Tutors, Venues) is a choice on its shelf; others say nothing. because: should.word */
 function kindIsSay_(x) { const w = 'kind-' + x.kind; return { say: typeof WORDS_FILE === 'object' && WORDS_FILE[w] ? sayRaw_({ w }) : '' }; }
 /* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */

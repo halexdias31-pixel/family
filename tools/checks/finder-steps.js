@@ -7,7 +7,7 @@
    because: site.form */
 'use strict';
 const PLANTS = {
-  home: t => t.replace("if (ks.length) putAny(endAt_({ kind: ks[ks.length - 1] }), { field: 'kindLabel' }); }", '}'),
+  home: t => t.replace("if (ks.length) putAny(endAt_({ kind: ks[ks.length - 1] }), { field: 'type' }); }", '}'),
   step: t => t.replace('putAny(r.end, facet); r.v.forEach', 'r.v.forEach'),
   one: t => t.replace('rowReal_(all, items, f) === 1) {', 'rowReal_(all, items, f) === -1) {'),
   back: t => t.replace("addEventListener('popstate', () => { addrRead_(); paint(); });", "addEventListener('popstate', () => { addrRead_(); STUFF.base.pop(); paint(); });"),
@@ -44,7 +44,7 @@ function faults(plant) {
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   if (!g.tapG || !g.tapA) return ['the made-up gizmos were not offered: ' + JSON.stringify([g.home.row, g.gizmos && g.gizmos.row])];
   /* rule 2: Does not matter on every step, the kinds too */
-  [['home', 'kindLabel'], ['gizmos', 'gizmoMaker'], ['acme', null]].forEach(([k, f]) => { const s = g[k], fs = Object.keys(s.by);
+  [['home', 'type'], ['gizmos', 'gizmoMaker'], ['acme', null]].forEach(([k, f]) => { const s = g[k], fs = Object.keys(s.by);
     if (!fs.length) return out.push('the ' + k + ' screen offers no step: ' + JSON.stringify(s));
     fs.forEach(x => { if (s.any.indexOf(x) === -1) out.push('the ' + k + ' screen offers ' + x + ' with no Does not matter: ' + s.row); });
     if (f && fs.indexOf(f) === -1) out.push('the ' + k + ' screen does not ask ' + f + ': ' + s.row); });

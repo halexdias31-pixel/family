@@ -13,7 +13,7 @@ const PLANTS = {
 async function page() {
   const SB = require('../lib/site-browser.js');
   /* Learn's own file draws its first screen (tools/learn-paths.js), so the library is asked here, as a deeper step would ask it */
-  const pg = await SB.open({ as: 'child', at: '#kindLabel=Learn', ready: () => typeof card_ === 'function' && (LEARN.index || (learnLoad_(), false)), timeout: 150000 });
+  const pg = await SB.open({ as: 'child', at: '#type=Learn', ready: () => typeof card_ === 'function' && (LEARN.index || (learnLoad_(), false)), timeout: 150000 });
   /* every kind in hand: the smallest slice of the library's questions (their mark schemes are items of it) and her Docket */
   await pg.evaluate(() => Promise.all([learnSlice_(LEARN.index.slices.reduce((b, s, i, a) => (s.bytes < a[b].bytes ? i : b), 0)), typeof kindAsks_ === 'function' ? kindAsks_() : null]));
   const P = { lines: String(PLANTS.lines), paper: String(PLANTS.paper) };

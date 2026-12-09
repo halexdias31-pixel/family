@@ -20,10 +20,10 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', js: PLANTS[plant] || COUNT, seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 90000, settle: 500 });
   const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
   await tap('Guest'); await pg.waitForTimeout(300); await tap('Learn');
-  await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'kindLabel'), null, { timeout: 120000 });
+  await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type'), null, { timeout: 120000 });
   const files0 = served(seen).length;
   /* the deep tap: Answer, GCSE, a while to read (the warm-up asks the library and the next taps' cards), then AQA */
-  const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(LEARN.asked && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'kindLabel' && e.dataset.f !== 'itemAct'), null, { timeout: 120000 });
+  const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(LEARN.asked && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type' && e.dataset.f !== 'activity'), null, { timeout: 120000 });
   await tap('Answer'); await pg.waitForTimeout(300); await tap('GCSE'); await rows(); await pg.waitForTimeout(6000);
   const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tap('AQA'); await pg.waitForTimeout(300); await rows();
   const asked = (await pg.evaluate(() => window.ASKED_N_ || 0)) - n0, all = await pg.evaluate(() => window.ASKED_N_ || 0);
