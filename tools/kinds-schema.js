@@ -26,7 +26,7 @@ function objectOf(fields) {
   return Object.assign({ type: 'object', properties: props }, need.length ? { required: need } : {});
 }
 function build() {
-  const K = require('./lib/site-data.js').kinds() /* each kind's list as read, the rules a `rowsAs` kind takes from its rows' kind */, defs = { thing: T.SCHEMA }, E = require('./kinds.js').endsOf(K), bad = [];
+  const K = require('./lib/site-data.js').kinds() /* each kind's list as read, with the rules every list with a `when` reads (details.task) */, defs = { thing: T.SCHEMA }, E = require('./kinds.js').endsOf(K), bad = [];
   Object.keys(K).sort().forEach(k => {
     /* THE ONE THING SHAPE (fact `site`): every kind's four parts, the same schema; a kind lacking one fails the build. because: site.holds */
     const t = T.itemOf(K[k], E.end[k]), m = T.missing(t);

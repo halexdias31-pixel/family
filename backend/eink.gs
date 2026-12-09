@@ -27,8 +27,8 @@ function einkLinesPure_(src, plan, now) {
   return (src && src.lines) || [];
 }
 /* A SOURCE DRAWN FROM THE LIVE PLAN, not lines kept at sync: a kind whose kinds.json `eink` is `plan` (ITEM_KIND_DETAILS, cards-gen). */
-/* A SCREEN SYNCED BEFORE THE FOLD (owner, 9 Dec: all tasks are equal) names the old kind; it is read as the kind its rows are (`rowsAs`). */
-const einkPlanKind_ = k => [S(k), S((ITEM_KIND_DETAILS.rowsAs || {})[S(k)])].some(w => w && Object.prototype.hasOwnProperty.call(ITEM_KIND_DETAILS.eink, w) && ITEM_KIND_DETAILS.eink[w] === 'plan');
+/* A SCREEN SYNCED BEFORE THE FOLD (owner, 9 Dec: all tasks are equal) names the old kind; it is read as the kind it now is (`was`). */
+const einkPlanKind_ = k => [S(k), S((ITEM_KIND_DETAILS.was || {})[S(k)])].some(w => w && Object.prototype.hasOwnProperty.call(ITEM_KIND_DETAILS.eink, w) && ITEM_KIND_DETAILS.eink[w] === 'plan');
 function einkSource_() { try { return JSON.parse(einkProps_().getProperty(EINK_PROP_) || 'null'); } catch (e) { return null; } }
 const einkNewKey_ = () => { const k = secretKey_(); einkProps_().setProperty(EINK_KEY_PROP_, k); return k; };
 /* THE SCREEN'S READ: plain text for the right key (docketSame_: every character compared), the refusal for any other. */
