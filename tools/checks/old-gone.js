@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const V = () => require('../lib/backend-vm.js');
 const ROOT = path.join(__dirname, '../..');
 const OLD = ['receipt', 'post', 'product'], AI = ['gemini_model', 'gemini_model_fallback', 'ai_marks_per_day', 'ai_thinking', 'ai_thinking_essay', 'assistant_questions_per_day', 'rewrite_coach_per_day'];
-const KEEP = ['family_link', 'application', 'report'], FIELDS = ['xp', 'credits', 'avatar', 'avatar_owned'];
+const KEEP = require('./rel-gone.js').GONE /* not this job's: rel-gone-9dec archives them */, FIELDS = ['xp', 'credits', 'avatar', 'avatar_owned'];
 function faults(plant) {
   const out = [], bk = V().book();
   const B = V().load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
