@@ -4,10 +4,10 @@
    of each family link (a parent their child, the child their parent), and, for a learner or payer of a lesson, its tutor. Nobody already on
    it is taken off. Each old value kept in backup_profile_share_9dec first; a re-run is "nothing to do". Proven by tools/checks/profile-share.js.
    because: should.safe+persons */
-/* pure: { person id: [ids its profile must be shared with] }. people: [{ id, owner }], links: [{ parent, child, state }], lessons: [{ tutor, learners, payer }]. */
+/* pure: { person id: [ids its profile must be shared with] }. people: [{ id, owner, only (an owner held elsewhere, not itself shared) }], links: [{ parent, child, state }], lessons: [{ tutor, learners, payer }]. */
 function profileShareWantPure_(people, links, lessons) {
   const out = {}, add = (p, w) => { p = S(p); w = S(w); if (!p || !w || p === w || !out[p]) return; if (out[p].indexOf(w) < 0) out[p].push(w); };
-  people.forEach(p => { if (S(p.id)) out[S(p.id)] = []; });
+  people.forEach(p => { if (S(p.id) && !p.only) out[S(p.id)] = []; });
   const owners = people.filter(p => p.owner).map(p => S(p.id));
   Object.keys(out).forEach(p => owners.forEach(o => add(p, o)));
   links.filter(l => ['accepted', 'asked'].indexOf(norm(l.state)) >= 0).forEach(l => { add(l.child, l.parent); add(l.parent, l.child); });
@@ -18,7 +18,10 @@ function profileShareWantPure_(people, links, lessons) {
 /* pure: the `shared_with` a person's row should hold: what it holds plus what is wanted, in order, nobody taken off. */
 const profileShareCellPure_ = (have, want) => { const h = S(have).split(',').map(S).filter(Boolean); (want || []).forEach(w => { if (h.indexOf(w) < 0) h.push(w); }); return h.join(','); };
 function profileShareWant_() {
-  const people = readKind_('person').rows.map(r => ({ id: pidOf_(r), owner: isOwner_(r) }));
+  /* THE OWNER'S ACCOUNT may be held as a tutor row (kinds.json person `kindBy`), so both are asked who it is; only person rows are shared. */
+  const tutors = (() => { try { return readKind_('tutor').rows; } catch (err) { return []; } })();
+  const people = readKind_('person').rows.map(r => ({ id: pidOf_(r), owner: isOwner_(r) }))
+    .concat(tutors.filter(isOwner_).map(r => ({ id: pidOf_(r), owner: true, only: true })));
   const links = readKind_('family_link').rows.map(f => ({ parent: parentIdOf_(f), child: childIdOf_(f), state: S(f.state) }));
   let lessons = [];
   try { lessons = allLessons_().map(x => ({ tutor: S(x.ls.tutorId), learners: [].concat(x.ls.learners || [], x.ls.learnerId || []).map(S), payer: S(x.ls.payerId) })); } catch (err) { /* no lessons */ }

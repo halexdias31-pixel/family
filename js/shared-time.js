@@ -70,15 +70,15 @@ function repeatRead_(i) {
   if (!i || typeof i !== 'object') return null;
   const Q = tickRepRule_(), U = u => (u == null ? null : +u > 0 ? +u : null), on = repeatOn_(i);
   const N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i);
-  /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (repeatRule.wordRules), read here like any. */
-  const wr = (Q.wordRules || {})[String(i.repeat || '').toLowerCase()] || '';
+  /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (a word naming an RRULE, repeatRule.words), read here like any. */
+  const wr = (w => (/^FREQ=/.test(w) ? w : ''))(String((Q.words || {})[String(i.repeat || '').toLowerCase()] || ''));
   const rule = i.rrule ? String(i.rrule) : wr ? wr : !cal ? '' : i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '')
     : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(',');
   let hours = null;
   if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) hours = cal ? null : N * (U((Q.units || {})[i.unit]) || 0);
   else if (+i.every > 0) hours = +i.every;
   else if (i.again === true && Q.again) hours = U(Q.again);
-  else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase())) hours = U(Q.words[String(i.repeat || '').toLowerCase()]);
+  else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase()) && !wr) hours = U(Q.words[String(i.repeat || '').toLowerCase()]);
   else { const R = rule.toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
     if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) hours = U(u) * k; }
   if (!(hours > 0)) hours = null;

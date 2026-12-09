@@ -1,7 +1,7 @@
 /* @family. — tools/lib/ms-flow.js ONE READER OF A MARK SCHEME'S CELL (owner, 9 Dec: one reader, fewer sources of truth). A cell's printed lines
-   as rows [answer, extra information, mark] become "point | note; point" (flow, first written for tools/content.js markscheme: AQA's
-   cells as tools/aqa-ms-cells.py bounds them). The papers' reader (tools/gen/paper-pdfs.js) gives it the same rows from pdftotext's layout
-   (rowsOfLayout), and keyOf takes a key only where it is sure: one point worth one mark, a short answer, its "allow" notes as
+   as rows [answer, extra information, mark] become "point | note; point" (flow). The one place a cell is bounded is
+   rowsOfLayout, over pdftotext's layout as the papers' reader (tools/gen/paper-pdfs.js, its only caller) gives it (the hand-run markscheme step
+   and its Python cell bounder went, 9 Dec), and keyOf takes a key only where it is sure: one point worth one mark, a short answer, its "allow" notes as
    alternatives; a cell that holds only notes (a matching question's lines drawn, "do not accept more than one line") gives none, so it says
    "Can not be marked yet", never a wrong score. because: owner */
 'use strict';

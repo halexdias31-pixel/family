@@ -155,7 +155,7 @@ function lessons(plant) {
   const all = seen(null); return lessonsOn(all[1], WANT, 'Sunday').concat(lessonsOn(all[0], WANT_MON, 'Monday'));
 }
 /* ROW: the one bottom row, in kinds.json and the css, and on every card of the first run */
-const WANT_ROW = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'reply', 'sign-out', 'change-pin'];
+const WANT_ROW = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'sign-out', 'change-pin'];
 function row(read, plant) {
   const out = [], K = JSON.parse(read('data/settings/kinds.json'));
   const words = ((K.actions || {}).value || []).map(a => a.word);

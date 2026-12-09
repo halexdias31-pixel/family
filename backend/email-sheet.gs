@@ -5,7 +5,7 @@
               tables, a working box and an answer line each; never what marks it), asking for the answers one per line, crediting the source,
               with the printable PDF (backend/print-post.gs, never the mark scheme). To the person's own email, else a parent's.
      replies  the replies to a send, read from the owner's Gmail (backend/inbox.gs, read only), each answer marked by the one marker
-              (js/shared-print.js sheetMarkPure_ → js/shared-marking.js markTyped_) and kept on the student's done record as an answer in
+              (js/shared-print.js sheetMarkPure_ → js/mark-levels.js markAnswer_, the site's one marker) and kept on the student's done record as an answer in
               the site is (dopost.gs submissionsAppend_); one the code cannot mark is kept unmarked ("Can not be marked yet").
    A send is a Script Property SHEET:<id> (no new tab): who, where, the papers, the replies already read. No price anywhere. because: should.once+owner */
 

@@ -35,7 +35,7 @@
  },
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
- "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Reply, only on an item the viewer owns, adds a reply to that task (its `replies` field), shown on the card (owner.json: messages are replies on a task, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "reply", "tap": "reply"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
+ "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). No Reply: what is typed into the one pill is kept under the task (owner, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "details": {"_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
   "kinds": {
   "icon": {
@@ -760,13 +760,12 @@
      }
     },
     "repeatRule": {
-     "say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat; `wordRules` the words that are calendar rules.",
+     "say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat; a word naming an RRULE is a calendar rule.",
      "units": {"hour": 1, "day": 24, "week": 168},
-     "words": {"daily": 24, "weekly": 168},
+     "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"},
      "again": 24,
      "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168},
-     "freqNot": ["BYDAY", "UNTIL", "COUNT"],
-     "wordRules": {"monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}
+     "freqNot": ["BYDAY", "UNTIL", "COUNT"]
     },
     "fields": [
      {
@@ -1085,7 +1084,7 @@
       "f": "replies",
       "type": "titles",
       "max": 2000,
-      "say": "MESSAGES ARE REPLIES ON A TASK (owner.json decision, 9 Dec): each reply one line, `at<TAB>by<TAB>words` (by: the writer's person_id), kept on the task in its owner's own Docket, so whoever sees the task sees its replies and nobody else; no separate inbox, chat or comment kind (post_comments and lesson_comments are gone)."
+      "say": "THE OLD REPLY STORE, read by no code (owner, 9 Dec: replies are entries typed into the one pill, kept in the attempt record): each old line converted by job replies-entries-9dec, then cut; kept here only so no save drops one before the job has run"
      },
      {
       "f": "deleted",
@@ -3155,6 +3154,16 @@
      "note": "a task: never, daily, weekly, monthly, yearly",
      "active": true,
      "because": "persons"
+    },
+    {
+     "field": "taskMadeBy",
+     "read": {
+      "by": "row",
+      "col": "made_by"
+     },
+     "note": "a task: the account that made it, stamped by the one save (owner, 9 Dec)",
+     "active": true,
+     "because": "persons"
     }
    ],
    "shape": "Card",
@@ -3257,7 +3266,8 @@
      "minutes",
      "place",
      "price",
-     "link"
+     "link",
+     "made_by"
     ]
    },
    "find": {
