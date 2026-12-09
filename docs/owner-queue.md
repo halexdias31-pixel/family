@@ -430,3 +430,4 @@ L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js
 - Owner decisions (9 Dec): an AI account, Daive, like any other (replaces the fake-AI contact idea); 9MA0 PDFs must come from the owner (Medly is GCSE only).
 - Owner (9 Dec): two answer sources today, mark scheme used where it helps; one source undecided (leaning mark scheme); stronger open-source handwriting reader for Corbett approved, gold-set gated.
 - Owner (9 Dec): 9MA0 PDFs: checking Medly A-level pages; ideas: lesson Meet links, weekly email as HTML with proper links.
+- Owner (9 Dec): the pill is a private log per occurrence, seen only by whoever typed it; no messaging. Open: attendance and cancellations.
