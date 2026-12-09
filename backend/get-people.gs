@@ -30,7 +30,6 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
        reader, and the Settings page is the one writer. Names, in the tab's order. */
     venues: placesFor_(r, placesTab),
     focus: focusOf_(r.focus),
-    xp: N(r.xp), credits: N(r.credits),
     /* THE GAPS IN THEIR DOCKET (owner, 29 Nov: booking.gs tutorAvail_), and the lesson lengths those free blocks allow. */
     avail: availGridOut(tutorHoursSaid_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)),
     /* WHAT THEY ARE ALREADY TEACHING, as the same `m16` codes — so the booking grid can show an hour as taken WITHOUT the tutor's own availability having been edited. § */
@@ -126,8 +125,7 @@ function peopleChild_(r, maySeeChildren, vis, payload) {
       /* ---------- `siblings` AND `friends` WERE HERE, AND THEY WENT TO EVERY STUDENT § */
       /* THE FIRST NAME, AS IT ALWAYS WAS — for everybody on the board, child or not: § */
       name: kidFirst_(r) || nameFor_(r, true),
-      handle: S(r.handle),
-      xp: N(r.xp), credits: N(r.credits)
+      handle: S(r.handle)
     });
   }
 }
