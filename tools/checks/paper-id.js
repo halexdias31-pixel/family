@@ -6,7 +6,7 @@ const path = require('path');
 const ONE = 'tools/lib/paper-id.js', OWN = /\/\^[PQ]-\((?:\?:)?\(?(?:\[A-Z\]|\(\?:\[A-Z\])/;
 function run(read, tracked, plant) {
   const bad = [], src = f => plant && plant.files && f in plant.files ? plant.files[f] : read(f);
-  const files = plant && plant.files ? Object.keys(plant.files) : tracked.filter(f => /^(?:tools|js)\/.*\.js$/.test(f) && !/^tools\/checks\//.test(f) && f !== ONE);
+  const files = plant && plant.files ? Object.keys(plant.files) : tracked.filter(f => /^(?:tools|js)\/.*\.js$/.test(f) && !f.startsWith('tools/checks/') && f !== ONE);
   files.forEach(f => { if (f !== ONE && OWN.test(src(f))) bad.push(f + ' parses a paper id by its own pattern (use tools/lib/paper-id.js)'); });
   const P = plant && plant.lib || require(path.join(__dirname, '..', 'lib', 'paper-id.js'));
   const m = P.parse('P-AQA-8300-2306-1F'), n = P.parse('P-1MA1-1811-1H');
