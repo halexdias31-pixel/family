@@ -56,6 +56,7 @@
  "decisions": [
   "Tasks: there is no own Docket, only tasks. A task you create carries a made by detail the Finder can select, so my tasks is a Finder selection (owner, 9 Dec).",
   "Tasks: lessons are tasks (settled, never ask again); there are no lesson requests: a booking is immediate and confirmed when made.",
+  "Tasks: any task can carry any detail (subject, level, place, length, price, made by...). Tags, categories and subjects all merge into details, and the Finder builds its steps from whatever details exist (owner, 9 Dec).",
   "Tasks: one when: a task's due date and a lesson's time are the same field (owner, 9 Dec).",
   "Tasks: any task can have a length (as food already shows, e.g. 5 minutes) and any task can have a place (owner, 9 Dec).",
   "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items under No date, in Finder order; giving a question a due date moves it up.",
@@ -76,6 +77,7 @@
   "Finder: no arbitrary distinction between subjects: all matter equally, no hand-picked subject lists. Subjects are views of the learning web; a board's named subject is another view onto the same web; until a subject has a web, the register's view is its only one.",
   "Finder: people and places (personal places too) are items like everything else; paper sources are not items.",
   "People: accounts: only the owner makes them; nobody signs up (owner, 9 Dec).",
+  "People: no roles, only sharing: nothing is owner only; such things are tasks shared only with the owner’s account. The one remaining distinction is a person who does not see prices (owner, 9 Dec).",
   "People: what anyone sees comes from the task, with no exceptions. Parents have no special rule: a parent sees a child's task only when it is shared with them, and sees no notes or scores otherwise.",
   "People: each student's view is private: the owner does not see students' attempts; there is no view of the kids' work (owner, 9 Dec).",
   "People: students get everything the owner gets where it applies (the instant feel, emailing worksheets).",
@@ -91,7 +93,7 @@
   "Site: the one card: the title is unique to an item; pills are shared facets, each once; the body is the content. Buttons and tags work the same way everywhere: fewer, reliable controls, no per-kind variants.",
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
   "Site: no payments or invoices for now (they come back later); an item may carry a price detail. Dropped: user payments (Stripe) for print; the owner pays through his own Lulu account.",
-  "Site: the database move is deferred (the owner decides when). The importer stays in this repository; it is not moved to a private one (owner, 9 Dec)."
+  "Site: the Ledger’s direction is one table of tasks plus their details, instead of many tabs; the database move is deferred (the owner decides when). The importer stays in this repository; it is not moved to a private one (owner, 9 Dec)."
  ],
  "features": [
   {
@@ -506,11 +508,13 @@
   "Without sign-in, how does a person reach their tasks?",
   "A task's length: does it push later tasks back, or is it only a label?",
   "Sharing a whole Finder selection (e.g. a paper) as one thing.",
-  "Is a child different only by prices?",
   "Who sees a lesson's price?",
   "Languages: buttons only, or content too?",
   "Repeating shared tasks.",
   "Tasks inside tasks (recommended: no nesting; a group is a Finder selection).",
+  "Kind becoming just another detail.",
+  "Every source producing tasks.",
+  "Settings becoming tasks later.",
   "Speed reader: pinned, undecided.",
   "Low priority: maybe a fake-AI contact in messaging."
  ]
