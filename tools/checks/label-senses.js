@@ -1,5 +1,5 @@
 /* @family. — tools/checks/label-senses.js EACH LABEL ITS SOURCE'S WORD (data/settings/owner.json decisions, words and labels: each word carries its Wikidata
-   sense where one exists; a word without one is listed as a gap): every kinds.json facet label (a words.json key) is either a word with its
+   sense where one exists; a word without one is listed as a gap): every kinds.json facet label (its words.json `field-<name>`, through aliases) is either a word with its
    one sense in settings.json `senses` (a Wikidata lexeme sense, L…-S…) or listed in settings.json `labelGaps`; a listed one that now has a
    sense is taken off the list. So the gaps are said, and none is added unseen. Planted: a sense dropped. because: world:wikidata+should.word */
 'use strict';
@@ -11,7 +11,7 @@ function faults(plant) {
   if (plant && plant.drop) delete sen[plant.drop];
   Object.keys(sen).forEach(w => { if (!/^L\d+-S\d+$/.test(sen[w])) out.push('the sense of "' + w + '" is not a lexeme sense: ' + sen[w]); });
   const seen = new Set();
-  Object.keys(K).forEach(k => (K[k].facets || []).forEach(f => { const L = f.label; if (!L || seen.has(L)) return; seen.add(L);
+  Object.keys(K).forEach(k => (K[k].facets || []).forEach(f => { let L = 'field-' + f.field; if (words[L] === undefined && (W.aliases || {})[L]) L = W.aliases[L]; if (words[L] === undefined || seen.has(L)) return; seen.add(L);
     const w = typeof words[L] === 'string' ? words[L] : words[L] && words[L].en ? words[L].en : L, one = String(w).trim().toLowerCase(), has = !!(sen[one] || sen[L]);
     if (!has && gaps.indexOf(L) < 0) out.push(k + '.' + f.field + ': the label "' + L + '" (' + w + ') has no sense and is not listed as a gap');
     if (has && gaps.indexOf(L) >= 0) out.push('"' + L + '" has its sense now: take it off labelGaps'); }));

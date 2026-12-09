@@ -61,13 +61,11 @@
    "facets": [
     {
      "field": "featureStatus",
-     "label": "status",
      "active": true,
      "say": "the feature's status in data/settings/owner.json"
     },
     {
      "field": "featureArea",
-     "label": "dk-area",
      "active": true,
      "say": "the area of the site it belongs to, as owner.json groups it"
     }
@@ -141,18 +139,15 @@
    "facets": [
     {
      "field": "iconType",
-     "label": "icon-type",
      "active": true,
      "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
     },
     {
      "field": "iconTradition",
-     "label": "icon-tradition",
      "active": true
     },
     {
      "field": "iconCentury",
-     "label": "century",
      "active": true
     }
    ],
@@ -590,7 +585,6 @@
    "facets": [
     {
      "field": "wWork",
-     "label": "work",
      "read": {
       "by": "writing",
       "col": "work"
@@ -601,14 +595,12 @@
     {
      "field": "specTopic",
      "web": true,
-     "label": "exam-topic",
      "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first",
      "active": true
     },
     {
      "field": "specPoint",
      "web": true,
-     "label": "exam-sub-topic",
      "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file",
      "active": true
     }
@@ -710,7 +702,6 @@
     {
      "field": "toolName",
      "because": "site.form",
-     "label": "which-tool",
      "read": {
       "by": "fn",
       "col": "toolNameOf_",
@@ -722,7 +713,6 @@
     {
      "field": "dkPart",
      "because": "site.form",
-     "label": "dk-part",
      "read": {
       "by": "fn",
       "col": "tickFacet_.part"
@@ -733,7 +723,6 @@
     {
      "field": "dkKind",
      "because": "site.form",
-     "label": "dk-kind",
      "read": {
       "by": "fn",
       "col": "tickFacet_.kind"
@@ -743,7 +732,6 @@
     {
      "field": "dkArea",
      "because": "site.form",
-     "label": "dk-area",
      "read": {
       "by": "fn",
       "col": "tickFacet_.area"
@@ -754,7 +742,6 @@
     {
      "field": "dkTitle",
      "because": "site.form",
-     "label": "title",
      "read": {
       "by": "fn",
       "col": "tickFacet_.title"
@@ -765,7 +752,6 @@
     {
      "field": "dkShare",
      "because": "site.form",
-     "label": "dk-share",
      "read": {
       "by": "fn",
       "col": "tickFacet_.share"
@@ -776,7 +762,6 @@
     {
      "field": "dkWhen",
      "because": "site.form",
-     "label": "when",
      "read": {
       "by": "fn",
       "col": "tickFacet_.when"
@@ -786,7 +771,6 @@
     {
      "field": "dkLength",
      "because": "site.form",
-     "label": "length",
      "read": {
       "by": "fn",
       "col": "tickFacet_.length"
@@ -796,7 +780,6 @@
     {
      "field": "dkIn",
      "because": "site.form",
-     "label": "dk-in-say",
      "read": {
       "by": "fn",
       "col": "tickFacet_.in"
@@ -806,7 +789,6 @@
     {
      "field": "dkPlace",
      "because": "site.form",
-     "label": "place",
      "read": {
       "by": "fn",
       "col": "tickFacet_.place"
@@ -816,7 +798,6 @@
     {
      "field": "dkWho",
      "because": "site.form",
-     "label": "who-with",
      "read": {
       "by": "fn",
       "col": "tickFacet_.who"
@@ -826,7 +807,6 @@
     {
      "field": "dkSubject",
      "because": "site.form",
-     "label": "subject",
      "read": {
       "by": "fn",
       "col": "tickFacet_.subject"
@@ -1595,7 +1575,6 @@
    "facets": [
     {
      "field": "partnerStatus",
-     "label": "status",
      "note": "a partner (owner, 17 Nov): idea, talking, agreed, running, ended",
      "active": true
     }
@@ -2963,13 +2942,11 @@
    "facets": [
     {
      "field": "bandValue",
-     "label": "grade",
      "note": "band_type grade; OFF 4 Dec (owner: a row of 5 6 7 8 GCSE Higher mixed grades and tiers; tier is its own choice)",
      "active": false
     },
     {
      "field": "verified",
-     "label": "answer-checked",
      "read": {
       "by": "fn",
       "col": "verifyTags_.verified"
@@ -2979,7 +2956,6 @@
     },
     {
      "field": "paperSide",
-     "label": "paper-side",
      "because": "should.grow",
      "read": {
       "by": "row",
@@ -2997,7 +2973,6 @@
     {
      "field": "qNumber",
      "under": "paperId",
-     "label": "question",
      "read": {
       "by": "row",
       "col": "question"
@@ -3009,7 +2984,6 @@
     {
      "field": "qPart",
      "under": "qNumber",
-     "label": "part",
      "read": {
       "by": "fn",
       "col": "qSplitOf_.part"
@@ -3020,7 +2994,6 @@
     {
      "field": "qSub",
      "under": "qPart",
-     "label": "sub-part",
      "read": {
       "by": "fn",
       "col": "qSplitOf_.sub"
@@ -3030,7 +3003,6 @@
     },
     {
      "field": "marks",
-     "label": "marks",
      "because": "site.form",
      "note": "how many marks, as the paper prints it; on a card and in the Finder said as the total, scoreOf (owner, 7 Dec)",
      "active": false
@@ -3038,7 +3010,6 @@
     {
      "field": "scoreOf",
      "attempt": true,
-     "label": "score-of",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -3050,7 +3021,6 @@
     {
      "field": "scoreGot",
      "attempt": true,
-     "label": "score-got",
      "because": "site.form",
      "read": {
       "by": "fn",
@@ -3061,7 +3031,6 @@
     {
      "field": "needCalc",
      "step": false,
-     "label": "calculator",
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
      "active": true
     },
@@ -3071,7 +3040,6 @@
       "by": "fn",
       "col": "sourceOf_.say"
      },
-     "label": "source",
      "because": "should",
      "note": "ASKED FIRST (owner, 4 Dec: path facets in the order of what splits: source, subject, topic, paper number, month, year, question, part, sub-part, marks); who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)",
      "active": true
@@ -3472,13 +3440,11 @@
    "facets": [
     {
      "field": "taskList",
-     "label": "list",
      "note": "a task (owner, 17 Nov): its list",
      "active": true
     },
     {
      "field": "taskRepeat",
-     "label": "repeats",
      "note": "a task: never, daily, weekly, monthly, yearly",
      "active": true,
      "because": "persons"
@@ -3868,9 +3834,9 @@
    "audience": ["signedIn"],
    "ask": {"say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).", "from": [{"action": "videos", "path": ["videos"]}]},
    "facets": [
-    {"field": "videoType", "because": "site.form", "label": "video-type", "active": true, "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"},
-    {"field": "videoYear", "because": "site.form", "label": "year", "active": true},
-    {"field": "videoCategory", "because": "site.form", "label": "video-category", "active": true, "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"}
+    {"field": "videoType", "because": "site.form", "active": true, "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"},
+    {"field": "videoYear", "because": "site.form", "active": true},
+    {"field": "videoCategory", "because": "site.form", "active": true, "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"}
    ],
    "thing": {"words": "title"},
    "find": {"label": "videos"},
@@ -3890,7 +3856,6 @@
     {"field": "minCapacity", "count": "student"},
     {
      "field": "venueArea",
-     "label": "area",
      "read": {
       "by": "row",
       "col": "venueArea"
@@ -3900,7 +3865,6 @@
     },
     {
      "field": "venueFor",
-     "label": "good-for",
      "read": {
       "by": "row",
       "col": "venueFor"
@@ -3910,7 +3874,6 @@
     },
     {
      "field": "venueSize",
-     "label": "holds",
      "read": {
       "by": "row",
       "col": "venueSize"
@@ -5500,25 +5463,21 @@
   "facets": [
    {
     "field": "forLabel",
-    "label": "what-for",
     "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
     "active": false
    },
    {
     "field": "kindLabel",
-    "label": "what-kind",
     "note": "THE DOORS (owner, 28 Nov): the first question, its answers exactly the kinds.json front doors, Docket and Find (Settings is your own profile, never a chip). Each kind's door is generated (kindUnder_); everything below is facetOrder_'s. Before: Learn, Videos, Coming soon, Profiles, Booking, Settings, Tools by hand (find.under)",
     "active": true
    },
    {
     "field": "kindOwn",
-    "label": "which",
     "note": "the kind under a kind (610); under Learn (26 Nov) it tells Questions, Answers, Inserts, Practicals, Projects, Specification, Library and the rest apart; asked again (owner, 24 Nov: the main menu holds Practice, not Questions, Answers and Inserts): Questions, Answers and Inserts under Practice",
     "active": false
    },
    {
     "field": "profileType",
-    "label": "who",
     "read": {
      "by": "row",
      "col": "profileType"
@@ -5528,7 +5487,6 @@
    },
    {
     "field": "settingFor",
-    "label": "who-for",
     "read": {
      "by": "row",
      "col": "settingFor"
@@ -5547,7 +5505,6 @@
    },
    {
     "field": "subjectOption",
-    "label": "option",
     "under": "subject",
     "read": {
      "by": "fn",
@@ -5568,7 +5525,6 @@
    },
    {
     "field": "itemAct",
-    "label": "activity",
     "read": {
      "by": "fn",
      "col": "itemActSay_.say"
@@ -5587,19 +5543,16 @@
    },
    {
     "field": "histKind",
-    "label": "what-sort",
     "note": "history database only (459, 461): which table, and the timelines (batch F); a history topic (16 Nov, data/library/history/) answers its own name",
     "active": true
    },
    {
     "field": "wText",
-    "label": "translation-or-edition",
     "note": "every writing (520, 546): whose translation or edition (King James Version (1611)); its language is the Language question",
     "active": true
    },
    {
     "field": "mScope",
-    "label": "car-or-car-part",
     "read": {
      "by": "fn",
      "col": "mechScope_",
@@ -5634,7 +5587,6 @@
    },
    {
     "field": "histEra",
-    "label": "era",
     "read": {
      "by": "fn",
      "col": "histErasOf_"
@@ -5644,19 +5596,16 @@
    },
    {
     "field": "histRole",
-    "label": "role",
     "note": "historical figures only: a list cell, one tag each",
     "active": true
    },
    {
     "field": "personName",
-    "label": "who",
     "note": "a person (batch D): their name, the card's only title",
     "active": true
    },
    {
     "field": "personYears",
-    "label": "years",
     "read": {
      "by": "fn",
      "col": "personYears_"
@@ -5666,7 +5615,6 @@
    },
    {
     "field": "personFrom",
-    "label": "from",
     "note": "a person (batch D): a boxer's country, a figure's birthplace",
     "active": true
    },
@@ -5679,14 +5627,12 @@
    {
     "field": "exam",
     "school": "exam",
-    "label": "exam",
     "because": "world:isced",
     "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left",
     "active": true
    },
    {
     "field": "documentType",
-    "label": "what-sort",
     "read": {
      "by": "fn",
      "col": "sortOf_"
@@ -5697,13 +5643,11 @@
    {
     "field": "keystage",
     "school": "stage",
-    "label": "key-stage",
     "note": "a comma in the cell is a list: a sheet may be KS1 and KS2",
     "active": true
    },
    {
     "field": "yearGroup",
-    "label": "school-year",
     "note": "band_type year. Not \"Year\" — that is the year a paper was sat",
     "active": true
    },
@@ -5755,7 +5699,6 @@
    },
    {
     "field": "examYear",
-    "label": "year",
     "read": {
      "by": "fn",
      "col": "itemYear_.say"
@@ -5767,7 +5710,6 @@
    {
     "field": "when",
     "step": false,
-    "label": "when",
     "read": {
      "by": "fn",
      "col": "itemWhen_.when"
@@ -5778,7 +5720,6 @@
    },
    {
     "field": "examMonth",
-    "label": "month",
     "because": "should",
     "note": "May, June, November — the month and never the season; any item's own date too (a 5-a-day's); a bout's month too (boutMonth merged in, step 9); asked after the year (owner, 4 Dec)",
     "active": true,
@@ -5789,7 +5730,6 @@
    },
    {
     "field": "examDay",
-    "label": "day",
     "read": {
      "by": "fn",
      "col": "itemDate_.day"
@@ -5799,7 +5739,6 @@
    },
    {
     "field": "paperId",
-    "label": "paper",
     "because": "should",
     "note": "the paper as its name says it without its date (owner, 4 Dec: \"Paper 2 (Calculator)\"; year and month are their own choices)",
     "active": true,
@@ -5811,14 +5750,12 @@
    {
     "field": "needs",
     "step": false,
-    "label": "what-you-need",
     "note": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)",
     "active": true
    },
    {
     "field": "myTried",
     "step": false,
-    "label": "status-attempted",
     "read": {
      "by": "fn",
      "col": "myTriedOf_"
@@ -5829,7 +5766,6 @@
    {
     "field": "myResult",
     "step": false,
-    "label": "result",
     "read": {
      "by": "fn",
      "col": "myResultOf_"

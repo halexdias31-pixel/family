@@ -2,7 +2,8 @@
    SSOTs, not automatic. Just fix it"): a made-up kind with made-up fields, declared only as a kind and its facets (no Finder code, no list
    of steps, no order), is found on the page in the right place: its kind among the kinds; its general field first (the one every other
    value lies inside, then the fewest values in view), whatever order the facets are written in; the next step the fewest values left; its
-   labels its words.json `field-<name>`; and no kind in kinds.json carries a hand-written Finder list (`find.facets`) again.
+   labels its words.json `field-<name>`, and no facet in kinds.json names another words entry as its `label` (each label said once); and no kind
+   in kinds.json carries a hand-written Finder list (`find.facets`) again.
    because: should.once+persons */
 'use strict';
 /* the order of the steps as written, in place of the nesting and the values in view */
@@ -43,11 +44,13 @@ function faults(plant) {
   if (g.plain !== 'Gizmo colour') out.push('a field with no words is not said by its own name: ' + g.plain);
   const K = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8'));
   if (plant && plant.list) K.kinds.icon.find.facets = ['kindLabel', 'subject'];
+  if (plant && plant.label) K.kinds.question.facets[0].label = 'grade';
+  [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && 'label' in f) out.push(f.field + ': a facet names its label (' + f.label + '); its words are its words.json field-' + f.field + ' instead'); });
   Object.keys(K.kinds).forEach(k => { if (((K.kinds[k] || {}).find || {}).facets) out.push(k + ': a hand-written Finder list (find.facets) is back; declare the fields as its `facets` instead'); });
   return out;
 }
 module.exports = { fail: 'the Finder is not derived from the items\' own fields', pass: 'a made-up kind with made-up fields found in the right place with no Finder code; no hand-written step list',
-  run: (t, tr, p) => faults(p), breaks: [{ what: 'the steps in the order written', page: 'written' }, { what: 'a list of step names in code', page: 'listed' }, { what: 'a kind\'s find.facets list back', list: true }] };
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'the steps in the order written', page: 'written' }, { what: 'a list of step names in code', page: 'listed' }, { what: 'a kind\'s find.facets list back', list: true }, { what: 'a facet\'s label key back', label: true }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
