@@ -274,7 +274,7 @@ function learnAnswerPart_(x) {
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
-  if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+  if (C && (C.marks > 0 || ok === false)) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
 /* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
 /* HOW MUCH OF AN ITEM IS DONE (owner, 5 Dec), 0 to 1, for every screen: a question's marks got over its marks, else its stored verdict
    (doneShare_), else a tick or reading just said (1); nothing tried is 0. because: should.once */
@@ -292,9 +292,12 @@ function learnGiven_(el, x) {
 /* A GIVEN ANSWER MARKED BY CODE, never by a person: a stored verdict stands, but one kept unmarked (`sent`) is marked on read once a marker
    for its key exists; null while none does — no verdict is made up. The answer is `typed\nink`, as learnGiven_ sends it. because: word:shows (a false thing shown makes a person know less), learn */
 function learnMarkOf_(x, given, verdict) {
-  if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';
+  if (verdict === 'right') return true;
+  /* A STORED "WRONG" IS MARKED AGAIN (owner: never a wrong score; AQA 8525 June 2022 1A Q7 and others, keyed by a whole scheme page, kept 0 of 5):
+     it stands only while the marker today is sure it is wrong; where it can not be marked yet, it says so. because: owner */
   if (!learnMarkable_(x)) return null;
   const g = String(given || ''), ink = g.split('\n').pop(), C = learnCriteria_(x, g);
+  if (verdict === 'wrong' && !g.trim()) return false;
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
   if (!g.trim()) return false;
   if (learnCheck_(x, g.split('\n')[0])) return true;
