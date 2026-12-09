@@ -11,7 +11,7 @@ const FOOD = [['Eggs', 'Protein', 'breakfast,any', 'false', 30, ''], ['Chicken',
   ['Tofu', 'Protein', 'any', 'true', 5, 'perishable'], ['Rice', 'Carbs', 'any', 'true', 365, 'bulk'], ['Oats', 'Carbs', 'breakfast', 'true', 365, 'bulk'],
   ['Broccoli', 'Veg', 'any', 'true', 5, 'perishable'], ['Spinach', 'Veg', 'any', 'true', '', 'perishable'], ['Apple', 'Fruit', 'any', 'true', 20, ''], ['Yoghurt', 'Fruit', 'breakfast', 'false', 10, '']]
   .map(([name, group, styles, fast, keeps, buy], i) => ({ name, group, styles, fast, keeps, buy, minutes: 5 + (i * 7) % 30, use: i === 9 ? false : '', place: 'home' }));
-const EX = [['Dips', 'Push', 'chest,arms'], ['Pike press', 'Push', 'shoulders'], ['Chin-ups', 'Pull', 'back,arms'], ['Lunges', 'Legs', 'quads,glutes'], ['Bridges', 'Legs', 'glutes'], ['Crunches', 'Core', 'abs']]
+const EX = [['Dips', 'Push', 'chest,arms'], ['Pike press', 'Push', 'shoulders'], ['Chin-ups', 'Pull', 'back,arms'], ['Lunges', 'Legs', 'quads,glutes'], ['Hip raises', 'Legs', 'glutes'], ['Crunches', 'Core', 'abs']]
   .map(([name, group, muscles]) => ({ name, group, muscles }));
 function lines(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()');
