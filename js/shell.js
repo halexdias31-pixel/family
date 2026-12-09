@@ -73,11 +73,14 @@ const kindOf_ = x => (KINDS_()[x && x.kind] || {}).find || {};
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
 const REC_SRC_ = new WeakMap();
+/* A KIND'S FIXED ITEMS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
+const KIND_WITH_ = new WeakMap();
+const kindItemsWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c.items === K.items) return c.rows; const rows = K.items.concat(kept); KIND_WITH_.set(kept, { items: K.items, rows }); return rows; };
 const recOf_ = (r, k) => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); REC_SRC_.set(x, r); return x; };
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : K.items /* a kind's own fixed items (kinds.json `items`: chess, owner 8 Dec) */ || DATA[k + 's'] || DATA[(K.sheet || {}).tab];
+    const K = KINDS_()[k], kept = DATA[k + 's'] || DATA[(K.sheet || {}).tab], rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
