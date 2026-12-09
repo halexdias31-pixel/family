@@ -92,7 +92,7 @@
   "Finder: the top level is derived too, never a fixed list; every menu runs automatically from general to specific. Does not matter appears on every step; a step with only one option is skipped automatically. Phone back (or swipe) steps back one Finder step, and the address bar always matches where you are.",
   "Learning: answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student sets the question step to Doesn't matter in the Finder. Past attempts show only on the question itself.",
   "Learning: not limited by level: students filter it themselves. Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
-  "Learning: every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository.",
+  "Learning: every import source produces ordinary tasks with details; a new source is one entry in sources.json. The importer stays in this repository; no code names a source: how its papers read (`read`), its spec codes (`spec_code`) and its own sets are properties of its entry (owner, 9 Dec; tools/checks/source-ratchet.js, allowlist tools/source-ratchet.json, only shrinks).",
   "Learning: past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths).",
   "Learning: premise layers for every subject, cut to the most fundamental presuppositions, reviewed by the owner before any is wired into the live site.",
   "Learning: year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
