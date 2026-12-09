@@ -81,7 +81,21 @@ function learnLoad_() {
 /* THE LIBRARY'S OWN VALUES, COUNTED ONCE AT BUILD (tools/learn-paths.js counts.json; live, 9 Dec: a deep tap counted ~8,500 records over every
    facet, ~1.8 s of a phone's main thread at 4x): for each facet, the values the paper cards and books answer, the same for every viewer (`live`: those an answer or a choice changes, counted as before).
    stuffItemsBuild_ adds them once and asks those records nothing of these facets. LIB_ROW_ holds the records they stand for. */
-const LIB_ROW_ = new WeakSet();
+const LIB_ROW_ = new WeakSet(), LEARN_ROW_ = new WeakMap();
+/* EACH SLICE'S QUESTIONS COUNTED AT BUILD TOO (tools/learn-paths.js, <slice>.counts.json beside it): a question row's slice (SLICE_ROW_), and that
+   slice's values of each facet not `live`, so a tap that brings a slice adds its values once and asks its questions nothing of them. */
+const SLICE_ROW_ = new WeakMap();
+const learnSliceOf_ = r => { const i = SLICE_ROW_.get(r); return i != null && learnCounts_() && (LEARN.sliceCounts || {})[i] || null; };
+const learnSliceSets_ = r => { const c = learnSliceOf_(r); return c && c.sets || null; };
+/* A QUESTION'S ANSWER TO A FACET THAT DOES NOT MOVE, AS THE BUILD WORKED IT OUT (its slice's `cols`, by its row_id); undefined: ask it. */
+const SLICE_NONE_ = Object.freeze([]);
+const learnSliceMv_ = c => c._mv || (c._mv = new Set(c.moves || []));
+const learnSliceAt_ = (c, r) => (c._at || (c._at = new Map(c.ids.map((id, p) => [id, p])))).get(r.row_id);
+function learnSliceAns_(r, f) {
+  const c = learnSliceOf_(r); if (!c || !c.cols || !c.ids || learnSliceMv_(c).has(f.field) || !facetSteady_(f)) return undefined;
+  const p = learnSliceAt_(c, r); if (p === undefined) return undefined;
+  const k = c.cols[f.field]; if (!k) return SLICE_NONE_;
+  const j = k[1][p]; if (!j) return SLICE_NONE_; const l = k[0][j - 1]; if (!Object.isFrozen(l)) Object.freeze(l); return l; }
 const learnCounts_ = () => (LEARN.index && LEARN.counts) || null;
 /* THE FINDER'S CARDS READ BACK (tools/split-library.js findColumns): each column's values once and a place per card; `at` (the card's slice)
    and `gen` (its generated words) laid on the index as before, row_id the paper's id with D- when the file left it out. because: word:derive */
@@ -122,10 +136,11 @@ function learnRowsNow_() {
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
   /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
-  const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }, c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {}));
+  /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every facet again) */
+  const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, { kind: J.kind }, c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
-  Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) out.push(learnJoin_(r, cards.get(r[J.by]))); }));
+  Object.keys(LEARN.slices).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
   /* a field's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -136,7 +151,7 @@ function learnRowsNow_() {
   const F = learnForm_({ kind: J.kind }).figure || 'diagram', withFig = new Map();
   out.forEach(x => { if (x[F] && x.paper_id) withFig.set(x.paper_id + '|' + x.question, x[F]); });
   out.forEach(x => { if (x.figure && !x[F] && withFig.has(x.paper_id + '|' + x.question)) x[F] = withFig.get(x.paper_id + '|' + x.question); });
-  return out.concat(out.map(learnScheme_).filter(Boolean)).filter(x => !learnShort_(x));
+  return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x));
 }
 /* THE MARK SCHEME AS ITS OWN ITEM (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    item of the same row: every field but the private ones (lib.private), its side the scheme's word, its body the `shows` fields it holds,
@@ -155,7 +170,7 @@ function learnScheme_(x) {
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
-const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
+const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnSlicesNeed_(items) {
   const ix = LEARN.index;
