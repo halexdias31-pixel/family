@@ -2683,6 +2683,13 @@
       "because": "site.holds"
      },
      {
+       "f": "select",
+       "type": "text",
+       "max": 300,
+       "because": "site.holds",
+       "say": "A FINDER SELECTION (owner, 9 Dec: his special lists become ordinary tasks picked through the Finder): `<kind>?<detail>=<value>&...` over ordinary rows of that kind; `by` (the detail that orders them), `once` (no wrap) and `from` (where the turn starts) are the pick's own; each time it comes back it shows the next row (js/shared-time.js tickSelect_)."
+     },
+     {
       "f": "link",
       "typed": "link",
       "as": "link",
