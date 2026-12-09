@@ -24,7 +24,6 @@ const USAGE = `
              also writes the libImport_ file (lib-import-<time>.json) for the owner's Drive folder
 
   the other sources (data/settings/content.json sources: each a step list; the steps' shared parts are tools/lib/import.js)
-  node tools/content.js markscheme <ids file> <pdf dir> [--overrides f.json] [--apply]   cells → answers → words (each source's publisher card in data/settings/sources.json)
   node tools/content.js machine [--budget n]                                new board papers: gen.js paper-pdfs --words, then machine-cards
   node tools/content.js keypack <lib-import.json> [--apply]                             validate → apply (a key pack onto the words)
   node tools/content.js insert                                                          sheets → write (tools/inserts.py's sheets)
@@ -268,50 +267,6 @@ function importInserts(list) {
   });
   return { rows, map, slim, mine };
 }
-
-/* ---------- MARK SCHEMES: each row's answer from its own cell, as its publisher's card says (sources.json publisher.schemes;
-   Mark 2, 15: one card per publisher, no tool of its own). AQA's was the first (21 Nov). ----------
-   The AQA science rows imported 28 Oct took their `answer` from the scheme's text split at each question number's line; AQA prints
-   that number in the vertical middle of its cell, so the split gave the top half of every cell to the question before it. This reads
-   a row's answer from its cell as tools/aqa-ms-cells.py bounds it by the table's own rules, in the same "point | note; point" form. */
-/* A CELL'S PRINTED LINES AS POINTS: a new point where the Mark column has a number, at a bullet, an "any n from", an "or",
-   an "(improvement)"-style heading, or after a line that ends a sentence; any other line continues the one above. A note in the
-   Extra information column starts at allow / ignore / do not / max / if / must …, else continues the note above. The table's own
-   header words, repeated on a page a cell runs onto, are dropped. */
-const { keyOf } = require('./lib/ms-flow.js'); /* one reader of a scheme's cell and ONE KEY DECISION (tools/lib/ms-flow.js keyOf), shared with the papers' reader: a key only where sure */
-
-const MS = {
-  cells(c) {
-    c.out = []; c.miss = [];
-    const P = require('./lib/sources.js').load().publishers();
-    const cards = Object.keys(P).filter(k => P[k] && P[k].schemes).map(k => Object.assign({ board: k }, P[k].schemes));
-    for (const id of c.ids) {
-      const S = cards.find(x => new RegExp(x.id).test(id)), m = S && new RegExp(S.id).exec(id);
-      if (!m) { c.miss.push(id + ' (no source in data/settings/sources.json has a publisher card that reads this id)'); continue; }
-      if (c.overrides[id] != null) { c.out.push({ id, answer: c.overrides[id] }); continue; }
-      const fill = t => t.replace(/\$(\d)/g, (_, n) => m[n] || '').replace(/\(\)/g, ''), f = path.join(c.pdfDir, fill(S.file)), q = fill(S.cell);
-      if (!fs.existsSync(f)) { c.miss.push(id + ' (no ' + path.basename(f) + ')'); continue; }
-      const cell = IM.cells(f)[q];
-      if (!cell) { c.miss.push(id + ' (no cell ' + q + ')'); continue; }
-      c.out.push({ id, cell });
-    }
-  },
-  answers(c) {
-    c.priv = IM.words('questions');
-    /* a cell gives a key only where keyOf is sure of it (its marks the held question's); any other cell gives none: "Can not be marked yet", never a wrong score */
-    c.out.forEach(r => { if (r.cell) { const K = keyOf(r.cell, (c.priv[r.id] || {}).marks); r.answer = K ? K.answer : ''; r.accept = K ? K.accept : ''; delete r.cell; } });
-    c.out = c.out.filter(r => { if (!r.answer) c.miss.push(r.id + ' (no sure key in its cell)'); return !!r.answer; });
-    c.changed = c.out.filter(r => r.answer !== ((c.priv[r.id] || {}).answer || '') || (r.accept && r.accept !== ((c.priv[r.id] || {}).accept || '')));
-    console.log('markscheme: ' + c.out.length + ' cells read, ' + c.changed.length + ' differ from the stored answer' + (c.miss.length ? ', ' + c.miss.length + ' not read:' : ''));
-    c.miss.forEach(x => console.log('  ' + x));
-  },
-  words(c) {
-    if (!c.apply) return;
-    c.changed.forEach(r => { c.priv[r.id] = Object.assign(c.priv[r.id] || {}, { answer: r.answer }, r.accept ? { accept: r.accept } : {}); });
-    IM.writeWords('questions', c.priv);
-    console.log('  applied ' + c.changed.length + ' to data-private/questions.json');
-  },
-};
 
 /* ---------- KEY PACKS: a version-1 pack (lib-import-*.json) onto this machine's words, as the Ledger's libPackApply_ takes it ---------- */
 const KEYS = {
@@ -595,12 +550,6 @@ async function main(argv) {
   const what = pos[0];
   if (!what || what === 'help' || what === '--help') { console.log(USAGE); return; }
   const only = opt('stage') ? opt('stage').split(',') : null;
-  if (what === 'markscheme') {
-    if (!pos[1] || !pos[2]) throw new Error('usage: node tools/content.js markscheme <ids file> <pdf dir> [--overrides f.json] [--apply]');
-    const over = opt('overrides');
-    return IM.run('markscheme', MS, { ids: fs.readFileSync(pos[1], 'utf8').split(/\s+/).filter(Boolean), pdfDir: pos[2],
-      overrides: over ? JSON.parse(fs.readFileSync(over, 'utf8')) : {}, apply: argv.includes('--apply') }, only);
-  }
   if (what === 'keypack') {
     if (!pos[1]) throw new Error('usage: node tools/content.js keypack <lib-import.json> [--apply]');
     return IM.run('keypack', KEYS, { file: pos[1], pack: JSON.parse(fs.readFileSync(pos[1], 'utf8')), apply: argv.includes('--apply') }, only);

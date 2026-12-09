@@ -7,12 +7,12 @@ let B;
 function faults(text, plant) {
   B = B || require('../lib/backend-vm.js').load();
   const P = plant || {}, want = P.want || B.$('profileShareWantPure_'), cell = P.cell || B.$('profileShareCellPure_'), out = [];
-  const people = [{ id: 'PO', owner: true }, { id: 'PT' }, { id: 'PP' }, { id: 'PC' }, { id: 'PS' }, { id: 'PX' }];
+  const people = [{ id: 'PO', owner: true, only: true }, { id: 'PT' }, { id: 'PP' }, { id: 'PC' }, { id: 'PS' }, { id: 'PX' }];
   const links = [{ parent: 'PP', child: 'PC', state: 'accepted' }, { parent: 'PX', child: 'PS', state: 'refused' }];
   const lessons = [{ tutor: 'PT', learners: ['PC'], payer: 'PP' }];
   const w = want(people, links, lessons), has = (p, q) => (w[p] || []).indexOf(q) !== -1;
-  if (!people.every(p => p.owner || has(p.id, 'PO'))) out.push('a profile is not shared with the owner\'s account');
-  if (has('PO', 'PO') || has('PC', 'PC')) out.push('a profile is shared with its own person');
+  if (w.PO || !people.every(p => p.owner || has(p.id, 'PO'))) out.push('a profile is not shared with the owner\'s account');
+  if (has('PC', 'PC')) out.push('a profile is shared with its own person');
   if (!has('PC', 'PP')) out.push('a parent loses their child\'s profile (the family link is not shared)');
   if (!has('PP', 'PC')) out.push('a child loses their parent\'s profile');
   if (!has('PC', 'PT') || !has('PP', 'PT')) out.push('a tutor loses a learner\'s or payer\'s profile');
