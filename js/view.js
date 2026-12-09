@@ -644,8 +644,6 @@ const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.a
 /* A TASK ANSWERED DONE (owner.json, Tasks: every task is completed by answering): only Submit "done" calls this (learn.js learnSubmit_),
    kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};
-/* A SHARED TASK TICKED OR TAKEN BACK: its one `done` written on the shared row (items.gs itemWrite_, a member's write), seen by all on it. */
-const sharedDone_ = (x, on) => { x.done = on ? localMinIso_() : ''; saved_(outbox_({ action: 'item', mode: 'write', kind: 'task', item: { task_id: x.sharedId, done: x.done } }), {}); };
 function taskAnswered_(t) {
   const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
   if (!x) return;
@@ -653,6 +651,5 @@ function taskAnswered_(t) {
   const o = { again: () => taskAnswered_(t), back: () => taskAnswered_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
   if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back', o); }
   else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
-  if (x.sharedId) sharedDone_(x, !was);
   paint();
 }

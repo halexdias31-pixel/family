@@ -872,7 +872,7 @@
     "plans": {
      "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js tickMarks_), nothing stored."
     },
-    "own": ["id", "title", "tracks", "doneOn", "marks", "markOn", "before", "note", "course"],
+    "own": ["id", "title", "tracks", "marks", "markOn", "before", "note", "course"],
     "each": [
      "rotate",
      "tracks"
@@ -3392,7 +3392,6 @@
      "booking_id",
      "item_id",
      "replies",
-     "done",
      "end",
      "minutes",
      "place",
