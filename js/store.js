@@ -131,24 +131,15 @@ const LOADS = { asked: 0, applied: 0, whoIn: null };
 const LOAD_WAIT_MS = 20000;
 /* THE LAST GOOD PAYLOAD, KEPT PER PERSON (owner, 5 Dec: a signed-in open showed empty card shapes for 6-10 s; owner, 9 Dec: a child's phone
    remembers their Docket just as the owner's does, one path for every signed-in person): drawn at once on the next open, then the fresh one
-   replaces it quietly. Only what the backend sent this same person; for one who may not see prices (a child, or one not known to be an adult)
-   every price field (kinds.json `details.price`) is cut from the copy before it is kept, so none can show a price. Cleared on sign-out
+   replaces it quietly. Only what the backend sent this same person, kept whole (prices are hidden from nobody, owner 9 Dec). Cleared on sign-out
    (saveUser_). Storage may be missing or full: then none. because: persons */
 const DATA_KEEP_ = 'familyData';
 /* AND A GUEST'S (owner, 8 Dec: "the site is unusable because it loads so slowly"): the payload the backend sends to anyone, signed out, kept under
    its own key, so a return visit's Learn is drawn at once from it; it holds nothing a guest is not already sent. because: should.now */
 const GUEST_KEEP_ = 'familyGuest';
-const noPrices_ = () => typeof may_ !== 'function' || !may_('prices', USER);
-/* THE PRICE FIELDS: kinds.json `details.price` (any kind alike) (tools/kinds.js writes ITEM_KINDS.prices), cut at any depth from a copy kept for one who may not see prices. */
-const priceKeys_ = () => new Set((typeof ITEM_KINDS === 'object' && ITEM_KINDS.prices) || []);
-function priceless_(v, keys) {
-  if (Array.isArray(v)) return v.map(x => priceless_(x, keys));
-  if (!v || typeof v !== 'object') return v;
-  const o = {}; Object.keys(v).forEach(f => { if (!keys.has(f)) o[f] = priceless_(v[f], keys); }); return o;
-}
 function dataKeep_(d, perms) {
   const k = USER ? DATA_KEEP_ : GUEST_KEEP_;
-  try { localStorage.setItem(k, JSON.stringify({ p: USER ? USER.personId || '' : '', d: USER && noPrices_() ? priceless_(d, priceKeys_()) : d, m: perms })); }
+  try { localStorage.setItem(k, JSON.stringify({ p: USER ? USER.personId || '' : '', d, m: perms })); }
   catch (e) { try { localStorage.removeItem(k); } catch (x) { /* no storage */ } }
 }
 function dataKept_() {

@@ -14,13 +14,13 @@ function itemKind_(kind) {
 /* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
-  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, noMoney: true, staff: false, family: [], reach: {} };
+  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [], reach: {} };
   const id = pidOf_(row), cares = [];
   itemRows_('family_link').forEach(it => {
     const r = it.data;
     if (norm(r.state) === 'accepted' && parentIdOf_(r) === id) cares.push(childIdOf_(r));
   });
-  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
+  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
@@ -58,9 +58,9 @@ const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', '
 function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (itemSetWords_(via) && sharedOn_(itemPeople_(spec, data), v.id)); }
 
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
-/* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
+/* `see.hide.admin` for all but an admin, and outside `sheet.show` when the kind has one. */
 function itemHidden_(spec, v) {
-  const seen = seeHides_((spec.see || {}).hide, itemSees_(v).admin, itemSees_(v).noMoney);
+  const seen = seeHides_((spec.see || {}).hide, itemSees_(v).admin);
   return f => {
     if (v.admin) return false;
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
@@ -71,7 +71,7 @@ function itemHidden_(spec, v) {
 }
 /* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
 /* THE VIEWER BY THE ONE RULE (roles.js viewerOf_). */
-const itemSees_ = v => viewerOf_(v.row && { owner: v.admin, teaches: v.staff, child: v.child, noMoney: v.noMoney });
+const itemSees_ = v => viewerOf_(v.row && { owner: v.admin, teaches: v.staff, child: v.child });
 const itemPart_ = v => itemSees_(v).part;
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
@@ -599,30 +599,17 @@ function itemDocket_(body, v) {
    task's own words go: its title, notes, when (its due day), the set by account name, its replies, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
 const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
-function sharedRowPure_(id, data, nameOf, ticks) {
+function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
   o.replies = S(data.replies).split('\n').filter(Boolean);
-  o.ticks = ticks || {};
   return o;
-}
-/* ONE DONE FOR EVERYONE ON A SHARED TASK (owner, 9 Dec: one way to store done, the attempt record): a shared task's done is no field of
-   its own; it is the latest attempt of anyone on it, per key (its occurrence: `habit:<kind>:shared-<id>@…`, js/shared-time.js tickKey_),
-   from the one attempt record (attemptsAll_), sent on the row as `ticks` and read on each member's card by the one reader (js/learn.js
-   doneOf_). Taken back by anyone (`back`), it is open for all. tools/checks/done-one.js. because: should.once+persons */
-const sharedKeyRe_ = id => new RegExp('^habit:[^:@]+:shared-' + reEsc_(id) + '@');
-function sharedTicksPure_(id, people, attempts) {
-  const re = sharedKeyRe_(id), on = [].concat(people || []).map(S), out = {};
-  [].concat(attempts || []).forEach(a => { if (!a || on.indexOf(S(a.who)) < 0 || !re.test(S(a.key))) return;
-    const k = S(a.key), was = out[k]; if (was && was.at > a.when) return; out[k] = { answer: a.typed, verdict: a.got, at: a.when }; });
-  return out;
 }
 function itemSharedTasks_(v) {
   if (!v || !v.row) return [];
   const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = itemKind_('task');
   const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(K, it.data), v.id) && itemOwners_(K, it.data).length > 1);
-  const A = rows.length ? attemptsAll_() : [];
-  return rows.map(it => sharedRowPure_(it.id, it.data, name, sharedTicksPure_(it.id, itemOwners_(K, it.data), A)));
+  return rows.map(it => sharedRowPure_(it.id, it.data, name)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
 /* A REPLY ON A SHARED TASK: kept on the task row, seen by everyone on it; written by one of them only (itemWrite_ holds that). */
 function sharedReplyAdd_(body, v, words) {

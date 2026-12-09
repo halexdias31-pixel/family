@@ -733,56 +733,21 @@ function netViewerSet_(row) {
   if (!row) { NET_VIEWER_ = null; return NET_VIEWER_; }
   /* BY THE ONE RULE (roles.js viewerOf_): who they are to what they are sent. */
   const admin = whoMay_(row, 'admin'), child = isChild_(row);
-  const vw = viewerOf_({ owner: admin, teaches: hasRole(row, 'tutor'), child, noMoney: moneyBarred_(row) });
-  NET_VIEWER_ = { id: key(pidOf_(row)), admin, child, noMoney: vw.noMoney, see: vw.see };
+  const vw = viewerOf_({ owner: admin, teaches: hasRole(row, 'tutor'), child });
+  NET_VIEWER_ = { id: key(pidOf_(row)), admin, child, see: vw.see };
   return NET_VIEWER_;
 }
 
-/* ---------- NO PRICE REACHES A CHILD (398) — the owner, 23 Oct: "Kids' profiles shouldn't be able to see tutors' prices." */
-/* Every reply meets it in `jsonOut`, and the kept doGet body before it is kept. A key here is emptied
-   wherever it sits (an array to [], an object to {}, a figure deleted), so every `|| []` still holds. */
-const KID_PRICE_KEYS = KIND_PAGES.booking.groups.kidPriceKeys;
-/* THE CONFIG ROWS THAT PRICE A BOOKING — config.vars reaches every phone (`configPublic_`). */
-const KID_PRICE_VARS = KIND_PAGES.booking.groups.kidPriceVars;
 /* WHAT A CHILD IS TOLD INSTEAD OF A PRICE, by a refused action and by the phone (`KID_ASK_PARENT`, core.js). */
 const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to book this one. Nothing was booked.';
 /* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */
 
 function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
-/* NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (moneyBarred_); a child is never known to be one, and nor is nobody signed in (owner, 5 Dec:
-   prices reach only signed-in adults). because: owner+persons */
-function netViewerNoMoney_() { return !NET_VIEWER_ || !!(NET_VIEWER_.child || NET_VIEWER_.noMoney); }
-
 /* EVERY REPLY THROUGH THE ONE NET (Mark 2, 38): the doors (core.gs jsonOut, doget.gs getKeepAndSend_ and freshFor_) call this and nothing else,
-   so what one viewer is sent is filtered once, by the one rule: no child's surname, no price to one not known to be an adult. */
+   so what one viewer is sent is filtered once, by the one rule: no child's surname (prices reach everyone: owner, 9 Dec). */
 function viewerNet_(obj) {
   if (!obj || typeof obj !== 'object') return obj;
   try { kidNamesOff_(obj); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
-  try { kidPricesOff_(obj); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
-  return obj;
-}
-function kidPricesOff_(obj) {
-  if (!netViewerNoMoney_() || !obj || typeof obj !== 'object') return obj;
-  const walk = o => {
-    if (Array.isArray(o)) { o.forEach(walk); return; }
-    if (!o || typeof o !== 'object') return;
-    Object.keys(o).forEach(k => {
-      const v = o[k];
-      if (KID_PRICE_KEYS.indexOf(k) !== -1) {
-        if (Array.isArray(v)) o[k] = [];
-        else if (v && typeof v === 'object') o[k] = {};
-        else delete o[k];
-        return;
-      }
-      /* HER OWN SETTINGS STAY WHOLE (sign-in reply, myProfile): a form opened without a field writes it back blank on Save. */
-      if (k === 'profile' && NET_VIEWER_ && key(o.personId) === NET_VIEWER_.id) return;
-      /* A VENUE'S `+£15/h` IS A TAG, so a tag with a pound sign goes. */
-      if (k === 'tags' && Array.isArray(v)) { o[k] = v.filter(t => !/£/.test(String(t))); return; }
-      if (k === 'vars' && v && typeof v === 'object') KID_PRICE_VARS.forEach(x => { delete v[x]; });
-      walk(v);
-    });
-  };
-  walk(obj);
   return obj;
 }
 /* MAY THIS VIEWER SEE THIS GROWN-UP'S WHOLE NAME — themselves, an admin, or a CHILD THIS GROWN-UP IS ON
@@ -1108,6 +1073,11 @@ function mailParentRow_(addr) {
 }
 /* `viewer`: a redirected parent's email is netted as that parent would read it, so it can be passed on as it stands. */
 function mailSend_(o, bare, viewer) {
+  /* THE ONE MAIL SWITCH (owner, 9 Dec; settings.json `mail`): while off, nothing is sent, the refusal is logged, and false comes back. */
+  if (!(SHARED_SETTINGS.mail && SHARED_SETTINGS.mail.send)) {
+    try { console.log('mail off: not sent (' + S(o && o.subject).slice(0, 80) + ')'); } catch (err) { /* logging never stops the caller */ }
+    return false;
+  }
   /* FOR THE PERSON IT GOES TO (342): § */
   /* `firstNamesOnly`: A WHOLE NAME BECOMES THE FIRST NAME ALONE, NEVER "First (@handle)". § */
   const was = NET_VIEWER_;
@@ -1277,7 +1247,7 @@ function channel_(person, kind, msg) {
   if (msg.name === null) delete o.name;
   if (typeof msg.htmlBody === 'string') o.htmlBody = msg.htmlBody;
   if (msg.firstNamesOnly) o.firstNamesOnly = true;
-  try { mailOut_(o); out.email = true; } catch (err) { out.why = 'failed'; out.error = S(err && err.message || err); }
+  try { out.email = mailOut_(o) !== false; if (!out.email) out.why = 'mail off'; } catch (err) { out.why = 'failed'; out.error = S(err && err.message || err); }
   return out;
 }
 /* FOR A CALLER THAT WAS WRITTEN AROUND `MailApp` THROWING: the same door, and an error when nothing went. */

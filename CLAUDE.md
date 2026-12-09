@@ -7,7 +7,7 @@ A tutoring business's site: a static front end on GitHub Pages (https://atfamily
 - **Generated files** are built on deploy; locally run `node tools/build.js --fast` when you need them. Never commit them.
 
 ## Shipping
-- One fast check: `.github/workflows/checks.yml` runs the fast build then `tools/ci.js` (syntax, the no-price-to-children rule, no spreadsheet id, a jsdom smoke test of the guest home and Questions › Maths). Under 3 minutes.
+- One fast check: `.github/workflows/checks.yml` runs the fast build then `tools/ci.js` (syntax, no spreadsheet id, a jsdom smoke test of the guest home and Questions › Maths). Under 3 minutes.
 - Open a PR; merge with `gh api -X PUT repos/halexdias31-pixel/family/pulls/N/merge -f merge_method=merge` only when `checks` is green on the current head.
 - Main deploys itself once green (`pages.yml`: backend via `apps-script.yml`, then the front end, then `tools/live-check.js`).
 - No hourly or nightly jobs; no slow checks.

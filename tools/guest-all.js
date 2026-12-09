@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/* @step — the guest check (rule 1.84 by 1.75, owner 28 Nov): signed out, Find holds what a student's does (never anybody's own), no save is posted, no price, no admin; --prove breaks each; fails the build */
+/* @step — the guest check (rule 1.84 by 1.75, owner 28 Nov): signed out, Find holds what a student's does (never anybody's own), no save is posted, no admin; --prove breaks each; fails the build */
 /* @family. — tools/guest-all.js THE GUEST CHECK (rule 1.84 by 1.75, owner 28 Nov: "make sure guest has access to everything ... The only thing that
    doesn't happen is none of their work gets saved"). On an iPhone 13, signed out, against a student's phone:
    (1) Find holds every kind a student's does that kinds.json opens to `anyone`, and nothing of a kind it keeps from `anyone` (Settings' Make an account aside);
    (3) every save a student makes (submissions, a saved answer, working, a work file, a docket item), is never posted (a booking is a request to the owner, rule 1.39);
-   (4) no price (`may_('prices')`, settings.json roles.may.prices); (5) no admin and nobody's own data (person, profile, answers read refused to `anyone`).
+   (4) prices are hidden from nobody (owner, 9 Dec); (5) no admin and nobody's own data (person, profile, answers read refused to `anyone`).
    Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 'use strict';
 const { main } = require('./lib/gen.js');
@@ -25,7 +25,6 @@ const nameOf = b => b && (b.action === 'item' ? (b.item || b.kind) + ':' + (b.do
 
 const BREAKS = [
   { name: 'none' },
-  { name: 'a guest sees prices', js: () => { ROLES_.may.prices.notTiers = ['child']; } },
   { name: 'a guest\'s answer is posted', js: () => { guestUnkept_ = () => false; } },
   { name: 'Learn shut to guests', js: () => { const was = sees_; sees_ = (x, f, u = USER) => (f || u ? was(x, f, u) : false); } },
   { name: 'a guest is an admin', js: () => { ROLES_.may.admin.tiers.push('anyone'); } },
@@ -61,7 +60,7 @@ async function look(brk) {
       saves.forEach(b => { try { api(b).catch(() => {}); } catch (e) { /* a refusal is no post */ } });
       const painted = document.querySelectorAll('#s-stuff article, #s-stuff .chips [data-do="filter"]').length;
       return { missing, shut, kinds: mine.length, painted,
-        prices: may_('prices'), admin: may_('admin'), privateOpen: ['person:read', 'profile:read', 'answer:read', 'card:read'].filter(a => can_('anyone', 'item', a)) };
+        admin: may_('admin'), privateOpen: ['person:read', 'profile:read', 'answer:read', 'card:read'].filter(a => can_('anyone', 'item', a)) };
     }, [childKinds, SAVES]);
     await pg.waitForTimeout(1500);
     const sent = posted.slice(before).map(nameOf).filter(n => SAVE_NAMES.indexOf(n) !== -1);
@@ -69,7 +68,6 @@ async function look(brk) {
     r.missing.forEach(k => bad.push('a guest\'s Find has no ' + k + ' cards, which a student\'s has'));
     r.shut.forEach(k => bad.push('a guest\'s Find shows ' + k + ' cards, which kinds.json keeps from anyone'));
     sent.forEach(n => bad.push('a guest\'s ' + n + ' was posted: nothing a guest does is kept'));
-    if (r.prices) bad.push('a guest sees prices (a child may be behind the screen)');
     if (r.admin) bad.push('a guest is let into the admin\'s tools');
     r.privateOpen.forEach(a => bad.push('a guest may ' + a + ', somebody\'s own'));
     r.childKinds = childKinds.length;
@@ -93,7 +91,7 @@ async function run() {
   }
   const { bad, r } = await look(null);
   await SB.done();
-  console.log('guest-all: signed out, Find holds ' + r.kinds + ' kinds (a student\'s ' + r.childKinds + ', own kinds aside), ' + SAVES.length + ' saves tried and none posted, no price, no admin, nobody\'s own data'
+  console.log('guest-all: signed out, Find holds ' + r.kinds + ' kinds (a student\'s ' + r.childKinds + ', own kinds aside), ' + SAVES.length + ' saves tried and none posted, no admin, nobody\'s own data'
     + (bad.length ? '' : ' — ok'));
   bad.forEach(b => console.log('  ' + b));
   if (bad.length) throw new Error('guest-all: ' + bad.length + ' problem(s)');
