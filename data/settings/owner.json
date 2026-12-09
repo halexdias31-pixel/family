@@ -76,6 +76,7 @@
   "Students get everything the owner gets where it applies (the instant feel, emailing worksheets); emailing a worksheet belongs under Share.",
   "Learn is not limited by level: students filter it themselves. A wrong answer can be retried.",
   "Prayers and readings are ordinary daily tasks.",
+  "Unification (9 Dec): a student's phone remembers their Docket just like the owner's does: one caching path for every signed-in person, no special path for children. A child's stored copy holds no price (every `see.hide.prices` field cut before it is kept) and is cleared on sign-out (js/store.js dataKeep_; tools/checks/kept-child.js, tools/smoke.js). Measured in jsdom with the backend 6 s late: a child's Docket opened in about 7 s before, about 0.2 s after.",
   "Unification (to carry out after speed): messages are replies on a task; no separate inbox or messaging feature.",
   "Unification: Share is the one place to send something anywhere, the same menu on every card: the card as an image (PNG, so people can share a profile, for example), a link, email a worksheet, print and post, the e-ink. Reply is not Share. Students share and print whole papers through it too.",
   "Unification (to carry out after speed): every list is a Finder selection (the Docket, a worksheet, a paper, a food list, an e-ink screen); no separate list types.",
