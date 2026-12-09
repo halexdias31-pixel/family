@@ -329,6 +329,14 @@ function tickSort_(items, now, leaves) {
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
   const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? unknownMin(it) : num(it.minutes));
   const g = { standing: [], open: [], later: [], when: {} }, ev = {};
+  /* A TASK'S LENGTH BLOCKS TIME (owner, 9 Dec: a 3-hour lesson at 13:00 makes you busy until 16:00): every timed item with a known length
+     (its `when` a moment, or its day and `time`, and `minutes`), each occurrence in the next eight days, is a busy span (minutes from today's
+     00:00); an untimed item is fitted only where it meets none. tools/checks/busy-blocks.js. */
+  const t00 = tickMin_(day + 'T00:00'), busy = [];
+  items.forEach(it => { if (!it || !(num(it.minutes) > 0)) return; const w = whenRead_(it), tm = atOf_(it);
+    const st = w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null;
+    if (st == null) return; const y = Object.assign({}, it, { when: st });
+    tickOccur_(y, t00 - num(it.minutes), t00 + 8 * TICK_DAY_MIN).forEach(m => busy.push({ s: m - t00, e: m - t00 + num(it.minutes) })); });
   /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
@@ -340,9 +348,9 @@ function tickSort_(items, now, leaves) {
       let s = Math.max(at - d * TICK_DAY_MIN, f == null ? 0 : f);
       for (let k = 0; k < TICK_DAY_MIN && s < TICK_DAY_MIN; k++) {
         if (u != null && s + need > u) break;
-        const E = d * TICK_DAY_MIN + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
-        if (!hit) return d * TICK_DAY_MIN + s;
-        s = Math.max(hit.e - d * TICK_DAY_MIN - need, s + 1);
+        const S0 = d * TICK_DAY_MIN + s, E = S0 + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null, held = busy.find(x => x.s < E && x.e > S0);
+        if (!hit && !held) return S0;
+        s = Math.max(hit ? hit.e - d * TICK_DAY_MIN - need : 0, held ? held.e - d * TICK_DAY_MIN : 0, s + 1);
       }
     }
     return null;
