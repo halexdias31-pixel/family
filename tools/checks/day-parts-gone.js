@@ -28,6 +28,7 @@ function faults(plant) {
   x.bk.tabs.things.v.push(x.person('B', 'PB', OTHER).slice(),
     ['F1', 'food', '"Oats"', 'food', '[]', '', JSON.stringify({ group: 'Main', cycles: '1' })],
     ['L-A', 'lesson', '"Maths"', 'lesson', '["PT","PL"]', JSON.stringify({ when: '2026-12-12T10:00', minutes: 60, every: 21 }), JSON.stringify({ id: 'L-A', learnerId: 'PL', tutorId: 'PT', learners: ['PL'] })]);
+  { const f = L().on($); if (f) return out.concat(f); } /* ONE STORE (9 Dec): the Docket is rows, always */
   if (plant.code) $(plant.code);
   const run = () => $('return MIGRATIONS.find(m => m.id === "day-parts-gone-9dec").run();');
   const s = run(); if (/threw/.test(String(s)) || s === 'nothing to do') return out.concat('the job: ' + s);
