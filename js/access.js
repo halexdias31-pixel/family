@@ -14,11 +14,11 @@ const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guest
     && kindOf_(x).label === (((KINDS_().libcard || {}).find || {}).label || null)));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
-/* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices') — never a child — and `admin` unless an admin). */
+/* THE FIELDS A VIEWER CANNOT SEE (kinds.json `see.hide.admin` unless the admin; prices are hidden from nobody, owner 9 Dec). */
 /* because: word:shows (fields a viewer's role may not see) */
-const roleHides_ = (prices, admin, u = USER) => seeHides_({ prices, admin }, typeof may_ === 'function' && may_('admin', u), typeof may_ === 'function' && !may_('prices', u));
+const roleHides_ = (admin, u = USER) => seeHides_({ admin }, typeof may_ === 'function' && may_('admin', u));
 /* because: word:shows (fields a viewer's role may not see) */
-const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.prices, h.admin, u); };
+const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
 /* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;

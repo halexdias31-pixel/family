@@ -3,7 +3,7 @@
    every top-level `let`/`var`, and every top-level `const` {} / [] / Map / Set, in the files Apps Script runs (tools/lib/backend-vm.js files)
    is put back by core.gs requestFresh_ (or clearCache, which it calls), bar the few that hold no request's state (KEEP); and the Worker
    parity calls (tools/worker-test.js CALLS) made on ONE reused backend-vm instance give the same replies, Ledger rows, event log, properties
-   and mail as a fresh instance each call. Planted: PAYERS_ kept between requests; a memo left out of requestFresh_. because: should.safe */
+   and mail as a fresh instance each call. Planted: the read cache kept between requests; a memo left out of requestFresh_. because: should.safe */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
@@ -58,7 +58,7 @@ async function replay(plant) {
 module.exports = { fail: 'a warm Apps Script instance carries one request\'s state into the next',
   pass: 'every top-level variable is put back by requestFresh_; the parity calls on one reused instance answer and write as fresh instances do',
   run: (text, tracked, plant) => (plant && plant.drop ? staticFaults(plant) : plant && plant.code ? dynFaults(plant) : staticFaults(null).concat(dynFaults(null))),
-  breaks: [{ what: 'the payers memo kept between requests (the leak the parity test found)', code: 'requestFresh_ = (f => function () { const p = PAYERS_; f(); PAYERS_ = p; })(requestFresh_);' },
+  breaks: [{ what: 'the read cache kept between requests (a warm instance answers from an earlier request; the PAYERS_ leak the parity test once found is no longer reachable once no reply is price-filtered)', code: 'requestFresh_ = (f => function () { const c = clearCache; clearCache = () => {}; try { f(); } finally { clearCache = c; } })(requestFresh_);' },
     { what: 'a memo left out of requestFresh_', drop: ' DOCKET_ON_ = null;' }] };
 if (require.main === module && process.argv[2] === '--replay') replay(process.env.REQUEST_FRESH_PLANT || '').then(f => { f.forEach(x => console.error('request-fresh: ' + x)); process.exit(f.length ? 1 : 0); }, e => { console.error(e); process.exit(1); });
 else if (require.main === module) { const f = module.exports.run(null, null, null); f.forEach(x => console.error('request-fresh: ' + x)); console.log('request-fresh: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
