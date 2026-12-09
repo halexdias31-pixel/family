@@ -580,6 +580,7 @@ function itemAnswer_(body) {
   if (mode === 'reply') return itemReplyAdd_(body, v); /* a reply on a task, kept in it */
   if (mode === 'print') return printAnswer_(body, v); /* print and post (backend/print-post.gs) */
   if (mode === 'sheet') return sheetAnswer_(body, v); /* email a sheet to a student, and mark the reply (backend/email-sheet.gs) */
+  if (mode === 'push') return pushAnswer_(body, v); /* Docket items due now, on the phone (backend/push.gs) */
   if (mode === 'eink') return einkAnswer_(body, v); /* the e-ink screen's source and its read (backend/eink.gs) */
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
 }

@@ -21,7 +21,8 @@
   "Never stop": [
    "Always keep working. When nothing is running, start the next item of the order of work. Never sit idle waiting to be told.",
    "Up to three agents at once, each in its own area. Report results in plain words; never ask whether to keep going.",
-   "Ask the owner only for: spending money, deleting his data, emailing anyone but him, outward actions on his accounts, and real choices only he can make. Everything else: decide (pick the recommended option) and do it."
+   "Ask the owner only for: spending money, deleting his data, emailing anyone but him, outward actions on his accounts, and real choices only he can make. Everything else: decide (pick the recommended option) and do it.",
+   "Before asking the owner anything, check owner.json; never re-ask a settled decision."
   ],
   "Capture, don't start": [
    "When the owner says an idea, it goes into this file's features (status idea) and is NOT started, unless he says do it now or it is already the top priority. Speaking is thinking out loud, not an order.",
@@ -84,7 +85,7 @@
   "Docket order (proposed; the owner did not object): dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items below under No date, in Finder order; giving a question a due date moves it up.",
   "Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
   "People and places (personal places too) are items in the Finder like everything else.",
-  "Lessons are tasks. Settled: never ask again.",
+  "A lesson is a shared task with a time. Settled: never ask again.",
   "No payments or invoices on the site for now (removed; they come back later); an item may carry a price detail.",
   "Homework is not a feature and there is no form for adding to someone else's Docket: the owner adds a task to his OWN Docket (with a due date), then adds other people to that task (shares it), and they see it like any other task. Not to be built yet (owner, 9 Dec).",
   "The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now; they are not items yet.",
@@ -97,7 +98,13 @@
   "A club is just a task shared by many people: no new distinction, you share one thing with many people (owner, 9 Dec).",
   "No assistant: the Docket plus the Finder are the assistant, with no AI (owner, 9 Dec).",
   "E-ink is a person you can Share a task with; sharing a task to the e-ink screen displays it (owner, 9 Dec).",
-  "Games are not tasks completed by their result (owner, 9 Dec)."
+  "Games are not tasks completed by their result (owner, 9 Dec).",
+  "A person's profile is a task about them (photo, details, files), shared with whoever should see it; there is no special profile page (owner, 9 Dec).",
+  "Price is just a detail on a task (a lesson's price, for example), hidden from children (owner, 9 Dec).",
+  "No progress anywhere: past attempts show only on the question itself (owner, 9 Dec).",
+  "The Finder is the only way to find anything; there are no separate pages (owner, 9 Dec).",
+  "Deleting a task: recoverable for 30 days (the owner left it to us, 9 Dec).",
+  "Buy links stay an idea, not built (owner, 9 Dec)."
  ],
  "features": [
   {
@@ -327,10 +334,10 @@
   {
    "id": "notifications",
    "area": "Docket, food and exercise",
-   "status": "progress",
+   "status": "waiting",
    "name": "Notifications are Docket items due now",
-   "say": "No separate feature: what is due now on the Docket is the notification; must work on the iPhone Home Screen app.",
-   "where": ""
+   "say": "No separate feature: what is due now on the Docket is the notification; must work on the iPhone Home Screen app. Built (Web Push on Apps Script, empty pushes, own items only, no prices); waits on the owner running setPushKeys once, then Share > Turn on notifications on his phone.",
+   "where": "backend/push.gs"
   },
   {
    "id": "gmail-sync",
@@ -501,7 +508,7 @@
   "Garage or warehouse (a hope, not a plan)."
  ],
  "open": [
-  "Deleting a task: gone for good, or recoverable for a while?",
+  "Tasks inside tasks (under discussion, 9 Dec). Recommended: no nesting; a collection (a paper's questions, a worksheet, a reading plan) is a Finder selection by a shared field, and a club is a shared task.",
   "Speed reader: pinned, undecided.",
   "Low priority, undecided: maybe a fake-AI contact in messaging. Messaging overall is not figured out yet."
  ]
