@@ -100,7 +100,8 @@
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
   "Site: languages are parked; notifications are parked (built but untested on a phone); the speed reader is pinned; Gmail sync is an idea.",
   "Process: refactoring and fewer SSOTs come first, before marking and imports. Capture, don't start. Check owner.json before asking; never re-ask settled things.",
-  "Process: the owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared."
+  "Process: the owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared.",
+  "Email (owner, 9 Dec): every email the site sends stops for now (weekly digests, forgotten-PIN mails, notices, booking mails, everything). One door, backend/people.gs mailSend_, behind one switch (settings.json mail.send, off); re-enabling is that one switch. A weekly email comes back later, rebuilt unified with tasks and sharing (feature weekly-email)."
  ],
  "features": [
   {
@@ -518,6 +519,14 @@
    "name": "Languages",
    "say": "The site in other languages, Brazilian Portuguese first, eventually universal. Parked.",
    "where": ""
+  },
+  {
+   "id": "weekly-email",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Weekly email, rebuilt later",
+   "say": "A weekly email system rebuilt in a unified way, with tasks and sharing; all email is off until then (settings.json mail.send).",
+   "where": "backend/people.gs"
   }
  ],
  "rejected": [
