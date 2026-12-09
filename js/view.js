@@ -203,6 +203,21 @@ function nextFacetsLib_(items, path, n) {
   if (other.length > 2000) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
 }
+/* WHAT THE PATH KEEPS, KEPT TOO (live, 9 Dec: after the next choices were kept, a tap's 0.2-0.4 s was mostly kept_ asking each of ~16,000
+   records its facets again, the Answer pill's words read afresh per record): under the same key as the next choices (nextFacetsLib_: the
+   library rows themselves, any other row by its words, the answers, the viewer, the minute), by path, the places in the list that the path
+   keeps are the ones it kept last time. tools/checks/finder-keep.js. because: should.now */
+const KEPT_LIB_ = new Map();
+function keptKept_(all) {
+  const path = JSON.stringify(STUFF.filters), lib = typeof nextFacetsLib_ === 'function' ? nextFacetsLib_(all, path, null) : null;
+  if (!lib) return kept_(all);
+  const was = KEPT_LIB_.get(path);
+  if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) return was.ix.map(i => all[i]);
+  const out = kept_(all), at = new Map(all.map((x, i) => [x, i]));
+  KEPT_LIB_.delete(path); KEPT_LIB_.set(path, { key: lib.key, src: lib.src, ix: out.map(x => at.get(x)) });
+  if (KEPT_LIB_.size > 12) KEPT_LIB_.delete(KEPT_LIB_.keys().next().value);
+  return out;
+}
 function nextFacetsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: facets `under`); a parent that some things in view
