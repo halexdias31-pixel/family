@@ -73,7 +73,7 @@ function named(read, plant) {
 }
 module.exports = { fail: 'a person\'s old lessons copy is kept, or code reads or writes it again', pass: 'the old lessons copy cut on a book() (backed up, each site lesson list the same, only dates past the end gone); no code reads or writes it',
   run: (t, tr, p) => (p && p.file ? named(t, p) : faults(p).concat(named(t, null))),
-  breaks: [{ what: 'the copy kept', code: 'personLessonsHas_ = () => false;' },
+  breaks: [{ what: 'the copy kept', code: 'personLessonsJob_ = (f => () => { const j = f(); j.parts[0].to = () => ({}); return j; })(personLessonsJob_);' },
     { what: 'the job without a backup', code: 'tabPut_ = function () {};' },
     { what: 'a reader put back', file: 'backend/store-lessons.gs', find: 'function lessonFind_(id) {', put: 'function lessonFind_(id, r) { if (r && r.lessons) return null;' },
     { what: 'the cell declared again', file: 'data/settings/kinds.json', find: '"cells": {', put: '"cells": {"lessons": {"store": {"in": "person"}}, ' }] };
