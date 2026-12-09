@@ -38,81 +38,6 @@
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Reply, only on an item the viewer owns, adds a reply to that task (its `replies` field), shown on the card (owner.json: messages are replies on a task, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "reply", "tap": "reply"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "details": {"_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task, hidden from children): an item holding any of these fields, whatever its kind, keeps them from one who may not see prices (a child, a guest): never sent to her, never kept on her phone.", "see": {"hide": {"prices": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}}}},
   "kinds": {
-  "feature": {
-   "is": "thing",
-   "source": "data/settings/owner.json `features` (the owner's one document)",
-   "say": "SEEDLINGS (owner, 8 Dec: every feature he has told us about has a bare-bones presence in the site, so nothing is forgotten): each feature of data/settings/owner.json whose status is `idea` is one item, read at build (tools/lib/site-data.js kindItems_, `path` and `only`), drawn by the one card (js/shell.js card_) with its one line and its status pill, the owner's alone, in the Finder under Ideas. Everything is a task: it is a listed item, ticked by its one pill, and a tick only marks it, never hides it. No second list: the json is the one. Proven by tools/checks/owner.js.",
-   "audience": [
-    "owner"
-   ],
-   "items": {
-    "from": "data/settings/owner.json",
-    "path": "features",
-    "only": {
-     "status": "idea"
-    },
-    "as": {
-     "id": "feature-{id}",
-     "title": "{name}",
-     "words": "{say}",
-     "featureStatus": "{status}",
-     "featureArea": "{area}"
-    }
-   },
-   "facets": [
-    {
-     "field": "featureStatus",
-     "active": true,
-     "say": "the feature's status in data/settings/owner.json"
-    },
-    {
-     "field": "featureArea",
-     "active": true,
-     "say": "the area of the site it belongs to, as owner.json groups it"
-    }
-   ],
-   "thing": {
-    "words": "title"
-   },
-   "find": {
-    "label": "ideas"
-   },
-   "list": {
-    "name": "Ideas",
-    "need": [
-     "title"
-    ],
-    "fields": [
-     {
-      "f": "title",
-      "type": "text"
-     },
-     {
-      "f": "words",
-      "type": "text"
-     },
-     {
-      "f": "featureStatus",
-      "type": "text"
-     },
-     {
-      "f": "featureArea",
-      "type": "text"
-     }
-    ]
-   },
-   "card": {
-    "body": [
-     "words"
-    ],
-    "hide": [
-     "id",
-     "kind",
-     "words",
-     "featureArea"
-    ]
-   }
-  },
   "icon": {
    "is": "thing",
    "source": "data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md)",
@@ -1563,10 +1488,7 @@
    "find": {
     "label": "partners",
     "from": "store",
-    "new": "New partner",
-    "facetCols": {
-     "partnerStatus": "status"
-    }
+    "new": "New partner"
    },
    "card": {
     "lines": true,
@@ -3289,14 +3211,33 @@
   },
   "task": {
    "is": "thing",
+   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the owner and seen by him alone (`madeBy`), read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "owner"}},
    "facets": [
     {
      "field": "taskList",
+     "read": {
+      "by": "row",
+      "col": "list"
+     },
      "note": "a task (owner, 17 Nov): its list",
      "active": true
     },
     {
+     "field": "featureStatus",
+     "active": true,
+     "say": "an idea's status in data/settings/owner.json"
+    },
+    {
+     "field": "featureArea",
+     "active": true,
+     "say": "the area of the site an idea belongs to, as owner.json groups it"
+    },
+    {
      "field": "taskRepeat",
+     "read": {
+      "by": "row",
+      "col": "repeat"
+     },
      "note": "a task: never, daily, weekly, monthly, yearly",
      "active": true,
      "because": "persons"
