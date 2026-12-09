@@ -8,7 +8,7 @@ A rotation is **a task that picks from a list**. The task says which list it pic
 |---|---|---|
 | `rotate` + `of` (pools: food, exercise rows from the backend, `TICK_POOLS`) | js/shared-time.js `tickRot_`, `tickRotAll_` | occurrences since the task's start (`tickCount_`) mod the group's length; `bought` rows first; `lead`/`share` styles |
 | `list` / `options` on a task | `tickOption_` | `tickCount_ / every` mod the list's length |
-| `tracks` + the cell's `plans` (reading) | `tickReadings_`, `tickPlanN_`, `tickPassage_` | days since the plan's `from`, else this track's blocks since the task's start |
+| `select: reading?plan=<id>&by=n&from=<read>&ticked` over rows of kind `reading` (since reading-rows-9dec; once `tracks` + `plans`) | `tickSelect_`, `tickReading_` | `from` plus the task's ticks, never time |
 
 **Current behaviour, confirmed:** no tick moves anything ("POSITION BY TIME", `tickCount_`). A reading that is not ticked does **not** repeat: the next block or day shows the next chapter anyway. The owner wants the opposite, so this is the first thing to change. On 7 Dec his three plans were set by hand to Genesis 3, Job 2 and Didache 10 (owner-reading-7dec) because time had moved them past what he had read.
 

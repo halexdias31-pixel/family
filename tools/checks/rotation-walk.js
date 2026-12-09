@@ -1,7 +1,7 @@
 /* @family. — tools/checks/rotation-walk.js EVERY HOUR OF A WEEK, THE SAME PICKS (owner, 9 Dec: his special lists become ordinary tasks picked
    through the Finder; behaviour identical). The anonymised owner Docket (tools/fixtures/owner-docket.js) with the food and exercise rules as
    kinds.json holds them, food rows made up with group, styles, fast, keeps, buy and minutes, read at every hour from 1 to 9 Dec 2026 (the
-   Wednesday 2nd and 9th and Friday 4th fast days): each task's title, its count, its pick (its ticks moving at a made-up pace), the style it shares and its reading passage. The whole walk
+   Wednesday 2nd and 9th and Friday 4th fast days): each task's title, its count, its pick (its ticks moving at a made-up pace), the style it shares and its reading passage (since reading-rows-9dec, the job's pure function run on the fixture first, its passage the selected row's chapters). The whole walk
    must hash to tools/fixtures/rotation-walk.sha256, worked out before the rotations moved, so every step of the move proves it changed
    nothing. `node tools/checks/rotation-walk.js --lines` prints the walk. because: should.safe */
 'use strict';
@@ -16,14 +16,16 @@ const EX = [['Dips', 'Push', 'chest,arms'], ['Pike press', 'Push', 'shoulders'],
 function lines(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()');
   const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/settings/kinds.json'), 'utf8')).details.task;
-  const cell = F.CELL(), pools = { food: { spec: spec.rotate.food, rows: FOOD }, exercise: { spec: spec.rotate.exercise, rows: F.POOLS.exercise.rows.concat(EX) } };
+  /* THE READING AS ROWS (reading-rows-9dec): the job's own pure function on the fixture, its rows the pool of kind reading. */
+  const R = JSON.parse($('return JSON.stringify(readingRowsPure_(' + JSON.stringify(F.CELL()) + '));')), cell = R.cell;
+  const pools = { food: { spec: spec.rotate.food, rows: FOOD }, exercise: { spec: spec.rotate.exercise, rows: F.POOLS.exercise.rows.concat(EX) }, reading: { rows: R.rows } };
   $('globalThis.KINDS_ = () => ({ task: { list: ' + JSON.stringify({ each: spec.each }) + ' } }); tickPoolsSet_(' + JSON.stringify(pools) + ');');
   if (plant && plant.code) $(plant.code);
   return JSON.parse($('const cell = ' + JSON.stringify(cell) + ', out = [], E = taskRead_(cell.lists[0].items);'
     + ' for (let d = 1; d <= 9; d++) for (let h = 0; h < 24; h++) { const now = "2026-12-0" + d + " " + String(h).padStart(2, "0") + ":30";'
     + ' const k = (d - 1) * 24 + h, ticks = {}; E.forEach((x, j) => { if (x.id != null) ticks[x.id] = Math.floor(k / (2 + j % 3)); });'
-    + ' E.forEach((x, i) => { const r = x.rotate ? tickRot_(E, i, now, { ticks }) : null, R = x.tracks ? tickReadings_(x, now, cell, d - 1) : [];'
-    + ' out.push([now, x.id || x.title, x.title, r && r.row ? r.row.name : "", r ? r.style : "", tickShare_(x, now), tickCount_(x, now), JSON.stringify(R.map(q => [q.id, q.at, q.done]))].join(" | ")); }); }'
+    + ' E.forEach((x, i) => { const r = x.rotate ? tickRot_(E, i, now, { ticks }) : null, q = tickReading_(x, now, { ticks: { [x.id]: d - 1 } }), R = q ? [[tickSelectRead_(x.select).where.plan, q.at, q.done]] : [];'
+    + ' out.push([now, x.id || x.title, x.title, r && r.row ? r.row.name : "", r ? r.style : "", tickShare_(x, now), tickCount_(x, now), JSON.stringify(R)].join(" | ")); }); }'
     + ' return JSON.stringify(out);'));
 }
 const hashOf = L => crypto.createHash('sha256').update(L.join('\n')).digest('hex') + ' ' + L.length;

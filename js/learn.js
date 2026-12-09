@@ -323,7 +323,7 @@ function learnHabit_(x) {
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.id != null ? x.kind + ':' + x.id : ''); /* any other item, a task like every one: its kind and id */
-/* A PICK MOVES ON WHEN TICKED (owner, 7 Dec): a rotating item's ticked occurrences before the one in hand, as a reading plan's (tickReadBlocks_);
+/* A PICK MOVES ON WHEN TICKED (owner, 7 Dec): a rotating item's ticked occurrences before the one in hand, as a `ticked` selection's (tickReading_);
    js/shared-time.js tickRot_ places its row by them. No key, null (then by time). */
 const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };
 /* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
@@ -419,12 +419,10 @@ function learnKeep_(t, x, o) {
   if (!tr) return;
   done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
 }
-/* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
-   (js/shared-time.js tickReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
-   chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
+/* A READING SHOWN (owner, 9 Dec: a reading is an ordinary task over rows of kind reading): a task whose selection's rows carry chapters
+   (js/shared-time.js tickReading_) shows the selected row's chapters, its place and its words, read from the file the site already serves,
+   asked only when the item is chosen. A `once` plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
 const TICK_TEXT = {};
-const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_['docket:fetch']) || {}).todo || (USER && USER.todo);
-  try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
 function tickChapterOf_(file, c) {
   /* ITS STRUCTURE KEPT (owner, 6 Dec): the chapter's lines (js/shared-time.js tickChapterLines_, the address's do=read reads them too), read by
@@ -432,21 +430,16 @@ function tickChapterOf_(file, c) {
   const C = tickChapterLines_(TICK_TEXT[file], c);
   return { say: C.say, blocks: C.verses ? textBlocks_(C.lines, true) : C.paras ? C.lines.map(t => ({ p: t })) : textBlocks_(C.lines, false) };
 }
-/* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
-   text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
+/* A READING TASK'S TEXT: its passage now, its place then its words, in one text; read to the end says so; no reading, none (the task's
+   title shows). Its place is its ticks (tickTicksN_: an unticked one repeats; a tick moves it on next time). because: persons+should.once */
 function tickReadBlocks_(x) {
-  if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return [];
-  const cell = tickCellOf_();
-  /* THE PLAN'S TICKS: this card's ticked occurrences before the one in hand (an unticked one repeats; a tick moves it on next time). */
-  const k = learnKeyOf_(x), pre = k.replace(/@[^@]*$/, '@'), ticks = Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length;
-  const R = tickReadings_(x, localMinIso_(), cell, ticks), out = [];
-  R.forEach(r => {
-    if (!r.known) return; /* NOTHING IS NO WORDS (form). because: site.form */
-    if (r.done) return out.push({ p: sayRaw_({ w: 'dk-plan-read', vars: { what: r.name } }) });
-    r.at.forEach(([f, c]) => { const file = tickFileOf_(f); /* because: persons (a person reads best in their own language) */
-      if (!(file in TICK_TEXT)) { TICK_TEXT[file] = undefined; learnGet_(file).then(d => { TICK_TEXT[file] = d || null; paint(); }); }
-      if (TICK_TEXT[file] === undefined) return;
-      const ch = tickChapterOf_(file, c); out.push({ h: ch.say }, ...(ch.blocks.length ? ch.blocks : [{ p: sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }) }])); }); });
+  const R = x && x.select ? tickReading_(x, localMinIso_()) : null, out = [];
+  if (!R) return out;
+  if (R.done) return [{ p: sayRaw_({ w: 'dk-plan-read', vars: { what: String(x.title || '').split('\n')[0] } }) }];
+  R.at.forEach(([f, c]) => { const file = tickFileOf_(f); /* because: persons (a person reads best in their own language) */
+    if (!(file in TICK_TEXT)) { TICK_TEXT[file] = undefined; learnGet_(file).then(d => { TICK_TEXT[file] = d || null; paint(); }); }
+    if (TICK_TEXT[file] === undefined) return;
+    const ch = tickChapterOf_(file, c); out.push({ h: ch.say }, ...(ch.blocks.length ? ch.blocks : [{ p: sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }) }])); });
   return out;
 }
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
@@ -491,7 +484,7 @@ const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((
 const listOrdered_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds.json task ask `stamp`) */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
-/* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its tracks) or the lines of its
+/* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its selected row's chapters) or the lines of its
    own words after its name (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the
    name being the card's plain first line (owner, 7 Dec: "OPENING TRISAGION" in capitals). Drawn by the one card (shell.js card_). because: should.once+persons */

@@ -2,7 +2,7 @@
    Run as the shared code runs (tools/lib/backend-vm.js loads js/shared*.js), on a made-up food list with constraints as data (`meals`, `buy`):
    at breakfast the one pick (pickRank_, through tickRot_) never names a row whose `meals` leave out 1, at every place in the turn; at lunch it may;
    a row bought lately comes first, perishable before bulk, so bulk food is used up; the place comes from the item's ticks (the same ticks, the
-   same row; one more tick, the next), as a reading's (tickPlanN_). Pure; nothing stored. */
+   same row; one more tick, the next), as a reading's (a `ticked` selection, tickSelect_). Pure; nothing stored. */
 'use strict';
 const ROWS = [{ name: 'Oats', group: 'Main', meals: '1', buy: 'bulk' }, { name: 'Beef', group: 'Main', meals: '2,3', buy: 'perishable' },
   { name: 'Eggs', group: 'Main', meals: '1,2,3', buy: 'perishable' }, { name: 'Salmon', group: 'Main', meals: '2,3', buy: 'perishable' },

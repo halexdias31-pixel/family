@@ -131,18 +131,13 @@ const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
-/* A TRACK IS AT AN EXACT TIME ('n@HH:MM=plan', owner, 9 Dec: no parts of the day): the tracks in force at `now` are those of the latest
-   time of the item's tracks at or before now's time of day (before the first, the last, from the day before). */
-const tickTrackOf_ = (it, now) => { const T = (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(Boolean);
-  const hm = String(now || '').slice(11, 16), ts = [...new Set(T.map(m => m[2]))].sort(), at = ts.filter(x => x <= hm).pop() || ts[ts.length - 1];
-  return T.filter(m => m[2] === at).map(m => ({ step: +m[1], id: m[3] })); };
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
    tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
-   and the readings its tracks give at its number ('n@HH:MM=plan', from 1); tracks at no step stay with the item. Pure and lossless: the old
+   Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
 /* A STEP'S OWN FIELDS (kinds.json docket list.own): what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
-/* EACH PICK ITS OWN ITEM (owner, 6 Dec: like the reading tracks): a rotating line that names every group (`of: "*"`) is one item per group
-   of its list, in the pool's order, and an item with several reading tracks is one item per track; each keeps the line's id with its own
+/* EACH PICK ITS OWN ITEM (owner, 6 Dec): a rotating line that names every group (`of: "*"`) is one item per group
+   of its list, in the pool's order; each keeps the line's id with its own
    end, so each is ticked alone. Nothing is stored: the line stays one line in the cell. The picks are still chosen together (tickRot_ reads the
    sibling items, the lead's style shared), exactly as the line chose them (tickRotAll_). The rule is the list's data (kinds.json docket
    list.each: the kinds of expansion). because: should.once+persons */
@@ -156,13 +151,6 @@ function tickEach_(x) {
     const groups = tickPoolGroups_(TICK_POOLS[x.rotate]);
     if (groups.length) return groups.map(g => Object.assign({}, x, { of: g, group: g, line: x.id != null ? String(x.id) : String(x.title || '') }, x.id != null ? { id: String(x.id) + '-' + tickSlug_(g) } : { title: String(x.title || '') + ' · ' + g }));
   }
-  const T = Array.isArray(x && x.tracks) ? x.tracks.map(String) : [];
-  /* ONE CARD PER PLAN (owner, 7 Dec: nine numbered empty cards): a reading task with tracks of several plans is one item per plan, its tracks
-     that plan's, named for the plan ("Bible"), keyed by the task and the plan so each is ticked alone; never a "· N". because: should.once+persons */
-  const plan = t => (/=(.+)$/.exec(t) || [])[1] || '', ids = [...new Set(T.map(plan).filter(Boolean))];
-  if (E.indexOf('tracks') !== -1 && ids.length > 1 && !Array.isArray(x.steps)) {
-    const base = x.id != null ? String(x.id) : tickSlug_(String(x.title || '').split('\n')[0]);
-    return ids.map(id => Object.assign({}, x, { tracks: T.filter(t => plan(t) === id), line: base, plan: id, id: base + '-' + id, title: tickPlanName_(id) })); }
   return [x];
 }
 /* the site's draw only (js/view.js kindAsks_): never a cell written, so nothing new is stored */
@@ -212,12 +200,10 @@ function taskRead_(items) {
 function tickFlat_(items) {
   return [].concat(...(Array.isArray(items) ? items : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
-    const S = x.steps.map(String).filter(s => s.trim()), T = Array.isArray(x.tracks) ? x.tracks.map(String) : [];
-    const n = t => { const m = /^(\d+)@/.exec(t); return m ? +m[1] : 0; }, head = Object.assign({}, x), when = {};
-    delete head.steps; delete head.tracks;
+    const S = x.steps.map(String).filter(s => s.trim()), head = Object.assign({}, x), when = {};
+    delete head.steps;
     Object.keys(x).forEach(f => { if (!(f in head) || (tickListKind_().own || []).indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's thing, its words and time) */
-    return [].concat(S.map((s, i) => { const y = Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when), tr = T.filter(t => n(t) === i + 1);
-      if (tr.length) y.tracks = tr; return y; }));
+    return S.map((s, i) => Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when));
   }));
 }
 /* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
@@ -229,24 +215,6 @@ const tickCount_ = (it, now) => { const w = whenRead_(it), t = tickMin_(now), s 
   const t0 = s == null ? 0 : s, d = Math.floor(t / TICK_DAY_MIN) - Math.floor(t0 / TICK_DAY_MIN);
   if (!tickRep_(it)) return Math.max(0, d);
   const P = repeatRead_(it).min; return Math.max(0, Math.floor((t - repeatAnchor_(it, P, t)) / P)); }; /* occurrences since the anchor (repeatAt_'s rule): the chosen start, else 00:00 */
-/* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
-   `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
-const tickChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
-/* ON THE ONE ENGINE (owner's queue, 8 Dec: Docket on one engine): a plan's passages are a list like any other, picked by pickRank_ at place n;
-   a plan with no `loop` carries the `once` rule (past its last row, nothing: read to the end). */
-const tickPassage_ = (p, n) => { const C = tickChapters_(p), cut = Array.isArray(p && p.cuts) && p.cuts.length ? p.cuts.map(Number) : null;
-  const rows = (cut || C).map((_, k) => ({ name: String(k + 1), at: cut ? C.slice(cut[k], k + 1 < cut.length ? cut[k + 1] : C.length) : [C[k]] }));
-  const r = pickRank_(rows, { n, rules: p && p.loop ? [] : [{ kind: 'once' }] })[0]; return r ? { at: r.at, done: false } : { at: [], done: true }; };
-/* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the plan's place (tickPlanN_). */
-const tickReadings_ = (it, now, cell, ticks) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
-  return tickTrackOf_(it, now).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
-    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? tickPassage_(p, tickPlanN_(p, it, now, t.id, ticks)) : { at: [], done: false }); }); };
-/* A PLAN ADVANCES ONLY WHEN TICKED (owner, 7 Dec: an unticked chapter repeats): its place is the chapters read before (`read`, set once
-   from what the person said they had read) plus this plan's ticks since (`ticks`, the count of its card's ticked occurrences before the one
-   in hand). Time decides when the card is due, never which chapter it shows. because: persons+word:time (a change is a thing done) */
-const tickPlanN_ = (p, it, now, id, ticks) => Math.max(0, Math.floor(+(p && p.read)) || 0) + Math.max(0, Math.floor(+ticks) || 0);
-/* A PLAN'S NAME for its card (the person's own `plans`), else its id. */
-const tickPlanName_ = id => { try { const c = typeof tickCellOf_ === 'function' ? tickCellOf_() : null, p = c && Array.isArray(c.plans) ? c.plans.find(x => x && String(x.id) === id) : null; return p && p.name ? String(p.name) : id; } catch (e) { return id; } };
 /* `o.span` 'rule' (a lesson's way, backend/booking.gs lessonOccurPure_): `ruleTo` bounds the rule's own occurrences, not where a move takes
    them; a one-off is kept whatever the window; an RDATE is kept up to `rdateTo`. Without it, every occurrence is kept within [from, to]. */
 function tickOccur_(it, from, to, o) {
@@ -458,7 +426,7 @@ function tickRotAll_(items, i, now, ctx) {
 }
 /* ONE PICK (refactor 7 Dec; owner: food is one list, exercise balanced): every rotating list's row is chosen by this one pure rule, its
    constraints as data on the row: `meals` (which of the day's occurrences it suits, "1,2,3"; 1 = the first, breakfast; tickNth_), `goes` (what it combines with), `buy`
-   (bulk or perishable), `muscles` (exercise). o: { n (its place: the item's ticks, as a reading's, tickPlanN_; else its count by time),
+   (bulk or perishable), `muscles` (exercise). o: { n (its place: the item's ticks, as a `ticked` selection's; else its count by time),
    meal (which of the day's occurrences, tickNth_), recent (names bought or ticked lately: first, perishable before bulk, so bulk is used up), with (names it should go with),
    muscles (already worked: a row that works none new goes last, for balance) }. Rows the meal does not suit are out; the rest turned by n, then ranked. */
 const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(',')).map(x => String(x).trim().toLowerCase()).filter(Boolean);
@@ -466,7 +434,7 @@ const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(
    of four kinds that work for any list: `skip` (a matching row is never picked), `only` (on `days`, 0 = Sunday, the occurrence's day, only matching
    rows), `cap` (at most `max` distinct matching rows each `per` day or week, Monday on, turned by the period) and `prefer` (by `field`, `order`
    asc or desc: the better half stands twice in the turn, so it comes up more; the rest stay in) and `once` (no wrap: past the
-   last row, nothing; a reading plan without `loop`, tickPassage_). A condition (rule or `where`): plain keys equal
+   last row, nothing; a selection's `once`, tickSelect_). A condition (rule or `where`): plain keys equal
    the row's (case aside); `field` with `is` (true/false or a word), `below` or `above` (a number); `missing`, a condition used when the field is empty. */
 const ruleVal_ = v => String(v == null ? '' : v).trim().toLowerCase();
 function ruleMatch_(r, c) {
@@ -548,10 +516,11 @@ function tickRot_(items, i, now, ctx) {
    is one query, `<kind>?<detail>=<value>&...`, over ordinary rows of that kind (TICK_POOLS[kind], served beside the todo); three words of the
    query are the pick's own: `by` (the detail that orders the rows, numbers by value), `once` (no wrap: past the last row, nothing) and `from`
    (the place the turn starts at). Each time the task comes back it shows the next row: its ticks, else its occurrences (tickCount_), plus
-   `from`. Nothing list-specific. because: should.once+persons */
-const tickSelectRead_ = q => { const m = /^([\w-]+)(?:\?(.*))?$/.exec(String(q || '').trim()); if (!m) return null; const o = { kind: m[1], where: {}, by: '', once: false, from: 0 };
+   `from`. A fourth, `ticked` (owner, 9 Dec: a reading advances only when ticked), places it by ticks alone: `from` plus its ticks, 0 ticks
+   when they are not known, never moving with time. Nothing list-specific. because: should.once+persons */
+const tickSelectRead_ = q => { const m = /^([\w-]+)(?:\?(.*))?$/.exec(String(q || '').trim()); if (!m) return null; const o = { kind: m[1], where: {}, by: '', once: false, ticked: false, from: 0 };
   String(m[2] || '').split('&').filter(Boolean).forEach(kv => { const i = kv.indexOf('='), k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1));
-    if (k === 'by') o.by = v; else if (k === 'once') o.once = v !== '0' && v !== 'false'; else if (k === 'from') o.from = Math.max(0, Math.floor(+v) || 0); else o.where[k] = v; });
+    if (k === 'by') o.by = v; else if (k === 'once' || k === 'ticked') o[k] = v !== '0' && v !== 'false'; else if (k === 'from') o.from = Math.max(0, Math.floor(+v) || 0); else o.where[k] = v; });
   return o; };
 const tickSelectRows_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[q.kind] : null;
   if (!P || !Array.isArray(P.rows)) return [];
@@ -563,7 +532,16 @@ function tickSelect_(it, now, ctx) {
   const q = tickSelectRead_(it && it.select); if (!q) return null;
   const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null;
   const t = tk && it.id != null && tk[it.id] != null ? tk[it.id] : typeof tickTicksN_ === 'function' ? tickTicksN_(it) : null;
-  return pickRank_(tickSelectRows_(it), { n: q.from + (t == null ? tickCount_(it, now) : +t), rules: q.once ? [{ kind: 'once' }] : [] })[0] || null;
+  return pickRank_(tickSelectRows_(it), { n: q.from + (t == null ? (q.ticked ? 0 : tickCount_(it, now)) : Math.max(0, Math.floor(+t) || 0)), rules: q.once ? [{ kind: 'once' }] : [] })[0] || null;
+}
+/* A SELECTED ROW'S CHAPTERS (owner, 9 Dec: a reading is a task over rows of kind reading): a row's `chapters` is `file:c,file:c,...` (a
+   file under data/, a chapter number), read as [[file, c], ...]. */
+const tickChaptersOf_ = v => String(v == null ? '' : v).split(',').map(c => /^\s*(.+):(\d+)\s*$/.exec(c)).filter(Boolean).map(m => [m[1], +m[2]]);
+/* A TASK'S READING: null unless its selection's rows carry chapters; else the selected row's chapters (`at`), and `done` when a `once`
+   selection is read past its last row. The site's card (js/learn.js tickReadBlocks_) and the address's read (backend docketAnswer_) say it. */
+function tickReading_(it, now, ctx) {
+  const q = tickSelectRead_(it && it.select); if (!q || !tickSelectRows_(it).some(r => r && r.chapters)) return null;
+  const r = tickSelect_(it, now, ctx); return { at: r ? tickChaptersOf_(r.chapters) : [], done: !r && q.once };
 }
 function tickOption_(it, now) {
   if (it && it.select) return ((tickSelect_(it, now) || {}).name) || '';
@@ -616,7 +594,7 @@ const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(),
 /* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
 const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
-const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.tracks; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
+const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
 function tickUnparent_(items) {
   const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
   for (let i = 0; i < L.length; i++) { const x = L[i], b = x && typeof x === 'object' && TICK_COPY_.some(f => x[f] != null) ? tickBare_(x) : null; let j = i + 1;
