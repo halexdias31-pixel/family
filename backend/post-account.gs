@@ -355,7 +355,7 @@ function taskBase_(cell) {
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
    `whole` makes every item whole, each field in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
-   No done state (owner, 1 Dec): a past one-off drops out of the Docket when read (tickSort_), never by a write. */
+   No done state (owner, 1 Dec): a past one-off stays on the Docket, open (owner, 9 Dec), never written. */
 function listTidy_(kind, items, how) {
   const L = LIST_KINDS[kind];
   if (!L) throw new Error('listTidy_: ' + kind + ' is not a list kind (kinds.json `list`)');
@@ -563,7 +563,7 @@ function postDocketImport_(body, action, began) {
 /* BIRTHDAYS (owner, 5 Dec): the owner's Docket shows, on their birthday every year, each person he keeps on the site (every tutor, child and
    parent, and anyone linked to him by an accepted family link, either way); any other viewer only their own family links (the scope widened
    5 Dec: his first case was a tutor with no family link). Worked out from `date_of_birth` each time it is read: nothing is stored as a task,
-   and `ahead: 0` keeps it off every day but its own (js/shared-time.js tickSort_; FREQ=YEARLY in tickOccur_). An age only when the year is
+   shown ahead under Later like any dated task (owner, 9 Dec; `ahead: 0` no longer read) (js/shared-time.js tickSort_; FREQ=YEARLY in tickOccur_). An age only when the year is
    real: 2000 is the placeholder year, and 1 January 2000 is no date at all (core.gs dobOut). because: persons+word:time */
 function docketBirthdays_(me) {
   const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, isOwner_(me));
