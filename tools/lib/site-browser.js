@@ -154,7 +154,7 @@ async function open0(opts) {
         t.dispatchEvent(new w.Event('change', { bubbles: true })); } }, true);
       /* A CLOSED PAGE HEARS NO ANSWER (CI, 9 Dec: instant's page closed while the library index was still coming; its answer then painted into
          the closed window, "location is not defined", and the whole page process died): an answer that lands after close() is never delivered. */
-      w.fetch = (u, op) => { const p = fetch1(u, op); return p.then(r => (net.closed ? new Promise(() => {}) : r), e => (net.closed ? new Promise(() => {}) : Promise.reject(e))); };
+      w.fetch = (u, op) => { if (net.closed) return new Promise(() => {}); /* nor asks anything: a timer still running after close() has no address to ask from */ const p = fetch1(u, op); return p.then(r => (net.closed ? new Promise(() => {}) : r), e => (net.closed ? new Promise(() => {}) : Promise.reject(e))); };
       const fetch1 = (u, op) => { const url = new URL(String(u && u.url || u), w.location.href).href; net.n++;
         /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
         const fin = r => { const t = r.text(); t.then(() => net.n--, () => net.n--); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
