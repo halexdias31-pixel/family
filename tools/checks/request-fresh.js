@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), { spawnSync } = require('child
 const ROOT = path.join(__dirname, '..', '..');
 /* HELD FOR THE INSTANCE'S LIFE, never a request's: filled at load, the same for every request. */
 const KEEP = { CARD_EMBEDS: 'cards-render.js: the embed makers, registered at load', FMT_WHEN_: 'date formatters by locale and zone',
-  SPELL_KEYS: 'a spelling to its key, from the code alone', LEVELS_IN: 'a level\'s parts, from the code alone', _cache: 'emptied by clearCache', _open: 'emptied by clearCache' };
+  SPELL_KEYS: 'a spelling to its key, from the code alone', _cache: 'emptied by clearCache', _open: 'emptied by clearCache' };
 
 function bodyOf(src, fn) { const i = src.indexOf('function ' + fn + '('); if (i < 0) return ''; const j = src.indexOf('\n}', i); return src.slice(i, j); }
 function staticFaults(plant) {

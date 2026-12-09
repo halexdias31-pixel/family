@@ -159,7 +159,7 @@ const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((KINDS_()[x.kind] || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
 const learnAsk_ = x => { const A = (KINDS_()[x.kind] || {}).answer || null; if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;
-  return x.kind === 'question' && markLeadIn_(x.row_id, x, learnHas_(x)) ? null : A; };
+  return markLeadIn_(x.row_id, x, learnHas_(x)) ? null : A; };
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {
@@ -170,7 +170,7 @@ function learnCheck_(x, given) {
    PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
    is read again. tools/checks/lost-glyphs.js. because: should.true+persons */
 const LOST_GLYPH_ = /[\ue000-\uf8ff]/;
-const lostGlyphs_ = x => !!x && x.kind === 'question' && ['html', 'text', 'words', 'answer'].some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
+const lostGlyphs_ = x => !!x && (((KINDS_()[x.kind] || {}).answer || {}).lostGlyphs || []).some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
@@ -358,7 +358,7 @@ function learnKeep_(t, x, o) {
    (js/shared-time.js tickReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
    chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
 const TICK_TEXT = {};
-const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
+const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_['docket:fetch']) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
 function tickChapterOf_(file, c) {
@@ -517,7 +517,7 @@ const PUSH = { said: '' };
 const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
 const pushCan_ = () => typeof navigator === 'object' && 'serviceWorker' in navigator && typeof window === 'object' && 'PushManager' in window && typeof Notification === 'function';
 function pushPills_(x) {
-  if (!USER || !x || (x.kind !== 'docket' && x.kind !== 'task')) return [];
+  if (!USER || !x || (tickDueOf_(x, localMinIso_()) == null && !atOf_(x))) return []; /* any item with a time or due detail: what is due now is the notification */
   return (PUSH.said ? [pill_('said', { text: PUSH.said })] : []).concat([pill_('choice', { do: 'item-push', text: { w: 'push-on' } })]);
 }
 const pushKeyBytes_ = s => { const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };

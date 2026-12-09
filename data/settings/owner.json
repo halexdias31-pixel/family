@@ -18,7 +18,8 @@
   "Never stop": [
    "Always keep working. When nothing is running, start the next item of the order of work. Never sit idle waiting to be told.",
    "Up to three agents at once, each in its own area. Report results in plain words; never ask whether to keep going.",
-   "Ask the owner only for: spending money, deleting his data, emailing anyone but him, outward actions on his accounts, and real choices only he can make. Everything else: decide (pick the recommended option) and do it."
+   "Ask the owner only for: spending money, deleting his data, emailing anyone but him, outward actions on his accounts, and real choices only he can make. Everything else: decide (pick the recommended option) and do it.",
+   "Before asking the owner anything, check owner.json; never re-ask a settled decision."
   ],
   "Capture, don't start": [
    "When the owner says an idea, it goes into this file's features (status idea) and is NOT started, unless he says do it now or it is already the top priority. Speaking is thinking out loud, not an order.",
@@ -58,17 +59,17 @@
   "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects all merge into details. Direction: the Ledger becomes one table of tasks plus their details, in place of many tabs; the database move is deferred (owner, 9 Dec).",
   "Tasks: one when: a task's due date and a lesson's time are the same field. Any task can have a length (as food already shows, e.g. 5 minutes) and a place (owner, 9 Dec).",
   "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items under No date, in Finder order; giving a question a due date moves it up.",
-  "Tasks: lessons are tasks (settled, never ask again); a booking is immediate and confirmed when made, with no lesson requests. Every task, chess included, is completed by answering (to carry out after speed); games are not completed by their result.",
+  "Tasks: a lesson is a shared task with a time (settled, never ask again); a booking is immediate and confirmed when made, with no lesson requests. Every task, chess included, is completed by answering (to carry out after speed); games are not completed by their result.",
   "Tasks: an info card is itself a task; students cannot add notes or files to it (owner, 9 Dec).",
   "Tasks: prayers and readings are ordinary daily tasks. The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now. Food: one fresh meat a week; fast days Wednesday and Friday (effectively vegan); breakfast has no beef or fish; water is the seventh food group.",
-  "Tasks: deleting a task, shared ones included, is recoverable for 30 days (settled). No Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
+  "Tasks: deleting a task, shared ones included, is recoverable for 30 days (settled). No Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI. Buy links stay an idea, not built.",
   "Sharing: anyone can share any task with anyone (students with each other, with their parents, with the owner; food plan, exercise and prayers included), but only with accounts: you type the account name. A place or a device (e.g. the e-ink screen) can have an account; sharing to the e-ink displays the task. A club is a task shared by many (owner, 9 Dec).",
   "Sharing: anyone on a shared task can tick it done and edit it; nobody can remove themselves from it (owner, 9 Dec).",
   "Sharing: homework is not a feature: you make a task with a due date and share it, and they see it like any other task.",
   "Sharing: Share is the one place to send something anywhere, the same menu on every card: the card as an image (PNG), a link, email a worksheet, print and post, the e-ink. Students share and print whole papers through it too. Reply is not Share: messages are replies on a task, with no separate inbox (to carry out after speed). Notifications for shared tasks and replies are not a concern now (owner, 9 Dec).",
   "Finder: every list is a Finder selection (the Docket, my tasks, a worksheet, a paper, a food list, an e-ink screen); no separate list types, and no saved places, featured or spotlight (owner, 9 Dec).",
   "Finder: its steps are derived from whatever details the tasks carry. It goes general before specific by nesting (facet A before B when every value of B falls inside one of A); non-nesting facets by the learning web's build order. No step order is typed; entropy ordering was rejected.",
-  "Finder: every menu is a Finder facet. The main menu is derived from the data's goals; long term the home page is the Finder's first choice.",
+  "Finder: the Finder is the only way to find anything; there are no separate pages. Every menu is a Finder facet; the main menu is derived from the data's goals; long term the home page is the Finder's first choice (owner, 9 Dec).",
   "Finder: all subjects matter equally, with no hand-picked subject lists. Subjects are views of the learning web; a board's named subject is another view onto the same web; until a subject has a web, the register's view is its only one.",
   "Finder: people and places (personal places too) are items like everything else; paper sources are not items.",
   "People: no roles, only sharing. Owner only means shared only with the owner's account. The one remaining distinction is a person who does not see prices (owner, 9 Dec).",
@@ -76,8 +77,10 @@
   "People: what anyone sees comes from the task, with no exceptions. A parent sees a child's task only when it is shared with them.",
   "People: each student's view is private: the owner does not see students' attempts, and there is no view of the kids' work (owner, 9 Dec).",
   "People: students get everything the owner gets where it applies (the instant feel, emailing worksheets). Tutoring is Places and Tutors. People includes oneself, and your own card is your settings.",
+  "People: a person's profile is a task about them (photo, details, files), shared with whoever should see it; there is no special profile page (owner, 9 Dec).",
   "People: year groups come from the people data; never ask the owner. A KS2 student's name is spelled with two n's, as in the people data; never corrected.",
   "Learning: marks are settled, never ask again: full marks show as tags, e.g. \"3 of\" plus a \"3\" tag showing the marks.",
+  "Learning: no progress anywhere: past attempts show only on the question itself (owner, 9 Dec).",
   "Learning: answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student sets the question step to \"Doesn't matter\" in the Finder, so the answers show as their own items.",
   "Learning: not limited by level: students filter it themselves. A wrong answer can be retried. Lesson work is picked live from the Finder; nobody is notified when a student finishes at home.",
   "Learning: past-paper scope: AQA for English; Edexcel for maths (plus AQA through 1st Class Maths).",
@@ -87,7 +90,7 @@
   "Site: the one card: the title is unique to an item; pills are shared facets, each once; the body is the content. Buttons and tags work the same way everywhere: fewer, reliable controls, no per-kind variants.",
   "Site: words and labels from their sources: each carries its Wikidata sense where one exists; a word without one is listed as a gap. Sizes and colours from the style roots by rule. The bottom-row actions are one data list.",
   "Site: languages: Brazilian Portuguese first, universal eventually (a feature idea) (owner, 9 Dec).",
-  "Site: no payments or invoices for now (they come back later); an item may carry a price detail. Dropped: user payments (Stripe) for print; the owner pays through his own Lulu account.",
+  "Site: no payments or invoices for now (they come back later); price is just a detail on a task (a lesson's, for example), hidden from children. Dropped: user payments (Stripe) for print; the owner pays through his own Lulu account.",
   "Site: the importer stays in this repository; it is not moved to a private one (closed, owner, 9 Dec)."
  ],
  "features": [

@@ -83,10 +83,10 @@ function doGet(e) {
 }
 
 /* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME REPLY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as
-   its own POST would be (dopost.gs postRun_: the one gate, the net, the handler) and laid on as `asks.<action>`, never in the kept body, so
+   its own POST would be (dopost.gs postRun_: the one gate, the net, the handler) and laid on as `asks.<kind:verb>`, never in the kept body, so
    the open waits for one round trip, not three. A reply that is not in is asked for by the site as before. because: should.now */
 const GET_ASKS_TTL = 300;
-const GET_ASKS_ = [{ action: 'docketImport', body: { read: true } }, { action: 'lessons', body: {} }];
+const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'lesson:fetch', body: {} }];
 function getAsks_(out, p, askedBy_) {
   const viewer = S(p.asks) === '1' ? askedBy_() : null;
   if (!viewer || !out || typeof out.getContent !== 'function') return out;
@@ -97,13 +97,14 @@ function getAsks_(out, p, askedBy_) {
   const pid = S(viewer.person_id), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + submissionsStamp_(pid) + '|' + new Date().toDateString() + '|';
   GET_ASKS_.forEach(a => {
     try {
-      const kept = cacheGet_(key + a.action);
-      if (kept) { asks[a.action] = JSON.parse(kept); return; }
+      const kept = cacheGet_(key + a.ask);
+      if (kept) { asks[a.ask] = JSON.parse(kept); return; }
       WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
-      const body = Object.assign({}, a.body, { action: a.action, personId: pid, token: S(p.token) });
-      const got = String(postRun_(body, a.action, Date.now()).getContent());
-      asks[a.action] = JSON.parse(got);
-      if (asks[a.action] && asks[a.action].success && !POST_WROTE) cachePut_(key + a.action, got, GET_ASKS_TTL);
+      /* THROUGH THE ONE DOOR (dopost.gs postRun_ `item`, items.gs postItem_), as the site asks it (js/view.js askBody_). */
+      const body = Object.assign({}, a.body, { action: 'item', item: a.ask.split(':')[0], door: a.ask.split(':')[1], personId: pid, token: S(p.token) });
+      const got = String(postRun_(body, 'item', Date.now()).getContent());
+      asks[a.ask] = JSON.parse(got);
+      if (asks[a.ask] && asks[a.ask].success && !POST_WROTE) cachePut_(key + a.ask, got, GET_ASKS_TTL);
     } catch (err) { /* not in: the site asks for it itself */ }
   });
   JSONP_CB = cb;
@@ -143,7 +144,6 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   mark('who');
   const meAskedName = meAsked ? personDisplayName(meAsked) : '';
   /* `?person=` IS NO LONGER READ FOR IDENTITY ANYWHERE IN THIS FUNCTION. § */
-  const meAskedId = meAsked ? S(meAsked.person_id) : '';
   const viewerIsAdmin = !!meAsked && whoMay_(meAsked, 'admin');
   /* AND THE NET IS TOLD (342): § */
   netViewerSet_(meAsked);

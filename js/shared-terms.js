@@ -1,30 +1,7 @@
 /* @family. — js/shared-terms.js THE SCHOOL YEAR: EASTER, TERMS, HALF-TERMS AND HOLIDAYS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
 /* ---------- from js/core.js ---------- */
-/* EASTER SUNDAY (Meeus/Butcher), as a local date: the one rule the site and the backend (booking.gs, setup.gs, via js/shared.js) both date by. */
-function tdEaster_(yy) {
-  const D = (y, m, d) => new Date(y, m, d);
-  const a = yy % 19, b = Math.floor(yy / 100), c = yy % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
-    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
-    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
-}
 /* A LOCAL DAY N DAYS ON (n may be negative): the one day step of the school year. */
 const tdAdd_ = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-function tdBankHolidays_(y) {
-  const D = (m, d) => new Date(y, m, d), add = tdAdd_;
-  const wk = d => d.getDay() !== 0 && d.getDay() !== 6;
-  /* because: word:law (bank holidays are set by law) */
-  const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
-  let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
-  const eas = tdEaster_(y);
-  let c = D(11, 25); while (!wk(c)) c = add(c, 1);
-  let b = add(c, 1); while (!wk(b)) b = add(b, 1);
-  /* the 26th a weekday while the 25th was not (a Sunday Christmas): Boxing Day keeps the 26th, Christmas the 27th */
-  if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
-  return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
-    [lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
-    .map(([d, n]) => [isoDate_(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
-}
 /* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
 /* THE MAINSTREAM DATES (owner, 2 Dec): the date most councils of the country publish for each break, read in the build by tools/gen.js (its card, world:gov-uk)
    (SHARED_SETTINGS.termDates, by GSS country letter; E England). A break runs from the day after the last school day to the day before the next;

@@ -39,7 +39,6 @@ function repeatOnePure_(got, now) {
     L.items.forEach((it, k) => { const x = repeatNew_(it); if (x && repeatSame_(it, x, now)) { L.items[k] = x; n++; } }); });
   return n ? got : null;
 }
-const repeatOneLeft_ = (got, now) => { tickCycleSet_(got); return cellItems_(got).filter(it => it && (it.rrule || ((it.every != null) && !it.unit)) && !((x => x && repeatSame_(it, x, now))(repeatNew_(it)))).map(it => S(it.title).split('\n')[0].slice(0, 40)); };
 function proofRepeatOne_() {
   const g = ownerCell_();
   const now = repeatNow_(); tickCycleSet_(g);

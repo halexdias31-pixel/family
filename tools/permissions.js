@@ -77,8 +77,8 @@ function accessGs() {
     + 'const RUNNABLE = {\n' + RUNS.map(a => '  ' + a.name + ': ' + (a.arg ? 'a => ' + a.handler + '(a)' : '() => ' + a.handler + '()') + ',').join('\n') + '\n};\n';
 }
 function dopostGs() {
-  return '/* EVERY ACTION BY NAME → its handler (backend/post-*.gs). An action with no handler here answers `Unknown action`. */\n'
-    + 'function postActions_() {\n  return {\n' + POSTS.filter(a => a.handler).map(a => '    ' + a.name + ': ' + (a.item ? "(b, a, g) => " + a.handler + "(b, '" + a.item + "', g)" : a.handler) + ',').join('\n') + '\n  };\n}\n';
+  return '/* EVERY ACTION BY NAME → its handler (backend/post-*.gs); an old name folded into the one door (kinds.json `item`) goes through it (itemDoor_). An action with no handler here answers `Unknown action`. */\n'
+    + 'function postActions_() {\n  return {\n' + POSTS.filter(a => a.handler).map(a => '    ' + a.name + ': ' + (a.item ? "(b, a, g) => itemDoor_('" + a.item.split(':')[0] + "', '" + a.item.split(':')[1] + "', b, g)" : a.handler) + ',').join('\n') + '\n  };\n}\n';
 }
 const DOORS = Object.keys(ACTIONS.items).filter(kv => ACTIONS.items[kv].handler || ACTIONS.items[kv].other);
 function featuresGs() {

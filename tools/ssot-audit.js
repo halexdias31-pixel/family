@@ -81,7 +81,7 @@ function report(found) {
   return L.join('\n') + '\n';
 }
 
-module.exports = { audit, trackedFiles };
+module.exports = { audit, trackedFiles, stripGen, stripComments };
 if (require.main === module) {
   const found = audit(trackedFiles());
   if (process.argv.includes('--write')) fs.writeFileSync(path.join(ROOT, 'docs/ssot-report.md'), report(found));

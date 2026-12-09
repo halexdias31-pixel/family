@@ -32,8 +32,8 @@ function shaped(body, user) {
    (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
 function fixtureAnswer(q, user) {
   if (!user || user.rank === 'admin') return null;
-  if (q.action === 'docketImport') return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
-  if (q.action !== 'lessons') return null;
+  if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
+  if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
   const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
   const ls = { id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
     learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { tutor: 'tutor', client: 'family', student: 'self' }[user.role] };

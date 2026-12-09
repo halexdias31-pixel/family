@@ -261,6 +261,8 @@ const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map
 const KIND_ASKED_ = {};
 /* `also` (kinds.json): more paths read from the same answer, after `path` (the Docket's birthdays). `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
+/* AN ASK IS ONE ITEM DOOR (kinds.json `item`: kind:verb, backend itemDoor_), keyed by it; an old `action` is read as it was. */
+const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'item', item: a.item.split(':')[0], door: a.item.split(':')[1] } : { action: a.action });
 function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
   const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */
@@ -268,7 +270,7 @@ function kindAsks_(tag) {
   /* A LOAD'S ASKS CAME WITH ITS PAYLOAD (doget.gs getAsks_: one round trip, not three); one not in is asked for here. because: should.now */
   const sent = (tag && DATA && DATA.asks) || {};
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
-    (sent[a.action] ? Promise.resolve(sent[a.action]) : api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, d.pools && tickPoolsSet_(d.pools), [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
+    (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, d.pools && tickPoolsSet_(d.pools), [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
     
     .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
 }
@@ -330,7 +332,7 @@ const kindActs_ = x => [].concat((KINDS_()[x.kind] || {}).actions || [], (typeof
 const CARD_TOOL_ = {};
 /* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
    (permissions `todo:save`, self). because: should.private+persons */
-const ownItem_ = x => !!(USER && x && x.kind === 'docket' && !x.learners && !x.agreement && typeof can_ === 'function' && can_(roleFor_(), 'item', 'todo:save'));
+const ownItem_ = x => !!(USER && x && (((KINDS_()[x.kind] || {}).list || {}).store || {}).cell && !x.learners && !x.agreement && typeof can_ === 'function' && can_(roleFor_(), 'item', 'todo:save'));
 /* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
    the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
 const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
@@ -339,7 +341,7 @@ const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(i
    the one save sends it, a failed save puts it back. because: should.once */
 const itemCellChange_ = (x, items, rows, again) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = items(l.items || []); }); return c; };
-  const D = KIND_ANSWER_.docketImport = KIND_ANSWER_.docketImport || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
+  const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
   const had = DATA[x.kind + 's'];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(x.kind + 's', rows(had)); paint();
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(x.kind + 's', had); paint(); }, again }); };
@@ -356,7 +358,7 @@ const repliesPart_ = x => { const R = repliesOf_(x); return R.length ? pill_('re
    on screen, a failed send puts it back. `pid`: the student whose task it is (the owner replying on it, studentTasksPart_), else one's own. */
 const itemReply_ = (x, w, pid) => { w = String(w || '').replace(/\s+/g, ' ').trim(); if (!w || !(pid ? may_('owner') : ownItem_(x))) return;
   const key = itemCellKey_(x), same = itemCellSame_(key), line = localMinIso_() + REPLY_SEP_ + ((USER && USER.personId) || '') + REPLY_SEP_ + w, add = it => Object.assign({}, it, { replies: [].concat(it.replies || [], line) });
-  const rows = pid ? null : DATA[x.kind + 's'], D = KIND_ANSWER_.docketImport = KIND_ANSWER_.docketImport || {}, S_ = pid ? STUDENT_TASKS_[pid] : null;
+  const rows = pid ? null : DATA[x.kind + 's'], D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, S_ = pid ? STUDENT_TASKS_[pid] : null;
   if (Array.isArray(rows)) keep_(x.kind + 's', rows.map(r => (same({ id: r.line != null ? r.line : r.id, title: r.title }) ? add(r) : r)));
   if (Array.isArray(S_)) STUDENT_TASKS_[pid] = S_.map(t => (t.id === key ? add(t) : t)); paint();
   saved_(asked_(() => api({ action: 'item', mode: 'reply', task: key, words: w, targetId: pid || '' })).then(r => {
@@ -366,7 +368,7 @@ const itemReply_ = (x, w, pid) => { w = String(w || '').replace(/\s+/g, ' ').tri
    view): read by the one door (items.gs mode `tasks`, admin only), each task's name and its replies, and a reply box under each; the reply is
    kept in the student's own task, so the privacy model is unchanged (parents: as the Docket, until the owner decides). because: persons */
 const STUDENT_TASKS_ = {};
-const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || x.kind !== 'person' || !may_('owner')) return '';
+const studentTasksPart_ = x => { const pid = String((x && (x.person_id || x.personId)) || ''); if (!pid || !USER || pid === String(USER.personId || '') || ![x.id, x.personId, x.person_id].filter(v => v != null && v !== '').every(v => String(v) === pid) || !may_('owner')) return '';
   if (!(pid in STUDENT_TASKS_)) { STUDENT_TASKS_[pid] = null; api({ action: 'item', mode: 'tasks', targetId: pid }).then(r => { STUDENT_TASKS_[pid] = r && r.ok ? r.items : []; paint(); }).catch(() => { STUDENT_TASKS_[pid] = []; paint(); }); }
   const T = STUDENT_TASKS_[pid]; if (!Array.isArray(T) || !T.length) return '';
   return T.map(t => pill_('reading', { join: '', html: [pill_('line', { text: t.title }), repliesPart_(t), pill_('form', { data: { reply: t.id, pid }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 2000 }, label: { w: 'your-reply' }, hint: { w: 'your-reply' } }), pill_('send', { text: { w: 'send' } })] })] })).join(''); };
@@ -568,7 +570,7 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'read' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
-const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
+const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
 /* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
    (itemAct_); a change here shows on every screen. because: should.once+site.form */

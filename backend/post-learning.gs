@@ -114,11 +114,19 @@ function postReadItems_(body, action, began, verb) {
 /* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (itemMay_, permissions.json item rows), then answered */
 /* by its handler in `itemDoors_` (kinds.json `posts` `items`) with the very same request, so the fields, checks and logging are that handler's. */
 function itemsWrite_(verb, body, began) {
-  const item = S(body.item), how = itemDoors_()[item + ':' + verb];
+  const b = Object.assign({}, body);
+  delete b.item;
+  return itemDoor_(S(body.item), verb, b, began);
+}
+/* THE ONE DOOR ITSELF: the `item` action's, and every old action name's (kinds.json `item`; tools/permissions.js dopostGs), the request as sent. */
+function itemDoor_(item, verb, body, began) {
+  const how = itemDoors_()[item + ':' + verb];
   if (!how || !how.self) return jsonOut({ error: text_('msg-that-kind-cannot-be-here-yet', { v1: (verb === 'save' ? 'saved' : 'deleted') }), why: 'kind' });
   const b = Object.assign({}, body, { action: item + ':' + verb });
-  delete b.item;
   const me = findPerson('', S(b.personId));
+  /* THE PRIVACY RULES IN ONE PLACE: who may write is the kind:verb's tiers (itemMay_); a child does not spend money (398): a door open to */
+  /* members and not to children asks a parent, as doPost does for the old name (permChildDenied_); whose row is the handler's own `self`. */
+  if (me && readItemsRole_(me) === 'child' && itemMay_(item, verb, 'member') && !itemMay_(item, verb, 'child')) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
   if (!me || !S(me.person_id) || !itemMay_(item, verb, readItemsRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
   return how.self(b, item + ':' + verb, began);
 }
