@@ -30,7 +30,7 @@ function run(read, tracked, plant) {
   const gs = plant && plant.door != null ? plant.door : read('backend/library-machine.gs');
   if (!/r\.answer == null \|\|/.test(gs)) bad.push('the machine door refuses a question sent without its answer');
   const L = plant && plant.learn != null ? plant.learn : read('js/learn.js');
-  if (!/return x\[A\.key\] != null(;| \|\| (?:!!markRulesOf_\(x, A\)\.length \|\| )?!!markTypeRule_\()/.test(L) || !/if \(ok == null \|\| !of\) return null;/.test(L)) bad.push('a question with no key could show 0 marks: it must say it can not be marked yet');
+  if (!/return (?:x\[A\.key\] != null(;| \|\| (?:!!markRulesOf_\(x, A\)\.length \|\| )?!!markTypeRule_\()|markKeyed_\(x, A, )/.test(L) || !/const markKeyed_ = \(x, A, D\) => !!x && \(x\[A \? A\.key : 'answer'\] != null \|\|/.test(read('js/mark-levels.js')) || !/if \(ok == null \|\| !of\) return null;/.test(L)) bad.push('a question with no key could show 0 marks: it must say it can not be marked yet');
   return bad;
 }
 module.exports = { run,

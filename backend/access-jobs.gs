@@ -4,6 +4,10 @@ const MIGRATIONS = [
   { id: 'outcomes-9dec', proof: () => proofOutcomes_(), backups: ['backup_outcomes_9dec'], retry: true,
     what: 'each lesson\'s old cancelledBy, credit and came written as its tutor\'s entry (an outcome or a note) on its occurrence, read back, then cut (each lesson row backed up whole first); then the owner\'s first two entries (a late cancel, a note), each once',
     run: () => outcomesRun_() },
+  /* OLD RECORDS OF REMOVED FEATURES ARCHIVED (owner, 9 Dec): receipts, posts, products (the avatar shop) and their markers, the old AI settings, and each person's xp, credits, high scores and avatar fields (backup first). */
+  { id: 'old-gone-9dec', proof: () => proofOldGone_(), backups: ['backup_old_gone_9dec'], retry: true,
+    what: 'every receipt, post and product row (and its ~moved marker), the old AI settings, and each person\'s xp, credits, high_score_* and avatar fields cut, each kept whole in the backup first',
+    change: () => oldGoneJob_() },
   /* ONE WAY TO STORE DONE (owner, 9 Dec): each shared task's `done` and each Docket item's old done/doneOn written as its attempt row (the one store), then cut (backup first). */
   { id: 'done-one-9dec', proof: () => proofDoneOne_(), backups: ['backup_done_one_9dec'], retry: true,
     what: 'each old done (a Docket item\'s done/doneOn, a shared task\'s done time) written as an attempt row of its person at its occurrence, read back, then the old field cut (each row backed up whole first)',

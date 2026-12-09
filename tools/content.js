@@ -278,7 +278,7 @@ function importInserts(list) {
    an "(improvement)"-style heading, or after a line that ends a sentence; any other line continues the one above. A note in the
    Extra information column starts at allow / ignore / do not / max / if / must …, else continues the note above. The table's own
    header words, repeated on a page a cell runs onto, are dropped. */
-const { flow } = require('./lib/ms-flow.js'); /* one reader of a scheme's cell (tools/lib/ms-flow.js), shared with the papers' reader */
+const { keyOf } = require('./lib/ms-flow.js'); /* one reader of a scheme's cell and ONE KEY DECISION (tools/lib/ms-flow.js keyOf), shared with the papers' reader: a key only where sure */
 
 const MS = {
   cells(c) {
@@ -297,16 +297,17 @@ const MS = {
     }
   },
   answers(c) {
-    c.out.forEach(r => { if (r.cell) { r.answer = flow(r.cell); delete r.cell; } });
-    c.out = c.out.filter(r => { if (!r.answer) c.miss.push(r.id + ' (empty cell)'); return !!r.answer; });
     c.priv = IM.words('questions');
-    c.changed = c.out.filter(r => r.answer !== ((c.priv[r.id] || {}).answer || ''));
+    /* a cell gives a key only where keyOf is sure of it (its marks the held question's); any other cell gives none: "Can not be marked yet", never a wrong score */
+    c.out.forEach(r => { if (r.cell) { const K = keyOf(r.cell, (c.priv[r.id] || {}).marks); r.answer = K ? K.answer : ''; r.accept = K ? K.accept : ''; delete r.cell; } });
+    c.out = c.out.filter(r => { if (!r.answer) c.miss.push(r.id + ' (no sure key in its cell)'); return !!r.answer; });
+    c.changed = c.out.filter(r => r.answer !== ((c.priv[r.id] || {}).answer || '') || (r.accept && r.accept !== ((c.priv[r.id] || {}).accept || '')));
     console.log('markscheme: ' + c.out.length + ' cells read, ' + c.changed.length + ' differ from the stored answer' + (c.miss.length ? ', ' + c.miss.length + ' not read:' : ''));
     c.miss.forEach(x => console.log('  ' + x));
   },
   words(c) {
     if (!c.apply) return;
-    c.changed.forEach(r => { c.priv[r.id] = Object.assign(c.priv[r.id] || {}, { answer: r.answer }); });
+    c.changed.forEach(r => { c.priv[r.id] = Object.assign(c.priv[r.id] || {}, { answer: r.answer }, r.accept ? { accept: r.accept } : {}); });
     IM.writeWords('questions', c.priv);
     console.log('  applied ' + c.changed.length + ' to data-private/questions.json');
   },
@@ -670,4 +671,4 @@ async function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(String((e && e.message) || e)); process.exit(1); });
 
-module.exports = { STAGES, familyOf, parts, figures, keys, card, flow, main };
+module.exports = { STAGES, familyOf, parts, figures, keys, card, main };

@@ -1108,6 +1108,11 @@ function mailParentRow_(addr) {
 }
 /* `viewer`: a redirected parent's email is netted as that parent would read it, so it can be passed on as it stands. */
 function mailSend_(o, bare, viewer) {
+  /* THE ONE MAIL SWITCH (owner, 9 Dec; settings.json `mail`): while off, nothing is sent, the refusal is logged, and false comes back. */
+  if (!(SHARED_SETTINGS.mail && SHARED_SETTINGS.mail.send)) {
+    try { console.log('mail off: not sent (' + S(o && o.subject).slice(0, 80) + ')'); } catch (err) { /* logging never stops the caller */ }
+    return false;
+  }
   /* FOR THE PERSON IT GOES TO (342): § */
   /* `firstNamesOnly`: A WHOLE NAME BECOMES THE FIRST NAME ALONE, NEVER "First (@handle)". § */
   const was = NET_VIEWER_;
@@ -1277,7 +1282,7 @@ function channel_(person, kind, msg) {
   if (msg.name === null) delete o.name;
   if (typeof msg.htmlBody === 'string') o.htmlBody = msg.htmlBody;
   if (msg.firstNamesOnly) o.firstNamesOnly = true;
-  try { mailOut_(o); out.email = true; } catch (err) { out.why = 'failed'; out.error = S(err && err.message || err); }
+  try { out.email = mailOut_(o) !== false; if (!out.email) out.why = 'mail off'; } catch (err) { out.why = 'failed'; out.error = S(err && err.message || err); }
   return out;
 }
 /* FOR A CALLER THAT WAS WRITTEN AROUND `MailApp` THROWING: the same door, and an error when nothing went. */

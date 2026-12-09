@@ -179,30 +179,26 @@ const LOST_GLYPH_ = /[\ue000-\uf8ff]/;
 const lostGlyphs_ = x => !!x && (((KINDS_()[x.kind] || {}).answer || {}).lostGlyphs || []).some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
-/* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record): every done, tick and answer is an attempt row keyed by
-   its item and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only: the person's own (the payload's
-   `submissions.mine`) and, on a shared task, everyone's on it (the row's `ticks`, backend items.gs sharedTicksPure_), the latest winning.
-   Each is a score out of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No item field says done. tools/checks/done-one.js. because: should.once+persons */
+/* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record; everyone ticks their own): every done, tick and answer
+   is an attempt row keyed by its item and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only, and
+   only the person's own (the payload's `submissions.mine`): one person's done is no one else's, on a shared task too. Each is a score out
+   of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No item field says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
-  const D = (typeof DATA === 'object' && DATA) || {}, m = Object.assign({}, (D.submissions || {}).mine || {}), sh = {};
-  [].concat(D.dockets || []).forEach(x => { const T = x && x.sharedId && x.ticks; if (!T || typeof T !== 'object') return;
-    Object.keys(T).forEach(k => { sh[k] = 1; if (!m[k] || (+(T[k] || {}).at || 0) >= (+m[k].at || 0)) m[k] = T[k]; }); });
-  return { m, sh };
+  const D = (typeof DATA === 'object' && DATA) || {};
+  return { m: Object.assign({}, (D.submissions || {}).mine || {}) };
 }
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers stand as answered on their cards, each once a visit, right or
-   wrong, it stays answered: nothing is asked again. A shared task's stands as everyone's latest says, each time it is read (taken back by
-   anyone, it is open again for all). because: should.grow, true-now */
+   wrong, it stays answered: nothing is asked again. because: should.grow, true-now */
 LEARN.seeded = new Set();
 function learnSeed_() {
-  const { m, sh } = doneOf_();
-  Object.keys(m).forEach(t => { const r = m[t] || {}, v = r.verdict, had = LEARN.tried[t];
-    if (sh[t]) { if (had && !had.v && (had.at || 0) > (+r.at || 0)) return; /* a tick here newer than what was read */ }
-    else { if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (had) return; }
-    if (v === 'back' || v === 'forgot') { if (sh[t]) delete LEARN.tried[t]; return; } /* taken back (a Docket item's I did it), or an older forget row: nothing stands said. because: persons */
+  const { m } = doneOf_();
+  Object.keys(m).forEach(t => { const r = m[t] || {}, v = r.verdict;
+    if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
+    if (v === 'back' || v === 'forgot') return; /* taken back (a Docket item's I did it), or an older forget row: nothing stands said. because: persons */
     const given = String(r.answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
     LEARN.tried[t] = Object.assign({ typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
 }
-/* A SHARED TASK'S DONE AS IT NOW STANDS (its rows came): the one reader again. */
+/* A SHARED TASK'S ROWS CAME: its done is still the person's own; the one reader again. */
 const sharedSeed_ = () => learnSeed_();
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
 LEARN.strokes = {};
@@ -227,7 +223,7 @@ function learnMarkable_(x) {
   const A = learnAsk_(x);
   if (!A) return false;
   if (x[learnForm_(x).drawn]) return learnDrawSound_(x);
-  return x[A.key] != null || !!markRulesOf_(x, A).length || !!markTypeRule_(x, learnMarkData_()); /* a paper with no scheme is markable by the rule its import gave it, or its question type */
+  return markKeyed_(x, A, learnMarkData_()); /* the one decision (js/mark-levels.js markKeyed_): a key, a rule its import gave it, or its question type */
 }
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
    <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
