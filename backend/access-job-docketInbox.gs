@@ -29,7 +29,7 @@ function docketInboxCell_(F, raw) {
 }
 /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxItems_), each by the one run. */
 function docketInboxRun_() {
-  const t = read(TAB.people), ss = t.sheet && t.sheet.getParent(), ib = ss && ss.getSheetByName(DOCKET_INBOX_TAB);
+  const t = readKind_('person'), ss = t.sheet && t.sheet.getParent(), ib = ss && ss.getSheetByName(DOCKET_INBOX_TAB);
   const out = [];
   if (!inboxTabsRetired_() && ib && ib.getLastRow() > 1) { /* the old tab only until its rows are things (access-job-inboxTabs5Dec.gs) */
     let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
@@ -42,7 +42,7 @@ function docketInboxRun_() {
   return out.length ? out.join('; ') : 'nothing to do'; // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
 }
 function docketInboxFrom_(src) {
-  const t = read(TAB.people), ss = t.sheet && t.sheet.getParent(), H = src.H;
+  const t = readKind_('person'), ss = t.sheet && t.sheet.getParent(), H = src.H;
   const col = k => H.indexOf(k), rows = src.rows;
   const cell = (r, k) => (col(k) < 0 ? '' : S(r[col(k)]).trim());
   const LK = LIST_KINDS.docket, FIELDS = LK.fields.filter(F => F.f !== 'title' && col(F.f.toLowerCase()) >= 0);

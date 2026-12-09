@@ -5,11 +5,11 @@
 const BOOK_NOW_OLD = () => ({ Request: EV_BOOK, Accept: EV_BOOK, Pay: EV_BOOK, Confirm: EV_BOOK, Withdraw: EV_CANCEL, Decline: EV_CANCEL, Edit: EV_SAY });
 function bookNowTodo_() {
   const out = [];
-  read(TAB.events).rows.forEach(r => { const now = BOOK_NOW_OLD()[S(r.action)]; if (now) out.push({ tab: TAB.events, row: r, id: S(r.event_id), field: 'action', old: S(r.action), now }); });
+  readKind_('booking_event').rows.forEach(r => { const now = BOOK_NOW_OLD()[S(r.action)]; if (now) out.push({ tab: TAB.events, row: r, id: S(r.event_id), field: 'action', old: S(r.action), now }); });
   return out;
 }
 function bookNowJobs_() {
-  return read(TAB.jobs).rows.filter(j => norm(j.status) === 'unconfirmed' && S(j.job_id) && clientsIn(S(j.job_id)).length)
+  return readKind_('booking').rows.filter(j => norm(j.status) === 'unconfirmed' && S(j.job_id) && clientsIn(S(j.job_id)).length)
     .map(j => ({ tab: TAB.jobs, row: j, id: S(j.job_id), field: 'status', old: S(j.status), now: 'active' }));
 }
 function proofBookAtOnce_() {

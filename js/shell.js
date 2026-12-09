@@ -105,7 +105,7 @@ function stuffItemsBuild_() {
     const byKind = new Map(); add.forEach(x => { const l = byKind.get(x.kind) || (byKind.set(x.kind, []), byKind.get(x.kind)); l.push(x); });
     const recs = f => (f.kinds ? [].concat(...f.kinds.map(k => byKind.get(k) || [])) : add);
     (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f));
-      const plain = !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'kindLabel' && f.field !== 'subject' && !f.money && !f.cut;
+      const plain = !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'subject' && !f.money && !f.cut;
       for (const x of recs(f)) { const w = plain ? x[facetCol_(f, x)] : null;
         if (plain && typeof w === 'string') { if (w.indexOf(',') === -1) { const s = w.trim(); if (s) v.add(s); } else { const ps = w.split(',').map(s => s.trim()).filter(Boolean); (f.primary ? ps.slice(0, 1) : ps).forEach(s => v.add(s)); } }
         else for (const t of facetOwn_(f, x)) v.add(t); } });
@@ -142,7 +142,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
-const kindSay_ = x => { const n = ((KINDS_()[x && x.kind] || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); return capFirst_(kindOf_(x).label || x.kind || ''); };
+function kindSay_(x) { const n = ((KINDS_()[x && x.kind] || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); return capFirst_(kindOf_(x).label || x.kind || ''); } /* a declared function: the Finder's kind facet reads it by name (kinds.json read.by fn) */
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a facet marked `primary` (facets.json) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (a false thing shown makes a person know less) */
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each facet four or five times over, by the row, its ends,
@@ -166,15 +166,14 @@ const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen
 const facetOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   if (f.money && x && typeof x === 'object' && !sees_(x, facetCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A FACET READ BY A FUNCTION (facets `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the thing itself says. because: site.form */
-  const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x)
-    : fn ? (typeof self[fn[0]] === 'function' ? (self[fn[0]](x) || {})[fn[1]] : '') : x[c];
+  const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : facetCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER FACET (a paint counts every facet's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the facet alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
-  if (typeof w === 'string' && f.field !== 'kindLabel') { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(facetRead_(f, w))); return o; }
+  if (typeof w === 'string' && !f.whole) { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(facetRead_(f, w))); return o; }
   return facetRead_(f, w); };
 const FACET_STR_ = new WeakMap();
 const facetRead_ = (f, w) => {
-  const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
+  const v = typeof w === 'string' && !f.whole ? w.split(',').map(t => t.trim()) : w;
   const l = (Array.isArray(v) ? v : [v]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.field === 'subject' ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */

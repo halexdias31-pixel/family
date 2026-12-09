@@ -45,9 +45,9 @@ function waitlistWhen(jobId) {
    The site's `priceFrom` (js/core-price.js, run here as it stands through `priceCore_`) over the sheet's own rows,
    in the shape the site's payload gives them (`tutorOut_`, `getFamilyPlaces_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
 function priceData_() {
-  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, placeRows = placesTab_().rows;
+  const cfg = config(), sur = surcharges(), rooms = readKind_('room').rows, placeRows = placesTab_().rows;
   return {
-    tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && teaches_(r))
+    tutors: readKind_('person').rows.filter(r => personDisplayName(r) && teaches_(r))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, owner: whoMay_(r, 'admin'),
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager), minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult),

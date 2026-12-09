@@ -18,7 +18,7 @@ function faults(plant) {
     + 'const todo = JSON.stringify({ lists: [{ name: "Docket", items: [{ id: "d1", title: "old", deleted: ' + JSON.stringify(iso(40)) + ' }, { id: "d2", title: "new", deleted: ' + JSON.stringify(iso(1)) + ' }, { id: "d3", title: "kept" }] }] });'
     + 'globalThis.__t = { sheet: {}, headers: ["task_id", "person_id", "title", "deleted"], rows }; globalThis.__p = { sheet: {}, headers: ["person_id", "todo"], rows: [{ _row: 2, person_id: "P1", todo }] };'
     + 'Object.keys(ITEM_STORE_KINDS.kinds).forEach(k => { delete ITEM_STORE_KINDS.kinds[k]; }); ITEM_STORE_KINDS.kinds.zz = { sheet: { tab: "x", id: "task_id", owner: ["person_id"] } };'
-    + 'read = n => (n === "x" ? __t : __p); clearCache = () => {}; itemMayWrite_ = () => true; itemHidden_ = () => () => false;'
+    + 'read = n => (n === "x" ? __t : __p); readKind_ = k => (k === "zz" ? __t : __p); clearCache = () => {}; itemMayWrite_ = () => true; itemHidden_ = () => () => false;'
     + 'itemRows_ = k => __t.rows.map(r => ({ id: r.task_id, kind: k, data: Object.assign({}, r), _row: r }));'
     + 'delRow = (t, r) => { __log.push("cut " + (r.task_id || r.person_id) + " backed " + __bk.map(l => l[2]).join("|")); t.rows.splice(t.rows.indexOf(r), 1); return true; };'
     + 'setCells = (t, r, v) => { __log.push("set " + r.task_id + " " + JSON.stringify(v)); Object.assign(r, v); return Object.keys(v); };'

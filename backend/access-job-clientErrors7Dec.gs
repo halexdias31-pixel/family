@@ -15,4 +15,4 @@ function clientErrorsJob_() {
     { tab: TAB.client_errors, from: t => t.rows.filter(r => S(r.error_id)), to: () => null }],
     said: l => (l.length / 2) + ' old client error(s) written to the events log and cut' };
 }
-function proofClientErrors_() { const n = read(TAB.client_errors).rows.filter(r => S(r.error_id)).length; return n ? n + ' old client error row(s) left' : ''; }
+function proofClientErrors_() { const n = readKind_('client_error').rows.filter(r => S(r.error_id)).length; return n ? n + ' old client error row(s) left' : ''; }

@@ -104,7 +104,7 @@ function actingRole_(row) {
 
 /* Find a person by ID FIRST, then by name. § */
 function findPerson(nameOrId, altId) {
-  const rows = read(TAB.people).rows;
+  const rows = readKind_('person').rows;
   /* The id, if one was passed and it is an id rather than something else handed in by mistake —
      a caller that passes the whole tab object as the second argument must not have it stringified
      into a search term. */
@@ -133,7 +133,7 @@ function emailRefusal_(want, me) {
   const mail = norm(want);
   if (!mail) return '';                       // clearing your address is not taking anybody's
   const mine = me ? key(me.person_id) : '';
-  const clash = read(TAB.people).rows.some(r => {
+  const clash = readKind_('person').rows.some(r => {
     if (mine && key(r.person_id) === mine) return false;      // your own row is not a clash
     return !!norm(r.email) && norm(r.email) === mail;
   });
@@ -181,7 +181,7 @@ function handleTrouble_(want, me, wordsOnly) {
   /* ---------- TAKEN, AND AGAINST ALL THREE COLUMNS § */
   /* ---------- AND AGAINST EVERY HANDLE SOMEBODY ELSE USED TO HAVE (342) § */
   const mine = me ? key(me.person_id) : '';
-  const clash = read(TAB.people).rows.some(r => {
+  const clash = readKind_('person').rows.some(r => {
     if (mine && key(r.person_id) === mine) return false;       // your own row is not a clash
     return key(r.handle) === key(raw)
         || key(S(r.first_name) + ' ' + S(r.last_name)) === key(raw)
@@ -487,7 +487,7 @@ function managerRefusal_(me, asked) {
   const want = S(asked[MANAGER_FIELD]);
   if (!want || want === S(me[MANAGER_FIELD])) return '';
   if (key(want) === key(me.person_id)) return 'You cannot be your own manager.';
-  const row = read(TAB.people).rows.find(r => key(r.person_id) === key(want));
+  const row = readKind_('person').rows.find(r => key(r.person_id) === key(want));
   if (!teaches_(row)) return 'Your manager has to be one of the tutors.';
   return '';
 }
@@ -547,7 +547,7 @@ function hoursRefusal_(me, asked) {
 function peopleNamed(name) {
   const want = key(name);
   if (!want) return [];
-  return read(TAB.people).rows.filter(r =>
+  return readKind_('person').rows.filter(r =>
     key(r.person_id) === want ||
     key(S(r.first_name) + ' ' + S(r.last_name)) === want ||
     key(r.handle) === want ||
@@ -557,7 +557,7 @@ function peopleNamed(name) {
 /** Give every row a permanent id. Rows that predate this have none, which is how they were
     identified by name in the first place. Idempotent; never changes an id that exists. */
 function ensurePersonIds_() {
-  const t = read(TAB.people);
+  const t = readKind_('person');
   const c = t.headers.indexOf('person_id');
   if (c < 0) return 0;
   /* MOVED TO THE ITEMS TAB (kinds.json ledger.moved): the column below is not this tab's, so each row is asked through the store. */
@@ -615,7 +615,7 @@ function toAppRole(sheetRole) {
 
 /* ---------- WHO IS RELATED TO WHOM § */
 function acceptedLinks() {
-  return read(TAB.family).rows.filter(r => norm(r.state) === 'accepted');
+  return readKind_('family_link').rows.filter(r => norm(r.state) === 'accepted');
 }
 
 /* `seedFamilies` WAS HERE. § */
@@ -683,7 +683,7 @@ function seesWhom_(me) {
 /* EVERY LIVE BOOKING AS PEOPLE: its tutors, the students it is for, and those students' parents. A parent's booking is for the children it names, or all of them. */
 function bookedCircles_() {
   let jobs = [];
-  try { jobs = read(TAB.jobs).rows; } catch (err) { return []; }
+  try { jobs = readKind_('booking').rows; } catch (err) { return []; }
   const out = [];
   jobs.forEach(j => {
     const jobId = S(j.job_id) || String(j._row);
@@ -800,7 +800,7 @@ function netSeesWhole_(pid) {
 const NET_KIN_STATES = ['asked', 'accepted'];
 function netKin_(v) {
   let rows = [];
-  try { rows = read(TAB.family).rows; } catch (err) { return {}; }
+  try { rows = readKind_('family_link').rows; } catch (err) { return {}; }
   if (v.kin && v.kin.rows === rows && v.kin.n === rows.length) return v.kin.ids;
   const ids = {};
   rows.forEach(f => {
@@ -823,7 +823,7 @@ function mailViewer_(to) {
   const a = norm(to);
   if (!a || /[,;]/.test(a)) return null;
   let hits = [];
-  try { hits = read(TAB.people).rows.filter(r => norm(r.email) === a); } catch (err) { return null; }
+  try { hits = readKind_('person').rows.filter(r => norm(r.email) === a); } catch (err) { return null; }
   return hits.length === 1 && !addressPending_(hits[0]) ? hits[0] : null;
 }
 
@@ -866,7 +866,7 @@ function kidFirst_(r) {
 /* ---------- WHAT EVERY ROW OF THE PEOPLE TAB SAYS ABOUT CHILDREN, WORKED OUT ONCE § */
 function kidMemo_() {
   let rows = [];
-  try { rows = read(TAB.people).rows; } catch (err) { rows = []; }
+  try { rows = readKind_('person').rows; } catch (err) { rows = []; }
   if (KID_MEMO_ && KID_MEMO_.rows === rows && KID_MEMO_.n === rows.length) return KID_MEMO_;
   const firsts = {};
   /* EVERYBODY CALLED BY A FIRST NAME, not only the children (342): a child Sam and a parent Sam on one
@@ -1101,7 +1101,7 @@ function mailOut_(o) {
 function mailParentRow_(addr) {
   const a = norm(addr);
   let hits = [];
-  try { hits = read(TAB.people).rows.filter(r => norm(r.email) === a); } catch (err) { return null; }
+  try { hits = readKind_('person').rows.filter(r => norm(r.email) === a); } catch (err) { return null; }
   const par = hits.filter(r => { const ro = notifyRoles_(r);
     return ro.indexOf('tutor') === -1 && ro.indexOf('admin') === -1 && (ro.indexOf('client') !== -1 || notifyParent_(r)); });
   return hits.length && par.length === hits.length ? par[0] : null;
@@ -1224,7 +1224,7 @@ const NOTICE_LIST_ = 'notices';
 function alert_(person, kind, msg) {
   let p = null;
   try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
-  if (!p && S(kind) === 'owner') try { p = read(TAB.people).rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
+  if (!p && S(kind) === 'owner') try { p = readKind_('person').rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
   /* ONE LANGUAGE (owner, 4 Dec): an email or notice said as a function is said in the words of the person it reaches. because: persons */
   const say = x => (typeof x === 'function' ? inLang_(S(p && p.language), x) : x);
   msg = Object.assign({}, msg || {}, { email: say(msg && msg.email), push: say(msg && msg.push) });
@@ -1317,7 +1317,7 @@ function adminCount_(t) { return t.rows.filter(x => whoMay_(x, 'admin')).length;
 /* A PERSON AS THE ADMIN'S FORM READS THEM. `lastName` is a box the child-name net leaves whole (`kidWholeOk_`). */
 function adminPersonOut_(r) {
   const pid = S(r.person_id);
-  const fam = read(TAB.family).rows.filter(f => norm(f.state) === 'accepted');
+  const fam = readKind_('family_link').rows.filter(f => norm(f.state) === 'accepted');
   return { personId: pid, firstName: S(r.first_name), lastName: S(r.last_name), roles: rolesOf(r),
            email: S(r.email), dob: isoDate_(r.date_of_birth), handle: S(r.handle),
            /* AND WHAT AN ADMIN'S EDIT ON THEIR CARD SHOWS (edit-person): the contact cells and the other side of the family links. */
@@ -1328,7 +1328,7 @@ function adminPersonOut_(r) {
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */
 /* because: word:name (grown-ups by their whole name) */
 function adminParentChoices_() {
-  return read(TAB.people).rows.filter(r => S(r.person_id) && hasRole(r, 'client'))
+  return readKind_('person').rows.filter(r => S(r.person_id) && hasRole(r, 'client'))
     .map(r => ({ personId: S(r.person_id), name: personDisplayName(r) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -1370,7 +1370,7 @@ function adminPersonRefusal_(t, body, r) {
 /* THE CHILD'S ACCEPTED PARENTS MADE EXACTLY `want`: links not wanted are removed, missing ones made or settled. */
 /* because: should.now (the site makes only the things it needs: the child's links exactly what is wanted) */
 function adminParentsSet_(child, want) {
-  const fam = read(TAB.family);
+  const fam = readKind_('family_link');
   if (!fam.sheet) return false;
   const cid = S(child.person_id);
   fam.rows.filter(f => S(f.child_id) === cid && norm(f.state) === 'accepted' && want.indexOf(S(f.parent_id)) === -1)
@@ -1388,7 +1388,7 @@ function adminParentsSet_(child, want) {
 /* REMOVED WHOLE: every family row naming them, their sessions, then the row. Bookings keep the name they had. */
 /* because: should.private+persons (a person's data removed whole when asked) */
 function adminPersonDelete_(t, r) {
-  const fam = read(TAB.family), pid = S(r.person_id);
+  const fam = readKind_('family_link'), pid = S(r.person_id);
   if (fam.sheet) {
     fam.rows.filter(f => S(f.parent_id) === pid || S(f.child_id) === pid)
       .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f, true)); /* the law says it must not keep these records. because: site.holds */
@@ -1409,7 +1409,7 @@ function ownerEmail_() {
   try { v = S(config()[OWNER_EMAIL_KEY]); } catch (err) { v = ''; }
   if (v.indexOf('@') > 0) return v;
   let rows = [];
-  try { rows = read(TAB.people).rows; } catch (err) { rows = []; }
+  try { rows = readKind_('person').rows; } catch (err) { rows = []; }
   const a = rows.find(r => whoMay_(r, 'admin') && S(r.email) && !addressPending_(r));
   return a ? S(a.email) : '';
 }
@@ -1424,7 +1424,7 @@ function personAge_(r) {
 function applicationOf_(r) {
   if (!r || !S(r.person_id)) return null;
   let t;
-  try { t = read(TAB.applications); } catch (err) { return null; }
+  try { t = readKind_('application'); } catch (err) { return null; }
   if (!t || !t.sheet) return null;
   const mine = t.rows.filter(x => S(x.person_id) === S(r.person_id));
   if (!mine.length) return null;

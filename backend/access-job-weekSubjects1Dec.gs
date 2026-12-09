@@ -19,7 +19,7 @@ function weekSubjects1DecRun_() {
   if (!bad.length) return 'nothing to do';
   withWriteLock_(() => {
     clearCache();
-    const t = read(TAB.people);
+    const t = readKind_('person');
     t.rows.forEach(r => { const list = lessonsCellOf_(r); let changed = false;
       list.forEach(ls => { if (bad.indexOf(S(ls.id)) === -1) return;
         const w = WEEK_SUBJECTS_1DEC.find(y => y.learnerId === S(ls.learnerId));

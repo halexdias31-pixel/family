@@ -23,7 +23,7 @@ const inboxTabsId_ = (to, d) => 'inbox-' + to + '-' + Utilities.base64EncodeWebS
 function inboxTabsHeld_() { return new Set(storeImg_(TAB.things, [INBOX_KIND]).rows.filter(r => S(r.kind) === INBOX_KIND).map(r => S(r.id))); }
 /* an old tab's rows by its own header (the tabs are not in WHERE: they sit in the Ledger beside people). */
 function inboxTabsRead_(tab) {
-  const ss = read(TAB.people).sheet.getParent(), sh = ss.getSheetByName(tab);
+  const ss = readKind_('person').sheet.getParent(), sh = ss.getSheetByName(tab);
   if (!sh || sh.getLastRow() < 2) return { headers: [], rows: [] };
   const v = sh.getRange(1, 1, sh.getLastRow(), Math.max(sh.getLastColumn(), 1)).getValues(), H = v[0].map(h => S(h).trim());
   return { headers: H, rows: v.slice(1).map((r, i) => { const o = { _row: i + 2 }; H.forEach((h, j) => { if (h) o[h] = r[j]; }); return o; }) };

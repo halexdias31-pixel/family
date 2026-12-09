@@ -11,7 +11,7 @@
 
 
 function postVerifyLogin_(body, action, began) {
-  const t0 = read(TAB.people);
+  const t0 = readKind_('person');
   /* `probe` WITH NO PIN: only whether an account answers to the name or email, so Find's PIN step can offer Make an account (owner, 15 Nov). */
   /* No PIN is checked and no attempt is counted; it says no more than forgotPin's refusals already do. */
   if (body.probe === true) {
@@ -37,7 +37,7 @@ function postVerifyLogin_(body, action, began) {
 function postChangePin_(body, action, began) {
   const r = findPerson('', S(body.personId));
   if (!r) return refuse_('err-not-signed-in', 'not-signed-in');
-  const now = S(body.currentPin), next = S(body.newPin), t = read(TAB.people);
+  const now = S(body.currentPin), next = S(body.newPin), t = readKind_('person');
   const row = t.rows.find(x => x._row === r._row);
   if (!row || !authCheckPin_(t, row, now)) return jsonOut({ success: false, why: 'wrong-pin', error: text_('msg-that-is-not-your-current-pin') });
   if (!/^[0-9]{4}$/.test(next)) return jsonOut({ success: false, error: text_('msg-a-pin-is-4-numbers') });

@@ -48,7 +48,7 @@ const NAMES_REPO = 'halexdias31-pixel/family';
 function namesScanNightly() { return nightlyJob_('names-scan', namesScan_); }
 function namesScan_() {
   const names = {};
-  read(TAB.people).rows.forEach(r => [r.first_name, r.last_name].forEach(v =>
+  readKind_('person').rows.forEach(r => [r.first_name, r.last_name].forEach(v =>
     S(v).toLowerCase().split(/[^a-zà-ɏ]+/).forEach(w => { if (w.length >= 3) names[w] = 1; })));
   const tree = JSON.parse(UrlFetchApp.fetch(GITHUB_API_REPO_ + '/git/trees/main?recursive=1',
     { headers: { Accept: 'application/vnd.github+json' } }).getContentText());

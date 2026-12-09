@@ -29,18 +29,18 @@ function docketIdsPure_(got) {
 function docketIdsTickKey_(k) { return 'habit:docket:' + k + '@'; }
 function docketIdsJob_() {
   docketPoolsSet_();
-  const people = read(TAB.people).rows.filter(r => S(r.person_id) && S(r.todo) !== ''), plan = {};
+  const people = readKind_('person').rows.filter(r => S(r.person_id) && S(r.todo) !== ''), plan = {};
   people.forEach(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } tickCycleSet_(g); const p = g && typeof g === 'object' ? docketIdsPure_(g) : null; if (p) plan[S(r.person_id)] = p; });
   return { parts: [
     { tab: TAB.people, from: t => t.rows.filter(r => plan[S(r.person_id)]), to: r => ({ todo: JSON.stringify(plan[S(r.person_id)].got) }) },
     /* each tick row known by its own press id, as owner-reading-id-7dec did. */
-    { tab: TAB.submissions, read: () => { const t = read(TAB.submissions); (t.rows || []).forEach(r => { if (S(r.event_id)) Object.defineProperty(r, 'id', { value: S(r.event_id), enumerable: false, configurable: true }); }); return t; },
+    { tab: TAB.submissions, read: () => { const t = readKind_('submission'); (t.rows || []).forEach(r => { if (S(r.event_id)) Object.defineProperty(r, 'id', { value: S(r.event_id), enumerable: false, configurable: true }); }); return t; },
       from: t => t.rows.filter(r => { const p = plan[S(r.person_id)]; return p && p.moves.some(([o]) => S(r.key).indexOf(docketIdsTickKey_(o)) === 0); }),
       to: r => { const [o, n] = plan[S(r.person_id)].moves.find(([o]) => S(r.key).indexOf(docketIdsTickKey_(o)) === 0); return { key: docketIdsTickKey_(n) + S(r.key).slice(docketIdsTickKey_(o).length) }; } }],
     said: l => l.length + ' change(s): every Docket item given its own id, its ticks moved to the new key' };
 }
 function proofDocketIds_() {
-  const n = read(TAB.people).rows.filter(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } return docketItemsAll_(g).some(x => x.id == null || S(x.id) === ''); }).length;
+  const n = readKind_('person').rows.filter(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } return docketItemsAll_(g).some(x => x.id == null || S(x.id) === ''); }).length;
   return n ? n + ' person(s) still hold a Docket item with no id' : '';
 }
 let DOCKET_IDS_ON_ = null;

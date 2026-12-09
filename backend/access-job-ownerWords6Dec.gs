@@ -6,7 +6,7 @@ const roleCellHasKeeper_ = r => S(r && r.role).split(/[,\n]/).some(x => norm(x) 
 const todoOf_ = r => { try { return JSON.parse(S(r && r.todo)); } catch (e) { return null; } };
 const cycleKeeper_ = r => { const g = todoOf_(r); return !!(g && typeof g === 'object' && g.cycle === 'keeper'); };
 const ownerWordsRows_ = rows => rows.filter(r => roleCellHasKeeper_(r) || cycleKeeper_(r));
-function proofOwnerWords_() { const n = ownerWordsRows_(read(TAB.people).rows).length; return n ? n + ' row(s) still say the old word' : ''; }
+function proofOwnerWords_() { const n = ownerWordsRows_(readKind_('person').rows).length; return n ? n + ' row(s) still say the old word' : ''; }
 const ownerWordsJob_ = () => ({ tab: TAB.people, from: t => ownerWordsRows_(t.rows),
   to: row => { const o = {};
     if (roleCellHasKeeper_(row)) o.role = S(row.role).replace(/(^|[,\n]\s*)keeper(?=\s*(?:[,\n]|$))/gi, (m, a) => a + 'owner');
