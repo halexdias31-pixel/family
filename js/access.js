@@ -46,6 +46,13 @@ const madeByOf_ = x => (x.madeBy === '$site' ? siteAccount_() : String(x.madeBy)
    account, and by those it is shared with (a shared task reaches only its members), never by a role. */
 const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String), by = madeByOf_(x);
   return !!x.sharedId || (!!by && me.indexOf(by) !== -1); };
+/* WHOSE IS IT (owner, 9 Dec: one's own tasks are found by Finder steps): shared with me, or made by me (one's own listed task, an item made by
+   my account, a row that names me as its owner); else nothing, and the item takes no part in the step. */
+function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.personId, u.person_id, u.id].filter(Boolean).map(String);
+  if (x.sharedId) return { say: text_('made-shared') };
+  const mine = (typeof tickListed_ === 'function' && tickListed_(x)) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1)
+    || (typeof itemOwned_ === 'function' && itemOwned_(x) && me.indexOf(String(x.person_id || '')) !== -1);
+  return mine ? { say: text_('made-mine') } : {}; }
 function sees_(x, field, u = USER) {
   if (!x) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);

@@ -5186,6 +5186,15 @@
     "active": true
    },
    {
+    "field": "madeWhose",
+    "read": {
+     "by": "fn",
+     "col": "madeWhose_.say"
+    },
+    "note": "MADE BY ME OR SHARED WITH ME (owner, 9 Dec: one's tasks are reached by Finder steps, no saved paths): a detail of any item that says whose it is (js/access.js madeWhose_)",
+    "active": true
+   },
+   {
     "field": "itemAct",
     "read": {
      "by": "fn",
