@@ -325,10 +325,11 @@ async function read(chain, pid) {
       q.forEach(x => qText.set(x.id, x.text)); q.fromScheme = true;
     }
   }
-  /* AN AQA SCIENCE TABLE (Answers | Extra information | Mark | AO / Spec. Ref.): each cell read by the one cell reader (tools/lib/ms-flow.js),
+  /* AN AQA TABLE (science: Answers | Extra information | Mark | AO / Spec. Ref.; computer science 8525: Question | Part | Marking guidance | Total
+     marks, whose page text once became whole keys): each cell read by the one cell reader (tools/lib/ms-flow.js),
      its key taken only where it is sure, its "allow" notes as alternatives; any other cell gives no key (the row keeps what it holds, and an
      unkeyed one says "Can not be marked yet"), never the table's columns run together as a key */
-  const aqaTable = /^P-AQA-/.test(pid) && /Extra information/.test(msLines.join('\n')), accepts = new Map(), cellRead = new Set();
+  const aqaTable = /^P-AQA-/.test(pid) && /Extra information|Marking guidance/.test(msLines.join('\n')), accepts = new Map(), cellRead = new Set();
   if (aqaTable) a.forEach(x => { const p = placeOf(x.q, x.part), qw = words(qWords.get(p) || ''), mk = (q.find(y => placeOf(y.q, y.part) === p) || {}).marks;
     const tick = /\btick\b/i.test(qw), opts = ' ' + norm(qw.split(/\btick\b/i).pop()) + ' ', inQ = tick ? k => opts.includes(' ' + norm(k) + ' ') : null;
     const K = MSF.keyOf(MSF.rowsOfLayout(x.text), mk != null ? mk : marksOf(qWords.get(p) || ''), inQ);
