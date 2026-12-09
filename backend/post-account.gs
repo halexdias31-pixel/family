@@ -51,8 +51,7 @@ function settingsOf_(me) {
                    profile: profileOf_(me),
                    agreementSignedAt: S(me[colName_('agreementSignedAt')]),
                    agreementVersion: S(me[colName_('agreementVersion')]),
-                   role: toAppRole(mainRole(me)), roles: rolesOf(me).map(toAppRole),
-                   tutorPending: tutorPending_(me), rank: rankOf(me),
+                   tutorPending: tutorPending_(me),
                    /* AND WHETHER THE ADDRESS IS PROVED YET — stale on the phone exactly as the role was: § */
                    pendingEmail: pendingEmailOf_(me),
                    /* THE OWNER (18 Nov, `isOwner_`): what kinds.json `see.who: "owner"` asks on the phone. */
@@ -62,9 +61,8 @@ function settingsOf_(me) {
 function postGetProfile_(body, action, began) {
   const r = findPerson(body.target);
   if (!r) return refuse_('err-no-that-person', 'not-found');
-  const appRole = toAppRole(mainRole(r));
   const out = profileOf_(r);
-  return jsonOut({ success: true, profile: out, role: appRole, name: personDisplayName(r),
+  return jsonOut({ success: true, profile: out, name: personDisplayName(r),
                    personId: pidOf_(r) });
 }
 

@@ -116,7 +116,7 @@ function profileOf_(r) {
   const quals = qualsOut(r);
   /* ---------- AND THE DATE OF BIRTH, WHICH WAS BEING SENT AS A JAVASCRIPT DATE STRING § */
   const dob = dobOut(r[colName_('dateOfBirth')]);
-  const out = { role: toAppRole(mainRole(r)) };
+  const out = {};
   PROFILE_EDITABLE.concat(PROFILE_READONLY).forEach(f => {
     out[f] = f.match(AVAIL_SLOT_RE) ? (avail[f] ? 'TRUE' : '')
            : PHOTO_FIELD.test(f) ? photos.photos
@@ -156,15 +156,11 @@ function loginReplyFor_(r, token, extra) {
 // 'parent'/'kid' are what the frontend calls client/student.
   /* THE REPLY IS FOR THE PERSON SIGNING IN (342): § */
   netViewerSet_(r);
-  const appRole = toAppRole(mainRole(r));
-  const appRoles = rolesOf(r).map(toAppRole);
   /* `nameFor_`, EVEN FOR THEMSELVES — a child is called by their first name on their own screen too (the owner, 10 Oct: *"dont show children's last name"*), and it § */
-  const out = { success: true, role: appRole, roles: appRoles, name: nameFor_(r),
+  const out = { success: true, name: nameFor_(r),
                 /* A TUTOR TICK THE BUSINESS HAS NOT SAID YES TO — see `LISTED_PENDING`. The phone
                    reads it for its staff test (`isTutorRole`) and for the line on the roles card. */
                 tutorPending: tutorPending_(r),
-                /* ONE RANK (400) — student, client, staff or admin — */
-                rank: rankOf(r),
                 /* THE ADDRESS NOBODY HAS PROVED YET, or blank — see `pendingEmailOf_`. The phone draws
                    "we will email you once you open the link" and the held child card from it. */
                 pendingEmail: pendingEmailOf_(r),

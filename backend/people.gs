@@ -37,32 +37,10 @@ function rolesOf(row) {
 /* A ROLE CELL AS WRITTEN: each role id as its fact word; any other word (a title) as it is. */
 const roleCell_ = list => list.map(x => (ROLES_.ids[x] ? ROLES_.ids[x].fact : x)).join(', ');
 const teaches_ = r => !!r && (relationsOf_(r).teaches || isOwner_(r)); /* a listed tutor, or the owner */
-/* Which role the site should treat as their MAIN one when it has to pick just one — the most
-   privileged they hold, so an admin who is also a parent gets the admin view. */
-function mainRole(row) {
-  const r = rolesOf(row);
-  return ROLE_IDS.find(x => r.indexOf(x) !== -1) || ROLES_.default;
-}
-
-/* The other half of that cell: § */
-function titlesOf(row) {
-  return rolesOf(row).map(x => ROLE_TITLES[x]).filter(Boolean);
-}
-
-
 /* A TUTOR WHO TICKED THE BOX AND HAS NOT BEEN SAID YES TO — see `LISTED_PENDING`. An admin is never
    pending: they are the person who says yes, so their own tick is its own approval. */
 function tutorPending_(row) { return !!row && norm(row.listed) === norm(LISTED_PENDING) && !isOwner_(row); }
 
-/* ---------- ONE RANK PER ACCOUNT (400): Student < Client < Staff < Admin, each holding everything below ----------
-   Read from the `role` cell, so old rows keep working (docs/accounts.md). A pending tutor keeps their other rank. */
-/* because: word:shows (who may see and do what) */
-function rankOf(row) {
-  if (!row) return '';
-  const held = rolesOf(row).map(roleWord_), pending = norm(row.listed) === norm(LISTED_PENDING);
-  const id = ROLE_IDS.find(x => held.indexOf(x) !== -1 && !(ROLES_.ids[x].pending && pending)) || ROLES_.default;
-  return ROLES_.ids[id].rank;
-}
 
 
 
@@ -633,7 +611,7 @@ function seesPerson_(vis, row) {
   if (!vis) return true;
   if (!row) return false;
   if (vis[pidOf_(row)]) return true;
-  return rankOf(row) === 'admin';
+  return isOwner_(row);
 }
 
 /* FIRST AND LAST, AND NOTHING ELSE. `full_name` was the same fact typed a third time and the people

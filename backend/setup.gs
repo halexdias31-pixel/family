@@ -216,10 +216,6 @@ function makeBrandAccount(pin) {
        the wrong role or no PIN is the failure this function is for, and it looks identical to a
        row that is fine. */
     const fixed = [];
-    if (!isOwner_(existing)) {
-      setCell(t, existing, 'role', roleCell_(rolesOf(existing).concat('admin')));
-      fixed.push('role');
-    }
     /* ---------- THROUGH `authSetPin_`, AND THIS LINE IS WHY THE OWNER COULD NOT SIGN IN § */
     if (pin && /^\d{4}$/.test(String(pin))) {
       authSetPin_(t, existing, String(pin));
@@ -372,8 +368,7 @@ function dataProblems(deep) {
 function dpTutors_(add) {
   read(TAB.people).rows.forEach(r => {
     if (!personDisplayName(r)) return;
-    const role = mainRole(r);
-    if (role === 'tutor' || role === 'admin') {
+    if (teaches_(r)) {
       // Availability is ONE cell, not a column per hour — `availSet` unpacks it.
       if (!Object.keys(availSet(tutorAvail_(r))).length) {
         add('stops bookings', personDisplayName(r) + ' has no free hours',
@@ -487,7 +482,7 @@ function dpAdmin_(add, deep) {
         'Run makeBrandAccount with one. The row exists and cannot be logged into.');
   } else if (!isOwner_(brand)) {
     add('nobody can sign in as it', ADMIN_NAME + ' is not an admin',
-        'Its relations make it ' + rolesOf(brand).join(', ') + ', not the owner. Every admin control is absent for it.');
+        'Its email is not the owner\'s. Every admin control is absent for it.');
   }
   const admins = read(TAB.people).rows.filter(r => isOwner_(r) && hasPin_(r));
   if (!admins.length) {
