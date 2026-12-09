@@ -101,6 +101,10 @@ function pageParts() {
   /* and the stored and cell kinds' (kinds.json stored, cells), the same way. */
   const j = require('./lib/kinds-src.js').kindsJson(), all = Object.assign({}, j.stored || {}, j.cells || {}, k);
   Object.keys(all).forEach(n => { if (all[n] && (all[n].pages || all[n].groups)) out[n] = { pages: noSay(all[n].pages), groups: noSay(all[n].groups) }; });
+  /* NO PRICE FIELD REACHES A CHILD (owner, 9 Dec): the reply keys a child's payload loses (people.gs KID_PRICE_KEYS) hold every `see.hide.prices`
+     field in kinds.json too, the one list the site's kept copy is cut by (js/kinds.js ITEM_KINDS.prices); none is typed twice. */
+  const g = out.booking && out.booking.groups;
+  if (g && g.kidPriceKeys) { const s = new Set(g.kidPriceKeys), w = x => { if (x && typeof x === 'object') { const h = (x.see || {}).hide; if (h && h.prices) [].concat(h.prices).forEach(f => s.add(f)); Object.values(x).forEach(w); } }; w(j); g.kidPriceKeys = [...s]; }
   return '/* from data/settings/kinds.json kinds, stored, cells: pages, groups */\nconst KIND_PAGES = ' + JSON.stringify(out) + ';';
 }
 function seatFieldParts() {
