@@ -3189,7 +3189,7 @@
   },
   "task": {
    "is": "thing",
-   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the owner and seen by him alone (`madeBy`), read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "owner"}},
+   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the site's own account (`madeBy` `$site`: the person row the data marks as the site's, js/access.js siteAccount_) and seen by that account alone, read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "$site"}},
    "facets": [
     {
      "field": "taskList",
@@ -3339,83 +3339,7 @@
      "item_id"
     ]
    },
-   "audience": [],
-   "forms": {
-    "task-new": {
-     "ask": "find",
-     "store": true,
-     "skip": true,
-     "send": {
-      "t": "Save"
-     },
-     "say": "the \"New task\" card in Find (form.js storeSend_): one field a step, any left empty, sent as the one action `item` (mode write).",
-     "fields": [
-      {
-       "f": "title",
-       "given_by": "person",
-       "type": "text",
-       "label": "title-2"
-      },
-      {
-       "f": "notes",
-       "type": "long",
-       "label": "notes"
-      },
-      {
-       "f": "when",
-       "type": "date",
-       "label": "due"
-      },
-      {
-       "f": "repeat",
-       "type": "choice",
-       "label": "repeat",
-       "options": [
-        {
-         "v": "never",
-         "t": "Never"
-        },
-        {
-         "v": "daily",
-         "t": "Daily"
-        },
-        {
-         "v": "weekly",
-         "t": "Weekly"
-        },
-        {
-         "v": "monthly",
-         "t": "Monthly"
-        },
-        {
-         "v": "yearly",
-         "t": "Yearly"
-        }
-       ]
-      },
-      {
-       "f": "list",
-       "type": "text",
-       "label": "list"
-      },
-      {
-       "f": "person_id",
-       "type": "text",
-       "label": "person-id"
-      },
-      {
-       "f": "booking_id",
-       "type": "text",
-       "label": "booking-id"
-      },
-      {
-       "f": "item_id",
-       "type": "text",
-       "label": "item-id"
-      }
-     ]
-    }
-   }
+   "audience": []
   },
   "topic": {
    "is": "thing",

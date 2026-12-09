@@ -596,9 +596,9 @@ function itemDocket_(body, v) {
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
-   task's own words go: its title, notes, when (its due day), the set by account name and its replies, never a price (children never see prices).
+   task's own words go: its title, notes, when (its due day), the set by account name, its replies, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place']; /* a place and a time go to everyone on it (a lesson's student) */
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf, ticks) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
