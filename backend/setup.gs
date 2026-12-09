@@ -73,7 +73,7 @@ function renameHandles_() {
   /* ALL THREE BEFORE ANYTHING — a handle moved with nowhere to put the old one is somebody whose slip no longer signs them in. */
   const lacking = handleColsLacking_(t);
   if (lacking.length) {
-    return { error: text_('msg-the-people-tab-has-no-column-2', { v1: lacking.join(', ') }) };
+    return { error: text_('msg-the-people-tab-has-no-column', { v1: lacking.join(', ') }) };
   }
   const out = { renamed: 0, leftAlone: 0, longer: 0, yearFrom: { joined_on: 0, activity: 0, now: 0 }, couldNotGenerate: [] };
   const moves = {};

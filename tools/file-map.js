@@ -26,7 +26,7 @@ function build() {
   });
   return out.join('\n');
 }
-function run() { const w = writeIfChanged(path.join(ROOT, OUT), build()); console.log('file-map: ' + (w ? 'wrote ' : 'unchanged ') + OUT); }
+const run = require('./lib/gen.js').stepWrite('file-map', OUT, () => build());
 module.exports = { run, build };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */

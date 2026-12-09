@@ -184,12 +184,20 @@ function itemWrite_(body, v) {
   }
   /* A SAVE OF A DELETED ITEM RESTORES IT (the one save; owner.json decision, Tasks): its `deleted` detail cleared. */
   given = deletedRestore_(have, given);
+  /* A PERSON ON TWO OVERLAPPING TIMED TASKS IS WARNED (owner, 9 Dec), never refused: the one rule (js/shared-time.js taskOverlap_). */
+  const warn = LIST_KINDS[kind] ? taskWarn_(kind, Object.assign({}, have ? have.data : {}, given, { task_id: id }), id) : ''; /* any list kind's timed rows (a task, a lesson booked as one) */
   if (have) setCells(t, have._row, given);
   else addRow(t, given);
   clearCache();
-  return { ok: true, kind, id, made: !have };
+  return Object.assign({ ok: true, kind, id, made: !have }, warn ? { warn } : {});
 }
 
+/* THE OVERLAP WARNING FOR A TASK AS IT WOULD BE: its words, or ''. */
+function taskWarn_(kind, next, id) {
+  const rows = itemRows_(kind).filter(it => it.id !== id && !S(it.data[DELETED_F])).map(it => Object.assign({}, it.data, { task_id: it.id }));
+  const c = taskOverlap_(next, rows, localIso_(), 120);
+  return c ? text_('msg-task-overlaps', { with: c.with || '?', at: c.at.replace('T', ' ') }) : '';
+}
 /* ---------- THE ONE GENERIC SAVE AND DELETE (owner, 29 Nov: one back-end handler). A kind's kinds.json `fields` say what an item holds: */
 /* each `f` (its column), `type` (text, word, person, choice, number, date, flag), `max`/`min`/`options`, `need`, `def`, `from` (the request's name for it), */
 /* and `given_by`: person (sent), viewer (the token's person), now (the time). `match` names the columns an item is found by when no id is sent; */
@@ -405,7 +413,7 @@ function itemCellWhose_(spec, body, v) {
   }
   if (st.whose === 'who') {
     const r = findPerson(S(body.who), S(body.whoId));
-    return r ? { t, r } : { error: text_('err-no-such-person'), why: 'not-found' };
+    return r ? { t, r } : { error: text_('err-no-that-person'), why: 'not-found' };
   }
   const want = S(body.targetId);
   if (!want || want === v.id) return { t, r: t.rows.find(x => pidOf_(x) === v.id) || v.row };
@@ -590,18 +598,31 @@ function itemDocket_(body, v) {
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
    task's own words go: its title, notes, when (its due day), the set by account name and its replies, never a price (children never see prices).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'done'];
-function sharedRowPure_(id, data, nameOf) {
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place']; /* a place and a time go to everyone on it (a lesson's student) */
+function sharedRowPure_(id, data, nameOf, ticks) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
   o.replies = S(data.replies).split('\n').filter(Boolean);
+  o.ticks = ticks || {};
   return o;
+}
+/* ONE DONE FOR EVERYONE ON A SHARED TASK (owner, 9 Dec: one way to store done, the attempt record): a shared task's done is no field of
+   its own; it is the latest attempt of anyone on it, per key (its occurrence: `habit:<kind>:shared-<id>@…`, js/shared-time.js tickKey_),
+   from the one attempt record (attemptsAll_), sent on the row as `ticks` and read on each member's card by the one reader (js/learn.js
+   doneOf_). Taken back by anyone (`back`), it is open for all. tools/checks/done-one.js. because: should.once+persons */
+const sharedKeyRe_ = id => new RegExp('^habit:[^:@]+:shared-' + reEsc_(id) + '@');
+function sharedTicksPure_(id, people, attempts) {
+  const re = sharedKeyRe_(id), on = [].concat(people || []).map(S), out = {};
+  [].concat(attempts || []).forEach(a => { if (!a || on.indexOf(S(a.who)) < 0 || !re.test(S(a.key))) return;
+    const k = S(a.key), was = out[k]; if (was && was.at > a.when) return; out[k] = { answer: a.typed, verdict: a.got, at: a.when }; });
+  return out;
 }
 function itemSharedTasks_(v) {
   if (!v || !v.row) return [];
-  const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; };
-  return itemRows_('task').filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(itemKind_('task'), it.data), v.id) && itemOwners_(itemKind_('task'), it.data).length > 1)
-    .map(it => sharedRowPure_(it.id, it.data, name));
+  const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = itemKind_('task');
+  const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(K, it.data), v.id) && itemOwners_(K, it.data).length > 1);
+  const A = rows.length ? attemptsAll_() : [];
+  return rows.map(it => sharedRowPure_(it.id, it.data, name, sharedTicksPure_(it.id, itemOwners_(K, it.data), A)));
 }
 /* A REPLY ON A SHARED TASK: kept on the task row, seen by everyone on it; written by one of them only (itemWrite_ holds that). */
 function sharedReplyAdd_(body, v, words) {

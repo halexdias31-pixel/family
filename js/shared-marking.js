@@ -33,6 +33,15 @@ function doneShare_(v) {
   const r = verdictOf_(t);
   return r && r.outOf > 0 ? Math.min(1, r.marks / r.outOf) : 0;
 }
+/* DONE IS A MARK (owner, 9 Dec): every attempt is a score out of a total, the same for everything; a plain task is worth 1 mark and done
+   scores 1 of 1, a question its marks of its total. A stored verdict as { got, of } (a tick or a right answer 1 of 1, a wrong one 0 of 1,
+   marks as scored); null when nothing stands (sent unmarked on a question is read by its marker; taken back or forgotten). because: should.once+owner */
+function doneScore_(v) {
+  const t = String(v == null ? '' : v);
+  if (t === 'right' || t === 'sent') return { got: 1, of: 1 };
+  const r = verdictOf_(t);
+  return r && r.outOf > 0 ? { got: r.marks, of: r.outOf } : null;
+}
 /* ---------- MARKING IT § */
 function markNorm_(s) {
   return String(s == null ? '' : s)

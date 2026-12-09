@@ -100,6 +100,8 @@ function repeatAt_(x, now) {
   const r = repeatRead_(x), t = tickMin_(now); if (!r || r.min == null || t == null) return null;
   const s = tickMin_(whenRead_(x).start), P = r.min, A = s != null ? s : P % TICK_DAY_MIN === 0 || TICK_DAY_MIN % P === 0 ? 0 : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   return t < A ? null : A + Math.floor((t - A) / P) * P; }
+/* a calendar rule's parts ({ FREQ, INTERVAL, BYDAY, … }), from the one reader: tickOccur_ and a lesson's lessonOccurPure_ read it. */
+const repeatRule_ = x => { const r = {}; rruleOf_(x).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); }); return r; };
 function rruleOf_(i) { const r = repeatRead_(i); return r ? r.rule : ''; }
 const every_ = i => { const r = repeatRead_(i); return r ? r.parts : null; };
 /* HOW LONG IT KEEPS RUNNING BY ITSELF (refactor 3c, 7 Dec): `lasts` in minutes, once `runs` (still read; the owner's moved by lasts-7dec). */
@@ -241,9 +243,8 @@ const tickPlanName_ = id => { try { const c = typeof tickCellOf_ === 'function' 
 /* `o.span` 'rule' (a lesson's way, backend/booking.gs lessonOccurPure_): `ruleTo` bounds the rule's own occurrences, not where a move takes
    them; a one-off is kept whatever the window; an RDATE is kept up to `rdateTo`. Without it, every occurrence is kept within [from, to]. */
 function tickOccur_(it, from, to, o) {
-  const w = whenRead_(it), s = tickMin_(w.start), r = {}, list = v => (Array.isArray(v) ? v : []);
+  const w = whenRead_(it), s = tickMin_(w.start), r = repeatRule_(it), list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
-  rruleOf_(it).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
   const ex = new Set(list(it.exdate).map(tickMin_)), moved = {}, got = [], seen = new Set(), end = tickEnd_(it); /* sets: each date asked once, not every cancelled or found date read for it */
@@ -576,7 +577,7 @@ const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(),
   return n === L ? text_('rep-daily') : n === W ? text_('rep-weekly') : n % W === 0 ? text_('rep-weeks', { n: n / W }) : n % L === 0 ? text_('rep-days', { n: n / L }) : text_('rep-hours', { n: n * 24 / L }); }; /* because: site.holds+persons */
 /* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
-const TICK_COPY_ = ['doneOn', 'marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
+const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
 const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.tracks; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
 function tickUnparent_(items) {
   const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
@@ -643,4 +644,25 @@ function tickChapterLines_(F, c) {
     : { say: (F.work || F.book || '') + ' ' + c, lines: L[c - 1].map(tickWords_) };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
   return { say: s ? String(s.say || s.title || c) : String(c), lines: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_) : [], paras: true };
+}
+/* A PERSON ON TWO OVERLAPPING TIMED TASKS IS WARNED (owner, 9 Dec: one double-booking rule for every task, a lesson's too): the task as it
+   would be against the others, each timed one (its `when` day and `time`, or its `start`) worked through its repeats and end for the next
+   `days` days from `now`; two overlap when they share a person (`person_id`, a comma set) and their spans [start, start + minutes) meet (an
+   unknown length, one minute). Pure: the first clash as { with, at } (its title, the minute it begins), else null. Saved all the same.
+   tools/checks/task-clash.js. because: word:time+persons */
+function taskOverlap_(item, rows, now, days) {
+  const set = x => String((x && x.person_id) || '').split(',').map(s => s.trim()).filter(Boolean), start = x => { const w = whenRead_(x), tm = atOf_(x);
+    return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
+  const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
+    const len = Math.max(1, +x.minutes || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
+    return tickOccur_(y, t0 - len, t1).map(m => [m, m + len]); };
+  const me = set(item), mine = spans(item), id = String(item.task_id || item.id || '');
+  if (!me.length || !mine.length) return null;
+  for (const r of rows || []) {
+    if (id && String(r.task_id || r.id || '') === id) continue;
+    if (!set(r).some(p => me.indexOf(p) !== -1)) continue;
+    const hit = spans(r).find(([a, b]) => mine.some(([c, d]) => a < d && c < b));
+    if (hit) return { with: String(r.title || ''), at: tickIso_(hit[0]) };
+  }
+  return null;
 }

@@ -17,7 +17,7 @@ const PLANTS = {
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = [];
-  const pg = await SB.open({ as: 'none', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true && typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, settle: 500 });
+  const pg = await SB.open({ as: 'none', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true && typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, settle: 500, now: Date.UTC(2026, 11, 9, 12, 0) }); /* the page's clock held (site-browser `now`): the key holds the minute, and a slow machine's read crossed one (flaked under the full run) */
   await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Guest'); if (b) b.click(); });
   await pg.waitForFunction(() => [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('Learn') !== -1), null, { timeout: 15000 }).catch(() => {});
   const got = await pg.evaluate(() => {

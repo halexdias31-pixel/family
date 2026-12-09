@@ -797,7 +797,7 @@
     "plans": {
      "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js tickMarks_), nothing stored."
     },
-    "own": ["id", "title", "tracks", "doneOn", "marks", "markOn", "before", "note", "course"],
+    "own": ["id", "title", "tracks", "marks", "markOn", "before", "note", "course"],
     "each": [
      "rotate",
      "tracks"
@@ -3266,8 +3266,8 @@
      },
      {
       "f": "when",
-      "type": "date",
-      "say": "ONE WHEN (owner, 9 Dec): the day it is due; once `due`."
+      "type": "when",
+      "say": "ONE WHEN (owner, 9 Dec): the day it is due, or its day and time (BOOKING IS ADDING A TASK, owner 9 Dec: a lesson is a task with a time, a place and a price); once `due`."
      },
      {
       "f": "repeat",
@@ -3286,6 +3286,32 @@
       "f": "list",
       "type": "text",
       "max": 80
+     },
+     {
+      "f": "end",
+      "type": "date",
+      "say": "ONE END FOR EVERYTHING (owner, 7 Dec): a repeat's last day (tickEnd_); a booked course of lessons ends on it."
+     },
+     {
+      "f": "minutes",
+      "type": "number",
+      "min": 1,
+      "max": 1440,
+      "say": "how long it takes; two timed tasks of one person that overlap are warned of (items.gs taskClash_)."
+     },
+     {
+      "f": "place",
+      "type": "text",
+      "max": 200,
+      "say": "ANY TASK MAY HAVE A PLACE (owner, 9 Dec): a place's name or an address."
+     },
+     {
+      "f": "price",
+      "type": "number",
+      "unit": "pence",
+      "min": 0,
+      "max": 10000000,
+      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
      }
     ]
    },
@@ -3307,7 +3333,10 @@
      "booking_id",
      "item_id",
      "replies",
-     "done"
+     "end",
+     "minutes",
+     "place",
+     "price"
     ]
    },
    "find": {
@@ -6866,11 +6895,6 @@
     "was": "lessonPaid",
     "roles": ["admin"],
     "handler": "postLessonPaid_"
-   },
-   "lesson:make": {
-    "was": "makeLesson",
-    "roles": "grownUp",
-    "handler": "postMakeLesson_"
    },
    "allows:save": {
     "was": "childAllows",

@@ -11,11 +11,9 @@ const FIELD = /(?:\.|\[['"])(every|unit|rrule|repeat)\b(?!\s*\()|FREQ=\(/g;
 const OK_ = {
   'js/shared-time.js': [['repeatCal_ = ', 'the calendar test repeatRead_ asks'], ['if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule', 'tickTyped_: the old form into the typed fields, from every_ (the reader)'],
     ['x.every = n; delete x.repeat', 'tickTyped_: the old form into the typed fields, from every_ (the reader)'], ['else if (x.repeat) left.push', 'tickTyped_: an unread old word kept as words']],
-  'backend/booking.gs': [['S(it.rrule)', 'a lesson\'s calendar rule expanded for booking (lessons are not yet on the one repeat)']],
   'backend/post-booking-shape.gs': [['it.rrule', 'a booking request\'s rule checked and kept (lessons)']],
   'backend/post-booking.gs': [['rrule', 'a booking request\'s rule (lessons)']],
-  'backend/store-lessons.gs': [['rrule', 'a lesson row\'s rule on its storage names (lessons)'], ['time.every', 'a lesson row\'s rule on its storage names (lessons)']],
-  'backend/post-account.gs': [['rrule: \'FREQ=YEARLY\'', 'a birthday written as a yearly rule']] };
+  'backend/store-lessons.gs': [['o.rrule', 'a lesson row\'s rule moved to and from its stored `every` (lessonEveryPure_ reads it by repeatRead_)'], ['ls.rrule', 'a lesson row\'s rule on its storage names']] };
 function text(read, tracked, plant) {
   const out = [], files = tracked.filter(f => f.split('/').length === 2 && ((f.startsWith('js/') && f.endsWith('.js') && f !== 'js/kinds.js' && f !== 'js/core.js') || (f.startsWith('backend/') && f.endsWith('.gs') && !f.startsWith('backend/access-job-') && f !== 'backend/cards-gen.gs' && f !== 'backend/constants.gs')));
   if (!files.includes('js/shared-time.js')) return ['js/shared-time.js is not tracked'];

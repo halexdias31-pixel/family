@@ -67,7 +67,7 @@ async function pickAll(lemmas, lang) {
   return pick;
 }
 /* THE FACTS' OWN WORDS (FACT_WORDS, tools/facts-gate.js) in the language, by the same two sources and the same one-clear-translation rule. */
-const SV_ = k => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))[k] || {}).value;
+const SV_ = k => require('../lib/one-settings.js').values()[k]; /* a setting's value, read the one way */
 /* A FACT WORD'S ONE SENSE (axioms.json `senses`, should: each word in one sense only): its Wikidata English sense L…-S… says it in the
    language through that sense alone: the language's lexeme sense it names as a translation (P5972, either way round), else the language's
    lexeme senses that name the same item (P5137); taken only when that gives exactly one word. because: world:wikidata */
