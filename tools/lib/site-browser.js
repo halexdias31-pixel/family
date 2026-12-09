@@ -228,7 +228,8 @@ async function settled(pg, o) {
     if (busy || now !== was) { was = now; since = Date.now(); } else if (Date.now() - since >= quiet) return true;
     await wait(50);
   }
-  return false;
+  /* NEVER SETTLED IS A FAILURE, SAID (9 Dec: a walk went on and compared a half-loaded screen when this returned quietly) */
+  throw new Error('the page never settled in ' + ((o && o.timeout) || 15000) + ' ms (' + (pg.pending() ? pg.pending() + ' request(s) in flight' : 'the screen kept changing') + ')');
 }
 /* A CHECK'S PAGES SIDE BY SIDE (CI's three minutes: a check opened its page, then each planted page, one after another): `pages(file,
    inputs)` runs `node file --page` once per input, two at a time, each given its input on stdin, and answers each one's stdout read as JSON
