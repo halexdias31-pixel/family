@@ -12,6 +12,7 @@
 /* PEOPLE, BY AN ADMIN (373) ------------------------------------------------------------------- */
 /* THE FORM'S FILLING: the person by id (none for a new one) and the parents a child can go on. */
 function postPersonGet_(body, action, began) {
+  { const no = ownerOnly_(body); if (no) return no; }
   const want = S(body.targetId);
   const r = want ? readKind_('person').rows.find(x => pidOf_(x) === want) : null;
   if (want && !r) return refuse_('err-no-that-person', 'not-found');
@@ -23,6 +24,7 @@ function postPersonGet_(body, action, began) {
 
 /* MADE OR CHANGED. No `targetId` is a new person: a fresh PIN shown once, a handle by the template, joined today. */
 function postPersonSave_(body, action, began) {
+  { const no = ownerOnly_(body); if (no) return no; }
   const t = readKind_('person');
   const want = S(body.targetId);
   const r = want ? t.rows.find(x => pidOf_(x) === want) : null;
@@ -72,6 +74,7 @@ function adminInvite_(r, pin) {
 
 /* REMOVED, with their family links. Never yourself, and never the last admin. */
 function postPersonDelete_(body, action, began) {
+  { const no = ownerOnly_(body); if (no) return no; }
   const t = readKind_('person');
   const r = t.rows.find(x => pidOf_(x) === S(body.targetId));
   if (!r) return jsonOut({ error: text_('msg-we-could-not-find-that-person-2') });

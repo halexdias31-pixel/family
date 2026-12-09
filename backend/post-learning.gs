@@ -56,6 +56,8 @@ function libItemsReply_(body) {
   return { success: true, items: got.items, missing: got.missing, gen: libGen_() };
 }
 
+/* THE OWNER ALONE (owner, 9 Dec: no roles): each owner-only handler asks this first, of the row the token resolved to; null lets them through. */
+function ownerOnly_(body) { return isOwner_(findPerson('', S(body && body.personId))) ? null : refuse_('err-not-authorised', 'not-allowed'); }
 /* ONE WAY TO THE SERVER (step 2, slice 1): items of one kind by id, as the table allows. Beside libItems, not instead of it. */
 /* A library kind is read by libItems' own steps (signed in, the same reader), so it can never give more than libItems did. */
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
@@ -131,10 +133,12 @@ function itemDoor_(item, verb, body, began) {
 
 /* THE TOOLS' COPY OF THE PRIVATE HALF — a page out, rows back in (tools/content.js library). Admin only, at the gate. */
 function postLibExport_(body, action, began) {
+  { const no = ownerOnly_(body); if (no) return no; }
   return jsonOut(libExport_(body.file, body.from, body.count));
 }
 
 function postLibImport_(body, action, began) {
+  { const no = ownerOnly_(body); if (no) return no; }
   return jsonOut(libImport_(body.pack, findPerson('', S(body.personId))));
 }
 

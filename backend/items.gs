@@ -516,7 +516,9 @@ function itemPut_(kind, row, cells) {
 }
 
 /* THE DOOR HANDLERS kinds.json `posts` names (`itemSave_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
-function itemSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
+/* THE OWNER'S OWN CELLS (owner, 9 Dec: no roles; the handler asks, never a tier): the site's words, the business and who is listed. */
+const ITEM_OWNER_SAVES_ = { words: true, business: true, listed: true };
+function itemSave_(body, action, began) { if (ITEM_OWNER_SAVES_[S(action).split(':')[0]]) { const no = ownerOnly_(body); if (no) return no; } const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */
 function itemEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');

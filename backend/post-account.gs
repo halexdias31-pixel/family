@@ -59,6 +59,7 @@ function settingsOf_(me) {
 }
 
 function postGetProfile_(body, action, began) {
+  { const no = ownerOnly_(body); if (no) return no; }
   const r = findPerson(body.target);
   if (!r) return refuse_('err-no-that-person', 'not-found');
   const out = profileOf_(r);
@@ -540,6 +541,7 @@ function docketTidy_(lists) {
 /* THE OWNER'S ONE LIST'S ITEMS, in order, from their todo cell. */
 /* `docketItemsOf_` is post-booking.gs's, the one copy. */
 function postDocketImport_(body, action, began) {
+  { const no = ownerOnly_(body); if (no) return no; }
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
