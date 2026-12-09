@@ -87,6 +87,9 @@ jobs:
           api=$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1); mkdir -p data/machine
           curl -sSfL "$api?cards=machine" -o data/machine/cards.json && node -e 'if(!Array.isArray(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))))process.exit(1)' data/machine/cards.json \
             || { rm -f data/machine/cards.json; echo "::warning::the Ledger's minted cards could not be read"; }
+          # and which words each row holds (names only), so a held card's lib_has follows a key an import added
+          curl -sSfL "$api?cards=has" -o data/machine/has.json && node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!j||Array.isArray(j)||typeof j!=="object")process.exit(1)' data/machine/has.json \
+            || { rm -f data/machine/has.json; echo "::warning::the Ledger's word fields could not be read"; }
       - name: Build (generators, bundles, stamp)
         env:
           LIB_PRIVATE: absent

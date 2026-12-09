@@ -31,6 +31,8 @@ function doGet(e) {
     /* `?quota=1`: last night's percentages of the daily limits, numbers only (nightly.gs quotaNightly; tools/quota.js warns in CI). */
     /* `?cards=machine`: the minted cards, from the Ledger (library-machine.gs libMachineCards_), for the deploy's build; public cards only. */
     if (S(p.cards) === 'machine') return jsonRaw_(JSON.stringify(libMachineCards_()));
+    /* `?cards=has`: each row's fields that hold words, by name alone (library-machine.gs libMachineHas_), for the deploy's `lib_has`. */
+    if (S(p.cards) === 'has') return jsonRaw_(JSON.stringify(libMachineHas_()));
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));

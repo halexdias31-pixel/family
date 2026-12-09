@@ -61,6 +61,19 @@ function libMachineInsertOk_(r) {
     /^INS-[A-Z0-9-]+$/.test(String(r.id)) && typeof r.source_text === 'string' && !!r.source_text.trim();
 }
 
+/* WHICH WORDS EACH ROW HOLDS, from their source (`?cards=has`): { id: its fields that hold words, in the library's order }, the names alone
+   (the same list a card's public `lib_has` says), so the deploy brings a held card's `lib_has` up to what the Ledger holds once an import
+   adds a key (tools/machine-cards.js). No words leave. because: word:derive (least work: code does it, not a person) */
+function libMachineHas_() {
+  const def = LIB_FILES.questions, priv = def.private, sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
+  const last = sh ? sh.getLastRow() : 0, out = {};
+  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => {
+    const row = libRowIn_(cells); if (!row.id) return;
+    try { const w = JSON.parse(row.json) || {}; out[row.id] = priv.filter(f => w[f] != null && String(w[f]).trim() !== '').join(' '); } catch (err) { /* an unreadable row is left out */ }
+  });
+  return out;
+}
+
 /* THE MINTED CARDS, from their source: every Ledger question row carrying a `card`, as the public rows (no words). Public by nature. */
 function libMachineCards_() {
   const def = LIB_FILES.questions, sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
