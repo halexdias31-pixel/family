@@ -170,7 +170,7 @@ function marginRead(text, paperId, left) {
   const parts = out.map((c, n) => {
     const lines = L.slice(c.start, c.end + 1).map((l, j) => { const at = c.start + j; const m = code(l);
       /* the code itself, and a page's total ("5        9 marks") before the part's own marks, are no words */
-      if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && MARKS_RE.test(l)) return ''; return /total out of/i.test(l) ? '' : l; });
+      if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && MARKS_RE.test(l)) return ''; return EXTRACT.pageTotalLine(l) ? '' : l; });
     return { q: c.q, part: c.letter, id: base + c.q + c.letter, text: lines.join('\n'), marks: c.marks };
   });
   /* a part with no words of its own (its question's table or graph printed above the part before) shares that part's words */
