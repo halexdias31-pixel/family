@@ -64,7 +64,8 @@ function audit(files) {
   });
   /* data: each data file's leaves; a fact is one stated in two files */
   Object.keys(files).filter(DATA).sort().forEach(f => { let j; try { j = JSON.parse(files[f]); } catch (e) { return; } if (!j || j.generated || /^GENERATED\b/.test(j._about || '')) return; /* a generated file (its _about says so) is a copy, never a source */
-    const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p)) return;
+    const gen = [].concat(j._generated || []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
+    const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p) || gen.some(g => p === g || p.startsWith(g + '.'))) return;
       if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', f, p); v.forEach((x, i) => walk(x, p + '.' + i)); }
       else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
       else if (typeof v === 'string' && v.length >= 12 && (/ /.test(v) || /^https?:/.test(v))) add('data', 'S:' + v, v, f, p); };
