@@ -404,7 +404,34 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
 /* A THING'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name; 4 Dec: no "@family GCSE Foundation, …" before every topic): its own
    words alone, first letter capital; level, tier and subject join it (never the board: it is its own choice, owner 4 Dec) only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
-function paint() { STUFF.filters = STUFF.base.slice(); return paintPath_(); }
+/* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's items as its rows (learn.js listRows_). */
+const screenAll_ = () => listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
+function paint() { STUFF.filters = STUFF.base.slice(); const r = paintPath_(); nextWarmLater_(); return r; }
+/* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
+   once a paint has settled, each shelf in the row (Learn, the Docket: a kindLabel choice, the tap that counts the most records) is followed as its tap would (pathReduce_, then the passes of one real choice), off
+   screen, and its next choices kept (view.js nextFacetsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
+let NEXT_WARM_T_ = 0;
+const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
+function nextWarm_() {
+  if (typeof nextFacetsLib_ !== 'function' || (!USER && SIGN.step === 'pin')) return;
+  const s = document.getElementById('s-stuff'); if (!s) return;
+  const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"][data-f="kindLabel"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
+  /* one choice a turn, so the person's own taps come between them */
+  const one = () => { const t = todo.shift(); if (!t || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return; nextWarmOne_(base, make, t[0], t[1]); NEXT_WARM_T_ = setTimeout(one, 30); };
+  one();
+}
+function nextWarmOne_(base, make, field, value) {
+  const was = STUFF.filters;
+  try { STUFF.filters = pathReduce_({ base, make }, { t: 'add', field, value }).base.slice(); FACET_PAINT_++;
+    for (let i = 0; i < 6; i++) {
+      const all = screenAll_(), items = joinedOf_(kept_(all));
+      if (items.length < 2 || items.every(tickListed_) || !nextFacetsLib_(items, JSON.stringify(STUFF.filters), typeof FACET_N_ === 'object' ? FACET_N_ : null)) break;
+      const f = nextFacet(items);
+      if (!(f && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'kindLabel' && !learnComing_(items, []) && rowReal_(all, items, f) === 1)) break;
+      STUFF.filters.push({ field: f.field, value: ANY_ });
+    } } catch (e) { /* only a head start: the tap works it out itself */ }
+  STUFF.filters = was; FACET_PAINT_++;
+}
 function paintPath_() {
   FACET_PAINT_++; /* what a record answers is asked afresh each paint (facetOwn_) */
   addrWrite_();
@@ -419,7 +446,7 @@ function paintPath_() {
   if (!asking) { learnLoad_(); learnSeed_(); }
   /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
-  const all = asking || door ? [] : listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x))) /* a list kind's items as its rows (learn.js listRows_) */, items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door ? [] : screenAll_(), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
