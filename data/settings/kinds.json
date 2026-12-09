@@ -7082,56 +7082,68 @@
     "handler": "itemSave_"
    },
    "attempt:save": {
+    "was": "submitAnswer",
     "roles": "signedIn",
     "handler": "postSubmitAnswer_"
    },
    "repeat:save": {
+    "was": "docketAgain",
     "roles": "signedIn",
     "handler": "postDocketAgain_"
    },
    "lesson:fetch": {
+    "was": "lessons",
     "roles": "signedIn",
     "handler": "postLessons_"
    },
    "pin:save": {
+    "was": "changePin",
     "roles": "signedIn",
     "handler": "postChangePin_"
    },
    "video:fetch": {
-    "roles": ["signedIn"],
+    "was": "videos",
+    "roles": "signedIn",
     "handler": "postVideos_"
    },
    "docket:fetch": {
+    "was": "docketImport",
     "roles": [
      "admin"
     ],
     "handler": "postDocketImport_"
    },
    "library:export": {
+    "was": "libExport",
     "roles": [
      "admin"
     ],
     "handler": "postLibExport_"
    },
    "library:import": {
+    "was": "libImport",
     "roles": [
      "admin"
     ],
     "handler": "postLibImport_"
    },
    "lesson:paid": {
+    "was": "lessonPaid",
     "roles": ["admin"],
     "handler": "postLessonPaid_"
    },
    "lesson:make": {
+    "was": "makeLesson",
     "roles": "grownUp",
     "handler": "postMakeLesson_"
    },
    "allows:save": {
+    "was": "childAllows",
     "roles": "grownUp",
     "handler": "postChildAllows_"
    },
    "video:part": {
+    "was": "videoPart",
     "roles": "grownUp",
     "handler": "postVideoPart_"
    },

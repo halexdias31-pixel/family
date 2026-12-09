@@ -228,19 +228,5 @@
    "child",
    "admin"
   ]
- },
- "folded": {
-  "changePin": "pin:save",
-  "makeLesson": "lesson:make",
-  "childAllows": "allows:save",
-  "lessons": "lesson:fetch",
-  "docketImport": "docket:fetch",
-  "docketAgain": "repeat:save",
-  "submitAnswer": "attempt:save",
-  "libExport": "library:export",
-  "libImport": "library:import",
-  "videos": "video:fetch",
-  "lessonPaid": "lesson:paid",
-  "videoPart": "video:part"
  }
 }
