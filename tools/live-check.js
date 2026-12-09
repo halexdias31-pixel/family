@@ -180,7 +180,7 @@ async function speed() {
   if (!bad.length) for (const p of [[], ['Guest', 'Learn', '~Maths'], ['Guest', 'Tutoring', 'Tutors']]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
   /* THE DOCKET WALK SIGNS IN BY THE KEYS (its timing said); the cold open and the Learn walks reuse that one session. */
-  if (!bad.length && both) bad.push(...await walk(['Docket'], true));
+  if (!bad.length && both) bad.push(...await walk(['Tasks'], true));
   if (!bad.length && both) bad.push(...await coldOpen());
   if (!bad.length && both) for (const p of [['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
   if (!bad.length) bad.push(...await speed());

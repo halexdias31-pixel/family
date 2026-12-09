@@ -80,7 +80,8 @@ const recOf_ = (r, k) => { const x = Object.assign({}, seenRow_(r, k), { kind: k
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], kept = DATA[k + 's'] || DATA[(K.sheet || {}).tab], rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
+    if (KINDS_()[k].rowsAs) return; /* a kind stored as another's rows (`rowsAs`) has none of its own on the site: they are that kind's */
+    const K = KINDS_()[k], kept0 = DATA[k + 's'] || DATA[(K.sheet || {}).tab], ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
@@ -235,9 +236,9 @@ const partName_ = (f, v) => (facetSay_(f, v) || (f.field === 'qPart' && /^\d+$/.
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them
    apart, so the first, in the door order, stands. because: should.word (each thing one name) */
 /* EACH OWN LIST KIND (kinds.json `list.order`, the task's: read by listOrdered_, as tickListed_ reads it) the signed-in person may see; a kind
-   whose rows another listed kind is stored as (the Docket's cell rows are tasks: `rowsAs`) is that door, never a second one. because: persons */
+   whose rows are another kind's (`rowsAs`: stored only) is never a door of its own (owner, 9 Dec: all tasks are equal, one Tasks). because: persons */
 function ownLists_() { if (!USER) return []; const K = KINDS_(), ks = Object.keys(K).filter(k => listOrdered_({ kind: k }) && sees_({ kind: k }));
-  return ks.filter(k => !ks.some(o => o !== k && (K[o] || {}).rowsAs === k)); }
+  return ks.filter(k => !(K[k] || {}).rowsAs); }
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* HOW MANY REAL CHOICES facet f's row offers (nextRows_ draws the same). because: should.now */

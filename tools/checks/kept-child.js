@@ -21,7 +21,7 @@ async function page(plant) {
     while (Date.now() < T) {
       const r = await pg.evaluate(t => { const s = document.getElementById('s-stuff'); if (!s) return false;
         if ([...s.querySelectorAll('.card .ans-box[data-task]')].some(b => (b.closest('.card').textContent || '').indexOf(t) !== -1)) return true;
-        const b = [...s.querySelectorAll('[data-do]')].find(b => b.textContent.trim() === 'Docket'); if (b) b.click(); return false; }, TASK).catch(() => false);
+        const b = [...s.querySelectorAll('[data-do]')].find(b => b.textContent.trim() === 'Tasks'); if (b) b.click(); return false; }, TASK).catch(() => false);
       if (r) return true; await pg.waitForTimeout(50); }
     return false; };
   const P = PLANTS[plant];

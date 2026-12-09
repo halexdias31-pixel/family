@@ -49,7 +49,7 @@ async function page(seed, now, plant, docket, lessons) {
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
   const js = t => count(plant ? PLANTS[plant](t) : t);
-  const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
+  const pg = await SB.open({ as: 'child', at: '#kindLabel=Tasks', answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
   await SB.settled(pg);
   /* lessons: each lesson row, the per-date work, and the timed lesson's pills */
   const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => e.getAttribute('data-k')).filter(k => /^habit:[a-z]+:L\d+@/.test(k)));
@@ -58,7 +58,7 @@ async function page(seed, now, plant, docket, lessons) {
   /* row: what each card lets one tap */
   /* the items built once, each card's found by its key (was built again per card) */
   const tools = await pg.evaluate(() => { const byK = new Map(); stuffItemsBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
-    return { own: x.kind === 'docket' && !x.learners && !x.agreement, ask: !!c.querySelector('.ans-box'), does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
+    return { own: !!x.keyKind && !x.learners && !x.agreement, ask: !!c.querySelector('.ans-box'), does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: ([...c.querySelectorAll(':scope > div > p')].find(p => !p.classList.contains('item') && !p.classList.contains('chips')) || {}).textContent || '',
     pills: c.querySelectorAll('p.item .pill').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,

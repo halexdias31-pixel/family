@@ -321,6 +321,9 @@ const KIND_ASKED_ = {};
 const KIND_ANSWER_ = {};
 /* AN ASK IS ONE ITEM DOOR (kinds.json `item`: kind:verb, backend itemDoor_), keyed by it; an old `action` is read as it was. */
 const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'item', item: a.item.split(':')[0], door: a.item.split(':')[1] } : { action: a.action });
+/* WHERE A KIND'S ASKED ROWS ARE HELD (kinds.json `ask.keep`, beside the rows of its own tab; else <kind>s), each wearing the ask's `stamp`
+   (a task read from one's own list keeps its old key and its save: `keyKind`). because: should.once */
+const askKeep_ = k => ((KINDS_()[k] || {}).ask || {}).keep || k + 's';
 function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
   const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */
@@ -330,7 +333,7 @@ function kindAsks_(tag) {
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, d.pools && tickPoolsSet_(d.pools), [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
     
-    .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
+    .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
    `open`; each row wears the fields `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
@@ -390,7 +393,7 @@ const kindActs_ = x => [].concat((KINDS_()[x.kind] || {}).actions || [], (typeof
 const CARD_TOOL_ = {};
 /* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
    (permissions `todo:save`, self). because: should.private+persons */
-const ownItem_ = x => !!(USER && x && !x.sharedId && (((KINDS_()[x.kind] || {}).list || {}).store || {}).cell && !x.learners && !x.agreement && typeof can_ === 'function' && can_(roleFor_(), 'item', 'todo:save'));
+const ownItem_ = x => !!(USER && x && !x.sharedId && listOwnCell_(x) && !x.learners && !x.agreement && typeof can_ === 'function' && can_(roleFor_(), 'item', 'todo:save'));
 /* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
    the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
 const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
@@ -400,9 +403,9 @@ const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(i
 const itemCellChange_ = (x, items, rows, again) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = items(l.items || []); }); return c; };
   const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
-  const had = DATA[x.kind + 's'];
-  D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(x.kind + 's', rows(had)); paint();
-  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(x.kind + 's', had); paint(); }, again }); };
+  const had = DATA[askKeep_(x.kind)];
+  D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
+  saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
 /* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks): Delete sets the item's `deleted` detail (when), Restore on a deleted one clears it;
    the item stays in the cell, hidden by the Finder unless "Deleted" is chosen (shell.js kept_); backend/items.gs deletedPurge_ cuts it later,
    a backup first. The one save, no new action. tools/checks/deleted.js. */

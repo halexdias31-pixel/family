@@ -28,7 +28,7 @@ async function scenes(plant) {
   const verify = (n) => q => (q.action !== 'verifyLogin' ? null : q.probe ? { probe: true, known: true } : q.pin === PIN ? Object.assign({}, KID) : { success: false, error: 'That PIN does not match.' });
   const open = o => SB.open(Object.assign({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000, js }, o));
   const S = {
-    ok: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', PIN); await pg.waitForFunction(() => !!USER && LOADS.applied > 0 && /Docket/.test(document.getElementById('s-stuff').textContent), null, { timeout: 60000 }).catch(() => {}); out.ok = await state(pg); await pg.close(); },
+    ok: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', PIN); await pg.waitForFunction(() => !!USER && LOADS.applied > 0 && /Tasks/.test(document.getElementById('s-stuff').textContent), null, { timeout: 60000 }).catch(() => {}); out.ok = await state(pg); await pg.close(); },
     wrong: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', '2468'); await pg.waitForFunction(() => !!SIGN.said && !SIGN.busy, null, { timeout: 60000 }).catch(() => {}); out.wrong = await state(pg); await pg.close(); },
     offline: async () => { let down = true, sent = 0; const pg = await open({ answer: q => { if (q.action === 'verifyLogin' && !q.probe) sent++; return verify()(q); }, fail: q => down && q.action === 'verifyLogin' && !q.probe });
       await signIn(pg, 'testkid', PIN); await pg.waitForFunction(() => !!STORE.said, null, { timeout: 60000 }).catch(() => {}); out.offline = await state(pg); down = false; sent = 0;
@@ -71,14 +71,14 @@ function faults(plant) {
   const g = ALL[plant ? 1 + module.exports.breaks.findIndex(b => b.what === plant.what) : 0];
   const out = [], has = k => k in g, bad = (k, why) => out.push(k + ': ' + why + ' ' + JSON.stringify(g[k]));
   if (has('ok') && g.ok.limit !== 600000) bad('ok', 'the check did not set the load limit (the site\'s own was used)');
-  if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/Docket/.test(g.ok.text))) bad('ok', 'four digits did not sign in and draw the home');
+  if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/Tasks/.test(g.ok.text))) bad('ok', 'four digits did not sign in and draw the home');
   if (has('wrong') && (g.wrong.user || !/does not match/.test(g.wrong.said + g.wrong.text) || !g.wrong.keys)) bad('wrong', 'a wrong PIN was not said with the digits back');
   if (has('offline') && (g.offline.user || !/no-connection/.test(g.offline.store))) bad('offline', 'no network was not said');
   if (has('retried') && (g.retried.user !== 'P-E1' || g.retried.sent !== 1)) bad('retried', 'the retry did not sign in with one ask');
   if (has('error') && (!g.error.failed || !g.error.again)) bad('error', 'the backend\'s error was not drawn with Sign in again');
   if (has('coldEarly') && !g.coldEarly.failed) bad('coldEarly', 'the load limit passed and nothing was said');
   /* BY THE PAYLOAD APPLIED, NOT BY A WORD ON SCREEN (CI under load: 'Docket' was on the screen from the path or the home row while the late answer had been thrown away, so the plant passed) */
-  if (has('cold') && (g.cold.failed || !g.cold.applied || !/Docket/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
+  if (has('cold') && (g.cold.failed || !g.cold.applied || !/Tasks/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
   if (has('race') && (g.raceFirst !== 0 || g.race.user !== 'P-E2' || g.race.family !== 'P-E2')) bad('race', 'the saved session\'s late payload landed on the new person');
   return out;
 }

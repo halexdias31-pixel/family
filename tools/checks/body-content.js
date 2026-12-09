@@ -50,7 +50,7 @@ function seen() {
 function faults(plant) {
   const g = seen(); if (g.error) return [g.error];
   const o = g[plant && plant.p || 'real'], out = o.bad.slice();
-  ['question', 'docket', 'tutor', 'venue', 'person', 'paper'].forEach(k => { if (!g.kinds[k]) out.push('no ' + k + ' was drawn, so the rule was not tried on one'); });
+  ['question', 'task', 'tutor', 'venue', 'person', 'paper'].forEach(k => { if (!g.kinds[k]) out.push('no ' + k + ' was drawn, so the rule was not tried on one'); });
   if (!o.lists) out.push('the card list takes a collection (a ' + g.parents.join(', ') + ')');
   return out;
 }

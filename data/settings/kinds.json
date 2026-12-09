@@ -60,6 +60,7 @@
    "card": {
     "draw": "chessBoard_",
     "hide": [
+     "keyKind",
      "id",
      "kind"
     ]
@@ -490,125 +491,10 @@
   },
   "docket": {
    "rowsAs": "task",
-   "eink": "plan",
-   "is": "thing",
-   "facets": [
-    {"field": "dkDay", "read": {"by": "fn", "col": "tickFacet_.day"}, "heading": {"quiet": ["today"]}, "active": true, "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE DOCKET ORDER (owner, recorded decision, as Google Tasks): today (or overdue), then Later (never hidden), earliest due first; the undated under No date, in the Finder order (js/learn.js tickPart_). It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."},
-    {
-     "field": "toolName",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "toolNameOf_",
-      "choose": true
-     },
-     "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided",
-     "active": true
-    },
-    {
-     "field": "dkKind",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.kind"
-     },
-     "active": true
-    },
-    {
-     "field": "dkOutcome",
-     "because": "owner",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.outcome"
-     },
-     "note": "AN OCCURRENCE'S OUTCOME (owner, 9 Dec: attendance is just what is typed in its one pill): done, cancelled late, absent or cancelled, read from its typer's own entry (js/learn.js tickOutcome_), never stored",
-     "active": true
-    },
-    {
-     "field": "dkArea",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.area"
-     },
-     "note": "CATEGORY PREFIXES AS A FACET (refactor 3e, 7 Dec): a title starting \"Car:\", \"Tool:\", \"Money:\", \"Home:\", \"Site:\" (any one capitalised word and a colon) is in that area, read from the title at read time, never stored (js/shared-time.js taskArea_)",
-     "active": true
-    },
-    {
-     "field": "dkTitle",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.title"
-     },
-     "note": "THE ONE CARD IS PILLS (owner, 6 Dec): a Docket item's name, its day and time, length, how far off, repeat, place, people and subject are each a facet, drawn as the card's pills where the path left them open (js/shell.js cardTags_, js/learn.js tickFacet_)",
-     "active": true
-    },
-    {
-     "field": "dkShare",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.share"
-     },
-     "note": "WHAT A ROTATING LINE'S PICKS SHARE (owner, 6 Dec: [Meal: bowl], [Workout: part 2]): the line's name and the style its lead chose, else the day part (js/shared-time.js tickShare_); derived at each draw, never stored",
-     "active": true
-    },
-    {
-     "field": "dkWhen",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.when"
-     },
-     "active": true
-    },
-    {
-     "field": "dkLength",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.length"
-     },
-     "active": true
-    },
-    {
-     "field": "dkIn",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.in"
-     },
-     "active": true
-    },
-    {
-     "field": "dkPlace",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.place"
-     },
-     "active": true
-    },
-    {
-     "field": "dkWho",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.who"
-     },
-     "active": true
-    },
-    {
-     "field": "dkSubject",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.subject"
-     },
-     "active": true
-    }
+   "audience": [
+    "signedIn"
    ],
+   "is": "thing",
    "shape": "Card",
    "bodyAs": "item",
    "list": {
@@ -623,125 +509,7 @@
    "find": {
     "label": "docket"
    },
-   "audience": [
-    "signedIn"
-   ],
-   "forms": {
-    "docket-address": {
-     "draft": false,
-     "attr": "data-dka",
-     "say": "the owner's private plain-text address (owner, 21 Nov): the Docket's Private address tile opens it; the backend's doGet `?docket=<token>` answers the Docket's open items as text, `&do=add&what=` adds (no tick: owner, 1 Dec). Make a new address (action docketAddress, renew) kills the old token.",
-     "fields": [
-      {
-       "f": "address",
-       "given_by": "person",
-       "type": "text",
-       "label": "dk-addr-head",
-       "input": "url"
-      }
-     ]
-    },
-    "docket-item": {
-     "draft": false,
-     "attr": "data-dke",
-     "say": "a docket item's name and what it goes before (owner, 25 Nov night: names only; 28 Nov: before): its Edit tile opens this form in its line, Save under it, saved whole through tickSave_.",
-     "fields": [
-      {
-       "f": "title",
-       "given_by": "person",
-       "type": "text",
-       "label": "title-2"
-      },
-      {
-       "f": "before",
-       "type": "text",
-       "label": "dk-before"
-      }
-     ]
-    }
-   },
-   "ask": {
-    "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docket:fetch `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site.",
-    "from": [
-     {
-      "item": "docket:fetch",
-      "body": {
-       "read": true
-      },
-      "path": [
-       "todo",
-       "lists",
-       "items"
-      ],
-      "mine": [
-       "todo",
-       "lists",
-       "items"
-      ],
-      "also": [
-       [
-        "birthdays"
-       ],
-       [
-        "dated"
-       ],
-       [
-        "shared"
-       ]
-      ],
-      "flat": true
-     },
-     {
-      "item": "lesson:fetch",
-      "path": [
-       "lessons"
-      ]
-     }
-    ]
-   },
    "because": "world",
-   "order": [
-    "when",
-    "from"
-   ],
-   "see": {
-    "hide": {
-     "because": "persons"
-    }
-   },
-   "card": {
-    "because": "should",
-    "hide": [
-     "id",
-     "again",
-     "dates",
-     "rdate",
-     "exdate",
-     "moved",
-     "learnerId",
-     "learners",
-     "payerId",
-     "tutorId",
-     "placeId",
-     "as",
-     "swaps",
-     "who",
-     "pick",
-     "marks",
-     "markOn",
-     "tracks",
-     "rotate",
-     "of",
-     "chose",
-     "choseOn",
-     "weight",
-     "standing",
-     "runs",
-     "lasts",
-     "time",
-     "kind"
-    ]
-   },
    "header": {
     "say": "THE DOCKET'S STORED HEADER ROW (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).",
     "in": "things",
@@ -2649,7 +2417,23 @@
   },
   "task": {
    "is": "thing",
-   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the site's own account (`madeBy` `$site`: the person row the data marks as the site's, js/access.js siteAccount_) and seen by that account alone, read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "$site"}},
+   "items": {
+    "say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the site's own account (`madeBy` `$site`: the person row the data marks as the site's, js/access.js siteAccount_) and seen by that account alone, read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {
+     "status": "idea"
+    },
+    "as": {
+     "id": "feature-{id}",
+     "title": "{name}",
+     "notes": "{say}",
+     "list": "Ideas",
+     "featureStatus": "{status}",
+     "featureArea": "{area}",
+     "madeBy": "$site"
+    }
+   },
    "facets": [
     {
      "field": "taskList",
@@ -2689,6 +2473,134 @@
      "note": "a task: the account that made it, stamped by the one save (owner, 9 Dec)",
      "active": true,
      "because": "persons"
+    },
+    {
+     "field": "dkDay",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.day"
+     },
+     "heading": {
+      "quiet": [
+       "today"
+      ]
+     },
+     "active": true,
+     "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE DOCKET ORDER (owner, recorded decision, as Google Tasks): today (or overdue), then Later (never hidden), earliest due first; the undated under No date, in the Finder order (js/learn.js tickPart_). It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."
+    },
+    {
+     "field": "toolName",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "toolNameOf_",
+      "choose": true
+     },
+     "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided",
+     "active": true
+    },
+    {
+     "field": "dkKind",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.kind"
+     },
+     "active": true
+    },
+    {
+     "field": "dkOutcome",
+     "because": "owner",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.outcome"
+     },
+     "note": "AN OCCURRENCE'S OUTCOME (owner, 9 Dec: attendance is just what is typed in its one pill): done, cancelled late, absent or cancelled, read from its typer's own entry (js/learn.js tickOutcome_), never stored",
+     "active": true
+    },
+    {
+     "field": "dkArea",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.area"
+     },
+     "note": "CATEGORY PREFIXES AS A FACET (refactor 3e, 7 Dec): a title starting \"Car:\", \"Tool:\", \"Money:\", \"Home:\", \"Site:\" (any one capitalised word and a colon) is in that area, read from the title at read time, never stored (js/shared-time.js taskArea_)",
+     "active": true
+    },
+    {
+     "field": "dkTitle",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.title"
+     },
+     "note": "THE ONE CARD IS PILLS (owner, 6 Dec): a Docket item's name, its day and time, length, how far off, repeat, place, people and subject are each a facet, drawn as the card's pills where the path left them open (js/shell.js cardTags_, js/learn.js tickFacet_)",
+     "active": true
+    },
+    {
+     "field": "dkShare",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.share"
+     },
+     "note": "WHAT A ROTATING LINE'S PICKS SHARE (owner, 6 Dec: [Meal: bowl], [Workout: part 2]): the line's name and the style its lead chose, else the day part (js/shared-time.js tickShare_); derived at each draw, never stored",
+     "active": true
+    },
+    {
+     "field": "dkWhen",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.when"
+     },
+     "active": true
+    },
+    {
+     "field": "dkLength",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.length"
+     },
+     "active": true
+    },
+    {
+     "field": "dkIn",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.in"
+     },
+     "active": true
+    },
+    {
+     "field": "dkPlace",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.place"
+     },
+     "active": true
+    },
+    {
+     "field": "dkWho",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.who"
+     },
+     "active": true
+    },
+    {
+     "field": "dkSubject",
+     "because": "site.form",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.subject"
+     },
+     "active": true
     }
    ],
    "shape": "Card",
@@ -2714,7 +2626,9 @@
      ]
     },
     "most": 300,
-    "need": ["title"],
+    "need": [
+     "title"
+    ],
     "trackOnly": [
      {
       "field": "noAI",
@@ -3105,17 +3019,133 @@
    "card": {
     "lines": true,
     "name": "title",
-    "tags": [
-     "list",
-     "when"
-    ],
     "links": [
      "person_id",
      "booking_id",
      "item_id"
+    ],
+    "because": "should",
+    "hide": [
+     "id",
+     "again",
+     "dates",
+     "rdate",
+     "exdate",
+     "moved",
+     "learnerId",
+     "learners",
+     "payerId",
+     "tutorId",
+     "placeId",
+     "as",
+     "swaps",
+     "who",
+     "pick",
+     "marks",
+     "markOn",
+     "tracks",
+     "rotate",
+     "of",
+     "chose",
+     "choseOn",
+     "weight",
+     "standing",
+     "runs",
+     "lasts",
+     "time",
+     "kind"
     ]
    },
-   "audience": []
+   "audience": [
+    "signedIn"
+   ],
+   "forms": {
+    "docket-address": {
+     "draft": false,
+     "attr": "data-dka",
+     "say": "the owner's private plain-text address (owner, 21 Nov): the Docket's Private address tile opens it; the backend's doGet `?docket=<token>` answers the Docket's open items as text, `&do=add&what=` adds (no tick: owner, 1 Dec). Make a new address (action docketAddress, renew) kills the old token.",
+     "fields": [
+      {
+       "f": "address",
+       "given_by": "person",
+       "type": "text",
+       "label": "dk-addr-head",
+       "input": "url"
+      }
+     ]
+    },
+    "docket-item": {
+     "draft": false,
+     "attr": "data-dke",
+     "say": "a docket item's name and what it goes before (owner, 25 Nov night: names only; 28 Nov: before): its Edit tile opens this form in its line, Save under it, saved whole through tickSave_.",
+     "fields": [
+      {
+       "f": "title",
+       "given_by": "person",
+       "type": "text",
+       "label": "title-2"
+      },
+      {
+       "f": "before",
+       "type": "text",
+       "label": "dk-before"
+      }
+     ]
+    }
+   },
+   "ask": {
+    "keep": "dockets",
+    "stamp": {
+     "keyKind": "docket"
+    },
+    "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docket:fetch `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site. ONE TASK (owner, 9 Dec: all tasks are equal; \"Docket\" was only a name): the rows read from each person's own list are tasks like any other; `stamp` keeps their keys (`habit:docket:…`) and their save (their own list, `todo:save`) as they were, `keep` names where they are held beside the tasks tab's rows.",
+    "from": [
+     {
+      "item": "docket:fetch",
+      "body": {
+       "read": true
+      },
+      "path": [
+       "todo",
+       "lists",
+       "items"
+      ],
+      "mine": [
+       "todo",
+       "lists",
+       "items"
+      ],
+      "also": [
+       [
+        "birthdays"
+       ],
+       [
+        "dated"
+       ],
+       [
+        "shared"
+       ]
+      ],
+      "flat": true
+     },
+     {
+      "item": "lesson:fetch",
+      "path": [
+       "lessons"
+      ]
+     }
+    ]
+   },
+   "order": [
+    "when",
+    "from"
+   ],
+   "see": {
+    "hide": {
+     "because": "persons"
+    }
+   },
+   "eink": "plan"
   },
   "topic": {
    "is": "thing",
