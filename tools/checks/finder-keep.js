@@ -3,7 +3,7 @@
    page (tools/lib/site-browser.js): (1) once the home has settled, the Learn row's path is already worked out (warmed while the person reads),
    and what is kept is what a fresh count gives; (2) the key changes when a payload row changes in place, when the viewer's answers change, and
    when a new payload's rows differ, so a kept answer is never one the data no longer gives, while a new payload of the very same rows (a return
-   visit's fresh copy) keeps it. Planted: no warming; a payload row's words not in the key; a payload row known by its copy; the payload object in the key;
+   visit's fresh copy) keeps it. (3) what each path keeps is kept too, and is what a fresh look keeps. Planted: what a path keeps kept for every path alike; no warming; a payload row's words not in the key; a payload row known by its copy; the payload object in the key;
    the answers not in the key. because: should.now+should.true */
 'use strict';
 const { spawnSync } = require('child_process');
@@ -11,6 +11,7 @@ const PLANTS = {
   warm: t => t.replace('const r = paintPath_(); nextWarmLater_(); return r; }', 'return paintPath_(); }'),
   rows: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other,', 'said = JSON.stringify([LEARN.tried || {},'),
   tried: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other,', 'said = JSON.stringify([other,'),
+  keptPath: t => t.replace("nextFacetsLib_(all, path, null) : null;", "nextFacetsLib_(all, '', null) : null;").split('KEPT_LIB_.get(path)').join("KEPT_LIB_.get('')").split('KEPT_LIB_.set(path,').join("KEPT_LIB_.set('',"),
   data: t => t.replace('key: [path, rows, said,', 'key: [path, rows, said, DATA,'),
   copy: t => t.replace('if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); }', 'src[i] = r; if (!mine.has(r)) other.push(r);'),
 };
@@ -45,6 +46,12 @@ async function page(plant) {
       const row = arr[i], f = Object.keys(row).find(k => typeof row[k] === 'string') || 'note'; row[f] = String(row[f]) + ' (changed)';
       r.dataChanged = !same(k0, nextFacetsLib_(items(), path, N())); arr.splice(0, arr.length, ...was); items(); }
     else r.dataChanged = 'no row in view outside the library';
+    /* what each path keeps, kept (view.js keptKept_): the same as a fresh look, path after path, and a row changed is looked at afresh */
+    const ids = l => l.map(x => x.kind + '|' + (x.row_id || x.id || x.paper_id || x.title || '')).join(',');
+    const look = p => { STUFF.filters = p; FACET_PAINT_++; const all = screenAll_(); return [ids(keptKept_(all)), ids(kept_(all))]; };
+    const pa = [{ field: 'kindLabel', value: 'Learn' }], pb = pa.concat([{ field: 'itemAct', value: 'Answer' }]);
+    look(pa); const a1 = look(pa), b1 = look(pb), a2 = look(pa);
+    r.keptSame = a1[0] === a1[1] && b1[0] === b1[1] && a2[0] === a2[1] && b1[0] !== a1[0];
     STUFF.filters = was; FACET_PAINT_++; return r;
   });
   await pg.close();
@@ -54,6 +61,7 @@ async function page(plant) {
   if (got.rowChanged !== true) out.push('a payload row changed in place, and the kept next choices were still offered: ' + got.rowChanged);
   if (!got.triedChanged) out.push("the viewer's answers changed, and the kept next choices were still offered");
   if (got.dataChanged !== true) out.push('a new payload whose rows differ came, and the kept next choices were still offered: ' + got.dataChanged);
+  if (!got.keptSame) out.push('what a path keeps, kept across paints, is not what a fresh look at that path keeps');
   if (!got.sameKept) out.push('a new payload with the very same rows came, and the head start was thrown away (the next tap counts it all again)');
   if (!got.copyKept) out.push('the rows in view outside the library came again as new copies of the same words, and the head start was thrown away');
   SB.closeAll && SB.closeAll(); return out;
@@ -65,7 +73,7 @@ function faults(plant) {
 module.exports = {
   fail: 'the next choices are worked out again on every tap, or kept when stale', pass: 'the next tap is worked out while the person reads, and never kept stale',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'no warming', p: 'warm' }, { what: "a payload row's words not in the key", p: 'rows' }, { what: 'the answers not in the key', p: 'tried' }, { what: 'a payload row known by its copy, not its words', p: 'copy' }, { what: 'the payload object itself in the key', p: 'data' }],
+  breaks: [{ what: 'no warming', p: 'warm' }, { what: "a payload row's words not in the key", p: 'rows' }, { what: 'the answers not in the key', p: 'tried' }, { what: 'a payload row known by its copy, not its words', p: 'copy' }, { what: 'the payload object itself in the key', p: 'data' }, { what: 'what a path keeps, kept for every path alike', p: 'keptPath' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
