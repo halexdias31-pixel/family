@@ -417,3 +417,4 @@ L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js
 - ~~Drastic cuts 29 Nov: unused checks, finished jobs, history/notes, rulebook, e-ink, Videos~~ 7d593a91.
 - ~~Backend deploy route (clasp)~~; ~~faster build~~ (superseded: no full build, `--fast`).
 - ~~Booking is adding a task (owner, 9 Dec): when/minutes/end/place/price on the one task form and save, price hidden from children, lesson:make gone, the booking inbox writes a task, one overlap warning for any timed task~~ (tools/checks/task-book.js).
+- Owner.json consolidated (9 Dec): decisions grouped by theme (Tasks, Done & marks, Sharing & accounts, Finder, Learning, Site, Process), contradicted and stale wording removed, open questions refreshed.
