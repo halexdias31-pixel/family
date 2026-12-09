@@ -35,7 +35,8 @@ function faults(plant) {
   if (!bk.tabs.backup_owner_words_6dec || bk.tabs.backup_owner_words_6dec.v.length < 2) out.push('no backup written first');
   const c = cell();
   if (c.cycle !== 'owner') out.push('the cycle is ' + JSON.stringify(c.cycle) + ', not "owner"');
-  if (JSON.stringify(c.lists) !== JSON.stringify(lists)) out.push('the job changed the lists: ' + JSON.stringify(c.lists));
+  const srt = v => (Array.isArray(v) ? v.map(srt) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = srt(v[k]), o), {}) : v); /* key order aside: the Docket is rows */
+  if (JSON.stringify(srt(c.lists)) !== JSON.stringify(srt(lists))) out.push('the job changed the lists: ' + JSON.stringify(c.lists));
   if ($('return proofOwnerWords_();') !== '') out.push('the proof does not hold after: ' + $('return proofOwnerWords_();'));
   if (run() !== 'nothing to do') out.push('a re-run had something to do');
   if (parts() !== was) out.push('the day parts moved: ' + was + ' then ' + parts());

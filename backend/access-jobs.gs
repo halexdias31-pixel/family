@@ -160,6 +160,10 @@ const MIGRATIONS = [
   { id: 'docket-rows-5dec', proof: () => proofDocketRows_(), backups: ['backup_docket_rows_5dec'], retry: true,
     what: "every person's Docket (their todo cell) copied into rows: one task row per item, in order, and one docket row for the rest; each cell kept as it was (backup first)",
     change: () => docketRowsJob_() },
+  /* THE OLD CELLS GO (owner, 9 Dec: one store): every person's todo cell emptied once their rows read the same Docket (store-docket.gs, backup first). */
+  { id: 'docket-cells-gone-9dec', proof: () => proofDocketCellsGone_(), backups: ['backup_docket_cells_gone_9dec'], retry: true,
+    what: "every person's old Docket cell (todo) emptied: their Docket is their task rows, proven to read the same for each person first (backup first)",
+    change: () => docketCellsGoneJob_() },
   /* LESSONS END AT THE END OF THE TERM (owner, 5 Dec): each repeating lesson past the end of its term given that day as its end, its booked dates past it dropped (backup first). */
   { id: 'term-end-5dec', proof: () => proofTermEnd_(), backups: ['backup_term_end_5dec'], retry: true,
     what: 'every repeating lesson that runs past the end of the school term its next session is in ends on the last day of that term (England: 2026-12-18); its booked dates past it dropped, prices unchanged (backup first)',

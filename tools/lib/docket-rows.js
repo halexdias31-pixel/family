@@ -5,7 +5,7 @@
 'use strict';
 const V = () => require('./backend-vm.js');
 const ON = 'const said = migrate_(Object.assign({ id: DOCKET_JOB, backup: "backup_docket_rows_5dec" }, docketRowsJob_()));'
-  + ' const why = proofDocketRows_(); if (why) return "the rows do not rebuild the cells: " + why; DOCKET_ON_ = true; clearCache(); return "";';
+  + ' const why = proofDocketRows_(); if (why) return "the rows do not rebuild the cells: " + why; clearCache(); return "";';
 function on($) { const r = $(ON); return r ? 'the Docket as rows: ' + r : ''; }
 /* a made-up book with one person, POWN. */
 function book(todo) {
