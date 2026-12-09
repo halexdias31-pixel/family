@@ -18,6 +18,7 @@ const CELLS = [['      9                                                     1  
   ['      23 / twenty three          do not accept 23 pairs          1       AO1\n', 1, null, null],
   ['      propene                                                   1       AO1\n', 1, 'Ethene Propane Butene', null],
   ['      evaporation                allow vaporisation                1       AO1\n             allow boiling\n', 1, null, null],
+  ['      0.1 ºC                                                    1       AO2\n', 1, null, null],
   ['      osmosis                                                   2       AO1\n', 2, null, null]];
 function faults(read, plant) {
   let src = read('tools/lib/ms-flow.js');

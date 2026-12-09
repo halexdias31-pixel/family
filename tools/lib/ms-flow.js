@@ -40,7 +40,7 @@ function rowsOfLayout(text) {
   for (const l of lines) { if (STOP.test(l)) break; const s = []; l.replace(/\S+(?: \S+)*/g, (m, at) => { s.push({ t: m.trim(), at }); return m; }); segs.push(s); }
   const MARK = /^\d{1,2}(?:[–-]\d{1,2})?$/, later = segs.slice(1).map(s => s.filter(x => !FURN.test(x.t) && !MARK.test(x.t))).filter(s => s.length).map(s => s[0].at), col = later.length ? Math.min(...later) : 0;
   segs.forEach((s, i) => { let a = '', e = [], m = '';
-    s.forEach((x, k) => { if (/^\d{1,2}(?:[–-]\d{1,2})?$/.test(x.t) && (k > 0 || x.at > col + 20)) { m = x.t; return; } if (FURN.test(x.t)) return;
+    s.forEach((x, k) => { if (MARK.test(x.t) && (k > 0 || (i > 0 && x.at > col + 20))) { m = x.t; return; } if (FURN.test(x.t)) return;
       if (NOTE.test(x.t)) { e.push(x.t); return; }
       if (!a && !e.length && (i === 0 || x.at <= col + 3)) a = x.t; else e.push(x.t); });
     if (a || e.length || m) out.push([a, e.join(' '), m]); });
@@ -49,7 +49,8 @@ function rowsOfLayout(text) {
 /* A SURE KEY from a cell's flow: one printed line, one point, one mark, its answer at most three words with no bracket, "…", "any" or "or", its "/" its own
    alternatives, each "allow X" note an alternative too (X as short and plain); an "ignore" note changes nothing; any other note (do not
    accept, max, if …) or more than one point: no key. Returns { answer, accept } or null. `inQ`: for a tick-box, a test that a key is one of the question's own printed options. */
-const PLAIN = s => /^[^()[\]…/;|]{1,40}$/.test(s) && s.split(/\s+/).length <= 3 && !/\b(?:any|or|and|either|max|e\.g)\b/i.test(s);
+const PLAIN = s => /^[^()[\]…/;|]{1,40}$/.test(s) && s.split(/\s+/).length <= 3 && !/\b(?:any|or|and|either|max|e\.g)\b/i.test(s)
+  && (!/\d/.test(s) || /^-?\d+(?:\.\d+)?(?::\d+)?$/.test(s)); /* a number bare (or a ratio): a number with a unit or words is the marker's, not a typed key */
 function keyOf(rows, marks, inQ) {
   /* one printed line only: its answer, its mark, at most its own notes beside it; any other line (an alternative or a note set below, a list's
      marking, a stray figure) and the cell is not sure */
