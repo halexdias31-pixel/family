@@ -441,7 +441,8 @@
        "data/things/link.json": {
          "shape": "things",
          "every": "build",
-         "kind": "link",
+         "kind": "task",
+         "activity": "link",
          "because": "world:dfe",
          "is": "record",
          "from": "data/settings/concepts.json",
