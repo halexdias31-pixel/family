@@ -10,7 +10,7 @@ const PLANTS = {
   key: t => t.replace(TAIL, TAIL.slice(0, -1) + " + pill_('key', { html: learnHtml_(x[A.key]) });"),
   got: t => t.replace("got: tr && !unmarked ?", "got: tr ?"),
   inline: t => t.replace('cardMarkup_(x[f]) || cardInline_(x[f]) ?', 'cardMarkup_(x[f]) ?'),
-  asks: t => t.replace('return A && A.side && x[A.side.field] === A.side.scheme ? null : A;', 'return A;'),
+  asks: t => t.replace('if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;', 'if (!A) return null;'),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
