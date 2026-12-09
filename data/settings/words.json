@@ -714,6 +714,7 @@
   "field-dkPlace": "Place",
   "field-dkSubject": "Subject",
   "dk-later": "Later",
+  "dk-no-date": "No date",
   "dk-did": "I did it",
   "dk-join": "Join meeting",
   "dk-open-host": "Open {host}",

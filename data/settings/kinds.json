@@ -699,7 +699,7 @@
    "facetsRead": ["scoreOf", "scoreGot"],
    "is": "thing",
    "facets": [
-    {"field": "dkDay", "read": {"by": "fn", "col": "tickFacet_.day"}, "heading": {"quiet": ["today"]}, "active": true, "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE ONE BOUNDARY (owner, 7 Dec, #1687): today (or overdue), then later. It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."},
+    {"field": "dkDay", "read": {"by": "fn", "col": "tickFacet_.day"}, "heading": {"quiet": ["today"]}, "active": true, "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE DOCKET ORDER (owner, recorded decision, as Google Tasks): today (or overdue), then Later (never hidden), earliest due first; the undated under No date, in the Finder order (js/learn.js tickPart_). It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."},
     {
      "field": "toolName",
      "because": "site.form",
