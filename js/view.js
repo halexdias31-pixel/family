@@ -632,7 +632,7 @@ function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + 
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
   return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
-function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'read' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
+function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'tick' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),

@@ -20,6 +20,7 @@ PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': 
 PLANTS['the slice limit over only the slices not in hand'] = t => t.replace('sum = need.reduce(', 'sum = want.reduce(');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
 let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
+const SEED0 = seed; /* said with any failure, a page that never settled too, so it can be walked again: PATH_SEED=<n> */
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
 /* THE SCREEN, as compared: the visible words of each part, in order (a repaint's own attributes aside). */
 const screen = pg => pg.evaluate(() => [...(document.getElementById('s-stuff') || { children: [] }).children].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
@@ -33,11 +34,11 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=%E2%88%97&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,back',
+const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,choose=Guest,at=kindLabel=Learn&subject=Maths&itemAct=Answer&source=AQA&exam=GCSE&examYear=2023&examMonth=June&_guest=1,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2&itemAct=%E2%88%97,choose=Question,choose=__dotpaper,choose=7',
-  'the slice limit over only the slices not in hand': 'at=kindLabel=Learn&exam=A-Level,choose=AQA,off' };
+  'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7',
+  'the slice limit over only the slices not in hand': 'at=kindLabel=Learn&itemAct=%E2%88%97&exam=A-Level,choose=AQA,off' };
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while featureArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas' };
@@ -124,4 +125,4 @@ if (process.argv[2] === '--breaks') {
   console.log('path-walk: ' + did.join(' › '));
   console.log('path-walk: seed ' + start + ', ' + did.length + ' steps: ' + (bad.length ? bad.length + ' failure(s)' : 'the body never empty, each screen the same as a fresh load at its address'));
   process.exit(bad.length ? 1 : 0);
-})().catch(e => { console.error('path-walk: ' + (e && e.unsettled ? 'the page never settled: ' + e.unsettled : (e && e.stack || e))); process.exit(1); });
+})().catch(e => { console.error('path-walk: ' + (e && e.unsettled ? 'the page never settled: ' + e.unsettled : (e && e.stack || e)) + '\npath-walk: seed ' + SEED0 + ' (walk it again: PATH_SEED=' + SEED0 + ' node tools/path-walk.js)'); process.exit(1); });

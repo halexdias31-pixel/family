@@ -4,17 +4,17 @@
    that pill alone (js/shell.js pathReduce_). Planted: the pill hidden again; taking off a pill takes off another (the reducer). because: site.form */
 'use strict';
 const vm = require('vm');
-const AT = '#kindLabel=Learn&exam=%E2%88%97&_guest=1';
+const AT = '#kindLabel=Learn&itemAct=%E2%88%97&_guest=1';
 const PLANT = t => t.replace('x.value === ANY_ ? (i < STUFF.base.length ?', 'x.value === ANY_ ? (false ?');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff > p.chips:first-child'), timeout: 90000 });
   await SB.settled(pg);
   const path = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')].map(b => b.textContent.trim()));
-  const before = await path(), want = await pg.evaluate(() => sayRaw_({ w: 'any-facet', vars: { facet: anySay_('exam').toLowerCase() } }));
+  const before = await path(), want = await pg.evaluate(() => sayRaw_({ w: 'any-facet', vars: { facet: anySay_('itemAct').toLowerCase() } }));
   const tapped = await pg.evaluate(w => { const b = [...document.querySelectorAll('#s-stuff [data-do="unfilter"]')].find(x => x.textContent.trim() === w); if (b) b.click(); return !!b; }, want);
   await SB.settled(pg);
-  const after = { path: await path(), hash: await pg.evaluate(() => location.hash), row: await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="exam"]')].length) };
+  const after = { path: await path(), hash: await pg.evaluate(() => location.hash), row: await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="itemAct"]')].length) };
   await pg.close(); SB.closeAll && SB.closeAll();
   return { before, want, tapped, after };
 }
@@ -30,7 +30,7 @@ function faults(read, plant) {
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
   if (!/^Any \S/.test(g.want)) out.push('the pill is not said "Any <facet>": ' + JSON.stringify(g.want));
   if (g.before.indexOf(g.want) === -1) out.push('a fresh load of ' + AT + ' has no "' + g.want + '" pill on the path: ' + JSON.stringify(g.before));
-  else if (!g.tapped || g.after.path.indexOf(g.want) !== -1 || /exam=/.test(g.after.hash) || !g.after.row) out.push('tapping "' + g.want + '" did not open that step again: ' + JSON.stringify(g.after));
+  else if (!g.tapped || g.after.path.indexOf(g.want) !== -1 || /itemAct=/.test(g.after.hash) || !g.after.row) out.push('tapping "' + g.want + '" did not open that step again: ' + JSON.stringify(g.after));
   return out;
 }
 module.exports = {
