@@ -64,7 +64,7 @@
   "Tasks: one when for every task: a due date and a lesson's time are the same field, `when` (the repeat rule beside it), read and written in one place. Any task has a length and a place; a task's length blocks that time on the Docket (a 3-hour lesson at 13:00 keeps you busy until 16:00; untimed tasks fit after it), with one overlap warning for any timed task (tools/checks/task-book.js).",
   "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest first, with their dates; later ones under Later; undated items under No date, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js). Tasks due at the same moment keep the order they were added.",
   "Tasks: items stay visible forever: done items never drop out, past lessons and events stay, no time-based hiding anywhere (tools/checks/past-stays.js). Deleting a task, shared ones included, is recoverable for 30 days.",
-  "Tasks: one repeat rule, the same detail on every task (js/shared-time.js repeatRead_ / repeatWrite_): every N hours/days is anchored at the chosen start time (every 5 hours from 09:00: 09:00, 14:00, 19:00...); with no start chosen, at 00:00. Missed repeats don't pile up: a repeating task resets at its next occurrence (brush teeth missed today is fresh tomorrow). A shared repeating task ticked by one person is done for everyone for that occurrence, fresh again next time.",
+  "Tasks: one repeat rule, the same detail on every task (js/shared-time.js repeatRead_ / repeatWrite_): every N hours/days is anchored at the chosen start time (every 5 hours from 09:00: 09:00, 14:00, 19:00...); with no start chosen, at 00:00. Missed repeats don't pile up: a repeating task resets at its next occurrence (brush teeth missed today is fresh tomorrow).",
   "Tasks: food, exercise, prayer and reading lists become ordinary tasks picked through Finder steps, not a rotate engine with per-kind rules. The fast rule is kept: Wednesday and Friday are fast days (effectively vegan); one fresh meat a week; breakfast has no beef or fish; water is the seventh food group.",
   "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
   "Tasks: no tasks inside tasks; every group comes from Finder steps (settled).",
@@ -83,6 +83,7 @@
   "Sharing & accounts: A club is a task shared by many. Booking a lesson is adding a task (with a time, a place and a price); no lesson requests. No payments or invoices.",
   "Sharing & accounts: places (venues) are accounts no one signs into; lessons are shared with them like with a person (implementation later).",
   "Sharing & accounts: no sharing a group of tasks: all learning resources are already open to everyone. Homework is not a feature, just a task the owner makes and shares.",
+  "Sharing & accounts: learning resources (questions, papers, cards) are tasks shared with everyone; each person's done and answers on them are their own, and nobody sees anyone else's answers. Made by for imported items is the source or company, recorded per item. Questions and imported learning items cannot be deleted by anyone.",
   "Finder: the Finder is the only way to find anything; there are no separate pages. Every menu is a Finder facet; long term the home page is the Finder's first choice.",
   "Finder: the Docket is reached by choosing Finder steps (e.g. made by me / shared with me). There are no saved Finder paths and no typing or search in the Finder. Every list (a worksheet, a paper, a food list) is a Finder selection; no featured or spotlight.",
   "Finder: its steps are derived from whatever details the tasks carry, general before specific by nesting (facet A before B when every value of B falls inside one of A); non-nesting facets by the learning web's build order. No step order is typed; entropy ordering was rejected.",
@@ -395,7 +396,7 @@
    "area": "Tutoring and students",
    "status": "idea",
    "name": "Texting",
-   "say": "Texts (SMS) through a service such as Twilio; the owner likes it, pending his choice of service.",
+   "say": "Texts through Twilio: in the UK with a sender name (no monthly fee, about 4p a text); elsewhere (e.g. Brazil, where sender names are not allowed) the same account with a rented number. Not started.",
    "where": ""
   },
   {
@@ -531,6 +532,7 @@
   "Hiding prices from children."
  ],
  "open": [
+  "Done on a shared task: one for everyone, or per person? (A shared repeating task was said to be done for everyone for that occurrence, fresh next time; the owner wavered on lessons.)",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers need PDFs from the owner.",
   "Languages: buttons only, or content too?",
