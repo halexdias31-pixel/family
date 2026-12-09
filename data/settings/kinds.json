@@ -772,11 +772,10 @@
     "repeatRule": {
      "say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec): one table js/shared-time.js every_ reads. `units` each a count of parts of the person's day (`parts`) and whole days (`days`, each the day's parts, TICK_CYCLE); the old words (`words`), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL) each name a unit; an RRULE holding any of `freqNot` is not a simple repeat.",
      "units": {"part": {"parts": 1}, "day": {"days": 1}, "week": {"days": 7}},
-     "words": {"8h": "part", "daily": "day", "weekly": "week"},
+     "words": {"8h": "part", "daily": "day", "weekly": "week", "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"},
      "again": "part",
      "freq": {"HOURLY": "part", "DAILY": "day", "WEEKLY": "week"},
-     "freqNot": ["BYDAY", "UNTIL", "COUNT"],
-     "wordRules": {"monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}
+     "freqNot": ["BYDAY", "UNTIL", "COUNT"]
     },
     "fields": [
      {

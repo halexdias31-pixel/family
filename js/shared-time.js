@@ -71,15 +71,15 @@ function repeatRead_(i) {
   if (!i || typeof i !== 'object') return null;
   const L = TICK_CYCLE.length || 1, Q = tickRepRule_(), U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; }, on = repeatOn_(i);
   const N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i);
-  /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (repeatRule.wordRules), read here like any. */
-  const wr = (Q.wordRules || {})[String(i.repeat || '').toLowerCase()] || '';
+  /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (a word naming an RRULE, repeatRule.words), read here like any. */
+  const wr = (w => (/^FREQ=/.test(w) ? w : ''))(String((Q.words || {})[String(i.repeat || '').toLowerCase()] || ''));
   const rule = i.rrule ? String(i.rrule) : wr ? wr : !cal ? '' : i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '')
     : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(',');
   let parts = null;
   if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) parts = cal ? null : i.unit === 'hour' ? N * L / 24 : i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L;
   else if (Math.floor(+i.every) >= 1) parts = Math.floor(+i.every);
   else if (i.again === true && Q.again) parts = U(Q.again);
-  else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase())) parts = U(Q.words[String(i.repeat || '').toLowerCase()]);
+  else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase()) && !wr) parts = U(Q.words[String(i.repeat || '').toLowerCase()]);
   else { const R = rule.toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
     if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) parts = U(u) * k; }
   if (!(parts > 0)) parts = null;
