@@ -29,7 +29,7 @@ def tess(img, psm, d):
 def numbers(sheet, first):
     """the question numbers the sheet itself prints at its left margin (its text layer, pdftotext -bbox), page by page: [[(y, n)]], y a share
     of the page's height, from the first page with answer lines (a cover's numbered guidance is no question); a number counts only where it follows the last one kept (1, 2, 3 ...): a stray digit in the margin is no question"""
-    html = subprocess.run(['pdftotext', '-bbox', sheet, '-'], capture_output=True, text=True).stdout
+    html = SHEET_BBOX  # the sheet's words with positions, read by the one PDF-to-text path (tools/lib/pdf-text.js) and given on stdin
     pages, last = [], None
     for i, pg in enumerate(re.findall(r'<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)</page>', html)):
         W, H = float(pg[0]), float(pg[1]); keep = []
@@ -126,5 +126,7 @@ def main(pdf, sheet):
     print(json.dumps({'lines': lines}))
 
 
+SHEET_BBOX = ''
 if __name__ == '__main__':
+    SHEET_BBOX = sys.stdin.read()  # pdftotext -bbox of the sheet (tools/lib/mark-import.js handLines)
     main(sys.argv[1], sys.argv[2])

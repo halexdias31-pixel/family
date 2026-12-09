@@ -35,7 +35,7 @@ const endRank_ = (say, ruleAt) => e => (Object.keys(say).indexOf(e) !== -1 ? Obj
      people tab's public face, the tutor card: name, handle, photo);
    - offer: a money field of a kind whose rows name no party (no `sheet.owner` column, not kept in a person's own cell, `store`): a price
      offered, which anyone who could agree to it may see (`persons`: agree in return);
-   - exchange: a money field of a kind whose rows name their parties (the kind's `see.hide.prices`): an agreement, its parties' and the
+   - exchange: a money field of a kind whose rows name their parties (a price field, kinds.json `details.price.fields`): an agreement, its parties' and the
      owner's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
    - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should.private */
@@ -44,8 +44,8 @@ const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
 /* WHO MAY TAKE EACH ACTION A KIND OFFERS: its route's roles in posts.actions, the one place the backend gates (owner, 6 Dec: no second list). */
 const routesOf_ = j => { const used = new Set(); Object.values(j.kinds || {}).concat([{ actions: ((j.actions || {}).value) || [] }]).forEach(k => [].concat((k && k.actions) || []).forEach(a => a && a.route && used.add(a.route)));
   const out = {}; ((j.posts || {}).actions || []).forEach(a => { if (a && used.has(a.name)) out[a.name] = a.roles == null ? 'admin' : a.roles; }); return out; };
-/* A PRICE IS A DETAIL (owner, 9 Dec): kinds.json `details.price`, the fields any item holding them keeps from a child, every kind alike. */
-const pricesOf = j => ((((j || {}).details || {}).price || {}).see || {}).hide && j.details.price.see.hide.prices || [];
+/* A PRICE IS A DETAIL (owner, 9 Dec): kinds.json `details.price.fields`, the fields that make a price, every kind alike; hidden from nobody. */
+const pricesOf = j => (((j || {}).details || {}).price || {}).fields || [];
 /* EACH KIND'S MONEY END: a price field it holds is an exchange when its rows name their parties, else an offer (js/shared-country.js
    fieldEnd_ gives it to any price field the kind does not end by name). */
 const moneyEndsOf = K => { const out = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {};
@@ -163,10 +163,9 @@ function run() {
     Object.keys(PART).forEach(p => { const h = cols.filter(c => PART[p].indexOf(c) >= 0); if (h.length > 1) bad.push(k + ': ' + h.join(' and ') + ' both keep its ' + p + ', one shared part (holds)'); }); });
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
-  /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price`) and any `see.hide.prices` left in kinds.json, cut from a copy kept for a child (js/store.js priceless_). */
-  const pricesOf_ = o => { const s = new Set(), w = x => { if (x && typeof x === 'object') { const h = (x.see || {}).hide; if (h && h.prices) [].concat(h.prices).forEach(f => s.add(f)); Object.values(x).forEach(w); } }; w(o); return [...s].sort(); };
+  /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price.fields`), hidden from nobody. */
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf_(j) }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j) }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions

@@ -4,6 +4,10 @@ const MIGRATIONS = [
   { id: 'outcomes-9dec', proof: () => proofOutcomes_(), backups: ['backup_outcomes_9dec'], retry: true,
     what: 'each lesson\'s old cancelledBy, credit and came written as its tutor\'s entry (an outcome or a note) on its occurrence, read back, then cut (each lesson row backed up whole first); then the owner\'s first two entries (a late cancel, a note), each once',
     run: () => outcomesRun_() },
+  /* PROFILES SHARED BEFORE ROLES GO (owner, 9 Dec): each person's `shared_with` given the owner's account, their family links and their lessons' tutors, so no needed profile disappears when only sharing opens it (backup first). */
+  { id: 'profile-share-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_9dec'], retry: true,
+    what: 'each person\'s profile shared (`shared_with`) with the owner\'s account, the other end of each of their family links, and the tutor of each lesson they learn in or pay for; nobody taken off (each old value backed up first)',
+    change: () => profileShareJob_() },
   /* OLD RECORDS OF REMOVED FEATURES ARCHIVED (owner, 9 Dec): receipts, posts, products (the avatar shop) and their markers, the old AI settings, and each person's xp, credits, high scores and avatar fields (backup first). */
   { id: 'old-gone-9dec', proof: () => proofOldGone_(), backups: ['backup_old_gone_9dec'], retry: true,
     what: 'every receipt, post and product row (and its ~moved marker), the old AI settings, and each person\'s xp, credits, high_score_* and avatar fields cut, each kept whole in the backup first',
