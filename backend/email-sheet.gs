@@ -13,10 +13,10 @@ const SHEET_PROP_ = 'SHEET:';
 const sheetProps_ = () => PropertiesService.getScriptProperties();
 function sheetSendOf_(id) { try { return JSON.parse(sheetProps_().getProperty(SHEET_PROP_ + id) || 'null'); } catch (e) { return null; } }
 function sheetKeep_(o) { sheetProps_().setProperty(SHEET_PROP_ + o.id, JSON.stringify(o)); return o; }
-/* WHERE IT GOES: the person's own email, else the first parent's who has one. */
+/* WHERE IT GOES: the person's own email, else the first of those their profile is shared with who has one. */
 function sheetEmailOf_(row) {
   if (S(row && row.email)) return S(row.email);
-  const p = (acceptedParents(pidOf_(row)) || []).find(r => S(r.email));
+  const p = profileSharers_(row).find(r => S(r.email));
   return p ? S(p.email) : '';
 }
 const sheetWho_ = row => S(row && row.handle) || firstNameOf_(row) || S(row && row.title);

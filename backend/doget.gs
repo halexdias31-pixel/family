@@ -261,8 +261,6 @@ function familyOf_(me) {
   const famCard_ = (r, rel) => ({
     personId: pidOf_(r), title: nameFor_(r, true), relation: rel,
     handle: S(r.handle), image: S(r.photo) || '',
-    /* A CHILD'S LIMITS, to the carers who set them (postChildAllows_). because: word:child */
-    ...(rel === 'child' ? { allows: allowsOf_(r) } : {}),
   });
   /* Once each, and never yourself — a row linked to itself by a slip in the sheet would
      otherwise draw your own card a second time under "Your child". */
@@ -278,10 +276,8 @@ function familyOf_(me) {
   /* AND ONLY WHOM THEY MAY SEE (386): a child is sent no parent, a parent no co-parent. */
   const vis = seesWhom_(me);
   const add = (rows, rel) => addAll(rows.filter(r => !vis || vis[pidOf_(r)]), rel);
-  add(acceptedParents(meId), 'parent');
-  add(acceptedChildren(meId), 'child');
-  /* ---------- AND YOUR BROTHERS AND SISTERS § */
-  add(siblingsOf(meId), 'sibling');
+  /* NO RELATIONS (owner, 9 Dec): the profiles shared with you, and nobody else. */
+  add(sharedProfiles_(meId), 'shared');
   return out;
 }
 

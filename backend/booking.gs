@@ -498,7 +498,7 @@ function authWrong_(t, r) {
 
 /* ---------- WHO IS WRITTEN TO FOR A CHILD WITH NO ADDRESS OF THEIR OWN § */
 function authGrownUps_(r) {
-  const tos = acceptedParents(pidOf_(r))
+  const tos = profileSharers_(r)
     .filter(p => !addressPending_(p)).map(p => S(p.email)).filter(Boolean);
   const typed = S(r && r[colName_('parentEmail')]);
   if (typed && !addressPending_(r) && tos.map(norm).indexOf(norm(typed)) === -1) tos.push(typed);
@@ -584,23 +584,7 @@ function authConfirmed_(t, r) {
 /* ---------- AND THE CHILDREN THE REGISTRANT PUT ON IT ARE HELD, NOT HANDED OVER § */
 function authTakeBack_(t, r) {
   authConfirmed_(t, r);
-  return authHoldChildren_(r);
-}
-
-function authHoldChildren_(r) {
-  const id = pidOf_(r);
-  if (!id) return 0;
-  const fam = readKind_('family_link');
-  let held = 0;
-  fam.rows.forEach(x => {
-    if (parentIdOf_(x) !== id) return;
-    const st = norm(x.state);
-    if (st !== 'accepted' && st !== 'asked') return;
-    if (setCell(fam, x, 'state', 'held')) held++;
-    setCell(fam, x, colName_('answeredOn'), new Date());
-  });
-  if (held) clearCache();
-  return held;
+  return 0; /* no family links to hold (owner, 9 Dec) */
 }
 
 /* WHAT THE PERSON WHO HAS JUST TAKEN A ROW BACK IS TOLD ABOUT ITS CHILDREN — laid over the sign-in reply by each door that can take one back. § */

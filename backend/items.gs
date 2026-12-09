@@ -15,11 +15,7 @@ function itemKind_(kind) {
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
   if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [], reach: {} };
-  const id = pidOf_(row), cares = [];
-  itemRows_('family_link').forEach(it => {
-    const r = it.data;
-    if (norm(r.state) === 'accepted' && parentIdOf_(r) === id) cares.push(childIdOf_(r));
-  });
+  const id = pidOf_(row), cares = []; /* no relations (owner, 9 Dec) */
   return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
@@ -425,7 +421,7 @@ function itemCellWhose_(spec, body, v) {
   if (!want || want === v.id) return { t, r: t.rows.find(x => pidOf_(x) === v.id) || v.row };
   const r = t.rows.find(x => pidOf_(x) === want);
   if (!r) return { error: text_('err-no-that-account'), why: 'not-found' };
-  const mine = acceptedChildren(v.id).some(c => pidOf_(c) === want);
+  const mine = profileSet_(r).indexOf(S(v.id)) !== -1;
   if (!v.admin && !(st.family && mine)) return { error: text_('err-not-authorised'), why: 'owner' };
   return { t, r, other: true };
 }
