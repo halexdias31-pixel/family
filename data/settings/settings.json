@@ -358,7 +358,8 @@
        "data/things/subject.json": {
          "shape": "things",
          "every": "build",
-         "kind": "subject",
+         "kind": "task",
+         "activity": "subject",
          "because": "world:dfe",
          "from": "data/settings/subjects-register.json",
          "each": "subjects.*",
