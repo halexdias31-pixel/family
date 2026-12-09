@@ -17,7 +17,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#_guest=1', js: PLANTS[plant], ready: () => typeof paint === 'function' && typeof ITEM_KINDS === 'object' && !!document.querySelector('#s-stuff'), timeout: 90000 });
   await SB.settled(pg);
   await pg.evaluate(() => { const items = [];
-    ['Acme', 'Zeta'].forEach(m => [1, 2, 3].forEach(n => ['Red', 'Blue', 'Green'].forEach(c => items.push({ id: 'G' + items.length, name: m + ' ' + n + ' ' + c, gizmoMaker: m,
+    ['Acme', 'Zeta'].forEach(m => [1, 2, 3].forEach(n => ['Red', 'Blue', 'Gold'].forEach(c => items.push({ id: 'G' + items.length, name: m + ' ' + n + ' ' + c, gizmoMaker: m,
       gizmoModel: m.charAt(0) + n, gizmoColour: c, gizmoShape: n === 1 ? (m === 'Acme' ? 'Round' : 'Square') : undefined, gizmoSize: n === 1 ? (c === 'Red' ? 'S' : 'L') : undefined }))));
     ITEM_KINDS.kinds.gizmo = { is: 'thing', find: { label: 'Gizmos' }, audience: ['anyone'], see: { who: 'anyone' }, items };
     ITEM_KINDS.facets.push({ field: 'gizmoMaker', kinds: ['gizmo'] }, { field: 'gizmoModel', kinds: ['gizmo'] }, { field: 'gizmoColour', kinds: ['gizmo'] },
