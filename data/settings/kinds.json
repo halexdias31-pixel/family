@@ -350,12 +350,10 @@
    "is": "thing",
    "verbs": {
     "save": {
-     "roles": [
-      "admin"
-     ]
+     "roles": "signed in"
     },
     "delete": {
-     "roles": []
+     "roles": "signed in"
     }
    },
    "cardFields": {
@@ -651,22 +649,16 @@
    "is": "record",
    "verbs": {
     "read": {
-     "roles": [
-      "admin"
-     ],
+     "roles": "signed in",
      "other": "postPersonGet_",
      "blank": true
     },
     "save": {
-     "roles": [
-      "admin"
-     ],
+     "roles": "signed in",
      "handler": "postPersonSave_"
     },
     "delete": {
-     "roles": [
-      "admin"
-     ],
+     "roles": "signed in",
      "handler": "postPersonDelete_"
     }
    },
@@ -1710,12 +1702,10 @@
    "is": "thing",
    "verbs": {
     "save": {
-     "roles": [
-      "admin"
-     ]
+     "roles": "signed in"
     },
     "delete": {
-     "roles": []
+     "roles": "signed in"
     }
    },
    "cardFields": {
@@ -1782,16 +1772,14 @@
    "is": "thing",
    "verbs": {
     "read": {
-     "roles": "tiers",
+     "roles": "anyone",
      "library": true
     },
     "save": {
-     "roles": [
-      "admin"
-     ]
+     "roles": "signed in"
     },
     "delete": {
-     "roles": []
+     "roles": "signed in"
     }
    },
    "cardFields": {
@@ -5639,237 +5627,187 @@
   }
  ],
  "posts": {
-  "_about": "EVERY ACTION, ONE ROW EACH (owner, 17 Nov). `name` is what a phone posts (or `?run=` names, with `run: true`); `handler` the backend function it reaches; `roles` the permission tiers that may (anyone = signed out, member = signed in, child, admin; a tier's roles are settings.json `roles`), by name where it can: `tiers` for every tier, or a settings.json `roles.may` word (signedIn, grownUp), never a tier list written out (tools/one-list.js); `feature` listed in the payload's `features` so a phone can tell what this deploy can do; `arg` a job that takes `&arg=`. A handler still checks WHOSE row it is — the gate only checks who is signed in. `node tools/permissions.js` writes ACTION_ACCESS and RUNNABLE (access.gs), postActions_ (dopost.gs), payloadFeatures_ (get-start.gs), PERMISSIONS (booking.gs) and permissions.json from this; edit here, never there.",
+  "_about": "EVERY ACTION, ONE ROW EACH (owner, 17 Nov). `name` is what a phone posts (or `?run=` names, with `run: true`); `handler` the backend function it reaches; `roles` who may (owner, 9 Dec: no roles): `anyone` (signed out too) or `signed in`; what is the owner's alone the handler asks (isOwner_), never a tier; `feature` listed in the payload's `features` so a phone can tell what this deploy can do; `arg` a job that takes `&arg=`. A handler still checks WHOSE row it is — the gate only checks who is signed in. `node tools/permissions.js` writes ACTION_ACCESS and RUNNABLE (access.gs), postActions_ (dopost.gs), payloadFeatures_ (get-start.gs), PERMISSIONS (booking.gs) and permissions.json from this; edit here, never there.",
   "_items": "`items`: what the `item` door (door get/save/delete) answers, by kind:verb — the tiers allowed (permissions.json item rows, itemMay_), the handler for your own (`handler`) and for an admin asking after somebody else (`other`; `logged` leaves a lens_log row, `blank` lets an admin ask for none), `library` read by the library reader (no handler: a library write is the tools` libImport), every kind:verb with a handler is listed in the payload`s `features`. No tiers: refused for everybody. STEP 6 (22 Nov): a plain read, save, delete or list of one kind is an item here; its old action name is a row with `item` (kind:verb) and no tiers or handler of its own, taking the item`s handler and its tiers from the table; The handler is handed kind:verb, by the item door and by the old name alike, and never the old name. The door answers `list` as it does `get`. tools/one-action-roles.js fails the build if any old name is now open wider.",
   "actions": [
    {
     "name": "verifyLogin",
     "handler": "postVerifyLogin_",
-    "roles": "tiers"
+    "roles": "anyone"
    },
    {
     "name": "clientError",
     "handler": "postClientError_",
-    "roles": "tiers"
+    "roles": "anyone"
    },
    {
     "name": "item",
     "handler": "postItem_",
-    "roles": "tiers",
+    "roles": "anyone",
     "feature": true
    },
    {
     "name": "libImportMachine",
     "handler": "postLibImportMachine_",
-    "roles": "tiers"
+    "roles": "anyone"
    },
    {
     "name": "papersDrive",
     "handler": "postPapersDrive_",
-    "roles": "tiers"
+    "roles": "anyone"
    },
    {
     "name": "ensureSchema",
     "run": true,
     "handler": "runEnsureSchema_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "schemaGaps",
     "run": true,
     "handler": "schemaGaps",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "makeBrandAccount",
     "run": true,
     "handler": "makeBrandAccount",
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "arg": true
    },
    {
     "name": "installTriggers",
     "run": true,
     "handler": "installTriggers_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "listTriggers",
     "run": true,
     "handler": "listTriggers",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "installSheetWatch",
     "run": true,
     "handler": "installSheetWatch_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "sheetWatchStatus",
     "run": true,
     "handler": "sheetWatchStatus",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "clearPayloadCache",
     "run": true,
     "handler": "runClearPayloadCache_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "warmPayload",
     "run": true,
     "handler": "warmPayload",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "checkEverything",
     "run": true,
     "handler": "checkEverything",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "libraryCopyStep",
     "run": true,
     "handler": "libraryCopyStep",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "libraryStatus",
     "run": true,
     "handler": "libMigState_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "libImportDrive",
     "run": true,
     "handler": "runLibImportDrive_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "authoriseDrive",
     "run": true,
     "handler": "authoriseDrive",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "checkScopes",
     "run": true,
     "handler": "checkScopes",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "geocode",
     "run": true,
     "handler": "geocodeVenues",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "regeocode",
     "run": true,
     "handler": "runRegeocode_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "rename",
     "run": true,
     "handler": "renameValue_",
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "arg": true
    },
    {
     "name": "seedOptions",
     "run": true,
     "handler": "seedOptions",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "fillHandles",
     "run": true,
     "handler": "fillHandles",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "tidyOldRows",
     "run": true,
     "handler": "migrateOldRows_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "renameHandles",
     "run": true,
     "handler": "renameHandles_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "rerun",
     "run": true,
     "handler": "runRerun_",
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "arg": true
    },
    {
     "name": "hashPins",
     "run": true,
     "handler": "hashPins_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "forgetPinBackup",
     "run": true,
     "handler": "forgetPinBackup_",
-    "roles": [
-     "admin"
-    ]
+    "roles": "signed in"
    },
    {
     "name": "pad-undo",
@@ -6435,104 +6373,90 @@
   ],
   "items": {
    "profile:save": {
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "itemSave_"
    },
    "todo:save": {
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "itemSave_"
    },
    "words:save": {
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "handler": "itemSave_"
    },
    "business:save": {
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "handler": "itemSave_"
    },
    "profile:read": {
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "postMyProfile_",
     "other": "postLensOpen_",
     "logged": true
    },
    "notify:save": {
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "itemSave_"
    },
    "card:read": {
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "other": "postGetProfile_"
    },
    "listed:save": {
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "handler": "itemSave_"
    },
    "attempt:save": {
     "was": "submitAnswer",
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "postSubmitAnswer_"
    },
    "repeat:save": {
     "was": "docketAgain",
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "postDocketAgain_"
    },
    "lesson:fetch": {
     "was": "lessons",
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "postLessons_"
    },
    "pin:save": {
     "was": "changePin",
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "postChangePin_"
    },
    "video:fetch": {
     "was": "videos",
-    "roles": "signedIn",
+    "roles": "signed in",
     "handler": "postVideos_"
    },
    "docket:fetch": {
     "was": "docketImport",
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "handler": "postDocketImport_"
    },
    "library:export": {
     "was": "libExport",
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "handler": "postLibExport_"
    },
    "library:import": {
     "was": "libImport",
-    "roles": [
-     "admin"
-    ],
+    "roles": "signed in",
     "handler": "postLibImport_"
    },
    "video:part": {
     "was": "videoPart",
-    "roles": "grownUp",
+    "roles": "signed in",
     "handler": "postVideoPart_"
    },
    "library:read": {
-    "roles": "tiers",
+    "roles": "anyone",
     "library": true
    },
    "tools:read": {
-    "roles": "tiers",
+    "roles": "anyone",
     "door": "Tools"
    }
   },

@@ -118,6 +118,7 @@ function itemRead_(body, v) {
 /* a non-admin writes only an item that is theirs, never another owner onto it, and never a field they would not be sent. */
 function itemMayWrite_(kind, spec, v) {
   if (!v.row) return false;
+  if (ITEM_OWNER_KINDS_[kind]) return !!v.owner; /* the owner's own (owner, 9 Dec): asked here, never a tier */
   if (S((spec.see || {}).who).split(',').map(norm).indexOf('owner') !== -1) return true; /* an `owner` kind: anyone signed in keeps their own (plain sharing) */
   /* A LIST KIND WITH A SET (a task, a food: owner, 9 Dec, anyone shares any task with anyone): any account writes it, and itemWrite_ keeps
      each to the rows whose set names them. */
@@ -516,9 +517,9 @@ function itemPut_(kind, row, cells) {
 }
 
 /* THE DOOR HANDLERS kinds.json `posts` names (`itemSave_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
-/* THE OWNER'S OWN CELLS (owner, 9 Dec: no roles; the handler asks, never a tier): the site's words, the business and who is listed. */
-const ITEM_OWNER_SAVES_ = { words: true, business: true, listed: true };
-function itemSave_(body, action, began) { if (ITEM_OWNER_SAVES_[S(action).split(':')[0]]) { const no = ownerOnly_(body); if (no) return no; } const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
+/* THE OWNER'S OWN KINDS (owner, 9 Dec: no roles; the save asks, never a tier): the site's words, the business, who is listed, and people. */
+const ITEM_OWNER_KINDS_ = { words: true, business: true, listed: true, person: true };
+function itemSave_(body, action, began) { if (ITEM_OWNER_KINDS_[S(action).split(':')[0]]) { const no = ownerOnly_(body); if (no) return no; } const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */
 function itemEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
