@@ -23,27 +23,6 @@ const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.
 const LESSON_DAYS_ = SHARED_SETTINGS.days.map(([, day]) => day);
 /* A GOOGLE MEET LINK, or '' (nothing else is shown as a Join button). */
 const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}$/.exec(S(v).trim()); return m ? m[0] : ''; };
-/* A LESSON'S MONEY, WORKED OUT, NEVER STORED (owner, 5 Dec, Mark 2 step 6): the tutor holds the rate, the charge per extra child and the
-   subject, level, day and time multipliers; the agreement holds only who agreed; the amounts are the one price formula (priceFrom, through
-   lessonPrice_) over the lesson as it stands, each time it is read. A lesson priced for 1, 2, ... learners when they vary. {} when it cannot be
-   priced or is not ours. because: should.once+owner */
-function lessonMoneyOf_(ls) {
-  if (!ls || !lessonOursPure_(ls)) return {};
-  const tutor = findPerson('', S(ls.tutorId)), dates = whenRead_(ls).dates, minutes = Math.round(N(ls.minutes) || 60);
-  if (!tutor || !dates.length) return {};
-  const place = S(ls.placeId) ? (allPlaces_().find(p => S(p.id) === S(ls.placeId)) || null) : null;
-  const b = { subject: ls.subject, level: ls.level, venue: place ? S(place.name) : S(ls.venue), meet: ls.meet };
-  const one = lessonPrice_(b, tutor, dates, minutes);
-  if (!one) return {};
-  const out = { totalPence: one.totalPence, perLessonPence: one.perLessonPence, tutorPayPence: one.tutorPayPence };
-  const many = Array.isArray(ls.learners) ? ls.learners.length : 1;
-  if (ls.varies && many > 1) {
-    const each = Array.from({ length: many }, (_, i) => (i ? lessonPrice_(b, tutor, dates, minutes, i + 1) : one));
-    if (each.every(Boolean)) { Object.assign(out, seatPence_(each, dates.length));
-      Object.assign(out, { totalPence: each[many - 1].totalPence, perLessonPence: each[many - 1].perLessonPence, tutorPayPence: each[many - 1].tutorPayPence }); }
-  }
-  return out;
-}
 /* ITS PRICE BY THE RULES (serverPrice_, the site's own priceFrom): pence in all and per lesson, the tutor's pay; null when it cannot be priced. */
 function lessonPrice_(b, tutor, dates, minutes, n) {
   if (!dates.length) return null;
@@ -80,49 +59,12 @@ function lessonKeep_(got, also) {
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
   return early || saved;
 }
-function lessonTell_(saved, me, tutor) {
-  /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
-  const sd = whenRead_(saved).dates;
-  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: sd[0].slice(0, ISO_DAY_LEN), time: sd[0].slice(ISO_DAY_LEN + 1, ISO_MIN_LEN), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
-    dates: sd.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: N(lessonFlatPure_(saved).totalPence) / 100, requestedTutor: personDisplayName(tutor) }), // because: word:agree (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
-    personDisplayName(me), saved.id, true);
-}
-/* `quiet` (the booking inbox, owner 3 Dec): a booking the owner enters through the inbox is told by the owner himself, so nothing is sent. */
-function postAddLesson_(body, action, began, quiet) {
-  const me = findPerson('', S(body.personId));
-  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
-  /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
-  if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone) }), action, began);
-  const it = whenWrite_({ id: newId_('L-'), rrule: S(body.rrule).slice(0, LINE_MAX), // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-    rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_) }, { start: S(body.start).slice(0, ISO_MIN_LEN) });
-  const got = lessonShape_(me, body, it);
-  if (got.error) return jsonOut(got);
-  const saved = lessonKeep_(got);
-  if (!saved || !saved.id) return saved;
-  if (!quiet) lessonTell_(saved, me, got.tutor);
-  return jsonOut({ success: true, lesson: lessonForViewerPure_(saved, lessonViewAs_(me, saved) || 'payer') });
-}
 /* MAKE IT A LESSON (makeLesson) WAS HERE: gone (owner, 9 Dec: booking is adding a task, the one form and the one save). */
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
   tickCycleSet_(got);
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
-}
-/* A BOOKING WITH NO TUTOR NAMED ("No preference", "any" or blank). */
-const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || OPEN_TUTOR_RE.test(S(body.tutor)));
-/* --- A REQUEST WITH NO TUTOR NAMED (owner, 28 Nov): a signed-in family's answers go to the owner with their name and contact; the owner makes it a lesson. */
-function postLessonRequest_(body, action, began) {
-  const name = S(body.guestName).slice(0, NAME_MAX), contact = S(body.guestContact).slice(0, LINE_MAX);
-  if (!name || !contact) return jsonOut({ error: text_('msg-your-name-and-a-phone-number'), why: 'no-contact' });
-  const owner = ownerEmail_();
-  if (!owner) return jsonOut({ error: text_('msg-the-request-could-not-be-sent') });
-  const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
-    ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
-    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should.now (each line only as long as a person needs)
-  notify(owner, () => text_('mail-request-subject', { name: name }), () => text_('mail-request-body', { lines: lines.join('\n'), brand: BRAND_NAME }), 'bookings');
-  return jsonOut({ success: true, requested: true });
 }
 /* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as
    lessonForViewerPure_ sends it (a child no money; the paid tick the admin's alone). */
@@ -161,29 +103,6 @@ function postLessons_(body, action, began) {
     out.push(o); });
   return jsonOut({ success: true, lessons: out });
 }
-/* --- THE PAID TICK (owner, 28 Nov): per term, the owner's/an admin's private note that the family has paid (off the site); nobody else sees it. */
-function postLessonPaid_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: text_('msg-only-the-owner-ticks-a-lesson'), why: 'admin-only' });
-  const term = S(body.term).slice(0, LINE_MAX);
-  if (!term) return jsonOut({ error: text_('msg-which-term') });
-  let out = null;
-  const early = withWriteLock_(() => {
-    clearCache();
-    const ls = lessonFind_(body.lessonId);
-    if (!ls) return refuse_('err-no-lesson', 'not-found');
-    ls.paid = Object.assign({}, ls.paid && typeof ls.paid === 'object' ? ls.paid : {});
-    /* THE TUTOR'S PAY TICK ('pay:<lessons taught>') marks every lesson taught so far paid; anything else is a day-stamped tick (the invoice's). */
-    const pay = /^pay:(\d+)$/.exec(term);
-    if (pay) { if (TRUE_(body.paid)) ls.paid.pay = Math.max(N(ls.paid.pay) || 0, +pay[1]); else delete ls.paid.pay; }
-    else if (TRUE_(body.paid)) ls.paid[term] = lsDay_(new Date()); else delete ls.paid[term];
-    const why = lessonPut_(ls);
-    if (why) return jsonOut({ error: why });
-    out = ls;
-  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
-  if (early) return early;
-  return jsonOut({ success: true, lesson: lessonForViewerPure_(out, 'admin') });
-}
 
 /* --- A PLACE (owner, 28 Nov): the owner keeps each place once, privately (name, address, postcode, Online's Meet link; the minutes to get there
    are worked out, owner 29 Nov: placeLeadsPure_), in their own
@@ -191,36 +110,6 @@ function postLessonPaid_(body, action, began) {
 /* --- ONE DATE'S LEARNER SWAPPED (owner, 28 Nov: a sibling instead, that date only): a RECURRENCE-ID override in `moved`
    ('<start>=<start>=<out>><in>'); the payer (a parent of both) or the owner. The price is not changed (a swap is the same lesson). */
 
-/* --- WHO CAME TO ONE SESSION, AND FOR HOW LONG (owner, 30 Nov: a varying lesson): `came` 'P1:60,P2:0' (minutes each; blank puts back the
-   default, everyone for the whole lesson), only its possible learners; the payer, the tutor or the owner. Price and pay follow (lessonOncePure_). */
-/* ONE RECORD OF WHAT A PERSON CHOSE ON A LESSON (owner, 4 Dec: a cancel or an end is a record its set sees): an events_log row
-   { at, who, kind, what, item things:<id>, data }, one more, never in place of one. because: site.holds */
-/* --- ONE LESSON CANCELLED, IN ONE TAP (owner, 4 Dec): the occurrence at `date` joins the lesson's `exdate`; tapping it again (its pill filled)
-   takes it back. One events_log record each way; the lesson row's set (its tutor, learners, carers and the owner) sees it, as they see
-   the lesson. Who may: viewers.cancel (kinds.json cells.lessons). because: site.holds+site.form (no more wanted: choose its filled pill again) */
-/* --- A LESSON SERIES, AND SO ITS AGREEMENT, ENDS ON A DAY (owner, 4 Dec): `end` (yyyy-mm-dd) is the last day of the lesson's time; its
-   agreement has no end of its own (it is the lesson's: said once). A blank `end` makes it open again. One events_log record. Who may:
-   viewers.end. because: site.holds (when a thing ends, its pill is filled at all times after) */
-/* THE PAYER'S RECEIPT AND THE TUTOR'S NOTE for a new lesson (addLesson): the tutor is told, never asked (owner, 27 Nov). */
-function lessonNotify_(body, me, jobId, named) {
-  /* THE CLIENT'S RECEIPT — `booked`, essential: it carries the total they asked to pay. THE ONE CARD MAKER (`renderCard`, copied
-     js/cards-render.js, run as it stands) with the email's `inline: 'text'`, never lines of our own; read as its reader, so a child's carries no price. */
-  /* ITS PARTS ARE THE SITE CARD'S (kinds.json booking `card.record`, said by `card.letter.words`), their fields picked from the body by `cardLetterRow_`. */
-  const card = cardLetterRow_('booking', body);
-  const mine = findPerson(me);
-  notify(me, () => text_('mail-booked-subject'),
-    () => text_('mail-booked-body', { subject: S(body.subject), brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', row: card, see: { kid: isChild_(mine) } }) }), 'booked');
-  /* ---------- AND THE NAMED TUTOR'S — `booked` TOO, WHICH THE SURVEY OF 9 OCT HAD AS OPTIONAL § */
-  if (named) {
-    /* THE BOOKER BY `fmtName_`: a child's surname never leaves the server. The tutor's card has no price — the family's money is theirs. */
-    const who = fmtName_(mine || me);
-    alert_(S(body.requestedTutor), 'booked', { push: () => ({ title: text_('mail-booked-tutor-title', { subject: S(body.subject) }), // one call, the person's one channel. because: persons
-      body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'lesson:' + jobId }),
-      email: () => ({ subject: text_('mail-booked-tutor-subject', { subject: S(body.subject), who: who }), lines: emailLines_( // because: persons (a person told once)
-      text_('mail-booked-tutor-body', { who: who, brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }),
-        message: S(body.message) ? text_('mail-booked-tutor-message', { message: S(body.message) }) : '' })) }) }); // because: persons (a person told once)
-  }
-}
 
 /* A TUTOR LEFT OPEN by the asker ("no preference", "any"), said once (booking-price.gs reads it too). */
 const OPEN_TUTOR_RE = /^(no preference|any)$/i;
