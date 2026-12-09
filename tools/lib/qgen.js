@@ -233,7 +233,7 @@ const rowId = (q, e) => cfg(e).row_prefix + q.template.replace('.', '-') + '-' +
 /* A GENERATED QUESTION'S ID IS ITS WORDS' FACTS (coordinator for owner, 30 Nov: a question whose wording changes is a new question): its
    template's id and version and its numbers, so a child's answer never sits under different words. A question no longer made keeps its id,
    inactive, its last words kept (tools/gen-questions.js), so a saved answer still shows what the child answered. */
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = require('./gen.js').escText;
 const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 
 /* THE FIXED SET OF ONE BOUND TEMPLATE: seeds 1, 2, ... until SET_SIZE different questions (two seeds may draw the same numbers). */

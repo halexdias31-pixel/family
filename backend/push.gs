@@ -179,7 +179,7 @@ function pushAnswer_(body, v) {
     if (!PUSH_HOSTS_RE.test(ep) || ep.length > 1000) return { error: text_('push-bad-sub'), why: 'sub' };
     const old = pushJson_(PUSH_SUB_ + pid, null);
     if (old && old.token) P.deleteProperty(PUSH_TOK_ + old.token);
-    const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').toLowerCase();
+    const token = secretKey_();
     P.setProperty(PUSH_TOK_ + token, pid);
     P.setProperty(PUSH_SUB_ + pid, JSON.stringify({ endpoint: ep, token: token, at: Date.now() }));
     return { success: true, token: token, said: text_('push-on-done') };

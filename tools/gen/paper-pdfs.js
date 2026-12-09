@@ -201,7 +201,7 @@ const marksEach = text => text.split('\n').map(markAt).filter(m => m !== null);
 const marksSum = text => text.split('\n').reduce((a, l) => a + (markAt(l) || 0), 0);
 /* marks the paper states beyond doubt: one "[N mark(s)]" for the part, no other bracket ending a line; a held figure that differs is the old misreading */
 const sure = text => { const L = text.split('\n').filter(l => markAt(l) !== null); return L.length === 1 && /\[\d{1,2} marks?\]\s*$/.test(L[0]); };
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = require('../lib/gen.js').escText;
 /* a line's maths markers become the site's markup after escaping (tools/lib/paper-maths.js toHtml) */
 const html = s => s.split('\n').map(l => '<p>' + MATHS.toHtml(esc(l)) + '</p>').join('');
 /* A PAGE WITH NO TEXT OF ITS OWN (a scan, or words drawn as shapes) is read by OCR and parsed like the rest: a page is OCR'd when its

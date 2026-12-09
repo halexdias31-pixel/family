@@ -9,7 +9,7 @@
 
 const W = 300, H = 210, M = 40;
 const r1 = n => String(Math.round(n * 10) / 10);
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = require('./gen.js').escAttr;
 const rad = d => d * Math.PI / 180;
 /* A LABEL: an unknown (a letter or ?) in the italic figure face, a number in the plain one. */
 const text = (x, y, s, anchor) => '<text x="' + r1(x) + '" y="' + r1(y) + '" class="' + (/^[a-z?]$/i.test(s) ? 'ax' : 'num') + '" text-anchor="'

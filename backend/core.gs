@@ -1075,7 +1075,7 @@ function availGridOut(cellValue) {
   const have = availSet(cellValue);
   const out = {};
   AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => {
-    const code = p + String(h).padStart(2, '0');
+    const code = availCode_(p, h);
     out[code] = have[code] ? 'TRUE' : '';
   }));
   return out;
