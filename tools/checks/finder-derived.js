@@ -43,7 +43,7 @@ function faults(plant) {
   if (g.label !== 'Who made it') out.push('a field\'s label is not its words.json field-<name>: ' + g.label);
   if (g.plain !== 'Gizmo colour') out.push('a field with no words is not said by its own name: ' + g.plain);
   const K = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8'));
-  if (plant && plant.list) K.kinds.icon.find.facets = ['kindLabel', 'subject'];
+  if (plant && plant.list) K.kinds.media.find.facets = ['kindLabel', 'subject'];
   if (plant && plant.label) K.kinds.question.facets[0].label = 'grade';
   [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && 'label' in f) out.push(f.field + ': a facet names its label (' + f.label + '); its words are its words.json field-' + f.field + ' instead'); });
   Object.keys(K.kinds).forEach(k => { if (((K.kinds[k] || {}).find || {}).facets) out.push(k + ': a hand-written Finder list (find.facets) is back; declare the fields as its `facets` instead'); });

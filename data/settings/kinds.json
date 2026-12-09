@@ -38,58 +38,6 @@
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). No Reply: what is typed into the one pill is kept under the task (owner, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "details": {"task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its rotations, its reading plans, its places and what each item expands into. Once the docket kind's alone.", "each": ["rotate", "tracks"], "rotate": {"say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each time it comes back, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only at the day's `firstMeal`-th occurrence, tickNth_); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_). Each row is chosen by the one pick (js/shared-time.js pickRank_): a row's `meals` (which of the day's occurrences it suits; 1 = the first, breakfast), `goes`, `buy` (bulk, perishable) and `muscles` are data; `balance` puts muscles a line's earlier picks work last. RULES AS DATA (owner, 8 Dec: nothing list-specific): any entry's `rules`, each `skip` (a matching row never picked), `only` (on `days`, 0 = Sunday, only matching rows), `cap` (at most `max` distinct rows matching `where` each `per` day or week, Monday on), `prefer` (by `field`, `order` asc or desc, the better half comes up more), `fresh` (which rows are perishable, for bought-first) or `once` (no wrap: past the last row, nothing). ONE ENGINE (owner's queue, 8 Dec): a task's `list` and a reading plan's passages (no `loop`: the `once` rule) are picked by the same pickRank_; a condition's plain keys equal the row's, `field` with `is`, `below` or `above`, and `missing` when the field is empty (js/shared-time.js ruleRows_, ruleMatch_). Food: not in use skipped; Wednesdays and Fridays fast food only; one fresh protein (keeps under 7 days; `buy` only where `keeps` is missing) a week; quick food preferred.", "food": {"list": "food", "by": "group", "share": "styles", "any": "any", "lead": "Protein", "first": "breakfast", "firstMeal": 1, "boughtFirst": true, "rules": [{"kind": "skip", "field": "use", "is": false}, {"kind": "only", "days": [3, 5], "field": "fast", "is": true}, {"kind": "cap", "per": "week", "max": 1, "where": {"group": "Protein", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}}}, {"kind": "fresh", "field": "keeps", "below": 7, "missing": {"field": "buy", "is": "perishable"}}, {"kind": "prefer", "field": "minutes", "order": "asc"}]}, "exercise": {"list": "exercise", "by": "group", "balance": true}}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "plans": {"say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js tickMarks_), nothing stored."}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a place row of the things tab (backend/store-lessons.gs), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
   "kinds": {
-  "icon": {
-   "is": "thing",
-   "source": "data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md)",
-   "say": "ICONS ARE JUST THINGS (owner, 8 Dec: find where they fit, like Religious Studies): each row of data/icons.json one item in the Finder's Learn under Religious Studies, read at build into `items` (tools/lib/site-data.js kindItems_: each field of `items.as` filled from the row's own), drawn by the one card (js/shell.js card_): its picture the master image, its body its identifying marks, its pills display-only. A reference item, never a task: no answer pill. Proven by tools/checks/icons.js.",
-   "audience": [
-    "anyone"
-   ],
-   "items": {
-    "from": "data/icons.json",
-    "as": {
-     "id": "icon-{id}",
-     "name": "{title}",
-     "subject": "Religious Studies",
-     "iconType": "{subject}",
-     "iconTradition": "{tradition}",
-     "iconCentury": "{century}",
-     "picture": "<img src=\"data/icons/master/{id}.jpg\" alt=\"{title}\" loading=\"lazy\">",
-     "marks": "{marks}"
-    }
-   },
-   "facets": [
-    {
-     "field": "iconType",
-     "active": true,
-     "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
-    },
-    {
-     "field": "iconTradition",
-     "active": true
-    },
-    {
-     "field": "iconCentury",
-     "active": true
-    }
-   ],
-   "thing": {
-    "words": "name"
-   },
-   "find": {
-    "label": "learn"
-   },
-   "card": {
-    "body": [
-     "marks"
-    ],
-    "hide": [
-     "id",
-     "kind",
-     "marks"
-    ]
-   }
-  },
   "chess": {
    "is": "thing",
    "source": "js/chess.js",
@@ -3435,20 +3383,135 @@
     }
    }
   },
-  "video": {
-   "is": "record",
-   "source": "VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done).",
-   "audience": ["signedIn"],
-   "ask": {"say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).", "from": [{"item": "video:fetch", "path": ["videos"]}]},
-   "facets": [
-    {"field": "videoType", "because": "site.form", "active": true, "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"},
-    {"field": "videoYear", "because": "site.form", "active": true},
-    {"field": "videoCategory", "because": "site.form", "active": true, "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"}
+  "media": {
+   "is": "thing",
+   "source": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
+   "say": "ONE MEDIA KIND (owner, 9 Dec: icons are media, the same as a video but holding an image): the Drive videos (asked by a signed-in viewer, each with its own `see`) and the icons (built from data/icons.json, open to anyone), drawn by the one card: a video's `play` the Drive player, an icon's picture its master image and its body its identifying marks. Done as a task is (its answer the word done). Proven by tools/checks/videos.js and tools/checks/icons.js.",
+   "audience": [
+    "anyone"
    ],
-   "thing": {"words": "title"},
-   "find": {"label": "videos"},
-   "list": {"name": "Videos", "need": ["title"], "fields": [{"f": "title", "type": "text"}, {"f": "minutes", "type": "number"}, {"f": "videoType", "type": "text"}, {"f": "videoYear", "type": "text"}, {"f": "videoCategory", "type": "text"}, {"f": "play", "type": "text"}, {"f": "see", "type": "text"}]},
-   "card": {"because": "should", "play": ["play"], "hide": ["id", "kind", "play", "see", "minutes", "videoType", "videoYear", "videoCategory"]}
+   "items": {
+    "from": "data/icons.json",
+    "as": {
+     "id": "icon-{id}",
+     "title": "{title}",
+     "subject": "Religious Studies",
+     "iconType": "{subject}",
+     "iconTradition": "{tradition}",
+     "iconCentury": "{century}",
+     "picture": "<img src=\"data/icons/master/{id}.jpg\" alt=\"{title}\" loading=\"lazy\">",
+     "marks": "{marks}"
+    }
+   },
+   "ask": {
+    "say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).",
+    "from": [
+     {
+      "item": "video:fetch",
+      "path": [
+       "videos"
+      ]
+     }
+    ]
+   },
+   "facets": [
+    {
+     "field": "videoType",
+     "because": "site.form",
+     "active": true,
+     "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"
+    },
+    {
+     "field": "videoYear",
+     "because": "site.form",
+     "active": true
+    },
+    {
+     "field": "videoCategory",
+     "because": "site.form",
+     "active": true,
+     "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"
+    },
+    {
+     "field": "iconType",
+     "active": true,
+     "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
+    },
+    {
+     "field": "iconTradition",
+     "active": true
+    },
+    {
+     "field": "iconCentury",
+     "active": true
+    }
+   ],
+   "thing": {
+    "words": "title"
+   },
+   "find": {
+    "label": "media"
+   },
+   "list": {
+    "name": "Media",
+    "need": [
+     "title"
+    ],
+    "fields": [
+     {
+      "f": "title",
+      "type": "text"
+     },
+     {
+      "f": "minutes",
+      "type": "number"
+     },
+     {
+      "f": "videoType",
+      "type": "text"
+     },
+     {
+      "f": "videoYear",
+      "type": "text"
+     },
+     {
+      "f": "videoCategory",
+      "type": "text"
+     },
+     {
+      "f": "play",
+      "type": "text"
+     },
+     {
+      "f": "see",
+      "type": "text"
+     },
+      {
+       "f": "subject",
+       "type": "text"
+      }
+    ]
+   },
+   "card": {
+    "because": "should",
+    "play": [
+     "play"
+    ],
+    "body": [
+     "marks"
+    ],
+    "hide": [
+     "id",
+     "kind",
+     "marks",
+     "minutes",
+     "play",
+     "see",
+     "videoCategory",
+     "videoType",
+     "videoYear"
+    ]
+   }
   },
   "venue": {
    "facetsRead": ["minHours"],
