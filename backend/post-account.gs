@@ -7,7 +7,7 @@
 function postSavePerson_(body, field, value) {
   const t = readKind_('person');
   const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
+  if (!r) return refuse_('err-no-that-person', 'not-found');
   if (t.headers.indexOf(field) < 0) {
     /* setCell returns false for a column that does not exist and says nothing. § */
     return jsonOut({ error: text_('msg-the-sheet-has-no-column-open', { v1: field }) });
@@ -61,7 +61,7 @@ function settingsOf_(me) {
 
 function postGetProfile_(body, action, began) {
   const r = findPerson(body.target);
-  if (!r) return refuse_('err-person-not-found', 'not-found');
+  if (!r) return refuse_('err-no-that-person', 'not-found');
   const appRole = toAppRole(mainRole(r));
   const out = profileOf_(r);
   return jsonOut({ success: true, profile: out, role: appRole, name: personDisplayName(r),
@@ -485,7 +485,7 @@ function propFolder_(prop, name) {
 function postVideoPart_(body, action, began) {
   const t = readKind_('person');
   const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
+  if (!r) return refuse_('err-no-that-person', 'not-found');
   if (t.headers.indexOf(colName_('videoFile')) < 0) {
     return jsonOut({ error: text_('msg-the-people-tab-has-no-video') });
   }
