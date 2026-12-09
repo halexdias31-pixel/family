@@ -1,6 +1,6 @@
 /* @family. — tools/checks/share-one.js SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, data/settings/owner.json decisions: Unification).
-   (1) The card's Share tool (js/learn.js itemPills_) holds every way to send: the link, email a worksheet, print and post, the e-ink, by its one
-   list SHARE_PARTS_. (2) No send button anywhere else: a `do: 'item-(link|print|sheet|eink)'` only in js/learn.js, and no kinds.json action
+   (1) The card's Share tool (js/learn.js itemPills_) holds every way to send: the card as a PNG image (its prices taken out), the link, email a worksheet, print and post, the e-ink, by its one
+   list SHARE_PARTS_. (2) No send button anywhere else: a `do: 'item-(image|link|print|sheet|eink)'` only in js/learn.js, and no kinds.json action
    or client action named for printing, emailing, sending or posting. (3) No per-kind special case in the Share parts (no `x.kind ===`).
    (4) Print and post with no Lulu keys says "not set up yet" (words.json print-off, backend/print-post.gs). (5) Children never see prices:
    no price, cost or pence in the Share parts. Each break is planted and must be caught. because: owner+should.once */
@@ -13,7 +13,7 @@ function run(text, tracked, plant) {
   if (plant) src[plant.file] = src[plant.file].replace(plant.from, plant.to);
   const bad = [], L = src['js/learn.js'];
   const parts = (/const SHARE_PARTS_ = \[([^\]]*)\]/.exec(L) || [])[1] || '';
-  ['linkPills_', 'printPills_', 'sheetPills_', 'einkPills_'].forEach(f => { if (parts.indexOf(f) === -1) bad.push('Share (SHARE_PARTS_) is missing ' + f); });
+  ['imagePills_', 'linkPills_', 'printPills_', 'sheetPills_', 'einkPills_'].forEach(f => { if (parts.indexOf(f) === -1) bad.push('Share (SHARE_PARTS_) is missing ' + f); });
   if (!/pr = \[\]\.concat\(\.\.\.SHARE_PARTS_\.map/.test(L)) bad.push('itemPills_ no longer draws Share from SHARE_PARTS_');
   if (!/on === 'share' \? itemPills_\(x\)/.test(src['js/view.js'])) bad.push('the card\'s Share tool no longer opens itemPills_');
   Object.keys(src).filter(f => /^js\//.test(f) && f !== 'js/learn.js').forEach(f => {
@@ -22,7 +22,11 @@ function run(text, tracked, plant) {
   const named = [].concat(((K.posts || {}).actions || []).filter(a => a && a.client).map(a => a.name),
     ...Object.values(K.kinds || {}).map(k => ((k && k.actions) || []).map(a => a && (a.tap || a.word || ''))), ((K.actions || {}).value || []).map(a => a && (a.tap || '')));
   named.filter(n => /(^|-)(print|email|post|mail)(-|$)/.test(String(n || ''))).forEach(n => bad.push('a send action outside Share: ' + n));
-  const body = ['linkPills_', 'printPills_', 'sheetPills_', 'einkPills_', 'itemPills_'].map(f => { const i = L.indexOf(f + ' = ') !== -1 ? L.indexOf(f + ' = ') : L.indexOf('function ' + f + '('); return i === -1 ? '' : L.slice(i, L.indexOf('\n}', i) + 2); }).join('\n');
+  const body = ['imagePills_', 'linkPills_', 'printPills_', 'sheetPills_', 'einkPills_', 'itemPills_'].map(f => { const i = L.indexOf(f + ' = ') !== -1 ? L.indexOf(f + ' = ') : L.indexOf('function ' + f + '('); return i === -1 ? '' : L.slice(i, L.indexOf(L.startsWith('function', i) ? '\n}' : '\n', i) + 2); /* a const is its one line */ }).join('\n');
+  /* the image leaves out every price before it is drawn */
+  const im = L.slice(L.indexOf('const imageOf_ = '), L.indexOf('\nfunction imageTap_'));
+  if (!/\[data-f\*="price" i\]/.test(im) || !/\.remove\(\)/.test(im)) bad.push('the card image does not take out prices first (children never see prices)');
+  if (!/'item-image': el => imageTap_\(el\)/.test(src['js/shell.js'])) bad.push('Share as image has no handler');
   if (/\.kind ===|kind === '/.test(body)) bad.push('a Share part has a per-kind special case');
   if (/price|cost|pence|£/i.test(body)) bad.push('a Share part names a price (children never see prices)');
   let W = {}; try { W = JSON.parse(src['data/settings/words.json']).words || {}; } catch (e) { W = {}; }
@@ -31,9 +35,11 @@ function run(text, tracked, plant) {
   return bad;
 }
 module.exports = {
-  run, fail: 'Share is not the one place to send things', pass: 'Share holds link, email, print and post and e-ink; no other send button',
+  run, fail: 'Share is not the one place to send things', pass: 'Share holds the card image, link, email, print and post and e-ink; no other send button',
   breaks: [
-    { what: 'the link dropped from Share', file: 'js/learn.js', from: 'const SHARE_PARTS_ = [x => linkPills_(x), ', to: 'const SHARE_PARTS_ = [' },
+    { what: 'the image dropped from Share', file: 'js/learn.js', from: 'const SHARE_PARTS_ = [x => imagePills_(x), ', to: 'const SHARE_PARTS_ = [' },
+    { what: 'prices left in the card image', file: 'js/learn.js', from: ', [data-f*="price" i], [data-f*="pence" i]', to: ', [data-f*="pence" i]' },
+    { what: 'the link dropped from Share', file: 'js/learn.js', from: 'x => linkPills_(x), x => printPills_(x)', to: 'x => printPills_(x)' },
     { what: 'a print button on the bottom row', file: 'js/view.js', from: "pill_('choice', { do: 'card-tool'", to: "pill_('choice', { do: 'item-print'" },
     { what: 'a per-kind special case in Share', file: 'js/learn.js', from: "if (!USER || !x || !may_('owner')) return [];", to: "if (!USER || !x || x.kind === 'docket' || !may_('owner')) return [];" },
     { what: 'a price shown in print and post', file: 'js/learn.js', from: "pill_('said', { text: said })", to: "pill_('said', { text: said + x.price })" },
