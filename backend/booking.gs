@@ -243,61 +243,6 @@ function lessonWhoPure_(ls, occ) {
 /* EVERYONE WHO COMES TO ANY OCCURRENCE: its learners and anyone swapped in for a date. Pure. */
 const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls && ls.moved) ? ls.moved : []).map(x => (/>(.+)$/.exec(S(S(x).split('=')[2])) || [])[1]).filter(Boolean))
   .filter((x, i, a) => a.indexOf(x) === i);
-/* WHO CAME, AND FOR HOW LONG (owner, 30 Nov: a lesson whose learners vary each week). A `varies` lesson holds every possible learner in
-   `learners`; each session's record is `came['<occ yyyy-mm-ddThh:mm>'] = { <id>: minutes }`, none kept meaning everyone due (lessonWhoPure_)
-   for the whole lesson. Pure. */
-function lessonCamePure_(ls, occ) {
-  const at = S(occ).slice(0, ISO_MIN_LEN), full = Math.round(N(ls && ls.minutes) || 60), rec = ls && ls.came && typeof ls.came === 'object' ? ls.came[at] : null, o = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  if (rec && typeof rec === 'object') Object.keys(rec).forEach(id => { const m = Math.round(N(rec[id])); if (m > 0) o[id] = Math.min(m, full); });
-  else lessonWhoPure_(ls, at).forEach(id => { o[id] = full; });
-  return o;
-}
-/* ONE SESSION'S MONEY, by the rules it was booked at: `seatPence` / `seatPayPence` are one lesson priced (priceFrom) for 1, 2, … learners.
-   Seats = learner-minutes over the lesson's minutes (half the hour each is one seat; both all hour is two), never under one (the hour was
-   booked), between whole seats in proportion. Pure. */
-function lessonOncePure_(ls, occ) {
-  ls = lessonFlatPure_(ls);
-  const came = lessonCamePure_(ls, occ), full = Math.round(N(ls && ls.minutes) || 60);
-  const seats = Math.max(1, Object.keys(came).reduce((a, k) => a + came[k], 0) / full);
-  const at = arr => { const a = (Array.isArray(arr) ? arr : []).map(N); if (!a.length) return 0;
-    const k = Math.min(Math.floor(seats), a.length), lo = a[k - 1], hi = k < a.length ? a[k] : lo; return Math.round(lo + (seats - k) * (hi - lo)); };
-  return { came, seats, pence: at(ls && ls.seatPence), payPence: at(ls && ls.seatPayPence) };
-}
-const lessonVariesPure_ = l => { const ls = lessonFlatPure_(l); return !!(ls && ls.varies && Array.isArray(ls.seatPence) && ls.seatPence.length); };
-/* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day (its due date, rule 1.39), "Invoice <family> —
-   £X (N lessons)": one price formula (perLessonPence) times the lessons booked from start to end, plus what the family's previous booking with
-   this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
-   the tutor's pay per lesson times the lessons actually taught (past, not cancelled) and not yet paid. `paid` holds the ticks: `invoice` (a
-   day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, address, tutor }, the invoice's name and address the payer's own record's (owner, 29 Nov: never re-typed); `prior` the previous booking or
-   null. A weekly lesson with no end date (open-ended, owner 29 Nov) makes no invoice but "<family>: set an end date to invoice". Pure. */
-function lessonMoneyPure_(ls, nowIso, names, prior) {
-  ls = lessonFlatPure_(ls); prior = lessonFlatPure_(prior);
-  if (!ls || !lessonOursPure_(ls) || !(N(ls.perLessonPence) > 0)) return [];
-  const now = S(nowIso).slice(0, ISO_MIN_LEN).replace(' ', 'T'), nm = names || {}, paid = ls.paid && typeof ls.paid === 'object' ? ls.paid : {};
-  const open = !S(ls.end) && !!S(ls.rrule);
-  const booked = Array.isArray(ls.dates) ? ls.dates : [], held = l => lessonOccurPure_(l, S(l.end) || now.slice(0, ISO_DAY_LEN)).filter(d => d >= S(l.from || '').slice(0, ISO_DAY_LEN));
-  const real = held(ls), first = booked[0] || real[0] || '';
-  const per = N(ls.perLessonPence), tper = lessonShare_(ls.tutorPayPence, booked.length);
-  const carry = prior && lessonOursPure_(prior) && Array.isArray(prior.dates) ? held(prior).length - prior.dates.length : 0;
-  const out = [], pounds = p => '\u00a3' + (Math.round(p) / 100).toFixed(2), ls_ = n => n + ' ' + plural_(Math.abs(n), 'lesson'); // because: world:standards (100 pence to the pound, 2 places)
-  /* NO END DATE (owner, 29 Nov): no whole-booking invoice; a request for one on the owner's Docket instead. */
-  if (open) out.push({ id: 'END-' + S(ls.id), kind: 'end-date', lessonId: S(ls.id), title: S(nm.family || 'family') + ': set an end date to invoice', done: false });
-  else if (first && now.slice(0, ISO_DAY_LEN) >= first.slice(0, ISO_DAY_LEN)) {
-    const n = booked.length + carry;
-    /* DUE BEFORE THE FIRST LESSON (rule 1.39, owner 29 Nov): the payment's due date is the booking's first lesson date, never typed. */
-    const due = first.slice(0, ISO_DAY_LEN);
-    /* A VARYING LESSON: each session at its own price (lessonOncePure_; a session not yet recorded counts everyone due). */
-    const sum = lessonVariesPure_(ls) ? booked.reduce((a, d) => a + lessonOncePure_(ls, d).pence, 0) + carry * per : n * per;
-    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: sum,
-      to: { name: S(nm.family), address: S(nm.address) },
-      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(sum) + ' (' + ls_(n) + '), due ' + due.slice(8, 10) + '/' + due.slice(5, 7) + '/' + due.slice(0, 4), done: !!paid.invoice });
-  }
-  const taught = real.filter(d => d < now).length, owed = taught - Math.max(0, Math.floor(N(paid.pay) || 0));
-  const tsum = lessonVariesPure_(ls) ? real.filter(d => d < now).slice(-Math.max(owed, 0) || real.length).reduce((a, d) => a + lessonOncePure_(ls, d).payPence, 0) : owed * tper;
-  if ((tper > 0 || lessonVariesPure_(ls)) && owed > 0 && tsum > 0) out.push({ id: 'PAY-' + S(ls.id) + '-' + taught, kind: 'pay', lessonId: S(ls.id), term: 'pay:' + taught, n: owed, pence: tsum,
-    title: 'Pay ' + S(nm.tutor || 'tutor') + ' \u2014 ' + pounds(tsum) + ' (' + ls_(owed) + ')', done: false });
-  return out;
-}
 /* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, meet (Online's Google Meet link) }; the minutes to get there are
    worked out (placeLeadsPure_, owner 29 Nov), never typed;
    kept with the lessons (the `places` list of a lessons cell), never on the public venues list; a lesson points to it by `placeId`. By id, else
