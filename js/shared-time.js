@@ -544,7 +544,29 @@ function tickRot_(items, i, now, ctx) {
 /* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (tickCount_). */
 /* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next item. The old
    `options` is read the same for each person. because: should.once+persons */
+/* A TASK'S ROWS FROM A FINDER SELECTION (owner, 9 Dec: his special lists become ordinary tasks picked through the Finder): a task's `select`
+   is one query, `<kind>?<detail>=<value>&...`, over ordinary rows of that kind (TICK_POOLS[kind], served beside the todo); three words of the
+   query are the pick's own: `by` (the detail that orders the rows, numbers by value), `once` (no wrap: past the last row, nothing) and `from`
+   (the place the turn starts at). Each time the task comes back it shows the next row: its ticks, else its occurrences (tickCount_), plus
+   `from`. Nothing list-specific. because: should.once+persons */
+const tickSelectRead_ = q => { const m = /^([\w-]+)(?:\?(.*))?$/.exec(String(q || '').trim()); if (!m) return null; const o = { kind: m[1], where: {}, by: '', once: false, from: 0 };
+  String(m[2] || '').split('&').filter(Boolean).forEach(kv => { const i = kv.indexOf('='), k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1));
+    if (k === 'by') o.by = v; else if (k === 'once') o.once = v !== '0' && v !== 'false'; else if (k === 'from') o.from = Math.max(0, Math.floor(+v) || 0); else o.where[k] = v; });
+  return o; };
+const tickSelectRows_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[q.kind] : null;
+  if (!P || !Array.isArray(P.rows)) return [];
+  const rows = P.rows.filter(r => r && r.name && Object.keys(q.where).every(k => String(r[k] == null ? '' : r[k]) === q.where[k]));
+  if (!q.by) return rows;
+  const key = r => { const v = r[q.by], n = +v; return v === '' || v == null || !isFinite(n) ? String(v == null ? '' : v) : n; };
+  return rows.map((r, i) => [r, i]).sort((a, b) => { const x = key(a[0]), y = key(b[0]); return typeof x === typeof y ? (x < y ? -1 : x > y ? 1 : a[1] - b[1]) : typeof x === 'number' ? -1 : 1; }).map(a => a[0]); };
+function tickSelect_(it, now, ctx) {
+  const q = tickSelectRead_(it && it.select); if (!q) return null;
+  const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null;
+  const t = tk && it.id != null && tk[it.id] != null ? tk[it.id] : typeof tickTicksN_ === 'function' ? tickTicksN_(it) : null;
+  return pickRank_(tickSelectRows_(it), { n: q.from + (t == null ? tickCount_(it, now) : +t), rules: q.once ? [{ kind: 'once' }] : [] })[0] || null;
+}
 function tickOption_(it, now) {
+  if (it && it.select) return ((tickSelect_(it, now) || {}).name) || '';
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = 1; /* tickCount_ counts the repeat's own occurrences */
   return (pickRank_(o.map(x => ({ name: String(x) })), { n: Math.floor(tickCount_(it, now) / N) })[0] || {}).name || ''; /* the one pick (pickRank_). because: should.once */
 }

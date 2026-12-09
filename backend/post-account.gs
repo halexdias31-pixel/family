@@ -549,7 +549,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(docketItemsOf_(me)), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -646,8 +646,13 @@ const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
    that list's own tab (food, exercise: the one source), for js/map.js tickRot_ (TICK_POOLS). Sent with the Docket's read; set before the address answers. */
 /* A ROW'S WORDS AS WORDS: a JSON-encoded cell decoded as itemJson_ reads it ("\"Eggs\"" is Eggs), a plain cell (the Water row) as it is. */
 function docketWords_(v) { const w = itemJson_(v); return typeof w === 'string' ? w : S(v); }
-function docketPools_() {
+/* `items` (optional): the reader's tasks; each kind a task's `select` names (js/shared-time.js tickSelectRead_) is read too, its rows from
+   things as the rotations' are (every plain detail kept, so the query may name any), in the tab's order. */
+function docketPools_(items) {
   const R = ((LIST_KINDS.task || {}).rotate) || {}, out = {};
+  [...new Set((Array.isArray(items) ? items : []).map(x => (tickSelectRead_(x && x.select) || {}).kind).filter(Boolean))].forEach(k => {
+    let rows = []; try { rows = storeThings_([k]).rows.filter(r => S(r.kind) === k).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))); } catch (e) { rows = []; }
+    out[k] = { rows: rows.map(r => Object.keys(r).reduce((o, f) => (r[f] == null || typeof r[f] !== 'object' ? Object.assign(o, { [f]: S(r[f]) }) : o), {})).filter(r => r.name) }; });
   Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
     /* A LIST WITH NO KIND OF ITS OWN (food, exercise: dropped as kinds, 1 Dec; their rows still things of that kind) is read from things (owner, 5 Dec: the Food and Exercise lines had no rows). */
     const own = spec && typeof spec === 'object' && !L ? () => storeThings_([spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))) : null;
@@ -656,7 +661,7 @@ function docketPools_() {
     out[k] = { spec: spec, rows: rows.map(r => Object.keys(r).reduce((o, f) => (r[f] == null || typeof r[f] !== 'object' ? Object.assign(o, { [f]: S(r[f]) }) : o), {})) /* every plain field: the rules (kinds.json rotate.<list>.rules) may name any */.filter(r => r.name) }; });
   return out;
 }
-const docketPoolsSet_ = () => tickPoolsSet_(docketPools_());
+const docketPoolsSet_ = items => tickPoolsSet_(docketPools_(items));
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
    { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves, ctx) {
@@ -718,7 +723,7 @@ function docketPlanOf_(withTried) {
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
   const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
-  docketPoolsSet_();
+  docketPoolsSet_(items);
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
   const leads = docketLeads_(items, docketNow_());
   Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
