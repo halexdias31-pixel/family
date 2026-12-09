@@ -1,4 +1,4 @@
-/* @family. — tools/gen/qualification-register.js A SHAPE OF tools/gen.js: a regulator's register of qualifications (`url`, paged by 500, each
+/* @family. — tools/gen/qualification-register.js A SHAPE OF tools/gen.js: a regulator's register of qualifications (its country's `regulator.api` in data/settings/countries.json, one place; paged by 500, each
    of `types` that is `availability`) and a ladder collection of programmes of study (`ladder`): every subject read from its title or its
    document's address, with its levels and boards; `offLadder` is the card's own list, each with its source. The card's `out` keys keep the
    file's words. because: world:dfe */
@@ -14,10 +14,11 @@ function subjectOf(title) {
 }
 async function shape(c) {
   const TYPES = c.types.split('; '), OFF_LADDER = c.offLadder.map(o => ({ subject: o.subject, source: o.source }));
+  const url = c.url || JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/countries.json'), 'utf8')).countries[c.country || 'england'].regulator.api;
   const subjects = {};
   for (const type of TYPES) {
     for (let page = 1; ; page++) {
-      const j = await get(c.url + `?page=${page}&limit=500&qualificationTypes=${encodeURIComponent(type)}&availability=${encodeURIComponent(c.availability)}`);
+      const j = await get(url + `?page=${page}&limit=500&qualificationTypes=${encodeURIComponent(type)}&availability=${encodeURIComponent(c.availability)}`);
       (j.results || []).forEach(r => { const s = subjectOf(r.title); if (!s) return; const e = subjects[s] = subjects[s] || { levels: [], boards: [] };
         if (e.levels.indexOf(type) < 0) e.levels.push(type); if (e.boards.indexOf(r.organisationAcronym) < 0) e.boards.push(r.organisationAcronym); });
       if (!j.results || page * 500 >= j.count) break;

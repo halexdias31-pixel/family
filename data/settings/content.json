@@ -15,7 +15,7 @@
 "qideas": {"steps": ["measure", "write"], "what": "one topic tree, maths and science (UNIFY THE LIBRARY AND PRACTICE, items 7 and 8): each maths and GCSE science question's idea_id, the idea it tests, read from data/settings/question-ideas.json (a set's idea, else its first listed topic's), and the ideas' names into data/settings/taxonomy.json Maths.ideaNames for Find's topic question (tools/lib/qideas.js; held by tools/one-topic.js); --apply writes"}
 },
 "families": [
-{"family":"P-1CM-","board":"1st Class Maths","card":{"document_type":null,"subject":"Maths","band_type":"grade","company":"1st Class Maths"}},
+{"family":"P-1CM-","card":{"document_type":null,"subject":"Maths","band_type":"grade"}},
 {"family":"P-1CMP-","board":"","card":{"subject":"Maths","key_stage":"KS2","active":"True"}},
 {"family":"P-1GK0-","board":"Edexcel","card":{"subject":"Greek","key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","company":"Edexcel","exam_board":"Edexcel","active":"True"}},
 {"family":"P-1MA1-","spec": "1MA1","card":{"document_type":null}},
@@ -52,9 +52,9 @@
 {"family":"P-AQA-8582-","spec": "8582","card":{"band_type":"stage","band_value":"GCSE","trackable":"True","printable":"False","active":"True"}},
 {"family":"P-AQA-8700-","spec": "8700","card":{"band_type":"stage","band_value":"GCSE"}},
 {"family":"P-AQA-8702-","spec": "8702","card":{"band_type":"stage","band_value":"GCSE","trackable":"True","printable":"False","active":"True"}},
-{"family":"P-CBM-5AD-","board":"Corbett Maths","card":{"subject":"Maths","key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","tier":"Foundation","company":"Corbett Maths","active":"True"}},
+{"family":"P-CBM-5AD-","card":{"subject":"Maths","key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","tier":"Foundation","active":"True"}},
 {"family":"P-FAM-AQA-","board":"@family","card":{"key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","tier":"Foundation","company":"@family","exam_board":"AQA","trackable":"True","printable":"False","active":"True"}},
-{"family":"P-PMT-AQA-","board":"Physics & Maths Tutor","card":{"key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","company":"Physics & Maths Tutor","exam_board":"AQA","trackable":"True","printable":"False","active":"True"}},
+{"family":"P-PMT-AQA-","source":"PHYSICSMATHSTUTOR","card":{"key_stage":"KS4","band_type":"stage","band_value":"GCSE","level":"GCSE","exam_board":"AQA","trackable":"True","printable":"False","active":"True"}},
 {"family":"P-DVSA-CAR-","board":"DVSA","card":{"subject":"Driving Theory","band_type":"stage","band_value":"Theory test","level":"Theory test","company":"DVSA","exam_board":"DVSA","trackable":"True","printable":"False","active":"True"}},
 {"family":"P-EDX-FSL2-","board":"Edexcel","specs":"tools/content/specs/edx-fsl2-prac1.py","card":{"subject":"Maths","band_type":"stage","band_value":"Functional Skills L2","company":"Edexcel","exam_board":"Edexcel","active":"True"}},
 {"family":"P-ESL-A1-","board":"","card":{"subject":"English Language","band_type":"stage","band_value":"ESL","level":"ESL","tier":"A1","active":"True"}},

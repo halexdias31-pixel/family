@@ -58,7 +58,12 @@ const TABLE = (() => {
   const stage = {}; require('./lib/one-settings.js').values().levels.list.forEach(l => { stage[l.level] = l.stages[0]; });
   /* ONE DEFAULT, NOT 63 COPIES (S4, 30 Nov): a family's papers are question sets unless its card names another type (null: none) */
   const typed = f => { const c = Object.assign({ document_type: 'Question set' }, f.card); if (c.document_type === null) delete c.document_type; return Object.assign({}, f, { card: c }); };
-  return rd('content.json').families.map(typed).map(f => {
+  /* A FAMILY OF A SOURCE'S OWN PAPERS (P-<source id>-…, or one naming its `source` id) takes its board, and its card's company, from that source (data/settings/sources.json
+     `company`, else its publisher's name): content.json never copies the name; a field it does write wins */
+  const srcs = require('./lib/sources.js').load().list, nameOf = x => x.company || (x.publisher || {}).name;
+  const ofSource = f => { const s = srcs.find(x => nameOf(x) && (f.source ? x.id === f.source : f.family.startsWith('P-' + x.id + '-'))); if (!s || (f.board && f.board !== nameOf(s))) return f;
+    return Object.assign({ board: nameOf(s) }, f, { card: Object.assign({ company: nameOf(s) }, f.card) }); };
+  return rd('content.json').families.map(typed).map(ofSource).map(f => {
     const e = f.spec && exp[f.spec];
     if (!e) return f;
     const from = { subject: e.subject, level: e.level, exam_board: e.board, company: e.board };
