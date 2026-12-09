@@ -14,7 +14,8 @@ function faults(read, plant) {
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
   if (plant === 'price') it = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*)\]/, "$1, 'price']");
   if (plant === 'nodone') { const a = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*), 'done'\]/, '$1]'); it = a; }
-  if (plant === 'unknown') it = it.replace('const linked = !!pid && (', 'const linked = (');
+  if (plant === 'gate') it = it.replace('const linked = !!pid;', 'const linked = !!pid && (!!spec.list || v.admin || pid === v.id || !!itemReach_(v)[pid]);');
+  if (plant === 'unknown') it = it.replace('const linked = !!pid;', 'const linked = true;');
   /* A MEMBER SEES AND WRITES; A NON-MEMBER NEITHER (run, not read). */
   const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim()); const pidOf_ = r => S(r.person_id);\n';
   if (!on) out.push('backend/items.gs has no sharedOn_ (is this person on the task?)');
@@ -26,7 +27,8 @@ function faults(read, plant) {
   if (!/if \(owners\.indexOf\(v\.id\) === -1 \|\| \(have && itemOwners_\(spec, have\.data\)\.indexOf\(v\.id\) === -1\)\)/.test(it)) out.push('itemWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
   /* NOBODY TAKES THEMSELVES OFF; AN UNKNOWN ACCOUNT IS REFUSED; A TASK IS SHARED WITH ANYONE. */
   if (it.indexOf("if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };") < 0) out.push('a person may take themselves off a shared task (items.gs itemSet_)');
-  if (it.indexOf('const person = findPerson(who, who), pid = person ? pidOf_(person) : \'\';') < 0 || it.indexOf('const linked = !!pid && (!!spec.list || !own || ') < 0) out.push('itemSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
+  if (it.indexOf('const person = findPerson(who, who), pid = person ? pidOf_(person) : \'\';') < 0 || it.indexOf('const linked = !!pid;') < 0) out.push('itemSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
+  { const m = /function itemSet_\(body, v\) \{[\s\S]*?\n}\n/.exec(it); if (!m || /itemReach_|itemViewer_\(person\)|acceptedParents|childrenOf/.test(m[0])) out.push('sharing is gated by a relation (itemSet_ lets only linked people be added; owner.json: anyone shares any task with any account)'); }
   /* WHAT A SHARED TASK SENDS: its own words, never a price (children never see prices). */
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
@@ -64,7 +66,7 @@ module.exports = {
   pass: 'a task is shared by account name: members see, tick, edit and reply; non-members do not; nobody leaves; no unknown account; no price',
   run: (read, tr, b) => faults(read, b && b.p),
   breaks: [{ what: 'a non-member sees a shared task', p: 'nonmember' }, { what: 'a member does not see it', p: 'member' }, { what: 'one takes oneself off', p: 'self' },
-    { what: 'a price sent on a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'a tick kept per person', p: 'pertick' }, { what: 'done not sent on a shared task', p: 'nodone' }],
+    { what: 'a price sent on a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'sharing gated by a relation', p: 'gate' }, { what: 'a tick kept per person', p: 'pertick' }, { what: 'done not sent on a shared task', p: 'nodone' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
   const f = faults(R); f.forEach(x => console.error('task-sharing: ' + x)); console.log('task-sharing: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
