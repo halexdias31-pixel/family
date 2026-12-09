@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const L = () => require('../lib/docket-rows.js');
-const MEET = 'https://meet.google.com/abc-defg-hij';
+const { MEET_URL: MEET } = require('../lib/made-up.js');
 const row = (id, kind, f) => [id, kind, '"Made up"', kind, '["PT"]', kind === 'lesson' ? JSON.stringify({ when: '2026-12-12T10:00', minutes: 60 }) : '', JSON.stringify(Object.assign({ id }, f))];
 function faults(plant) {
   plant = plant || {};

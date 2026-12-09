@@ -788,8 +788,7 @@
       {
        "f": "link",
        "type": "text",
-       "max": 300,
-       "say": "a URL; an online place's Google Meet link (owner, 9 Dec: one link detail, once `meet`)"
+       "max": 300
       }
      ]
     },
