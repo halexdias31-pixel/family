@@ -673,7 +673,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   }
   /* DONE AND READ (owner, 7 Dec: Siri, one call each): the item named by its id, else by its spoken name (case and spaces aside), among those due
      now or today (tickSort_: open, or later today); none or more than one is said, never guessed. Done is the site's tick: its occurrence's key
-     (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its words: a reading's passage now (tickReadings_, its chapters read by
+     (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its words: a reading's passage now (tickReading_: its selected row's chapters, its place its ticks, read by
      tickChapterLines_ from the site's own text files), a rotation's pick, else its own lines. Nothing named, read says what is due now. */
   if (act === 'done' || act === 'read') {
     const g = tickSort_(items, now, leaves), due = g.open.concat(g.later.filter(i => g.when[i] != null && g.when[i] < TICK_DAY_MIN)).map(i => items[i]).filter(Boolean);
@@ -689,8 +689,8 @@ function docketAnswer_(items, now, q, leaves, ctx) {
       if (!key) said = text_('dk-say-no-such', { what: name(x) });
       else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }
     } else {
-      const x = hit[0], R = Array.isArray(x.tracks) && x.tracks.length ? tickReadings_(x, now, C.cell || {}, (C.tried || []).filter(k => k.indexOf('habit:docket:' + (S(x.id) || S(x.title).split('\n')[0]) + '@') === 0).length) : [];
-      const text = [].concat(...R.filter(r => r.known).map(r => (r.done ? [text_('dk-plan-read', { what: r.name })] : [].concat(...r.at.map(([f, c]) => { const ch = tickChapterLines_(C.text ? C.text(tickFileOf_(f)) : null, c); return [ch.say].concat(ch.lines); })))));
+      const x = hit[0], key = S(x.id) || S(x.title).split('\n')[0], R = x.select ? tickReading_(x, now, { ticks: { [key]: (C.tried || []).filter(k => k.indexOf('habit:docket:' + key + '@') === 0).length } }) : null;
+      const text = !R ? [] : R.done ? [text_('dk-plan-read', { what: S(x.title).split('\n')[0] })] : [].concat(...R.at.map(([f, c]) => { const ch = tickChapterLines_(C.text ? C.text(tickFileOf_(f)) : null, c); return [ch.say].concat(ch.lines); }));
       const own = S(x.title).split('\n'), words = text.length ? text : x.rotate ? [name(x)] : own.length > 1 ? own.slice(1) : [own[0]];
       return { say: [name(x)].concat(words.filter(w => S(w) !== name(x))).join('\n'), items: items, changed: false, done: null };
     }
@@ -738,7 +738,7 @@ function docketAddress_(p) {
   const act = S(p.do).toLowerCase(), plan = docketPlanOf_(act === 'done' || act === 'read');
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, items = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, cell: got || {}, text: docketText_() });
+  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, text: docketText_() });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;

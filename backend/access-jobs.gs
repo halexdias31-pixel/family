@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* READING PLANS ARE ROWS (owner, 9 Dec: his special lists become ordinary tasks with details): each person's plans written as rows of kind reading, each reading task an ordinary task selecting them by ticks; tracks and plans gone (backup first). */
+  { id: 'reading-rows-9dec', proof: () => proofReadingRows_(), backups: ['backup_reading_rows_9dec'], retry: true,
+    what: 'each person\'s reading plans written as rows of kind reading (plan, n, chapters, name), each reading task made one ordinary task per plan selecting its rows by ticks (the same ids, so every tick keeps), `tracks` and `plans` removed (backup first)',
+    change: () => readingRowsJob_() },
   /* RELATIONS' OLD ROWS ARCHIVED (owner, 9 Dec: no roles, no relationships): every family_link, report and application row cut, backup first. */
   { id: 'rel-gone-9dec', proof: () => proofRelGone_(), backups: ['backup_rel_gone_9dec'], retry: true,
     what: 'every family_link, report and application row (and its ~moved marker) cut, each kept whole in the backup first',
@@ -128,14 +132,6 @@ const MIGRATIONS = [
   { id: 'owner-picks-7dec', proof: () => proofOwnerPicks_(), backups: ['backup_owner_picks_7dec'], retry: true,
     what: 'the owner\'s food and exercise rows given their constraints (cycles, goes, buy, muscles) from his `picks`, a row made for a pick with none, and `picks` dropped from his Food and Exercise lines (backup first)',
     change: () => ownerPicksJob_() },
-  /* THE OWNER'S READING TASK'S ID (7 Dec): a stable id, its ticks moved to the new key, so a new title cannot lose his place (backup first). */
-  { id: 'owner-reading-id-7dec', proof: () => proofOwnerReadingId_(), backups: ['backup_owner_reading_id_7dec'], retry: true,
-    what: 'the owner\'s reading task given the stable id "reading"; its plan cards\' ticks moved from the title key to the id key (backup first)',
-    change: () => ownerReadingIdJob_() },
-  /* THE OWNER'S READING BY TICKS (owner, 7 Dec): each plan's chapters read written once (`read`), so his cards stay at Genesis 3, Job 2 and Didache 10 until ticked; only his todo cell (backup first). */
-  { id: 'owner-reading-ticks-7dec', proof: () => proofOwnerReadingTicks_(), backups: ['backup_owner_reading_ticks_7dec'], retry: true,
-    what: 'the owner\'s reading plans: each plan\'s chapters read written as `read` (Genesis 3, Job 2 and Didache 10 next), so a plan moves only when its card is ticked (backup first)',
-    change: () => ownerReadingTicksJob_() },
   /* THE OWNER'S OPENING PRAYERS (owner, 7 Dec): the Opening Trisagion split into four texts; the three new ones added after it, every 8 hours, 5 min, home, only if missing; only his todo cell (backup first). */
   { id: 'owner-prayers-7dec', proof: () => proofOwnerPrayers_(), backups: ['backup_owner_prayers_7dec'], retry: true,
     what: 'the owner\'s todo: "The Trisagion Hymn", "Prayer to the All-Holy Trinity" and "The Lord\'s Prayer" added after the Opening Trisagion (every 8 hours, 5 min, at home), only if missing; titles matched on their first line (backup first)',
@@ -148,10 +144,6 @@ const MIGRATIONS = [
   { id: 'lesson-end-7dec', proof: () => proofLessonEnd_(), backups: ['backup_lesson_end_7dec'], retry: true,
     what: 'every lesson whose booked dates run past its own end: those dates dropped, its end, start, price and other fields kept (backup first)',
     change: () => lessonEndJob_() },
-  /* THE OWNER'S READING PLACES (owner, 7 Dec): Genesis 3, Job 2 and Didache 10 today, this morning's reading ticked; only his todo cell (backup first). */
-  { id: 'owner-reading-7dec', proof: () => proofOwnerReading_(), backups: ['backup_owner_reading_7dec'], retry: true,
-    what: 'the owner\'s reading plans: bible-year at Genesis 3, wisdom at Job 2, fathers at Didache 10 on 2026-12-07 (each plan\'s first day set back by the chapters read), and this morning\'s reading ticked (backup first)',
-    change: () => ownerReadingJob_() },
   /* TWO BROKEN STA PAPERS DELETED (owner, 7 Dec night): KS2 2005 P1 and KS1 2016 P2, their paper cards and question rows, matched on exactly those ids (backup first). */
   { id: 'broken-sats-8dec', proof: () => proofBrokenSats_(), backups: ['backup_broken_sats_8dec'], retry: true,
     what: 'the two broken STA papers (KS2 2005 Paper 1, 2 questions held; KS1 2016 Paper 2, 1 question): their paper cards and every question row deleted, matched on exactly those ids, each row kept whole in the backup first',
@@ -301,10 +293,6 @@ const MIGRATIONS = [
     retry: true,
     what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
     change: noticesTasksJob_ },
-  /* THE DAY'S READINGS (owner, 5 Dec): the owner's Bible, Wisdom and Fathers plans made one chapter a day from data/texts, shown all day. */
-  { id: 'reading-cycles-5dec', proof: () => proofReadingCycles_(), backups: ['backup_reading_cycles_5dec'], retry: true,
-    what: "the owner's Bible, Wisdom and Fathers plans made the day's chapter of each cycle from data/texts (Fathers in order of writing), read in every part of the day (backup first)",
-    change: () => readingCyclesJob_() },
   /* ONE WAY IN (Mark 2, 14): the old inbox tabs' waiting rows copied into inbox things; the runs then read the things only (tabs kept). */
   { id: 'inbox-tabs-5dec', proof: () => proofInboxTabs_(), backups: ['backup_inbox_tabs_5dec'], retry: true,
     what: 'every row still waiting in docket_inbox and booking_inbox copied into an inbox thing and proven there; the runs then read the things only (the tabs kept; backup first)',
@@ -405,13 +393,6 @@ const MIGRATIONS = [
     what: "the Docket's food lines and exercise lines each made one rotating line, and the old slot field removed (backup tab first)",
     backups: ['backup_docket_one_rule_30nov'],
     change: docketOneRuleJob_ },
-  /* READING PLANS ARE HIS OWN (owner, 30 Nov): the old generated tracks become plans on his own record (backup tab first; a re-run a no-op). */
-  { id: 'reading-plans-30nov',
-    proof: () => proofReadingPlans_(),
-    retry: true,
-    what: "the owner's reading plans moved out of the site's code onto his own private record (backup tab first)",
-    backups: ['backup_reading_plans_30nov'],
-    change: readingPlansJob_ },
   /* A LESSON IS ITS BOOKING (owner, 30 Nov): the Docket's typed copies of lessons, and notes' old "was:" wordings, gone (backup tab first; a re-run a no-op). */
   { id: 'docket-copies-1dec',
     proof: () => proofDocketCopies_(),

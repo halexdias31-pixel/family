@@ -44,8 +44,9 @@ const PLANTS = {
   anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tappable: t => t.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })"), nosubmit: t => t.replace("(t.tap !== 'submit' || itemAct_(x) !== 'read')", "(t.tap !== 'submit')"), tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(seed, now, plant, docket, lessons) {
   const SB = require('../lib/site-browser.js');
-  const cell = F.CELL(); cell.lists[0].items = cell.lists[0].items.concat(F.random(seed, 20));
-  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && docket ? { success: true, todo: JSON.stringify(cell), pools: F.POOLS } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') && lessons ? { success: true, lessons: F.LESSONS() } : null);
+  const c0 = F.CELL(); c0.lists[0].items = c0.lists[0].items.concat(F.random(seed, 20));
+  const R = F.READ(c0), cell = R.cell, pools = Object.assign({}, F.POOLS, { reading: { rows: R.rows } }); /* the reading as rows (reading-rows-9dec) */
+  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && docket ? { success: true, todo: JSON.stringify(cell), pools } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') && lessons ? { success: true, lessons: F.LESSONS() } : null);
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
   const js = t => count(plant ? PLANTS[plant](t) : t);

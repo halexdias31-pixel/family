@@ -62,4 +62,7 @@ const oneWhen = x => { if (!x || typeof x !== 'object' || x.when != null) return
   if (y.start != null && y.start !== '') w.start = y.start; if (Array.isArray(y.dates) && y.dates.length) w.dates = y.dates; if (y.date != null && y.date !== '') w.day = y.date;
   delete y.start; delete y.dates; delete y.date; if (Object.keys(w).length) y.when = w; return y; };
 const CELL_ = () => { const c = CELL(); c.lists.forEach(L => { L.items = L.items.map(oneWhen); }); return c; };
-module.exports = { CELL: CELL_, POOLS, random: (seed, n) => random(seed, n).map(oneWhen), LESSONS: () => LESSONS().map(oneWhen), SUN, MON, oneWhen };
+/* THE READING AS ROWS (reading-rows-9dec): a cell with `plans` and `tracks` as the job leaves it, { cell, rows }, by the job's own pure
+   function (backend/access-job-readingRows9Dec.gs readingRowsPure_), for a check that serves the Docket as it is now served. */
+const READ = cell => JSON.parse(require('../lib/backend-vm.js').load({ at: true }).$('JSON.stringify(readingRowsPure_(' + JSON.stringify(cell) + '))'));
+module.exports = { CELL: CELL_, POOLS, READ, random: (seed, n) => random(seed, n).map(oneWhen), LESSONS: () => LESSONS().map(oneWhen), SUN, MON, oneWhen };

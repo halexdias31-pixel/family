@@ -10,9 +10,6 @@
   "tools/checks/kept-child.js": {
    "clock": 6
   },
-  "tools/checks/owner-reading-id.js": {
-   "clock": 1
-  },
   "tools/checks/owner.js": {
    "clock": 1
   },
