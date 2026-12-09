@@ -189,6 +189,13 @@ function learnSeed_() {
     if (v === 'back') return; /* taken back by the person (a Docket item's I did it): nothing stands said. because: persons */
     if (v === 'forgot') return; /* an older forget row: asked as new, its earlier rows kept. because: persons */
     LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +(m[t] || {}).at || 0 }; });
+  sharedSeed_();
+}
+/* ONE DONE FOR EVERYONE ON A SHARED TASK (owner.json decision, Sharing: anyone on it ticks it done): its `done` detail, kept on the shared row,
+   stands as answered on every member's card; taken back by anyone, it is open again for all. tools/checks/task-sharing.js. because: should.once+persons */
+function sharedSeed_() {
+  (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).filter(x => x && x.sharedId).forEach(x => { const t = learnKeyOf_(x); if (!t) return;
+    if (x.done) LEARN.tried[t] = { typed: 'done', ink: '', given: 'done', ok: null, v: 'sent', at: Date.parse(x.done) || 0 }; else if (LEARN.tried[t] && LEARN.tried[t].ok !== false) delete LEARN.tried[t]; });
 }
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
 LEARN.strokes = {};
@@ -590,7 +597,7 @@ const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people |
 function itemShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || itemOwned_(x);
-  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), due: x.due || '', who }), { again: () => itemShareTyped_(x, who) });
+  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), due: x.due || '', notes: x.notes || '', who }), { again: () => itemShareTyped_(x, who) });
 }
 function itemPills_(x) {
   const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
