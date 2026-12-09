@@ -35,7 +35,7 @@
  },
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["start", "date", "at", "when", "time", "datetime", "starts", "due"]},
- "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
+ "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Reply, only on an item the viewer owns, adds a reply to that task (its `replies` field), shown on the card (owner.json: messages are replies on a task, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "reply", "tap": "reply"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "kinds": {
   "feature": {
    "is": "thing",
@@ -58,6 +58,7 @@
      "featureArea": "{area}"
     }
    },
+   "task": true,
    "facets": [
     {
      "field": "featureStatus",
@@ -78,10 +79,6 @@
    },
    "list": {
     "name": "Ideas",
-    "order": {
-     "say": "A SEEDLING IS A TASK (owner, 8 Dec): a listed item, answered by its one answer pill as every task is (js/learn.js tickAnswer_; the owner wants the answer to be the word done, data/settings/owner.json model); answered, it stays, marked.",
-     "because": "should"
-    },
     "need": [
      "title"
     ],
@@ -1246,6 +1243,12 @@
       "type": "titles",
       "max": 300,
       "say": "rows marked bought (no counts: owner 28 Nov); each comes first in its group until it is ticked as eaten"
+     },
+     {
+      "f": "replies",
+      "type": "titles",
+      "max": 2000,
+      "say": "MESSAGES ARE REPLIES ON A TASK (owner.json decision, 9 Dec): each reply one line, `at<TAB>by<TAB>words` (by: the writer's person_id), kept on the task in its owner's own Docket, so whoever sees the task sees its replies and nobody else; no separate inbox, chat or comment kind (post_comments and lesson_comments are gone)."
      }
     ]
    },
@@ -3842,7 +3845,7 @@
    ],
    "thing": {"words": "title"},
    "find": {"label": "videos"},
-   "list": {"name": "Videos", "order": {"say": "A VIDEO IS A TASK (owner, 7 Dec): a listed item, answered by its one pill, key 1 (js/learn.js tickAnswer_).", "because": "should"}, "need": ["title"], "fields": [{"f": "title", "type": "text"}, {"f": "minutes", "type": "number"}, {"f": "videoType", "type": "text"}, {"f": "videoYear", "type": "text"}, {"f": "videoCategory", "type": "text"}, {"f": "play", "type": "text"}, {"f": "see", "type": "text"}]},
+   "list": {"name": "Videos", "need": ["title"], "fields": [{"f": "title", "type": "text"}, {"f": "minutes", "type": "number"}, {"f": "videoType", "type": "text"}, {"f": "videoYear", "type": "text"}, {"f": "videoCategory", "type": "text"}, {"f": "play", "type": "text"}, {"f": "see", "type": "text"}]},
    "card": {"because": "should", "play": ["play"], "hide": ["id", "kind", "play", "see", "minutes", "videoType", "videoYear", "videoCategory"]}
   },
   "venue": {
@@ -4018,20 +4021,6 @@
      "max": 300
     }
    ]
-  },
-  "lesson_comments": {
-   "store": {
-    "in": "person",
-    "whose": "target"
-   },
-   "fields": [
-    {
-     "f": "lesson_comments",
-     "type": "text",
-     "max": 40000
-    }
-   ],
-   "say": "A LEARNER'S LESSON COMMENTS (owner, 30 Nov): {day: the 1-2 sentences the tutor kept}, a draft derived from the day's work (js/arcade.js progressComment_), written by an admin; read back by history (digest.gs postHistory_)."
   },
   "lessons": {
    "store": {
@@ -4260,18 +4249,6 @@
    },
    "see": {
     "who": "admin"
-   }
-  },
-  "comment": {
-   "sheet": {
-    "tab": "post_comments",
-    "id": "comment_id",
-    "owner": [
-     "person_id"
-    ]
-   },
-   "see": {
-    "who": "signedIn"
    }
   },
   "digest": {
@@ -4727,8 +4704,7 @@
     "todo",
     "lessons",
     "assignments",
-    "timetable",
-    "lesson_comments"
+    "timetable"
    ],
    "qualifications": [
     "person_id",
@@ -4924,14 +4900,6 @@
     "person_id",
     "choice",
     "voted_on"
-   ],
-   "post_comments": [
-    "comment_id",
-    "post_id",
-    "person_id",
-    "body",
-    "said_on",
-    "active"
    ],
    "push_tokens": [
     "token_id",
@@ -5277,7 +5245,6 @@
    "posts.creation_date": "WHEN, and it comes from the FILE rather than from whoever typed the row. A photograph has a date already; asking a person to retype it is asking them to get it wrong. THREE DATE COLUMNS, and they are not the same fact.",
    "post_reactions": "`post_likes` WAS HERE — each like became a 👍 and the tab went with `tidy-old-tabs` (379). A REACTION is a row, like a like and a vote. Same three reasons: you can see who, nobody reacts twice, and somebody can change their mind.",
    "post_votes": "A VOTE is a row, for the same reasons a like is: you can see who voted, one person cannot vote twice, and somebody can change their mind. A tally in a cell answers none of those.",
-   "post_comments": "A COMMENT is a row, and the shape is deliberately the reaction's and the vote's:",
    "push_tokens": "ONE ROW PER DEVICE THAT SAID YES TO NOTIFICATIONS (492). `off`: the kinds this person turned off, the same on each of their rows.",
    "records": "BUSINESS RECORDS. The business's own paperwork — insurance, tax, registrations, policies, DBS — one row per thing that has a reference, a date it runs out or",
    "family": "FAMILY LINKS. A parent asks; the child accepts.",
@@ -5357,7 +5324,6 @@
    "term",
    "herd_question",
    "room",
-   "comment",
    "trip",
    "answer",
    "library_card",
@@ -5399,9 +5365,6 @@
     "person_id": "people"
    },
    "post_votes": {
-    "person_id": "people"
-   },
-   "post_comments": {
     "person_id": "people"
    },
    "push_tokens": {

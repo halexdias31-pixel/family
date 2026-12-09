@@ -387,7 +387,7 @@ function tickReadBlocks_(x) {
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
 const TASK_RIGHT_ = v => /^(done|1)$/i.test(String(v || '').trim());
-const taskOf_ = x => !!x && !learnAsk_(x) && (tickListed_(x) || !!(KINDS_()[x.kind] || {}).task || itemAct_(x) === 'tick');
+const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed item are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
   return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) }); };
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */

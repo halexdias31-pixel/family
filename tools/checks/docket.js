@@ -157,7 +157,7 @@ function lessons(plant) {
   const all = seen(null); return lessonsOn(all[1], WANT, 'Sunday').concat(lessonsOn(all[0], WANT_MON, 'Monday'));
 }
 /* ROW: the one bottom row, in kinds.json and the css, and on every card of the first run */
-const WANT_ROW = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'sign-out', 'change-pin'];
+const WANT_ROW = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'reply', 'sign-out', 'change-pin'];
 function row(read, plant) {
   const out = [], K = JSON.parse(read('data/settings/kinds.json'));
   const words = ((K.actions || {}).value || []).map(a => a.word);
@@ -172,8 +172,8 @@ function row(read, plant) {
   const g = plant === 'big' ? seen(null)[0] : seen(plant)[0], no = opened(g); if (no) return out.concat(no);
   const cards = g.tools;
   if (!cards.length) out.push('no card on the Docket');
-  const taps = WANT_ROW.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', delete: 'delete', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
-  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:submit' || C.ask) && w !== 'card-tool:signout' && w !== 'card-tool:pin' /* Sign out, Change PIN: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
+  const taps = WANT_ROW.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', delete: 'delete', reply: 'reply', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
+  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && w !== 'card-tool:signout' && w !== 'card-tool:pin' /* Sign out, Change PIN: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
     if (JSON.stringify(tools) !== JSON.stringify(want)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools));
     if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
   return [...new Set(out)].slice(0, 6);
@@ -181,7 +181,7 @@ function row(read, plant) {
 const AREA = { owner: (read, p) => owner(read, p), lessons: (read, p) => lessons(p), row: (read, p) => row(read, p) };
 module.exports = {
   fail: "the Docket breaks an invariant: a card, an area, its one boundary, a lesson's occurrence, or the one bottom row",
-  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today, then one Later heading; each lesson's occurrences today and its next, none twice; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler, nothing else",
+  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today, then one Later heading; each lesson's occurrences today and its next, none twice; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
   /* the run: all three; a break: the one its plant is for */
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
   breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'the heading never drawn', p: 'quiet' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))

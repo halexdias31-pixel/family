@@ -101,7 +101,7 @@ const MARK_SYNONYMS = { degree: '°', degrees: '°', deg: '°', percent: '%' };
    own parts, its value and the exact form in brackets, and each accept) is looked for in the answer, units aside: a number equal to it, a
    number inside a `rule: … each over A, each under B` range, or an exact form (√48, 4√3) standing on its own anywhere, brackets too. Right or
    wrong only: no method marks. because: owner */
-const MARK_UNIT = /(\d)\s*(?:mm|cm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p)(?:\^[23])?(?![a-z0-9])/g;
+const MARK_UNIT = /(\d)\s*(?:mm|cm|dm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p)(?:\^[23])?(?![a-z0-9])/g;
 const markBare_ = s => markNorm_(s).replace(MARK_UNIT, '$1').replace(/\s+/g, ' ').trim();
 /* the plain numbers an answer says, not a part of a root, power, fraction, ratio or list of digits. */
 const markNums_ = g => { const out = [], re = /-?\d+(?:\.\d+)?/g; let m;
