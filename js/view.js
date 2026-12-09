@@ -330,7 +330,7 @@ function kindAsks_(tag) {
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, d.pools && tickPoolsSet_(d.pools), [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
     
-    .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
+    .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
    `open`; each row wears the fields `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
@@ -642,6 +642,8 @@ const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.a
 /* A TASK ANSWERED DONE (owner.json, Tasks: every task is completed by answering): only Submit "done" calls this (learn.js learnSubmit_),
    kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};
+/* A SHARED TASK TICKED OR TAKEN BACK: its one `done` written on the shared row (items.gs itemWrite_, a member's write), seen by all on it. */
+const sharedDone_ = (x, on) => { x.done = on ? localMinIso_() : ''; saved_(outbox_({ action: 'item', mode: 'write', kind: 'task', item: { task_id: x.sharedId, done: x.done } }), {}); };
 function taskAnswered_(t) {
   const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
   if (!x) return;
@@ -649,5 +651,6 @@ function taskAnswered_(t) {
   const o = { again: () => taskAnswered_(t), back: () => taskAnswered_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
   if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back', o); }
   else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
+  if (x.sharedId) sharedDone_(x, !was);
   paint();
 }

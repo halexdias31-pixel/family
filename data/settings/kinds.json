@@ -3394,7 +3394,8 @@
      "person_id",
      "booking_id",
      "item_id",
-     "replies"
+     "replies",
+     "done"
     ]
    },
    "find": {
