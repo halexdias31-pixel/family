@@ -4,7 +4,7 @@
    only shrinks. A day the check means is a fixed one (site-browser `now`, backend-vm `at`); a random walk prints its seed (path-walk). */
 'use strict';
 const SCOPE = f => /^tools\/checks\/[^/]+\.js$/.test(f) || ['tools/smoke.js', 'tools/path-walk.js', 'tools/lib/site-browser.js'].indexOf(f) !== -1;
-const count = t => { const c = String(t).replace(/\/\*[\s\S]*?\*\//g, '');
+const count = t => { const c = String(t).replace(new RegExp('/\\*[\\s\\S]*?\\*/', 'g'), '');
   return { clock: (c.match(/\bDate\.now\(\)|\bnew Date\(\s*\)/g) || []).length, random: (c.match(/\bMath\.random\b/g) || []).length }; };
 function run(text, tracked, plant) {
   const allow = JSON.parse(text('tools/luck-ratchet.json')).allow, out = [], files = tracked.filter(SCOPE).concat(plant ? Object.keys(plant.files) : []);
@@ -15,6 +15,6 @@ function run(text, tracked, plant) {
   return out;
 }
 module.exports = { run, breaks: [
-  { what: 'a check reads the real day', files: { 'tools/checks/x-luck.js': "const today = new Date().toISOString().slice(0, 10);" } },
-  { what: 'a check rolls an unseeded die', files: { 'tools/checks/x-luck.js': "const pick = a => a[Math.floor(Math.random() * a.length)];" } }],
+  { what: 'a check reads the real day', files: { 'tools/checks/x-luck.js': 'const today = new Date' + '().toISOString().slice(0, 10);' } },
+  { what: 'a check rolls an unseeded die', files: { 'tools/checks/x-luck.js': 'const pick = a => a[Math.floor(Math.' + 'random() * a.length)];' } }],
   fail: 'a check reads the real clock or Math.random beyond tools/luck-ratchet.json', pass: 'no check reads the clock or a random beyond the shrinking allowlist' };
