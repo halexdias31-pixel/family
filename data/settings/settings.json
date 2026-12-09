@@ -251,7 +251,8 @@
        "data/things/level.json": {
          "shape": "things",
          "every": "build",
-         "kind": "level",
+         "kind": "task",
+         "activity": "level",
          "because": "world:isced",
          "from": "data/settings/isced.json",
          "each": "stages.*.*",

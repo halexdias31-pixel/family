@@ -1,5 +1,3 @@
 { "_about": "THE KIND-NAME RATCHET: the only places code may name a kinds.json kind id (tools/kind-audit.js), each 'file id': how many times. tools/checks/kind-ratchet.js fails on a place not here, and on a count here above what the code has, so this list only ever shrinks: move the difference into a kinds.json property the one core reads, then lower or delete the entry.",
-  "allow": {
-    "js/mark-levels.js level": 1
-  },
-  "notes": { "js/mark-levels.js level": "a marking row's kind, not an item kind" } }
+  "allow": {},
+  "notes": {} }
