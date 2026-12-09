@@ -49,7 +49,7 @@ function mapsMinutes_(from, to, mode) {
     return Math.ceil(legs.reduce((n, l) => n + (+(l.duration && l.duration.value) || 0), 0) / 60);
   } catch (e) { return null; }
 }
-/* THE OWNER WHOSE PLACES THESE ARE: the row whose lessons cell keeps places (else the site's owner); their home, mode and cached routes. */
+/* THE OWNER WHOSE PLACES THESE ARE: the site's owner; their home, mode and cached routes. */
 function routeOwner_() {
   const R = readKind_('person').rows, row = R.find(r => isOwner_(r)) || null;
   return row ? { row, home: placeWherePure_(row), mode: travelModePure_(row[colName_('travelMode')]), routes: routesOf_(row) } : null;

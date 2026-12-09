@@ -56,7 +56,7 @@ function wk4Wanted_() {
   });
   return out;
 }
-const wk4Differs_ = (h, c) => LESSONS_CELLS_().some(k => S(h[k]) !== S(c[k]));
+const wk4Differs_ = (h, c) => ITEMS_COLS.slice(2).some(k => S(h[k]) !== S(c[k]));
 const wk4NameRows_ = t => t.rows.filter(r => S(r.kind) === 'person' && (wk4Spec_() || { names: [] }).names.some(n => itemJson_(r.words) === n.toLowerCase()));
 function wk4Docket_(got) {
   if (!got || !Array.isArray(got.lists)) return null;
