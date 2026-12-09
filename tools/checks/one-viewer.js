@@ -1,5 +1,5 @@
 /* @family. — tools/checks/one-viewer.js ONE PERMISSION RULE FOR WHO SEES WHAT (Mark 2, 38): child, parent, tutor and owner from their
-   relations alone, by roles.js viewerOf_, which the site (js/access.js) and the backend (items.gs, people.gs) both ask; every reply goes out
+   relations alone, by roles.js viewerOf_, which the site (js/access.js) and the backend (people.gs) both ask; every reply goes out
    through the one net (people.gs viewerNet_) at each door, and nothing else strips a reply by hand. Run in the backend as it runs
    (tools/lib/backend-vm.js): each relation shape is the role it should be. Prices are hidden from nobody (owner, 9 Dec). Each break is planted and must be caught. because: should.private+owner */
 'use strict';
@@ -32,7 +32,7 @@ function faults(text, plant) {
   ['backend/core.gs', 'backend/doget.gs', 'backend/items.gs'].forEach(f => {
     if (/\bkidNamesOff_\(/.test(src(f))) out.push(f + ': strips a reply by hand, not through viewerNet_');
   });
-  if (!/viewerOf_\(/.test(src('backend/items.gs'))) out.push('items.gs: an item\'s viewer is not the one rule');
+  /* items.gs asks no role at all (owner, 9 Dec: every account the same; only an item's set decides), so it has no viewer to check. */
   if (!/viewerOf_\(/.test(src('backend/people.gs').split('function netViewerSet_')[1] || '')) out.push('netViewerSet_: the net\'s viewer is not the one rule');
   if (!/viewerOf_\(/.test(src('js/access.js'))) out.push('js/access.js: the site\'s viewer is not the one rule');
   return out;
