@@ -25,7 +25,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
 const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? '' : viewerOf_({ owner: may_('admin', u), teaches: may_('staff', u), child: !may_('grownUp', u) }).part;
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
-  const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {} }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
+  const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that

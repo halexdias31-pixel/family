@@ -19,7 +19,7 @@ async function run() {
       if (brk) await pg.evaluate(() => { sees_ = () => true; });
       return await pg.evaluate(() => {
         const items = stuffItemsBuild_(), shown = [], hidden = [];
-        const prices = k => ((((ITEM_KINDS.kinds || {})[k] || {}).see || {}).hide || {}).prices || [];
+        const prices = () => ITEM_KINDS.prices || []; /* the price detail's fields, every kind alike */
         items.forEach(x => prices(x.kind).forEach(f => (sees_(x, f) ? shown : hidden).push(x.kind + '.' + f)));
         /* and every kind's price fields on a stand-in record, so a role with no priced record in Find is still asked */
         Object.keys(ITEM_KINDS.kinds || {}).forEach(k => prices(k).forEach(f => (sees_({ kind: k }, f) ? shown : hidden).push(k + '.' + f)));

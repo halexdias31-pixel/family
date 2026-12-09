@@ -56,10 +56,15 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons+should.private): a teacher what serves the teaching, a carer (a family
    member, a child) what looking after needs, the owner (an admin) everything keeping needs: roles.serves, by role id, derived at build
    from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A field's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
-/* WHO MAY SEE THIS FIELD (Mark 2 step 4: one privacy check, run by the phone and the backend alike): a kind's `see.hide` lists the fields
-   kept from one who may not see money (`prices`) and from all but the owner (`admin`). because: should.private+owner */
-const seeHides_ = (hide, admin, noMoney) => ((noMoney && (hide || {}).prices) || []).concat((!admin && (hide || {}).admin) || []);
-const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f] : (spec || {}).end || ''; };
+/* A PRICE IS A DETAIL (owner, 9 Dec: kind is just a detail): kinds.json `details.price`, the price fields of every kind alike (the backend's
+   ITEM_STORE_KINDS.prices, the phone's ITEM_KINDS.prices). */
+const priceFields_ = () => (typeof ITEM_STORE_KINDS === 'object' && ITEM_STORE_KINDS.prices) || (typeof ITEM_KINDS === 'object' && ITEM_KINDS.prices) || [];
+/* WHO MAY SEE THIS FIELD (Mark 2 step 4: one privacy check, run by the phone and the backend alike): every price field (and any a kind's
+   `see.hide.prices` adds) is kept from one who may not see money, a kind's `see.hide.admin` from all but the owner. because: should.private+owner */
+const seeHides_ = (hide, admin, noMoney) => ((noMoney && [].concat((hide || {}).prices || [], priceFields_())) || []).concat((!admin && (hide || {}).admin) || []);
+/* A FIELD'S END: its own (tools/kinds.js fieldEndsOf), else a price field's the kind's money end (an exchange or an offer), else the kind's. */
+const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f]
+  : (spec || {}).moneyEnd && priceFields_().indexOf(f) !== -1 ? spec.moneyEnd : (spec || {}).end || ''; };
 const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.roles.serves || {})[part || 'guest'];
   return !end || !sv || sv.indexOf(end) !== -1; };
 const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boolean); return !!mine.length && Object.keys(data || {}).some(f =>
