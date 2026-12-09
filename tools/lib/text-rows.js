@@ -5,7 +5,7 @@
    address is its parents) */
 'use strict';
 const T = require('./texts.js');
-const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const { slug } = require('./gen.js');
 /* the texts that are set for a subject, in index order. */
 const texts = () => (T.index().texts || []).filter(t => t.subject && (t.works || []).length);
 /* each book with its text and its words file's key (`_in`, index.gen). */

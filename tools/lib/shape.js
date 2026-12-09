@@ -8,7 +8,7 @@
 const { S } = require('./gen.js');
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const has = (w, f) => S(w && w[f]).trim() !== '';
-const opts = w => S(w && w.choices).split('|').map(t => t.trim()).filter(Boolean);
+const opts = require('./pick-key.js').optsOf;
 const keyed = w => ['accept', 'choice_right', 'cells', 'draw_answer', 'mark_words'].some(f => has(w, f));
 
 /* OPTIONS LISTED IN THE STEM: a closing <ul> of lettered items A, B, C… that is the question's options (not a matching list). */

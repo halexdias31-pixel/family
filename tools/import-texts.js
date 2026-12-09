@@ -51,7 +51,7 @@ const norm = s => String(s).normalize('NFKC').replace(/[’‘]/g, "'").replace(
 const roman = s => { const v = { I: 1, V: 5, X: 10, L: 50, C: 100 }; let n = 0; s = String(s).toUpperCase();
   for (let i = 0; i < s.length; i++) { const a = v[s[i]], b = v[s[i + 1]] || 0; n += a < b ? -a : a; } return n; };
 const title = s => s.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, p, c) => p + c.toUpperCase()).replace(/\b(Of|The|And|At|A|In|To|For)\b/g, w => w.toLowerCase()).replace(/^./, c => c.toUpperCase()).replace(/\bMr\b/g, 'Mr').replace(/\bDr\b/g, 'Dr');
-const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const { slug } = require('./lib/gen.js');
 
 /* ---------- a play: acts are its parts' first number, scenes the second; a prologue or epilogue is a part of its own ---------- */
 function play(L) {
