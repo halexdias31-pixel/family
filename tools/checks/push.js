@@ -32,7 +32,8 @@ function faults(plant) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   const day = new Date(at).toISOString().slice(0, 10), t = m => day + 'T' + m;
   const cell = items => JSON.stringify({ v: 1, lists: [{ name: 'Docket', items }] });
-  const A = [{ id: 'a1', title: 'Leave for the station', when: t('09:55'), minutes: 30 }, { id: 'a2', title: 'Pay £40 for the trip', when: t('09:50'), minutes: 20 },
+  /* (owner, 9 Dec: a task's length blocks time) A's timed items carry no length here, so they do not hold Stretch past now. */
+  const A = [{ id: 'a1', title: 'Leave for the station', when: t('09:55') }, { id: 'a2', title: 'Pay £40 for the trip', when: t('09:50') },
     { id: 'a3', title: 'Book dentist' }, { id: 'a4', title: 'Stretch', from: '09:00', every: 1, minutes: 10 }];
   const Bi = [{ id: 'b1', title: 'Other person only', when: t('09:58'), minutes: 30 }];
   B.__people = [{ person_id: 'PA', todo: cell(A) }, { person_id: 'PB', todo: cell(Bi) }];
