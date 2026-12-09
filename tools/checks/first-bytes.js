@@ -11,12 +11,14 @@ const ROOT = path.join(__dirname, '..', '..');
 const BUDGET_KB = 300;
 const PLANTS = { boot: t => t.replace('if (!asking) learnSeed_();', 'if (!asking) { learnLoad_(); learnSeed_(); }') };
 const gz = f => { try { return zlib.gzipSync(fs.readFileSync(path.join(ROOT, f))).length; } catch (e) { return 0; } };
+/* THE SITE'S OWN FILES A PAGE ASKED (site-browser `seen`), by their path in the repository (tools/checks/learn-tap.js too). */
+const served = seen => seen.map(s => new URL(s.url)).filter(u => /^(localhost|127\.0\.0\.1)$/.test(u.hostname)).map(u => decodeURIComponent(u.pathname).replace(/^\/(plain\/)?/, ''));
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), seen = [];
   const pg = await SB.open({ as: 'none', js: PLANTS[plant], seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 90000, settle: 3000 });
   const first = await pg.evaluate(() => [].concat((window.FIRST || []).map(f => f + '.js'), [window.BUNDLE ? 'style.min.css' : 'style.css']));
   await pg.close(); SB.closeAll && SB.closeAll();
-  const files = ['index.html'].concat(first).concat(seen.map(s => new URL(s.url)).filter(u => /^(localhost|127\.0\.0\.1)$/.test(u.hostname)).map(u => decodeURIComponent(u.pathname).replace(/^\/(plain\/)?/, '')));
+  const files = ['index.html'].concat(first).concat(served(seen));
   const by = [...new Set(files)].map(f => [f, gz(f)]), sum = by.reduce((n, [, b]) => n + b, 0);
   return { kb: Math.round(sum / 1024), by: by.sort((a, b) => b[1] - a[1]).slice(0, 6).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB') };
 }
@@ -30,7 +32,7 @@ module.exports = {
   fail: 'the first screen fetches more than its budget', pass: 'the first screen fetches under ' + BUDGET_KB + ' KB; the library waits for a path',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the library asked at every paint, the home included', p: 'boot' }],
-  BUDGET_KB,
+  BUDGET_KB, gz, served,
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

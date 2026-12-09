@@ -5,7 +5,7 @@
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
 /* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `w_work`), said in their published case (view.js sayCase_). because: word:word */
 const WORK_TITLES_ = new Set();
-const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
+const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {}, paths: {} };
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
@@ -34,6 +34,36 @@ function learnPrefetch_(items, f) {
    so the first screen is the same. Then the small root (index.json), the Finder's cards (find.json, column by column) and the books, once a
    visit; a slice of questions only for the cards a path keeps (learnWant_). tools/checks/first-bytes.js holds the bytes before the first
    screen to a budget. because: should.now (fetched when a person needs it) */
+/* EACH OF LEARN'S FIRST STEPS IS ITS OWN SMALL FILE (owner, 9 Dec: the first tap on Learn took ~10 s on a phone, fetching every paper's
+   card and working out the next choices over ~8,500 records): for a path of up to LEARN_PATH_DEPTH_ steps, tools/learn-paths.js runs this very
+   code at build over the whole library, as a fresh load of that address would, and writes what the screen needs: the steps it passes by itself
+   (`pass`), each next row's values in order with their names (`rows`, view nextRowsData_), how many things it keeps (`n`) and which papers
+   (`ids`, a bit per card of find.json). The Finder then asks that file, not the library; deeper, or where the file is none (a path whose
+   questions come, a path that ends in cards), the library as before. A file is a stand-in only while it is the truth for this viewer: their
+   language, no rows of their own on the path's kinds, and their answers either none or not read by it (`free`). because: should.now */
+const LEARN_PATH_DEPTH_ = 3;
+const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field, String(c.value)])); let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+const learnPathFile_ = base => { const f = libOf_('question').slices;
+  return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'kindLabel' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
+const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !Object.keys(LEARN.tried).length)
+  && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab]); return !Array.isArray(rows) || !rows.length; });
+/* THE PATH'S FILE FOR THE ADDRESS: the file, 'coming' while it is on its way, or null (none, not this deep, or not true for this viewer). */
+function learnPathView_() {
+  if (STUFF.make || !STUFF.base.length) return null;
+  const f = learnPathFile_(STUFF.base); if (!f) return null;
+  const p = LEARN.paths[f], b = learnPathSaid_(STUFF.base);
+  if (p === undefined) { learnPathAsk_(STUFF.base); return 'coming'; }
+  return p === 'coming' ? p : p && learnPathFits_(p) && JSON.stringify(p.base) === b ? p : null;
+}
+/* A PATH'S FILE ASKED ONCE A VISIT (the tap's own, or the next taps' while the person reads, shell.js nextWarm_); when it comes, the screen is
+   drawn again only if it is still that path's. */
+const learnPathSaid_ = base => JSON.stringify(base.map(c => [c.field, String(c.value)]));
+function learnPathAsk_(base) {
+  const f = learnPathFile_(base); if (!f || LEARN.paths[f] !== undefined) return;
+  const b = learnPathSaid_(base); LEARN.paths[f] = 'coming';
+  learnGet_(f).then(d => { LEARN.paths[f] = d && JSON.stringify(d.base) === b ? d : null; if (learnPathSaid_(STUFF.base) === b) paint(); });
+}
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (LEARN.asked || !f) return;
@@ -120,10 +150,9 @@ const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
-function learnWant_(items) {
-  if (!LEARN.asked && learnNeeded_(items)) { learnLoad_(); return; }
+function learnSlicesNeed_(items) {
   const ix = LEARN.index;
-  if (!ix || !ix.at) return;
+  if (!ix || !ix.at) return [];
   /* THE SLICES THE ADDRESS NEEDS, NOT ONLY THOSE OF THE ROWS IN HAND (path-walk seed 814108: a fresh load of Learn › Maths › Edexcel › A-Level ›
      2024 showed nothing, the same address walked to showed its papers, because only a slice already in hand could put a 2024 paper in view):
      every paper card of the index, active or not, that the path keeps names its slice too. So what is fetched is a function of the address. because: site.form */
@@ -141,7 +170,12 @@ function learnWant_(items) {
      fetched is a function of the address alone, as a fresh load would ask. */
   const need = [...new Set(items.concat(probe).map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = need.reduce((a, i) => a + ix.slices[i].bytes, 0);
-  if (!want.length || sum > big) return;
+  return !want.length || sum > big ? [] : want;
+}
+function learnWant_(items) {
+  if (!LEARN.asked && learnNeeded_(items)) { learnLoad_(); return; }
+  const want = learnSlicesNeed_(items);
+  if (!want.length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
      asked once more, then taken as empty, so a person sees the things there are. because: should.now */
   /* ONE PAINT WHEN THE LAST OF THEM IS IN, NOT ONE A SLICE (CI, 9 Dec: A-Level › AQA asked 12 slices and painted 12 times over 8,500 records,

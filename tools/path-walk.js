@@ -38,7 +38,8 @@ const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen 
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7',
-  'the slice limit over only the slices not in hand': 'at=kindLabel=Learn&itemAct=%E2%88%97&exam=A-Level,choose=AQA,off' };
+  /* FOUR STEPS DEEP (tools/learn-paths.js: Learn's first three steps are files of their own, drawn from no slice), so the library counts it. */
+  'the slice limit over only the slices not in hand': 'at=kindLabel=Learn&itemAct=%E2%88%97&exam=A-Level&tier=%E2%88%97,choose=AQA,off' };
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while featureArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas' };
