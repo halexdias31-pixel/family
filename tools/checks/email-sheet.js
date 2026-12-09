@@ -16,6 +16,7 @@ function faults(read, plant) {
       base64DecodeWebSafe: s => Array.from(Buffer.from(s, 'base64url')) } };
   const B = V().load({ at: true, google });
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
+  $('SHARED_SETTINGS.mail = { send: true };'); /* the sheet's own words are checked as if the one mail switch were on (owner, 9 Dec: it is off) */
   $(`const ppl = [{ person_id: 'PKID', handle: 'kid', first_name: 'Made', role: 'student' }, { person_id: 'PPAR', first_name: 'Made', email: 'parent@example.invalid' },
       { person_id: 'POWN', first_name: 'Made', email: 'owner@example.invalid', role: 'admin' }, { person_id: 'PTEEN', handle: 'teen', email: 'teen@example.invalid', role: 'student' }];
     globalThis.__subs = [];

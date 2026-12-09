@@ -53,7 +53,7 @@ async function page(plant) {
 }
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '' }), encoding: 'utf8', timeout: 170000 });
-  try { return JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  try { return JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).split('\n').filter(l => l.length < 400).join('\n').slice(-900)]; /* the stack, not the bundle's one long line */ }
 }
 module.exports = {
   fail: 'the site waits on the backend', pass: 'a kept payload drawn before the network; the outbox survives a reload; a failed save is said',

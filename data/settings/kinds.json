@@ -1599,8 +1599,6 @@
      "phone",
      "date_of_birth",
      "favourite_colour",
-     "xp",
-     "credits",
      "children",
      "joined_on",
      "exam_small_date",
@@ -3133,7 +3131,7 @@
   },
   "task": {
    "is": "thing",
-   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the owner and seen by him alone (`madeBy`), read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "owner"}},
+   "items": {"say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the site's own account (`madeBy` `$site`: the person row the data marks as the site's, js/access.js siteAccount_) and seen by that account alone, read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.", "from": "data/settings/owner.json", "path": "features", "only": {"status": "idea"}, "as": {"id": "feature-{id}", "title": "{name}", "notes": "{say}", "list": "Ideas", "featureStatus": "{status}", "featureArea": "{area}", "madeBy": "$site"}},
    "facets": [
     {
      "field": "taskList",
@@ -4312,8 +4310,6 @@
     "referrals_email",
     "approvals_email",
     "channel",
-    "xp",
-    "credits",
     "friends",
     "notepad",
     "todo",
@@ -6757,11 +6753,6 @@
      "admin"
     ],
     "handler": "postLibImport_"
-   },
-   "lesson:paid": {
-    "was": "lessonPaid",
-    "roles": ["admin"],
-    "handler": "postLessonPaid_"
    },
    "allows:save": {
     "was": "childAllows",
