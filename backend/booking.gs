@@ -213,7 +213,7 @@ function lessonFlatPure_(ls) {
 const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && (isChild_(p) || (id !== S(ls.payerId) && moneyBarred_(p))); });
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
-   private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
+   private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `link` (its Meet link, the Join button). Pure. */
 function lessonForViewerPure_(ls, as) {
   if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(lessonFlatPure_(ls)));
@@ -247,7 +247,7 @@ function lessonWhoPure_(ls, occ) {
 /* EVERYONE WHO COMES TO ANY OCCURRENCE: its learners and anyone swapped in for a date. Pure. */
 const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls && ls.moved) ? ls.moved : []).map(x => (/>(.+)$/.exec(S(S(x).split('=')[2])) || [])[1]).filter(Boolean))
   .filter((x, i, a) => a.indexOf(x) === i);
-/* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, meet (Online's Google Meet link) }; the minutes to get there are
+/* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, link (Online's Google Meet link) }; the minutes to get there are
    worked out (placeLeadsPure_, owner 29 Nov), never typed;
    kept with the lessons (the `places` list of a lessons cell), never on the public venues list; a lesson points to it by `placeId`. By id, else
    by name (any case). Pure. */

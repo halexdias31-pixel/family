@@ -71,7 +71,9 @@ function repeatRead_(i) {
   if (!i || typeof i !== 'object') return null;
   const L = TICK_CYCLE.length || 1, Q = tickRepRule_(), U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; }, on = repeatOn_(i);
   const N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i);
-  const rule = i.rrule ? String(i.rrule) : !cal ? '' : i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '')
+  /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (repeatRule.wordRules), read here like any. */
+  const wr = (Q.wordRules || {})[String(i.repeat || '').toLowerCase()] || '';
+  const rule = i.rrule ? String(i.rrule) : wr ? wr : !cal ? '' : i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '')
     : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(',');
   let parts = null;
   if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) parts = cal ? null : i.unit === 'hour' ? N * L / 24 : i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L;

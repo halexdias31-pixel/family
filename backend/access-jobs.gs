@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE LINK (owner, 9 Dec: any task can carry a link): each lesson's and place's `meet` written as its `link` (backup first). */
+  { id: 'meet-link-9dec', proof: () => proofMeetLink_(), backups: ['backup_meet_link_9dec'], retry: true,
+    what: 'each lesson\'s and place\'s Google Meet link (`meet`) written as its one `link` detail, any row whose link differs left as it was (each row backed up whole first)',
+    change: () => meetLinkJob_() },
   /* ONE WAY TO STORE DONE (owner, 9 Dec): each shared task's `done` and each Docket item's old done/doneOn written as its attempt row (the one store), then cut (backup first). */
   { id: 'done-one-9dec', proof: () => proofDoneOne_(), backups: ['backup_done_one_9dec'], retry: true,
     what: 'each old done (a Docket item\'s done/doneOn, a shared task\'s done time) written as an attempt row of its person at its occurrence, read back, then the old field cut (each row backed up whole first)',

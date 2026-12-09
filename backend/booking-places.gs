@@ -15,7 +15,7 @@ const travelModeField_ = () => ITEM_STORE_KINDS.kinds.person.fields[colName_('tr
 const travelModePure_ = v => { const m = S(v).trim().toLowerCase(), F = travelModeField_(); return F.options.indexOf(m) >= 0 ? m : F.def; };
 const placeWherePure_ = p => [S(p && p.address), S(p && p.postcode)].map(x => x.trim()).filter(Boolean).join(', ');
 /* ONLINE IS A PLACE WITH A MEET LINK, never a name (owner, 4 Dec). */
-const placeOnlinePure_ = p => !!p && !!S(p.meet);
+const placeOnlinePure_ = p => !!p && !!lessonMeet_(p.link); /* its Meet link is its `link` (owner, 9 Dec: one link detail) */
 const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
 /* `events` [{ key, at ('yyyy-mm-ddThh:mm'), place }], `home` an address, `routes` the cache, `ask(from, to, mode)` minutes or null.
    { leads: { key: minutes }, routes (a copy, with what was asked), asked (how many pairs were asked) }. Pure but for `ask`. */

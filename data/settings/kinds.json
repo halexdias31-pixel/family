@@ -786,10 +786,10 @@
        "max": 10
       },
       {
-       "f": "meet",
+       "f": "link",
        "type": "text",
-       "max": 60,
-       "say": "Online's Google Meet link"
+       "max": 300,
+       "say": "a URL; an online place's Google Meet link (owner, 9 Dec: one link detail, once `meet`)"
       }
      ]
     },
@@ -832,7 +832,8 @@
      "words": {"8h": "part", "daily": "day", "weekly": "week"},
      "again": "part",
      "freq": {"HOURLY": "part", "DAILY": "day", "WEEKLY": "week"},
-     "freqNot": ["BYDAY", "UNTIL", "COUNT"]
+     "freqNot": ["BYDAY", "UNTIL", "COUNT"],
+     "wordRules": {"monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}
     },
     "fields": [
      {
@@ -3290,6 +3291,12 @@
       "min": 0,
       "max": 10000000,
       "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
+     },
+     {
+      "f": "link",
+      "type": "text",
+      "max": 300,
+      "say": "ANY TASK CAN CARRY A LINK (owner, 9 Dec): a URL (https://...), shown as a tag on the card that opens it (js/learn.js tickJoinPill_); a lesson's Meet link is its link."
      }
     ]
    },
@@ -3314,7 +3321,8 @@
      "end",
      "minutes",
      "place",
-     "price"
+     "price",
+     "link"
     ]
    },
    "find": {
