@@ -85,8 +85,11 @@ if (process.argv[2] === '--breaks') {
       did.push('take off ' + JSON.stringify(t.replace(/^last:/, '')));
     } else if (n < 8) { /* the path cleared */
       await pg.evaluate(() => pathGo_({ t: 'clear' })); before.length = 0; did.push('clear');
-    } else if (n < 9) { await pg.evaluate(() => history.back()); before.length = 0; did.push('back');
-    } else if (n < 10) { await pg.evaluate(() => history.forward()); before.length = 0; did.push('forward');
+    } else if (n < 10) { /* BACK AND FORWARD ARE TASKS (a browser, and jsdom, traverse the history later): the walk waits for the address to move,
+                          as a person sees it move, before it reads the screen; a step with nowhere to go moves nothing (up to 1.5 s). */
+      const was = await pg.evaluate(() => location.href);
+      await pg.evaluate(b => (b ? history.back() : history.forward()), n < 9); before.length = 0; did.push(n < 9 ? 'back' : 'forward');
+      await pg.waitForFunction(w => location.href !== w, was, { timeout: 1500, polling: 30 }).catch(() => {});
     } else if (n < 11) { /* a reload: the same address opened again by the same person */
       const at = await pg.evaluate(() => location.hash); bad.push(...pg.errors.map(e => 'page error: ' + e)); await pg.close();
       pg = await SB.open({ as: user, at, ready, timeout: 60000, now: NOW, js: PLANT || undefined }); before.length = 0; did.push('reload');

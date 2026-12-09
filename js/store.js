@@ -12,10 +12,12 @@ const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSO
    thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
    STORE.said, so the screen stays as it was and the reply pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
    copy is kept). (pills) because: site.form */
-const STORE = { said: null };
+const STORE = { said: null, flying: 0 };
 /* ONE ERROR EVERYWHERE (owner, 4 Dec): any request that fails says "No connection · tap to retry"; a file read again is asked again on the tap, and
    the screen drawn again with what came. because: should.now (fewest things: one error, one way out) */
-const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
+/* STORE.flying: the files asked and not yet in (the payload, asked `no-store`, not counted), so work that may wait waits for them (shell.js nextWarm_). */
+const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.flying++; return getNow_(u, o).finally(() => { if (n) STORE.flying--; }); };
+const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
 const keep_ = (k, v) => { DATA[k] = v; return v; };

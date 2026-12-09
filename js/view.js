@@ -127,10 +127,21 @@ const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [RO
 const endAt_ = x => { const ends = ITEM_KINDS.ends || [], e = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
 function answerEnds_(items, facet, endAt) {
+  if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
   const at = new Map(); let covered = 0;
   items.forEach((x, i) => { const l = facetOwn_(facet, x); if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
     l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
+  if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
   return { at, covered };
+}
+/* EACH FACET'S ENDS, KEPT BY PATH under the same key as the next choices (nextFacetsLib_), so the warm-up (shell.js nextWarm_) can work them
+   out one facet a turn, never holding the page for the whole count; ENDS_NOW_ is the path's while its choices are worked out. */
+const NEXT_ENDS_ = new Map(); let ENDS_NOW_ = null;
+function nextEndsOf_(path, lib) {
+  let e = NEXT_ENDS_.get(path);
+  if (!e || !e.key.every((v, i) => v === lib.key[i]) || !sameSrc_(e.src, lib.src)) e = { key: lib.key, src: lib.src, ends: new Map() };
+  NEXT_ENDS_.delete(path); NEXT_ENDS_.set(path, e); if (NEXT_ENDS_.size > 12) NEXT_ENDS_.delete(NEXT_ENDS_.keys().next().value);
+  return e.ends;
 }
 /* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
@@ -162,7 +173,9 @@ function nextFacets(items) {
   const was = lib && NEXT_FACETS_LIB_.get(path);
   if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) {
     NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out: was.out }; return was.out; }
-  const out = nextFacetsNow_(items); NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out };
+  ENDS_NOW_ = lib ? nextEndsOf_(path, lib) : null;
+  let out; try { out = nextFacetsNow_(items); } finally { ENDS_NOW_ = null; }
+  NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out };
   if (lib) { NEXT_FACETS_LIB_.delete(path); NEXT_FACETS_LIB_.set(path, { key: lib.key, src: lib.src, out });
     if (NEXT_FACETS_LIB_.size > 12) NEXT_FACETS_LIB_.delete(NEXT_FACETS_LIB_.keys().next().value); }
   return out;
