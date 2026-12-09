@@ -264,7 +264,7 @@ function loginReplyFor_(r, token, extra) {
 }
 /* ---------- ONE ROW PER PRESS, APPENDED § */
 function submissionsAppend_(pid, items, sent) {
-  const t = readCols_(TAB.submissions, ['person_id', 'event_id']);
+  const t = readKindCols_('submission', ['person_id', 'event_id']);
   if (!t.sheet) return { error: text_('msg-the-sheet-has-no-submissions-tab') };
   const has = c => t.headers.indexOf(c) !== -1;
   const now = new Date(), nowMs = now.getTime();

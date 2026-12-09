@@ -505,7 +505,7 @@ function itemCellSave_(kind, spec, body, v) {
 function itemPut_(kind, row, cells) {
   const cell = Object.prototype.hasOwnProperty.call(ITEM_CELL_KINDS, kind) ? ITEM_CELL_KINDS[kind] : null, spec = cell ? null : itemKind_(kind);
   if (!cell && !spec) throw new Error('itemPut_: no kind ' + kind + ' (kinds.json)');
-  const t = read(cell ? (cell.store.in === 'config' ? TAB.config : TAB.people) : (spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab);
+  const t = cell ? readKind_(cell.store.in === 'config' ? 'setting' : 'person') : read((spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab);
   /* A CHANGED ROW's columns must be there (setCells would drop a cell unseen); a NEW row takes what its tab has, as addRow always did. */
   const miss = row && !t.moved ? Object.keys(cells).filter(c => t.headers.indexOf(c) < 0) : []; /* a moved kind's row is JSON: any field */
   if (miss.length) return 'The ' + kind + ' tab has no ' + miss.join(', ') + ' column: open the site once as an admin — nothing was saved.';
@@ -579,8 +579,8 @@ function itemSet_(body, v) {
 function itemTimeline_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const who = v.admin && S(body.who) ? S(body.who) : v.id;
-  const all = storeImg_(TAB.events_log, []), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
-  const rows = storeImg_(TAB.events_log, kinds).rows.filter(r => key(r.who) === key(who))
+  const all = storeEvents_([]), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
+  const rows = storeEvents_(kinds).rows.filter(r => key(r.who) === key(who))
     .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), item: S(r.item), data: itemJson_(r.data) || {} }))
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)); // because: should.now (the newest first: what is true now)
   return { ok: true, who, rows };

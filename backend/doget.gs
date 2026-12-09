@@ -339,7 +339,7 @@ function attemptOf_(r) {
   const came = answerAtMs_(r.submitted_at);
   return { id: S(r.event_id), who: S(r.person_id), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r.pressed_at) || came, came: came, feedback: S(r.feedback) };
 }
-const attemptsAll_ = () => readCols_(TAB.submissions, ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.map(attemptOf_);
+const attemptsAll_ = () => readKindCols_('submission', ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.map(attemptOf_);
 /* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
 function submissionsBuild_(pid, people, kids) {
   const mine = {}, sum = {}, of = {}, want = {};
@@ -423,5 +423,5 @@ function submissionsFor_(me, isAdmin) {
    things tab's (its rows are built when a part of the page needs them, not to see they could be). */
 function tabsMissing_(names, kept) {
   return names.filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
-    && (name === TAB.venues ? !placesTab_().rows.length : !(_cache[name] ? _cache[name].sheet : findSheet_(sheetFor_(storeMoved_(name).length ? TAB.things : name)))));
+    && (name === storeTabOf_('venue') ? !placesTab_().rows.length : !(_cache[name] ? _cache[name].sheet : findSheet_(sheetFor_(storeMoved_(name).length ? storeThingsTab_() : name)))));
 }
