@@ -21,7 +21,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 /* Areas other agents are changing: their duplicates are reported, marked "held", and left for them. */
-const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^js\/shared-marking\.js$/, /^js\/mark-levels\.js$/, /^data\/settings\/marking\.json$/, /^backend\/(event|log|globals)/];
+const HELD = [/^js\/store\.js$/, /^js\/sign\.js$/, /^backend\/(event|log|globals)/];
 const SOURCE = f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f) && !/^backend\/access-job-/.test(f) || /^tools\/.+\.js$/.test(f) && !/^tools\/(fixtures|ssot-audit)/.test(f));
 const DATA = f => /^data\/settings\/[^/]+\.json$/.test(f) && !DATA_SKIP.test(f);
 const DATA_SKIP = /concepts|taxonomy|definitions|facts|qgen|english-words|question-|idea-places|laws|premises|oldest/;
