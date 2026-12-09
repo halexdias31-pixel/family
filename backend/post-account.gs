@@ -291,7 +291,7 @@ function profileMailPlan_(r, wanted, fields) {
         mailKey = 'V' + Utilities.getUuid().replace(/-/g, '');
         linkMail_({ first_name: r[colName_('firstName')], email: mailWant, handle: r.handle }, mailKey, hasRole(r, 'client'));
       } else {
-        mailKey = 'M' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+        mailKey = 'M' + secretKey_();
         moveMail_(mailWant, mailKey);
       }
     } catch (err) { return { fail: jsonOut({ why: 'no-mail', error: cannot }) }; }
@@ -698,7 +698,7 @@ const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('p
 const docketText_ = () => { const got = {}; return f => { if (f in got) return got[f]; let d = null;
   try { const res = UrlFetchApp.fetch(SITE_URL.replace(/\/$/, '') + '/' + f, { muteHttpExceptions: true }); d = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null; } catch (e) { d = null; }
   return (got[f] = d); }; };
-const docketNow_ = () => Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm');
+const docketNow_ = () => tzNow_('yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
 const docketLeaves_ = items => tickLeaves_(items, docketNow_());
 /* The same length and every character compared, so a near miss takes as long as a far one. */

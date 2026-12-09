@@ -1,6 +1,6 @@
 /* @family. — tools/checks/owner.js THE OWNER'S ONE DOCUMENT (owner, 8 Dec: "everything centralised in ONE document ... every feature I've told
    you about must have a seedling in the site"). data/settings/owner.json is the one place for his wishes:
-   - every feature there with status `idea` is a seedling: an item of kind `feature` in the built kinds (js/kinds.js), and on the owner's page
+   - every feature there with status `idea` is a seedling: a task of the list Ideas made by the owner (`madeBy`) in the built kinds (js/kinds.js task.items), and on the owner's page
      (jsdom, tools/lib/site-browser.js) one item in the Finder's Ideas, drawn by the one card_ with its one line, a tick that marks it and
      never hides it; no one else is shown them;
    - no wish is said twice: no run of 10 words from owner.json appears again in a committed doc (docs/*.md, CLAUDE.md).
@@ -15,11 +15,11 @@ async function page() {
     const pg = await SB.open({ as, at: '#', ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
     await SB.settled(pg);
     out[as] = await pg.evaluate(() => {
-      const xs = stuffItemsBuild_().filter(x => x.kind === 'feature'), rows = listRows_(xs), x = rows[0];
+      const xs = stuffItemsBuild_().filter(x => x.madeBy === 'owner' && x.list === 'Ideas'), rows = listRows_(xs), x = rows[0];
       const k = x ? learnKeyOf_(x) : '', html = x ? card_(x, null, false, rows, rows) : '';
       if (k) LEARN.tried[k] = { given: '1', ok: true, at: Date.now() };
-      const after = listRows_(stuffItemsBuild_().filter(y => y.kind === 'feature')).map(y => y.id);
-      return { ids: xs.map(y => y.id), label: x ? kindOf_(x).label : '', html, k, stays: !!x && after.indexOf(x.id) !== -1 };
+      const after = listRows_(stuffItemsBuild_().filter(y => y.madeBy === 'owner' && y.list === 'Ideas')).map(y => y.id);
+      return { ids: xs.map(y => y.id), label: x ? facetOwn_(facetDef_('taskList'), x).join() : '', html, k, stays: !!x && after.indexOf(x.id) !== -1 };
     });
     await pg.close();
   }
@@ -33,7 +33,7 @@ function faults(read, tracked, plant) {
   const ideas = o.features.filter(f => f.status === 'idea').map(f => 'feature-' + f.id).sort();
   /* the built kinds hold each idea once */
   const ks = read('js/kinds.js'), a = ks.indexOf('{'), K = JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).kinds;
-  const built = [].concat((K.feature || {}).items || []).map(x => x.id).sort();
+  const built = [].concat((K.task || {}).items || []).filter(x => x.madeBy === 'owner' && x.list === 'Ideas').map(x => x.id).sort();
   if (built.join() !== ideas.join()) out.push('the seedlings (' + built.length + ') are not owner.json\'s ideas (' + ideas.length + '): missing ' + ideas.filter(i => built.indexOf(i) < 0).slice(0, 5).join(', ') + '; extra ' + built.filter(i => ideas.indexOf(i) < 0).slice(0, 5).join(', '));
   /* the page: the owner's alone, in Ideas, by the one card, a tick that stays */
   if (!P) {
@@ -41,7 +41,7 @@ function faults(read, tracked, plant) {
     if (!g || g.error) out.push('the page did not open: ' + ((g && g.error) || ''));
     else {
       if (g.admin.ids.slice().sort().join() !== built.join()) out.push('the owner\'s Finder holds ' + g.admin.ids.length + ' seedlings, not ' + built.length);
-      if (g.admin.label !== 'Ideas') out.push('a seedling is not under Ideas: ' + g.admin.label);
+      if (g.admin.label !== 'Ideas') out.push('a seedling is not a task in the list Ideas: ' + g.admin.label);
       if (!require('../lib/patterns.js').CARD_START.test(g.admin.html) || !/data-task=/.test(g.admin.html)) out.push('a seedling is not drawn by the one card with its tick: ' + g.admin.html.slice(0, 200));
       if (!g.admin.stays) out.push('a ticked seedling disappeared: a tick only marks');
       if (g.student.ids.length) out.push('a student is shown ' + g.student.ids.length + ' seedlings: they are the owner\'s alone');
