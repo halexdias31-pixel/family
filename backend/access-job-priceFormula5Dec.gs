@@ -18,7 +18,7 @@ const priceFormulaJob_ = () => ({ parts: [
   { tab: TAB.config, from: t => t.rows.filter(r => PRICE_OLD_KEYS_.indexOf(S(r.key).trim()) !== -1), to: () => null },
   { tab: TAB.config, from: t => t.rows.filter(r => { const d = priceFormulaSeed_(S(r.key).trim()); return d && S(r.what_it_does) !== S(d[2]); }), to: r => ({ what_it_does: S(priceFormulaSeed_(S(r.key).trim())[2]) }) }],
   said: l => l.length + ' change(s): the old formula rows removed, the formula rows\' words as seeded' });
-/* THE OWNER'S FACTS FOR P003 (5 Dec): rate 15, one seat only, no discount; with them Lucca's 2-hour lesson is family £30, tutor £30,
+/* THE OWNER'S FACTS FOR P003 (5 Dec): rate 15, one seat only, no discount; with them the learner's 2-hour lesson is family £30, tutor £30,
    business £0, so the one stored agreement's amounts are set to that (the stored tutorPayPence 1400 was wrong). No amount is worked out
    when read and no invoice item is made. because: owner */
 const PRICE_TUTOR_ID_ = 'P003', PRICE_TUTOR_SET_ = { rate_per_hour: 15, min_students: 1, max_students: 1 }, PRICE_AGREEMENT_ID_ = 'A-L-mx7v7sof08b5d';
