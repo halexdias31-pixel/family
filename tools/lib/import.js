@@ -76,9 +76,6 @@ function script(line) {
   const [s, ...a] = String(line).split(' ');
   return py([path.join(ROOT, s), ...a]).trim();
 }
-/* AN AQA MARK SCHEME'S QUESTION CELLS (tools/aqa-ms-cells.py), read once a file. */
-const CELLS = {};
-const cells = pdf => CELLS[pdf] || (CELLS[pdf] = JSON.parse(py([path.join(TOOLS, 'aqa-ms-cells.py'), pdf], { stdio: ['ignore', 'pipe', 'ignore'] })));
 /* THE INSERT SHEETS (tools/inserts.py --rows): our own setting of the formulae sheets, as rows. */
 const insertSheets = () => JSON.parse(py([path.join(TOOLS, 'inserts.py'), '--rows']));
 
@@ -108,4 +105,4 @@ async function run(source, steps, ctx, only) {
   return ctx;
 }
 
-module.exports = { ROOT, fileOf, cards, writeCards, attachmentRow, words, writeWords, writeOut, joined, fetch, driveOf, py, moduleRows, figure, script, cells, insertSheets, pack, checkPack, SOURCES, run };
+module.exports = { ROOT, fileOf, cards, writeCards, attachmentRow, words, writeWords, writeOut, joined, fetch, driveOf, py, moduleRows, figure, script, insertSheets, pack, checkPack, SOURCES, run };
