@@ -59,7 +59,7 @@ function faults(plant) {
   const want = [[1, '1      The vector \u27e6v:\u22124\u241f5\u27e7 moves P to Q.', 'the column vector'],
     [5, '\u27e6f:7\u241f8\u27e7', 'the fraction 7 over 8'], [9, '(x + 1)\u27e6p:2\u27e7', 'the power of (x + 1)'], [10, '\u27e6r:3\u241f27\u27e7 + 1', 'the cube root of 27'], [15, '\u27e6s:\u27e6f:1\u241f4\u27e7\u27e7', 'the square root of a quarter'], [18, '\u27e6f:\u27e6s:3\u27e7\u241f2\u27e7', 'the square root of 3 over 2'], [20, 'y = x\u27e6p:2\u27e7 + 1', 'the power on its base\'s row']];
   want.forEach(([r, w, what]) => { if ((rows[r] || '').indexOf(w) === -1) out.push(what + ' was not read: row ' + r + ' is ' + JSON.stringify(rows[r])); });
-  if (/[\ue000-\uf8ff]/.test(got)) out.push('a private-use glyph is left in the text');
+  if (require('../lib/site-re.js')('js/learn.js', 'LOST_GLYPH_').test(got)) out.push('a private-use glyph is left in the text');
   if (/\u27e6f:/.test(rows.slice(11, 14).join('\n'))) out.push('a table\'s column was read as a fraction');
   const h = (plant && plant.html ? plant.html : html)(rows.filter(r => r.trim()).join('\n'));
   [['m-vec', 'a vector'], ['m-frac', 'a fraction'], ['<sup>2</sup>', 'a power'], ['<sup>3</sup>\u221a', 'a root'], ['\u221a<span style="border-top:1px solid currentColor"><span class="m-frac"', 'a root over a fraction']].forEach(([w, what]) => { if (h.indexOf(w) === -1) out.push(what + ' is not in the markup'); });

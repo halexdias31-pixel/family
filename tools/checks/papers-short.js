@@ -12,7 +12,7 @@ function faults(plant) {
   bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getName = () => 'book';
   const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
   /* a new tab (the backup) coerces as Sheets does: "True" is a tick, "12" a number (7 Dec: the live backup never read back so) */
-  const coerce = x => (typeof x === 'string' && /^(true|false)$/i.test(x) ? /^true$/i.test(x) : typeof x === 'string' && /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : x);
+  const coerce = x => (typeof x === 'string' && require('../lib/site-re.js')('js/shared-levels.js', 'BOOL_WORD_RE').test(x) ? /^true$/i.test(x) : typeof x === 'string' && require('../lib/site-re.js')('js/shared-levels.js', 'NUMBER_TEXT_RE').test(x) ? Number(x) : x);
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); const s = bk.tabs[n], g = s.getRange;
     s.getRange = (r, c, nr, nc) => { const x = g(r, c, nr, nc), sv = x.setValues; x.setValues = rows => sv(rows.map(row => row.map(coerce))); x.setNumberFormat = () => x; return x; }; return s; };
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };

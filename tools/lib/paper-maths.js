@@ -43,7 +43,7 @@ const SYMBOL = { 0x20: ' ', 0x22: '∀', 0x24: '∃', 0x27: '∋', 0x2a: '∗', 
   0x6f: '\u00b0',
   0xe6: '\u239b', 0xe7: '\u239c', 0xe8: '\u239d', 0xe9: '\u23a1', 0xea: '\u23a2', 0xeb: '\u23a3', 0xec: '\u23a7', 0xed: '\u23a8', 0xee: '\u23a9', 0xef: '\u23aa',
   0xf3: '\u2320', 0xf4: '\u23ae', 0xf5: '\u2321', 0xf6: '\u239e', 0xf7: '\u239f', 0xf8: '\u23a0', 0xf9: '\u23a4', 0xfa: '\u23a5', 0xfb: '\u23a6', 0xfc: '\u23ab', 0xfd: '\u23ac', 0xfe: '\u23ad' };
-const PUA = /[\ue000-\uf8ff]/, flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
+const PUA = require('./site-re.js')('js/learn.js', 'LOST_GLYPH_'), flatW = s => String(s).replace(/[\s\u2212-]+/g, '');
 
 /* ---------- COLUMN VECTORS AND STACKED BRACKETS ---------- */
 function vectors(rows, bars) {
@@ -448,7 +448,7 @@ function fontFix(text, pieces, encodings) {
 
 /* ---------- THE WHOLE PASS ---------- */
 /* what no rule rebuilt: a bracket piece becomes its Unicode piece, a Symbol letter its character; any other private-use glyph is left, so the site's guard still withholds it */
-const leftovers = s => s.replace(/[\ue000-\uf8ff]/g, ch => PIECE[ch] || (ch.charCodeAt(0) >= 0xf020 && ch.charCodeAt(0) <= 0xf0ff && SYMBOL[ch.charCodeAt(0) - 0xf000]) || ch);
+const leftovers = s => s.replace(new RegExp(PUA.source, 'g'), ch => PIECE[ch] || (ch.charCodeAt(0) >= 0xf020 && ch.charCodeAt(0) <= 0xf0ff && SYMBOL[ch.charCodeAt(0) - 0xf000]) || ch);
 /* one page's layout text, and when known its words and drawn lines, to the same text with its maths as markers */
 function page(text, words, segs) {
   /* Symbol's letters first (a vector's "\uf02d 3" is "−3"), its bracket pieces kept for the vector rule */
