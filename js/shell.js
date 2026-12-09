@@ -418,7 +418,7 @@ function nextWarm_() {
   const base = STUFF.base.slice(), make = STUFF.make, todo = [...s.querySelectorAll('[data-do="filter"]')].slice(0, 6).map(el => [el.dataset.f, el.dataset.v]);
   /* AT MOST ~25 MS A TURN (a facet's count at a time), so the person's own taps, and the page's own work, come between them */
   let gen = null;
-  const one = () => { if (JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
+  const one = () => { if (window.closed || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
     /* IT WAITS WHILE A FILE IS ON ITS WAY (a slice of the library, a book; the payload not counted): what comes paints first, so a head start
        never holds back the screen it would change (path-walk under load: slices painting one by one behind it never settled) */
     if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
