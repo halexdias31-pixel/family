@@ -138,7 +138,7 @@ function storeCellOut_(v) {
   /* AND A TYPED WORD BECOMES WHAT SHEETS MAKES OF IT: "TRUE"/"FALSE" a tick, "12" or "-0.5" a number (not "012", which cellSafe_ marks as text). */
   if (typeof v === 'string') {
     if (v.charAt(0) === "'") return v.slice(1);
-    if (/^(true|false)$/i.test(v)) return /^true$/i.test(v);
+    if (BOOL_WORD_RE.test(v)) return /^true$/i.test(v);
     if (/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v)) return Number(v);
     return v;
   }
@@ -509,7 +509,7 @@ function sameCell_(have, want) {
   const w = (want === undefined || want === null) ? '' : String(want);
   if (have instanceof Date) return !isNaN(have) && !!w && (w === fmtDate(have) || w === isoDate_(have) || (!!dateOf_(w) && isoDate_(dateOf_(w)) === isoDate_(have)));
   /* A TICK TYPED OR WRITTEN AS `TRUE` COMES BACK A BOOLEAN — the sheet coerces it — and the form posts the word. § */
-  if (typeof have === 'boolean' && /^(true|false)$/i.test(w)) return have === /^true$/i.test(w);
+  if (typeof have === 'boolean' && BOOL_WORD_RE.test(w)) return have === /^true$/i.test(w);
   return ((have === undefined || have === null) ? '' : String(have)) === w;
 }
 

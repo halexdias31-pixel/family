@@ -218,7 +218,7 @@ const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
 /* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
    code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of field names (the record's or any schema's) — known by the name's and the value's shape, never a field list. because: word:notice (a person can notice only a few things at once) */
 const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
-  return /(^|_)ids?$|^kind$/i.test(p) || /[a-z]Ids?$/.test(p) || /^(true|false)$/i.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
+  return /(^|_)ids?$|^kind$/i.test(p) || /[a-z]Ids?$/.test(p) || BOOL_WORD_RE.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
     || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r))
     || /^[a-z0-9]+(-[a-z0-9]+)+([,\s]+[a-z0-9]+(-[a-z0-9]+)+)*$/.test(s) || /^[a-z0-9-]+:[^\s:]+([,\s]+[a-z0-9-]+:[^\s:]+)*$/i.test(s)
     || (/^[a-z_]+([,\s]+[a-z_]+)*$/.test(s) && s.split(/[,\s]+/).some(w => fieldNames_().has(w) || (!!r && w in r && w !== p))); };

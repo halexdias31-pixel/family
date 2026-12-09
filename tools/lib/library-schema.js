@@ -18,7 +18,7 @@ function app() {
     const add = v => { if (v && out.indexOf(v) === -1) out.push(v); };
     /* TWO KNOWN LEVELS JOINED: by a dash, `to` or a slash (a list), or a bare hyphen at any point where both sides are levels. */
     const pair = t => {
-      const e = t.split(/\s*[–—/]\s*|\s+-\s+|\s+to\s+/i);
+      const e = t.split(require('./site-re.js')('js/shared-levels.js', 'RANGE_SPLIT_RE'));
       if (e.length === 2 && find(e[0]) && find(e[1])) return [find(e[0]), find(e[1]), t.indexOf('/') !== -1];
       for (let i = t.indexOf('-'); i > 0; i = t.indexOf('-', i + 1)) {
         const a = find(t.slice(0, i)), b = find(t.slice(i + 1));

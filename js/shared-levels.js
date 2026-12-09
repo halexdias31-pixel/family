@@ -7,6 +7,8 @@ const ISO_DAY_LEN = 'YYYY-MM-DD'.length, ISO_MIN_LEN = 'YYYY-MM-DDTHH:MM'.length
 /* A CLOCK TIME WRITTEN AS ONE (HH:MM), the one test of its shape. */
 const HH_MM_RE = /^\d\d:\d\d$/, HH_MM_PARTS_RE = /^(\d\d):(\d\d)$/; /* a time of day, and its hours and minutes */
 /* A DAY WRITTEN WHOLE AS ONE (ISO 8601 YYYY-MM-DD and nothing else), the one test of it. */
+/* A YES/NO WORD as a cell holds it, a number written as text, and a range's divider ("7–11", "7 to 11"): said once, the backend and tools read them too. */
+const BOOL_WORD_RE = /^(true|false)$/i, NUMBER_TEXT_RE = /^-?\d+(\.\d+)?$/, RANGE_SPLIT_RE = /\s*[–—/]\s*|\s+-\s+|\s+to\s+/i;
 const ISO_DAY_RE = /^\d{4}-\d\d-\d\d$/, ISO_DAY_PARTS_RE = /^(\d{4})-(\d{2})-(\d{2})$/, ISO_DAY_START_RE = /^\d{4}-\d\d-\d\d/; /* a day, and its year, month and day */
 const MONTH_NAMES = ['January','February','March','April','May','June',
                      'July','August','September','October','November','December'];
@@ -39,7 +41,7 @@ function levelsIn_(cell) {
   const add = v => { if (v && out.indexOf(v) === -1) out.push(v); };
   /* TWO KNOWN LEVELS JOINED: by a dash, `to` or a slash (a list), or a bare hyphen at any point where both sides are levels. */
   const pair = t => {
-    const e = t.split(/\s*[–—/]\s*|\s+-\s+|\s+to\s+/i);
+    const e = t.split(RANGE_SPLIT_RE);
     if (e.length === 2 && find(e[0]) && find(e[1])) return [find(e[0]), find(e[1]), t.indexOf('/') !== -1];
     for (let i = t.indexOf('-'); i > 0; i = t.indexOf('-', i + 1)) {
       const a = find(t.slice(0, i)), b = find(t.slice(i + 1));
