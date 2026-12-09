@@ -145,7 +145,7 @@ function lessonOccurPure_(it, untilDay) {
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
 function lessonPlanPure_(it, endDay) {
   const to = S(endDay).slice(0, ISO_DAY_LEN), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  if (!/^\d{4}-\d\d-\d\d$/.test(to) || lsMin_(it && it.start) == null) return { term: null, dates: [], skipped: [] };
+  if (!ISO_DAY_RE.test(to) || lsMin_(it && it.start) == null) return { term: null, dates: [], skipped: [] };
   const dates = lessonOccurPure_(it, to);
   return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, ISO_DAY_LEN), to } : null, dates, skipped: [] };
 }

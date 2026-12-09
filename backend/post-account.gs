@@ -379,10 +379,10 @@ function listItemTidy_(L, it, whole, n) {
     if (F.type === 'text') k = F.many && Array.isArray(v) ? v.map(x => cut(F, x).trim()).filter(Boolean) : cut(F, v);
     else if (F.type === 'id') k = cut(F, v) || newId_('a');
     else if (F.type === 'word') k = assignWord_(cut(F, v));
-    else if (F.type === 'date') k = /^\d{4}-\d{2}-\d{2}$/.test(S(v)) ? S(v) : '';
-    else if (F.type === 'time') k = /^\d{2}:\d{2}$/.test(S(v)) ? S(v) : '';
+    else if (F.type === 'date') k = ISO_DAY_RE.test(S(v)) ? S(v) : '';
+    else if (F.type === 'time') k = TASK_FORM_.time.test(S(v)) ? S(v) : '';
     /* A MOMENT (an event's `start`, ONE TIME LIST 27 Nov): a day and a time, or a bare day for all day. */
-    else if (F.type === 'moment') k = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(S(v)) ? S(v) : '';
+    else if (F.type === 'moment') k = TASK_FORM_.moment.test(S(v)) ? S(v) : '';
     else if (F.type === 'url') k = /^https?:\/\//i.test(S(v)) ? cut(F, v) : '';
     else if (F.type === 'number') { const x = Number(S(v).replace(/[%\s]/g, '')); k = S(v) !== '' && isFinite(x) && x >= F.min && x <= F.max ? x : ''; }
     else if (F.type === 'choice') { const w = F.word ? assignWord_(v) : S(v); k = F.options.indexOf(w) !== -1 ? w : F.def; }
@@ -582,14 +582,14 @@ function docketBookings_() {
 }
 /* Pure. One item per lesson whose place says `book_days` (a whole number of days, 1 or more) and which has a next one: `days` before it. */
 function bookItemsPure_(lessons, today) {
-  return (lessons || []).filter(l => l && l.id && l.place && Math.floor(+l.days) >= 1 && /^\d{4}-\d\d-\d\d$/.test(S(l.next)) && l.next >= today).map(l => {
+  return (lessons || []).filter(l => l && l.id && l.place && Math.floor(+l.days) >= 1 && ISO_DAY_RE.test(S(l.next)) && l.next >= today).map(l => {
     const d = new Date(Date.UTC(+l.next.slice(0, 4), +l.next.slice(5, 7) - 1, +l.next.slice(8, 10) - Math.floor(+l.days))).toISOString().slice(0, ISO_DAY_LEN);
     return { id: 'book-' + l.id + '-' + l.next, title: text_('dk-book-place', { place: l.place, day: fmtDate(l.next) }), start: d }; });
 }
 /* Pure. A date `n` years on (29 February to 1 March in a common year, as a birthday). */
 const yearsOnPure_ = (iso, n) => { const y = +iso.slice(0, 4) + n, m = +iso.slice(5, 7), d = +iso.slice(8, 10); return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, ISO_DAY_LEN); };
 function datedItemsPure_(tutors, lessons, today) {
-  const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => /^\d{4}-\d\d-\d\d$/.test(S(v)) && S(v) !== '2000-01-01';
+  const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => ISO_DAY_RE.test(S(v)) && S(v) !== '2000-01-01';
   return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => ({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }), start: yearsOnPure_(t.dbs, Y) })) : [])
     /* ONE LAST LESSON PER LEARNER, SUBJECT AND DAY (owner, 6 Dec: one learner's Monday and Tuesday Maths, both ending 18 Dec, said it twice): the
        item says who and what ends, so two lessons that end together are one. */
@@ -605,7 +605,7 @@ function birthdayPeoplePure_(rows, links, me, owner) {
     (ids[p] || (owner && ['tutor', 'student', 'client'].some(x => hasRole(r, x)))); });
 }
 function birthdayItemsPure_(people, today) {
-  return people.filter(p => p && p.id && p.first && /^\d{4}-\d\d-\d\d$/.test(p.dob) && p.dob !== '2000-01-01').map(p => {
+  return people.filter(p => p && p.id && p.first && ISO_DAY_RE.test(p.dob) && p.dob !== '2000-01-01').map(p => {
     const y = +p.dob.slice(0, 4), md = p.dob.slice(5), ty = +today.slice(0, 4);
     const on = yr => new Date(Date.UTC(yr, +md.slice(0, 2) - 1, +md.slice(3))).toISOString().slice(0, ISO_DAY_LEN); /* 29 Feb → 1 Mar in a common year */
     const at = on(ty) >= today ? ty : ty + 1;

@@ -63,7 +63,7 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
    '' only when that term's dates are not yet published (open-ended, owner 29 Nov). */
 function lessonEnd_(body, it) {
   const asked = S(body.end || body.endDate).slice(0, ISO_DAY_LEN), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule)); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  if (/^\d{4}-\d\d-\d\d$/.test(asked)) return asked;
+  if (ISO_DAY_RE.test(asked)) return asked;
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
   return S(it.rrule) ? tdTermEnd_(S(it.start).slice(0, ISO_DAY_LEN)) : S(it.start).slice(0, ISO_DAY_LEN);
 }

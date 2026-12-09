@@ -90,7 +90,7 @@ const MON_FIRST_ = WEEKDAYS_.slice(1).concat(WEEKDAYS_.slice(0, 1));
 const DAYS_SHORT = MON_FIRST_.map(d => d.slice(0, 3));
 const fmtDay_ = v => {
   if (v instanceof Date) return isNaN(v) ? '' : fmtWhen_(v, { weekday: 'short' });
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
+  const iso = ISO_DAY_PARTS_RE.exec(String(v ?? '').trim());
   if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
   const s = String(v ?? '').trim().toLowerCase();
   const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };

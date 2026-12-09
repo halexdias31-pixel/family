@@ -1287,7 +1287,7 @@ function dobRefusal_(fields) {
 function isoRefusal_(v, what) {
   const t = S(v);
   if (!t) return '';                                   // clearing it is allowed
-  const m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const m = t.match(ISO_DAY_PARTS_RE);
   if (!m) return 'The ' + what + ' is not a date this form can read.';
   const yy = Number(m[1]), mm = Number(m[2]), dd = Number(m[3]);
   if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: word:time
