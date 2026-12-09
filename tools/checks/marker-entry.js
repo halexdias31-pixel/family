@@ -1,15 +1,20 @@
 /* @family. — tools/checks/marker-entry.js THE MARKER'S ENTRY POINTS (owner, 9 Dec: one marker entry point; no AI in marking): the engine's
    scoring functions are called only inside the marker (js/shared-marking.js, js/mark-levels.js) and from its two entries: the site's
-   learnMarkOf_ (js/learn.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js, typed keys only, "sent" otherwise). A third caller
-   is a second marker. Planted: a card that scores an answer by itself. because: owner */
+   learnMarkOf_ (js/learn.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js), both through the one entry markAnswer_ (js/mark-levels.js).
+   A third caller is a second marker. Planted: a card that scores an answer by itself. because: owner */
 'use strict';
-const ENGINE = /\b(?:markTyped_|markRule_|markByScheme_|markLevels_|markScheme_)\(/, OK = ['js/shared-marking.js', 'js/mark-levels.js', 'js/learn.js', 'js/shared-print.js'];
+const ENGINE = /\b(?:markTyped_|markRule_|markByScheme_|markLevels_|markScheme_)\(/, OK = ['js/shared-marking.js', 'js/mark-levels.js'];
+/* ONE ENTRY: markAnswer_ (js/mark-levels.js), called by the site's learnMarkOf_ (js/learn.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js) */
+const ENTRY = { 'js/learn.js': /return markAnswer_\(x, given, verdict, A, learnMarkData_\(\)\)/, 'js/shared-print.js': /markAnswer_\(c, given, 'sent', a, D \|\| null\)/ };
 function run(read, tracked, plant) {
   const src = f => plant && plant.files && f in plant.files ? plant.files[f] : read(f);
   const files = (plant && plant.files ? Object.keys(plant.files) : tracked.filter(f => /^(?:js\/.*\.js|backend\/.*\.gs)$/.test(f))).filter(f => !OK.includes(f));
-  return files.filter(f => ENGINE.test(src(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''))).map(f => f + ' calls the marker\'s engine itself (mark through learnMarkOf_ or sheetMarkPure_)');
+  const bad = files.filter(f => ENGINE.test(src(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''))).map(f => f + ' calls the marker\'s engine itself (mark through markAnswer_)');
+  Object.keys(ENTRY).forEach(f => { if ((!plant || !plant.files || f in plant.files) && !ENTRY[f].test(src(f))) bad.push(f + ' does not mark through the one entry (js/mark-levels.js markAnswer_)'); });
+  return bad;
 }
 module.exports = { run,
   fail: 'something other than the marker\'s two entries scores an answer',
-  pass: 'the marker is entered only by learnMarkOf_ (site) and sheetMarkPure_ (emailed sheets)',
-  breaks: [{ what: 'a card scoring an answer by itself', files: { 'js/shell.js': 'const ok = markTyped_(given, x.answer, x.accept, "|");' } }] };
+  pass: 'one marker entry (markAnswer_) for the site and emailed sheets',
+  breaks: [{ what: 'a card scoring an answer by itself', files: { 'js/shell.js': 'const ok = markTyped_(given, x.answer, x.accept, "|");' } },
+    { what: 'the emailed sheet marking by its own test', files: { 'js/shared-print.js': "verdict: markTyped_(given, c[a.key], c[a.accept], a.or) ? 'right' : 'wrong'" } }] };
