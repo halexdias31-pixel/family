@@ -376,7 +376,8 @@
        "data/things/topic.json": {
          "shape": "things",
          "every": "build",
-         "kind": "topic",
+         "kind": "task",
+         "activity": "topic",
          "because": "world:dfe",
          "from": "data/settings/curriculum/uk/headings.json",
          "each": "*.*.cite.*",
