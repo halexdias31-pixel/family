@@ -19,9 +19,12 @@ const CELLS = [['      9                                                     1  
   ['      propene                                                   1       AO1\n', 1, 'Ethene Propane Butene', null],
   ['      evaporation                allow vaporisation                1       AO1\n             allow boiling\n', 1, null, null],
   ['      0.1 ºC                                                    1       AO2\n', 1, null, null],
+  /* AQA 8525 (computer science): a page of marking guidance is no key */
+  ['      2 marks for AO3 (design), 3 marks for AO3 (program)                                5\n      Program Design\n      Mark A for using meaningful variable names;\n\f            MARK SCHEME – GCSE COMPUTER SCIENCE – 8525/1A – JUNE 2022\n', 5, null, null],
   ['      osmosis                                                   2       AO1\n', 2, null, null]];
 function faults(read, plant) {
   let src = read('tools/lib/ms-flow.js');
+  let pp = read('tools/gen/paper-pdfs.js'); if (plant === 'cs') pp = pp.replace('/Extra information|Marking guidance/', '/Extra information/');
   if (plant === 'columns') src = src.replace("if (FURN.test(x.t)) return;", '');
   if (plant === 'allow') src = src.replace('alts.push(...m[1].split(', '[].push(...m[1].split(');
   if (plant === 'notes') src = src.replace('if (NOTE.test(x.t)) { e.push(x.t); return; }', '');
@@ -33,8 +36,9 @@ function faults(read, plant) {
     if (JSON.stringify(got) !== JSON.stringify(want)) out.push(JSON.stringify(text.split('\n')[0].trim()) + ' gives ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); });
   /* the markscheme step reads cells by the same flow */
   if (!/require\('\.\/lib\/ms-flow\.js'\)/.test(read('tools/content.js')) || /\nfunction flow\(/.test(read('tools/content.js'))) out.push('tools/content.js has a second cell reader');
-  if (!/MSF\.keyOf\(MSF\.rowsOfLayout\(/.test(read('tools/gen/paper-pdfs.js'))) out.push('tools/gen/paper-pdfs.js does not read AQA cells by the one reader');
+  if (!/aqaTable = [^\n]*Marking guidance/.test(pp)) out.push('tools/gen/paper-pdfs.js keeps an AQA 8525 page (Marking guidance) as its key, not through the one reader');
+  if (!/MSF\.keyOf\(MSF\.rowsOfLayout\(/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read AQA cells by the one reader');
   return out;
 }
 module.exports = { fail: 'a mark scheme cell gives a key it is not sure of', pass: 'AQA cells give a key only where sure, with their allow alternatives; columns and notes never a key',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the table columns kept', p: 'columns' }, { what: 'an allow alternative dropped', p: 'allow' }, { what: 'a note-only cell given a key', p: 'notes' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'the table columns kept', p: 'columns' }, { what: 'an allow alternative dropped', p: 'allow' }, { what: 'a note-only cell given a key', p: 'notes' }, { what: 'AQA 8525 pages kept as keys', p: 'cs' }] };
