@@ -1,8 +1,7 @@
 /* @family. — backend/eink.gs THE E-INK SCREEN (owner, 8 Dec, queue 5: the Waveshare ESP32-S3-ePaper-1.54 on his desk, tools/eink/). One mode of the
    one action `item` (items.gs itemAnswer_, mode `eink`):
-     sync   the owner's alone: the Finder selection he chose "Show on e-ink" on (under a card's Share, js/learn.js einkPills_) becomes the screen's
-            source: its path (the address after #), its words, its kind when it is one own list (the Docket) and the top lines the site drew for
-            it, in the site's order. The first sync makes the screen's secret key; the reply gives it, so the site shows the screen's address.
+     sync   the owner's alone: the one task he chose "Show on e-ink" on (under its Share, js/learn.js einkPills_; owner, 9 Dec: the screen is
+            not an account) becomes the screen's source: its path and its title as the heading and the one line. The first sync makes the screen's secret key; the reply gives it, so the site shows the screen's address.
      renew  the owner's alone: a new key (the old address stops answering).
      list   anyone with the key: the screen's lines as plain text (einkText_). Also `?eink=<key>` on doGet (doget.gs), which the screen reads.
    A Docket source is planned afresh on every read by the site's own plan (js/shared-time.js tickNowNextOf_, the private address's code,
@@ -29,21 +28,15 @@ function einkLinesPure_(src, plan, now) {
 }
 /* A SOURCE DRAWN FROM THE LIVE PLAN, not lines kept at sync: a kind whose kinds.json `eink` is `plan` (ITEM_KIND_DETAILS, cards-gen). */
 const einkPlanKind_ = k => Object.prototype.hasOwnProperty.call(ITEM_KIND_DETAILS.eink, S(k)) && ITEM_KIND_DETAILS.eink[S(k)] === 'plan';
-/* A TASK SHARED WITH THE SCREEN'S ACCOUNT IS SHOWN ON IT (owner, 9 Dec: a device can have an account; sharing to the e-ink displays the task):
-   the account named by settings.json `eink.account`, its shared tasks first (items.gs itemSharedTasks_, titles only, never a price). */
-function einkShared_() {
-  const who = S(EINK_().account), p = who ? findPerson(who) : null;
-  return p ? itemSharedTasks_(itemViewer_(p)).map(t => t.title) : [];
-}
 function einkSource_() { try { return JSON.parse(einkProps_().getProperty(EINK_PROP_) || 'null'); } catch (e) { return null; } }
 const einkNewKey_ = () => { const k = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); einkProps_().setProperty(EINK_KEY_PROP_, k); return k; };
 /* THE SCREEN'S READ: plain text for the right key (docketSame_: every character compared), the refusal for any other. */
 function einkListOf_(key) {
   if (!docketSame_(key, einkProps_().getProperty(EINK_KEY_PROP_))) return { error: text_('err-eink-key'), why: 'key' };
   const src = einkSource_();
-  if (!src) return { text: einkText_(text_('eink-none'), einkShared_()) };
+  if (!src) return { text: einkText_(text_('eink-none'), []) };
   const plan = einkPlanKind_(src.kind) ? docketPlanOf_(false) : null;
-  return { text: einkText_(src.words, einkShared_().concat(einkLinesPure_(src, plan, docketNow_()))) };
+  return { text: einkText_(src.words, einkLinesPure_(src, plan, docketNow_())) };
 }
 /* doGet's `?eink=<key>`: always plain text (the refusal too, which the screen reads as no list and keeps its last). */
 function einkAddress_(p) {

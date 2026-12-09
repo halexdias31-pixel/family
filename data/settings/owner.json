@@ -76,7 +76,7 @@
   "Tasks: an info card is itself a task; students cannot add notes or files to it (owner, 9 Dec).",
   "Tasks: prayers and readings are ordinary daily tasks. The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now. Food: one fresh meat a week; fast days Wednesday and Friday (effectively vegan); breakfast has no beef or fish; water is the seventh food group.",
   "Tasks: deleting a task, shared ones included, is recoverable for 30 days (settled). No Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI. Buy links stay an idea, not built.",
-  "Sharing: anyone can share any task with anyone (students with each other, with their parents, with the owner; food plan, exercise and prayers included), but only with accounts: you type the account name. A place or a device (e.g. the e-ink screen) can have an account; sharing to the e-ink displays the task. A club is a task shared by many (owner, 9 Dec).",
+  "Sharing: anyone can share any task with anyone (students with each other, with their parents, with the owner; food plan, exercise and prayers included), but only with accounts: you type the account name. The e-ink screen is not an account: each task's Share menu has \"Show on e-ink\", which sends that one task to the screen, and the screen displays it. A club is a task shared by many (owner, 9 Dec).",
   "Sharing: anyone on a shared task can tick it done and edit it; nobody can remove themselves from it (owner, 9 Dec).",
   "Sharing: homework is not a feature: you make a task with a due date and share it, and they see it like any other task.",
   "Sharing: Share is the one place to send something anywhere, the same menu on every card: the card as an image (PNG), a link, email a worksheet, print and post, the e-ink. Students share and print whole papers through it too. Reply is not Share: messages are replies on a task, with no separate inbox (to carry out after speed). Notifications for shared tasks and replies are not a concern now (owner, 9 Dec).",
@@ -340,7 +340,7 @@
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "Share a task with people",
-   "say": "Under a task's Share, type an account name (a person, a place or a device such as the e-ink screen; only existing accounts). Everyone on it sees it in their own Docket, ticks it, edits it and replies; nobody can take themselves off; children never see prices. Homework: his own task with a due date, shared. A club: a task shared by many. The family and teaching visibility is kept until he decides. For the e-ink: make an account with the handle eink and share with it.",
+   "say": "Under a task's Share, type an account name (only existing accounts). Everyone on it sees it in their own Docket, ticks it, edits it and replies; nobody can take themselves off; children never see prices. Homework: his own task with a due date, shared. A club: a task shared by many. The family and teaching visibility is kept until he decides.",
    "where": "backend/items.gs"
   },
   {
@@ -460,7 +460,7 @@
    "area": "Devices",
    "status": "built",
    "name": "E-ink display",
-   "say": "Shows the Finder selection he syncs, every 15 minutes. The e-ink screen is a person you can Share a task with: sharing a task (an icon, say) to it displays that task.",
+   "say": "Not an account: each task's Share menu has Show on e-ink, which sends exactly that task to the screen; the screen displays it, refreshing every 15 minutes.",
    "where": "tools/eink"
   },
   {
