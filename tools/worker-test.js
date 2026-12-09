@@ -52,6 +52,8 @@ async function gasSide(google, tabs, reuse, plant) {
   let B = null;
   return {
     call: (method, o, i) => { seq = i; n = 0; if (!B || !reuse) { B = BV.load({ at: true, random: 0.5, google: G, console: { log() {}, error() {}, warn() {} } }); if (plant) B.$(plant); } return method === 'GET' ? B.doGet({ parameter: o }).getContent() : B.doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); },
+    /* THE LEDGER CHANGED FROM ELSEWHERE between two requests (the owner editing the sheet, another instance): `f` given the book. */
+    edit: f => f(bk),
     state: () => ({ tabs: Object.fromEntries(Object.entries(bk.tabs).map(([k, s]) => [k, s.v])), props: Object.fromEntries(Array.from(props).filter(([, v]) => v !== null)), outbox }),
   };
 }
@@ -105,6 +107,6 @@ async function main() {
   } finally { await mf.dispose(); }
   return out;
 }
-module.exports = { main, CALLS, gasSide, fill, said };
+module.exports = { main, CALLS, gasSide, fill, said, U };
 if (require.main === module) main().then(f => { f.forEach(x => console.error('worker: ' + x)); console.log('worker: ' + (f.length ? f.length + ' FAULT(S)' : CALLS.length + ' calls answered the same by Apps Script and the Worker; the Ledgers the same row for row'));
   process.exit(f.length ? 1 : 0); }, e => { console.error(e); process.exit(1); });
