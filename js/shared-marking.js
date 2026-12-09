@@ -165,13 +165,23 @@ function markAccepts_(given, key, accept, or) {
 /* A TYPED ANSWER, RIGHT OR WRONG, the one way (owner, 8 Dec: an emailed sheet's reply is marked as an answer in the site is; js/learn.js
    learnCheck_ and backend/email-sheet.gs both ask this): the key or an accept as plain words, else the scheme's forms (markAccepts_). */
 const markPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim();
+/* A KEY'S OWN ANSWER (owner: never a wrong score): the key, its words before its explanation (`<b>coordinator</b> &mdash; the brain…`), and
+   an AQA scheme cell's one-mark answer (`<p>kingdom   1   AO1</p><p>4.6.4</p>…`, the answer before its mark and AO, its spec reference
+   after). A key is FIRM where a typed answer unlike it is surely wrong: its own answer is short plain words in one block, not a scheme cell
+   or a worked paragraph; or a plain accept (or expression) names the forms. Unlike a key that is not firm, an answer can not be marked yet. because: owner */
+const markKeyHead_ = k => String(k == null ? '' : k).split(/&mdash;|—/)[0];
+const MARK_CELL_ = /^\s*<p>\s*([^<]*?\S)\s{3,}(?:[^<]*?\S\s{3,})?1\s+AO\d\s*<\/p>\s*<p>\s*\d+(?:\.\d+)+\s*<\/p>/i;
+const markKeyForms_ = k => { const c = MARK_CELL_.exec(String(k == null ? '' : k)); return [k, markKeyHead_(k)].concat(c ? [c[1]] : []); };
+const markKeyFirm_ = (key, accept, or) => { const h = markKeyHead_(key), t = markPlain_(h);
+  if (t && t.length <= 60 && (h.match(/<(?:p|li|br|tr|td|div)\b/gi) || []).length <= 1 && !/\S\s{3,}\S/.test(h.replace(/<[^>]*>/g, ''))) return true;
+  return String(accept == null ? '' : accept).split(or || '|').some(a => a.trim() && !/^\s*rule:\s*(?!expr\s|eqn\s)/i.test(a)); };
 function markTyped_(given, key, accept, or) {
-  const keys = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(markPlain_).filter(Boolean);
+  const keys = markKeyForms_(key).concat(String(accept == null ? '' : accept).split(or || '|')).map(markPlain_).filter(Boolean);
   return keys.indexOf(markPlain_(given)) !== -1 || markAccepts_(given, key, accept, or);
 }
 /* CAN markTyped_ ALONE MARK IT: a key, and every `rule:` its accepts hold is one markAccepts_ reads (an expression, a range). Any other rule
    (levels, points, method) is js/mark-levels.js's, read in the site alone: unmarked by email, never a made-up verdict. because: owner */
-const markTypedCan_ = (key, accept, or) => !!markPlain_(key) && !/^\s*rule:/i.test(String(key))
+const markTypedCan_ = (key, accept, or) => !!markPlain_(key) && markKeyFirm_(key, accept, or) && !/^\s*rule:/i.test(String(key))
   && String(accept == null ? '' : accept).split(or || '|').filter(a => /^\s*rule:/i.test(a)).every(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) || /^\s*rule:\s*(?:each over|each under)[\s\d.,-]*(?:each (?:over|under)[\s\d.-]*)?$/i.test(a.trim()));
 /* A LEAD-IN IS NOT A QUESTION (owner: "Can not be marked yet" only for a question that is asked): a row with no key, no accept, no options,
    no cells and no drawn key whose id is a lead-in by its own name (a 5-a-day's `-pre`, a `-stem`), or whose question number has parts held
@@ -447,4 +457,4 @@ function algKeyOf_(form, text) {
       if (algPk_(D)) s = algPrint_(algPmul_(N, algPc_(algQ_(1, algPk_(D)[0])))); else s = (N.size > 1 ? '(' + algPrint_(N) + ')' : algPrint_(N)) + '/' + (D.size > 1 ? '(' + algPrint_(D) + ')' : '(' + algPrint_(D) + ')'); } }
   if (!s) return null; const K = algParse_(s); if (!K || algSame_(K, e) !== true || markAlgebra_('simplest', form + ' ' + s, s, 1) === null || markAlgebra_('simplest', form + ' ' + s, s, 1).marks !== 1) return null; return s;
 }
-if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markLeadIn_, markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markTypedCan_, markAlgebra_, algSame_, algKeyOf_ });
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markLeadIn_, markNorm_, markAccepts_, markExprSame_, markPlain_, markTyped_, markTypedCan_, markKeyFirm_, markKeyForms_, markAlgebra_, algSame_, algKeyOf_ });
