@@ -58,14 +58,16 @@ function sheetRepliesOp_(body) {
   return { ok: true, said: text_('sheet-marked', { n: items.length, right: n('right'), wrong: n('wrong'), later: n('sent') }) };
 }
 const sheetSends_ = () => { const all = sheetProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(SHEET_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); };
+/* THE MARKER'S DATA, as the site loads it (backend/cards-gen.gs MARK_DATA, built from marking.json and word-freq.json): levels and PEEL rules read */
+const sheetMarkData_ = () => ({ rows: MARK_DATA.rows, freq: new Map(MARK_DATA.words.map((w, i) => [w, i])) }); /* (made per call: no state kept across requests) */
 /* ONE SEND'S NEW REPLIES, marked and kept on the student's record; the answers kept. */
 function sheetReadOne_(o) {
   const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=20').messages || [];
   const fresh = list.filter(m => o.read.indexOf(S(m.id)) === -1);
   if (!fresh.length) return [];
-  const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, items = [];
+  const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, items = [], D = sheetMarkData_();
   fresh.forEach(m => { const msg = inboxGet_('messages/' + encodeURIComponent(S(m.id)) + '?format=full'), at = Number(msg.internalDate) || Date.now();
-    sheetMarkPure_(o.papers, content, sheetReplyPure_(sheetPlainOf_(msg.payload))).forEach(q => items.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
+    sheetMarkPure_(o.papers, content, sheetReplyPure_(sheetPlainOf_(msg.payload)), null, D).forEach(q => items.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
   let out = {};
   const busy = withWriteLock_(() => { clearCache(); out = items.length ? submissionsAppend_(o.who, items) : {}; }, { keepPayload: 'after', busy: () => ({ busy: true }) });
   if ((busy && busy.busy) || out.error) throw new Error(out.error || text_('err-busy-resend'));
