@@ -390,7 +390,8 @@ function listItemTidy_(L, it, whole, n) {
     else if (F.type === 'choice') { const w = F.word ? assignWord_(v) : S(v); k = F.options.indexOf(w) !== -1 ? w : F.def; }
     else if (F.type === 'flag') k = !!v;
     /* A LIST OF TITLES (`covers`): each a trimmed, cut string, empties dropped; none at all is left out. */
-    else if (F.type === 'titles') { const a = (Array.isArray(v) ? v : []).map(x => cut(F, x).trim()).filter(Boolean); k = a.length ? a : ''; }
+    /* ONE TASK (owner, 9 Dec: all tasks are equal): a bare name (a tasks-tab row's list, "Ideas") is kept as written. */
+    else if (F.type === 'titles') { const a = (Array.isArray(v) ? v : []).map(x => cut(F, x).trim()).filter(Boolean); k = typeof v === 'string' ? cut(F, v).trim() : a.length ? a : ''; }
     if (whole) {
       /* A FIELD THAT HANGS ON ANOTHER: a daily item is never `done` (its `doneOn` says it); a mark only once marked. */
       if (F.off && out[F.off.f] === F.off.is) k = false;
@@ -646,7 +647,7 @@ const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 /* A ROW'S WORDS AS WORDS: a JSON-encoded cell decoded as itemJson_ reads it ("\"Eggs\"" is Eggs), a plain cell (the Water row) as it is. */
 function docketWords_(v) { const w = itemJson_(v); return typeof w === 'string' ? w : S(v); }
 function docketPools_() {
-  const R = ((LIST_KINDS.docket || {}).rotate) || {}, out = {};
+  const R = ((LIST_KINDS.task || {}).rotate) || {}, out = {};
   Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
     /* A LIST WITH NO KIND OF ITS OWN (food, exercise: dropped as kinds, 1 Dec; their rows still things of that kind) is read from things (owner, 5 Dec: the Food and Exercise lines had no rows). */
     const own = spec && typeof spec === 'object' && !L ? () => storeThings_([spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))) : null;

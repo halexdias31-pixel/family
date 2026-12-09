@@ -11,7 +11,7 @@ function faults(read, plant) {
   const c = { KINDS_: () => K.kinds, sayRaw_: o => W.words[o.w].replace('{place}', o.vars.place) };
   vm.runInNewContext(src + '\nthis.f = tickPlaceSay_;', c);
   const out = [];
-  ((((K.kinds.docket || {}).list || {}).fields || []).find(f => f.f === 'place') || { options: [] }).options.forEach(o => { const s = c.f(o); if (s.toLowerCase() === o) out.push('the place "' + o + '" is said bare: ' + s); });
+  ((((K.kinds.task || {}).list || {}).fields || []).find(f => f.f === 'place') || { options: [] }).options.forEach(o => { const s = c.f(o); if (s.toLowerCase() === o) out.push('the place "' + o + '" is said bare: ' + s); });
   if (c.f('Colliers Wood Library') !== 'Colliers Wood Library') out.push('a named place is not said as its own name');
   return out;
 }

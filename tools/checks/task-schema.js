@@ -12,7 +12,7 @@ function faults(plant) {
   if (pre([{ title: 'Walk' }, { title: '' }], [{ title: 'Walk' }]) === '""') out.push('an item with no title was saved');
   if (pre([{ title: 'Walk' }, 'junk'], [{ title: 'Walk' }]) === '""') out.push('an item that is not an object was saved');
   if (pre([{ title: 'Walk', every: '8h' }, { title: '', note: 'old' }], [{ title: '', note: 'old' }]) !== '""') out.push('a save was blocked by an old item already stored: ' + pre([{ title: 'Walk' }, { title: '', note: 'old' }], [{ title: '', note: 'old' }]));
-  const F = 'LIST_KINDS.docket.fields, (LIST_KINDS.docket.kept || {}).fields';
+  const F = 'LIST_KINDS.task.fields, (LIST_KINDS.task.kept || {}).fields';
   const fl = JSON.parse($('return JSON.stringify(taskFlags_({ title: "A", date: "7 Dec", every: 3, repeat: "8h", zzz: 1 }, ' + F + '));'));
   if (!fl.some(x => /^date/.test(x)) || !fl.some(x => /^zzz/.test(x)) || fl.some(x => /^(every|repeat)/.test(x))) out.push('the flags are ' + JSON.stringify(fl));
   const rd = JSON.parse($('return JSON.stringify(taskRead_([{ title: "Pick", options: ["a", "b"] }]));'));
