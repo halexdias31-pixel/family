@@ -546,7 +546,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = S(me.person_id);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [] });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });

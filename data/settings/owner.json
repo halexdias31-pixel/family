@@ -319,6 +319,14 @@
    "where": ""
   },
   {
+   "id": "task-sharing",
+   "area": "Docket, food and exercise",
+   "status": "built",
+   "name": "Share a task with people",
+   "say": "Under a task's Share, type an account name (a person, a place or a device such as the e-ink screen; only existing accounts). Everyone on it sees it in their own Docket, ticks it, edits it and replies; nobody can take themselves off; children never see prices. Homework: his own task with a due date, shared. A club: a task shared by many. The family and teaching visibility is kept until he decides. For the e-ink: make an account with the handle eink and share with it.",
+   "where": "backend/items.gs"
+  },
+  {
    "id": "notifications",
    "area": "Docket, food and exercise",
    "status": "waiting",
