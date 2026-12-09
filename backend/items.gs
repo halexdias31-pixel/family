@@ -63,7 +63,7 @@ function itemMaySee_(spec, data, v) {
    with — and no roles but "does not see prices"): its owner columns and the person or learner it names. Today the see-words above
    still widen it by relation (`via`: the viewer's own id, or one they look after or teach); later `via` is the viewer alone. */
 function itemPeople_(spec, data) {
-  return itemOwners_(spec, data).concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean));
+  return itemOwners_(spec, data).concat([colName_('personId'), colName_('learnerId')].map(c => S(data[c])).filter(Boolean));
 }
 /* SHARING ONLY ADDS (owner, 9 Dec): a person in the item's set (its owner columns: a task's `person_id`, a comma list) may see it, as they may
    write it (itemWrite_); the relation reach above is kept until the owner decides. tools/checks/task-sharing.js. because: should.once+persons */
@@ -448,7 +448,7 @@ const ITEM_HOOKS_ = {
     pre: (it, body, r, v) => { const k = S(body.kind), K = Object.prototype.hasOwnProperty.call(NOTIFY_KINDS, k) ? NOTIFY_KINDS[k] : null;
       if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
       if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
-      if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId)).person_id)) return 'An admin chooses their own emails. Nothing was changed.';
+      if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId))[colName_('personId')])) return 'An admin chooses their own emails. Nothing was changed.';
       if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (firstNameOf_(r) || 'they') + ' is emailed');
       if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
       return ''; },

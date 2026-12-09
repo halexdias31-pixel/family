@@ -19,7 +19,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* ---------- WHAT AN ADMIN REPORTED AND NOBODY HAS FIXED (486): `kind|id` only, so a card can say "flagged to fix" ---------- */
   try { payload.reportedItems = reportedItems_(); } catch (err) { payload.reportedItems = []; }
   /* AND THE VIEWER'S OWN FLAGS (owner, 16 Nov), so each flag tile is drawn on or off. */
-  try { payload.myFlags = meAsked ? myFlags_(meAsked.person_id) : []; } catch (err) { payload.myFlags = []; }
+  try { payload.myFlags = meAsked ? myFlags_(meAsked[colName_('personId')]) : []; } catch (err) { payload.myFlags = []; }
 
   /* NO SPOTLIGHT (form: a pill only if choosing it does a thing; should: the site never chooses for a person): nothing is put in front of everybody. */
 
