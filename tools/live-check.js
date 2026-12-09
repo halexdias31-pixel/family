@@ -113,7 +113,10 @@ async function coldOpen() {
   if (!u || !u.success || !u.token) return ['cold open: the test account did not sign in' + (u && u.why ? ' (' + u.why + ')' : '')];
   /* ONE UNTIMED WARM-UP GET as the test account first (5 Dec: two false reds right after the backend push, the new version still cold);
      the 10 s limit below is unchanged. */
-  await fetch(api + '?person=' + encodeURIComponent(u.personId || '') + '&token=' + encodeURIComponent(u.token) + '&asks=1&_=' + Date.now()).then(r => r.text()).catch(() => '');
+  const warm = await fetch(api + '?person=' + encodeURIComponent(u.personId || '') + '&token=' + encodeURIComponent(u.token) + '&asks=1&_=' + Date.now()).then(r => r.text()).catch(() => '');
+  /* THE SIGNED-IN PAYLOAD'S SIZE, BY KEY (owner, 9 Dec: one rule for how data reaches the page): said every deploy, so moving a kind's rows to the item door is measured. Sizes only, never contents. */
+  try { const d = JSON.parse(warm), by = Object.keys(d).map(k => [k, JSON.stringify(d[k]).length]).sort((a, b) => b[1] - a[1]);
+    console.log('live-check: signed-in payload ' + Math.round(warm.length / 1024) + ' KB; largest keys ' + by.slice(0, 6).map(([k, n]) => k + ' ' + Math.round(n / 1024) + ' KB').join(', ')); } catch (e) { /* not JSON: the cold open below says why */ }
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => {
