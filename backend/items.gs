@@ -563,8 +563,8 @@ function itemSet_(body, v) {
   if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
     if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
-    const due = S(body.due), notes = S(body.notes);
-    return itemWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid].join(',') }, due ? { due } : {}, notes ? { notes } : {}) }, v); }
+    const when = S(body.when), notes = S(body.notes);
+    return itemWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid].join(',') }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
   const have = itemRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = S(have.data[own]).split(',').map(S).filter(Boolean), out = body.out === true;
@@ -601,9 +601,9 @@ function itemDocket_(body, v) {
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
-   task's own words go: its title, notes, due, the set by account name and its replies, never a price (children never see prices).
+   task's own words go: its title, notes, when (its due day), the set by account name and its replies, never a price (children never see prices).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'due', 'repeat', 'done'];
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'done'];
 function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: S(data.person_id).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
@@ -641,7 +641,7 @@ function taskReplyWhose_(body, v) {
 const taskReplyItems_ = c => [].concat(...c.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))).filter(it => it && typeof it === 'object' && S(it.id));
 function itemTasksOf_(body, v) {
   const w = taskReplyWhose_(body, v); if (w.error) return w;
-  return { ok: true, personId: S(w.r.person_id), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(it.date), replies: [].concat(it.replies || []).map(S) })) };
+  return { ok: true, personId: S(w.r.person_id), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(whenRead_(it).day), replies: [].concat(it.replies || []).map(S) })) };
 }
 function itemReplyAdd_(body, v) {
   const words = S(body.words).replace(/\s+/g, ' ').trim().slice(0, 2000);
