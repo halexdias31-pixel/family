@@ -65,7 +65,10 @@ function itemMaySee_(spec, data, v) {
 function itemPeople_(spec, data) {
   return itemOwners_(spec, data).concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean));
 }
-function itemSharedWith_(spec, data, v, via) { return inSet_(itemPeople_(spec, data), itemReach_(v), via); }
+/* SHARING ONLY ADDS (owner, 9 Dec): a person in the item's set (its owner columns: a task's `person_id`, a comma list) may see it, as they may
+   write it (itemWrite_); the relation reach above is kept until the owner decides. tools/checks/task-sharing.js. because: should.once+persons */
+const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;
+function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || inSet_(itemPeople_(spec, data), itemReach_(v), via); }
 
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
 /* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
@@ -548,21 +551,24 @@ function itemSet_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = itemKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
   if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
-  const person = findPerson('', who);
-  if (!person || key(person.person_id) !== key(who)) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
-  /* ONLY WITH PEOPLE ALREADY LINKED (owner, Mark 1: no sharing with strangers, no user search): one looks after or teaches the other. because: should.private */
-  const pid = S(person.person_id), linked = v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id];
-  if (!linked) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
+  /* AN ACCOUNT, BY ITS NAME (owner, 9 Dec: you type the account name; a place or a device, the e-ink screen, may have one): its id or its
+     handle, an existing account only; a list kind's thing (a task, kinds.json `list`) is shared with anyone, any other thing only with people already linked (Mark 1). */
+  const person = findPerson(who, who), pid = person ? S(person.person_id) : '';
+  const linked = !!pid && (!!spec.list || !own || v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id]);
+  if (!linked) return { error: text_(pid ? 'msg-nobody-by-that-id-is-on' : 'msg-no-account-by-that-name'), why: 'who' };
+  /* NOBODY TAKES THEMSELVES OFF A SHARED THING (owner, 9 Dec). */
+  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
   if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
     if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
-    return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid].join(',') } }, v); }
+    const due = S(body.due), notes = S(body.notes);
+    return itemWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid].join(',') }, due ? { due } : {}, notes ? { notes } : {}) }, v); }
   const have = itemRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = S(have.data[own]).split(',').map(S).filter(Boolean), out = body.out === true;
-  const next = out ? now.filter(x => key(x) !== key(who)) : now.concat(now.some(x => key(x) === key(who)) ? [] : [S(person.person_id)]);
+  const next = out ? now.filter(x => key(x) !== key(pid)) : now.concat(now.some(x => key(x) === key(pid)) ? [] : [pid]);
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet, item = { [own]: next.join(',') };
   [].concat(home.id).forEach(c => { item[c] = have.data[c]; });
   return itemWrite_({ kind, item }, v);
@@ -593,6 +599,32 @@ function itemDocket_(body, v) {
   return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);
 }
 
+/* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
+   Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
+   task's own words go: its title, notes, due, the set by account name and its replies, never a price (children never see prices).
+   tools/checks/task-sharing.js. because: should.once+persons */
+const SHARED_FIELDS_ = ['title', 'notes', 'due', 'repeat'];
+function sharedRowPure_(id, data, nameOf) {
+  const o = { id: 'shared-' + id, sharedId: id, people: S(data.person_id).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
+  SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
+  o.replies = S(data.replies).split('\n').filter(Boolean);
+  return o;
+}
+function itemSharedTasks_(v) {
+  if (!v || !v.row) return [];
+  const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; };
+  return itemRows_('task').filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(itemKind_('task'), it.data), v.id) && itemOwners_(itemKind_('task'), it.data).length > 1)
+    .map(it => sharedRowPure_(it.id, it.data, name));
+}
+/* A REPLY ON A SHARED TASK: kept on the task row, seen by everyone on it; written by one of them only (itemWrite_ holds that). */
+function sharedReplyAdd_(body, v, words) {
+  const have = itemRows_('task').find(it => it.id === S(body.shared));
+  if (!have || !sharedOn_(itemOwners_(itemKind_('task'), have.data), v.id)) return errOf_('err-not-found', 'task');
+  const replies = S(have.data.replies).split('\n').filter(Boolean).concat([localIso_(), v.id, words].join('\t')); /* the writer from the token, never the request */
+  const r = itemWrite_({ kind: 'task', item: { task_id: have.id, replies: replies.join('\n') } }, v);
+  return r.ok ? { ok: true, task: have.id, replies } : r;
+}
+
 /* ---------- A REPLY ON A TASK (owner.json decision, 9 Dec: messages are replies on a task). The reply is kept in the task itself, in its
    owner's own Docket (kinds.json docket `replies`: at, by, words, a tab between), so the privacy model is the Docket's: a person replies on
    their own tasks; an admin (the owner) may read a student's tasks and reply on one, the reply stored in the student's task. The time and the
@@ -614,6 +646,7 @@ function itemTasksOf_(body, v) {
 function itemReplyAdd_(body, v) {
   const words = S(body.words).replace(/\s+/g, ' ').trim().slice(0, 2000);
   if (!words) return errOf_('msg-write-a-reply-first', 'words');
+  if (S(body.shared)) { if (!v.row) return errOf_('err-sign-in-first', 'signed-out'); return withWriteLock_(() => sharedReplyAdd_(body, v, words)); }
   return withWriteLock_(() => {
     const w = taskReplyWhose_(body, v); if (w.error) return w;
     const it = taskReplyItems_(w.c).find(x => S(x.id) === S(body.task));

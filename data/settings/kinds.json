@@ -36,6 +36,7 @@
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Reply, only on an item the viewer owns, adds a reply to that task (its `replies` field), shown on the card (owner.json: messages are replies on a task, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "reply", "tap": "reply"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
+  "details": {"_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task, hidden from children): an item holding any of these fields, whatever its kind, keeps them from one who may not see prices (a child, a guest): never sent to her, never kept on her phone.", "see": {"hide": {"prices": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}}}},
   "kinds": {
   "feature": {
    "is": "thing",
@@ -460,24 +461,6 @@
    ],
    "see": {
     "hide": {
-     "prices": [
-      "rate",
-      "price",
-      "total",
-      "price_total",
-      "tutor_pay",
-      "travel_paid",
-      "admin_profit",
-      "gross",
-      "tutor_payout",
-      "venue_cost",
-      "materials_charge",
-      "materials_cost",
-      "tickets_cost",
-      "card_fees",
-      "discount_value",
-      "net_profit"
-     ],
      "admin": [
       "tutor_pay",
       "admin_profit",
@@ -1319,6 +1302,9 @@
        ],
        [
         "dated"
+       ],
+       [
+        "shared"
        ]
       ],
       "flat": true
@@ -1338,17 +1324,7 @@
    ],
    "see": {
     "hide": {
-     "because": "persons",
-     "prices": [
-      "totalPence",
-      "perLessonPence",
-      "seatPence",
-      "tutorPayPence",
-      "seatPayPence",
-      "money",
-      "paid",
-      "owesPence"
-     ]
+     "because": "persons"
     }
    },
    "card": {
@@ -1797,14 +1773,6 @@
     "parent",
     "tutor"
    ],
-   "see": {
-    "hide": {
-     "prices": [
-      "rate_per_hour",
-      "extra_seat_rate"
-     ]
-    }
-   },
    "forms": {
     "person-add": {
      "attr": "data-pa",
@@ -2828,12 +2796,6 @@
     "anyone"
    ],
    "see": {
-    "hide": {
-     "prices": [
-      "costPerRun",
-      "setupCost"
-     ]
-    },
     "because": "should+persons"
    },
    "thing": {
@@ -3425,7 +3387,8 @@
      "list",
      "person_id",
      "booking_id",
-     "item_id"
+     "item_id",
+     "replies"
     ]
    },
    "find": {
@@ -3667,13 +3630,6 @@
    ],
    "see": {
     "hide": {
-     "prices": [
-      "rate",
-      "rate_per_hour",
-      "extra_seat_rate",
-      "subject_mult",
-      "level_mult"
-     ],
      "admin": [
       "note"
      ]
@@ -3844,15 +3800,6 @@
    "audience": [
     "anyone"
    ],
-   "see": {
-    "hide": {
-     "prices": [
-      "price",
-      "cost_per_hour",
-      "bestRate"
-     ]
-    }
-   },
    "pages": {
     "because": "should",
     "say": "No coordinates on Where: the geocoder derives them from the postcode and would overwrite a typed one. The room and the journey are two costs of one booking, edited together.",
@@ -4263,12 +4210,7 @@
     "id": "holiday_id"
    },
    "see": {
-    "who": "anyone",
-    "hide": {
-     "prices": [
-      "price_per_child"
-     ]
-    }
+    "who": "anyone"
    }
   },
   "lens": {
@@ -4333,12 +4275,7 @@
     ]
    },
    "see": {
-    "who": "staff, admin",
-    "hide": {
-     "prices": [
-      "surcharge_per_hour"
-     ]
-    }
+    "who": "staff, admin"
    }
   },
   "promo_code": {
@@ -4406,13 +4343,7 @@
     ]
    },
    "see": {
-    "who": "self, family, admin",
-    "hide": {
-     "prices": [
-      "total_pence",
-      "lines"
-     ]
-    }
+    "who": "self, family, admin"
    }
   },
   "record": {
@@ -4468,13 +4399,7 @@
     "id": "room_id"
    },
    "see": {
-    "who": "anyone",
-    "hide": {
-     "prices": [
-      "rate_per_hour",
-      "concession_rate"
-     ]
-    }
+    "who": "anyone"
    }
   },
   "setting": {
@@ -4505,15 +4430,7 @@
     "id": "trip_id"
    },
    "see": {
-    "who": "anyone",
-    "hide": {
-     "prices": [
-      "price_per_child",
-      "ticket_child",
-      "ticket_adult",
-      "travel_per_child"
-     ]
-    }
+    "who": "anyone"
    }
   },
   "vote": {

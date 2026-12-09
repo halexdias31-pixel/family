@@ -578,11 +578,25 @@ function linkTap_() {
   const said = ok => { LINK.said = ok ? sayRaw_({ w: 'link-copied' }) : a; paint(); };
   if (cb && cb.writeText) cb.writeText(a).then(() => said(true), () => said(false)); else said(false);
 }
+/* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket item, a shared task), the same for each: who
+   it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
+   them (items.gs itemSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
+const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(KINDS_()[x.kind] || {}).list));
+/* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner, 9 Dec): its fields as the one change picker draws them (js/view.js changePills_), written
+   by the one door to the shared row itself (items.gs itemWrite_: a member writes it), so everyone on it sees the change. */
+const sharedChange_ = x => (x.sharedId && typeof changePills_ === 'function' ? [changePills_(Object.assign({}, x, { kind: 'task', id: x.sharedId, task_id: x.sharedId }))] : []);
+const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people || []).length ? [pill_('said', { text: (x.people || []).join(', ') })] : [], sharedChange_(x),
+  [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 80, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]) : []);
+function itemShareTyped_(x, who) {
+  who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
+  const k = pickKey_(x), own = !!x.sharedId || itemOwned_(x);
+  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), due: x.due || '', who }), { again: () => itemShareTyped_(x, who) });
+}
 function itemPills_(x) {
-  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x)));
-  if (!ppl.length && !pr.length) return '';
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
+  if (!ppl.length && !pr.length && !typed.length) return '';
   const k = pickKey_(x), set = itemSetOf_(x);
-  return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) });
+  return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
 }
 /* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action

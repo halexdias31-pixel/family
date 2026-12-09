@@ -44,18 +44,23 @@ const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
 /* WHO MAY TAKE EACH ACTION A KIND OFFERS: its route's roles in posts.actions, the one place the backend gates (owner, 6 Dec: no second list). */
 const routesOf_ = j => { const used = new Set(); Object.values(j.kinds || {}).concat([{ actions: ((j.actions || {}).value) || [] }]).forEach(k => [].concat((k && k.actions) || []).forEach(a => a && a.route && used.add(a.route)));
   const out = {}; ((j.posts || {}).actions || []).forEach(a => { if (a && used.has(a.name)) out[a.name] = a.roles == null ? 'admin' : a.roles; }); return out; };
-function fieldEndsOf(K, end, cols) {
+/* A PRICE IS A DETAIL (owner, 9 Dec): kinds.json `details.price`, the fields any item holding them keeps from a child, every kind alike. */
+const pricesOf = j => ((((j || {}).details || {}).price || {}).see || {}).hide && j.details.price.see.hide.prices || [];
+/* EACH KIND'S MONEY END: a price field it holds is an exchange when its rows name their parties, else an offer (js/shared-country.js
+   fieldEnd_ gives it to any price field the kind does not end by name). */
+const moneyEndsOf = K => { const out = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {};
+  out[k] = [].concat(sh.owner || []).length > 0 || !!(v.store || (v.list || {}).store) ? 'exchange' : 'offer'; }); return out; };
+function fieldEndsOf(K, end, cols, prices) {
   const fieldsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], (cols || {})[sh.tab] || [], sh.show || [], sh.id || [], sh.owner || [],
-    Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).prices || [], ((v.see || {}).hide || {}).admin || []))]; };
+    Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).admin || []))]; };
   const open = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, t = (v.sheet || {}).tab; if (t && [].concat(v.audience || []).indexOf('anyone') !== -1)
     ((v.sheet || {}).show || []).forEach(f => { (open[t] = open[t] || new Set()).add(f); }); });
   const out = {};
-  Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {}, money = ((v.see || {}).hide || {}).prices || [], own = {},
-    partied = [].concat(sh.owner || []).length > 0 || !!(v.store || (v.list || {}).store);
+  Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {}, money = prices || [], own = {}, money0 = moneyEndsOf({ [k]: v })[k];
     fieldsOf(v).forEach(f => {
       const link = String(f).replace(/_ids?$/, '');
       const e = [].concat(sh.id || [], sh.owner || []).indexOf(f) !== -1 || /_id$/.test(f) && !K[link] || (open[sh.tab] && open[sh.tab].has(f)) ? ''
-        : money.indexOf(f) !== -1 ? (partied ? 'exchange' : 'offer')
+        : money.indexOf(f) !== -1 ? money0
         /* A WAY TO REACH A PERSON (an email, a phone, an address) is theirs: what looking after them needs, not the teaching. because: should.private */
         : CONTACT.test(f) ? 'own' : K[link] && end[link] ? end[link] : end[k];
       if (e !== end[k]) own[f] = e; });
@@ -158,10 +163,10 @@ function run() {
     Object.keys(PART).forEach(p => { const h = cols.filter(c => PART[p].indexOf(c) >= 0); if (h.length > 1) bad.push(k + ': ' + h.join(' and ') + ' both keep its ' + p + ', one shared part (holds)'); }); });
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
-  /* EVERY PRICE FIELD (owner, 9 Dec): each `see.hide.prices` anywhere in kinds.json, cut from a copy kept for a child (js/store.js priceless_). */
+  /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price`) and any `see.hide.prices` left in kinds.json, cut from a copy kept for a child (js/store.js priceless_). */
   const pricesOf_ = o => { const s = new Set(), w = x => { if (x && typeof x === 'object') { const h = (x.see || {}).hide; if (h && h.prices) [].concat(h.prices).forEach(f => s.add(f)); Object.values(x).forEach(w); } }; w(o); return [...s].sort(); };
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns), prices: pricesOf_(j) }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf_(j) }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions
@@ -175,7 +180,7 @@ function run() {
   if (have !== want) fs.writeFileSync(file, want);
   return have !== want;
 }
-module.exports = { run, holdsKinds, endsOf, fieldEndsOf, servesOf, factsTeaching };
+module.exports = { run, holdsKinds, endsOf, fieldEndsOf, moneyEndsOf, pricesOf, servesOf, factsTeaching };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};

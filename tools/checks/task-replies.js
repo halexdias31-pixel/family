@@ -16,11 +16,11 @@ function faults(read, plant) {
   if (!F || F.type !== 'titles') out.push('the Docket task has no `replies` field (titles): kinds.json kinds.docket.list.fields');
   if (!((K.actions || {}).value || []).some(a => a.tap === 'reply')) out.push('Reply is not in the one bottom row (kinds.json actions)');
   let v = read('js/view.js'), sh = read('js/shell.js');
-  if (plant === 'anyreply') v = v.replace(" && (t.tap !== 'reply' || ownItem_(x))", '');
+  if (plant === 'anyreply') v = v.replace(" && (t.tap !== 'reply' || ownItem_(x) || !!x.sharedId)", '');
   if (plant === 'nocard') sh = sh.replace("tk ? repliesPart_(x) : '', ", '');
   if (plant === 'parse') v = v.replace("map(a => ({ at: a[0], by: a[1], w: a.slice(2).join(' ') }))", "map(a => ({ at: a[0], by: a[1], w: a[1] }))");
-  if (v.indexOf("(t.tap !== 'reply' || ownItem_(x))") < 0) out.push('Reply is offered on a task not one\'s own (js/view.js actsPart_): its reply would be kept in someone else\'s Docket');
-  if (!/itemReply_ = \(x, w, pid\) => \{[^\n]*!\(pid \? may_\('owner'\) : ownItem_\(x\)\)\) return;/.test(v)) out.push('itemReply_ writes to a task not one\'s own, or the owner\'s reply on a student\'s task is not his alone');
+  if (v.indexOf("(t.tap !== 'reply' || ownItem_(x) || !!x.sharedId)") < 0) out.push('Reply is offered on a task not one\'s own nor shared with one (js/view.js actsPart_): its reply would be kept in someone else\'s Docket');
+  if (!/itemReply_ = \(x, w, pid\) => \{[^\n]*!\(pid \? may_\('owner'\) : ownItem_\(x\) \|\| !!x\.sharedId\)\) return;/.test(v)) out.push('itemReply_ writes to a task not one\'s own, or the owner\'s reply on a student\'s task is not his alone');
   /* THE OWNER REPLIES ON A STUDENT'S TASK (coordinator, 9 Dec): the backend door stamps the writer from the token, never the request, and
      reads or writes another person's tasks only for an admin; the student's card offers it to the owner alone. */
   let it = read('backend/items.gs');
