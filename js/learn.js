@@ -154,7 +154,12 @@ function learnWords_(shown) {
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
 /* A MARK SCHEME ITEM IS READ, NEVER ASKED (kinds.json question answer.side). because: should.grow */
-const learnAsk_ = x => { const A = (KINDS_()[x.kind] || {}).answer || null; return A && A.side && x[A.side.field] === A.side.scheme ? null : A; };
+/* A LEAD-IN (js/shared-marking.js markLeadIn_): the words before a question's parts, or a 5-a-day's lead line, ask nothing: no answer box. */
+const LEARN_IDS = new WeakMap();
+const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((KINDS_()[x.kind] || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
+  let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
+const learnAsk_ = x => { const A = (KINDS_()[x.kind] || {}).answer || null; if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;
+  return x.kind === 'question' && markLeadIn_(x.row_id, x, learnHas_(x)) ? null : A; };
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
 function learnCheck_(x, given) {

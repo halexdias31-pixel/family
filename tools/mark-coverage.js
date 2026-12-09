@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..');
 const box = { module: undefined, WORDS_FILE: {} };
-vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_; this.T = markTypeRule_; this.E = markExprKey_;', box);
+vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_; this.T = markTypeRule_; this.E = markExprKey_; this.L = markLeadIn_;', box);
 const D = { rows: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/marking.json'), 'utf8')), freq: new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.map((w, i) => [w, i])) };
 /* LEVELS AND PEEL mark an essay, not a key: one is markable when its type's rule set is held (its own scheme text is no essay to score). */
 const ESSAY = { levels: 1, peel: 1 };
@@ -37,6 +37,9 @@ Object.keys(by).sort((a, b) => by[b].rules - by[a].rules).forEach(t => console.l
     const s = id.split('-').slice(0, 2).join('-'); src[s] = (src[s] || 0) + 1; if (box.S(r, x, null, D)) self++; });
   console.log('  expression ' + given + ' expression and nth-term questions given rule: simplest tidy from their key, ' + self + ' score their key; by source ' +
     Object.keys(src).map(k => k + ' ' + src[k]).join(', ')); }
+/* LEAD-INS (js/shared-marking.js markLeadIn_): the words before a question's parts, a 5-a-day's lead line: not questions, so never unmarked. */
+{ const has = i => i in lib; let n = 0; const src = {}; Object.keys(lib).forEach(id => { if (!/^Q/.test(id) || !box.L(id, lib[id], has)) return; n++; const s = id.split('-').slice(0, 3).join('-'); src[s] = (src[s] || 0) + 1; });
+  console.log('  lead-ins  ' + n + ' rows are the words before their parts, not questions; by source ' + Object.keys(src).sort((a, b) => src[b] - src[a]).slice(0, 8).map(k => k + ' ' + src[k]).join(', ')); }
 /* THE ESSAY LEVELS AGAINST AN EXAMINER: AQA's examiner-marked exemplars (held privately beside the library), each marked by its question's type. */
 try { const ex = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || ROOT, 'data-private/essay-exemplars.json'), 'utf8')).exemplars,
     ins = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || ROOT, 'data-private/inserts.json'), 'utf8'));
