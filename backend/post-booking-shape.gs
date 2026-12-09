@@ -5,16 +5,16 @@ function lessonShape_(me, body, it, opts) {
   /* WHO IT IS FOR: an id, else a child of theirs by name (the booking form's), else themselves. */
   /* AN ADMIN BOOKING A CLIENT IN (owner, 30 Nov): the name is looked for among the named payer and their children, not the admin's own. */
   const fam = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
-  const pool = fam ? [fam].concat(acceptedChildren(S(fam.person_id))) : acceptedChildren(S(me.person_id));
+  const pool = fam ? [fam].concat(acceptedChildren(pidOf_(fam))) : acceptedChildren(pidOf_(me));
   const byName = S(body.learner) ? pool.find(c => key(personDisplayName(c)) === key(body.learner) || key(c.first_name) === key(body.learner) || key(nameFor_(c)) === key(body.learner)) : null;
   if (fam && !byName && !S(body.learnerId)) return { error: text_('msg-who-is-the-lesson-for') };
   const learner = S(body.learnerId) ? findPerson('', S(body.learnerId)) : (byName || me);
   if (!learner) return { error: text_('msg-who-is-the-lesson-for') };
-  const yours = p => S(p.person_id) === S(me.person_id) || acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === S(p.person_id));
+  const yours = p => pidOf_(p) === pidOf_(me) || acceptedChildren(pidOf_(me)).some(c => pidOf_(c) === pidOf_(p));
   /* SIBLINGS (owner, 28 Nov): one lesson, its learners; the first is where it is kept. */
   const more = (Array.isArray(body.learnerIds) ? body.learnerIds : S(body.learnerIds).split(',')).map(x => S(x).trim()).filter(Boolean).map(x => findPerson('', x));
   if (more.some(x => !x)) return { error: text_('msg-who-is-the-lesson-for') };
-  const group = [learner].concat(more).filter((x, i, a) => a.findIndex(y => S(y.person_id) === S(x.person_id)) === i);
+  const group = [learner].concat(more).filter((x, i, a) => a.findIndex(y => pidOf_(y) === pidOf_(x)) === i);
   const mine = group.every(yours);
   if (!mine && !admin) return { error: text_('msg-you-can-book-only-for-yourself'), why: 'not-yours' };
   /* THROUGH WHOM (owner, 28 Nov): @family, or another company's name; only an @family lesson is priced. */
@@ -24,10 +24,10 @@ function lessonShape_(me, body, it, opts) {
   if (S(body.placeId) && !place) return { error: text_('msg-that-place-is-not-one-of') };
   /* THE PAYER: the booker, or (an admin making it) the one named, else a parent of the learner, else the learner. */
   const named = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
-  const payer = named || (admin && !mine ? (acceptedParents(S(learner.person_id))[0] || learner) : me);
+  const payer = named || (admin && !mine ? (acceptedParents(pidOf_(learner))[0] || learner) : me);
   const tutor = findPerson(S(body.tutor), S(body.tutorId));
   if (!teaches_(tutor)) return { error: text_('msg-choose-a-tutor') };
-  if (S(tutor.person_id) === S(learner.person_id)) return { error: text_('msg-a-tutor-cannot-book-a-lesson') };
+  if (pidOf_(tutor) === pidOf_(learner)) return { error: text_('msg-a-tutor-cannot-book-a-lesson') };
   const minutes = Math.round(N(body.minutes || it.minutes) || 60);
   /* NO SHORTEST OR LONGEST LESSON (owner, 2 Dec: no limits but the world's): only that it takes some time. because: owner+world (change takes time) */
   if (!(minutes > 0)) return { error: text_('msg-how-long-is-the-lesson') };
@@ -71,7 +71,7 @@ function lessonShape_(me, body, it, opts) {
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
   const ls = Object.assign({}, it, { kind: 'lesson', minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], term: S(plan.term.name), from, end,
-    tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
+    tutorId: pidOf_(tutor), learnerId: pidOf_(learner), learners: group.map(x => pidOf_(x)), payerId: pidOf_(payer), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
     venue: lsPlace, room: lsRoom, meet,
     paid: {}, bookedAt: now }, seat || {});

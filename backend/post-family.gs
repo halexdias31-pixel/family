@@ -13,7 +13,7 @@
 /* THE FORM'S FILLING: the person by id (none for a new one) and the parents a child can go on. */
 function postPersonGet_(body, action, began) {
   const want = S(body.targetId);
-  const r = want ? readKind_('person').rows.find(x => S(x.person_id) === want) : null;
+  const r = want ? readKind_('person').rows.find(x => pidOf_(x) === want) : null;
   if (want && !r) return refuse_('err-no-that-person', 'not-found');
   /* THEIR NOTIFICATIONS, AS THEIR OWN CARD DRAWS THEM: an admin ticks them on the Edit form through `setNotify` with targetId. */
   let notify = null;
@@ -25,9 +25,9 @@ function postPersonGet_(body, action, began) {
 function postPersonSave_(body, action, began) {
   const t = readKind_('person');
   const want = S(body.targetId);
-  const r = want ? t.rows.find(x => S(x.person_id) === want) : null;
+  const r = want ? t.rows.find(x => pidOf_(x) === want) : null;
   if (want && !r) return jsonOut({ error: text_('msg-we-could-not-find-that-person') });
-  if (r && S(r.person_id) === S(body.personId)) return jsonOut({ error: text_('msg-your-own-card-is-changed-with') });
+  if (r && pidOf_(r) === S(body.personId)) return jsonOut({ error: text_('msg-your-own-card-is-changed-with') });
   const lacking = ['handle', 'pin', 'date_of_birth'].filter(c => t.headers.indexOf(c) === -1);
   if (lacking.length) return refuse_('err-no-column-setup', 'no-column', { cols: lacking.join(', '), setup: '?setup=1' });
   const said = adminPersonRefusal_(t, body, r);
@@ -77,9 +77,9 @@ function adminInvite_(r, pin) {
 /* REMOVED, with their family links. Never yourself, and never the last admin. */
 function postPersonDelete_(body, action, began) {
   const t = readKind_('person');
-  const r = t.rows.find(x => S(x.person_id) === S(body.targetId));
+  const r = t.rows.find(x => pidOf_(x) === S(body.targetId));
   if (!r) return jsonOut({ error: text_('msg-we-could-not-find-that-person-2') });
-  if (S(r.person_id) === S(body.personId)) return jsonOut({ error: text_('msg-you-cannot-delete-yourself') });
+  if (pidOf_(r) === S(body.personId)) return jsonOut({ error: text_('msg-you-cannot-delete-yourself') });
   if (whoMay_(r, 'admin') && adminCount_(t) <= 1) return jsonOut({ error: text_('msg-that-is-the-last-admin-nothing') });
   if (!adminPersonDelete_(t, r)) return jsonOut({ error: text_('msg-the-people-tab-could-not-be-2') });
   clearCache();
@@ -97,12 +97,12 @@ function postChildAllows_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
   const childId = S(body.childId);
-  if (!acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === childId)) return jsonOut({ error: text_('allows-not-yours'), why: 'not-your-child' });
+  if (!acceptedChildren(pidOf_(me)).some(c => pidOf_(c) === childId)) return jsonOut({ error: text_('allows-not-yours'), why: 'not-your-child' });
   let want = body.allows; if (typeof want === 'string') { try { want = JSON.parse(want || '[]'); } catch (e) { want = null; } }
   if (!Array.isArray(want)) return jsonOut({ error: text_('allows-not-yours'), why: 'bad-allows' });
   const fields = DIGEST_TAG_FIELDS; /* Find's questions (kinds.json facets, generated) */
   const keep = allowsOf_({ allows: JSON.stringify(want) }).filter(x => fields.indexOf(x.field) !== -1 && x.value.length <= LINE_MAX);
-  const t = readKind_('person'), row = t.rows.find(r => S(r.person_id) === childId);
+  const t = readKind_('person'), row = t.rows.find(r => pidOf_(r) === childId);
   if (!row) return refuse_('err-no-account', 'not-found');
   setCell(t, row, 'allows', keep.length ? JSON.stringify(keep) : '');
   clearCache();

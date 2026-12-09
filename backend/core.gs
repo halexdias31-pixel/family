@@ -311,6 +311,8 @@ function storeTabOf_(kind) {
   return sh.tab;
 }
 function readKind_(kind) { return read(storeTabOf_(kind)); }
+/* A ROW AS AN ITEM, one field at a time (the row<->item mapping): a row's person, by the store's column. */
+const pidOf_ = r => S(r.person_id);
 /* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the things and events images (the
    items tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }

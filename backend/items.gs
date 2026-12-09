@@ -15,7 +15,7 @@ function itemKind_(kind) {
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
   if (!row) return { row: null, id: '', admin: false, owner: false, child: false, noMoney: true, staff: false, family: [], reach: {} };
-  const id = S(row.person_id), cares = [];
+  const id = pidOf_(row), cares = [];
   itemRows_('family_link').forEach(it => {
     const r = it.data;
     if (norm(r.state) === 'accepted' && S(r.parent_id) === id) cares.push(S(r.child_id));
@@ -28,8 +28,8 @@ function itemChildren_(v) {
   const mine = {};
   try {
     bookedCircles_().forEach(c => {
-      if (!c.teach.some(t => S(t.person_id) === v.id)) return;
-      c.learn.forEach(p => { if (p && S(p.person_id)) mine[S(p.person_id)] = 1; });
+      if (!c.teach.some(t => pidOf_(t) === v.id)) return;
+      c.learn.forEach(p => { if (p && pidOf_(p)) mine[pidOf_(p)] = 1; });
     });
   } catch (err) { /* no circles is the safe answer: no children */ }
   return (v.children = mine);
@@ -392,7 +392,7 @@ function deletedPurge_(force) {
     const gone = [];
     c.lists.forEach(L => { L.items = (L.items || []).filter(it => { const o = it && deletedOld_(it[DELETED_F], now); if (o) gone.push(it); return !o; }); });
     if (!gone.length) return;
-    deletedBackup_(gone.map(it => [at, 'docket', S(r.person_id) + ':' + S(it.id || it.title), JSON.stringify(it)]));
+    deletedBackup_(gone.map(it => [at, 'docket', pidOf_(r) + ':' + S(it.id || it.title), JSON.stringify(it)]));
     setCell(t, r, 'todo', JSON.stringify(c));
     out.items += gone.length;
   });
@@ -413,18 +413,18 @@ function itemCellWhose_(spec, body, v) {
     if (!S(body.targetId) && peopleNamed(target).length > 1) return { error: text_('msg-more-than-one-account-answers-to', { v1: target }) };
     const r = findPerson(target);
     if (!r) return { error: text_('msg-profile-not-found') };
-    if (S(r.person_id) !== v.id && !v.admin) return { error: text_('msg-not-authorised-to-edit-that-profile') };
-    return { t, r, other: S(r.person_id) !== v.id };
+    if (pidOf_(r) !== v.id && !v.admin) return { error: text_('msg-not-authorised-to-edit-that-profile') };
+    return { t, r, other: pidOf_(r) !== v.id };
   }
   if (st.whose === 'who') {
     const r = findPerson(S(body.who), S(body.whoId));
     return r ? { t, r } : { error: text_('err-no-such-person'), why: 'not-found' };
   }
   const want = S(body.targetId);
-  if (!want || want === v.id) return { t, r: t.rows.find(x => S(x.person_id) === v.id) || v.row };
-  const r = t.rows.find(x => S(x.person_id) === want);
+  if (!want || want === v.id) return { t, r: t.rows.find(x => pidOf_(x) === v.id) || v.row };
+  const r = t.rows.find(x => pidOf_(x) === want);
   if (!r) return { error: text_('err-no-that-account'), why: 'not-found' };
-  const mine = acceptedChildren(v.id).some(c => S(c.person_id) === want);
+  const mine = acceptedChildren(v.id).some(c => pidOf_(c) === want);
   if (!v.admin && !(st.family && mine)) return { error: text_('err-not-authorised'), why: 'owner' };
   return { t, r, other: true };
 }
@@ -449,11 +449,11 @@ const ITEM_HOOKS_ = {
       if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
       if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
       if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId)).person_id)) return 'An admin chooses their own emails. Nothing was changed.';
-      if (v && !v.admin && S(r.person_id) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (S(r.first_name) || 'they') + ' is emailed');
+      if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (S(r.first_name) || 'they') + ' is emailed');
       if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
       return ''; },
     tidy: (it, body) => { const K = NOTIFY_KINDS[S(body.kind)]; return { [K.col]: TRUE_(it.on) ? 'yes' : 'no' }; },
-    post: (it, body, r) => ({ success: true, kind: S(body.kind), on: TRUE_(body.on), personId: S(r.person_id), notify: notifyOf_(r) }) },
+    post: (it, body, r) => ({ success: true, kind: S(body.kind), on: TRUE_(body.on), personId: pidOf_(r), notify: notifyOf_(r) }) },
   /* THE SITE'S WORDS: `set` merged into, `reset` taken out of, the one `words` row (wordsClean_). */
   words: {
     tidy: (it, body, t) => { const row = t.rows.find(x => norm(x.key) === WORDS_KEY), now = wordsClean_(row ? row.value : '');
@@ -553,14 +553,14 @@ function itemSet_(body, v) {
   if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   /* AN ACCOUNT, BY ITS NAME (owner, 9 Dec: you type the account name; a place or a device, the e-ink screen, may have one): its id or its
      handle, an existing account only; a list kind's thing (a task, kinds.json `list`) is shared with anyone, any other thing only with people already linked (Mark 1). */
-  const person = findPerson(who, who), pid = person ? S(person.person_id) : '';
+  const person = findPerson(who, who), pid = person ? pidOf_(person) : '';
   const linked = !!pid && (!!spec.list || !own || v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id]);
   if (!linked) return { error: text_(pid ? 'msg-nobody-by-that-id-is-on' : 'msg-no-account-by-that-name'), why: 'who' };
   /* NOBODY TAKES THEMSELVES OFF A SHARED THING (owner, 9 Dec). */
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
-  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
+  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
     if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
@@ -593,7 +593,7 @@ function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const item = S(body.item);
   if (!item) return { error: text_('err-not-found'), why: 'item' };
-  const have = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
+  const have = itemRows_('task').find(it => S(it.data.item_id) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
   if (have && S(have.data[DELETED_F])) return itemWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
   return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);
@@ -605,7 +605,7 @@ function itemDocket_(body, v) {
    tools/checks/task-sharing.js. because: should.once+persons */
 const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'done'];
 function sharedRowPure_(id, data, nameOf) {
-  const o = { id: 'shared-' + id, sharedId: id, people: S(data.person_id).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
+  const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
   o.replies = S(data.replies).split('\n').filter(Boolean);
   return o;
@@ -633,7 +633,7 @@ function taskReplyWhose_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const want = S(body.targetId) || v.id;
   if (want !== v.id && !v.admin) return errOf_('err-not-authorised', 'owner');
-  const t = readKind_('person'), r = t.rows.find(x => S(x.person_id) === want);
+  const t = readKind_('person'), r = t.rows.find(x => pidOf_(x) === want);
   if (!r) return errOf_('err-no-that-account', 'not-found');
   let c = null; try { c = JSON.parse(S(r.todo) || '{}'); } catch (e) { c = null; }
   return { t, r, c: c && Array.isArray(c.lists) ? c : { lists: [] } };
@@ -641,7 +641,7 @@ function taskReplyWhose_(body, v) {
 const taskReplyItems_ = c => [].concat(...c.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))).filter(it => it && typeof it === 'object' && S(it.id));
 function itemTasksOf_(body, v) {
   const w = taskReplyWhose_(body, v); if (w.error) return w;
-  return { ok: true, personId: S(w.r.person_id), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(whenRead_(it).day), replies: [].concat(it.replies || []).map(S) })) };
+  return { ok: true, personId: pidOf_(w.r), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(whenRead_(it).day), replies: [].concat(it.replies || []).map(S) })) };
 }
 function itemReplyAdd_(body, v) {
   const words = S(body.words).replace(/\s+/g, ' ').trim().slice(0, 2000);

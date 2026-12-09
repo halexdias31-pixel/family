@@ -8,7 +8,7 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     /* A TITLE IS A SEPARATE FIELD RATHER THAN A LONGER `role` STRING, because `role` is one word: § */
     titles: titlesOf(r),
     /* ---------- WHO THEY ARE, NOT WHAT THEY ARE CALLED § */
-    personId: S(r.person_id),
+    personId: pidOf_(r),
     listed: listed,      // so the site can show which ones are hidden, and offer the switch
     /* AND WHICH OF THE HIDDEN ONES ASKED — a Tutor box ticked in Settings (`LISTED_PENDING`). § */
     pending: tutorPending_(r),
@@ -71,7 +71,7 @@ function tutorSince_(r, qp) {
 }
 /* HOW MANY REFERENCES THEIR APPLICATION NAMED (the latest application with any), a count only: names and contacts stay private. */
 function tutorRefs_(r) {
-  const mine = readKind_('application').rows.filter(a => S(a.person_id) === S(r.person_id))
+  const mine = readKind_('application').rows.filter(a => pidOf_(a) === pidOf_(r))
     .map(a => [a.ref1_name, a.ref2_name].filter(v => S(v)).length).filter(Boolean);
   return mine.length ? mine[mine.length - 1] : 0;
 }
@@ -83,20 +83,20 @@ function peopleClient_(r, viewerIsAdmin, payload) {
     payload.clients.push({
       name: nameFor_(r),
       /* ITS ID, so the booking names the payer and the server finds the learner among their children (owner, 30 Nov: admin books a client in). Admin only. */
-      id: S(r.person_id),
+      id: pidOf_(r),
       /* BY FIRST NAME — the owner, 10 Oct: *"dont show children's last name"* (`nameFor_`, people.gs).
          The ticklist these fill is what goes into `for_children`, so the booking keeps the name
          the admin saw. */
-      children: childrenOf(S(r.person_id)).map(c => nameFor_(c)),
+      children: childrenOf(pidOf_(r)).map(c => nameFor_(c)),
     });
   }
 }
 
 function peopleClaims_(r, meRow, payload) {
-  if (meRow && S(r.person_id) === S(meRow.person_id)) {
+  if (meRow && pidOf_(r) === pidOf_(meRow)) {
     readKind_('family_link').rows.forEach(f => {
       if (norm(f.state) !== 'asked') return;
-      if (S(f.child_id) !== S(r.person_id)) return;
+      if (S(f.child_id) !== pidOf_(r)) return;
       const parent = findPerson(S(f.parent_id));
       payload.claims.push({
         rowIndex: f._row,
@@ -114,14 +114,14 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
          blank one, so a hand-typed child is seen to need one ("New PIN" gives it them). */
       /* A CHILD BY FIRST NAME (`nameFor_`) — the admin included, who reads the surname in the sheet.
          The card prints the handle, so two children called Sam are told apart by it. */
-      personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
+      personId: pidOf_(r), title: nameFor_(r, true), handle: S(r.handle),
       role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo),
     });
   }
 }
 
 function peopleChild_(r, maySeeChildren, vis, payload) {
-  if (hasRole(r, 'student') && maySeeChildren && (!vis || vis[S(r.person_id)])) {
+  if (hasRole(r, 'student') && maySeeChildren && (!vis || vis[pidOf_(r)])) {
     payload.students.push({
       /* ---------- `siblings` AND `friends` WERE HERE, AND THEY WENT TO EVERY STUDENT § */
       /* THE FIRST NAME, AS IT ALWAYS WAS — for everybody on the board, child or not: § */
@@ -299,7 +299,7 @@ function factsFor_(viewer) {
   }
   /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
   const now = new Date(), born = {}, out = [];
-  readKind_('person').rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = S(r.person_id).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
+  readKind_('person').rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = pidOf_(r).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
   /* A TEACHER IS SENT ONLY THE FACTS THAT SERVE THE TEACHING (owner, 3 Dec: PERSON_FACT_TEACHING, derived from the kinds' ends). because: should.private */
   const may = k => !mine || PERSON_FACT_TEACHING.indexOf(k) !== -1;
   Object.keys(born).forEach(w => {
