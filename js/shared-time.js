@@ -353,17 +353,16 @@ function tickSort_(items, now, leaves) {
     /* A STANDING LINE (owner, 28 Nov): never ticked, never gone, above everything, not open work. */
     if (it.standing === true) return g.standing.push(i);
     /* NO DONE STATE (owner, 1 Dec: no tick anywhere): an event is pinned at its time, open once its occurrence in hand has begun, else later
-       from then; with none left it has passed and drops out by itself (nothing written). */
+       from then; with none left it has passed and STAYS (owner, 9 Dec: past lessons and events stay, like overdue tasks), open. tools/checks/past-stays.js. */
     if (tickEv_(it)) { const k = tickSlot_(it, now), m = tickMin_(k) - tickMin_(day);
-      if (!k) return;
+      if (!k) return g.open.push(i);
       if (m <= t) return g.open.push(i);
       if (m < TICK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
-      if (+it.ahead === 0 && it.ahead !== '' && it.ahead != null) return; /* `ahead: 0` (a birthday, owner 5 Dec): shown on its day only, never before. because: persons */
       g.later.push(i); g.when[i] = m < 7 * TICK_DAY_MIN ? m : null; return; }
     /* OVERDUE TASKS STAY AT THE TOP FOREVER (owner's Docket order, data/settings/owner.json): a dated one-off whose day has passed is open
        work, never dropped. tools/checks/overdue-stays.js. */
     if (!tickRep_(it) && whenRead_(it).day && String(whenRead_(it).day) < day) return g.open.push(i);
-    if (tickEnded_(it, now)) return; /* past its end date it drops out by itself (Mark 2, item 7) */
+    if (tickEnded_(it, now)) return g.open.push(i); /* PAST ITS END IT STAYS (owner, 9 Dec: nothing drops out by time), open like an overdue task */
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
