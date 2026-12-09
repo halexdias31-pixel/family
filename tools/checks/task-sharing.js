@@ -49,7 +49,7 @@ function faults(read, plant) {
     const mine = sharedRowPure_Run(S + sf2 + sr2[0], row);
     vm.runInContext(sd + ta[0] + 'this.x = ' + JSON.stringify(mine) + '; this.stuffItemsBuild_ = () => [this.x]; taskAnswered_("k:" + this.x.id);', A);
     sent.forEach(b => { if (b.item && b.item.task_id === row.task_id) Object.assign(row, b.item); });
-    const B = vm.createContext({ LEARN: { tried: {} }, learnKeyOf_: x => 'k:' + x.id, stuffItemsBuild_: () => [sharedRowPure_Run(S + sf2 + sr2[0], row)] });
+    const B = vm.createContext({ LEARN: { tried: {} }, learnKeyOf_: x => 'k:' + x.id, stuffItemsBuild_: () => [sharedRowPure_Run(S + sf2 + sr2[0], row)] }); B.DATA = { dockets: B.stuffItemsBuild_() };
     vm.runInContext(ss[0] + 'sharedSeed_();', B);
     if (!B.LEARN.tried['k:shared-T1']) out.push('a shared task ticked done by one member is not seen done by another (one done on the shared row)');
   }

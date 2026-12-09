@@ -194,6 +194,7 @@ function learnSeed_() {
 /* ONE DONE FOR EVERYONE ON A SHARED TASK (owner.json decision, Sharing: anyone on it ticks it done): its `done` detail, kept on the shared row,
    stands as answered on every member's card; taken back by anyone, it is open again for all. tools/checks/task-sharing.js. because: should.once+persons */
 function sharedSeed_() {
+  if (![].concat(((typeof DATA === 'object' && DATA) || {}).dockets || []).some(x => x && x.sharedId)) return; /* no shared task: the Finder's items are not built here */
   (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).filter(x => x && x.sharedId).forEach(x => { const t = learnKeyOf_(x); if (!t) return;
     if (x.done) LEARN.tried[t] = { typed: 'done', ink: '', given: 'done', ok: null, v: 'sent', at: Date.parse(x.done) || 0 }; else if (LEARN.tried[t] && LEARN.tried[t].ok !== false) delete LEARN.tried[t]; });
 }
