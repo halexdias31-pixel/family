@@ -401,25 +401,7 @@
      "tier"
     ],
     "id": "id",
-    "blob": true,
-    "lib": {
-     "name": "textbooks",
-     "order": 2,
-     "file": "data/textbooks.json",
-     "prefix": "ct",
-     "key": [
-      "book_id",
-      "chapter"
-     ],
-     "skip": "anim",
-     "private": [
-      "idea",
-      "words",
-      "points",
-      "formulas",
-      "diagram"
-     ]
-    }
+    "blob": true
    },
    "find": {
     "label": "learn"
@@ -494,20 +476,7 @@
      "levels"
     ],
     "id": "id",
-    "blob": true,
-    "lib": {
-     "name": "inserts",
-     "order": 5,
-     "file": "data/inserts.json",
-     "prefix": "in",
-     "key": [
-      "insert_id"
-     ],
-     "newer": true,
-     "private": [
-      "source_text"
-     ]
-    }
+    "blob": true
    },
    "find": {
     "label": "inserts"
@@ -546,17 +515,6 @@
    "is": "thing",
    "source": "THE BIBLE IN THE LIBRARY (owner, 4 Dec: one path, no reader of its own): one thing per chapter, read from data/texts (tools/lib/texts.js, the one reader; tools/lib/bible-rows.js; written beside the question index by tools/split-library.js: the chapters to data/q/texts.json, each book's words to data/q/texts/<book>.json; the set texts of a subject (tools/import-texts.js, tools/lib/text-rows.js) the same way, under their subject, board and level). Found Library › Bible › book › chapter (facets wWork, wBook under it, wChapter under that); its verses are the one thing's words, a line each, with the one Docket toggle inside (js/learn.js tickItemPill_)",
    "loader": "tools/split-library.js -> js/learn.js learnLoad_ (index.slim.texts) and learnWords_ (index.gen)",
-   "sheet": {
-    "lib": {
-     "name": "texts",
-     "prefix": "bib",
-     "key": [
-      "_in",
-      "row_id"
-     ],
-     "because": "site.form"
-    }
-   },
    "find": {
     "label": "learn"
    },
@@ -1784,30 +1742,7 @@
      "excluded"
     ],
     "id": "id",
-    "blob": true,
-    "lib": {
-     "name": "practicals",
-     "order": 3,
-     "file": "data/practicals.json",
-     "prefix": "pr",
-     "key": [
-      "practical_id"
-     ],
-     "private": [
-      "aim",
-      "outcome",
-      "safety",
-      "maths_link",
-      "equipment",
-      "steps",
-      "notes",
-      "science",
-      "log",
-      "variables",
-      "diagram",
-      "risks"
-     ]
-    }
+    "blob": true
    },
    "find": {
     "label": "practicals"
@@ -1961,64 +1896,7 @@
      "year"
     ],
     "id": "id",
-    "blob": true,
-    "lib": {
-     "name": "questions",
-     "order": 1,
-     "file": "data/questions.json",
-     "prefix": "q",
-     "key": [
-      "row_id"
-     ],
-     "slices": "data/q/index.json",
-     "because": "should",
-     "joined": {
-      "kind": "paper",
-      "say": "THE PAPER'S CARD, NOT COPIED (owner, 17 Nov): these fields are stored once, on the paper's own row (kind document, same paper_id), and joined onto each of its questions as the file is read (js/library.js libJoinPaper_, the backend's copy in cards-gen.gs). A question keeps one only where it differs (an override); null is none though the paper has one. source_id is read as source_id || paper_id, and dropped where it equals paper_id (21 Nov).",
-      "from": "document",
-      "by": "paper_id",
-      "fields": [
-       "name",
-       "subject",
-       "key_stage",
-       "band_type",
-       "band_value",
-       "company",
-       "exam_board",
-       "level",
-       "document_type",
-       "trackable",
-       "printable",
-       "source_url",
-       "year",
-       "paper",
-       "month",
-       "tier",
-       "spec_code",
-       "source_id",
-       "exam_date",
-       "pages",
-       "print_required"
-      ]
-     },
-     "private": [
-      "html",
-      "lead",
-      "diagram",
-      "answer",
-      "accept",
-      "choices",
-      "choice_right",
-      "order_ends",
-      "cells",
-      "mark_words",
-      "draw_answer",
-      "examiner_note",
-      "examiner_report",
-      "guide",
-      "card"
-     ]
-    }
+    "blob": true
    },
    "find": {
     "label": "learn",
@@ -3389,6 +3267,143 @@
       "cost_per_hour"
      ]
     }
+   }
+  }
+ },
+ "library": {
+  "say": "THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_).",
+  "activities": {
+   "question": {
+    "shelf": "learn",
+    "tab": "lib_questions",
+    "name": "questions",
+    "order": 1,
+    "file": "data/questions.json",
+    "prefix": "q",
+    "key": [
+     "row_id"
+    ],
+    "slices": "data/q/index.json",
+    "because": "should",
+    "joined": {
+     "kind": "paper",
+     "say": "THE PAPER'S CARD, NOT COPIED (owner, 17 Nov): these fields are stored once, on the paper's own row (kind document, same paper_id), and joined onto each of its questions as the file is read (js/library.js libJoinPaper_, the backend's copy in cards-gen.gs). A question keeps one only where it differs (an override); null is none though the paper has one. source_id is read as source_id || paper_id, and dropped where it equals paper_id (21 Nov).",
+     "from": "document",
+     "by": "paper_id",
+     "fields": [
+      "name",
+      "subject",
+      "key_stage",
+      "band_type",
+      "band_value",
+      "company",
+      "exam_board",
+      "level",
+      "document_type",
+      "trackable",
+      "printable",
+      "source_url",
+      "year",
+      "paper",
+      "month",
+      "tier",
+      "spec_code",
+      "source_id",
+      "exam_date",
+      "pages",
+      "print_required"
+     ]
+    },
+    "private": [
+     "html",
+     "lead",
+     "diagram",
+     "answer",
+     "accept",
+     "choices",
+     "choice_right",
+     "order_ends",
+     "cells",
+     "mark_words",
+     "draw_answer",
+     "examiner_note",
+     "examiner_report",
+     "guide",
+     "card"
+    ]
+   },
+   "content": {
+    "shelf": "learn",
+    "tab": "lib_content",
+    "name": "textbooks",
+    "order": 2,
+    "file": "data/textbooks.json",
+    "prefix": "ct",
+    "key": [
+     "book_id",
+     "chapter"
+    ],
+    "skip": "anim",
+    "private": [
+     "idea",
+     "words",
+     "points",
+     "formulas",
+     "diagram"
+    ]
+   },
+   "practical": {
+    "shelf": "practicals",
+    "tab": "lib_practicals",
+    "name": "practicals",
+    "order": 3,
+    "file": "data/practicals.json",
+    "prefix": "pr",
+    "key": [
+     "practical_id"
+    ],
+    "private": [
+     "aim",
+     "outcome",
+     "safety",
+     "maths_link",
+     "equipment",
+     "steps",
+     "notes",
+     "science",
+     "log",
+     "variables",
+     "diagram",
+     "risks"
+    ]
+   },
+   "insert": {
+    "shelf": "inserts",
+    "tab": "lib_inserts",
+    "name": "inserts",
+    "order": 5,
+    "file": "data/inserts.json",
+    "prefix": "in",
+    "key": [
+     "insert_id"
+    ],
+    "newer": true,
+    "private": [
+     "source_text"
+    ]
+   },
+   "libcard": {
+    "shelf": "learn",
+    "name": "texts",
+    "prefix": "bib",
+    "key": [
+     "_in",
+     "row_id"
+    ],
+    "because": "site.form"
+   },
+   "paper": {
+    "shelf": "learn"
    }
   }
  },

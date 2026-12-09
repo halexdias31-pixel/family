@@ -184,7 +184,7 @@ const LIB_SOURCE_COMMIT = 'a237c8a7e4005e72ca22419579d3ff92722921dd';
 const LIB_SOURCE_RAW = 'https://raw.githubusercontent.com/halexdias31-pixel/family/' + LIB_SOURCE_COMMIT + '/';
 /* `prefix` is the item's id on the wire (`q:<row_id>`); `id` the columns that make it; `skip` a column whose rows stay
    public whole (a teaching animation draws the splash for everybody). Order here is the copy's order. */
-/* LIB_FILES (each library file's tab, id columns and private fields) is written into cards-gen.gs from kinds.json `sheet.lib` by tools/cards-gen.js. */
+/* LIB_FILES (each library file's tab, id columns and private fields) is written into cards-gen.gs from kinds.json `library` by tools/cards-gen.js. */
 /* A CELL HOLDS 50,000 CHARACTERS; an item's JSON is cut at 40,000 into up to six cells (the largest is 87,440). */
 const LIB_PARTS = 6;
 const LIB_CELL = 40000;

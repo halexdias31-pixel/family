@@ -223,7 +223,7 @@ function pendingTwins(rows, nameOf) {
   const mine = new Set(rows.filter(r => pending(r) && typeof r.diagram === 'string' && /^\s*<svg\b/i.test(r.diagram)).map(r => nameOf(r.diagram)));
   return { blind, listed: new Set(Array.isArray(listed) ? listed : []), mine, file: TWIN_LIST };
 }
-/* A QUESTION WEARS ITS PAPER'S CARD (owner, 17 Nov), by kinds.json `sheet.lib.joined`: joinPaper(rows) fills each row's card from its
+/* A QUESTION WEARS ITS PAPER'S CARD (owner, 17 Nov), by kinds.json `library.activities.question.joined`: joinPaper(rows) fills each row's card from its
    paper's row; stripPaper(rows) takes the copies off again. Only the build reads it (the site joins in learn.js learnJoin_). */
 function paperEach(rows, join, each) {
   if (!join || !Array.isArray(join.fields) || !Array.isArray(rows)) return rows;

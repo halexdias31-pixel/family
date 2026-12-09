@@ -86,9 +86,9 @@ function formGapParts() {
   Object.values(kinds).forEach(k => Object.entries(k.forms || {}).forEach(([id, f]) => { if (f.gaps) out[id] = f.gaps; }));
   return '/* from data/settings/kinds.json forms.<id>.gaps */\nconst FORM_GAPS = ' + JSON.stringify(out) + ';';
 }
-/* THE ONE LIBRARY IMPORTER'S FILES (kinds.json `sheet.lib`, rule 1.80): `libImport_` takes a file or a kind by these. */
+/* THE ONE LIBRARY IMPORTER'S FILES (kinds.json `library`, rule 1.80): `libImport_` takes a file or a kind by these. */
 function libParts() {
-  return '/* from data/settings/kinds.json sheet.lib (tools/lib/lib-files.js) */\nconst LIB_FILES = ' + JSON.stringify(require('./lib/lib-files.js').libFiles()) + ';';
+  return '/* from data/settings/kinds.json library (tools/lib/lib-files.js) */\nconst LIB_FILES = ' + JSON.stringify(require('./lib/lib-files.js').libFiles()) + ';';
 }
 /* EACH KIND'S LETTER (kinds.json `card.letter`, rule 1.80): how each part is said, the labels and inline styles renderCard writes an email's card by. */
 function letterParts() {

@@ -68,7 +68,13 @@ let AT = 'stuff';
    shared files (js/shared-*.js) keep their own guard: the backend has no ITEM_KINDS, and its jobs lend a KINDS_ of their own. */
 const KINDS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {};
 const kindMap_ = () => ({});
-const kindOf_ = x => (KINDS_()[x && x.kind] || {}).find || {};
+/* THE LIBRARY, KEYED BY LEARNING ACTIVITY (kinds.json `library`, step 3a): each activity's file, tab, prefix, key and shelf. A library row's
+   activity is its `activity` when it has one (a task), else its kind (until that kind is folded into task). */
+const LIBS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.library) || {};
+const libAct_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x && x.kind);
+/* THE ONE TEMPORARY LEARN RULE (owner, 9 Dec; step 3a): a task whose activity is a learning one stands on that activity's shelf (Learn),
+   until Learn is a step under task by activity. Keyed on the activity, never on a kind. */
+const kindOf_ = x => { const L = x && x.activity && LIBS_()[x.activity]; return L && L.shelf ? { label: L.shelf } : (KINDS_()[x && x.kind] || {}).find || {}; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
@@ -224,11 +230,11 @@ function facetAnswers_(items, f) {
   c.m.set(f, a); return a; }
 const facetValues = (items, f) => { const m = new Map(), A = facetAnswers_(items, f); items.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
 const facetWhy_ = () => '';
-/* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `lib.joined`: a paper's fields are joined onto its questions): while any record it
+/* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `library` `joined`: a paper's fields are joined onto its questions): while any record it
    is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: word:word (the site uses each word in one sense only), persons */
-const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j = ((((KINDS_()[y.kind] || {}).sheet) || {}).lib || {}).joined;
+const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j = (LIBS_()[libAct_(y)] || {}).joined;
     if (j && y[j.by] != null) on.add(j.kind + '\u0000' + y[j.by]); });
-  return items.filter(x => !Object.keys(KINDS_()).some(k => { const j = ((((KINDS_()[k] || {}).sheet) || {}).lib || {}).joined;
+  return items.filter(x => !Object.keys(LIBS_()).some(k => { const j = LIBS_()[k].joined;
     return j && j.kind === x.kind && x[j.by] != null && on.has(x.kind + '\u0000' + x[j.by]); })); };
 /* EVERY CHOICE IS ADDED, NONE TAKEN BACK BUT BY THE PERSON (should+form): a person may choose more than one value of a kind, each its own pill
    on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+site.form */
@@ -259,8 +265,8 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.fi
 /* A COLLECTION IS NEVER A CARD (owner, 6 Dec: three papers drawn as task cards): a value that holds other things (a paper of questions, any
    parent) is a choice in the row, plain, as every Finder choice is; only a thing with nothing under it is a card. tools/checks/body-content.js and one-card.js. because: site.form */
 /* A COLLECTION, BY THE DATA (owner, 7 Dec: a worksheet drawn as a card): a record of a kind some library joins onto its children (kinds.json
-   `lib.joined.kind`: a paper onto its questions, by paper_id) holds other things. It shapes the Finder's choices; it is never a card. */
-const PARENT_KINDS_ = () => new Set(Object.keys(KINDS_()).map(k => (libOf_(k).joined || {}).kind).filter(Boolean));
+   `library` `joined.kind`: a paper onto its questions, by paper_id) holds other things. It shapes the Finder's choices; it is never a card. */
+const PARENT_KINDS_ = () => new Set(Object.keys(LIBS_()).map(k => (libOf_(k).joined || {}).kind).filter(Boolean));
 const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);
 const filterPill_ = (all, f, v, name) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || (name != null ? name : chipName_(all, f, v)) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */

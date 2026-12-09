@@ -30,7 +30,7 @@ function measure(rows) {
 }
 
 /* CONVERT: every set wears SET_KIND; a question carries no kind word of its own; a paper whose questions had no set row gets one,
-   built from the paper facts its questions carried (kinds.json sheet.lib.joined), which then come off the questions. */
+   built from the paper facts its questions carried (kinds.json library.activities.question.joined), which then come off the questions. */
 function unify(rows, joined) {
   const t = { kinds: 0, dropped: 0, made: [], moved: 0 };
   const have = new Set(rows.filter(isSet).map(r => r.paper_id));

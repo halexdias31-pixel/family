@@ -6,9 +6,9 @@
    row's paper card (subject, level, source = exam board, else company, else @family); never a hand list. Built on deploy, not committed. because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
-/* WHERE THE INDEX GOES: the question kind's own fact (kinds.json question `sheet.lib.slices`), which the page reads too; the slices sit beside it. */
+/* WHERE THE INDEX GOES: the question kind's own fact (kinds.json `library.activities.question.slices`), which the page reads too; the slices sit beside it. */
 const ROOT = path.join(__dirname, '..');
-const INDEX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).kinds.question.sheet.lib.slices;
+const INDEX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).library.activities.question.slices;
 const OUT = path.join(ROOT, path.dirname(INDEX)), REL = path.dirname(INDEX) + '/';
 const slug = s => String(s == null || s === '' ? 'any' : s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'any';
 /* THE FACETS A SLICE IS CUT BY, read off a card: the client reads the same names from index.json, so the two never drift. */

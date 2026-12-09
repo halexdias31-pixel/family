@@ -84,6 +84,8 @@ function audienced(o) {
   return o;
 }
 const kinds = () => json('data/settings/kinds.json').kinds;
+/* THE LIBRARY, KEYED BY ACTIVITY (step 3a): kinds.json `library`. */
+const library = () => json('data/settings/kinds.json').library || {};
 /* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js facetOrder_ orders them by rule); facets(true) as written. */
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
   if (asWritten) return [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []));
@@ -122,4 +124,4 @@ const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'question
 /* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
 const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
-module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
+module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
