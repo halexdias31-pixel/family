@@ -73,12 +73,14 @@ function marker(read, plant) {
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'] };
   if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
   if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
-  if (plant === 'points0') crit = crit.replace(/\n\s*if \(b && !b\.marks && !asKey[^\n]*/, '');
+  if (plant === 'points0') lv = lv.replace(/\n\s*if \(b && !b\.marks && !asKey[^\n]*/, '');
   const mo = s => plant === 'stored' ? s.replace("if (verdict === 'right') return true;", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';") : s;
-  if (plant === 'zero') crit = crit.replace('return P && P.marks > 0 ? P : null;', 'return P;');
-  if (plant === 'gap') crit = crit.replace("if (rules.length && !sound.length && D) return null;", '');
+  if (plant === 'zero') lv = lv.replace('return P && P.marks > 0 ? P : null;', 'return P;');
+  if (plant === 'gap') lv = lv.replace("if (rules.length && !sound.length && D) return null;", '');
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
-  if (plant === 'bullets') crit = crit.replace(/\n\s*if \(typed\.trim\(\) && learnCheck_\(x, typed\.split\('\\n'\)\[0\]\)\) return [^\n]*/, '');
+  /* (the stored verdict is read again in the one entry, js/mark-levels.js markAnswer_) */
+  if (plant === 'stored') lv = lv.replace("if (verdict === 'right') return true;\n  /* A STORED", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';\n  /* A STORED");
+  if (plant === 'bullets') lv = lv.replace(/\n\s*if \(typed\.trim\(\) && markCheck_\(x, typed\.split\('\\n'\)\[0\], A\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
     'const learnMarkData_ = () => ({ rows: ' + read('data/settings/marking.json') + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +

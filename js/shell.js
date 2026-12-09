@@ -241,19 +241,24 @@ const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && 
 /* HOW MANY REAL CHOICES facet f's row offers (nextRows_ draws the same). because: should.now */
 const rowReal_ = (all, items, f) => { const vs = nextFacets(items).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values));
   return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.length; };
+/* THE FIRST STEP, FROM THE DATA (owner.json Finder: never a written list): each kind in view that is not only named by others, and each own
+   list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
+const homeKinds_ = all => [...new Set(all.map(x => x.kind).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => endAt_({ kind: a }) - endAt_({ kind: b }));
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
   next.forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < 2) return; /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
-    if (facet.field !== 'kindLabel') putAny(g.end, facet); vs.forEach(v => put(g.end, filterPill_(all, facet, v))); }));
+    putAny(g.end, facet); vs.forEach(v => put(g.end, filterPill_(all, facet, v))); }));
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a facet already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
   /* THE HOME ROW IS THE SHELVES (owner, 4 Dec: Learn, and the Docket for the signed in): nothing chosen, each shelf in view and each own list
      is a pill, and nothing else, even when there is one shelf (a guest's Learn). because: should.now+site.form */
-  if (!STUFF.filters.length) { rows.clear(); said.clear();
-    [...new Set(all.map(x => x.kind).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).sort((a, b) => endAt_({ kind: a }) - endAt_({ kind: b })).forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k })))); }
+  if (!STUFF.filters.length) { rows.clear(); said.clear(); const ks = homeKinds_(all);
+    ks.forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k }))));
+    /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every kind at once. tools/checks/finder-steps.js. because: should.still */
+    if (ks.length) putAny(endAt_({ kind: ks[ks.length - 1] }), { field: 'kindLabel' }); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
@@ -482,8 +487,10 @@ function paintPath_() {
   NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
-  if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && f.field !== 'kindLabel' && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
+  if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
     STUFF.filters.push({ field: f.field, value: ANY_ }); return paintPath_(); }
+  /* THE FIRST STEP TOO (owner.json Finder: no exceptions): one shelf alone is passed by itself; never in the address, so back and a fresh load pass it alike. */
+  if (!door && !asking && !STUFF.filters.length && !STUFF.make && all.length && homeKinds_(all).length === 1) { STUFF.filters.push({ field: 'kindLabel', value: kindSay_({ kind: homeKinds_(all)[0] }) }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list; no end with steps of its own (owner, 7 Dec: Tutoring's tutors and
@@ -507,7 +514,7 @@ function paintPath_() {
     /* A DOES NOT MATTER THE PERSON CHOSE IS ON THE PATH (owner, 7 Dec: to change his mind, as every step): "Any year", from the facet's own
        label (anySay_); tapped, that step opens again. One the Finder passed by itself (a row of one real choice) is not theirs, so no pill.
        tools/checks/any-pill.js. because: site.form */
-    .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-facet', vars: { facet: anySay_(x.field).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
+    .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-facet', vars: { facet: anySay_(x.field).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat(signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }) /* THE PIN IS BEING CHECKED: the wait pill at the path's end, at once (owner, 5 Dec) */] : [waitPill_()]));
   const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
