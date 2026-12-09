@@ -9,14 +9,16 @@ let M = null;
 function marker() {
   if (M) return M;
   const box = { WORDS_FILE: {} }, read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-  vm.runInNewContext(read('js/shared-marking.js') + '\n' + read('js/mark-levels.js') + '\nthis.T = markTypeRule_;', box);
-  return (M = { T: box.T, D: { rows: JSON.parse(read('data/settings/marking.json')) } });
+  vm.runInNewContext(read('js/shared-marking.js') + '\n' + read('js/mark-levels.js') + '\nthis.T = markTypeRule_; this.K = markKeyed_;', box);
+  return (M = { T: box.T, K: box.K, D: { rows: JSON.parse(read('data/settings/marking.json')) } });
 }
 /* THE RULE A ROW GETS AT IMPORT: '' where it has one already or nothing decides one. */
 function ruleAtImport(row) {
   if (!row || /(^|\|)\s*rule:/i.test(String(row.accept || ''))) return '';
   const m = marker(); return m.T(row, m.D) || '';
 }
+/* CAN THE CODE MARK IT: the site's one decision (js/mark-levels.js markKeyed_), so the importer's count and the card never differ. */
+function markable(row) { const m = marker(); return m.K(row, null, m.D); }
 /* EACH ROW GIVEN ITS RULE: the rule appended to its accept (`|` between forms). Returns how many were given one. */
 function rulesAtImport(rows) {
   let n = 0;
@@ -80,4 +82,4 @@ function handFor(got, lines) {
   Object.keys(parts).forEach(q => { const L = by[q] || []; if (L.length === parts[q].length) parts[q].forEach((g, i) => out.set(g.id, L[i])); });
   return out;
 }
-module.exports = { ruleAtImport, rulesAtImport, sheetRule, handKey, handLines, handFor, wantsNumber };
+module.exports = { markable, ruleAtImport, rulesAtImport, sheetRule, handKey, handLines, handFor, wantsNumber };
