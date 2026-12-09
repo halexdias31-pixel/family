@@ -49,8 +49,8 @@ function printText_(html) {
 /* ---------- EMAIL A SHEET (owner, 8 Dec, queue 3: docs/owner-queue.md): the owner sends any Finder selection of papers or worksheets to a
    student, under the card's Share (js/learn.js sheetPills_). The email reproduces the sheet (numbered questions with their marks, fractions
    and powers set as on the site, tables, a working box and an answer line each), asks for the answers one per line, credits the source and
-   carries the printable PDF (backend/print-post.gs, never with the mark scheme). The reply is marked by the one marker (js/shared-marking.js
-   markTyped_) and kept as an answer in the site is. Pure here: the backend (backend/email-sheet.gs) sends and reads. because: should.once */
+   carries the printable PDF (backend/print-post.gs, never with the mark scheme). The reply is marked by the one marker (js/mark-levels.js
+   markAnswer_, the site's one marker) and kept as an answer in the site is. Pure here: the backend (backend/email-sheet.gs) sends and reads. because: should.once */
 /* WHAT OF A QUESTION THE EMAIL SHOWS: these fields of its words alone (kinds.json question form.parts.before, its words), never what marks it
    (kinds.json question answer: key, accept, unseen): the key cannot reach a child because it is never read. */
 const SHEET_SHOWS = ['lead', 'html'];
@@ -101,13 +101,14 @@ function sheetReplyPure_(text) {
   else mine.forEach((l, i) => { out[i + 1] = l; });
   return out;
 }
-/* EACH ANSWER MARKED (the one marker, js/shared-marking.js markTyped_), as an answer in the site: right or wrong where the key alone can mark
-   it; `sent` (never a made-up verdict: "Can not be marked yet") for a drawn answer, a question with no key, or a scheme only the site reads. */
-function sheetMarkPure_(papers, content, answers, A) {
+/* EACH ANSWER MARKED BY THE SITE'S ONE MARKER (js/mark-levels.js markAnswer_, as js/learn.js learnMarkOf_ marks a typed answer): right or
+   wrong where it is sure; `sent` (never a made-up verdict: "Can not be marked yet") for a drawn answer or where the marker is not sure. `D` the
+   marking data where held (none: levels and PEEL rules are not read, as on the site before it loads). */
+function sheetMarkPure_(papers, content, answers, A, D) {
   const a = A || { key: 'answer', accept: 'accept', or: '|' };
   return sheetRows_(papers, content).filter(q => answers[q.n] != null && String(answers[q.n]).trim()).map(q => {
     const c = q.c || {}, given = String(answers[q.n]).trim(), drawn = !!c.draw_answer || /^(drawing|annotate)$/i.test(String(c.answer_type || ''));
-    const can = !drawn && markTypedCan_(c[a.key], c[a.accept], a.or);
-    return { n: q.n, id: q.id, key: q.key, label: q.paper, given, verdict: can ? (markTyped_(given, c[a.key], c[a.accept], a.or) ? 'right' : 'wrong') : 'sent' };
+    const ok = drawn ? null : markAnswer_(c, given, 'sent', a, D || null);
+    return { n: q.n, id: q.id, key: q.key, label: q.paper, given, verdict: ok === true ? 'right' : ok === false ? 'wrong' : 'sent' };
   });
 }
