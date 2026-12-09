@@ -6,7 +6,7 @@
 const PLANTS = {
   nopill: t => t.replace("const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');", "const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'read');"),
   nodone: t => t.replace("const TASK_RIGHT_ = v => /^(done|1)$/i.test(", "const TASK_RIGHT_ = v => /^(1)$/i.test("),
-  wrongok: t => t.replace("LEARN.tried[t] = { typed: v, ink: '', given: v, ok: false, at: Date.now() };", "LEARN.tried[t] = { typed: v, ink: '', given: v, ok: null, at: Date.now() };"),
+  wrongok: t => t.replace("ok: o.verdict === 'right' ? true : null, v: o.verdict, at", "ok: true, v: 'right', at"),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');

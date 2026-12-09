@@ -1,13 +1,13 @@
 /* @family. — tools/checks/answers-own.js EACH PERSON'S ANSWERS ARE THEIRS ALONE (owner.json decisions, 9 Dec): no parent, carer or tutor is sent
    another person's answers. Run, not read: backend/doget.gs submissionsBuild_ over made-up attempts of two people. because: should.private+persons */
 'use strict';
-const vm = require('vm');
+const vm = require('vm'), BUILD_RE = /function submissionsBuild_\(pid\) \{[\s\S]*?\n}\n/;
 function faults(read, plant) {
   const out = [];
   let dg = read('backend/doget.gs');
   if (plant === 'relation') dg = dg.replace("    if (!who || !k || key(who) !== key(pid)) return;\n", "    if (!who || !k || (key(who) !== key(pid) && !acceptedChildren(pid).some(c => key(c.person_id) === key(who)))) return;\n");
   if (plant === 'summary') dg = dg.replace("  return { mine: land(mine) };\n}", "  const people = {}; attemptsAll_().forEach(x => { people[x.who] = (people[x.who] || 0) + 1; });\n  return { mine: land(mine), people };\n}");
-  const m = /function submissionsBuild_\(pid\) \{[\s\S]*?\n}\n/.exec(dg), f = /function submissionsFor_\(me\) \{[\s\S]*?\n}\n/.exec(dg);
+  const m = BUILD_RE.exec(dg), f = /function submissionsFor_\(me\) \{[\s\S]*?\n}\n/.exec(dg);
   if (!m || !f) return ['backend/doget.gs has no submissionsBuild_(pid) or submissionsFor_ (whose answers a viewer is sent)'];
   if (/people|isAdmin|whoMay_/.test(f[0])) out.push('submissionsFor_ sends an admin a summary of others\' attempts');
   if (/acceptedChildren|bookedCircles_|childrenOf|kids/.test(f[0])) out.push('submissionsFor_ sends answers of people the viewer is related to (a child, a student)');
@@ -24,6 +24,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = {
+  BUILD_RE,
   fail: 'a person is sent someone else\'s answers (a parent a child\'s, a tutor a student\'s), or not their own',
   pass: 'each person is sent their own answers and nobody else\'s',
   run: (read, tr, b) => faults(read, b && b.p),

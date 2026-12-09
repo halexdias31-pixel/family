@@ -36,7 +36,7 @@ function pure(plant) {
 function own(read, plant) {
   const out = []; let dg = read('backend/doget.gs');
   if (plant === 'shown') dg = dg.replace("    if (!who || !k || key(who) !== key(pid)) return;\n", "    if (!who || !k || (key(who) !== key(pid) && k.indexOf('habit:lesson:') !== 0)) return;\n");
-  const m = /function submissionsBuild_\(pid\) \{[\s\S]*?\n}\n/.exec(dg);
+  const m = require('./answers-own.js').BUILD_RE.exec(dg);
   if (!m) return ['backend/doget.gs has no submissionsBuild_(pid)'];
   const S = v => (v == null ? '' : String(v).trim());
   const c = vm.createContext({ S, key: v => S(v).toLowerCase(), qAliasMine_: x => x, QALIAS: {}, submissionKey_: k => k,

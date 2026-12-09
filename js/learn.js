@@ -708,7 +708,7 @@ function taskTried_(t, v) { if (!t) return; const x = stuffItemsBuild_().find(r 
   const o = outcomeOf_(v); LEARN.tried[t] = { typed: v, ink: '', given: v, ok: o.verdict === 'right' ? true : null, v: o.verdict, at: Date.now() };
   if (o.verdict === 'right') TICK_HOLD[pickKey_(x)] = t; learnKeep_(t, x, {}); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
-const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
+const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && (tr.v ? doneShare_(tr.v) >= 1 : tr.ok !== false), v = String(b.value || '').trim();
     if (done && !v) { taskAnswered_(t); return; } /* cleared: taken back */
     if (TASK_RIGHT_(v) && !done) { if (tr) delete LEARN.tried[t]; taskAnswered_(t); return; } /* the word done: done */
     if (v && !(TASK_RIGHT_(v) && done) && (!tr || tr.given !== v)) taskTried_(t, v); return; } /* an outcome (cancelled late, absent: done; cancelled: not) or a private note, kept as typed */
