@@ -408,12 +408,12 @@ const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) 
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
-const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
+const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
 function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm), part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
-    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || rruleOf_(x) ? 'event' : 'dk-task' }),
+    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : whenRead_(x).start || rruleOf_(x) ? 'event' : 'dk-task' }),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
     share: tickShare_(x, localMinIso_()),
@@ -466,15 +466,15 @@ function listRows_(all) {
     if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endM = tickEnd_(x); /* the one end (shared-time.js tickEnd_) */
       if (endM != null && endM < lo) return;
       const ex = new Set([].concat(x.exdate || []).map(v => tickMin_(v))), keep = m => !ex.has(m) && (endM == null || m <= endM); /* a set: each date asked once, not every cancelled date read for it (20,000 dates, 2,000 cancelled: 7 s a paint) */
-      const listed = [].concat(x.dates || []).map(v => tickMin_(v)).filter(m => m != null && m >= lo);
+      const xw = whenRead_(x), listed = xw.dates.map(v => tickMin_(v)).filter(m => m != null && m >= lo);
       /* today's, then the first after today: a listed lesson's from its dates; a ruled one's from windows that double from one day until one is found or its end passes (each window bounded before any per-date work). */
-      const from = (a, z) => (listed.length ? listed.filter(m => m >= a && m < z) : x.start != null ? tickOccur_(x, a, z) : []).filter(keep).filter((m, k, l) => l.indexOf(m) === k).sort((p, q) => p - q);
+      const from = (a, z) => (listed.length ? listed.filter(m => m >= a && m < z) : xw.start != null ? tickOccur_(x, a, z) : []).filter(keep).filter((m, k, l) => l.indexOf(m) === k).sort((p, q) => p - q);
       const today = from(lo, hi);
       let next = null;
       if (listed.length) next = listed.filter(m => m >= hi).sort((p, q) => p - q).find(keep); /* sorted first, so only the dates up to the next one kept are looked at */
-      else if (x.start != null) for (let w = 1; next == null && w <= 1024 && !(endM != null && hi + (w >> 1) * TICK_DAY_MIN > endM); w *= 2) next = from(hi + (w >> 1) * TICK_DAY_MIN, hi + w * TICK_DAY_MIN)[0];
+      else if (xw.start != null) for (let w = 1; next == null && w <= 1024 && !(endM != null && hi + (w >> 1) * TICK_DAY_MIN > endM); w *= 2) next = from(hi + (w >> 1) * TICK_DAY_MIN, hi + w * TICK_DAY_MIN)[0];
       const occ = today.concat(next != null ? [next] : []);
-      if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: Object.assign({}, x, { dates: [tickIso_(m)], start: undefined, rrule: '' }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); }
+      if (occ.length) { occ.forEach(m => { const k = id + tickIso_(m); got.push({ x: whenWrite_(Object.assign({}, x, { rrule: '' }), { dates: [tickIso_(m)] }), t: k, i, m, done: learnDone_(x, k) >= 1 }); }); }
       return; }
     got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });
   /* THE DOCKET ORDER (owner's recorded decision, as Google Tasks): earliest due first (overdue and today unheaded, then "Later", never
@@ -493,8 +493,8 @@ const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = HH_MM_PARTS_
 /* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
-  const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : [], x.due && !tickRep_(x) ? [x.due] : []).map(v => tickMin_(v)).filter(m => m != null)
-    .concat(x.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
+  const w = whenRead_(x), at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null)
+    .concat(w.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
 /* A LESSON'S MEETING LINK (owner, 4 Dec): its place when that is an address (its own, or the place record it names), the one thing that opens

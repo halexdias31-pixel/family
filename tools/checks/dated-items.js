@@ -3,8 +3,8 @@
    (settings dbsYears) after the check, 29 February to 1 March; no item for a blank or placeholder date; a lesson's last day only from today
    on; and each one-off falls on its own day by the Docket's one expander (tickOccur_). No money in any. because: persons+word:time */
 'use strict';
-const WANT = '[{"id":"dbs-T1","title":"Renew Ann\'s DBS check","start":"2027-03-10"},{"id":"dbs-T3","title":"Renew Cy\'s DBS check","start":"2027-03-01"},'
-  + '{"id":"ends-L1","title":"Dee — Maths: last lesson","start":"2026-12-18"}]';
+const WANT = '[{"id":"dbs-T1","title":"Renew Ann\'s DBS check","when":{"start":"2027-03-10"}},{"id":"dbs-T3","title":"Renew Cy\'s DBS check","when":{"start":"2027-03-01"}},'
+  + '{"id":"ends-L1","title":"Dee — Maths: last lesson","when":{"start":"2026-12-18"}}]';
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true });
   if (plant && plant.code) B.$(plant.code);
@@ -13,7 +13,7 @@ function faults(plant) {
   const got = JSON.stringify(B.datedItemsPure_(tutors, lessons, '2026-12-06')), out = [];
   if (got !== WANT) out.push('the dated items are ' + got);
   JSON.parse(got).forEach(x => { const o = B.$('tickOccur_')(x, 0, B.$('tickMin_')('2030-01-01')).map(B.$('tickIso_'));
-    if (o.length !== 1 || o[0] !== x.start + 'T00:00') out.push(x.id + ' does not fall once on its day: ' + JSON.stringify(o)); });
+    if (o.length !== 1 || o[0] !== x.when.start + 'T00:00') out.push(x.id + ' does not fall once on its day: ' + JSON.stringify(o)); });
   if (/pence|price|£/i.test(got)) out.push('money in a dated item');
   return out;
 }

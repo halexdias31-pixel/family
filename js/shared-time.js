@@ -5,7 +5,61 @@ const tickMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$
 /* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */
 const TICK_DAY_MIN = 24 * 60, TICK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
 const tickIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
-const tickEv_ = i => !!i && tickMin_(i.start) != null;
+const tickEv_ = i => !!i && tickMin_(whenRead_(i).start) != null;
+/* ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same field). A task's time is its one field `when`, read only by
+   whenRead_ and written only by whenWrite_ (tools/checks/when-one.js finds any other read). `when` holds:
+     'YYYY-MM-DD' or 'YYYY-MM-DDTHH:MM'   one moment: a date-time, or any moment of a calendar repeat (rrule, or unit week/month with `on`), is
+                                          its start (it is at that time, an event); a bare date with no repeat is its day (due that day, a
+                                          deadline: a repeat's day orders it (tickOrder_), but is never its due day (tickDueOf_)
+     ['YYYY-MM-DDTHH:MM', ...]            its listed dates (a lesson's booked dates)
+     { start, dates, day }                more than one of those at once (a lesson's rule and its booked dates)
+   whenRead_ gives { start, dates, day } (null, [], null when none); whenWrite_ writes the shortest form that reads back the same. The old names
+   (`start`, `dates`, `date`, `due`) are read as the fallback until the job when-one-9dec has moved every row (then the fallback goes, in a later
+   PR). The repeat rule stays its own fields: `when` says when, the rule how often. because: should.once+word:time */
+const WHEN_OLD_ = ['start', 'dates', 'date', 'due'];
+const whenHas_ = v => v != null && v !== '';
+const whenTimed_ = v => /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(String(v == null ? '' : v).trim());
+function whenRead_(x) {
+  const o = { start: null, dates: [], day: null };
+  if (!x || typeof x !== 'object') return o;
+  const w = x.when;
+  if (whenHas_(w)) {
+    if (Array.isArray(w)) o.dates = w.filter(whenHas_);
+    else if (typeof w === 'object') { if (whenHas_(w.start)) o.start = w.start; o.dates = [].concat(w.dates || []).filter(whenHas_); if (whenHas_(w.day)) o.day = w.day; }
+    else if (whenTimed_(w) || rruleOf_(x)) o.start = w; else o.day = w;
+    return o;
+  }
+  /* THE OLD NAMES (the fallback until when-one-9dec is proven): an event's `start`, a lesson's `dates`, a day's `date`, a one-off's `due` (a
+     repeat's `due` was never read). */
+  if (whenHas_(x.start)) o.start = x.start;
+  o.dates = [].concat(whenHas_(x.dates) ? x.dates : []).filter(whenHas_);
+  if (whenHas_(x.date)) o.day = x.date;
+  if (whenHas_(x.due) && !tickRep_(x)) { if (o.day == null) o.day = x.due; else o.dates.push(x.due); }
+  return o;
+}
+/* x given its when `w` ({ start, dates, day }), in place: the old names gone, `when` in the shortest form that whenRead_ reads back as `w`. Set the
+   repeat rule first (a bare date is a start only on a repeat). Returns x. */
+function whenWrite_(x, w) {
+  WHEN_OLD_.forEach(f => { delete x[f]; }); delete x.when;
+  const s = w && whenHas_(w.start) ? w.start : null, d = w && Array.isArray(w.dates) ? w.dates.filter(whenHas_) : [], y = w && whenHas_(w.day) ? w.day : null;
+  if (s == null && !d.length && y == null) return x;
+  if (s != null && !d.length && y == null && (whenTimed_(s) || rruleOf_(x))) x.when = s;
+  else if (y != null && s == null && !d.length && !whenTimed_(y) && !rruleOf_(x)) x.when = y;
+  else if (d.length && s == null && y == null) x.when = d;
+  else x.when = Object.assign({}, s != null ? { start: s } : {}, d.length ? { dates: d } : {}, y != null ? { day: y } : {});
+  return x;
+}
+/* A WHEN IN ITS FORM: a day or moment, a list of moments, or { start, dates, day } of those. */
+const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace(' ', 'T')); if (Array.isArray(v)) return v.every(m);
+  if (v && typeof v === 'object') return Object.keys(v).every(k => ['start', 'dates', 'day'].indexOf(k) >= 0) && (v.start == null || m(v.start)) && (v.day == null || m(v.day)) && (v.dates == null || (Array.isArray(v.dates) && v.dates.every(m)));
+  return m(v); };
+/* NO TIME LOST: each old time value of `x` (its start, each of its dates, its date and due) that `y`'s when does not hold, as written. */
+const whenLost_ = (x, y) => { const keep = whenRead_(y), held = [keep.start, keep.day].concat(keep.dates).filter(whenHas_).map(String);
+  return [].concat(...WHEN_OLD_.map(f => [].concat(x && whenHas_(x[f]) ? x[f] : []))).filter(whenHas_).map(String).filter(v => held.indexOf(v) < 0); };
+/* an item in the one form (a copy): its when written by whenWrite_ from what whenRead_ reads, only when no time is lost (whenLost_) and it reads
+   the same; else the item as it is (kept on the old names, read by the fallback). */
+const whenOne_ = x => { if (!x || typeof x !== 'object' || whenHas_(x.when) || !WHEN_OLD_.some(f => whenHas_(x[f]))) return x;
+  const y = whenWrite_(Object.assign({}, x), whenRead_(x)); return whenLost_(x, y).length || JSON.stringify(whenRead_(y)) !== JSON.stringify(whenRead_(x)) ? x : y; };
 /* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, TICK_CYCLE): N=1 every part, a day's
    parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
    because: should.once+persons (a person does some things again and again; one rule, one sense) */
@@ -120,7 +174,8 @@ function taskFlags_(it, fields, kept) {
   const known = {}, out = []; (kept || []).forEach(k => { known[k] = 1; });
   (Array.isArray(fields) ? fields : []).forEach(F => { known[F.f] = 1; const v = it[F.f];
     if (v == null || v === '' || F.f === 'title') return;
-    if (TASK_FORM_[F.type] && !TASK_FORM_[F.type].test(String(v))) out.push(F.f + ' is not a ' + F.type);
+    if (F.type === 'when' && !whenOk_(v)) out.push(F.f + ' is not a when');
+    else if (TASK_FORM_[F.type] && !TASK_FORM_[F.type].test(String(v))) out.push(F.f + ' is not a ' + F.type);
     else if (F.type === 'number' && !isFinite(+v)) out.push(F.f + ' is not a number');
     else if (F.type === 'titles' && !Array.isArray(v) && typeof v !== 'string') out.push(F.f + ' is not a list'); });
   return out.concat(Object.keys(it).filter(k => !known[k] && k.charAt(0) !== '_' && k !== 'line').map(k => k + ' is not in the schema'));
@@ -143,12 +198,12 @@ function tickFlat_(items) {
 /* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
    from time alone: the count of the item's occurrences since its own `start` (its rrule, tickOccur_), else of whole cycles (8h) or days since then;
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
-const tickCount_ = (it, now) => { const t = tickMin_(now), s = tickMin_(it && it.start);
+const tickCount_ = (it, now) => { const w = whenRead_(it), t = tickMin_(now), s = tickMin_(w.start);
   if (t == null) return 0;
   if (s != null && rruleOf_(it)) return Math.max(0, tickOccur_(it, s, t).length - 1);
   const t0 = s == null ? 0 : s, d = Math.floor(t / TICK_DAY_MIN) - Math.floor(t0 / TICK_DAY_MIN);
   if (!tickRep_(it)) return Math.max(0, d);
-  const c = +String(tickOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(tickOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
+  const c = +String(tickOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(tickOn_(String(w.start).replace('T', ' '))).split('/')[1] || 1;
   return Math.max(0, d * TICK_CYCLE.length + c - cs); };
 /* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
    `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
@@ -171,7 +226,7 @@ const tickPlanName_ = id => { try { const c = typeof tickCellOf_ === 'function' 
 /* `o.span` 'rule' (a lesson's way, backend/booking.gs lessonOccurPure_): `ruleTo` bounds the rule's own occurrences, not where a move takes
    them; a one-off is kept whatever the window; an RDATE is kept up to `rdateTo`. Without it, every occurrence is kept within [from, to]. */
 function tickOccur_(it, from, to, o) {
-  const s = tickMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
+  const w = whenRead_(it), s = tickMin_(w.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
   rruleOf_(it).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
@@ -187,7 +242,7 @@ function tickOccur_(it, from, to, o) {
   const N = Math.floor(+it.every);
   /* A LESSON'S BOOKED DATES ARE ITS DATES (owner's lessons, 6 Dec): one that lists `dates` meets on those (moved, cancelled kept as listed),
      never also on its rule, and none after its end; one place says it for the Docket and its order (learn.js reads the same). because: word:time+should.once */
-  if (tickLesson_(it) && Array.isArray(it.dates) && it.dates.length) { it.dates.map(v => tickMin_(v)).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
+  if (tickLesson_(it) && w.dates.length) { w.dates.map(v => tickMin_(v)).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
   if (r.FREQ === 'MONTHLY') { /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec: bills on the 25th, rent on the last day; RFC 5545 BYMONTHDAY, -1 the
      last day): from the start's month, every INTERVAL months, at the start's time of day; a day the month lacks (the 31st in April) is no
      occurrence, as RFC 5545 says; -1 is always the month's own last day (28 or 29 February). because: word:time+world:standards */
@@ -263,7 +318,7 @@ function tickSort_(items, now, leaves) {
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
     const need = mins(it) + lasts_(it), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
-    const end = !tickRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / (TICK_DAY_MIN * 6e4)) : 7;
+    const dueDay = whenRead_(it).day, end = !tickRep_(it) && dueDay ? Math.round((ut(String(dueDay)) - ut(day)) / (TICK_DAY_MIN * 6e4)) : 7;
     for (let d = 0; d <= Math.min(7, end); d++) {
       const w = (wd + d) % 7;
       if (days.length && days.indexOf(w) < 0) continue;
@@ -293,13 +348,13 @@ function tickSort_(items, now, leaves) {
       g.later.push(i); g.when[i] = m < 7 * TICK_DAY_MIN ? m : null; return; }
     /* OVERDUE TASKS STAY AT THE TOP FOREVER (owner's Docket order, data/settings/owner.json): a dated one-off whose day has passed is open
        work, never dropped. tools/checks/overdue-stays.js. */
-    if (!tickRep_(it) && it.date && String(it.date) < day) return g.open.push(i);
+    if (!tickRep_(it) && whenRead_(it).day && String(whenRead_(it).day) < day) return g.open.push(i);
     if (tickEnded_(it, now)) return; /* past its end date it drops out by itself (Mark 2, item 7) */
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
   const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
-  const last = it => (tickRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / (TICK_DAY_MIN * 6e4)) * TICK_DAY_MIN + (hm(it.until) == null ? TICK_DAY_MIN : hm(it.until)) - mins(it) - lasts_(it));
+  const last = it => (tickRep_(it) || !whenRead_(it).day ? null : Math.round((ut(String(whenRead_(it).day)) - ut(day)) / (TICK_DAY_MIN * 6e4)) * TICK_DAY_MIN + (hm(it.until) == null ? TICK_DAY_MIN : hm(it.until)) - mins(it) - lasts_(it));
   const tier = it => { const ls = last(it); return tickEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
   const key = i => { const it = items[i], k = tier(it), r = lasts_(it);
     return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
@@ -492,7 +547,7 @@ const tickTypedOf_ = () => (tickListKind_().fields || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */
 const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
-  date: v => ISO_DAY_RE.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
+  date: v => ISO_DAY_RE.test(String(v)), when: v => whenOk_(v), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= TICK_DAY_MIN && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
   people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
@@ -523,7 +578,7 @@ function tickUnparent_(items) {
 function tickOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(now);
   const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
-    return it && HH_MM_RE.test(atOf_(it)) ? tickMin_((it.date || day) + 'T' + atOf_(it)) : null; };
+    return it && HH_MM_RE.test(atOf_(it)) ? tickMin_((whenRead_(it).day || day) + 'T' + atOf_(it)) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
 }
@@ -533,7 +588,7 @@ function tickOrder_(items, shown, now) {
 function tickTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => HH_MM_RE.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
-  if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!atOf_(x)) x.at = m[2]; } /* because: site.holds+persons (each person's thing, its words and time) */
+  { const w = whenRead_(x); if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(w.day || '')))) { whenWrite_(x, Object.assign(w, { day: m[1] })); if (!atOf_(x)) x.at = m[2]; } } /* because: site.holds+persons (each person's thing, its words and time) */
   const n = x.unit ? null : every_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
   else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
   ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !atOf_(x)) x.at = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
@@ -553,7 +608,7 @@ function tickTyped_(it) {
    (`again`) its count of kept answers (`tried`, the keys kept); a repeat not yet begun its first occurrence, once begun its last; every N parts
    its block; a list's one-off `once`. `now` is 'YYYY-MM-DDTHH:MM'. because: should.once+word:time */
 function tickKey_(x, kind, id, now, tried, listed, occ) {
-  const m = tickMin_(now), s = tickMin_(x.start);
+  const m = tickMin_(now), s = tickMin_(whenRead_(x).start);
   let o = occ != null ? tickIso_(occ) : null;
   if (o == null) {
     if (x.again) { const p = 'habit:' + kind + ':' + id + '@n'; o = 'n' + [].concat(tried || []).filter(k => String(k).indexOf(p) === 0).length; }

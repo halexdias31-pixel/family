@@ -134,7 +134,7 @@ const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.ge
    is a lesson's own is only how its rule is read: UNTIL is its whole last day, any other FREQ a one-off, a daily or weekly rule with no day,
    UNTIL or COUNT none at all. Byte-identical to the old expander: tools/checks/lesson-dates.js and tools/checks/price-one.js. */
 function lessonOccurPure_(it, untilDay) {
-  const s = lsMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : S(v) ? S(v).split(',') : []);
+  const s = lsMin_(whenRead_(it).start), r = {}, list = v => (Array.isArray(v) ? v : S(v) ? S(v).split(',') : []);
   if (s == null) return [];
   const last = untilDay ? lsMin_(S(untilDay).slice(0, ISO_DAY_LEN) + 'T23:59') : null;
   S(it.rrule).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
@@ -142,7 +142,7 @@ function lessonOccurPure_(it, untilDay) {
   const bound = [last, until].filter(x => x != null), to = bound.length ? Math.min(...bound) : null;
   const rep = r.FREQ === 'DAILY' || r.FREQ === 'WEEKLY', none = rep && to == null && !(Math.floor(+r.COUNT) > 0); /* a rule with no bound and no COUNT has no last: none drawn */
   const at = v => { const m = lsMin_(v); return m == null ? '' : tickIso_(m); };
-  const t = { start: tickIso_(s), rrule: rep ? S(it.rrule).replace(/(^|;)UNTIL=[^;]*/i, '') : '', exdate: list(it.exdate).map(at).filter(Boolean), rdate: list(it.rdate).map(at).filter(Boolean),
+  const t = { when: tickIso_(s), rrule: rep ? S(it.rrule).replace(/(^|;)UNTIL=[^;]*/i, '') : '', exdate: list(it.exdate).map(at).filter(Boolean), rdate: list(it.rdate).map(at).filter(Boolean),
     moved: list(it.moved).map(x => S(x).split('=')).filter(p => at(p[0]) && at(p[1])).map(p => at(p[0]) + '=' + at(p[1])) };
   return tickOccur_(t, s, to != null ? Math.max(to, s) : s + 20000 * 10080, { span: 'rule', ruleTo: none ? s - 1 : to != null ? to : Infinity, rdateTo: to != null ? to : Infinity }).map(tickIso_); // because: world:standards (a week is 10080 minutes)
 }
@@ -150,7 +150,7 @@ function lessonOccurPure_(it, untilDay) {
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
 function lessonPlanPure_(it, endDay) {
   const to = S(endDay).slice(0, ISO_DAY_LEN), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  if (!ISO_DAY_RE.test(to) || lsMin_(it && it.start) == null) return { term: null, dates: [], skipped: [] };
+  if (!ISO_DAY_RE.test(to) || lsMin_(whenRead_(it).start) == null) return { term: null, dates: [], skipped: [] };
   const dates = lessonOccurPure_(it, to);
   return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, ISO_DAY_LEN), to } : null, dates, skipped: [] };
 }
@@ -164,10 +164,10 @@ function availFromGapsPure_(items, lessons, nowIso) {
   const hi = lo + AVAIL_DAYS.length * 1440, to = tickIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
-  (items || []).forEach(it => { if (!it || !S(it.start)) return;
-    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, ISO_DAY_LEN) + 'T00:00' }) : it;
+  (items || []).forEach(it => { const st = S(whenRead_(it).start); if (!it || !st) return;
+    const allDay = !/T\d\d:\d\d/.test(st), x = allDay ? whenWrite_(Object.assign({}, it), Object.assign(whenRead_(it), { start: st.slice(0, ISO_DAY_LEN) + 'T00:00' })) : it;
     lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(it.minutes) || 60))); });
-  (lessons || []).forEach(l => ((l && l.dates) || []).forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));
+  (lessons || []).forEach(l => whenRead_(l).dates.forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));
   const out = [];
   AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { const c = p + String(h).padStart(2, '0'); if (!busy[c]) out.push(c); }));
   return out.join(',');
@@ -188,7 +188,7 @@ function lessonClashPure_(dates, minutes, others) {
   const mins = Math.max(1, N(minutes) || 60);
   for (const o of dates || []) {
     const a = lsMin_(o);
-    for (const x of others || []) for (const p of x.dates || []) {
+    for (const x of others || []) for (const p of whenRead_(x).dates) {
       if ((x.cancelled || []).indexOf(p) >= 0) continue;
       const b = lsMin_(p); if (a < b + Math.max(1, N(x.minutes) || 60) && b < a + mins) return o;
     }

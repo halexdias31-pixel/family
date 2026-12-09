@@ -31,7 +31,7 @@ function lessonShape_(me, body, it, opts) {
   const minutes = Math.round(N(body.minutes || it.minutes) || 60);
   /* NO SHORTEST OR LONGEST LESSON (owner, 2 Dec: no limits but the world's): only that it takes some time. because: owner+world (change takes time) */
   if (!(minutes > 0)) return { error: text_('msg-how-long-is-the-lesson') };
-  if (lsMin_(it.start) == null) return { error: text_('msg-when-is-the-first-lesson') };
+  if (lsMin_(whenRead_(it).start) == null) return { error: text_('msg-when-is-the-first-lesson') };
   if (it.rrule && !/^(RRULE:)?FREQ=(WEEKLY|DAILY)(;[A-Z]+=[A-Z0-9,]+)*$/i.test(it.rrule)) return { error: text_('msg-that-repeat-is-not-one-the') };
   const meet = (place && lessonMeet_(place.meet)) || lessonMeet_(body.meet);
   if (S(body.meet) && !lessonMeet_(body.meet)) return { error: text_('msg-an-online-lesson-takes-a-google') };
@@ -39,7 +39,7 @@ function lessonShape_(me, body, it, opts) {
   /* NO END DATE (owner, 29 Nov): open-ended, every week until stopped; its dates are drawn a year ahead (lessonHorizonPure_), end ''. */
   const end = lessonEnd_(body, it);
   const now = tickIso_(Math.floor(Date.now() / 6e4)), from = now.slice(0, ISO_DAY_LEN);
-  const plan = lessonPlanPure_(Object.assign({}, it, { start: lessonFirstFromPure_(it, now) || it.start }), end || lessonHorizonPure_(now));
+  const plan = lessonPlanPure_(whenWrite_(Object.assign({}, it), Object.assign(whenRead_(it), { start: lessonFirstFromPure_(it, now) || whenRead_(it).start })), end || lessonHorizonPure_(now));
   if (!end && plan.term) plan.term.name = 'from ' + LESSON_DMY_(plan.term.from);
   const dates = plan.dates.filter(d => d > now);
   if (!plan.term || !dates.length) return { error: text_('msg-no-lesson-falls-between-the-start') };
@@ -69,12 +69,13 @@ function lessonShape_(me, body, it, opts) {
     price = each[each.length - 1];
   } else if (varies) seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
-  const ls = Object.assign({}, it, { kind: 'lesson', start: it.start, minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
-    exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from, end,
+  const ls = Object.assign({}, it, { kind: 'lesson', minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
+    exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], term: S(plan.term.name), from, end,
     tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
     venue: lsPlace, room: lsRoom, meet,
     paid: {}, bookedAt: now }, seat || {});
+  whenWrite_(ls, { start: whenRead_(it).start, dates });
   /* ITS MONEY IS ITS AGREEMENT'S (booking.gs agreementMoney_): set to those who agreed, never a child. because: site.holds+owner */
   if (ours) ls.agreement = Object.assign({ set: agreementSet_(ls), totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence }, money);
   if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, LINE_MAX); // because: should.now (a title only as long as a line needs)

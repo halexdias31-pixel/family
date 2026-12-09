@@ -16,8 +16,11 @@ const jsonOr_ = (v, d) => { const x = itemJson_(v); return x === undefined ? d :
 /* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
 /* `ls` a lesson as the site uses it; `set` the ids of its set. [lessonCells, agreementCells?], each { id, kind, words, goal, set, time, fields }. */
 function lessonItemsPure_(ls, set) {
-  const { subject, start, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
-  const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
+  /* ONE WHEN (owner, 9 Dec): its start and booked dates are its one `when` in its time part (whenWrite_), never `start` or `dates`. */
+  const when = whenWrite_(Object.assign({}, ls), whenRead_(ls)).when;
+  const { subject, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
+  WHEN_OLD_.forEach(f => { delete o[f]; }); delete o.when;
+  const time = {}; if (when !== undefined) time.when = when; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
   const every = lessonEveryPure_(o.rrule); if (every) { time.every = every; delete o.rrule; }
   /* ONE LESSON, ITS MONEY IN IT (step 4, 7 Dec: lesson + agreement -> one lesson): what was agreed is the lesson's own `money`, its set
      (the payer and the tutor, never a child) inside it; the lesson as the site reads it is the same (lessonJoinPure_ gives `agreement` back). */
@@ -49,7 +52,7 @@ function lessonEveryPure_(rrule) {
 function lessonJoinPure_(r, a) {
   const o = jsonOr_(r.fields, {}), w = itemJson_(r.words), t = jsonOr_(r.time, {});
   if (w !== undefined) o.subject = w;
-  if (t.start !== undefined) o.start = t.start;
+  if (t.when !== undefined) o.when = t.when; else if (t.start !== undefined) o.start = t.start; /* the old name, until when-one-9dec */
   if (t.minutes !== undefined) o.minutes = t.minutes;
   if (t.end !== undefined) o.end = t.end;
   if (t.every) o.rrule = lessonRrulePure_(t.every);

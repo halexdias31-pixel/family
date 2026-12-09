@@ -34,7 +34,7 @@
   }
  },
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
- "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["start", "date", "at", "when", "time", "datetime", "starts", "due"]},
+ "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). Reply, only on an item the viewer owns, adds a reply to that task (its `replies` field), shown on the card (owner.json: messages are replies on a task, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "reply", "tap": "reply"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
   "kinds": {
   "feature": {
@@ -946,10 +946,11 @@
       "max": 300
      },
      {
-      "f": "date",
-      "typed": "date",
-      "as": "date",
-      "type": "date"
+      "f": "when",
+      "typed": "when",
+      "as": "when",
+      "type": "when",
+      "say": "ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same field): a day (due that day), a moment 'YYYY-MM-DDTHH:MM' (London's; with a repeat, its first), a list of moments (a lesson's booked dates), or { start, dates, day } for more than one; read only by js/shared-time.js whenRead_, written by whenSet_. Once `start`, `dates`, `date` and `due`."
      },
      {
       "f": "at",
@@ -1121,12 +1122,6 @@
       "type": "titles",
       "max": 300,
       "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's cycle items carry it: owner 28 Nov, the old cycle tier as data); the plan puts it ahead of each open one (js/map.js tickSort_)"
-     },
-     {
-      "f": "start",
-      "rule": true,
-      "type": "moment",
-      "say": "ONE TIME LIST (owner, 27 Nov: the calendar standard, .ics): an event's first moment, 'YYYY-MM-DDTHH:MM' (London's), or a bare day for all day (DTSTART); none is a to-do. js/map.js tickOccur_"
      },
      {
       "f": "rrule",
@@ -1338,9 +1333,7 @@
    },
    "because": "world",
    "order": [
-    "dates",
-    "start",
-    "date",
+    "when",
     "from"
    ],
    "see": {
@@ -3392,8 +3385,9 @@
       "max": 8000
      },
      {
-      "f": "due",
-      "type": "date"
+      "f": "when",
+      "type": "date",
+      "say": "ONE WHEN (owner, 9 Dec): the day it is due; once `due`."
      },
      {
       "f": "repeat",
@@ -3426,7 +3420,7 @@
      "task_id",
      "title",
      "notes",
-     "due",
+     "when",
      "repeat",
      "list",
      "person_id",
@@ -3448,7 +3442,7 @@
     "name": "title",
     "tags": [
      "list",
-     "due"
+     "when"
     ],
     "links": [
      "person_id",
@@ -3479,7 +3473,7 @@
        "label": "notes"
       },
       {
-       "f": "due",
+       "f": "when",
        "type": "date",
        "label": "due"
       },

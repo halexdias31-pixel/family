@@ -57,7 +57,7 @@
  "decisions": [
   "Tasks: there is no own Docket: the whole site is the Docket. Made by is just a detail, so my tasks is a Finder selection (owner, 9 Dec).",
   "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects all merge into details. Direction: the Ledger becomes one table of tasks plus their details, in place of many tabs; the database move is deferred (owner, 9 Dec).",
-  "Tasks: one when: a task's due date and a lesson's time are the same field. Any task can have a length (as food already shows, e.g. 5 minutes) and a place (owner, 9 Dec).",
+  "Tasks: one when: a task's due date and a lesson's time are the same field, `when` (a date, a date-time, a lesson's dates; the repeat rule beside it), read and written in one place; the old fields move by an owner job, and their fallback goes once it is proven. Any task can have a length (as food already shows, e.g. 5 minutes) and a place (owner, 9 Dec).",
   "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest due first, with their dates; later ones under Later, never hidden; undated items under No date, in Finder order; giving a question a due date moves it up.",
   "Tasks: a lesson is a shared task with a time (settled, never ask again); a booking is immediate and confirmed when made, with no lesson requests. Every task, chess included, is completed by answering (to carry out after speed); games are not completed by their result.",
   "Tasks: an info card is itself a task; students cannot add notes or files to it (owner, 9 Dec).",

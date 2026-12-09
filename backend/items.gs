@@ -609,7 +609,7 @@ function taskReplyWhose_(body, v) {
 const taskReplyItems_ = c => [].concat(...c.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))).filter(it => it && typeof it === 'object' && S(it.id));
 function itemTasksOf_(body, v) {
   const w = taskReplyWhose_(body, v); if (w.error) return w;
-  return { ok: true, personId: S(w.r.person_id), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(it.date), replies: [].concat(it.replies || []).map(S) })) };
+  return { ok: true, personId: S(w.r.person_id), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(whenRead_(it).day), replies: [].concat(it.replies || []).map(S) })) };
 }
 function itemReplyAdd_(body, v) {
   const words = S(body.words).replace(/\s+/g, ' ').trim().slice(0, 2000);

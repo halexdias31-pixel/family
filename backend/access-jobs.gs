@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same field): every Docket item and lesson's `start`, `dates`, `date` and `due` written as `when`, each only when no time is lost and it reads the same (backup first). */
+  { id: 'when-one-9dec', proof: () => proofWhenOne_(), backups: ['backup_when_one_9dec'], retry: true,
+    what: 'every person\'s Docket items and every lesson: their time (`start`, `dates`, `date`, `due`) written as the one field `when`, each only when no time is lost and it reads the same; any other left as it was (each row backed up whole first)',
+    change: () => whenOneJob_() },
   /* SIGN-IN'S SCRIPT PROPERTIES (owner, 8 Dec): expired and excess sessions and expired PIN resets deleted (counts only; no backup: a session is no Ledger data). */
   { id: 'auth-sessions-8dec', proof: () => proofAuthTidy_(), backups: [], retry: true,
     what: 'every expired sign-in session deleted, each account kept to its newest three, and every expired PIN reset deleted (counts said, never a value)',
