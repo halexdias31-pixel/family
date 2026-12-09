@@ -7,7 +7,7 @@ const vm = require('vm');
 const line = (src, re) => { const m = re.exec(src); return m ? m[0] : ''; };
 function faults(read, plant) {
   const out = [];
-  let it = read('backend/items.gs'), ek = read('backend/eink.gs'), pa = read('backend/post-account.gs'), ln = read('js/learn.js');
+  let it = read('backend/items.gs'), pa = read('backend/post-account.gs'), ln = read('js/learn.js');
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => true;');
   if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return (');
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
@@ -37,7 +37,6 @@ function faults(read, plant) {
   /* ONE DONE FOR ALL (owner.json: anyone on a shared task ticks it done): the one attempt record, tools/checks/done-one.js. */
   if (pa.indexOf('shared: itemSharedTasks_(itemViewer_(me))') < 0) out.push('a task shared with a person is not in their Docket (post-account.gs postDocketImport_ `shared`)');
   if (it.indexOf('if (S(body.shared)) {') < 0) out.push('a reply on a shared task is not kept on the task for everyone on it (items.gs itemReplyAdd_)');
-  if (ek.indexOf('einkShared_().concat(') < 0) out.push('a task shared with the e-ink account is not shown on the screen (backend/eink.gs)');
   if (ln.indexOf('sharePart_(x)') < 0 || ln.indexOf("data: { share: pickKey_(x) }") < 0) out.push('the one card has no box to share a task by account name (js/learn.js sharePart_)');
   return out;
 }

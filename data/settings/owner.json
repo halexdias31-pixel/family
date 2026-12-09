@@ -440,7 +440,7 @@
    "area": "Devices",
    "status": "built",
    "name": "E-ink display",
-   "say": "Shows the Finder selection he syncs, every 15 minutes; Show on e-ink in Share sends one task to it. It is not an account.",
+   "say": "Show on e-ink in a task's Share sends exactly that one task to the screen, which shows it, refreshing every 15 minutes. It is not an account.",
    "where": "tools/eink"
   },
   {
