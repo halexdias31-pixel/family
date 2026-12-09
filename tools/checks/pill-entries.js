@@ -12,12 +12,12 @@ function reads(read, tracked, plant) {
   tracked.filter(f => top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job-') !== 0)).forEach(f => { let s = read(f);
     if (plant === 'replies' && f === 'js/view.js') s = s.replace('const entriesPart_ = x => {', 'const entriesPart_ = x => { const old = x.replies;');
     if (/\.replies\b|\['replies'\]|replies:/.test(nc(s))) out.push(f + ' reads or writes a reply store outside the one store (the pill\'s entries, js/learn.js entriesOf_)'); });
-  let ln = read('js/learn.js'); if (plant === 'part') ln = ln.replace('const TASK_RIGHT_ = v => /^done$/i.test(', 'const TASK_RIGHT_ = v => /done/i.test(');
+  let ln = read('js/learn.js'); if (plant === 'part') ln = ln.replace("const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right';", 'const TASK_RIGHT_ = v => /done/i.test(v);');
   const m = /const TASK_RIGHT_ = [^\n]*\n/.exec(ln);
   if (!m) out.push('js/learn.js has no TASK_RIGHT_ (what completes a plain task)');
-  else { const C = vm.createContext({}); vm.runInContext(m[0] + 'this.f = TASK_RIGHT_;', C);
+  else { const C = vm.createContext({ SHARED_SETTINGS: { outcomes: JSON.parse(read('data/settings/settings.json')).outcomes.value } }); vm.runInContext((/function outcomeOf_\(typed\) \{[\s\S]*?\n}\n/.exec(read('js/shared-marking.js')) || [''])[0] + m[0] + 'this.f = TASK_RIGHT_;', C); /* a done outcome (owner, 9 Dec: done, cancelled late, absent) */
     if (!C.f('done') || !C.f(' DONE ') || !C.f('Done')) out.push('"done" does not complete a plain task');
-    ['done with part 1', 'not done', 'done!', '1', 'ok'].forEach(w => { if (C.f(w)) out.push('"' + w + '" completes a plain task: only exactly "done" does; anything else is a message'); }); }
+    ['done with part 1', 'not done', 'done!', '1', 'ok', 'cancelled', 'cancelled late, ill'].forEach(w => { if (C.f(w)) out.push('"' + w + '" completes a plain task: only a whole done outcome does (done, cancelled late, absent); anything else is a message'); }); }
   return out;
 }
 function book(plant, read) {
@@ -33,6 +33,7 @@ function book(plant, read) {
   const own = { v: 1, lists: [{ name: 'Docket', items: [{ id: 'essay', title: 'Essay', replies: ['2026-12-08T10:00\tPA\tstarted it', '2026-12-08T11:00\tPC\tlooks good'] }, { id: 'walk', title: 'Walk' }] }] };
   const H = V().HEAD;
   mk('things', [H.things, person('A', 'PA', own), person('B', 'PB', null), person('C', 'PC', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('submissions', [H.submissions]);
+  { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   $('const t = readKind_("task"); addRow(t, ' + JSON.stringify({ task_id: 'T1', title: 'Club', person_id: 'PA,PB', replies: '2026-12-08T12:00\tPB\tsee you there' }) + '); clearCache(); return "";');
   let reg = read('backend/access-jobs.gs');
   const m = /\{ id: 'replies-entries-9dec', proof: \(\) => proofRepliesEntries_\(\), backups: \[([^\]]*)\]/.exec(reg), bkName = m && (/'([^']+)'/.exec(m[1]) || [])[1];

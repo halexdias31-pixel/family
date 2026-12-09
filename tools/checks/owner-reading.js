@@ -26,7 +26,7 @@ function faults(plant) {
   mk('submissions', [require('../lib/backend-vm.js').HEAD.submissions]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
-  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
+  { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   if (plant && plant.pure) $('ownerReadingPure_ = ' + plant.pure + ';');
   if (plant && plant.ticks) $('ownerReadingTicks_ = ' + plant.ticks + ';');
   const cellOf = pid => { const r = $('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "' + pid + '") || {});'); try { return JSON.parse(JSON.parse(r).todo || 'null'); } catch (e) { return null; } };

@@ -1,6 +1,6 @@
 /* @family. — tools/checks/food-fast.js FAST DAYS (owner, 8 Dec: Wednesdays and Fridays are fast days, effectively vegan).
    Run as the shared code runs (tools/lib/backend-vm.js), on a made-up food list with an `only` rule (days 3, 5; field fast) as data
-   (kinds.json docket.list.rotate.food): on a Wednesday the one pick (tickRot_) never names a row whose `fast` is not true, at every place in the
+   (kinds.json details.task.rotate.food): on a Wednesday the one pick (tickRot_) never names a row whose `fast` is not true, at every place in the
    turn, and a group with no fast row shows nothing; on a Thursday non-fast rows are picked; an unknown group (Sauce) is just another line. Pure. */
 'use strict';
 const ROWS = [{ name: 'Beef', group: 'Main', fast: 'false' }, { name: 'Lentils', group: 'Main', fast: 'true' }, { name: 'Salmon', group: 'Main', fast: '' },

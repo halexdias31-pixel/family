@@ -133,6 +133,9 @@ function parts(text, paperId, loose, dotted) {
 let SOURCES; const sourceOf = pid => { const b = PID.board(pid), s = b && (SOURCES = SOURCES || require('../lib/sources.js').load()).byId(b); return s && s.kind === 'paper' ? s : {}; };
 const readOf = pid => sourceOf(pid).read || {};
 /* THE TEST'S KNOWN TOTAL, for a paper that prints none: its source's `totals` in data/settings/sources.json (pattern of ids → marks) */
+/* A PAPER'S MARKS, COUNTED ONCE (owner, 9 Dec: one path per job): the sum of its parts' marks, written as the paper's total_marks and held
+   against its printed total by the same count (a part with no marks counts 0) */
+const partsTotal = got => got.reduce((t, g) => t + (+g.marks || 0), 0);
 const knownTotal = pid => { const T = sourceOf(pid).totals || {};
   const k = Object.keys(T).find(r => new RegExp(r).test(pid)); return k ? +T[k] : 0; };
 const CODE = /(?:^|\s{6,})(\d{1,2})([a-h]?)(i{1,3}|iv|vi{0,3})?\s*$/, MARKLINE = /(?:^|\s{4,})(\d{1,2}) marks?\s*$/;
@@ -167,7 +170,7 @@ function marginRead(text, paperId, left) {
   const parts = out.map((c, n) => {
     const lines = L.slice(c.start, c.end + 1).map((l, j) => { const at = c.start + j; const m = code(l);
       /* the code itself, and a page's total ("5        9 marks") before the part's own marks, are no words */
-      if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && MARKS_RE.test(l)) return ''; return /total out of/i.test(l) ? '' : l; });
+      if (m) l = m.left ? l.replace(/^\s*\d{1,2}/, '') : l.slice(0, m.index); if (at < c.end && MARKS_RE.test(l)) return ''; return EXTRACT.pageTotalLine(l) ? '' : l; });
     return { q: c.q, part: c.letter, id: base + c.q + c.letter, text: lines.join('\n'), marks: c.marks };
   });
   /* a part with no words of its own (its question's table or graph printed above the part before) shares that part's words */
@@ -274,7 +277,7 @@ async function read(chain, pid) {
   /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
   const margin = readOf(pid).margin ? marginParts(qpText, pid) : [];
   /* (or where its margin reads whole, no number skipped and its marks the paper's total, and its numbers do not) */
-  const pageTotal = [...qpText.matchAll(/Total out of (\d{1,2})\b/gi)].reduce((t, m) => t + +m[1], 0) || knownTotal(pid);
+  const pageTotal = EXTRACT.pageTotal(qpText) || knownTotal(pid);
   const sumOf = r => r.filter(x => !x.id.startsWith('S-')).reduce((t, x) => t + (x.marks != null ? x.marks : marksOf(x.text)), 0);
   if (margin.length >= 6 && (q.filter(x => !x.id.startsWith('S-')).length < 6 || (!margin.gap && pageTotal && sumOf(margin) === pageTotal && sumOf(q) !== pageTotal))) q = margin;
   const qText = new Map(q.map(x => [x.id, x.text]));
@@ -364,7 +367,7 @@ async function read(chain, pid) {
   got.forEach(x => { if (!x.marks && x.answer) x.marks = schemeMarks(x.answer) || x.marks; });
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   if (q === margin) { got.margin = true; got.gap = margin.gap; }
-  /* a SATs paper's total: the page totals an old paper prints ("Total out of 5"), added up, or the test's known total */
+  /* a SATs paper's total: the page totals an old paper prints (extract.json page_total), added up, or the test's known total */
   if (pageTotal && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pageTotal });
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
@@ -475,7 +478,7 @@ function mintFrom(all, chain, school) {
       if (!got.length) return { why: 'no parts' };
       if (got.some(g => !g.marks || (!noMs && !g.answer && !got.some(x => x.answer)) || !g.words)) return { why: 'some part lacks marks or answer' };
       if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
-      const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) },
+      const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(partsTotal(got)) },
         sheet.grade != null ? { band_value: String(sheet.grade) } : {}, sheet.url ? { source_url: sheet.url } : {}, sheet.answers ? { description: 'Answers (marked by eye): ' + sheet.answers } : {});
       const rows = [doc].concat(got.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
         { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html', worksheet: sheet.name, topics: sheet.name }); }));
@@ -492,7 +495,7 @@ function mintFrom(all, chain, school) {
     if (readOf(pid).few && got.length < readOf(pid).few) return { why: 'too few parts read' };
     /* A PAPER THAT PRINTS ITS TOTAL (data/settings/extract.json `total`) is made only when the parts read add up to it: a paper read short
        (its numbering lost after question 1) is never made (7 Dec: six 1MA1 papers went in with two or three parts) */
-    if (facts.total && got.reduce((t, g) => t + (+g.marks || 0), 0) !== +facts.total) return { why: 'parts do not add up to the printed total' };
+    if (facts.total && partsTotal(got) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     /* (a SATs paper read whole whose scheme does not give a part's answer: that part is made without its key, "can not be marked yet") */
     if (got.some(g => !g.marks || (!noMs && !g.answer && !readOf(pid).keyless) || !g.words)) return { why: 'some part lacks marks or answer' };
@@ -509,7 +512,7 @@ function mintFrom(all, chain, school) {
     const doc = { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True', name: entry && entry.name ? entry.name : 'Paper ' + m[5] + ' — ' + (month ? MONTH[month - 1] + ' ' : '') + year };
     ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type', 'tier'].forEach(f => { if (from[f] != null) doc[f] = from[f]; });
     if (doc.document_type == null && common) doc.document_type = common;
-    Object.assign(doc, { year, month: month ? String(month) : '', paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
+    Object.assign(doc, { year, month: month ? String(month) : '', paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(partsTotal(got)) });
     const rows = [doc].concat(got.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); }));
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
@@ -707,4 +710,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });

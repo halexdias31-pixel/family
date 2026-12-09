@@ -20,6 +20,7 @@ function faults(plant) {
   mk('config', [['key', 'value'], ['owner_email', 'own@example.test']]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
+  { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   if (plant && plant.code) $(plant.code);
   const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => isOwner_(r)).todo;'));
   const who = () => $('clearCache(); const rs = read(TAB.people).rows; return JSON.stringify({ owner: (rs.find(r => isOwner_(r)) || {}).person_id || "", ranks: rs.map(r => r.person_id + ":" + rankOf(r)).join(" "), roles: rs.map(r => r.role || "").join("|") });');
@@ -32,7 +33,8 @@ function faults(plant) {
   if (!bk.tabs.backup_owner_words_6dec || bk.tabs.backup_owner_words_6dec.v.length < 2) out.push('no backup written first');
   const c = cell();
   if (c.cycle !== 'owner') out.push('the cycle is ' + JSON.stringify(c.cycle) + ', not "owner"');
-  if (JSON.stringify(c.lists) !== JSON.stringify(lists)) out.push('the job changed the lists: ' + JSON.stringify(c.lists));
+  const srt = v => (Array.isArray(v) ? v.map(srt) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = srt(v[k]), o), {}) : v); /* key order aside: the Docket is rows */
+  if (JSON.stringify(srt(c.lists)) !== JSON.stringify(srt(lists))) out.push('the job changed the lists: ' + JSON.stringify(c.lists));
   if ($('return proofOwnerWords_();') !== '') out.push('the proof does not hold after: ' + $('return proofOwnerWords_();'));
   if (run() !== 'nothing to do') out.push('a re-run had something to do');
   const after = JSON.parse(who());

@@ -22,7 +22,7 @@ function proofPlacesOne_() {
   const lost = img.rows.filter(r => S(r.kind) === 'lesson').map(r => S(jsonOr_(r.fields, {}).placeId)).filter(p => p && ids.indexOf(p) < 0);
   return (same.length ? same.length + ' place(s) share a name: ' + same.join(', ') + '. ' : '') + (lost.length ? 'lessons name gone places: ' + lost.join(', ') : ''); // because: should.safe (the proof's words the owner reads)
 }
-const PLACES_CELLS_ = ['todo', 'lessons'];
+const PLACES_CELLS_ = ['todo'];
 const placesOneJob_ = () => {
   const map = placesMoved_() ? placesSamePure_(storeImg_(TAB.things, LESSON_KINDS).rows) : {}, any = Object.keys(map).length;
   return { parts: [

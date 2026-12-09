@@ -8,7 +8,7 @@
      read()         the tab's rows when it is not one read() knows (an old tab outside WHERE)
      from(t)        the rows of t to change (t = read(tab), or storeImg_(tab, kinds) for stored kinds)
      to(row, t)     { field: value } to set (undefined removes the field); null deletes the row; {} leaves it
-     write(row, set, t)  how the set is written when it is not cell by cell (a lessons cell, a stored JSON cell): '' or why not
+     write(row, set, t)  how the set is written when it is not cell by cell (a stored JSON cell): '' or why not
      make(row)      the row stays; something is made from it (after the backup holds the row): '' or why not
      said(list)     the job's own words for what it did */
 function migrateKey_(row) {
@@ -24,8 +24,8 @@ function migrateSame_(a, b) {
   try { const x = JSON.parse(S(a)); return !!x && typeof x === 'object' && sameDeepPure_(x, JSON.parse(S(b))); } catch (e) { return false; }
 }
 function migrateCells_(t, row) { return JSON.stringify((t.headers || Object.keys(row).filter(h => h[0] !== '_')).map(h => (row[h] instanceof Date ? row[h].getTime() : S(row[h])))); }
-/* EACH CELL'S SIZE CAP, said once (the docket cell and the lessons cell). */
-const MIGRATE_CAP_ = () => ({ todo: DOCKET_CELL_MAX, lessons: LESSONS_CELL_MAX });
+/* EACH CELL'S SIZE CAP, said once (the docket cell). */
+const MIGRATE_CAP_ = () => ({ todo: DOCKET_CELL_MAX });
 function migrate_(job) {
   clearCache();
   const parts = job.parts || [job], list = [];

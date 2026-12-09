@@ -28,20 +28,41 @@ function learnPrefetch_(items, f) {
     if (i != null && !LEARN.slices[i] && ix.slices && ix.slices[i]) learnGet_(ix.slices[i].file);
   });
 }
-/* THE INDEX AND THE BOOKS, once a visit. because: should.now (fetched once: a person needs it once) */
+/* THE FINDER IS THE ONLY LOADER (owner, 9 Dec: the phone app hung; every open read a 6.6 MB index and the books before anyone asked for
+   Learn): nothing of the library is fetched until a path needs it, that is, a step is chosen (a shelf, a deep address), or a card in view is
+   a library record (a Docket task about a question). Until then the home's shelves stand from one bare record per library kind (learnStubs_),
+   so the first screen is the same. Then the small root (index.json), the Finder's cards (find.json, column by column) and the books, once a
+   visit; a slice of questions only for the cards a path keeps (learnWant_). tools/checks/first-bytes.js holds the bytes before the first
+   screen to a budget. because: should.now (fetched when a person needs it) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (LEARN.asked || !f) return;
   LEARN.asked = true;
-  learnGet_(f).then(ix => {
+  learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => {
     /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left LEARN.asked set and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
     if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
-    LEARN.index = ix;
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
-      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } })));
+      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } })))
+      .then(() => { LEARN.index = ix; });
   }).then(() => paint());
 }
+/* THE FINDER'S CARDS READ BACK (tools/split-library.js findColumns): each column's values once and a place per card; `at` (the card's slice)
+   and `gen` (its generated words) laid on the index as before, row_id the paper's id with D- when the file left it out. because: word:derive */
+function learnFind_(ix, f) {
+  const cards = Array.from({ length: f.n || 0 }, () => ({})), at = Object.assign({}, ix.at || {}), gen = Object.assign({}, ix.gen || {});
+  Object.keys(f.cols || {}).forEach(k => { const [vals, v] = f.cols[k]; v.forEach((p, i) => { if (p) cards[i][k] = vals[p - 1]; }); });
+  cards.forEach(c => { if (c.at != null) at[c.paper_id] = c.at; if (c.gen) gen[c.paper_id] = c.gen; delete c.at; delete c.gen; if (c.row_id == null) c.row_id = 'D-' + c.paper_id; });
+  return Object.assign({}, ix, { cards, at, gen });
+}
+/* DOES THE SCREEN NEED THE LIBRARY YET: a step chosen, or a library record in view (a Docket task names a paper). */
+const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(STUFF.make).name) || (items || []).some(x => x && x.paper_id != null && !x._stub));
+/* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
+   papers' card kind, and each library kind on the questions' shelf but the questions, which come in slices). Never on a path: once a step
+   is chosen the library itself is asked. because: word:derive */
+const learnStubs_ = () => { const J = libOf_('question').joined || {}, shelf = (KINDS_().question || {}).find || {};
+  return [J.kind].concat(Object.keys(KINDS_()).filter(k => k !== 'question' && Object.keys(libOf_(k)).length && ((KINDS_()[k].find || {}).label === shelf.label)))
+    .filter((k, i, a) => k && a.indexOf(k) === i && KINDS_()[k]).map(k => ({ kind: k, _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(x.kind); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
@@ -56,12 +77,12 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = null;
-function learnRows_() { const key = [LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : 'n');
+function learnRows_() { const key = [LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
   if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
   const r = learnRowsNow_(); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
 function learnRowsNow_() {
   const ix = LEARN.index;
-  if (!ix) return [];
+  if (!ix) return LEARN.asked ? [] : learnStubs_();
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
   /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
@@ -100,6 +121,7 @@ const learnShort_ = x => { const t = learnWire_(x);
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnWant_(items) {
+  if (!LEARN.asked && learnNeeded_(items)) { learnLoad_(); return; }
   const ix = LEARN.index;
   if (!ix || !ix.at) return;
   /* THE SLICES THE ADDRESS NEEDS, NOT ONLY THOSE OF THE ROWS IN HAND (path-walk seed 814108: a fresh load of Learn › Maths › Edexcel › A-Level ›
@@ -394,7 +416,7 @@ function tickReadBlocks_(x) {
 }
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
-const TASK_RIGHT_ = v => /^done$/i.test(String(v || '').trim()); /* exactly "done", any case, the whole entry (owner, 9 Dec); anything else is a private note */
+const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed item are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
   return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) }); };
@@ -403,7 +425,7 @@ const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) 
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
-function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
+function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm),
@@ -412,7 +434,11 @@ function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tic
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
     share: tickShare_(x, localMinIso_()),
     area: taskArea_(x),
+    outcome: tickOutcome_(x),
     ...tickFacetMore_(x) }; }
+/* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own latest entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
+function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tried[k], es = entriesOf_(x), e = es.length ? es[es.length - 1] : null;
+  const w = [tr && +tr.at, e && +e.at].some(Boolean) && (e && (!tr || +e.at > +tr.at) ? e.words : tr ? tr.given : ''); return outcomeOf_(w).word || (tr && TASK_RIGHT_(tr.given) ? 'done' : ''); } catch (err) { return ''; } }
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
   const day = m == null ? '' /* EVERY DATED ITEM SAYS ITS DATE (owner's Docket order), today's too */ : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
@@ -688,7 +714,7 @@ function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOL
   done_(t, itemCore_(x).name || t, v, 'said', { undo: () => { ENTRY_HOLD[b] = (ENTRY_HOLD[b] || []).filter(y => y !== e); paint(); }, again: () => taskSaid_(t, v) }); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
-    if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t); return; } /* right: done; cleared: taken back */
+    if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t, v); return; } /* right: done; cleared: taken back */
     if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); [].slice.call(document.querySelectorAll('.ans-box')).forEach(box => { if (box.dataset.k === t) box.value = ''; }); } return; } /* not done: a private note, kept under it */
   learnSend_(b.dataset.k); };
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey && !b.dataset.task && b.tagName === 'INPUT') e.preventDefault(); }); /* Enter sends nothing: Submit does */

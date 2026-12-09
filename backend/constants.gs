@@ -375,7 +375,7 @@ const ATTEMPT_WORDS_MAX = SHARED_SETTINGS.limits.attemptWordsMax;
 
 /* ---------- APPLYING TO TEACH (400) ---------- */
 /* THE MONEY ON A LESSON a viewer may be refused (booking.gs lessonForViewerPure_): kinds-cells/lessons.json groups.money. */
-const LESSON_MONEY = KIND_PAGES.lessons.groups.money;
+const LESSON_MONEY = KIND_PAGES.lesson.groups.money;
 
 /* ---------- HOW MUCH OF AN ANSWER THE SHEET KEEPS — SCHEMA.answers AND SCHEMA.submissions § */
 const ANSWER_TEXT_MAX = SHARED_SETTINGS.limits.cellMax;

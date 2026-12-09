@@ -60,15 +60,15 @@ function lessonShape_(me, body, it, opts) {
   let price = ours ? lessonPrice_(pb, tutor, dates, minutes) : {};
   if (!price) return { error: text_('msg-that-lesson-could-not-be-priced') };
   /* LEARNERS THAT VARY EACH WEEK (owner, 30 Nov): every possible learner held; one lesson priced for 1, 2, … of them by the same rules, each
-     session then priced by who came (lessonOncePure_); the booking's own figures are for everyone, the default. */
+     each occurrence's who-came a note in its one pill (owner, 9 Dec); the booking's own figures are for everyone, the default. */
   const varies = TRUE_(body.varies || it.varies) && group.length > 1;
   let seat = null, money = {};
   if (varies && ours) {
     const each = group.map((g, i) => (i ? lessonPrice_(pb, tutor, dates, minutes, i + 1) : price));
     if (each.some(x => !x)) return { error: text_('msg-that-lesson-could-not-be-priced') };
-    seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} }, money = seatPence_(each, dates.length);
+    seat = { varies: true }, money = seatPence_(each, dates.length);
     price = each[each.length - 1];
-  } else if (varies) seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} };
+  } else if (varies) seat = { varies: true };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
   const ls = Object.assign({}, it, { kind: 'lesson', minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], term: S(plan.term.name), from, end,

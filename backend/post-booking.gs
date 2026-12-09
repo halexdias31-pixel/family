@@ -104,8 +104,8 @@ function postLessons_(body, action, began) {
 }
 
 /* --- A PLACE (owner, 28 Nov): the owner keeps each place once, privately (name, address, postcode, Online's Meet link; the minutes to get there
-   are worked out, owner 29 Nov: placeLeadsPure_), in their own
-   lessons cell's `places`; lessons point to it. Same id (or name) replaces it. */
+   are worked out, owner 29 Nov: placeLeadsPure_), as a place row of the
+   things tab (store-lessons.gs); lessons point to it. Same id (or name) replaces it. */
 /* --- ONE DATE'S LEARNER SWAPPED (owner, 28 Nov: a sibling instead, that date only): a RECURRENCE-ID override in `moved`
    ('<start>=<start>=<out>><in>'); the payer (a parent of both) or the owner. The price is not changed (a swap is the same lesson). */
 

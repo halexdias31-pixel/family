@@ -338,6 +338,7 @@
   "learn-carry-on": "Carry on \u00b7 {done} of {all} done",
   "dk-in": "in {in}",
   "field-dkIn": "How soon",
+  "field-dkOutcome": "Outcome",
   "field-dkLength": "Length",
   "field-dkPlace": "Place",
   "field-dkSubject": "Subject",
