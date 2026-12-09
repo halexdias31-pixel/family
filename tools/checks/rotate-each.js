@@ -11,8 +11,8 @@ function faults(plant) {
   $('tickPoolsSet_(' + JSON.stringify({ food: { spec: spec.rotate.food, rows: FOOD.map(([name, group, styles]) => ({ name, group, styles, place: 'home', fast: true })) },
     exercise: { spec: spec.rotate.exercise, rows: EX.map(([name, group]) => ({ name, group })) } }) + ');');
   if (plant && plant.code) $(plant.code);
-  const line = [{ id: 'F1', title: 'Food', rotate: 'food', of: '*', every: 1, start: '2026-12-01T00:00' }, { id: 'E1', title: 'Exercise', rotate: 'exercise', of: '*', every: 1, start: '2026-12-01T00:00' },
-    { id: 'R1', title: 'Read 5 minutes', every: 3, tracks: ['1@=bible', '1@=wisdom', '1@=fathers'] }, { id: 'T1', title: 'Book dentist' }];
+  const line = [{ id: 'F1', title: 'Food', rotate: 'food', of: '*', every: 8, unit: 'hour', start: '2026-12-01T00:00' }, { id: 'E1', title: 'Exercise', rotate: 'exercise', of: '*', every: 1, unit: 'day', start: '2026-12-01T00:00' },
+    { id: 'R1', title: 'Read 5 minutes', every: 1, unit: 'day', tracks: ['1@=bible', '1@=wisdom', '1@=fathers'] }, { id: 'T1', title: 'Book dentist' }];
   const each = JSON.parse($('return JSON.stringify(tickEachAll_(' + JSON.stringify(line) + '));'));
   const ids = each.map(x => x.id);
   const want = ['F1-protein', 'F1-carbs', 'F1-veg', 'F1-dairy', 'F1-fruit', 'F1-fats', 'F1-water', 'E1-push', 'E1-pull', 'E1-legs', 'E1-core', 'R1-bible', 'R1-wisdom', 'R1-fathers', 'T1'];
