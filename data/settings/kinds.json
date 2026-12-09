@@ -1115,7 +1115,7 @@
      {
       "f": "unit",
       "type": "choice",
-      "options": ["cycle", "day", "week", "month"],
+      "options": ["hour", "cycle", "day", "week", "month"],
       "def": "",
       "say": "ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md): with `every` N, it comes back every N of these: cycle (one part of the person's day), day, week, month; with `on` a week or month is a calendar rule with real dates (js/shared-time.js every_, rruleOf_)"
      },

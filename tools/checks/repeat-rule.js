@@ -19,7 +19,7 @@ function faults(plant) {
       [{}, { learners: ['P1'] }, { tutorId: 'P2' }].forEach(x => cases.push(Object.assign({ repeat: rep, again, every, rrule }, x)))))));
   cases.push(null, undefined);
   [['00:00'], ['06:00', '12:00', '18:00'], ['00:00', '06:00', '12:00', '18:00']].forEach(cyc => {
-    const c = { TICK_CYCLE: cyc, ITEM_KINDS: { kinds: { docket: { list } } } }; vm.createContext(c);
+    const c = { TICK_DAY_MIN: 1440, TICK_CYCLE: cyc, ITEM_KINDS: { kinds: { docket: { list } } } }; vm.createContext(c);
     vm.runInContext(body + ';this.every_ = every_;', c);
     const bad = cases.filter(i => c.every_(i) !== old(i, cyc.length));
     if (bad.length) out.push(bad.length + ' case(s) differ at ' + cyc.length + ' part(s) a day, e.g. ' + JSON.stringify(bad[0]));
