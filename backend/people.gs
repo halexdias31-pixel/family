@@ -648,7 +648,7 @@ function typedKids_(personRow) {
    every set). Otherwise a set of ids. because: should.private */
 function seesWhom_(me) {
   if (!me || !pidOf_(me)) return null;
-  if (whoMay_(me, 'admin')) return null;
+  if (isOwner_(me)) return null;
   const meId = pidOf_(me), ids = {}, has = rows => rows.some(r => pidOf_(r) === meId);
   const put = rows => rows.forEach(r => { if (r && pidOf_(r)) ids[pidOf_(r)] = true; });
   ids[meId] = true;
@@ -702,7 +702,7 @@ function personDisplayName(r) {
 function netViewerSet_(row) {
   if (!row) { NET_VIEWER_ = null; return NET_VIEWER_; }
   /* BY THE ONE RULE (roles.js viewerOf_): who they are to what they are sent. */
-  const admin = whoMay_(row, 'admin'), child = isChild_(row);
+  const admin = isOwner_(row), child = isChild_(row);
   const vw = viewerOf_({ owner: admin, teaches: hasRole(row, 'tutor'), child });
   NET_VIEWER_ = { id: key(pidOf_(row)), admin, child, see: vw.see };
   return NET_VIEWER_;
@@ -796,7 +796,7 @@ function payerIds_() {
 function moneyBarred_(r) {
   if (!r) return true;
   const rel = relationsOf_(r);
-  return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, owner: rel.owner || whoMay_(r, 'admin'),
+  return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, owner: rel.owner || isOwner_(r),
     teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[pidOf_(r)] });
 }
 
@@ -1262,7 +1262,6 @@ function adminDobFields_(v) {
   const m = t.match(ISO_DAY_PARTS_RE);
   return m ? { dob_d: m[3], dob_m: m[2], dob_y: m[1] } : null;
 }
-function adminCount_(t) { return t.rows.filter(x => whoMay_(x, 'admin')).length; }
 
 /* A PERSON AS THE ADMIN'S FORM READS THEM. `lastName` is a box the child-name net leaves whole (`kidWholeOk_`). */
 function adminPersonOut_(r) {
@@ -1301,9 +1300,6 @@ function adminPersonRefusal_(t, body, r) {
   if (!dob) return 'The date of birth is not a date.';
   const dobSaid = dobRefusal_(dob);
   if (dobSaid) return dobSaid;
-  if (r && whoMay_(r, 'admin') && roles.indexOf('admin') === -1 && adminCount_(t) <= 1) {
-    return firstNameOf_(r) + ' is the last admin — make somebody else an admin first.';
-  }
   return '';
 }
 
@@ -1314,21 +1310,14 @@ function adminPersonDelete_(t, r) {
   return delRow(t, r, true); /* the law says it must not keep the record. because: site.holds */
 }
 
-/* THE OWNER (owner, 18 Nov): the admin whose address is `ownerEmail_`, never another admin. kinds.json `see.who: "owner"` (Docket, food) is
-   theirs alone; the sign-in reply and `myProfile` carry `owner: true` to them, which the phone's may_('owner') reads. */
-function isOwner_(r) {
-  if (!r || !rankAtLeast_(r, 'admin') || !S(r.email)) return false;
-  return norm(S(r.email)) === norm(ownerEmail_());
-}
-/* ---------- THE OWNER'S ADDRESS (400): `owner_email` on the config tab, or the first admin with a proved address ---------- */
+/* THE OWNER (owner, 9 Dec: every account is the same, no roles): the one whose address is `ownerEmail_`. kinds.json `see.who: "owner"` (Docket,
+   food) and every owner tool are theirs alone; the sign-in reply and `myProfile` carry `owner: true` to them, which the phone's may_('owner') reads. */
+function isOwner_(r) { return !!r && !!S(r.email) && norm(r.email) === norm(ownerEmail_()); }
+/* ---------- THE OWNER'S ADDRESS (400): `owner_email` on the config tab, and nothing else ---------- */
 function ownerEmail_() {
   let v = '';
   try { v = S(config()[OWNER_EMAIL_KEY]); } catch (err) { v = ''; }
-  if (v.indexOf('@') > 0) return v;
-  let rows = [];
-  try { rows = readKind_('person').rows; } catch (err) { rows = []; }
-  const a = rows.find(r => whoMay_(r, 'admin') && S(r.email) && !addressPending_(r));
-  return a ? S(a.email) : '';
+  return v.indexOf('@') > 0 ? v : '';
 }
 
 /* A PERSON'S AGE TODAY in whole years from their date of birth; null when none is given. */

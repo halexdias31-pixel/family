@@ -146,7 +146,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   mark('who');
   const meAskedName = meAsked ? personDisplayName(meAsked) : '';
   /* `?person=` IS NO LONGER READ FOR IDENTITY ANYWHERE IN THIS FUNCTION. § */
-  const viewerIsAdmin = !!meAsked && whoMay_(meAsked, 'admin');
+  const viewerIsAdmin = !!meAsked && isOwner_(meAsked);
   /* AND THE NET IS TOLD (342): § */
   netViewerSet_(meAsked);
   /* WHO THEY MAY SEE (386, `seesWhom_`): null for nobody or an admin; else the ids a child, parent or tutor is shown. */
@@ -194,7 +194,7 @@ function getCatchUp_(p, askedBy_) {
   const migrated = (p.run || p.setup) ? autoMigrate_() : null;
   /* AND ON AN ADMIN'S PAGE LOAD (361), so "open the site once" after a deploy is the whole of setup; a visitor never waits on it. */
   if (!p.run && !p.setup && p.token) {
-    try { const a = askedBy_(); if (a && whoMay_(a, 'admin')) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
+    try { const a = askedBy_(); if (a && isOwner_(a)) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
   }
 
   /* THE SHEET SAYS SO ITSELF in setup (setup.gs setupWork_: after each deploy's ?ping=setup and on an admin's load, in its own trigger),
@@ -287,7 +287,7 @@ function submissionsNow_(viewer) {
   catch (err) { return { for: '', mine: {} }; }
 }
 function freshFor_(viewer) {
-  const admin = !!viewer && whoMay_(viewer, 'admin');
+  const admin = !!viewer && isOwner_(viewer);
   const out = { submissions: submissionsNow_(viewer) };
   /* PERSON FACTS, to an admin (all) or a tutor (their own students) only — never in the kept body (kinds.json person.facts.see). */
   try { const f = factsFor_(viewer); if (f) out.personFacts = f; } catch (err) { /* no facts is the safe answer */ }

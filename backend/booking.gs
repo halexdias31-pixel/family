@@ -265,7 +265,7 @@ function lessonViewAs_(viewer, ls) {
   const id = pidOf_(viewer);
   if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) || (id !== S(ls.payerId) && moneyBarred_(viewer)) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
   if (id && id === S(ls.payerId)) return 'payer';
-  if (rankAtLeast_(viewer, 'admin')) return 'admin';
+  if (isOwner_(viewer)) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';
   /* ONE IN THE LESSON'S SET (owner, 9 Dec: who sees a task is its set alone, never a relation): a carer the set names sees it as the payer does. */
   if (id && lessonSetHas_(ls, id)) return 'payer';
@@ -294,7 +294,7 @@ function gateDenied_(need, body) {
     body.name = personDisplayName(who);
     body.personId = pidOf_(who);
     /* ADMIN IS ASKED OF THE ROW THE TOKEN RESOLVED TO, not of its display name looked up again. § */
-    if (need === 'admin' && !whoMay_(who, 'admin')) return text_('err-not-authorised');
+    if (need === 'admin' && !isOwner_(who)) return text_('err-not-authorised');
     /* NAMING SOMEBODY ELSE AS THE ADMIN IS OVER. Anything reading `adminName` gets the signed-in
        person, so the two can no longer disagree. */
     if (S(body.adminName)) body.adminName = body.name;

@@ -31,7 +31,7 @@ function postMyProfile_(body, action, began) {
    `lensOpen` is admin-only in the permissions table; the gate refuses anybody else before this runs. */
 function postLensOpen_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
+  if (!me || !isOwner_(me)) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
   const r = readKind_('person').rows.find(x => pidOf_(x) === S(body.targetId));
   if (!r) return refuse_('err-no-that-person', 'not-found');
   /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
@@ -527,7 +527,7 @@ function postVideoPart_(body, action, began) {
     setCell(t, r, colName_('videoFile'), id);
     return jsonOut({ success: true, done: true, videoFile: id });
   } catch (err) {
-    return jsonOut({ error: text_('msg-could-not-save-the-video', { v1: driveTrouble_(err, whoMay_(r, 'admin')) })});
+    return jsonOut({ error: text_('msg-could-not-save-the-video', { v1: driveTrouble_(err, isOwner_(r)) })});
   }
 }
 

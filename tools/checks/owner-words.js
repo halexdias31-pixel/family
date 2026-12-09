@@ -16,7 +16,8 @@ function faults(plant) {
   mk('things', [require('../lib/backend-vm.js').HEAD.things,
     ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'POWN', email: 'own@example.test', role: 'keeper', todo: JSON.stringify({ v: 1, cycle: 'keeper', lists }) })],
     ['B', 'person', '', '', '', '', JSON.stringify({ id: 'B', first_name: 'Other', person_id: 'PADM', email: 'adm@example.test', role: 'teacher, keeper' })],
-    ['C', 'person', '', '', '', '', JSON.stringify({ id: 'C', first_name: 'Kid', person_id: 'PKID', role: 'child' })]]);
+    ['C', 'person', '', '', '', '', JSON.stringify({ id: 'C', first_name: 'Kid', person_id: 'PKID', role: 'child' })],
+    ['S', 'setting', '', '', '', '', JSON.stringify({ key: 'owner_email', value: 'own@example.test' })]]); /* the config is rows (store-things.gs) */
   mk('config', [['key', 'value'], ['owner_email', 'own@example.test']]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };

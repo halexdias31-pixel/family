@@ -16,7 +16,7 @@ function itemKind_(kind) {
 function itemViewer_(row) {
   if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [], reach: {} };
   const id = pidOf_(row), cares = []; /* no relations (owner, 9 Dec) */
-  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
+  return { row, id, admin: isOwner_(row), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
@@ -443,7 +443,7 @@ const ITEM_HOOKS_ = {
     pre: (it, body, r, v) => { const k = S(body.kind), K = Object.prototype.hasOwnProperty.call(NOTIFY_KINDS, k) ? NOTIFY_KINDS[k] : null;
       if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
       if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
-      if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId))[colName_('personId')])) return 'An admin chooses their own emails. Nothing was changed.';
+      if (isOwner_(r) && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId))[colName_('personId')])) return 'An admin chooses their own emails. Nothing was changed.';
       if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (firstNameOf_(r) || 'they') + ' is emailed');
       if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
       return ''; },
