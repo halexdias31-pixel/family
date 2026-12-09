@@ -24,12 +24,12 @@ function whenLessonCells_(r) {
 }
 const whenOneJob_ = () => ({ parts: [
   fieldsAllJob_(whenPure_),
-  { tab: TAB.things, kinds: ['lesson'], from: t => t.rows.filter(r => S(r.kind) === 'lesson' && whenLessonCells_(r)), to: r => whenLessonCells_(r) }],
+  { tab: lessonImg_().tab, kinds: ['lesson'], from: t => t.rows.filter(r => S(r.kind) === 'lesson' && whenLessonCells_(r)), to: r => whenLessonCells_(r) }],
   said: l => l.length + ' row(s) changed: each Docket item and lesson\'s time written as its one `when` (each item only when no time is lost and it reads the same)' });
 /* PROVEN when no Docket item and no lesson could still move. Those left on the old names (a repeat's unread day, a lesson tied to an
    agreement) are named by count only. */
 function proofWhenOne_() {
-  const people = read(TAB.people).rows.filter(r => S(r.person_id) && (g => g && whenPure_(JSON.parse(JSON.stringify(g))))(fieldsAllCell_(r))).length;
+  const people = readKind_('person').rows.filter(r => S(r.person_id) && (g => g && whenPure_(JSON.parse(JSON.stringify(g))))(fieldsAllCell_(r))).length;
   const lessons = lessonRowsOf_(lessonImg_(), 'lesson').filter(r => whenLessonCells_(r)).length;
   return people || lessons ? people + ' person(s)\' Docket and ' + lessons + ' lesson(s) could still move to the one when' : '';
 }
