@@ -15,7 +15,7 @@ let CACHE = path.join(ROOT, '.cache', 'papers');
 const FETCH = require('../lib/fetch.js').fetcher({ delay: 1.5 });
 /* (a check reads its made-up papers from a cache of its own) */
 const useCache = dir => { CACHE = dir; };
-const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js'), MSF = require('../lib/ms-flow.js'), PDFT = require('../lib/pdf-text.js'), MARKER = require('../lib/mark-import.js');
+const MATHS = require('../lib/paper-maths.js'), EXTRACT = require('../lib/extract.js'), MSF = require('../lib/ms-flow.js'), PDFT = require('../lib/pdf-text.js'), MARKER = require('../lib/mark-import.js'), PID = require('../lib/paper-id.js');
 /* A MATHS PAPER'S TEXT IS READ WITH ITS MATHS (tools/lib/paper-maths.js: vectors, fractions, powers, roots, no private-use glyph): its kept
    text opens with MATHS_MARK, so a text kept before the rules (or before a change to them: the mark's number) is read again from the PDF.
    Which papers are maths: their held document's subject (words_main fills `mathsPapers`); a paper of any other subject keeps its text as read. */
@@ -130,7 +130,7 @@ function parts(text, paperId, loose, dotted) {
 /* A PAPER'S SOURCE (data/settings/sources.json, the entry its id's board part names) and how that source's papers read (its `read`): `margin`
    numbers read from the answer boxes' margin codes, `drawn` numbers drawn not printed (the scheme's run is the parts), `aural` questions read
    aloud, `few` the fewest parts a paper of it has, `keyless` a part may be made without its key, `furniture` lines of its booklets that are the publisher's. No source by name. */
-let SOURCES; const sourceOf = pid => { const m = /^P-([A-Z]+)-/.exec(pid), s = m && (SOURCES = SOURCES || require('../lib/sources.js').load()).byId(m[1]); return s && s.kind === 'paper' ? s : {}; };
+let SOURCES; const sourceOf = pid => { const b = PID.board(pid), s = b && (SOURCES = SOURCES || require('../lib/sources.js').load()).byId(b); return s && s.kind === 'paper' ? s : {}; };
 const readOf = pid => sourceOf(pid).read || {};
 /* THE TEST'S KNOWN TOTAL, for a paper that prints none: its source's `totals` in data/settings/sources.json (pattern of ids → marks) */
 const knownTotal = pid => { const T = sourceOf(pid).totals || {};
@@ -430,7 +430,7 @@ const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
    so a paper held under a resource id (RS...: the hand-imported 1MA1 papers) is the same paper a board or a folder names (7 Dec: the
    uploaded June 2024 papers were made again as new, beside the held ones) */
 const paperOfRow = r => { if (/^P-/.test(String(r.paper_id || ''))) return r.paper_id;
-  const m = /^Q-((?:[A-Z]+-)?[0-9A-Z]*\d[0-9A-Z]*-\d{4}-[0-9A-Z]+)-/.exec(String(r.row_id || '')); return m ? 'P-' + m[1] : r.paper_id; };
+  return PID.ofQuestion(r.row_id) || r.paper_id; };
 function mintFrom(all, chain, school) {
   /* A RETIRED PAPER (every row inactive: read short, job papers-short-7dec) is made again when it now reads whole: its ids are reused (the
      import replaces each by id, active again, full words), and an old part the new read lacks stays inactive. A paper with any active row is held. */
@@ -438,7 +438,7 @@ function mintFrom(all, chain, school) {
   const papers = new Set(live.map(r => r.paper_id).concat(live.map(paperOfRow))), ids = new Set(live.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
   /* a board's ids carry it (P-AQA-8300-...); a board whose held ids carry none (Pearson's P-1MA1-...) is the empty board */
   /* (every held subject is one a cover may name, whatever its papers' ids: "English", held on generated papers, names the STA's English tests) */
-  all.forEach(r => { if (r.kind === 'document' && r.subject) subjects.add(r.subject); const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-\d{4}-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return; m[1] = m[1] || '';
+  all.forEach(r => { if (r.kind === 'document' && r.subject) subjects.add(r.subject); const m = PID.head(r.kind === 'document' && r.paper_id); if (!m) return;
     if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); });
   const quals = (chain && chain.qualifications) || [], exams = (school && school.exams) || {};
   const levels = (require('../lib/one-settings.js').values().levels || {}).list || [];
@@ -482,7 +482,7 @@ function mintFrom(all, chain, school) {
       rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
       return { rows };
     }
-    const m = /^P-(?:([A-Z]+)-)?([0-9A-Z]*\d[0-9A-Z]*)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid); if (m) m[1] = m[1] || '';
+    const m = PID.parse(pid);
     if (!m) return { why: 'id not of the scheme' };
     /* a part printed over its own parts ("(a)" above "(a)(i)", "(a)(ii)"), with no marks and no answer of its own, is their stem */
     got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
