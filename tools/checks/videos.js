@@ -40,6 +40,32 @@ function backend(read, plant) {
   if (admin.some(r => r.see !== 'signedIn')) out.push('a video not shared reaches an admin who is not the owner: ' + ids(admin));
   if (ids(other) !== ids([a, c])) out.push('a signed-in account is not sent the shared videos: ' + ids(other));
   if (ids(owner) !== ids(rows)) out.push('the owner is not sent every video: ' + ids(owner));
+  return out.concat(nested(rule, P(read('backend/videos-drive.gs')), V));
+}
+/* A FILM SEVERAL FOLDERS DEEP IS LISTED (owner, 9 Dec: his films sit inside category folders, a few levels down): a made-up Drive of three
+   categories, one film four folders under the root and enough films that the list is more than one cache value, walked by the real
+   videosDriveList_ and videosAll_ against a fake Drive; the film is listed, typed Movie by its folder, owner-only, kept, and sent to the owner. */
+function nested(rule, src, V) {
+  const out = [], tree = { root: [['f', 'A1', 'Notflix adults'], ['f', 'K1', 'Notflix kids'], ['f', 'D1', 'documentaries']],
+    A1: [['f', 'A2', 'Films']], A2: [['f', 'A3', 'Drama']], A3: [['f', 'A4', 'Old']], A4: [['v', 'DEEPFILM01', 'Deep.Film.1987.mkv']], K1: [], D1: [] };
+  for (let i = 0; i < 600; i++) tree.D1.push(['v', 'DOC' + String(i).padStart(8, '0'), 'A rather long documentary title number ' + i + ' (2001).mp4']);
+  const kept = {}, people = [{ person_id: 'P000', owner: true }, { person_id: 'P-E1' }];
+  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
+    readKind_: () => ({ rows: people }), isOwner_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '', Logger: { log: () => {} },
+    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, owner: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
+    DRIVE_ID_RE: /^[A-Za-z0-9_-]{4,}$/, config: () => ({ videos_folder: 'root' }), VIDEOS_FOLDER_KEY: 'videos_folder', SHARED_SETTINGS: { videos: V },
+    ScriptApp: { getOAuthToken: () => 't' }, cacheGet_: k => kept[k] || '', cachePut_: (k, b) => { kept[k] = b; },
+    CacheService: { getScriptCache: () => ({ get: () => null, put: (k, b) => { if (b.length > 100000) throw new Error('Argument too large'); } }) },
+    UrlFetchApp: { fetch: u => { const id = (decodeURIComponent(u).match(/'([^']+)' in parents/) || [])[1];
+      const files = (tree[id] || []).map(([t, fid, name]) => (t === 'f' ? { id: fid, name, mimeType: 'application/vnd.google-apps.folder' } : { id: fid, name, mimeType: 'video/x-matroska', permissions: [] }));
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ files }) }; } } };
+  try { require('vm').runInNewContext(rule + '\n' + src + '\nthis.all = videosAll_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
+  const rows = box.all(), deep = rows.find(r => r.id === 'video-DEEPFILM01');
+  if (!deep) return ['a film four folders under the root is not listed (' + rows.length + ' videos listed)'];
+  if (deep.videoType !== 'Movie' || deep.see !== 'owner' || deep.videoCategory !== 'Old') out.push('the deep film is not an owner-only Movie in its own folder: ' + JSON.stringify(deep));
+  if (!Object.keys(kept).length) out.push('a list of ' + rows.length + ' videos is not kept between opens, so every open walks Drive again');
+  if (!box.for_(people[0]).some(r => r.id === 'video-DEEPFILM01')) out.push('the owner is not sent his deep film');
+  if (box.for_(people[1]).some(r => r.id === 'video-DEEPFILM01')) out.push('another account is sent the owner\'s film');
   return out;
 }
 async function page(plant) {

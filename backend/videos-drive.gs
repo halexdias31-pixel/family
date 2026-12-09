@@ -36,7 +36,11 @@ function videosDriveList_(root) {
         + '&q=' + encodeURIComponent("'" + d.id + "' in parents and trashed = false")
         + '&fields=' + encodeURIComponent('nextPageToken,files(id,name,mimeType,videoMediaMetadata,permissions(id,type))')
         + (page ? '&pageToken=' + encodeURIComponent(page) : '');
-      const r = JSON.parse(UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + token } }).getContentText());
+      /* ONE FOLDER DRIVE WILL NOT LIST IS SKIPPED AND LOGGED, never the whole list lost with it. */
+      const res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+      let r = {};
+      try { r = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : {}; } catch (err) { r = {}; }
+      if (res.getResponseCode() !== 200) Logger.log('videos: a folder was not listed (' + res.getResponseCode() + ')');
       (r.files || []).forEach(f => {
         if (f.mimeType === 'application/vnd.google-apps.folder') queue.push({ id: f.id, path: d.path.concat(f.name) });
         else if (/^video\//i.test(f.mimeType || '')) out.push({ f, path: d.path });
@@ -65,19 +69,20 @@ function videoShareSync_(f, row) {
 function videosAll_() {
   const root = S(config()[VIDEOS_FOLDER_KEY] || '').trim();
   if (!DRIVE_ID_RE.test(root)) return [];
-  const V = SHARED_SETTINGS.videos, cache = CacheService.getScriptCache(), key = 'videos:' + root;
-  const kept = cache.get(key);
+  /* KEPT IN THE ONE CHUNKED CACHE (core.gs cachePut_): a few hundred films are more than one cache value holds (100 KB), and the old
+     single put silently kept nothing, so every open walked the whole tree again. */
+  const V = SHARED_SETTINGS.videos, key = 'videos:' + root;
+  const kept = cacheGet_(key);
   if (kept) { try { return JSON.parse(kept); } catch (err) { /* read again */ } }
   const rows = videosDriveList_(root).map(e => { const r = videoRowOf_(e.f, e.path, V); videoShareSync_(e.f, r); return r; });
-  const s = JSON.stringify(rows);
-  if (s.length < 90000) cache.put(key, s, Math.max(1, Number(V.keepMinutes) || 1) * 60);
+  if (rows.length) cachePut_(key, JSON.stringify(rows), Math.max(1, Number(V.keepMinutes) || 1) * 60);
   return rows;
 }
 
 /* THE ROWS THIS VIEWER MAY SEE (the one set rule, each row's own `see`); a guest none. */
 function videosFor_(viewerRow, rows) {
   if (!viewerRow) return [];
-  const v = itemViewer_(viewerRow), own = videosOwner_();
+  const v = itemViewer_(viewerRow), own = v.owner ? v.id : videosOwner_(); /* the owner asking is himself, no second read */
   /* A FILE NOT SHARED IS THE OWNER'S (his Drive): made by him, so plain sharing sends it to him alone (owner, 9 Dec: no role sees more). */
   return (rows || videosAll_()).filter(r => itemMaySee_({ see: { who: r.see }, sheet: {} }, r.see === 'owner' ? Object.assign({ [colName_('madeBy')]: own }, r) : r, v));
 }
