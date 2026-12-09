@@ -1324,6 +1324,9 @@
        ],
        [
         "dated"
+       ],
+       [
+        "shared"
        ]
       ],
       "flat": true
@@ -3431,7 +3434,8 @@
      "list",
      "person_id",
      "booking_id",
-     "item_id"
+     "item_id",
+     "replies"
     ]
    },
    "find": {

@@ -29,15 +29,21 @@ function einkLinesPure_(src, plan, now) {
 }
 /* A SOURCE DRAWN FROM THE LIVE PLAN, not lines kept at sync: a kind whose kinds.json `eink` is `plan` (ITEM_KIND_DETAILS, cards-gen). */
 const einkPlanKind_ = k => Object.prototype.hasOwnProperty.call(ITEM_KIND_DETAILS.eink, S(k)) && ITEM_KIND_DETAILS.eink[S(k)] === 'plan';
+/* A TASK SHARED WITH THE SCREEN'S ACCOUNT IS SHOWN ON IT (owner, 9 Dec: a device can have an account; sharing to the e-ink displays the task):
+   the account named by settings.json `eink.account`, its shared tasks first (items.gs itemSharedTasks_, titles only, never a price). */
+function einkShared_() {
+  const who = S(EINK_().account), p = who ? findPerson(who) : null;
+  return p ? itemSharedTasks_(itemViewer_(p)).map(t => t.title) : [];
+}
 function einkSource_() { try { return JSON.parse(einkProps_().getProperty(EINK_PROP_) || 'null'); } catch (e) { return null; } }
 const einkNewKey_ = () => { const k = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); einkProps_().setProperty(EINK_KEY_PROP_, k); return k; };
 /* THE SCREEN'S READ: plain text for the right key (docketSame_: every character compared), the refusal for any other. */
 function einkListOf_(key) {
   if (!docketSame_(key, einkProps_().getProperty(EINK_KEY_PROP_))) return { error: text_('err-eink-key'), why: 'key' };
   const src = einkSource_();
-  if (!src) return { text: einkText_(text_('eink-none'), []) };
+  if (!src) return { text: einkText_(text_('eink-none'), einkShared_()) };
   const plan = einkPlanKind_(src.kind) ? docketPlanOf_(false) : null;
-  return { text: einkText_(src.words, einkLinesPure_(src, plan, docketNow_())) };
+  return { text: einkText_(src.words, einkShared_().concat(einkLinesPure_(src, plan, docketNow_()))) };
 }
 /* doGet's `?eink=<key>`: always plain text (the refusal too, which the screen reads as no list and keeps its last). */
 function einkAddress_(p) {
