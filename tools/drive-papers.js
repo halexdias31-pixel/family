@@ -8,11 +8,11 @@
    and data/settings/curriculum/england/drive.json (git-ignored: it names local files) that chainOf adds to the chain like crawled.json.
    No folder or file id is ever written into the repository. */
 'use strict';
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), CACHE = path.join(ROOT, '.cache', 'papers');
 const { MONTHS } = require('./lib/board-papers.js'), EXTRACT = require('./lib/extract.js');
 
-const cover = file => { try { return execFileSync('pdftotext', ['-l', '2', file, '-'], { encoding: 'utf8' }); } catch (e) { return ''; } };
+const cover = file => require('./lib/pdf-text.js').pdftotext(file, ['-l', '2'], { quiet: true });
 
 /* HELD PAPER IDS: those any question already carries (data/questions.json) */
 function heldIds() {
