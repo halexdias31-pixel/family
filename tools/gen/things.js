@@ -34,16 +34,17 @@ const fill = (t, e, item) => String(t).replace(/\{([\w.]+)\}/g, (m, n) => {
 function shape(c) {
   const all = entries(source(c.from), String(c.each).split('.')), rows = new Map(), record = c.is === 'record';
   all.forEach(e => {
-    const row = record ? { from: fill(c.rowFrom, e), to: fill(c.to, e), why: fill(c.why || '', e) }
+    const row = record ? Object.assign(c.activity ? { activity: c.activity } : {}, { from: fill(c.rowFrom, e), to: fill(c.to, e), why: fill(c.why || '', e) })
       : { id: fill(c.id, e), words: fill(c.words, e), links: [...new Set((c.links || []).flatMap(l => entries(e.v, String(l.each || '').split('.').filter(Boolean)).map(x => fill(l.to, e, x.v))))] };
     if (record ? !row.from || !row.to : !row.id || !row.words) return;
     const key = record ? row.from + '>' + row.to : row.id;
     if (!rows.has(key)) rows.set(key, row);
   });
-  const out = path.join(ROOT, 'data/things', c.kind + '.json');
+  /* A KIND IS JUST A DETAIL (owner, 9 Dec): a card with `activity` makes task rows carrying it, written under the activity's name */
+  const out = path.join(ROOT, 'data/things', (c.activity || c.kind) + '.json');
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, JSON.stringify({ about: 'BUILT by tools/gen.js (shape things) from ' + c.from + ' by its card in ' + c.source + '; never edit, never committed.', kind: c.kind, is: record ? 'record' : 'thing', source: c.source, rows: [...rows.values()] }) + '\n');
-  console.log('gen: things ' + c.kind + ': ' + rows.size + (record ? ' records' : ' things') + ' from ' + c.from);
+  fs.writeFileSync(out, JSON.stringify({ about: 'BUILT by tools/gen.js (shape things) from ' + c.from + ' by its card in ' + c.source + '; never edit, never committed.', kind: c.kind, activity: c.activity, is: record ? 'record' : 'thing', source: c.source, rows: [...rows.values()] }) + '\n');
+  console.log('gen: things ' + (c.activity || c.kind) + ': ' + rows.size + (record ? ' records' : ' things') + ' from ' + c.from);
   return null;
 }
 module.exports = Object.assign(shape, { entries, fill });
