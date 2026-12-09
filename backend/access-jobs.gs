@@ -449,4 +449,8 @@ const MIGRATIONS = [
     what: "the people tab's typed availability column removed: free time is the gaps in each Docket (the column kept whole in backup_people_availability_30nov first)",
     backups: ['backup_people_availability_30nov'],
     change: peopleAvailJob_ },
+  /* ONE LINK (owner, 9 Dec: any task can carry a link): each lesson's and place's `meet` written as its `link` (backup first). */
+  { id: 'meet-link-9dec', proof: () => proofMeetLink_(), backups: ['backup_meet_link_9dec'], retry: true,
+    what: 'each lesson\'s and place\'s Google Meet link (`meet`) written as its one `link` detail, any row whose link differs left as it was (each row backed up whole first)',
+    change: () => meetLinkJob_() },
 ];

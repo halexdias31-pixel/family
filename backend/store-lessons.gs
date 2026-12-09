@@ -77,12 +77,11 @@ function placeItemPure_(p, owner) {
 }
 function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = itemJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
-   Meet link as `meet` (online when it has one; any other link kept as `link`), every other cell under its own name, blanks left out. Pure. */
+   link as `link` (online when it is a Meet link; owner, 9 Dec: one link detail, no `meet`), every other cell under its own name, blanks left out. Pure. */
 const VENUE_AS_PLACE = { venue_id: 'id', town: 'address' }; // because: site.holds (the venues columns said in the place words)
-function venuePlacePure_(v, meetOf) {
+function venuePlacePure_(v) {
   const o = { venue: true };
   Object.keys(v || {}).filter(k => k[0] !== '_' && String(v[k] == null ? '' : v[k]).trim() !== '').forEach(k => { o[VENUE_AS_PLACE[k] || k] = String(v[k]).trim(); });
-  const m = meetOf ? meetOf(o.link) : ''; if (m) { o.meet = m; delete o.link; }
   return o;
 }
 /* THE SAME, whatever the order of keys. */
@@ -122,9 +121,9 @@ function lessonPut_(ls) {
 /* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
 function allPlaces_() { return lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_); }
 /* THE PLACES IN THE VENUES COLUMNS (refactor round 1: one place reader): each place that came from a venue (`venue`) as its venues row was
-   read, venuePlacePure_ undone (id the venue_id, address the town, meet the link), each cell as the sheet hands it (storeCellOut_), every
+   read, venuePlacePure_ undone (id the venue_id, address the town), each cell as the sheet hands it (storeCellOut_), every
    column there, blank ''. { sheet, headers, rows } as read(tab) gave it; placeSet_ its one write. because: site.holds+should.once */
-const PLACE_AS_VENUE = { id: 'venue_id', address: 'town', meet: 'link' }; // because: site.holds (the place words said in the venues columns)
+const PLACE_AS_VENUE = { id: 'venue_id', address: 'town' }; // because: site.holds (the place words said in the venues columns)
 function venueRowPure_(p, cols) {
   const r = {}; (cols || []).filter(h => h !== 'name').concat('name').forEach(h => { r[h] = ''; }); // the name last, from the words, as the store read it
   Object.keys(p || {}).filter(k => k !== 'venue').forEach(k => { r[PLACE_AS_VENUE[k] || k] = storeCellOut_(p[k]); });
@@ -140,7 +139,7 @@ function placeSet_(t, row, values) {
   if (!h) return [];
   const p = placeJoinPure_(h), changed = [];
   Object.keys(values || {}).forEach(f => {
-    const k = VENUE_AS_PLACE[f] || (f === 'link' && S(p.meet) ? 'meet' : f), v = String(values[f] == null ? '' : values[f]).trim();
+    const k = VENUE_AS_PLACE[f] || f, v = String(values[f] == null ? '' : values[f]).trim();
     if (S(p[k]) === v) return;
     if (v === '') delete p[k]; else p[k] = v;
     row[f] = storeCellOut_(v); changed.push(f);
