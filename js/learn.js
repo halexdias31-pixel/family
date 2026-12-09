@@ -395,10 +395,10 @@ const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) 
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : String(x.start || [].concat(x.dates || [])[0] || '').replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
-function tickFacet_(x) { if (!tickListed_(x)) return {}; const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
+function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
-  return { day: sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(dm, d0)] }), part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
+  return { day: tickDaySay_(dm), part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || rruleOf_(x) ? 'event' : 'dk-task' }),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json dkTitle..dkSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
@@ -466,17 +466,20 @@ function listRows_(all) {
   /* THE DOCKET ORDER (owner's recorded decision, as Google Tasks): earliest due first (overdue and today unheaded, then "Later", never
      hidden), each with its date; the undated below under "No date", in the Finder's order. One rule for every kind (tickPart_, dkDay).
      Each row its occurrence's key and minute (_t, _m). tools/checks/docket-dates.js */
-  return rest.concat(got.map((o, n) => [o, n]).sort((a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1])
-    .map(([o]) => Object.assign({}, o.x, { _t: o.t, _m: o.m == null ? null : o.m })));
+  /* EVERYTHING IS A TASK (owner): a row of any other kind on the Docket (a question) joins the same order by its own due day (tickDueAt_ reads `due`), never a case of its own. */
+  rest.forEach(x => got.push({ x, m: tickDueAt_(x, now) }));
+  return got.map((o, n) => [o, n]).sort((a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1])
+    .map(([o]) => Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: o.m == null ? null : o.m }));
 }
 /* AN ITEM'S SIDE OF THE DOCKET ORDER: 0 due today or overdue, 1 later, 2 no date. The one rule (listRows_ sorts by it, dkDay heads by it). */
+const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
 const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);
 /* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
 const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = HH_MM_PARTS_RE.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
 /* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
-  const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : []).map(v => tickMin_(v)).filter(m => m != null)
+  const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : [], x.due && !tickRep_(x) ? [x.due] : []).map(v => tickMin_(v)).filter(m => m != null)
     .concat(x.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
