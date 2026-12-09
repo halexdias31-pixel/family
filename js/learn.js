@@ -192,7 +192,7 @@ function doneOf_() {
    own rows), with those sent from here and not yet read back (ENTRY_HOLD), each once, newest last. A question's answers are never entries.
    Read here only. tools/checks/pill-entries.js. because: should.once+persons */
 const ENTRY_HOLD = {};
-const entryKeyOf_ = x => { const k = typeof learnAsk_ === 'function' && learnAsk_(x) ? '' : learnKeyOf_(x); return /^habit:/.test(k) ? k : ''; };
+const entryKeyOf_ = x => (typeof learnAsk_ === 'function' && learnAsk_(x) ? '' : learnKeyOf_(x) || ''); /* a task's key (a Docket line's, chess's); never a question's */
 function entriesOf_(x) {
   const k = x && entryKeyOf_(x); if (!k) return [];
   const D = (typeof DATA === 'object' && DATA) || {}, seen = new Set();
@@ -719,6 +719,6 @@ function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOL
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
     if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t); return; } /* right: done; cleared: taken back */
-    if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); const box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (box) box.value = ''; } return; } /* not done: a private note, kept under it */
+    if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); [].slice.call(document.querySelectorAll('.ans-box')).forEach(box => { if (box.dataset.k === t) box.value = ''; }); } return; } /* not done: a private note, kept under it */
   learnSend_(b.dataset.k); };
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey && !b.dataset.task && b.tagName === 'INPUT') e.preventDefault(); }); /* Enter sends nothing: Submit does */

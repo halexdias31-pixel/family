@@ -54,7 +54,7 @@ function book(plant, read) {
   $('submissionsAppend_("PA", [{ id: "sentry1abcdefgh", key: "habit:docket:shared-T1@once", answer: "running late", verdict: "said", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }, { id: "sentry2abcdefgh", key: "Q-maths-1", answer: "42", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 5), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   let dg = read('backend/doget.gs');
   if (plant && plant.p === 'others') dg = dg.replace('    if (!who || !k || key(who) !== key(pid)) return;', '    if (!who || !k) return;');
-  if (plant && plant.p === 'question') dg = dg.replace('const b = entryKey_(k);', 'const b = S(k);');
+  if (plant && plant.p === 'question') dg = dg.replace('const b = entryKey_(k, x.got);', 'const b = S(k);');
   if (plant && plant.p) { const r = $('submissionsBuild_ = ' + /function submissionsBuild_[\s\S]*?\n}\n/.exec(dg)[0].replace('function submissionsBuild_', 'function') + '; return "";'); if (r) out.push('plant: ' + r); }
   const rowsB = JSON.parse($('clearCache(); return JSON.stringify(itemSharedTasks_({ row: {}, id: "PB" }));') || '[]');
   if (/running late|"42"/.test(JSON.stringify(rowsB))) out.push('a person\'s entry is sent to another member of a shared task: entries are private');
@@ -63,7 +63,7 @@ function book(plant, read) {
   const subA = JSON.parse($('clearCache(); return JSON.stringify(submissionsBuild_("PA"));') || '{}');
   if ((subA.mine || {})['habit:docket:shared-T1@once']) out.push('a note stands as the task\'s done state (submissions.mine)');
   if (!((subA.entries || {})['habit:docket:shared-T1@once'] || []).some(e => e.words === 'running late')) out.push('a person\'s own note is not kept under that occurrence (submissions.entries)');
-  if (Object.keys(subA.entries || {}).some(k => !/^habit:/.test(k))) out.push('a question\'s answer is kept as an entry: ' + JSON.stringify(subA.entries));
+  if (Object.keys(subA.entries || {}).some(k => k === 'Q-maths-1')) out.push('a question\'s answer is kept as an entry: ' + JSON.stringify(subA.entries));
   return out;
 }
 module.exports = {
