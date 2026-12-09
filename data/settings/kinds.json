@@ -2483,75 +2483,6 @@
       }
      ]
     },
-    "sign-join": {
-     "ask": "find",
-     "say": "Make an account, asked in Find one field a step (owner, 16 Nov: one form): who it is for, whose email, the names, the email and a 4-digit PIN; sent as the existing `register`. The PIN is held in memory for the call only, never stored. only: asked when an earlier answer is this.",
-     "send": {
-      "say": "make-my-account"
-     },
-     "fields": [
-      {
-       "f": "who",
-       "means": "username",
-       "type": "choice",
-       "label": "who-is-the-account-for",
-       "note": "Both are free; teaching starts with \"Apply to teach\" once you are in.",
-       "options": [
-        {
-         "v": "parent",
-         "say": "client-i-book-and-pay"
-        },
-        {
-         "v": "student",
-         "say": "student-im-learning"
-        }
-       ]
-      },
-      {
-       "f": "kid",
-       "type": "choice",
-       "only": {
-        "who": "student"
-       },
-       "label": "whose-email-will-you-give",
-       "options": [
-        {
-         "v": "own",
-         "t": "My own email"
-        },
-        {
-         "v": "grown-up",
-         "say": "its-a-grown-ups-email"
-        }
-       ]
-      },
-      {
-       "f": "first",
-       "type": "text",
-       "ph": "First name"
-      },
-      {
-       "f": "last",
-       "type": "text",
-       "ph": "Last name"
-      },
-      {
-       "f": "email",
-       "means": "email",
-       "given_by": "person",
-       "type": "text",
-       "input": "email",
-       "ph": "Email"
-      },
-      {
-       "f": "pin",
-       "means": "new-password",
-       "type": "pin",
-       "label": "pin-4-digits"
-      }
-     ],
-     "draft": "ask"
-    },
     "sign-in": {
      "ask": "find",
      "say": "Signing in, Find's first step (owner, 13 Nov): the name typed on the blank tag, then the PIN a digit a tag; sent as `verifyLogin` on the last digit. The digits are never kept.",
@@ -6245,11 +6176,6 @@
     "roles": "tiers"
    },
    {
-    "name": "register",
-    "handler": "postRegister_",
-    "roles": "tiers"
-   },
-   {
     "name": "item",
     "handler": "postItem_",
     "roles": "tiers",
@@ -7020,10 +6946,6 @@
     "client": true,
     "word": "working-photos",
     "icon": "photo"
-   },
-   {
-    "name": "sign-create",
-    "client": true
    },
    {
     "name": "sign-pin-change",

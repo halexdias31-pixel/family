@@ -30,21 +30,8 @@ function postVerifyLogin_(body, action, began) {
     error: text_('msg-sign-in-with-the-email-on') });
 }
 
-/* register (owner, 4 Dec: the one path): a handle and a PIN, and the person is made and signed in at once. Adults only (a child does not
-   sign in alone, verifyLogin); one who looks after a child links the child afterwards. The handle is checked by the one rule a handle has
-   (handleTrouble_: its shape, its words, taken), the PIN by pinWeak_; the row holds the PIN only as its hash. because: persons+should */
-function postRegister_(body, action, began) {
-  const handle = S(body.handle).replace(/^@+/, '').trim(), pin = S(body.pin);
-  const bad = handleTrouble_(handle, null);
-  if (bad) return jsonOut({ success: false, why: 'handle', error: bad });
-  if (!/^\d{4}$/.test(pin)) return jsonOut({ success: false, why: 'pin', error: text_('msg-a-pin-is-4-numbers') });
-  if (pinWeak_(pin)) return jsonOut({ success: false, why: 'pin', error: text_('msg-pick-something-less-guessable-than-that') });
-  const t = read(TAB.people);
-  const made = addRow(t, { person_id: newId_('P'), handle: handle, pin: authPinHash_(pin), joined_on: new Date() });
-  if (!made) return jsonOut({ success: false, error: text_('msg-we-could-not-make-that-account') });
-  clearCache();
-  return loginReplyFor_(made, authNewSession_(t, made), null);
-}
+/* NOBODY SIGNS UP (owner.json decisions, People): there is no register; the owner makes accounts through a person's card
+   (backend/post-family.gs postPersonSave_). tools/checks/no-signup.js. */
 
 /* changePin: their own PIN, the current one asked first; the phone that changed it gets a new session, every other one ends. because: persons */
 function postChangePin_(body, action, began) {

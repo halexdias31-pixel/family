@@ -26,7 +26,7 @@ function faults(plant) {
   const ins = [{ plant: '' }, { plant: 'blank' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant ? 1 : 0];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
-  if (!g.keys.waiting) out.push('the name was not still being looked up, so the keys were not tried while waiting');
+  /* the name is no longer looked up before the keys (nobody signs up, so nothing hangs on whether it is known): the keys must simply be there within a second with the backend slow. */
   if (g.keys.n < 10) out.push('the PIN keys went while the name was looked up (' + g.keys.n + ' keys)');
   if (g.home.payload) out.push('the payload came at once, so the slow home was not tried');
   if (!g.home.ends.length) out.push('a signed-in home with its payload on its way offers no ends: "@f." and the name alone');

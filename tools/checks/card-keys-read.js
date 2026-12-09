@@ -10,5 +10,5 @@ function run(read, tracked, plant) {
   const keys = new Set(); Object.values(K).forEach(k => Object.keys((k && k.card) || {}).forEach(c => keys.add(c)));
   return [...keys].filter(c => !/[sS]ay$/.test(c) /* a `say` is its note, read by people */).filter(c => !new RegExp('(\\.|[\'"`])' + c + '\\b').test(src)).map(c => 'a kind\'s card sets `' + c + '`, which no code reads');
 }
-module.exports = { run, fail: 'a per-kind card setting no code reads', pass: 'every kind\'s card setting is read by the code',
+module.exports = { GEN, run, fail: 'a per-kind card setting no code reads', pass: 'every kind\'s card setting is read by the code',
   breaks: [{ what: 'an unread card key', key: 'zzUnreadVariant' }] };

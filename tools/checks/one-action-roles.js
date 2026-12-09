@@ -18,6 +18,8 @@ function run() {
   /* VIDEOS (9 Dec): `videos` was written ["signedIn"], a word no tier is, so nobody could ask; that typo is fixed, and video:fetch is
      open to the signed-in on purpose (the owner: open to all later). This is the one name allowed wider than its frozen tiers. */
   const MEANT_WIDER = { videos: ['member', 'child', 'admin'] };
+  /* NOBODY SIGNS UP (owner.json decisions, People, 9 Dec): `register` is gone on purpose; tools/checks/no-signup.js holds it gone. */
+  const MEANT_GONE = { register: true };
   let names_ = 0;
   Object.keys(before.actions).forEach(n => {
     names_++;
@@ -30,7 +32,7 @@ function run() {
     /* AN OLD NAME FOLDED INTO THE ONE DOOR (kinds.json posts.items `was`, 9 Dec) may be gone once the site sends its kind:verb; that door is held to its old tiers. */
     const f = FOLDED[n];
     if (!posted.has(n) && f) { if (!IP[f] && was.length) bad.push(n + ': folded into ' + f + ', which the door does not answer'); const w = wider(IP[f], was.concat(MEANT_WIDER[n] || [])); if (w.length) bad.push('item ' + f + ' (was ' + n + '): open to ' + w.join(', ')); return; }
-    if (!posted.has(n)) bad.push(n + ': no longer answered (postActions_)');
+    if (!posted.has(n) && !MEANT_GONE[n]) bad.push(n + ': no longer answered (postActions_)');
     const w = wider(P[n], was);
     if (w.length) bad.push(n + ': now open to ' + w.join(', ') + ' (was ' + was.join(', ') + ')');
   });

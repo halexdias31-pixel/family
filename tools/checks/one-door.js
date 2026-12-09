@@ -5,7 +5,7 @@
 'use strict';
 /* OUTSIDE THE DOOR: the door asks for a signed-in person, and these are asked before one is (signing in, a new account, a page's error
    report, the machine's and the papers' own keyed imports). */
-const OUTSIDE = new Set(['item', 'verifyLogin', 'register', 'clientError', 'libImportMachine', 'papersDrive']);
+const OUTSIDE = new Set(['item', 'verifyLogin', 'clientError', 'libImportMachine', 'papersDrive']);
 function run(text, tracked, plant) {
   const kj = plant ? plant.files['data/settings/kinds.json'] : text('data/settings/kinds.json'), bad = [];
   let P; try { P = JSON.parse(kj).posts; } catch (e) { return ['kinds.json does not parse']; }

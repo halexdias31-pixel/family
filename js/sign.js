@@ -1,14 +1,13 @@
 /* @family. — js/sign.js SIGNING IN (owner, 13 Nov; fresh front end 1 Dec): the name in the box, then four digit keys; the fourth sends the one
    `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
-const SIGN = { step: '', who: '', pin: [], busy: false, known: null, open: false, make: false };
+const SIGN = { step: '', who: '', pin: [], busy: false, open: false };
 /* A PERSON'S HANDLE AS SHOWN: its name alone, no "@" (owner, 4 Dec); none, their name. because: should.word */
 const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u && u.name) || '';
 function signWho_(box) {
   const who = String((box && box.value) || '').trim();
   if (!who) return;
-  SIGN.who = who; SIGN.step = 'pin'; SIGN.pin = []; SIGN.known = null;
+  SIGN.who = who; SIGN.step = 'pin'; SIGN.pin = [];
   paint();
-  api({ action: 'verifyLogin', probe: true, email: who, name: who }).then(d => { if (SIGN.who === who && d && d.probe) { SIGN.known = d.known; paint(); } }).catch(() => {});
 }
 function signDigit_(d) {
   if (SIGN.busy || !/^\d$/.test(d)) return;
@@ -16,15 +15,15 @@ function signDigit_(d) {
   if (SIGN.step !== 'pin' || SIGN.pin.length >= SIGN_PIN_LEN) return;
   SIGN.pin.push(d); SIGN.said = '';
   if (SIGN.pin.length < SIGN_PIN_LEN) { paint(); return; }
-  const who = SIGN.who, pin = SIGN.pin.join(''), make = SIGN.make;
+  const who = SIGN.who, pin = SIGN.pin.join('');
   /* HOME AT THE FOURTH DIGIT (owner, item 42): the home is drawn at once (the last-known screen, else grey card shapes) while the PIN is checked
      behind it; a PIN not matched puts the PIN path back with the words inline. because: should.now+world (change takes time) */
-  signSend_(make ? { action: 'register', handle: who, pin } : { action: 'verifyLogin', email: who, name: who, pin }, d => {
-    USER = Object.assign({}, d); if (!USER.name) USER.name = d.handle || who; SIGN.make = false;
+  signSend_({ action: 'verifyLogin', email: who, name: who, pin }, d => {
+    USER = Object.assign({}, d); if (!USER.name) USER.name = d.handle || who;
     SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve(load()).catch(() => {}).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
   }, { home: true });
 }
-/* ONE SIGN FLOW (owner, item 42): sign in, create account, change PIN, sign out and an ended session share SIGN (one state) and this one way to
+/* ONE SIGN FLOW (owner, item 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to
    send: busy while it runs; a reply that is not a match is said inline on the path and the digits start again; no answer at all goes through the
    one error path (store.js saved_): "No connection · tap to retry", the tap sends it again. because: should.now (fewest things: one error, one way out) */
 function signSend_(body, ok, o = {}) {
@@ -36,8 +35,8 @@ function signSend_(body, ok, o = {}) {
       SIGN.step = ''; ok(d); });
   SIGN.busy = true; SIGN.said = ''; if (o.home) SIGN.step = ''; paint(); send();
 }
-/* CREATE ACCOUNT, chosen or unchosen: a pill on the path after the handle (owner, 4 Dec). because: site.form */
-function signCreate_() { if (USER || SIGN.busy) return; SIGN.make = !SIGN.make; SIGN.pin = []; SIGN.said = ''; paint(); }
+/* NOBODY SIGNS UP (owner.json decisions, People: only the owner makes accounts, through a person's card, backend/post-family.gs
+   postPersonSave_): no Create account anywhere. tools/checks/no-signup.js. */
 /* CHANGE PIN (owner, 4 Dec): on their own settings; the current PIN's four digits, then the new PIN's four, each a dot on the path; the
    eighth saves. A wrong current PIN is one reply pill, and the digits start again. The digits live in SIGN.pin only. because: persons */
 function signPinChange_() { if (!USER || SIGN.busy) return; SIGN.step = SIGN.step === 'change' ? '' : 'change'; SIGN.pin = []; SIGN.said = ''; paint(); }
@@ -73,24 +72,22 @@ function signRow_(answering) {
   if (SIGN.step === 'guest') return '';
   if (answering && !SIGN.step && !SIGN.open) return pill_('row', { html: [pill_('choice', { do: 'sign-restart', text: { fact: 'name' } })] });
   /* THE PIN'S KEYS: the next choices, below the path that holds the name and the digits (signPath_). because: site.form */
-  /* A HANDLE NOBODY HAS YET: Create account beside the digits, until it or a digit is chosen (owner, 4 Dec). because: site.form */
   if (SIGN.step === 'pin') return signCard_([pill_('choice', { do: 'sign-restart', on: true, text: SIGN.who, label: { w: 'sign-name-label' } }),
     pill_('line', { text: { w: 'sign-pin-label' } }),
     pill_('row', { html: Array.from({ length: SIGN_PIN_LEN }, (x, i) => (i < SIGN.pin.length ? pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u25cf' }) : pill_('said', { text: '\u25cb' }))) }),
     SIGN.said ? pill_('line', { text: SIGN.said }) : '',
     /* THE KEYS IN THE CARD (the owner's demo, 6 Dec): the name, the four boxes and the digits one card. because: should (the owner's approval) */
-    signKeys_((SIGN.known === false || SIGN.make) && !SIGN.pin.length ? [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'create-account' } })] : [])]);
+    signKeys_([])]);
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
      looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in
      their own settings. because: site.form (every thing the site shows is a pill) */
   /* THE DOOR (owner, 4 Dec: sign-in is the one path): after the mark, one row, Guest then the name box. because: site.form */
   return signCard_([pill_('line', { text: { w: 'sign-name-label' } }),
     pill_('name', { attrs: { id: 'in-name', value: SIGN.who }, hint: { w: 'sign-name-hint' }, label: { w: 'sign-name-label' } }),
-    pill_('row', { html: [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'sign-new-here' } }), pill_('choice', { do: 'sign-guest', text: { w: 'guest' } })] })]);
+    pill_('row', { html: [pill_('choice', { do: 'sign-guest', text: { w: 'guest' } })] })]);
 }
-/* THE ONE SIGN-IN CARD (owner, item 42: a clear title, a labelled name, then the PIN's four boxes; "New here? Create account" quiet beside
-   it): a card as every card, its first line the title. because: site.form+persons (see clearly only what stands out) */
-const signCard_ = body => itemCard_({ title: say_({ w: SIGN.make ? 'create-account' : 'sign-in-title' }), html: [].concat(body).filter(Boolean) }); /* THE ONE CARD (view.js itemCard_, item 20): no slot, no circle. because: site.form */
+/* THE ONE SIGN-IN CARD (owner, item 42: a clear title, a labelled name, then the PIN's four boxes): a card as every card, its first line the title. because: site.form+persons (see clearly only what stands out) */
+const signCard_ = body => itemCard_({ title: say_({ w: 'sign-in-title' }), html: [].concat(body).filter(Boolean) }); /* THE ONE CARD (view.js itemCard_, item 20): no slot, no circle. because: site.form */
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); asked_(() => signWho_(t)); } });
 document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) asked_(() => signWho_(t)); });
 /* A NAME THAT IS A PERSON'S GOES ON BY ITSELF (owner, 4 Dec: the pathway, not buttons): while the name is typed, once the typing rests the site
