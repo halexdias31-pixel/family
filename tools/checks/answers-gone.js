@@ -21,7 +21,7 @@ function faults(plant) {
   const press = (n, key, answer, verdict, at) => $('return JSON.stringify(submissionsAppend_("P1", [{ id: "sattempt' + n + 'abcdef", key: ' + JSON.stringify(key) + ', answer: ' + JSON.stringify(answer) + ', verdict: ' + JSON.stringify(verdict) + ', at: ' + at + ', label: "x" }], ' + at + '));');
   press(1, 'Q-1', '41', 'wrong', Date.UTC(2026, 11, 7, 8, 59)); press(2, 'Q-1', '42', 'right', Date.UTC(2026, 11, 7, 9, 59)); press(3, 'habit:docket:walk@2026-12-07/1', 'Done', 'sent', Date.UTC(2026, 11, 7, 11, 0));
   if (plant && plant.code) $(plant.code);
-  const raw = $('return JSON.stringify(submissionsBuild_("P1", true, []));'); let subs = {}; try { subs = JSON.parse(raw); } catch (e) { return ['submissionsBuild_: ' + raw]; }
+  const raw = $('return JSON.stringify(submissionsBuild_("P1", true));'); let subs = {}; try { subs = JSON.parse(raw); } catch (e) { return ['submissionsBuild_: ' + raw]; }
   const q = (subs.mine || {})['Q-1'] || {};
   if (q.answer !== '42' || q.verdict !== 'right' || !(q.at > 0)) out.push('the latest attempt at Q-1 reads ' + JSON.stringify(q));
   if (!(subs.mine || {})['habit:docket:walk@2026-12-07/1']) out.push('the Docket tick is not an attempt');
