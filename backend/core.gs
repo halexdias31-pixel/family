@@ -229,7 +229,7 @@ function storeRead_(name, kinds) {
   return { sheet: it.sheet, headers, rows, moved: { name, kinds, items: it, ev, th, marks } };
 }
 /* `fields` named: only those change, laid over the row AS THE SHEET HOLDS IT NOW (read fresh), so two requests that each */
-/* change a different field of one row (a PIN and an xp) both land, as two cell writes on the old tab did. */
+/* change a different field of one row (a PIN and a photo) both land, as two cell writes on the old tab did. */
 function storeSave_(t, row, fields) {
   const it = t.moved.items, ev = t.moved.ev, th = t.moved.th;
   let d = {};

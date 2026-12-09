@@ -50,7 +50,7 @@
  "order": [
   "Refactoring and fewer SSOTs come first, before marking and imports (owner, 9 Dec): kind becomes just a detail (tools/kind-props.js only down), facts said once (tools/ssot-audit.js).",
   "Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).",
-  "Unification decisions (the decisions below): one way to complete (the one pill), lists as Finder steps, Share, homework and messages as tasks.",
+  "Unification decisions (the decisions below): one way to complete (the one pill), lists as Finder steps, Share and homework as tasks.",
   "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
   "Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.",
   "Print and post via Lulu (built; waits for the owner's sandbox keys).",
@@ -74,8 +74,8 @@
   "Done & marks: done is a mark: a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything.",
   "Done & marks: one way to store done: every done, tick and answer is one attempt record per item and occurrence (a repeat's per occurrence), written by the one writer and read by the one reader (js/learn.js doneOf_). No item field says done.",
   "Done & marks: answering is the only way to complete, and every item is answerable. Lessons are never auto-done: someone ticks them.",
-  "Done & marks: ONE pill: whatever is typed is kept under the task. On a plain task exactly done completes it and anything else is a message (replaces the Reply button; no separate inbox). On a question it is marked as the answer.",
-  "Done & marks: question answers are private to the person who typed them; entries on a shared task are seen by everyone on it. A wrong answer can be retried and stays not done but shows it was tried.",
+  "Done & marks: ONE pill: whatever is typed is kept under the task, per occurrence. On a plain task exactly done completes it; anything else is a note (replaces the Reply button). On a question it is marked as the answer.",
+  "Done & marks: everything typed into a task's pill (answers, notes, how it went) is visible only to the person who typed it, e.g. the tutor leading a lesson: a private log per occurrence, not messaging; there is no messaging. A wrong answer can be retried and stays not done but shows it was tried.",
   "Sharing & accounts: anyone can share any task with any account; everyone on a shared task sees it, can edit it and ticks it for themselves (done on a shared task is per person, final); nobody can remove themselves from it. Made by is recorded automatically.",
   "Sharing & accounts: what anyone sees comes only from sharing. No roles and no relationships (family, teaches) control anything (tools/checks/per-task.js).",
   "Sharing & accounts: every account is the same, with no special powers at all; the owner makes accounts by asking Claude, and nobody signs up.",
@@ -108,7 +108,9 @@
   "Site: languages are parked; notifications are parked (built but untested on a phone); the speed reader is pinned; Gmail sync is an idea.",
   "Site: all site emails are stopped for now; a weekly email is rebuilt later, unified. XP, credits, high scores, avatars and the old AI settings are removed; old records from removed features are archived and deleted.",
   "Process: refactoring and fewer SSOTs come first, before marking and imports. Capture, don't start. Check owner.json before asking; never re-ask settled things.",
-  "Process: the owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared."
+  "Process: the owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared.",
+  "Email (owner, 9 Dec): every email the site sends stops for now (weekly digests, forgotten-PIN mails, notices, booking mails, everything). One door, backend/people.gs mailSend_, behind one switch (settings.json mail.send, off); re-enabling is that one switch. A weekly email comes back later, rebuilt unified with tasks and sharing (feature weekly-email).",
+  "Removed (owner, 9 Dec): XP, credits, game high scores and avatars (avatar, avatar_owned, the avatar shop's product rows) and the old AI settings (gemini_model, gemini_model_fallback, ai_marks_per_day, ai_thinking, ai_thinking_essay, assistant_questions_per_day, rewrite_coach_per_day). Their old records, with receipts and posts, are archived by the owner job old-gone-9dec (backup first); family_link, application and report rows stay while live code reads them."
  ],
  "features": [
   {
@@ -332,7 +334,7 @@
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "Share a task with people",
-   "say": "Under a task's Share, type an account name (only existing accounts). Everyone on it sees it, ticks it and edits it; nobody can take themselves off.",
+   "say": "Under a task's Share, type an account name (only existing accounts). Everyone on it sees it and edits it, each ticking it for themselves; nobody can take themselves off.",
    "where": "backend/items.gs"
   },
   {
@@ -390,14 +392,6 @@
    "name": "One price formula and seats",
    "say": "One formula for every lesson; children can see prices.",
    "where": "js/core-price.js"
-  },
-  {
-   "id": "messages",
-   "area": "Tutoring and students",
-   "status": "built",
-   "name": "Messages through the one pill",
-   "say": "Anything typed under a task that is not done is a message, in place of a Reply button, an inbox or Discord.",
-   "where": "js/view.js repliesPart_ / itemReply_; kinds.json docket `replies`"
   },
   {
    "id": "texting",
@@ -542,6 +536,14 @@
    "name": "Languages",
    "say": "The site in other languages, Brazilian Portuguese first, eventually universal. Parked.",
    "where": ""
+  },
+  {
+   "id": "weekly-email",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Weekly email, rebuilt later",
+   "say": "A weekly email system rebuilt in a unified way, with tasks and sharing; all email is off until then (settings.json mail.send).",
+   "where": "backend/people.gs"
   }
  ],
  "rejected": [
@@ -560,6 +562,7 @@
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
   "Languages: buttons only, or content too?",
-  "Daive: does it reply under tasks, or do tasks?"
+  "Daive: does it reply under tasks, or do tasks?",
+  "Attendance and cancellations: how present, cancelled late and cancelled with notice fit."
  ]
 }
