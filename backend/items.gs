@@ -534,6 +534,37 @@ function itemDocket_(body, v) {
   return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);
 }
 
+/* ---------- A REPLY ON A TASK (owner.json decision, 9 Dec: messages are replies on a task). The reply is kept in the task itself, in its
+   owner's own Docket (kinds.json docket `replies`: at, by, words, a tab between), so the privacy model is the Docket's: a person replies on
+   their own tasks; an admin (the owner) may read a student's tasks and reply on one, the reply stored in the student's task. The time and the
+   writer are stamped here, never taken from the request. tools/checks/task-replies.js. because: should.once+persons */
+function taskReplyWhose_(body, v) {
+  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
+  const want = S(body.targetId) || v.id;
+  if (want !== v.id && !v.admin) return errOf_('err-not-authorised', 'owner');
+  const t = read(TAB.people), r = t.rows.find(x => S(x.person_id) === want);
+  if (!r) return errOf_('err-no-that-account', 'not-found');
+  let c = null; try { c = JSON.parse(S(r.todo) || '{}'); } catch (e) { c = null; }
+  return { t, r, c: c && Array.isArray(c.lists) ? c : { lists: [] } };
+}
+const taskReplyItems_ = c => [].concat(...c.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))).filter(it => it && typeof it === 'object' && S(it.id));
+function itemTasksOf_(body, v) {
+  const w = taskReplyWhose_(body, v); if (w.error) return w;
+  return { ok: true, personId: S(w.r.person_id), items: taskReplyItems_(w.c).map(it => ({ id: S(it.id), title: S(it.title).split('\n')[0], date: S(it.date), replies: [].concat(it.replies || []).map(S) })) };
+}
+function itemReplyAdd_(body, v) {
+  const words = S(body.words).replace(/\s+/g, ' ').trim().slice(0, 2000);
+  if (!words) return errOf_('msg-write-a-reply-first', 'words');
+  return withWriteLock_(() => {
+    const w = taskReplyWhose_(body, v); if (w.error) return w;
+    const it = taskReplyItems_(w.c).find(x => S(x.id) === S(body.task));
+    if (!it) return errOf_('err-not-found', 'task');
+    it.replies = [].concat(it.replies || [], localIso_() + '\t' + v.id + '\t' + words);
+    setCell(w.t, w.r, 'todo', JSON.stringify(w.c));
+    return { ok: true, task: S(it.id), replies: it.replies, base: taskBase_(S(w.r.todo)) };
+  });
+}
+
 /* THE HANDLER: `anyone` at the gate (access.gs); the token, not the request, says who asks. */
 function itemAnswer_(body) {
   const row = S(body.token) ? authWhoIs_(body.token) : null;
@@ -545,6 +576,8 @@ function itemAnswer_(body) {
   if (mode === 'set') return itemSet_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);
   if (mode === 'docket') return itemDocket_(body, v);
+  if (mode === 'tasks') return itemTasksOf_(body, v); /* a person's own tasks, or a student's for an admin, with their replies */
+  if (mode === 'reply') return itemReplyAdd_(body, v); /* a reply on a task, kept in it */
   if (mode === 'print') return printAnswer_(body, v); /* print and post (backend/print-post.gs) */
   if (mode === 'sheet') return sheetAnswer_(body, v); /* email a sheet to a student, and mark the reply (backend/email-sheet.gs) */
   if (mode === 'eink') return einkAnswer_(body, v); /* the e-ink screen's source and its read (backend/eink.gs) */
