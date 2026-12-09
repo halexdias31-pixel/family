@@ -731,6 +731,27 @@ function netSeesWhole_(pid) {
   if (v.id === p) return true;
   return !!p && netKin_(v)[p] === true;
 }
+/* A PERSON'S RELATIONS FROM THEIR OWN ROW ALONE (moved from access-job-relations3Dec.gs, owner 9 Dec: no family links). */
+const REL_SEEN_ = {};
+function relationsOf_(row) {
+  const id = S(pidOf_(row)), listed = norm(row && row.listed);
+  if (id && REL_SEEN_[id]) return REL_SEEN_[id];
+  const age = row ? personAge_(row) : null;
+  return (id ? (REL_SEEN_[id] = relOfRow_(row, id, listed, age)) : relOfRow_(row, id, listed, age));
+}
+/* A CHILD (fact `persons`: under the age the law where they are says) is one who named a grown-up when signing
+   up, or one whose date of birth puts them under that age, or, with no date of birth, one who said at sign-up they are learning (said_child). */
+function relOfRow_(row, id, listed, age) {
+  return {
+    owner: !!S(row && row.email) && norm(S(row.email)) === norm(S((config() || {})[OWNER_EMAIL_KEY])),
+    teaches: !!listed && listed !== norm(LISTED_PENDING),
+    cares: false, /* nobody is related to anybody (owner, 9 Dec) */
+    cared: !!S(row && row[colName_('parentEmail')]) || (age !== null ? age < adultAge_(row.country) : norm(row && row[colName_('saidChild')]) === 'yes'),
+    adultAge: age !== null && age >= adultAge_(row.country),
+    /* A PIN SIGNS IN TOO (create account is a handle and a PIN, no email; 5 Dec: such a token was refused, so the payload was a guest's). */
+    signsIn: !!S(row && row.email) || !!S(row && row.pin)
+  };
+}
 /* NO FAMILY ROW WIDENS WHAT ANYBODY SEES (owner, 9 Dec). */
 function netKin_(v) { return {}; }
 /* WHO IS CALLED BY THEIR FIRST NAME TO SOMEBODY ELSE: a child (to everybody, 333), and a grown-up who
