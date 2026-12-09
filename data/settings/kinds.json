@@ -1460,9 +1460,6 @@
      "forPapers"
     ],
     "lines": true,
-    "entryTags": {
-     "sheets": 2
-    },
     "parts": [
      "insert"
     ]
@@ -1496,9 +1493,6 @@
      "focus"
     ],
     "lines": true,
-    "liveTags": {
-     "tutors": 3
-    },
     "parts": [
      {
       "list": [
@@ -3193,12 +3187,10 @@
    "bodyAs": "question",
    "card": {
     "look": "qCardLook_(entry)",
-    "lookElse": "qb",
     "id": [
      "row_id",
      "id"
     ],
-    "nameTag": false,
     "lines": {
      "say": "WHAT A LEARNER SEES OF IT (owner, 4 Dec): the title, its number, parts and marks; then one small detail line each; no other field is a line",
      "title": {
@@ -3410,9 +3402,6 @@
      "focus"
     ],
     "lines": true,
-    "liveTags": {
-     "tutors": 3
-    },
     "parts": [
      {
       "list": [
@@ -3733,7 +3722,6 @@
      "id"
     ],
     "name": "title",
-    "nameTag": false,
     "tags": [
      "titles"
     ],
