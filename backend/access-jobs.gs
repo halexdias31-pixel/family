@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* RELATIONS' OLD ROWS ARCHIVED (owner, 9 Dec: no roles, no relationships): every family_link, report and application row cut, backup first. */
+  { id: 'rel-gone-9dec', proof: () => proofRelGone_(), backups: ['backup_rel_gone_9dec'], retry: true,
+    what: 'every family_link, report and application row (and its ~moved marker) cut, each kept whole in the backup first',
+    change: () => relGoneJob_() },
   /* MADE BY ON EVERY ROW THE OWNER CREATED (owner, 9 Dec: one made_by and shared_with for every stored kind): bookings, records, settings, lessons, places, tasks and facts with none given the owner's account (backup first). */
   /* THE SAME, WRITTEN THROUGH THE STORE (made-by-owner-9dec failed live: a things row has no made_by column). */
   { id: 'made-by-owner2-9dec', proof: () => proofMadeByOwner_(), backups: ['backup_made_by_owner2_9dec'], retry: true,
