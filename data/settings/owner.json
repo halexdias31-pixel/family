@@ -57,6 +57,7 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+  "Attendance (owner, 9 Dec): there is no attendance feature; an occurrence's outcome is just what is typed into its one pill, the whole entry, any case: \"done\" (it happened, 1 of 1), \"cancelled late\" (cancelled at short notice; done, 1 of 1, since the time was held), \"absent\" (a no-show; done, 1 of 1), \"cancelled\" (with notice; recorded, not done). Anything else typed is a private note. Each entry is seen only by the person who typed it (the tutor). The Finder can step on the outcome. A lesson's old cancelledBy, credit and came are entries now (settings.json outcomes, js/shared-marking.js outcomeOf_).",
   "Tasks: everything is a task; all tasks are equal and differ only by details; kind is just a detail, and category and kind are the same single detail (owner, 9 Dec). Behaviour follows the details an item has (an answer: answerable; a time: on the Docket), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js).",
   "Tasks: there is no My tasks category (owner, 9 Dec): made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks; the docket kind folds into ordinary tasks reached by that step; Docket is just a name, not a kind or a screen.",
   "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects are details. Direction: the Ledger becomes one table of tasks plus their details; the database move is deferred.",
@@ -561,7 +562,6 @@
   "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
-  "Daive: does it reply under tasks, or do tasks?",
-  "Attendance and cancellations: how present, cancelled late and cancelled with notice fit."
+  "Daive: does it reply under tasks, or do tasks?"
  ]
 }

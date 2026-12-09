@@ -25,6 +25,7 @@
   "method_marks",
   "notes"
  ],
+ "page_total": "Total out of (\\d{1,2})\\b",
  "ms_marks": "\\b(?:[MABPC]\\d|oe|cao|ft|isw|SC\\d?)\\b",
  "file": [
   "source",

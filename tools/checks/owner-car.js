@@ -39,7 +39,7 @@ function faults(plant) {
   const norm = a => JSON.stringify(a.map(x => Object.keys(x).sort().reduce((o, k) => (o[k] = x[k], o), {})));
   if (norm(items) !== norm(want)) out.push('the tasks after the job: ' + JSON.stringify(items));
   /* every 8 hours as the Docket reads it: one part of the owner's day (three parts), the same unit as the rule table's `8h`. */
-  const rr = ((require('../../data/settings/kinds.json').kinds || {}).docket || {}).list || {};
+  const rr = (require('../../data/settings/kinds.json').details || {}).task || {};
   const parts = JSON.stringify([$('return SHARED_SETTINGS.ownerDay.bounds.join(" ");'), ((rr.repeatRule || {}).words || {})['8h']]);
   if (parts !== '["00:00 08:00 16:00","part"]') out.push('a part of the day is not 8 hours (ownerDay parts and repeatRule 8h): ' + parts);
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');

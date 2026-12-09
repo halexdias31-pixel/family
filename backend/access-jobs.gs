@@ -4,12 +4,20 @@ const MIGRATIONS = [
   { id: 'meet-link-9dec', proof: () => proofMeetLink_(), backups: ['backup_meet_link_9dec'], retry: true,
     what: 'each lesson\'s and place\'s Google Meet link (`meet`) written as its one `link` detail, any row whose link differs left as it was (each row backed up whole first)',
     change: () => meetLinkJob_() },
+  /* AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec): each lesson's old cancelledBy, credit and came written as its tutor's entry on its occurrence in the one attempt store, then cut (backup first); then the owner's first entries. */
+  { id: 'outcomes-9dec', proof: () => proofOutcomes_(), backups: ['backup_outcomes_9dec'], retry: true,
+    what: 'each lesson\'s old cancelledBy, credit and came written as its tutor\'s entry (an outcome or a note) on its occurrence, read back, then cut (each lesson row backed up whole first); then the owner\'s first two entries (a late cancel, a note), each once',
+    run: () => outcomesRun_() },
   /* REPLIES INTO THE ONE PILL (owner, 9 Dec): each old reply line written as an entry (an attempt, `said`) in the one store, then the replies field cut (backup first). */
   { id: 'replies-entries-9dec', proof: () => proofRepliesEntries_(), backups: ['backup_replies_entries_9dec'], retry: true,
     what: 'each old reply on a Docket item or a shared task written as an entry of the one pill (an attempt, verdict said), read back, then the replies field cut (each row backed up whole first)',
     change: () => repliesEntriesJob_() },
   /* PROFILES SHARED BEFORE ROLES GO (owner, 9 Dec): each person's `shared_with` given the owner's account, their family links and their lessons' tutors, so no needed profile disappears when only sharing opens it (backup first). */
   /* THE SAME, AGAIN, WITH THE OWNER'S ACCOUNT FOUND ON ITS TUTOR ROW (9 Dec: the first run missed it, so the owner was not given profiles outside his lessons). */
+  /* THE OWNER BY ADDRESS (9 Dec: profile-share-owner-9dec found nobody: isOwner_'s rank test fails on the owner's tutor row). */
+  { id: 'profile-share-owner2-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner2_9dec'], retry: true,
+    what: 'each person\'s profile also shared with the owner\'s account, found by its address; nobody taken off (each old value backed up first)',
+    change: () => profileShareJob_() },
   { id: 'profile-share-owner-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner_9dec'], retry: true,
     what: 'each person\'s profile also shared with the owner\'s account where the first run missed it; nobody taken off (each old value backed up first)',
     change: () => profileShareJob_() },
@@ -472,11 +480,7 @@ const MIGRATIONS = [
     what: "a person's name kept only on their own record: links, receipts, the events log and session rows keep the id, the name worked out when read (backup first)",
     backups: ['backup_names_30nov'],
     change: namesToIdsJob_ },
-  { id: 'lesson-cancel-30nov',
-    retry: true,
-    proof: () => cancel30NovWrong_().join(', '),
-    what: "the paid term's 30 Nov lesson the tutor cancelled: back as a booked date (the paid invoice unchanged), not taught (no tutor pay), and the family's 2h40 credit recorded on the lesson",
-    run: () => cancel30NovRun_() },
+  /* `lesson-cancel-30nov` (its id spent) wrote the 30 Nov cancel as the lesson's cancelledBy and credit; outcomes-9dec moved them into the one store. */
   /* `people-availability-30nov` ran and did nothing on the items-backed people tab (its id spent); this is the job done right. */
   { id: 'people-availability-fix-30nov',
     proof: () => proofNoAvailability_(),

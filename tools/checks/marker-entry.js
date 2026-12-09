@@ -5,7 +5,9 @@
 'use strict';
 const ENGINE = /\b(?:markTyped_|markRule_|markByScheme_|markLevels_|markScheme_)\(/, OK = ['js/shared-marking.js', 'js/mark-levels.js'];
 /* ONE ENTRY: markAnswer_ (js/mark-levels.js), called by the site's learnMarkOf_ (js/learn.js) and the emailed sheet's sheetMarkPure_ (js/shared-print.js) */
-const ENTRY = { 'js/learn.js': /return markAnswer_\(x, given, verdict, A, learnMarkData_\(\)\)/, 'js/shared-print.js': /markAnswer_\(c, given, 'sent', a, D \|\| null\)/ };
+const ENTRY = { 'js/learn.js': /return markAnswer_\(x, given, verdict, A, learnMarkData_\(\)\)/, 'js/shared-print.js': /markAnswer_\(c, given, 'sent', a, D \|\| null\)/,
+  /* the emailed sheet marks with the site's data (marking.json, word-freq.json), so levels and PEEL rules mark as on the site */
+  'backend/email-sheet.gs': /D = sheetMarkData_\(\)[\s\S]*sheetMarkPure_\([^;]*, null, D\)/ };
 function run(read, tracked, plant) {
   const src = f => plant && plant.files && f in plant.files ? plant.files[f] : read(f);
   const files = (plant && plant.files ? Object.keys(plant.files) : tracked.filter(f => /^(?:js\/.*\.js|backend\/.*\.gs)$/.test(f))).filter(f => !OK.includes(f));
@@ -17,4 +19,5 @@ module.exports = { run,
   fail: 'something other than the marker\'s two entries scores an answer',
   pass: 'one marker entry (markAnswer_) for the site and emailed sheets',
   breaks: [{ what: 'a card scoring an answer by itself', files: { 'js/shell.js': 'const ok = markTyped_(given, x.answer, x.accept, "|");' } },
+    { what: 'the emailed sheet marking without the site\'s data', files: { 'backend/email-sheet.gs': 'sheetMarkPure_(o.papers, content, answers).forEach(q => q);' } },
     { what: 'the emailed sheet marking by its own test', files: { 'js/shared-print.js': "verdict: markTyped_(given, c[a.key], c[a.accept], a.or) ? 'right' : 'wrong'" } }] };

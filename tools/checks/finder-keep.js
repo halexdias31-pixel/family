@@ -17,9 +17,11 @@ const PLANTS = {
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = [];
-  const pg = await SB.open({ as: 'none', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true && typeof LEARN === 'object' && !!LEARN.index, timeout: 90000, settle: 500, now: Date.UTC(2026, 11, 9, 12, 0) }); /* the page's clock held (site-browser `now`): the key holds the minute, and a slow machine's read crossed one (flaked under the full run) */
-  await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Guest'); if (b) b.click(); });
-  await pg.waitForFunction(() => [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('Learn') !== -1), null, { timeout: 15000 }).catch(() => {});
+  const pg = await SB.open({ as: 'none', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true && typeof LEARN === 'object', timeout: 90000, settle: 500, now: Date.UTC(2026, 11, 9, 12, 0) }); /* the page's clock held (site-browser `now`): the key holds the minute, and a slow machine's read crossed one (flaked under the full run) */
+  /* THE LIBRARY COMES WHEN LEARN IS CHOSEN (learn.js learnWant_, owner 9 Dec), so Guest, then Learn; then the next taps under Learn are warmed while the person reads. */
+  const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
+  await tap('Guest'); await pg.waitForTimeout(300); await tap('Learn');
+  await pg.waitForFunction(() => !!LEARN.index && [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('Learn') !== -1 && (JSON.parse(k) || []).length > 1), null, { timeout: 30000 }).catch(() => {});
   const got = await pg.evaluate(() => {
     const say = o => JSON.stringify((o || []).map(g => g.map(c => [c.facet.field, c.values.map(String)])));
     const path = JSON.stringify([{ field: 'kindLabel', value: 'Learn' }]), kept = NEXT_FACETS_LIB_.get(path);
@@ -29,7 +31,7 @@ async function page(plant) {
     const N = () => (typeof FACET_N_ === 'object' ? FACET_N_ : null);
     const k0 = nextFacetsLib_(it, path, N());
     const same = (a, b) => !!a && !!b && a.key.every((v, i) => v === b.key[i]) && a.src.length === b.src.length && a.src.every((v, i) => v === b.src[i]);
-    const r = { kept: kept ? say(kept.out) : null, fresh, lib: !!k0 };
+    const r = { kept: kept ? say(kept.out) : null, fresh, lib: !!k0, warm: [...NEXT_FACETS_LIB_.keys()].some(k => { try { return JSON.parse(k).length > 1; } catch (e) { return false; } }) };
     /* a payload row changed in place */
     const other = it.map(x => REC_SRC_.get(x)).find(s => s && learnRows_().indexOf(s) === -1);
     if (other) { const f = Object.keys(other).find(k => typeof other[k] === 'string') || 'note', o = other[f]; other[f] = String(o) + ' (changed)';
@@ -56,7 +58,8 @@ async function page(plant) {
   });
   await pg.close();
   if (!got.lib) out.push('the Learn path was not kept at all (nextFacetsLib_ gave nothing for the library)');
-  if (got.kept == null) out.push('the Learn row was not worked out while the home was read (nothing kept for its path)');
+  if (!got.warm) out.push('no next tap under Learn was worked out while the person read (nothing kept for a deeper path)');
+  if (got.kept == null) out.push('the Learn row was not kept for its path');
   else if (got.kept !== got.fresh) out.push('what was kept for Learn is not what a fresh count gives: ' + got.kept.slice(0, 160) + ' / ' + got.fresh.slice(0, 160));
   if (got.rowChanged !== true) out.push('a payload row changed in place, and the kept next choices were still offered: ' + got.rowChanged);
   if (!got.triedChanged) out.push("the viewer's answers changed, and the kept next choices were still offered");

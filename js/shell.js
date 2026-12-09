@@ -479,7 +479,7 @@ function paintPath_() {
   const door = !USER && !SIGN.step && !STUFF.filters.length;
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
-  if (!asking) { learnLoad_(); learnSeed_(); }
+  if (!asking) learnSeed_(); /* the library is asked by the path that needs it (learn.js learnWant_), never here */
   /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
   const all = asking || door ? [] : screenAll_(), items = joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */

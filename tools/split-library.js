@@ -53,12 +53,24 @@ function split(rows, status) {
   cards.forEach((c, id) => { if (tops[id]) cards.set(id, Object.assign({}, c, { tops: [...tops[id]].map(t => topics.indexOf(t)) })); });
   return { cards: [...cards.values()], held: [...held].sort(), slices, topics };
 }
+/* A PAPER CARD'S FIELDS NO SCREEN READS (the print and the link are the backend's own, from the Ledger): never sent to a phone. */
+const FIND_DROP = ['source_url', 'description', 'printable', 'trackable', 'print_required', 'pages_checked'];
+/* THE CARDS AS COLUMNS: { n, cols: { field: [values, places] } }, a place 0 for a card without the field, else 1 + its value's place; read
+   back by js/learn.js learnFind_ into the same cards. */
+function findColumns(cards) {
+  const cols = {};
+  cards.forEach((c, i) => Object.keys(c).forEach(k => { if (FIND_DROP.indexOf(k) !== -1 || c[k] === undefined) return;
+    const col = cols[k] || (cols[k] = { vals: [], at: new Map(), v: new Array(cards.length).fill(0) }), key = JSON.stringify(c[k]);
+    if (!col.at.has(key)) { col.at.set(key, col.vals.length + 1); col.vals.push(c[k]); }
+    col.v[i] = col.at.get(key); }));
+  return { n: cards.length, cols: Object.fromEntries(Object.entries(cols).map(([k, c]) => [k, [c.vals, c.v]])) };
+}
 function run() {
   const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8'));
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
-  const { cards, held, slices, topics } = split(rows, status);
+  const { cards, slices, topics } = split(rows, status);
   fs.rmSync(OUT, { recursive: true, force: true });
-  const index = { cards, held, slices: [], topics };
+  const index = { slices: [], topics };
   Object.values(slices).forEach(s => {
     const body = JSON.stringify({ rows: s.rows, status: s.status });
     fs.mkdirSync(path.dirname(path.join(ROOT, s.file)), { recursive: true });
@@ -87,7 +99,6 @@ function run() {
      so the page finds both by the paper's id and never works out a path itself. */
   const at = {};
   index.slices.forEach((s, i) => { (slices[s.file.slice(REL.length, -5)] || { rows: [] }).rows.forEach(r => { at[r.paper_id] = i; }); });
-  index.at = at;
   const genDir = path.join(ROOT, 'data/gen');
   index.gen = Object.fromEntries((fs.existsSync(genDir) ? fs.readdirSync(genDir) : []).filter(f => /\.json$/.test(f)).map(f => [f.slice(0, -5), 'data/gen/' + f]));
   /* THE TEXTS (owner, 4 Dec: the Bible read by the one path; 6 Dec: the set texts by the same): their chapters as records the boot reads
@@ -99,12 +110,23 @@ function run() {
   fs.mkdirSync(path.join(OUT, 'texts'), { recursive: true });
   BR.books().forEach(b => { const f = REL + 'texts/' + BR.paperOf(b) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(BR.words(b))); index.gen[BR.paperOf(b)] = f; });
   TR.books().forEach(b => { const f = REL + 'texts/' + b.key + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(TR.words(b))); index.gen[b.key] = f; });
+  /* THE FINDER'S OWN FILE, ASKED ONLY WHEN A PATH NEEDS IT (owner, 9 Dec: the phone app hung on a 6.6 MB index read at every open): index.json
+     is the small root (the slices, the topics, the texts' files, where find.json is); every paper's card goes to data/q/find.json, column by
+     column, each column its values once and a number per paper (findColumns), its slice (`at`) and generated words (`gen`) two more columns.
+     The fields no screen reads (FIND_DROP) and `held`, which nothing reads, are not sent; row_id is the paper's own id with `D-` before it. */
+  const papers = new Set(cards.map(c => c.paper_id));
+  const gen = {}, find = findColumns(cards.map(c => Object.assign({}, c, { at: at[c.paper_id], gen: index.gen[c.paper_id], row_id: c.row_id === 'D-' + c.paper_id ? undefined : c.row_id }))); 
+  Object.keys(index.gen).forEach(k => { if (!papers.has(k)) gen[k] = index.gen[k]; });
+  index.gen = gen;
+  index.at = Object.fromEntries(Object.keys(at).filter(k => !papers.has(k)).map(k => [k, at[k]])); /* a paper with questions and no card */
+  index.find = REL + 'find.json';
+  fs.writeFileSync(path.join(OUT, 'find.json'), JSON.stringify(find));
   fs.writeFileSync(path.join(ROOT, INDEX), JSON.stringify(index));
   const big = index.slices.reduce((m, s) => Math.max(m, s.bytes), 0);
   const noLv = cards.filter(c => !c.level).length, derived = cards.filter(c => c.level && !(rows.find(r => r.row_id === c.row_id) || {}).level).length;
   console.log('split-library: levels: ' + derived + ' derived from the papers\' own facts, ' + noLv + ' still none');
-  console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
+  console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
-module.exports = { run, split, FACETS, slug, tierOf };
+module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP };
 module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/isced.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();
