@@ -67,11 +67,11 @@ async function page(seed, now, plant, docket, lessons) {
     area: (c.querySelector('[data-f="dkArea"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="dkArea"])')].map(p => p.textContent.trim().toLowerCase()) })));
   /* the one boundary, read off the screen in order: each card's side (dkDay, by its row) and each heading */
   const heads = await pg.evaluate(() => {
-    const later = sayRaw_({ w: 'dk-later' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = facetDef_('dkDay'), byK = new Map(rows.map(x => [x._t, x]));
+    const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = facetDef_('dkDay'), byK = new Map(rows.map(x => [x._t, x]));
     const seq = [...document.querySelectorAll('#s-stuff > *, #s-stuff .day, #s-stuff article.card')].filter((e, i, a) => a.indexOf(e) === i)
       .map(e => (e.matches('article.card') ? { card: e.dataset.k || '', day: byK.has(e.dataset.k) ? (facetOwn_(F, byK.get(e.dataset.k))[0] || '') : '', pill: !!e.querySelector('[data-f="dkDay"]') }
         : /\bday\b/.test(e.className) ? { head: e.textContent.trim() } : null)).filter(Boolean);
-    return { later, seq, step: nextFacets(rows).some(g => g.some(c => c.facet.field === 'dkDay')), listPart: typeof tickListPart_ === 'function' }; });
+    return { later, none, seq, step: nextFacets(rows).some(g => g.some(c => c.facet.field === 'dkDay')), listPart: typeof tickListPart_ === 'function' }; });
   const before = await read(), first = before.find(c => c.rows) || {};
   await pg.evaluate(k => { const c = [...document.querySelectorAll('#s-stuff article.card')].find(x => x.getAttribute('data-k') === k);
     const b = c && c.querySelector('[data-t="submit"]'); if (b) b.click(); }, first.k);
@@ -117,9 +117,12 @@ function owner(read, plant) {
     const H = g.heads, cards = H.seq.filter(s => 'card' in s), heads = H.seq.map((s, i) => [s, i]).filter(([s]) => 'head' in s);
     if (H.listPart) out.push('the Docket has screen code of its own (tickListPart_)');
     if (!cards.some(c => c.day === H.later)) out.push(at + ': no later row, so the boundary was not tried');
-    const firstLater = H.seq.findIndex(s => s.card != null && s.day === H.later), lastToday = H.seq.map(s => s.card != null && s.day !== H.later).lastIndexOf(true);
+    const firstLater = H.seq.findIndex(s => s.card != null && s.day === H.later), lastToday = H.seq.map(s => s.card != null && s.day !== H.later && s.day !== H.none).lastIndexOf(true);
     if (firstLater !== -1 && lastToday > firstLater) out.push(at + ': a today row comes after a later row');
-    if (firstLater !== -1 && !(heads.length === 1 && heads[0][1] === firstLater - 1 && heads[0][0].head === H.later)) out.push(at + ': the one boundary is not one "' + H.later + '" heading right before the first later row: ' + JSON.stringify(heads.map(([s, i]) => [s.head, i])));
+    const lh = heads.filter(([h]) => h.head !== H.none), nd = H.seq.findIndex(s => s.card != null && s.day === H.none);
+    if (nd !== -1 && !heads.some(([h, i]) => h.head === H.none && i === nd - 1)) out.push(at + ': the undated rows are not under one "' + H.none + '" heading');
+    if (nd !== -1 && H.seq.some((s, i) => i > nd && s.card != null && s.day !== H.none)) out.push(at + ': a dated row comes after the undated');
+    if (firstLater !== -1 && !(lh.length === 1 && lh[0][1] === firstLater - 1 && lh[0][0].head === H.later)) out.push(at + ': the one boundary is not one "' + H.later + '" heading right before the first later row: ' + JSON.stringify(heads.map(([s, i]) => [s.head, i])));
     if (cards.some(c => c.pill)) out.push(at + ': a card says its side of the boundary as a pill');
     if (H.step) out.push(at + ': the Finder offers the boundary as a step'); });
   return out;
