@@ -72,7 +72,7 @@ function pill_(is, o) {
 }
 /* THE ONE CARD (owner, item 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open facets), the body
    (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
-   task the circle is the one tap that says I did it (o.tick: its key and action); elsewhere it only shows. A done card greys; a lesson is
+   task, as on a question, the answer is the one way to complete it (Submit "done", learn.js learnSubmit_); the circle only shows. A done card greys; a lesson is
    the site's one colour turned green. No screen has a card of its own. because: should.once+site.form+persons (see clearly only what stands out) */
 /* THE ONE BODY (owner, 6 Dec: prayers, readings and question words alike, in full, its structure kept): lines as the source gives them become
    blocks: a line the next goes on from (it starts lower case) is one paragraph with it; a short line with no closing mark, followed by a new
@@ -578,15 +578,15 @@ const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) sa
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
 /* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
    (itemAct_); a change here shows on every screen. because: should.once+site.form */
-const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.do === 'tick' ? { class: 'item' } : o.attrs, data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
-/* A TICK (an item whose action is tick, the Docket's tasks): unsaid, the person says I did it, kept with its time through done_ and filled at
-   once; filled, taken back (`back`). The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
+const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.attrs, data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
+/* A TASK ANSWERED DONE (owner.json, Tasks: every task is completed by answering): only Submit "done" calls this (learn.js learnSubmit_),
+   kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};
-function itemTick_(t) {
+function taskAnswered_(t) {
   const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
   if (!x) return;
   const p = pickKey_(x), said = sayRaw_({ w: 'dk-did' }), was = LEARN.tried[t], held = TICK_HOLD[p];
-  const o = { again: () => itemTick_(t), back: () => itemTick_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
+  const o = { again: () => taskAnswered_(t), back: () => taskAnswered_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
   if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back', o); }
   else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
   paint();

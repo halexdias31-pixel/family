@@ -530,7 +530,6 @@ const DO_ = {
       back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, itemCore_(x).name || k, g.given, 'back'); } }); paint(); },
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the reply pill "Didn't save · tap to retry": the tap again. because: should.now */
-  tick: el => itemTick_(el.dataset.k),
   'card-tool': el => cardTool_(el),
   'item-set': itemSetPerson_,
   'item-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
