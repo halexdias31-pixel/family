@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE LESSON ROW IS THE ONLY TRUTH (owner, 9 Dec): each person's old `lessons` copy backed up whole, then cut; every lesson list on the site the same before and after, only dates past a lesson's end gone. */
+  { id: 'person-lessons-gone-9dec', proof: () => proofPersonLessons_(), backups: ['backup_person_lessons_9dec'], retry: true,
+    what: 'each person\'s old `lessons` copy (a stale copy of the lesson rows) cut, each kept whole in the backup first; refused unless every lesson list on the site reads the same after, only dates past a lesson\'s own end gone',
+    change: () => personLessonsJob_() },
   /* AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec): each lesson's old cancelledBy, credit and came written as its tutor's entry on its occurrence in the one attempt store, then cut (backup first); then the owner's first entries. */
   { id: 'outcomes-9dec', proof: () => proofOutcomes_(), backups: ['backup_outcomes_9dec'], retry: true,
     what: 'each lesson\'s old cancelledBy, credit and came written as its tutor\'s entry (an outcome or a note) on its occurrence, read back, then cut (each lesson row backed up whole first); then the owner\'s first two entries (a late cancel, a note), each once',
@@ -256,10 +260,6 @@ const MIGRATIONS = [
   { id: 'week-schedule-4dec', proof: () => proofWeekSchedule_(), backups: ['backup_week_schedule_4dec'], retry: true,
     what: "the owner's week as he said it: each weekly lesson's day, time, length, place and tutor on its own record, the new places, his Sunday 09:30 task, the ending weekday lesson's last day (Fri 4 Dec), two names with their capital (the old values in backup first)",
     change: () => weekScheduleJob_() },
-  /* LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec): every lessons cell's lessons, agreements and places copied into things, read back and proven; only then read there (cells kept). */
-  { id: 'lessons-things-4dec', proof: () => proofLessonsItems_(), backups: ['backup_lessons_things_4dec'], retry: true,
-    what: "every lesson, its agreement and every kept place copied from the people's lessons cells into things and proven the same (the cells kept)",
-    change: () => lessonsItemsJob_() },
   /* ONE KIND OF STORED ROW (owner, 4 Dec): each moved kind's items rows copied into the things tab, read back and proven the same; only then
      is it read there (every kind now read there only, core.gs storeRead_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
   /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
@@ -311,13 +311,6 @@ const MIGRATIONS = [
     retry: true,
     what: 'every row of every kind holds its words (the one thing shape: words, goal, set, time); nothing written',
     run: () => itemShapeTodo_().length + ' row(s) without their words' },
-  /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec): each lesson's money moved into its agreement, a child never in its set (backup tab first; a re-run a no-op). */
-  { id: 'money-agreement-3dec',
-    proof: () => proofMoneyAgreement_(),
-    retry: true,
-    what: "every lesson's money moved into its agreement, whose set is the payer and the tutor, never a child (the old cells kept in backup_money_agreement_3dec first)",
-    backups: ['backup_money_agreement_3dec'],
-    change: moneyAgreementJob_ },
   /* A TASK HAS NO PARTS (owner, 3 Dec): every step on his Docket its own task, in order (backup tab first; a re-run a no-op). */
   { id: 'docket-flat-3dec',
     proof: () => proofDocketFlat_(),
@@ -409,20 +402,6 @@ const MIGRATIONS = [
     what: "the Docket's hand-typed copies of lessons the owner teaches (the lesson is the one record) and its notes' old 'was:' wordings removed (backup tab first)",
     backups: ['backup_docket_copies_30nov'],
     change: docketCopiesJob_ },
-  /* GETTING THERE IS WORKED OUT (owner, 29 Nov): every typed `lead` gone from places and Docket items (backup tab first; a re-run a no-op). */
-  { id: 'place-lead-29nov',
-    proof: () => proofPlaceLead_(),
-    retry: true,
-    what: "every place's and Docket item's typed minutes to get there (lead) removed: it is worked out from the addresses now (backup tab first)",
-    backups: ['backup_place_lead_29nov'],
-    change: placeLeadJob_ },
-  /* THE REGULAR CLIENTS (owner, 29 Nov): every `session` row an official lesson by the site's own path, nobody told (backup tab first; a re-run a no-op). */
-  { id: 'lessons-from-sessions-29nov',
-    proof: () => proofSessionLessons_(),
-    retry: true,
-    what: "every session row (the owner's regular clients) as an official lesson: its learner, the parent paying, the owner teaching, weekly on its days from 30 Nov, its own place, through and paid tick; no notifications; the rows stay (backup tab first)",
-    backups: ['backup_sessions_lessons_29nov'],
-    change: sessionsToLessonsJob_ },
   /* VENUE PHOTOS KEPT ON DRIVE, NOT HOT-LINKED (owner, 30 Nov; backup tab first; a re-run a no-op). */
   { id: 'venue-photos-in-30nov',
     proof: () => proofVenuePhotos_(),
@@ -438,13 +417,6 @@ const MIGRATIONS = [
     run: () => { const o = hashPins_(); if (o.error) throw new Error(o.error); return o; } },
   /* NO AVAILABILITY GRID (owner, 30 Nov): a tutor's free time is the gaps in their Docket (booking.gs tutorAvail_); the people tab's typed
      `availability` column kept whole in a backup tab, then removed (a re-run a no-op). Venues' and rooms' opening hours are theirs and stay. */
-  /* "Mon-Fri" READ AS MONDAY AND FRIDAY: the session lessons with the wrong days made again (sessDays_). */
-  { id: 'session-lessons-fix-30nov',
-    proof: () => proofSessionLessons_(),
-    retry: true,
-    backups: [],
-    what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
-    run: () => sessionDaysFix30NovRun_() },
   { id: 'wed-lesson-2dec',
     retry: true,
     proof: () => wedLessonWrong_(),
@@ -455,17 +427,6 @@ const MIGRATIONS = [
     proof: () => satLessonWrong_(),
     what: "the owner's personal Saturday 09:00 lesson (GCSE) from 5 Dec, no business invoice",
     run: () => satLesson5DecRun_() },
-  { id: 'week-subjects-1dec',
-    retry: true,
-    proof: () => weekSubjectsWrong_().join(', '),
-    what: "Tuesday's lessons given the subjects the owner stated (Maths KS2; Maths, English and Science); no price touched",
-    run: () => weekSubjects1DecRun_() },
-  { id: 'refs-30nov',
-    retry: true,
-    proof: () => { const n = refsTodo_().length; return n ? n + ' copies left' : ''; },
-    what: "a lesson's venue and an online place's name worked out from the place and the learner, receipt lines naming a person by id, unmatched event names noted, never guessed (backup first)",
-    backups: ['backup_refs_30nov'],
-    change: refs30NovJob_ },
   { id: 'names-to-ids-30nov',
     retry: true,
     proof: () => proofNamesToIds_(),

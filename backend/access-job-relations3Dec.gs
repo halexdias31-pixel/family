@@ -27,7 +27,7 @@ const relationsDiffer_ = () => readKind_('person').rows.filter(r => S(r.person_i
   .map(x => x.id + ': ' + x.was + '→' + x.now)
   .concat(moneyUnproven_().map(id => id + ': in a set of money, not known to be an adult')); /* because: owner+persons */
 /* THE IDS IN SOME LESSON'S SET OF MONEY WHO ARE NOT KNOWN TO BE ADULTS (owner, 4 Dec): none, or the switch would show one a price. because: owner+persons */
-const moneyUnproven_ = () => [...new Set([].concat(...readKind_('person').rows.map(r => [].concat(...lessonsCellOf_(r).map(ls => (ls.agreement && ls.agreement.set) || [])))).map(S))]
+const moneyUnproven_ = () => [...new Set([].concat(...allLessons_().map(x => (x.ls.agreement && x.ls.agreement.set) || [])).map(S))]
   .filter(id => id && (p => !!p && moneyBarred_(p))(findPerson('', id)));
 
 /* THE ROLE CELL AS IT WAS WRITTEN, read only here and only until relations-same-3dec is proven (people.gs rolesOf); then never. A job file:

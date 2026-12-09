@@ -23,7 +23,7 @@ function requestFresh_() {
   ROLE_OLD_READ_ = null; ROLE_WAS_READ_ = null; REL_PROVEN_ = null; PAYERS_ = null; DOCKET_ON_ = null; DOCKET_RAW_ = false;
   DOCKET_IDS_ON_ = null; TIDY_COUNT_ = null; ITEMS_GONE_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = '';
-  [LESSONS_BUF_, TIDY_PLAN_, VENUES_BUF_, WK4_BUF_, ITEMS_AGAIN_].forEach(a => { a.length = 0; });
+  [TIDY_PLAN_, VENUES_BUF_, WK4_BUF_, ITEMS_AGAIN_].forEach(a => { a.length = 0; });
   [REL_SEEN_, ITEMS_BUF_, TICK_POOLS].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
 }
 
