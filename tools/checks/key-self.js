@@ -31,6 +31,15 @@ const ROWS = [
     ['ordered', 1, 'B → A → E → C', true, 'A, B, E, C', false, 'B, A, E, C'],
     ['sum 3.21, from 2/1/1/50p/20p/1p/1p', 1, '£2, £1, 20p, 1p', true, '£2, £1, 10p, 10p, 1p', false]]
     .flatMap(([r, m, yes, y, no, n, key]) => { const q = { marks: m, answer: key || yes, accept: (key ? key + ' | ' : '') + 'rule: ' + r }; return [[q, yes, y], [q, no, n]]; }));
+/* A KEY'S OWN ANSWER, AND A KEY THAT IS NOT FIRM (owner: never a wrong score; AQA 8461 June 2024 2F, keyed by the Ledger refresh of 9 Dec):
+   the words before a key's explanation and an AQA cell's one-mark answer are right; an answer unlike a scheme cell or a worked paragraph can
+   not be marked yet (null), never wrong; unlike a short plain key it is wrong. [row, typed, verdict] */
+const CELL = '<p>black-backed jackal     ignore jackal                  1       AO3</p><p>4.6.4</p><p>do not accept golden jackal</p><p>AO /</p><p>Question    Answers    Mark</p>';
+const FIRM = [[{ answer: '<b>coordinator</b> &mdash; the coordinator takes the impulse from the receptor.' }, 'coordinator', true],
+  [{ answer: '<b>coordinator</b> &mdash; the coordinator takes the impulse from the receptor.' }, 'effector', false],
+  [{ answer: CELL }, 'black-backed jackal', true], [{ answer: CELL }, 'golden jackal', null],
+  [{ answer: 'The boys are taller on average and their heights are more spread out, as the median and range show' }, 'boys are taller', null], [{ answer: '<p>12</p>' }, '13', false],
+  [{ answer: 'Any three of <b>1, 2, 4, 5, 10, 20</b> with no wrong ones, B2', accept: '1, 2, 4 | 2, 5, 10' }, '1, 2, 3', false]];
 const STRONG = 'The writer uses the metaphor "beyond redemption" to suggest that the hyena is utterly hopeless, which makes the reader feel disgust. ' +
   'The adjective "classy" is ironic: it implies the opposite, and emphasises how ugly the animal is.\n\nFurthermore, the simile "like the symptoms of a skin disease" ' +
   'creates a vivid image of sickness, conveying revulsion. The phrase "receding hairline" personifies the hyena, so that the reader sees it as a shabby, ' +
@@ -54,15 +63,17 @@ function marker(read, plant) {
     method: ['const met = pts.filter(p => p.calcs.some(shows))', 'const met = pts'], quote: ['return { marks: Math.min(n, sig.quote)', 'return { marks: n'], length: ['b = bands.find(b => sig.words >= b.lo && sig.words <= b.hi)', 'b = bands[bands.length - 1]'],
     accuracy: ['const met = C.filter(c => sig[c[1]] >= +c[2])', 'const met = C'], levels: ['let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; });', 'let level = 1;'], lowest: ['return f ? markGcd_(+f[1], +f[2]) === 1', 'return f ? true'], set: ['const ok = got.length === want.length &&', 'const ok ='],
     ordered: ['k.every((t, i) => t.join', 'k.some((t, i) => t.join'], standard: ['Math.abs(+s[1]) >= 10) return false;', '!s) return false;'], sumfrom: ['if (i < 0) ok = false; else { left.splice(i, 1); sum += v; }', 'sum += v;'] };
+  if (plant === 'firm') mk = mk.replace('const markKeyFirm_ = (key, accept, or) => {', 'const markKeyFirm_ = (key, accept, or) => { return true;');
+  if (plant === 'head') mk = mk.replace('return [k, markKeyHead_(k)]', 'return [k]');
   if (plant === 'gap') crit = crit.replace("if (rules.length && !sound.length && D) return null;", '');
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
   if (plant === 'bullets') crit = crit.replace(/\n\s*if \(typed\.trim\(\) && learnCheck_\(x, typed\.split\('\\n'\)\[0\]\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
     'const learnMarkData_ = () => ({ rows: ' + read('data/settings/marking.json') + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
-    ['learnPlain_', 'learnCheck_'].map(grab).join('\n') + '\n' + crit +
-    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
-  box.mark.rule = box.rule; box.mark.method = box.method; return box.mark;
+    ['learnPlain_', 'learnCheck_', 'learnMarkOf_'].map(grab).join('\n') + '\nconst learnMarkable_ = x => true;\n' + crit +
+    '\nthis.method = (k, g, of) => markMethod_(k, g, of); this.rule = (r, g) => markRule_(r, g, { marks: 8 }, \'|\', learnMarkData_(), \'\'); this.markOf = (x, g) => learnMarkOf_(x, g, \'sent\'); this.mark = (x, g) => { const C = learnCriteria_(x, g), of = Number(x.marks) || 1; if (C === null) return null; if (C) return C.marks >= C.of; return learnCheck_(x, g); };', box);
+  box.mark.rule = box.rule; box.mark.method = box.method; box.mark.of = box.markOf; return box.mark;
 }
 /* the forms a key declares typed: its accepts, and each rule's expression (its words after the first comma dropped). */
 const formsOf = x => String(x.accept == null ? '' : x.accept).split('|').map(s => s.trim()).filter(Boolean)
@@ -79,6 +90,7 @@ function faults(read, plant, library) {
   ESSAYS.forEach(([r, g, lo, hi]) => { const m = mark.rule(r, g); const L = m && m.level;
     if (!m || L < lo || L > hi) out.push('levels: ' + JSON.stringify(g.slice(0, 40)) + ' is level ' + L + ', not ' + lo + '-' + hi + ' under ' + JSON.stringify(r.slice(0, 30)));
     else if (!Array.isArray(m.met) || !Array.isArray(m.missed)) out.push('levels: the result does not say which criteria were met'); });
+  FIRM.forEach(([x, g, want]) => { const r = mark.of(Object.assign({ marks: 1 }, x), g); if (r !== want) out.push(JSON.stringify(g) + ' against ' + JSON.stringify(x.answer.slice(0, 40)) + ' is ' + r + ', not ' + want); });
   ROWS.forEach(([x, g, want]) => { if (mark(x, g) !== want) out.push(JSON.stringify(g) + (want ? ' is not full marks' : ' is full marks') + ' against ' + JSON.stringify(x.accept)); });
   if (library) Object.keys(library).forEach(id => { const x = Object.assign({ marks: 1 }, library[id]);
     if (x.answer == null || x.draw_answer) return;
@@ -89,7 +101,7 @@ const held = read => { try { return JSON.parse(read('data-private/questions.json
 module.exports = {
   fail: 'a key does not score its own forms', pass: 'every key scores its own forms: equivalent expressions score, wrong ones do not',
   run: (read, tracked, plant) => faults(read, plant && plant.p, plant ? null : held(read)),
-  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }].concat(
+  breaks: [{ what: 'the expr rule blind', p: 'blind' }, { what: 'a worked answer\'s bullets overriding its accept', p: 'bullets' }, { what: 'n = 4n - 3 let through', p: 'loose' }, { what: 'a rule that fails its own key marking anyway', p: 'gap' }, { what: 'a scheme cell taken as firm: a right answer marked wrong', p: 'firm' }, { what: 'the words before a key\'s explanation not its answer', p: 'head' }].concat(
     [['method', 'every method mark given'], ['quote', 'every quotation counted'], ['length', 'every length the top band'], ['accuracy', 'every criterion met'], ['levels', 'every answer the lowest level'], ['points', 'every point met'], ['count', 'any number of numbers counted'], ['at', 'a number at its place untested'], ['lowest', 'a fraction not in its lowest terms'],
       ['set', 'a set with a repeat'], ['ordered', 'an order ignored'], ['standard', 'standard form unchecked'], ['sumfrom', 'a coin not in the stock']].map(([p, w]) => ({ what: 'the ' + p + ' rule blind: ' + w, p })))
 };

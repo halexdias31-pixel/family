@@ -290,7 +290,9 @@ function learnMarkOf_(x, given, verdict) {
   if (!learnMarkable_(x)) return null;
   const g = String(given || ''), ink = g.split('\n').pop(), C = learnCriteria_(x, g);
   if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: owner */
-  return !!g.trim() && learnCheck_(x, g.split('\n')[0]);
+  if (!g.trim()) return false;
+  if (learnCheck_(x, g.split('\n')[0])) return true;
+  const A = learnAsk_(x); return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
 }
 /* THE MARKING DATA BY QUESTION TYPE (data/settings/marking.json: the level rule sets, word lists, PEEL boxes) and the spelling list
    (data/word-freq.json), asked for once when a long answer is first marked; until both are in, a levels or PEEL rule is not read. because: owner */
