@@ -132,6 +132,7 @@ function itemMayWrite_(kind, spec, v) {
   if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self' || (w === 'staff' && v.staff));
   return itemMay_(kind, 'save', itemRole_(v));
 }
+const MADE_BY_F = colName_('madeBy');
 function itemWrite_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind);
   let given = body.item;
@@ -167,6 +168,9 @@ function itemWrite_(body, v) {
   if (!have && words && t.headers.indexOf(words) !== -1 && !S(given[words])) return { error: text_('err-needs-words'), why: 'words' };
   const own = (spec.sheet.owner || [])[0];
   if (own && !have && v.id && !S(given[own])) given = Object.assign({}, given, { [own]: v.id });
+  /* MADE BY, STAMPED BY THE ONE SAVE (owner, 9 Dec: recorded automatically on every task, a detail the Finder steps on): a new row of a kind
+     with a `made_by` column is its writer's, whatever was sent; an existing row's is never changed. tools/checks/made-by.js. */
+  if (t.headers.indexOf(MADE_BY_F) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F]; if (!have && v.id) given[MADE_BY_F] = v.id; }
   const hidden = itemHidden_(spec, v);
   /* THE FIELDS: the kind's own columns (its tab's headers, or what the item already holds), none hidden from this viewer. */
   const known = t.headers;
