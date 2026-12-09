@@ -122,7 +122,10 @@ function learnWant_(items) {
   if (!want.length || sum > big) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
      asked once more, then taken as empty, so a person sees the things there are. because: should.now */
-  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; learnSlice_(i).then(() => paint()); });
+  /* ONE PAINT WHEN THE LAST OF THEM IS IN, NOT ONE A SLICE (CI, 9 Dec: A-Level › AQA asked 12 slices and painted 12 times over 8,500 records,
+     8 s on a runner; what follows the chips waits for them all anyway, learnComing_): the screen is the same, drawn once. because: should.now */
+  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; });
+  Promise.all(want.map(i => learnSlice_(i).catch(() => null))).then(() => paint());
 }
 /* NOTHING MOVES UNLESS THEY CHOSE IT (owner, 3 Dec: a past paper appeared, then went): while a slice the cards in view need, or the words of
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */
