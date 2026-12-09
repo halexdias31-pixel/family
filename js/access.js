@@ -14,11 +14,11 @@ const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guest
     && kindOf_(x).label === (((KINDS_().libcard || {}).find || {}).label || null)));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
-/* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices') — never a child — and `admin` unless an admin). */
+/* THE FIELDS A VIEWER CANNOT SEE (kinds.json `see.hide.admin` unless the admin; prices are hidden from nobody, owner 9 Dec). */
 /* because: word:shows (fields a viewer's role may not see) */
-const roleHides_ = (prices, admin, u = USER) => seeHides_({ prices, admin }, typeof may_ === 'function' && may_('admin', u), typeof may_ === 'function' && !may_('prices', u));
+const roleHides_ = (admin, u = USER) => seeHides_({ admin }, typeof may_ === 'function' && may_('admin', u));
 /* because: word:shows (fields a viewer's role may not see) */
-const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.prices, h.admin, u); };
+const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
 /* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
@@ -46,6 +46,13 @@ const madeByOf_ = x => (x.madeBy === '$site' ? siteAccount_() : String(x.madeBy)
    account, and by those it is shared with (a shared task reaches only its members), never by a role. */
 const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String), by = madeByOf_(x);
   return !!x.sharedId || (!!by && me.indexOf(by) !== -1); };
+/* WHOSE IS IT (owner, 9 Dec: one's own tasks are found by Finder steps): shared with me, or made by me (one's own listed task, an item made by
+   my account, a row that names me as its owner); else nothing, and the item takes no part in the step. */
+function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.personId, u.person_id, u.id].filter(Boolean).map(String);
+  if (x.sharedId) return { say: text_('made-shared') };
+  const mine = (typeof tickListed_ === 'function' && tickListed_(x)) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1)
+    || (typeof itemOwned_ === 'function' && itemOwned_(x) && me.indexOf(String(x.person_id || '')) !== -1);
+  return mine ? { say: text_('made-mine') } : {}; }
 function sees_(x, field, u = USER) {
   if (!x) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);

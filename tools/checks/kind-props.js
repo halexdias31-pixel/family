@@ -13,6 +13,6 @@ function run(text, tracked, plant) {
 }
 module.exports = { run, breaks: [
   { what: 'a new property on one kind', edit: j => { j.kinds.question.only = true; } },
-  { what: 'a per-kind list of price fields back on one kind', edit: j => { j.kinds.venue.see = Object.assign({}, j.kinds.venue.see, { hide: { prices: ['price'], admin: ['x'] } }); } },
+  { what: 'a per-kind list of price fields back on one kind', edit: j => { j.kinds.venue.priceFields = ['price']; } },
   { what: 'a property gone with the ratchet left where it was', edit: j => { delete j.kinds.tag.thing; } }],
   fail: 'kinds.json says more kind by kind than tools/kind-props.json allows, or the ratchet was not lowered', pass: 'per-kind properties in kinds.json only go down' };

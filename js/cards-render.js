@@ -307,10 +307,8 @@ function cardLetterRow_(kind, src, use) {
 }
 function cardLetterLines_(kind, row, see, use) {
   const L = cardLetterOf_(kind), r = row || {}, s = see || {}, str = v => String(v == null ? '' : v).trim();
-  const kid = s.kid === true || s.child === true;
   return cardLetterParts_(kind, use).map(p => {
     const l = L.words[p];
-    if (/^money\./.test(p) && (kid || s.prices === false)) return null;
     const said = {}, as = l.as || {};
     (l.need || []).forEach(f => { const v = str(r[f]); if (!v || (l.money && !isFinite(Number(r[f])))) return;
       said[as[f] || f] = l.date ? fmtDate_(r[f], f) : l.money ? fmtMoney_(r[f]) : v; });

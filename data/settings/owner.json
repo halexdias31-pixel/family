@@ -58,7 +58,7 @@
  ],
  "decisions": [
   "Tasks: everything is a task; all tasks are equal and differ only by details; kind is just a detail, and category and kind are the same single detail (owner, 9 Dec). Behaviour follows the details an item has (an answer: answerable; a time: on the Docket), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js).",
-  "Tasks: the owner's own tasks are ordinary tasks with a category detail such as My tasks (beside Question and the rest); Docket is just a name for them, not a kind or a screen.",
+  "Tasks: there is no My tasks category (owner, 9 Dec): made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks; the docket kind folds into ordinary tasks reached by that step; Docket is just a name, not a kind or a screen.",
   "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects are details. Direction: the Ledger becomes one table of tasks plus their details; the database move is deferred.",
   "Tasks: any task can hold text, photos and files of any type (replaces the info dump and the Drive replacement). Media is a task holding a file of any type (image, video, audio); icons are media with an image; mark schemes are tasks holding text. An info card is itself a task. Files on tasks are stored in the owner's Google Drive behind the scenes, the task pointing to them.",
   "Tasks: one when for every task: a due date and a lesson's time are the same field, `when` (the repeat rule beside it), read and written in one place. Any task has a length and a place; a task's length blocks that time on the Docket (a 3-hour lesson at 13:00 keeps you busy until 16:00; untimed tasks fit after it), with one overlap warning for any timed task (tools/checks/task-book.js).",
@@ -558,7 +558,6 @@
   "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
-  "Languages: buttons only, or content too?",
   "Daive: does it reply under tasks, or do tasks?",
   "Attendance and cancellations: how present, cancelled late and cancelled with notice fit."
  ]
