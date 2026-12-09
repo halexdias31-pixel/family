@@ -644,3 +644,24 @@ function tickChapterLines_(F, c) {
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
   return { say: s ? String(s.say || s.title || c) : String(c), lines: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_) : [], paras: true };
 }
+/* A PERSON ON TWO OVERLAPPING TIMED TASKS IS WARNED (owner, 9 Dec: one double-booking rule for every task, a lesson's too): the task as it
+   would be against the others, each timed one (its `when` day and `time`, or its `start`) worked through its repeats and end for the next
+   `days` days from `now`; two overlap when they share a person (`person_id`, a comma set) and their spans [start, start + minutes) meet (an
+   unknown length, one minute). Pure: the first clash as { with, at } (its title, the minute it begins), else null. Saved all the same.
+   tools/checks/task-clash.js. because: word:time+persons */
+function taskOverlap_(item, rows, now, days) {
+  const set = x => String((x && x.person_id) || '').split(',').map(s => s.trim()).filter(Boolean), start = x => { const w = whenRead_(x), tm = atOf_(x);
+    return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
+  const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
+    const len = Math.max(1, +x.minutes || 0), y = Object.assign({}, x, { when: s }); delete y.start; delete y.date; delete y.due;
+    return tickOccur_(y, t0 - len, t1).map(m => [m, m + len]); };
+  const me = set(item), mine = spans(item), id = String(item.task_id || item.id || '');
+  if (!me.length || !mine.length) return null;
+  for (const r of rows || []) {
+    if (id && String(r.task_id || r.id || '') === id) continue;
+    if (!set(r).some(p => me.indexOf(p) !== -1)) continue;
+    const hit = spans(r).find(([a, b]) => mine.some(([c, d]) => a < d && c < b));
+    if (hit) return { with: String(r.title || ''), at: tickIso_(hit[0]) };
+  }
+  return null;
+}

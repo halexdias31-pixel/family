@@ -176,7 +176,7 @@
   "msg-an-online-lesson-takes-a-google": "An online lesson takes a Google Meet link (https://meet.google.com/…).",
   "msg-no-lesson-falls-between-the-start": "No lesson is between the start date and the end date.",
   "msg-that-lesson-could-not-be-priced": "That lesson could not be priced.",
-  "msg-only-an-event-on-your-docket": "Only an event on your Docket (one with a time) can be made a lesson.",
+  "msg-task-overlaps": "Saved, but it overlaps {with} at {at} for someone on it.",
   "msg-your-name-and-a-phone-number": "Your name and a phone number or email, so we can reply.",
   "msg-the-request-could-not-be-sent": "The request could not be sent: message us instead.",
   "msg-only-the-owner-ticks-a-lesson": "Only the owner ticks a lesson paid.",

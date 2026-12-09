@@ -409,3 +409,4 @@ L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js
 - ~~Unifications: one schema; one codebase front+back (bar the SHARED block, item 12); build derives its own order~~ 30 Nov. ~~Ledger backup tabs~~ 69494337. ~~Old Ledger tabs; dead kinds~~ PR 680.
 - ~~Drastic cuts 29 Nov: unused checks, finished jobs, history/notes, rulebook, e-ink, Videos~~ 7d593a91.
 - ~~Backend deploy route (clasp)~~; ~~faster build~~ (superseded: no full build, `--fast`).
+- ~~Booking is adding a task (owner, 9 Dec): when/minutes/end/place/price on the one task form and save, price hidden from children, lesson:make gone, the booking inbox writes a task, one overlap warning for any timed task~~ (tools/checks/task-book.js).
