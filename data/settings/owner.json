@@ -80,6 +80,7 @@
   "Sharing & accounts: anyone can share any task with any account; everyone on a shared task sees it, can edit it and ticks it for themselves (done on a shared task is per person, final); nobody can remove themselves from it. Made by is recorded automatically.",
   "Sharing & accounts: what anyone sees comes only from sharing. No roles and no relationships (family, teaches) control anything (tools/checks/per-task.js).",
   "Sharing & accounts: every account is the same, with no special powers at all; the owner makes accounts by asking Claude, and nobody signs up.",
+  "Sharing & accounts: signing in will become an item under People, the next job after roles and relationships go (owner, 9 Dec); not built yet.",
   "Sharing & accounts: a profile is a task about the person, shared like any task; accounts and profiles are the same thing (an account is a profile that can sign in). A profile photo is an image on the profile task. Your own card is your settings.",
   "Sharing & accounts: children can see prices; price hiding is removed. Price is just a detail on a task.",
   "Sharing & accounts: each person's answers are visible only to them: no summaries of others' attempts and no progress view (tools/checks/answers-own.js).",
