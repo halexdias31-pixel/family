@@ -103,11 +103,16 @@ function lessonSetOf_(ls) {
   return out.filter((x, i, a) => x && a.indexOf(x) === i);
 }
 
+/* IS THIS PERSON IN THE LESSON'S SET (its stored set, else the set its people make). */
+const lessonSetHas_ = (ls, id) => (Array.isArray(ls._set) ? ls._set : lessonSetOf_(ls)).indexOf(S(id)) !== -1;
 /* EVERY LESSON: [{ ls, row }], `row` the learner's person row. */
 function allLessons_() {
   const img = lessonImg_(), ag = {};
   lessonRowsOf_(img, 'agreement').forEach(a => { ag[S(a.id)] = a; });
-  return lessonRowsOf_(img, 'lesson').map(r => { const ls = lessonJoinPure_(r, ag[agreementIdOf_(r.id)] || null); return { ls, row: findPerson('', S(ls.learnerId)) || {} }; });
+  return lessonRowsOf_(img, 'lesson').map(r => { const ls = lessonJoinPure_(r, ag[agreementIdOf_(r.id)] || null);
+    /* ITS SET, kept out of sight (never sent): who may see it (lessonViewAs_). */
+    Object.defineProperty(ls, '_set', { value: (jsonOr_(r.set, []) || []).map(S).filter(Boolean), enumerable: false });
+    return { ls, row: findPerson('', S(ls.learnerId)) || {} }; });
 }
 function lessonFind_(id) { const x = allLessons_().find(y => S(y.ls.id) === S(id)); return x ? x.ls : null; }
 /* THE ONE WRITE OF A LESSON (callers hold the lock): '' or why not. */

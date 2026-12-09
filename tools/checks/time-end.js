@@ -1,7 +1,7 @@
 /* @family. — tools/checks/time-end.js ONE TIME MODEL FOR TASKS, WITH AN END (Mark 2, items 5 and 7): a task's occurrences come only from
    js/shared-time.js tickOccur_ (start, minutes, repeat, exceptions, end). Run in the backend as it runs (tools/lib/backend-vm.js), made-up items:
-   no occurrence after a task's `end`; nothing before it changes; an exception still drops its day; a repeat with no start is out of the
-   Docket after its end; a lesson's `end` bounds it the same (owner, 7 Dec: one end; billing passes its own bound, booking.gs lessonOccurPure_). because: word:time */
+   no occurrence after a task's `end`; nothing before it changes; an exception still drops its day; a repeat past its end stays on the
+   Docket, open (owner, 9 Dec: nothing drops out by time); a lesson's `end` bounds it the same (owner, 7 Dec: one end; billing passes its own bound, booking.gs lessonOccurPure_). because: word:time */
 'use strict';
 let B;
 function faults(plant) {
@@ -26,7 +26,7 @@ function faults(plant) {
   const ended = $('tickEnded_'), rep = { title: 'Stretch', every: 3, end: '2026-12-04' };
   if (!ended(rep, '2026-12-05 09:00') || ended(rep, '2026-12-04 23:59') || ended({ every: 3 }, '2030-01-01 00:00')) out.push('tickEnded_: wrong side of the end');
   const g = $('tickSort_')([rep, { title: 'Read', every: 3 }], '2026-12-05 09:00', []);
-  if (g.open.concat(g.later).indexOf(0) >= 0 || g.open.concat(g.later).indexOf(1) < 0) out.push('tickSort_: a repeat past its end is still in the Docket');
+  if (g.open.indexOf(0) < 0 || g.open.concat(g.later).indexOf(1) < 0) out.push('tickSort_: a repeat past its end dropped off the Docket (it stays, open)');
   /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec): the 25th every month; the last day, February's 28th or 29th; the 31st only where it exists. */
   const bills = list({ title: 'Bills', when: '2026-12-25T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=25' }, '2026-12-01', '2027-04-30');
   if (bills !== '2026-12-25T09:00 2027-01-25T09:00 2027-02-25T09:00 2027-03-25T09:00 2027-04-25T09:00') out.push('monthly on the 25th: ' + bills);
