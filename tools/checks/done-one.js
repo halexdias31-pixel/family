@@ -73,8 +73,12 @@ function book(plant, read) {
   else {
     const ln = read('js/learn.js'), one = ONE_RE.exec(ln), seed = /LEARN\.seeded = new Set\(\);\nfunction learnSeed_\(\) \{[\s\S]*?\n}\n/.exec(ln);
     if (!one || !seed) out.push('js/learn.js has no one reader (doneOf_, learnSeed_)');
-    else { const C = vm.createContext({ LEARN: { tried: {} }, DATA: { submissions: { mine: {} }, dockets: rowsA } }); vm.runInContext(one[0] + seed[0] + 'learnSeed_();', C);
-      if (!C.LEARN.tried['habit:docket:shared-T2@once']) out.push('a shared tick by one member does not stand on another\'s card (js/learn.js doneOf_)'); }
+    else { const mk = read('js/shared-marking.js'), sc = /function verdictOf_\(v\) \{[\s\S]*?\n}\n/.exec(mk), ds = /function doneScore_\(v\) \{[\s\S]*?\n}\n/.exec(mk);
+      const C = vm.createContext({ LEARN: { tried: {} }, DATA: { submissions: { mine: {} }, dockets: rowsA }, markResult_: (marks, outOf) => ({ marks, outOf }) });
+      vm.runInContext((sc ? sc[0] : '') + (ds ? ds[0] : '') + one[0] + seed[0] + 'learnSeed_();', C);
+      const got = C.LEARN.tried['habit:docket:shared-T2@once'];
+      if (!got) out.push('a shared tick by one member does not stand on another\'s card (js/learn.js doneOf_)');
+      else if (got.got !== 1 || got.of !== 1) out.push('a done is not read as a mark, 1 of 1 (js/shared-marking.js doneScore_): ' + JSON.stringify(got)); }
   }
   return out;
 }

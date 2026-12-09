@@ -182,7 +182,7 @@ const learnHtml_ = h => safeHtml_(h);
 /* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record): every done, tick and answer is an attempt row keyed by
    its item and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only: the person's own (the payload's
    `submissions.mine`) and, on a shared task, everyone's on it (the row's `ticks`, backend items.gs sharedTicksPure_), the latest winning.
-   No item field says done. tools/checks/done-one.js. because: should.once+persons */
+   Each is a score out of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No item field says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {}, m = Object.assign({}, (D.submissions || {}).mine || {}), sh = {};
   [].concat(D.dockets || []).forEach(x => { const T = x && x.sharedId && x.ticks; if (!T || typeof T !== 'object') return;
@@ -200,7 +200,7 @@ function learnSeed_() {
     else { if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (had) return; }
     if (v === 'back' || v === 'forgot') { if (sh[t]) delete LEARN.tried[t]; return; } /* taken back (a Docket item's I did it), or an older forget row: nothing stands said. because: persons */
     const given = String(r.answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
-    LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }; });
+    LEARN.tried[t] = Object.assign({ typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
 }
 /* A SHARED TASK'S DONE AS IT NOW STANDS (its rows came): the one reader again. */
 const sharedSeed_ = () => learnSeed_();
