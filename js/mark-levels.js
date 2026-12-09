@@ -81,8 +81,9 @@ const markNumVal_ = t => { let m;
   if ((m = /^(-?[\d.]+)\/([\d.]+)$/.exec(t))) return m[1] / m[2];
   return +t; };
 /* each number's value, and a percentage's share too (45% is 0.45 where the scheme writes it so); a term's name (x₂ =, u4 =) and a compound
-   unit (m/s², g/cm³) are not numbers. */
-const markNumsOf_ = g => (markNorm_(String(g).replace(/&frasl;/g, '/')).replace(/(^|[^a-z0-9])[a-z]\s*_?\s*\d*\s*=/g, '$1 ').replace(/(\d)\s*[a-z]+\/[a-z]+(?:\^\d)?/g, '$1')
+   unit (m/s², g/cm³) are not numbers, nor a length unit's power a page dropped to the line (10 cm 3, 24 dm 3, 5 m 2: MARK_UNIT_POW). */
+const MARK_UNIT_POW = /(\d)\s*(mm|cm|dm|km|m)\s+([23])(?![\d.,\/])(?!\s*[×x]\s*10)/g;
+const markNumsOf_ = g => (markNorm_(String(g).replace(/&frasl;/g, '/')).replace(MARK_UNIT_POW, '$1 $2^$3').replace(/(^|[^a-z0-9])[a-z]\s*_?\s*\d*\s*=/g, '$1 ').replace(/(\d)\s*[a-z]+\/[a-z]+(?:\^\d)?/g, '$1')
   .replace(MARK_UNIT, '$1').match(markNumRe_) || []).map((t, i, all) => ({ t, v: markNumVal_(t) }));
 const markPct_ = g => { const o = []; String(markNorm_(g)).replace(/(-?\d+(?:\.\d+)?)\s*%/g, (m, n) => { o.push(+n); return m; }); return o; };
 const markSame_ = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
