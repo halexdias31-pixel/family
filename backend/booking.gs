@@ -10,13 +10,13 @@ function personIdOf_(v) {
   if (v && typeof v === 'object') return pidOf_(v);
   const want = key(v);
   if (!want) return '';
-  const rows = readKind_('person').rows, byId = rows.find(r => key(r.person_id) === want);
+  const rows = readKind_('person').rows, byId = rows.find(r => key(pidOf_(r)) === want);
   if (byId) return pidOf_(byId);
-  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(S(r.first_name) + ' ' + S(r.last_name)) === want);
+  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want);
   return hits.length === 1 ? pidOf_(hits[0]) : '';
 }
 function personNameOf_(v) {
-  const k = key(v), r = k ? readKind_('person').rows.find(x => key(x.person_id) === k) : null;
+  const k = key(v), r = k ? readKind_('person').rows.find(x => key(pidOf_(x)) === k) : null;
   return r ? personDisplayName(r) : S(v);
 }
 
@@ -26,7 +26,7 @@ function personNameOf_(v) {
 
 function eventsForJob(jobId) {
   return readKind_('booking_event').rows
-    .filter(r => S(r.job_id) === S(jobId))
+    .filter(r => jobIdOf_(r) === S(jobId))
     .map(r => ({ at: fmtDate(r.at), actor: personNameOf_(r.actor), seat: S(r.role),
                  action: S(r.action), target: personNameOf_(r.target), message: S(r.message) }));
 }
@@ -321,7 +321,7 @@ function busyHours(tutorName, from, to) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
   readKind_('booking').rows.forEach(j => {
-    const id = S(j.job_id) || String(j._row);
+    const id = jobIdOf_(j) || String(j._row);
     if (!id) return;
     /* A JOB NOBODY IS IN IS NOT BUSY TIME. `jobStatusOf` reads a cancelled session from the roster,
        so an hour is released the moment the last person leaves — no cleanup, no second path. */
@@ -380,7 +380,7 @@ function spaceBusy(label, from, to) {
   const lo = from || today, hi = to || lo;
   readKind_('booking').rows.forEach(j => {
     if (key(j.venue) !== key(label)) return;
-    const id = S(j.job_id) || String(j._row);
+    const id = jobIdOf_(j) || String(j._row);
     if (!id || jobStatusOf(id) === 'cancelled') return;
     const when = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (when.length && (when[when.length - 1] < lo || when[0] > hi)) return;
@@ -493,13 +493,13 @@ function authWrong_(t, r) {
   if (!tos.length) return;
   try {
     alertOrThrow_(null, 'security', { to: tos.join(','), email: () => ({ subject: text_('mail-attempts-subject'),
-      lines: emailLines_(text_('mail-attempts-kid-body', { said: said, first: S(r.first_name) || 'them' })) }) });
+      lines: emailLines_(text_('mail-attempts-kid-body', { said: said, first: firstNameOf_(r) || 'them' })) }) });
   } catch (err) { /* a failed courtesy note must not undo the work already done */ }
 }
 
 /* ---------- WHO IS WRITTEN TO FOR A CHILD WITH NO ADDRESS OF THEIR OWN § */
 function authGrownUps_(r) {
-  const tos = acceptedParents(S(r && r.person_id))
+  const tos = acceptedParents(pidOf_(r))
     .filter(p => !addressPending_(p)).map(p => S(p.email)).filter(Boolean);
   const typed = S(r && r.parent_email);
   if (typed && !addressPending_(r) && tos.map(norm).indexOf(norm(typed)) === -1) tos.push(typed);
@@ -589,12 +589,12 @@ function authTakeBack_(t, r) {
 }
 
 function authHoldChildren_(r) {
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   if (!id) return 0;
   const fam = readKind_('family_link');
   let held = 0;
   fam.rows.forEach(x => {
-    if (S(x.parent_id) !== id) return;
+    if (parentIdOf_(x) !== id) return;
     const st = norm(x.state);
     if (st !== 'accepted' && st !== 'asked') return;
     if (setCell(fam, x, 'state', 'held')) held++;
@@ -615,7 +615,7 @@ function authHeldSaid_(n) {
 
 /* A PIN CHANGED, A PIN RESET, A ROW TAKEN BACK: § */
 function authEndSession_(t, r) {
-  const id = S(r && r.person_id);
+  const id = pidOf_(r);
   if (!id) return;
   try {
     const props = authProps_(), all = props.getProperties();

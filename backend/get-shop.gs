@@ -18,7 +18,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
   const meRow = meAskedName ? findPerson(meAskedName) : null;
   const viewerTutor = ruleHolds_('teachesNow', meRow);
   jobsTab.forEach(j => {
-    const jobId = S(j.job_id) || String(j._row);
+    const jobId = jobIdOf_(j) || String(j._row);
     const cs = clientsIn(jobId), ts = tutorsIn(jobId);
     // A job nobody is in is cancelled and invisible. Derived from the participants, so a stale
     // status cell can't keep a dead job on the page.

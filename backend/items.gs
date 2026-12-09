@@ -18,7 +18,7 @@ function itemViewer_(row) {
   const id = pidOf_(row), cares = [];
   itemRows_('family_link').forEach(it => {
     const r = it.data;
-    if (norm(r.state) === 'accepted' && S(r.parent_id) === id) cares.push(S(r.child_id));
+    if (norm(r.state) === 'accepted' && parentIdOf_(r) === id) cares.push(childIdOf_(r));
   });
   return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
@@ -63,7 +63,7 @@ function itemMaySee_(spec, data, v) {
    with — and no roles but "does not see prices"): its owner columns and the person or learner it names. Today the see-words above
    still widen it by relation (`via`: the viewer's own id, or one they look after or teach); later `via` is the viewer alone. */
 function itemPeople_(spec, data) {
-  return itemOwners_(spec, data).concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean));
+  return itemOwners_(spec, data).concat([colName_('personId'), colName_('learnerId')].map(c => S(data[c])).filter(Boolean));
 }
 /* SHARING ONLY ADDS (owner, 9 Dec): a person in the item's set (its owner columns: a task's `person_id`, a comma list) may see it, as they may
    write it (itemWrite_); the relation reach above is kept until the owner decides. tools/checks/task-sharing.js. because: should.once+persons */
@@ -448,8 +448,8 @@ const ITEM_HOOKS_ = {
     pre: (it, body, r, v) => { const k = S(body.kind), K = Object.prototype.hasOwnProperty.call(NOTIFY_KINDS, k) ? NOTIFY_KINDS[k] : null;
       if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
       if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
-      if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId)).person_id)) return 'An admin chooses their own emails. Nothing was changed.';
-      if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (S(r.first_name) || 'they') + ' is emailed');
+      if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId))[colName_('personId')])) return 'An admin chooses their own emails. Nothing was changed.';
+      if (v && !v.admin && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (firstNameOf_(r) || 'they') + ' is emailed');
       if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
       return ''; },
     tidy: (it, body) => { const K = NOTIFY_KINDS[S(body.kind)]; return { [K.col]: TRUE_(it.on) ? 'yes' : 'no' }; },
@@ -560,7 +560,7 @@ function itemSet_(body, v) {
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
-  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
+  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
     if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
@@ -593,7 +593,7 @@ function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const item = S(body.item);
   if (!item) return { error: text_('err-not-found'), why: 'item' };
-  const have = itemRows_('task').find(it => S(it.data.item_id) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
+  const have = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
   if (have && S(have.data[DELETED_F])) return itemWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
   return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);

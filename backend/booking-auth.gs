@@ -80,7 +80,7 @@ function authPinBackupDrop_(r) {
   try {
     const p = authProps_(), all = p.getProperties(), tags = {};
     Object.keys(all).filter(k => k.indexOf('PIN_BACKUP_') === 0).forEach(k => { const m = /^(PIN_BACKUP_\d+)_(\d+)$/.exec(k); if (m) (tags[m[1]] = tags[m[1]] || [])[+m[2]] = all[k]; });
-    const pid = S(r && r.person_id);
+    const pid = pidOf_(r);
     Object.keys(tags).forEach(tag => {
       const parts = tags[tag], list = JSON.parse(parts.join('')), keep = list.filter(x => x[0] !== pid);
       if (keep.length === list.length) return;

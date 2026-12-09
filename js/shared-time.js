@@ -14,28 +14,20 @@ const tickEv_ = i => !!i && tickMin_(whenRead_(i).start) != null;
      ['YYYY-MM-DDTHH:MM', ...]            its listed dates (a lesson's booked dates)
      { start, dates, day }                more than one of those at once (a lesson's rule and its booked dates)
    whenRead_ gives { start, dates, day } (null, [], null when none); whenWrite_ writes the shortest form that reads back the same. The old names
-   (`start`, `dates`, `date`, `due`) are read as the fallback until the job when-one-9dec has moved every row (then the fallback goes, in a later
-   PR). The repeat rule stays its own fields: `when` says when, the rule how often. because: should.once+word:time */
+   (`start`, `dates`, `date`, `due`) are never read: the job when-one-9dec moved every row (proven 9 Dec; none left on them), and whenWrite_
+   drops them. The repeat rule stays its own fields: `when` says when, the rule how often. because: should.once+word:time */
 const WHEN_OLD_ = ['start', 'dates', 'date', 'due'];
 const whenHas_ = v => v != null && v !== '';
 const whenTimed_ = v => /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(String(v == null ? '' : v).trim());
 function whenRead_(x) {
-  const o = { start: null, dates: [], day: null };
-  if (!x || typeof x !== 'object') return o;
+  const wr = { start: null, dates: [], day: null };
+  if (!x || typeof x !== 'object') return wr;
   const w = x.when;
-  if (whenHas_(w)) {
-    if (Array.isArray(w)) o.dates = w.filter(whenHas_);
-    else if (typeof w === 'object') { if (whenHas_(w.start)) o.start = w.start; o.dates = [].concat(w.dates || []).filter(whenHas_); if (whenHas_(w.day)) o.day = w.day; }
-    else if (whenTimed_(w) || rruleOf_(x)) o.start = w; else o.day = w;
-    return o;
-  }
-  /* THE OLD NAMES (the fallback until when-one-9dec is proven): an event's `start`, a lesson's `dates`, a day's `date`, a one-off's `due` (a
-     repeat's `due` was never read). */
-  if (whenHas_(x.start)) o.start = x.start;
-  o.dates = [].concat(whenHas_(x.dates) ? x.dates : []).filter(whenHas_);
-  if (whenHas_(x.date)) o.day = x.date;
-  if (whenHas_(x.due) && !tickRep_(x)) { if (o.day == null) o.day = x.due; else o.dates.push(x.due); }
-  return o;
+  if (!whenHas_(w)) return wr;
+  if (Array.isArray(w)) wr.dates = w.filter(whenHas_);
+  else if (typeof w === 'object') { if (whenHas_(w.start)) wr.start = w.start; wr.dates = [].concat(w.dates || []).filter(whenHas_); if (whenHas_(w.day)) wr.day = w.day; }
+  else if (whenTimed_(w) || rruleOf_(x)) wr.start = w; else wr.day = w;
+  return wr;
 }
 /* x given its when `w` ({ start, dates, day }), in place: the old names gone, `when` in the shortest form that whenRead_ reads back as `w`. Set the
    repeat rule first (a bare date is a start only on a repeat). Returns x. */
@@ -53,13 +45,6 @@ function whenWrite_(x, w) {
 const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace(' ', 'T')); if (Array.isArray(v)) return v.every(m);
   if (v && typeof v === 'object') return Object.keys(v).every(k => ['start', 'dates', 'day'].indexOf(k) >= 0) && (v.start == null || m(v.start)) && (v.day == null || m(v.day)) && (v.dates == null || (Array.isArray(v.dates) && v.dates.every(m)));
   return m(v); };
-/* NO TIME LOST: each old time value of `x` (its start, each of its dates, its date and due) that `y`'s when does not hold, as written. */
-const whenLost_ = (x, y) => { const keep = whenRead_(y), held = [keep.start, keep.day].concat(keep.dates).filter(whenHas_).map(String);
-  return [].concat(...WHEN_OLD_.map(f => [].concat(x && whenHas_(x[f]) ? x[f] : []))).filter(whenHas_).map(String).filter(v => held.indexOf(v) < 0); };
-/* an item in the one form (a copy): its when written by whenWrite_ from what whenRead_ reads, only when no time is lost (whenLost_) and it reads
-   the same; else the item as it is (kept on the old names, read by the fallback). */
-const whenOne_ = x => { if (!x || typeof x !== 'object' || whenHas_(x.when) || !WHEN_OLD_.some(f => whenHas_(x[f]))) return x;
-  const y = whenWrite_(Object.assign({}, x), whenRead_(x)); return whenLost_(x, y).length || JSON.stringify(whenRead_(y)) !== JSON.stringify(whenRead_(x)) ? x : y; };
 /* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, TICK_CYCLE): N=1 every part, a day's
    parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
    because: should.once+persons (a person does some things again and again; one rule, one sense) */

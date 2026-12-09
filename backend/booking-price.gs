@@ -96,21 +96,3 @@ function serverPrice_(body, data) {
            /* the seats charged, for the booking flow's adult-only line ("Home books all 4 seats") */ seats: L.seats ? L.seats.n : 1, seatsHome: !!(L.seats && L.seats.home) };
 }
 
-/* ---------- WHAT A WAITLIST SEAT COSTS § */
-function waitlistPrice(placeName) {
-  /* A ROOM'S LIST IS PRICED AS THAT ROOM. § */
-  const sp = spaceOf_(placeName);
-  const v = sp.venue;
-  if (!v) return null;
-
-  const cfg = config();
-  /* ---------- HOW MANY SEATS, AND WHERE THAT NUMBER COMES FROM § */
-  const room_cap = capacityFor('venue', placeName);
-  const want = N(cfg.waitlist_seats) || 4;
-  const seats = room_cap > 0 ? Math.min(room_cap, want) : want;
-  if (seats < 1) return null;
-
-  const room = sp.terms ? sp.terms.rate : N(v.cost_per_hour);
-  /* THE ONE PRICE (owner, 21 Nov): the sum is `priceFrom`'s, asked for a waitlist seat at the cheapest tutor happy there (28 Nov). */
-  return priceCore_(priceData_()).priceFrom({ waitlist: true, room: room, seats: seats, loc: S(v.name) });
-}

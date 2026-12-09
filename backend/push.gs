@@ -144,7 +144,7 @@ function pushStep_() {
   const people = readKind_('person').rows, now = docketNow_(), out = { sent: 0 };
   try { docketPoolsSet_(); } catch (e) { /* no pools: rotations stay unpicked */ }
   pids.forEach(pid => {
-    const me = people.find(r => key(r.person_id) === key(pid)), sub = pushJson_(PUSH_SUB_ + pid, null);
+    const me = people.find(r => key(pidOf_(r)) === key(pid)), sub = pushJson_(PUSH_SUB_ + pid, null);
     if (!me || !sub || !sub.endpoint) return pushForget_(pid);
     const r = pushFreshPure_(pushDueOf_(me, now), pushJson_(PUSH_SENT_ + pid, []), now);
     if (!r.fresh.length) return;

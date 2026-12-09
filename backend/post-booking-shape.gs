@@ -6,7 +6,7 @@ function lessonShape_(me, body, it, opts) {
   /* AN ADMIN BOOKING A CLIENT IN (owner, 30 Nov): the name is looked for among the named payer and their children, not the admin's own. */
   const fam = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
   const pool = fam ? [fam].concat(acceptedChildren(pidOf_(fam))) : acceptedChildren(pidOf_(me));
-  const byName = S(body.learner) ? pool.find(c => key(personDisplayName(c)) === key(body.learner) || key(c.first_name) === key(body.learner) || key(nameFor_(c)) === key(body.learner)) : null;
+  const byName = S(body.learner) ? pool.find(c => key(personDisplayName(c)) === key(body.learner) || key(firstNameOf_(c)) === key(body.learner) || key(nameFor_(c)) === key(body.learner)) : null;
   if (fam && !byName && !S(body.learnerId)) return { error: text_('msg-who-is-the-lesson-for') };
   const learner = S(body.learnerId) ? findPerson('', S(body.learnerId)) : (byName || me);
   if (!learner) return { error: text_('msg-who-is-the-lesson-for') };
