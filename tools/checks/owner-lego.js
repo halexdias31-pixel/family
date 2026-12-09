@@ -19,7 +19,7 @@ function faults(plant, had) {
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
-  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
+  { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   if (plant && plant.pure) $('ownerLegoPure_ = ' + plant.pure + ';');
   const cellOf = pid => { const r = $('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "' + pid + '") || {});'); try { return JSON.parse(JSON.parse(r).todo || 'null'); } catch (e) { return null; } };
   const run = () => $('return migrate_(Object.assign({ id: "owner-lego-6dec", backup: "backup_owner_lego_6dec" }, ownerLegoJob_()));');

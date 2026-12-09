@@ -25,7 +25,7 @@ function faults(plant) {
   let n = 0; const tick = (pid, k) => $('return JSON.stringify(submissionsAppend_("' + pid + '", [{ id: "sdkid' + (++n) + 'abcdef", key: ' + JSON.stringify('habit:docket:' + k) + ', answer: "Done", verdict: "sent", at: Date.UTC(2026, 11, 7, 9, 0), label: "x" }], Date.now()));');
   tick('POWN', 'Walk@2026-12-06/1'); tick('POWN', 'Walk@2026-12-07/1'); tick('POWN', 'Food · Protein@2026-12-07/1'); tick('POWN', 'Second prayer@2026-12-07/1');
   tick('POWN', 'Car: MOT\nbook it@once'); tick('POWN', 'x1@once'); tick('POTHER', 'Walk@2026-12-07/1');
-  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) return [f]; }
+  { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) return [f]; }
   if (plant && plant.code) $(plant.code);
   const run = () => $('return migrate_(Object.assign({ id: "docket-ids-7dec", backup: "backup_docket_ids_7dec" }, docketIdsJob_()));');
   const said = run();

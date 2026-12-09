@@ -7,8 +7,8 @@
      agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
      place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
    Every reader and writer goes through this file: allLessons_, lessonFind_, lessonPut_, allPlaces_, placesOf_, placePut_, routesOf_,
-   routesPut_. The old place, each person's `lessons` cell, is read only by the move job (access-job-lessonsThings4Dec.gs), which copies,
-   reads back and proves; the cells are never deleted. because: site.holds+should.once */
+   routesPut_. The old copy on each person (their `lessons` field) is gone
+   (person-lessons-gone-9dec): no code reads or writes it (tools/checks/person-lessons.js). because: site.holds+should.once */
 /* THE IDS OF ONE AGREEMENT: its lesson's, prefixed. */
 const agreementIdOf_ = lessonId => 'A-' + S(lessonId);
 const jsonOr_ = (v, d) => { const x = itemJson_(v); return x === undefined ? d : x; };
@@ -89,7 +89,7 @@ const sameDeepPure_ = (a, b) => JSON.stringify(taskCanon_(a)) === JSON.stringify
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
 const LESSON_KINDS = ['lesson', 'agreement', 'place']; /* agreement: the old rows, read until lesson-money-7dec has moved them */
-/* ---------- WHERE THEY ARE READ: things only (the move lessons-things-4dec proven 4 Dec; the old cells are read by no code). */
+/* ---------- WHERE THEY ARE READ: things only (the lesson rows are the only truth). */
 function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 

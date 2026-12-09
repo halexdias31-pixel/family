@@ -33,6 +33,7 @@ function book(plant, read) {
   const own = { v: 1, lists: [{ name: 'Docket', items: [{ id: 'essay', title: 'Essay', replies: ['2026-12-08T10:00\tPA\tstarted it', '2026-12-08T11:00\tPC\tlooks good'] }, { id: 'walk', title: 'Walk' }] }] };
   const H = V().HEAD;
   mk('things', [H.things, person('A', 'PA', own), person('B', 'PB', null), person('C', 'PC', null)]); mk('events_log', [H.events_log]); mk('items', [H.items]); mk('submissions', [H.submissions]);
+  { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   $('const t = readKind_("task"); addRow(t, ' + JSON.stringify({ task_id: 'T1', title: 'Club', person_id: 'PA,PB', replies: '2026-12-08T12:00\tPB\tsee you there' }) + '); clearCache(); return "";');
   let reg = read('backend/access-jobs.gs');
   const m = /\{ id: 'replies-entries-9dec', proof: \(\) => proofRepliesEntries_\(\), backups: \[([^\]]*)\]/.exec(reg), bkName = m && (/'([^']+)'/.exec(m[1]) || [])[1];

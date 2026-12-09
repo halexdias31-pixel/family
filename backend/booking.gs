@@ -120,11 +120,10 @@ function lessonDatesOf(j) {
 /* ========== A LESSON IS AN EVENT ON THE ONE LIST (owner, 27 Nov: BOOKING IS ADDING TO THE ONE LIST; NO ACCEPT/DECLINE; MONEY) ==========
    A lesson is a Docket event (kinds.json docket list: start, rrule, rdate, exdate, moved; the .ics standard) plus who (tutor, learner, payer),
    place/room or an online Meet link, and its price (no payment on the site, owner 28 Nov; the owner's private per-term paid tick). It lives
-   once, in the learner's own `lessons` cell ({ v: 1, lessons: [...] }), written only by addLesson, makeLesson and lessonPaid, never by a Docket
+   once, as its own lesson row of the things tab (store-lessons.gs, the only truth: no person keeps a copy), never written by a Docket
    save, so nobody edits their own price; the learner's, payer's and tutor's Dockets read it (lessons). The tutor's availability (settings, m09 to su20) is their yes
    in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs every week from its start date to
    its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
-const LESSONS_CELL_MAX = 45000;
 const lsMin_ = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(S(s)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : null; };
 const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, ISO_DAY_LEN) : S(d).slice(0, ISO_DAY_LEN));
 /* EVERY OCCURRENCE from `start` to the day `untilDay` (yyyy-mm-dd), as .ics reads it: DTSTART, a weekly/daily RRULE (INTERVAL, BYDAY, COUNT, UNTIL),
@@ -198,7 +197,7 @@ function lessonClashPure_(dates, minutes, others) {
    agreed in it is one of its parts; fact `owner`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
    perLessonPence, tutorPayPence, seatPence, seatPayPence }, its set the payer and the tutor who agreed, never a child (agreementSet_). The old
    form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+owner */
-const agreementMoney_ = () => KIND_PAGES.lessons.groups.agreement; /* read when asked: cards-gen.gs loads after this file */
+const agreementMoney_ = () => KIND_PAGES.lesson.groups.agreement; /* read when asked: cards-gen.gs loads after this file */
 /* THE AGREEMENT'S SET: those who agreed (the payer, the tutor), no child among them. `isKid` tells a child by id. Pure. */
 const agreementSetPure_ = (ls, isKid) => [S(ls && ls.payerId), S(ls && ls.tutorId)].filter((x, i, a) => x && a.indexOf(x) === i && !(isKid && isKid(x)));
 /* A LESSON'S AGREEMENT, from its own part, else from the old form's money on the lesson. Pure. */
@@ -215,7 +214,7 @@ const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `link` (its Meet link, the Join button). Pure. */
 function lessonForViewerPure_(ls, as) {
-  if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
+  if (!ls || KIND_PAGES.lesson.groups.viewers.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(lessonFlatPure_(ls)));
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
   delete o.paid; /* no payment status (owner, Mark 1); the tick stays stored */
@@ -249,7 +248,7 @@ const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls 
   .filter((x, i, a) => a.indexOf(x) === i);
 /* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, link (Online's Google Meet link) }; the minutes to get there are
    worked out (placeLeadsPure_, owner 29 Nov), never typed;
-   kept with the lessons (the `places` list of a lessons cell), never on the public venues list; a lesson points to it by `placeId`. By id, else
+   kept as a place row of the things tab (store-lessons.gs), never on the public venues list; a lesson points to it by `placeId`. By id, else
    by name (any case). Pure. */
 /* A PLACE'S NAME AS SHOWN: an online place kept for one learner (`learnerId`) is "Online (<their name>)", worked out when shown. */
 function placeNameOf_(p) {

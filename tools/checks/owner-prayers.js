@@ -26,7 +26,7 @@ function faults(plant) {
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
   let extra = [];
-  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; }
+  { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; }
     /* A ONE-OFF APPENDED STRAIGHT TO THE ROWS (7 Dec), its order past the header's ~n: shown at the end of the last list. */
     const r = $('itemsAppend_([Object.assign({ id: DOCKET_ROW_ + "POWN-overflow1", kind: "task" }, itemCells_(storeItemShape_("task"), { title: "One-off today", date: "2026-12-07", list: DOCKET_LIST, person_id: "POWN", order: 4 }))]); clearCache(); return "";');
     if (r) { out.push('the overflow row was not added: ' + r); return out; }
