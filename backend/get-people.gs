@@ -5,8 +5,6 @@
 function tutorOut_(r, i, name, listed, qp, placesTab) {
   return {
     id: i, type: 'tutor', role: ROLE_LABEL,
-    /* A TITLE IS A SEPARATE FIELD RATHER THAN A LONGER `role` STRING, because `role` is one word: § */
-    titles: titlesOf(r),
     /* ---------- WHO THEY ARE, NOT WHAT THEY ARE CALLED § */
     personId: pidOf_(r),
     listed: listed,      // so the site can show which ones are hidden, and offer the switch

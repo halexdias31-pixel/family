@@ -23,18 +23,15 @@ const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).c
 const keep_ = (k, v) => { DATA[k] = v; return v; };
 /* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const can_ = (role, kind, action) => { const row = (((DATA.permissions || {})[kind] || {})[action]); return row && typeof row[role] === 'boolean' ? row[role] : role === 'admin'; };
-const roleFor_ = (u = USER) => (!u ? ROLES_.guest.tier : rankTier_(rank_(u)));
-const may_ = (what, u = USER) => { const r = roleFor_(u), fixed = mayWord_(what, r, u ? rank_(u) : '', !!(u && u.owner));
-  return fixed !== undefined ? fixed : can_(r, 'action', what); };
+/* MAY THEY (owner, 9 Dec: no roles, every account the same): the owner's words for the owner alone; every other word, anyone signed in (prices reach everyone). */
+const may_ = (what, u = USER) => (what === 'owner' || what === 'admin' ? !!(u && u.owner) : !!u);
 /* A GUEST'S WORK IS NOT KEPT (owner, 28 Nov): signed out, a request the guest's tier is refused but a member or the one a guest stands in for may make is never sent. */
 /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 function guestUnkept_(b) {
   if (USER || !b || !DATA.permissions) return false;
-  const G = ROLES_.guest || {}, as = G.as || 'child', me = G.tier || 'anyone';
-  if (G.keeps !== false) return false;
   const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
   const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
-  return !!r && !can_(me, r[0], r[1]) && (can_(as, r[0], r[1]) || can_('member', r[0], r[1]));
+  return !!r && !can_('anyone', r[0], r[1]) && (can_('child', r[0], r[1]) || can_('member', r[0], r[1]));
 }
 /* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does a thing a person asked for (a request sent from a tap, Enter or
    change), one more pill, not filled, stands at the end of the path, in the facts' word for it; no other pill changes what it says or does;

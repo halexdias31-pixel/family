@@ -31,13 +31,3 @@ const WORDS_FILE = {"teaching-since":"Teaching since {year}","qualified-since":"
 /* THE WORDS AND ROLE HELPERS THE FRESH FRONT END READS (owner, 1 Dec: one fresh front end). The two blocks above are written by tools/cards-gen.js
    and tools/words.js from data/settings; nothing below holds a fact of its own. because: word:derive (least work: a copy is work that helps nobody) */
 const norm = s => String(s || '').toLowerCase().trim();
-const roleOf = r => ROLE_ALIASES[norm(r)] || norm(r);
-const heldRoles = (u = USER) => (u && (u.roles || [u.role]) || []).map(x => String(x).toLowerCase());
-const hasRole = (r, u = USER) => heldRoles(u).some(h => roleOf(h) === roleOf(r));
-/* because: word:shows (who may see and do what) */
-const rank_ = (u = USER) => {
-  if (!u) return '';
-  if (RANKS.indexOf(String(u.rank || '')) !== -1) return u.rank;
-  const id = ROLE_IDS.find(r => hasRole(r, u)) || ROLES_.default;
-  return ROLES_.ids[id].rank;
-};
