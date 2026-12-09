@@ -203,7 +203,7 @@ function profilePre_(P, body, r, v) {
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;
   const sent = re => Object.keys(fields).some(f => re.test(f));
-  const HOUR = /^(m|tu|w|th|f|sa|su)\d\d$/;
+  const HOUR = AVAIL_SLOT_RE;
   const S_ = profileSent_(fields, allowed, sent, HOUR);
   const placeTab = S_.placesSent ? placesTab_() : null;
   const columnsNo = profileColumnsNo_(has, placeTab, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
@@ -763,3 +763,6 @@ function docketSharedOf_(me) {
    its course, weight, mark and noAI), moved by access.gs assignmentsToDocket27NovRun_; the `assignments` cell, its tool and its three actions went. */
 /* A CHOICE KEPT AS A WORD (listItemTidy_'s `word`): lowercase, hyphens for spaces. */
 const assignWord_ = v => norm(S(v).trim()).replace(/[\s_]+/g, '-');
+
+/* AN AVAILABILITY SLOT'S NAME (a day's id and an hour, "m09"), said once (dopost.gs reads it too). */
+const AVAIL_SLOT_RE = /^(m|tu|w|th|f|sa|su)\d\d$/;
