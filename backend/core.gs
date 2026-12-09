@@ -311,6 +311,14 @@ function storeTabOf_(kind) {
   return sh.tab;
 }
 function readKind_(kind) { return read(storeTabOf_(kind)); }
+/* AND THE REST OF THE LAYER'S DOORS, by kind or by the store's own name: some columns of a kind's tab; the things and events images (the
+   items tab and the event log: the layer's own tabs); a Ledger sheet opened by its tab name (the library's tabs, its LIB_FILES). */
+function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
+const storeThings_ = kinds => storeImg_(TAB.things, kinds);
+const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
+const storeThingsTab_ = () => TAB.things;
+const storeSheetIn_ = (ss, tab) => ss.getSheetByName(tab);
+const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
 function read(name) {
   const hit = !!_cache[name], r0 = Date.now();
   const t = readTab_(name);

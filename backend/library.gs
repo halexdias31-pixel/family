@@ -60,7 +60,7 @@ function libRowIn_(cells) {
 /* THE TAB, MADE WITH ITS HEADER IF IT IS NOT THERE YET — and as tall as `rows` needs, because a range past the grid throws. */
 function libSheet_(def, rows) {
   const ss = SpreadsheetApp.openById(ledgerId_());
-  let sh = ss.getSheetByName(def.tab);
+  let sh = storeSheetIn_(ss, def.tab);
   if (!sh) {
     sh = ss.insertSheet(def.tab);
     sh.appendRow(SCHEMA[def.tab]);
@@ -279,7 +279,7 @@ function libContent_(ids, fresh) {
   });
   Object.keys(need).forEach(key => {
     const def = LIB_FILES[key];
-    const sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
+    const sh = storeSheet_(def.tab);
     if (!sh) { need[key].forEach(d => missing.push(d.def.prefix + ':' + d.id)); return; }
     const at = libIndex_(def, sh, gen, cache, fresh);
     const rows = [];
@@ -313,7 +313,7 @@ const LIB_IMPORT_MAX = 300;
 function libExport_(fileKey, from, count) {
   const def = LIB_FILES[S(fileKey)];
   if (!def) return { error: text_('msg-which-file-one-of', { v1: Object.keys(LIB_FILES).join(', ') }) };
-  const sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
+  const sh = storeSheet_(def.tab);
   if (!sh) return { error: text_('msg-there-is-no-tab-yet', { v1: def.tab }) };
   const total = Math.max(0, sh.getLastRow() - 1);
   const a = Math.max(0, Math.floor(Number(from) || 0));

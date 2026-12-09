@@ -647,7 +647,7 @@ function docketPools_() {
   const R = ((LIST_KINDS.docket || {}).rotate) || {}, out = {};
   Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
     /* A LIST WITH NO KIND OF ITS OWN (food, exercise: dropped as kinds, 1 Dec; their rows still things of that kind) is read from things (owner, 5 Dec: the Food and Exercise lines had no rows). */
-    const own = spec && typeof spec === 'object' && !L ? () => storeImg_(TAB.things, [spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))) : null;
+    const own = spec && typeof spec === 'object' && !L ? () => storeThings_([spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))) : null;
     if (!own && (!L || !L.store || !L.store.tab)) return;
     let rows = []; try { rows = own ? own() : read(L.store.tab).rows || []; } catch (e) { rows = []; }
     out[k] = { spec: spec, rows: rows.map(r => Object.keys(r).reduce((o, f) => (r[f] == null || typeof r[f] !== 'object' ? Object.assign(o, { [f]: S(r[f]) }) : o), {})) /* every plain field: the rules (kinds.json rotate.<list>.rules) may name any */.filter(r => r.name) }; });
@@ -691,7 +691,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed, done: done };
 }
 /* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
-const docketTried_ = pid => { const t = readCols_(TAB.submissions, ['person_id', 'key']); return (t.rows || []).filter(r => key(r.person_id) === key(pid)).map(r => S(r.key)); };
+const docketTried_ = pid => { const t = readKindCols_('submission', ['person_id', 'key']); return (t.rows || []).filter(r => key(r.person_id) === key(pid)).map(r => S(r.key)); };
 /* a text file of the site's (data/texts/…), fetched once a call */
 const docketText_ = () => { const got = {}; return f => { if (f in got) return got[f]; let d = null;
   try { const res = UrlFetchApp.fetch(SITE_URL.replace(/\/$/, '') + '/' + f, { muteHttpExceptions: true }); d = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null; } catch (e) { d = null; }
