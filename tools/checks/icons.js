@@ -1,10 +1,10 @@
-/* @family. — tools/checks/icons.js ICONS ARE JUST THINGS (owner, 8 Dec; kinds.json `icon`, data/icons.json). On a guest's page (jsdom,
+/* @family. — tools/checks/icons.js ICONS ARE JUST THINGS (owner, 8 Dec; kinds.json `media`, data/icons.json). On a guest's page (jsdom,
    tools/lib/site-browser.js): every icon is an item in the Finder under Religious Studies; one draws through the one card_ with its master
    image and its identifying marks, with the one task pill, done like any task (owner, 9 Dec: an icon is a task that holds images); Religious Studies › Feast keeps the feast icons alone (shell.js kept_, the
    Finder's one narrowing), as many as data/icons.json holds. Planted: the picture dropped from card_, the Finder's chosen value not narrowing. because: persons+should.once */
 'use strict';
 const PLANTS = {
-  nopic: t => t.replace("const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p])", "const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && x.kind !== 'icon' && cardMarkup_(x[p])"),
+  nopic: t => t.replace("const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p])", "const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && !/^icon-/.test(x.id) && cardMarkup_(x[p])"),
   nonarrow: t => t.replace(".forEach(f => { if (f.field !== but && f.value !== ANY_)", ".forEach(f => { if (f.field !== but && f.field !== 'iconType' && f.value !== ANY_)"),
 };
 async function page(plant) {
@@ -12,7 +12,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#subject=Religious%20Studies&iconType=Feast', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => x.kind === 'icon'), x = xs.find(y => y.id === 'icon-christ_pantokrator');
+    const xs = stuffItemsBuild_().filter(x => x.kind === 'media' && /^icon-/.test(x.id)), x = xs.find(y => y.id === 'icon-christ_pantokrator');
     const html = x ? card_(x, null, false, xs, xs) : '';
     const kept = kept_(stuffItemsBuild_()).map(y => y.kind + ':' + y.id);
     return { n: xs.length, rs: xs.filter(y => y.subject === 'Religious Studies').length, html, kept };
@@ -29,7 +29,7 @@ function faults(read, plant) {
   if (!require('../lib/patterns.js').CARD_START.test(g.html) || g.html.indexOf('src="data/icons/master/christ_pantokrator.jpg"') === -1) out.push('Christ Pantokrator does not draw its master image through the one card_: ' + g.html.slice(0, 300));
   if (g.html.indexOf('right hand blessing') === -1) out.push('Christ Pantokrator\'s card does not show its identifying marks');
   if (!/data-task=/.test(g.html)) out.push('an icon has no task pill: it is a task that holds images, done like any');
-  const want = feasts.map(f => 'icon:icon-' + f.id).sort().join();
+  const want = feasts.map(f => 'media:icon-' + f.id).sort().join();
   if (g.kept.slice().sort().join() !== want) out.push('Religious Studies › Feast keeps ' + g.kept.length + ' items (' + g.kept.slice(0, 3).join(', ') + ' ...), not the ' + feasts.length + ' feast icons alone');
   return out;
 }

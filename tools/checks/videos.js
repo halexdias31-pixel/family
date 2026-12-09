@@ -6,8 +6,8 @@
    Submit with 1 marks it done. Planted: the type rule turned round, the set rule skipped, the player dropped from the card, Submit not saving. because: should.private+should.once */
 'use strict';
 const vm = require('vm');
-const REEL = { id: 'video-r1', kind: 'video', title: 'Sunset walk', videoType: 'Reel', videoYear: '2024', videoCategory: 'Reels', minutes: 1, see: 'signedIn', play: 'https://drive.google.com/file/d/r1abcdefghij/preview' };
-const MOVIE = { id: 'video-m1', kind: 'video', title: 'Home movie', videoType: 'Movie', videoYear: '2019', videoCategory: 'shared', minutes: 52, see: 'signedIn', play: 'https://drive.google.com/file/d/m1abcdefghij/preview' };
+const REEL = { id: 'video-r1', kind: 'media', title: 'Sunset walk', videoType: 'Reel', videoYear: '2024', videoCategory: 'Reels', minutes: 1, see: 'signedIn', play: 'https://drive.google.com/file/d/r1abcdefghij/preview' };
+const MOVIE = { id: 'video-m1', kind: 'media', title: 'Home movie', videoType: 'Movie', videoYear: '2019', videoCategory: 'shared', minutes: 52, see: 'signedIn', play: 'https://drive.google.com/file/d/m1abcdefghij/preview' };
 const PLANTS = {
   tall: t => t.replace("w && h > w ? 'Reel'", "w && h < w ? 'Reel'"),
   leak: t => t.replace('.filter(r => itemMaySee_(', '.filter(r => true || itemMaySee_('),
@@ -25,7 +25,7 @@ function backend(read, plant) {
   const b = box.row({ id: 'BBBBBBBBBB2', name: 'Some.Film.1999.mkv', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 7.2e6 } }, [], V);
   const c = box.row({ id: 'CCCCCCCCCC3', name: 'clip.mov', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 3e5 } }, ['shared', 'Reels'], V);
   const want = (r, f, v) => { if (r[f] !== v) out.push('a video\'s ' + f + ' is "' + r[f] + '", not "' + v + '" (' + JSON.stringify(r).slice(0, 160) + ')'); };
-  want(a, 'title', 'Sunset walk'); want(a, 'videoYear', '2024'); want(a, 'videoType', 'Reel'); want(a, 'see', 'signedIn'); want(a, 'kind', 'video');
+  want(a, 'title', 'Sunset walk'); want(a, 'videoYear', '2024'); want(a, 'videoType', 'Reel'); want(a, 'see', 'signedIn'); want(a, 'kind', 'media');
   want(b, 'videoType', 'Movie'); want(b, 'videoYear', '1999'); want(b, 'see', 'owner');
   want(c, 'videoType', 'Reel'); want(c, 'videoCategory', 'Reels'); want(a, 'videoCategory', 'shared');
   const rows = [a, b, c], ids = rs => rs.map(r => r.id).sort().join();
@@ -39,11 +39,11 @@ function backend(read, plant) {
 }
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), js = PLANTS[plant] ? PLANTS[plant] : undefined;
-  const pg = await SB.open({ as: 'child', at: '#kindLabel=Videos&videoType=Reel', js, answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
-    ready: () => !!document.querySelector('#s-stuff') && typeof KIND_ASKED_ === 'object' && !!KIND_ASKED_.video, timeout: 90000 });
+  const pg = await SB.open({ as: 'child', at: '#kindLabel=Media&videoType=Reel', js, answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
+    ready: () => !!document.querySelector('#s-stuff') && typeof KIND_ASKED_ === 'object' && !!KIND_ASKED_.media, timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => x.kind === 'video'), x = xs.find(y => y.id === 'video-r1');
+    const xs = stuffItemsBuild_().filter(x => x.kind === 'media' && /^video-/.test(x.id)), x = xs.find(y => y.id === 'video-r1');
     const html = x ? card_(x, null, false, xs, xs) : '', cards = [...document.querySelectorAll('#s-stuff article.card')].map(c => c.textContent);
     const k = x && learnKeyOf_(x), box = [...document.querySelectorAll('#s-stuff input[data-task]')].find(b => b.dataset.k === k);
     if (box) { box.value = 'done'; learnSubmit_(box); }
