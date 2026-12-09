@@ -287,7 +287,7 @@ function familyOf_(me) {
 
 /* ---------- THE STORED BODY, WITH THIS VIEWER'S SUBMISSIONS (AND AN ADMIN'S FILMS) LAID ON § */
 function submissionsNow_(viewer) {
-  try { return submissionsFor_(viewer, !!viewer && whoMay_(viewer, 'admin')); }
+  try { return submissionsFor_(viewer); }
   catch (err) { return { for: '', mine: {} }; }
 }
 function freshFor_(viewer) {
@@ -322,13 +322,12 @@ function submissionsStamp_(who) {
 function submissionsCacheKey_(who) {
   return 'subs|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + S(who) + '|' + submissionsStamp_(who);
 }
-/* AFTER A PRESS IS ON THE SHEET: that person's copy and the admin's summary are both stale. */
+/* AFTER A PRESS IS ON THE SHEET: that person's copy is stale. */
 function submissionsTouched_(pid) {
   try {
     const props = PropertiesService.getScriptProperties();
     const now = String(Date.now());
     props.setProperty('SUBS_AT:' + S(pid), now);
-    props.setProperty('SUBS_AT:*people', now);
     ledgerOwnWrite_();
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
@@ -340,79 +339,36 @@ function attemptOf_(r) {
   return { id: eventIdOf_(r), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r[colName_('pressedAt')]) || came, came: came, feedback: S(r.feedback) };
 }
 const attemptsAll_ = () => readKindCols_('submission', [colName_('personId'), 'key', 'answer', 'verdict', colName_('submittedAt'), colName_('eventId'), colName_('pressedAt'), 'feedback']).rows.map(attemptOf_);
-/* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
-function submissionsBuild_(pid, people, kids) {
-  const mine = {}, sum = {}, of = {}, want = {};
-  (kids || []).forEach(c => { want[key(c)] = of[S(c)] = {}; });
+/* ONE READ OF THE TAB: this person's latest per key, and nobody else's (owner, 9 Dec: no summary of others' attempts, no progress anywhere). */
+function submissionsBuild_(pid) {
+  const mine = {};
   attemptsAll_().forEach(x => {
     const who = x.who, k = submissionKey_(x.key);
-    if (!who || !k) return;
-    if (people) {
-      const p = sum[who] || (sum[who] = { qs: {}, at: 0 });
-      p.qs[qAliasKey_(k.split('#')[0])] = 1;
-      /* A ROW CARRIED OVER FROM BEFORE THE SWITCH ARRIVED THE DAY THE BACKEND LANDED and was done weeks before: § */
-      const when = SUBMISSION_CARRIED.test(x.id) ? x.when : x.came;
-      if (when >= p.at) p.at = when;
-    }
-    const into = key(who) === key(pid) ? mine : want[key(who)];
-    if (!into) return;
-    const was = into[k];
+    if (!who || !k || key(who) !== key(pid)) return;
+    const was = mine[k];
     if (was && was.at > x.when) return;
-    into[k] = { answer: x.typed, verdict: x.got, at: x.when, id: x.id };
-    if (x.feedback) into[k].feedback = x.feedback;
+    mine[k] = { answer: x.typed, verdict: x.got, at: x.when, id: x.id };
+    if (x.feedback) mine[k].feedback = x.feedback;
   });
   /* A KEY ON A PART ID THAT IS GONE LANDS ON THE PART IT BECAME (answer-ids): never Unattempted for work that was done. */
   const land = m => { try { return qAliasMine_(m, QALIAS); } catch (err) { return m; } };
-  const out = { mine: land(mine), of: {} };
-  Object.keys(of).forEach(c => { out.of[c] = land(of[c]); });
-  if (people) {
-    out.people = {};
-    Object.keys(sum).forEach(who => {
-      out.people[who] = { n: Object.keys(sum[who].qs).length,
-                          last: sum[who].at ? todayIso_(sum[who].at) : '' };
-    });
-  }
-  return out;
+  return { mine: land(mine) };
 }
-/* WHOSE WORK ELSE THIS VIEWER MAY READ (persons: what is known about a person belongs to them; only the person, those who look after
-   them, and those who teach them, for the teaching, may know it): the children they look after and the students they teach. because: word:look-after+word:teach */
-function submissionsKidsOf_(me) {
-  if (!me || isChild_(me)) return [];
-  const meId = pidOf_(me), ids = {};
-  /* the owner's settled way (data/settings/settings.json choices): choices:carer-answers. because: owner */
-  try { acceptedChildren(meId).forEach(r => { ids[pidOf_(r)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
-  try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(pidOf_(t)) === key(meId))) c.learn.forEach(x => { ids[pidOf_(x)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
-  return Object.keys(ids).filter(id => id && key(id) !== key(meId));
-}
-function submissionsFor_(me, isAdmin) {
+/* EACH PERSON'S ANSWERS ARE THEIRS ALONE (owner, 9 Dec): no parent, carer, tutor or admin is sent another person's answers or a summary of
+   them; tools/checks/answers-own.js. */
+function submissionsFor_(me) {
   const out = { for: '', mine: {} };
   if (!me || !pidOf_(me)) return out;
   const pid = pidOf_(me);
   out.for = pid;
-  /* THE KEYS ONCE, BEFORE THE TAB IS READ — the stamp read after the read could be a press newer than what was read, and the copy would be filed under it. § */
-  const keyMine = submissionsCacheKey_(pid), keyPeople = isAdmin ? submissionsCacheKey_('*people') : '';
-  const kept = k => { try { const t = cacheGet_(k); return t ? JSON.parse(t) : null; } catch (err) { return null; } };
-  let mine = kept(keyMine), people = isAdmin ? kept(keyPeople) : null;
-  /* EACH CHILD'S COPY IS KEPT UNDER THEIR OWN STAMP, so a child's new press refreshes what their parent and tutor read. */
-  const kids = submissionsKidsOf_(me), of = {}, kidKey = {};
-  kids.forEach(c => { kidKey[c] = submissionsCacheKey_(c); const k = kept(kidKey[c]); if (k) of[c] = k; });
-  const missing = kids.filter(c => !of[c]);
-  if (!mine || (isAdmin && !people) || missing.length) {
-    const built = submissionsBuild_(pid, isAdmin, missing);
-    Object.keys(built.of).forEach(c => { of[c] = built.of[c]; try { cachePut_(kidKey[c], JSON.stringify(of[c])); } catch (err) { /* a miss just rebuilds */ } });
-    mine = built.mine;
+  /* THE KEY ONCE, BEFORE THE TAB IS READ — the stamp read after the read could be a press newer than what was read, and the copy would be filed under it. § */
+  const keyMine = submissionsCacheKey_(pid);
+  let mine = null; try { const t = cacheGet_(keyMine); mine = t ? JSON.parse(t) : null; } catch (err) { mine = null; }
+  if (!mine) {
+    mine = submissionsBuild_(pid).mine;
     try { cachePut_(keyMine, JSON.stringify(mine)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
-    if (isAdmin) {
-      people = built.people;
-      try { cachePut_(keyPeople, JSON.stringify(people)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
-    }
   }
   out.mine = mine || {};
-  if (kids.length) out.kids = of;
-  /* WHOSE EACH CHILD'S ANSWERS ARE, in the one form this viewer is shown that child (nameFor_ to NET_VIEWER_; the safe first-name form when unset);
-     never cached, since parent and tutor may be shown different forms. because: word:shows */
-  if (kids.length) { out.kidNames = {}; kids.forEach(c => { let n = ''; try { n = nameFor_(findPerson(c)); } catch (err) { n = ''; } out.kidNames[c] = n; }); }
-  if (isAdmin) out.people = people || {};
   return out;
 }
 

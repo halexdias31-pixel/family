@@ -3,9 +3,9 @@
 
 /* Answers. (Discount codes and waiting-list seat prices went with payments: nothing read them.) */
 function getViewerBits_(meAsked, viewerIsAdmin, payload) {
-  /* ---------- WHAT THIS PERSON LAST SENT FOR EACH QUESTION, AND — FOR AN ADMIN — HOW EVERYBODY IS DOING § */
+  /* ---------- WHAT THIS PERSON LAST SENT FOR EACH QUESTION (theirs alone) § */
   try {
-    payload.submissions = submissionsFor_(meAsked, viewerIsAdmin);
+    payload.submissions = submissionsFor_(meAsked);
   } catch (err) { payload.submissions = { for: '', mine: {} }; }
 
 
