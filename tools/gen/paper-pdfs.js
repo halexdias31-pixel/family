@@ -133,6 +133,9 @@ function parts(text, paperId, loose, dotted) {
 let SOURCES; const sourceOf = pid => { const b = PID.board(pid), s = b && (SOURCES = SOURCES || require('../lib/sources.js').load()).byId(b); return s && s.kind === 'paper' ? s : {}; };
 const readOf = pid => sourceOf(pid).read || {};
 /* THE TEST'S KNOWN TOTAL, for a paper that prints none: its source's `totals` in data/settings/sources.json (pattern of ids → marks) */
+/* A PAPER'S MARKS, COUNTED ONCE (owner, 9 Dec: one path per job): the sum of its parts' marks, written as the paper's total_marks and held
+   against its printed total by the same count (a part with no marks counts 0) */
+const partsTotal = got => got.reduce((t, g) => t + (+g.marks || 0), 0);
 const knownTotal = pid => { const T = sourceOf(pid).totals || {};
   const k = Object.keys(T).find(r => new RegExp(r).test(pid)); return k ? +T[k] : 0; };
 const CODE = /(?:^|\s{6,})(\d{1,2})([a-h]?)(i{1,3}|iv|vi{0,3})?\s*$/, MARKLINE = /(?:^|\s{4,})(\d{1,2}) marks?\s*$/;
@@ -475,7 +478,7 @@ function mintFrom(all, chain, school) {
       if (!got.length) return { why: 'no parts' };
       if (got.some(g => !g.marks || (!noMs && !g.answer && !got.some(x => x.answer)) || !g.words)) return { why: 'some part lacks marks or answer' };
       if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
-      const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) },
+      const doc = Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True' }, sheet.card || {}, { name: sheet.name, total_marks: String(partsTotal(got)) },
         sheet.grade != null ? { band_value: String(sheet.grade) } : {}, sheet.url ? { source_url: sheet.url } : {}, sheet.answers ? { description: 'Answers (marked by eye): ' + sheet.answers } : {});
       const rows = [doc].concat(got.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
         { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html', worksheet: sheet.name, topics: sheet.name }); }));
@@ -492,7 +495,7 @@ function mintFrom(all, chain, school) {
     if (readOf(pid).few && got.length < readOf(pid).few) return { why: 'too few parts read' };
     /* A PAPER THAT PRINTS ITS TOTAL (data/settings/extract.json `total`) is made only when the parts read add up to it: a paper read short
        (its numbering lost after question 1) is never made (7 Dec: six 1MA1 papers went in with two or three parts) */
-    if (facts.total && got.reduce((t, g) => t + (+g.marks || 0), 0) !== +facts.total) return { why: 'parts do not add up to the printed total' };
+    if (facts.total && partsTotal(got) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
     /* (a SATs paper read whole whose scheme does not give a part's answer: that part is made without its key, "can not be marked yet") */
     if (got.some(g => !g.marks || (!noMs && !g.answer && !readOf(pid).keyless) || !g.words)) return { why: 'some part lacks marks or answer' };
@@ -509,7 +512,7 @@ function mintFrom(all, chain, school) {
     const doc = { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True', name: entry && entry.name ? entry.name : 'Paper ' + m[5] + ' — ' + (month ? MONTH[month - 1] + ' ' : '') + year };
     ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type', 'tier'].forEach(f => { if (from[f] != null) doc[f] = from[f]; });
     if (doc.document_type == null && common) doc.document_type = common;
-    Object.assign(doc, { year, month: month ? String(month) : '', paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
+    Object.assign(doc, { year, month: month ? String(month) : '', paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(partsTotal(got)) });
     const rows = [doc].concat(got.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: g.answer ? 'html answer' : 'html' }); }));
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
@@ -707,4 +710,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
