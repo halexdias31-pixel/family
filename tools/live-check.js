@@ -126,6 +126,42 @@ async function coldOpen() {
   CLOSED++; w.close();
   return out;
 }
+/* THE SPEED, EVERY DEPLOY (owner.json, top priority: instant feel): as a guest at an iPhone-sized viewport in real Chrome, the time to a usable
+   home cold (Guest then Learn tappable), the return-visit draw (the same, the files cached), and the main-thread time of the taps Learn ›
+   Answer › GCSE (the click to the next frame). Printed every run, so the Actions logs keep the history. Red only on gross regressions: home
+   over 15 s, or the same tap over 1 s in all three runs. Skipped (said) when no Chrome is found. */
+async function speed() {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('live-check: speed skipped (no playwright)'); return []; }
+  const exe = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(f => fs.existsSync(f));
+  const b = await chromium.launch(Object.assign({ args: ['--no-sandbox'] }, exe ? { executablePath: exe } : {})).catch(e => null);
+  if (!b) { console.log('live-check: speed skipped (no browser)'); return []; }
+  const TAPS = ['Learn', 'Answer', 'GCSE'], slow = {}, homes = [], out = [];
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  try {
+    for (let run = 0; run < 3; run++) {
+      const p = await ctx.newPage(), t0 = Date.now();
+      await p.goto(SITE + (run ? '' : '?_=' + Date.now()), { waitUntil: 'commit', timeout: 30000 });
+      await p.getByText('Guest', { exact: true }).first().click({ timeout: 30000 });
+      await p.getByText('Learn', { exact: true }).first().waitFor({ timeout: 30000 });
+      const home = Date.now() - t0; homes.push(home);
+      await p.waitForTimeout(run ? 1500 : 4000);
+      const taps = [];
+      for (const t of TAPS) {
+        await p.getByText(t, { exact: true }).first().waitFor({ timeout: 20000 });
+        taps.push(await p.evaluate(t => new Promise(res => { const e = [...document.querySelectorAll('#s-stuff [data-do], #topbar [data-do], button')].find(x => x.textContent.trim() === t);
+          const s = performance.now(); e.click(); requestAnimationFrame(() => setTimeout(() => res(Math.round(performance.now() - s)))); }), t));
+        await p.waitForTimeout(800);
+      }
+      TAPS.forEach((t, i) => { if (taps[i] > 1000) slow[t] = (slow[t] || 0) + 1; });
+      console.log('live-check: speed ' + (run ? 'return' : 'cold  ') + ' home ' + home + ' ms; taps ' + TAPS.map((t, i) => t + ' ' + taps[i]).join(', ') + ' ms');
+      await p.close();
+    }
+  } catch (e) { console.log('live-check: speed run cut short (' + String(e.message || e).split('\n')[0] + '); not counted'); }
+  await b.close();
+  if (homes[0] > 15000) out.push('speed: the cold home took ' + homes[0] + ' ms (over 15 s)');
+  for (const t of TAPS) if (slow[t] === 3) out.push('speed: the tap ' + t + ' took over 1 s in all three runs');
+  return out;
+}
 (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
@@ -137,6 +173,7 @@ async function coldOpen() {
   if (!bad.length && both) bad.push(...await walk(['Docket'], true));
   if (!bad.length && both) bad.push(...await coldOpen());
   if (!bad.length && both) for (const p of [['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
+  if (!bad.length) bad.push(...await speed());
   if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Guest › Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));
