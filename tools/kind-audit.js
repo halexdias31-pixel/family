@@ -26,7 +26,8 @@ function audit(files) {
       while ((c = cr.exec(body))) out.push({ what: 'case', id: c[1], at: f + ':' + lineOf(t, sw.lastIndex + c.index), text: c[0] }); } });
   return out;
 }
-function trackedFiles() { const o = {}; require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n')
-  .filter(f => f && (SOURCE(f) || f === 'data/settings/kinds.json') && fs.existsSync(path.join(ROOT, f))).forEach(f => { o[f] = fs.readFileSync(path.join(ROOT, f), 'utf8'); }); return o; }
+/* the tracked files `pick` takes (here: the core's sources and kinds.json; tools/source-audit.js gives its own), each path → its text */
+function trackedFiles(pick) { pick = pick || (f => SOURCE(f) || f === 'data/settings/kinds.json'); const o = {}; require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n')
+  .filter(f => f && pick(f) && fs.existsSync(path.join(ROOT, f))).forEach(f => { o[f] = fs.readFileSync(path.join(ROOT, f), 'utf8'); }); return o; }
 module.exports = { audit, trackedFiles, SOURCE };
 if (require.main === module) { const r = audit(trackedFiles()); if (process.argv.includes('--list')) r.forEach(x => console.log(x.at, x.what, x.id, '  ' + x.text)); console.log(r.length + ' kind-name special cases'); }
