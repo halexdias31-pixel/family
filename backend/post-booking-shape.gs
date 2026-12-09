@@ -1,7 +1,7 @@
 /* WHO, WHEN, WHERE AND WHAT IT COSTS, checked once for a new lesson and for an event made a lesson. `it` is the event (start, rrule, rdate,
    exdate, moved); the result is { error } or { ls, tutor, learner } — the lesson not yet saved. */
 function lessonShape_(me, body, it, opts) {
-  const admin = rankAtLeast_(me, 'admin');
+  const admin = isOwner_(me);
   /* WHO IT IS FOR: an id, else a child of theirs by name (the booking form's), else themselves. */
   /* AN ADMIN BOOKING A CLIENT IN (owner, 30 Nov): the name is looked for among the named payer and their children, not the admin's own. */
   const fam = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;

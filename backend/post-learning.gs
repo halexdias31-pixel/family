@@ -65,7 +65,7 @@ const readItemsLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find
 const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 'library', project: 'library', insert: 'question' };
 function readItemsRole_(me) {
   if (!me) return 'anyone';
-  if (whoMay_(me, 'admin')) return 'admin';
+  if (isOwner_(me)) return 'admin';
   return netViewerIsChild_() ? 'child' : 'member';
 }
 /* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `itemDoors_` (kinds.json `posts` `items`). */
@@ -82,7 +82,7 @@ function readItemsOwn_(kind, how, body, began, verb) {
   delete b.target; delete b.targetId;
   if (how.self && (!want || want === self)) return how.self(b, kind + ':' + (verb || 'read'), began);
   /* SOMEBODY ELSE'S: an admin's alone, asked of the row the token resolved to. */
-  if (!how.other || role !== 'admin' || !whoMay_(me, 'admin')) return jsonOut({ error: text_('msg-only-your-own'), why: 'refused' });
+  if (!how.other || role !== 'admin' || !isOwner_(me)) return jsonOut({ error: text_('msg-only-your-own'), why: 'refused' });
   if (!want && !how.blank) return jsonOut({ error: text_('msg-whose-nobody-was-asked-for') });
   const o = { token: body.token, name: b.name, personId: self, targetId: want, target: want };
   if (how.logged && want !== self) {

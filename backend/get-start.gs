@@ -17,8 +17,8 @@ function getRun_(p, migrated) {
     return jsonOut({ error: text_('too-many-wrong-pins-try-again-in') + runWait
                           + (runWait === 1 ? ' minute.' : ' minutes.') });
   }
-  if (!who || !whoMay_(who, 'admin') || !authCheckPin_(tRun, who, S(p.pin))) {
-    if (who && whoMay_(who, 'admin')) authWrong_(tRun, who);
+  if (!who || !isOwner_(who) || !authCheckPin_(tRun, who, S(p.pin))) {
+    if (who && isOwner_(who)) authWrong_(tRun, who);
     return jsonOut({ error: text_('msg-name-or-pin-not-recognised-or'),
                      hint: text_('msg-add-name-your-20name-pin-0000') });
   }

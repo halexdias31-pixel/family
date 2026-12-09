@@ -216,7 +216,7 @@ function makeBrandAccount(pin) {
        the wrong role or no PIN is the failure this function is for, and it looks identical to a
        row that is fine. */
     const fixed = [];
-    if (!whoMay_(existing, 'admin')) {
+    if (!isOwner_(existing)) {
       setCell(t, existing, 'role', roleCell_(rolesOf(existing).concat('admin')));
       fixed.push('role');
     }
@@ -485,11 +485,11 @@ function dpAdmin_(add, deep) {
   } else if (!hasPin_(brand)) {
     add('nobody can sign in as it', ADMIN_NAME + ' has no PIN',
         'Run makeBrandAccount with one. The row exists and cannot be logged into.');
-  } else if (!whoMay_(brand, 'admin')) {
+  } else if (!isOwner_(brand)) {
     add('nobody can sign in as it', ADMIN_NAME + ' is not an admin',
         'Its relations make it ' + rolesOf(brand).join(', ') + ', not the owner. Every admin control is absent for it.');
   }
-  const admins = read(TAB.people).rows.filter(r => whoMay_(r, 'admin') && hasPin_(r));
+  const admins = read(TAB.people).rows.filter(r => isOwner_(r) && hasPin_(r));
   if (!admins.length) {
     add('locked out', 'No account with the admin role has a PIN',
         'Nothing on the site can be edited by anybody. Fix a PIN on an admin row in the sheet.');
