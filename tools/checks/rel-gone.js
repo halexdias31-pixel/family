@@ -46,7 +46,7 @@ function named(read, plant) {
   files.forEach(f => { let t = read(f); if (plant && plant.file === f) t += plant.put; const m = strip(t).match(RE); if (m) out.push(f + ' reads ' + m[0] + ' again'); });
   return out;
 }
-module.exports = { fail: 'family_link, report or application rows are not archived, or code reads them again', pass: 'family_link, report and application rows archived on a book(), each backed up, others kept, none left; no code reads them',
+module.exports = { GONE, fail: 'family_link, report or application rows are not archived, or code reads them again', pass: 'family_link, report and application rows archived on a book(), each backed up, others kept, none left; no code reads them',
   run: (t, tr, p) => (p && p.file ? named(t, p) : faults(p).concat(named(t, null))),
   breaks: [{ what: 'reports kept', code: 'REL_GONE_KINDS_.splice(REL_GONE_KINDS_.indexOf("report"), 1);' },
     { what: 'the job without a backup', code: 'tabPut_ = function () {};' },
