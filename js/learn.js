@@ -517,7 +517,7 @@ const PUSH = { said: '' };
 const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
 const pushCan_ = () => typeof navigator === 'object' && 'serviceWorker' in navigator && typeof window === 'object' && 'PushManager' in window && typeof Notification === 'function';
 function pushPills_(x) {
-  if (!USER || !x || !(KINDS_()[x.kind] || {}).push) return [];
+  if (!USER || !x || (tickDueOf_(x, localMinIso_()) == null && !atOf_(x))) return []; /* any item with a time or due detail: what is due now is the notification */
   return (PUSH.said ? [pill_('said', { text: PUSH.said })] : []).concat([pill_('choice', { do: 'item-push', text: { w: 'push-on' } })]);
 }
 const pushKeyBytes_ = s => { const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };

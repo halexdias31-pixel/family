@@ -194,7 +194,6 @@
    }
   },
   "answer": {
-   "library": false, "librarySay": "NEVER BY THE LIBRARY ROW (js/access.js readable_): a child's answer is read only by its own audience.",
    "is": "record",
    "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
    "audience": [
@@ -694,7 +693,6 @@
    }
   },
   "docket": {
-   "push": true, "pushSay": "A PUSH ON ITS CARD (js/learn.js pushPills_): an item of this kind can ask to be pushed to the viewer's device.",
    "facetsRead": ["scoreOf", "scoreGot"],
    "is": "thing",
    "facets": [
@@ -1682,7 +1680,6 @@
    }
   },
   "person": {
-   "theirTasks": true, "theirTasksSay": "THEIR TASKS ON THEIR CARD (js/view.js studentTasksPart_): the owner sees the person's Docket tasks under the card, with a reply box.",
    "facetsRead": ["role"],
    "is": "record",
    "verbs": {
@@ -2926,7 +2923,6 @@
    }
   },
   "question": {
-   "library": false, "librarySay": "NEVER BY THE LIBRARY ROW (js/access.js readable_): a question is read by its own permission, never as a library card.",
    "is": "thing",
    "verbs": {
     "read": {
@@ -3445,7 +3441,6 @@
    }
   },
   "task": {
-   "push": true, "pushSay": "A PUSH ON ITS CARD (js/learn.js pushPills_): an item of this kind can ask to be pushed to the viewer's device.",
    "is": "thing",
    "facets": [
     {
