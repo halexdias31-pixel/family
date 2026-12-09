@@ -7,7 +7,7 @@
 function postSavePerson_(body, field, value) {
   const t = readKind_('person');
   const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
+  if (!r) return refuse_('err-no-that-person', 'not-found');
   if (t.headers.indexOf(field) < 0) {
     /* setCell returns false for a column that does not exist and says nothing. § */
     return jsonOut({ error: text_('msg-the-sheet-has-no-column-open', { v1: field }) });
@@ -61,7 +61,7 @@ function settingsOf_(me) {
 
 function postGetProfile_(body, action, began) {
   const r = findPerson(body.target);
-  if (!r) return refuse_('err-person-not-found', 'not-found');
+  if (!r) return refuse_('err-no-that-person', 'not-found');
   const appRole = toAppRole(mainRole(r));
   const out = profileOf_(r);
   return jsonOut({ success: true, profile: out, role: appRole, name: personDisplayName(r),
@@ -485,7 +485,7 @@ function propFolder_(prop, name) {
 function postVideoPart_(body, action, began) {
   const t = readKind_('person');
   const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
+  if (!r) return refuse_('err-no-that-person', 'not-found');
   if (t.headers.indexOf(colName_('videoFile')) < 0) {
     return jsonOut({ error: text_('msg-the-people-tab-has-no-video') });
   }
@@ -611,8 +611,8 @@ function birthdayItemsPure_(people, today) {
     const y = +p.dob.slice(0, 4), md = p.dob.slice(5), ty = +today.slice(0, 4);
     const on = yr => new Date(Date.UTC(yr, +md.slice(0, 2) - 1, +md.slice(3))).toISOString().slice(0, ISO_DAY_LEN); /* 29 Feb → 1 Mar in a common year */
     const at = on(ty) >= today ? ty : ty + 1;
-    return whenWrite_({ id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }),
-      rrule: 'FREQ=YEARLY', ahead: 0 }, { start: p.dob });
+    return whenWrite_(Object.assign(repeatWrite_({ id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }) },
+      { parts: null, rule: 'FREQ=YEARLY' }), { ahead: 0 }), { start: p.dob }); /* a yearly rule, by the one repeat writer */
   });
 }
 

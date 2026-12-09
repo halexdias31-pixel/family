@@ -22,7 +22,7 @@ async function page(plant) {
     const ms = learnScheme_(Object.assign({}, Q)), N = Object.assign({}, Q, { row_id: 'S-Q-TEST-1MA1-1H-05', lib_has: 'html' }); delete N.answer; delete N.accept;
     LEARN.tried[learnWire_(N)] = { typed: '6', ink: '', given: '6', ok: null };
     const say = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
-    return { q: say(card_(Object.assign({}, Q))), m: ms ? say(card_(ms)) : '', mBox: ms ? /ans-box|long-box/.test(card_(ms)) : false, side: ms && ms[(ITEM_KINDS.kinds.question.answer.side || {}).field],
+    return { q: say(card_(Object.assign({}, Q))), m: ms ? say(card_(ms)) : '', mBox: ms ? /data-task=/.test(card_(ms)) : true, side: ms && ms[(ITEM_KINDS.kinds.question.answer.side || {}).field],
       want: (ITEM_KINDS.kinds.question.answer.side || {}).scheme, n: say(card_(N)), nGot: cardScore_(N).got, cant: sayRaw_({ w: 'cant-mark-yet' }), zero: sayRaw_({ w: 'got-of', vars: { got: 0, of: 2 } }) };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
@@ -36,7 +36,7 @@ function faults(plant) {
   else { if (g.m.indexOf('SEVENKEY') === -1 || g.m.indexOf('MARKWORDS') === -1) out.push('the mark scheme item does not show the key and its marks');
     if (/<i>|mdash/.test(g.m)) out.push('the mark scheme item shows its markup as tags');
     if (g.m.indexOf('Work out 3 + 4') !== -1) out.push('the mark scheme item repeats the question\'s words');
-    if (g.mBox) out.push('the mark scheme item asks for an answer'); }
+    if (!g.mBox) out.push('the mark scheme item has no task pill: it is a task that holds text, done like any'); }
   if (g.n.indexOf(g.cant) === -1 || g.n.indexOf(g.zero) !== -1 || g.nGot) out.push('a question with no key must say it can not be marked yet, never 0');
   return out;
 }

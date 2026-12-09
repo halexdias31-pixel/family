@@ -5,9 +5,10 @@
 const A = require('../ssot-audit.js');
 function run(text, tracked, plant) {
   const files = A.trackedFiles(), max = JSON.parse(text('tools/ssot-ratchet.json')).max;
-  if (plant) Object.assign(files, plant.files);
+  if (plant) Object.assign(files, typeof plant.files === 'function' ? plant.files(files) : plant.files);
   const n = A.audit(files).length;
   return n > max ? ['ssot: ' + n + ' duplicate facts, more than the ratchet ' + max + ' (node tools/ssot-audit.js --write; see docs/ssot-report.md)'] : [];
 }
-module.exports = { run, breaks: [{ what: 'a list written twice', files: { 'tools/x1.js': "const A = ['alpha', 'beta', 'gamma'];", 'tools/x2.js': "const B = ['gamma', 'alpha', 'beta'];" } }, { what: 'a name stated in two data files', files: { 'data/settings/x1.json': '{"label": "Planted Board GCSE Maths"}', 'data/settings/x2.json': '{"name": "Planted Board GCSE Maths"}' } }],
+module.exports = { run, breaks: [{ what: 'a list written twice', files: { 'tools/x1.js': "const A = ['alpha', 'beta', 'gamma'];", 'tools/x2.js': "const B = ['gamma', 'alpha', 'beta'];" } }, { what: 'one words.json text under a second key, its case aside', files: f => { const j = JSON.parse(f['data/settings/words.json']);
+    j.words['planted-undo'] = String(j.words.undo).toLowerCase() + '.'; return { 'data/settings/words.json': JSON.stringify(j, null, 1) }; } }, { what: 'a name stated in two data files', files: { 'data/settings/x1.json': '{"label": "Planted Board GCSE Maths"}', 'data/settings/x2.json': '{"name": "Planted Board GCSE Maths"}' } }],
   fail: 'a fact is written in a new second place: derive it from the first (node tools/ssot-audit.js --list 20)', pass: 'no more duplicate facts than the ratchet' };
