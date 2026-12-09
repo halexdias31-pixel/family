@@ -63,4 +63,21 @@ function keyOf(rows, marks, inQ) {
   if (inQ && !inQ(alts[0])) return null;
   return { answer: alts[0], accept: alts.length > 1 ? 'rule: points max 1; ' + alts.join(' / ') : '' };
 }
-module.exports = { flow, rowsOfLayout, keyOf, NOTE, HEAD };
+/* AN AQA 8525 CELL (computer science: Question | Part | Marking guidance | Total marks; owner, 9 Dec: a closed answer is sure): a one-mark
+   "Mark is for AO…  1" cell whose only body is one answer line closed by ";" and its notes. A multiple choice ("R. if more than one lozenge
+   shaded" its only note) is its letter: "C  10;" is C. One exact line with no space in it ("11;", "LEN(film);"), with no note but "I. Case",
+   is that line. Anything else (alternatives "/" or "//", "A." accepts, "I. minor spelling errors", a space a typed answer may set otherwise,
+   two marks): null, so it says "Can not be marked yet", never a wrong score. */
+const CS_HEAD = /^Mark is for AO\d\b[^\n]*?\s{2,}1\s*$/, CS_FURN = /^(?:Total|marks|Question\s+Part\b.*|MARK SCHEME\b.*|\d{1,3})$/;
+function keyOf8525(text, marks) {
+  if (+marks !== 1) return null;
+  const L = String(text || '').split(/\n|\f/).map(l => l.trim()).filter(Boolean);
+  if (!L.length || !CS_HEAD.test(L[0])) return null;
+  const body = L.slice(1).filter(l => !CS_FURN.test(l)), notes = body.filter(l => /^[RIA]\.\s/.test(l)), ans = body.filter(l => !/^[RIA]\.\s/.test(l));
+  if (ans.length !== 1 || !/;$/.test(ans[0])) return null;
+  const a = ans[0].slice(0, -1).trim(), loz = notes.length === 1 && /^R\.\s+if more than one lozenge shaded$/i.test(notes[0]);
+  if (loz) { const m = /^([A-F])\s+\S/.exec(a); return m && !/\s\/\s|\/\//.test(a) ? { answer: m[1], accept: '' } : null; }
+  if (!notes.every(n => /^I\.\s+case$/i.test(n))) return null;
+  return /^(?:-?\d+(?:\.\d+)?|[A-Za-z_][\w.]*(?:\([\w.,]*\))?)$/.test(a) && a.length <= 40 ? { answer: a, accept: '' } : null;
+}
+module.exports = { flow, rowsOfLayout, keyOf, keyOf8525, NOTE, HEAD };

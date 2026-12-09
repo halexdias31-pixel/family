@@ -1,0 +1,74 @@
+/* @family. — tools/checks/cs-keys.js AQA 8525 KEYS ONLY WHERE SURE, ITS SCHEME PAGES DROPPED (owner, 9 Dec: "never a wrong score"; the papers
+   run kept whole scheme pages as keys, a row sent without an answer keeping the one it held). Three things:
+   1. the 8525 cell reader (tools/lib/ms-flow.js keyOf8525): a lozenge multiple choice is its letter; one exact line with no space ("11;",
+      "LEN(film);") is that line; alternatives, "A." accepts, "I. minor spelling errors", a line with a space, two marks: no key;
+   2. the papers' reader (tools/gen/paper-pdfs.js): every 8525 part's answer is its sure key or none, and a read part with none is sent as
+      `answer: null`;
+   3. the Ledger's door (backend/library-machine.gs libMachineDrops_, on a book()): a held answer that is not firm is dropped, kept whole in the
+      backup first; a firm one and an empty one are kept.
+   Planted: any lozenge cell read as its letter; notes ignored; the null not sent; the door keeping every held page. because: owner */
+'use strict';
+const path = require('path'), Module = require('module');
+const T = '\n\n\n                                                                                Total\nQuestion   Part                             Marking guidance                    marks';
+const H = m => '     Mark is for AO2 (apply)                                         ' + m + '\n\n                  ';
+/* [cell text (its question and part already cut), marks, { answer, accept } or null] */
+const CELLS = [[H(1) + 'C       10;\n\n                  R. if more than one lozenge shaded' + T, 1, { answer: 'C', accept: '' }],
+  [H(1) + 'D value  LEN(film);\n\n                  R. If more than one lozenge shaded' + T, 1, { answer: 'D', accept: '' }],
+  [H(1) + '11;' + T, 1, { answer: '11', accept: '' }],
+  [H(1) + 'Sara;\n\n                  I. Case' + T, 1, { answer: 'Sara', accept: '' }],
+  [H(1) + 'POSITION(film, letter);\n\n                  I. Case\n                  R. Quotes' + T, 1, null],
+  [H(1) + 'Decomposition;\n\n                  I. minor spelling errors' + T, 1, null],
+  [H(1) + 'When a value is given to a variable;\n\n                  //\n\n                  When a variable is assigned a value;' + T, 1, null],
+  [H(1) + '16 / 17 / 18 / 19;\n\n                  R. If more than one value given and one of the values is not correct.\n                  A. If more than one value given and all are correct.' + T, 1, null],
+  [H(1) + 'A / B    either;\n\n                  R. if more than one lozenge shaded' + T, 1, null],
+  [H(1) + 'IF num < 2 OR num > 20 THEN\n\n                  R. if more than one lozenge shaded' + T, 1, null],
+  ['            3 marks for AO2 (apply)                                                 3\n\n                  C       10;\n\n                  R. if more than one lozenge shaded' + T, 3, null]];
+function faults(read, p) {
+  const out = [];
+  let src = read('tools/lib/ms-flow.js'), pp = read('tools/gen/paper-pdfs.js');
+  if (p === 'loz') src = src.replace("return m && !/\\s\\/\\s|\\/\\//.test(a) ? { answer: m[1], accept: '' } : null;", "return { answer: (m || [, 'A'])[1], accept: '' };");
+  if (p === 'notes') src = src.replace("if (!notes.every(n => /^I\\.\\s+case$/i.test(n))) return null;", '');
+  if (p === 'null') pp = pp.replace(': g.read ? { answer: null } : {}', ': {}');
+  const m = new Module(path.join(__dirname, '..', 'lib', 'ms-flow.js')); m.paths = Module._nodeModulePaths(path.join(__dirname, '..', 'lib'));
+  try { m._compile(src, m.id); } catch (e) { return ['the cell reader does not load: ' + e.message]; }
+  CELLS.forEach(([text, marks, want]) => { const got = m.exports.keyOf8525(text, marks);
+    if (JSON.stringify(got) !== JSON.stringify(want)) out.push(JSON.stringify(text.split('\n')[2].trim()) + ' gives ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); });
+  if (!/csTable \? MSF\.keyOf8525\(/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read 8525 cells by keyOf8525');
+  if (!/if \(csTable\) got\.forEach\(x => \{ x\.answer = csKey\.get\(x\.place\) \|\| ''/.test(pp)) out.push('an 8525 part may keep an answer that is not its sure key');
+  if (!/g\.answer \? \{ answer: html\(g\.answer\) \} : g\.read \? \{ answer: null \}/.test(pp)) out.push('a part read with no sure key is sent with no answer, so the Ledger keeps the page it holds');
+  out.push(...door(p));
+  return out;
+}
+/* the door on a book(): a scheme page dropped (backup first, whole), a firm key and an empty row kept */
+function door(p) {
+  const V = require('../lib/backend-vm.js'), out = [], bk = V.book();
+  const B = V.load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss, flush() {} },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k === 'LEDGER_ID' ? 'BOOK' : null), getProperties: () => ({}), setProperty() {} }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() {}, releaseLock() {}, hasLock: () => true }) } } });
+  const mk = (n, rows) => { bk.tabs[n] = bk.sheet(n, rows.map(r => r.slice())); const s = bk.tabs[n]; s.getName = () => n; s.setFrozenRows = () => {}; s.getMaxColumns = () => 26; s.getMaxRows = () => 1000; s.insertColumnsAfter = () => {}; };
+  const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
+  bk.ss.getSheetByName = n => bk.tabs[n] || null;
+  const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
+  const PAGE = '<p>Mark is for AO2 (apply)                                             1</p><p>C       10;</p><p>R. if more than one lozenge shaded</p><p>Total</p>';
+  const row = (id, w) => JSON.parse($('const j = JSON.stringify(' + JSON.stringify(w) + '); return JSON.stringify(libRowOut_({ id: ' + JSON.stringify(id) + ', json: j, sum: libSum_(j) }));'));
+  const tab = $('return LIB_FILES.questions.tab;');
+  mk(tab, [require('../lib/made-up.js').SATS_HEAD, row('Q-X-1', { html: '<p>q</p>', answer: PAGE }), row('Q-X-2', { html: '<p>q</p>', answer: 'C' }), row('Q-X-3', { html: '<p>q</p>' })]);
+  if (p === 'door') $('libMachineDrops_ = rows => { rows.forEach(r => { if (r.answer === null) delete r.answer; }); return { kept: 0 }; };');
+  const got = $('const rows = [{ id: "Q-X-1", html: "<p>q</p>", answer: null }, { id: "Q-X-2", html: "<p>q</p>", answer: null }, { id: "Q-X-3", html: "<p>q</p>", answer: null }];' +
+    ' const d = libMachineDrops_(rows); return JSON.stringify({ d: d, rows: rows });');
+  let r; try { r = JSON.parse(got); } catch (e) { return ['the door stopped: ' + got]; }
+  const by = id => r.rows.find(x => x.id === id);
+  if (!('answer' in by('Q-X-1')) || by('Q-X-1').answer !== null) out.push('a held scheme page is kept when the read gave no sure key');
+  if ('answer' in by('Q-X-2')) out.push('a firm held key ("C") would be dropped');
+  if ('answer' in by('Q-X-3')) out.push('a row with no answer is sent a null');
+  const b = bk.tabs.backup_machine_answers;
+  if (r.d.kept && (!b || !b.v.some(x => String(x[0]) === 'Q-X-1' && x.slice(2).join('') === PAGE))) out.push('a dropped page is not kept whole in the backup first');
+  return out;
+}
+module.exports = { fail: 'an AQA 8525 key must be sure, and a scheme page held as a key dropped (backup first)',
+  pass: 'AQA 8525: lozenge letters and one exact line are keys, nothing else; a held scheme page dropped, backup first, a firm key kept',
+  run: (read, tracked, plant) => faults(read, plant && plant.p),
+  breaks: [{ what: 'any lozenge cell read as a letter', p: 'loz' }, { what: 'an 8525 note ignored', p: 'notes' }, { what: 'no null sent for a part read with no key', p: 'null' }, { what: 'the door keeping every held page', p: 'door' }] };
+if (require.main === module) { const fs = require('fs'), R = path.join(__dirname, '..', '..'), read = f => fs.readFileSync(path.join(R, f), 'utf8');
+  const f = faults(read); f.forEach(x => console.error('cs-keys: ' + x)); module.exports.breaks.forEach(b => { if (!faults(read, b.p).length) console.error('cs-keys: plant not caught: ' + b.what); });
+  console.log('cs-keys: ' + (f.length ? 'FAIL' : 'ok')); process.exit(f.length ? 1 : 0); }
