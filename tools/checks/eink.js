@@ -94,7 +94,7 @@ module.exports = {
   run: (t, tr, p) => faults(p),
   breaks: [
     { what: 'any key answered', code: "docketSame_ = () => true;" },
-    { what: 'a Docket shown as the lines kept at sync', code: "einkLinesPure_ = eval('(' + String(einkLinesPure_).replace(\"src.kind === 'docket' && plan\", 'false') + ')');" },
+    { what: 'a Docket shown as the lines kept at sync', code: "einkLinesPure_ = eval('(' + String(einkLinesPure_).replace(\"einkPlanKind_(src.kind) && plan\", 'false') + ')');" },
     { what: 'no cap on the lines sent', code: "einkText_ = eval('(' + String(einkText_).replace('.slice(0, Number(E.lines))', '') + ')'); einkSyncPure_ = eval('(' + String(einkSyncPure_).replace('.slice(0, Number(EINK_().lines))', '') + ')');" },
     { what: 'anyone may sync', code: "einkAnswer_ = eval('(' + String(einkAnswer_).replace(\"if (!v.owner) return\", 'if (false) return') + ')');" },
     { what: 'the firmware takes any minutes (no clamp)', fit: ['out.minutes = m < SLEEP_MIN ? SLEEP_MIN : m > SLEEP_MAX ? SLEEP_MAX : m;', 'out.minutes = m;'] },

@@ -1,9 +1,6 @@
 { "_about": "THE KIND-NAME RATCHET: the only places code may name a kinds.json kind id (tools/kind-audit.js), each 'file id': how many times. tools/checks/kind-ratchet.js fails on a place not here, and on a count here above what the code has, so this list only ever shrinks: move the difference into a kinds.json property the one core reads, then lower or delete the entry.",
   "allow": {
-    "backend/booking.gs venue": 1,
-    "backend/eink.gs docket": 3,
-    "backend/store-docket.gs task": 1,
     "js/cards-render.js video": 1,
     "js/mark-levels.js level": 1
   },
-  "notes": { "js/cards-render.js video": "a body block's kind, not an item kind", "js/mark-levels.js level": "a marking row's kind, not an item kind", "backend/eink.gs docket": "the e-ink screen's source kind", "backend/booking.gs venue": "a capacity kind", "backend/store-docket.gs task": "Docket rows are stored as task rows" } }
+  "notes": { "js/cards-render.js video": "a body block's kind, not an item kind", "js/mark-levels.js level": "a marking row's kind, not an item kind" } }
