@@ -75,17 +75,48 @@ const tickRepRule_ = () => (tickListKind_().repeatRule || {});
 const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'unit') || {}).options || [];
 const repeatOn_ = i => (Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
 const repeatCal_ = i => !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length)));
-function rruleOf_(i) { if (!i) return ''; if (i.rrule) return String(i.rrule); if (!repeatCal_(i)) return '';
-  const N = Math.max(1, Math.floor(+i.every) || 1), on = repeatOn_(i);
-  return i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '') : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(','); }
-const every_ = i => { if (!i) return null;
-  if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) { if (repeatCal_(i)) return null; const N = Math.max(1, Math.floor(+i.every) || 1), L = TICK_CYCLE.length || 1;
-    return i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L; }
-  const n = Math.floor(+i.every); if (n >= 1) return n;
-  const Q = tickRepRule_(), L = TICK_CYCLE.length || 1, U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; };
-  if (i.again === true && Q.again) return U(Q.again); const r = String(i.repeat || '').toLowerCase(), w = Object.prototype.hasOwnProperty.call(Q.words || {}, r) ? U(Q.words[r]) : null; if (w != null) return w; /* because: site.holds+persons (each person's thing, its words and time) */
-  const R = String(i.rrule || '').toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
-  return u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId ? U(u) * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
+/* ONE REPEAT, ONE READER (owner, 9 Dec: "Repeat is ONE detail any task can have, the same everywhere"): repeatRead_ is the only reader of a
+   task's repeat (its `every`, `unit`, `on`, and the old `rrule`, `repeat`, `again`); repeatWrite_ the only writer. It gives null (no repeat)
+   or { parts, min, rule }: a fixed repeat every `parts` parts of the person's day (`min` minutes: unit hour, cycle, day, week), or a calendar
+   rule (`rule`, an RRULE: week or month with `on`, or an rrule that is not a simple FREQ). tools/checks/repeat-reader.js finds any other reader.
+   THE ANCHOR (owner, 9 Dec): a fixed repeat counts from the start the person chose (every 5 hours from 09:00: 09:00, 14:00, 19:00, 00:00, …);
+   with no start, from 00:00 at the start of the day (00:00, 05:00, 10:00, 15:00, 20:00, and again from 00:00), repeatAt_. */
+const repeatPartMin_ = () => TICK_DAY_MIN / (TICK_CYCLE.length || 1);
+function repeatRead_(i) {
+  if (!i || typeof i !== 'object') return null;
+  const L = TICK_CYCLE.length || 1, Q = tickRepRule_(), U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; }, on = repeatOn_(i);
+  const N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i);
+  const rule = i.rrule ? String(i.rrule) : !cal ? '' : i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '')
+    : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(',');
+  let parts = null;
+  if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) parts = cal ? null : i.unit === 'hour' ? N * L / 24 : i.unit === 'cycle' ? N : i.unit === 'day' ? N * L : 7 * N * L;
+  else if (Math.floor(+i.every) >= 1) parts = Math.floor(+i.every);
+  else if (i.again === true && Q.again) parts = U(Q.again);
+  else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase())) parts = U(Q.words[String(i.repeat || '').toLowerCase()]);
+  else { const R = rule.toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
+    if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) parts = U(u) * k; }
+  if (!(parts > 0)) parts = null;
+  return parts == null && !rule ? null : { parts, min: parts == null ? null : parts * repeatPartMin_(), rule }; }
+/* the shortest repeat fields that repeatRead_ reads back as `r` (null clears it): a fixed repeat as `every` N `unit`, a rule as `rrule`. */
+function repeatWrite_(x, r) {
+  ['every', 'unit', 'on', 'rrule', 'repeat', 'again'].forEach(f => delete x[f]);
+  if (!r) return x;
+  if (r.parts == null || r.rule) { x.rrule = String(r.rule); if (r.parts == null || (repeatRead_(x) || {}).parts === r.parts) return x; }
+  const L = TICK_CYCLE.length || 1, h = r.parts * 24 / L;
+  if (r.parts % (7 * L) === 0 && r.parts > L) { x.every = r.parts / (7 * L); x.unit = 'week'; }
+  else if (r.parts % L === 0 && r.parts > 1) { x.every = r.parts / L; x.unit = 'day'; }
+  else if (Number.isInteger(r.parts)) x.every = r.parts;
+  else { x.every = h; x.unit = 'hour'; }
+  return x; }
+/* THE ANCHOR RULE (owner, 9 Dec), the one place: the minute the occurrence in force at `now` began, for a fixed repeat; null when none
+   (no repeat, a calendar rule, or before its start). From the chosen start; with none, from 00:00 of the day (a period that is a whole number
+   of days, or divides the day, runs on from 1970-01-01 00:00, the same thing). */
+function repeatAt_(x, now) {
+  const r = repeatRead_(x), t = tickMin_(now); if (!r || r.min == null || t == null) return null;
+  const s = tickMin_(whenRead_(x).start), P = r.min, A = s != null ? s : P % TICK_DAY_MIN === 0 || TICK_DAY_MIN % P === 0 ? 0 : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
+  return t < A ? null : A + Math.floor((t - A) / P) * P; }
+function rruleOf_(i) { const r = repeatRead_(i); return r ? r.rule : ''; }
+const every_ = i => { const r = repeatRead_(i); return r ? r.parts : null; };
 /* HOW LONG IT KEEPS RUNNING BY ITSELF (refactor 3c, 7 Dec): `lasts` in minutes, once `runs` (still read; the owner's moved by lasts-7dec). */
 const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ? it.lasts : it.runs)) || 0) || 0);
 /* ONE TIME OF DAY (refactor 3d, 7 Dec): `at` (HH:MM), once `time` (still read; the owner's moved by at-7dec). An event's moment is `start`,
@@ -203,8 +234,7 @@ const tickCount_ = (it, now) => { const w = whenRead_(it), t = tickMin_(now), s 
   if (s != null && rruleOf_(it)) return Math.max(0, tickOccur_(it, s, t).length - 1);
   const t0 = s == null ? 0 : s, d = Math.floor(t / TICK_DAY_MIN) - Math.floor(t0 / TICK_DAY_MIN);
   if (!tickRep_(it)) return Math.max(0, d);
-  const c = +String(tickOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(tickOn_(String(w.start).replace('T', ' '))).split('/')[1] || 1;
-  return Math.max(0, d * TICK_CYCLE.length + c - cs); };
+  return Math.max(0, Math.floor((t - t0) / repeatPartMin_())); }; /* parts since the anchor (repeatAt_'s rule): the chosen start, else 00:00 */
 /* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
    `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
 const tickChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
@@ -239,7 +269,7 @@ function tickOccur_(it, from, to, o) {
     const n = moved[m] != null ? moved[m] : m; if ((span || (n >= from && n <= to && (end == null || n <= end))) && !seen.has(n)) { seen.add(n); got.push(n); } };
   const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
   const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
-  const N = Math.floor(+it.every);
+  const rp = rruleOf_(it) ? null : repeatRead_(it), P = rp && rp.min; /* the one repeat reader (repeatRead_) */
   /* A LESSON'S BOOKED DATES ARE ITS DATES (owner's lessons, 6 Dec): one that lists `dates` meets on those (moved, cancelled kept as listed),
      never also on its rule, and none after its end; one place says it for the Docket and its order (learn.js reads the same). because: word:time+should.once */
   if (tickLesson_(it) && w.dates.length) { w.dates.map(v => tickMin_(v)).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
@@ -267,9 +297,8 @@ function tickOccur_(it, from, to, o) {
       if (m >= s) keep(m);
     }
   }
-  else if (!gap && N >= 1) { /* EVERY N PARTS (every_): from the part it starts in, every Nth part kept. because: site.holds+persons */
-    const d0 = Math.floor(s / TICK_DAY_MIN), P = TICK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * TICK_DAY_MIN).length - 1); /* because: site.holds+persons (each person's thing, its words and time) */
-    for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * TICK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
+  else if (!gap && P > 0) { /* EVERY N (repeatRead_), ANCHORED AT ITS START (owner, 9 Dec: every 5 hours from 09:00 is 09:00, 14:00, 19:00, …): s, s + P, s + 2P, … */
+    for (let m = s + Math.max(0, Math.floor((from - s) / P) - 1) * P; m <= far; m += P) keep(m); }
   else if (!gap) keep(s, 'one');
   else {
     const d0 = Math.floor(s / TICK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * TICK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
@@ -516,7 +545,7 @@ function tickRot_(items, i, now, ctx) {
 /* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next item. The old
    `options` is read the same for each person. because: should.once+persons */
 function tickOption_(it, now) {
-  const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = Math.floor(+(it && it.every)) >= 1 ? Math.floor(+it.every) : 1;
+  const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = every_(it) >= 1 ? every_(it) : 1; /* the one repeat reader */
   return (pickRank_(o.map(x => ({ name: String(x) })), { n: Math.floor(tickCount_(it, now) / N) })[0] || {}).name || ''; /* the one pick (pickRank_). because: should.once */
 }
 function tickTitle_(it, now, items) {
@@ -613,7 +642,8 @@ function tickKey_(x, kind, id, now, tried, listed, occ) {
   if (o == null) {
     if (x.again) { const p = 'habit:' + kind + ':' + id + '@n'; o = 'n' + [].concat(tried || []).filter(k => String(k).indexOf(p) === 0).length; }
     else if (s != null && rruleOf_(x)) { const oc = tickOccur_(x, s, m), f = oc.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; o = oc.length ? tickIso_(oc[oc.length - 1]) : f != null ? tickIso_(f) : null; }
-    else if (tickRep_(x)) { const N = every_(x); o = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); }
+    else if (tickRep_(x)) { const N = every_(x), P = repeatRead_(x).min, a = repeatAt_(x, now), onBound = s == null ? TICK_DAY_MIN % P === 0 || P % TICK_DAY_MIN === 0 : s % repeatPartMin_() === 0;
+      o = a != null && !onBound ? (s == null ? tickIso_(a) : 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N)) : N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); }
     else if (listed) o = 'once';
   }
   return o ? 'habit:' + kind + ':' + id + '@' + o : '';
