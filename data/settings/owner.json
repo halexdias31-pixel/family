@@ -86,7 +86,14 @@
   "Lessons are tasks. Settled: never ask again.",
   "No payments or invoices on the site for now (removed; they come back later); an item may carry a price detail.",
   "Homework is not a feature and the owner does not set work: it is a normal task about the homework, with a due date, seen by the student and their parents like any other task.",
-  "The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now; they are not items yet."
+  "The owner's own settings (food rules, exercise list, prayer plans) stay as settings and code for now; they are not items yet.",
+  "Buttons and tags work the same way everywhere, always: fewer, reliable controls, no per-kind variants (the owner's worry, 9 Dec).",
+  "There are no lesson requests: a booking is immediate and confirmed when made.",
+  "Answers are not shown on the question's card; one card marks the answer right or wrong. To see answers, the student goes back in the Finder and sets the question step to \"Doesn't matter\", so the answers show as their own items.",
+  "No Docket calendar view, and no Google Tasks or Keep sync.",
+  "Share means sharing an image (PNG) of the card or task itself, so people can share a profile, for example. Reply is not Share.",
+  "Paper sources are not items in the Finder.",
+  "Parents have no special rule: a parent sees their own Docket, and sees a child's homework only when that task is shared with them (a task's people). What anyone sees comes from the task, with no exceptions."
  ],
  "features": [
   {
@@ -218,27 +225,11 @@
    "where": "data/icons.json"
   },
   {
-   "id": "videos",
-   "area": "Learn and content",
-   "status": "waiting",
-   "name": "Video tasks",
-   "say": "Each video in one Drive folder is an item; waits for the owner to make the folder.",
-   "where": "backend/videos-drive.gs"
-  },
-  {
    "id": "media",
    "area": "Learn and content",
    "status": "idea",
-   "name": "Media and reels replacement",
-   "say": "Video, reels and clips as one item kind with one player, in place of the reels apps.",
-   "where": ""
-  },
-  {
-   "id": "music",
-   "area": "Learn and content",
-   "status": "idea",
-   "name": "Music and audio",
-   "say": "Music and audio as items played by the one player.",
+   "name": "Media",
+   "say": "Videos, reels, clips, music and audio as one media kind with one player, in place of the reels and music apps; each video in one Drive folder becomes an item.",
    "where": ""
   },
   {
@@ -330,27 +321,19 @@
    "where": ""
   },
   {
+   "id": "student-docket",
+   "area": "Docket, food and exercise",
+   "status": "progress",
+   "name": "Students' phones remember their Docket",
+   "say": "Like everyone's: everything is about unification.",
+   "where": ""
+  },
+  {
    "id": "notifications",
    "area": "Docket, food and exercise",
-   "status": "idea",
-   "name": "Docket notifications",
-   "say": "The Home Screen app pings before timed items.",
-   "where": ""
-  },
-  {
-   "id": "calendar-view",
-   "area": "Docket, food and exercise",
-   "status": "idea",
-   "name": "Docket calendar view",
-   "say": "The Docket's items laid out by day and week.",
-   "where": ""
-  },
-  {
-   "id": "google-tasks",
-   "area": "Docket, food and exercise",
-   "status": "idea",
-   "name": "Google Tasks and Keep sync",
-   "say": "His Google Tasks and Keep notes kept in step with the Docket.",
+   "status": "progress",
+   "name": "Notifications are Docket items due now",
+   "say": "No separate feature: what is due now on the Docket is the notification; must work on the iPhone Home Screen app.",
    "where": ""
   },
   {
@@ -358,7 +341,7 @@
    "area": "Docket, food and exercise",
    "status": "idea",
    "name": "Gmail sync",
-   "say": "Useful emails become Docket items.",
+   "say": "Useful emails become Docket items; the design is not known yet.",
    "where": ""
   },
   {
@@ -546,9 +529,7 @@
   "Garage or warehouse (a hope, not a plan)."
  ],
  "open": [
-  "Answers on the same card as their question.",
-  "Sources as items.",
-  "One wording file.",
-  "Delete means hide."
+  "How students share and print whole papers (the print service) when Share is an image of a card.",
+  "Deleting a task: gone for good, or recoverable for a while?"
  ]
 }
