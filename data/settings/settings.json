@@ -619,7 +619,7 @@
      "limits": "one card per source",
      "because": "world",
      "says": "UK government guidance (e.g. the Disclosure and Barring Service).",
-     "source": "https://www.gov.uk",
+     "source": "GOV.UK (its address: data/settings/countries.json, government.site)",
      "data": {
        "data/settings/term-dates.json": "tools/gen.js"
      },
