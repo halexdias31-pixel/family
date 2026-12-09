@@ -231,7 +231,7 @@ function learnHabit_(x) {
   return t ? { t, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
-const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
+const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || ((KINDS_()[x.kind] || {}).task && x.id != null ? x.kind + ':' + x.id : ''); /* a task kind's own item (chess): its kind and id */
 /* A PICK MOVES ON WHEN TICKED (owner, 7 Dec): a rotating item's ticked occurrences before the one in hand, as a reading plan's (tickReadBlocks_);
    js/shared-time.js tickRot_ places its row by them. No key, null (then by time). */
 const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };
@@ -379,8 +379,12 @@ function tickReadBlocks_(x) {
       const ch = tickChapterOf_(file, c); out.push({ h: ch.say }, ...(ch.blocks.length ? ch.blocks : [{ p: sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }) }])); }); });
   return out;
 }
-/* A TASK IS ANSWERED AS A QUESTION IS (owner, 7 Dec): its one answer pill, its key 1; typing 1 says it is done (itemTick_), clearing it takes it back. */
-const tickAnswer_ = (x, t) => pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { inputmode: 'numeric', value: learnDone_(x, t) >= 1 ? '1' : null }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) });
+/* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
+   answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
+const TASK_RIGHT_ = v => /^(done|1)$/i.test(String(v || '').trim());
+const taskOf_ = x => !!x && !learnAsk_(x) && (tickListed_(x) || !!(KINDS_()[x.kind] || {}).task || itemAct_(x) === 'tick');
+const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
+  return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) }); };
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
@@ -590,7 +594,12 @@ const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; }, LEARN_INK_REST_MS); } /* the strokes kept; Submit sends them */
+/* A WRONG ANSWER TO A TASK, KEPT AS EVERY ATTEMPT IS (done_ with the verdict wrong): tried, not done. */
+function taskTried_(t, v) { if (!t) return; const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return;
+  LEARN.tried[t] = { typed: v, ink: '', given: v, ok: false, at: Date.now() }; learnKeep_(t, x, {}); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
-const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, done = !!LEARN.tried[t], v = String(b.value || '').trim(); if ((v === '1') !== done) itemTick_(t); return; } /* a task's key is 1 */
+const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
+    if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; itemTick_(t); return; } /* right: done; cleared: taken back */
+    if (v && !done) taskTried_(t, v); return; } /* wrong: kept, tried, not done */
   learnSend_(b.dataset.k); };
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey && !b.dataset.task && b.tagName === 'INPUT') e.preventDefault(); }); /* Enter sends nothing: Submit does */

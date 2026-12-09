@@ -12,7 +12,7 @@ const PLANTS = {
   tall: t => t.replace("w && h > w ? 'Reel'", "w && h < w ? 'Reel'"),
   leak: t => t.replace('.filter(r => itemMaySee_(', '.filter(r => true || itemMaySee_('),
   noplay: t => t.replace('const play = [].concat(C.play || [])', 'const play = [].concat([])'),
-  nosubmit: t => t.replace("if ((v === '1') !== done) itemTick_(t); return;", 'return;'),
+  nosubmit: t => t.replace("if (TASK_RIGHT_(v) ? !done : done && !v) {", 'if (false) {'),
 };
 /* THE BACKEND'S OWN CODE, in a box: videos-drive.gs and the one set rule (items.gs itemMaySee_). */
 function backend(read, plant) {
@@ -46,7 +46,7 @@ async function page(plant) {
     const xs = stuffItemsBuild_().filter(x => x.kind === 'video'), x = xs.find(y => y.id === 'video-r1');
     const html = x ? card_(x, null, false, xs, xs) : '', cards = [...document.querySelectorAll('#s-stuff article.card')].map(c => c.textContent);
     const k = x && learnKeyOf_(x), box = [...document.querySelectorAll('#s-stuff input[data-task]')].find(b => b.dataset.k === k);
-    if (box) { box.value = '1'; learnSubmit_(box); }
+    if (box) { box.value = 'done'; learnSubmit_(box); }
     const y = stuffItemsBuild_().find(z => z.id === 'video-r1');
     return { n: xs.length, html, cards, k, box: !!box, done: !!(k && LEARN.tried[k]), got: y ? learnDone_(y, k) : 0 };
   });
@@ -67,7 +67,7 @@ function faults(read, plant) {
 }
 module.exports = {
   fail: 'a video is not an item like any task',
-  pass: 'a video\'s fields are derived, a non-shared one reaches the owner alone, it draws through card_ with its player, the Finder narrows to reels, and Submit 1 marks it done',
+  pass: 'a video\'s fields are derived, a non-shared one reaches the owner alone, it draws through card_ with its player, the Finder narrows to reels, and Submit done marks it done',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
   breaks: [{ what: 'the type rule turned round', p: 'tall' }, { what: 'the set rule skipped', p: 'leak' }, { what: 'the player dropped from the card', p: 'noplay' }, { what: 'Submit not saving', p: 'nosubmit' }],
 };

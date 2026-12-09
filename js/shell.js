@@ -334,7 +334,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { const C = (KINDS_()[x.kind
   const P = cardParts_(x, pics);
   /* THE ONE CARD (view.js itemCard_, item 20): a question's number in the slot, its marks the title; its circle as far as its marks were got
      (learnDone_), shown on what is answered or ticked. Its answer is typed inside it. because: should.once+site.form */
-  const asked = !!learnAsk_(x) || itemAct_(x) === 'tick';
+  const asked = !!learnAsk_(x) || taskOf_(x);
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name field as written (`first`: the first name only). */
   const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || '').trim().split(C.first ? /\s+/ : /\n/)[0] : null;
@@ -351,7 +351,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { const C = (KINDS_()[x.kind
     tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title) /* a listed item: its own name, its times its pills */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', play, drawn, tk ? tickBody_(x) : '', /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
-    P.parts, tk ? tickAnswer_(x, tk) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
+    P.parts, tk || taskOf_(x) ? tickAnswer_(x, tk || learnKeyOf_(x)) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* A FACET THAT ORDERS A LIST HEADS IT (owner, 7 Dec: one general Finder rule; the Docket's day boundary, #1687): a facet kinds.json marks
    `heading` is never a step nor a card pill; over the cards in view, in their order, each new value of it is a heading, but for the values its
    `heading.quiet` names (today's items unheaded, then "Later"). docs/derive.md, tools/checks/docket.js. because: site.form+word:time */
