@@ -21,8 +21,7 @@ const PEOPLE = [
   ['said child, then payer', { person_id: 'P5', role: 'person', email: 'd@x.invalid', said_child: 'yes' }, true, false],
   ['born 18+', { person_id: 'P6', role: 'person', email: 'e@x.invalid', date_of_birth: '1980-01-01' }, false, true],
   ['said child, born 18+', { person_id: 'P7', role: 'person', email: 'f@x.invalid', said_child: 'yes', date_of_birth: '1980-01-01' }, false, true],
-  ['a payer', { person_id: 'P8', role: 'person', email: 'h@x.invalid' }, true, true],
-  ['a carer of a child, not yet paying', { person_id: 'P9', role: 'person', email: 'i@x.invalid' }, false, true]];
+  ['a payer', { person_id: 'P8', role: 'person', email: 'h@x.invalid' }, true, true]];
 /* THE PRICE GRID (refactor S4a): made-up tutors, places and settings every price is worked out over (tools/checks/price-one.js). Each
    tutor row is in the shape the backend's priceData_ gives it; `row` is the same person as a Ledger row, for lessonPrice_. */
 const PRICE = {

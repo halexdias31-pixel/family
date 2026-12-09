@@ -61,10 +61,10 @@ function printShipTo_(row) {
   return { name, street1: parts[0], street2: parts.slice(1, -1).join(', ') || undefined, city: parts[parts.length - 1], postcode: pc,
     country_code: PRINT_().country || 'GB', phone_number: S(row.phone || row.mobile || row.phone_number), email: S(row.email) };
 }
-/* WHERE IT GOES: the requester's own address, else the first parent's who has one (a child's home is their parent's). */
+/* WHERE IT GOES: the requester's own address, else the first of those their profile is shared with who has one. */
 function printHomeOf_(row) {
   if (printShipTo_(row)) return row;
-  return (acceptedParents(pidOf_(row)) || []).find(p => printShipTo_(p)) || null;
+  return profileSharers_(row).find(p => printShipTo_(p)) || null;
 }
 /* LULU'S PRICE FOR THE PACK SENT THERE (pounds, with its currency), or null when Lulu would not say. */
 function printCost_(pages, ship) {

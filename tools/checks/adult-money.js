@@ -12,14 +12,14 @@ function faults(text, plant) {
   const out = [], proven = plant && plant.proven || B.$('provenAdultPure_');
   if (proven({}) || proven({ child: true, adultAge: true }) || !proven({ adultAge: true }) || !proven({ payer: true }) || !proven({ teaches: true }) || !proven({ cares: true }))
     out.push('provenAdultPure_: an unknown age or a child counts as an adult, or a known adult does not');
-  const rel = plant && plant.rel != null ? plant.rel : text('backend/access-job-relations3Dec.gs');
-  if (!/age !== null \? age < adultAge_\(row\.country\) : norm\(row && row\.said_child\) === 'yes'/.test(rel)) out.push('relOfRow_: said_child does not make one a child while no birth date is given');
+  const rel = plant && plant.rel != null ? plant.rel : text('backend/access-job-relations3Dec.gs') + text('backend/people.gs');
+  if (!/age !== null \? age < adultAge_\(row\.country\) : norm\(row && row\[colName_\('saidChild'\)\]\) === 'yes'/.test(rel)) out.push('relOfRow_: said_child does not make one a child while no birth date is given');
   if (!/moneyUnproven_\(\)/.test(rel)) out.push('relations-same-3dec: the proof does not refuse one in a set of money not known to be an adult');
   if (!/moneyBarred_\(p\)/.test((plant && plant.booking != null ? plant.booking : text('backend/booking.gs')).split('const agreementSet_ =')[1] || '')) out.push('agreementSet_: one not known to be an adult is put in the set of money');
   if (plant && plant.proven) return out;
   /* each person shape, run: barred exactly when not known to be an adult. */
   const got = B.$(`(() => { const ps = ${JSON.stringify(PEOPLE)}, bad = [];
-    allLessons_ = () => ps.filter(p => p[2]).map(p => ({ ls: { payerId: p[1].person_id } })); findPerson = (e, id) => (ps.find(p => p[1].person_id === id) || [])[1] || null; acceptedParents = () => []; acceptedChildren = id => id === 'P9' ? [{ person_id: 'P4' }] : [];
+    allLessons_ = () => ps.filter(p => p[2]).map(p => ({ ls: { payerId: p[1].person_id } })); findPerson = (e, id) => (ps.find(p => p[1].person_id === id) || [])[1] || null;
     read = () => ({ rows: [{ person_id: 'PAY' }] });
     ps.forEach(p => { if (moneyBarred_(p[1]) === p[3]) bad.push(p[0] + (p[3] ? ': kept from money' : ': may be sent a price')); });
     return bad; })()`);
@@ -31,7 +31,7 @@ module.exports = {
     { what: 'unknown age counts as adult', proven: f => !f.child },
     { what: 'a carer is not known to be an adult', proven: f => !!f && !f.child && (f.adultAge === true || !!f.owner || !!f.teaches || !!f.payer) },
     { what: 'said_child ignored', rel: 'moneyUnproven_()' },
-    { what: 'proof ignores money', rel: "age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'" },
+    { what: 'proof ignores money', rel: "age !== null ? age < adultAge_(row.country) : norm(row && row[colName_('saidChild')]) === 'yes'" },
     { what: 'agreement set lets unproven in', booking: 'const agreementSet_ = isChild_(p)' }],
   fail: 'keep everyone not known to be an adult out of money\'s set',
   pass: 'no person without proven adulthood is put in money\'s set'

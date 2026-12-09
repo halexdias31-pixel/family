@@ -14,18 +14,6 @@ function oldRowsTidied_() {
 /* A ROLE WORD AS THE READERS TAKE IT: an old word (`parent`, `teacher`, `kid`…) is translated only until the job has rewritten the cells. */
 function roleWord_(x) { return oldRowsTidied_() ? x : (selfRoleAlias_(x) || x); }
 
-/* WHAT ONE OLD REPORT ROW BECOMES: blank kind is a question, its item is `q:<id>`, blank status is open, `not a problem` is dismissed. */
-function reportTidy_(r) {
-  const out = {};
-  const kind = norm(r.kind);
-  if (!kind) out.kind = 'question';
-  if (!rowItemIdOf_(r) && (kind || 'question') === 'question' && questionIdOf_(r)) out[colName_('itemId')] = 'q:' + questionIdOf_(r);
-  const s = norm(r.status);
-  if (!s) out.status = 'open';
-  else if (s === 'not a problem') out.status = 'dismissed';
-  return out;
-}
-
 /* THE JOB. Returns { changed, log } — one log line per row rewritten, by tab and row number, never a name. */
 function migrateOldRows_() {
   const log = [];
@@ -37,15 +25,6 @@ function migrateOldRows_() {
     const now = list.map(x => selfRoleAlias_(x) || x).filter((x, i, a) => a.indexOf(x) === i);
     if (now.join(',') === list.join(',')) return;
     if (setCell(pt, r, 'role', now.join(', '))) log.push('people row ' + r._row + ': role ' + list.join(', ') + ' -> ' + now.join(', '));
-  });
-  /* REPORTS: the three blanks `reportRow_` used to fill on every read. */
-  const rt = readKind_('report');
-  (rt.rows || []).forEach(r => {
-    const out = reportTidy_(r);
-    const keys = Object.keys(out);
-    if (!keys.length) return;
-    setCells(rt, r, out);
-    log.push('reports row ' + r._row + ': ' + keys.map(k => k + ' = ' + out[k]).join(', '));
   });
   try { PropertiesService.getScriptProperties().setProperty(OLD_ROWS_FLAG, new Date().toISOString()); OLD_ROWS_SEEN_ = true; }
   catch (err) { log.push('the flag could not be set, so the old-shape readers stay on: ' + S(err && err.message || err)); }

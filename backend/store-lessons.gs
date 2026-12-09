@@ -92,10 +92,9 @@ const LESSON_KINDS = ['lesson', 'agreement', 'place']; /* agreement: the old row
 function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 
-/* THE SET OF A LESSON: its tutor, everyone who comes, their carers and the owner. because: should.persons (shown to them only) */
+/* THE SET OF A LESSON: its tutor, everyone who comes and the owner. because: should.persons (shown to them only) */
 function lessonSetOf_(ls) {
   const who = lessonAllWhoPure_(ls), out = [S(ls.tutorId)].concat(who);
-  who.forEach(id => acceptedParents(id).forEach(p => out.push(S(p.person_id))));
   const k = read(TAB.people).rows.find(r => isOwner_(r)); if (k) out.push(S(k.person_id));
   return out.filter((x, i, a) => x && a.indexOf(x) === i);
 }

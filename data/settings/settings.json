@@ -202,7 +202,7 @@
      "unit": "way (words)",
      "limits": "one way",
      "because": "owner",
-     "uses": "acceptedChildren(meId).forEach",
+     "uses": "submissionsFor_(",
      "way": "A child's newest answer to each question is seen by the carers who look after them and the teachers of their booked lessons, and by a carer in the weekly email if they turned it on.",
      "at": "backend/doget.gs"
    },

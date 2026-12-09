@@ -187,21 +187,9 @@ function profileOf_(r) {
 /* ---------- THE NAMES OF SOMEBODY'S OWN FAMILY, FOR THE SIGN-IN REPLY AND FOR `myProfile` § */
 function familyNamesOf_(r) {
   const meId = pidOf_(r);
-  /* A CHILD IS SENT NO PARENT'S NAME (386); a claim waiting on them still says who asked, or it cannot be answered. */
-  const vis = seesWhom_(r);
-  const out = {
-    parents:  acceptedParents(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
-    children: acceptedChildren(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
-    siblings: siblingsOf(meId).filter(x => !vis || vis[pidOf_(x)]).map(x => nameFor_(x)),
-    claims: readKind_('family_link').rows
-      .filter(x => childIdOf_(x) === meId && norm(x.state) === 'asked')
-      .map(x => {
-        const pr = findPerson(parentIdOf_(x));
-        return { rowIndex: x._row, from: pr ? nameFor_(pr) : 'Someone' };
-      }),
-  };
-  /* `childNamesOf`, NOT `childrenOf` — see the note on it. § */
-  if (toAppRole(mainRole(r)) === 'parent') out.kids = childNamesOf(r);
+  /* NO PARENTS, CHILDREN OR CLAIMS (owner, 9 Dec): the profiles shared with this person, by name. */
+  const out = { shared: sharedProfiles_(meId).map(x => nameFor_(x)) };
+  out.kids = out.shared.length ? out.shared : typedKids_(r).map(k => k.shown);
   return out;
 }
 
@@ -218,8 +206,8 @@ function loginReplyFor_(r, token, extra) {
                 /* A TUTOR TICK THE BUSINESS HAS NOT SAID YES TO — see `LISTED_PENDING`. The phone
                    reads it for its staff test (`isTutorRole`) and for the line on the roles card. */
                 tutorPending: tutorPending_(r),
-                /* ONE RANK (400) — student, client, staff or admin — and their application to teach, if any. */
-                rank: rankOf(r), application: applicationOf_(r),
+                /* ONE RANK (400) — student, client, staff or admin — */
+                rank: rankOf(r),
                 /* THE ADDRESS NOBODY HAS PROVED YET, or blank — see `pendingEmailOf_`. The phone draws
                    "we will email you once you open the link" and the held child card from it. */
                 pendingEmail: pendingEmailOf_(r),
@@ -230,8 +218,6 @@ function loginReplyFor_(r, token, extra) {
                 token: token || '',
                 // The session's real identity from here on. Names are for logging in.
                 personId: pidOf_(r),
-                /* WHAT THEIR CARERS ALLOW THEM TO SEE (allowsOf_, post-family.gs); [] is no limit. because: word:allow */
-                allows: allowsOf_(r),
                 /* THE LANGUAGE THEY READ (js/shared-country.js lang_); blank is their browser's. because: word:reads */
                 language: S(r.language).toLowerCase(),
                 handle: S(r.handle),
