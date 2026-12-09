@@ -277,7 +277,7 @@ async function read(chain, pid) {
   /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
   const margin = readOf(pid).margin ? marginParts(qpText, pid) : [];
   /* (or where its margin reads whole, no number skipped and its marks the paper's total, and its numbers do not) */
-  const pageTotal = [...qpText.matchAll(/Total out of (\d{1,2})\b/gi)].reduce((t, m) => t + +m[1], 0) || knownTotal(pid);
+  const pageTotal = EXTRACT.pageTotal(qpText) || knownTotal(pid);
   const sumOf = r => r.filter(x => !x.id.startsWith('S-')).reduce((t, x) => t + (x.marks != null ? x.marks : marksOf(x.text)), 0);
   if (margin.length >= 6 && (q.filter(x => !x.id.startsWith('S-')).length < 6 || (!margin.gap && pageTotal && sumOf(margin) === pageTotal && sumOf(q) !== pageTotal))) q = margin;
   const qText = new Map(q.map(x => [x.id, x.text]));
@@ -367,7 +367,7 @@ async function read(chain, pid) {
   got.forEach(x => { if (!x.marks && x.answer) x.marks = schemeMarks(x.answer) || x.marks; });
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   if (q === margin) { got.margin = true; got.gap = margin.gap; }
-  /* a SATs paper's total: the page totals an old paper prints ("Total out of 5"), added up, or the test's known total */
+  /* a SATs paper's total: the page totals an old paper prints (extract.json page_total), added up, or the test's known total */
   if (pageTotal && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pageTotal });
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */

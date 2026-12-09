@@ -11,6 +11,8 @@ function paperFacts(text) {
   return out;
 }
 const marking = answer => { const m = String(answer || '').match(new RegExp(SCHEMA.ms_marks, 'g')) || []; return { method_marks: m.filter(x => /^[MABPC]\d/.test(x)), notes: [...new Set(m.filter(x => !/^[MABPC]\d/.test(x)))] }; };
+/* A PAPER'S PAGE TOTALS ADDED UP (an old SATs paper prints "Total out of 5" on each page): 0 where it prints none */
+const pageTotal = text => [...String(text || '').matchAll(new RegExp(SCHEMA.page_total, 'gi'))].reduce((t, m) => t + +m[1], 0);
 /* the paper-level fields a text holds that a record lacks: what the check fails on */
 const missing = (text, facts) => Object.keys(paperFacts(text)).filter(k => !(facts || {})[k]);
-module.exports = { SCHEMA, paperFacts, marking, missing };
+module.exports = { SCHEMA, paperFacts, pageTotal, marking, missing };
