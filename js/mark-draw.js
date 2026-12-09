@@ -753,8 +753,6 @@ const DRAW_ONE = {
   fit: ['curve', ''], curves: ['curve', 'arcs'], centred: ['curve', 'centred'], sketch: ['curve', 'sketch'],
   inside: ['region', ''], cells: ['region', 'cells'], polygon: ['region', 'shape'], area: ['region', 'area'], hist: ['region', 'bars'], cuboid: ['region', 'cuboid'],
 };
-const DRAW_IS = ['point', 'line', 'curve', 'region'];
-const DRAW_FRAMES = ['grid', 'line', 'angle'];
 const DRAW_ANGLE = { hands: 1, pointer: 1, sectors: 1 }, DRAW_LINE = { interval: 1, box: 1, scale: 1 };
 /* AN OLD KEY (`{ frame?, tol?, sq?, items: [{ k, ... }] }`) IN THE ONE FORM; the one form unchanged. Pure: the importer runs it too. */
 function drawOne_(spec) {
