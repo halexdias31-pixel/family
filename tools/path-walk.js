@@ -33,7 +33,7 @@ const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen 
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Learn,at=kindLabel=Learn&subject=Science&keystage=KS2,choose=Question,choose=__dotpaper,choose=7',
-  'the slice limit over only the slices not in hand': 'guest,at=kindLabel=Learn&itemAct=%E2%88%97&exam=A-Level,choose=AQA,off' };
+  'the slice limit over only the slices not in hand': 'at=kindLabel=Learn&itemAct=%E2%88%97&exam=A-Level,choose=AQA,off' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
