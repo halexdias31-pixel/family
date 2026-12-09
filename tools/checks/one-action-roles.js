@@ -23,6 +23,9 @@ function run() {
       if (!runs.has(n.slice(5))) bad.push(n + ': no longer a job');
       return;
     }
+    /* AN OLD NAME FOLDED INTO THE ONE DOOR (`folded`, 9 Dec) may be gone once the site sends its kind:verb; that door is held to its old tiers. */
+    const f = (before.folded || {})[n];
+    if (!posted.has(n) && f) { if (!IP[f] && was.length) bad.push(n + ': folded into ' + f + ', which the door does not answer'); const w = wider(IP[f], was); if (w.length) bad.push('item ' + f + ' (was ' + n + '): open to ' + w.join(', ')); return; }
     if (!posted.has(n)) bad.push(n + ': no longer answered (postActions_)');
     const w = wider(P[n], was);
     if (w.length) bad.push(n + ': now open to ' + w.join(', ') + ' (was ' + was.join(', ') + ')');
@@ -41,7 +44,8 @@ function run() {
   });
   /* A NEW ITEM DOOR (not before, not an alias's) must be argued for here, not slipped in. */
   const aliased = new Set(A.actions.filter(a => a.item).map(a => a.item));
-  Object.keys(IP).forEach(kv => { if (!before.items[kv] && !aliased.has(kv)) bad.push('item ' + kv + ': new, with no old name it stands for'); });
+  const folded = new Set(Object.values(before.folded || {}));
+  Object.keys(IP).forEach(kv => { if (!before.items[kv] && !aliased.has(kv) && !folded.has(kv)) bad.push('item ' + kv + ': new, with no old name it stands for'); });
   return bad;
 }
 /* A RULE OF tools/ci.js (Mark 2, 39). */

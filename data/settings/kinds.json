@@ -6254,49 +6254,10 @@
     "roles": "tiers"
    },
    {
-    "name": "changePin",
-    "item": "pin:save"
-   },
-   {
-    "name": "makeLesson",
-    "item": "lesson:make",
-    "feature": true
-   },
-   {
-    "name": "childAllows",
-    "item": "allows:save"
-   },
-   {
-    "name": "lessons",
-    "item": "lesson:fetch"
-   },
-   {
-    "name": "docketImport",
-    "item": "docket:fetch",
-    "feature": true
-   },
-   {
-    "name": "docketAgain",
-    "item": "repeat:save"
-   },
-   {
-    "name": "submitAnswer",
-    "item": "attempt:save",
-    "feature": true
-   },
-   {
     "name": "item",
     "handler": "postItem_",
     "roles": "tiers",
     "feature": true
-   },
-   {
-    "name": "libExport",
-    "item": "library:export"
-   },
-   {
-    "name": "libImport",
-    "item": "library:import"
    },
    {
     "name": "libImportMachine",
@@ -6307,18 +6268,6 @@
     "name": "papersDrive",
     "handler": "postPapersDrive_",
     "roles": "tiers"
-   },
-   {
-    "name": "videos",
-    "item": "video:fetch"
-   },
-   {
-    "name": "lessonPaid",
-    "item": "lesson:paid"
-   },
-   {
-    "name": "videoPart",
-    "item": "video:part"
    },
    {
     "name": "ensureSchema",
