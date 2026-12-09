@@ -30,8 +30,8 @@ button:active, a[href]:active { transform: scale(.96); }
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */
 .card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--space)); justify-content: center; }
-/* the path's pills a step smaller than the words under them (still a fingertip tall) */
-#s-stuff > p.chips:first-child > * { font-size: var(--fs-small); }
+/* the path's pills: their side room one space, a step smaller than the words under them (still a fingertip tall); one rule */
+#s-stuff > p.chips:first-child > * { padding: 0 var(--space); font-size: var(--fs-small); }
 .words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin: 0; } /* the one body's heading (view.js textBody_) */
 .words > * + * { margin-top: calc(var(--space) / 2); } /* its headings and paragraphs apart, from the one space */
 .card > div > .item > button[aria-pressed="true"] { color: var(--bg); border-color: var(--act); } /* a chosen pill in a card row reads on its fill */
@@ -42,7 +42,7 @@ button:active, a[href]:active { transform: scale(.96); }
 .ans:not(:has(.ans-draw)):has(.ans-box), .ans:not(:has(.ans-draw)):has(.ans-box) > p, .ans:not(:has(.ans-draw)):has(.ans-box) + .chips { display: inline; margin: 0; } /* THE ANSWER AND THE ACTIONS ONE ROW (owner, 7 Dec), wrapping as words do */
 /* A TUTOR OR A PLACE: ITS FACE (owner's reference design, 7 Dec; shell.js faceCard_): all centred, a large round photo, else its initial; its pills the card's one pill colour. */
 article.card.face, .card.face p { text-align: center; justify-content: center; }
-.face-photo { display: flex; align-items: center; justify-content: center; width: calc(var(--target) * 3); height: calc(var(--target) * 3); margin: 0 auto var(--space); border-radius: 50%; background: var(--card-line) center / cover no-repeat; color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); }
+.face-photo { display: flex; align-items: center; justify-content: center; width: calc(var(--target) * 3); height: calc(var(--target) * 3); margin: 0 auto var(--space); border-radius: calc(var(--target) * 1.5); background: var(--card-line) center / cover no-repeat; color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); }
 /* CHESS (owner, 8 Dec; js/chess.js): the board is the card's body, eight by eight, its squares the board's own buttons; every value from the roots. */
 .card .chess, .card .chess-promo { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 70vh); margin: var(--space) auto; container-type: inline-size; }
 .card .chess > *, .card .chess-promo > * { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; font-size: 10cqw; line-height: 1; font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; font-variant-emoji: text; background: var(--fill-light); color: var(--light); -webkit-text-stroke: var(--hair) var(--dark); paint-order: stroke fill; }
