@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec): each lesson's old cancelledBy, credit and came written as its tutor's entry on its occurrence in the one attempt store, then cut (backup first); then the owner's first entries. */
+  { id: 'outcomes-9dec', proof: () => proofOutcomes_(), backups: ['backup_outcomes_9dec'], retry: true,
+    what: 'each lesson\'s old cancelledBy, credit and came written as its tutor\'s entry (an outcome or a note) on its occurrence, read back, then cut (each lesson row backed up whole first); then the owner\'s first two entries (a late cancel, a note), each once',
+    run: () => outcomesRun_() },
   /* ONE WAY TO STORE DONE (owner, 9 Dec): each shared task's `done` and each Docket item's old done/doneOn written as its attempt row (the one store), then cut (backup first). */
   { id: 'done-one-9dec', proof: () => proofDoneOne_(), backups: ['backup_done_one_9dec'], retry: true,
     what: 'each old done (a Docket item\'s done/doneOn, a shared task\'s done time) written as an attempt row of its person at its occurrence, read back, then the old field cut (each row backed up whole first)',
@@ -452,11 +456,7 @@ const MIGRATIONS = [
     what: "a person's name kept only on their own record: links, receipts, the events log and session rows keep the id, the name worked out when read (backup first)",
     backups: ['backup_names_30nov'],
     change: namesToIdsJob_ },
-  { id: 'lesson-cancel-30nov',
-    retry: true,
-    proof: () => cancel30NovWrong_().join(', '),
-    what: "the paid term's 30 Nov lesson the tutor cancelled: back as a booked date (the paid invoice unchanged), not taught (no tutor pay), and the family's 2h40 credit recorded on the lesson",
-    run: () => cancel30NovRun_() },
+  /* `lesson-cancel-30nov` (its id spent) wrote the 30 Nov cancel as the lesson's cancelledBy and credit; outcomes-9dec moved them into the one store. */
   /* `people-availability-30nov` ran and did nothing on the items-backed people tab (its id spent); this is the job done right. */
   { id: 'people-availability-fix-30nov',
     proof: () => proofNoAvailability_(),

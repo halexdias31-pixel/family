@@ -633,6 +633,16 @@
      "active": true
     },
     {
+     "field": "dkOutcome",
+     "because": "owner",
+     "read": {
+      "by": "fn",
+      "col": "tickFacet_.outcome"
+     },
+     "note": "AN OCCURRENCE'S OUTCOME (owner, 9 Dec: attendance is just what is typed in its one pill): done, cancelled late, absent or cancelled, read from its typer's own entry (js/learn.js tickOutcome_), never stored",
+     "active": true
+    },
+    {
      "field": "dkArea",
      "because": "site.form",
      "read": {
@@ -3736,18 +3746,13 @@
    ],
    "say": "A PERSON'S LESSONS AND PLACES CELL (owner, 28 Nov), written by the lesson actions (post-booking.gs lessonSave_) through the one store step itemPut_.",
    "viewers": {
-    "say": "WHO A LESSON IS SHOWN TO AND WHO SAYS WHO CAME (owner, 30 Nov: declared on the kind, read by booking.gs lessonForViewerPure_ and post-booking.gs). Each is a viewer's place on the lesson (booking.gs lessonViewAs_); a child is never sent a price.",
+    "say": "WHO A LESSON IS SHOWN TO (owner, 30 Nov; who came is a note in an occurrence's one pill, owner 9 Dec: declared on the kind, read by booking.gs lessonForViewerPure_ and post-booking.gs). Each is a viewer's place on the lesson (booking.gs lessonViewAs_); a child is never sent a price.",
     "sees": [
      "payer",
      "admin",
      "tutor",
      "learner",
      "child"
-    ],
-    "came": [
-     "payer",
-     "admin",
-     "tutor"
     ],
     "cancel": [
      "payer",

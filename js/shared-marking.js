@@ -33,6 +33,13 @@ function doneShare_(v) {
   const r = verdictOf_(t);
   return r && r.outOf > 0 ? Math.min(1, r.marks / r.outOf) : 0;
 }
+/* AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec): no attendance feature. The whole entry, trimmed, any case, read
+   against settings `outcomes` (done, cancelled late, absent: done 1 of 1; cancelled: recorded, not done); anything else is a private note.
+   { word, verdict }: word '' for a note; the verdict is what the one attempt row stores. because: should.once+owner */
+function outcomeOf_(typed) {
+  const O = (SHARED_SETTINGS.outcomes || {}), w = String(typed == null ? '' : typed).trim().replace(/\s+/g, ' ').toLowerCase();
+  return Object.prototype.hasOwnProperty.call(O, w) ? { word: w, verdict: O[w] } : { word: '', verdict: 'note' };
+}
 /* DONE IS A MARK (owner, 9 Dec): every attempt is a score out of a total, the same for everything; a plain task is worth 1 mark and done
    scores 1 of 1, a question its marks of its total. A stored verdict as { got, of } (a tick or a right answer 1 of 1, a wrong one 0 of 1,
    marks as scored); null when nothing stands (sent unmarked on a question is read by its marker; taken back or forgotten). because: should.once+owner */

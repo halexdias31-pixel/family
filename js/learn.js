@@ -380,7 +380,7 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
 function learnKeep_(t, x, o) {
   const tr = LEARN.tried[t];
   if (!tr) return;
-  done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
+  done_(t, itemCore_(x).name || t, tr.given, tr.v === 'note' || (tr.v === 'right' && outcomeOf_(tr.given).word) ? tr.v : tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
    (js/shared-time.js tickReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
@@ -416,14 +416,14 @@ function tickReadBlocks_(x) {
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
 const TASK_RIGHT_ = v => /^(done|1)$/i.test(String(v || '').trim());
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed item are both 'tick' (view.js itemAct_) */
-const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
+const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = tr && tr.v && tr.v !== 'right' && tr.v !== 'sent' ? tr.given : learnDone_(x, t) >= 1 ? (tr && tr.given && outcomeOf_(tr.given).word ? tr.given : 'done') : tr && tr.ok === false ? tr.given : null;
   return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) }); };
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
-function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
+function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (dkDay, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm), part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? '' /* a timed item's time is its one time pill (owner, 7 Dec), never also a part */ : sayRaw_({ w: 'dk-any-time' }),
@@ -432,7 +432,10 @@ function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tic
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
     share: tickShare_(x, localMinIso_()),
     area: taskArea_(x),
+    outcome: tickOutcome_(x),
     ...tickFacetMore_(x) }; }
+/* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
+function tickOutcome_(x) { try { const tr = LEARN.tried[x._t || learnKeyOf_(x)]; return tr ? outcomeOf_(tr.given).word : ''; } catch (e) { return ''; } }
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
   const day = m == null ? '' /* EVERY DATED ITEM SAYS ITS DATE (owner's Docket order), today's too */ : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
@@ -703,11 +706,15 @@ let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; }, LEARN_INK_REST_MS); } /* the strokes kept; Submit sends them */
 /* A WRONG ANSWER TO A TASK, KEPT AS EVERY ATTEMPT IS (done_ with the verdict wrong): tried, not done. */
+/* AN OUTCOME OR A NOTE (owner, 9 Dec: attendance is just what is typed in an occurrence's one pill): the entry kept as typed, its verdict
+   the outcome it is (js/shared-marking.js outcomeOf_: done, cancelled late, absent are done; cancelled and anything else are kept, not done). */
 function taskTried_(t, v) { if (!t) return; const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return;
-  LEARN.tried[t] = { typed: v, ink: '', given: v, ok: false, at: Date.now() }; learnKeep_(t, x, {}); paint(); }
+  const o = outcomeOf_(v); LEARN.tried[t] = { typed: v, ink: '', given: v, ok: o.verdict === 'right' ? true : null, v: o.verdict, at: Date.now() };
+  if (o.verdict === 'right') TICK_HOLD[pickKey_(x)] = t; learnKeep_(t, x, {}); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
-    if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t); return; } /* right: done; cleared: taken back */
-    if (v && !done) taskTried_(t, v); return; } /* wrong: kept, tried, not done */
+    if (done && !v) { taskAnswered_(t); return; } /* cleared: taken back */
+    if (TASK_RIGHT_(v) && !done) { if (tr) delete LEARN.tried[t]; taskAnswered_(t); return; } /* the word done: done */
+    if (v && !(TASK_RIGHT_(v) && done) && (!tr || tr.given !== v)) taskTried_(t, v); return; } /* an outcome (cancelled late, absent: done; cancelled: not) or a private note, kept as typed */
   learnSend_(b.dataset.k); };
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey && !b.dataset.task && b.tagName === 'INPUT') e.preventDefault(); }); /* Enter sends nothing: Submit does */
