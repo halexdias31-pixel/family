@@ -30,7 +30,7 @@ function pools(plant) {
 /* THE CHILD PROCESS: her Docket, its text. */
 async function page(p, plant) {
   const SB = require('../lib/site-browser.js');
-  const answer = q => (q.action === 'docketImport' ? { success: true, todo: JSON.stringify(TODO), pools: p } : null);
+  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(TODO), pools: p } : null);
   const js = plant && plant.client ? t => t.replace('d.pools && tickPoolsSet_(d.pools)', 'false') : undefined;
   const pg = await SB.open({ as: 'child', at: '#kindLabel=Docket', answer, js, timeout: 60000 });
   await require('../lib/site-browser.js').settled(pg);

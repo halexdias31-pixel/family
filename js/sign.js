@@ -46,7 +46,7 @@ function signPinDigit_(d) {
   SIGN.pin.push(d); SIGN.said = '';
   if (SIGN.pin.length < 2 * SIGN_PIN_LEN) { paint(); return; }
   const currentPin = SIGN.pin.slice(0, SIGN_PIN_LEN).join(''), newPin = SIGN.pin.slice(SIGN_PIN_LEN).join('');
-  signSend_({ action: 'changePin', personId: USER.personId || USER.person_id || '', currentPin, newPin }, d => {
+  signSend_({ action: 'item', door: 'save', item: 'pin', personId: USER.personId || USER.person_id || '', currentPin, newPin }, d => {
     if (d.token) { USER.token = d.token; saveUser_(); }
     SIGN.said = { w: 'pin-changed' }; paint(); });
 }
