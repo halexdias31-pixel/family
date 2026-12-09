@@ -1,0 +1,17 @@
+/* @family. — tools/lib/patterns.js THE TOOLS' SHARED PATTERNS, SAID ONCE (one fact, one place; tools/ssot-audit.js): each a regular
+   expression two or more tools used to type for themselves. No g or y flag, so none carries a lastIndex between uses. */
+'use strict';
+module.exports = {
+  APPS_SCRIPT_URL: /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/,
+  SPEC_NUMBER_LEAD: /^\s*(?:[A-Z]{1,2}\d+[a-z]?|\d+(?:\.\d+)+|L\d)\s+/,
+  CARD_START: /^<article class="card"/,
+  ROW_ID_JSON: /"row_id":"([^"]+)"/,
+  KIND_QUESTION_JSON: /"kind":"question"/,
+  ES_PLURAL: /(ch|sh|x|ss|s)es$/,
+  APPS_SCRIPT_HOST: /script\.google\.com/,
+  TICK_WORDS: /tick|done|try|answer|submit/i,
+  INACTIVE_JSON: /"active":"False"/,
+  DFE_JSON: /"dfe":"([^"]*)"/,
+  SOURCE_TEXT_WORD: /\bsource_text\b/,
+  SUBMIT_BUTTON: /data-t="submit"/
+};

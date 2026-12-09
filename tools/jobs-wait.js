@@ -13,7 +13,7 @@ const pending = answer => { if (!answer || typeof answer !== 'object') return nu
   return [].concat(answer.pending || []).map(String).filter(n => !seen.has(n)); };
 module.exports = { pending };
 if (require.main === module) (async () => {
-  const url = process.env.JOBS_URL || (/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+  const url = process.env.JOBS_URL || (require('./lib/patterns.js').APPS_SCRIPT_URL.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
   const every = +(process.env.JOBS_EVERY_MS || 15000), until = Date.now() + +(process.env.JOBS_MAX_MS || 300000);
   let left = null;
   for (;;) {

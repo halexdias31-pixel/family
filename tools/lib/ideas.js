@@ -21,7 +21,7 @@ const ALEVEL_ROOTS = new Set(['alevel', 'alstats', 'almech']);
 const SAME_POINT = { 'aqa-8300': 'gcse', 'edexcel-1ma1': 'gcse' };
 
 const slug = s => S(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const CODE = /^\s*(?:[A-Z]{1,2}\d+[a-z]?|\d+(?:\.\d+)+|L\d)\s+/;
+const CODE = require('./patterns.js').SPEC_NUMBER_LEAD;
 const STOP = new Set('the and of a an to in on for with by its from as or using use'.split(' '));
 const stem = w => w.replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
 const wordsOf = s => S(s).toLowerCase().replace(/&/g, ' ').split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).map(stem);

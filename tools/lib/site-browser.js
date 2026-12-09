@@ -156,8 +156,8 @@ async function open0(opts) {
         /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
         const fin = r => { const t = r.text(); t.then(() => net.n--, () => net.n--); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
         /* `stall`: the backend never answers (a slow phone line), to prove what is drawn before it does. */
-        if (o.stall && /script\.google\.com/.test(url)) return new Promise(() => {});
-        if (/script\.google\.com/.test(url)) { let a = null;
+        if (o.stall && require('./patterns.js').APPS_SCRIPT_HOST.test(url)) return new Promise(() => {});
+        if (require('./patterns.js').APPS_SCRIPT_HOST.test(url)) { let a = null;
           let q = {}; try { q = JSON.parse((op && op.body) || '{}'); } catch (e) { q = {}; }
           if (o.answer) try { a = o.answer(q, url); } catch (e) { a = null; }
           if (!a && !o.payload) a = fixtureAnswer(q, user);

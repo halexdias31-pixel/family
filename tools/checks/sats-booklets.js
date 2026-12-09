@@ -47,7 +47,7 @@ function run(read, tracked, plant) {
   const chain = J('data/settings/curriculum/england/chain.json'), ins = plant.inserts || J('data/inserts.json'), idOf = plant.idOf || P.insertIdOf;
   const byId = new Map(ins.map(r => [r.insert_id, r]));
   const lacking = chain.papers.filter(x => x.role === 'insert' && /^P-STA-/.test(x.paper_id)).map(x => x.paper_id).filter(pid => {
-    const c = byId.get(idOf(pid)); return !c || String(c.for_papers).split(',').map(s => s.trim()).indexOf(pid) < 0 || !/\bsource_text\b/.test(c.lib_has || '') || c.active !== 'True'; });
+    const c = byId.get(idOf(pid)); return !c || String(c.for_papers).split(',').map(s => s.trim()).indexOf(pid) < 0 || !require('../lib/patterns.js').SOURCE_TEXT_WORD.test(c.lib_has || '') || c.active !== 'True'; });
   if (lacking.length) bad.push('reading booklets with no insert card for their paper: ' + lacking.slice(0, 5).join(' ') + (lacking.length > 5 ? ' …' : ''));
   /* (2) the booklet's own words only */
   const t = (plant.bookletText || P.bookletText)(BOOKLET), ps = t.split('\n\n');

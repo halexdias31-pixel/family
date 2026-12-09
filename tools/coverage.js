@@ -24,9 +24,9 @@ function run() {
   /* THE QUESTIONS PER LEAF: a practisable question counts once under every node it names */
   const per = {};
   fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8').split('\n').forEach(l => {
-    const m = /"row_id":"([^"]+)"/.exec(l); if (!m || !/"kind":"question"/.test(l) || /"active":"False"/.test(l)) return;
+    const m = require('./lib/patterns.js').ROW_ID_JSON.exec(l); if (!m || !require('./lib/patterns.js').KIND_QUESTION_JSON.test(l) || require('./lib/patterns.js').INACTIVE_JSON.test(l)) return;
     if (status[m[1]] === 'broken') return;
-    const d = /"dfe":"([^"]*)"/.exec(l); if (!d) return;
+    const d = require('./lib/patterns.js').DFE_JSON.exec(l); if (!d) return;
     d[1].split(/[\s,]+/).filter(Boolean).forEach(n => { per[n] = (per[n] || 0) + 1; });
   });
   const cdir = path.join(ROOT, 'data/settings/curriculum'), rows = [], gaps = [];
