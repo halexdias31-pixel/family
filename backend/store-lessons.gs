@@ -101,7 +101,8 @@ function lessonSetOf_(ls) {
 }
 
 /* IS THIS PERSON IN THE LESSON'S SET (its stored set, else the set its people make). */
-const lessonSetHas_ = (ls, id) => (Array.isArray(ls._set) ? ls._set : lessonSetOf_(ls)).indexOf(S(id)) !== -1;
+/* AND ITS MADE BY AND SHARED WITH, the one pair every stored kind has (owner, 9 Dec). */
+const lessonSetHas_ = (ls, id) => (Array.isArray(ls._set) ? ls._set : lessonSetOf_(ls)).concat(S(ls[colName_('madeBy')]), S(ls[colName_('sharedWith')]).split(',')).map(S).filter(Boolean).indexOf(S(id)) !== -1;
 /* EVERY LESSON: [{ ls, row }], `row` the learner's person row. */
 function allLessons_() {
   const img = lessonImg_(), ag = {};

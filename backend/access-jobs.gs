@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* MADE BY ON EVERY ROW THE OWNER CREATED (owner, 9 Dec: one made_by and shared_with for every stored kind): bookings, records, settings, lessons, places, tasks and facts with none given the owner's account (backup first). */
+  { id: 'made-by-owner-9dec', proof: () => proofMadeByOwner_(), backups: ['backup_made_by_owner_9dec'], retry: true,
+    what: 'every booking, record, setting, lesson, place, task and fact row with no made_by given the owner\'s account (each old value backed up first)',
+    change: () => madeByOwnerJob_() },
   /* THE LESSON ROW IS THE ONLY TRUTH (owner, 9 Dec): each person's old `lessons` copy backed up whole, then cut; every lesson list on the site the same before and after, only dates past a lesson's end gone. */
   { id: 'person-lessons-gone-9dec', proof: () => proofPersonLessons_(), backups: ['backup_person_lessons_9dec'], retry: true,
     what: 'each person\'s old `lessons` copy (a stale copy of the lesson rows) cut, each kept whole in the backup first; refused unless every lesson list on the site reads the same after, only dates past a lesson\'s own end gone',

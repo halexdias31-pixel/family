@@ -26,9 +26,11 @@ function itemViewer_(row) {
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
 
 /* WHOSE AN ITEM IS: the values of its kind's `owner` columns (a cell may list several, comma-separated). */
+/* ONE FIELD FOR EVERYONE (owner, 9 Dec): every stored kind's people are its `made_by` and its `shared_with`, beside any owner column the
+   kind still names; no role or relation adds anyone. tools/checks/made-by-all.js. */
 function itemOwners_(spec, data) {
   const out = [];
-  (spec.sheet.owner || []).forEach(c => S(data[c]).split(',').forEach(x => { if (S(x)) out.push(S(x)); }));
+  (spec.sheet.owner || []).concat([colName_('madeBy'), colName_('sharedWith')]).forEach(c => S(data[c]).split(',').forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
   return out;
 }
 
@@ -170,7 +172,7 @@ function itemWrite_(body, v) {
   if (own && !have && v.id && !S(given[own])) given = Object.assign({}, given, { [own]: v.id });
   /* MADE BY, STAMPED BY THE ONE SAVE (owner, 9 Dec: recorded automatically on every task, a detail the Finder steps on): a new row of a kind
      with a `made_by` column is its writer's, whatever was sent; an existing row's is never changed. tools/checks/made-by.js. */
-  if (t.headers.indexOf(MADE_BY_F) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F]; if (!have && v.id) given[MADE_BY_F] = v.id; }
+  if (t.moved || t.headers.indexOf(MADE_BY_F) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F]; if (!have && v.id) given[MADE_BY_F] = v.id; }
   const hidden = itemHidden_(spec, v);
   /* THE FIELDS: the kind's own columns (its tab's headers, or what the item already holds), none hidden from this viewer. */
   const known = t.headers;
