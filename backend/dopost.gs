@@ -70,13 +70,27 @@ function doPost(e) {
     /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its reply. */
     if (body.debugTiming) { READ_LOG_ = []; const out = postRun_(body, action, began); const c = out && out.getContent ? S(out.getContent()) : '';
       return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, reads: READ_LOG_, ok: /"success":true/.test(c) }); }
-    return postRun_(body, action, began);
+    return signInWithPayload_(body, action, postRun_(body, action, began));
   } catch (err) {
     alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
     return jsonOut({ error: err.toString() });
   }
 }
 
+/* ONE ROUND TRIP AFTER SIGN-IN (owner, 10 Dec: signed in, the site was slow; live: the PIN answered in 5.8 s, then the payload came
+   10.5 s later, two Apps Script requests one after the other): a `verifyLogin` sent with `payload: 1` (js/sign.js) that signs in carries the
+   signed-in payload, its asks with it (doget.gs doGet `asks=1`), built in this same request from the rows sign-in already read, so the page
+   draws from it and never asks again. A payload that fails leaves the sign-in reply as it was (the site then loads as before). because: should.now */
+function signInWithPayload_(body, action, out) {
+  if (action !== 'verifyLogin' || S(body.payload) !== '1' || !out || typeof out.getContent !== 'function') return out;
+  const raw = String(out.getContent());
+  let d = null; try { d = JSON.parse(raw); } catch (err) { return out; }
+  if (!d || !d.success || !d.token || !d.personId) return out;
+  let pay = '';
+  try { pay = String(doGet({ parameter: { person: S(d.personId), token: S(d.token), asks: '1' }, keepRead: true }).getContent()); } catch (err) { return out; }
+  if (!/^\{[\s\S]*\}$/.test(pay) || /^\{"error"/.test(pay)) return out;
+  return jsonRaw_(raw.slice(0, -1) + ',"payload":' + pay + '}');
+}
 /* ONE ACTION RUN THROUGH THE ONE GATE, the net and its handler: doPost's, and doGet's asks laid on the payload (doget.gs getAsks_). */
 function postRun_(body, action, began) {
   /* AN OLD NAME (kinds.json posts.items `was`: a page or a waiting outbox save from before 9 Dec) is read as its kind:verb, through the one door and its gate. */

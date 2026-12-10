@@ -1,0 +1,30 @@
+/* @family. — tools/checks/signed-in-cost.js THE SIGNED-IN OPEN IS ONE ROUND TRIP, AND STAYS CHEAP (owner, 10 Dec: signed in, the site was
+   slow: the PIN answered, then a second Apps Script request, about 2.6 s each before any work, brought the payload). On an owner-shaped
+   made-up Ledger (tools/signed-in-cost.mjs): the sign-in reply carries the signed-in payload, for that person, with both its asks
+   (docket:fetch, lesson:fetch), so the page asks nothing more (requests after the PIN: 0); and the whole takes at most SHEET_CALLS sheet calls.
+   tools/live-check.js says the same live (requests and seconds). Planted: no payload on the reply. because: should.now */
+'use strict';
+const path = require('path'), { spawnSync } = require('child_process');
+const SHEET_CALLS = 11; /* 10 Dec, cold cache: 11 in one request (before: 5 for the PIN, then 10 for the payload, in two) */
+const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;' };
+function measure(plant) {
+  const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')].concat(plant ? ['--plant', PLANTS[plant]] : []), { encoding: 'utf8', timeout: 120000 });
+  try { return JSON.parse(r.stdout); } catch (e) { return { error: (r.stderr || r.stdout || '').slice(-400) }; }
+}
+function faults(plant) {
+  const m = measure(plant), out = [];
+  if (m.error) return ['the measure did not run: ' + m.error];
+  if (process.env.SIGNED_COST_SHOW) console.log('signed-in-cost ' + (plant || 'plain') + ': ' + JSON.stringify(m));
+  if (!m.signedIn) out.push('the owner-shaped account did not sign in');
+  if (!m.payload || !m.forMe) out.push('the sign-in reply did not carry the signed-in payload: the page needs a second request');
+  else if (['docket:fetch', 'lesson:fetch'].some(k => m.asks.indexOf(k) === -1)) out.push('the payload on the sign-in reply lacks its asks: ' + m.asks.join(', '));
+  if (m.calls > SHEET_CALLS) out.push('sign-in and its payload took ' + m.calls + ' sheet calls (at most ' + SHEET_CALLS + ')');
+  return out;
+}
+module.exports = {
+  fail: 'signing in is not one round trip that carries the payload, or it reads the sheet more than it should',
+  pass: 'signing in is one request that carries the payload and its asks, within ' + SHEET_CALLS + ' sheet calls on an owner-shaped Ledger',
+  run: (read, tracked, plant) => faults(plant && plant.p),
+  breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }],
+};
+if (require.main === module) { const f = faults(process.argv[2]); f.forEach(x => console.error('signed-in-cost: ' + x)); console.log('signed-in-cost: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

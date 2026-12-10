@@ -3,7 +3,8 @@
 
 
 function doGet(e) {
-  requestFresh_();
+  /* `keepRead`: asked inside a sign-in (dopost.gs signInWithPayload_), the rows that request already read are kept, not read again. */
+  if (!(e && e.keepRead)) requestFresh_();
   try { ledgerId_(); } catch (err) { /* reported where a sheet is opened */ }
   try {
     WRITE_MISSES = [];
