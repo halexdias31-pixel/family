@@ -648,8 +648,13 @@ function docketWords_(v) { const w = itemJson_(v); return typeof w === 'string' 
 function docketRows_(items) {
   const out = {};
   [...new Set((Array.isArray(items) ? items : []).map(x => (tickSelectRead_(x && x.select) || {}).kind).filter(Boolean))].forEach(k => {
+    /* KEPT BY THE LEDGER'S GENERATION (owner, 10 Dec: every Docket read read all 1,189 reading rows to send three): a kind's selectable rows
+       are read from the sheet once per generation (any write, or a hand edit, is a new one: core.gs payloadGen_), then from the cache. */
+    const ck = 'selrows|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + k, kept = cacheGet_(ck);
+    if (kept) { try { out[k] = { rows: JSON.parse(kept) }; return; } catch (e) { /* read again below */ } }
     let rows = []; try { rows = storeThings_([k]).rows.filter(r => S(r.kind) === k).map(r => Object.assign({ name: docketWords_(r.words) }, jsonOr_(r.fields, {}))); } catch (e) { rows = []; }
-    out[k] = { rows: rows.map(r => Object.keys(r).reduce((o, f) => (r[f] == null || typeof r[f] !== 'object' ? Object.assign(o, { [f]: S(r[f]) }) : o), {})).filter(r => r.name) }; });
+    out[k] = { rows: rows.map(r => Object.keys(r).reduce((o, f) => (r[f] == null || typeof r[f] !== 'object' ? Object.assign(o, { [f]: S(r[f]) }) : o), {})).filter(r => r.name) };
+    if (out[k].rows.length) cachePut_(ck, JSON.stringify(out[k].rows)); });
   return out;
 }
 const docketRowsSet_ = items => tickRowsSet_(docketRows_(items));
