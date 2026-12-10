@@ -2561,136 +2561,6 @@
    },
    "eink": "plan"
   },
-  "media": {
-   "is": "thing",
-   "source": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
-   "say": "ONE MEDIA KIND (owner, 9 Dec: icons are media, the same as a video but holding an image): the Drive videos (asked by a signed-in viewer, each with its own `see`) and the icons (built from data/icons.json, open to anyone), drawn by the one card: a video's `play` the Drive player, an icon's picture its master image and its body its identifying marks. Done as a task is (its answer the word done). Proven by tools/checks/videos.js and tools/checks/icons.js.",
-   "audience": [
-    "anyone"
-   ],
-   "items": {
-    "from": "data/icons.json",
-    "as": {
-     "id": "icon-{id}",
-     "title": "{title}",
-     "subject": "Religious Studies",
-     "iconType": "{subject}",
-     "iconTradition": "{tradition}",
-     "iconCentury": "{century}",
-     "picture": "<img src=\"data/icons/master/{id}.jpg\" alt=\"{title}\" loading=\"lazy\">",
-     "marks": "{marks}"
-    }
-   },
-   "ask": {
-    "say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).",
-    "from": [
-     {
-      "item": "video:fetch",
-      "path": [
-       "videos"
-      ]
-     }
-    ]
-   },
-   "facets": [
-    {
-     "field": "videoType",
-     "because": "site.form",
-     "active": true,
-     "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"
-    },
-    {
-     "field": "released", "read": {"by": "row", "col": "videoYear"},
-     "because": "site.form",
-     "active": true
-    },
-    {
-     "field": "category", "read": {"by": "row", "col": "videoCategory"},
-     "because": "site.form",
-     "active": true,
-     "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"
-    },
-    {
-     "field": "iconType",
-     "active": true,
-     "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
-    },
-    {
-     "field": "tradition", "read": {"by": "row", "col": "iconTradition"},
-     "active": true
-    },
-    {
-     "field": "century", "read": {"by": "row", "col": "iconCentury"},
-     "active": true
-    }
-   ],
-   "thing": {
-    "words": "title"
-   },
-   "find": {
-    "label": "media"
-   },
-   "list": {
-    "name": "Media",
-    "need": [
-     "title"
-    ],
-    "fields": [
-     {
-      "f": "title",
-      "type": "text"
-     },
-     {
-      "f": "minutes",
-      "type": "number"
-     },
-     {
-      "f": "videoType",
-      "type": "text"
-     },
-     {
-      "f": "videoYear",
-      "type": "text"
-     },
-     {
-      "f": "videoCategory",
-      "type": "text"
-     },
-     {
-      "f": "play",
-      "type": "text"
-     },
-     {
-      "f": "see",
-      "type": "text"
-     },
-      {
-       "f": "subject",
-       "type": "text"
-      }
-    ]
-   },
-   "card": {
-    "because": "should",
-    "play": [
-     "play"
-    ],
-    "body": [
-     "marks"
-    ],
-    "hide": [
-     "id",
-     "kind",
-     "marks",
-     "minutes",
-     "play",
-     "see",
-     "videoCategory",
-     "videoType",
-     "videoYear"
-    ]
-   }
-  },
   "venue": {
    "facetsRead": ["minHours"],
    "is": "thing",
@@ -2999,6 +2869,175 @@
    "draw": "chessBoard_",
    "source": "js/chess.js",
    "shelf": "chess"
+  },
+  "icon": {
+   "shelf": "media",
+   "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its body its identifying marks. Proven by tools/checks/icons.js.",
+   "is": "thing",
+   "audience": [
+    "anyone"
+   ],
+   "thing": {
+    "words": "title"
+   },
+   "find": {
+    "label": "media"
+   },
+   "items": {
+    "from": "data/icons.json",
+    "as": {
+     "id": "icon-{id}",
+     "title": "{title}",
+     "subject": "Religious Studies",
+     "iconType": "{subject}",
+     "iconTradition": "{tradition}",
+     "iconCentury": "{century}",
+     "picture": "<img src=\"data/icons/master/{id}.jpg\" alt=\"{title}\" loading=\"lazy\">",
+     "marks": "{marks}"
+    }
+   },
+   "facets": [
+    {
+     "field": "iconType",
+     "active": true,
+     "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
+    },
+    {
+     "field": "tradition",
+     "read": {
+      "by": "row",
+      "col": "iconTradition"
+     },
+     "active": true
+    },
+    {
+     "field": "century",
+     "read": {
+      "by": "row",
+      "col": "iconCentury"
+     },
+     "active": true
+    }
+   ],
+   "card": {
+    "because": "should",
+    "body": [
+     "marks"
+    ],
+    "hide": [
+     "id",
+     "kind",
+     "marks"
+    ]
+   }
+  },
+  "video": {
+   "shelf": "media",
+   "say": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
+   "is": "thing",
+   "audience": [
+    "anyone"
+   ],
+   "thing": {
+    "words": "title"
+   },
+   "find": {
+    "label": "media"
+   },
+   "ask": {
+    "say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).",
+    "from": [
+     {
+      "item": "video:fetch",
+      "path": [
+       "videos"
+      ]
+     }
+    ]
+   },
+   "facets": [
+    {
+     "field": "videoType",
+     "because": "site.form",
+     "active": true,
+     "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"
+    },
+    {
+     "field": "released",
+     "read": {
+      "by": "row",
+      "col": "videoYear"
+     },
+     "because": "site.form",
+     "active": true
+    },
+    {
+     "field": "category",
+     "read": {
+      "by": "row",
+      "col": "videoCategory"
+     },
+     "because": "site.form",
+     "active": true,
+     "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"
+    }
+   ],
+   "list": {
+    "name": "Media",
+    "need": [
+     "title"
+    ],
+    "fields": [
+     {
+      "f": "title",
+      "type": "text"
+     },
+     {
+      "f": "minutes",
+      "type": "number"
+     },
+     {
+      "f": "videoType",
+      "type": "text"
+     },
+     {
+      "f": "videoYear",
+      "type": "text"
+     },
+     {
+      "f": "videoCategory",
+      "type": "text"
+     },
+     {
+      "f": "play",
+      "type": "text"
+     },
+     {
+      "f": "see",
+      "type": "text"
+     },
+     {
+      "f": "subject",
+      "type": "text"
+     }
+    ]
+   },
+   "card": {
+    "because": "should",
+    "play": [
+     "play"
+    ],
+    "hide": [
+     "id",
+     "kind",
+     "minutes",
+     "play",
+     "see",
+     "videoCategory",
+     "videoType",
+     "videoYear"
+    ]
+   }
   }
  },
  "cells": {

@@ -20,7 +20,7 @@ function videoRowOf_(f, path, V) {
   const named = Object.keys(V.types || {}).find(t => low.some(p => V.types[t].indexOf(p) !== -1));
   const type = named || (w && h > w ? 'Reel' : min >= V.movieMinutes ? 'Movie' : V.other);
   const shared = low.some(p => (V.shared || []).indexOf(p) !== -1);
-  return { id: 'video-' + f.id, kind: 'media', title, videoType: type, videoYear: yr, videoCategory: path.length ? String(path[path.length - 1]) : '',
+  return { id: 'video-' + f.id, kind: 'task', activity: 'video', title, videoType: type, videoYear: yr, videoCategory: path.length ? String(path[path.length - 1]) : '',
     minutes: min, see: shared ? 'signedIn' : 'owner', play: videoPlayUrl_(f.id), file: f.id };
 }
 
