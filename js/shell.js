@@ -612,7 +612,7 @@ function paintPath_() {
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');
   /* NO EMPTY DOOR (owner, 10 Dec: "Nothing here yet" must not exist): a step with nothing behind it for this viewer (a guest at a saved
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
-  if (!busy && !said && STUFF.filters.length) { STUFF.filters.pop(); return paintPath_(); }
+  if (!busy && !coming && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'signout', text: { w: 'sign-in-again' } })); /* Me's own rows ride on its path (signRow_) */
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
