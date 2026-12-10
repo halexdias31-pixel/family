@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 /* WHERE THE INDEX GOES: the question kind's own fact (kinds.json `library.activities.question.slices`), which the page reads too; the slices sit beside it. */
 const ROOT = path.join(__dirname, '..');
-const INDEX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).library.activities.question.slices;
+const INDEX = require('./lib/site-data.js').library().activities.question.slices;
 const OUT = path.join(ROOT, path.dirname(INDEX)), REL = path.dirname(INDEX) + '/';
 const slug = s => String(s == null || s === '' ? 'any' : s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'any';
 /* THE FACETS A SLICE IS CUT BY, read off a card: the client reads the same names from index.json, so the two never drift. */

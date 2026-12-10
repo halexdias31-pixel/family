@@ -85,11 +85,13 @@ function audienced(o) {
 }
 const kinds = () => json('data/settings/kinds.json').kinds;
 /* THE LIBRARY, KEYED BY ACTIVITY (step 3a): kinds.json `library`. */
-const library = () => json('data/settings/kinds.json').library || {};
+/* THE ONE ACTIVITY TABLE (owner, 10 Dec): kinds.json `activities`, every activity an item may carry; library() its learning ones (`library: true`). */
+const activities = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').activities || {}).filter(([k]) => k !== 'say'));
+const library = () => ({ activities: Object.fromEntries(Object.entries(activities()).filter(([, v]) => v.library)) });
 /* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js facetOrder_ orders them by rule); facets(true) as written. */
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
   /* AND EACH LIBRARY ACTIVITY'S (step 3a): a kind folded into task keeps its facets on its activity, carried by rows of that activity. */
-  const acts = ((o.library || {}).activities) || {};
+  const acts = Object.fromEntries(Object.entries(o.activities || {}).filter(([k]) => k !== 'say'));
   if (asWritten) return [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []), ...Object.values(acts).map(a => a.facets || []));
   /* WHICH KINDS CARRY IT (owner, 7 Dec: counts over every record that can carry it): a kind's own facet is carried by that kind and by every
      kind that names it in its `facetsRead` (a place reads minHours, the tutor's); a site facet by every kind (no `kinds`). js/shell.js counts a
@@ -130,4 +132,4 @@ const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'question
 /* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
 const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
-module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
+module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
