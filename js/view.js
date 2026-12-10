@@ -228,7 +228,7 @@ function nextFacetsNow_(items) {
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
      own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a thing belongs with the end it was made for) */
-  const lk = items.length && items.every(x => ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null;
+  const lk = items.length && items.every(x => libAct_(x) === (x && x.kind) && ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
   const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1)).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   /* A FACET NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
@@ -617,7 +617,7 @@ function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + 
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
   return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
-function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'tick' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
+function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'tick' && answeredKind_(libAct_(x)) ? 'answer' : a) }) }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),

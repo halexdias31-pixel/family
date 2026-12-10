@@ -7,7 +7,7 @@
    because: site.form */
 'use strict';
 const PLANTS = {
-  home: t => t.replace("if (ks.length) putAny(endAt_({ kind: ks[ks.length - 1] }), { field: 'type' }); }", '}'),
+  home: t => t.replace("if (ks.length) putAny(endAt_(homeRec_(ks[ks.length - 1])), { field: 'type' }); }", '}'),
   step: t => t.replace('putAny(r.end, facet); r.v.forEach', 'r.v.forEach'),
   one: t => t.replace('rowReal_(all, items, f) === 1) {', 'rowReal_(all, items, f) === -1) {'),
   back: t => t.replace("addEventListener('popstate', () => { addrRead_(); paint(); });", "addEventListener('popstate', () => { addrRead_(); STUFF.base.pop(); paint(); });"),

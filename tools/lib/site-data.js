@@ -95,6 +95,7 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
      kind that names it in its `facetsRead` (a place reads minHours, the tutor's); a site facet by every kind (no `kinds`). js/shell.js counts a
      facet over those kinds' records only; tools/checks/finder-values.js proves no other record answers it. */
   const reads = {}; Object.keys(o.kinds).forEach(k => [].concat(o.kinds[k].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(k); }));
+  Object.keys(acts).forEach(a => [].concat(acts[a].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(a); })); /* an activity's own reads (a folded libcard reads writing, madeBy) */
   return [].concat((o.site || {}).facets || [], ...Object.keys(o.kinds).map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) }))),
     ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) })))); }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
 /* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */

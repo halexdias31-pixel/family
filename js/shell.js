@@ -247,7 +247,7 @@ const facetWhy_ = () => '';
 const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j = (LIBS_()[libAct_(y)] || {}).joined;
     if (j && y[j.by] != null) on.add(j.kind + '\u0000' + y[j.by]); });
   return items.filter(x => !Object.keys(LIBS_()).some(k => { const j = LIBS_()[k].joined;
-    return j && j.kind === x.kind && x[j.by] != null && on.has(x.kind + '\u0000' + x[j.by]); })); };
+    return j && j.kind === libAct_(x) && x[j.by] != null && on.has(libAct_(x) + '\u0000' + x[j.by]); })); };
 /* EVERY CHOICE IS ADDED, NONE TAKEN BACK BUT BY THE PERSON (should+form): a person may choose more than one value of a kind, each its own pill
    on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+site.form */
 /* DOESN'T MATTER (owner, 4 Dec: in every facet row): a choice that the facet does not matter keeps every thing, and that facet is not asked again. because: should.still (never choose for them) */
@@ -279,7 +279,7 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.fi
 /* A COLLECTION, BY THE DATA (owner, 7 Dec: a worksheet drawn as a card): a record of a kind some library joins onto its children (kinds.json
    `library` `joined.kind`: a paper onto its questions, by paper_id) holds other things. It shapes the Finder's choices; it is never a card. */
 const PARENT_KINDS_ = () => new Set(Object.keys(LIBS_()).map(k => (libOf_(k).joined || {}).kind).filter(Boolean));
-const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);
+const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));
 const filterPill_ = (all, f, v, name) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || (name != null ? name : chipName_(all, f, v)) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
 const partName_ = (f, v) => (facetSay_(f, v) || (f.field === 'part' && /^\d+$/.test(String(v)) ? '.' + v
@@ -298,7 +298,9 @@ const rowReal_ = (all, items, f) => { const vs = nextFacets(items).flatMap(g => 
   return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.length; };
 /* THE FIRST STEP, FROM THE DATA (owner.json Finder: never a written list): each kind in view that is not only named by others, and each own
    list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
-const homeKinds_ = all => [...new Set(all.map(x => x.kind).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => endAt_({ kind: a }) - endAt_({ kind: b }));
+/* A HOME SHELF'S RECORD: a kind's, or a folded library activity's (a task carrying it). */
+const homeRec_ = k => (KINDS_()[k] || !LIBS_()[k] ? { kind: k } : { kind: 'task', activity: k });
+const homeKinds_ = all => [...new Set(all.map(libAct_).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => endAt_(homeRec_(a)) - endAt_(homeRec_(b)));
 /* THE NEXT ROWS AS DATA: each facet's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 function nextRowsData_(all, items, f) { const out = [];
@@ -316,9 +318,9 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
   /* THE HOME ROW IS THE SHELVES (owner, 4 Dec: Learn, and the Docket for the signed in): nothing chosen, each shelf in view and each own list
      is a pill, and nothing else, even when there is one shelf (a guest's Learn). because: should.now+site.form */
   if (!STUFF.filters.length) { rows.clear(); said.clear(); const ks = homeKinds_(all);
-    ks.forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'type' }, kindSay_({ kind: k }))));
+    ks.forEach(k => put(endAt_(homeRec_(k)), filterPill_(all, { field: 'type' }, kindSay_(homeRec_(k)))));
     /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every kind at once. tools/checks/finder-steps.js. because: should.still */
-    if (ks.length) putAny(endAt_({ kind: ks[ks.length - 1] }), { field: 'type' }); }
+    if (ks.length) putAny(endAt_(homeRec_(ks[ks.length - 1])), { field: 'type' }); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
@@ -555,7 +557,7 @@ function paintPath_() {
   if (!lean && f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
     STUFF.filters.push({ field: f.field, value: ANY_ }); return paintPath_(); }
   /* THE FIRST STEP TOO (owner.json Finder: no exceptions): one shelf alone is passed by itself; never in the address, so back and a fresh load pass it alike. */
-  if (!door && !asking && !STUFF.filters.length && !STUFF.make && all.length && homeKinds_(all).length === 1) { STUFF.filters.push({ field: 'type', value: kindSay_({ kind: homeKinds_(all)[0] }) }); return paintPath_(); }
+  if (!door && !asking && !STUFF.filters.length && !STUFF.make && all.length && homeKinds_(all).length === 1) { STUFF.filters.push({ field: 'type', value: kindSay_(homeRec_(homeKinds_(all)[0])) }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list; no end with steps of its own (owner, 7 Dec: Tutoring's tutors and

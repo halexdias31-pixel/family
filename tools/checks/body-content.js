@@ -7,7 +7,7 @@
 const { spawnSync } = require('child_process');
 const PLANTS = {
   lines: t => t.replace("P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '',", "pill_('reading', { join: '', html: P.words.concat(Object.keys(x).filter(p => x[p] != null && typeof x[p] !== 'object').map(p => pill_('line', { text: fieldWords_(x.kind, p) + ': ' + x[p] }))) }),"),
-  paper: t => t.replace("rowOf_('cards', items.filter(x => !collection_(x)), pickKey_,", "rowOf_('cards', items, pickKey_,").replace('const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);', 'const collection_ = x => false;') };
+  paper: t => t.replace("rowOf_('cards', items.filter(x => !collection_(x)), pickKey_,", "rowOf_('cards', items, pickKey_,").replace('const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));', 'const collection_ = x => false;') };
 /* ONE PAGE FOR ALL (CI's time): the plants are tried in the same page, each the planted source of the one function it changes evaluated
    beside the real one (card_, paintPath_ with collection_), so the screen is opened once. */
 async function page() {
@@ -20,7 +20,7 @@ async function page() {
   const r = await pg.evaluate(P => {
     const ev = s => (0, eval)('(' + s + ')'), plant = p => ev(P[p]);
     const all = stuffItemsBuild_().concat(learnRows_()), by = {};
-    all.forEach(x => { if (x && x.kind) (by[x.kind] = by[x.kind] || []).length < 40 && by[x.kind].push(x); });
+    all.forEach(x => { const a = x && libAct_(x); if (a) (by[a] = by[a] || []).length < 40 && by[a].push(x); }); /* by its activity: a folded paper is a task carrying it */
     /* each card in the company of its own kind's sample (its pills are not what is checked here, and against all 17,000 held records each
        card took a quarter of a second); a planted run tries 3 of each kind */
     const bodies = (card, n) => { const bad = [];
@@ -28,13 +28,13 @@ async function page() {
         let h = ''; try { h = card(x, [], false, by[k], [x]); } catch (e) { bad.push(k + ': card_ threw ' + e.message); return; }
         const d = document.createElement('div'); d.innerHTML = h;
         const lines = [...d.querySelectorAll('*')].filter(e => !e.children.length).map(e => e.textContent.trim()); /* every leaf of the card, whatever draws it */
-        const said = Object.keys(x).filter(p => x[p] != null && x[p] !== '' && typeof x[p] !== 'object').map(p => fieldWords_(k, p) + ': ');
+        const said = Object.keys(x).filter(p => x[p] != null && x[p] !== '' && typeof x[p] !== 'object').map(p => fieldWords_(x.kind, p) + ': ');
         const hit = lines.find(l => said.some(s => l.indexOf(s) === 0));
         if (hit && bad.length < 8) bad.push(k + ' ' + pickKey_(x) + ': "' + hit.slice(0, 80) + '"'); }));
       return bad; };
     /* the card list: drawn from what is in view with every collection out, and a paper of the index is one */
-    const lists = (paint, coll) => /rowOf_\('cards', items\.filter\(x => !collection_\(x\)\)/.test(paint) && (LEARN.index.cards || []).slice(0, 5).every(c => coll(Object.assign({}, c, { kind: libOf_('question').joined.kind })));
-    const collSrc = 'const collection_ = x => !!x && PARENT_KINDS_().has(x.kind);';
+    const lists = (paint, coll) => /rowOf_\('cards', items\.filter\(x => !collection_\(x\)\)/.test(paint) && (LEARN.index.cards || []).slice(0, 5).every(c => coll(Object.assign({}, c, learnKindOf_(libOf_('question').joined.kind))));
+    const collSrc = 'const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));';
     return { kinds: Object.fromEntries(Object.keys(by).map(k => [k, by[k].length])), parents: [...PARENT_KINDS_()],
       real: { bad: bodies(card_), lists: lists(String(paintPath_), collection_) },
       lines: { bad: bodies(ev(plant('lines')(String(card_))), 3), lists: true },

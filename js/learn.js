@@ -114,7 +114,7 @@ const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(S
    is chosen the library itself is asked. because: word:derive */
 const learnStubs_ = () => { const J = libOf_('question').joined || {};
   return [J.kind].concat(Object.keys(LIBS_()).filter(k => k !== 'question' && libOf_(k).name && libOf_(k).shelf === libOf_('question').shelf))
-    .filter((k, i, a) => k && a.indexOf(k) === i && (KINDS_()[k] || libOf_(k).name)).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
+    .filter((k, i, a) => k && a.indexOf(k) === i && (KINDS_()[k] || libOf_(k).name || libOf_(k).shelf)).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
@@ -139,7 +139,7 @@ function learnRowsNow_() {
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
   /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
   /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every facet again) */
-  const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, { kind: J.kind }, c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
+  const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   Object.keys(LEARN.slices).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
@@ -186,7 +186,7 @@ function learnSlicesNeed_(items) {
      (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths held 419 cards, most of no level at all, so their 7 slices were over the limit and
      none came: one paper card was all it showed). because: site.form */
   /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its facets afresh, ~0.25 s at 4x) */
-  const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, { kind: J.kind }); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js facetOwn_) */
+  const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js facetOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + Object.keys(LEARN.tried).length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => facetOwn_(f, c).length)));
   const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = facetDef_(f.field), vs = facetOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });

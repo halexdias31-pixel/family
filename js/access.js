@@ -15,7 +15,7 @@ const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap
 const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guestMay_(x.kind, role)
   || (!!x.activity && typeof LIBS_ === 'function' && !!LIBS_()[x.activity] && guestMay_('library', role))
   || (guestMay_('library', role) && !kindWho_(x).length && typeof kindOf_ === 'function'
-    && kindOf_(x).label === (((KINDS_().libcard || {}).find || {}).label || null)));
+    && kindOf_(x).label === ((LIBS_().libcard || {}).shelf || null)));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
 /* THE FIELDS A VIEWER CANNOT SEE (kinds.json `see.hide.admin` unless the admin; prices are hidden from nobody, owner 9 Dec). */
