@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A TUTOR IS A PERSON (owner, 10 Dec: everything is a task or a person): every things row of kind tutor written as kind person, every value the same (backup first). */
+  { id: 'tutor-person-10dec', proof: () => proofTutorPerson_(), backups: ['backup_tutor_person_10dec'], retry: true,
+    what: 'every things row of kind tutor (a person who teaches) written as kind person with the same id and every value the same, so a tutor is a person row like any other; each old cell backed up first',
+    change: () => tutorPersonJob_() },
   /* EVERY ACCOUNT IS THE OWNER'S MAKING (owner, 9 Dec: no roles; made_by decides who changes a row): person rows with none given the owner's account (backup first). */
   { id: 'people-made-by-10dec', proof: () => proofPeopleMadeBy_(), backups: ['backup_people_made_by_10dec'], retry: true,
     what: 'every person row with no made_by given the owner\'s account, so only he changes who is listed (each old fields cell backed up first)',

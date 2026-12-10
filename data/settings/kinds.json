@@ -36,7 +36,7 @@
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). No Reply: what is typed into the one pill is kept under the task (owner, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
-  "details": {"activity": {"say": "AN ACTIVITY IS A DETAIL (owner, 9 Dec: everything is a task): an item holding `activity` has its body drawn by that activity's `draw`, a global function of the item (js/shell.js card_), whatever its kind; `source` is the file that draws it; `shelf` its Finder door (js/shell.js kindOf_, the one temporary rule, until the top level is derived).", "chess": {"draw": "chessBoard_", "source": "js/chess.js", "shelf": "chess"}}, "task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its reading plans and its places. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "own": ["id","title","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a reading's bookmark is worked out from ticks or time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a place row of the things tab (backend/store-lessons.gs), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
+  "details": {"door": {"say": "A DOOR BY A DETAIL (owner, 10 Dec: everything is a task or a person; until the top level is derived): an item holding a field named here, whatever its kind, stands on that field's `shelf` is open to its `audience` and its fields serve its `end` (js/shell.js kindOf_, js/access.js kindWho_ and fieldServes_), the one rule, never a kind. A person who `teaches` is on Tutoring and open to anyone (a public profile: the backend sends only the listed ones, and an admin the rest).", "teaches": {"shelf": "tutoring", "audience": ["anyone"], "end": "teaching"}}, "activity": {"say": "AN ACTIVITY IS A DETAIL (owner, 9 Dec: everything is a task): an item holding `activity` has its body drawn by that activity's `draw`, a global function of the item (js/shell.js card_), whatever its kind; `source` is the file that draws it; `shelf` its Finder door (js/shell.js kindOf_, the one temporary rule, until the top level is derived).", "chess": {"draw": "chessBoard_", "source": "js/chess.js", "shelf": "chess"}}, "task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its reading plans and its places. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "own": ["id","title","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a reading's bookmark is worked out from ticks or time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a place row of the things tab (backend/store-lessons.gs), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
   "kinds": {
   "answer": {
    "is": "record",
@@ -354,7 +354,41 @@
    }
   },
   "person": {
-   "facetsRead": ["role"],
+   "facetsRead": [
+    "focus"
+   ],
+   "facets": [
+    {
+     "field": "role",
+     "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (`money`)."
+    },
+    {
+     "field": "rate",
+     "per": "hour",
+     "money": true
+    },
+    {
+     "field": "teaches",
+     "cut": "\\s*\\(.*\\)$"
+    },
+    {
+     "field": "minStudents",
+     "count": "student"
+    },
+    {
+     "field": "minHours",
+     "count": "hour"
+    },
+    {
+     "field": "qualsParts"
+    }
+   ],
+   "with": {
+    "say": "A TUTOR IS A PERSON (owner, 10 Dec: everything is a task or a person): the backend's public profiles (payload `tutors`) are this kind's rows too, each joined onto the row of the same id (js/shell.js kindRowsWith_); what makes one a tutor is its details (`teaches`, `rate`, `listed`), never a kind.",
+    "lists": [
+     "tutors"
+    ]
+   },
    "is": "record",
    "verbs": {
     "read": {
@@ -407,6 +441,20 @@
       "push"
      ],
      "say": "ONE CHANNEL (owner, 3 Dec): the one way the site tells this person what follows from their own choices; blank is push once they have turned push on, else email. Notices that must reach them (access, security, family, booked) also go by email. because: should.now+persons"
+    },
+    "subject_mult": {
+     "label": "your-subject-multipliers",
+     "chars": 200
+    },
+    "level_mult": {
+     "label": "your-level-multipliers",
+     "chars": 200
+    },
+    "extra_seat_rate": {
+     "label": "extra-seat-share-of-your",
+     "min": 0,
+     "max": 1,
+     "step": 0.05
     }
    },
    "sheet": {
@@ -428,10 +476,6 @@
      "person_id",
      "shared_with"
     ],
-    "kindBy": {
-     "relation": "teaches",
-     "kind": "tutor"
-    },
     "show": [
      "person_id",
      "role",
@@ -445,7 +489,21 @@
      "children",
      "joined_on",
      "exam_small_date",
-     "exam_big_date"
+     "exam_big_date",
+     "dbs_checked_on",
+     "focus",
+     "borough",
+     "town",
+     "city",
+     "travel_km",
+     "rate_per_hour",
+     "extra_seat_rate",
+     "subject_mult",
+     "level_mult",
+     "min_students",
+     "max_students",
+     "listed",
+     "dbs_checked"
     ]
    },
    "find": {
@@ -454,11 +512,18 @@
     "selfSay": "PEOPLE (owner, 7 Dec; data/settings/owner.json: People includes oneself, and your own card is your settings): the signed-in person is one of its rows (js/shell.js stuffItemsBuild_), so People stands on the home row by this kind's own end like every other kind; their own card holds their settings, sign out and change PIN (shell.js ownCard_). Other people's rows are those the backend sends and sees_ allows."
    },
    "card": {
+    "photoSay": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
+    "photo": [
+     "photos",
+     "image",
+     "mediaUrl"
+    ],
+    "first": true,
     "id": [
      "personId",
      "id"
     ],
-    "name": "fmtName_(row)",
+    "name": "title",
     "tags": [
      "role",
      "handle"
@@ -467,13 +532,28 @@
     "parts": [
      "door",
      "facts"
-    ]
+    ],
+    "body": [
+     "description"
+    ],
+    "quals": {
+     "_about": "THE CARD SHOWS ONLY THE BEST AT A LEVEL (owner, 18 Nov): at most this many per level row, by grade (each scale from its source, data/settings/grade-scales.json, higher first; ties keep stored order); a level not named shows all. Everything stays stored.",
+     "A-Level": 2,
+     "GCSE": 5
+    }
    },
    "audience": [
     "self",
     "parent",
     "tutor"
    ],
+   "see": {
+    "hide": {
+     "admin": [
+      "note"
+     ]
+    }
+   },
    "forms": {
     "person-add": {
      "attr": "data-pa",
@@ -1338,8 +1418,92 @@
      "contact",
      "info"
     ],
-    "handleBlocked": ["anal","anus","arse","bastard","bitch","bollock","boner","clit","cock","coon","cum","cunt","dick","dildo","dyke","fag","fanny","fuck","gash","gook","incest","jizz","kike","knob","minge","nigg","nonce","paedo","pedo","penis","piss","porn","prick","pussy","queer","rape","retard","scrote","semen","sex","shag","shit","slag","slut","smeg","spastic","spic","sperm","tits","titty","tosser","tranny","twat","vagina","wank","whore","wog","nazi","hitler","kkk","isis","suicide","selfharm"],
-    "handleAllowed": {"analysis":"the school subject, and the commonest false positive on any list with \"anal\" in it","analyst":"a job","analytic":"and analytical, analytically","canal":"a canal","cocktail":"and cockatoo, cockerel, cockney — a rooster and a bird and a Londoner","cockpit":"an aeroplane","peacock":"a bird","shitake":"the mushroom, which people do spell without the second h","sextet":"and sextant, sextile — six of something, and an instrument","middlesex":"and Sussex, Essex, Wessex — English counties","scunthorpe":"the town this whole problem is named after","penistone":"a town in South Yorkshire","therapist":"a job, and the classic worked example of why substrings are dangerous","assassin":"a word, and a game children play","bassist":"and bass, basset — a fish, an instrument and a dog","grassland":"and grass, grasshopper","classic":"and class, classical, classroom — the word this whole site is about","passage":"and passenger, compass, embassy","titan":"and titanium, titanic — the moon, the metal and the ship"}
+    "handleBlocked": [
+     "anal",
+     "anus",
+     "arse",
+     "bastard",
+     "bitch",
+     "bollock",
+     "boner",
+     "clit",
+     "cock",
+     "coon",
+     "cum",
+     "cunt",
+     "dick",
+     "dildo",
+     "dyke",
+     "fag",
+     "fanny",
+     "fuck",
+     "gash",
+     "gook",
+     "incest",
+     "jizz",
+     "kike",
+     "knob",
+     "minge",
+     "nigg",
+     "nonce",
+     "paedo",
+     "pedo",
+     "penis",
+     "piss",
+     "porn",
+     "prick",
+     "pussy",
+     "queer",
+     "rape",
+     "retard",
+     "scrote",
+     "semen",
+     "sex",
+     "shag",
+     "shit",
+     "slag",
+     "slut",
+     "smeg",
+     "spastic",
+     "spic",
+     "sperm",
+     "tits",
+     "titty",
+     "tosser",
+     "tranny",
+     "twat",
+     "vagina",
+     "wank",
+     "whore",
+     "wog",
+     "nazi",
+     "hitler",
+     "kkk",
+     "isis",
+     "suicide",
+     "selfharm"
+    ],
+    "handleAllowed": {
+     "analysis": "the school subject, and the commonest false positive on any list with \"anal\" in it",
+     "analyst": "a job",
+     "analytic": "and analytical, analytically",
+     "canal": "a canal",
+     "cocktail": "and cockatoo, cockerel, cockney — a rooster and a bird and a Londoner",
+     "cockpit": "an aeroplane",
+     "peacock": "a bird",
+     "shitake": "the mushroom, which people do spell without the second h",
+     "sextet": "and sextant, sextile — six of something, and an instrument",
+     "middlesex": "and Sussex, Essex, Wessex — English counties",
+     "scunthorpe": "the town this whole problem is named after",
+     "penistone": "a town in South Yorkshire",
+     "therapist": "a job, and the classic worked example of why substrings are dangerous",
+     "assassin": "a word, and a game children play",
+     "bassist": "and bass, basset — a fish, an instrument and a dog",
+     "grassland": "and grass, grasshopper",
+     "classic": "and class, classical, classroom — the word this whole site is about",
+     "passage": "and passenger, compass, embassy",
+     "titan": "and titanium, titanic — the moon, the metal and the ship"
+    }
    },
    "pages": {
     "because": "should",
@@ -2432,195 +2596,6 @@
    },
    "eink": "plan"
   },
-  "tutor": {
-   "facetsRead": ["focus"],
-   "is": "record",
-   "cardFields": {
-    "tiles": "book-with:book:Book",
-    "notes": "the compact one-screen tutor card (547): rate on the name line, subject pills, the map, day pills"
-   },
-   "shape": "Card",
-   "bodyAs": "person",
-   "source": "Ledger people tab (role tutor)",
-   "loader": "payload -> find-aloud.js",
-   "sample": "check/fixture.json tutors",
-   "sheet": {
-    "tab": "people",
-    "columns": [
-     "personId",
-     "title",
-     "tags",
-     "titles",
-     "venues",
-     "rate",
-     "listed"
-    ],
-    "never": [
-     "pin"
-    ],
-    "via": "person",
-    "id": "person_id",
-    "list": {
-     "keep": [
-      "* staff"
-     ],
-     "out": {
-      "personId": "person_id",
-      "name": "* name",
-      "handle": "handle",
-      "rank": "* rank",
-      "termsVersion": "agreement_version",
-      "termsAt": "agreement_signed_at whenS",
-      "dbsCheckedOn": "dbs_checked_on iso",
-      "dbsNumber": "dbs_number"
-     }
-    },
-    "show": [
-     "person_id",
-     "role",
-     "first_name",
-     "handle",
-     "dbs_checked_on",
-     "focus",
-     "borough",
-     "town",
-     "city",
-     "travel_km",
-     "rate_per_hour",
-     "extra_seat_rate",
-     "subject_mult",
-     "level_mult",
-     "min_students",
-     "max_students",
-     "listed",
-     "dbs_checked"
-    ]
-   },
-   "find": {
-    "label": "tutoring"
-   },
-   "facets": [
-    {"field": "role", "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (`money`)."},
-    {"field": "rate", "per": "hour", "money": true},
-    {"field": "teaches", "cut": "\\s*\\(.*\\)$"},
-    {"field": "minStudents", "count": "student"},
-    {"field": "minHours", "count": "hour"},
-    {"field": "qualsParts"}
-   ],
-   "card": {
-    "photoSay": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
-    "photo": ["photos", "image", "mediaUrl"],
-    "first": true,
-    "body": ["description"],
-    "quals": {
-     "_about": "THE CARD SHOWS ONLY THE BEST AT A LEVEL (owner, 18 Nov): at most this many per level row, by grade (each scale from its source, data/settings/grade-scales.json, higher first; ties keep stored order); a level not named shows all. Everything stays stored.",
-     "A-Level": 2,
-     "GCSE": 5
-    },
-    "id": [
-     "personId",
-     "id"
-    ],
-    "name": "title",
-    "tags": [
-     "titles"
-    ],
-    "links": [
-     "venues"
-    ],
-    "lines": true,
-    "off": "kcUnlisted_(row)",
-    "parts": [
-     "note",
-     "quals",
-     "places",
-     "limits",
-     "hours",
-     "safety"
-    ],
-    "asks": {
-     "_about": "THE PROFILE FROM FIRST PRINCIPLES (owner, 30 Nov): a profile exists so a family can decide whether to book; it shows the facts that decision uses, in the order the booking form asks them. Each part names the booking field (bookform forms.booking.rows) it answers; cards-parts.js cardPartsOrder_ sorts `parts` by that row, so the card and the form cannot drift. A part the form does not ask (the admin's note, safety, photos) keeps its place among them: before the first asked part if it comes before it here, else after the last.",
-     "quals": "subjects",
-     "places": "loc",
-     "limits": "n",
-     "hours": "slots"
-    },
-    "pills": "profPills_(item, entryRow)",
-    "tagRows": "profTagRows_(raw)"
-   },
-   "live": {
-    "money": "kcTutorMoney_(row)",
-    "say": "kcTutorSay_(row)"
-   },
-   "audience": [
-    "anyone"
-   ],
-   "see": {
-    "hide": {
-     "admin": [
-      "note"
-     ]
-    }
-   },
-   "forms": {
-    "card-edit": {
-     "attr": "data-me",
-     "draft": false,
-     "fields": "list",
-     "say": "the tutor card's edit form (cardEditForm_): its sections' names, typed by rules; a price only for may_('prices')."
-    },
-    "card-seat": {
-     "attr": "data-pound",
-     "draft": false,
-     "say": "the extra seat in pounds, kept as the share in the hidden twin (type `shown`: `show` draws the stored value, `store` turns what is typed back);",
-     "fields": [
-      {
-       "f": "extra_seat_rate",
-       "given_by": "person",
-       "type": "shown",
-       "as": "money",
-       "twin": "data-me",
-       "show": "cardSeatShown_",
-       "store": "cardSeatShare_"
-      }
-     ]
-    },
-    "card-where": {
-     "attr": "data-me",
-     "draft": false,
-     "say": "Where you teach: an area a tick, rewriting the hidden venues_ok, saved by the card's Save.",
-     "fields": [
-      {
-       "f": "venues_ok",
-       "type": "hidden"
-      },
-      {
-       "f": "areas",
-       "type": "ticks",
-       "attr": "data-where-area",
-       "label": "areas-you-teach-in",
-       "look": "many-list where-areas"
-      }
-     ]
-    }
-   },
-   "fields": {
-    "subject_mult": {
-     "label": "your-subject-multipliers",
-     "chars": 200
-    },
-    "level_mult": {
-     "label": "your-level-multipliers",
-     "chars": 200
-    },
-    "extra_seat_rate": {
-     "label": "extra-seat-share-of-your",
-     "min": 0,
-     "max": 1,
-     "step": 0.05
-    }
-   }
-  },
   "media": {
    "is": "thing",
    "source": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
@@ -3129,6 +3104,20 @@
   }
  },
  "stored": {
+  "tutor": {
+   "say": "OLD TUTOR ROWS (owner, 10 Dec: a tutor is a person): things rows still stored as kind tutor, read with the people (`via`) by their old shape (`thing`) until the job tutor-person-10dec has written each as kind person (backend/access-job-tutorPerson10Dec.gs); then this goes.",
+   "sheet": {
+    "tab": "people",
+    "via": "person",
+    "id": "person_id"
+   },
+   "thing": {
+    "words": "title",
+    "goal": "teaching",
+    "set": [],
+    "time": null
+   }
+  },
   "lesson": {
    "say": "A LESSON (owner, 9 Dec: its row in the things tab is the only truth, read and written through backend/store-lessons.gs; no person keeps a copy): its money and who it is shown to.",
    "groups": {
