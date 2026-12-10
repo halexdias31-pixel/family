@@ -9,7 +9,9 @@ const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
    one row — it is a library card (its Find label is the `libcard` kind's own); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each thing in its set). because: should.private */
+/* A LIBRARY ROW FOLDED INTO TASK (step 3a: a task carrying a library `activity`) opens as the library does, not as a person's task. */
 const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guestMay_(x.kind, role)
+  || (!!x.activity && typeof LIBS_ === 'function' && !!LIBS_()[x.activity] && guestMay_('library', role))
   || (guestMay_('library', role) && !kindWho_(x).length && typeof kindOf_ === 'function'
     && kindOf_(x).label === (((KINDS_().libcard || {}).find || {}).label || null)));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */

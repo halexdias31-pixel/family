@@ -346,115 +346,6 @@
     "words": "subject"
    }
   },
-  "content": {
-   "is": "thing",
-   "verbs": {
-    "save": {
-     "roles": "signed in"
-    },
-    "delete": {
-     "roles": "signed in"
-    }
-   },
-   "cardFields": {
-    "notes": "its own file writes it; findCard cuts it into the parts",
-    "facts": true,
-    "icon": "doc",
-    "own": true
-   },
-   "facets": [
-    {
-     "field": "writing",
-     "read": {
-      "by": "writing",
-      "col": "work"
-     },
-     "note": "every writing (520): the Bible, the Quran, the Talmud, the Hadith, a hymnal, a play, any work",
-     "active": true
-    },
-    {
-     "field": "examTopic", "read": {"by": "row", "col": "specTopic"},
-     "web": true,
-     "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first",
-     "active": true
-    },
-    {
-     "field": "examSubTopic", "read": {"by": "row", "col": "specPoint"},
-     "web": true,
-     "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file",
-     "active": true
-    }
-   ],
-   "source": "data/textbooks.json + Ledger lib_content",
-   "loader": "js/library.js -> find-facets.js",
-   "sheet": {
-    "tab": "lib_content",
-    "columns": [
-     "book_id",
-     "chapter",
-     "subject",
-     "level",
-     "keystage",
-     "board",
-     "tier"
-    ],
-    "id": "id",
-    "blob": true
-   },
-   "find": {
-    "label": "learn"
-   },
-   "shape": "Card",
-   "bodyAs": "reference",
-   "card": {
-    "id": "kcContentId_(row)",
-    "tags": [
-     "subject",
-     "level",
-     "keystage",
-     "board",
-     "tier"
-    ],
-    "lines": true,
-    "parts": [
-     "topic"
-    ],
-    "slots": {
-     "say": "THE TOPIC CARD (rule 1.80, owner 17 Nov): three slots in this order, an empty one hidden: the idea in one line; the animation or figure; the content, everything the topic needs and nothing else. Read by contentBody_ (find-facets.js) and histTopicBody_ (history-topics.js, each History card: its `idea`, the timeline or picture, the content); tools/content/library.js drive-pack refuses a card that breaks it.",
-     "order": [
-      "idea",
-      "figure",
-      "content"
-     ],
-     "idea": "idea",
-     "figure": [
-      "anims",
-      "diagram"
-     ],
-     "content": [
-      "words",
-      "formulas",
-      "points"
-     ],
-     "refuse": [
-      "Worked example",
-      "Common mistake",
-      "Check",
-      "Example",
-      "Exam tip",
-      "Tip",
-      "Quick question",
-      "Question"
-     ]
-    }
-   },
-   "audience": [
-    "anyone"
-   ],
-   "thing": {
-    "words": "name"
-   }
-  },
   "libcard": {
    "facetsRead": ["writing", "madeBy"],
    "is": "thing",
@@ -3063,7 +2954,8 @@
    },
    "content": {
     "shelf": "learn",
-    "tab": "lib_content",
+    "facets": [{"field": "writing", "read": {"by": "writing", "col": "work"}, "note": "every writing (520): the Bible, the Quran, the Talmud, the Hadith, a hymnal, a play, any work", "active": true}, {"field": "examTopic", "read": {"by": "row", "col": "specTopic"}, "web": true, "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first", "active": true}, {"field": "examSubTopic", "read": {"by": "row", "col": "specPoint"}, "web": true, "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file", "active": true}],
+    "store": "things",
     "name": "textbooks",
     "order": 2,
     "file": "data/textbooks.json",
@@ -3083,6 +2975,7 @@
    },
    "practical": {
     "shelf": "practicals",
+    "facets": [{"field": "required", "note": "Required practical, Extra or Not for now; practicals only, so the coverage rule keeps it off the first screen", "active": true}],
     "store": "things",
     "name": "practicals",
     "order": 3,

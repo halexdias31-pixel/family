@@ -74,6 +74,8 @@ const LIBS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.library) || {}
 const libAct_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x && x.kind);
 /* THE ONE TEMPORARY LEARN RULE (owner, 9 Dec; step 3a): a task whose activity is a learning one stands on that activity's shelf (Learn),
    until Learn is a step under task by activity. Keyed on the activity, never on a kind. */
+/* A RECORD'S FACET KIND (step 3a): a library row folded into task answers its activity's facets (kinds.json library.activities.<a>.facets). */
+const facetKind_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x && x.kind);
 const kindOf_ = x => { const L = x && x.activity && LIBS_()[x.activity]; return L && L.shelf ? { label: L.shelf } : (KINDS_()[x && x.kind] || {}).find || {}; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
@@ -113,7 +115,7 @@ function stuffItemsBuild_() {
     /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): a facet with `kinds` (the kind that declares it and those that read it, kinds.json
        facetsRead; tools/lib/site-data.js) counted over those kinds' records only; a site facet over all. tools/checks/finder-values.js proves no
        other record answers it. A phone's first paint, and every check's, asked every record every facet. */
-    const byKind = new Map(); add.forEach(x => { const l = byKind.get(x.kind) || (byKind.set(x.kind, []), byKind.get(x.kind)); l.push(x); });
+    const byKind = new Map(); add.forEach(x => { const fk = facetKind_(x), l = byKind.get(fk) || (byKind.set(fk, []), byKind.get(fk)); l.push(x); });
     const recs = f => (f.kinds ? [].concat(...f.kinds.map(k => byKind.get(k) || [])) : add);
     /* THE LIBRARY'S VALUES COUNTED AT BUILD (learn.js learnCounts_): added once to this count, and its cards and books asked nothing of those facets */
     const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, addLib = L && FACET_LIB_ !== L;
@@ -122,10 +124,10 @@ function stuffItemsBuild_() {
       const s = typeof learnSliceSets_ === 'function' && learnSliceSets_(r); if (s) { if (!FACET_SL_.has(s)) slSets.add(s); return false; } return true; }) : add; /* what the build did not count */
     /* a facet counted at build for each slice but not for the cards (`sliceLive` aside: paperId, too long a list for the cards): the cards counted as before */
     const restB = L ? add.filter(x => { const r = REC_SRC_.get(x); return !(r && SLICE_ROW_.has(r) && learnSliceSets_(r)); }) : add, restBKind = new Map();
-    restB.forEach(x => { const l = restBKind.get(x.kind) || (restBKind.set(x.kind, []), restBKind.get(x.kind)); l.push(x); });
+    restB.forEach(x => { const fk = facetKind_(x), l = restBKind.get(fk) || (restBKind.set(fk, []), restBKind.get(fk)); l.push(x); });
     const recsB = f => (f.kinds ? [].concat(...f.kinds.map(k => restBKind.get(k) || [])) : restB);
     slSets.forEach(s => FACET_SL_.add(s)); const restKind = new Map();
-    rest.forEach(x => { const l = restKind.get(x.kind) || (restKind.set(x.kind, []), restKind.get(x.kind)); l.push(x); });
+    rest.forEach(x => { const fk = facetKind_(x), l = restKind.get(fk) || (restKind.set(fk, []), restKind.get(fk)); l.push(x); });
     const recsRest = f => (f.kinds ? [].concat(...f.kinds.map(k => restKind.get(k) || [])) : rest);
     (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f));
       const plain = facetPlain_(f), pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && Object.keys(LEARN.tried).length);

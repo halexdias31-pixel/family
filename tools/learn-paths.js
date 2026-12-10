@@ -31,7 +31,7 @@ async function walk() {
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
   const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };
   const look1 = keep => { FACET_PAINT_++; const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, REC_SRC_.get(x)]) /* the records as stuffItemsBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
-    facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); recs.forEach(([x, r]) => { if (f.kinds && f.kinds.indexOf(x.kind) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
+    facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); recs.forEach(([x, r]) => { if (f.kinds && f.kinds.indexOf(facetKind_(x)) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
       const l = facetOwn_(f, x); if (!keep) h = hash(h, l.join('\u0001'));
       if (keep && SLICE_ROW_.has(r)) { const i = SLICE_ROW_.get(r), c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size);
         if (l.length) { const a = (c.f[f.field] = c.f[f.field] || { at: new Map(), v: [] }), k = JSON.stringify(l); if (!a.at.has(k)) a.at.set(k, a.at.size + 1); a.v[c.ids.get(r.row_id)] = a.at.get(k); } }
