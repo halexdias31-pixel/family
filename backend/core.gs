@@ -153,6 +153,20 @@ function storeIsEvents_(kinds) { const s = ITEM_STORE_KINDS.kinds[kinds[0]].shee
 /* then just the runs of rows of the kinds asked, so a request that wants the venues never reads the health log. One image */
 /* per tab per request, in the request cache (`clearCache` drops it); writes go through it as through any table. */
 const STORE_GAP_ = 40;
+/* A KIND'S PARTS (11 Dec): rows of one kind that only their own reader wants (the library's private halves, tasks with ids `in:...`) are a
+   part, keyed `kind/prefix` by their id's prefix. The image's index is each row's key, read from the kind and id columns, so a read of a kind
+   loads only its plain rows and a part is loaded only when asked for by its key (storePart_). Any module may name parts (storePartsFrom_). */
+const storePart_ = (kind, prefix) => kind + '/' + prefix;
+function storeParts_() {
+  const out = {};
+  [typeof libThingParts_ === 'function' ? libThingParts_() : []].forEach(l => l.forEach(p => { (out[p.kind] = out[p.kind] || {})[p.prefix] = 1; }));
+  return out;
+}
+function storeKeyPure_(parts, kind, id) {
+  const p = parts[kind], m = p && /^([a-z]{1,3}):./.exec(id);
+  return m && p[m[1]] ? storePart_(kind, m[1]) : kind;
+}
+const storeKeyOf_ = r => storeKeyPure_(storeParts_(), S(r && r.kind), S(r && r.id));
 function storeImg_(tab, kinds) {
   const ck = '~img:' + tab;
   let img = _cache[ck];
@@ -165,11 +179,18 @@ function storeImg_(tab, kinds) {
       img.headers = tabHead_(sheet);
       const kc = img.headers.indexOf('kind');
       if (lr > 1 && kc >= 0) img.kindOf = tabRows_(sheet, 2, lr - 1, 1, kc + 1).map(r => S(r[0]));
+      /* THE KEYS: a kind with parts has its rows' ids read too (one narrow column), only where some kind has parts. */
+      const parts = storeParts_(), ic = img.headers.indexOf('id');
+      if (lr > 1 && ic >= 0 && Object.keys(parts).length && img.kindOf.some(k => parts[k])) {
+        const ids = tabRows_(sheet, 2, lr - 1, 1, ic + 1);
+        img.keyOf = img.kindOf.map((k, i) => storeKeyPure_(parts, k, S(ids[i][0])));
+      }
     }
+    if (!img.keyOf) img.keyOf = img.kindOf.slice();
     _cache[ck] = img;
   }
   const need = [];
-  img.kindOf.forEach((k, i) => { if (kinds.indexOf(k) !== -1 && !img.loaded[i + 2]) need.push(i + 2); });
+  img.keyOf.forEach((k, i) => { if (kinds.indexOf(k) !== -1 && !img.loaded[i + 2]) need.push(i + 2); });
   /* ONE CALL PER SPAN, NOT PER RUN (5 Dec): rows of a kind scattered by later appends (a Docket's rows) are read as one span when the */
   /* gaps between them are short, the rows between passed over, so a request pays a few sheet calls rather than one per run. */
   const wanted = {}; need.forEach(r => { wanted[r] = true; });
@@ -200,14 +221,15 @@ function storeRead_(name, kinds) {
   /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its fields joined back from its parts. */
   const it = storeImg_(ev ? TAB.events_log : TAB.things, kinds);
   const dOf = r => { if (th) return itemFields_(storeItemShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
-  const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1);
+  /* ONLY THE ROWS OF THE KEYS ASKED (a part loaded earlier in this request is not a kind's row). */
+  const all = it.rows.filter(r => kinds.indexOf(th ? storeKeyOf_(r) : S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
   /* IN THINGS, ONE ROW PER ID (itemsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
   /* A DOCKET ITEM IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
-  /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs), never a list's: served only by libContent_, an item at a time. because: should.private */
-  let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)) && !(typeof libThingIs_ === 'function' && libThingIs_(r)));
+  /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
+  let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
     const once = itemsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => itemKey_(x.id, dOf(x)) === itemKey_(y.id, dOf(y)));
     if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)
@@ -254,7 +276,7 @@ function storeAdd_(t, obj) {
   const item = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
                           : addRow(t.moved.items, { id: id, kind: kind, fields: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
-  if (item && t.moved.items.kindOf) { t.moved.items.kindOf[item._row - 2] = S(item.kind); t.moved.items.loaded[item._row] = item; }
+  if (item && t.moved.items.kindOf) { t.moved.items.kindOf[item._row - 2] = S(item.kind); if (t.moved.items.keyOf) t.moved.items.keyOf[item._row - 2] = t.moved.th ? storeKeyOf_(item) : S(item.kind); t.moved.items.loaded[item._row] = item; }
   /* A NEW ROW HAS EVERY COLUMN, blank where not given, as an appended sheet row has. */
   const row = Object.assign({ _row: t.rows.length + 2 }, Object.fromEntries(t.headers.map(h => [h, ''])), obj);
   Object.defineProperty(row, '_item', { value: item, enumerable: false, writable: true });

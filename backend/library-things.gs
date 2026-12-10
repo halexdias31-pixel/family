@@ -9,12 +9,9 @@ const LIB_THING_KIND_ = 'task';
 const LIB_THING_MAX_ = 49000;
 const libThingDefs_ = () => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).filter(d => d.store === 'things');
 const libInThings_ = def => !!def && def.store === 'things';
-/* IS THIS THINGS ROW THE LIBRARY'S: a task whose id is a things-kept file's wire id (`in:`). */
-function libThingIs_(r) {
-  if (S(r && r.kind) !== LIB_THING_KIND_) return false;
-  const m = /^([a-z]{1,3}):./.exec(S(r.id));
-  return !!m && libThingDefs_().some(d => d.prefix === m[1]);
-}
+/* THE LIBRARY'S PARTS OF THE STORE (core.gs storeParts_): each things-kept file's rows are the part `task/<prefix>`, loaded only by these readers. */
+const libThingParts_ = () => libThingDefs_().map(d => ({ kind: LIB_THING_KIND_, prefix: d.prefix }));
+const libThingImg_ = def => storeThings_([storePart_(LIB_THING_KIND_, def.prefix)]);
 /* PURE: one item ({ id, json, sum }) as its things row's cells. */
 function libThingCellsPure_(def, item) {
   const fields = JSON.stringify({ activity: def.kind, sum: item.sum, content: JSON.parse(item.json) });
@@ -31,14 +28,14 @@ function libThingItemPure_(def, r) {
 }
 /* EVERY ITEM OF A FILE IN THINGS, { id: { json, sum, row } } (the image read once a request; clearCache reads it afresh). */
 function libThings_(def) {
-  const img = storeThings_([LIB_THING_KIND_]), out = {};
+  const img = libThingImg_(def), out = {};
   img.rows.forEach(r => { const it = libThingItemPure_(def, r); if (it && !out[it.id]) out[it.id] = { json: it.json, sum: it.sum, row: r }; });
   return out;
 }
 /* WRITES: each item's row put (its old row replaced in place, else appended), under the caller's lock. '' or why not. */
 function libThingsPut_(def, items) {
   if (!items.length) return '';
-  const img = storeThings_([LIB_THING_KIND_]), H = img.headers;
+  const img = libThingImg_(def), H = img.headers;
   if (H.indexOf('id') < 0 || H.indexOf('kind') < 0 || H.indexOf('fields') < 0) return 'the things tab has no id, kind or fields column';
   const have = libThings_(def), add = [];
   items.forEach(it => {
@@ -52,7 +49,7 @@ function libThingsPut_(def, items) {
 }
 /* AND CUT: the rows of these ids, bottom first. */
 function libThingsCut_(def, ids) {
-  const have = libThings_(def), img = storeThings_([LIB_THING_KIND_]);
+  const have = libThings_(def), img = libThingImg_(def);
   const rows = ids.map(id => have[id] && have[id].row._row).filter(Boolean);
   if (rows.length) tabCut_(img.sheet, rows);
   POST_WROTE = true; clearCache();
