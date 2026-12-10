@@ -111,7 +111,7 @@ if (process.argv[2] === '--breaks') {
     const early = await pg.evaluate(() => { if (typeof nextFacet !== 'function') return '';
       const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))), f = nextFacet(items);
       const cards = STUFF.shown || 0;
-      if (!f || /^(type|kindEnd|tutorOrPlace)$/.test(f.field)) return '';
+      if (!f || /^(type|kindEnd)$/.test(f.field)) return '';
       if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
       return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.field + '"]') ? '' : f.field + ' still splits ' + items.length + ' things, yet no row offers it'; });
     if (early) bad.push('a facet skipped: ' + early + ' after: ' + did.join(' › '));

@@ -30,7 +30,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('owner', u) ? 'admin' : 'member';
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
-  const D = typeof doorOf_ === 'function' && doorOf_(x), spec = { end: D && D.end != null ? D.end /* a door by a detail serves its own end (details.door: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
+  const D = typeof doorOf_ === 'function' && doorOf_(x), spec = { end: D && D.end != null ? D.end /* a door by a detail serves its own end (details.door: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.money ? D.money /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that

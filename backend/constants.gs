@@ -427,7 +427,7 @@ const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
                       get travel_mode() { return travelModeField_().options; } }; // because: word:derive (least work: a copy is work that helps nobody)
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
-const VENUE_GROUPS = pagesOf_('venue', 'venue');
+const VENUE_GROUPS = pagesOf_('person', 'venue');
 const flat = g => Object.keys(g).reduce((a, k) => a.concat(g[k]), []);
 const PROFILE_EDITABLE = [...new Set([].concat(flat(PROFILE_GROUPS), flat(CLIENT_GROUPS), flat(CHILD_GROUPS)))];
 // Admin-only. `role` decides what someone can see and do, so it can't be self-served — and it's a

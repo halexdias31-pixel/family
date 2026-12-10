@@ -110,10 +110,12 @@ function factsTeaching(K) {
    viewer's ends are those of the kinds open to them (a kind's `audience`: `anyone` for both; any other word, a member's); `own` is the
    person's alone (a party sees it, partyTo_); `exchange` (money) is only the parties' and the owner's; `offer` (a public price) is a
    member's. No list is typed. */
-function servesOf(K, end) {
+/* A DOOR BY A DETAIL (kinds.json details.door) opens to its `audience` with its own `end`, as a kind would (a public profile, a place). */
+function servesOf(K, end, doors) {
   const ENDS = endsOf(K).ends;
   const endsFor = signed => { const s = new Set(); Object.keys(K).forEach(k => { const a = [].concat(K[k].audience || []);
-    if (end[k] && a.some(w => w === 'anyone' || signed)) s.add(end[k]); }); s.delete('own'); if (signed) s.add('offer'); return s; };
+    if (end[k] && a.some(w => w === 'anyone' || signed)) s.add(end[k]); });
+    Object.keys(doors || {}).forEach(f => { const D = doors[f]; if (D && typeof D === 'object' && D.end && [].concat(D.audience || []).some(w => w === 'anyone' || signed)) s.add(D.end); }); s.delete('own'); if (signed) s.add('offer'); return s; };
   const out = {};
   [['member', true], ['guest', false]].forEach(([r, signed]) => { const s = endsFor(signed); out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
   return out;

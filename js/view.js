@@ -124,7 +124,7 @@ const rows_ = parts => { let out = '', row = [];
 const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [ROW_END_], parts));
 
 /* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
-const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf || {}, e = ends.indexOf(E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
+const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf || {}, D = typeof doorOf_ === 'function' && doorOf_(x), e = ends.indexOf(D && D.end != null ? D.end /* a door by a detail: its own end (details.door) */ : E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
 function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
@@ -600,8 +600,6 @@ const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* WHAT IT ASKS, SAID (facets.json `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds.json `library` `joined`). because: should.true */
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(LIBS_()).some(q => (KINDS_()[q] || {}).answer && (LIBS_()[q].joined || {}).kind === k);
-/* WHICH KIND, SAID (facets.json `tutorOrPlace`): a kind with its own words (words.json `kind-<kind>`: Tutors, Venues) is a choice on its shelf; others say nothing. because: should.word */
-function kindIsSay_(x) { const w = 'kind-' + x.kind; return { say: typeof WORDS_FILE === 'object' && WORDS_FILE[w] ? sayRaw_({ w }) : '' }; }
 /* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
 function sourceOf_(x) { const k = String(x.exam_board || x.company || '').trim(); return { say: (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k }; } /* its published name (tools/source-names.js), never a URL */
