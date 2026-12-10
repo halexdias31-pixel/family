@@ -12,23 +12,32 @@ const tabs = F.tabs(), thing = (id, kind, words, fields) => [id, kind, JSON.stri
 for (let i = 0; i < 20; i++) tabs.things.push(thing('PX' + i, 'person', 'Made' + i, { person_id: 'PX' + i, first_name: 'Made' + i, last_name: 'Up', handle: 'mu' + i }));
 tabs.things.push(thing('owner_email', 'setting', 'owner_email', { key: 'owner_email', value: F.USERS.admin.handle + '@x.invalid' }));
 for (let i = 0; i < 4000; i++) tabs.events_log.push(['2026-11-' + String(1 + i % 28).padStart(2, '0') + 'T10:00', F.USERS.admin.personId, 'submission', '', '', JSON.stringify({ person_id: F.USERS.admin.personId, key: 'q' + i, label: 'Q', answer: 'a', verdict: 'right', submitted_at: '2026-11-01T10:00' })]);
-const bk = BV.book(), props = new Map(Object.entries(F.PROPS)), C = { calls: 0, cells: 0 };
+const bk = BV.book(), props = new Map(Object.entries(F.PROPS)), C = { calls: 0, cells: 0, svc: 0 };
+let wrote = 0; /* writes to the book so far: the Ledger file's last-changed time (DriveApp, below) */
 const mk = (n, rows) => { const s = bk.sheet(n, rows); s.getName = () => n; s.setFrozenRows = () => s; s.getMaxColumns = () => Math.max(26, s.getLastColumn());
   s.getMaxRows = () => Math.max(1000, s.getLastRow()); s.insertColumnsAfter = () => s; s.insertRowsAfter = () => s; s.setName = m => { delete bk.tabs[n]; bk.tabs[m] = s; n = m; return s; };
-  const gr = s.getRange; s.getRange = (r, c, nr, nc) => { const g = gr(r, c, nr || 1, nc || 1), gv = g.getValues; g.getValues = () => { C.calls++; C.cells += (nr || 1) * (nc || 1); return gv(); }; return g; };
+  const gr = s.getRange; s.getRange = (r, c, nr, nc) => { const g = gr(r, c, nr || 1, nc || 1), gv = g.getValues; g.getValues = () => { C.calls++; C.cells += (nr || 1) * (nc || 1); return gv(); };
+    ['setValues', 'setValue'].forEach(f => { const w = g[f]; g[f] = (...a) => { wrote++; return w(...a); }; }); return g; };
+  const ap = s.appendRow; s.appendRow = row => { wrote++; return ap(row); };
   bk.tabs[n] = s; return s; };
 Object.entries(tabs).forEach(([n, v]) => mk(n, v.map(r => r.slice())));
 bk.ss.insertSheet = n => mk(n, []); bk.ss.getSheets = () => Object.values(bk.tabs); bk.ss.getId = () => 'BOOK'; bk.ss.getName = () => 'Ledger'; bk.ss.deleteSheet = s => { delete bk.tabs[s.getName()]; };
-let u = 0; const G = google({ book: { ss: bk.ss }, props, propsWrote: props, cache: new Map(), outbox: [], uuid: () => '00000000-0000-4000-8000-' + String(++u).padStart(12, '0') });
+let u = 0; const cache = new Map(), G = google({ book: { ss: bk.ss }, props, propsWrote: props, cache, outbox: [], uuid: () => '00000000-0000-4000-8000-' + String(++u).padStart(12, '0') });
+/* THE LEDGER FILE'S LAST-CHANGED TIME, as Drive says it (core.gs ledgerStamp_): moved by every write to the book, so a sign-in's own event row
+   moves it as it does live. */
+G.DriveApp = { getFileById: () => ({ getLastUpdated: () => { C.svc++; return new Date(BV.AT + wrote); } }) };
+/* EVERY PROPERTY AND CACHE CALL counted too: each is a round trip inside Google, as a sheet call is. */
+const counted = o => new Proxy(o, { get: (t, k) => { const v = t[k]; return typeof v !== 'function' ? v : (...a) => { C.svc++; const x = v.apply(t, a); return x && typeof x === 'object' && !Array.isArray(x) ? counted(x) : x; }; } });
+['PropertiesService', 'CacheService', 'LockService', 'ScriptApp'].forEach(k => { if (G[k] && typeof G[k] === 'object') G[k] = counted(G[k]); });
 const quiet = { log() {}, error() {}, warn() {} }, B = () => { const b = BV.load({ at: true, random: 0.5, google: G, console: quiet }); if (plant) b.$(plant); return b; };
 /* the owner's Docket: the fixture's shapes and 84 more, a reading plan of 1,189 chapters as rows (as the reading-rows job left them) */
 const cell = OD.CELL(); cell.plans[0].parts = [['bible/web/01-genesis', 1, 1189]]; cell.lists[0].items.push(...OD.random(7, 84));
 B().$('(c => { const o = readingRowsPure_(c); readingRowsWrite_(o.rows); docketWrite_(' + JSON.stringify(F.USERS.admin.personId) + ', JSON.stringify(o.cell)); })(' + JSON.stringify(cell) + ')');
-const post = o => { C.calls = 0; C.cells = 0; const t = Date.now(), out = B().doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); return { ms: Date.now() - t, calls: C.calls, cells: C.cells, kb: Math.round(out.length / 1024), d: JSON.parse(out) }; };
+const post = o => { C.calls = 0; C.cells = 0; C.svc = 0; const t = Date.now(), out = B().doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); return { ms: Date.now() - t, calls: C.calls, cells: C.cells, svc: C.svc, kb: Math.round(out.length / 1024), d: JSON.parse(out) }; };
 const signIn = () => post({ action: 'verifyLogin', email: F.USERS.admin.handle, name: F.USERS.admin.handle, pin: F.PIN, payload: 1 });
-const r = signIn(), again = signIn(); /* the first on a cold cache; again as a phone signs in a second time, the caches warm */
+const r = signIn(); cache.delete('LEDGER_STAMP'); /* a minute later: the stamp is looked up again */ const again = signIn(); /* the first on a cold cache; again as a phone signs in a second time, the caches warm */
 const p = r.d.payload || null, part = k => (p && p[k] ? Math.round(JSON.stringify(p[k]).length / 1024) : 0);
 if (process.env.SIGNED_COST_DUMP) require("fs").writeFileSync(process.env.SIGNED_COST_DUMP, JSON.stringify(p));
 process.stdout.write(JSON.stringify({ signedIn: !!r.d.success, payload: !!p, asks: p ? Object.keys(p.asks || {}).filter(k => p.asks[k] && p.asks[k].success) : [],
-  forMe: !!p && p.familyFor === F.USERS.admin.personId, readingRows: bk.tabs.things.v.length, ms: r.ms, calls: r.calls, cells: r.cells, kb: r.kb,
-  answersKb: part("submissions"),  setupKb: part('setup'), againCalls: again.calls, againCells: again.cells }));
+  forMe: !!p && p.familyFor === F.USERS.admin.personId, readingRows: bk.tabs.things.v.length, ms: r.ms, calls: r.calls, cells: r.cells, svc: r.svc, kb: r.kb,
+  answersKb: part("submissions"),  setupKb: part('setup'), againCalls: again.calls, againCells: again.cells, againSvc: again.svc, againMs: again.ms, againKept: !!(again.d.payload && again.d.payload.cached) }));

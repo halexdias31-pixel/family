@@ -531,6 +531,7 @@ function authNewSession_(t, r) {
   timed_('sweep', () => { try {
     authSessionsDoomed_(props.getProperties(), Date.now(), AUTH.SESSIONS_KEPT - 1).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
+  authWhoForget_();
   props.setProperty(authSessionKey_(token),
     JSON.stringify({ id: pidOf_(r), made: Date.now() })); /* NO TIMEOUT (owner, 9 Dec): a session lasts until Sign out */
   authClearThrottle_(t, r);
@@ -555,12 +556,18 @@ function authSessionsDoomed_(all, now, keep, resets) {
   return out;
 }
 
+/* EVERY TOKEN LOOKED UP THIS REQUEST, forgotten: a session made or ended is read again. */
+function authWhoForget_() { Object.keys(_cache).forEach(k => { if (k.indexOf('~who:') === 0) delete _cache[k]; }); }
 /* WHO IS CALLING, decided by the token and by nothing else. */
 function authWhoIs_(token) {
   const given = S(token);
   if (!given) return null;
   let s = null;
-  try { s = JSON.parse(authProps_().getProperty(authSessionKey_(given)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
+  /* ONCE A REQUEST (sign-in profile, 10 Dec: the sign-in's payload and its three asks each looked the same token up, seven property reads):
+     kept in the request's own cache, which clearCache empties; a session made or ended here drops it too. because: should.now */
+  const memo = '~who:' + given;
+  if (_cache[memo] !== undefined) s = _cache[memo];
+  else try { s = _cache[memo] = JSON.parse(authProps_().getProperty(authSessionKey_(given)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
   if (!s || !s.id) return null; /* no timeout (owner, 9 Dec) */
   const row = readKind_('person').rows.find(x => pidOf_(x) === S(s.id)) || null;
   /* A ROLE THAT NEVER SIGNS IN (settings.json roles `signIn: false`, a contact): no token is ever theirs. */
@@ -570,6 +577,7 @@ function authWhoIs_(token) {
 
 /* A PIN CHANGED: § */
 function authEndSession_(t, r) {
+  authWhoForget_();
   const id = pidOf_(r);
   if (!id) return;
   try {

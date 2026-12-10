@@ -221,7 +221,9 @@ function storeBase_(name, kinds) {
 function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), th = !ev, col = 'data';
   /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its fields joined back from its parts. */
-  const it = storeImg_(ev ? TAB.events_log : TAB.things, kinds);
+  /* THE TASKS WITH THE DOCKET'S OWN ROWS (sign-in profile, 10 Dec): the Docket is read as tasks and its head rows (store-docket.gs docketImg_),
+     so the two are brought in the same sheet calls; the rows kept are still only the kinds asked (below). */
+  const it = storeImg_(ev ? TAB.events_log : TAB.things, th && kinds.indexOf('task') !== -1 && typeof DOCKET_KIND === 'string' ? kinds.concat(DOCKET_KIND) : kinds);
   const dOf = r => { if (th) return itemFields_(storeItemShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   /* ONLY THE ROWS OF THE KEYS ASKED (a part loaded earlier in this request is not a kind's row). */
   const all = it.rows.filter(r => kinds.indexOf(th ? storeKeyOf_(r) : S(r.kind)) !== -1);
@@ -740,12 +742,19 @@ function clearPayloadCache() {
     const props = PropertiesService.getScriptProperties();
     const n = Number(props.getProperty('PAYLOAD_GEN') || '0') + 1;
     props.setProperty('PAYLOAD_GEN', String(n));
+    delete _cache['~payGen'];
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 
 /* ---------- `retirePayloadOf_` WAS HERE — RETIRING A FEW PEOPLE'S PAYLOADS, NOT EVERYBODY'S § */
 /** The generation number, which prefixes every key — see `clearPayloadCache`. */
+/* ASKED ONCE A REQUEST (sign-in profile, 10 Dec: the payload, its asks and the submissions each asked again, three property and nine cache
+   reads of the same answer): kept in the request's own cache, dropped by clearCache and by clearPayloadCache's new generation. because: should.now */
 function payloadGen_() {
+  if (_cache['~payGen'] !== undefined) return _cache['~payGen'];
+  return (_cache['~payGen'] = payloadGenRead_());
+}
+function payloadGenRead_() {
   let gen = '0';
   try { gen = PropertiesService.getScriptProperties().getProperty('PAYLOAD_GEN') || '0'; } catch (err) { gen = '0'; }
   return gen + '|' + ledgerStamp_();

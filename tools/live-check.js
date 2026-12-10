@@ -141,6 +141,13 @@ async function coldOpen() {
   /* THE SIGNED-IN PAYLOAD'S SIZE, BY KEY (owner, 9 Dec: one rule for how data reaches the page): said every deploy, so moving a kind's rows to the item door is measured. Sizes only, never contents. */
   try { const d = JSON.parse(warm), by = Object.keys(d).map(k => [k, JSON.stringify(d[k]).length]).sort((a, b) => b[1] - a[1]);
     console.log('live-check: signed-in payload ' + Math.round(warm.length / 1024) + ' KB; largest keys ' + by.slice(0, 6).map(([k, n]) => k + ' ' + Math.round(n / 1024) + ' KB').join(', ')); } catch (e) { /* not JSON: the cold open below says why */ }
+  /* WHERE A SIGN-IN'S SECONDS GO, LIVE (owner, 10 Dec: 15 s): one more sign-in, its payload now kept, with `debugTiming` (backend dopost.gs):
+     the backend's own milliseconds, each step and tab, the reply's size and whether the payload came kept. Never its contents, handle or PIN.
+     Its session is one of the account's newest three (booking.gs authNewSession_), so nothing piles up. */
+  try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
+    const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', ');
+    console.log('live-check: sign-in again (debugTiming): ' + ((Date.now() - t) / 1000).toFixed(1) + ' s round trip, backend ' + (dbg.ms / 1000).toFixed(1) + ' s, '
+      + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; steps over 50 ms: ' + steps); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => {

@@ -108,10 +108,10 @@ function docketRead_(t) {
   /* person's cell rebuilt once, when theirs is; a page load that never looks at a Docket never reads them. Set, it holds what was set. */
   let by = null;
   const all = () => by || (by = docketAll_(docketImg_()));
-  const lazy = t.rows.length && t.rows.every(r => Object.prototype.hasOwnProperty.call(r, 'todo'));
+  /* EVERY ROW LAZY (sign-in profile, 10 Dec): a store row with no `todo` field was built at once, so every read of the people, a wrong PIN's
+     included, read every Docket row first; each answers the same when asked. */
   t.rows.forEach(r => {
     const make = () => { const b = all()[S(r.person_id)]; return b && b.head ? docketCellOf_(b.head.d, b.rows.map(x => x.d)) : ''; }; /* no rows: no Docket (the old cell is never read but by a move job) */
-    if (!lazy) { const v = make(); if (v !== undefined) r.todo = v; return; }
     let v = r.todo, done = false;
     Object.defineProperty(r, 'todo', { enumerable: true, configurable: true,
       get: () => { if (!done) { done = true; const m = make(); if (m !== undefined) v = m; } return v; },

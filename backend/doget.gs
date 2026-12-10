@@ -15,7 +15,7 @@ function doGet(e) {
     /* Read once, at the top, so every exit from this function is wrapped the same way — including the early returns and the error at the bottom. § */
     JSONP_CB = String(((e && e.parameter) || {}).callback || '');
     const t0 = Date.now(), timings = {};
-    const mark = n => { timings[n] = Date.now() - t0; };
+    const mark = n => { timings[n] = Date.now() - t0; if (READ_LOG_) READ_LOG_.push(['[get ' + n + ']', timings[n]]); };
     const p = (e && e.parameter) || {};
     /* THE KEEP-AWAKE PING (`keepWarm`, core.gs): answered before any sheet, cache or sign-in work (by `jsonRaw_`: jsonOut's strips read sheets, and a ping carries no name), so it costs milliseconds. */
     /* `?ping=setup` (the Apps Script workflow, after each deploy; owner 30 Nov: nothing manual): the setup and the pending one-off jobs
@@ -106,7 +106,7 @@ function getAsks_(out, p, askedBy_) {
       WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
       /* THROUGH THE ONE DOOR (dopost.gs postRun_ `item`, items.gs postItem_), as the site asks it (js/view.js askBody_). */
       const body = Object.assign({}, a.body, { action: 'item', item: a.ask.split(':')[0], door: a.ask.split(':')[1], personId: pid, token: S(p.token) });
-      const got = String(postRun_(body, 'item', Date.now()).getContent());
+      const got = String(timed_(a.ask, () => postRun_(body, 'item', Date.now())).getContent());
       asks[a.ask] = JSON.parse(got);
       if (asks[a.ask] && asks[a.ask].success && !POST_WROTE) cachePut_(key + a.ask, got, GET_ASKS_TTL);
     } catch (err) { /* not in: the site asks for it itself */ }
@@ -317,7 +317,10 @@ function submissionsWire_(sub) {
 }
 /* ---------- `payload.submissions`, BUILT FOR ONE VIEWER § */
 function submissionsStamp_(who) {
-  try { return PropertiesService.getScriptProperties().getProperty('SUBS_AT:' + S(who)) || '0'; }
+  /* once a request, as payloadGen_ (core.gs); a press here drops it (submissionsTouched_) */
+  const memo = '~subs:' + S(who);
+  if (_cache[memo] !== undefined) return _cache[memo];
+  try { return (_cache[memo] = PropertiesService.getScriptProperties().getProperty('SUBS_AT:' + S(who)) || '0'); }
   catch (err) { return '0'; }
 }
 function submissionsCacheKey_(who) {
@@ -329,6 +332,7 @@ function submissionsTouched_(pid) {
     const props = PropertiesService.getScriptProperties();
     const now = String(Date.now());
     props.setProperty('SUBS_AT:' + S(pid), now);
+    _cache['~subs:' + S(pid)] = now;
     ledgerOwnWrite_();
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
