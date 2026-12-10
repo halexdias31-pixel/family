@@ -583,6 +583,7 @@
   "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
-  "Daive (the AI account): undecided until messaging is designed (owner, 10 Dec): does it reply under tasks, or do tasks?"
+  "Daive (the AI account): undecided until messaging is designed (owner, 10 Dec): does it reply under tasks, or do tasks?",
+  "Cloudflare (10 Dec, docs/cloudflare-plan.md): move the backend code to a Worker with Sheets kept as the Ledger (ends the 200-version cap; about 2.6 s to under 0.6 s a call, estimated) needs Workers Paid at $5/month, against the no-paid-plan order; or stay on Apps Script; or try to fit the Free plan first."
  ]
 }
