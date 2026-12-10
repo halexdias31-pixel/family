@@ -5,8 +5,9 @@
    tools/live-check.js says the same live (requests and seconds). Planted: no payload on the reply. because: should.now */
 'use strict';
 const path = require('path'), { spawnSync } = require('child_process');
-const SHEET_CALLS = 11; /* 10 Dec, cold cache: 11 in one request (before: 5 for the PIN, then 10 for the payload, in two) */
-const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;' };
+const SHEET_CALLS = 11, AGAIN_CALLS = 6, ANSWERS_KB = 150; /* 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
+const _SHEET = 11; /* 10 Dec, cold cache: 11 in one request (before: 5 for the PIN, then 10 for the payload, in two) */
+const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'submissionsWire_ = s => s;' };
 function measure(plant) {
   const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')].concat(plant ? ['--plant', PLANTS[plant]] : []), { encoding: 'utf8', timeout: 120000 });
   try { return JSON.parse(r.stdout); } catch (e) { return { error: (r.stderr || r.stdout || '').slice(-400) }; }
@@ -17,14 +18,17 @@ function faults(plant) {
   if (process.env.SIGNED_COST_SHOW) console.log('signed-in-cost ' + (plant || 'plain') + ': ' + JSON.stringify(m));
   if (!m.signedIn) out.push('the owner-shaped account did not sign in');
   if (!m.payload || !m.forMe) out.push('the sign-in reply did not carry the signed-in payload: the page needs a second request');
-  else if (['docket:fetch', 'lesson:fetch'].some(k => m.asks.indexOf(k) === -1)) out.push('the payload on the sign-in reply lacks its asks: ' + m.asks.join(', '));
+  else if (['docket:fetch', 'lesson:fetch', 'video:fetch'].some(k => m.asks.indexOf(k) === -1)) out.push('the payload on the sign-in reply lacks its asks: ' + m.asks.join(', '));
   if (m.calls > SHEET_CALLS) out.push('sign-in and its payload took ' + m.calls + ' sheet calls (at most ' + SHEET_CALLS + ')');
+  if (m.againCalls > AGAIN_CALLS) out.push('signing in again (caches warm) took ' + m.againCalls + ' sheet calls (at most ' + AGAIN_CALLS + ')');
+  if (m.answersKb > ANSWERS_KB) out.push('the owner-shaped answers are ' + m.answersKb + ' KB on the payload (at most ' + ANSWERS_KB + ')');
+  if (m.setupKb) out.push('the setup status rides on the payload again (' + m.setupKb + ' KB): no screen reads it');
   return out;
 }
 module.exports = {
   fail: 'signing in is not one round trip that carries the payload, or it reads the sheet more than it should',
   pass: 'signing in is one request that carries the payload and its asks, within ' + SHEET_CALLS + ' sheet calls on an owner-shaped Ledger',
   run: (read, tracked, plant) => faults(plant && plant.p),
-  breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }],
+  breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }, { what: 'answers sent in the long form', p: 'longwire' }],
 };
 if (require.main === module) { const f = faults(process.argv[2]); f.forEach(x => console.error('signed-in-cost: ' + x)); console.log('signed-in-cost: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
