@@ -540,8 +540,9 @@ function docketTidy_(lists) {
 }
 /* THE OWNER'S ONE LIST'S ITEMS, in order, from their todo cell. */
 /* `docketItemsOf_` is post-booking.gs's, the one copy. */
+/* EVERYONE'S OWN (owner, 1 Dec and 9 Dec: every signed-in person has a Docket, "just like the owner's"): no owner gate; `me` is the token's
+   own person, so it reads and writes only their own rows (Roles (d) had put ownerOnly_ here, and every other account's Tasks came back empty). */
 function postDocketImport_(body, action, began) {
-  { const no = ownerOnly_(body); if (no) return no; }
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of

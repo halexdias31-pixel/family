@@ -27,7 +27,9 @@ function run() {
   const wider = (now, was) => (now || []).filter(r => was.indexOf(r) === -1);
   /* VIDEOS (9 Dec): `videos` was written ["signedIn"], a word no tier is, so nobody could ask; that typo is fixed, and video:fetch is
      open to the signed-in on purpose (the owner: open to all later). This is the one name allowed wider than its frozen tiers. */
-  const MEANT_WIDER = { videos: ['member', 'child', 'admin'] };
+  /* THE DOCKET (owner, 1 Dec: everyone has a Docket; 9 Dec: a child's "just like the owner's"): docketImport (docket:fetch) reads and writes the
+     asker's own rows alone, so every signed-in account may ask. */
+  const MEANT_WIDER = { videos: ['member', 'child', 'admin'], docketImport: ['member', 'child', 'admin'] };
   /* A LIBRARY ROW IS ITS MAKER'S (owner, 9 Dec: made_by decides, never a role): any signed-in person may save or delete one, and the
      one write (itemWrite_) keeps each to the rows whose made_by names them. */
   const MEANT_WIDER_ITEMS = Object.fromEntries(['question', 'content', 'practical'].flatMap(k => [[k + ':save', ['member']], [k + ':delete', ['member']]]));
