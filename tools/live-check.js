@@ -87,6 +87,10 @@ async function walk(path, signed) {
     b.click(); await wait(2500);
     if (!under(w)) missed.push('an empty body after tapping "' + t + '"' + at);
   }
+  /* TUTORS ARE REACHABLE (owner, 10 Dec: a tutor is a person on Tutoring, by its `teaches`): under Tutoring, cards drawn and a person who teaches among them. */
+  if ((path || [])[0] === 'Tutoring' && !missed.length) for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } /* each step answered Does not matter until the cards */
+  if ((path || [])[0] === 'Tutoring' && !missed.length && !w.eval('document.querySelectorAll("#s-stuff article.card").length > 0 && typeof screenAll_ === "function" && screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length)'))
+    missed.push('no tutor (a person who teaches) drawn' + at);
   /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
   for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
     ps[ps.length - 1].click(); await wait(2500); if (!under(w)) { missed.push('an empty body after taking a path pill off' + at); break; } }
@@ -174,7 +178,7 @@ async function speed() {
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
      so, when the secrets are absent). */
-  if (!bad.length) for (const p of [[], ['Learn', '~Maths'], ['Tutoring', 'Tutors']]) bad.push(...await walk(p));
+  if (!bad.length) for (const p of [[], ['Learn', '~Maths'], ['Tutoring'] /* a tutor is a person (owner, 10 Dec): the Tutors kind step went; Tutoring's cards are the tutors */]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
   /* THE DOCKET WALK SIGNS IN BY PEOPLE › SIGN IN (its timing said); the cold open and the Learn walks reuse that one session. */
   if (!bad.length && both) bad.push(...await walk(['Tasks'], true));
