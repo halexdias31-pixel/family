@@ -25,8 +25,11 @@ function signAnswer_(typed, box) {
   const m = /^@?(\S+)\s+(\d{4})$/.exec(v);
   if (!m) { SIGN.said = { w: 'sign-in-how' }; paint(); return; }
   const who = m[1], pin = m[2];
-  signSend_({ action: 'verifyLogin', email: who, name: who, pin }, d => {
-    USER = Object.assign({}, d); if (!USER.name) USER.name = d.handle || who;
+  /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the reply carries the signed-in payload; load() draws from it, asking nothing more. */
+  signSend_({ action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
+    const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;
+    USER = Object.assign({}, d); delete USER.payload; if (!USER.name) USER.name = d.handle || who;
+    window.BOOT_GET = pay ? Promise.resolve({ ok: true, json: () => pay }) : null;
     SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve(load()).catch(() => {}).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
   });
 }

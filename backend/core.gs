@@ -178,11 +178,13 @@ function storeImg_(tab, kinds) {
     if (lr && lc) {
       img.headers = tabHead_(sheet);
       const kc = img.headers.indexOf('kind');
-      if (lr > 1 && kc >= 0) img.kindOf = tabRows_(sheet, 2, lr - 1, 1, kc + 1).map(r => S(r[0]));
-      /* THE KEYS: a kind with parts has its rows' ids read too (one narrow column), only where some kind has parts. */
-      const parts = storeParts_(), ic = img.headers.indexOf('id');
+      /* THE KEYS: a kind with parts has its rows' ids read too, only where some kind has parts; the id and kind columns side by side are read
+         in ONE sheet call (owner, 10 Dec: signed in was slow; every signed-in request read the whole things tab's kind column, then its id column). */
+      const parts = storeParts_(), ic = img.headers.indexOf('id'), both = ic >= 0 && Math.abs(ic - kc) === 1 && Object.keys(parts).length;
+      const lo = both ? Math.min(ic, kc) : kc, cols = lr > 1 && kc >= 0 ? tabRows_(sheet, 2, lr - 1, both ? 2 : 1, lo + 1) : [];
+      if (lr > 1 && kc >= 0) img.kindOf = cols.map(r => S(r[kc - lo]));
       if (lr > 1 && ic >= 0 && Object.keys(parts).length && img.kindOf.some(k => parts[k])) {
-        const ids = tabRows_(sheet, 2, lr - 1, 1, ic + 1);
+        const ids = both ? cols.map(r => [r[ic - lo]]) : tabRows_(sheet, 2, lr - 1, 1, ic + 1);
         img.keyOf = img.kindOf.map((k, i) => storeKeyPure_(parts, k, S(ids[i][0])));
       }
     }

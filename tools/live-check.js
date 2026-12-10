@@ -35,9 +35,15 @@ const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN 
 /* ONE SESSION PER RUN (owner, 8 Dec: every run's sign-ins piled up in the script properties; the site has no server sign-out): the first
    signed-in walk signs in by the item and keeps what the site stored; the cold open and every later walk reuse it, signing in no more. */
 let SESSION = '';
+/* THE SIGNED-IN RATCHET: one request (verifyLogin carries the payload, backend dopost.gs signInWithPayload_), usable within 20 s. */
+const SIGNED_MAX_REQUESTS = 1, SIGNED_MAX_S = 20;
 async function signIn(w) {
   /* PEOPLE › SIGN IN (owner, 9 Dec: no sign-in screen): People tapped on the Finder's home, then "handle PIN" typed into the Sign in item's
      one pill and sent with Enter. */
+  /* THE SIGNED-IN REQUESTS (owner, 10 Dec: signed in was slow): every backend request from the Sign in pill until the Tasks list is usable,
+     each one's seconds and size, and how many there were, said every deploy; red over SIGNED_MAX_REQUESTS or SIGNED_MAX_S. */
+  const reqs = [], f0 = w.fetch; w.fetch = (u, o) => { const a = Date.now(), r = f0(u, o); if (/script\.google\.com|workers\.dev/.test(String(u)))
+    r.then(x => x.clone().text()).then(t => reqs.push([(o && o.body && (JSON.parse(o.body).action || 'post')) || 'get', Date.now() - a, t.length])).catch(() => {}); return r; };
   const d = w.document, until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
   const people = await until(() => [...d.querySelectorAll('#s-stuff [data-do="filter"]')].find(x => x.textContent.trim() === 'People'), 60);
   if (!people) return 'sign-in: no People on the home';
@@ -54,6 +60,10 @@ async function signIn(w) {
   console.log('live-check: sign-in timing: PIN answered ' + sec(tUser) + ', payload in ' + sec(tIn) + ' after the Sign in pill was sent');
   if (!ok)
     return 'sign-in: the test account was not signed in (' + JSON.stringify(w.eval('typeof SIGN === "object" ? SIGN.said : ""')) + '; PIN answered ' + sec(tUser) + ', payload ' + sec(tIn) + ', load failed: ' + JSON.stringify(w.eval('window.LOAD_FAILED || ""')) + ')';
+  w.fetch = f0;
+  console.log('live-check: signed-in requests to a usable payload: ' + reqs.length + ' (' + reqs.map(([a, ms, n]) => a + ' ' + (ms / 1000).toFixed(1) + ' s ' + Math.round(n / 1024) + ' KB').join(', ') + '); usable after ' + sec(tIn));
+  if (reqs.length > SIGNED_MAX_REQUESTS) return 'sign-in: ' + reqs.length + ' backend requests before the payload was in (at most ' + SIGNED_MAX_REQUESTS + ')';
+  if (tIn - t0 > SIGNED_MAX_S * 1000) return 'sign-in: the payload took ' + sec(tIn) + ' (at most ' + SIGNED_MAX_S + ' s)';
   SESSION = w.localStorage.getItem('familyUser') || '';
   w.eval('pathGo_({ t: "clear" })'); /* back to the home, where the walk starts */
   await wait(3000);
