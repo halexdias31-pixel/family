@@ -9,7 +9,6 @@
 const ALLOWED = [
   { file: 'js/shell.js', in: 'card_', why: 'the one card' },
   { file: 'js/sign.js', in: 'signCard_', why: 'the sign-in form: no item' },
-  { file: 'js/shell.js', has: "w: 'nothing-here-yet'", why: 'nothing in view: no item' },
   { file: 'js/shell.js', has: "w: 'load-failed'", why: 'the load failed: no item' },
   { file: 'js/view.js', has: 'fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_(', why: "one's own fields, each a row to change: no item" },
   { file: 'js/view.js', has: "return itemCard_({ tags: [pill_('said', { text: { w: 'add-detail' } })]", why: 'the one add-a-detail control under the fields: no item' }];

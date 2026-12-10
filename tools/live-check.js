@@ -91,6 +91,13 @@ async function walk(path, signed) {
   if ((path || [])[0] === 'Tutoring' && !missed.length) for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } /* each step answered Does not matter until the cards */
   if ((path || [])[0] === 'Tutoring' && !missed.length && !w.eval('document.querySelectorAll("#s-stuff article.card").length > 0 && typeof screenAll_ === "function" && screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length)'))
     missed.push('no tutor (a person who teaches) drawn' + at);
+  /* ONE'S OWN TASKS SHOW (owner, 10 Dec: his Tasks said "Nothing here yet"): signed in, under Tasks, each step answered Does not matter until
+     the cards, and a task the account made (its made_by) is among them. */
+  if (signed && (path || [])[0] === 'Tasks' && !missed.length) {
+    for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
+    if (!w.eval('(() => { const me = String((USER && (USER.personId || USER.person_id)) || ""); return !!me && (STUFF.sel || []).some(x => x.kind === "task" && String(x.made_by || "").split(",").map(s => s.trim()).indexOf(me) !== -1); })()'))
+      missed.push('none of the account\'s own tasks drawn under Tasks' + at);
+  }
   /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
   for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
     ps[ps.length - 1].click(); await wait(2500); if (!under(w)) { missed.push('an empty body after taking a path pill off' + at); break; } }
@@ -131,6 +138,23 @@ async function coldOpen() {
     !w.localStorage.getItem('familyUser') ? ['cold open: the session ended'] : []);
   CLOSED++; w.close();
   return out;
+}
+/* SIGN IN ON AN IPHONE (owner, 10 Dec: on his iPhone Sign in did nothing): in WebKit as an iPhone 13, People › Sign in, a made-up handle and
+   PIN typed and Submit tapped; the card must answer in words (never silent). Skipped (said) when WebKit is not installed. */
+async function webkitSignIn() {
+  let webkit, devices; try { ({ webkit, devices } = require('playwright')); } catch (e) { console.log('live-check: WebKit sign-in skipped (no playwright)'); return []; }
+  const b = await webkit.launch().catch(() => null); if (!b) { console.log('live-check: WebKit sign-in skipped (no WebKit)'); return []; }
+  try {
+    const p = await (await b.newContext(devices['iPhone 13'])).newPage();
+    await p.goto(SITE + '?_=' + Date.now() + '#type=People', { waitUntil: 'load', timeout: 60000 });
+    const box = await p.waitForSelector('#s-stuff [data-sign]', { timeout: 60000 }).catch(() => null);
+    if (!box) return ['WebKit sign-in: no Sign in item under People'];
+    const before = (await p.textContent('#s-stuff')) || '';
+    await box.tap(); await p.keyboard.type('nobody-made-up 0000');
+    await p.tap('#s-stuff [data-do="card-tool"][data-t="submit"]');
+    for (let i = 0; i < 60; i++) { const t = (await p.textContent('#s-stuff')) || ''; if (t !== before && !/^\s*$/.test(t)) return []; await wait(500); }
+    return ['WebKit sign-in: Submit on the Sign in item said nothing in 30 s'];
+  } finally { await b.close(); }
 }
 /* THE SPEED, EVERY DEPLOY (owner.json, top priority: instant feel): as a guest at an iPhone-sized viewport in real Chrome, the time to a usable
    home cold (Learn tappable), the return-visit draw (the same, the files cached), and the main-thread time of the taps Learn ›
@@ -184,6 +208,7 @@ async function speed() {
   if (!bad.length && both) bad.push(...await walk(['Tasks'], true));
   if (!bad.length && both) bad.push(...await coldOpen());
   if (!bad.length && both) for (const p of [['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
+  if (!bad.length) bad.push(...await webkitSignIn());
   if (!bad.length) bad.push(...await speed());
   if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
