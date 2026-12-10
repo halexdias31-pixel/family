@@ -1,5 +1,6 @@
 /* @family. — js/sign.js SIGNING IN (owner, 9 Dec): the People › Sign in item's one pill takes "handle PIN" and sends the one `verifyLogin`.
    A PIN lives in that send and SIGN.pin (Change PIN) and nowhere else: never the URL, storage or a log. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
+const SIGN_WAIT_MS = 30000;
 const SIGN = { step: '', who: '', pin: [], busy: false, at: '' };
 /* A PERSON'S HANDLE AS SHOWN: its name alone, no "@" (owner, 4 Dec); none, their name. because: should.word */
 const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u && u.name) || '';
@@ -15,9 +16,10 @@ const signItemOf_ = x => !!(x && x._sign);
 /* WHAT WAS TYPED INTO THE ITEM'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
    The PIN is never kept: it goes in the one verifyLogin and the box is emptied. because: persons */
 function signAnswer_(typed, box) {
-  const v = String(typed || '').trim();
+  /* AS A PHONE'S KEYBOARD TYPES IT (owner, 10 Dec: iPhone): any space (a no-break one, a wide one), wide digits, a full stop the keyboard adds. */
+  const v = String(typed || '').normalize('NFKC').replace(/[\s\u00a0\u2000-\u200b\u202f\u205f\u3000\ufeff]+/g, ' ').trim().replace(/[.,;]+$/, '');
+  if (SIGN.busy) return; /* one send at a time; the typed text stays in the box, never dropped */
   if (box) box.value = '';
-  if (SIGN.busy) return;
   SIGN.at = 'item'; /* what the site says next is said on this item (Change PIN says its own on one's own card) */
   if (USER) { if (/^sign\s*out$/i.test(v)) { pathGo_({ t: 'signout' }); return; } SIGN.said = { w: 'sign-out-how' }; paint(); return; }
   const m = /^@?(\S+)\s+(\d{4})$/.exec(v);
@@ -42,7 +44,8 @@ function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step =
 function signSend_(body, ok, o = {}) {
   const step = SIGN.step, again = () => { SIGN.step = step; SIGN.busy = true; SIGN.said = ''; paint(); send(); };
   const back = () => { SIGN.busy = false; SIGN.pin = []; SIGN.step = step; };
-  const send = () => saved_(api(body).then(d => (d && d.success === false ? { said: d.error || { w: 'sign-not-matched' } } : d)), { again, undo: back })
+  /* NEVER SILENT (owner, 10 Dec): a send with no answer in SIGN_WAIT_MS fails as "No connection · tap to retry", so a tap is never lost to a hung line. */
+  const send = () => saved_(Promise.race([api(body), new Promise(r => setTimeout(() => r({ error: 'no answer' }), SIGN_WAIT_MS))]).then(d => (d && d.success === false ? { said: d.error || { w: 'sign-not-matched' } } : d)), { again, undo: back })
     .then(d => { if (!d) return; SIGN.busy = false; SIGN.pin = [];
       if (d.said) { back(); SIGN.said = d.said; paint(); return; }
       SIGN.step = ''; ok(d); });
