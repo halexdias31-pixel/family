@@ -1,7 +1,7 @@
 /* @family. — library.gs THE LIBRARY'S PRIVATE HALF: ledger tabs, the copy, the cache, the export and import */
 
 /* ======================== THE LIBRARY'S PRIVATE HALF, IN THE LEDGER (397) ========================
-   The repo keeps card metadata; words, answers and figures are rows of four Ledger tabs (LIB_FILES), served a few at a time. */
+   The repo keeps card metadata; words, answers and figures are rows of the Ledger's lib_ tabs, or of the things store (LIB_FILES `store`, library-things.gs), served a few at a time. */
 
 /* EVERY TEXT CELL STARTS `~`, so the sheet never reads a JSON chunk, an id or a checksum as a number, date or formula. */
 /* A RIGHT ANSWER'S KEYS: letters A.. as 1.., numbers as they are; `|` between the ways that are all right. */
@@ -83,6 +83,8 @@ const LIB_BATCH = 200;
 /* A COPY THAT FAILS ITS CHECK THREE TIMES STOPS AND SAYS SO, rather than copying for ever. */
 const LIB_TRIES = 3;
 
+/* THE FILES THE COPY FILLS: those still on a tab of their own (a file kept in things, library-things.gs, is filled by its move job and by import). */
+const libCopyKeys_ = () => Object.keys(LIB_FILES).filter(k => !libInThings_(LIB_FILES[k]));
 function libMigState_() {
   try { const st = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_MIG_KEY) || 'null'); if (st && st.files) return st; } catch (err) { /* a malformed stored value counts as absent */ }
   return { files: {} };
@@ -91,7 +93,7 @@ function libMigSave_(st) { PropertiesService.getScriptProperties().setProperty(L
 /* READY TO SERVE: every file copied and checked. Until then `libItems` says the copy is still going. */
 function libReady_() { return !!libMigState_().done; }
 function libProgress_(st) {
-  return Object.keys(LIB_FILES).map(k => {
+  return libCopyKeys_().map(k => {
     const f = st.files[k] || {};
     return k + ' ' + (f.verified ? 'checked (' + (f.rows || 0) + ')' : f.total ? (f.next || 0) + ' of ' + f.total + (f.next >= f.total ? ', checking' : '') : 'waiting');
   }).join('; ');
@@ -153,7 +155,7 @@ function libCopy_(o) {
   libMigSave_(st);
   const late = () => clock() - t0 > budget;
   try {
-    const keys = Object.keys(LIB_FILES);
+    const keys = libCopyKeys_();
     for (let k = 0; k < keys.length && !late(); k++) {
       const key = keys[k], def = LIB_FILES[key];
       const f = st.files[key] || (st.files[key] = { next: 0, checked: 0 });
@@ -279,6 +281,18 @@ function libContent_(ids, fresh) {
   });
   Object.keys(need).forEach(key => {
     const def = LIB_FILES[key];
+    if (libInThings_(def)) {
+      const all = libThings_(def);
+      need[key].forEach(d => {
+        const t = def.prefix + ':' + d.id, h = all[d.id];
+        let content = null;
+        try { content = h && libSum_(h.json) === h.sum ? JSON.parse(h.json) : null; } catch (err) { content = null; }
+        if (!content) { missing.push(t); return; }
+        items[t] = content;
+        libCachePut_(cache, keyOf(t), h.json);
+      });
+      return;
+    }
     const sh = storeSheet_(def.tab);
     if (!sh) { need[key].forEach(d => missing.push(d.def.prefix + ':' + d.id)); return; }
     const at = libIndex_(def, sh, gen, cache, fresh);
@@ -313,6 +327,13 @@ const LIB_IMPORT_MAX = 300;
 function libExport_(fileKey, from, count) {
   const def = LIB_FILES[S(fileKey)];
   if (!def) return { error: text_('msg-which-file-one-of', { v1: Object.keys(LIB_FILES).join(', ') }) };
+  if (libInThings_(def)) {
+    const all = libThings_(def), ids = Object.keys(all), a0 = Math.max(0, Math.floor(Number(from) || 0));
+    const n0 = Math.max(0, Math.min(LIB_EXPORT_MAX, Math.floor(Number(count) || LIB_EXPORT_MAX), ids.length - a0));
+    return { success: true, file: S(fileKey), total: ids.length, from: a0, rows: ids.slice(a0, a0 + n0).map(id => {
+      let content = null; try { content = JSON.parse(all[id].json); } catch (err) { content = null; }
+      return { id: id, sum: all[id].sum, content: content }; }) };
+  }
   const sh = storeSheet_(def.tab);
   if (!sh) return { error: text_('msg-there-is-no-tab-yet', { v1: def.tab }) };
   const total = Math.max(0, sh.getLastRow() - 1);

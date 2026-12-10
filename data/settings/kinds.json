@@ -455,59 +455,6 @@
     "words": "name"
    }
   },
-  "insert": {
-   "is": "thing",
-   "cardFields": {
-    "notes": "its own file writes it; findCard cuts it into the parts",
-    "facts": true,
-    "icon": "doc",
-    "own": true
-   },
-   "source": "data/inserts.json + Ledger lib_inserts",
-   "loader": "js/library.js -> find-history.js",
-   "sheet": {
-    "tab": "lib_inserts",
-    "columns": [
-     "insert_id",
-     "subject",
-     "boards",
-     "levels"
-    ],
-    "id": "id",
-    "blob": true
-   },
-   "find": {
-    "label": "inserts"
-   },
-   "shape": "Card",
-   "bodyAs": "reference",
-   "card": {
-    "id": [
-     "id",
-     "insert_id"
-    ],
-    "tags": [
-     "subject",
-     "boards",
-     "board",
-     "levels",
-     "level"
-    ],
-    "links": [
-     "forPapers"
-    ],
-    "lines": true,
-    "parts": [
-     "insert"
-    ]
-   },
-   "audience": [
-    "anyone"
-   ],
-   "thing": {
-    "words": "name"
-   }
-  },
   "libcard": {
    "facetsRead": ["writing", "madeBy"],
    "is": "thing",
@@ -3259,7 +3206,7 @@
   }
  },
  "library": {
-  "say": "THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_).",
+  "say": "THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_). `store: things`: its private half is kept in the one things store, a row of kind task with that activity (backend/library-things.gs), not on a tab of its own.",
   "activities": {
    "question": {
     "shelf": "learn",
@@ -3367,7 +3314,7 @@
    },
    "insert": {
     "shelf": "inserts",
-    "tab": "lib_inserts",
+    "store": "things",
     "name": "inserts",
     "order": 5,
     "file": "data/inserts.json",

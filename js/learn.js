@@ -9,6 +9,8 @@ const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: 
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
+/* A LIBRARY ROW'S KIND: its activity's own kind while it has one, else a task carrying that activity (step 3a: the kind folded into task). */
+const learnKindOf_ = a => (KINDS_()[a] ? { kind: a } : { kind: 'task', activity: a });
 /* THE ONE LOADER (store.js get_), each file asked once a visit and kept in memory, so back and forward are instant; a file that did not come is
    asked again next time. (pills) because: should.now+site.form */
 const LEARN_GOT_ = new Map();
@@ -47,7 +49,7 @@ const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field,
 const learnPathFile_ = base => { const f = libOf_('question').slices;
   return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
 const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !Object.keys(LEARN.tried).length)
-  && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab]); return !Array.isArray(rows) || !rows.length; });
+  && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab || libOf_(k).tab]); return !Array.isArray(rows) || !rows.length; });
 /* THE PATH'S FILE FOR THE ADDRESS: the file, 'coming' while it is on its way, or null (none, not this deep, or not true for this viewer). */
 function learnPathView_() {
   if (STUFF.make || !STUFF.base.length) return null;
@@ -73,7 +75,7 @@ function learnLoad_() {
     if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
-      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } }))
+      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, learnKindOf_(k)))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } }))
       .concat([learnGet_(f.replace(/[^/]*$/, '') + 'counts.json').then(c => { LEARN.counts = c && c.sets ? c : null; })]))
       .then(() => { LEARN.index = ix; });
   }).then(() => paint());
@@ -112,7 +114,7 @@ const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(S
    is chosen the library itself is asked. because: word:derive */
 const learnStubs_ = () => { const J = libOf_('question').joined || {};
   return [J.kind].concat(Object.keys(LIBS_()).filter(k => k !== 'question' && libOf_(k).name && libOf_(k).shelf === libOf_('question').shelf))
-    .filter((k, i, a) => k && a.indexOf(k) === i && KINDS_()[k]).map(k => ({ kind: k, _stub: true, active: 'True' })); };
+    .filter((k, i, a) => k && a.indexOf(k) === i && (KINDS_()[k] || libOf_(k).name)).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
@@ -235,8 +237,8 @@ function learnWords_(shown) {
     if (g) (gen[g] = gen[g] || []).push([t, x.row_id]); else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
-    const ids = ask.filter(t => t.split(':')[0] === pre), kind = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
-    api({ action: 'item', door: 'get', kind, ids }).then(d => got(ids, d && d.success !== false ? d.items || {} : null)).catch(() => got(ids, null));
+    const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
+    api(Object.assign({ action: 'item', door: 'get', ids }, KINDS_()[act] ? { kind: act } : { activity: act })).then(d => got(ids, d && d.success !== false ? d.items || {} : null)).catch(() => got(ids, null));
   });
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
