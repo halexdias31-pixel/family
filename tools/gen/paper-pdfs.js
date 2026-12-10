@@ -123,6 +123,12 @@ function parts(text, paperId, loose, dotted) {
     .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
 }
 
+/* A PAPER THAT PRINTS ITS NUMBERS WITH A FULL STOP ("1.", "12. (a)": Pearson's A level as Medly's copies set it): read with the stop
+   taken off where that reads more of its parts than the number as printed (any paper read whole as printed keeps that reading) */
+function stopRead(text, pid, q) {
+  const cut = parts(String(text).replace(/^(\f?[ \t]{0,3}\d{1,2})\.(?=[ \t]|$)/gm, '$1 '), pid), n = r => r.filter(x => !x.id.startsWith('S-')).length;
+  return n(cut) > Math.max(n(q), 5) ? cut : q;
+}
 /* AN OLD STA PAPER'S MARGIN (KS2 2003 to 2015): its numbers in the text are set anywhere (or lost to the scan), but each answer box carries
    its code at the right margin ("3a", "7ai", "12ii"; a roman numeral is a mark of the same part) with its marks just below ("2 marks").
    Read by those codes: a code counts when it is the next question or a new part of this one and its marks follow before another part's
@@ -274,6 +280,7 @@ async function read(chain, pid) {
   const sheetText = t => ((qp.sheet || {}).text || []).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
   const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
   let q = parts(qpText, pid);
+  q = stopRead(qpText, pid, q);
   /* AN OLD STA PAPER whose numbers read as a few parts (or none): read by its margin codes instead, when they read more */
   const margin = readOf(pid).margin ? marginParts(qpText, pid) : [];
   /* (or where its margin reads whole, no number skipped and its marks the paper's total, and its numbers do not) */
@@ -364,6 +371,15 @@ async function read(chain, pid) {
   /* (a question the scheme sets under "Aural questions", its words spoken and its page a picture, is said to be read aloud) */
   if (readOf(pid).aural && msLines.length) { const aural = auralOf(msLines.join('\n'));
     got.forEach(x => { if (aural.has(parseInt(x.place, 10))) x.words = 'This question is read aloud by the teacher.' + (x.words ? '\n' + x.words : ''); }); }
+  /* PARTS UNDER ONE PRINTED MARK ("(c) (i) ... (ii) ...  (3)", "(i) ... (ii) ... (iii) ...  (4)": a part reads none, another all): split as the
+     scheme's own marks ("M1", "A1", "B1ft", "M2") count them for each, only where every one of them counts some and together they make what
+     the parts read (else left as read: never a guess) */
+  const codes = t => [...String(t).matchAll(/(?<![\w.])d?[MAB]([1-9])(?:ft)?\*?(?![\w.])/g)].reduce((s, k) => s + +k[1], 0), stem = x => /\d[a-h]?[ivx]+$/.test(x.place) ? qOf.get(x) + '|' + x.place.replace(/[ivx]+$/, '') : x.place;
+  got.forEach((x, i) => { if (i && stem(got[i - 1]) === stem(x) || stem(x) === x.place) return; let e = i; while (e + 1 < got.length && stem(got[e + 1]) === stem(x)) e++;
+    const run = got.slice(i, e + 1), c = run.map(g => codes(g.answer)), sum = r => r.reduce((t, m) => t + (+m || 0), 0);
+    if (run.length > 1 && run.some(g => !g.marks) && c.every(Boolean) && sum(c) === sum(run.map(g => g.marks))) run.forEach((g, k) => { g.marks = c[k]; });
+    /* (else, where a part reads none, the parts share the one mark the paper prints: a held split of it stands where it makes that mark) */
+    else if (run.length > 1 && run.some(g => !g.marks)) run.forEach(g => { g.shared = stem(x); }); });
   got.forEach(x => { if (!x.marks && x.answer) x.marks = schemeMarks(x.answer) || x.marks; });
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   if (q === margin) { got.margin = true; got.gap = margin.gap; }
@@ -409,13 +425,17 @@ function judge(heldRows, got, noMs) {
   const printedAbove = p => got.filter(x => p !== x.place && p.startsWith(x.place) && !/^\d/.test(p.slice(x.place.length)) && !got.some(y => y.place !== x.place && y.place.startsWith(x.place)))
     .sort((a, b) => b.place.length - a.place.length)[0];
   const map = [], miss = [], retire = [], fix = [], extra = new Map();
+  /* PARTS SHARING ONE PRINTED MARK (read()'s `shared`): their held marks stand where together they make what the parts read together */
+  const sharedOk = new Set(), shareSum = (k, f) => got.filter(x => x.shared === k).reduce((t, x) => t + f(x), 0);
+  [...new Set(got.filter(x => x.shared).map(x => x.shared))].forEach(k => { const rows = heldRows.filter(r => { const g = byPlace.get(place(r)); return g && g.shared === k; });
+    if (rows.length === got.filter(x => x.shared === k).length && rows.reduce((t, r) => t + (Number(r.marks) || 0), 0) === shareSum(k, x => +x.marks || 0)) sharedOk.add(k); });
   heldRows.forEach(r => { const p = place(r); if (p && !byPlace.has(p)) { const up = printedAbove(p); if (up) { retire.push(r.row_id); extra.set(up.place, (extra.get(up.place) || 0) + (Number(r.marks) || 0)); } } });
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
-    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs && !g.read && !partly ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place))) ? 'marks differ' : '';
+    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs && !g.read && !partly ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place)) && !sharedOk.has(g.shared)) ? 'marks differ' : '';
     /* (a held figure the paper's own "[N mark(s)]" contradicts is corrected to it) */
-    if (!why && want && g.marks && want !== g.marks) fix.push([r.row_id, g.marks]);
+    if (!why && want && g.marks && want !== g.marks && !sharedOk.has(g.shared)) fix.push([r.row_id, g.marks]);
     if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
   return { map, miss, retire, fix };
@@ -710,4 +730,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
