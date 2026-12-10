@@ -9,7 +9,7 @@ const ITEMS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 const TAB_HEADS = { things: ITEMS_COLS, items: ['id', 'kind', 'data_1'], events_log: ['at', 'who', 'kind', 'what', 'item', 'data'], backup: ['tab', 'id', 'field', 'was'] };
 /* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
 /* because: site.holds (each thing the site holds, moved one kind at a time) */
-function itemsMove_() { return ['product', 'holiday', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'partner', 'exercise', 'task', 'drive_area', 'alert', 'hire', 'person', 'tutor', 'option', 'food', 'term']; } /* the saving feature's kinds left with saving-gone-7dec (7 Dec) */
+function itemsMove_() { return ['product', 'holiday', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'exercise', 'task', 'drive_area', 'alert', 'hire', 'person', 'tutor', 'option', 'food', 'term']; } /* the saving feature's kinds left with saving-gone-7dec (7 Dec) */
 function itemsJob_(k) { return 'things-' + k; }
 const storeItemShape_ = k => itemShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its fields split into the cells. */
