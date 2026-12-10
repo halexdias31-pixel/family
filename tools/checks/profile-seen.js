@@ -19,7 +19,7 @@ function faults(text, plant) {
   if (see(spec, row, V('PZ', { child: true }))) out.push('a profile is seen without sharing (by a child)');
   if (shared({ person_id: 'PX' }, row) || !shared({ person_id: 'PP' }, row) || !shared({ person_id: 'PC' }, row)) out.push('profileSharedWith_ does not answer by the profile\'s set');
   const gp = P.gp != null ? P.gp : text('backend/get-people.gs');
-  if (/function peopleChild_|maySeeChildren|hasRole\(meRow/.test(gp)) out.push('get-people.gs sends a list of children chosen by role');
+  if (/function peopleChild_|maySeeChildren/.test(gp)) out.push('get-people.gs sends a list of children chosen by who the viewer is');
   const ff = (/function factsFor_\([\s\S]*?\n}\n/.exec(gp) || [''])[0];
   if (!/profileSharedWith_\(viewer, r\)/.test(ff) || /isChild_|whoMay_|teaches_|bookedCircles_/.test(ff)) out.push('factsFor_ sends a person\'s facts by role or relation, not by sharing');
   return out;

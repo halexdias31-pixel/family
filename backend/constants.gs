@@ -326,14 +326,7 @@ function tzNow_(fmt, at) { return Utilities.formatDate(at || new Date(), SHARED_
 function secretKey_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').toLowerCase(); }
 
 /* ---------- PEOPLE --------------------------------------------------------------------------- */
-/* THE ROLES ARE settings.json `roles` (owner, 17 Nov): ids in order of precedence, each its label, aliases, app word, rank and tier. */
-/* ROLES_, ROLE_IDS, ROLE_ALIASES, RANKS and rankTier_ are the SHARED block's (data/settings/roles.js), the site's too. */
 const ROLE_LABEL = 'Account'; /* every account is the same (owner, 9 Dec): one label */
-/* ---------- THE ROLES A PERSON MAY TICK FOR THEMSELVES, AND THE ONE THEY MAY NOT § */
-const SELF_ROLES = ROLE_IDS.filter(r => ROLES_.ids[r].self);
-/* ONE LIST OF ROLE WORDS (ROLE_ALIASES, SHARED): sent by doGet as `roleAliases`, read by the site's `roleOf`. */
-/* AN OLD WORD FOR A ROLE A PERSON MAY TICK FOR THEMSELVES, as that role; '' for any other word (admin is never ticked). */
-function selfRoleAlias_(x) { const to = ROLE_ALIASES[x]; return to && SELF_ROLES.indexOf(to) !== -1 ? to : ''; }
 
 /* ---------- AND A TICKED TUTOR IS A TUTOR THE BUSINESS HAS NOT SAID YES TO YET § */
 const LISTED_PENDING = SHARED_SETTINGS.listedPending; /* said once: settings.json listedPending */
@@ -387,7 +380,6 @@ const DIGEST_STYLE_MAX = 9000;
 const BRAND_NAME = '@family.';
 
 /* ---------- THE SHEET'S WORDS AND THE APP'S WORDS § */
-const ROLE_TO_APP = Object.fromEntries(ROLE_IDS.filter(r => ROLES_.ids[r].app).map(r => [r, ROLES_.ids[r].app]));
 
 /* ---------- THE FOUR FIELDS THAT ARE THE QUOTE § */
 /* THE PROFILE FIELD GROUPS ARE kinds/person.json `groups` (KIND_PAGES, cards-gen.gs); none is typed here. because: word:derive (least work: a copy is work that helps nobody) */

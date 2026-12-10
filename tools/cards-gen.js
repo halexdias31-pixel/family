@@ -157,8 +157,8 @@ function sharedInto(file) {
   /* AND EACH SCHOOL LEVEL'S RUNG AND KEY STAGES (owner, 6 Dec: fewer sources of truth, docs/ssot.md D4): a level the school years name (an exam that
      ends a stage, or a stage with none) is not typed in settings.json levels; its stages are those it ends and its rung its place on that ladder. */
   j.levels = require('./lib/one-settings.js').deriveLevels(j.levels, j.school.uk);
-  /* AND WHAT A MEMBER AND A GUEST ARE SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): roles.serves, never typed. */
-  { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end); }
+  /* AND WHAT A MEMBER AND A GUEST ARE SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): `serves`, never typed. */
+  { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.serves = KD.servesOf(KJ, KD.endsOf(KJ).end); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
   /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each laws.json entry with an `age` of majority, by country, never typed twice. */
@@ -170,8 +170,7 @@ function sharedInto(file) {
   j.pictures = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/default-pictures.json'), 'utf8')).map(r => String(r.picture || '').trim()).filter(Boolean);
   const block = '/* SHARED:BEGIN — data/settings/settings.json (and default-pictures.json as `pictures`), written by `node tools/build.js`; edit the json, never this. */\n'
     + 'const SHARED_SETTINGS = ' + JSON.stringify(j, function (k, v) { return k === '_about' || (this === j && (k === 'choices' || k === 'sources')) ? undefined : v; }) + ';\n'
-    /* AND THE ROLE HELPERS BOTH SIDES SHARE (one role check, owner 21 Nov): data/settings/roles.js as it stands. */
-    + fs.readFileSync(path.join(ROOT, 'data/settings/roles.js'), 'utf8').replace(/\n*$/, '\n') + '/* SHARED:END */';
+    + '/* SHARED:END */';
   let src = fs.readFileSync(path.join(ROOT, file), 'utf8');
   src = SHARED_RE.test(src) ? src.replace(SHARED_RE, () => block) : src.replace(/^[^\n]*\n/, m => m + block + '\n');
   fs.writeFileSync(path.join(ROOT, file), src);

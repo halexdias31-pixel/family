@@ -3,24 +3,24 @@
 'use strict';
 /* EACH ROLE'S ACCOUNT, as the phone keeps it in localStorage `familyUser`. */
 const USERS = {
-  child: { name: 'Test Student', handle: 'student', personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' },
-  family: { name: 'Carl Client', handle: 'carl', personId: 'P-E2', role: 'client', roles: ['client'], rank: 'client', token: 'tok' },
-  tutor: { name: 'Ada Tutor', handle: 'ada', personId: 'P002', role: 'tutor', roles: ['tutor'], rank: 'staff', token: 'tok' },
-  admin: { name: 'Test Admin', handle: 'testadmin', personId: 'P001', role: 'admin', roles: ['admin'], rank: 'admin', token: 'tok' },
+  child: { name: 'Test Student', handle: 'student', personId: 'P-E1', token: 'tok' },
+  family: { name: 'Carl Client', handle: 'carl', personId: 'P-E2', token: 'tok' },
+  tutor: { name: 'Ada Tutor', handle: 'ada', personId: 'P002', token: 'tok' },
+  admin: { name: 'Test Admin', handle: 'testadmin', personId: 'P001', token: 'tok' },
 };
 
 /* WHOM EACH ACCOUNT LOOKS AFTER OR TEACHES (persons): the carer P-E2 looks after the child P-E1, the teacher P002 teaches her; the owner is in every set. */
 const REACH = { 'P-E1': { 'P-E1': ['self'], 'P-E2': ['family'] }, 'P-E2': { 'P-E2': ['self'], 'P-E1': ['family'] }, P002: { P002: ['self'], 'P-E1': ['staff'] } };
 /* every person shape: [what, row, payer?, adult?] */
 const PEOPLE = [
-  ['own email, said child, no birth date', { person_id: 'P1', role: 'person', email: 'a@x.invalid', said_child: 'yes' }, false, false],
-  ['own email, nothing said, no birth date', { person_id: 'P2', role: 'person', email: 'b@x.invalid' }, false, false],
-  ['a grown-up named', { person_id: 'P3', role: 'person', parent_email: 'g@x.invalid' }, false, false],
-  ['born under age', { person_id: 'P4', role: 'person', email: 'c@x.invalid', date_of_birth: '2015-01-01' }, false, false],
-  ['said child, then payer', { person_id: 'P5', role: 'person', email: 'd@x.invalid', said_child: 'yes' }, true, false],
-  ['born 18+', { person_id: 'P6', role: 'person', email: 'e@x.invalid', date_of_birth: '1980-01-01' }, false, true],
-  ['said child, born 18+', { person_id: 'P7', role: 'person', email: 'f@x.invalid', said_child: 'yes', date_of_birth: '1980-01-01' }, false, true],
-  ['a payer', { person_id: 'P8', role: 'person', email: 'h@x.invalid' }, true, true]];
+  ['own email, said child, no birth date', { person_id: 'P1', email: 'a@x.invalid', said_child: 'yes' }, false, false],
+  ['own email, nothing said, no birth date', { person_id: 'P2', email: 'b@x.invalid' }, false, false],
+  ['a grown-up named', { person_id: 'P3', parent_email: 'g@x.invalid' }, false, false],
+  ['born under age', { person_id: 'P4', email: 'c@x.invalid', date_of_birth: '2015-01-01' }, false, false],
+  ['said child, then payer', { person_id: 'P5', email: 'd@x.invalid', said_child: 'yes' }, true, false],
+  ['born 18+', { person_id: 'P6', email: 'e@x.invalid', date_of_birth: '1980-01-01' }, false, true],
+  ['said child, born 18+', { person_id: 'P7', email: 'f@x.invalid', said_child: 'yes', date_of_birth: '1980-01-01' }, false, true],
+  ['a payer', { person_id: 'P8', email: 'h@x.invalid' }, true, true]];
 /* THE PRICE GRID (refactor S4a): made-up tutors, places and settings every price is worked out over (tools/checks/price-one.js). Each
    tutor row is in the shape the backend's priceData_ gives it; `row` is the same person as a Ledger row, for lessonPrice_. */
 const PRICE = {

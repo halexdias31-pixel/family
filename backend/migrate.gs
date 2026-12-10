@@ -15,15 +15,6 @@ function oldRowsTidied_() {
 /* THE JOB. Returns { changed, log } — one log line per row rewritten, by tab and row number, never a name. */
 function migrateOldRows_() {
   const log = [];
-  /* PEOPLE: old role words into today's four (the legacy-parent sign-in path read `parent` as `client`). */
-  const pt = readKind_('person');
-  (pt.rows || []).forEach(r => {
-    const list = S(r.role).split(/[,\n]/).map(x => norm(x)).filter(Boolean);
-    if (!list.length) return;
-    const now = list.map(x => selfRoleAlias_(x) || x).filter((x, i, a) => a.indexOf(x) === i);
-    if (now.join(',') === list.join(',')) return;
-    if (setCell(pt, r, 'role', now.join(', '))) log.push('people row ' + r._row + ': role ' + list.join(', ') + ' -> ' + now.join(', '));
-  });
   try { PropertiesService.getScriptProperties().setProperty(OLD_ROWS_FLAG, new Date().toISOString()); OLD_ROWS_SEEN_ = true; }
   catch (err) { log.push('the flag could not be set, so the old-shape readers stay on: ' + S(err && err.message || err)); }
   try { console.log('migrateOldRows_: ' + log.length + ' change(s)\n' + log.join('\n')); } catch (err) { /* a log is not the job */ }

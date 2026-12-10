@@ -101,7 +101,6 @@ function getPayloadLists_() {
     /* The admin forms' field lists (venue, post, shop, trip, room, link), `options`, `availGrid`, `multiSelect`, `pricingRows` and `galleryError` went in 433: nothing read them. */
     /* `resourceInUse` WAS HERE. § */
     profileReadonly: PROFILE_READONLY,
-    roleAliases: ROLE_ALIASES,
   };
   return payload;
 }
