@@ -15,10 +15,11 @@ const ROWS = [['food', 'Eggs', 'Protein', { price: '2', fast: 'false', keeps: '3
 function lines(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()');
   /* THE READING AS ROWS (reading-rows-9dec), THEN FOOD AND EXERCISE AS NOTES (food-notes-10dec): the jobs' own pure functions on the fixture. */
+  if (plant && plant.code && /foodNotes/.test(plant.code)) $(plant.code);
   const R = JSON.parse($('return JSON.stringify(readingRowsPure_(' + JSON.stringify(F.CELL()) + '));'));
   const cell = JSON.parse($('return JSON.stringify(foodNotesPure_(' + JSON.stringify(R.cell) + ', ' + JSON.stringify(ROWS) + '));'));
   $('tickRowsSet_(' + JSON.stringify({ reading: { rows: R.rows } }) + ');');
-  if (plant && plant.code) $(plant.code);
+  if (plant && plant.code && !/foodNotes/.test(plant.code)) $(plant.code);
   return JSON.parse($('const cell = ' + JSON.stringify(cell) + ', out = [], E = taskRead_(cell.lists[0].items);'
     + ' for (let d = 1; d <= 9; d++) for (let h = 0; h < 24; h++) { const now = "2026-12-0" + d + " " + String(h).padStart(2, "0") + ":30";'
     + ' E.forEach((x, i) => { const q = tickReading_(x, now, { ticks: { [x.id]: d - 1 } }), R = q ? [[tickSelectRead_(x.select).where.plan, q.at, q.done]] : [];'
@@ -33,7 +34,7 @@ function faults(plant) {
 }
 module.exports = { fail: 'a task, its order, its count or a reading passage moved in the hourly walk', pass: 'every hour of nine days reads the same tasks, counts and passages',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'the reading rows turned in another order', code: 'TICK_ROWS.reading.rows.reverse();' },
+  breaks: [{ what: 'a reading row lost', code: 'TICK_ROWS.reading.rows.shift();' },
     { what: 'a food group task lost', code: 'const __f = foodNotesGroups_; foodNotesGroups_ = rows => { const g = __f(rows); g.food = g.food.slice(1); return g; };' }] };
 if (require.main === module) {
   if (process.argv[2] === '--lines') { lines(null).forEach(l => console.log(l)); process.exit(0); }

@@ -11,8 +11,8 @@ const CODE = [[/\bTICK_POOLS\b|\btickPoolsSet_\b|\bdocketPools\w*/, 'the rotatio
   [/\b[Ff]ast[ _-]?[Dd]ays?\b|[Ff]ast[Dd]ay|[Ff]ast[Ff]ood|['"]fast['"]/, 'the fast-day food rule'],
   [/\bkind\W{1,8}['"](food|exercise)['"]|['"](food|exercise)['"]\s*:|\[\s*['"]food['"]\s*,\s*['"]exercise['"]/, 'a food or exercise kind']];
 function run(read, tracked, plant) {
-  const nc = require('../lib/gen.js').COMMENT_RE, out = [];
-  tracked.filter(f => !GEN.test(f) && (/^js\/[\w-]+\.js$/.test(f) || (/^backend\/[\w-]+\.gs$/.test(f) && f.indexOf('backend/access-job') !== 0))).forEach(f => {
+  const nc = require('../lib/gen.js').COMMENT_RE, out = [], top = (f, d, e) => f.indexOf(d + '/') === 0 && f.split('/').length === 2 && f.slice(-e.length) === e;
+  tracked.filter(f => !GEN.test(f) && (top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job') !== 0))).forEach(f => {
     let t = read(f); if (plant && plant.file === f) t = plant.edit(t);
     const c = t.replace(nc, '');
     CODE.forEach(([re, what]) => { const m = re.exec(c); if (m) out.push(f + ': ' + what + ' is back (' + c.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') + ')'); }); });

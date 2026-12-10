@@ -30,7 +30,7 @@ const F = require('../fixtures/owner-docket.js');
 const RUNS = [{ seed: 11, now: F.MON }, { seed: 2024, now: F.SUN }, { seed: 77, now: F.MON }];
 const PLANTS = {
   /* owner */
-  dotn: t => t.replace("if (r && r.row) return String(r.row.name);", "if (r && r.row) return String(r.row.name) + ' · 4';"),
+  dotn: t => t.replace("L || tk ? esc(sp.title)", "L || tk ? esc(sp.title + ' · 4')"),
   tworows: t => t.replace("actsPart_(x)]", "actsPart_(x), actsPart_(x)]"),
   noarea: t => t.replace("const m = /^\\s*([A-Z][A-Za-z]{1,15}):\\s+\\S/.exec(", "const m = null && /x/.exec("),
   quiet: t => t.replace("return v && v !== w && quiet.indexOf(v) === -1 ? pill_('day',", "return false && v && v !== w && quiet.indexOf(v) === -1 ? pill_('day',"),
