@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OLD LIBRARY TABS ARCHIVED (owner, 10 Dec): lib_content, lib_practicals and lib_inserts, read by nothing since their rows moved to things, each renamed whole as its backup. */
+  { id: 'lib-tabs-archive-10dec', proof: () => proofLibTabsArchive_(), backups: Object.keys(LIB_TABS_ARCHIVE_).map(libTabArchiveName_), retry: true,
+    what: 'the old library tabs lib_content, lib_practicals and lib_inserts, read by no code since their rows moved to things (each move proven), each renamed whole as backup_<tab>_10dec (then expiring as every backup does)',
+    run: () => libTabsArchiveRun_() },
   /* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): every things row of kind place written as kind person, the same id and values (backup first). */
   { id: 'place-person-10dec', proof: () => proofPlacePerson_(), backups: ['backup_place_person_10dec'], retry: true,
     what: 'every things row of kind place written as kind person with the same id (so every lesson\'s place is still found), its name, details and owner kept (its owner now in the person\'s shared with); each old cell backed up first',

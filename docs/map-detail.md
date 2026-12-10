@@ -108,7 +108,7 @@ almost never writes to it directly.
 - **The library is two halves** (docs/history/397, docs/library.md). The four library files in `data/` are the
   cards — every column the funnel asks, sorts, counts and tags by — plus `lib_has` (the private fields the Ledger
   holds for the row) and a question's `function_verified`. The words, answers, figures and method text are rows
-  of `lib_questions`, `lib_content`, `lib_practicals` and `lib_projects` in the Ledger (`LIB_FILES` in
+  of `lib_questions` and `lib_projects` in the Ledger (the textbooks', practicals' and inserts' in things) (`LIB_FILES` in
   constants.gs), copied once by `library-to-ledger` and fetched a card at a time by `libItems` (signed in,
   `library_items_per_day`). A card whose words have not come is one waiting page (`libWaitHtml_`). The teaching
   animation rows stay public whole. Tools: `tools/content.js library`; checks: `check/lib-full.js`.

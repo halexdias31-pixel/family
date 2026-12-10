@@ -103,11 +103,7 @@ const WHERE = {
   claude_notes:   { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
   lib_questions:  { file: 'ledger' },
-  lib_content:    { file: 'ledger' },
-  lib_practicals: { file: 'ledger' },
   lib_projects:   { file: 'ledger' },
-  /* THE READING SOURCES A PAPER'S INSERT PRINTS (458): copyrighted, so the extract is here and never in the repository. */
-  lib_inserts:    { file: 'ledger' },
 };
 /* WHO GETS TOLD when something needs doing by hand. § */
 const ADMIN_NAME = "@family.";
@@ -171,8 +167,7 @@ const TAB = {
   push_tokens: 'push_tokens',
   family: 'family',
   /* THE LIBRARY'S PRIVATE HALF (397) — read a row at a time by `libContent_`, never through `read()`: see LIB_FILES. */
-  libQuestions: 'lib_questions', libContent: 'lib_content', libPracticals: 'lib_practicals',
-  libProjects: 'lib_projects', libInserts: 'lib_inserts', libLog: 'lib_log'
+  libQuestions: 'lib_questions', libProjects: 'lib_projects', libLog: 'lib_log'
 };
 
 
