@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* EVERY ACCOUNT IS THE OWNER'S MAKING (owner, 9 Dec: no roles; made_by decides who changes a row): person rows with none given the owner's account (backup first). */
+  { id: 'people-made-by-10dec', proof: () => proofPeopleMadeBy_(), backups: ['backup_people_made_by_10dec'], retry: true,
+    what: 'every person row with no made_by given the owner\'s account, so only he changes who is listed (each old fields cell backed up first)',
+    change: () => peopleMadeByJob_() },
   /* FOOD AND EXERCISE ARE NOTES (owner, 10 Dec: no picking engine): each food and exercise group one repeating task of the owner's whose notes list its rows; the rotating lines replaced (the same ids, so ticks keep); the rows deleted (backup first). */
   { id: 'food-notes-10dec', proof: () => proofFoodNotes_(), backups: ['backup_food_notes_10dec'], retry: true,
     what: 'each food group and each exercise group made one ordinary repeating task of the owner\'s (food every 8 hours from 00:00) whose notes list every food (approximate price, fast days, how long it keeps) or exercise of that group; his Food and Exercise lines replaced by them with the same ids, so every tick keeps; then every food and exercise row deleted (each row and his Docket backed up whole first)',

@@ -22,7 +22,7 @@ function faults(read, plant) {
     if (!c.f(['P1', 'P2'], 'P2')) out.push('a person on a shared task may not see it (items.gs sharedOn_)');
     if (c.f(['P1'], '')) out.push('a signed-out viewer counts as on a task (items.gs sharedOn_)'); }
   if (it.indexOf('function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (') < 0) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
-  if (!/if \(owners\.indexOf\(v\.id\) === -1 \|\| \(have && itemOwners_\(spec, have\.data\)\.indexOf\(v\.id\) === -1\)\)/.test(it)) out.push('itemWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
+  if (!/if \(!itemMayChange_\(kind, spec, next, v\) \|\| \(have && !itemMayChange_\(kind, spec, have\.data, v\)\)\)/.test(it) || !/if \(LIST_KINDS\[kind\] \|\| [^\n]*return itemOwners_\(spec, data \|\| \{\}\);/.test(it)) out.push('itemWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
   /* NOBODY TAKES THEMSELVES OFF; AN UNKNOWN ACCOUNT IS REFUSED; A TASK IS SHARED WITH ANYONE. */
   if (it.indexOf("if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };") < 0) out.push('a person may take themselves off a shared task (items.gs itemSet_)');
   if (it.indexOf('const person = findPerson(who, who), pid = person ? pidOf_(person) : \'\';') < 0 || it.indexOf('const linked = !!pid;') < 0) out.push('itemSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
