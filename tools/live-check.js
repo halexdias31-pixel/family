@@ -170,9 +170,11 @@ async function ownTask(w) {
   console.log('live-check: own task made, ' + (found ? 'found' : 'NOT found') + ' under Made by me, ' + (held() ? 'NOT deleted' : 'deleted'));
   return out;
 }
+/* THE BACKEND'S ADDRESS, as the site has it (js/store.js). */
+const apiUrl = () => (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
 /* WHERE A SIGN-IN'S SECONDS GO, said every run with the secrets, whatever else failed (10 Dec: a red walk before it hid the numbers). */
 async function signInTiming() {
-  const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+  const api = apiUrl();
   if (!api) return;
   /* WHERE A SIGN-IN'S SECONDS GO, LIVE (owner, 10 Dec: 15 s): one more sign-in with `debugTiming` (backend dopost.gs), its payload built afresh (`warm`), never the kept one:
      the backend's own milliseconds, each step and tab, the reply's size and whether the payload came kept. Never its contents, handle or PIN.
@@ -185,7 +187,7 @@ async function signInTiming() {
 /* SIGNED IN, COLD (hotfix 5 Dec: a phone showed only empty card shapes): the test account signs in by the API (nothing printed), the site is
    opened cold as them, and after 10 s no card shape may remain and the session must still be theirs. Skipped without the secrets. */
 async function coldOpen() {
-  const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+  const api = apiUrl();
   const u = SESSION ? JSON.parse(SESSION) : api && await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin }) }).then(r => r.json()).catch(() => null);
   if (!u || !u.success || !u.token) return ['cold open: the test account did not sign in' + (u && u.why ? ' (' + u.why + ')' : '')];
   /* ONE UNTIMED WARM-UP GET as the test account first (5 Dec: two false reds right after the backend push, the new version still cold);
