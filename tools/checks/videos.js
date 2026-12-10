@@ -97,6 +97,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = {
+  REEL,
   fail: 'a video is not an item like any task',
   pass: 'a video\'s fields are derived, a non-shared one reaches the owner alone, it draws through card_ with its player, the Finder narrows to reels, and Submit done marks it done',
   run: (read, tracked, plant) => faults(read, plant && plant.p),

@@ -15,6 +15,7 @@ body {
   overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
 img, svg, iframe { width: 100%; height: auto; aspect-ratio: auto 16 / 9; border: 0; } /* ONE PICTURE SIZE: the column's width at its own shape. the pills. because: site.form */
+img, picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pill); } /* EVERY PICTURE A PILL (owner, 10 Dec): the pill's one radius, at most half the shorter side, so a small picture is a pill and a big one keeps the pill's corners. tools/checks/pictures-pill.js. because: site.form */
 p, ul, .card { margin: 0 0 var(--space); }
 .card > div > :last-child, .words > :last-child { margin-bottom: 0; }
 /* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
