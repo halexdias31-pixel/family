@@ -206,7 +206,8 @@ function storeRead_(name, kinds) {
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
   /* IN THINGS, ONE ROW PER ID (itemsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
   /* A DOCKET ITEM IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
-  let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
+  /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs), never a list's: served only by libContent_, an item at a time. because: should.private */
+  let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)) && !(typeof libThingIs_ === 'function' && libThingIs_(r)));
   if (th) {
     const once = itemsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => itemKey_(x.id, dOf(x)) === itemKey_(y.id, dOf(y)));
     if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)

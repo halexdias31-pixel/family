@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE INSERTS' PRIVATE HALF INTO THINGS (owner, 9 Dec; step 3a): each lib_inserts row one things row of kind task with activity insert (backup first). */
+  { id: 'inserts-things-9dec', proof: () => proofInsertsThings_(), backups: ['backup_inserts_things_9dec'], retry: true,
+    what: 'every row of the lib_inserts tab (a reading booklet\'s text) written as one things row of kind task with activity insert, read by the library from now on; each row kept whole in the backup first; the tab left as it was',
+    change: () => insertsThingsJob_() },
   /* READING PLANS ARE ROWS (owner, 9 Dec: his special lists become ordinary tasks with details): each person's plans written as rows of kind reading, each reading task an ordinary task selecting them by ticks; tracks and plans gone (backup first). */
   { id: 'reading-rows-9dec', proof: () => proofReadingRows_(), backups: ['backup_reading_rows_9dec'], retry: true,
     what: 'each person\'s reading plans written as rows of kind reading (plan, n, chapters, name), each reading task made one ordinary task per plan selecting its rows by ticks (the same ids, so every tick keeps), `tracks` and `plans` removed (backup first)',

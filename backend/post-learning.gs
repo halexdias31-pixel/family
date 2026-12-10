@@ -97,7 +97,8 @@ function postReadItems_(body, action, began, verb) {
   const who = S(body.token) ? authWhoIs_(body.token) : null;
   if (S(body.token) && !who) return refuse_('err-sign-in-again', 'signed-out');
   body = Object.assign({}, body, { personId: who ? pidOf_(who) : '', name: who ? personDisplayName(who) : '' });
-  const kind = S(body.kind);
+  /* A LIBRARY ITEM IS ASKED BY ITS LEARNING ACTIVITY (step 3a: a folded kind is a task with `activity`), else by its kind. */
+  const kind = S(body.activity) || S(body.kind);
   const doors = itemDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
   if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: text_('msg-that-kind-cannot-be-read-here'), why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
