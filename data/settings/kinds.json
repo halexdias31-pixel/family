@@ -2043,7 +2043,7 @@
     ]
    },
    "audience": [
-    "signedIn"
+    "self"
    ],
    "forms": {
     "docket-address": {
@@ -2633,8 +2633,7 @@
    ]
   },
   "booking": {
-   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). `shared`: seen by sharing alone, its made_by, shared_with and person (backend/items.gs itemMaySee_), never by every signed-in account as other tasks are; its money open to everyone on it, no field hidden (owner, 10 Dec: no see.hide.admin). `card`: its receipt card and its letter (the email says the site card), said here once; its `is` makes it a kind of its own name for every tool (tools/lib/kinds-src.js), its rows tasks carrying the activity; the stored kind booking is gone (owner, 10 Dec), its rows moved by booking-task-10dec.",
-   "shared": true,
+   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). seen like every task by its made_by, shared_with and person alone (backend/items.gs itemMaySee_, no activity of its own; tools/checks/task-private.js); its money open to everyone on it, no field hidden (owner, 10 Dec: no see.hide.admin). `card`: its receipt card and its letter (the email says the site card), said here once; its `is` makes it a kind of its own name for every tool (tools/lib/kinds-src.js), its rows tasks carrying the activity; the stored kind booking is gone (owner, 10 Dec), its rows moved by booking-task-10dec.",
    "is": "record",
    "sheet": {"columns": ["job_id", "subject", "level", "tutor", "venue", "price", "unit", "rate", "weeks", "client", "slots"], "id": "job_id", "owner": ["booked_by", "client_hosts"]},
    "fields": [{"f": "room", "type": "text", "max": 80}, {"f": "venue", "type": "text", "max": 80}, {"f": "level", "type": "text", "max": 80}],

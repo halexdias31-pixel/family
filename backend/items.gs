@@ -34,8 +34,6 @@ function itemOwners_(spec, data) {
 /* NO ROLE SEES MORE (owner, 9 Dec): an admin, the owner and an `owner` kind are seen by sharing alone, like everything else. tools/checks/no-roles.js. */
 function itemMaySee_(spec, data, v) {
   const words = S((spec.see || {}).who || 'admin').split(',').map(norm);
-  /* AN ACTIVITY SEEN BY SHARING ALONE (kinds.json activities.<a>.shared: a booking, owner 10 Dec): its people only, whatever the kind's words. */
-  if (typeof ITEM_KIND_DETAILS === 'object' && (ITEM_KIND_DETAILS.shared || []).indexOf(S(data && data.activity)) !== -1) return !!v.row && sharedOn_(itemPeople_(spec, data), v.id);
   if (words.indexOf('anyone') !== -1) return true;
   if (!v.row) return false;
   if (words.indexOf('signedin') !== -1) return true;
