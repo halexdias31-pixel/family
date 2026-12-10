@@ -268,7 +268,10 @@ const learnHtml_ = h => safeHtml_(h);
    of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No item field says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
-  return { m: Object.assign({}, (D.submissions || {}).mine || {}) };
+  /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at, answer, feedback] read back as the attempt. */
+  const w = (D.submissions || {}).mine || {}, m = {};
+  Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? Object.assign({ verdict: a[0], at: a[1] }, a[2] != null && a[2] !== '' ? { answer: a[2] } : {}, a[3] ? { feedback: a[3] } : {}) : a; });
+  return { m };
 }
 /* WHAT IS TYPED INTO A TASK'S ONE PILL, KEPT UNDER THAT OCCURRENCE AND SEEN ONLY BY WHOEVER TYPED IT (owner, 9 Dec: a private log, no
    messaging between people): the person's own entries of the card's key (the payload's `submissions.entries`, backend doget.gs, only their

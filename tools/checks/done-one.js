@@ -66,8 +66,8 @@ function book(plant, read) {
   /* EVERYONE TICKS THEIR OWN (owner, 9 Dec): member B's done on T2 is NOT done on member A's card; A still reads A's own done, 1 of 1. */
   $('submissionsAppend_("PB", [{ id: "sdone1abcdefgh", key: "habit:docket:shared-T2@once", answer: "done", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   const rowsA = JSON.parse($('clearCache(); return JSON.stringify(itemSharedTasks_({ row: {}, id: "PA" }));') || '[]');
-  const ln0 = read('js/learn.js'), ln = plant && plant.p === 'pertick' ? ln0.replace("  return { m: Object.assign({}, (D.submissions || {}).mine || {}) };",
-    "  const m = Object.assign({}, (D.submissions || {}).mine || {}); [].concat(D.dockets || []).forEach(x => Object.assign(m, x.ticks || {})); return { m };") : ln0;
+  const ln0 = read('js/learn.js'), ln = plant && plant.p === 'pertick' ? ln0.replace("  return { m };",
+    "  [].concat(D.dockets || []).forEach(x => Object.assign(m, x.ticks || {})); return { m };") : ln0;
   /* B's attempt as an old shared row carried it (#1991's ticks): a reader taking it would make B's done A's. */
   rowsA.forEach(x => { if (x.sharedId === 'T2') x.ticks = { 'habit:docket:shared-T2@once': { answer: 'done', verdict: 'right', at: 1 } }; });
   if (rowsA.some(x => x.sharedId === 'T2' && /habit:docket:shared-T2/.test(JSON.stringify(Object.assign({}, x, { ticks: undefined }))))) out.push('a shared row sends another member\'s done (backend items.gs itemSharedTasks_)');

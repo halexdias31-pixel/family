@@ -25,7 +25,10 @@ const quiet = { log() {}, error() {}, warn() {} }, B = () => { const b = BV.load
 const cell = OD.CELL(); cell.plans[0].parts = [['bible/web/01-genesis', 1, 1189]]; cell.lists[0].items.push(...OD.random(7, 84));
 B().$('(c => { const o = readingRowsPure_(c); readingRowsWrite_(o.rows); docketWrite_(' + JSON.stringify(F.USERS.admin.personId) + ', JSON.stringify(o.cell)); })(' + JSON.stringify(cell) + ')');
 const post = o => { C.calls = 0; C.cells = 0; const t = Date.now(), out = B().doPost({ parameter: {}, postData: { contents: JSON.stringify(o) } }).getContent(); return { ms: Date.now() - t, calls: C.calls, cells: C.cells, kb: Math.round(out.length / 1024), d: JSON.parse(out) }; };
-const r = post({ action: 'verifyLogin', email: F.USERS.admin.handle, name: F.USERS.admin.handle, pin: F.PIN, payload: 1 });
-const p = r.d.payload || null;
+const signIn = () => post({ action: 'verifyLogin', email: F.USERS.admin.handle, name: F.USERS.admin.handle, pin: F.PIN, payload: 1 });
+const r = signIn(), again = signIn(); /* the first on a cold cache; again as a phone signs in a second time, the caches warm */
+const p = r.d.payload || null, part = k => (p && p[k] ? Math.round(JSON.stringify(p[k]).length / 1024) : 0);
+if (process.env.SIGNED_COST_DUMP) require("fs").writeFileSync(process.env.SIGNED_COST_DUMP, JSON.stringify(p));
 process.stdout.write(JSON.stringify({ signedIn: !!r.d.success, payload: !!p, asks: p ? Object.keys(p.asks || {}).filter(k => p.asks[k] && p.asks[k].success) : [],
-  forMe: !!p && p.familyFor === F.USERS.admin.personId, readingRows: bk.tabs.things.v.length, ms: r.ms, calls: r.calls, cells: r.cells, kb: r.kb }));
+  forMe: !!p && p.familyFor === F.USERS.admin.personId, readingRows: bk.tabs.things.v.length, ms: r.ms, calls: r.calls, cells: r.cells, kb: r.kb,
+  answersKb: part("submissions"),  setupKb: part('setup'), againCalls: again.calls, againCells: again.cells }));

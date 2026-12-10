@@ -9,12 +9,8 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   } catch (err) { payload.submissions = { for: '', mine: {} }; }
 
 
-  if (viewerIsAdmin) {
-    /* THE SETUP CARD ON YOU (361) — versions, run-once jobs, triggers. Fresh every time. */
-    try { payload.setup = setupStatus_(); } catch (err) { payload.setup = { error: String(err && err.message || err) }; }
-    /* THE OPEN NOTES FOR CLAUDE (484), the admin's alone. */
-    try { payload.claudeNotes = claudeNotesOpen_(); } catch (err) { payload.claudeNotes = []; }
-  }
+  /* THE SETUP CARD AND CLAUDE'S OPEN NOTES ARE NOT ON THE PAYLOAD (owner, 10 Dec: signed in was slow): no screen reads them, and the setup
+     status was rebuilt (every script property, every trigger) on each admin open, 27 KB. `?setup` and the notes' own reads still answer. */
 
   /* ---------- WHAT AN ADMIN REPORTED AND NOBODY HAS FIXED (486): `kind|id` only, so a card can say "flagged to fix" ---------- */
   try { payload.reportedItems = reportedItems_(); } catch (err) { payload.reportedItems = []; }
