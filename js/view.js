@@ -530,7 +530,11 @@ const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) retu
 const cardValued_ = (x, f) => x[f] != null && x[f] !== '';
 const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
   return fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_({ tags: [fieldWords_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
-      text: fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join(''); };
+      text: fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join('') + addDetail_(x, k, F); };
+/* ADD A DETAIL (owner, 10 Dec: any record may carry any detail its kind allows): every card one may change ends in one control, its
+   pills the kind's fields that have no value; one tapped, its choices (or a box to type in) follow, picked it is written as any change. because: should.once+site.form */
+const addDetail_ = (x, k, F) => { const empty = fieldsOf_(k).filter(G => !cardValued_(x, G.f)); if (!empty.length) return '';
+  return itemCard_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: fieldWords_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */

@@ -3,6 +3,7 @@
  "languages": ["pt-BR"],
  "_languages": "THE LANGUAGES THE SITE IS OFFERED IN BESIDE ENGLISH (owner: Brazil next); tools/words-lang.js takes each text from Wikidata, never guessed.",
  "words": {
+  "add-detail": "Add a detail",
   "dbs-checked-on": "DBS checked {date}",
   "dbs-checked": "DBS checked",
   "undo": "Undo",
