@@ -12,7 +12,7 @@ function faults(read, plant) {
   const out = [];
   let it = read('backend/items.gs'), bk = read('backend/booking.gs');
   if (plant === 'relation') it = it.replace('function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (',
-    'function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || inSet_(itemPeople_(spec, data), itemReach_(v), via) || (');
+    'function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || itemPeople_(spec, data).some(id => ((itemReach_(v) || {})[id] || []).some(h => [].concat(via || []).indexOf(h) !== -1)) || (');
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => !!S(me);');
   if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return false && (');
   if (plant === 'lesson') bk = bk.replace('  if (id && lessonSetHas_(ls, id)) return \'payer\';\n', "  if (id && lessonSetHas_(ls, id)) return 'payer';\n  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => pidOf_(p) === id))) return 'payer';\n");
@@ -24,7 +24,7 @@ function faults(read, plant) {
     const reach = { P1: { P1: ['self'], P2: ['family'] }, P3: { P3: ['self'], P2: ['staff'] } };
     const c = vm.createContext({ S: v => (v == null ? '' : String(v).trim()), norm: v => String(v == null ? '' : v).trim().toLowerCase(),
       colName_: k => String(k).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
-      inSet_: (about, r, via) => about.some(id => ((r || {})[id] || []).some(h => via.indexOf(h) !== -1)), itemReach_: v => reach[v.id] || {} });
+      itemReach_: v => reach[v.id] || {} });
     try { vm.runInContext(code + 'this.see = itemMaySee_;', c); } catch (e) { out.push('the one see rule does not run: ' + e.message); return out; }
     const V = id => ({ row: { person_id: id }, id, admin: false, owner: false }), task = { sheet: { owner: ['person_id'] }, see: { who: 'admin' } };
     const person = { sheet: { owner: ['person_id'] }, see: { who: 'self, family, staff, admin' } };

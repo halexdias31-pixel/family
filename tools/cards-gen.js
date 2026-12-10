@@ -157,8 +157,8 @@ function sharedInto(file) {
   /* AND EACH SCHOOL LEVEL'S RUNG AND KEY STAGES (owner, 6 Dec: fewer sources of truth, docs/ssot.md D4): a level the school years name (an exam that
      ends a stage, or a stage with none) is not typed in settings.json levels; its stages are those it ends and its rung its place on that ladder. */
   j.levels = require('./lib/one-settings.js').deriveLevels(j.levels, j.school.uk);
-  /* AND WHAT EACH ROLE IS SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): roles.serves, never typed. */
-  { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end, j.roles); }
+  /* AND WHAT A MEMBER AND A GUEST ARE SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): roles.serves, never typed. */
+  { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
   /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each laws.json entry with an `age` of majority, by country, never typed twice. */

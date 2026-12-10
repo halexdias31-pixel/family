@@ -5,16 +5,15 @@
    outside the SHARED block: a shared role name defined again, a literal list of role words, or a may rule answered by a hand-written tier
    comparison fails CI. tools/ci.js runs it after the fast build. because: word:derive (least work: a copy is work that helps nobody) */
 'use strict';
-const vm = require('vm');
 const { text, srcFiles, bare, SHARED_RE } = require('../lib/gen.js');
 /* THE NAMES ONLY THE SHARED BLOCK DEFINES. */
-const NAMES = ['ROLES_', 'ROLE_IDS', 'RANKS', 'ROLE_ALIASES', 'SEE_ROLES', 'ROLE_THREE_', 'rankTier_', 'mayWord_'];
+const NAMES = ['ROLES_', 'ROLE_IDS', 'RANKS', 'ROLE_ALIASES', 'SEE_ROLES', 'ROLE_THREE_'];
 
 function find() {
   const bad = [];
-  const roles = require('../lib/roles-derive.js').derived(require('../lib/one-settings.js').values(text).roles), helpers = text('data/settings/roles.js').replace(/\n*$/, '\n');
+  const roles = require('../lib/one-settings.js').values(text).roles, helpers = text('data/settings/roles.js').replace(/\n*$/, '\n');
   /* EVERY ROLE WORD: ids, aliases, app words, ranks, tiers and see roles. */
-  const words = new Set([].concat(Object.keys(roles.ids), ...Object.values(roles.ids).map(r => [r.rank, r.tier, r.app].concat(r.aliases || [])),
+  const words = new Set([].concat(Object.keys(roles.ids), ...Object.values(roles.ids).map(r => [r.rank, r.app].concat(r.aliases || [])),
     roles.ranks, roles.tiers, roles.see.roles, Object.keys(roles.see.words)).filter(Boolean));
   const files = srcFiles('js', /\.js$/).concat(srcFiles('backend', /\.gs$/));
   let count = 0;
@@ -41,12 +40,6 @@ function find() {
       if (/what\s*===\s*'\w+'\s*\)\s*return\s+\w+\s*[!=]==\s*'/.test(code)) bad.push(at + ': a may rule by hand (settings.json `roles.may`)');
     });
   }
-  /* 6. THE HELPERS ANSWER AS THE TABLE SAYS, run once over every tier and rank. */
-  const ctx = { SHARED_SETTINGS: { roles } };
-  vm.runInNewContext(helpers + ';this.mayWord_=mayWord_;this.rankTier_=rankTier_;', ctx);
-  if (ctx.mayWord_('admin', 'admin', 'admin', false) !== true
-    || ctx.mayWord_('owner', 'admin', 'admin', false) !== false || ctx.mayWord_('nosuchword', 'admin', 'admin', true) !== undefined
-    || ctx.rankTier_('student') !== 'child') bad.push('data/settings/roles.js: mayWord_/rankTier_ do not answer as settings.json `roles` says');
   return { bad, files: files.length, lists: count };
 }
 

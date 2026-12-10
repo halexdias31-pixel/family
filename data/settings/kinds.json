@@ -631,7 +631,7 @@
     },
     "weekly_email": {
      "def": false,
-     "say": "EVERY SETTING'S DEFAULT FROM THE PERSON'S ROLE (owner queue 29 Nov, 12): a field's `def` is one value or a table {role: value, \"*\": any other}; a blank cell is the default of the roles the setting reaches them by, the lowest-ranked role winning (settings.json roles.ranks), so a parent gets no email until they tick it (owner, 11 Nov). One reader: backend/people.gs roleDefault_."
+     "say": "A BLANK CELL IS THE FIELD'S `def` (owner, 9 Dec: no roles): one value for everyone, so nobody gets an email until they tick it. One reader: backend/people.gs notifyCellOn_."
     },
     "bookings_email": {
      "def": false
