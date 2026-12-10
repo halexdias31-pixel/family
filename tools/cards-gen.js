@@ -72,7 +72,8 @@ function kindParts() {
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */
     + 'const ITEM_KIND_DETAILS = ' + JSON.stringify(Object.assign(['eink'].reduce((o, w) => (o[w] = Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => v[w] !== undefined).map(([k, v]) => [k, v[w]])), o), {}),
-      { was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';
+      { shared: Object.keys(j.activities || {}).filter(a => a !== 'say' && (j.activities[a] || {}).shared),
+        was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */
 function listParts() {

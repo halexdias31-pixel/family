@@ -55,7 +55,7 @@ let FIRST_LESSONS_ = null;
 function tutorSince_(r, qp) {
   if (!FIRST_LESSONS_) {
     FIRST_LESSONS_ = {};
-    readKind_('booking').rows.forEach(j => {
+    bookingRows_().forEach(j => {
       const id = jobIdOf_(j), who = id ? key(confirmedTutorOf_(id)) : '';
       if (!who) return;
       lessonDatesOf(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });

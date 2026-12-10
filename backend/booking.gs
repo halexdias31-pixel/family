@@ -2,6 +2,20 @@
 
 
 
+/* ---------- THE BOOKINGS, ONE READER § */
+/* A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task, activity `booking`; its audience its made_by and shared_with like any
+   task): every reader of bookings asks here, never the store by kind. Each table keeps its own rows, so a write goes back through the one it
+   came from; until booking-task-10dec has run, the rows still stored as kind booking come too. tools/checks/booking-readers.js. because: should.once */
+const BOOKING_ACTIVITY = 'booking';
+function bookingTabs_() {
+  const t = readKind_('task'), out = [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
+  if (itemKind_('booking')) { try { out.push(readKind_('booking')); } catch (err) { /* none stored */ } }
+  return out;
+}
+const bookingRows_ = () => [].concat(...bookingTabs_().map(t => t.rows));
+/* A BOOKING'S DECLARED FIELDS (its venue, room and level, each held to its max). */
+const bookingFields_ = () => (itemKind_('booking') || {}).fields || [];
+
 /* ---------- EVENTS § */
 /* A PERSON'S NAME LIVES ON THEIR RECORD ONLY (owner, 30 Nov): a log row, a receipt or a link keeps their id, and the name is worked out when
    read. `personIdOf_`: the id of a row, an id, or a name that is exactly one person's; '' otherwise (a name nobody or two people have stays
@@ -317,7 +331,7 @@ function busyHours(tutorName, from, to) {
   if (!S(tutorName)) return out;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
-  readKind_('booking').rows.forEach(j => {
+  bookingRows_().forEach(j => {
     const id = jobIdOf_(j) || String(j._row);
     if (!id) return;
     /* A JOB NOBODY IS IN IS NOT BUSY TIME. `jobStatusOf` reads a cancelled session from the roster,
@@ -375,7 +389,7 @@ function spaceBusy(label, from, to) {
   if (!sp.room) return out;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
-  readKind_('booking').rows.forEach(j => {
+  bookingRows_().forEach(j => {
     if (key(j.venue) !== key(label)) return;
     const id = jobIdOf_(j) || String(j._row);
     if (!id || jobStatusOf(id) === 'cancelled') return;
@@ -399,15 +413,14 @@ function spaceBusy(label, from, to) {
 /* ---------- daily trigger § */
 /* because: should.once (the site derives all that follows from the facts: a booking whose last time is past is finished) */
 function closeFinishedJobs() {
-  const t = readKind_('booking');
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  t.rows.forEach(j => {
+  bookingTabs_().forEach(t => t.rows.forEach(j => {
     const dates = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (!dates.length) return;
     if (dates[dates.length - 1] < today && norm(j.status) !== 'ended') {
       setCell(t, j, 'status', 'ended');
     }
-  });
+  }));
 }
 /* SIGNING IN: HASHING, SESSIONS, AND NOT LETTING SOMEBODY GUESS THREE THINGS WERE WRONG AND THEY ARE THE THREE THINGS EVERY LOGIN GETS WRONG. § */
 /* ---------- THE SIMPLE VERSION: ONE `pin` CELL, AND NOTHING ELSE ON THE ROW § */

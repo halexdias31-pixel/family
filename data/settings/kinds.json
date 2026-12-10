@@ -2819,6 +2819,10 @@
     "madeBy"
    ]
   },
+  "booking": {
+   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). `shared`: seen by sharing alone, its made_by, shared_with and person (backend/items.gs itemMaySee_), never by every signed-in account as other tasks are; its money open to everyone on it.",
+   "shared": true
+  },
   "chess": {
    "draw": "chessBoard_",
    "source": "js/chess.js",
