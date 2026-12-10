@@ -220,7 +220,7 @@ function chessTry_(from, to, promote) {
   if (!m) return false; CHESS.pos = chPlay_(CHESS.pos, m); CHESS.last = { from, to }; CHESS.pick = -1; CHESS.promo = null; return true;
 }
 const chessNew_ = () => { CHESS.pos = chNewGame_(); CHESS.pick = -1; CHESS.promo = null; CHESS.last = null; };
-/* THE BOARD, THE CARD'S BODY (kinds.json chess card.draw): its squares, the moves of the piece picked, the last move, a king in check; the
+/* THE BOARD, THE CARD'S BODY (kinds.json details.activity chess draw): its squares, the moves of the piece picked, the last move, a king in check; the
    promotion's four pieces only while one is asked; then what the position says. */
 function chessBoard_() {
   const p = CHESS.pos, end = chessEnd_(p), mine = CHESS.pick >= 0 ? chLegalMoves_(p).filter(m => m.from === CHESS.pick) : [],

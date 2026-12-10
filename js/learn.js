@@ -349,7 +349,7 @@ function learnHabit_(x) {
   return t ? { t, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
-const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.id != null ? x.kind + ':' + x.id : ''); /* any other item, a task like every one: its kind and id */
+const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || (x.id != null ? x.kind + ':' + x.id : '')); /* any other item, a task like every one: its own `key` (one kept from before, chess's), else its kind and id */
 /* A SELECTION MOVES ON WHEN TICKED (owner, 7 Dec): a task's ticked occurrences before the one in hand, as a `ticked` selection reads them
    (js/shared-time.js tickSelectN_). No key, null (then by time). */
 const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };

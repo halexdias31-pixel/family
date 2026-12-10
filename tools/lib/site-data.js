@@ -110,9 +110,11 @@ function posts() {
 /* `path` reads one list inside the file (owner.json `features`); `only` keeps the rows whose fields hold those values (status idea). */
 const kindRows_ = I => [].concat(((I.path ? String(I.path).split('.').reduce((o, k) => (o || {})[k], json(I.from)) : json(I.from))) || [])
   .filter(r => Object.entries(I.only || {}).every(([f, v]) => r[f] === v));
-const kindItems_ = I => (I && !Array.isArray(I) && I.from ? kindRows_(I).map(r => Object.fromEntries(Object.entries(I.as || {})
+/* `items` may be a list of sources (owner, 10 Dec: everything is a task): each a file read as above, or one row as written (its `say` its note, left off). */
+const kindSource_ = I => (I && I.from ? kindRows_(I).map(r => Object.fromEntries(Object.entries(I.as || {})
   .map(([f, t]) => [f, String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == null ? '' : /^</.test(t) ? String(r[n]).replace(/[<>"&]/g, c => '&#' + c.charCodeAt(0) + ';') : String(r[n])))])
-  .filter(([, v]) => v !== ''))) : I); /* a value put into markup is escaped; words stay as written */
+  .filter(([, v]) => v !== ''))) : [Object.fromEntries(Object.entries(I).filter(([f]) => f !== 'say'))]); /* a value put into markup is escaped; words stay as written */
+const kindItems_ = I => (Array.isArray(I) && I.some(s => s && s.from) ? I.flatMap(kindSource_) : I && !Array.isArray(I) && I.from ? kindSource_(I) : I);
 const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v]))]));
 const settings = () => require('./one-settings.js').values();
 const permissions = () => json('data/settings/permissions.json');
