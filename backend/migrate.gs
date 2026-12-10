@@ -11,8 +11,6 @@ function oldRowsTidied_() {
   return OLD_ROWS_SEEN_;
 }
 
-/* A ROLE WORD AS THE READERS TAKE IT: an old word (`parent`, `teacher`, `kid`…) is translated only until the job has rewritten the cells. */
-function roleWord_(x) { return oldRowsTidied_() ? x : (selfRoleAlias_(x) || x); }
 
 /* THE JOB. Returns { changed, log } — one log line per row rewritten, by tab and row number, never a name. */
 function migrateOldRows_() {

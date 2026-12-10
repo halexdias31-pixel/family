@@ -113,12 +113,10 @@ const WHERE = {
 const ADMIN_NAME = "@family.";
 
 /* EVERY KIND OF EMAIL THIS SITE SENDS, AND WHICH OF THEM SOMEBODY MAY TURN OFF § */
-const NOTIFY_ALL_ROLES = SHARED_SETTINGS.roles.notify;
-/* THE DATA IS data/settings/settings.json `notifyKinds` (who each email reaches); the words are text_('notify-<kind>-label|note|why'). */
+/* THE DATA IS data/settings/settings.json `notifyKinds` (each email: the person's column that turns it off, whether it always goes); the words are text_('notify-<kind>-label|note|why'). */
 const NOTIFY_KINDS = Object.fromEntries(Object.entries(SHARED_SETTINGS.notifyKinds).map(([k, d]) => {
   const K = {};
-  ['col', 'parents', 'always', 'hidden'].forEach(f => { if (d[f] !== undefined) K[f] = d[f]; });
-  K.roles = d.roles || NOTIFY_ALL_ROLES.filter(r => (d.notTiers || []).indexOf(SHARED_SETTINGS.roles.ids[r].tier) === -1);
+  ['col', 'always', 'hidden'].forEach(f => { if (d[f] !== undefined) K[f] = d[f]; });
   const said = { label: 'label', note: 'note' }; if (d.always) said.why = 'why';
   Object.keys(said).forEach(w => Object.defineProperty(K, w, { get: () => text_('notify-' + k + '-' + w), enumerable: true }));
   return [k, K];

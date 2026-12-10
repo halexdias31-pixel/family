@@ -910,40 +910,11 @@ function kidNamesBack_(stored, sent, field, idx) {
 
 /* ---------- AND THE MAIL, THROUGH ONE DOOR § */
 function mailOut_(o) {
-  /* A PARENT GETS NO EMAIL FROM THE SITE (owner, 11 Nov): theirs goes to the admin to pass on, unless it is an optional kind they ticked. */
-  const kind = S(o && o.kind);
+  /* NO ROLES (owner, 9 Dec): an email goes to the address it names, as the person's own setting allows (channel_ asks wants_); none is redirected by who they are. */
   if (o) delete o.kind;
   const bare = !!(o && o.firstNamesOnly);
   if (o) delete o.firstNamesOnly;
-  const K = NOTIFY_KINDS[kind];
-  if (o && !(K && !K.always)) {
-    const keep = [];
-    S(o.to).split(',').map(x => x.trim()).filter(Boolean).forEach(a => {
-      const r = mailParentRow_(a);
-      if (!r) { keep.push(a); return; }
-      const admin = ownerEmail_();
-      if (!admin) { console.log('parent email held: no admin address to send it to. Subject: ' + S(o.subject)); return; }
-      const who = (firstNameOf_(r) || text_('mail-parent-a-parent')) + (S(r.handle) ? ' (@' + S(r.handle) + ')' : '');
-      const said = text_('mail-parent-forward-said', { who: who, address: a });
-      const c = Object.assign({}, o, { to: admin, subject: text_('mail-parent-forward-subject', { who: who, subject: S(o.subject) }), body: said + '\n\n' + S(o.body) });
-      /* THE NOTE GOES INSIDE THE CARD (`emailFrame_`), first, never ahead of the document. */
-      if (typeof o.htmlBody === 'string') { const at = o.htmlBody.indexOf('<div class="gd">'), p = emailP_(esc(said));
-        c.htmlBody = at === -1 ? p + o.htmlBody : o.htmlBody.slice(0, at + 16) + p + o.htmlBody.slice(at + 16); }
-      mailSend_(c, bare, r);
-    });
-    if (!keep.length) return;
-    o.to = keep.join(',');
-  }
   return mailSend_(o, bare);
-}
-/* THE ROW AN ADDRESS REACHES AS A PARENT — a client or a linked parent who is not a tutor or admin; pending rows count, as sign-in links go to them. */
-function mailParentRow_(addr) {
-  const a = norm(addr);
-  let hits = [];
-  try { hits = readKind_('person').rows.filter(r => norm(r.email) === a); } catch (err) { return null; }
-  const par = hits.filter(r => { const ro = notifyRoles_(r);
-    return ro.indexOf('tutor') === -1 && ro.indexOf('admin') === -1 && (ro.indexOf('client') !== -1 || notifyParent_(r)); });
-  return hits.length && par.length === hits.length ? par[0] : null;
 }
 /* `viewer`: a redirected parent's email is netted as that parent would read it, so it can be passed on as it stands. */
 function mailSend_(o, bare, viewer) {
@@ -995,20 +966,11 @@ function wants_(r, kind) {
   if (!K || K.always || !K.col) return true;
   return notifyCellOn_(r, K);
 }
-/* A BLANK CELL IS ITS FIELD'S DEFAULT FOR THE ROLES IT REACHES THEM BY (kinds.json person.fields `def`, roleDefault_): a parent's is off until ticked. */
+/* A BLANK CELL IS ITS FIELD'S DEFAULT (kinds.json person.fields `def`): the person's own setting, never their role (owner, 9 Dec: no roles). */
 function notifyCellOn_(r, K) {
   const v = S(r && r[K.col]);
   if (v !== '') return TRUE_(v);
-  return roleDefault_(K.col, notifyHow_(r, K)) !== false;
-}
-/* ONE TABLE OF DEFAULTS BY ROLE (owner queue 29 Nov, 12): a field's `def`, or its {role: value, "*": other} row for the lowest-ranked role held. */
-/* because: should.once (each thing said once: defaults read from one table by role) */
-function roleDefault_(field, roles) {
-  const d = askProps_(field).def;
-  if (!d || typeof d !== 'object') return d;
-  const ranks = SHARED_SETTINGS.roles.ranks, rank = x => ranks.indexOf((SHARED_SETTINGS.roles.ids[x] || {}).rank);
-  const held = (roles || []).filter(x => Object.prototype.hasOwnProperty.call(d, x)).sort((a, b) => rank(a) - rank(b));
-  return held.length ? d[held[0]] : d['*'];
+  return askProps_(K.col).def !== false;
 }
 
 /* ---------- AND WHEN IT SAYS NO, IT IS WRITTEN DOWN, NOT DROPPED § */
@@ -1019,37 +981,14 @@ function notifyHeld_(r, kind, subject) {
   } catch (err) { /* a log that cannot be written must not stop the action that was being told about */ }
 }
 
-/* ---------- WHICH ROLES AN EMAIL REACHES SOMEBODY BY — ONE ANSWER FOR THE CARD AND FOR `setNotify` § */
-function notifyRoles_(r) {
-  const held = rolesOf(r).map(roleWord_).filter(x => NOTIFY_ALL_ROLES.indexOf(x) !== -1);
-  return held.length ? held.filter((x, i) => held.indexOf(x) === i) : ['client'];
-}
-function notifyParent_(r) {
-  /* A FAMILY TAB THAT CANNOT BE READ IS NOBODY'S CHILD — the roles still decide, which is what the card drew before this was asked. § */
-  const id = pidOf_(r);
-  if (!id) return false;
-  try { return acceptedLinks().some(l => parentIdOf_(l) === id); } catch (err) { return false; }
-}
-function notifyHow_(r, K, parent) {
-  if (!K) return [];
-  const mine = notifyRoles_(r).filter(x => K.roles.indexOf(x) !== -1);
-  if (!mine.length && K.parents && (parent === undefined ? notifyParent_(r) : parent)) mine.push('client');
-  return mine;
-}
-
 /* ---------- WHAT THE NOTIFICATIONS CARD DRAWS FOR THIS PERSON § */
 function notifyOf_(r) {
-  const parent = notifyParent_(r);
   const kinds = [];
   Object.keys(NOTIFY_KINDS).forEach(k => {
     const K = NOTIFY_KINDS[k];
     /* `hidden` — still a kind, still honoured by `wants_` and `setNotify`, just not drawn (see `referrals`). */
     if (K.hidden) return;
-    const mine = notifyHow_(r, K, parent);
-    if (!mine.length) return;
-    const notes = [];
-    mine.forEach(x => { const n = (K.noteFor && K.noteFor[x]) || K.note; if (notes.indexOf(n) === -1) notes.push(n); });
-    const out = { kind: k, label: K.label, note: notes.join(' · ') };
+    const out = { kind: k, label: K.label, note: K.note };
     if (K.always) out.essential = true;
     else out.on = wants_(r, k);
     kinds.push(out);

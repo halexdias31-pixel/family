@@ -111,7 +111,7 @@ const kindItems_ = I => (I && !Array.isArray(I) && I.from ? kindRows_(I).map(r =
   .map(([f, t]) => [f, String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == null ? '' : /^</.test(t) ? String(r[n]).replace(/[<>"&]/g, c => '&#' + c.charCodeAt(0) + ';') : String(r[n])))])
   .filter(([, v]) => v !== ''))) : I); /* a value put into markup is escaped; words stay as written */
 const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v]))]));
-const settings = () => { const j = require('./one-settings.js').values(); require('./roles-derive.js').derived(j.roles); return j; };
+const settings = () => require('./one-settings.js').values();
 const permissions = () => json('data/settings/permissions.json');
 const words = () => (json('data/settings/words.json') || {}).words || {};
 /* textOf(): the site's own word lookup (js/core.js text_(key, vars)) on words.json as it is now; a key with no word is itself. */

@@ -105,26 +105,17 @@ function factsTeaching(K) {
   const F = (K.person || {}).facts || {}, out = new Set(F.notLearning || []);
   return (F.keys || []).filter(k => !out.has(k));
 }
-/* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should.private+persons). `should` names four
-   viewers: the person (all their own), those who look after them, those who teach them, the owner. Each site role is the viewer its
-   see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the owner); a role with no see
-   role (the guest) is none of them. A viewer's ends are those of the kinds open to anyone, signed in, or to it by name (a kind's
-   `audience` word, after the role aliases; `self` is the person); `own` is the person's alone (all their own); `exchange` (money) is
-   no viewer's on a row it is no party to: only the parties to the agreement (named in the row, partyTo_) and the owner (`persons`:
-   agree in return for something; `should`); `offer` (a public price) is every adult's, a role that is not a child (`roles.guest.as`
-   names the child see role; a child cannot agree). The owner is sent all (no list). No list is typed. */
-function servesOf(K, end, roles) {
+/* WHAT A VIEWER IS SENT ON ROWS THEY ARE NO PARTY TO, DERIVED (consequence pass, 2 Dec; owner, 9 Dec: no roles, every account the same;
+   because: should.private+persons). Two viewers besides the owner (sent all, no list): a `member` (anyone signed in) and a `guest`. A
+   viewer's ends are those of the kinds open to them (a kind's `audience`: `anyone` for both; any other word, a member's); `own` is the
+   person's alone (a party sees it, partyTo_); `exchange` (money) is only the parties' and the owner's; `offer` (a public price) is a
+   member's. No list is typed. */
+function servesOf(K, end) {
   const ENDS = endsOf(K).ends;
-  const ali = {}; Object.keys(roles.ids).forEach(r => { ali[r] = r; (roles.ids[r].aliases || []).forEach(a => { ali[a] = r; }); });
-  const seeOf = w => w === 'self' ? 'child' : roles.see.words[ali[w] || w];
-  const owner = roles.see.roles[roles.see.roles.length - 1], person = roles.see.words[Object.keys(roles.see.words)[0]];
-  const endsFor = (see, signed) => { const s = new Set(); Object.keys(K).forEach(k => { const a = [].concat(K[k].audience || []);
-    if (end[k] && a.some(w => w === 'anyone' || signed && w === 'signedIn' || see && seeOf(w) === see)) s.add(end[k]); });
-    if (see !== person) s.delete('own'); return s; };
+  const endsFor = signed => { const s = new Set(); Object.keys(K).forEach(k => { const a = [].concat(K[k].audience || []);
+    if (end[k] && a.some(w => w === 'anyone' || signed)) s.add(end[k]); }); s.delete('own'); if (signed) s.add('offer'); return s; };
   const out = {};
-  Object.keys(roles.ids).concat('guest').forEach(r => { const R = r === 'guest' ? roles.guest : roles.ids[r], see = r === 'guest' ? '' : roles.see.words[r];
-    if (see === owner || R.signIn === false) return; const s = endsFor(see, r !== 'guest'); if (r !== 'guest' && see !== roles.guest.as) s.add('offer');
-    out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
+  [['member', true], ['guest', false]].forEach(([r, signed]) => { const s = endsFor(signed); out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
   return out;
 }
 /* THE KINDS THE FACT `site` NAMES IN ITS PART holds: in its first sentence, after its colon, each `;`-part's first word after a/an/the. because: site.holds */

@@ -442,7 +442,6 @@ const ITEM_HOOKS_ = {
       if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
       if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
       if (v && pidOf_(r) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (firstNameOf_(r) || 'they') + ' is emailed');
-      if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
       return ''; },
     tidy: (it, body) => { const K = NOTIFY_KINDS[S(body.kind)]; return { [K.col]: TRUE_(it.on) ? 'yes' : 'no' }; },
     post: (it, body, r) => ({ success: true, kind: S(body.kind), on: TRUE_(body.on), personId: pidOf_(r), notify: notifyOf_(r) }) },
