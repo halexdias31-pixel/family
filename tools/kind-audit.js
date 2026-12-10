@@ -14,7 +14,7 @@ const SOURCE = f => /^js\/[^/]+\.js$/.test(f) && f !== 'js/kinds.js' || /^backen
 const { stripGen, stripComments } = require('./ssot-audit.js'), strip = t => stripComments(stripGen(t));
 const lineOf = (t, i) => t.slice(0, i).split('\n').length;
 function audit(files) {
-  const ids = Object.keys(JSON.parse(files['data/settings/kinds.json']).kinds), Q = "['\"`](" + ids.join('|') + ")['\"`]", out = [];
+  const KJ = JSON.parse(files['data/settings/kinds.json']), A = KJ.activities || {}, ids = Object.keys(KJ.kinds).concat(Object.keys(A).filter(a => A[a] && A[a].is && A[a].library && !KJ.kinds[a])), /* and each learning activity that defines its items (question: a kind by its name; icon and video are also words of the card's blocks) */ Q = "['\"`](" + ids.join('|') + ")['\"`]", out = [];
   const K = '[\\w.$]*[kK]ind\\b(?:\\(\\))?\\)?';
   const res = [['compare', new RegExp(K + '\\s*[!=]==?\\s*' + Q, 'g')], ['compare', new RegExp(Q + '\\s*[!=]==?\\s*(?:S\\()?' + K, 'g')],
     ['list', new RegExp('\\[\\s*' + Q + '[^\\]]*\\]\\s*\\.\\s*(?:indexOf|includes)\\s*\\(\\s*(?:S\\()?' + K, 'g')]];
