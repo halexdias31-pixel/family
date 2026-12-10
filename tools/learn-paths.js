@@ -11,7 +11,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, main } = require('./lib/gen.js');
-const LIBRARY = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).library.activities;
+const LIBRARY = require('./lib/site-data.js').library().activities;
 const OUT = path.join(ROOT, path.dirname(LIBRARY.question.slices), 'path');
 
 /* IN THE PAGE: every address under the shelf, breadth first, each painted as a fresh load would paint it. */
