@@ -17,6 +17,10 @@ function faults(plant) {
   for (let i = 0; i < 150; i++) sh.v.push(lib(i));
   mine.forEach(r => sh.v.push(r));
   for (let i = 150; i < 300; i++) sh.v.push(lib(i));
+  /* AND THE QUESTIONS' OWN TAB (library.activities.question store: tab): the store's index is the things tab's alone, never a lib_ tab's. */
+  x.mk('lib_questions', [require('./inserts-things.js').LIB_HEAD].concat(Array.from({ length: 500 }, (_, i) => ['Q' + i, 'sum', 1, 'x'.repeat(200)])));
+  let qcells = 0; const qs = x.bk.tabs.lib_questions, qget = qs.getRange;
+  qs.getRange = (r, c, nr, nc) => { qcells += nr * nc; return qget(r, c, nr, nc); };
   const ic = H.indexOf('id') + 1, kc = H.indexOf('kind') + 1, get = sh.getRange;
   let rows = 0, bytes = 0, cells = 0;
   sh.getRange = (r, c, nr, nc) => { const g = get(r, c, nr, nc), gv = g.getValues;
@@ -28,8 +32,9 @@ function faults(plant) {
         if (hit) rows++; }
       return v; };
     return g; };
-  const measure = (what, code) => { rows = 0; bytes = 0; cells = 0; const r = $('clearCache(); ' + code);
-    if (rows) out.push(what + ' read ' + rows + ' library row(s), ' + bytes + ' bytes in ' + cells + ' cell(s)'); return r; };
+  const measure = (what, code) => { rows = 0; bytes = 0; cells = 0; qcells = 0; const r = $('clearCache(); ' + code);
+    if (rows) out.push(what + ' read ' + rows + ' library row(s), ' + bytes + ' bytes in ' + cells + ' cell(s)');
+    if (qcells) out.push(what + ' read ' + qcells + ' cell(s) of the questions\' own tab'); return r; };
   const dk = measure('the Docket read', 'const p = read(TAB.people).rows.find(x => x.person_id === "POWN"); return p.todo;');
   if (!/Walk/.test(String(dk))) out.push('the Docket does not read back: ' + String(dk).slice(0, 200));
   const tasks = measure('the read of tasks', 'return JSON.stringify(storeRead_("tasks", ["task"]).rows.map(r => r._item.id));');
@@ -41,7 +46,8 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'a read of tasks (the Docket) must not load the library\'s rows: each library file is a part of the store, read only by its own reader',
-  pass: 'the Docket and the read of tasks read no library row past the index; the library reads its own part, 300 rows',
+  pass: 'the Docket and the read of tasks read no library row past the index and no cell of the questions\' tab; the library reads its own part, 300 rows',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a task read loads library rows (the index blind to parts)', code: 'storeKeyPure_ = (parts, kind) => kind;' }] };
+  breaks: [{ what: 'a task read loads library rows (the index blind to parts)', code: 'storeKeyPure_ = (parts, kind) => kind;' },
+    { what: 'the store\'s index reading the questions\' tab too', code: 'const __t = tabRows_; tabRows_ = (sh, r, n, w, c) => { const q = sh && sh.getParent && sh.getParent().getSheetByName("lib_questions"); if (q && q !== sh && q.getLastRow() > 1) __t(q, 2, q.getLastRow() - 1, 1, 1); return __t(sh, r, n, w, c); };' }] };
 if (require.main === module) { const f = faults(); f.forEach(y => console.error('store-parts: ' + y)); console.log('store-parts: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
