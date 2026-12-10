@@ -188,113 +188,6 @@
    },
    "shape": "Card",
    "bodyAs": "record",
-   "card": {
-    "card": "receipt",
-    "id": [
-     "id",
-     "jobId",
-     "job_id"
-    ],
-    "facts": true,
-    "tags": [
-     "subject",
-     "level",
-     "tutor",
-     "venue"
-    ],
-    "record": {
-     "name": [
-      [
-       "subject",
-       "=Session"
-      ],
-      [
-       "level"
-      ]
-     ],
-     "pills": [
-      "=Booking",
-      "subject",
-      "tutor:name",
-      "when",
-      "money.rate"
-     ],
-     "status": {
-      "fact": "paid",
-      "look": {
-       "Unpaid": "is-new"
-      }
-     },
-     "sum": [
-      "who",
-      "weeks",
-      "money.total"
-     ]
-    },
-    "tool": "jobPage_(raw)",
-    "letter": {
-     "say": "THE BOOKING AS AN EMAIL SAYS IT (owner, 23 Nov: EVERY EMAIL CARD IS THE SITE CARD): renderCard with inline \"text\" draws the site card's own parts in the site card's order (`cardSiteParts_`: the record's name, the tags, the pills, the status, the sum), each a bullet line through the words file where `words` says how; a part with no way said is the site's alone (its Booking label, the tutor, the paid pill). A `money.*` part is a price, never said to a child or when prices are off. tools/one-email-card.js holds it.",
-     "bullet": "• ",
-     "aliases": {
-      "say": "A FIELD BY ANOTHER COLUMN'S NAME (unify job J): cardLetterRow_ reads the field, or failing it the first of these the row has (a Jobs row says weekday and start_time).",
-      "day": [
-       "weekday"
-      ],
-      "time": [
-       "start_time"
-      ]
-     },
-     "rows": {
-      "say": "A LETTER THAT SAYS LESS (unify job J): cardLetterRow_(kind, src, name) and the card draw only these of the site card's parts; without a name, every part `words` says.",
-      "cancelled": [
-       "name",
-       "when"
-      ]
-     },
-     "words": {
-      "say": "HOW THE EMAIL SAYS A SITE PART, keyed by the site card's part and never an order of its own: `word` the words file's line, `need` the row's fields, `alone` the field said when the rest are missing.",
-      "name": {
-       "word": "card-subject-level",
-       "need": [
-        "subject",
-        "level"
-       ],
-       "alone": "subject"
-      },
-      "venue": {
-       "need": [
-        "location"
-       ],
-       "alone": "location"
-      },
-      "when": {
-       "word": "card-day-at-time",
-       "need": [
-        "day",
-        "time"
-       ],
-       "date": true,
-       "alone": "any"
-      },
-      "weeks": {
-       "word": "card-dates",
-       "need": [
-        "dates"
-       ]
-      },
-      "money.total": {
-       "word": "card-total",
-       "need": [
-        "price"
-       ],
-       "money": true,
-       "as": {
-        "price": "total"
-       }
-      }
-     }
-    }
-   },
    "live": {
     "money": "kcBookingMoney_(row)"
    },
@@ -303,17 +196,6 @@
     "parent",
     "tutor"
    ],
-   "see": {
-    "hide": {
-     "admin": [
-      "tutor_pay",
-      "admin_profit",
-      "net_profit",
-      "venue_cost",
-      "card_fees"
-     ]
-    }
-   },
    "thing": {
     "words": "subject"
    }
@@ -2820,8 +2702,115 @@
    ]
   },
   "booking": {
-   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). `shared`: seen by sharing alone, its made_by, shared_with and person (backend/items.gs itemMaySee_), never by every signed-in account as other tasks are; its money open to everyone on it.",
-   "shared": true
+   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). `shared`: seen by sharing alone, its made_by, shared_with and person (backend/items.gs itemMaySee_), never by every signed-in account as other tasks are; its money open to everyone on it, no field hidden (owner, 10 Dec: no see.hide.admin). `card`: its receipt card and its letter (the email says the site card), said here once; tools/lib/kinds-src.js lays an activity onto the kind of its name while that kind is stored.",
+   "shared": true,
+   "card": {
+    "card": "receipt",
+    "id": [
+     "id",
+     "jobId",
+     "job_id"
+    ],
+    "facts": true,
+    "tags": [
+     "subject",
+     "level",
+     "tutor",
+     "venue"
+    ],
+    "record": {
+     "name": [
+      [
+       "subject",
+       "=Session"
+      ],
+      [
+       "level"
+      ]
+     ],
+     "pills": [
+      "=Booking",
+      "subject",
+      "tutor:name",
+      "when",
+      "money.rate"
+     ],
+     "status": {
+      "fact": "paid",
+      "look": {
+       "Unpaid": "is-new"
+      }
+     },
+     "sum": [
+      "who",
+      "weeks",
+      "money.total"
+     ]
+    },
+    "tool": "jobPage_(raw)",
+    "letter": {
+     "say": "THE BOOKING AS AN EMAIL SAYS IT (owner, 23 Nov: EVERY EMAIL CARD IS THE SITE CARD): renderCard with inline \"text\" draws the site card's own parts in the site card's order (`cardSiteParts_`: the record's name, the tags, the pills, the status, the sum), each a bullet line through the words file where `words` says how; a part with no way said is the site's alone (its Booking label, the tutor, the paid pill). A `money.*` part is a price, never said to a child or when prices are off. tools/one-email-card.js holds it.",
+     "bullet": "• ",
+     "aliases": {
+      "say": "A FIELD BY ANOTHER COLUMN'S NAME (unify job J): cardLetterRow_ reads the field, or failing it the first of these the row has (a Jobs row says weekday and start_time).",
+      "day": [
+       "weekday"
+      ],
+      "time": [
+       "start_time"
+      ]
+     },
+     "rows": {
+      "say": "A LETTER THAT SAYS LESS (unify job J): cardLetterRow_(kind, src, name) and the card draw only these of the site card's parts; without a name, every part `words` says.",
+      "cancelled": [
+       "name",
+       "when"
+      ]
+     },
+     "words": {
+      "say": "HOW THE EMAIL SAYS A SITE PART, keyed by the site card's part and never an order of its own: `word` the words file's line, `need` the row's fields, `alone` the field said when the rest are missing.",
+      "name": {
+       "word": "card-subject-level",
+       "need": [
+        "subject",
+        "level"
+       ],
+       "alone": "subject"
+      },
+      "venue": {
+       "need": [
+        "location"
+       ],
+       "alone": "location"
+      },
+      "when": {
+       "word": "card-day-at-time",
+       "need": [
+        "day",
+        "time"
+       ],
+       "date": true,
+       "alone": "any"
+      },
+      "weeks": {
+       "word": "card-dates",
+       "need": [
+        "dates"
+       ]
+      },
+      "money.total": {
+       "word": "card-total",
+       "need": [
+        "price"
+       ],
+       "money": true,
+       "as": {
+        "price": "total"
+       }
+      }
+     }
+    }
+   }
   },
   "chess": {
    "draw": "chessBoard_",
