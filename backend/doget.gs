@@ -88,7 +88,9 @@ function doGet(e) {
 /* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME REPLY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as
    its own POST would be (dopost.gs postRun_: the one gate, the net, the handler) and laid on as `asks.<kind:verb>`, never in the kept body, so
    the open waits for one round trip, not three. A reply that is not in is asked for by the site as before. because: should.now */
-const GET_ASKS_TTL = 300;
+/* AN HOUR (10 Dec: kept 300 s, the asks built after a deploy were gone before the first sign-in): the key already changes with any write, the
+   Ledger's own stamp, the viewer's submissions and the day. */
+const GET_ASKS_TTL = 3600;
 /* AND THE VIDEOS (owner, 10 Dec: profiled after sign-in, video:fetch was the page's one request beyond the payload). */
 const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'lesson:fetch', body: {} }, { ask: 'video:fetch', body: {} }];
 function getAsks_(out, p, askedBy_) {
@@ -195,7 +197,7 @@ function getCatchUp_(p, askedBy_) {
      column to exist, and nobody is watching a spinner on one of those. */
   const migrated = (p.run || p.setup) ? autoMigrate_() : null;
   /* AND ON AN ADMIN'S PAGE LOAD (361), so "open the site once" after a deploy is the whole of setup; a visitor never waits on it. */
-  if (!p.run && !p.setup && p.token) {
+  if (!p.run && !p.setup && !p.warm && p.token) { /* never from the warm itself (core.gs warmSignedIn_), which setup runs */
     try { const a = askedBy_(); if (a && isOwner_(a)) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
   }
 

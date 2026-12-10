@@ -890,6 +890,8 @@ function setupRun() {
   try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ }
   const t0 = Date.now();
   setupWork_();
+  /* THEN EVERY KEPT PAYLOAD BUILT for this version (core.gs warmPayload): after the jobs, so a job's write does not undo it. */
+  try { Logger.log(warmPayload()); } catch (err) { Logger.log('setup warm: ' + err); }
   quotaUse_('runMs', Date.now() - t0);
 }
 /* THE SHEET AGAINST THIS VERSION, off any request (it reads every tab's headers): stamped up to date when it has no gaps, else left behind

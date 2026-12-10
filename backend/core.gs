@@ -808,7 +808,33 @@ function warmPayload() {
       done.push(q.indexOf('person=') === -1 ? 'anonymous' : 'admin');
     } catch (err) { done.push('failed: ' + String(err && err.message || err)); }
   });
+  /* AND EVERYONE SIGNED IN (owner, 10 Dec: the first sign-in after a deploy took 17 s, its payload built cold): see warmSignedIn_. */
+  try { done.push(warmSignedIn_()); } catch (err) { done.push('signed-in failed: ' + String(err && err.message || err)); }
   return 'warmed ' + done.join(', ');
+}
+/* THE SIGNED-IN PAYLOADS BUILT BEFORE ANYONE ASKS (owner, 10 Dec: the first sign-in after a deploy, 17 s, was the payload and its asks
+   built cold, keyed by the new version): for each account with a live session, newest first, its payload and its three asks are built
+   and kept, exactly as its own sign-in would (doGet `warm`, `asks`), by this trigger, so its next sign-in finds them kept. Each built
+   fresh (requestFresh_), as its own request; within WARM_SIGNED_MS. The token is a stand-in, known only inside this run (authWhoIs_'s
+   request memo), never stored: the kept copies are keyed by the person, never the token. because: should.now */
+const WARM_SIGNED_MS = 240000, WARM_SIGNED_MAX = 40;
+function warmSignedIn_() {
+  const t0 = Date.now(), all = authProps_().getProperties(), at = {};
+  Object.keys(all).forEach(k => { if (k.indexOf('AUTH_S_') !== 0) return; let v = null; try { v = JSON.parse(all[k]); } catch (err) { v = null; }
+    if (v && S(v.id)) at[S(v.id)] = Math.max(at[S(v.id)] || 0, Number(v.made) || 0); });
+  const ids = Object.keys(at).sort((a, b) => at[b] - at[a]).slice(0, WARM_SIGNED_MAX);
+  let n = 0;
+  for (let i = 0; i < ids.length && Date.now() - t0 < WARM_SIGNED_MS; i++) {
+    try {
+      requestFresh_();
+      const token = 'warm-' + Utilities.getUuid();
+      _cache['~who:' + token] = { id: ids[i] };
+      doGet({ parameter: { person: ids[i], token, asks: '1', warm: '1' }, keepRead: true });
+      n++;
+    } catch (err) { Logger.log('warm signed-in: ' + err); }
+  }
+  requestFresh_();
+  return n + ' of ' + ids.length + ' signed-in in ' + Math.round((Date.now() - t0) / 1000) + ' s';
 }
 
 /* THE KEEP-AWAKE (owner, 13 Nov): a ping every 5 minutes so a visitor never waits for a cold start; `?ping=1` touches no sheet, so it is cheap. */
