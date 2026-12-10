@@ -11,7 +11,7 @@ const ALLOWED = [
   { file: 'js/sign.js', in: 'signCard_', why: 'the sign-in form: no item' },
   { file: 'js/shell.js', has: "w: 'nothing-here-yet'", why: 'nothing in view: no item' },
   { file: 'js/shell.js', has: "w: 'load-failed'", why: 'the load failed: no item' },
-  { file: 'js/view.js', has: 'fieldsOf_(k).map(G => itemCard_(', why: "one's own fields, each a row to change: no item" }];
+  { file: 'js/view.js', has: 'fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_(', why: "one's own fields, each a row to change: no item" }];
 const PLANTS = {
   face: t => t.replace('/* THE ONE CARD FOR EVERY ITEM', "const tutorCard_ = x => itemCard_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY ITEM"),
   data: t => t.replace('"photoSay":', '"face": {"photo": ["image"]}, "photoSay":') };
