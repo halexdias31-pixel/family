@@ -142,7 +142,8 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
     if (!title) return;
     const rate = N(r[colName_('costPerHour')]);
     payload.venues.push({
-      id: i, type: 'venue', title,
+      /* ITS OWN ID (the place's PL-..., kept as `venue_id`), so a place is known by the same id wherever it is read (owner, 10 Dec: a place is a person row). */
+      id: S(r[colName_('venueId')]) || i, type: 'venue', title,
       borough: S(r.borough), city: S(r.city),
       /* WHERE IT IS, as two numbers. § */
       postcode: S(r.postcode), lat: N(r.lat) || 0, lng: N(r.lng) || 0,

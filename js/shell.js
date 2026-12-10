@@ -321,7 +321,9 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
   /* THE HOME ROW IS THE SHELVES (owner, 4 Dec: Learn, and the Docket for the signed in): nothing chosen, each shelf in view and each own list
      is a pill, and nothing else, even when there is one shelf (a guest's Learn). because: should.now+site.form */
   if (!STUFF.filters.length) { rows.clear(); said.clear(); const ks = homeKinds_(all);
-    ks.forEach(k => put(endAt_(homeRec_(k)), filterPill_(all, { field: 'type' }, kindSay_(homeRec_(k)))));
+    /* A DOOR BY A DETAIL (kinds.json details.door) is a shelf too: one pill for each shelf a record in view stands on by its details. */
+    const doors = new Map(); all.forEach(x => { const D = doorOf_(x); if (D && D.shelf && !doors.has(D.shelf)) doors.set(D.shelf, x); });
+    [...doors.values()].concat(ks.map(homeRec_)).sort((a, b) => endAt_(a) - endAt_(b)).forEach(x => put(endAt_(x), filterPill_(all, { field: 'type' }, kindSay_(x))));
     /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every kind at once. tools/checks/finder-steps.js. because: should.still */
     if (ks.length) putAny(endAt_(homeRec_(ks[ks.length - 1])), { field: 'type' }); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
@@ -419,7 +421,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   const asked = !!learnAsk_(x) || taskOf_(x);
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name field as written (`first`: the first name only). */
-  const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(C.first ? /\s+/ : /\n/)[0] : null;
+  const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(C.first && (doorOf_(x) || {}).first !== false /* a place's whole name (details.door) */ ? /\s+/ : /\n/)[0] : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();

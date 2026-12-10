@@ -14,6 +14,6 @@ function run(text, tracked, plant) {
 }
 module.exports = { run, breaks: [
   { what: 'a kind compared by name', files: { 'js/x-kind.js': "const f = x => x.kind === 'question' ? 1 : 0;" } },
-  { what: 'a switch over a kind', files: { 'js/x-kind.js': "function f(x) { switch (x.kind) { case 'venue': return 1; } }" } },
+  { what: 'a switch over a kind', files: { 'js/x-kind.js': "function f(x) { switch (x.kind) { case 'person': return 1; } }" } },
   { what: 'a list of kind ids', files: { 'backend/x-kind.gs': "const f = r => ['person', 'tutor'].indexOf(S(r.kind)) >= 0;" } }],
   fail: 'code names a kind id outside tools/kind-ratchet.json: put the difference in a kinds.json property the one core reads', pass: 'no kind named in code beyond the shrinking allowlist' };

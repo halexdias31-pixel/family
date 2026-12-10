@@ -5,8 +5,9 @@
 'use strict';
 const STEPS = ['#type=Learn&_guest=1', '#type=Learn&activity=Answer&_guest=1', '#type=Learn&activity=Answer&exam=GCSE&_guest=1', '#type=Learn&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
-  /* a read left out: places answer minHours, the person facet (a tutor is a person), but are no longer said to carry it */
-  unread: t => t.replace('"field":"minHours","count":"hour","kinds":["person","venue"]', '"field":"minHours","count":"hour","kinds":["person"]'),
+  /* a read left out: library cards answer madeBy, the question's facet, but are no longer said to carry it (places and minHours, the old
+     plant, went when tutor and venue folded into person, owner 10 Dec) */
+  unread: t => t.replace('"active":true,"kinds":["question","libcard","paper"]', '"active":true,"kinds":["question","paper"]'),
   sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
@@ -44,7 +45,7 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'the Finder leaves out a value in view, or ranks by a sample', pass: 'every value in view offered; facets ranked by counts over every record',
-  run: (t, tr, p) => faults(p), breaks: [{ what: 'a read left out of kinds.json (places and minHours)', kind: 'unread' }, { what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'a read left out of kinds.json (library cards and madeBy)', kind: 'unread' }, { what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-values: ' + x)); console.log('finder-values: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
