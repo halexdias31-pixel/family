@@ -35,8 +35,8 @@ const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN 
 /* ONE SESSION PER RUN (owner, 8 Dec: every run's sign-ins piled up in the script properties; the site has no server sign-out): the first
    signed-in walk signs in by the item and keeps what the site stored; the cold open and every later walk reuse it, signing in no more. */
 let SESSION = '';
-/* THE SIGNED-IN RATCHET: one request (verifyLogin carries the payload, backend dopost.gs signInWithPayload_), usable within 20 s. */
-const SIGNED_MAX_REQUESTS = 1, SIGNED_MAX_S = 20;
+/* THE SIGNED-IN RATCHET: one request (verifyLogin carries the payload, backend dopost.gs signInWithPayload_), usable within SIGNED_MAX_S. */
+const SIGNED_MAX_REQUESTS = 1, SIGNED_MAX_S = 10; /* 10 Dec: 8.9 s live once every signed-in payload is built at deploy (backend core.gs warmSignedIn_); was 20 */
 async function signIn(w) {
   /* PEOPLE › SIGN IN (owner, 9 Dec: no sign-in screen): People tapped on the Finder's home, then "handle PIN" typed into the Sign in item's
      one pill and sent with Enter. */
@@ -160,13 +160,21 @@ async function ownTask(w) {
   const card = () => [...d.querySelectorAll('#s-stuff article.card')].find(c => c.textContent.indexOf(title) !== -1), found = !!card();
   const off = w.eval('JSON.stringify(STUFF.base.map(f => f.value))');
   if (!found) out.push('the task just made is not drawn under Tasks › Whose › Made by me (path ' + off + ')');
+  /* EVERY DELETE'S ANSWER SEEN ON THE WIRE, so a refusal is said */
+  const gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
+    if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
   /* ITS DELETE, on its card (else, the task never drawn, the same function the pill calls, so nothing is left behind) */
   const del = card() && card().querySelector('[data-do="card-tool"][data-t="delete"]');
   if (del) del.click();
   else { if (card()) out.push('no Delete on the card of a task one made');
     w.eval('(t => { const x = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) itemDelete_(x); })(' + JSON.stringify(title) + ')'); }
   for (let i = 0; i < 40 && held(); i++) { if (i === 10) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
-  if (held()) out.push('the task made was not deleted by its Delete');
+  if (held()) out.push('the task made was not deleted by its Delete (' + JSON.stringify(gone).slice(0, 200) + ')');
+  /* AND ANY LEFT BY AN EARLIER RUN (one whose Delete failed), deleted the same way: one's own, titled as this check titles them */
+  const left = Number(w.eval('(() => { const me = typeof madeMine_ === "function" ? madeMine_ : () => false; const xs = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : [])'
+    + '.filter(x => x.kind === "task" && !x.deleted && /^live-check [0-9a-z]+$/.test(String(x.title || "")) && me(x)); xs.forEach(x => itemDelete_(x)); return xs.length; })()'));
+  if (left) { console.log('live-check: ' + left + ' task(s) left by an earlier run deleted'); await wait(8000); }
+  w.fetch = f0;
   console.log('live-check: own task made, ' + (found ? 'found' : 'NOT found') + ' under Made by me, ' + (held() ? 'NOT deleted' : 'deleted'));
   return out;
 }
