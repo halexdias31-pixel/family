@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task; its money open to everyone on it): every booking row written as a task with activity booking, the same id (backup first, the receipts too). */
+  { id: 'booking-task-10dec', proof: () => proofBookingTask_(), backups: ['backup_booking_task_10dec'], retry: true,
+    what: 'every booking written as a task with activity booking, its job_id kept as its id so every receipt and task naming it still finds it, its money and fields kept, seen by its made_by and shared_with (the one who booked it, its hosts and everyone booked on it); each old cell and every receipt kept in the backup first, then the count and the money proven the same',
+    change: () => bookingTaskJob_() },
   /* THE OLD LIBRARY TABS ARCHIVED (owner, 10 Dec): lib_content, lib_practicals and lib_inserts, read by nothing since their rows moved to things, each renamed whole as its backup. */
   { id: 'lib-tabs-archive-10dec', proof: () => proofLibTabsArchive_(), backups: Object.keys(LIB_TABS_ARCHIVE_).map(libTabArchiveName_), retry: true,
     what: 'the old library tabs lib_content, lib_practicals and lib_inserts, read by no code since their rows moved to things (each move proven), each renamed whole as backup_<tab>_10dec (then expiring as every backup does)',
