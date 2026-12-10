@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — the site's own Finder over the whole library, for each of Learn's first steps -> data/q/path/<key>.json (9 Dec: the first tap on Learn took ~10 s on a phone) */
+/* @step fast — the site's own Finder over the whole library, for each first step under the library's home value -> data/q/path/<key>.json (9 Dec: the first tap on Learn took ~10 s on a phone) */
 /* @family. — tools/learn-paths.js EACH OF LEARN'S FIRST STEPS IS ITS OWN SMALL FILE (owner, 9 Dec: the first tap on Learn took ~10 s on an
    iPhone, fetching every paper's card and working out the next choices over ~8,500 records). The guest's page (tools/lib/site-browser.js: the
    site's own scripts in bundle order, nothing copied) holds the whole library, then each address of up to LEARN_PATH_DEPTH_ steps under the
@@ -61,7 +61,8 @@ async function walk() {
   LEARN.slices = {}; LEARN.sliceCounts = {}; FACET_PAINT_++;
   const counts = { sets, live, sliceLive, moves, tried };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
-  const shelf = capFirst_(KINDS_().question.find.label), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf)
+  /* the library's own value of the first split (js/shell.js topSplit_): what a question's task is said as on the home row */
+  const shelf = kindSay_({ kind: 'task', activity: 'question' }), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf)
     .concat(Object.keys(LIBS_()).filter(a => !KINDS_()[a] && kindSay_({ kind: 'task', activity: a }) === shelf)); /* and each folded activity on that shelf */
   const look = base => {
     STUFF.base = base.slice(); STUFF.make = ''; need = false; cap = null; paint();

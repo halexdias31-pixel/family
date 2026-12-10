@@ -124,7 +124,7 @@ const rows_ = parts => { let out = '', row = [];
 const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [ROW_END_], parts));
 
 /* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
-const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf || {}, D = typeof doorOf_ === 'function' && doorOf_(x), e = ends.indexOf(D && D.end != null ? D.end /* a door by a detail: its own end (details.door) */ : E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
+const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf || {}, D = typeof fieldRule_ === 'function' && fieldRule_(x), e = ends.indexOf(D && D.end != null ? D.end /* a detail's own end (access.js fieldRule_) */ : E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
 function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);

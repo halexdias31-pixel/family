@@ -110,11 +110,10 @@ function learnFind_(ix, f) {
 /* DOES THE SCREEN NEED THE LIBRARY YET: a step chosen, or a library record in view (a Docket task names a paper). */
 const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(STUFF.make).name) || (items || []).some(x => x && x.paper_id != null && !x._stub));
 /* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
-   papers' card kind, and each library kind on the questions' shelf but the questions, which come in slices). Never on a path: once a step
+   papers' card kind; the questions come in slices, and the rest of the library with its index). Never on a path: once a step
    is chosen the library itself is asked. because: word:derive */
 const learnStubs_ = () => { const J = libOf_('question').joined || {};
-  return [J.kind].concat(Object.keys(LIBS_()).filter(k => k !== 'question' && libOf_(k).name && libOf_(k).shelf === libOf_('question').shelf))
-    .filter((k, i, a) => k && a.indexOf(k) === i && (KINDS_()[k] || libOf_(k).name || libOf_(k).shelf)).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
+  return [J.kind].filter(Boolean).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
