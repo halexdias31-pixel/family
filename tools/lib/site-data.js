@@ -88,12 +88,15 @@ const kinds = () => json('data/settings/kinds.json').kinds;
 const library = () => json('data/settings/kinds.json').library || {};
 /* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js facetOrder_ orders them by rule); facets(true) as written. */
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
-  if (asWritten) return [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []));
+  /* AND EACH LIBRARY ACTIVITY'S (step 3a): a kind folded into task keeps its facets on its activity, carried by rows of that activity. */
+  const acts = ((o.library || {}).activities) || {};
+  if (asWritten) return [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []), ...Object.values(acts).map(a => a.facets || []));
   /* WHICH KINDS CARRY IT (owner, 7 Dec: counts over every record that can carry it): a kind's own facet is carried by that kind and by every
      kind that names it in its `facetsRead` (a place reads minHours, the tutor's); a site facet by every kind (no `kinds`). js/shell.js counts a
      facet over those kinds' records only; tools/checks/finder-values.js proves no other record answers it. */
   const reads = {}; Object.keys(o.kinds).forEach(k => [].concat(o.kinds[k].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(k); }));
-  return [].concat((o.site || {}).facets || [], ...Object.keys(o.kinds).map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) })))); }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
+  return [].concat((o.site || {}).facets || [], ...Object.keys(o.kinds).map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) }))),
+    ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) })))); }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
 /* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */
 const OWN_PARTS = ['facets', 'cardFields', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */
 /* EVERY POSTED ACTION AND ITEM DOOR (one schema, 30 Nov): kinds.json `posts`, with each kind's own `verbs` as its kind:verb items. */
