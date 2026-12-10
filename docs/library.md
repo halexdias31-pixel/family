@@ -8,7 +8,8 @@ The questions, content cards, practicals and projects are each two halves:
   repository: ids, every facet column, what a card says before it is opened, and two added columns — `lib_has`
   (which private fields the Ledger holds for the row) and, on a question, `function_verified`.
 - **The content** — the private fields (`LIB_FILES` in `backend/constants.gs` names them), in the Ledger's
-  `lib_questions`, `lib_content`, `lib_practicals` and `lib_projects` tabs, one row per item, as JSON. On a working
+  `lib_questions` and `lib_projects` tabs, one row per item, as JSON, and the textbooks', practicals' and inserts' in the
+  things store (tasks with that activity, `backend/library-things.gs`). On a working
   machine, a copy in `data-private/<file>.json`, which git ignores. **Never commit it, never paste it into an issue.**
 
 The site reads the cards from the repository and asks `libItems` for an item's content when the card is opened
@@ -17,7 +18,7 @@ is not.
 
 **Reading inserts** (458) are a fifth file: `data/inserts.json` rows with `for_papers` are a paper's printed source
 booklet. The card (name, the works' titles, `sources`, `line_numbers`, `lib_pending`) is public; `source_text` is in
-`lib_inserts` (prefix `in:`), asked for when the question's Insert tile opens it. The entry is `newer`: nothing of it
+the things store (prefix `in:`), asked for when the question's Insert tile opens it. The entry is `newer`: nothing of it
 was at the pinned commit, so its words only ever come by import. `source_text` is text: paragraphs, `# Source A`, `> `
 the paper's note, `[n]` where the paper prints line n. The formulae sheets in the same file have no private field.
 
