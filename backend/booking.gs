@@ -5,16 +5,15 @@
 /* ---------- THE BOOKINGS, ONE READER § */
 /* A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task, activity `booking`; its audience its made_by and shared_with like any
    task): every reader of bookings asks here, never the store by kind. Each table keeps its own rows, so a write goes back through the one it
-   came from; until booking-task-10dec has run, the rows still stored as kind booking come too. tools/checks/booking-readers.js. because: should.once */
+   came from (booking-task-10dec moved every row once stored as kind booking). tools/checks/booking-readers.js. because: should.once */
 const BOOKING_ACTIVITY = 'booking';
 function bookingTabs_() {
-  const t = readKind_('task'), out = [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
-  if (itemKind_('booking')) { try { out.push(readKind_('booking')); } catch (err) { /* none stored */ } }
-  return out;
+  const t = readKind_('task');
+  return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
 }
 const bookingRows_ = () => [].concat(...bookingTabs_().map(t => t.rows));
 /* A BOOKING'S DECLARED FIELDS (its venue, room and level, each held to its max). */
-const bookingFields_ = () => (itemKind_('booking') || {}).fields || [];
+const bookingFields_ = () => (ITEM_KIND_DETAILS.fields || {})[BOOKING_ACTIVITY] || [];
 
 /* ---------- EVENTS § */
 /* A PERSON'S NAME LIVES ON THEIR RECORD ONLY (owner, 30 Nov): a log row, a receipt or a link keeps their id, and the name is worked out when
