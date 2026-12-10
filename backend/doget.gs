@@ -89,7 +89,8 @@ function doGet(e) {
    its own POST would be (dopost.gs postRun_: the one gate, the net, the handler) and laid on as `asks.<kind:verb>`, never in the kept body, so
    the open waits for one round trip, not three. A reply that is not in is asked for by the site as before. because: should.now */
 const GET_ASKS_TTL = 300;
-const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'lesson:fetch', body: {} }];
+/* AND THE VIDEOS (owner, 10 Dec: profiled after sign-in, video:fetch was the page's one request beyond the payload). */
+const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'lesson:fetch', body: {} }, { ask: 'video:fetch', body: {} }];
 function getAsks_(out, p, askedBy_) {
   const viewer = S(p.asks) === '1' ? askedBy_() : null;
   if (!viewer || !out || typeof out.getContent !== 'function') return out;
@@ -288,14 +289,9 @@ function submissionsNow_(viewer) {
   catch (err) { return { for: '', mine: {} }; }
 }
 function freshFor_(viewer) {
-  const admin = !!viewer && isOwner_(viewer);
   const out = { submissions: submissionsNow_(viewer) };
   /* PERSON FACTS, to an admin (all) or a tutor (their own students) only — never in the kept body (kinds.json person.facts.see). */
   try { const f = factsFor_(viewer); if (f) out.personFacts = f; } catch (err) { /* no facts is the safe answer */ }
-  if (admin) {
-    try { out.setup = setupStatus_(); } catch (err) { out.setup = { error: String(err && err.message || err) }; }
-    try { out.claudeNotes = claudeNotesOpen_(); } catch (err) { out.claudeNotes = []; }
-  }
   /* THE NET, for the half laid on a kept body — which goes out through `jsonRaw_`, not `jsonOut`: the one net (people.gs viewerNet_). */
   viewerNet_(out);
   return out;
@@ -303,7 +299,7 @@ function freshFor_(viewer) {
 function payloadWithFresh_(body, fresh, cached) {
   const f = fresh || {};
   return String(body).slice(0, -1)
-    + ',"submissions":' + JSON.stringify(f.submissions || { for: '', mine: {} })
+    + ',"submissions":' + JSON.stringify(submissionsWire_(f.submissions || { for: '', mine: {} }))
     + ',"favLinks":' + JSON.stringify(Array.isArray(f.favLinks) ? f.favLinks : [])
     + (Array.isArray(f.personFacts) ? ',"personFacts":' + JSON.stringify(f.personFacts) : '')
     + (f.setup ? ',"setup":' + JSON.stringify(f.setup) : '')
@@ -311,6 +307,14 @@ function payloadWithFresh_(body, fresh, cached) {
     + (cached ? ',"cached":true' : '') + '}';
 }
 
+/* THE ANSWERS ON THE WIRE, SHORT (owner, 10 Dec: the owner's 4,000 answers were 265 KB on every open): each of `mine` as
+   [verdict, at, answer, feedback], trailing blanks dropped; read back into objects by the site's one reader (js/learn.js doneOf_). */
+function submissionsWire_(sub) {
+  const m = (sub && sub.mine) || {}, w = {};
+  Object.keys(m).forEach(k => { const x = m[k] || {}, a = [x.verdict == null ? '' : x.verdict, x.at == null ? '' : x.at, x.answer == null ? '' : x.answer, x.feedback == null ? '' : x.feedback];
+    while (a.length > 2 && a[a.length - 1] === '') a.pop(); w[k] = a; });
+  return Object.assign({}, sub, { mine: w, wire: 1 });
+}
 /* ---------- `payload.submissions`, BUILT FOR ONE VIEWER § */
 function submissionsStamp_(who) {
   try { return PropertiesService.getScriptProperties().getProperty('SUBS_AT:' + S(who)) || '0'; }
@@ -353,7 +357,9 @@ function submissionsBuild_(pid) {
     if (x.got === 'said') return;
     const was = mine[k];
     if (was && was.at > x.when) return;
-    mine[k] = { answer: x.typed, verdict: x.got, at: x.when, id: x.id };
+    /* ONLY WHAT THE SITE READS (js/learn.js learnSeed_: answer, verdict, at; owner, 10 Dec: the owner's 4,000 answers were 265 KB on every
+       open): no attempt id, and no empty answer. tools/checks/signed-in-cost.js holds the size. */
+    mine[k] = { verdict: x.got, at: x.when }; if (S(x.typed)) mine[k].answer = x.typed;
     if (x.feedback) mine[k].feedback = x.feedback;
   });
   /* A KEY ON A PART ID THAT IS GONE LANDS ON THE PART IT BECAME (answer-ids): never Unattempted for work that was done. */
