@@ -6,7 +6,7 @@ const OLD = '.card .ans-box, .card [data-toggles] > button { min-height: 0; padd
 function faults(read, plant) {
   const css = ['css/020-base.css', 'css/030-card.css'].map(f => read(f)).join('\n') + (plant ? OLD : '');
   const out = [];
-  css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{}]+)\{([^}]*)\}/g, (m, sel, body) => {
+  css.replace(require('../lib/gen.js').COMMENT_RE, '').replace(/([^{}]+)\{([^}]*)\}/g, (m, sel, body) => {
     if (/\.ans-box|\[data-toggles\]\s*>\s*button|data-sign/.test(sel) && /(^|;)\s*(min-height|padding|font-size|line-height|border(-width)?)\s*:/.test(body)) out.push('the sign-in card\'s controls are styled apart from the one pill: ' + sel.trim());
     return m; });
   if (!/pill_\('box'/.test(read('js/sign.js')) || !/pill_\('choice', \{ do: 'card-tool'/.test(read('js/sign.js'))) out.push('js/sign.js draws its box or Submit without the one pill_');
