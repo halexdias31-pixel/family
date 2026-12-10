@@ -1,8 +1,8 @@
-/* @family. — tools/checks/reading-ticks.js A READING ADVANCES ONLY WHEN TICKED (owner, 7 Dec; docs/rotations.md): on a made-up owner's Docket
+/* @family. — tools/checks/reading-ticks.js A READING ADVANCES ONLY WHEN TICKED (owner, 7 Dec): on a made-up owner's Docket
    (jsdom, tools/lib/site-browser.js) shaped like his: one reading task with nine tracks over three plans (Bible, Wisdom, Fathers, each in all
    three parts of the day) and plans of hand-typed parts with `read` set as he left them (Genesis 1-2, Job 1, Didache 1-9 read) and an old
    `from`, made rows by the job reading-rows-9dec's own pure function (backend/access-job-readingRows9Dec.gs readingRowsPure_) and served as
-   the Docket serves them (`pools`). Each plan is ONE card, named for it, its passage in full (the selected row's chapters), never "· N" and
+   the Docket serves them (`selects`). Each plan is ONE card, named for it, its passage in full (the selected row's chapters), never "· N" and
    never empty: Genesis 3, Job 2 and Didache 10 today and still tomorrow when nothing was ticked (the old `from` read by no one); with Bible
    ticked once before, Genesis 4 and the others unmoved. Planted: the selection not read, and the place read from time. because: persons+word:time */
 'use strict';
@@ -20,7 +20,7 @@ const PLANTS = {
 async function page(o) {
   const SB = require('../lib/site-browser.js');
   const R = JSON.parse(require('../lib/backend-vm.js').load({ at: true }).$('JSON.stringify(readingRowsPure_(' + JSON.stringify(CELL) + '))'));
-  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(R.cell), pools: { reading: { rows: R.rows } } } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? { success: true, lessons: [] } : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
+  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(R.cell), selects: { reading: { rows: R.rows } } } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? { success: true, lessons: [] } : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
   const pg = await SB.open({ as: 'admin', at: '#type=Tasks', answer, js: o.plant ? PLANTS[o.plant] : undefined, now: o.now, timeout: 60000 });
   await require('../lib/site-browser.js').settled(pg);
   if (o.tried) { await pg.evaluate(ks => { ks.forEach(k => { LEARN.tried[k] = { typed: 'Done', given: 'Done', ok: null, at: Date.now() - 864e5 }; }); paint(); }, o.tried); }

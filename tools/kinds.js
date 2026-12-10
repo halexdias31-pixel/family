@@ -21,7 +21,7 @@ function cardFields(j) {
    - teaching: its rows link a teacher and a learner (a `tutor` and a `client` or `learners`);
    - again: its rows are someone's own time items (not for anyone; a `repeat`, `due`, `rrule`, `minutes` or `meal`): what they do again and again;
    - knowing: its rows link a subject, topic, level, key stage, paper or spec topic;
-   - then a kind takes the end of the kind that names it (a field of that kind: booking's `tutor`, `venue`; its rotating list, `list.rotate`),
+   - then a kind takes the end of the kind that names it (a field of that kind: booking's `tutor`, `venue`),
      of the kind its form makes (`forms`), or of the door it shares (`find.label`);
    - own: its rows hold a person's id (`person_id`, `personId`, `authorId`): what is known about a person belongs to them;
    - site: it has no rows but the site's own code (its source a js/ file or tiers.json): the site itself, used in the fewest steps (`should`);
@@ -83,7 +83,7 @@ function endsOf(K) {
   });
   const byEnd = () => Object.keys(K).filter(k => end[k]).sort((a, b) => rank(end[a]) - rank(end[b]) || (a < b ? -1 : 1));
   for (let pass = 0; pass < 3; pass++) {
-    byEnd().forEach(k => [...F(k)].concat(Object.keys((K[k].list || {}).rotate || {})).forEach(t => { if (K[t] && t !== k) set(t, end[k], 'named by ' + k, 3); }));
+    byEnd().forEach(k => [...F(k)].forEach(t => { if (K[t] && t !== k) set(t, end[k], 'named by ' + k, 3); }));
     Object.keys(K).filter(k => !end[k]).forEach(k => { const t = [].concat(Object.keys(K[k].forms || {})).find(f => K[f] && end[f]); if (t) set(k, end[t], 'its form makes a ' + t, 4); });
   }
   const door = {}; Object.keys(K).filter(k => end[k]).forEach(k => { const l = (K[k].find || {}).label; if (l && !door[l]) door[l] = k; });

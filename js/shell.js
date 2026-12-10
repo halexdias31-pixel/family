@@ -404,9 +404,8 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name field as written (`first`: the first name only). */
   const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || '').trim().split(C.first ? /\s+/ : /\n/)[0] : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
-     (learn.js tickAnswer_), a rotation's name today's pick; one with a meeting link says Join in its pills. because: should.once+persons */
+     (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
-  if (tk && x.rotate && !bare) sp.title = tickTitle_(x, now, all || [x]);
   const u = C.photo ? cardPhoto_(x, C.photo) : '', body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each field the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => pill_('play', { attrs: { src: String(x[f]), title: String(x.title || '') } })).join('');

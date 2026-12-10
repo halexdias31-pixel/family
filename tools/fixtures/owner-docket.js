@@ -1,5 +1,5 @@
 /* @family. — tools/fixtures/owner-docket.js THE OWNER'S DOCKET SHAPES, ANONYMISED (refactor 3b, 7 Dec): every form of item his real Docket holds,
-   with made-up words: rotating lines (food, exercise, `of: "*"`), a reading with tracks and plans, a prayer with steps, repeats every 8 hours, by
+   with made-up words: his Food and Exercise lines as they were before food-notes-10dec (`rotate`, `of: "*"`), a reading with tracks and plans, a prayer with steps, repeats every 8 hours, by
    days, weekly, an RRULE with real dates (rent), timed events out, prefixed one-offs ("Car:", "Tool:", "Money:", "Home:", "Site:"),
    a dated one-off, a `before`, a stay-and-runs item, a Shopping item with bought rows. No real name, place, link or id. `random(seed, n)`
    makes n more of every field the schema (kinds.json docket.list) holds, from a seeded generator, for the property test. */
@@ -18,10 +18,6 @@ const CELL = () => ({ v: 1, plans: [{ id: 'plan-a', name: 'Plan A', parts: [['bi
     { title: 'Car: book the service' }, { title: 'Tool: sharpen the saw' }, { title: 'Money: send the invoice', date: '2026-12-09' },
     { title: 'Home: fix the shelf', before: ['one-offs'] }, { title: 'Site: check the menu' }, { title: 'Book dentist' },
     { title: 'Meeting', start: '2026-12-08T10:00', minutes: 60, place: 'out' }] }] });
-const POOLS = { food: { spec: { list: 'food', by: 'group', share: 'styles', any: 'any', lead: 'Protein', first: 'breakfast', firstMeal: 1, boughtFirst: true },
-  rows: [['Eggs', 'Protein', 'breakfast,any', '1,2,3'], ['Chicken', 'Protein', 'any', '2,3'], ['Rice', 'Carbs', 'any', '2,3'], ['Oats', 'Carbs', 'breakfast', '1'], ['Broccoli', 'Veg', 'any', '2,3'], ['Apple', 'Fruit', 'any', '']]
-    .map(([name, group, styles, meals]) => ({ name, group, styles, meals, place: 'home' })) },
-  exercise: { spec: { list: 'exercise', by: 'group', balance: true }, rows: [['Push-ups', 'Push', 'chest'], ['Rows', 'Pull', 'back'], ['Squats', 'Legs', 'quads'], ['Plank', 'Core', 'abs']].map(([name, group, muscles]) => ({ name, group, muscles })) } };
 /* a seeded generator (mulberry32), so a failure names its seed and repeats. */
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function random(seed, n) {
@@ -65,4 +61,4 @@ const CELL_ = () => { const c = CELL(); c.lists.forEach(L => { L.items = L.items
 /* THE READING AS ROWS (reading-rows-9dec): a cell with `plans` and `tracks` as the job leaves it, { cell, rows }, by the job's own pure
    function (backend/access-job-readingRows9Dec.gs readingRowsPure_), for a check that serves the Docket as it is now served. */
 const READ = cell => JSON.parse(require('../lib/backend-vm.js').load({ at: true }).$('JSON.stringify(readingRowsPure_(' + JSON.stringify(cell) + '))'));
-module.exports = { CELL: CELL_, POOLS, READ, random: (seed, n) => random(seed, n).map(oneWhen), LESSONS: () => LESSONS().map(oneWhen), SUN, MON, oneWhen };
+module.exports = { CELL: CELL_, READ, random: (seed, n) => random(seed, n).map(oneWhen), LESSONS: () => LESSONS().map(oneWhen), SUN, MON, oneWhen };

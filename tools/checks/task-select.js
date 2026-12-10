@@ -7,7 +7,7 @@
 const ROWS = [['Step c', 'a', '3'], ['Step a', 'a', '1'], ['Other', 'b', '1'], ['Step b', 'a', '2'], ['Step d', 'a', '10']].map(([name, set, n]) => ({ name, set, n }));
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
-  $('tickPoolsSet_(' + JSON.stringify({ steps: { rows: ROWS } }) + ');');
+  $('tickRowsSet_(' + JSON.stringify({ steps: { rows: ROWS } }) + ');');
   if (plant && plant.code) $(plant.code);
   const show = (it, now, ticks) => JSON.parse($('return JSON.stringify(' + (ticks == null ? 'tickOption_(' + JSON.stringify(it) + ', ' + JSON.stringify(now) + ')'
     : '((tickSelect_(' + JSON.stringify(it) + ', ' + JSON.stringify(now) + ', { ticks: { T: ' + ticks + ' } }) || {}).name || "")') + ');'));
@@ -26,6 +26,6 @@ function faults(plant) {
 }
 module.exports = { fail: 'a task does not show the next row of its Finder selection', pass: 'a task\'s Finder selection shows its next row each time it comes back (match, order, once, from, ticks)',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'the details ignored', code: 'TICK_POOLS.steps.rows.forEach(r => { r.set = "a"; });' },
-    { what: 'rows in their stored order', code: 'TICK_POOLS.steps.rows.forEach(r => { r.n = "1"; });' }] };
+  breaks: [{ what: 'the details ignored', code: 'TICK_ROWS.steps.rows.forEach(r => { r.set = "a"; });' },
+    { what: 'rows in their stored order', code: 'TICK_ROWS.steps.rows.forEach(r => { r.n = "1"; });' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('task-select: ' + x)); console.log('task-select: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

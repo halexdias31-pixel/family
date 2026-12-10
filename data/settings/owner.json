@@ -31,7 +31,7 @@
    "Refactor in the idea phase first: merge ideas, unify and cut sources of truth in this document before code, so code needs less refactoring. Keep asking the owner theory-phase unification questions.",
    "Refactoring means organising and fewer sources of truth: well-structured and stable, not necessarily less code. Code may grow if it is more stable; duplication must not grow.",
    "Each fact is defined in exactly one place. Track the count (tools/ssot-audit.js) and make it go down.",
-   "One way to do each thing; no arbitrary values; rules as data, not code; a general engine beats a special case (Docket rules: skip / only / cap / prefer). Each feature tidies only what it touches.",
+   "One way to do each thing; no arbitrary values; rules as data, not code; a general engine beats a special case. Each feature tidies only what it touches.",
    "Derive everything: nothing hand-picked that could be worked out from a root. A choice that is not a root is a bug. The roots: outside-world facts (curricula, exam boards' papers and schemes, Wikidata, the calendar, published texts); one premise per web; the owner's personal and business choices (his Docket, prices, places, people, the few style roots).",
    "Goal: the site just works.",
    "When a more unified way to treat questions and tasks (or any refactor) shows itself, tell or ask the owner."
@@ -57,6 +57,9 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
+  "Finder: the site always opens at the most general Finder step, signed in or not, and goes general to specific (owner, 10 Dec).",
+  "Tasks: overdue one-offs stay at the top (owner, 10 Dec).",
+  "Privacy: people under 18 keep showing by first name only, for now (owner, 10 Dec).",
   "Attendance (owner, 9 Dec): there is no attendance feature; an occurrence's outcome is just what is typed into its one pill, the whole entry, any case: \"done\" (it happened, 1 of 1), \"cancelled late\" (cancelled at short notice; done, 1 of 1, since the time was held), \"absent\" (a no-show; done, 1 of 1), \"cancelled\" (with notice; recorded, not done). Anything else typed is a private note. Each entry is seen only by the person who typed it (the tutor). The Finder can step on the outcome. A lesson's old cancelledBy, credit and came are entries now (settings.json outcomes, js/shared-marking.js outcomeOf_).",
   "Tasks: everything is a task; all tasks are equal and differ only by details; kind is just a detail, and category and kind are the same single detail (owner, 9 Dec). Behaviour follows the details an item has (an answer: answerable; a time: on the Docket), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js).",
   "Tasks: there is no My tasks category (owner, 9 Dec): made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks; the docket kind folds into ordinary tasks reached by that step; Docket is just a name, not a kind or a screen.",
@@ -69,7 +72,7 @@
   "Tasks: no parts of the day (owner, 9 Dec): no morning/afternoon/evening, no day-part waves or cycles; only exact times and repeats. The old every-8-hours routines are plain every 8 hours from 00:00; a meal's pick is by which of the day's occurrences it is (the first is breakfast), from the task's own times.",
   "Tasks: any task can carry a link (owner, 9 Dec): `link` is an ordinary detail on the one add-task form and the one save, shown as a tag that opens it; a lesson's or place's Meet link is its `link` (no `meet` field).",
   "Tasks: everything is kept forever for now (owner, 9 Dec): attempts, done marks and messages are never purged; only deleted items go after their 30 days (tools/checks/kept-forever.js).",
-  "Tasks: food, exercise, prayer and reading lists become ordinary tasks picked through Finder steps; the settings themselves (food rules, the exercise list, prayer and reading plans) become ordinary tasks with details (settled), not a rotate engine with per-kind rules. The fast rule is kept: Wednesday and Friday are fast days (effectively vegan); one fresh meat a week; breakfast has no beef or fish; water is the seventh food group.",
+  "Tasks: food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js). Prayer and reading stay ordinary tasks (reading selects its rows by ticks).",
   "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
   "Tasks: no tasks inside tasks; every group comes from Finder steps (settled).",
   "Done & marks: done is a mark: a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything.",
@@ -288,10 +291,10 @@
   {
    "id": "docket-engine",
    "area": "Docket, food and exercise",
-   "status": "progress",
-   "name": "Lists as Finder steps",
-   "say": "Prayers, chores, food, exercise and reading become ordinary tasks picked through Finder steps.",
-   "where": "docs/rotations.md"
+   "status": "built",
+   "name": "Lists as ordinary tasks",
+   "say": "Prayers, chores and reading are ordinary tasks; food and exercise are one repeating task per group whose notes list every food or exercise (no picking engine, owner 10 Dec).",
+   "where": "backend/access-job-foodNotes10Dec.gs"
   },
   {
    "id": "task-model",
@@ -573,6 +576,6 @@
   "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
-  "Daive: does it reply under tasks, or do tasks?"
+  "Daive (the AI account): undecided until messaging is designed (owner, 10 Dec): does it reply under tasks, or do tasks?"
  ]
 }
