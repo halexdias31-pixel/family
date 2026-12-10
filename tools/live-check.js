@@ -133,17 +133,22 @@ async function ownTask(w) {
   const held = () => w.eval('(t => (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
   const make = await until(() => d.querySelector('#s-stuff [data-do="make"][data-k="task"]'), 20);
   if (!make) return ['no make pill for a task under Tasks'];
+  /* THE ONE WRITE SEEN ON THE WIRE (live, 10 Dec: while the asks were in, the form's pills were not drawn, and that was read as stuck) */
+  let typed = false, wrote = null; const f0 = w.fetch;
+  w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
+    if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.title === title) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { wrote = j || {}; }, e => { wrote = { error: String(e) }; }); return r; };
   make.click(); await wait(800);
-  let typed = false, sent = false;
-  for (let i = 0; i < 120 && !sent; i++) {
-    const box = d.querySelector('#s-stuff input[data-mk="make-v"][data-f="title"]');
-    if (box && typed) sent = true; /* the form begun again: the one write was sent */
-    else if (box) { typed = true; box.value = title; box.dispatchEvent(new w.Event('change', { bubbles: true })); }
-    else { const any = [...d.querySelectorAll('#s-stuff [data-do="make-v"]')].find(b => b.dataset.v === ''); if (!any) break; any.click(); }
+  for (let i = 0; i < 240 && !wrote; i++) {
+    const box = d.querySelector('#s-stuff input[data-mk="make-v"][data-f="title"]'), any = [...d.querySelectorAll('#s-stuff [data-do="make-v"]')].find(b => b.dataset.v === '');
+    if (box && !typed) { typed = true; box.value = title; box.dispatchEvent(new w.Event('change', { bubbles: true })); }
+    else if (any && !box) any.click();
     await wait(300);
   }
+  for (let i = 0; i < 60 && wrote === null; i++) await wait(500);
+  w.fetch = f0;
   const un = d.querySelector('#s-stuff [data-do="unmake"]'); if (un) un.click();
-  if (!sent) return ['the make form for a task did not send (' + (typed ? 'a field with no Does not matter' : 'no title box') + ')'];
+  if (!wrote) return ['the make form for a task sent nothing (' + (typed ? 'its title typed; then ' + JSON.stringify(w.eval('JSON.stringify({ make: STUFF.make, got: Object.keys(MAKE_.got).length })')) : 'no title box') + ')'];
+  if (!wrote.ok) return ['the task made was refused: ' + JSON.stringify(wrote).slice(0, 200)];
   if (!await until(held, 40)) out.push('the task just made did not come back in the account\'s tasks');
   /* TASKS › WHOSE › MADE BY ME, as a person taps it */
   w.eval('pathGo_({ t: "clear" })'); await wait(2000);
@@ -165,6 +170,18 @@ async function ownTask(w) {
   console.log('live-check: own task made, ' + (found ? 'found' : 'NOT found') + ' under Made by me, ' + (held() ? 'NOT deleted' : 'deleted'));
   return out;
 }
+/* WHERE A SIGN-IN'S SECONDS GO, said every run with the secrets, whatever else failed (10 Dec: a red walk before it hid the numbers). */
+async function signInTiming() {
+  const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+  if (!api) return;
+  /* WHERE A SIGN-IN'S SECONDS GO, LIVE (owner, 10 Dec: 15 s): one more sign-in with `debugTiming` (backend dopost.gs), its payload built afresh (`warm`), never the kept one:
+     the backend's own milliseconds, each step and tab, the reply's size and whether the payload came kept. Never its contents, handle or PIN.
+     Its session is one of the account's newest three (booking.gs authNewSession_), so nothing piles up. */
+  try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
+    const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', ');
+    console.log('live-check: sign-in again (debugTiming): ' + ((Date.now() - t) / 1000).toFixed(1) + ' s round trip, backend ' + (dbg.ms / 1000).toFixed(1) + ' s, '
+      + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; steps over 50 ms: ' + steps); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
+}
 /* SIGNED IN, COLD (hotfix 5 Dec: a phone showed only empty card shapes): the test account signs in by the API (nothing printed), the site is
    opened cold as them, and after 10 s no card shape may remain and the session must still be theirs. Skipped without the secrets. */
 async function coldOpen() {
@@ -177,13 +194,6 @@ async function coldOpen() {
   /* THE SIGNED-IN PAYLOAD'S SIZE, BY KEY (owner, 9 Dec: one rule for how data reaches the page): said every deploy, so moving a kind's rows to the item door is measured. Sizes only, never contents. */
   try { const d = JSON.parse(warm), by = Object.keys(d).map(k => [k, JSON.stringify(d[k]).length]).sort((a, b) => b[1] - a[1]);
     console.log('live-check: signed-in payload ' + Math.round(warm.length / 1024) + ' KB; largest keys ' + by.slice(0, 6).map(([k, n]) => k + ' ' + Math.round(n / 1024) + ' KB').join(', ')); } catch (e) { /* not JSON: the cold open below says why */ }
-  /* WHERE A SIGN-IN'S SECONDS GO, LIVE (owner, 10 Dec: 15 s): one more sign-in with `debugTiming` (backend dopost.gs), its payload built afresh (`warm`), never the kept one:
-     the backend's own milliseconds, each step and tab, the reply's size and whether the payload came kept. Never its contents, handle or PIN.
-     Its session is one of the account's newest three (booking.gs authNewSession_), so nothing piles up. */
-  try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
-    const steps = (dbg.reads || []).filter(x => x[1] >= 50).map(([k, ms]) => k + ' ' + ms).join(', ');
-    console.log('live-check: sign-in again (debugTiming): ' + ((Date.now() - t) / 1000).toFixed(1) + ' s round trip, backend ' + (dbg.ms / 1000).toFixed(1) + ' s, '
-      + Math.round((dbg.bytes || 0) / 1024) + ' KB, payload ' + (dbg.cached ? 'kept' : 'built') + '; steps over 50 ms: ' + steps); } catch (e) { console.log('live-check: sign-in timing not read: ' + e.message); }
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => {
@@ -269,6 +279,7 @@ if (require.main === module) (async () => {
   if (!bad.length && both) for (const p of [['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
   if (!bad.length) bad.push(...await webkitSignIn());
   if (!bad.length) bad.push(...await speed());
+  if (both) await signInTiming();
   if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));
