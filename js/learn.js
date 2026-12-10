@@ -350,8 +350,8 @@ function learnHabit_(x) {
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.id != null ? x.kind + ':' + x.id : ''); /* any other item, a task like every one: its kind and id */
-/* A PICK MOVES ON WHEN TICKED (owner, 7 Dec): a rotating item's ticked occurrences before the one in hand, as a `ticked` selection's (tickReading_);
-   js/shared-time.js tickRot_ places its row by them. No key, null (then by time). */
+/* A SELECTION MOVES ON WHEN TICKED (owner, 7 Dec): a task's ticked occurrences before the one in hand, as a `ticked` selection reads them
+   (js/shared-time.js tickSelectN_). No key, null (then by time). */
 const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };
 /* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
    pills and no clear pill (owner, 5 Dec): the learner's own keyboard types and clears. because: should.now (fewest steps) */
@@ -487,7 +487,6 @@ function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tic
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : whenRead_(x).start || rruleOf_(x) ? 'event' : 'dk-task' }),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json taskName..taskSubject): its name, day and time to its end, length, how far off,
        place, people, subject; each read from the item, never stored. because: should.once+word:time */
-    share: tickShare_(x, localMinIso_()),
     area: taskArea_(x),
     outcome: tickOutcome_(x),
     ...tickFacetMore_(x) }; }
@@ -499,7 +498,7 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
   const read = tickReadBlocks_(x).length, title = read || !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
-  return { title: x.rotate ? tickTitle_(x, now, [x]) : title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
+  return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)

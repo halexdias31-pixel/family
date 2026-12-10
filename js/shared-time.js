@@ -136,45 +136,12 @@ const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); retur
    Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
 /* A STEP'S OWN FIELDS (kinds.json docket list.own): what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
-/* EACH PICK ITS OWN ITEM (owner, 6 Dec): a rotating line that names every group (`of: "*"`) is one item per group
-   of its list, in the pool's order; each keeps the line's id with its own
-   end, so each is ticked alone. Nothing is stored: the line stays one line in the cell. The picks are still chosen together (tickRot_ reads the
-   sibling items, the lead's style shared), exactly as the line chose them (tickRotAll_). The rule is the list's data (kinds.json docket
-   list.each: the kinds of expansion). because: should.once+persons */
-/* A POOL'S GROUPS (its spec's `by`, else `group`), each once in the order its named rows give them: the one reading of a rotating pool. */
-const tickPoolGroups_ = P => { const by = ((P || {}).spec || {}).by || 'group'; return [...new Set(((P || {}).rows || []).filter(r => r && r.name && r[by]).map(r => String(r[by])))]; };
-const TICK_EACH_ = () => { try { return (((KINDS_()['task'] || {}).list || {}).each) || []; } catch (e) { return []; } };
 const tickSlug_ = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-function tickEach_(x) {
-  const E = TICK_EACH_();
-  if (E.indexOf('rotate') !== -1 && x && x.rotate && String(x.of).trim() === '*' && typeof TICK_POOLS === 'object' && TICK_POOLS[x.rotate] && Array.isArray(TICK_POOLS[x.rotate].rows)) {
-    const groups = tickPoolGroups_(TICK_POOLS[x.rotate]);
-    if (groups.length) return groups.map(g => Object.assign({}, x, { of: g, group: g, line: x.id != null ? String(x.id) : String(x.title || '') }, x.id != null ? { id: String(x.id) + '-' + tickSlug_(g) } : { title: String(x.title || '') + ' · ' + g }));
-  }
-  return [x];
-}
-/* the site's draw only (js/view.js kindAsks_): never a cell written, so nothing new is stored */
-const tickEachAll_ = items => { const out = [].concat(...(Array.isArray(items) ? items : []).map(tickEach_));
-  /* each pick knows its siblings (never stored, never sent: not enumerable), so its shared choice is read as the line chose it (tickShare_). */
-  out.forEach(x => { if (x && x.rotate && x.line != null) Object.defineProperty(x, '_each', { value: out, enumerable: false, configurable: true }); });
-  return out; };
-/* THE CHOICE A LINE'S PICKS SHARE, DERIVED (owner, 6 Dec: [Meal: bowl], [Workout: part 2]): a pick of a rotating line is said with what all
-   its picks share, the line's own name and, where its list shares a style (kinds.json docket list.rotate `share`), the style the lead chose
-   (tickRot_), else which of the day's occurrences it is (tickNth_). Read at each draw from the line, the pools and the time; nothing is stored. because: should.once+persons */
-function tickShare_(x, now) {
-  if (!x || !x.rotate || x.line == null || typeof TICK_POOLS !== 'object' || !TICK_POOLS[x.rotate]) return '';
-  const P = TICK_POOLS[x.rotate], S = P.spec || {};
-  const sib = Array.isArray(x._each) && x._each.indexOf(x) !== -1 ? x._each
-    : tickPoolGroups_(P).map(g => (String(g) === String(x.of) ? x : Object.assign({}, x, { of: g })));
-  const name = String(x.title || '').split(' · ')[0];
-  const v = S.share ? ((tickRot_(sib, sib.indexOf(x), now) || {}).style || '') : text_('dk-part-n', { n: tickNth_(x, now).n });
-  return name && v ? name + ': ' + v : '';
-}
 /* ONE TASK SCHEMA, ONE VALIDATOR (refactor 3a, 7 Dec): the schema is kinds.json docket.list `fields` (each `f` and `type`); taskFaults_ is
    the one check on write (backend items.gs ITEM_HOOKS_.todo refuses a cell with any): an item that is not an object, or has no title.
    The rest is flagged, never refused, so nothing of the owner's is lost (taskFlags_): a date, time or moment not in its form, a number
    that is not one, a list that is not a list, a key the schema does not name.
-   taskRead_ is the one place old forms become the current one on read: nested steps flat (tickFlat_), each pick its own (tickEachAll_),
+   taskRead_ is the one place old forms become the current one on read: nested steps flat (tickFlat_),
    `options` read as `list` (TASK_OLD_). Pure, shared by the site and the backend. because: should.once */
 const TASK_OLD_ = { options: 'list' };
 const TASK_FORM_ = { date: /^\d{4}-\d{2}-\d{2}$/, time: /^\d{2}:\d{2}$/, moment: /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/ };
@@ -194,7 +161,7 @@ function taskFlags_(it, fields, kept) {
   return out.concat(Object.keys(it).filter(k => !known[k] && k.charAt(0) !== '_' && k !== 'line').map(k => k + ' is not in the schema'));
 }
 function taskRead_(items) {
-  return tickEachAll_(tickFlat_((Array.isArray(items) ? items : []).map(it => { if (!it || typeof it !== 'object') return it;
+  return (tickFlat_((Array.isArray(items) ? items : []).map(it => { if (!it || typeof it !== 'object') return it;
     const o = Object.assign({}, it); Object.keys(TASK_OLD_).forEach(k => { if (k in o) { if (o[TASK_OLD_[k]] == null) o[TASK_OLD_[k]] = o[k]; delete o[k]; } }); return o; })));
 }
 function tickFlat_(items) {
@@ -332,8 +299,6 @@ function tickSort_(items, now, leaves) {
   };
   items.forEach((it, i) => {
     if (!it) return;
-    /* AN EMPTY ROTATION IS NOT SHOWN (owner, 9 Dec: no empty "Food · Protein" on a fast day): a rotating line whose pool is read but leaves no row after its rules (tickRot_) is not on the list, whatever its list. tools/checks/rotate-empty.js. */
-    if (it.rotate && (r => !!r && !r.row)(tickRot_(items, i, now))) return;
     /* A STANDING LINE (owner, 28 Nov): never ticked, never gone, above everything, not open work. */
     if (it.standing === true) return g.standing.push(i);
     /* NO DONE STATE (owner, 1 Dec: no tick anywhere): an event is pinned at its time, open once its occurrence in hand has begun, else later
@@ -374,8 +339,7 @@ function tickSort_(items, now, leaves) {
   /* OUT WHILE IT RUNS (owner, 28 Nov): an open `out` item is a leave from the moment the plan would start it for its minutes; no order may have
      one away over a `stay` item's end. Where one does, the out item goes just before the stay item, or the stay item just after it, whichever
      finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
-  /* A ROTATING LINE IS WHERE ITS ROW IS (owner, 28 Nov: pull-ups are out, time away like Shopping): tickRot_'s row's `place`, else its own. */
-  const plc = i => { const it = items[i], r = it.rotate ? tickRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
+  const plc = i => items[i].place;
   /* because: word:place (he cannot be out while a thing at home is still running: one place at a time) */
   const span = o => { let c = t, fin = t; const ends = [], outs = [];
     o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && lasts_(it)) ends.push([i, c + m + lasts_(it)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
@@ -408,112 +372,18 @@ function tickLeaves_(items, now) {
     if (tickEv_(it) && n && it.place !== 'home') tickOccur_(it, t0 - n, t0 + 8 * TICK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
   return out;
 }
-const TICK_POOLS = {};
-/* THE ONE WAY THE POOLS ARE SET (backend docketPoolsSet_ on the ?docket= route; the site from the Docket read's `pools`, js/view.js kindAsks_). */
-const tickPoolsSet_ = p => { Object.keys(TICK_POOLS).forEach(k => delete TICK_POOLS[k]); Object.assign(TICK_POOLS, p && typeof p === 'object' ? p : {}); };
-/* ONE RULE PER LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): a line with `of: "*"` is every group of its list at
-   once, each group's row chosen exactly as a line of that group would be (the same lead and style), named together ("Eggs · Oats · …"); its
-   each group's row by time (tickCount_). Out if any row is out. Pure. */
-function tickRotAll_(items, i, now, ctx) {
-  const it = items[i], P = typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
-  if (!P || !Array.isArray(P.rows)) return null;
-  const groups = tickPoolGroups_(P);
-  const virt = groups.map(g => Object.assign({}, it, { of: g }));
-  const its = items.slice(0, i).concat(virt, items.slice(i + 1));
-  const per = virt.map((v, k) => tickRot_(its, i + k, now, ctx)).filter(x => x && x.row), rows = per.map(x => x.row);
-  return { row: rows.length ? { name: rows.map(x => x.name).join(' · '), place: (rows.find(x => x.place === 'out') || rows[0]).place } : null,
-    rows, fits: [].concat(...per.map(x => x.fits.filter(f => f !== x.row))), style: per.length ? per[0].style : '' };
-}
-/* ONE PICK (refactor 7 Dec; owner: food is one list, exercise balanced): every rotating list's row is chosen by this one pure rule, its
-   constraints as data on the row: `meals` (which of the day's occurrences it suits, "1,2,3"; 1 = the first, breakfast; tickNth_), `goes` (what it combines with), `buy`
-   (bulk or perishable), `muscles` (exercise). o: { n (its place: the item's ticks, as a `ticked` selection's; else its count by time),
-   meal (which of the day's occurrences, tickNth_), recent (names bought or ticked lately: first, perishable before bulk, so bulk is used up), with (names it should go with),
-   muscles (already worked: a row that works none new goes last, for balance) }. Rows the meal does not suit are out; the rest turned by n, then ranked. */
-const pickList_ = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(',')).map(x => String(x).trim().toLowerCase()).filter(Boolean);
-/* ROTATION RULES AS DATA (owner, 8 Dec: nothing list-specific): a rotate entry's `rules` (kinds.json docket.list.rotate.<list>.rules), each one
-   of four kinds that work for any list: `skip` (a matching row is never picked), `only` (on `days`, 0 = Sunday, the occurrence's day, only matching
-   rows), `cap` (at most `max` distinct matching rows each `per` day or week, Monday on, turned by the period) and `prefer` (by `field`, `order`
-   asc or desc: the better half stands twice in the turn, so it comes up more; the rest stay in) and `once` (no wrap: past the
-   last row, nothing; a selection's `once`, tickSelect_). A condition (rule or `where`): plain keys equal
-   the row's (case aside); `field` with `is` (true/false or a word), `below` or `above` (a number); `missing`, a condition used when the field is empty. */
-const ruleVal_ = v => String(v == null ? '' : v).trim().toLowerCase();
-function ruleMatch_(r, c) {
-  if (!r || !c || typeof c !== 'object') return false;
-  const own = ['field', 'is', 'below', 'above', 'missing', 'kind', 'days', 'per', 'max', 'where', 'order', 'say'];
-  if (!Object.keys(c).filter(k => own.indexOf(k) < 0).every(k => ruleVal_(r[k]) === ruleVal_(c[k]))) return false;
-  if (!c.field) return true;
-  const v = ruleVal_(r[c.field]);
-  if (v === '') return c.missing ? ruleMatch_(r, c.missing) : false;
-  if (c.is != null) return typeof c.is === 'boolean' ? /^(true|yes|y|1)$/.test(v) === c.is && (c.is || /^(false|no|n|0)$/.test(v)) : v === ruleVal_(c.is);
-  const x = parseFloat(v);
-  if (c.below != null) return isFinite(x) && x < +c.below;
-  if (c.above != null) return isFinite(x) && x >= +c.above;
-  return true;
-}
-/* The rows the rules leave on the occurrence's day `dy` ('YYYY-MM-DD'): skip, then only, then cap (from every row left, so a cap holds across groups). */
-function ruleRows_(rows, rules, dy) {
-  const R = Array.isArray(rules) ? rules : [], ms = Date.UTC(+dy.slice(0, 4), +dy.slice(5, 7) - 1, +dy.slice(8, 10)), wd = new Date(ms).getUTCDay(), day = Math.floor(ms / 864e5);
-  let out = (rows || []).filter(r => r && r.name);
-  R.filter(x => x && x.kind === 'skip').forEach(x => { out = out.filter(r => !ruleMatch_(r, x)); });
-  R.filter(x => x && x.kind === 'only' && (x.days || []).map(Number).indexOf(wd) >= 0).forEach(x => { out = out.filter(r => ruleMatch_(r, x)); });
-  R.filter(x => x && x.kind === 'cap').forEach(x => {
-    const hit = out.filter(r => ruleMatch_(r, x.where || {})), max = Math.max(0, Math.floor(+x.max) || 0), t = x.per === 'day' ? day : Math.floor((day - 4) / 7);
-    const keep = hit.length ? Array.from({ length: Math.min(max, hit.length) }, (_, j) => hit[(t * max + j) % hit.length]) : [];
-    out = out.filter(r => hit.indexOf(r) < 0 || keep.indexOf(r) >= 0); });
-  return out;
-}
-function pickRank_(rows, o) {
-  o = o || {};
-  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = String(o.meal == null ? '' : o.meal), recent = pickList_(o.recent), withs = pickList_(o.with), used = pickList_(o.muscles);
-  const ok0 = (Array.isArray(rows) ? rows : []).filter(r => r && r.name && (!cyc || !pickList_(r.meals).length || pickList_(r.meals).indexOf(cyc) >= 0));
-  const pf = (Array.isArray(o.rules) ? o.rules : []).filter(x => x && x.kind === 'prefer' && x.field)[0], pv = r => { const x = parseFloat(r[pf.field]); return isFinite(x) ? (pf.order === 'desc' ? -x : x) : null; };
-  const pvs = pf ? ok0.map(pv).filter(x => x != null).sort((a, b) => a - b) : [], mid = pvs.length ? pvs[Math.floor((pvs.length - 1) / 2)] : null;
-  const ok = pf ? [].concat(...ok0.map(r => (pv(r) != null && pv(r) <= mid ? [r, r] : [r]))) : ok0;
-  const n = Math.max(0, Math.floor(+o.n) || 0);
-  if ((Array.isArray(o.rules) ? o.rules : []).some(x => x && x.kind === 'once') && n >= ok.length) return [];
-  const k = ok.length ? n % ok.length : 0, turned = ok.slice(k).concat(ok.slice(0, k));
-  const key = r => { const j = recent.indexOf(nm(r.name)), f = (Array.isArray(o.rules) ? o.rules : []).filter(x => x && x.kind === 'fresh')[0], b = f ? (ruleMatch_(r, f) ? 'perishable' : 'bulk') : nm(r.buy);
-    return [j < 0 ? 1 : 0, j < 0 ? 0 : (b === 'perishable' ? 0 : b === 'bulk' ? 1 : 2), (m => (m.length && used.length && m.every(x => used.indexOf(x) >= 0) ? 1 : 0))(pickList_(r.muscles)),
-      withs.length && pickList_(r.goes).length && !pickList_(r.goes).some(g => withs.indexOf(g) >= 0) ? 1 : 0]; };
-  return turned.map((r, i) => ({ r, i, s: key(r) })).sort((a, b) => { for (let j = 0; j < a.s.length; j++) if (a.s[j] !== b.s[j]) return a.s[j] - b.s[j]; return a.i - b.i; }).map(x => x.r).filter((r, i, a) => a.indexOf(r) === i);
-}
-function tickRot_(items, i, now, ctx) {
-  if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return tickRotAll_(items, i, now, ctx);
-  const it = items && items[i], P = it && it.rotate && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
-  if (!P || !Array.isArray(P.rows)) return null;
-  const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), nth = tickNth_(it, now), by = S.by || 'group';
-  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the `firstMeal`'s, which of the day's occurrences (tickNth_; data: kinds.json docket.list.rotate); later ones drop it, and a row left with no style is out. */
-  const first = nth.n === (+S.firstMeal || 1), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
-  const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
-  /* THE RULES (ruleRows_): skip, only, cap, as data on the rotate entry. */
-  const ruled = ruleRows_(P.rows, S.rules, nth.day);
-  const inG = g => ruled.filter(r => nm(r[by]) === nm(g) && (!S.share || sty(r).length));
-  /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
-  /* THE ONE PICK (pickRank_): its place from its ticks when known (ctx.ticks, by item id; else the page's own, tickTicksN_ in js/learn.js), else by time; bought or ticked lately first;
-     with `balance`, a row working only muscles this line's earlier picks work goes last. */
-  const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null, part = String(nth.n);
-  const recent = bought.concat(pickList_(ctx && ctx.recent));
-  const lineOf = x => String((x && (x.line || x.id)) || ''), worked = !S.balance ? [] : [].concat(...items.slice(0, i).map((x, j) => (x && x.rotate === it.rotate && lineOf(x) === lineOf(it) && lineOf(it) && String(x.of).trim() !== '*'
-    ? pickList_(((tickRot_(items, j, now, ctx) || {}).row || {}).muscles) : [])));
-  const order = (x, rows) => pickRank_(rows, { n: tk && x && tk[x.id] != null ? tk[x.id] : (v => (v == null ? tickCount_(x, now) : v))(typeof tickTicksN_ === 'function' ? tickTicksN_(x) : null), meal: part, recent, muscles: worked, rules: S.rules });
-  const cur = (x, rows) => order(x, rows)[0] || null;
-  const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
-  let style = '';
-  if (S.share && S.lead) {
-    const li = items.findIndex(x => x && x.rotate === it.rotate && nm(x.of) === nm(S.lead)), lead = li >= 0 ? cur(items[li], inG(S.lead)) : null;
-    const others = items.filter(x => x && x.rotate === it.rotate && nm(x.of) !== nm(S.lead)).map(x => inG(x.of));
-    let most = -1;
-    sty(lead).filter(s => s !== nm(S.any)).forEach(s => { const n = others.filter(rows => fit(rows, s).length).length; if (n > most) { most = n; style = s; } });
-    if (nm(it.of) === nm(S.lead)) { const all = inG(S.lead); return { row: cur(it, all), fits: order(it, all), style }; }
-  }
-  const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
-  return { row: cur(it, rows), fits: order(it, rows), style };
-}
+/* THE ROWS A TASK'S SELECTION READS (owner, 9 Dec): by kind, set from the Docket read's `rows` (js/view.js kindAsks_) or by the backend
+   (docketRowsSet_). Nothing else reads them. */
+const TICK_ROWS = {};
+const tickRowsSet_ = p => { Object.keys(TICK_ROWS).forEach(k => delete TICK_ROWS[k]); Object.assign(TICK_ROWS, p && typeof p === 'object' ? p : {}); };
+/* THE ROW AT PLACE n: rows turned by n; with `once`, nothing past the last. */
+function tickTurn_(rows, n, once) { const R = (Array.isArray(rows) ? rows : []).filter(r => r && r.name), k = Math.max(0, Math.floor(+n) || 0);
+  return !R.length || (once && k >= R.length) ? null : R[k % R.length]; }
 /* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (tickCount_). */
 /* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next item. The old
    `options` is read the same for each person. because: should.once+persons */
 /* A TASK'S ROWS FROM A FINDER SELECTION (owner, 9 Dec: his special lists become ordinary tasks picked through the Finder): a task's `select`
-   is one query, `<kind>?<detail>=<value>&...`, over ordinary rows of that kind (TICK_POOLS[kind], served beside the todo); three words of the
+   is one query, `<kind>?<detail>=<value>&...`, over ordinary rows of that kind (TICK_ROWS[kind], served beside the todo); three words of the
    query are the pick's own: `by` (the detail that orders the rows, numbers by value), `once` (no wrap: past the last row, nothing) and `from`
    (the place the turn starts at). Each time the task comes back it shows the next row: its ticks, else its occurrences (tickCount_), plus
    `from`. A fourth, `ticked` (owner, 9 Dec: a reading advances only when ticked), places it by ticks alone: `from` plus its ticks, 0 ticks
@@ -522,7 +392,7 @@ const tickSelectRead_ = q => { const m = /^([\w-]+)(?:\?(.*))?$/.exec(String(q |
   String(m[2] || '').split('&').filter(Boolean).forEach(kv => { const i = kv.indexOf('='), k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1));
     if (k === 'by') o.by = v; else if (k === 'once' || k === 'ticked') o[k] = v !== '0' && v !== 'false'; else if (k === 'from') o.from = Math.max(0, Math.floor(+v) || 0); else o.where[k] = v; });
   return o; };
-const tickSelectRows_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[q.kind] : null;
+const tickSelectRows_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_ROWS === 'object' && TICK_ROWS ? TICK_ROWS[q.kind] : null;
   if (!P || !Array.isArray(P.rows)) return [];
   const rows = P.rows.filter(r => r && r.name && Object.keys(q.where).every(k => String(r[k] == null ? '' : r[k]) === q.where[k]));
   if (!q.by) return rows;
@@ -543,16 +413,16 @@ const TICK_WINDOW_ = 3;
 function tickSelectWindow_(it, now, ctx) {
   const q = tickSelectRead_(it && it.select); if (!q) return null;
   const rows = tickSelectRows_(it), n = tickSelectN_(it, now, ctx), n0 = Math.max(0, n - 1), out = [];
-  for (let k = 0; k < TICK_WINDOW_; k++) { const r = pickRank_(rows, { n: n0 + k, rules: q.once ? [{ kind: 'once' }] : [] })[0]; if (r) out.push(r); }
+  for (let k = 0; k < TICK_WINDOW_; k++) { const r = tickTurn_(rows, n0 + k, q.once); if (r) out.push(r); }
   return { n0, rows: out, total: rows.length, reads: rows.some(r => r && r.chapters) };
 }
 /* the window sent for this task, or null when the kind's rows are whole (the backend's own read, a check). */
-const tickSelectWin_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[q.kind] : null;
+const tickSelectWin_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_ROWS === 'object' && TICK_ROWS ? TICK_ROWS[q.kind] : null;
   return P && !Array.isArray(P.rows) && P.window ? P.window[tickSelectKey_(it)] || { n0: 0, rows: [], total: 0 } : null; };
 function tickSelect_(it, now, ctx) {
   const q = tickSelectRead_(it && it.select); if (!q) return null;
   const n = tickSelectN_(it, now, ctx), W = tickSelectWin_(it);
-  if (!W) return pickRank_(tickSelectRows_(it), { n, rules: q.once ? [{ kind: 'once' }] : [] })[0] || null;
+  if (!W) return tickTurn_(tickSelectRows_(it), n, q.once);
   if (!W.total || (q.once && n >= W.total)) return null;
   const k = q.once ? n - W.n0 : (((n - W.n0) % W.total) + W.total) % W.total;
   return k >= 0 && k < W.rows.length ? W.rows[k] : null;
@@ -569,11 +439,9 @@ function tickReading_(it, now, ctx) {
 function tickOption_(it, now) {
   if (it && it.select) return ((tickSelect_(it, now) || {}).name) || '';
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = 1; /* tickCount_ counts the repeat's own occurrences */
-  return (pickRank_(o.map(x => ({ name: String(x) })), { n: Math.floor(tickCount_(it, now) / N) })[0] || {}).name || ''; /* the one pick (pickRank_). because: should.once */
+  return (tickTurn_(o.map(x => ({ name: String(x) })), Math.floor(tickCount_(it, now) / N)) || {}).name || ''; /* its options in turn (tickTurn_). because: should.once */
 }
 function tickTitle_(it, now, items) {
-  const r = it && it.rotate && Array.isArray(items) ? tickRot_(items, items.indexOf(it), now) : null;
-  if (r && r.row) return String(r.row.name);
   const o = tickOption_(it, now);
   return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
 }

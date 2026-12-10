@@ -45,8 +45,8 @@ const PLANTS = {
 async function page(seed, now, plant, docket, lessons) {
   const SB = require('../lib/site-browser.js');
   const c0 = F.CELL(); c0.lists[0].items = c0.lists[0].items.concat(F.random(seed, 20));
-  const R = F.READ(c0), cell = R.cell, pools = Object.assign({}, F.POOLS, { reading: { rows: R.rows } }); /* the reading as rows (reading-rows-9dec) */
-  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && docket ? { success: true, todo: JSON.stringify(cell), pools } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') && lessons ? { success: true, lessons: F.LESSONS() } : null);
+  const R = F.READ(c0), cell = R.cell, selects = { reading: { rows: R.rows } }; /* the reading as rows (reading-rows-9dec) */
+  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && docket ? { success: true, todo: JSON.stringify(cell), selects } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') && lessons ? { success: true, lessons: F.LESSONS() } : null);
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
   const js = t => count(plant ? PLANTS[plant](t) : t);

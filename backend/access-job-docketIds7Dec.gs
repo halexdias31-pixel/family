@@ -28,7 +28,7 @@ function docketIdsPure_(got) {
 }
 function docketIdsTickKey_(k) { return 'habit:docket:' + k + '@'; }
 function docketIdsJob_() {
-  docketPoolsSet_();
+  docketRowsSet_();
   const people = readKind_('person').rows.filter(r => S(r.person_id) && S(r.todo) !== ''), plan = {};
   people.forEach(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } const p = g && typeof g === 'object' ? docketIdsPure_(g) : null; if (p) plan[S(r.person_id)] = p; });
   return { parts: [

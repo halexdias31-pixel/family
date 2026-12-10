@@ -1,4 +1,4 @@
-/* @family. — tools/checks/reading-ticks.js A READING ADVANCES ONLY WHEN TICKED (owner, 7 Dec; docs/rotations.md): on a made-up owner's Docket
+/* @family. — tools/checks/reading-ticks.js A READING ADVANCES ONLY WHEN TICKED (owner, 7 Dec): on a made-up owner's Docket
    (jsdom, tools/lib/site-browser.js) shaped like his: one reading task with nine tracks over three plans (Bible, Wisdom, Fathers, each in all
    three parts of the day) and plans of hand-typed parts with `read` set as he left them (Genesis 1-2, Job 1, Didache 1-9 read) and an old
    `from`, made rows by the job reading-rows-9dec's own pure function (backend/access-job-readingRows9Dec.gs readingRowsPure_) and served as

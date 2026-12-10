@@ -5,7 +5,7 @@
    Backup first; one row of kind reading per passage (plan, n, chapters, its name); the reading task one task per plan with the very ids the
    site gave its cards (so ticks keep), named for the plan, each selecting its plan's rows by ticks (`&ticked`, `&once` without `loop`);
    the step its own task; `tracks` and `plans` gone, every other item as it was; the other person untouched. Then, served as the Docket
-   serves them (docketPools_): Genesis 3, Job 2 and Didache 10 on 7 Dec and still on 20 Dec with nothing ticked; one tick on the Bible card,
+   serves them (docketRows_): Genesis 3, Job 2 and Didache 10 on 7 Dec and still on 20 Dec with nothing ticked; one tick on the Bible card,
    Genesis 4. A re-run is "nothing to do"; the proof holds. Planted: a plan's read lost, and the place moving with time. because: should.safe */
 'use strict';
 const TR = require('../lib/made-up.js').READING_TRACKS, TITLE = require('../lib/made-up.js').READING_TITLE;
@@ -45,7 +45,7 @@ function faults(plant) {
   if (!g3 || g3[0] !== 'Genesis 3' || g3[1].chapters !== 'texts/bible/web/01-genesis:3') out.push('the third Bible row: ' + JSON.stringify(g3));
   if (!x.bk.tabs.backup_reading_rows_9dec || x.bk.tabs.backup_reading_rows_9dec.v.length < 2) out.push('no backup written');
   /* THE PLACE, as the Docket serves it: each card's chapter at a time, with its ticks */
-  const at = (now, ticks) => JSON.parse($('clearCache(); const I = ' + JSON.stringify(items) + '; docketPoolsSet_(I); return JSON.stringify(I.filter(y => y.id && y.id.indexOf("R1-") === 0).map(y => (tickReading_(y, ' + JSON.stringify(now) + (ticks ? ', { ticks: ' + JSON.stringify(ticks) + ' }' : '') + ') || { at: [] }).at.map(c => c.join(":")).join(",")));') || '[]');
+  const at = (now, ticks) => JSON.parse($('clearCache(); const I = ' + JSON.stringify(items) + '; docketRowsSet_(I); return JSON.stringify(I.filter(y => y.id && y.id.indexOf("R1-") === 0).map(y => (tickReading_(y, ' + JSON.stringify(now) + (ticks ? ', { ticks: ' + JSON.stringify(ticks) + ' }' : '') + ') || { at: [] }).at.map(c => c.join(":")).join(",")));') || '[]');
   const W = ['texts/bible/web/01-genesis:3', 'texts/bible/web/18-job:2', 'texts/fathers-en/didache:10'];
   [['2026-12-07 09:00', null, W], ['2026-12-20 21:00', null, W], ['2026-12-08 09:00', { 'R1-bible-year': 1 }, ['texts/bible/web/01-genesis:4'].concat(W.slice(1))]].forEach(([now, t, w]) => {
     const got = at(now, t); if (JSON.stringify(got) !== JSON.stringify(w)) out.push('at ' + now + (t ? ' with Bible ticked once' : ', nothing ticked') + ': ' + JSON.stringify(got) + ', not ' + JSON.stringify(w)); });

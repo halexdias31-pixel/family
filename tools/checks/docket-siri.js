@@ -22,7 +22,7 @@ function faults(plant) {
   B.ctx = B; 
   /* THE READINGS AS ROWS (reading-rows-9dec): the plans made rows of kind reading by the job's own pure function, served as the Docket serves them */
   const R = JSON.parse(B.$('JSON.stringify(readingRowsPure_(' + JSON.stringify(Object.assign({ lists: [{ name: 'Docket', items: ITEMS() }] }, CELL)) + '))'));
-  B.$('tickPoolsSet_(' + JSON.stringify({ reading: { rows: R.rows } }) + ')');
+  B.$('tickRowsSet_(' + JSON.stringify({ reading: { rows: R.rows } }) + ')');
   const ask = (q, tried) => B.$('(q => { const r = docketAnswer_(' + JSON.stringify(R.cell.lists[0].items) + ', ' + JSON.stringify(NOW) + ', q, [], { tried: ' + JSON.stringify(tried || []) + ', text: ' + TEXT.toString() + ' }); return JSON.stringify({ say: r.say, done: r.done }); })(' + JSON.stringify(q) + ')');
   const sayT = (q, tried) => { try { return JSON.parse(ask(q, tried)); } catch (e) { return { say: 'threw: ' + e.message, done: null }; } };
   const say = q => { try { return JSON.parse(ask(q)); } catch (e) { return { say: 'threw: ' + e.message, done: null }; } };

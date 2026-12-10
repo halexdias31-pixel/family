@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* FOOD AND EXERCISE ARE NOTES (owner, 10 Dec: no picking engine): each food and exercise group one repeating task of the owner's whose notes list its rows; the rotating lines replaced (the same ids, so ticks keep); the rows deleted (backup first). */
+  { id: 'food-notes-10dec', proof: () => proofFoodNotes_(), backups: ['backup_food_notes_10dec'], retry: true,
+    what: 'each food group and each exercise group made one ordinary repeating task of the owner\'s (food every 8 hours from 00:00) whose notes list every food (approximate price, fast days, how long it keeps) or exercise of that group; his Food and Exercise lines replaced by them with the same ids, so every tick keeps; then every food and exercise row deleted (each row and his Docket backed up whole first)',
+    change: () => foodNotesJob_() },
   /* THE INSERTS' PRIVATE HALF INTO THINGS (owner, 9 Dec; step 3a): each lib_inserts row one things row of kind task with activity insert (backup first). */
   { id: 'inserts-things-9dec', proof: () => proofInsertsThings_(), backups: ['backup_inserts_things_9dec'], retry: true,
     what: 'every row of the lib_inserts tab (a reading booklet\'s text) written as one things row of kind task with activity insert, read by the library from now on; each row kept whole in the backup first; the tab left as it was',
