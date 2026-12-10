@@ -356,28 +356,7 @@ const MIGRATIONS = [
   { id: 'tidy-tasks-4dec', proof: () => proofTidyTasks_(), retry: true, backups: ['backup_tidy_tasks_4dec'],
     what: "each task on the owner's Docket named by its name only, the rest one sentence-case note line, a time in the name moved into its time field when it had none (backup tab first)",
     change: tidyTasksJob_ },
-  /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
-  { id: 'relations-same-3dec',
-    proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },
-    backups: [],
-    retry: true,
-    what: 'every person\'s rank, read from their relations (answers for the site, teaches, looks after, is looked after, signs in), matches their role cell; nothing written',
-    run: () => relationsDiffer_().length + ' row(s) differ' },
-  /* ROLE WORDS ARE THE FACTS' (owner, 3 Dec): each role cell's old id words rewritten as owner, teacher, look after, child, person (backup tab first, read back; a re-run a no-op). */
-  { id: 'roles-words-3dec',
-    proof: () => { const n = rolesWordsTodo_().length; return n ? n + ' role cell(s) still hold an old word' : ''; },
-    backups: ['backup_people_role_3dec'],
-    retry: true,
-    what: "every role cell written in the facts' own words (owner, teacher, carer, child, person), the old cells kept in backup_people_role_3dec first",
-    change: () => rolesWordsJob_(rolesWordsTodo_) },
-  /* THE CARER'S WORD (owner, 3 Dec): role cells written "look after" become "carer" (backup tab first; a re-run a no-op). */
-  { id: 'roles-carer-3dec',
-    proof: () => { const n = rolesParentTodo_().length; return n ? n + ' role cell(s) still read "look after"' : ''; },
-    backups: ['backup_people_role_carer_3dec'],
-    retry: true,
-    /* because: persons */
-    what: 'every role cell reading "look after" written "carer", the old cells kept in backup_people_role_carer_3dec first',
-    change: () => rolesWordsJob_(rolesParentTodo_) },
+  /* Ran and cut with the role cells' last readers (owner, 9 Dec: no roles): relations-same-3dec, roles-words-3dec, roles-carer-3dec. */
   /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): old booking moves become Book or Cancel, booked jobs active (backup tab first; a re-run a no-op). */
   { id: 'book-at-once-3dec',
     proof: () => proofBookAtOnce_(),

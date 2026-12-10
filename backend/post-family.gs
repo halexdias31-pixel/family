@@ -35,8 +35,7 @@ function postPersonSave_(body, action, began) {
   const said = adminPersonRefusal_(t, body, r);
   if (said) return jsonOut({ error: nothingSaved_(said) });
   const first = S(body.firstName), last = S(body.lastName), email = S(body.email);
-  const put = { first_name: first, last_name: last, role: roleCell_(adminRolesIn_(body.roles)),
-                email: email, date_of_birth: dobIn(adminDobFields_(body.dob)) };
+  const put = { first_name: first, last_name: last, email: email, date_of_birth: dobIn(adminDobFields_(body.dob)) };
   let row = r, pin = '';
   if (r) {
     /* THE HANDLE FOLLOWS THE FIRST NAME (`handleFollow_`); the old one stays in handle_was as a record only (it signs nobody in). */

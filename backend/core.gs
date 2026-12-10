@@ -20,7 +20,7 @@ function requestFresh_() {
   clearCache();
   WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
-  ROLE_OLD_READ_ = null; ROLE_WAS_READ_ = null; REL_PROVEN_ = null; DOCKET_ON_ = null; DOCKET_RAW_ = false;
+  DOCKET_ON_ = null; DOCKET_RAW_ = false;
   DOCKET_IDS_ON_ = null; TIDY_COUNT_ = null; ITEMS_GONE_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = '';
   [TIDY_PLAN_, VENUES_BUF_, WK4_BUF_, ITEMS_AGAIN_].forEach(a => { a.length = 0; });
