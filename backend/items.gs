@@ -175,6 +175,8 @@ function itemWrite_(body, v) {
   if (t.moved || t.headers.indexOf(MADE_BY_F) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F]; if (!have && v.id) given[MADE_BY_F] = v.id; }
   const hidden = itemHidden_(spec, v);
   /* THE FIELDS: the kind's own columns (its tab's headers, or what the item already holds), none hidden from this viewer. */
+  /* A DELETE SENT AS A SAVE (js/view.js itemDelete_ on a task one made): its tab given the `deleted` column first, as deletedMark_ does. */
+  if (have && given[DELETED_F] !== undefined) deletedColumn_(t);
   const known = t.headers;
   const bad = Object.keys(given).filter(f => known.indexOf(f) === -1 || hidden(f));
   if (bad.length) return { error: text_('msg-these-fields-cannot-be-written', { v1: bad.join(', ') }), why: 'fields', fields: bad };
@@ -355,8 +357,9 @@ function itemDeleteOf_(kind, body, v) {
 }
 /* THE ONE DELETED DETAIL on a row: its tab given the column when it has none (a moved kind's row holds any field). */
 const DELETED_F = 'deleted', DELETED_PURGE_DAY = 'DELETED_PURGE_DAY';
+function deletedColumn_(t) { if (!t.moved && t.sheet && t.headers.indexOf(DELETED_F) < 0) { tabPut_(t.sheet, 1, t.headers.length + 1, [[DELETED_F]]); t.headers.push(DELETED_F); } }
 function deletedMark_(t, row, when) {
-  if (!t.moved && t.sheet && t.headers.indexOf(DELETED_F) < 0) { tabPut_(t.sheet, 1, t.headers.length + 1, [[DELETED_F]]); t.headers.push(DELETED_F); }
+  deletedColumn_(t);
   setCells(t, row, { [DELETED_F]: when });
 }
 /* A SAVE OF A DELETED ITEM: its `deleted` cleared unless the save names it. */
