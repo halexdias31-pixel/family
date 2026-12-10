@@ -52,5 +52,5 @@ function faults(plant) {
 module.exports = { fail: 'the inserts\' private half must move into things (tasks with activity insert), backup first, and the library read and write it there',
   pass: 'lib_inserts into things on a book(): backup first, one task with activity insert per booklet, served, exported and imported from things, never in the read of tasks, re-run nothing to do',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a booklet whose checksum is broken written anyway', sum: true, code: 'const __n = insertsThingsNeedPure_; insertsThingsNeedPure_ = (d, rows, h) => __n(d, rows.map(r => Object.assign({}, r, { sum: libSum_(r.json) })), h);' }, { what: 'the read of tasks carrying the library\'s rows', code: 'libThingIs_ = () => false;' }] };
+  breaks: [{ what: 'a booklet whose checksum is broken written anyway', sum: true, code: 'const __n = insertsThingsNeedPure_; insertsThingsNeedPure_ = (d, rows, h) => __n(d, rows.map(r => Object.assign({}, r, { sum: libSum_(r.json) })), h);' }, { what: 'the read of tasks carrying the library\'s rows', code: 'storeParts_ = () => ({});' }] };
 if (require.main === module) { const f = faults(); f.forEach(y => console.error('inserts-things: ' + y)); console.log('inserts-things: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
