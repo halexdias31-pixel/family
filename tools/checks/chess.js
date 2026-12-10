@@ -5,7 +5,7 @@
    check test skipped (so Qxf7 is no mate). because: persons+should.once */
 'use strict';
 const PLANTS = {
-  noboard: t => t.replace("const drawn = C.draw && typeof globalThis[C.draw]", "const drawn = false && typeof globalThis[C.draw]"),
+  noboard: t => t.replace("drawn = draw && typeof globalThis[draw]", "drawn = false && typeof globalThis[draw]"),
   loose: t => t.replace("if (!m) return false; CHESS.pos = chPlay_(CHESS.pos, m);", "if (!m) { CHESS.pos = chPlay_(CHESS.pos, { from, to }); return true; } CHESS.pos = chPlay_(CHESS.pos, m);")
     .replace("else if (CHESS.pick >= 0 && chLegalMoves_(p).some(m => m.from === CHESS.pick && m.to === i)) {", "else if (CHESS.pick >= 0) {"),
   nocheck: t => t.replace('if (!chInCheck_(chPlay_(pos, m), side)) out.push(m);', 'out.push(m);'),
@@ -15,7 +15,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', at: '#type=Chess', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof chessBoard_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => x.kind === 'chess'), x = xs[0];
+    const xs = stuffItemsBuild_().filter(x => x.activity === 'chess'), x = xs[0];
     const html = x ? card_(x, null, false, xs, xs) : '';
     const tap = i => { const b = document.querySelector('#s-stuff [data-do="chess-sq"][data-sq="' + i + '"]'); if (b) b.click(); return !!b; };
     const say = () => (document.querySelector('#s-stuff .chess-say') || {}).textContent || '';

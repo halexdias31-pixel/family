@@ -6,6 +6,7 @@
 const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = KINDS_()[m ? m.kind : (x || {}).kind];
+  if (x && x.audience) return [].concat(x.audience); /* a row's own audience (owner, 10 Dec: who sees it is a detail of the row, chess's anyone) */
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
    one row — it is a library card (its Find label is the `libcard` kind's own); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each thing in its set). because: should.private */

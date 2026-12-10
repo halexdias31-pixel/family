@@ -76,7 +76,7 @@ const libAct_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x &&
    until Learn is a step under task by activity. Keyed on the activity, never on a kind. */
 /* A RECORD'S FACET KIND (step 3a): a library row folded into task answers its activity's facets (kinds.json library.activities.<a>.facets). */
 const facetKind_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x && x.kind);
-const kindOf_ = x => { const L = x && x.activity && LIBS_()[x.activity]; return L && L.shelf ? { label: L.shelf } : (KINDS_()[x && x.kind] || {}).find || {}; };
+const kindOf_ = x => { const L = x && x.activity && (LIBS_()[x.activity] || (ITEM_KINDS.activity || {})[x.activity]); /* a learning activity's shelf, else any activity's (details.activity: chess) */ return L && L.shelf ? { label: L.shelf } : (KINDS_()[x && x.kind] || {}).find || {}; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
@@ -411,8 +411,8 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   const u = C.photo ? cardPhoto_(x, C.photo) : '', body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each field the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => pill_('play', { attrs: { src: String(x[f]), title: String(x.title || '') } })).join('');
-  /* A BODY DRAWN BY ITS KIND (kinds.json card `draw`: a global function of the item, chess's board, owner 8 Dec); none, nothing. */
-  const drawn = C.draw && typeof globalThis[C.draw] === 'function' ? globalThis[C.draw](x) : '';
+  /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the item, chess's board, owner 8 Dec); none, nothing. */
+  const draw = ((ITEM_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
   return itemCard_({ look: C.photo ? 'face' : null, photo: C.photo ? pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : String(named || '').charAt(0).toUpperCase() }) : null,
     tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title) /* a listed item: its own name, its times its pills */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
