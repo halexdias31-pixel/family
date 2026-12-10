@@ -61,7 +61,8 @@ async function walk() {
   LEARN.slices = {}; LEARN.sliceCounts = {}; FACET_PAINT_++;
   const counts = { sets, live, sliceLive, moves, tried };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
-  const shelf = capFirst_(KINDS_().question.find.label), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf);
+  const shelf = capFirst_(KINDS_().question.find.label), kinds = Object.keys(KINDS_()).filter(k => kindSay_({ kind: k }) === shelf)
+    .concat(Object.keys(LIBS_()).filter(a => !KINDS_()[a] && kindSay_({ kind: 'task', activity: a }) === shelf)); /* and each folded activity on that shelf */
   const look = base => {
     STUFF.base = base.slice(); STUFF.make = ''; need = false; cap = null; paint();
     if (need || !cap || !cap.f || cap.listed || cap.items.length < 2) return null;
