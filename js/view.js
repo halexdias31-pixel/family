@@ -525,10 +525,12 @@ const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) retu
   MAKE_.got = {}; writeItem_(k, item); };
 /* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S FIELDS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each field the one card, its pill row
-   its label then its value (or "Not set"), the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen. because: should.once+site.form */
+   its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
+   A CARD SHOWS ONLY DETAILS THAT HAVE A VALUE (owner, 10 Dec): a field with none is no row, never an empty row said as unset (tools/checks/card-valued.js). because: should.once+site.form */
+const cardValued_ = (x, f) => x[f] != null && x[f] !== '';
 const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
-  return fieldsOf_(k).map(G => itemCard_({ tags: [fieldWords_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
-      text: x[G.f] == null || x[G.f] === '' ? { w: 'not-set' } : fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join(''); };
+  return fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_({ tags: [fieldWords_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
+      text: fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join(''); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
