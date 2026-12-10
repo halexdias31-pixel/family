@@ -2,40 +2,6 @@
 const HANDLE_SPECIAL_RE = /[.*+?^$()|[\]\\]/g; /* a handle pattern's special characters, all but {} (its {n} is filled after), said once */
 
 
-/* A person may hold SEVERAL roles — a parent who also tutors, an admin who teaches. § */
-/* THE ROLE CELL HOLDS EACH ROLE'S FACT WORD (owner, 3 Dec: owner, teacher, carer, child, person; should: one word, one sense);
-   the old id words are read only until the job roles-words-3dec is proven (setup.gs PROVEN_), then never. */
-const ROLE_BY_WORD_ = Object.fromEntries(ROLE_IDS.map(r => [norm(ROLES_.ids[r].fact), r]));
-let ROLE_OLD_READ_ = null;
-function roleOldRead_() {
-  if (ROLE_OLD_READ_ === null) { try { ROLE_OLD_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-words-3dec')); } catch (e) { ROLE_OLD_READ_ = true; } }
-  return ROLE_OLD_READ_;
-}
-/* A FACT WORD A ROLE ONCE HAD (owner, 3 Dec: the client was "look after", which names no one; now "carer"): read until roles-carer-3dec is proven. */
-const ROLE_WORD_WAS_ = { 'look after': 'client' }; // because: persons (the old cells still read until rewritten)
-let ROLE_WAS_READ_ = null;
-function roleWasRead_() {
-  if (ROLE_WAS_READ_ === null) { try { ROLE_WAS_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-carer-3dec')); } catch (e) { ROLE_WAS_READ_ = true; } }
-  return ROLE_WAS_READ_;
-}
-/* THE OWNER'S OLD WORD (owner, 6 Dec: "keeper" became "owner"): a role cell still saying "keeper" is the admin role, read until the job
-   owner-words-6dec has rewritten every such cell (its proof). Without it the live owner held no admin rank (6 Dec, 06:55: "no owner found"). */
-const ROLE_FACT_WAS_ = { keeper: 'admin' }; // because: should.safe (the stored cells still read until rewritten)
-const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_FACT_WAS_[w] && !ROLE_BY_WORD_[w] ? ROLE_FACT_WAS_[w] : '') || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '') || (ROLE_WORD_WAS_[w] && !ROLE_BY_WORD_[w] && roleWasRead_() ? ROLE_WORD_WAS_[w] : '');
-/* A PERSON'S ROLES FROM THEIR RELATIONS, NEVER THE CELL'S LABEL (owner, 3 Dec: relations, not roles): once the job relations-same-3dec has
-   proven every row's relations give the rank its cell gave, the cell is never read again (it stays in the Ledger, unused); until then the
-   job file reads it (roleCellOf_), so the switch changes nobody's permissions. because: should.private+persons */
-let REL_PROVEN_ = null;
-function relationsProven_() {
-  if (REL_PROVEN_ === null) { try { REL_PROVEN_ = !!S(PropertiesService.getScriptProperties().getProperty('PROVEN_relations-same-3dec')); } catch (e) { REL_PROVEN_ = false; } }
-  return REL_PROVEN_;
-}
-function rolesOf(row) {
-  const list = relationsProven_() ? relRoles_(relationsOf_(row)) : roleCellOf_(row);
-  return list.length ? list : [ROLES_.default];
-}
-/* A ROLE CELL AS WRITTEN: each role id as its fact word; any other word (a title) as it is. */
-const roleCell_ = list => list.map(x => (ROLES_.ids[x] ? ROLES_.ids[x].fact : x)).join(', ');
 const teaches_ = r => !!r && (relationsOf_(r).teaches || isOwner_(r)); /* a listed tutor, or the owner */
 /* A TUTOR WHO TICKED THE BOX AND HAS NOT BEEN SAID YES TO — see `LISTED_PENDING`. An admin is never
    pending: they are the person who says yes, so their own tick is its own approval. */
@@ -1082,12 +1048,6 @@ function notify(name, subject, body, kind) {
 }
 
 /* ---------- PEOPLE MADE, CHANGED AND REMOVED BY AN ADMIN (373) ---------- */
-/* THE FOUR ROLES THE FORM TICKS, in the order it draws them. `client` is the sheet's word for a parent. */
-const PEOPLE_ROLES_ = SHARED_SETTINGS.roles.form;
-function adminRolesIn_(v) {
-  const list = (Array.isArray(v) ? v : S(v).split(',')).map(x => norm(x) === 'parent' ? 'client' : norm(x));
-  return PEOPLE_ROLES_.filter(r => list.indexOf(r) !== -1);
-}
 /* A DATE PICKER'S `yyyy-mm-dd` AS THE THREE BOXES `dobRefusal_` AND `dobIn` READ; null for anything else. */
 function adminDobFields_(v) {
   const t = S(v);
@@ -1099,7 +1059,7 @@ function adminDobFields_(v) {
 /* A PERSON AS THE ADMIN'S FORM READS THEM. `lastName` is a box the child-name net leaves whole (`kidWholeOk_`). */
 function adminPersonOut_(r) {
   const pid = pidOf_(r);
-  return { personId: pid, firstName: firstNameOf_(r), lastName: lastNameOf_(r), roles: rolesOf(r),
+  return { personId: pid, firstName: firstNameOf_(r), lastName: lastNameOf_(r),
            email: S(r.email), dob: isoDate_(r[colName_('dateOfBirth')]), handle: S(r.handle),
            /* AND WHAT AN ADMIN'S EDIT ON THEIR CARD SHOWS (edit-person): the contact cells and the other side of the family links. */
            phone: S(r.phone), address: S(r.address), postcode: S(r.postcode), listed: S(r.listed),
@@ -1122,8 +1082,6 @@ function adminPersonCard_(r) {
 function adminPersonRefusal_(t, body, r) {
   const first = S(body.firstName), last = S(body.lastName), email = S(body.email);
   if (!first || !last) return 'A first name and a last name, please.';
-  const roles = adminRolesIn_(body.roles);
-  if (!roles.length) return 'Tick at least one role.';
   if (email && !(r && norm(r.email) === norm(email)) && !FORM_TESTS.email(email)) return text_('email-does-not-look-right');
   const mine = x => !!r && pidOf_(x) === pidOf_(r);
   if (email && t.rows.some(x => !mine(x) && norm(x.email) === norm(email))) return 'Somebody else already has that email address.';

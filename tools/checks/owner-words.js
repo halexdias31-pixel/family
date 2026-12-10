@@ -24,7 +24,7 @@ function faults(plant) {
   { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   if (plant && plant.code) $(plant.code);
   const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => isOwner_(r)).todo;'));
-  const who = () => $('clearCache(); const rs = read(TAB.people).rows; return JSON.stringify({ owner: (rs.find(r => isOwner_(r)) || {}).person_id || "", ranks: rs.map(r => r.person_id + ":" + rolesOf(r).join("+")).join(" "), roles: rs.map(r => r.role || "").join("|") });');
+  const who = () => $('clearCache(); const rs = read(TAB.people).rows; return JSON.stringify({ owner: (rs.find(r => isOwner_(r)) || {}).person_id || "", roles: rs.map(r => r.role || "").join("|") });');
   const before = JSON.parse(who());
   if (before.owner !== 'POWN') out.push('before the job the owner is not found as the Ledger finds him: ' + JSON.stringify(before));
   if ($('return proofOwnerWords_();') === '') out.push('the proof holds before the job ran');
@@ -39,13 +39,13 @@ function faults(plant) {
   if ($('return proofOwnerWords_();') !== '') out.push('the proof does not hold after: ' + $('return proofOwnerWords_();'));
   if (run() !== 'nothing to do') out.push('a re-run had something to do');
   const after = JSON.parse(who());
-  if (after.owner !== 'POWN' || after.ranks !== before.ranks) out.push('the job changed who is the owner or a role read: ' + JSON.stringify(before) + ' then ' + JSON.stringify(after));
+  if (after.owner !== 'POWN') out.push('the job changed who is the owner or a role read: ' + JSON.stringify(before) + ' then ' + JSON.stringify(after));
   if (after.roles !== 'owner|teacher, owner|child') out.push('the role cells are ' + JSON.stringify(after.roles));
   return out;
 }
 module.exports = {
   fail: 'the owner\'s word job is not safe', pass: 'on a book() of the live shape the owner is found before and after; role cells and his cycle id rewritten, backup first, proof holds, a re-run a no-op, the day parts the same',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the old role word unread (live, 6 Dec)', code: 'ROLE_FACT_WAS_.keeper = "";' }, { what: 'no backup', code: 'const __m = migrate_; migrate_ = j => __m(Object.assign({}, j, { backup: "" }));' }, { what: 'the lists dropped', code: 'const __m2 = migrate_; migrate_ = j => __m2(Object.assign({}, j, { to: r => { const o = j.to(r); if (o.todo) o.todo = JSON.stringify(Object.assign(JSON.parse(o.todo), { lists: [] })); return o; } }));' }],
+  breaks: [{ what: 'no backup', code: 'const __m = migrate_; migrate_ = j => __m(Object.assign({}, j, { backup: "" }));' }, { what: 'the lists dropped', code: 'const __m2 = migrate_; migrate_ = j => __m2(Object.assign({}, j, { to: r => { const o = j.to(r); if (o.todo) o.todo = JSON.stringify(Object.assign(JSON.parse(o.todo), { lists: [] })); return o; } }));' }],
 };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('owner-words: ' + x)); console.log('owner-words: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
