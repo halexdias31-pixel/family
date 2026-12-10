@@ -580,8 +580,9 @@ function paintPath_() {
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = true; /* [hidden] is display:none !important (css/020-base.css). because: site.form */
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
-  /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, back to that point (their home), as every path pill; sign-out is on Me alone. because: site.form */
-  const path = [MARK_(), USER ? pill_('choice', { do: 'sign-name', on: true, text: handleSay_(USER) }) : '']
+  /* THE PATH SHOWS ONLY STEPS (owner, 10 Dec, replacing the handle pill of 4 Dec): [@f.] and the Finder's steps, signed in or not; no name or
+     handle of the account. Signing in and out is the People › Sign in / Sign out item; one's own card is under People. tools/checks/path-steps.js. because: site.form */
+  const path = [MARK_()]
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     /* A DOES NOT MATTER THE PERSON CHOSE IS ON THE PATH (owner, 7 Dec: to change his mind, as every step): "Any year", from the facet's own
        label (anySay_); tapped, that step opens again. One the Finder passed by itself (a row of one real choice) is not theirs, so no pill.
@@ -651,8 +652,6 @@ const DO_ = {
   make: el => { STUFF.make = el.dataset.k; MAKE_.got = {}; paint(); }, unmake: () => { STUFF.make = ''; MAKE_.got = {}; paint(); },
   'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
-  'sign-me': () => { STUFF.base = [{ field: 'type', value: kindSay_({ kind: Object.keys(KINDS_()).find(j => (KINDS_()[j].find || {}).self) || 'person' }) }]; STUFF.filters = STUFF.base.slice(); paint(); }, /* an old Me pill opens People */
-  'sign-name': () => pathGo_({ t: 'signout' }), /* the person's own pill: off the path, signed out, as any pill steps back. because: site.form */
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-pin-change': () => signPinChange_(),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */

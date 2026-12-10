@@ -45,7 +45,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   await inn.waitForFunction(() => /Wrong PIN/.test(document.getElementById('s-stuff').textContent), null, { timeout: 15000 }).catch(() => bad.push('sign-in: a wrong PIN was not said on the item'));
   if (await inn.evaluate(() => !!USER)) bad.push('sign-in: a wrong PIN signed in');
   await SB.signInItem(inn, SI.handle, SI.pin);
-  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 15000 }).catch(() => bad.push('sign-in: "handle PIN" did not sign in (no handle on the path)'));
+  await inn.waitForFunction(() => !!USER, null, { timeout: 15000 }).catch(() => bad.push('sign-in: "handle PIN" did not sign in'));
   await inn.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === 'Does not matter'); if (b) b.click(); });
   await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-sign]') && /Sign out/.test(document.querySelector('#s-stuff [data-sign]').closest('.card').textContent), null, { timeout: 15000 }).catch(() => bad.push('sign-in: signed in, the item does not say Sign out'));
   await inn.evaluate(() => { const b = document.querySelector('#s-stuff [data-sign]'); if (b) { b.value = 'sign out'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } });
@@ -69,9 +69,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (await mk.evaluate(() => !!document.querySelector('[data-do="sign-create"]'))) bad.push('sign-up: a Create account choice is drawn');
   await SB.signInItem(mk, NA.handle, NA.pin, { home: true });
   {
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-name"]'), null, { timeout: 5000 }).catch(() => bad.push('sign-in: "handle PIN" did not land signed in'));
+    await mk.waitForFunction(() => !!USER, null, { timeout: 5000 }).catch(() => bad.push('sign-in: "handle PIN" did not land signed in'));
     if (sent[0] !== 'verifyLogin' || sent.indexOf('register') !== -1) bad.push('sign-in: sent ' + JSON.stringify(sent));
-    /* PEOPLE, a tap on the home row, holds their own card, which is their settings (owner, 7 Dec; the handle pill steps back past the person, signing out: owner, 6 Dec; tools/path-walk.js holds it). */
+    /* PEOPLE, a tap on the home row, holds their own card, which is their settings (owner, 7 Dec; no handle on the path: owner, 10 Dec). */
     const PEOPLE = '#s-stuff [data-do="filter"][data-f="type"][data-v="People"]';
     await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('People: no People choice on the signed-in home row'));
     await tap(PEOPLE);

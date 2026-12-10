@@ -12,7 +12,6 @@ const STEPS = +(process.env.PATH_STEPS || 8);
 /* PLANTED BREAKS: each a change to the page's code that the walk must catch (the reducer's and the slice probe's moved to any-pill and slices-come, where one page or none catches them). */
 const PLANTS = {
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
-  'the name pill a special case': t => t.split("do: 'sign-name'").join("do: 'sign-special'"),
   'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:questionNumber|part|subPart|marks)"/.test(h));').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'),
 };
 PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': !said(F); });', ': false; });').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'); /* and no stepping back from the empty step it leaves (no-empty-door) */
@@ -34,7 +33,7 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'the name pill a special case': 'choose=Learn,name', 'a chosen paper\'s question row hidden': 'guest,at=type=Learn&subject=Maths&activity=Answer&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,back',
+const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Learn&subject=Maths&activity=Answer&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Learn,at=type=Learn&subject=Science&keyStage=KS2,choose=Question,choose=__dotpaper,choose=7',
@@ -69,20 +68,15 @@ if (process.argv[2] === '--breaks') {
   for (let i = 0; i < (SCRIPT ? SCRIPT.length : STEPS) && !bad.length; i++) {
     /* `at=<address>`: a scripted walk starts deep at an address (as a link would open it), so it does not depend on the order the Finder asks. */
     if (SCRIPT && SCRIPT[i].indexOf('at=') === 0) { const h = SCRIPT[i].slice(3); await pg.evaluate(h => { location.hash = h; }, h); await settle(pg); await pg.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do="filter"]').length > 0, null, { timeout: 20000 }).catch(() => {}); await settle(pg); before.length = 0; did.push('open ' + h); continue; }
-    const want = SCRIPT && SCRIPT[i].indexOf('=') > 0 ? SCRIPT[i].split('=')[1] : '', n = SCRIPT ? { choose: 0, off: 5, clear: 7, back: 8, forward: 9, reload: 10, out: 11, in: 12, name: 13 }[SCRIPT[i].split('=')[0]] : rnd(14);
-    if (n === 13) { /* THE PERSON'S OWN PILL (owner, 6 Dec): taken off like any path pill, it steps back past them: signed out, the screen a guest's at
-                       the same address (the fresh load below, as nobody); no confirm, no undo */
-      const t = await pg.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="sign-name"]'); if (b) b.click(); return b ? b.textContent.trim() : ''; });
-      did.push('take off name ' + JSON.stringify(t)); before.length = 0;
-      if (t) user = 'none'; else if (await pg.evaluate(() => !!USER)) bad.push('signed in, but the person\'s own pill is no pill to take off (do="sign-name") after: ' + did.join(' › '));
-    } else if (n < 5) { /* a next choice: any filter pill in the rows under the path */
+    const want = SCRIPT && SCRIPT[i].indexOf('=') > 0 ? SCRIPT[i].split('=')[1] : '', n = SCRIPT ? { choose: 0, off: 5, clear: 7, back: 8, forward: 9, reload: 10, out: 11, in: 12 }[SCRIPT[i].split('=')[0]] : rnd(13);
+    if (n < 5) { /* a next choice: any filter pill in the rows under the path */
       const was = { screen: await screen(pg), len: await pathLen() };
-      const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-me"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const c2 = want ? c.concat([...document.querySelectorAll('#s-stuff [data-do]')]) : c; const b = want ? c2.find(x => x.textContent.trim() === want || x.dataset.v === want || (want === '__paper' && x.dataset.f === 'paperId' && x.dataset.v !== ANY_) || (want === '__dotpaper' && x.dataset.f === 'paperId' && /\./.test(x.dataset.v || ''))) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
+      const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const c2 = want ? c.concat([...document.querySelectorAll('#s-stuff [data-do]')]) : c; const b = want ? c2.find(x => x.textContent.trim() === want || x.dataset.v === want || (want === '__paper' && x.dataset.f === 'paperId' && x.dataset.v !== ANY_) || (want === '__dotpaper' && x.dataset.f === 'paperId' && /\./.test(x.dataset.v || ''))) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
       if (/^f:/.test(t)) before.push(was); else before.length = 0;
       did.push('choose ' + JSON.stringify(t.replace(/^f:/, '')));
     } else if (n < 7) { /* a path pill taken off: the last one is held to the screen before it was chosen */
       const len = await pathLen(), last = n === 5 && len > 0;
-      const t = await pg.evaluate(([k, last]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')], o = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="sign-unme"]')];
+      const t = await pg.evaluate(([k, last]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')], o = [];
         const b = last ? c[c.length - 1] : c.concat(o)[k % Math.max(1, c.length + o.length)]; if (b) b.click(); return b ? (b.dataset.do === 'unfilter' && b === c[c.length - 1] ? 'last:' : '') + b.textContent.trim() : ''; }, [rnd(1000), last]);
       await settle(pg);
       if (/^last:/.test(t) && before.length && before[before.length - 1].len === len - 1) { const was = before.pop(), now = await screen(pg);
