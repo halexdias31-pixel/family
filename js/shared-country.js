@@ -54,7 +54,7 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. Everyone sees prices (owner, 9 Dec). */
 /* THE PLACE'S OWN FORMAT (owner queue 29 Nov, 10): a person's or place's country (settings.json schoolYear.country when none) names the Intl locale every date, time, count and sum is said in. */
 /* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons+should.private): a teacher what serves the teaching, a carer (a family
-   member, a child) what looking after needs, the owner (an admin) everything keeping needs: roles.serves, by role id, derived at build
+   member, a child) what looking after needs, the owner (an admin) everything keeping needs: SHARED_SETTINGS.serves (a member's, a guest's), derived at build
    from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A field's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
 /* A PRICE IS A DETAIL (owner, 9 Dec: kind is just a detail): kinds.json `details.price`, the price fields of every kind alike (the backend's
    ITEM_STORE_KINDS.prices, the phone's ITEM_KINDS.prices). */
@@ -65,7 +65,7 @@ const seeHides_ = (hide, admin) => (!admin && (hide || {}).admin) || [];
 /* A FIELD'S END: its own (tools/kinds.js fieldEndsOf), else a price field's the kind's money end (an exchange or an offer), else the kind's. */
 const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f]
   : (spec || {}).moneyEnd && priceFields_().indexOf(f) !== -1 ? spec.moneyEnd : (spec || {}).end || ''; };
-const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.roles.serves || {})[part || 'guest'];
+const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.serves || {})[part || 'guest'];
   return !end || !sv || sv.indexOf(end) !== -1; };
 const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boolean); return !!mine.length && Object.keys(data || {}).some(f =>
   String((data || {})[f] ?? '').split(',').some(x => mine.indexOf(x.trim()) !== -1)); };

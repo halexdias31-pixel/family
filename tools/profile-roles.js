@@ -7,8 +7,8 @@
    empty (the app did not start) fails the build. `--prove` breaks the rule and fails unless the break is caught. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 'use strict';
 const SB = require('./lib/site-browser.js');
-/* EACH SEE ROLE AND THE ACCOUNT THAT HOLDS IT. */
-const ROLES = ['child', 'family', 'tutor', 'admin'].map(see => ({ see, user: SB.USERS[see] }));
+/* NO ROLES (owner, 9 Dec: every account the same): a member's account (a made-up child's, a carer's and a teacher's alike) and the owner's. */
+const ROLES = [['a member', 'child'], ['a carer', 'family'], ['a teacher', 'tutor'], ['the owner', 'admin']].map(([see, u]) => ({ see, user: SB.USERS[u] }));
 
 const PROVE = process.argv.indexOf('--prove') !== -1;
 

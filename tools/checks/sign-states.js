@@ -10,7 +10,7 @@
    The page runs in a child process (the runner is synchronous). because: should.now+persons */
 'use strict';
 const { spawnSync } = require('child_process');
-const KID = { success: true, name: 'Test Student', handle: 'testkid', personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' };
+const KID = { success: true, name: 'Test Student', handle: 'testkid', personId: 'P-E1', token: 'tok' };
 const PIN = '1357';
 async function scenes(plant) {
   const SB = require('../lib/site-browser.js'), out = {}, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -43,7 +43,7 @@ async function scenes(plant) {
       await pg.evaluate(() => new Promise(r => setTimeout(r, 0)));
       out.cold = await state(pg); await pg.close(); },
     race: async () => { const personOf = u => { try { return new URL(u).searchParams.get('person') || ''; } catch (e) { return ''; } };
-      const OTHER = { success: true, name: 'Other Parent', handle: 'otherp', personId: 'P-E2', role: 'client', roles: ['client'], rank: 'client', token: 'tok2' };
+      const OTHER = { success: true, name: 'Other Parent', handle: 'otherp', personId: 'P-E2', token: 'tok2' };
       let release; const gate = new Promise(r => { release = r; });
       /* the saved child's payload is held until the other person's is in, then let go: it lands last, as a slow answer would */
       const pg = await SB.open({ as: 'child', js, ready: false, timeout: 60000, payload: '{}',

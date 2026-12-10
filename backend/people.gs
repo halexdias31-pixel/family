@@ -494,11 +494,6 @@ function brandName() {
   return BRAND_NAME;
 }
 
-/** What the app calls this role. */
-function toAppRole(sheetRole) {
-  const r = norm(sheetRole);
-  return ROLE_TO_APP[r] || r;
-}
 
 /* `toSheetRole` was here — the way back from the app's words to the sheet's, `parent` to `client`. § */
 

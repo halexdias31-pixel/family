@@ -18,7 +18,7 @@ const KINDS = () => { const s = fs.readFileSync(path.join(ROOT, 'js/kinds.js'), 
    opens to (anyone, signedIn), else only the rows about a person in the viewer's set by a named relation (self, family, staff); the owner
    gets all. Every role was once handed the owner's whole payload, so a child's home showed the owner's choices. because: should.private */
 function shaped(body, user) {
-  if (!user || user.rank === 'admin') return body;
+  if (!user || user.personId === USERS.admin.personId) return body;
   const K = KINDS(), p = JSON.parse(body), reach = REACH[user.personId] || { [user.personId]: ['self'] };
   Object.keys(K).forEach(k => { const sh = K[k].sheet || {}, key = [k + 's', sh.tab].find(x => x && Array.isArray(p[x])); if (!key) return;
     const who = String((K[k].see || {}).who || 'admin').split(',').map(w => w.trim().toLowerCase());
@@ -31,13 +31,13 @@ function shaped(body, user) {
    P002 teaching, P-E2 paying, the owner in every set; a child is sent no price. One own task each. The owner's own Docket stays empty here
    (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
 function fixtureAnswer(q, user) {
-  if (!user || user.rank === 'admin') return null;
+  if (!user || user.personId === USERS.admin.personId) return null;
   if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
   if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
   const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
   const ls = { id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
-    learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { tutor: 'tutor', client: 'family', student: 'self' }[user.role] };
-  if (user.rank !== 'student') ls.agreement = { set: ['P-E2', 'P002'], perLessonPence: 3000 };
+    learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { P002: 'tutor', 'P-E2': 'family', 'P-E1': 'self' }[user.personId] };
+  if (user.personId !== 'P-E1') ls.agreement = { set: ['P-E2', 'P002'], perLessonPence: 3000 };
   return { success: true, lessons: [ls] };
 }
 
@@ -113,7 +113,7 @@ function page(dom, net) {
 }
 
 /* open(opts): a fresh phone-sized page on the site, signed in, the backend answering `payload`.
-   as        a USERS role (admin), or user: an account of its own
+   as        a USERS account (admin), or user: an account of its own
    at        the address after the site root ('' or '?card=...')
    ready     a predicate run in the page until true (default: DATA has tutors); ready:false waits for nothing
    settle    ms to wait once ready (1500)
