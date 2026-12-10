@@ -4,6 +4,10 @@ const MIGRATIONS = [
   { id: 'food-notes-10dec', proof: () => proofFoodNotes_(), backups: ['backup_food_notes_10dec'], retry: true,
     what: 'each food group and each exercise group made one ordinary repeating task of the owner\'s (food every 8 hours from 00:00) whose notes list every food (approximate price, fast days, how long it keeps) or exercise of that group; his Food and Exercise lines replaced by them with the same ids, so every tick keeps; then every food and exercise row deleted (each row and his Docket backed up whole first)',
     change: () => foodNotesJob_() },
+  /* THE PRACTICALS' PRIVATE HALF INTO THINGS (owner, 9 Dec; step 3a): each lib_practicals row one things row of kind task with activity practical (backup first). */
+  { id: 'practicals-things-10dec', proof: () => proofPracticalsThings_(), backups: ['backup_practicals_things_10dec'], retry: true,
+    what: 'every row of the lib_practicals tab (a practical\'s aim, method and safety) written as one things row of kind task with activity practical, read by the library from now on; each row kept whole in the backup first; the tab left as it was',
+    change: () => practicalsThingsJob_() },
   /* THE INSERTS' PRIVATE HALF INTO THINGS (owner, 9 Dec; step 3a): each lib_inserts row one things row of kind task with activity insert (backup first). */
   { id: 'inserts-things-9dec', proof: () => proofInsertsThings_(), backups: ['backup_inserts_things_9dec'], retry: true,
     what: 'every row of the lib_inserts tab (a reading booklet\'s text) written as one things row of kind task with activity insert, read by the library from now on; each row kept whole in the backup first; the tab left as it was',

@@ -1645,76 +1645,6 @@
     "words": "first_name"
    }
   },
-  "practical": {
-   "is": "thing",
-   "verbs": {
-    "save": {
-     "roles": "signed in"
-    },
-    "delete": {
-     "roles": "signed in"
-    }
-   },
-   "cardFields": {
-    "notes": "drawn from its spec (cardKind_, master template)",
-    "icon": "tools"
-   },
-   "facets": [
-    {
-     "field": "required",
-     "note": "Required practical, Extra or Not for now; practicals only, so the coverage rule keeps it off the first screen",
-     "active": true
-    }
-   ],
-   "source": "data/practicals.json + data-private + Ledger lib_practicals",
-   "loader": "js/library.js libPractical_",
-   "sheet": {
-    "tab": "lib_practicals",
-    "columns": [
-     "practical_id",
-     "subject",
-     "level",
-     "exam_board",
-     "practical_type",
-     "excluded"
-    ],
-    "id": "id",
-    "blob": true
-   },
-   "find": {
-    "label": "practicals"
-   },
-   "shape": "Card",
-   "bodyAs": "reference",
-   "card": {
-    "id": [
-     "id",
-     "practical_id"
-    ],
-    "tags": [
-     "subject",
-     "level",
-     "board",
-     "exam_board",
-     "documentType",
-     "practical_type"
-    ],
-    "lines": true,
-    "off": "excluded",
-    "parts": [
-     "practical"
-    ]
-   },
-   "audience": [
-    "anyone"
-   ],
-   "see": {
-    "because": "should+persons"
-   },
-   "thing": {
-    "words": "name"
-   }
-  },
   "question": {
    "is": "thing",
    "verbs": {
@@ -3254,7 +3184,7 @@
    },
    "practical": {
     "shelf": "practicals",
-    "tab": "lib_practicals",
+    "store": "things",
     "name": "practicals",
     "order": 3,
     "file": "data/practicals.json",
