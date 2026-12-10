@@ -34,6 +34,10 @@ function signInRow_(t0, r, body, by) {
     }
   }
   timed_('event', () => recordEvent_(pidOf_(r), 'sign-in', by || 'email', 'people:' + pidOf_(r), {}));
+  /* NOT A NEW LEDGER (sign-in profile, 10 Dec): this row changed the file's time, and every viewer's kept payload is keyed on that time
+     (core.gs ledgerStamp_), so each sign-in threw every kept payload away and the next open, this one's included, built it again. No payload
+     reads a sign-in row, so it is the backend's own write, as a tick is. because: should.now */
+  ledgerOwnWrite_();
   try { const tok = timed_('session', () => authNewSession_(t0, r)); return timed_('reply', () => loginReplyFor_(r, tok, null)); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
@@ -68,8 +72,11 @@ function doPost(e) {
     const body = JSON.parse(e.postData.contents);
     var action = S(body.action);
     /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its reply. */
-    if (body.debugTiming) { READ_LOG_ = []; const out = postRun_(body, action, began); const c = out && out.getContent ? S(out.getContent()) : '';
-      return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, reads: READ_LOG_, ok: /"success":true/.test(c) }); }
+    /* WITH `payload: 1` THE WHOLE SIGN-IN (owner, 10 Dec: 15 s live): the payload and its asks timed too, and how big the reply was. */
+    if (body.debugTiming) { READ_LOG_ = []; const out = timed_('sign-in', () => postRun_(body, action, began));
+      const all = S(body.payload) === '1' ? timed_('payload', () => signInWithPayload_(body, action, out)) : out;
+      const c = all && all.getContent ? S(all.getContent()) : '';
+      return jsonOut({ version: BACKEND_VERSION, ms: Date.now() - began, reads: READ_LOG_, ok: /"success":true/.test(c), bytes: c.length, cached: /"cached":true/.test(c) }); }
     return signInWithPayload_(body, action, postRun_(body, action, began));
   } catch (err) {
     alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
@@ -189,7 +196,9 @@ function loginReplyFor_(r, token, extra) {
                 language: S(r.language).toLowerCase(),
                 handle: S(r.handle),
                 /* BOTH of them. `saveTodo` has been writing the docket to this column since it was built and the login reply only ever sent the notepad back — so every line § */
-                notepad: S(r.notepad), todo: S(r.todo),
+                /* NOT THE DOCKET (sign-in profile, 10 Dec): `todo` built every Docket row on each sign-in; the site reads it from the
+                   payload's `docket:fetch` ask, never off this reply. */
+                notepad: S(r.notepad),
                 /* AND THE TIMETABLE, for the same reason: written by `saveTimetable` and read by
                    nothing until the sign-in reply carries it. */
                 timetable: S(r.timetable),
@@ -198,9 +207,8 @@ function loginReplyFor_(r, token, extra) {
                 /* `ticks:` WAS HERE, counted off the document rows. § */
                 /* The address, as the profile keeps it. */
                 address: S(r.address), postcode: S(r.postcode),
-                /* THE SETTINGS FORM'S OWN VALUES — see `profileOf_` above. Without it every box on
-                   that column opens blank and the first Save writes the blanks back. */
-                profile: profileOf_(r),
+                /* NOT `profile` (sign-in profile, 10 Dec): profileOf_ read every lesson, the Docket and the places on each sign-in, and the
+                   site reads no `profile` off this reply; the account actions (post-account.gs) still send it. */
                 /* THE TUTOR AGREEMENT — so the box draws ticked and locked on every phone the
                    person signs in on, not only the one they ticked it on. */
                 agreementSignedAt: S(r[colName_('agreementSignedAt')]), agreementVersion: S(r[colName_('agreementVersion')]) };
