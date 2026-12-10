@@ -5,7 +5,7 @@
 
 const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
-const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = KINDS_()[m ? m.kind : (x || {}).kind];
+const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = m ? KINDS_()[m.kind] : defOf_(x || {});
   if (x && x.audience) return [].concat(x.audience); /* a row's own audience (owner, 10 Dec: who sees it is a detail of the row, chess's anyone) */
   const D = x && typeof doorOf_ === 'function' && doorOf_(x); if (D && D.audience) return [].concat(D.audience); /* a door by a detail's audience (details.door: a listed profile, anyone) */
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
@@ -29,7 +29,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('owner', u) ? 'admin' : 'member';
-const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
+const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
   const D = typeof doorOf_ === 'function' && doorOf_(x), spec = { end: D && D.end != null ? D.end /* a door by a detail serves its own end (details.door: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
@@ -61,7 +61,7 @@ function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.person
 function sees_(x, field, u = USER) {
   if (!x) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);
-  if (field) return kindHides_(x.kind, u).indexOf(field) === -1 && fieldServes_(x, field, u);
+  if (field) return kindHides_(typeof libAct_ === 'function' ? libAct_(x) : x.kind, u).indexOf(field) === -1 && fieldServes_(x, field, u);
   if (u) return allowedFor_(x, u);
   return readable_('anyone', x);
 }

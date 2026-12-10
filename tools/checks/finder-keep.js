@@ -54,7 +54,7 @@ async function page(plant) {
        rows in view that are not the library's (a kind's own items, or the payload's) are copied, then one is changed. */
     const d = DATA; DATA = JSON.parse(JSON.stringify(d)); r.sameKept = same(k0, nextFacetsLib_(items(), path, N())); DATA = d; items();
     STUFF.filters = JSON.parse(path2); FACET_PAINT_++;
-    const xo = other && it2.find(x => REC_SRC_.get(x) === other), K = xo && KINDS_()[xo.kind], arr = K && (Array.isArray(K.items) ? K.items : Array.isArray(d[xo.kind + 's']) ? d[xo.kind + 's'] : null);
+    const xo = other && it2.find(x => REC_SRC_.get(x) === other), K = xo && defOf_(xo), arr = K && (Array.isArray(K.items) ? K.items : Array.isArray(d[libAct_(xo) + 's']) ? d[libAct_(xo) + 's'] : null);
     if (arr && arr.indexOf(other) !== -1) { const was = arr.slice(), i = arr.indexOf(other);
       arr.splice(0, arr.length, ...JSON.parse(JSON.stringify(was))); r.copyKept = same(k02, nextFacetsLib_(items(), path2, N()));
       const row = arr[i], f = Object.keys(row).find(k => typeof row[k] === 'string') || 'note'; row[f] = String(row[f]) + ' (changed)';

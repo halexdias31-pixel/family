@@ -121,7 +121,8 @@ function servesOf(K, end) {
 /* THE KINDS THE FACT `site` NAMES IN ITS PART holds: in its first sentence, after its colon, each `;`-part's first word after a/an/the. because: site.holds */
 const holdsKinds = () => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).holds || {}).value || [];
 function run() {
-  const j = SD.json('data/settings/kinds.json');
+  /* AN ACTIVITY THAT DEFINES ITS ITEMS (kinds.json activities.<a> with `is`: icon, video) is checked and drawn as a kind is, by its activity's name; its rows are tasks carrying it (js/shell.js recOf_). */
+  const j = Object.assign({}, SD.json('data/settings/kinds.json')); j.kinds = Object.assign({}, j.kinds, SD.actKinds());
   /* THE DOORS, DERIVED (root plan, 1 Dec): a kind whose records are somebody's own (its `audience` names people but never `anyone`) stands
      in your account, behind a door named by its Find label; every other kind stands in Find. Nothing in kinds.json lists a door. because: word:derive (least work: a copy is work that helps nobody) */
   const bad = [], byLabel = {};

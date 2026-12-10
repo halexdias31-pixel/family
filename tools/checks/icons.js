@@ -12,7 +12,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#subject=Religious%20Studies&iconType=Feast', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => x.kind === 'media' && /^icon-/.test(x.id)), x = xs.find(y => y.id === 'icon-christ_pantokrator');
+    const xs = stuffItemsBuild_().filter(x => libAct_(x) === 'icon' && /^icon-/.test(x.id)), x = xs.find(y => y.id === 'icon-christ_pantokrator');
     const html = x ? card_(x, null, false, xs, xs) : '';
     const kept = kept_(stuffItemsBuild_()).map(y => y.kind + ':' + y.id);
     return { n: xs.length, rs: xs.filter(y => y.subject === 'Religious Studies').length, html, kept };
@@ -29,7 +29,7 @@ function faults(read, plant) {
   if (!require('../lib/patterns.js').CARD_START.test(g.html) || g.html.indexOf('src="data/icons/master/christ_pantokrator.jpg"') === -1) out.push('Christ Pantokrator does not draw its master image through the one card_: ' + g.html.slice(0, 300));
   if (g.html.indexOf('right hand blessing') === -1) out.push('Christ Pantokrator\'s card does not show its identifying marks');
   if (!/data-task=/.test(g.html)) out.push('an icon has no task pill: it is a task that holds images, done like any');
-  const want = feasts.map(f => 'media:icon-' + f.id).sort().join();
+  const want = feasts.map(f => 'task:icon-' + f.id).sort().join();
   if (g.kept.slice().sort().join() !== want) out.push('Religious Studies › Feast keeps ' + g.kept.length + ' items (' + g.kept.slice(0, 3).join(', ') + ' ...), not the ' + feasts.length + ' feast icons alone');
   return out;
 }

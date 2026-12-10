@@ -160,7 +160,7 @@ function learnRowsNow_() {
    its words asked under the question's own id (`same_as`), so nothing is stored twice and nothing draws it but the one card. The question
    itself is said to be the Question side. because: should.grow+should.once */
 function learnScheme_(x) {
-  const A = (KINDS_()[x.kind] || {}).answer, S = A && A.side, t = learnWire_(x);
+  const A = (defOf_(x) || {}).answer, S = A && A.side, t = learnWire_(x);
   if (!S || !t || x[S.field]) return null;
   x[S.field] = S.question;
   if (String(x.lib_has || '').split(/\s+/).indexOf(A.key) === -1) return null;
@@ -245,9 +245,9 @@ function learnWords_(shown) {
 /* A MARK SCHEME ITEM IS READ, NEVER ASKED (kinds.json question answer.side). because: should.grow */
 /* A LEAD-IN (js/shared-marking.js markLeadIn_): the words before a question's parts, or a 5-a-day's lead line, ask nothing: no answer box. */
 const LEARN_IDS = new WeakMap();
-const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((KINDS_()[x.kind] || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
+const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
   let S = LEARN_IDS.get(rows); if (!S) { S = new Set(rows.map(r => r && r.row_id).filter(Boolean)); LEARN_IDS.set(rows, S); } return id => S.has(id); };
-const learnAsk_ = x => { const A = (KINDS_()[x.kind] || {}).answer || null; if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;
+const learnAsk_ = x => { const A = (defOf_(x) || {}).answer || null; if (!A || (A.side && x[A.side.field] === A.side.scheme)) return null;
   return markLeadIn_(x.row_id, x, learnHas_(x)) ? null : A; };
 const learnPlain_ = s => markPlain_(s); /* an answer compared as plain words (js/shared-marking.js). because: should.grow */
 /* the owner's settled way (data/settings/settings.json choices): choices:marking. because: owner */
@@ -259,7 +259,7 @@ function learnCheck_(x, given) {
    PDF font's bracket or fraction piece no font draws) lost their maths when read from the paper, so the question is not shown at all until it
    is read again. tools/checks/lost-glyphs.js. because: should.true+persons */
 const LOST_GLYPH_ = /[\ue000-\uf8ff]/;
-const lostGlyphs_ = x => !!x && (((KINDS_()[x.kind] || {}).answer || {}).lostGlyphs || []).some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
+const lostGlyphs_ = x => !!x && (((defOf_(x) || {}).answer || {}).lostGlyphs || []).some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record; everyone ticks their own): every done, tick and answer
@@ -339,7 +339,7 @@ function learnPad_(x, t, done) {
    else its every-N-parts occurrence, every_) is the question did-you (words.json), answered in the same
    area as a question and kept by learnKeep_ as the own fact of the person; the site stores nothing of its own. Its key is the record and the occurrence. because: persons+should.private */
 function learnHabit_(x) {
-  const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title;
+  const K = defOf_(x) || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title;
   if (!id || learnAsk_(x)) return null;
   const now = localMinIso_().replace(' ', 'T');
   /* PAST ITS END IT STAYS AND IS STILL ASKED (owner, 9 Dec: nothing drops out by time; was Mark 2, item 7). */
@@ -507,7 +507,7 @@ const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((
   return s && (F.options || []).indexOf(s.toLowerCase()) !== -1 ? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s; };
 /* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): an item of a list kind that
    orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */
-const listOrdered_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
+const listOrdered_ = x => !!(x && (((defOf_(x) || {}).list || {}).order));
 const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds.json task ask `stamp`) */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its selected row's chapters) or the lines of its
@@ -591,7 +591,7 @@ const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TIC
    they are in its set, pressed to add or take them out; only people already linked (no user search). A thing no one owns (a tutor) is shared
    as a task naming it (items.gs itemSet_), so it is in both Dockets. because: should+persons */
 const ITEM_SET = {};
-const itemOwned_ = x => [].concat((((KINDS_()[x.kind] || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
+const itemOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
 const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = s => String(s || '').split(',').map(t => t.trim()).filter(Boolean);
   if (itemOwned_(x)) return list(x.person_id);
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
@@ -658,7 +658,7 @@ function linkTap_() {
 /* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket item, a shared task), the same for each: who
    it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
    them (items.gs itemSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
-const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(KINDS_()[x.kind] || {}).list));
+const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(defOf_(x) || {}).list));
 /* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner, 9 Dec): its fields as the one change picker draws them (js/view.js changePills_), written
    by the one door to the shared row itself (items.gs itemWrite_: a member writes it), so everyone on it sees the change. */
 const sharedChange_ = x => (x.sharedId && typeof changePills_ === 'function' ? [changePills_(Object.assign({}, x, { kind: 'task', id: x.sharedId, task_id: x.sharedId }))] : []);

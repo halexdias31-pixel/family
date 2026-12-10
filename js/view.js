@@ -124,7 +124,7 @@ const rows_ = parts => { let out = '', row = [];
 const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [ROW_END_], parts));
 
 /* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
-const endAt_ = x => { const ends = ITEM_KINDS.ends || [], e = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); return e === -1 ? ends.length : e; };
+const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf || {}, e = ends.indexOf(E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
 function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
@@ -228,7 +228,7 @@ function nextFacetsNow_(items) {
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
      own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a thing belongs with the end it was made for) */
-  const lk = items.length && items.every(x => libAct_(x) === (x && x.kind) && ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
+  const lk = items.length && items.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
   const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1)).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   /* A FACET NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
@@ -357,7 +357,7 @@ function kindRows_(R) {
 let NOW_MIN_ = [NaN, ''];
 const nowMinute_ = () => { const m = Math.floor(Date.now() / 6e4); if (m !== NOW_MIN_[0]) NOW_MIN_ = [m, new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN)]; return NOW_MIN_[1]; };
 function timeOf_(x) {
-  const now = nowMinute_(), K = KINDS_()[x && x.kind] || {};
+  const now = nowMinute_(), K = defOf_(x) || {};
   for (const f of [].concat(K.order || [])) { const v = f === 'when' ? (w => (w.dates.length ? w.dates : w.start != null ? w.start : w.day))(whenRead_(x)) : x[f];
     if (Array.isArray(v) && v.length) { const s = v.map(String).sort(); return s.find(t => t >= now) || s[s.length - 1]; }
     if (v != null && v !== '' && typeof v !== 'object') return String(v); }
@@ -389,7 +389,7 @@ const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.d
 document.addEventListener('change', e => actGo_(e.target && e.target.form));
 /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind's `actions` in kinds.json, in their order (the first the main one), each a route of posts.actions;
    who may take it is that route's roles (ITEM_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
-const kindActs_ = x => [].concat((KINDS_()[x.kind] || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
+const kindActs_ = x => [].concat((defOf_(x) || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
 /* AN ACTION THAT IS A TOGGLE (`tap`): the one row draws its pill by the function named here, never a screen by hand (learn.js). */
 /* THE ONE BOTTOM ROW (owner, 7 Dec): after its answer, every card the same pills from kinds.json's one list (ITEM_KINDS.every): Calculator,
    Read aloud, Share, Draw, Ruler; nothing else on a card is a button. A tap opens its tool under the card, again closes it (Ruler: a ruler,
@@ -529,7 +529,7 @@ const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) retu
 const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
   return fieldsOf_(k).map(G => itemCard_({ tags: [fieldWords_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
       text: x[G.f] == null || x[G.f] === '' ? { w: 'not-set' } : fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join(''); };
-const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && KINDS_()[x.kind]; if (!K) return; const idc = [].concat(K.sheet.id)[0];
+const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
 const pickTyped_ = t => { const v = String(t.value).trim(); const k = t.dataset.mk === 'make-v' ? STUFF.make : (MAKE_.at || {}).kind;
@@ -544,7 +544,7 @@ const mePart_ = () => { if (!USER || !mayMake_('person')) return ''; const x = O
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */
 /* the heading is the kind's first needed field (`list.need`), else the record's proper name; a field is part of the rule by its schema (`rule`). */
-const cardHead_ = x => { const n = (((KINDS_()[x.kind] || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: word:word (the site uses each word in one sense only) */
+const cardHead_ = x => { const n = (((defOf_(x) || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: word:word (the site uses each word in one sense only) */
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (things are in a place at a time, and change takes time) */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
 /* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js tickOccur_), a daily HH:MM its next today or

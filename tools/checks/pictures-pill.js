@@ -18,7 +18,7 @@ async function page(i, plant) {
     if (plant === 'none') [].forEach.call(document.styleSheets, sh => { try { for (let k = sh.cssRules.length - 1; k >= 0; k--) if (/^img, picture/.test(sh.cssRules[k].selectorText || '')) sh.deleteRule(k); } catch (e) {} });
     if (css) { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
     const host = document.createElement('div'); host.id = 'pp-host';
-    if (card && typeof card_ === 'function') { const xs = stuffItemsBuild_().filter(x => x.kind === 'media'); if (xs[0]) host.innerHTML = card_(xs[0], null, false, xs, xs); }
+    if (card && typeof card_ === 'function') { const xs = stuffItemsBuild_().filter(x => libAct_(x) === 'icon'); if (xs[0]) host.innerHTML = card_(xs[0], null, false, xs, xs); }
     if (!host.querySelector('article.card')) host.innerHTML = '<article class="card"></article>';
     const c = host.querySelector('article.card');
     c.insertAdjacentHTML('beforeend', '<img alt="" src="data:,"><picture><img alt="" src="data:,"></picture><video></video><canvas></canvas><span class="prof-shot"><img alt="" src="data:,"></span><div class="face-photo"></div><div style="background-image:url(data:,)"></div>');

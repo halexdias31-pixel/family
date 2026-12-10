@@ -71,14 +71,16 @@ const kindMap_ = () => ({});
 /* THE LIBRARY, KEYED BY LEARNING ACTIVITY (kinds.json `library`, step 3a): each activity's file, tab, prefix, key and shelf. A library row's
    activity is its `activity` when it has one (a task), else its kind (until that kind is folded into task). */
 const LIBS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.library) || {};
-const libAct_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x && x.kind);
+const libAct_ = x => (x && x.activity && (LIBS_()[x.activity] || KINDS_()[x.activity]) ? x.activity : x && x.kind);
+/* A RECORD'S DEFINITION (owner, 10 Dec: everything is a task): its activity's, when the activity defines its items (kinds.json activities.<a> `is`: icon, video), else its kind's. */
+const defOf_ = x => KINDS_()[libAct_(x)] || KINDS_()[x && x.kind];
 /* THE ONE TEMPORARY LEARN RULE (owner, 9 Dec; step 3a): a task whose activity is a learning one stands on that activity's shelf (Learn),
    until Learn is a step under task by activity. Keyed on the activity, never on a kind. */
 /* A RECORD'S FACET KIND (step 3a): a library row folded into task answers its activity's facets (kinds.json library.activities.<a>.facets). */
-const facetKind_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x && x.kind);
+const facetKind_ = x => libAct_(x);
 /* AN ITEM'S DOOR BY A DETAIL (kinds.json details.door, until the top level is derived): the entry of the first field named there that the item holds. */
 const doorOf_ = x => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.door) || {}, f = x && Object.keys(D).find(k => k !== 'say' && x[k] != null && x[k] !== '' && !(Array.isArray(x[k]) && !x[k].length)); return f ? D[f] : null; };
-const kindOf_ = x => { const L = x && x.activity && (LIBS_()[x.activity] || (ITEM_KINDS.activity || {})[x.activity]); /* a learning activity's shelf, else any activity's (details.activity: chess) */ const D = doorOf_(x); return L && L.shelf ? { label: L.shelf } : D && D.shelf ? { label: D.shelf } /* a door by a detail (details.door: one who teaches) */ : (KINDS_()[x && x.kind] || {}).find || {}; };
+const kindOf_ = x => { const L = x && x.activity && (LIBS_()[x.activity] || (ITEM_KINDS.activity || {})[x.activity]); /* a learning activity's shelf, else any activity's (details.activity: chess) */ const D = doorOf_(x); return L && L.shelf ? { label: L.shelf } : D && D.shelf ? { label: D.shelf } /* a door by a detail (details.door: one who teaches) */ : (defOf_(x) || {}).find || {}; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
@@ -94,7 +96,8 @@ const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map
   const ids = [].concat((K.sheet || {}).id || [], (K.card || {}).id || []), idOf = r => String((r && ids.map(f => r[f]).find(v => v != null && v !== '')) || ''), rows = Array.isArray(kept) ? kept.slice() : [], at = new Map(rows.map((r, i) => [idOf(r), i]));
   ls.forEach(l => l.forEach(r => { const id = idOf(r), i = id ? at.get(id) : undefined; if (i === undefined) { at.set(id, rows.length); rows.push(r); } else rows[i] = Object.assign({}, rows[i], r); }));
   ROWS_WITH_.set(key, { kept, ls, rows }); return rows; };
-const recOf_ = (r, k) => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); REC_SRC_.set(x, r); return x; };
+/* a row of an activity that defines its items is a task carrying that activity (kinds.json activities.<a> `is`). */
+const recOf_ = (r, k) => { const a = ((ITEM_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); return x; };
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
@@ -182,7 +185,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
-function kindSay_(x) { const n = ((KINDS_()[x && x.kind] || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); return capFirst_(kindOf_(x).label || x.kind || ''); } /* a declared function: the Finder's kind facet reads it by name (kinds.json read.by fn) */
+function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); return capFirst_(kindOf_(x).label || x.kind || ''); } /* a declared function: the Finder's kind facet reads it by name (kinds.json read.by fn) */
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a facet marked `primary` (facets.json) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (a false thing shown makes a person know less) */
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each facet four or five times over, by the row, its ends,
@@ -324,7 +327,7 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
-const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
+const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((defOf_(x) || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
@@ -346,7 +349,7 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* A KIND THAT NAMES ITS CARD'S ONE LINE (kinds.json `card.lines`: a question's number and marks, owner 4 Dec): that line is its heading and
    no other field is a line; the rest is the book-keeping of the library, never what a learner needs. because: should.now (fewest things) */
 /* only a laid-out line (an object, the question's); `lines: true` (card-gen's flag, tutor, task, venue...) is no title (hotfix 5 Dec: their cards drew empty). */
-const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).lines; return l && typeof l === 'object' ? l : null; };
+const cardLines_ = x => { const l = (((defOf_(x) || {}).card) || {}).lines; return l && typeof l === 'object' ? l : null; };
 /* THE ITEM'S OWN SHORT NAME (owner, 4 Dec: "1(a) · 3 marks"): its number, each part in brackets, then its marks. because: should.word */
 /* A CARD'S PILLS ARE THE FACETS THE PATH LEFT OPEN (owner, 6 Dec): every facet of the thing the path has not fixed, in the facet order, each a
    pill that narrows the Finder to it (the same `filter` tap as the Finder's own pill, so the same address); once the path fixes a facet its
@@ -402,10 +405,10 @@ const photoUrl_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* YOUR OWN CARD (owner, 7 Dec; kinds.json person find.self): the viewer's own row in People, drawn by the one card: Sign out and Change PIN
    are in its one row (kinds.json actions `self`), its body their own fields as pills (view.js mePart_). because: persons+should.once */
-const ownCardOf_ = x => !!(USER && x && (KINDS_()[x.kind] || {}).find && KINDS_()[x.kind].find.self && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
+const ownCardOf_ = x => !!(USER && x && (defOf_(x) || {}).find && defOf_(x).find.self && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
 /* THE ONE CARD FOR EVERY ITEM (owner, 7 Dec): pills its facets the path left open, a body of its content only, then the one row; a kind's
    photo, name and body fields are its data (kinds.json card `photo`, `name`, `first`, `body`), never a card of its own. tools/checks/one-card.js */
-const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return signCard_(x); /* the Sign in item: its own pill (sign.js) */ const C = (KINDS_()[x.kind] || {}).card || {}, own = ownCardOf_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return signCard_(x); /* the Sign in item: its own pill (sign.js) */ const C = (defOf_(x) || {}).card || {}, own = ownCardOf_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the

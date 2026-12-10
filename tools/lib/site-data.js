@@ -118,7 +118,9 @@ const kindSource_ = I => (I && I.from ? kindRows_(I).map(r => Object.fromEntries
   .map(([f, t]) => [f, String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == null ? '' : /^</.test(t) ? String(r[n]).replace(/[<>"&]/g, c => '&#' + c.charCodeAt(0) + ';') : String(r[n])))])
   .filter(([, v]) => v !== ''))) : [Object.fromEntries(Object.entries(I).filter(([f]) => f !== 'say'))]); /* a value put into markup is escaped; words stay as written */
 const kindItems_ = I => (Array.isArray(I) && I.some(s => s && s.from) ? I.flatMap(kindSource_) : I && !Array.isArray(I) && I.from ? kindSource_(I) : I);
-const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v]))]));
+/* THE ACTIVITIES THAT DEFINE THEIR ITEMS (owner, 10 Dec: everything is a task): an `activities` entry with `is` is read as a kind by its name. */
+const actKinds = () => Object.fromEntries(Object.entries(activities()).filter(([, v]) => v.is).map(([a, v]) => [a, Object.fromEntries(Object.entries(v).filter(([p]) => p !== 'shelf' && p !== 'say'))]));
+const kindsBare = () => Object.fromEntries(Object.entries(Object.assign({}, json('data/settings/kinds.json').kinds, actKinds())).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v]))]));
 const settings = () => require('./one-settings.js').values();
 const permissions = () => json('data/settings/permissions.json');
 const words = () => (json('data/settings/words.json') || {}).words || {};
@@ -132,4 +134,4 @@ const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'question
 /* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
 const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
-module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
+module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, actKinds, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
