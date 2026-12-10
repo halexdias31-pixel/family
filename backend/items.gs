@@ -357,7 +357,9 @@ function itemDeleteOf_(kind, body, v) {
 }
 /* THE ONE DELETED DETAIL on a row: its tab given the column when it has none (a moved kind's row holds any field). */
 const DELETED_F = 'deleted', DELETED_PURGE_DAY = 'DELETED_PURGE_DAY';
-function deletedColumn_(t) { if (!t.moved && t.sheet && t.headers.indexOf(DELETED_F) < 0) { tabPut_(t.sheet, 1, t.headers.length + 1, [[DELETED_F]]); t.headers.push(DELETED_F); } }
+/* a moved kind's row holds any field (core.gs storeRead_): its headers are its rows' fields, so the detail is named there alone (live, 10 Dec:
+   a task's delete sent as a save was refused, "deleted" not among a moved kind's fields). */
+function deletedColumn_(t) { if (t.headers.indexOf(DELETED_F) >= 0) return; if (!t.moved && t.sheet) tabPut_(t.sheet, 1, t.headers.length + 1, [[DELETED_F]]); if (t.moved || t.sheet) t.headers.push(DELETED_F); }
 function deletedMark_(t, row, when) {
   deletedColumn_(t);
   setCells(t, row, { [DELETED_F]: when });
