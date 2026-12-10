@@ -9,7 +9,7 @@ function bookNowTodo_() {
   return out;
 }
 function bookNowJobs_() {
-  return readKind_('booking').rows.filter(j => norm(j.status) === 'unconfirmed' && S(j.job_id) && clientsIn(S(j.job_id)).length)
+  return bookingRows_().filter(j => norm(j.status) === 'unconfirmed' && S(j.job_id) && clientsIn(S(j.job_id)).length)
     .map(j => ({ tab: TAB.jobs, row: j, id: S(j.job_id), field: 'status', old: S(j.status), now: 'active' }));
 }
 function proofBookAtOnce_() {

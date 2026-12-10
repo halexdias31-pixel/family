@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const ALLOWED = ['backend/booking.gs', 'backend/access-job-bookAtOnce3Dec.gs', 'backend/access-job-bookingTask10Dec.gs'];
+const ALLOWED = ['backend/access-job-bookingTask10Dec.gs'];
 function faults(read, plant) {
   const out = [], R = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   fs.readdirSync(path.join(ROOT, 'backend')).filter(f => /\.gs$/.test(f) && f !== 'cards-gen.gs').map(f => 'backend/' + f).forEach(f => {
@@ -26,7 +26,9 @@ function faults(read, plant) {
     ['J-0', 'booking', J('English'), 'teaching', J(['PK', null]), '', J({ job_id: 'J-0' })]]);
   if (plant && plant.code) $(plant.code);
   const rows = $('clearCache(); return bookingRows_().map(r => jobIdOf_(r)).sort().join(" ");');
-  if (rows !== 'J-0 J-1') out.push('bookingRows_ does not hand back the booking task and the row still stored as a booking: ' + rows);
+  if (rows !== 'J-1') out.push('bookingRows_ does not hand back exactly the booking tasks: ' + rows);
+  const lim = $('return bookingFields_().map(F => F.f + ":" + F.max).sort().join(" ");');
+  if (lim !== 'level:80 room:80 venue:80') out.push('a booking\'s declared fields are not read from activities.booking: ' + lim);
   const sees = who => $('clearCache(); const v = ' + (who ? 'itemViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'itemViewer_(null)')
     + '; const r = itemRead_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : JSON.stringify(r);');
   ['PO', 'PK', 'PS'].forEach(p => { const s = sees(p); if (!/J-1/.test(s)) out.push(p + ' (on the booking) does not see it among tasks: ' + s); });
@@ -39,7 +41,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'every booking reader goes through booking.gs bookingTabs_, and a booking is seen only by those on it',
-  pass: 'one booking reader (bookingTabs_: booking tasks, and rows not yet moved); a booking task seen by its maker, person and shared_with with its money, never by another account or a guest',
+  pass: 'one booking reader (bookingTabs_: the tasks with activity booking; no stored kind booking); a booking task seen by its maker, person and shared_with with its money, never by another account or a guest',
   run: (read, tracked, plant) => faults(read, plant),
   breaks: [{ what: 'a reader back on the store by kind', reader: true },
     { what: 'a booking seen by every signed-in account', code: 'ITEM_KIND_DETAILS.shared = [];' }] };

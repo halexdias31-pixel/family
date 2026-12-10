@@ -9,7 +9,7 @@ function faults(plant) {
   let src = fs.readFileSync(path.join(ROOT, 'tools/kinds.js'), 'utf8');
   if (plant && plant.typed) src += '\nconst ENDS = [' + JSON.parse(WAS).map(e => "'" + e + "'").join(', ') + '];\n';
   if (/\[\s*'(knowing|again|teaching|own|site|business)'\s*,\s*'(knowing|again|teaching|own|site|business)'/.test(src)) out.push('tools/kinds.js types a list of ends again (the kinds\' goals say them)');
-  const KD = require('../kinds.js'), K = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).kinds;
+  const KD = require('../kinds.js'), K = require('../lib/kinds-src.js').kindsJson(ROOT).kinds; /* the one reader every tool reads kinds.json by (an activity that defines its items is a kind: a booking) */
   const got = JSON.stringify(KD.endsOf(K).ends);
   if (got !== WAS) out.push('the ends moved: ' + got + ', proven ' + WAS);
   const built = fs.readFileSync(path.join(ROOT, 'js/kinds.js'), 'utf8'), m = /"ends":(\[[^\]]*\])/.exec(built);

@@ -73,6 +73,8 @@ function kindParts() {
        it now is), so no backend code names a kind. */
     + 'const ITEM_KIND_DETAILS = ' + JSON.stringify(Object.assign(['eink'].reduce((o, w) => (o[w] = Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => v[w] !== undefined).map(([k, v]) => [k, v[w]])), o), {}),
       { shared: Object.keys(j.activities || {}).filter(a => a !== 'say' && (j.activities[a] || {}).shared),
+        /* an activity's declared fields (a booking's venue, room and level: post-booking-shape.gs holds them to their max) */
+        fields: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.fields)).map(([a, v]) => [a, v.fields])),
         was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */
