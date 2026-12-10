@@ -3139,20 +3139,6 @@
     "time": null
    }
   },
-  "tutor": {
-   "say": "OLD TUTOR ROWS (owner, 10 Dec: a tutor is a person): things rows still stored as kind tutor, read with the people (`via`) by their old shape (`thing`) until the job tutor-person-10dec has written each as kind person (backend/access-job-tutorPerson10Dec.gs); then this goes.",
-   "sheet": {
-    "tab": "people",
-    "via": "person",
-    "id": "person_id"
-   },
-   "thing": {
-    "words": "title",
-    "goal": "teaching",
-    "set": [],
-    "time": null
-   }
-  },
   "lesson": {
    "say": "A LESSON (owner, 9 Dec: its row in the things tab is the only truth, read and written through backend/store-lessons.gs; no person keeps a copy): its money and who it is shown to.",
    "groups": {
