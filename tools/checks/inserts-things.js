@@ -6,6 +6,8 @@
    anyway (the job must stop, nothing changed), and the read of tasks carrying the library's rows. because: should.safe+should.private */
 'use strict';
 const V = () => require('../lib/backend-vm.js');
+/* A lib_ tab's header (backend/library.gs libRowOut_: id, checksum, parts and the content cells). */
+const LIB_HEAD = ['id', 'checksum', 'parts', 'content_1', 'content_2', 'content_3', 'content_4', 'content_5', 'content_6'];
 const TEXTS = { 'INS-A': 'Made-up booklet one.\nIts second line "quoted".', 'INS-B': 'Made-up booklet two.', 'INS-C': 'Made-up booklet three, a little longer. '.repeat(40) };
 function faults(plant) {
   const out = [], L = require('../lib/docket-rows.js'), x = L.book({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] }), $ = x.$;
@@ -13,7 +15,7 @@ function faults(plant) {
   /* the book has no Utilities digest: a checksum of the same use (any change to the text changes it) */
   $('libSum_ = t => { let h = 0x811c9dc5; const s = String(t); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return "f" + s.length + "-" + h; };');
   const row = id => JSON.parse($('const j = JSON.stringify({ source_text: ' + JSON.stringify(TEXTS[id]) + ' }); return JSON.stringify(libRowOut_({ id: ' + JSON.stringify(id) + ', json: j, sum: libSum_(j) }));'));
-  const HEAD = ['id', 'checksum', 'parts', 'content_1', 'content_2', 'content_3', 'content_4', 'content_5', 'content_6'];
+  const HEAD = LIB_HEAD;
   x.mk('lib_inserts', [HEAD].concat(Object.keys(TEXTS).map(row)));
   if (plant && plant.sum) x.bk.tabs.lib_inserts.v[2][1] = '~broken';
   if (plant && plant.code) $(plant.code);
@@ -49,8 +51,8 @@ function faults(plant) {
   if ($('clearCache(); return proofInsertsThings_();') !== '') out.push('the proof does not hold after the job');
   return out;
 }
-module.exports = { fail: 'the inserts\' private half must move into things (tasks with activity insert), backup first, and the library read and write it there',
+module.exports = { LIB_HEAD, fail: 'the inserts\' private half must move into things (tasks with activity insert), backup first, and the library read and write it there',
   pass: 'lib_inserts into things on a book(): backup first, one task with activity insert per booklet, served, exported and imported from things, never in the read of tasks, re-run nothing to do',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a booklet whose checksum is broken written anyway', sum: true, code: 'const __n = insertsThingsNeedPure_; insertsThingsNeedPure_ = (d, rows, h) => __n(d, rows.map(r => Object.assign({}, r, { sum: libSum_(r.json) })), h);' }, { what: 'the read of tasks carrying the library\'s rows', code: 'storeParts_ = () => ({});' }] };
+  breaks: [{ what: 'a booklet whose checksum is broken written anyway', sum: true, code: 'const __n = libThingsNeedPure_; libThingsNeedPure_ = (d, tab, rows, h) => __n(d, tab, rows.map(r => Object.assign({}, r, { sum: libSum_(r.json) })), h);' }, { what: 'the read of tasks carrying the library\'s rows', code: 'storeParts_ = () => ({});' }] };
 if (require.main === module) { const f = faults(); f.forEach(y => console.error('inserts-things: ' + y)); console.log('inserts-things: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
