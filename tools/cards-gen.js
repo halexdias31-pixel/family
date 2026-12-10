@@ -72,8 +72,7 @@ function kindParts() {
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */
     + 'const ITEM_KIND_DETAILS = ' + JSON.stringify(Object.assign(['eink'].reduce((o, w) => (o[w] = Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => v[w] !== undefined).map(([k, v]) => [k, v[w]])), o), {}),
-      { shared: Object.keys(j.activities || {}).filter(a => a !== 'say' && (j.activities[a] || {}).shared),
-        /* an activity's declared fields (a booking's venue, room and level: post-booking-shape.gs holds them to their max) */
+      { /* an activity's declared fields (a booking's venue, room and level: post-booking-shape.gs holds them to their max) */
         fields: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.fields)).map(([a, v]) => [a, v.fields])),
         was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';
 }

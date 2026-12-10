@@ -2,7 +2,7 @@
    10 Dec: a booking is a task with activity booking; its audience is its made_by and shared_with like any task). Read: no backend file but the
    one reader (booking.gs bookingTabs_) and the owner jobs asks the store for kind booking. Run on a book(): bookingRows_() hands back a booking
    task and a row still stored as kind booking; the item door's read of tasks gives a booking to its maker, its person and those it is shared
-   with, never to another signed-in account (who still sees an ordinary task) or to a guest. Planted: a reader back on the store, and a
+   with, never to another signed-in account or to a guest (like every task: tools/checks/task-private.js). Planted: a reader back on the store, and a
    booking seen by every signed-in account. because: should.once+should.private */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -34,7 +34,6 @@ function faults(read, plant) {
   ['PO', 'PK', 'PS'].forEach(p => { const s = sees(p); if (!/J-1/.test(s)) out.push(p + ' (on the booking) does not see it among tasks: ' + s); });
   const rex = sees('PX');
   if (/J-1/.test(rex)) out.push('a signed-in account not on the booking sees it among tasks: ' + rex);
-  if (!/T-1/.test(rex)) out.push('an ordinary task is no longer seen by a signed-in account: ' + rex);
   if (/J-1/.test(sees(''))) out.push('a guest sees a booking');
   const pay = $('clearCache(); const r = itemRead_({ kind: "task", ids: ["J-1"] }, itemViewer_(readKind_("person").rows.find(r => r.person_id === "PS"))); return String(((r.items || [])[0] || { data: {} }).data.tutor_pay);');
   if (pay !== '40') out.push('the money is not open to someone on the booking: ' + pay);
@@ -44,5 +43,5 @@ module.exports = { fail: 'every booking reader goes through booking.gs bookingTa
   pass: 'one booking reader (bookingTabs_: the tasks with activity booking; no stored kind booking); a booking task seen by its maker, person and shared_with with its money, never by another account or a guest',
   run: (read, tracked, plant) => faults(read, plant),
   breaks: [{ what: 'a reader back on the store by kind', reader: true },
-    { what: 'a booking seen by every signed-in account', code: 'ITEM_KIND_DETAILS.shared = [];' }] };
+    { what: 'a booking seen by every signed-in account', code: 'const seen0 = itemMaySee_; itemMaySee_ = (s, d, v) => !!(v && v.row) || seen0(s, d, v);' }] };
 if (require.main === module) { const f = faults(); f.forEach(y => console.error('booking-readers: ' + y)); console.log('booking-readers: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
