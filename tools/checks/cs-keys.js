@@ -1,6 +1,6 @@
 /* @family. — tools/checks/cs-keys.js AQA 8525 KEYS ONLY WHERE SURE, ITS SCHEME PAGES DROPPED (owner, 9 Dec: "never a wrong score"; the papers
    run kept whole scheme pages as keys, a row sent without an answer keeping the one it held). Three things:
-   1. the 8525 cell reader (tools/lib/ms-flow.js keyOf8525): a lozenge multiple choice is its letter; one exact line with no space ("11;",
+   1. the one cell reader (tools/lib/ms-flow.js keyOf) by 8525's shape, as data (SHAPES): a lozenge multiple choice is its letter; one exact line with no space ("11;",
       "LEN(film);") is that line; alternatives, "A." accepts, "I. minor spelling errors", a line with a space, two marks: no key;
    2. the papers' reader (tools/gen/paper-pdfs.js): every 8525 part's answer is its sure key or none, and a read part with none is sent as
       `answer: null`;
@@ -26,16 +26,17 @@ const CELLS = [[H(1) + 'C       10;\n\n                  R. if more than one loz
 function faults(read, p) {
   const out = [];
   let src = read('tools/lib/ms-flow.js'), pp = read('tools/gen/paper-pdfs.js');
-  if (p === 'loz') src = src.replace("return m && !/\\s\\/\\s|\\/\\//.test(a) ? { answer: m[1], accept: '' } : null;", "return { answer: (m || [, 'A'])[1], accept: '' };");
-  if (p === 'notes') src = src.replace("if (!notes.every(n => /^I\\.\\s+case$/i.test(n))) return null;", '');
-  if (p === 'null') pp = pp.replace(': g.read ? { answer: null } : {}', ': {}');
+  if (p === 'loz') src = src.replace("return m && !S.notAlt.test(a) ? { answer: m[1], accept: '' } : null;", "return { answer: (m || [, 'A'])[1], accept: '' };");
+  if (p === 'notes') src = src.replace("if (!notes.every(n => S.notes.test(n))) return null;", '');
+  if (p === 'null') pp = pp.replace(': g.clear ? { answer: null } : {}', ': {}');
   const m = new Module(path.join(__dirname, '..', 'lib', 'ms-flow.js')); m.paths = Module._nodeModulePaths(path.join(__dirname, '..', 'lib'));
   try { m._compile(src, m.id); } catch (e) { return ['the cell reader does not load: ' + e.message]; }
-  CELLS.forEach(([text, marks, want]) => { const got = m.exports.keyOf8525(text, marks);
+  CELLS.forEach(([text, marks, want]) => { const F = m.exports, got = F.keyOf(F.rowsOfLayout(text), marks, null, F.shapeOf('P-AQA-8525-2206-1'));
     if (JSON.stringify(got) !== JSON.stringify(want)) out.push(JSON.stringify(text.split('\n')[2].trim()) + ' gives ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); });
-  if (!/csTable \? MSF\.keyOf8525\(/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read 8525 cells by keyOf8525');
-  if (!/if \(csTable\) got\.forEach\(x => \{ x\.answer = csKey\.get\(x\.place\) \|\| ''/.test(pp)) out.push('an 8525 part may keep an answer that is not its sure key');
-  if (!/g\.answer \? \{ answer: html\(g\.answer\) \} : g\.read \? \{ answer: null \}/.test(pp)) out.push('a part read with no sure key is sent with no answer, so the Ledger keeps the page it holds');
+  if (!/MSF\.keyOf\(MSF\.rowsOfLayout\(x\.text\), [^\n]*, inQ, shape\)/.test(pp) || /keyOf8525/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read 8525 cells by the one reader and its shape');
+  if (m.exports.shapeOf('P-AQA-8463-2306-1H') || m.exports.shapeOf('P-EDX-9MA0-2406-01')) out.push('a paper with no shape of its own is read by one');
+  if (!/if \(shape\) got\.forEach\(x => \{ x\.answer = csKey\.get\(x\.place\) \|\| ''/.test(pp)) out.push('an 8525 part may keep an answer that is not its sure key');
+  if (!/g\.answer \? \{ answer: html\(g\.answer\) \} : g\.clear \? \{ answer: null \}/.test(pp)) out.push('a part read with no sure key is sent with no answer, so the Ledger keeps the page it holds');
   out.push(...door(p));
   return out;
 }

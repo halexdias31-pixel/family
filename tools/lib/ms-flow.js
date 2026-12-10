@@ -51,7 +51,8 @@ function rowsOfLayout(text) {
    accept, max, if …) or more than one point: no key. Returns { answer, accept } or null. `inQ`: for a tick-box, a test that a key is one of the question's own printed options. */
 const PLAIN = s => /^[^()[\]…/;|]{1,40}$/.test(s) && s.split(/\s+/).length <= 3 && !/\b(?:any|or|and|either|max|e\.g)\b/i.test(s)
   && (!/\d/.test(s) || /^-?\d+(?:\.\d+)?(?::\d+)?$/.test(s)); /* a number bare (or a ratio): a number with a unit or words is the marker's, not a typed key */
-function keyOf(rows, marks, inQ) {
+function keyOf(rows, marks, inQ, shape) {
+  if (shape) return keyOfShape(rows, marks, shape);
   /* one printed line only: its answer, its mark, at most its own notes beside it; any other line (an alternative or a note set below, a list's
      marking, a stray figure) and the cell is not sure */
   if (rows.length !== 1 || !rows[0][0] || !/^1$/.test(String(rows[0][2]).trim())) return null;
@@ -63,21 +64,28 @@ function keyOf(rows, marks, inQ) {
   if (inQ && !inQ(alts[0])) return null;
   return { answer: alts[0], accept: alts.length > 1 ? 'rule: points max 1; ' + alts.join(' / ') : '' };
 }
-/* AN AQA 8525 CELL (computer science: Question | Part | Marking guidance | Total marks; owner, 9 Dec: a closed answer is sure): a one-mark
-   "Mark is for AO…  1" cell whose only body is one answer line closed by ";" and its notes. A multiple choice ("R. if more than one lozenge
-   shaded" its only note) is its letter: "C  10;" is C. One exact line with no space in it ("11;", "LEN(film);"), with no note but "I. Case",
-   is that line. Anything else (alternatives "/" or "//", "A." accepts, "I. minor spelling errors", a space a typed answer may set otherwise,
-   two marks): null, so it says "Can not be marked yet", never a wrong score. */
-const CS_HEAD = /^Mark is for AO\d\b[^\n]*?\s{2,}1\s*$/, CS_FURN = /^(?:Total|marks|Question\s+Part\b.*|MARK SCHEME\b.*|\d{1,3})$/;
-function keyOf8525(text, marks) {
-  if (+marks !== 1) return null;
-  const L = String(text || '').split(/\n|\f/).map(l => l.trim()).filter(Boolean);
-  if (!L.length || !CS_HEAD.test(L[0])) return null;
-  const body = L.slice(1).filter(l => !CS_FURN.test(l)), notes = body.filter(l => /^[RIA]\.\s/.test(l)), ans = body.filter(l => !/^[RIA]\.\s/.test(l));
-  if (ans.length !== 1 || !/;$/.test(ans[0])) return null;
-  const a = ans[0].slice(0, -1).trim(), loz = notes.length === 1 && /^R\.\s+if more than one lozenge shaded$/i.test(notes[0]);
-  if (loz) { const m = /^([A-F])\s+\S/.exec(a); return m && !/\s\/\s|\/\//.test(a) ? { answer: m[1], accept: '' } : null; }
-  if (!notes.every(n => /^I\.\s+case$/i.test(n))) return null;
-  return /^(?:-?\d+(?:\.\d+)?|[A-Za-z_][\w.]*(?:\([\w.,]*\))?)$/.test(a) && a.length <= 40 ? { answer: a, accept: '' } : null;
+/* A SCHEME'S OWN CELL SHAPE, AS DATA (owner, 9 Dec: one reader): where a board prints its cells another way, its shape is an entry here, keyed
+   by paper id, and keyOf reads the cell's rows by it; a paper with no entry reads as above, unchanged. Each shape: `head` the cell's first
+   line (its one mark beside it), `furn` lines that are the table's own, `note` a note's opening, `choice` the one note that makes the cell a
+   lettered multiple choice (its key the letter), `notes` the only other notes a key may carry, `line` the one exact answer line a key may be.
+   Anything else (alternatives, an accept, a note a typed answer could miss, two marks): no key, so "Can not be marked yet", never a wrong score. */
+const SHAPES = [
+  /* AQA GCSE Computer Science 8525 (Question | Part | Marking guidance | Total marks): "C  10;" under "R. if more than one lozenge shaded" is C;
+     one exact line with no space ("11;", "LEN(film);"), with no note but "I. Case", is that line */
+  { ids: /^P-AQA-8525-/, head: /^Mark is for AO\d\b/, furn: /^(?:Total|marks|(?:Question\s+)?Part\b.*|MARK SCHEME\b.*|\d{1,3})$/, note: /^[RIA]\.\s/,
+    end: /;$/, choice: /^R\.\s+if more than one lozenge shaded$/i, letter: /^([A-F])\s+\S/, notAlt: /\s\/\s|\/\//, notes: /^I\.\s+case$/i,
+    line: /^(?:-?\d+(?:\.\d+)?|[A-Za-z_][\w.]*(?:\([\w.,]*\))?)$/, max: 40 }];
+const shapeOf = pid => SHAPES.find(s => s.ids.test(String(pid || ''))) || null;
+function keyOfShape(rows, marks, S) {
+  if (+marks !== 1 || !rows.length) return null;
+  const L = rows.map(r => [r[0], r[1]].filter(Boolean).join(' ').trim());
+  if (!S.head.test(L[0]) || String(rows[0][2]).trim() !== '1') return null;
+  const body = L.slice(1).filter(l => l && !S.furn.test(l)), notes = body.filter(l => S.note.test(l)), ans = body.filter(l => !S.note.test(l));
+  if (rows.slice(1).some(r => String(r[2] || '').trim())) return null;
+  if (ans.length !== 1 || !S.end.test(ans[0])) return null;
+  const a = ans[0].replace(S.end, '').trim();
+  if (notes.length === 1 && S.choice.test(notes[0])) { const m = S.letter.exec(a); return m && !S.notAlt.test(a) ? { answer: m[1], accept: '' } : null; }
+  if (!notes.every(n => S.notes.test(n))) return null;
+  return S.line.test(a) && a.length <= S.max ? { answer: a, accept: '' } : null;
 }
-module.exports = { flow, rowsOfLayout, keyOf, keyOf8525, NOTE, HEAD };
+module.exports = { flow, rowsOfLayout, keyOf, shapeOf, SHAPES, NOTE, HEAD };
