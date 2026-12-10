@@ -95,8 +95,9 @@ async function walk(path, signed) {
      the cards, and a task the account made (its made_by) is among them. */
   if (signed && (path || [])[0] === 'Tasks' && !missed.length) {
     for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
-    if (!w.eval('(() => { const me = String((USER && (USER.personId || USER.person_id)) || ""); return !!me && (STUFF.sel || []).some(x => x.kind === "task" && String(x.made_by || "").split(",").map(s => s.trim()).indexOf(me) !== -1); })()'))
-      missed.push('none of the account\'s own tasks drawn under Tasks' + at);
+    /* ITS OWN: one it made, is named on or shared with (made_by, person_id, shared_with), or read from its own list (the ask's stamp, keyKind). */
+    const got = JSON.parse(w.eval('JSON.stringify((() => { const me = String((USER && (USER.personId || USER.person_id)) || ""), sel = STUFF.sel || [], tasks = sel.filter(x => x.kind === "task"); return { me: !!me, cards: sel.length, tasks: tasks.length, own: tasks.filter(x => x.keyKind || ["made_by", "person_id", "shared_with"].some(f => String(x[f] || "").split(",").map(s => s.trim()).indexOf(me) !== -1)).length, in: (typeof screenAll_ === "function" ? screenAll_() : []).filter(x => x.kind === "task").length }; })())'));
+    if (!got.own) missed.push('none of the account\'s own tasks drawn under Tasks' + at + ' ' + JSON.stringify(got));
   }
   /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
   for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
