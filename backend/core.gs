@@ -236,7 +236,7 @@ function storeRead_(name, kinds) {
     mine = once.rows;
   }
   /* NO MARKER AND NO ROWS: still the store's (the fallback to the old tab is gone, 17 Nov), with SCHEMA's columns for a first row, */
-  /* else the kind's own kinds.json `sheet.columns` (a kind new to the store, with no old tab: the owner's partners, food, tasks, 17 Nov). */
+  /* else the kind's own kinds.json `sheet.columns` (a kind new to the store, with no old tab: the owner's food, tasks, 17 Nov). */
   /* A KIND WITH NO MARKER (owner, 5 Dec: the marks retired, job marks-gone-5dec) starts from those same columns, so a header never hangs on a marker row. */
   const headers = marks.length ? [] : storeBase_(name, kinds).slice(), rows = [];
   marks.forEach(r => { const d = dOf(r); (d._headers || []).forEach(h => { if (h && headers.indexOf(h) < 0) headers.push(h); }); });

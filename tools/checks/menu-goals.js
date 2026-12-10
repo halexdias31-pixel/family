@@ -3,7 +3,7 @@
    tools/kinds.js; the ends both sides get are byte-identical to the typed list they replace; and a goal `should` names in another order moves
    with it. because: should.once */
 'use strict';
-const WAS = '["knowing","again","teaching","own","site","business"]';
+const WAS = '["knowing","again","teaching","own","site"]';
 function faults(plant) {
   const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), out = [];
   let src = fs.readFileSync(path.join(ROOT, 'tools/kinds.js'), 'utf8');
