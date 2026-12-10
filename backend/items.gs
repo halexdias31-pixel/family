@@ -611,13 +611,16 @@ function itemDocket_(body, v) {
 const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
+  const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
   return o;
 }
 function itemSharedTasks_(v) {
   if (!v || !v.row) return [];
   const name = id => { const p = findPerson('', id); return p ? S(p.handle) || id : id; }, K = itemKind_('task');
-  const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(K, it.data), v.id) && itemOwners_(K, it.data).length > 1);
+  /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (itemMaySee_), not only those shared
+     with more than one: one's own tasks reach one's Tasks here, beside the Docket's rows. tools/checks/task-private.js. */
+  const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && itemMaySee_(K, it.data, v));
   return rows.map(it => sharedRowPure_(it.id, it.data, name)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
 /* `sharedReplyAdd_`, `itemTasksOf_` AND `itemReplyAdd_` WERE HERE: the Reply button and its store (a task's `replies` field) folded into the

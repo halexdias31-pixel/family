@@ -15,7 +15,7 @@ function faults(read, plant) {
   if (plant === 'gate') it = it.replace('const linked = !!pid;', 'const linked = !!pid && (!!spec.list || v.admin || pid === v.id || !!itemReach_(v)[pid]);');
   if (plant === 'unknown') it = it.replace('const linked = !!pid;', 'const linked = true;');
   /* A MEMBER SEES AND WRITES; A NON-MEMBER NEITHER (run, not read). */
-  const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim()); const pidOf_ = r => S(r.person_id);\n';
+  const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim()); const pidOf_ = r => S(r.person_id); const colName_ = k => k.replace(/[A-Z]/g, c => "_" + c.toLowerCase());\n';
   if (!on) out.push('backend/items.gs has no sharedOn_ (is this person on the task?)');
   else { const c = vm.createContext({}); vm.runInContext(S + on + 'this.f = sharedOn_;', c);
     if (c.f(['P1', 'P2'], 'P9')) out.push('a person not on a shared task may see or write it (items.gs sharedOn_)');
