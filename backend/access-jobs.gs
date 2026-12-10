@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): every things row of kind place written as kind person, the same id and values (backup first). */
+  { id: 'place-person-10dec', proof: () => proofPlacePerson_(), backups: ['backup_place_person_10dec'], retry: true,
+    what: 'every things row of kind place written as kind person with the same id (so every lesson\'s place is still found), its name, details and owner kept (its owner now in the person\'s shared with); each old cell backed up first',
+    change: () => placePersonJob_() },
   /* A TUTOR IS A PERSON (owner, 10 Dec: everything is a task or a person): every things row of kind tutor written as kind person, every value the same (backup first). */
   { id: 'tutor-person-10dec', proof: () => proofTutorPerson_(), backups: ['backup_tutor_person_10dec'], retry: true,
     what: 'every things row of kind tutor (a person who teaches) written as kind person with the same id and every value the same, so a tutor is a person row like any other; each old cell backed up first',

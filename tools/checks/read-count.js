@@ -17,7 +17,7 @@ const thing = (id, kind, words, f, set, time) => [id, kind, words, '', set || ''
 const people = [], lessons = [];
 for (let i = 0; i < 60 * scale; i++) people.push(thing('P' + i, 'person', '', { id: 'P' + i, person_id: 'P' + i, first_name: 'N' + i, roles: i % 3 ? 'student' : 'tutor', date_of_birth: '2010-0' + (1 + i % 9) + '-1' + (i % 9), dbs_checked_on: i % 3 ? '' : '2024-05-01', todo: i === 0 ? JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'a' }] }] }) : '' }));
 for (let i = 0; i < 40 * scale; i++) lessons.push(thing('L' + i, 'lesson', JSON.stringify('Maths'), { id: 'L' + i, tutorId: 'P' + (i % 20) * 3, learnerId: 'P' + (1 + i), placeId: 'PL' + (i % 5) }, JSON.stringify(['P0']), JSON.stringify({ start: '2026-09-0' + (1 + i % 7) + 'T16:00', minutes: 60, every: 21, end: '2027-07-20' })));
-const places = []; for (let i = 0; i < 5; i++) places.push(thing('PL' + i, 'place', JSON.stringify('Place ' + i), { id: 'PL' + i, book_days: i ? 2 : '' }, JSON.stringify(['P0'])));
+const places = []; for (let i = 0; i < 5; i++) places.push(['PL' + i, 'person', JSON.stringify('Place ' + i), 'place', JSON.stringify(['PL' + i, 'P0']), '', JSON.stringify({ id: 'PL' + i, book_days: i ? 2 : '' })]);
 mk('things', [require('../lib/backend-vm.js').HEAD.things].concat(people, lessons, places));
 mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
 const $ = c => B.$('(() => {' + c + '})()');

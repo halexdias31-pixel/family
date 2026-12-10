@@ -69,10 +69,13 @@ function lessonJoinPure_(r, a) {
   }
   return o;
 }
-/* one place, kept by `owner`, as its things row; and back. */
+/* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): one place, kept by `owner`, as its things row of kind
+   person, its goal `place` (what makes it one, as `teaches` makes a tutor), its set [its own id, the owner] as a person's [person_id,
+   shared_with]; and back (placeJoinPure_). place-person-10dec moved the old place rows. because: should.once */
+const PLACE_GOAL_ = 'place';
 function placeItemPure_(p, owner) {
   const o = Object.assign({}, p), name = o.name; delete o.name; delete o.lead;
-  return { id: S(p.id), kind: 'place', words: name === undefined ? '' : JSON.stringify(name), goal: 'place', set: JSON.stringify(owner ? [S(owner)] : []), time: '', fields: JSON.stringify(o) };
+  return { id: S(p.id), kind: 'person', words: name === undefined ? '' : JSON.stringify(name), goal: PLACE_GOAL_, set: JSON.stringify([S(p.id), owner ? S(owner) : null]), time: '', fields: JSON.stringify(o) };
 }
 function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = itemJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
@@ -87,10 +90,14 @@ function venuePlacePure_(v) {
 const sameDeepPure_ = (a, b) => JSON.stringify(taskCanon_(a)) === JSON.stringify(taskCanon_(b)); /* the one key-order-blind compare (post-account.gs taskCanon_). because: should.once */
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
-const LESSON_KINDS = ['lesson', 'agreement', 'place']; /* agreement: the old rows, read until lesson-money-7dec has moved them */
+const LESSON_KINDS = ['lesson', 'agreement', 'person']; /* agreement: the old rows, read until lesson-money-7dec has moved them */
 /* ---------- WHERE THEY ARE READ: things only (the lesson rows are the only truth). */
 function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
+/* THE ONE PLACE READER (owner, 10 Dec: a place is a person row): the person rows that are places, every one, or the one of this id. Every
+   place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket item's placeId, the venues and pricing through placesTab_) is this. */
+const placeRows_ = img => lessonRowsOf_(img, 'person').filter(r => S(r.goal) === PLACE_GOAL_);
+const placeRowById_ = (img, id) => (S(id) ? placeRows_(img).find(r => S(r.id) === S(id)) : undefined);
 
 /* THE SET OF A LESSON: its tutor, everyone who comes and the owner. because: should.persons (shown to them only) */
 function lessonSetOf_(ls) {
@@ -118,7 +125,7 @@ function lessonPut_(ls) {
   return '';
 }
 /* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
-function allPlaces_() { return lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_); }
+function allPlaces_() { return placeRows_(lessonImg_()).map(placeJoinPure_); }
 /* THE PLACES IN THE VENUES COLUMNS (refactor round 1: one place reader): each place that came from a venue (`venue`) as its venues row was
    read, venuePlacePure_ undone (id the venue_id, address the town), each cell as the sheet hands it (storeCellOut_), every
    column there, blank ''. { sheet, headers, rows } as read(tab) gave it; placeSet_ its one write. because: site.holds+should.once */
@@ -134,7 +141,7 @@ function placesTab_() {
 }
 /* THE ONE WRITE OF A VENUES CELL: onto its place thing (a blank cell left out, as venuePlacePure_ does); the cells that changed. */
 function placeSet_(t, row, values) {
-  const img = lessonImg_(), h = lessonRowsOf_(img, 'place').find(r => S(r.id) === S(row && row.venue_id));
+  const img = lessonImg_(), h = placeRowById_(img, row && row.venue_id);
   if (!h) return [];
   const p = placeJoinPure_(h), changed = [];
   Object.keys(values || {}).forEach(f => {
@@ -148,7 +155,7 @@ function placeSet_(t, row, values) {
 }
 /* THE PLACES ONE PERSON KEEPS. */
 function placesOf_(personId) {
-  return lessonRowsOf_(lessonImg_(), 'place').filter(r => jsonOr_(r.set, []).indexOf(S(personId)) >= 0).map(placeJoinPure_);
+  return placeRows_(lessonImg_()).filter(r => (jsonOr_(r.set, []) || []).slice(1).indexOf(S(personId)) >= 0).map(placeJoinPure_);
 }
 /* THE ROUTE MINUTES ASKED OF THE MAPS SERVICE: a cache, worked out, never a fact (a script property). */
 const ROUTES_PROP = 'PLACE_ROUTES';
