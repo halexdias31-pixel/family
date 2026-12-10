@@ -6,7 +6,7 @@
    person rows read before (readKind_) are still there the same; backup first; a re-run "nothing to do"; the proof clear after, not before.
    because: should.safe */
 'use strict';
-const V = () => require('../lib/backend-vm.js');
+const V = () => require('../lib/backend-vm.js'), { MEET_URL } = require('../lib/made-up.js');
 function faults(plant) {
   const out = [], bk = V().book();
   const B = V().load({ at: Date.UTC(2026, 11, 10, 10, 0, 0), google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
@@ -23,14 +23,14 @@ function faults(plant) {
     ['PK', 'person', J('Kit'), 'own', J(['PK', 'PO']), '', J({ role: 'student', last_name: 'Made', handle: 'kit_kind3' })],
     ['V1', 'place', J('Made-up Library'), 'place', J(['PO']), '', J({ venue: true, id: 'V1', address: 'Nowhere', postcode: 'ZZ1 1ZZ', cost_per_hour: 12 })],
     ['PL-home', 'place', J('Home'), 'place', J(['PO']), '', J({ id: 'PL-home', address: '1 Lane', postcode: 'ZZ9 9ZZ' })],
-    ['PL-net', 'place', J('Online'), 'place', '[]', '', J({ id: 'PL-net', link: 'https://meet.google.com/abc-defg-hij' })],
+    ['PL-net', 'place', J('Online'), 'place', '[]', '', J({ id: 'PL-net', link: MEET_URL })],
     lesson('L-1', 'V1'), lesson('L-2', 'PL-home'), lesson('L-3', 'PL-net')];
   mk('things', rows.concat([['PK', 'place', J('Clash'), 'place', J(['PO']), '', J({ id: 'PK' })]]));
   mk('events_log', [H.events_log]); mk('items', [H.items]);
   if (plant && plant.pure) $('placePersonCellsPure_ = ' + plant.pure + ';');
   const job = 'return migrate_(Object.assign({ id: "place-person-10dec", backup: "backup_place_person_10dec" }, placePersonJob_()));';
   const clash = $(job);
-  if (!/share an id with a person row/.test(String(clash))) out.push('a place row sharing an id with a person row was not refused: ' + clash);
+  if (String(clash).indexOf('place row(s) share an id') < 0) out.push('a place row sharing an id with a person row was not refused: ' + clash);
   if (bk.tabs.things.v.filter(r => r[1] === 'place').length !== 4) out.push('the refused job changed a row');
   mk('things', rows);
   const sorted = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
