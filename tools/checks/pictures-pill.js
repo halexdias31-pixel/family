@@ -6,7 +6,7 @@
 'use strict';
 const WANT = 'var(--pill)';
 const PIC = /(^|[\s,>+~(])(img|picture|video|canvas|\.face-photo|\.prof-shot|\[style\*="background-image"\])\b/;
-const REEL = { id: 'video-r1', kind: 'media', title: 'Sunset walk', videoType: 'Reel', videoYear: '2024', videoCategory: 'Reels', minutes: 1, see: 'signedIn', play: 'https://drive.google.com/file/d/r1abcdefghij/preview' };
+const { REEL } = require('./videos.js');
 const PAGES = [{ name: 'the guest home', as: 'none', at: '#_guest=1' }, { name: 'Media', as: 'child', at: '#type=Media' }, { name: 'a card', as: 'child', at: '#type=Media', card: true }];
 const PLANT_CSS = { own: '.card img, .card video { border-radius: 2px; }' };
 async function page(i, plant) {
@@ -35,9 +35,9 @@ function faults(read, plant) {
   /* THE ONE RULE, ONCE: no other rule in css/ gives a picture a radius */
   let ones = 0;
   files.forEach(f => { let t = read(f); if (plant === 'own' && f === 'css/030-card.css') t += '\n' + PLANT_CSS.own;
-    t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{}]+)\{([^{}]*)\}/g, (m, sel, body) => { if (!/border-radius/.test(body)) return m;
-      sel.split(',').forEach(s => { if (!PIC.test(' ' + s.trim())) return;
-        if (/border-radius:\s*var\(--pill\)\s*[;}]?\s*$/.test(body)) ones++; else out.push(f + ': "' + s.trim() + '" gives a picture its own radius (' + body.trim().slice(0, 80) + ')'); }); return m; }); });
+    require('../css-rules.js').rules(t).forEach(r => { const d = r.decls.find(x => x.p === 'border-radius'); if (!d) return;
+      r.sel.split(',').forEach(s => { if (!PIC.test(' ' + s.trim())) return;
+        if (d.v === 'var(--pill)') ones++; else out.push(f + ': "' + s.trim() + '" gives a picture its own radius (' + d.v + ')'); }); }); });
   if (!ones) out.push('no rule gives every picture ' + WANT);
   const g = require('../lib/site-browser.js').pages(__filename, PAGES.map((p, i) => ({ i, plant: plant || '' })));
   PAGES.forEach((p, i) => { const r = g && g[i]; if (!r || r.error) return out.push(p.name + ' did not open: ' + ((r && r.error) || ''));

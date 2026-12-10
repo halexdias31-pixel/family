@@ -355,5 +355,5 @@ if (require.main === module && process.argv.includes('--prove')) {
   Object.keys(JSP).forEach(k => { const got = reveals(f => (f === 'js/sign.js' ? JSP[k] + '\n' : '') + fs.readFileSync(path.join(ROOT, f), 'utf8')).some(x => x.sel === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
 }
-module.exports = { check, reveals, run, offUnit, ICON, looks };
+module.exports = { check, reveals, run, offUnit, ICON, looks, rules };
 // @check --prove (tools/check.js runs it in CI)
