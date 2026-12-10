@@ -48,7 +48,9 @@ const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field,
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
 const learnPathFile_ = base => { const f = libOf_('question').slices;
   return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
+/* a viewer with items of their own (whose it is: made by me, shared with me) has a Whose step the guest's file never had, so is counted live */
 const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !Object.keys(LEARN.tried).length)
+  && !(typeof USER === 'object' && USER && typeof madeWhose_ === 'function' && screenAll_().some(x => madeWhose_(x).say))
   && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab || libOf_(k).tab]); return !Array.isArray(rows) || !rows.length; });
 /* THE PATH'S FILE FOR THE ADDRESS: the file, 'coming' while it is on its way, or null (none, not this deep, or not true for this viewer). */
 function learnPathView_() {
@@ -110,11 +112,11 @@ function learnFind_(ix, f) {
 /* DOES THE SCREEN NEED THE LIBRARY YET: a step chosen, or a library record in view (a Docket task names a paper). */
 const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(STUFF.make).name) || (items || []).some(x => x && x.paper_id != null && !x._stub));
 /* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
-   papers' card kind, and each library kind on the questions' shelf but the questions, which come in slices). Never on a path: once a step
+   papers' card kind; the questions come in slices, and the rest of the library with its index: textbooks, texts, practicals and inserts,
+   index.slim, each its own `activity` value under Task). Never on a path: once a step
    is chosen the library itself is asked. because: word:derive */
 const learnStubs_ = () => { const J = libOf_('question').joined || {};
-  return [J.kind].concat(Object.keys(LIBS_()).filter(k => k !== 'question' && libOf_(k).name && libOf_(k).shelf === libOf_('question').shelf))
-    .filter((k, i, a) => k && a.indexOf(k) === i && (KINDS_()[k] || libOf_(k).name || libOf_(k).shelf)).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
+  return [J.kind].filter(Boolean).map(k => Object.assign(learnKindOf_(k), { _stub: true, active: 'True' })); };
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };

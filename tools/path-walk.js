@@ -33,12 +33,12 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Learn&subject=Maths&activity=Answer&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Learn,back',
+const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&activity=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Learn,at=type=Learn&subject=Science&keyStage=KS2,choose=Question,choose=__dotpaper,choose=7',
-  /* FOUR STEPS DEEP (tools/learn-paths.js: Learn's first three steps are files of their own, drawn from no slice), so the library counts it. */
-  'the slice limit over only the slices not in hand': 'at=type=Learn&activity=%E2%88%97&exam=A-Level&tier=%E2%88%97,choose=AQA,off' };
+  'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2,choose=Question,choose=__dotpaper,choose=7',
+  /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */
+  'the slice limit over only the slices not in hand': 'at=type=Task&activity=%E2%88%97&exam=A-Level&tier=%E2%88%97,choose=AQA,off' };
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas' };
@@ -103,7 +103,7 @@ if (process.argv[2] === '--breaks') {
     if (!(await under(pg))) bad.push('an empty body after: ' + did.join(' › '));
     /* EVERY FACET IN TURN (owner, 6 Dec): no thing's card is drawn while a facet still splits what is in view; the cards are the path's end. */
     const early = await pg.evaluate(() => { if (typeof nextFacet !== 'function') return '';
-      const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))), f = nextFacet(items);
+      const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))).filter(x => typeof signItemOf_ !== 'function' || !signItemOf_(x)) /* the Sign in item is never split on (js/shell.js paintPath_ `real`) */, f = nextFacet(items);
       const cards = STUFF.shown || 0;
       if (!f || /^(type|kindEnd)$/.test(f.field)) return '';
       if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';

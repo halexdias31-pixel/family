@@ -29,7 +29,7 @@ async function served() {
 /* A CLOSED WALK'S LEFTOVER TICKS (a promise the page started, run after w.close()) are that walk's past, not a fault of the next. */
 let CLOSED = 0;
 process.on('uncaughtException', e => { if (CLOSED && /bundle\/|\bjs\//.test(String(e && e.stack))) return; console.error(e); process.exit(1); });
-/* SIGNED IN (item 41): by the People › Sign in item, as the test account (repository secrets TEST_HANDLE, TEST_PIN: a made-up
+/* SIGNED IN (item 41): by the Person › Sign in item, as the test account (repository secrets TEST_HANDLE, TEST_PIN: a made-up
    account, never the owner's). The PIN is typed into the page only; nothing here prints it or the handle. */
 const TEST = { handle: process.env.TEST_HANDLE || '', pin: process.env.TEST_PIN || '' };
 /* ONE SESSION PER RUN (owner, 8 Dec: every run's sign-ins piled up in the script properties; the site has no server sign-out): the first
@@ -38,18 +38,18 @@ let SESSION = '';
 /* THE SIGNED-IN RATCHET: one request (verifyLogin carries the payload, backend dopost.gs signInWithPayload_), usable within SIGNED_MAX_S. */
 const SIGNED_MAX_REQUESTS = 1, SIGNED_MAX_S = 10; /* 10 Dec: 8.9 s live once every signed-in payload is built at deploy (backend core.gs warmSignedIn_); was 20 */
 async function signIn(w) {
-  /* PEOPLE › SIGN IN (owner, 9 Dec: no sign-in screen): People tapped on the Finder's home, then "handle PIN" typed into the Sign in item's
+  /* PERSON › SIGN IN (owner, 9 Dec: no sign-in screen): Person (a person's value of the first split, owner 10 Dec) tapped on the Finder's home, then "handle PIN" typed into the Sign in item's
      one pill and sent with Enter. */
   /* THE SIGNED-IN REQUESTS (owner, 10 Dec: signed in was slow): every backend request from the Sign in pill until the Tasks list is usable,
      each one's seconds and size, and how many there were, said every deploy; red over SIGNED_MAX_REQUESTS or SIGNED_MAX_S. */
   const reqs = [], f0 = w.fetch; w.fetch = (u, o) => { const a = Date.now(), r = f0(u, o); if (/script\.google\.com|workers\.dev/.test(String(u)))
     r.then(x => x.clone().text()).then(t => reqs.push([(o && o.body && (JSON.parse(o.body).action || 'post')) || 'get', Date.now() - a, t.length])).catch(() => {}); return r; };
   const d = w.document, until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
-  const people = await until(() => [...d.querySelectorAll('#s-stuff [data-do="filter"]')].find(x => x.textContent.trim() === 'People'), 60);
-  if (!people) return 'sign-in: no People on the home';
+  const people = await until(() => typeof w.kindSay_ === 'function' && [...d.querySelectorAll('#s-stuff [data-do="filter"]')].find(x => x.textContent.trim() === w.kindSay_({ kind: 'person' })), 60);
+  if (!people) return 'sign-in: no Person on the home';
   people.click();
   const box = await until(() => d.querySelector('#s-stuff [data-sign]'), 40);
-  if (!box) return 'sign-in: no Sign in item under People';
+  if (!box) return 'sign-in: no Sign in item under Person';
   box.value = TEST.handle + ' ' + TEST.pin; box.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); box.value = '';
   /* WHERE THE TIME WENT (6 Dec: three runs said "not signed in" with the backend unchanged): the seconds until the PIN was answered and until
      the payload came, said either way, so a slow run names its slow step. Never the handle or PIN. */
@@ -71,7 +71,7 @@ async function signIn(w) {
 }
 /* SOMETHING UNDER THE PATH: a part of the screen besides the path's own row. */
 const under = w => [...w.document.querySelectorAll('#s-stuff > *')].slice(1).some(e => e.textContent.trim() || e.querySelector('input, svg, img'));
-async function walk(path, signed) {
+async function walk(path, signed, own) {
   const errors = [], vc = new VirtualConsole(); let first = null;
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const reuse = !!(signed && SESSION);
@@ -97,13 +97,13 @@ async function walk(path, signed) {
     b.click(); await wait(2500);
     if (!under(w)) missed.push('an empty body after tapping "' + t + '"' + at);
   }
-  /* TUTORS ARE REACHABLE (owner, 10 Dec: a tutor is a person on Tutoring, by its `teaches`): under Tutoring, cards drawn and a person who teaches among them. */
-  if ((path || [])[0] === 'Tutoring' && !missed.length) for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } /* each step answered Does not matter until the cards */
-  if ((path || [])[0] === 'Tutoring' && !missed.length && !w.eval('document.querySelectorAll("#s-stuff article.card").length > 0 && typeof screenAll_ === "function" && screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length)'))
+  /* TUTORS ARE REACHABLE (owner, 10 Dec: a tutor is a person, by its `teaches`): under Person, cards drawn and a person who teaches among them. */
+  if ((path || [])[0] === 'Person' && !missed.length) for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } /* each step answered Does not matter until the cards */
+  if ((path || [])[0] === 'Person' && !missed.length && !w.eval('document.querySelectorAll("#s-stuff article.card").length > 0 && typeof screenAll_ === "function" && screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length)'))
     missed.push('no tutor (a person who teaches) drawn' + at);
   /* ONE'S OWN TASKS SHOW, SELF-CONTAINED (owner, 10 Dec: his Tasks said "Nothing here yet"; the test account owns none of its own): signed
-     in, under Tasks, a task made by the site's own make pill, found under Tasks › Whose › Made by me, then deleted by its card's Delete. */
-  if (signed && (path || [])[0] === 'Tasks' && !missed.length) missed.push(...(await ownTask(w)).map(m => m + at));
+     in, under Task › Made by me, a task made by the site's own make pill, found under Task › Whose › Made by me, then deleted by its card's Delete. */
+  if (signed && own && !missed.length) missed.push(...(await ownTask(w)).map(m => m + at));
   /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
   for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
     ps[ps.length - 1].click(); await wait(2500); if (!under(w)) { missed.push('an empty body after taking a path pill off' + at); break; } }
@@ -120,8 +120,8 @@ async function walk(path, signed) {
   CLOSED++; w.close();
   return out;
 }
-/* A TASK OF ONE'S OWN, MADE, FOUND, DELETED (owner, 10 Dec): on the Tasks screen, the kind's one make pill (js/view.js newPart_): its title
-   typed, every other field left (Does not matter), so the one write (itemWrite_, made_by stamped) makes it; then Tasks › Whose › Made by me
+/* A TASK OF ONE'S OWN, MADE, FOUND, DELETED (owner, 10 Dec): on Task › Made by me (one's own list, empty or not), the kind's one make pill (js/view.js newPart_): its title
+   typed, every other field left (Does not matter), so the one write (itemWrite_, made_by stamped) makes it; then Task › Whose › Made by me
    (each other step Does not matter) must draw it, and its card's Delete (js/view.js itemDelete_, the `deleted` detail by the one save) must
    take it off the account's tasks. Its title is made up (the run's time), never a person's. Deleted whatever else failed, so no run leaves a
    live task behind (a deleted one is cut by the backend's 30-day purge, owner.json decision, Tasks). */
@@ -131,8 +131,11 @@ async function ownTask(w) {
   const text = k => w.eval('text_(' + JSON.stringify(k) + ')');
   const pill = t => [...d.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
   const held = () => w.eval('(t => (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
+  /* ONE'S OWN LIST, EMPTY OR NOT: the Whose step's pill when the Finder asks it, else the same step the pill takes (js/shell.js `filter`) */
+  const own = () => { const m = pill(text('made-mine')); if (m) m.click(); else w.eval('pathGo_({ t: "add", field: "whose", value: ' + JSON.stringify(text('made-mine')) + ' })'); };
+  if (!d.querySelector('#s-stuff [data-do="make"][data-k="task"]')) { own(); await wait(2500); }
   const make = await until(() => d.querySelector('#s-stuff [data-do="make"][data-k="task"]'), 20);
-  if (!make) return ['no make pill for a task under Tasks'];
+  if (!make) return ['no make pill for a task under Task › Made by me'];
   /* THE ONE WRITE SEEN ON THE WIRE (live, 10 Dec: while the asks were in, the form's pills were not drawn, and that was read as stuck) */
   let typed = false, wrote = null; const f0 = w.fetch;
   w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
@@ -150,16 +153,16 @@ async function ownTask(w) {
   if (!wrote) return ['the make form for a task sent nothing (' + (typed ? 'its title typed; then ' + JSON.stringify(w.eval('JSON.stringify({ make: STUFF.make, got: Object.keys(MAKE_.got).length })')) : 'no title box') + ')'];
   if (!wrote.ok) return ['the task made was refused: ' + JSON.stringify(wrote).slice(0, 200)];
   if (!await until(held, 40)) out.push('the task just made did not come back in the account\'s tasks');
-  /* TASKS › WHOSE › MADE BY ME, as a person taps it */
+  /* TASK › WHOSE › MADE BY ME, as a person taps it */
   w.eval('pathGo_({ t: "clear" })'); await wait(2000);
-  const tasks = await until(() => pill('Tasks'), 40); if (tasks) { tasks.click(); await wait(2500); }
+  const tasks = await until(() => pill(w.eval('kindSay_({ kind: "task" })')), 40); if (tasks) { tasks.click(); await wait(2500); }
   for (let k = 0; k < 14 && !pill(text('made-mine')); k++) { const any = d.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
   /* the step as a pill when the Finder asks it; when it does not (too few tasks to split), the same step the pill takes (js/shell.js `filter`) */
   const mine = pill(text('made-mine')) || { click: () => w.eval('pathGo_({ t: "add", field: "whose", value: ' + JSON.stringify(text('made-mine')) + ' })') };
   { mine.click(); await wait(2500); for (let k = 0; k < 8 && !d.querySelector('#s-stuff article.card'); k++) { const any = d.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } }
   const card = () => [...d.querySelectorAll('#s-stuff article.card')].find(c => c.textContent.indexOf(title) !== -1), found = !!card();
   const off = w.eval('JSON.stringify(STUFF.base.map(f => f.value))');
-  if (!found) out.push('the task just made is not drawn under Tasks › Whose › Made by me (path ' + off + ')');
+  if (!found) out.push('the task just made is not drawn under Task › Whose › Made by me (path ' + off + ')');
   /* EVERY DELETE'S ANSWER SEEN ON THE WIRE, so a refusal is said */
   const gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
     if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
@@ -217,16 +220,16 @@ async function coldOpen() {
   CLOSED++; w.close();
   return out;
 }
-/* SIGN IN ON AN IPHONE (owner, 10 Dec: on his iPhone Sign in did nothing): in WebKit as an iPhone 13, People › Sign in, a made-up handle and
+/* SIGN IN ON AN IPHONE (owner, 10 Dec: on his iPhone Sign in did nothing): in WebKit as an iPhone 13, Person › Sign in, a made-up handle and
    PIN typed and Submit tapped; the card must answer in words (never silent). Skipped (said) when WebKit is not installed. */
 async function webkitSignIn() {
   let webkit, devices; try { ({ webkit, devices } = require('playwright')); } catch (e) { console.log('live-check: WebKit sign-in skipped (no playwright)'); return []; }
   const b = await webkit.launch().catch(() => null); if (!b) { console.log('live-check: WebKit sign-in skipped (no WebKit)'); return []; }
   try {
     const p = await (await b.newContext(devices['iPhone 13'])).newPage();
-    await p.goto(SITE + '?_=' + Date.now() + '#type=People', { waitUntil: 'load', timeout: 60000 });
+    await p.goto(SITE + '?_=' + Date.now() + '#type=Person', { waitUntil: 'load', timeout: 60000 });
     const box = await p.waitForSelector('#s-stuff [data-sign]', { timeout: 60000 }).catch(() => null);
-    if (!box) return ['WebKit sign-in: no Sign in item under People'];
+    if (!box) return ['WebKit sign-in: no Sign in item under Person'];
     /* BY LOCATOR, found afresh at each tap (live, 10 Dec: the screen painted again as its data came, and a held element was no longer attached) */
     await p.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
     await p.locator('#s-stuff [data-sign]').first().tap({ timeout: 30000 }); await p.keyboard.type('nobody-made-up 0000');
@@ -237,15 +240,15 @@ async function webkitSignIn() {
   } catch (e) { return ['WebKit sign-in: ' + String(e.message || e).split('\n')[0]]; } finally { await b.close(); }
 }
 /* THE SPEED, EVERY DEPLOY (owner.json, top priority: instant feel): as a guest at an iPhone-sized viewport in real Chrome, the time to a usable
-   home cold (Learn tappable), the return-visit draw (the same, the files cached), and the main-thread time of the taps Learn ›
-   Answer › GCSE (the click to the next frame). Printed every run, so the Actions logs keep the history. Red only on gross regressions: home
+   home cold (Task tappable), the return-visit draw (the same, the files cached), and the main-thread time of the taps Task ›
+   GCSE › Questions (the click to the next frame). Printed every run, so the Actions logs keep the history. Red only on gross regressions: home
    over 15 s, or the same tap over 1 s in all three runs. Skipped (said) when no Chrome is found. */
 async function speed() {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('live-check: speed skipped (no playwright)'); return []; }
   const exe = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(f => fs.existsSync(f));
   const b = await chromium.launch(Object.assign({ args: ['--no-sandbox'] }, exe ? { executablePath: exe } : {})).catch(e => null);
   if (!b) { console.log('live-check: speed skipped (no browser)'); return []; }
-  const TAPS = ['Learn', 'Answer', 'GCSE'], slow = {}, homes = [], out = [];
+  const TAPS = ['Task', 'GCSE', 'Questions'], slow = {}, homes = [], out = [];
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   try {
     for (let run = 0; run < 3; run++) {
@@ -253,11 +256,11 @@ async function speed() {
       /* THE FIRST SCREEN'S BYTES (tools/checks/first-bytes.js, the same budget): the site's own files, as the wire sent them, until the home is read */
       if (!run) p.on('requestfinished', q => { if (new URL(q.url()).origin === new URL(SITE).origin) got.push(q.sizes().then(z => [new URL(q.url()).pathname, z.responseBodySize]).catch(() => [q.url(), 0])); });
       await p.goto(SITE + (run ? '' : '?_=' + Date.now()), { waitUntil: 'commit', timeout: 30000 });
-      await p.getByText('Learn', { exact: true }).first().waitFor({ timeout: 30000 }); /* the site opens on the Finder (owner, 9 Dec) */
+      await p.getByText('Task', { exact: true }).first().waitFor({ timeout: 30000 }); /* the site opens on the Finder (owner, 9 Dec) */
       if (!run) { const usable = Date.now() - t0; await p.waitForTimeout(3000); const by = await Promise.all(got), kb = Math.round(by.reduce((n, [, b]) => n + b, 0) / 1024);
         console.log('live-check: first screen usable after ' + usable + ' ms, ' + kb + ' KB fetched by it and 3 s of reading: ' + by.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, b]) => f + ' ' + Math.round(b / 1024) + ' KB').join(', '));
         if (kb > FIRST_BUDGET_KB) out.push('first screen: ' + kb + ' KB fetched, over the ' + FIRST_BUDGET_KB + ' KB budget'); }
-      await p.getByText('Learn', { exact: true }).first().waitFor({ timeout: 30000 });
+      await p.getByText('Task', { exact: true }).first().waitFor({ timeout: 30000 });
       const home = Date.now() - t0; homes.push(home);
       await p.waitForTimeout(run ? 1500 : 4000);
       const taps = [];
@@ -281,19 +284,19 @@ module.exports = { ownTask };
 if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
-  /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
-     so, when the secrets are absent). */
-  if (!bad.length) for (const p of [[], ['Learn', '~Maths'], ['Tutoring'] /* a tutor is a person (owner, 10 Dec): the Tutors kind step went; Tutoring's cards are the tutors */]) bad.push(...await walk(p));
+  /* THE WALKS (the first screen is Task | Person, owner 10 Dec): signed out, the home and Task › Maths, and Person (its tutors); signed in as the
+     test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
+  if (!bad.length) for (const p of [[], ['Task', '~Maths'], ['Person'] /* a tutor is a person (owner, 10 Dec): Person's cards hold the tutors */]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
-  /* THE DOCKET WALK SIGNS IN BY PEOPLE › SIGN IN (its timing said); the cold open and the Learn walks reuse that one session. */
-  if (!bad.length && both) bad.push(...await walk(['Tasks'], true));
+  /* THE DOCKET WALK SIGNS IN BY PERSON › SIGN IN (its timing said); the cold open and the Task walks reuse that one session. */
+  if (!bad.length && both) bad.push(...await walk(['Task'], true, true));
   if (!bad.length && both) bad.push(...await coldOpen());
-  if (!bad.length && both) for (const p of [['Learn'], ['Learn', '~Maths']]) bad.push(...await walk(p, true));
+  if (!bad.length && both) for (const p of [['Task'], ['Task', '~Maths']]) bad.push(...await walk(p, true));
   if (!bad.length) bad.push(...await webkitSignIn());
   if (!bad.length) bad.push(...await speed());
   if (both) await signInTiming();
-  if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
+  if (!both) console.log('live-check: signed-in Task › Made by me and Task skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));
-  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Learn › Maths paint' + (both ? '; signed in, Docket, Learn and Learn › Maths paint' : '')));
+  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home, Task › Maths and Person paint' + (both ? '; signed in, Task › Made by me, Task and Task › Maths paint' : '')));
   process.exit(bad.length ? 1 : 0);
 })();

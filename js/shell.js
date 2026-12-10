@@ -68,19 +68,25 @@ let AT = 'stuff';
    shared files (js/shared-*.js) keep their own guard: the backend has no ITEM_KINDS, and its jobs lend a KINDS_ of their own. */
 const KINDS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {};
 const kindMap_ = () => ({});
-/* THE LIBRARY, KEYED BY LEARNING ACTIVITY (kinds.json `library`, step 3a): each activity's file, tab, prefix, key and shelf. A library row's
+/* THE LIBRARY, KEYED BY LEARNING ACTIVITY (kinds.json `library`, step 3a): each activity's file, tab, prefix and key. A library row's
    activity is its `activity` when it has one (a task), else its kind (until that kind is folded into task). */
 const LIBS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.library) || {};
 const libAct_ = x => (x && x.activity && (LIBS_()[x.activity] || KINDS_()[x.activity]) ? x.activity : x && x.kind);
 /* A RECORD'S DEFINITION (owner, 10 Dec: everything is a task): its activity's, when the activity defines its items (kinds.json activities.<a> `is`: icon, video), else its kind's. */
 const defOf_ = x => KINDS_()[libAct_(x)] || KINDS_()[x && x.kind];
-/* THE ONE TEMPORARY LEARN RULE (owner, 9 Dec; step 3a): a task whose activity is a learning one stands on that activity's shelf (Learn),
-   until Learn is a step under task by activity. Keyed on the activity, never on a kind. */
 /* A RECORD'S FACET KIND (step 3a): a library row folded into task answers its activity's facets (kinds.json library.activities.<a>.facets). */
 const facetKind_ = x => libAct_(x);
-/* AN ITEM'S DOOR BY A DETAIL (kinds.json details.door, until the top level is derived): the entry of the first field named there that the item holds. */
-const doorOf_ = x => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.door) || {}, f = x && Object.keys(D).find(k => k !== 'say' && x[k] != null && x[k] !== '' && !(Array.isArray(x[k]) && !x[k].length)); return f ? D[f] : null; };
-const kindOf_ = x => { const L = x && x.activity && (LIBS_()[x.activity] || (ITEM_KINDS.activity || {})[x.activity]); /* a learning activity's shelf, else any activity's (details.activity: chess) */ const D = doorOf_(x); return L && L.shelf ? { label: L.shelf } : D && D.shelf ? { label: D.shelf } /* a door by a detail (details.door: one who teaches) */ : (defOf_(x) || {}).find || {}; };
+/* THE FIRST SPLIT, FROM THE STORED DATA (owner, 10 Dec: the first screen is derived, kind first, then activity, then teaches...): the first
+   stored field (the record's own `kind` and `activity`, then each facet read from a row, in the door order: view.js facetOrder_) whose values
+   across the rows number two or more. Its values are the home row and a record's place on it (kindOf_), each said by fieldWords_; no door or
+   shelf name is typed anywhere (tools/checks/step-names.js). Worked out once a paint. because: word:derive */
+const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(facetOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.field)).filter((f, i, a) => a.indexOf(f) === i);
+  for (const f of fs) { const vs = new Set(); for (const x of rows) { const v = x && x[f]; if (v != null && v !== '' && typeof v !== 'object') { vs.add(String(v)); if (vs.size > 1) break; } }
+    if (vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) return { f }; }
+  return { f: 'kind' }; };
+let TOP_ = null, TOP_AT_ = -1;
+const topOf_ = () => { if (!TOP_ || TOP_AT_ !== FACET_PAINT_) { TOP_AT_ = FACET_PAINT_; TOP_ = { f: 'kind' }; /* what the rows ask of a kind meanwhile */ TOP_ = topSplit_(stuffItemsBuild_()); } return TOP_; };
+const kindOf_ = x => { const v = x && x[topOf_().f]; return v == null || v === '' || typeof v === 'object' ? {} : { label: String(v) }; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
@@ -185,7 +191,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
-function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); return capFirst_(kindOf_(x).label || x.kind || ''); } /* a declared function: the Finder's kind facet reads it by name (kinds.json read.by fn) */
+function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); const l = kindOf_(x).label; return l ? fieldWords_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind facet reads it by name (kinds.json read.by fn) */
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a facet marked `primary` (facets.json) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (a false thing shown makes a person know less) */
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each facet four or five times over, by the row, its ends,
@@ -299,15 +305,15 @@ const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'type' && ownLi
 /* HOW MANY REAL CHOICES facet f's row offers (nextRows_ draws the same). because: should.now */
 const rowReal_ = (all, items, f) => { const vs = nextFacets(items).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values));
   return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.length; };
-/* THE FIRST STEP, FROM THE DATA (owner.json Finder: never a written list): each kind in view that is not only named by others, and each own
-   list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
-/* A HOME SHELF'S RECORD: a kind's, or a folded library activity's (a task carrying it). */
-const homeRec_ = k => (KINDS_()[k] || !LIBS_()[k] ? { kind: k } : { kind: 'task', activity: k });
-const homeKinds_ = all => [...new Set(all.map(libAct_).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => endAt_(homeRec_(a)) - endAt_(homeRec_(b)));
+/* THE FIRST STEP, FROM THE DATA (owner, 10 Dec: the first screen is derived): each value of the first split (topSplit_) in view, a record not
+   only named by others, and each own list, in should's order of their ends. tools/checks/finder-derived.js. because: should.once */
+const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k => ({ kind: k }))).forEach(x => { if (((defOf_(x) || {}).rows || {}).named) return;
+  const v = kindSay_(x); if (!v) return; const e = endAt_(x); if (!at.has(v) || e < at.get(v)) at.set(v, e); });
+  return [...at].sort((a, b) => a[1] - b[1]); };
 /* THE NEXT ROWS AS DATA: each facet's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 function nextRowsData_(all, items, f) { const out = [];
-  (f ? nextFacets(items) : []).forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < 2) return; /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
+  (f ? nextFacets(items) : []).forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < (facet.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
     const n = {}; vs.forEach(v => { const c = chipName_(all, facet, v); if (c !== v) n[v] = c; }); out.push({ end: g.end, f: facet.field, v: vs, n }); }));
   return out; }
 function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = new Set();
@@ -318,14 +324,12 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
-  /* THE HOME ROW IS THE SHELVES (owner, 4 Dec: Learn, and the Docket for the signed in): nothing chosen, each shelf in view and each own list
-     is a pill, and nothing else, even when there is one shelf (a guest's Learn). because: should.now+site.form */
-  if (!STUFF.filters.length) { rows.clear(); said.clear(); const ks = homeKinds_(all);
-    /* A DOOR BY A DETAIL (kinds.json details.door) is a shelf too: one pill for each shelf a record in view stands on by its details. */
-    const doors = new Map(); all.forEach(x => { const D = doorOf_(x); if (D && D.shelf && !doors.has(D.shelf)) doors.set(D.shelf, x); });
-    [...doors.values()].concat(ks.map(homeRec_)).sort((a, b) => endAt_(a) - endAt_(b)).forEach(x => put(endAt_(x), filterPill_(all, { field: 'type' }, kindSay_(x))));
-    /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every kind at once. tools/checks/finder-steps.js. because: should.still */
-    if (ks.length) putAny(endAt_(homeRec_(ks[ks.length - 1])), { field: 'type' }); }
+  /* THE HOME ROW IS THE FIRST SPLIT (owner, 10 Dec: derived from stored data): nothing chosen, each of its values in view and each own list
+     is a pill, and nothing else. because: should.now+site.form */
+  if (!STUFF.filters.length) { rows.clear(); said.clear(); const hv = homeVals_(all);
+    hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v)));
+    /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every value at once. tools/checks/finder-steps.js. because: should.still */
+    if (hv.length) putAny(hv[hv.length - 1][1], { field: 'type' }); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
@@ -421,7 +425,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   const asked = !!learnAsk_(x) || taskOf_(x);
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name field as written (`first`: the first name only). */
-  const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(C.first && (doorOf_(x) || {}).first !== false /* a place's whole name (details.door) */ ? /\s+/ : /\n/)[0] : null;
+  const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(C.first && x.bestRate == null /* a place's whole name (kinds.json bestRate `first`) */ ? /\s+/ : /\n/)[0] : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
@@ -549,8 +553,7 @@ function paintPath_() {
      item (sign.js). because: site.form */
   const door = false, asking = false;
   if (!asking) learnSeed_(); /* the library is asked by the path that needs it (learn.js learnWant_), never here */
-  /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
-     detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
+  /* THE FIRST STEP IS THE FIRST SPLIT OF THE STORED DATA (owner, 10 Dec; topSplit_): no shelf is typed. because: should.now (fewest things) */
   /* THE PATH'S OWN FILE (learn.js learnPathView_): its rows stand for the library's, and nothing of the library is counted. because: should.now */
   const pv = asking || door ? null : learnPathView_(), lean = !!pv;
   if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
@@ -559,10 +562,8 @@ function paintPath_() {
   NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
      every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
-  if (!lean && f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
+  if (!lean && f && (STUFF.filters.length || !STUFF.make) && !STUFF.filters.some(x => x.field === f.field) && !learnComing_(items, []) && !f.some && rowReal_(all, items, f) === 1) {
     STUFF.filters.push({ field: f.field, value: ANY_ }); return paintPath_(); }
-  /* THE FIRST STEP TOO (owner.json Finder: no exceptions): one shelf alone is passed by itself; never in the address, so back and a fresh load pass it alike. */
-  if (!door && !asking && !STUFF.filters.length && !STUFF.make && all.length && homeKinds_(all).length === 1) { STUFF.filters.push({ field: 'type', value: kindSay_(homeRec_(homeKinds_(all)[0])) }); return paintPath_(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list; no end with steps of its own (owner, 7 Dec: Tutoring's tutors and
@@ -570,8 +571,8 @@ function paintPath_() {
   /* EVERY FACET IN TURN (owner, 6 Dec: the Finder uniform; this replaces "a paper chosen shows all its questions", 4 Dec): while any facet
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
-  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: [] } : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
-  STUFF.shown = shown.length; STUFF.sel = shown; /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
+  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(signItemOf_) : [] } /* THE SIGN IN ITEM NEVER WAITS BEHIND A STEP (owner, 10 Dec: Person holds the tutors and places too): chosen its value, it is drawn under the row at once */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
+  STUFF.shown = shown.filter(x => !signItemOf_(x)).length; /* the Sign in item is no thing of the path's end (it never waits behind a step) */ STUFF.sel = shown; /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */

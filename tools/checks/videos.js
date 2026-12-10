@@ -2,7 +2,7 @@
    backend/videos-drive.gs). Proven: (1) its fields are derived from the file (title and year from the name, a tall picture a Reel, a long one a
    Movie, a folder named for a type that type, a file under `shared` seen by anyone signed in and every other by the owner alone); (2) the one set
    rule sends a non-shared video to the owner only, never to another account, and a guest nothing; (3) on a made-up child's page (jsdom,
-   tools/lib/site-browser.js) a video draws through the one card_ with its player and its answer pill, the Finder narrows Videos to Reel, and
+   tools/lib/site-browser.js) a video draws through the one card_ with its player and its answer pill, the Finder narrows Task › Video to Reel, and
    Submit with 1 marks it done. Planted: the type rule turned round, the set rule skipped, the player dropped from the card, Submit not saving. because: should.private+should.once */
 'use strict';
 const vm = require('vm');
@@ -70,7 +70,7 @@ function nested(rule, src, V) {
 }
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), js = PLANTS[plant] ? PLANTS[plant] : undefined;
-  const pg = await SB.open({ as: 'child', at: '#type=Media&videoType=Reel', js, answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
+  const pg = await SB.open({ as: 'child', at: '#type=Task&activity=Video&videoType=Reel', js, answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
     ready: () => !!document.querySelector('#s-stuff') && typeof KIND_ASKED_ === 'object' && !!KIND_ASKED_.video, timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
@@ -92,7 +92,7 @@ function faults(read, plant) {
   if (g.n !== 2) out.push('the child\'s page holds ' + g.n + ' videos, not the 2 the backend sent');
   if (!require('../lib/patterns.js').CARD_START.test(g.html) || !/<iframe class="play"[^>]*src="https:\/\/drive\.google\.com\/file\/d\/r1abcdefghij\/preview"/.test(g.html)) out.push('a video does not draw through the one card_ with its player: ' + g.html.slice(0, 200));
   if (!/data-task="1"/.test(g.html) || !require('../lib/patterns.js').SUBMIT_BUTTON.test(g.html)) out.push('a video\'s card has no answer pill and Submit');
-  if (g.cards.length !== 1 || !/Sunset walk/.test(g.cards[0] || '')) out.push('the Finder at Videos › Reel does not narrow to the one reel: ' + JSON.stringify(g.cards.map(c => c.slice(0, 60))));
+  if (g.cards.length !== 1 || !/Sunset walk/.test(g.cards[0] || '')) out.push('the Finder at Task › Video › Reel does not narrow to the one reel: ' + JSON.stringify(g.cards.map(c => c.slice(0, 60))));
   if (!g.box || !g.done || !(g.got >= 1)) out.push('Submit with 1 does not mark a video done (box ' + g.box + ', saved ' + g.done + ', done ' + g.got + ')');
   return out;
 }

@@ -1,6 +1,6 @@
-/* @family. — tools/checks/finder-keep.js THE NEXT CHOICES KEPT ACROSS PAINTS, AND NEVER STALE (live, 9 Dec: the first tap on Learn spent
+/* @family. — tools/checks/finder-keep.js THE NEXT CHOICES KEPT ACROSS PAINTS, AND NEVER STALE (live, 9 Dec: the first tap on Learn (now Task) spent
    1.2-1.5 s working out the library's next choices over ~16,000 questions; js/view.js nextFacetsLib_, js/shell.js nextWarm_). On the guest's
-   page (tools/lib/site-browser.js): (1) once the home has settled, the Learn row's path is already worked out (warmed while the person reads),
+   page (tools/lib/site-browser.js): (1) once the home has settled, the Task row's path is already worked out (warmed while the person reads),
    and what is kept is what a fresh count gives; (2) the key changes when a payload row changes in place, when the viewer's answers change, and
    when a new payload's rows differ, so a kept answer is never one the data no longer gives, while a new payload of the very same rows (a return
    visit's fresh copy) keeps it. (3) what each path keeps is kept too, and is what a fresh look keeps. Planted: what a path keeps kept for every path alike; no warming; a payload row's words not in the key; a payload row known by its copy; the payload object in the key;
@@ -18,20 +18,20 @@ const PLANTS = {
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = [];
   const pg = await SB.open({ as: 'none', js: PLANTS[plant], ready: () => window.PAYLOAD_IN === true && typeof LEARN === 'object', timeout: 90000, settle: 500, now: Date.UTC(2026, 11, 9, 12, 0) }); /* the page's clock held (site-browser `now`): the key holds the minute, and a slow machine's read crossed one (flaked under the full run) */
-  /* THE LIBRARY COMES WHEN LEARN IS CHOSEN (learn.js learnWant_, owner 9 Dec), so Learn; then the next taps under Learn are warmed while the person reads. */
+  /* THE LIBRARY COMES WHEN A STEP IS CHOSEN (learn.js learnWant_, owner 9 Dec), so Task; then the next taps under Task are warmed while the person reads. */
   const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
-  /* LEARN'S FIRST STEPS ARE FILES OF THEIR OWN (tools/learn-paths.js, learn.js learnPathView_): the next taps' files are asked while the person
-     reads (warmed), and Learn's file says what the whole library counted afresh says; deeper, the library's next choices are kept as before. */
-  await tap('Learn'); /* the site opens on the Finder (owner, 9 Dec): no Guest tap */
+  /* THE FIRST STEPS UNDER TASK ARE FILES OF THEIR OWN (tools/learn-paths.js, learn.js learnPathView_): the next taps' files are asked while the person
+     reads (warmed), and Task's file says what the whole library counted afresh says; deeper, the library's next choices are kept as before. */
+  await tap('Task'); /* the site opens on the Finder (owner, 9 Dec): no Guest tap */
   const warmed = () => Object.keys(LEARN.paths).some(f => LEARN.paths[f] && typeof LEARN.paths[f] === 'object' && LEARN.paths[f].base.length > 1)
-    || [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('Learn') !== -1 && (JSON.parse(k) || []).length > 1);
+    || [...NEXT_FACETS_LIB_.keys()].some(k => k.indexOf('"Task"') !== -1 && (JSON.parse(k) || []).length > 1);
   await pg.waitForFunction(warmed, null, { timeout: 30000 }).catch(() => {});
   const warm = await pg.evaluate(warmed), file = await pg.evaluate(() => { const v = learnPathView_(); return v && typeof v === 'object' ? JSON.stringify(v.rows) : null; });
   await pg.evaluate(() => learnLoad_());
   await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 }).catch(() => {});
   const got = await pg.evaluate(() => {
     const say = o => JSON.stringify((o || []).map(g => g.map(c => [c.facet.field, c.values.map(String)])));
-    const path = JSON.stringify([{ field: 'type', value: 'Learn' }]);
+    const path = JSON.stringify([{ field: 'type', value: 'Task' }]);
     const was = STUFF.filters; STUFF.filters = JSON.parse(path); FACET_PAINT_++;
     const items = () => joinedOf_(kept_(screenAll_()));
     const it = items(); nextFacets(it); const kept = NEXT_FACETS_LIB_.get(path); FACET_PAINT_++;
@@ -40,8 +40,8 @@ async function page(plant) {
     const k0 = nextFacetsLib_(it, path, N());
     const same = (a, b) => !!a && !!b && a.key.every((v, i) => v === b.key[i]) && a.src.length === b.src.length && a.src.every((v, i) => v === b.src[i]);
     const r = { kept: kept ? say(kept.out) : null, fresh, freshRows, lib: !!k0 };
-    /* a payload row changed in place, under a path where the kind's own items are in view (Media: the icons, built rows, not the library's) */
-    STUFF.filters = [{ field: 'type', value: 'Media' }]; FACET_PAINT_++;
+    /* a payload row changed in place, under a path where the kind's own items are in view (Task › Icon: the icons, built rows, not the library's) */
+    STUFF.filters = [{ field: 'type', value: 'Task' }, { field: 'activity', value: 'Icon' }]; FACET_PAINT_++;
     const path2 = JSON.stringify(STUFF.filters), it2 = items(), k02 = nextFacetsLib_(it2, path2, N());
     const other = it2.map(x => REC_SRC_.get(x)).find(s => s && learnRows_().indexOf(s) === -1);
     if (other) { const f = Object.keys(other).find(k => typeof other[k] === 'string') || 'note', o = other[f]; other[f] = String(o) + ' (changed)';
@@ -64,17 +64,17 @@ async function page(plant) {
     /* what each path keeps, kept (view.js keptKept_): the same as a fresh look, path after path, and a row changed is looked at afresh */
     const ids = l => l.map(x => x.kind + '|' + (x.row_id || x.id || x.paper_id || x.title || '')).join(',');
     const look = p => { STUFF.filters = p; FACET_PAINT_++; const all = screenAll_(); return [ids(keptKept_(all)), ids(kept_(all))]; };
-    const pa = [{ field: 'type', value: 'Learn' }], pb = pa.concat([{ field: 'activity', value: 'Answer' }]);
+    const pa = [{ field: 'type', value: 'Task' }], pb = pa.concat([{ field: 'activity', value: 'Questions' }]);
     look(pa); const a1 = look(pa), b1 = look(pb), a2 = look(pa);
     r.keptSame = a1[0] === a1[1] && b1[0] === b1[1] && a2[0] === a2[1] && b1[0] !== a1[0];
     STUFF.filters = was; FACET_PAINT_++; return r;
   });
   await pg.close(); got.warm = warm;
-  if (file !== got.freshRows) out.push("Learn's own file does not say what the library counted afresh says: " + String(file).slice(0, 160) + ' / ' + String(got.freshRows).slice(0, 160));
-  if (!got.lib) out.push('the Learn path was not kept at all (nextFacetsLib_ gave nothing for the library)');
-  if (!got.warm) out.push('no next tap under Learn was worked out while the person read (nothing kept for a deeper path)');
-  if (got.kept == null) out.push('the Learn row was not kept for its path');
-  else if (got.kept !== got.fresh) out.push('what was kept for Learn is not what a fresh count gives: ' + got.kept.slice(0, 160) + ' / ' + got.fresh.slice(0, 160));
+  if (file !== got.freshRows) out.push("Task's own file does not say what the library counted afresh says: " + String(file).slice(0, 160) + ' / ' + String(got.freshRows).slice(0, 160));
+  if (!got.lib) out.push('the Task path was not kept at all (nextFacetsLib_ gave nothing for the library)');
+  if (!got.warm) out.push('no next tap under Task was worked out while the person read (nothing kept for a deeper path)');
+  if (got.kept == null) out.push('the Task row was not kept for its path');
+  else if (got.kept !== got.fresh) out.push('what was kept for Task is not what a fresh count gives: ' + got.kept.slice(0, 160) + ' / ' + got.fresh.slice(0, 160));
   if (got.rowChanged !== true) out.push('a payload row changed in place, and the kept next choices were still offered: ' + got.rowChanged);
   if (!got.triedChanged) out.push("the viewer's answers changed, and the kept next choices were still offered");
   if (got.dataChanged !== true) out.push('a new payload whose rows differ came, and the kept next choices were still offered: ' + got.dataChanged);

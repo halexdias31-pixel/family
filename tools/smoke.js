@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/smoke.js THE ONE FAST CHECK (owner, 4 Dec: one check under 3 minutes so a typo cannot blank the live site): the built
-   site, in jsdom, signed out: the first paint is the Finder's home (no sign-in screen, no Guest), then Learn and Maths, each with no page error. Then a made-up
-   signed-in child (tools/lib/site-browser.js fixture, no real data): her Docket paints, a tap fills a task, and the one item pill (js/view.js
+   site, in jsdom, signed out: the first paint is the Finder's home (no sign-in screen, no Guest), then Task and Maths, each with no page error. Then a made-up
+   signed-in child (tools/lib/site-browser.js fixture, no real data): her Task › Made by me list (the Docket) paints, a tap fills a task, and the one item pill (js/view.js
    itemPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
 'use strict';
 const SB = require('./lib/site-browser.js');
@@ -17,14 +17,15 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   ['7', '48', '√3'].forEach(t => { if (MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is wrong but was marked right'); });
   const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   if (!(await text(pg)).trim()) bad.push('home: drew nothing');
-  /* THE FIRST PAINT IS THE FINDER (owner, 9 Dec): a guest lands on the Finder's home, its shelves (Learn, People) choices at once; no sign-in
+  /* THE FIRST PAINT IS THE FINDER (owner, 9 Dec): a guest lands on the Finder's home, the first split of the stored data (owner, 10 Dec:
+     Task, Person) its choices at once; no sign-in
      screen, no Guest button, no name box. */
   const first = await pg.evaluate(() => ({ shelves: [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="type"]')].map(b => b.textContent.trim()),
     door: !!document.querySelector('#in-name, .sign-box, [data-do="sign-guest"], [data-do="sign-digit"]') || [...document.querySelectorAll('#s-stuff [data-do]')].some(b => b.textContent.trim() === 'Guest') }));
   if (first.door) bad.push('first paint: a sign-in screen or a Guest button is drawn');
-  ['Learn', 'People'].forEach(k => { if (first.shelves.indexOf(k) === -1) bad.push('first paint: the Finder home has no ' + k + ' shelf: ' + JSON.stringify(first.shelves)); });
-  /* LEARN, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
-  const steps = ['Learn']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
+  ['Task', 'Person'].forEach(k => { if (first.shelves.indexOf(k) === -1) bad.push('first paint: the Finder home has no ' + k + ' choice: ' + JSON.stringify(first.shelves)); });
+  /* TASK, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
+  const steps = ['Task']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
   for (let t of steps) {
     if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = 'Does not matter'; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
     else if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
@@ -32,7 +33,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     if (!(await text(pg)).trim()) bad.push(t + ': drew nothing');
     if (t === 'Maths') { maths = true; break; }
   }
-  if (!maths && !bad.length) bad.push('Learn: Maths was never a choice in fourteen steps of what the rule asks');
+  if (!maths && !bad.length) bad.push('Task: Maths was never a choice in fourteen steps of what the rule asks');
   bad.push(...pg.errors.map(e => 'page error: ' + e));
   await pg.close();
   /* PEOPLE › SIGN IN (owner, 9 Dec): a made-up handle and PIN against the fixture, typed "handle PIN" into the Sign in item's one pill, as a
@@ -46,7 +47,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (await inn.evaluate(() => !!USER)) bad.push('sign-in: a wrong PIN signed in');
   await SB.signInItem(inn, SI.handle, SI.pin);
   await inn.waitForFunction(() => !!USER, null, { timeout: 15000 }).catch(() => bad.push('sign-in: "handle PIN" did not sign in'));
-  await inn.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === 'Does not matter'); if (b) b.click(); });
+  /* signed in, Person splits (whose, then what they teach): "Does not matter" each step until the Sign item is among the cards */
+  for (let i = 0; i < 6 && !(await inn.evaluate(() => !!document.querySelector('#s-stuff [data-sign]'))); i++) {
+    await inn.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === 'Does not matter'); if (b) b.click(); }); await SB.settled(inn); }
   await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-sign]') && /Sign out/.test(document.querySelector('#s-stuff [data-sign]').closest('.card').textContent), null, { timeout: 15000 }).catch(() => bad.push('sign-in: signed in, the item does not say Sign out'));
   await inn.evaluate(() => { const b = document.querySelector('#s-stuff [data-sign]'); if (b) { b.value = 'sign out'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } });
   await inn.waitForFunction(() => !USER, null, { timeout: 5000 }).catch(() => bad.push('sign-out: "sign out" in the item did not sign out'));
@@ -71,12 +74,15 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   {
     await mk.waitForFunction(() => !!USER, null, { timeout: 5000 }).catch(() => bad.push('sign-in: "handle PIN" did not land signed in'));
     if (sent[0] !== 'verifyLogin' || sent.indexOf('register') !== -1) bad.push('sign-in: sent ' + JSON.stringify(sent));
-    /* PEOPLE, a tap on the home row, holds their own card, which is their settings (owner, 7 Dec; no handle on the path: owner, 10 Dec). */
-    const PEOPLE = '#s-stuff [data-do="filter"][data-f="type"][data-v="People"]';
-    await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('People: no People choice on the signed-in home row'));
+    /* PERSON › MADE BY ME, from the home row, holds their own card, which is their settings (owner, 7 Dec; no handle on the path: owner, 10 Dec). */
+    const PEOPLE = '#s-stuff [data-do="filter"][data-f="type"][data-v="Person"]';
+    await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('Person: no Person choice on the signed-in home row'));
     await tap(PEOPLE);
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('People: no Sign out on their own card')); /* in its one row (kinds.json actions, self) */
-    if (await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-me"]'))) bad.push('People: a separate Me choice is still drawn');
+    /* their own card is Person › Made by me (owner, 9 Dec: one's own is reached by the Whose step) */
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="filter"][data-f="whose"]'), null, { timeout: 15000 }).catch(() => {});
+    await mk.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="whose"]')].find(b => b.textContent.trim() === text_('made-mine')); if (b) b.click(); });
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('Person: no Sign out on their own card')); /* in its one row (kinds.json actions, self) */
+    if (await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-me"]'))) bad.push('Person: a separate Me choice is still drawn');
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="card-tool"][data-t="pin"]'), null, { timeout: 5000 }).catch(() => bad.push('change PIN: no Change PIN choice on own settings'));
     await tap('#s-stuff [data-do="card-tool"][data-t="pin"]');
     await digits('0000' + NA.next); await mk.waitForTimeout(300);
@@ -118,7 +124,10 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     if (!c || !c.d) bad.push('kept payload: a child\'s payload was not kept for the next open (one path for every signed-in person)'); }
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => String(b.closest('.card').textContent || '').indexOf(t) !== -1); /* the one card's circle is its tick (item 20) */
     return b ? (b.value === 'done') + '/tick' : ''; }, t);
-  if (!(await pick(kid, 'Tasks'))) bad.push('signed in: no Tasks choice');
+  /* HER OWN LIST IS TASK › WHOSE › MADE BY ME (owner, 9 Dec: no My tasks category; Docket is just a name), the one order kept. */
+  if (!(await pick(kid, 'Task'))) bad.push('signed in: no Task choice');
+  await kid.waitForFunction(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="whose"]')].length > 0, null, { timeout: 30000 }).catch(() => {});
+  if (!(await kid.evaluate(w => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="whose"]')].find(b => b.textContent.trim() === text_(w)); if (b) b.click(); return !!b; }, 'made-mine'))) bad.push('signed in: no Task › Made by me choice');
   await kid.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box[data-task]'), null, { timeout: 30000 }).catch(() => {});
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   /* A TICK KEEPS THE LIST (owner, 5 Dec): the paint right after the tap still holds every card. */
@@ -147,18 +156,18 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (doc !== 'Open docs.google.com') bad.push('Docket: a Google Doc link is not labelled "Open docs.google.com": ' + JSON.stringify(doc));
   /* THE SAME ITEM PILL ON A QUESTION: Learn, then Answer, Maths, a paper whose questions are here, else the first choice each time, until a question asks. CI has no library words
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
-  await pick(kid, 'Tasks');
-  if (!(await pick(kid, 'Learn'))) bad.push('signed in: no Learn choice');
+  await kid.evaluate(() => pathGo_({ t: 'clear' })); await SB.settled(kid);
+  if (!(await pick(kid, 'Task'))) bad.push('signed in: no Task choice');
   const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
-  await kid.waitForTimeout(800);
+  await kid.waitForFunction(() => !!LEARN.index, null, { timeout: 60000 }).catch(() => {}); await SB.settled(kid); /* the paper below is one of the library's */
   /* ONE STEP IN, THEN THE PAPER'S ADDRESS (the screen is a function of the address, tools/path-walk.js walks the steps): Learn is tapped, then
      the address of one sliced maths paper is opened at once, as a link would, and the walk below takes only what is left to a question. */
   await kid.evaluate(() => { const ix = LEARN.index || {}, T = kept_(learnRows_()).filter(x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id] && /math/i.test(x.subject || '')).pop(); window.__T = T;
-    if (!T) return; const q = ['type=Learn', 'activity=Answer']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = facetDef_(f), w = d && facetOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
-    location.hash = q.join('&'); });
+    if (!T) return; const q = ['type=Task', 'activity=Questions']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = facetDef_(f), w = d && facetOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
+    location.hash = q.join('&'); addrRead_(); paint(); /* opened as a link would be: the screen read from the address */ });
   await SB.settled(kid);
   for (let i = 0; i < 24 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))); i++) {
-    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent) && !b.dataset.any); const ix = LEARN.index || {}, sliced = x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id]; /* one maths paper whose questions are in a slice, and at each step the choice it answers, whatever the rule asks first. */ window.__T = window.__T || kept_(learnRows_()).filter(x => sliced(x) && /math/i.test(x.subject || '')).pop(); const T = window.__T; const leads = btn => !!T && facetOwn_(facetDef_(btn.dataset.f), T).some(w => spellKey_(w) === spellKey_(btn.dataset.v)); const b2 = ['Answer', 'Question'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(leads) || b[0]; if (b2) b2.click(); return b2 ? b2.dataset.f + '=' + b2.textContent.trim().slice(0, 30) : 'none'; }).then(w => process.env.SMOKE_SAY && console.log('smoke step: ' + w));
+    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent) && !b.dataset.any); const ix = LEARN.index || {}, sliced = x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id]; /* one maths paper whose questions are in a slice, and at each step the choice it answers, whatever the rule asks first. */ window.__T = window.__T || kept_(learnRows_()).filter(x => sliced(x) && /math/i.test(x.subject || '')).pop(); const T = window.__T; const leads = btn => !!T && facetOwn_(facetDef_(btn.dataset.f), T).some(w => spellKey_(w) === spellKey_(btn.dataset.v)); const b2 = ['Questions', 'Question'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(leads) || b[0]; if (b2) b2.click(); return b2 ? b2.dataset.f + '=' + b2.textContent.trim().slice(0, 30) : 'none'; }).then(w => process.env.SMOKE_SAY && console.log('smoke step: ' + w));
     await SB.settled(kid); await words(); await SB.settled(kid, { quiet: 150 }); }
   if (!(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))) bad.push('Learn: no question painted with its typed answer pill');
   /* THE QUESTION IS DRAWN WHOLE, INLINE (owner, 4 Dec: "add the questions back"): its words and its typed answer pill, nothing to open. */
@@ -177,6 +186,6 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (await kid.evaluate(() => localStorage.getItem('familyData'))) bad.push('kept payload: signing out left a child\'s stored copy on the phone');
   await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
-  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints as one list (today, then Later), an online lesson shows its Join link, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
+  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home (Task, Person), Task and Task > Maths paint with no page error; a signed-in Task > Made by me paints as one list (today, then Later), an online lesson shows its Join link, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error('smoke: ' + (e && e.stack || e)); process.exit(1); });

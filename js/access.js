@@ -4,18 +4,22 @@
    what is drawn of what was sent. because: should.private+world+persons (what is known about a person is theirs; keep helping: the site must last, so it pays for itself and obeys the law) */
 
 const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
+/* A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): the first facet with an `audience` or an `end` whose field the
+   row holds (kinds.json: a person's `teaches`, a place's `bestRate`), whatever its kind; it says who the row opens to, the end its fields serve and
+   its prices' (`moneyEnd`). One rule keyed on a detail, never a kind. */
+const fieldRule_ = x => { if (!x || typeof ITEM_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
+  return (ITEM_KINDS.facets || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = m ? KINDS_()[m.kind] : defOf_(x || {});
   if (x && x.audience) return [].concat(x.audience); /* a row's own audience (owner, 10 Dec: who sees it is a detail of the row, chess's anyone) */
-  const D = x && typeof doorOf_ === 'function' && doorOf_(x); if (D && D.audience) return [].concat(D.audience); /* a door by a detail's audience (details.door: a listed profile, anyone) */
+  const D = fieldRule_(x); if (D && D.audience) return [].concat(D.audience); /* a detail's audience (fieldRule_: a listed profile, anyone) */
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
-   one row — it is a library card (its Find label is the `libcard` kind's own); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each thing in its set). because: should.private */
+   one row — it is a library row (its activity a library's, kinds.json `library`); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each thing in its set). because: should.private */
 /* A LIBRARY ROW FOLDED INTO TASK (step 3a: a task carrying a library `activity`) opens as the library does, not as a person's task. */
 const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guestMay_(x.kind, role)
   || (!!x.activity && typeof LIBS_ === 'function' && !!LIBS_()[x.activity] && guestMay_('library', role))
-  || (guestMay_('library', role) && !kindWho_(x).length && typeof kindOf_ === 'function'
-    && kindOf_(x).label === ((LIBS_().libcard || {}).shelf || null)));
+  || (guestMay_('library', role) && !kindWho_(x).length && typeof libAct_ === 'function' && !!(LIBS_()[libAct_(x)] || {}).library));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
 /* THE FIELDS A VIEWER CANNOT SEE (kinds.json `see.hide.admin` unless the admin; prices are hidden from nobody, owner 9 Dec). */
@@ -30,7 +34,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('owner', u) ? 'admin' : 'member';
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
-  const D = typeof doorOf_ === 'function' && doorOf_(x), spec = { end: D && D.end != null ? D.end /* a door by a detail serves its own end (details.door: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.money ? D.money /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
+  const D = fieldRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (fieldRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that

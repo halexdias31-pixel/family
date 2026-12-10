@@ -4,7 +4,7 @@
    that pill alone (js/shell.js pathReduce_). Planted: the pill hidden again; taking off a pill takes off another (the reducer). because: site.form */
 'use strict';
 const vm = require('vm');
-const AT = '#type=Learn&activity=%E2%88%97&_guest=1';
+const AT = '#type=Task&exam=GCSE&activity=%E2%88%97&_guest=1'; /* under Task › GCSE the activity is the next step (tools/learn-paths.js) */
 const PLANT = t => t.replace('x.value === ANY_ ? (i < STUFF.base.length ?', 'x.value === ANY_ ? (false ?');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -24,7 +24,7 @@ function faults(read, plant) {
   /* the reducer, pure: taking the second of three pills off leaves the other two */
   const sh = plant === 'reducer' ? read('js/shell.js').replace('base.splice(i, 1);', 'base.splice(Math.max(0, i - 1), 1);') : read('js/shell.js'), src = (/^function pathReduce_\(st, act\) \{[\s\S]*?\n\}$/m.exec(sh) || [''])[0], box = { ANY_: '∗' };
   try { vm.runInNewContext(src + '\nthis.r = pathReduce_;', box); } catch (e) { return ['pathReduce_ does not load: ' + e.message]; }
-  const base = [{ field: 'type', value: 'Learn' }, { field: 'activity', value: '∗' }, { field: 'exam', value: '∗' }], r = box.r({ base, make: '' }, { t: 'remove', i: 1 });
+  const base = [{ field: 'type', value: 'Task' }, { field: 'activity', value: '∗' }, { field: 'exam', value: '∗' }], r = box.r({ base, make: '' }, { t: 'remove', i: 1 });
   if (JSON.stringify(r.base.map(f => f.field)) !== '["type","exam"]') out.push('taking a Does not matter pill off took ' + JSON.stringify(r.base) + ', not that pill alone');
   const ins = [{ plant: '' }, { plant: 'hide' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant === 'hide' ? 1 : 0];
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));

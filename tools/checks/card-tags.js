@@ -10,7 +10,7 @@ const FACETS = [{ field: 'type', sort_order: 1 }, { field: 'subject', sort_order
   { field: 'paperId', sort_order: 5 }, { field: 'topic', sort_order: 6 }, { field: 'questionNumber', sort_order: 7 }, { field: 'marks', sort_order: 8 }, { field: 'note', sort_order: 9 }, { field: 'taskKind', sort_order: 9.5 }];
 const ROWS = [];
 ['AQA', 'Edexcel'].forEach(b => [2018, 2019].forEach(y => ['Paper 1', 'Paper 2'].forEach(p => [1, 2, 3].forEach(q => ROWS.push({
-  kind: 'question', type: 'Learn', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), paperId: p, topic: 'Algebra', questionNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
+  kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), paperId: p, topic: 'Algebra', questionNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
   let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const facetSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m),
@@ -37,7 +37,7 @@ function faults(read, plant) {
   let seed = 7; const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
   for (let k = 0; k < 40; k++) {
     /* a random path: some facets fixed to a row's value, some Does not matter, the rest not chosen. */
-    const pick = ROWS[rnd(ROWS.length)], filters = [{ field: 'type', value: 'Learn' }], lone = k % 4 === 0; /* every fourth path narrows to one card */
+    const pick = ROWS[rnd(ROWS.length)], filters = [{ field: 'type', value: 'Task' }], lone = k % 4 === 0; /* every fourth path narrows to one card */
     FACETS.slice(1).forEach(f => { const r = lone ? (/^(examBoard|year|paperId|questionNumber)$/.test(f.field) ? 0 : 1) : rnd(3); if (r === 0) filters.push({ field: f.field, value: pick[f.field] }); else if (r === 1) filters.push({ field: f.field, value: C.ANY_ }); });
     C.STUFF.filters = filters;
     const fixed = filters.filter(f => f.value !== C.ANY_), view = ROWS.filter(x => fixed.every(f => x[f.field] === f.value));

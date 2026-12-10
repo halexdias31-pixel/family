@@ -50,7 +50,7 @@ async function page(seed, now, plant, docket, lessons) {
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
   const js = t => count(plant ? PLANTS[plant](t) : t);
-  const pg = await SB.open({ as: 'child', at: '#type=Tasks', answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
+  const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Made%20by%20me', answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
   await SB.settled(pg);
   /* lessons: each lesson row, the per-date work, and the timed lesson's pills */
   const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => e.getAttribute('data-k')).filter(k => /^habit:[a-z]+:L\d+@/.test(k)));

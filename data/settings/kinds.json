@@ -36,7 +36,7 @@
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). No Reply: what is typed into the one pill is kept under the task (owner, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
-  "details": {"door": {"say": "A DOOR BY A DETAIL (owner, 10 Dec: everything is a task or a person; until the top level is derived): an item holding a field named here, whatever its kind, stands on that field's `shelf` is open to its `audience`, its fields serve its `end` and its prices its `money` (js/shell.js kindOf_, js/access.js kindWho_ and fieldServes_), the one rule, never a kind. A person who `teaches` is on Tutoring and open to anyone (a public profile: the backend sends only the listed ones, and an admin the rest); so is a place, an account no one signs into, by its `bestRate` (owner, 10 Dec), its name said whole (`first` false: a card naming only a first name keeps a place's whole).", "teaches": {"shelf": "tutoring", "audience": ["anyone"], "end": "teaching", "money": "offer"}, "bestRate": {"shelf": "tutoring", "audience": ["anyone"], "end": "teaching", "money": "offer", "first": false}}, "task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its reading plans and its places. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "own": ["id","title","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a reading's bookmark is worked out from ticks or time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a person row of the things tab whose goal is `place` (backend/store-lessons.gs placeRows_; owner, 10 Dec: a place is an account no one signs into), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
+  "details": {"task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its reading plans and its places. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "own": ["id","title","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a reading's bookmark is worked out from ticks or time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a person row of the things tab whose goal is `place` (backend/store-lessons.gs placeRows_; owner, 10 Dec: a place is an account no one signs into), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
   "kinds": {
   "answer": {
    "is": "record",
@@ -73,7 +73,6 @@
     }
    },
    "find": {
-    "label": "answers"
    },
    "card": {
     "because": "should",
@@ -144,7 +143,11 @@
     },
     {
      "field": "teaches",
-     "cut": "\\s*\\(.*\\)$"
+     "cut": "\\s*\\(.*\\)$",
+     "audience": ["anyone"],
+     "end": "teaching",
+     "moneyEnd": "offer",
+     "say": "A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): a person who teaches is a public profile, open to anyone, its fields serving teaching and its prices an offer (js/access.js fieldRule_), whatever its kind"
     },
     {
      "field": "minStudents",
@@ -163,7 +166,12 @@
     {
      "field": "bestRate",
      "per": "hour",
-     "money": true
+     "money": true,
+     "audience": ["anyone"],
+     "end": "teaching",
+     "moneyEnd": "offer",
+     "first": false,
+     "say": "a place (an account no one signs into, owner 10 Dec) is open as a tutor's profile is, by its bestRate, its name said whole (`first` false)"
     },
     {
      "field": "minCapacity",
@@ -322,9 +330,7 @@
     ]
    },
    "find": {
-    "label": "people",
-    "self": true,
-    "selfSay": "PEOPLE (owner, 7 Dec; data/settings/owner.json: People includes oneself, and your own card is your settings): the signed-in person is one of its rows (js/shell.js stuffItemsBuild_), so People stands on the home row by this kind's own end like every other kind; their own card holds their settings, sign out and change PIN (shell.js ownCard_). Other people's rows are those the backend sends and sees_ allows."
+    "self": true
    },
    "card": {
     "photoSay": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
@@ -1418,7 +1424,6 @@
    },
    "source": "js/me-settings.js",
    "find": {
-    "label": "settings",
     "entries": {
      "setting": {},
      "history": {
@@ -1996,9 +2001,7 @@
     ]
    },
    "find": {
-    "label": "tasks",
     "from": "store",
-    "new": "New task",
     "facetCols": {
      "onList": "list",
      "repeats": "repeat"
@@ -2138,7 +2141,6 @@
   "say": "THE ONE ACTIVITY TABLE (owner, 10 Dec: one table, activity to everything said of it): every activity an item may carry (`activity`): what it is kept in, its shelf, its facets, how its body is drawn. `library: true` marks a learning activity (js/shell.js LIBS_). THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_). `store` says where its private half is kept, never assumed: `tab` on its own Ledger tab (`tab`; the questions, 70 MB, stay there: owner, 10 Dec), `things`, a row of kind task with that activity (backend/library-things.gs), not on a tab of its own. AN ACTIVITY IS A DETAIL (owner, 9 Dec: everything is a task): an item holding `activity` has its body drawn by that activity's `draw`, a global function of the item (js/shell.js card_), whatever its kind; `source` is the file that draws it; `shelf` its Finder door (js/shell.js kindOf_, the one temporary rule, until the top level is derived). tools/checks/one-activity.js fails on a second table.",
   "question": {
    "library": true,
-   "shelf": "learn",
    "store": "tab",
    "tab": "lib_questions",
    "name": "questions",
@@ -2322,12 +2324,9 @@
     "blob": true
    },
    "find": {
-    "label": "learn",
     "entries": {
      "question": {},
-     "answer": {
-      "label": "answers"
-     }
+     "answer": {}
     }
    },
    "answer": {
@@ -2511,7 +2510,6 @@
   },
   "content": {
    "library": true,
-   "shelf": "learn",
    "facets": [
     {
      "field": "writing",
@@ -2563,13 +2561,15 @@
   },
   "practical": {
    "library": true,
-   "shelf": "practicals",
    "facets": [
     {
      "field": "required",
      "note": "Required practical, Extra or Not for now; practicals only, so the coverage rule keeps it off the first screen",
      "active": true
     }
+   ],
+   "facetsRead": [
+    "madeBy"
    ],
    "store": "things",
    "name": "practicals",
@@ -2596,7 +2596,6 @@
   },
   "insert": {
    "library": true,
-   "shelf": "inserts",
    "store": "things",
    "name": "inserts",
    "order": 5,
@@ -2612,7 +2611,6 @@
   },
   "libcard": {
    "library": true,
-   "shelf": "learn",
    "facetsRead": [
     "writing",
     "madeBy"
@@ -2627,7 +2625,6 @@
   },
   "paper": {
    "library": true,
-   "shelf": "learn",
    "facetsRead": [
     "madeBy"
    ]
@@ -2637,7 +2634,7 @@
    "is": "record",
    "sheet": {"columns": ["job_id", "subject", "level", "tutor", "venue", "price", "unit", "rate", "weeks", "client", "slots"], "id": "job_id", "owner": ["booked_by", "client_hosts"]},
    "fields": [{"f": "room", "type": "text", "max": 80}, {"f": "venue", "type": "text", "max": 80}, {"f": "level", "type": "text", "max": 80}],
-   "find": {"label": "receipts", "entries": {"receipt": {}, "offBooking": {"label": "booking"}}},
+   "find": {"entries": {"receipt": {}, "offBooking": {}}},
    "shape": "Card",
    "bodyAs": "record",
    "live": {"money": "kcBookingMoney_(row)"},
@@ -2753,11 +2750,9 @@
   },
   "chess": {
    "draw": "chessBoard_",
-   "source": "js/chess.js",
-   "shelf": "chess"
+   "source": "js/chess.js"
   },
   "icon": {
-   "shelf": "media",
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its body its identifying marks. Proven by tools/checks/icons.js.",
    "is": "thing",
    "audience": [
@@ -2767,7 +2762,6 @@
     "words": "title"
    },
    "find": {
-    "label": "media"
    },
    "items": {
     "from": "data/icons.json",
@@ -2818,7 +2812,6 @@
    }
   },
   "video": {
-   "shelf": "media",
    "say": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
    "is": "thing",
    "audience": [
@@ -2828,7 +2821,6 @@
     "words": "title"
    },
    "find": {
-    "label": "media"
    },
    "ask": {
     "say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).",
@@ -4387,6 +4379,7 @@
      "by": "fn",
      "col": "madeWhose_.say"
     },
+    "some": true,
     "note": "MADE BY ME OR SHARED WITH ME (owner, 9 Dec: one's tasks are reached by Finder steps, no saved paths): a detail of any item that says whose it is (js/access.js madeWhose_)",
     "active": true
    },
@@ -4394,18 +4387,9 @@
     "field": "activity",
     "read": {
      "by": "fn",
-     "col": "itemActSay_.say"
+     "col": "activitySay_.say"
     },
-    "note": "LEARN (owner, 4 Dec): one shelf holds what is read and what is answered; which a thing asks of the person (js/view.js itemAct_) is an ordinary choice after the subject",
-    "active": true
-   },
-   {
-    "field": "shelf",
-    "read": {
-     "by": "row",
-     "col": "shelf"
-    },
-    "note": "which shelf of the Library: Boxing, or Writings, where every written work is (520); Physical Education is Boxing only (7 Nov)",
+    "note": "THE STORED ACTIVITY (owner, 10 Dec: the steps under Task split on `activity`): questions, textbooks, practicals, inserts, texts, icons, chess, each its own value (js/view.js activitySay_)",
     "active": true
    },
    {
@@ -5965,8 +5949,7 @@
     "library": true
    },
    "tools:read": {
-    "roles": "anyone",
-    "door": "Tools"
+    "roles": "anyone"
    }
   }
  }

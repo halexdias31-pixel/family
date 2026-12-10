@@ -7,7 +7,7 @@
 const WANT = 'var(--pill)';
 const PIC = /(^|[\s,>+~(])(img|picture|video|canvas|\.face-photo|\.prof-shot|\[style\*="background-image"\])\b/;
 const { REEL } = require('./videos.js');
-const PAGES = [{ name: 'the guest home', as: 'none', at: '#_guest=1' }, { name: 'Media', as: 'child', at: '#type=Media' }, { name: 'a card', as: 'child', at: '#type=Media', card: true }];
+const PAGES = [{ name: 'the guest home', as: 'none', at: '#_guest=1' }, { name: 'Task › Icon', as: 'child', at: '#type=Task&activity=Icon' }, { name: 'a card', as: 'child', at: '#type=Task&activity=Icon', card: true }];
 const PLANT_CSS = { own: '.card img, .card video { border-radius: 2px; }' };
 async function page(i, plant) {
   const SB = require('../lib/site-browser.js'), P = PAGES[i];
@@ -45,7 +45,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = {
-  fail: 'a picture is not a pill', pass: 'every picture on the guest home, Media and a card computes the one pill radius, var(--pill) (min of the pill radius and 50%)',
+  fail: 'a picture is not a pill', pass: 'every picture on the guest home, Task › Icon and a card computes the one pill radius, var(--pill) (min of the pill radius and 50%)',
   run: (read, tr, p) => faults(read, p), breaks: [{ what: 'a picture given its own radius', p: 'own' }, { what: 'the one rule gone (a picture with no radius)', p: 'none' }],
 };
 if (require.main === module && process.argv[2] === '--page') {

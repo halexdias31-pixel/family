@@ -4,7 +4,7 @@
    fitting GCSE: 7 slices over the limit, none fetched). because: site.form */
 'use strict';
 const { spawnSync } = require('child_process');
-const AT = '#type=Learn&activity=Answer&exam=GCSE&examBoard=1st+Class+Maths&questionOrMarkScheme=Question&examYear=%E2%88%97&tier=%E2%88%97';
+const AT = '#type=Task&activity=Questions&exam=GCSE&examBoard=1st+Class+Maths&questionOrMarkScheme=Question&examYear=%E2%88%97&tier=%E2%88%97';
 const WANT = 50; /* 84 worksheets and sets at GCSE in the library as committed; far more than the one card it showed */
 const PLANTS = { old: t => t.replace('return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });', 'return !vs.length || vs.some(v => spellKey_(v) === spellKey_(f.value)); });'),
   /* moved from path-walk: slices fetched only for the rows already in hand (the address's own probe off) */

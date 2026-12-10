@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @step fast — data/settings/kinds.json (its facets and card actions) -> js/kinds.js because: word:derive (least work: code does it, not a person) */
-/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json (every kind, the front doors in order, and every facet and its order: SD.facets()). */
+/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json (every kind and every facet and its order: SD.facets()). */
 /* Edit the JSON, never js/kinds.js. tools/build.js runs it. */
 'use strict';
 const SD = require('./lib/site-data.js');
@@ -22,7 +22,7 @@ function cardFields(j) {
    - again: its rows are someone's own time items (not for anyone; a `repeat`, `due`, `rrule`, `minutes` or `meal`): what they do again and again;
    - knowing: its rows link a subject, topic, level, key stage, paper or spec topic;
    - then a kind takes the end of the kind that names it (a field of that kind: booking's `tutor`, `venue`),
-     of the kind its form makes (`forms`), or of the door it shares (`find.label`);
+     or of the kind its form makes (`forms`), or of a kind of the same `is` and `audience`;
    - own: its rows hold a person's id (`person_id`, `personId`, `authorId`): what is known about a person belongs to them;
    - site: it has no rows but the site's own code (its source a js/ file or tiers.json): the site itself, used in the fewest steps (`should`);
    - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: should.private+world+persons (keep helping: the site must last, so it pays for itself and obeys the law) */
@@ -86,8 +86,9 @@ function endsOf(K) {
     byEnd().forEach(k => [...F(k)].forEach(t => { if (K[t] && t !== k) set(t, end[k], 'named by ' + k, 3); }));
     Object.keys(K).filter(k => !end[k]).forEach(k => { const t = [].concat(Object.keys(K[k].forms || {})).find(f => K[f] && end[f]); if (t) set(k, end[t], 'its form makes a ' + t, 4); });
   }
-  const door = {}; Object.keys(K).filter(k => end[k]).forEach(k => { const l = (K[k].find || {}).label; if (l && !door[l]) door[l] = k; });
-  Object.keys(K).forEach(k => { const l = (K[k].find || {}).label; if (!end[k] && l && door[l]) set(k, end[door[l]], 'shares the door of ' + door[l], 5); });
+  /* A KIND OF THE SAME SORT AND AUDIENCE (a kind of fixed `items` takes the end of a kind of the same `is` and `audience`: an icon and a video, both a thing open to anyone) shares that kind's end. */
+  const sort = k => JSON.stringify([(K[k] || {}).is || '', aud(k).slice().sort()]);
+  Object.keys(K).forEach(k => { const t = !end[k] && (K[k] || {}).items && Object.keys(K).find(o => o !== k && end[o] && sort(o) === sort(k)); if (t) set(k, end[t], 'is a ' + K[k].is + ' as ' + t + ' is', 5); });
   Object.keys(K).forEach(k => {
     if (has(k, ['person_id', 'personId', 'authorId'])) set(k, 'own', 'holds a person\'s id', 6);
     else if (/^(js\/|tiers\.json)/.test(String(K[k].source || '')) && !(K[k].sheet || {}).tab) set(k, 'site', 'the site\'s own code', 7);
@@ -110,12 +111,13 @@ function factsTeaching(K) {
    viewer's ends are those of the kinds open to them (a kind's `audience`: `anyone` for both; any other word, a member's); `own` is the
    person's alone (a party sees it, partyTo_); `exchange` (money) is only the parties' and the owner's; `offer` (a public price) is a
    member's. No list is typed. */
-/* A DOOR BY A DETAIL (kinds.json details.door) opens to its `audience` with its own `end`, as a kind would (a public profile, a place). */
-function servesOf(K, end, doors) {
+/* A DETAIL THAT OPENS ITS ROW (a facet with an `audience` and an `end`: a person's teaches, a place's bestRate) opens to that audience with its own end, as a kind would. */
+const fieldRulesOf = K => [].concat(...Object.keys(K).map(k => ((K[k] || {}).facets || []).filter(f => f && f.end && f.audience)));
+function servesOf(K, end, rules = fieldRulesOf(K)) {
   const ENDS = endsOf(K).ends;
   const endsFor = signed => { const s = new Set(); Object.keys(K).forEach(k => { const a = [].concat(K[k].audience || []);
     if (end[k] && a.some(w => w === 'anyone' || signed)) s.add(end[k]); });
-    Object.keys(doors || {}).forEach(f => { const D = doors[f]; if (D && typeof D === 'object' && D.end && [].concat(D.audience || []).some(w => w === 'anyone' || signed)) s.add(D.end); }); s.delete('own'); if (signed) s.add('offer'); return s; };
+    rules.forEach(D => { if ([].concat(D.audience || []).some(w => w === 'anyone' || signed)) s.add(D.end); }); s.delete('own'); if (signed) s.add('offer'); return s; };
   const out = {};
   [['member', true], ['guest', false]].forEach(([r, signed]) => { const s = endsFor(signed); out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
   return out;
@@ -125,12 +127,7 @@ const holdsKinds = () => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/setti
 function run() {
   /* AN ACTIVITY THAT DEFINES ITS ITEMS (kinds.json activities.<a> with `is`: icon, video) is checked and drawn as a kind is, by its activity's name; its rows are tasks carrying it (js/shell.js recOf_). */
   const j = Object.assign({}, SD.json('data/settings/kinds.json')); 
-  /* THE DOORS, DERIVED (root plan, 1 Dec): a kind whose records are somebody's own (its `audience` names people but never `anyone`) stands
-     in your account, behind a door named by its Find label; every other kind stands in Find. Nothing in kinds.json lists a door. because: word:derive (least work: a copy is work that helps nobody) */
-  const bad = [], byLabel = {};
-  Object.keys(j.kinds || {}).sort().forEach(k => { const K = j.kinds[k] || {}, aud = [].concat(K.audience || []), label = (K.find || {}).label;
-    if (!aud.length || aud.indexOf('anyone') !== -1 || !label) return; (byLabel[label] = byLabel[label] || []).push(k); });
-  const doors = Object.keys(byLabel).map(l => ({ name: l.charAt(0).toUpperCase() + l.slice(1), front: false, account: true, kinds: byLabel[l] }));
+  const bad = [];
   if ('doors' in j) bad.push('kinds.json `doors`: a hand list of doors (root plan, 1 Dec: derived from each kind\'s audience)');
   const placed = (k, f) => { if (f && f.under !== undefined) bad.push(k + ': find.under ' + JSON.stringify(f.under) + ' places it by hand'); };
   /* NO TYPED GROUP (owner, 1 Dec): a kind's group is never a hand-typed label (top level or `find`); who sees it and where it stands come from its own rules. because: word:derive (least work: code does it, not a person) */
@@ -159,7 +156,7 @@ function run() {
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price.fields`), hidden from nobody. */
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, doors, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), activity: SD.activities(), door: ((j.details || {}).door) || {} }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), activity: SD.activities() }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions
@@ -173,7 +170,7 @@ function run() {
   if (have !== want) fs.writeFileSync(file, want);
   return have !== want;
 }
-module.exports = { run, holdsKinds, endsOf, fieldEndsOf, moneyEndsOf, pricesOf, servesOf, factsTeaching };
-main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience'));
+module.exports = { run, holdsKinds, fieldRulesOf, endsOf, fieldEndsOf, moneyEndsOf, pricesOf, servesOf, factsTeaching };
+main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};

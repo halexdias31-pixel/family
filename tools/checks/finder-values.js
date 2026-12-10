@@ -1,13 +1,13 @@
 /* @family. — tools/checks/finder-values.js THE FINDER OFFERS EVERY VALUE IN VIEW, AND RANKS BY ALL OF THEM (live, 7 Dec: a 300-record sample
    ranked `level` beside `exam`, and after Answer only 11+, AS, ESL and Theory test were offered, GCSE and Maths only under "Does not matter"):
-   on the page, at several steps of Learn, the facet offered offers every value its records in view hold, none missing; and the counts that
+   on the page, at several steps under Task, the facet offered offers every value its records in view hold, none missing; and the counts that
    rank the facets (js/shell.js FACET_N_) are the distinct values over every record, never a sample. because: should.now+persons */
 'use strict';
-const STEPS = ['#type=Learn&_guest=1', '#type=Learn&activity=Answer&_guest=1', '#type=Learn&activity=Answer&exam=GCSE&_guest=1', '#type=Learn&subject=Maths&_guest=1'];
+const STEPS = ['#type=Task&_guest=1', '#type=Task&activity=Questions&_guest=1', '#type=Task&activity=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
   /* a read left out: library cards answer madeBy, the question's facet, but are no longer said to carry it (places and minHours, the old
      plant, went when tutor and venue folded into person, owner 10 Dec) */
-  unread: t => t.replace('"active":true,"kinds":["question","libcard","paper"]', '"active":true,"kinds":["question","paper"]'),
+  unread: t => t.replace('"active":true,"kinds":["question","practical","libcard","paper"]', '"active":true,"kinds":["question","practical","paper"]'),
   sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
@@ -15,7 +15,7 @@ async function page(plant) {
   for (const at of !plant ? STEPS : plant === 'values' ? STEPS.slice(2, 3) : STEPS.slice(0, 1)) {
     const pg = await SB.open({ as: 'none', at, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, js: plant ? PLANTS[plant] : undefined });
     await require('../lib/site-browser.js').settled(pg);
-    /* LEARN'S FIRST STEPS ARE FILES OF THEIR OWN (tools/learn-paths.js): the library is asked here, so what it offers is counted live, and
+    /* THE FIRST STEPS UNDER TASK ARE FILES OF THEIR OWN (tools/learn-paths.js): the library is asked here, so what it offers is counted live, and
        the pills drawn from the file are the same as those */
     await pg.evaluate(() => learnLoad_()); await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 });
     /* the counts and what can carry them are of every record, the same at every step (a guest's): proven once, on the first */
