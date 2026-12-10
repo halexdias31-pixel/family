@@ -227,12 +227,14 @@ async function webkitSignIn() {
     await p.goto(SITE + '?_=' + Date.now() + '#type=People', { waitUntil: 'load', timeout: 60000 });
     const box = await p.waitForSelector('#s-stuff [data-sign]', { timeout: 60000 }).catch(() => null);
     if (!box) return ['WebKit sign-in: no Sign in item under People'];
+    /* BY LOCATOR, found afresh at each tap (live, 10 Dec: the screen painted again as its data came, and a held element was no longer attached) */
+    await p.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+    await p.locator('#s-stuff [data-sign]').first().tap({ timeout: 30000 }); await p.keyboard.type('nobody-made-up 0000');
     const before = (await p.textContent('#s-stuff')) || '';
-    await box.tap(); await p.keyboard.type('nobody-made-up 0000');
-    await p.tap('#s-stuff [data-do="card-tool"][data-t="submit"]');
+    await p.locator('#s-stuff [data-do="card-tool"][data-t="submit"]').first().tap({ timeout: 30000 });
     for (let i = 0; i < 60; i++) { const t = (await p.textContent('#s-stuff')) || ''; if (t !== before && !/^\s*$/.test(t)) return []; await wait(500); }
     return ['WebKit sign-in: Submit on the Sign in item said nothing in 30 s'];
-  } finally { await b.close(); }
+  } catch (e) { return ['WebKit sign-in: ' + String(e.message || e).split('\n')[0]]; } finally { await b.close(); }
 }
 /* THE SPEED, EVERY DEPLOY (owner.json, top priority: instant feel): as a guest at an iPhone-sized viewport in real Chrome, the time to a usable
    home cold (Learn tappable), the return-visit draw (the same, the files cached), and the main-thread time of the taps Learn ›
