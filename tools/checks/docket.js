@@ -162,13 +162,9 @@ function row(read, plant) {
   const words = ((K.actions || {}).value || []).map(a => a.word);
   if (JSON.stringify(words) !== JSON.stringify(WANT_ROW)) out.push('kinds.json actions are not the one row ' + JSON.stringify(WANT_ROW) + ': ' + JSON.stringify(words));
   Object.keys(K.kinds || {}).forEach(k => { if ((K.kinds[k].actions || []).some(a => a && a.route)) out.push('kind ' + k + ' keeps card actions of its own'); });
-  /* THE ROW IS SMALL ON EVERY CARD (owner, 7 Dec: a card with no answer kept the old big buttons): the one small-size rule (css/030-card.css)
-     takes the row by its own mark, the data-toggles every card's row has (js/view.js actsPart_), never by sitting after an answer. */
-  let css = read('css/030-card.css'); if (plant === 'big') css = css.replace('.card [data-toggles] > button {', '.card .ans + .chips > button {');
-  const small = (/^([^{\n]*\.ans-box[^{]*)\{[^}]*font-size: var\(--fs-small\)/m.exec(css) || [])[1] || '';
-  if (!/\.card \[data-toggles\] > button/.test(small) || /\.ans \+/.test(small)) out.push('the one small size does not take every card\'s row by its own mark (css/030-card.css): ' + small.trim());
+  /* ONE PILL (owner, 10 Dec, replacing the small row of 7 Dec): a card's row takes the one pill rule; tools/checks/sign-pill.js. */
   if (!/pill_\('row', \{ data: \{ toggles: true \}/.test(read('js/view.js'))) out.push('a card\'s row (js/view.js actsPart_) carries no data-toggles mark');
-  const g = plant === 'big' ? seen(null)[0] : seen(plant)[0], no = opened(g); if (no) return out.concat(no);
+  const g = seen(plant)[0], no = opened(g); if (no) return out.concat(no);
   const cards = g.tools;
   if (!cards.length) out.push('no card on the Docket');
   const taps = WANT_ROW.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', delete: 'delete', reply: 'reply', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
@@ -185,7 +181,7 @@ module.exports = {
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
   breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'the heading never drawn', p: 'quiet' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
     .concat([{ what: 'a lesson\'s rule drawn beside its booked dates', p: 'both' }, { what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'lesson dates not bounded to the week before per-date work', p: 'unbounded' }, { what: 'only the first of several lessons today drawn', p: 'first' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
-    .concat([{ what: 'the small row only after an answer', p: 'big' }, { what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a card pill tappable again', p: 'tappable' }, { what: 'no Submit pill on a card that asks', p: 'nosubmit' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
+    .concat([{ what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a card pill tappable again', p: 'tappable' }, { what: 'no Submit pill on a card that asks', p: 'nosubmit' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const { seed, now, plant, docket, lessons } = JSON.parse(s);

@@ -80,6 +80,7 @@
   "sign-in-title": "Sign in",
   "sign-in-hint": "handle PIN",
   "sign-out-hint": "type: sign out",
+  "signing-in": "Signing in…",
   "sign-in-how": "Type your handle, a space, then your 4-digit PIN.",
   "sign-out-how": "Type sign out to sign out.",
   "change-pin": "Change PIN",

@@ -32,6 +32,8 @@ function signAnswer_(typed, box) {
     window.BOOT_GET = pay ? Promise.resolve({ ok: true, json: () => pay }) : null;
     SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve(load()).catch(() => {}).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
   });
+  /* SAID AT ONCE (owner, 10 Dec: a slow sign-in looked like nothing): "Signing in…" on the item until the answer or the error replaces it. */
+  if (SIGN.busy) { SIGN.said = { w: 'signing-in' }; paint(); }
 }
 /* THE ITEM'S CARD: its title, what the site said, the one pill and Submit, as on every task. because: site.form */
 const signCard_ = x => itemCard_({ title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
@@ -46,12 +48,12 @@ function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step =
    one error path (store.js saved_): "No connection · tap to retry", the tap sends it again. because: should.now (fewest things: one error, one way out) */
 function signSend_(body, ok, o = {}) {
   const step = SIGN.step, again = () => { SIGN.step = step; SIGN.busy = true; SIGN.said = ''; paint(); send(); };
-  const back = () => { SIGN.busy = false; SIGN.pin = []; SIGN.step = step; };
+  const back = () => { SIGN.busy = false; SIGN.pin = []; SIGN.step = step; SIGN.said = { w: 'no-connection-retry' }; }; /* a failure said on the card too, never silent */
   /* NEVER SILENT (owner, 10 Dec): a send with no answer in SIGN_WAIT_MS fails as "No connection · tap to retry", so a tap is never lost to a hung line. */
   const send = () => saved_(Promise.race([api(body), new Promise(r => setTimeout(() => r({ error: 'no answer' }), SIGN_WAIT_MS))]).then(d => (d && d.success === false ? { said: d.error || { w: 'sign-not-matched' } } : d)), { again, undo: back })
     .then(d => { if (!d) return; SIGN.busy = false; SIGN.pin = [];
       if (d.said) { back(); SIGN.said = d.said; paint(); return; }
-      SIGN.step = ''; ok(d); });
+      SIGN.step = ''; SIGN.said = ''; ok(d); });
   SIGN.busy = true; SIGN.said = ''; paint(); send();
 }
 /* NOBODY SIGNS UP (owner.json decisions, People: only the owner makes accounts, through a person's card, backend/post-family.gs
