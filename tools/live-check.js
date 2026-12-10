@@ -107,7 +107,11 @@ async function walk(path, signed) {
     for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
     /* ITS OWN: one it made, is named on or shared with (made_by, person_id, shared_with), or read from its own list (the ask's stamp, keyKind). */
     const got = JSON.parse(w.eval('JSON.stringify((() => { const me = String((USER && (USER.personId || USER.person_id)) || ""), sel = STUFF.sel || [], tasks = sel.filter(x => x.kind === "task"); return { me: !!me, cards: sel.length, tasks: tasks.length, own: tasks.filter(x => x.keyKind || ["made_by", "person_id", "shared_with"].some(f => String(x[f] || "").split(",").map(s => s.trim()).indexOf(me) !== -1)).length, in: (typeof screenAll_ === "function" ? screenAll_() : []).filter(x => x.kind === "task").length }; })())'));
-    if (!got.own) missed.push('none of the account\'s own tasks drawn under Tasks' + at + ' ' + JSON.stringify(got));
+    /* AND WHY (10 Dec: own 0 twice, cause unseen): what the one read of one's tasks (docket:fetch) answered, as counts and its refusal, never a title. */
+    const why = () => w.eval('JSON.stringify((() => { const a = (typeof KIND_ANSWER_ === "object" && KIND_ANSWER_["docket:fetch"]) || (DATA && DATA.asks && DATA.asks["docket:fetch"]) || null; if (!a) return { asked: false };'
+      + ' let t = {}; try { t = typeof a.todo === "string" ? JSON.parse(a.todo || "{}") : (a.todo || {}); } catch (e) {} return { success: !!a.success, error: a.why || (a.error ? "error" : ""), items: [].concat(...(t.lists || []).map(l => l.items || [])).length,'
+      + ' shared: (a.shared || []).length, sent: !!(DATA && DATA.asks && DATA.asks["docket:fetch"]), held: (typeof KIND_ASKED_ === "object" && (KIND_ASKED_.task || []).length) || 0 }; })())');
+    if (!got.own) missed.push('none of the account\'s own tasks drawn under Tasks' + at + ' ' + JSON.stringify(got) + ' docket:fetch ' + why());
   }
   /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
   for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
