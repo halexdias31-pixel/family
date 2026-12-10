@@ -547,7 +547,7 @@ function seesWhom_(me) {
 /* EVERY LIVE BOOKING AS PEOPLE: its tutors, the students it is for, and those students' parents. A parent's booking is for the children it names, or all of them. */
 function bookedCircles_() {
   let jobs = [];
-  try { jobs = readKind_('booking').rows; } catch (err) { return []; }
+  try { jobs = bookingRows_(); } catch (err) { return []; }
   const out = [];
   jobs.forEach(j => {
     const jobId = jobIdOf_(j) || String(j._row);

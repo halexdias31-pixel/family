@@ -54,7 +54,7 @@ function lessonShape_(me, body, it, opts) {
   /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */
   /* THE VENUE IS THE PLACE'S, by `placeId` (worked out when shown); typed only when there is no place. */
   const lsPlace = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
-  const lsBad = itemKind_('booking').fields.filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsPlace : lsRoom).bad).filter(Boolean);
+  const lsBad = bookingFields_().filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsPlace : lsRoom).bad).filter(Boolean);
   if (lsBad.length) return { error: lsBad.join(' '), why: 'fields' };
   const pb = Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), link });
   let price = ours ? lessonPrice_(pb, tutor, dates, minutes) : {};

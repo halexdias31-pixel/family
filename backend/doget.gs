@@ -158,7 +158,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
 
   const people = readKind_('person').rows;
   const placesTab = placesTab_().rows;
-  const jobsTab = readKind_('booking').rows;
+  const jobsTab = bookingRows_();
   mark('records');
 
   const payload = getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, placesTab);
