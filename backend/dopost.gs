@@ -94,7 +94,7 @@ function signInWithPayload_(body, action, out) {
   let d = null; try { d = JSON.parse(raw); } catch (err) { return out; }
   if (!d || !d.success || !d.token || !d.personId) return out;
   let pay = '';
-  try { pay = String(doGet({ parameter: { person: S(d.personId), token: S(d.token), asks: '1' }, keepRead: true }).getContent()); } catch (err) { return out; }
+  try { pay = String(doGet({ parameter: Object.assign({ person: S(d.personId), token: S(d.token), asks: '1' }, body.debugTiming ? { warm: '1' } : {}) /* timed: the build itself, never the kept copy */, keepRead: true }).getContent()); } catch (err) { return out; }
   if (!/^\{[\s\S]*\}$/.test(pay) || /^\{"error"/.test(pay)) return out;
   return jsonRaw_(raw.slice(0, -1) + ',"payload":' + pay + '}');
 }

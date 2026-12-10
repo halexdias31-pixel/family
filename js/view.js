@@ -397,7 +397,9 @@ const kindActs_ = x => [].concat((defOf_(x) || {}).actions || [], (typeof ITEM_K
 const CARD_TOOL_ = {};
 /* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
    (permissions `todo:save`, self). because: should.private+persons */
-const ownItem_ = x => !!(USER && x && !x.sharedId && listOwnCell_(x) && !x.learners && !x.agreement);
+/* A TASK ONE MADE (owner, 10 Dec: Whose › Made by me): a row of the kind's store (sharedId) whose made_by is this account is one's own too. */
+const madeMine_ = x => !!(USER && x && x.sharedId && [USER.personId, USER.person_id, USER.id].filter(Boolean).map(String).indexOf(String(x.made_by || x.madeBy || '')) !== -1);
+const ownItem_ = x => !!(USER && x && ((!x.sharedId && listOwnCell_(x)) || madeMine_(x)) && !x.learners && !x.agreement);
 /* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
    the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
 const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
@@ -413,7 +415,9 @@ const itemCellChange_ = (x, items, rows, again) => {
 /* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks): Delete sets the item's `deleted` detail (when), Restore on a deleted one clears it;
    the item stays in the cell, hidden by the Finder unless "Deleted" is chosen (shell.js kept_); backend/items.gs deletedPurge_ cuts it later,
    a backup first. The one save, no new action. tools/checks/deleted.js. */
-const itemDelete_ = x => { const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title }), back = isDeleted_(x);
+const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs itemWrite_) */
+    writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: isDeleted_(x) ? '' : new Date().toISOString() }); return; }
+  const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title }), back = isDeleted_(x);
   const mark = it => { const o = Object.assign({}, it); if (back) delete o[DELETED_F_]; else o[DELETED_F_] = new Date().toISOString(); return o; };
   itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => itemDelete_(x)); };
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Reply button, no reply store, no messaging between people): what

@@ -101,18 +101,9 @@ async function walk(path, signed) {
   if ((path || [])[0] === 'Tutoring' && !missed.length) for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } /* each step answered Does not matter until the cards */
   if ((path || [])[0] === 'Tutoring' && !missed.length && !w.eval('document.querySelectorAll("#s-stuff article.card").length > 0 && typeof screenAll_ === "function" && screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length)'))
     missed.push('no tutor (a person who teaches) drawn' + at);
-  /* ONE'S OWN TASKS SHOW (owner, 10 Dec: his Tasks said "Nothing here yet"): signed in, under Tasks, each step answered Does not matter until
-     the cards, and a task the account made (its made_by) is among them. */
-  if (signed && (path || [])[0] === 'Tasks' && !missed.length) {
-    for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
-    /* ITS OWN: one it made, is named on or shared with (made_by, person_id, shared_with), or read from its own list (the ask's stamp, keyKind). */
-    const got = JSON.parse(w.eval('JSON.stringify((() => { const me = String((USER && (USER.personId || USER.person_id)) || ""), sel = STUFF.sel || [], tasks = sel.filter(x => x.kind === "task"); return { me: !!me, cards: sel.length, tasks: tasks.length, own: tasks.filter(x => x.keyKind || ["made_by", "person_id", "shared_with"].some(f => String(x[f] || "").split(",").map(s => s.trim()).indexOf(me) !== -1)).length, in: (typeof screenAll_ === "function" ? screenAll_() : []).filter(x => x.kind === "task").length }; })())'));
-    /* AND WHY (10 Dec: own 0 twice, cause unseen): what the one read of one's tasks (docket:fetch) answered, as counts and its refusal, never a title. */
-    const why = () => w.eval('JSON.stringify((() => { const a = (typeof KIND_ANSWER_ === "object" && KIND_ANSWER_["docket:fetch"]) || (DATA && DATA.asks && DATA.asks["docket:fetch"]) || null; if (!a) return { asked: false };'
-      + ' let t = {}; try { t = typeof a.todo === "string" ? JSON.parse(a.todo || "{}") : (a.todo || {}); } catch (e) {} return { success: !!a.success, error: a.why || (a.error ? "error" : ""), items: [].concat(...(t.lists || []).map(l => l.items || [])).length,'
-      + ' shared: (a.shared || []).length, sent: !!(DATA && DATA.asks && DATA.asks["docket:fetch"]), held: (typeof KIND_ASKED_ === "object" && (KIND_ASKED_.task || []).length) || 0 }; })())');
-    if (!got.own) missed.push('none of the account\'s own tasks drawn under Tasks' + at + ' ' + JSON.stringify(got) + ' docket:fetch ' + why());
-  }
+  /* ONE'S OWN TASKS SHOW, SELF-CONTAINED (owner, 10 Dec: his Tasks said "Nothing here yet"; the test account owns none of its own): signed
+     in, under Tasks, a task made by the site's own make pill, found under Tasks › Whose › Made by me, then deleted by its card's Delete. */
+  if (signed && (path || [])[0] === 'Tasks' && !missed.length) missed.push(...(await ownTask(w)).map(m => m + at));
   /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
   for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
     ps[ps.length - 1].click(); await wait(2500); if (!under(w)) { missed.push('an empty body after taking a path pill off' + at); break; } }
@@ -129,6 +120,51 @@ async function walk(path, signed) {
   CLOSED++; w.close();
   return out;
 }
+/* A TASK OF ONE'S OWN, MADE, FOUND, DELETED (owner, 10 Dec): on the Tasks screen, the kind's one make pill (js/view.js newPart_): its title
+   typed, every other field left (Does not matter), so the one write (itemWrite_, made_by stamped) makes it; then Tasks › Whose › Made by me
+   (each other step Does not matter) must draw it, and its card's Delete (js/view.js itemDelete_, the `deleted` detail by the one save) must
+   take it off the account's tasks. Its title is made up (the run's time), never a person's. Deleted whatever else failed, so no run leaves a
+   live task behind (a deleted one is cut by the backend's 30-day purge, owner.json decision, Tasks). */
+async function ownTask(w) {
+  const d = w.document, title = 'live-check ' + Date.now().toString(36), out = [];
+  const until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
+  const text = k => w.eval('text_(' + JSON.stringify(k) + ')');
+  const pill = t => [...d.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
+  const held = () => w.eval('(t => (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
+  const make = await until(() => d.querySelector('#s-stuff [data-do="make"][data-k="task"]'), 20);
+  if (!make) return ['no make pill for a task under Tasks'];
+  make.click(); await wait(800);
+  let typed = false, sent = false;
+  for (let i = 0; i < 120 && !sent; i++) {
+    const box = d.querySelector('#s-stuff input[data-mk="make-v"][data-f="title"]');
+    if (box && typed) sent = true; /* the form begun again: the one write was sent */
+    else if (box) { typed = true; box.value = title; box.dispatchEvent(new w.Event('change', { bubbles: true })); }
+    else { const any = [...d.querySelectorAll('#s-stuff [data-do="make-v"]')].find(b => b.dataset.v === ''); if (!any) break; any.click(); }
+    await wait(300);
+  }
+  const un = d.querySelector('#s-stuff [data-do="unmake"]'); if (un) un.click();
+  if (!sent) return ['the make form for a task did not send (' + (typed ? 'a field with no Does not matter' : 'no title box') + ')'];
+  if (!await until(held, 40)) out.push('the task just made did not come back in the account\'s tasks');
+  /* TASKS › WHOSE › MADE BY ME, as a person taps it */
+  w.eval('pathGo_({ t: "clear" })'); await wait(2000);
+  const tasks = await until(() => pill('Tasks'), 40); if (tasks) { tasks.click(); await wait(2500); }
+  for (let k = 0; k < 14 && !pill(text('made-mine')); k++) { const any = d.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
+  /* the step as a pill when the Finder asks it; when it does not (too few tasks to split), the same step the pill takes (js/shell.js `filter`) */
+  const mine = pill(text('made-mine')) || { click: () => w.eval('pathGo_({ t: "add", field: "whose", value: ' + JSON.stringify(text('made-mine')) + ' })') };
+  { mine.click(); await wait(2500); for (let k = 0; k < 8 && !d.querySelector('#s-stuff article.card'); k++) { const any = d.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } }
+  const card = () => [...d.querySelectorAll('#s-stuff article.card')].find(c => c.textContent.indexOf(title) !== -1), found = !!card();
+  const off = w.eval('JSON.stringify(STUFF.base.map(f => f.value))');
+  if (!found) out.push('the task just made is not drawn under Tasks › Whose › Made by me (path ' + off + ')');
+  /* ITS DELETE, on its card (else, the task never drawn, the same function the pill calls, so nothing is left behind) */
+  const del = card() && card().querySelector('[data-do="card-tool"][data-t="delete"]');
+  if (del) del.click();
+  else { if (card()) out.push('no Delete on the card of a task one made');
+    w.eval('(t => { const x = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) itemDelete_(x); })(' + JSON.stringify(title) + ')'); }
+  for (let i = 0; i < 40 && held(); i++) { if (i === 10) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
+  if (held()) out.push('the task made was not deleted by its Delete');
+  console.log('live-check: own task made, ' + (found ? 'found' : 'NOT found') + ' under Made by me, ' + (held() ? 'NOT deleted' : 'deleted'));
+  return out;
+}
 /* SIGNED IN, COLD (hotfix 5 Dec: a phone showed only empty card shapes): the test account signs in by the API (nothing printed), the site is
    opened cold as them, and after 10 s no card shape may remain and the session must still be theirs. Skipped without the secrets. */
 async function coldOpen() {
@@ -141,7 +177,7 @@ async function coldOpen() {
   /* THE SIGNED-IN PAYLOAD'S SIZE, BY KEY (owner, 9 Dec: one rule for how data reaches the page): said every deploy, so moving a kind's rows to the item door is measured. Sizes only, never contents. */
   try { const d = JSON.parse(warm), by = Object.keys(d).map(k => [k, JSON.stringify(d[k]).length]).sort((a, b) => b[1] - a[1]);
     console.log('live-check: signed-in payload ' + Math.round(warm.length / 1024) + ' KB; largest keys ' + by.slice(0, 6).map(([k, n]) => k + ' ' + Math.round(n / 1024) + ' KB').join(', ')); } catch (e) { /* not JSON: the cold open below says why */ }
-  /* WHERE A SIGN-IN'S SECONDS GO, LIVE (owner, 10 Dec: 15 s): one more sign-in, its payload now kept, with `debugTiming` (backend dopost.gs):
+  /* WHERE A SIGN-IN'S SECONDS GO, LIVE (owner, 10 Dec: 15 s): one more sign-in with `debugTiming` (backend dopost.gs), its payload built afresh (`warm`), never the kept one:
      the backend's own milliseconds, each step and tab, the reply's size and whether the payload came kept. Never its contents, handle or PIN.
      Its session is one of the account's newest three (booking.gs authNewSession_), so nothing piles up. */
   try { const t = Date.now(), dbg = await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1, debugTiming: 1 }) }).then(r => r.json());
@@ -219,7 +255,8 @@ async function speed() {
   for (const t of TAPS) if (slow[t] === 3) out.push('speed: the tap ' + t + ' took over 1 s in all three runs');
   return out;
 }
-(async () => {
+module.exports = { ownTask };
+if (require.main === module) (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
