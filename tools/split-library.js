@@ -95,6 +95,9 @@ function run() {
   Object.entries(svg).forEach(([f, m]) => fs.writeFileSync(path.join(ROOT, f), JSON.stringify(m)));
   fs.writeFileSync(path.join(OUT, 'textbooks.json'), JSON.stringify(slim));
   index.slim = { textbooks: REL + 'textbooks.json' };
+  /* THE PRACTICALS AND THE INSERTS (owner, 10 Dec: activity values like any other, reached under Task by `activity`): their public rows as
+     they are kept (their private half is the Ledger's), read with the textbooks. */
+  ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8')); index.slim[n] = REL + n + '.json'; });
   /* EACH PAPER'S SLICE (its place in index.slices) and, for a generated set, the file of its words (tools/gen-questions.js, data/gen/<set>.json),
      so the page finds both by the paper's id and never works out a path itself. */
   const at = {};

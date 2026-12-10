@@ -1,13 +1,13 @@
 /* @family. — tools/checks/row-waits.js THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC the screen was "@f. · HalexD2026" and
    nothing else for 17 s; the deploy's live-check: "sign-in: a digit key went missing" while the name was looked up): with the backend slow
-   (tools/lib/site-browser.js `delay`), (1) the People › Sign in item's pill stays while a sign-in is checked, and (2) a signed-in home with its payload
+   (tools/lib/site-browser.js `delay`), (1) the Person › Sign in item's pill stays while a sign-in is checked, and (2) a signed-in home with its payload
    still on its way already offers its ends from what is in hand, both within a second. No waiting look is asked for. Planted: the row
    blanked while anything is on its way (the old rule). because: should.now+persons */
 'use strict';
 const PLANT = t => t.replace('const row0 = (!door ? nextRows_(', 'const row0 = busy ? [] : (!door ? nextRows_('); /* the bundle drops indents and comments: no leading spaces */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), js = plant ? PLANT : undefined, wait = ms => new Promise(r => setTimeout(r, ms));
-  /* (1) a sign-in checked slowly (People › Sign in, owner 9 Dec): the item and its pill stand */
+  /* (1) a sign-in checked slowly (Person › Sign in, owner 9 Dec): the item and its pill stand */
   const a = await SB.open({ as: 'none', js, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), settle: 0, timeout: 60000, delay: q => (q.action === 'verifyLogin' ? 4000 : 0),
     answer: q => (q.action === 'verifyLogin' ? { success: false, error: 'Wrong PIN for that handle.' } : null) });
   await SB.signInItem(a, 'testkid', '1357');

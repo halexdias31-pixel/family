@@ -5,7 +5,7 @@
 'use strict';
 const FROM = 'const path = [MARK_()]';
 const PLANT = t => t.replace(FROM, "const path = [MARK_(), USER ? pill_('choice', { do: 'sign-name', on: true, text: handleSay_(USER) }) : '']");
-const WHERE = [{ as: 'child', at: '' }, { as: 'child', at: '#type=Learn' }, { as: 'none', at: '' }, { as: 'none', at: '#type=Learn' }];
+const WHERE = [{ as: 'child', at: '' }, { as: 'child', at: '#type=Task' }, { as: 'none', at: '' }, { as: 'none', at: '#type=Task' }];
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = [];
   for (const w of WHERE) {

@@ -239,7 +239,9 @@ function nextFacetsNow_(items) {
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
-    if ((at.size < 2 && !(heads.has(facet.field) && covered < items.length)) || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet)) return;
+    /* A DETAIL ONLY SOME ITEMS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
+    const some = facet.some && covered && covered < items.length;
+    if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < items.length)) || (covered < 2 && !some) || (!full && covered < items.length) || facetWhy_(items, facet)) return;
     const vals = facetValues(items, facet); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
@@ -253,7 +255,7 @@ function nextFacetsNow_(items) {
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
   const order = facetOrder_(), rank = f => order.indexOf(f);
-  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
+  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field) || f.some) && (v.length < items.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): facet A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other facet holds inside
      one of its values; facets that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
@@ -625,7 +627,12 @@ function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + 
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
   return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
-function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'tick' && answeredKind_(libAct_(x)) ? 'answer' : a) }) }; }
+/* ITS ACTIVITY, AS STORED (owner, 10 Dec: the steps under Task split on the stored `activity`, so practicals and inserts are told from
+   textbooks): the activity the item holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
+   name, else its own key; an item with no activity takes no part in the step. because: word:derive */
+function activitySay_(x) { let a = x && x.activity; if (!a || !(ITEM_KINDS.activity || {})[a]) a = x && (ITEM_KINDS.activity || {})[x.kind] ? x.kind : '';
+  const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
+  return { say: a ? capFirst_(String((LIBS_()[a] || {}).name || a)) : '' }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),

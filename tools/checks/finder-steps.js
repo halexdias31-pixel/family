@@ -2,12 +2,12 @@
    the first (the kinds) too, with no exceptions; a step with only one option is passed by itself, never drawn as a dead step, and never in the
    address (the screen is derived from the address, so a fresh load and back pass it alike); phone back steps back exactly one Finder step,
    and the screen then is the one that address showed. A made-up kind (gizmos: makers, colours, and a shape held by some, with a size under it)
-   is walked on the page: home, Gizmos, Acme (where the shape has one option and is passed), then back and forward.
+   is walked on the page: home, Gizmo (the kind's own value on the derived first step), Acme (where the shape has one option and is passed), then back and forward.
    Planted: no Does not matter on the kinds; none on a step; a one-option step shown; back two steps on the screen while the address goes one.
    because: site.form */
 'use strict';
 const PLANTS = {
-  home: t => t.replace("if (ks.length) putAny(endAt_(homeRec_(ks[ks.length - 1])), { field: 'type' }); }", '}'),
+  home: t => t.replace("if (hv.length) putAny(hv[hv.length - 1][1], { field: 'type' }); }", '}'),
   step: t => t.replace('putAny(r.end, facet); r.v.forEach', 'r.v.forEach'),
   one: t => t.replace('rowReal_(all, items, f) === 1) {', 'rowReal_(all, items, f) === -1) {'),
   back: t => t.replace("addEventListener('popstate', () => { addrRead_(); paint(); });", "addEventListener('popstate', () => { addrRead_(); STUFF.base.pop(); paint(); });"),
@@ -31,7 +31,7 @@ async function page(plant) {
   const tap = v => pg.evaluate(v => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(b => b.dataset.v === v); if (b) b.click(); return !!b; }, v);
   const nav = async d => { await pg.evaluate(d => history.go(d), d); await new Promise(r => setTimeout(r, 300)); await SB.settled(pg); };
   const out = { home: await look() };
-  out.tapG = await tap('Gizmos'); await SB.settled(pg); out.gizmos = await look();
+  out.tapG = await tap(await pg.evaluate(() => kindSay_({ kind: 'gizmo' }))); /* its value of the first split (js/shell.js topSplit_), said as the data says it */ await SB.settled(pg); out.gizmos = await look();
   out.tapA = await tap('Acme'); await SB.settled(pg); out.acme = await look();
   await nav(-1); out.back = await look();
   await nav(1); out.fwd = await look();

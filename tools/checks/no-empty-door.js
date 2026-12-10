@@ -1,8 +1,8 @@
 /* @family. — tools/checks/no-empty-door.js NO EMPTY DOOR (owner, 10 Dec: "Nothing here yet" must not exist): a guest at an address whose step
-   has nothing behind it for them (#type=Tasks, a home-screen app opened signed out) is never shown an empty screen: the path steps back until
+   has nothing behind it for them (#type=Task&whose=Made%20by%20me, a home-screen app opened signed out) is never shown an empty screen: the path steps back until
    something is there (js/shell.js paintPath_). Planted: the old empty look put back. because: should.now+persons */
 'use strict';
-const AT = '#type=Tasks&_guest=1';
+const AT = '#type=Task&whose=Made%20by%20me&_guest=1';
 const PLANT = t => t.replace(/if \(!busy && !coming && !said && STUFF\.filters\.length && [^\n]*?\{ STUFF\.filters\.pop\(\); return paintPath_\(\); \}/, "if (!busy && !said) parts.push(itemCard_({ title: 'Nothing here yet.' }));");
 async function page(plant) {
   const SB = require('../lib/site-browser.js');

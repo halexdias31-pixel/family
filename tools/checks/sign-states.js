@@ -1,5 +1,5 @@
 /* @family. — tools/checks/sign-states.js EVERY SIGN-IN STATE IS DRAWN, AND NONE RACES (owner, 6 Dec: "the spine must never bug out"): on
-   made-up pages (tools/lib/site-browser.js, jsdom), People › Sign in, "handle PIN" → token → payload → paint, each state checked on the screen:
+   made-up pages (tools/lib/site-browser.js, jsdom), Person › Sign in, "handle PIN" → token → payload → paint, each state checked on the screen:
      ok        "handle PIN" signs in and the home is drawn;
      wrong     a PIN not matched says so on the item, its pill stays, nobody is signed in;
      offline   no network says "No connection · tap to retry"; the tap sends it again, once, and signs in;
@@ -27,7 +27,7 @@ async function scenes(plant) {
   const verify = (n) => q => (q.action !== 'verifyLogin' ? null : q.pin === PIN ? Object.assign({}, KID) : { success: false, error: 'That PIN does not match.' });
   const open = o => SB.open(Object.assign({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000, js }, o));
   const S = {
-    ok: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', PIN); await pg.waitForFunction(() => !!USER && LOADS.applied > 0 && /Tasks/.test(document.getElementById('s-stuff').textContent), null, { timeout: 60000 }).catch(() => {}); out.ok = await state(pg); await pg.close(); },
+    ok: async () => { const pg = await open({ answer: verify() }); await signIn(pg, 'testkid', PIN); await pg.waitForFunction(() => !!USER && LOADS.applied > 0 && /\bTask\b/.test(document.getElementById('s-stuff').textContent), null, { timeout: 60000 }).catch(() => {}); out.ok = await state(pg); await pg.close(); },
     wrong: async () => { const pg = await open({ answer: verify() }); await SB.signInItem(pg, 'testkid', '2468'); await pg.waitForFunction(() => !!SIGN.said && !SIGN.busy, null, { timeout: 60000 }).catch(() => {}); out.wrong = await state(pg); await pg.close(); },
     offline: async () => { let down = true, sent = 0; const pg = await open({ answer: q => { if (q.action === 'verifyLogin') sent++; return verify()(q); }, fail: q => down && q.action === 'verifyLogin' });
       await SB.signInItem(pg, 'testkid', PIN); await pg.waitForFunction(() => SIGN.at === 'item' && !SIGN.busy && !!STORE.said && !!SAVE.again, /* the sign-in's own failure, not a slow file's */ null, { timeout: 60000 }).catch(() => {}); out.offline = await state(pg); down = false; sent = 0;
@@ -70,14 +70,14 @@ function faults(plant) {
   const g = ALL[plant ? 1 + module.exports.breaks.findIndex(b => b.what === plant.what) : 0];
   const out = [], has = k => k in g, bad = (k, why) => out.push(k + ': ' + why + ' ' + JSON.stringify(g[k]));
   if (has('ok') && g.ok.limit !== 600000) bad('ok', 'the check did not set the load limit (the site\'s own was used)');
-  if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/Tasks/.test(g.ok.text))) bad('ok', '"handle PIN" on People › Sign in did not sign in and draw the home');
+  if (has('ok') && (g.ok.user !== 'P-E1' || g.ok.failed || !/\bTask\b/.test(g.ok.text))) bad('ok', '"handle PIN" on Person › Sign in did not sign in and draw the home');
   if (has('wrong') && (g.wrong.user || !/does not match/.test(g.wrong.said + g.wrong.text) || !g.wrong.keys)) bad('wrong', 'a wrong PIN was not said with the Sign in pill back');
   if (has('offline') && (g.offline.user || !/no-connection/.test(g.offline.store))) bad('offline', 'no network was not said');
   if (has('retried') && (g.retried.user !== 'P-E1' || g.retried.sent !== 1)) bad('retried', 'the retry did not sign in with one ask');
   if (has('error') && (!g.error.failed || !g.error.again)) bad('error', 'the backend\'s error was not drawn with Sign in again');
   if (has('coldEarly') && !g.coldEarly.failed) bad('coldEarly', 'the load limit passed and nothing was said');
   /* BY THE PAYLOAD APPLIED, NOT BY A WORD ON SCREEN (CI under load: 'Docket' was on the screen from the path or the home row while the late answer had been thrown away, so the plant passed) */
-  if (has('cold') && (g.cold.failed || !g.cold.applied || !/Tasks/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
+  if (has('cold') && (g.cold.failed || !g.cold.applied || !/\bTask\b/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
   if (has('race') && (g.raceFirst !== 0 || g.race.user !== 'P-E2' || g.race.family !== 'P-E2')) bad('race', 'the saved session\'s late payload landed on the new person');
   return out;
 }

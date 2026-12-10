@@ -36,7 +36,8 @@ function faults(plant) {
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
   const out = [];
   if (g.root.all !== 24) out.push('the made-up kind\'s 24 items were not read as records (' + g.root.all + ')');
-  if (g.kinds.indexOf('Gizmos') === -1) out.push('the made-up kind is not among the kinds: ' + g.kinds.join(', '));
+  /* its value on the first step is its own stored kind, said by the one rule (js/shell.js topSplit_, owner 10 Dec), never its typed find label */
+  if (g.kinds.indexOf('Gizmo') === -1) out.push('the made-up kind is not among the kinds as its own word (Gizmo): ' + g.kinds.join(', '));
   if (g.root.field !== 'gizmoMaker') out.push('every model lies inside one maker, but ' + (g.root.field || 'nothing') + ' was asked first');
   if (g.maker.n !== 12 || g.maker.field !== 'gizmoColour') out.push('under Acme, colour (3 values) should come before model (4): got ' + (g.maker.field || 'nothing') + ' over ' + g.maker.n);
   if (g.any.field !== 'gizmoColour') out.push('"Does not matter" for maker should leave colour next: got ' + (g.any.field || 'nothing'));

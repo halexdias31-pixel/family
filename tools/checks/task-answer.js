@@ -10,7 +10,7 @@ const PLANTS = {
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'child', at: '#type=Chess', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof learnSubmit_ === 'function', timeout: 90000 });
+  const pg = await SB.open({ as: 'child', at: '#type=Task&activity=Chess', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof learnSubmit_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const x = stuffItemsBuild_().find(r => r.activity === 'chess'), t = x && learnKeyOf_(x);
