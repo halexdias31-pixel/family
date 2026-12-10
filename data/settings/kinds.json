@@ -2891,10 +2891,11 @@
   }
  },
  "library": {
-  "say": "THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_). `store: things`: its private half is kept in the one things store, a row of kind task with that activity (backend/library-things.gs), not on a tab of its own.",
+  "say": "THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_). `store` says where its private half is kept, never assumed: `tab` on its own Ledger tab (`tab`; the questions, 70 MB, stay there: owner, 10 Dec), `things`, a row of kind task with that activity (backend/library-things.gs), not on a tab of its own.",
   "activities": {
    "question": {
     "shelf": "learn",
+    "store": "tab",
     "tab": "lib_questions",
     "name": "questions",
     "order": 1,
