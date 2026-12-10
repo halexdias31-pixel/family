@@ -27,7 +27,7 @@ function faults(plant) {
   const vRow = v => [v.venue_id, 'venue', JSON.stringify(names[v.venue_id]), 'teaching', '', '', JSON.stringify(v)];
   mk('things', [require('../lib/backend-vm.js').HEAD.things, ['~moved', 'venue', '', '', '', '', JSON.stringify({ _headers: cols })]]
     .concat(places.map(tRow))
-    .concat([tRow({ id: 'PL-home', kind: 'place', words: '"Home"', goal: 'place', set: '["PL"]', time: '', fields: JSON.stringify({ id: 'PL-home', address: '1 Lane', learnerId: 'PL' }) })])
+    .concat([tRow({ id: 'PL-home', kind: 'person', words: '"Home"', goal: 'place', set: '["PL-home","PL"]', time: '', fields: JSON.stringify({ id: 'PL-home', address: '1 Lane', learnerId: 'PL' }) })])
     .concat(venues.map(vRow)).concat([vRow(Object.assign({}, blank, { venue_id: 'V9', cost_per_hour: 9 }))])
     .concat([['PT', 'person', '"Tess"', '', '', '', JSON.stringify({ person_id: 'PT', role: 'tutor', first_name: 'Tess', rate_per_hour: 30, max_students: 4, min_students: 1 })]]));
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
@@ -43,7 +43,7 @@ function faults(plant) {
   const said = $(job);
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const ids = bk.tabs.things.v.slice(1).map(r => r[0] + ':' + r[1]).join(' ');
-  const want = places.map(c => c.id + ':place').concat(['PL-home:place', 'V9:venue', 'PT:person']).join(' ');
+  const want = places.map(c => c.id + ':person').concat(['PL-home:person', 'V9:venue', 'PT:person']).join(' ');
   if (ids !== want) out.push('things after the job: ' + ids + ' (wanted ' + want + ')');
   const after = view();
   if (after !== before) out.push('a read changed: ' + before.slice(0, 300) + ' -> ' + after.slice(0, 300));

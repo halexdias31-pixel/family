@@ -11,7 +11,7 @@ function tabs() {
     email: u.handle + '@x.invalid', pin: PIN, joined_on: '2026-01-05' }, as === 'tutor' ? { listed: 'TRUE' } : {})));
   return {
     things: [require('./backend-vm.js').HEAD.things].concat(people,
-      [thing('V1', 'place', JSON.stringify('Made-up Library'), { venue: true, id: 'V1', borough: 'Nowhere', postcode: 'ZZ1 1ZZ' })]),
+      [['V1', 'person', JSON.stringify('Made-up Library'), 'place', JSON.stringify(['V1', null]), '', JSON.stringify({ venue: true, id: 'V1', borough: 'Nowhere', postcode: 'ZZ1 1ZZ' })]]),
     items: [['id', 'kind', 'data_1', 'data_2', 'data_3', 'data_4', 'data_5', 'data_6']],
     events_log: [require('./backend-vm.js').HEAD.events_log],
   };
