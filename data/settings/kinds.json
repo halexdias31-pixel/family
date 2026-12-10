@@ -1595,306 +1595,6 @@
     "words": "first_name"
    }
   },
-  "question": {
-   "is": "thing",
-   "verbs": {
-    "read": {
-     "roles": "anyone",
-     "library": true
-    },
-    "save": {
-     "roles": "signed in"
-    },
-    "delete": {
-     "roles": "signed in"
-    }
-   },
-   "cardFields": {
-    "notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)",
-    "own": true
-   },
-   "facets": [
-    {
-     "field": "grade", "read": {"by": "row", "col": "bandValue"},
-     "note": "band_type grade; OFF 4 Dec (owner: a row of 5 6 7 8 GCSE Higher mixed grades and tiers; tier is its own choice)",
-     "active": false
-    },
-    {
-     "field": "answerChecked",
-     "read": {
-      "by": "fn",
-      "col": "verifyTags_.verified"
-     },
-     "note": "Verified only when the answer was checked against the official scheme AND the question type is complete and machine-marked (388); one tag, not two (owner, 10 Nov); asked before Paper, Question and Part (owner, 29 Oct); OFF 24 Nov (owner, UNIFY item 4: answer checked is the library's bookkeeping, kept out of what a child sees)",
-     "active": false
-    },
-    {
-     "field": "questionOrMarkScheme",
-     "because": "should.grow",
-     "read": {
-      "by": "row",
-      "col": "paper_side"
-     },
-     "note": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (question answer.side); which one is an ordinary choice, Does not matter shows both",
-     "active": true
-    },
-    {
-     "field": "paperSection",
-     "under": "paperId",
-     "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)",
-     "active": true
-    },
-    {
-     "field": "questionNumber",
-     "under": "paperId",
-     "read": {
-      "by": "row",
-      "col": "question"
-     },
-     "because": "site.form",
-     "note": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen",
-     "active": true
-    },
-    {
-     "field": "part",
-     "under": "questionNumber",
-     "read": {
-      "by": "fn",
-      "col": "qSplitOf_.part"
-     },
-     "note": "the part's letter, as the paper prints it",
-     "active": true
-    },
-    {
-     "field": "subPart",
-     "under": "part",
-     "read": {
-      "by": "fn",
-      "col": "qSplitOf_.sub"
-     },
-     "note": "the roman numeral, as the paper prints it",
-     "active": true
-    },
-    {
-     "field": "marks",
-     "because": "site.form",
-     "note": "how many marks, as the paper prints it; on a card and in the Finder said as the total, scoreOf (owner, 7 Dec)",
-     "active": false
-    },
-    {
-     "field": "calculator", "read": {"by": "row", "col": "needCalc"},
-     "step": false,
-     "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
-     "active": true
-    },
-    {
-     "field": "madeBy",
-     "read": {
-      "by": "fn",
-      "col": "sourceOf_.say"
-     },
-     "because": "should",
-     "note": "ASKED FIRST (owner, 4 Dec: path facets in the order of what splits: source, subject, topic, paper number, month, year, question, part, sub-part, marks); who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)",
-     "active": true
-    }
-   ],
-   "source": "data/questions.json + data-private + Ledger lib_questions",
-   "loader": "js/data.js, js/library.js",
-   "sheet": {
-    "tab": "lib_questions",
-    "columns": [
-     "row_id",
-     "id",
-     "paper_id",
-     "question",
-     "part",
-     "year"
-    ],
-    "id": "id",
-    "blob": true
-   },
-   "find": {
-    "label": "learn",
-    "entries": {
-     "question": {},
-     "answer": {
-      "label": "answers"
-     }
-    }
-   },
-   "answer": {
-    "because": "should+persons",
-    "key": "answer",
-    "lostGlyphs": ["html", "text", "words", "answer"], "lostGlyphsSay": "LOST MATHS IS WITHHELD (owner, 6 Dec): an item of a kind answered here whose `lostGlyphs` fields carry a private-use glyph is not shown (js/learn.js lostGlyphs_).",
-    "accept": "accept",
-    "or": "|",
-    "unseen": [
-     "mark_words",
-     "examiner_note",
-     "examiner_report"
-    ],
-    "unseenSay": "WHAT MARKS IT IS NEVER SHOWN ON THE QUESTION (owner, 7 Dec: marking shows only the score): these fields join key and accept, answered or not; they are the mark scheme item's body (`side`).",
-    "side": {
-     "because": "should.grow",
-     "field": "paper_side",
-     "question": "Question",
-     "scheme": "Mark scheme",
-     "shows": [
-      "answer",
-      "mark_words",
-      "examiner_note",
-      "examiner_report"
-     ],
-     "say": "THE MARK SCHEME IS ITS OWN ITEM (owner, 7 Dec): each question whose words hold its key (`lib_has` names `key`) is also a mark scheme item derived from the same row (js/learn.js learnRows_): every field but the private ones, `field` set to `scheme`, its body the `shows` fields. Its words come under the question's own id, so nothing is stored twice. Question and Mark scheme are the exam boards' own words. tools/checks/marking-score.js holds it."
-    },
-    "say": "ANSWERING (owner, 1 Dec: the site fosters learning): a record carrying `key` among its words is asked: the child fills a field and the card checks it against `key` (its words, tags dropped) or any of `accept` split at `or`.",
-    "form": {
-     "because": "persons",
-     "pad": {
-      "field": "answer_type",
-      "is": [
-       "drawing",
-       "annotate"
-      ],
-      "say": "THE DRAWING SURFACE ONLY WHERE THE ANSWER IS DRAWN (owner, 4 Dec): a drawn key, or an answer type named here; every other question is answered by typing."
-     },
-     "say": "ONE ANSWER AREA FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface over the record's `figure`, the same for all; marked only by code: the typed words against `key`/`accept`, the strokes against the record's `drawn` key (its grid read from the figure's own lines, half a square the tolerance). A record whose key the code cannot mark yet is asked all the same: Check keeps the answer unmarked (`sent`) and says so, and code marks it on read once a marker for that key exists (owner, 1 Dec).",
-     "drawn": "draw_answer",
-     "figure": "diagram",
-     "parts": {
-      "because": "site.form",
-      "say": "A QUESTION SHOWN AS ITS OWN PARTS, EACH ONCE, IN THE PAPER'S ORDER (owner, 3 Dec): the shared words over its parts, its own words, its figure, its table, then the answer place; what marks it never: that is the mark scheme item (answer.side). A part whose picture or words an earlier part already shows is not shown again.",
-      "before": [
-       "lead",
-       "html",
-       "diagram",
-       "cells"
-      ]
-     }
-    }
-   },
-   "shape": "Card",
-   "bodyAs": "question",
-   "card": {
-    "id": [
-     "row_id",
-     "id"
-    ],
-    "lines": {
-     "say": "WHAT A LEARNER SEES OF IT (owner, 4 Dec): the title, its number, parts and marks; then one small detail line each; no other field is a line",
-     "title": {
-      "number": "question",
-      "parts": [
-       "part"
-      ],
-      "marks": "marks"
-     },
-     "detail": [
-      "topics"
-     ],
-     "proper": [
-      "Pythagoras",
-      "Venn",
-      "Pascal",
-      "Fibonacci",
-      "Euler",
-      "Newton",
-      "Celsius",
-      "Fahrenheit",
-      "Roman"
-     ],
-     "properSay": "a detail line is in sentence case (Calculating with decimals); these proper names keep their capital"
-    },
-    "name": "qCardName_(row)",
-    "tags": [
-     "subject",
-     "exam_board",
-     "level",
-     "key_stage",
-     "year"
-    ],
-    "links": [
-     "paper_id"
-    ],
-    "keep": "qCardKeep_(entry)",
-    "data": "kcQData_(item, entry)",
-    "question": {
-     "stem": "qCardPic_(entry)",
-     "box": {
-      "embed": "qsheet",
-      "look": "qsheet-embed"
-     },
-     "actions": "qCardTiles_(entry)",
-     "parts": {
-      "say": "THE ONE QUESTION CARD'S PARTS, IN ORDER (owner, 22 Nov: the Sunday email draws what the site draws, nothing of its own): the picture, the tags, the stem's words, the part's words, the options of a pick question, what they answered, the verdict, then the answer. The email's card (digest.gs digestCardMaker_) is made in this order and no other; `site` is the element each part is on the site's card, which tools/one-question-card.js holds both to. No name line: the site's card has none (its number and marks are tags).",
-      "order": [
-       "pic",
-       "tags",
-       "stem",
-       "words",
-       "choices",
-       "theirs",
-       "verdict",
-       "answer"
-      ],
-      "site": {
-       "pic": ".kc-pic > *",
-       "tags": ".kc-tags .qtag",
-       "stem": ".qsheet-stem",
-       "words": ".qsheet.qtext",
-       "choices": ".qp-optlist",
-       "theirs": ".qp-ans",
-       "verdict": ".qp-verdict",
-       "answer": ".qans-card"
-      }
-     }
-    },
-    "letter": {
-     "say": "THE QUESTION CARD AS THE SUNDAY EMAIL DRAWS IT (57a-62a): renderCard with an inline ink fills these styles, {token} from the email ink and the sizes here; mail clients read inline styles only.",
-     "labels": {
-      "theirs": "Their answer",
-      "right": "Answer"
-     },
-     "sizes": {
-      "radius": 0,
-      "round": 999,
-      "gap": 14,
-      "rule": "#171717",
-      "small": 12,
-      "body": 16
-     },
-     "cut": 2,
-     "perLine": 60,
-     "cls": {
-      "tag": "gi",
-      "verdict": "gi"
-     },
-     "styles": {
-      "card": "border-bottom:1px solid {rule};border-radius:{radius}",
-      "cell": "padding:{gap}px 0;font-size:{body}px",
-      "pic": "margin:0 0 {gap}px",
-      "tags": "font-size:{small}px;line-height:24px;margin:0 0 {gap}px",
-      "tag": "color:{hue};border:1px solid{edge};border-radius:{round}px;padding:0 6px",
-      "label": "margin-gap-px-0-4px",
-      "box": "border:1px solid {paneLine};border-radius:{round}px;padding:4px 14px;color:{ink}",
-      "value": "margin:0;color:{ink}",
-      "line": "margin:0",
-      "stem": "margin:0 0 10px;color:{dim}",
-      "words": "margin:0",
-      "choices": "margin:{gap}px 0 0",
-      "choice": "margin:0 0 4px;color:{ink}",
-      "pick": "font-size:{small}px;font-weight:bold;color:{tone}",
-      "verdict": "margin:{gap}px 0 0;font-weight:bold;color:{tone}"
-     }
-    }
-   },
-   "audience": [
-    "anyone"
-   ],
-   "thing": {
-    "words": "name"
-   }
-  },
   "setting": {
    "is": "thing",
    "cardFields": {
@@ -2682,7 +2382,319 @@
     "examiner_report",
     "guide",
     "card"
-   ]
+   ],
+   "is": "thing",
+   "verbs": {
+    "read": {
+     "roles": "anyone",
+     "library": true
+    },
+    "save": {
+     "roles": "signed in"
+    },
+    "delete": {
+     "roles": "signed in"
+    }
+   },
+   "cardFields": {
+    "notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)",
+    "own": true
+   },
+   "facets": [
+    {
+     "field": "grade",
+     "read": {
+      "by": "row",
+      "col": "bandValue"
+     },
+     "note": "band_type grade; OFF 4 Dec (owner: a row of 5 6 7 8 GCSE Higher mixed grades and tiers; tier is its own choice)",
+     "active": false
+    },
+    {
+     "field": "answerChecked",
+     "read": {
+      "by": "fn",
+      "col": "verifyTags_.verified"
+     },
+     "note": "Verified only when the answer was checked against the official scheme AND the question type is complete and machine-marked (388); one tag, not two (owner, 10 Nov); asked before Paper, Question and Part (owner, 29 Oct); OFF 24 Nov (owner, UNIFY item 4: answer checked is the library's bookkeeping, kept out of what a child sees)",
+     "active": false
+    },
+    {
+     "field": "questionOrMarkScheme",
+     "because": "should.grow",
+     "read": {
+      "by": "row",
+      "col": "paper_side"
+     },
+     "note": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (question answer.side); which one is an ordinary choice, Does not matter shows both",
+     "active": true
+    },
+    {
+     "field": "paperSection",
+     "under": "paperId",
+     "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)",
+     "active": true
+    },
+    {
+     "field": "questionNumber",
+     "under": "paperId",
+     "read": {
+      "by": "row",
+      "col": "question"
+     },
+     "because": "site.form",
+     "note": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen",
+     "active": true
+    },
+    {
+     "field": "part",
+     "under": "questionNumber",
+     "read": {
+      "by": "fn",
+      "col": "qSplitOf_.part"
+     },
+     "note": "the part's letter, as the paper prints it",
+     "active": true
+    },
+    {
+     "field": "subPart",
+     "under": "part",
+     "read": {
+      "by": "fn",
+      "col": "qSplitOf_.sub"
+     },
+     "note": "the roman numeral, as the paper prints it",
+     "active": true
+    },
+    {
+     "field": "marks",
+     "because": "site.form",
+     "note": "how many marks, as the paper prints it; on a card and in the Finder said as the total, scoreOf (owner, 7 Dec)",
+     "active": false
+    },
+    {
+     "field": "calculator",
+     "read": {
+      "by": "row",
+      "col": "needCalc"
+     },
+     "step": false,
+     "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart",
+     "active": true
+    },
+    {
+     "field": "madeBy",
+     "read": {
+      "by": "fn",
+      "col": "sourceOf_.say"
+     },
+     "because": "should",
+     "note": "ASKED FIRST (owner, 4 Dec: path facets in the order of what splits: source, subject, topic, paper number, month, year, question, part, sub-part, marks); who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)",
+     "active": true
+    }
+   ],
+   "source": "data/questions.json + data-private + Ledger lib_questions",
+   "loader": "js/data.js, js/library.js",
+   "sheet": {
+    "tab": "lib_questions",
+    "columns": [
+     "row_id",
+     "id",
+     "paper_id",
+     "question",
+     "part",
+     "year"
+    ],
+    "id": "id",
+    "blob": true
+   },
+   "find": {
+    "label": "learn",
+    "entries": {
+     "question": {},
+     "answer": {
+      "label": "answers"
+     }
+    }
+   },
+   "answer": {
+    "because": "should+persons",
+    "key": "answer",
+    "lostGlyphs": [
+     "html",
+     "text",
+     "words",
+     "answer"
+    ],
+    "lostGlyphsSay": "LOST MATHS IS WITHHELD (owner, 6 Dec): an item of a kind answered here whose `lostGlyphs` fields carry a private-use glyph is not shown (js/learn.js lostGlyphs_).",
+    "accept": "accept",
+    "or": "|",
+    "unseen": [
+     "mark_words",
+     "examiner_note",
+     "examiner_report"
+    ],
+    "unseenSay": "WHAT MARKS IT IS NEVER SHOWN ON THE QUESTION (owner, 7 Dec: marking shows only the score): these fields join key and accept, answered or not; they are the mark scheme item's body (`side`).",
+    "side": {
+     "because": "should.grow",
+     "field": "paper_side",
+     "question": "Question",
+     "scheme": "Mark scheme",
+     "shows": [
+      "answer",
+      "mark_words",
+      "examiner_note",
+      "examiner_report"
+     ],
+     "say": "THE MARK SCHEME IS ITS OWN ITEM (owner, 7 Dec): each question whose words hold its key (`lib_has` names `key`) is also a mark scheme item derived from the same row (js/learn.js learnRows_): every field but the private ones, `field` set to `scheme`, its body the `shows` fields. Its words come under the question's own id, so nothing is stored twice. Question and Mark scheme are the exam boards' own words. tools/checks/marking-score.js holds it."
+    },
+    "say": "ANSWERING (owner, 1 Dec: the site fosters learning): a record carrying `key` among its words is asked: the child fills a field and the card checks it against `key` (its words, tags dropped) or any of `accept` split at `or`.",
+    "form": {
+     "because": "persons",
+     "pad": {
+      "field": "answer_type",
+      "is": [
+       "drawing",
+       "annotate"
+      ],
+      "say": "THE DRAWING SURFACE ONLY WHERE THE ANSWER IS DRAWN (owner, 4 Dec): a drawn key, or an answer type named here; every other question is answered by typing."
+     },
+     "say": "ONE ANSWER AREA FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface over the record's `figure`, the same for all; marked only by code: the typed words against `key`/`accept`, the strokes against the record's `drawn` key (its grid read from the figure's own lines, half a square the tolerance). A record whose key the code cannot mark yet is asked all the same: Check keeps the answer unmarked (`sent`) and says so, and code marks it on read once a marker for that key exists (owner, 1 Dec).",
+     "drawn": "draw_answer",
+     "figure": "diagram",
+     "parts": {
+      "because": "site.form",
+      "say": "A QUESTION SHOWN AS ITS OWN PARTS, EACH ONCE, IN THE PAPER'S ORDER (owner, 3 Dec): the shared words over its parts, its own words, its figure, its table, then the answer place; what marks it never: that is the mark scheme item (answer.side). A part whose picture or words an earlier part already shows is not shown again.",
+      "before": [
+       "lead",
+       "html",
+       "diagram",
+       "cells"
+      ]
+     }
+    }
+   },
+   "shape": "Card",
+   "bodyAs": "question",
+   "card": {
+    "id": [
+     "row_id",
+     "id"
+    ],
+    "lines": {
+     "say": "WHAT A LEARNER SEES OF IT (owner, 4 Dec): the title, its number, parts and marks; then one small detail line each; no other field is a line",
+     "title": {
+      "number": "question",
+      "parts": [
+       "part"
+      ],
+      "marks": "marks"
+     },
+     "detail": [
+      "topics"
+     ],
+     "proper": [
+      "Pythagoras",
+      "Venn",
+      "Pascal",
+      "Fibonacci",
+      "Euler",
+      "Newton",
+      "Celsius",
+      "Fahrenheit",
+      "Roman"
+     ],
+     "properSay": "a detail line is in sentence case (Calculating with decimals); these proper names keep their capital"
+    },
+    "name": "qCardName_(row)",
+    "tags": [
+     "subject",
+     "exam_board",
+     "level",
+     "key_stage",
+     "year"
+    ],
+    "links": [
+     "paper_id"
+    ],
+    "keep": "qCardKeep_(entry)",
+    "data": "kcQData_(item, entry)",
+    "question": {
+     "stem": "qCardPic_(entry)",
+     "box": {
+      "embed": "qsheet",
+      "look": "qsheet-embed"
+     },
+     "actions": "qCardTiles_(entry)",
+     "parts": {
+      "say": "THE ONE QUESTION CARD'S PARTS, IN ORDER (owner, 22 Nov: the Sunday email draws what the site draws, nothing of its own): the picture, the tags, the stem's words, the part's words, the options of a pick question, what they answered, the verdict, then the answer. The email's card (digest.gs digestCardMaker_) is made in this order and no other; `site` is the element each part is on the site's card, which tools/one-question-card.js holds both to. No name line: the site's card has none (its number and marks are tags).",
+      "order": [
+       "pic",
+       "tags",
+       "stem",
+       "words",
+       "choices",
+       "theirs",
+       "verdict",
+       "answer"
+      ],
+      "site": {
+       "pic": ".kc-pic > *",
+       "tags": ".kc-tags .qtag",
+       "stem": ".qsheet-stem",
+       "words": ".qsheet.qtext",
+       "choices": ".qp-optlist",
+       "theirs": ".qp-ans",
+       "verdict": ".qp-verdict",
+       "answer": ".qans-card"
+      }
+     }
+    },
+    "letter": {
+     "say": "THE QUESTION CARD AS THE SUNDAY EMAIL DRAWS IT (57a-62a): renderCard with an inline ink fills these styles, {token} from the email ink and the sizes here; mail clients read inline styles only.",
+     "labels": {
+      "theirs": "Their answer",
+      "right": "Answer"
+     },
+     "sizes": {
+      "radius": 0,
+      "round": 999,
+      "gap": 14,
+      "rule": "#171717",
+      "small": 12,
+      "body": 16
+     },
+     "cut": 2,
+     "perLine": 60,
+     "cls": {
+      "tag": "gi",
+      "verdict": "gi"
+     },
+     "styles": {
+      "card": "border-bottom:1px solid {rule};border-radius:{radius}",
+      "cell": "padding:{gap}px 0;font-size:{body}px",
+      "pic": "margin:0 0 {gap}px",
+      "tags": "font-size:{small}px;line-height:24px;margin:0 0 {gap}px",
+      "tag": "color:{hue};border:1px solid{edge};border-radius:{round}px;padding:0 6px",
+      "label": "margin-gap-px-0-4px",
+      "box": "border:1px solid {paneLine};border-radius:{round}px;padding:4px 14px;color:{ink}",
+      "value": "margin:0;color:{ink}",
+      "line": "margin:0",
+      "stem": "margin:0 0 10px;color:{dim}",
+      "words": "margin:0",
+      "choices": "margin:{gap}px 0 0",
+      "choice": "margin:0 0 4px;color:{ink}",
+      "pick": "font-size:{small}px;font-weight:bold;color:{tone}",
+      "verdict": "margin:{gap}px 0 0;font-weight:bold;color:{tone}"
+     }
+    }
+   },
+   "audience": [
+    "anyone"
+   ],
+   "thing": {
+    "words": "name"
+   }
   },
   "content": {
    "library": true,

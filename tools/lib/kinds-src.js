@@ -5,5 +5,11 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const KINDS = 'data/settings/kinds.json';
 /* kindsJson(): kinds.json, fresh each call. */
-const kindsJson = root => JSON.parse(fs.readFileSync(path.join(root || ROOT, KINDS), 'utf8'));
-module.exports = { KINDS, kindsJson };
+/* AN ACTIVITY THAT DEFINES ITS ITEMS (owner, 10 Dec: everything is a task; kinds.json activities.<a> with `is`: question, icon, video) is read by
+   every tool as a kind of that name (its rows are tasks carrying the activity, js/shell.js recOf_); `kindsRaw` is the file as written. */
+const ACT_ONLY_ = ['shelf', 'say', 'library', 'store', 'tab', 'name', 'order', 'file', 'prefix', 'key', 'private', 'slices', 'joined', 'because', 'skip', 'newer', 'facetsRead'];
+const kindsRaw = root => JSON.parse(fs.readFileSync(path.join(root || ROOT, KINDS), 'utf8'));
+const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
+  Object.keys(A).filter(a => a !== 'say' && A[a] && A[a].is && !(j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1)); });
+  return j; };
+module.exports = { KINDS, kindsJson, kindsRaw };
