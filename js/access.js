@@ -7,6 +7,7 @@ const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = KINDS_()[m ? m.kind : (x || {}).kind];
   if (x && x.audience) return [].concat(x.audience); /* a row's own audience (owner, 10 Dec: who sees it is a detail of the row, chess's anyone) */
+  const D = x && typeof doorOf_ === 'function' && doorOf_(x); if (D && D.audience) return [].concat(D.audience); /* a door by a detail's audience (details.door: a listed profile, anyone) */
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
    one row — it is a library card (its Find label is the `libcard` kind's own); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each thing in its set). because: should.private */
@@ -29,7 +30,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('owner', u) ? 'admin' : 'member';
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
-  const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
+  const D = typeof doorOf_ === 'function' && doorOf_(x), spec = { end: D && D.end != null ? D.end /* a door by a detail serves its own end (details.door: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that

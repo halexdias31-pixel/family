@@ -27,7 +27,7 @@ function faults(read, plant) {
   let kinds = read('data/settings/kinds.json'); if (plant === 'data') kinds = PLANTS.data(kinds);
   const K = JSON.parse(kinds).kinds || {};
   Object.keys(K).forEach(k => { if ((K[k].card || {}).face) out.push('kind ' + k + "'s card names a face of its own (draw its photo, name and body by card data)"); });
-  ['tutor', 'venue'].forEach(k => { const c = (K[k] || {}).card || {}; if (!c.photo || !c.name || !c.body) out.push('kind ' + k + "'s card does not name its photo, name and body as data"); });
+  ['person', 'venue'] /* a tutor is a person (owner, 10 Dec) */.forEach(k => { const c = (K[k] || {}).card || {}; if (!c.photo || !c.name || !c.body) out.push('kind ' + k + "'s card does not name its photo, name and body as data"); });
   return out;
 }
 module.exports = {

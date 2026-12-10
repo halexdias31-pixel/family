@@ -76,7 +76,9 @@ const libAct_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x &&
    until Learn is a step under task by activity. Keyed on the activity, never on a kind. */
 /* A RECORD'S FACET KIND (step 3a): a library row folded into task answers its activity's facets (kinds.json library.activities.<a>.facets). */
 const facetKind_ = x => (x && x.activity && LIBS_()[x.activity] ? x.activity : x && x.kind);
-const kindOf_ = x => { const L = x && x.activity && (LIBS_()[x.activity] || (ITEM_KINDS.activity || {})[x.activity]); /* a learning activity's shelf, else any activity's (details.activity: chess) */ return L && L.shelf ? { label: L.shelf } : (KINDS_()[x && x.kind] || {}).find || {}; };
+/* AN ITEM'S DOOR BY A DETAIL (kinds.json details.door, until the top level is derived): the entry of the first field named there that the item holds. */
+const doorOf_ = x => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.door) || {}, f = x && Object.keys(D).find(k => k !== 'say' && x[k] != null && x[k] !== '' && !(Array.isArray(x[k]) && !x[k].length)); return f ? D[f] : null; };
+const kindOf_ = x => { const L = x && x.activity && (LIBS_()[x.activity] || (ITEM_KINDS.activity || {})[x.activity]); /* a learning activity's shelf, else any activity's (details.activity: chess) */ const D = doorOf_(x); return L && L.shelf ? { label: L.shelf } : D && D.shelf ? { label: D.shelf } /* a door by a detail (details.door: one who teaches) */ : (KINDS_()[x && x.kind] || {}).find || {}; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden fields left out, its kind said), made each build; the row it was made from is kept beside
    it, so what the row alone answers of a facet is kept with the row across paints while the viewer is the same (facetOwn_). */
@@ -84,11 +86,19 @@ const REC_SRC_ = new WeakMap();
 /* A KIND'S FIXED ITEMS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
 const KIND_WITH_ = new WeakMap();
 const kindItemsWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c.items === K.items) return c.rows; const rows = K.items.concat(kept); KIND_WITH_.set(kept, { items: K.items, rows }); return rows; };
+/* A KIND'S ROWS WITH THE PAYLOAD LISTS IT NAMES (kinds.json `with.lists`: a tutor is a person): each listed row joined onto the kept row of the
+   same id (its details added), else one row more; one array while the lists are the same, so what was worked out of them is kept. because: should.once */
+const ROWS_WITH_ = new WeakMap();
+const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map(n => DATA[n]).filter(Array.isArray); if (!ls.length) return kept;
+  const key = ls[0], c = ROWS_WITH_.get(key); if (c && c.kept === kept && c.ls.length === ls.length && c.ls.every((l, i) => l === ls[i])) return c.rows;
+  const ids = [].concat((K.sheet || {}).id || [], (K.card || {}).id || []), idOf = r => String((r && ids.map(f => r[f]).find(v => v != null && v !== '')) || ''), rows = Array.isArray(kept) ? kept.slice() : [], at = new Map(rows.map((r, i) => [idOf(r), i]));
+  ls.forEach(l => l.forEach(r => { const id = idOf(r), i = id ? at.get(id) : undefined; if (i === undefined) { at.set(id, rows.length); rows.push(r); } else rows[i] = Object.assign({}, rows[i], r); }));
+  ROWS_WITH_.set(key, { kept, ls, rows }); return rows; };
 const recOf_ = (r, k) => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); REC_SRC_.set(x, r); return x; };
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], kept0 = DATA[k + 's'] || DATA[(K.sheet || {}).tab], ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
+    const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
@@ -404,7 +414,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   const asked = !!learnAsk_(x) || taskOf_(x);
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name field as written (`first`: the first name only). */
-  const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || '').trim().split(C.first ? /\s+/ : /\n/)[0] : null;
+  const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(C.first ? /\s+/ : /\n/)[0] : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();

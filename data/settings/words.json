@@ -475,7 +475,6 @@
   "engine": "Engine",
   "group": "Group",
   "state": "State",
-  "kind-tutor": "Tutors",
   "act-read": "Read",
   "act-tick": "Do",
   "collection": "Collection",

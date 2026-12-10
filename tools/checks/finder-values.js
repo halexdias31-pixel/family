@@ -5,8 +5,8 @@
 'use strict';
 const STEPS = ['#type=Learn&_guest=1', '#type=Learn&activity=Answer&_guest=1', '#type=Learn&activity=Answer&exam=GCSE&_guest=1', '#type=Learn&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
-  /* a read left out: places answer minHours, the tutor's facet, but are no longer said to carry it */
-  unread: t => t.replace('"field":"minHours","count":"hour","kinds":["tutor","venue"]', '"field":"minHours","count":"hour","kinds":["tutor"]'),
+  /* a read left out: places answer minHours, the person facet (a tutor is a person), but are no longer said to carry it */
+  unread: t => t.replace('"field":"minHours","count":"hour","kinds":["person","venue"]', '"field":"minHours","count":"hour","kinds":["person"]'),
   sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
