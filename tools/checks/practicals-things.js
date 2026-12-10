@@ -13,7 +13,7 @@ function faults(plant) {
   /* the book has no Utilities digest: a checksum of the same use (any change to the text changes it) */
   $('libSum_ = t => { let h = 0x811c9dc5; const s = String(t); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return "f" + s.length + "-" + h; };');
   const row = id => JSON.parse($('const j = JSON.stringify({ aim: ' + JSON.stringify(TEXTS[id]) + ' }); return JSON.stringify(libRowOut_({ id: ' + JSON.stringify(id) + ', json: j, sum: libSum_(j) }));'));
-  const HEAD = ['id', 'checksum', 'parts', 'content_1', 'content_2', 'content_3', 'content_4', 'content_5', 'content_6'];
+  const HEAD = require('./inserts-things.js').LIB_HEAD;
   x.mk('lib_practicals', [HEAD].concat(Object.keys(TEXTS).map(row)));
   if (plant && plant.sum) x.bk.tabs.lib_practicals.v[2][1] = '~broken';
   if (plant && plant.code) $(plant.code);
