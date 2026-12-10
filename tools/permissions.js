@@ -56,16 +56,12 @@ const POSTS = ACTIONS.actions.filter(a => !a.run && !a.client).map(a => {
   return Object.assign({}, a, { handler: it.handler, roles: (ITEM_ALLOWED[a.item] || []).slice() });
 });
 
-/* permissions.json: every row from kinds.json `posts` (actions, items, see, ui); generated whole. */
+/* permissions.json: every row from kinds.json `posts` (actions, items); generated whole. */
 function jsonRows() {
   const acts = [];
   POSTS.slice().sort((a, b) => (a.name < b.name ? -1 : 1)).forEach(a => ROLES.forEach(role =>
     acts.push({ kind: 'action', role, action: a.name, allow: a.roles.indexOf(role) !== -1 })));
-  /* THE `see` AND `ui` ROWS from kinds.json `posts.see` (by settings.json roles.see.roles; "all": every one of them, so the list is said once) and `posts.ui` (by tier): nothing hand-kept here. */
-  const SEE = require('./lib/one-settings.js').values().roles.see.roles, rowsOf = (kind, map, roles) =>
-    Object.keys(map || {}).flatMap(id => roles.map(role => ({ kind, role, action: id, allow: map[id] === 'all' || map[id].indexOf(role) !== -1 })));
-  const own = rowsOf('see', ACTIONS.see, SEE).concat(rowsOf('ui', ACTIONS.ui, ROLES));
-  return acts.concat(own, itemRows());
+  return acts.concat(itemRows());
 }
 
 const q = s => "'" + s + "'";
