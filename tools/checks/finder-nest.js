@@ -4,7 +4,7 @@
    the one with fewer distinct values across every record first (js/shell.js facetOrder_), then the order written; and no facet in
    kinds.json carries a typed order number (`sort_order`). because: should.once+persons */
 'use strict';
-const PLANT_TYPED = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0])', 'attemptLast_(a[0]) - attemptLast_(b[0]) || rank(a[0]) - rank(b[0])');
+const PLANT_TYPED = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || carry.get(b[0]) - carry.get(a[0]) || rank(a[0]) - rank(b[0])', 'attemptLast_(a[0]) - attemptLast_(b[0]) || rank(a[0]) - rank(b[0])');
 const PLANT_COUNT = t => t.replace('n(a[0]) - n(b[0]) || a[1] - b[1]', 'a[1] - b[1]');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');

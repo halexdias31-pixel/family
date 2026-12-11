@@ -7,7 +7,7 @@
    because: should.once+persons */
 'use strict';
 /* the order of the steps as written, in place of the nesting and the values in view */
-const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0])', 'ITEM_KINDS.facets.indexOf(a[0]) - ITEM_KINDS.facets.indexOf(b[0])');
+const PLANT_WRITTEN = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || carry.get(b[0]) - carry.get(a[0]) || rank(a[0]) - rank(b[0])', 'ITEM_KINDS.facets.indexOf(a[0]) - ITEM_KINDS.facets.indexOf(b[0])');
 /* a hand-written list of steps back: only fields named in code are asked */
 const PLANT_LISTED = t => t.replace('const stepNot_ = f => !!f && (', "const stepNot_ = f => !!f && (!/^(type|activity|exam|subject|examBoard|examYear|paperId|questionNumber)$/.test(f.field) || ");
 async function page(plant) {

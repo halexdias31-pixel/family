@@ -266,7 +266,9 @@ function nextFacetsNow_(items) {
     return any && new Set(inside.values()).size < inside.size; };
   /* a declared part (`under`) lies inside its parent's values whatever the cards in view show. */
   const held = f => ok.some(([g]) => g !== f && (f.under === g.field || (nests(g, f) && !nests(f, g) && g.under !== f.field)));
-  const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || rank(a[0]) - rank(b[0]))[0];
+  /* GENERAL FIRST (owner, 11 Dec: a tutor-only detail, min hours, was Person's first step): a detail most rows in view carry before one only a few carry. tools/checks/general-step.js */
+  const carry = new Map(ok.map(([f]) => [f, heads.has(f.field) || f.some ? 1 /* a parent of parts is asked where it is held (finder-steps); a declared `some` (whose) is a choice by its own rule (kept-child) */ : (vals.get(f).filter(s => s.size).length * 2 >= items.length ? 1 : 0)])); /* a detail fewer than half the rows carry goes after the rest; otherwise the order as before */
+  const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || carry.get(b[0]) - carry.get(a[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
