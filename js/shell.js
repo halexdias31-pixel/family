@@ -104,8 +104,16 @@ const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map
   ROWS_WITH_.set(key, { kept, ls, rows }); return rows; };
 /* a row of an activity that defines its items is a task carrying that activity (kinds.json activities.<a> `is`). */
 const recOf_ = (r, k) => { const a = ((ITEM_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); return x; };
+/* ONE BUILD AT A TIME (owner's screen, 11 Dec: "Maximum call stack size exceeded"): counting the facets asks records for their place
+   (learn.js tickPlaceOf_), which asks this list; asked again while it is being built, it answers the list as it stands, never builds anew
+   (once a build inside a build inside a build, for ever). tools/checks/build-reentry.js. */
+let STUFF_BUILDING_ = null;
 function stuffItemsBuild_() {
-  const out = [];
+  if (STUFF_BUILDING_) return STUFF_BUILDING_;
+  const out = []; STUFF_BUILDING_ = out;
+  try { return stuffItemsFill_(out); } finally { STUFF_BUILDING_ = null; }
+}
+function stuffItemsFill_(out) {
   Object.keys(KINDS_()).forEach(k => {
     const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
