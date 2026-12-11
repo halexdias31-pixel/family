@@ -31,13 +31,16 @@ function levelOf(c) {
    split and was never asked): a paper numbered with a tier letter (1H, 8300/2F) is that tier, whatever its row typed; any other keeps its own. */
 const TIER_LETTER = { F: 'Foundation', H: 'Higher' };
 const tierOf = c => { const m = /(?:^|\/)\d+([FH])$/i.exec(String(c.paper_code || c.paper || '').trim()); return m ? TIER_LETTER[m[1].toUpperCase()] : c.tier; };
-function split(rows, status) {
+const TOPIC = require('./lib/topic-of.js');
+function split(rows, status, tax) {
+  const names = TOPIC.ideaNames(tax || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8')));
   const cards = new Map(), slices = {}, held = new Set(), tops = {};
   rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? '' : levelOf(r), t = tierOf(r);
     cards.set(r.paper_id, lv || (t && t !== r.tier) ? Object.assign({}, r, lv ? { level: lv } : {}, t ? { tier: t } : {}) : r); });
   rows.forEach(r => {
     if (!r || r.kind === 'document') return;
     const c = cards.get(r.paper_id) || {};
+    if (r.kind === 'question') { const t = TOPIC.topicsOf(r, c, names).join(', '); if (t !== String(r.topics || '')) r = Object.assign({}, r, { topics: t }); } /* a document's own title is never its topic */
     const f = Object.fromEntries(Object.entries(FACETS).map(([k, of]) => [k, String(of(c))]));
     const key = [f.subject, f.level, f.source].map(slug).join('/');
     const s = slices[key] || (slices[key] = Object.assign({ file: REL + key + '.json', rows: [], status: {} }, f));
