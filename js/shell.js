@@ -149,9 +149,9 @@ function stuffItemsBuild_() {
     rest.forEach(x => { const fk = facetKind_(x), l = restKind.get(fk) || (restKind.set(fk, []), restKind.get(fk)); l.push(x); });
     const recsRest = f => (f.kinds ? [].concat(...f.kinds.map(k => restKind.get(k) || [])) : rest);
     (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = FACET_VALS_.get(f) || (FACET_VALS_.set(f, new Set()), FACET_VALS_.get(f));
-      const plain = facetPlain_(f), pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && Object.keys(LEARN.tried).length);
+      const plain = facetPlain_(f), pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && triedKeys_().length);
       if (pre && addLib) (L.sets[f.field] || []).forEach(t => v.add(t));
-      const preSl = pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && Object.keys(LEARN.tried).length));
+      const preSl = pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && triedKeys_().length));
       if (preSl) slSets.forEach(s => (s[f.field] || []).forEach(t => v.add(t)));
       for (const x of (pre ? recsRest(f) : preSl ? recsB(f) : recs(f))) { const w = plain ? x[facetCol_(f, x)] : null;
         if (plain && typeof w === 'string') { if (w.indexOf(',') === -1) { const s = w.trim(); if (s) v.add(s); } else { const ps = w.split(',').map(s => s.trim()).filter(Boolean); (f.primary ? ps.slice(0, 1) : ps).forEach(s => v.add(s)); } }
@@ -205,7 +205,7 @@ const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
 const FACET_PURE_ = new WeakMap();
 const facetPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
 let STEADY_ = [null, null];
-const facetSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves), new Set(L.tried || [])]; return !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !Object.keys(LEARN.tried).length); }; /* one moved only by answers is steady while the viewer has none */
+const facetSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves), new Set(L.tried || [])]; return !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !triedKeys_().length); }; /* one moved only by answers is steady while the viewer has none */
 const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return facetOwnNow_(f, x);
   const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
@@ -280,7 +280,7 @@ const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY
 const anySay_ = field => fieldWords_('', field); /* a step's name is its field's own name, by the one rule (view.js fieldWords_). because: should.once */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
-const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'type' || !Object.keys(LEARN.tried).length) return false; const k = spellKey_(v);
+const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'type' || !triedKeys_().length) return false; const k = spellKey_(v);
   if (!DONE_KEPT_ || DONE_KEPT_.all !== all || DONE_KEPT_.at !== JSON.stringify(STUFF.filters)) DONE_KEPT_ = { all, at: JSON.stringify(STUFF.filters), xs: kept_(all) };
   const xs = DONE_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && learnDone_(x, learnWire_(x)) >= 1); };
 /* A COLLECTION IS NEVER A CARD (owner, 6 Dec: three papers drawn as task cards): a value that holds other things (a paper of questions, any

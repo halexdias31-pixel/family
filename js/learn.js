@@ -5,7 +5,11 @@
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
 /* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `w_work`), said in their published case (view.js sayCase_). because: word:word */
 const WORK_TITLES_ = new Set();
-const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {}, paths: {} };
+/* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
+   Object.keys of every answer, per facet, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
+let TRIED_V_ = 0, TRIED_K_ = [-1, []];
+const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
+const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -49,7 +53,7 @@ const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field,
 const learnPathFile_ = base => { const f = libOf_('question').slices;
   return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
 /* a viewer with items of their own (whose it is: made by me, shared with me) has a Whose step the guest's file never had, so is counted live */
-const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !Object.keys(LEARN.tried).length)
+const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !triedKeys_().length)
   && !(typeof USER === 'object' && USER && typeof madeWhose_ === 'function' && screenAll_().some(x => madeWhose_(x).say))
   && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab || libOf_(k).tab]); return !Array.isArray(rows) || !rows.length; });
 /* THE PATH'S FILE FOR THE ADDRESS: the file, 'coming' while it is on its way, or null (none, not this deep, or not true for this viewer). */
@@ -189,7 +193,7 @@ function learnSlicesNeed_(items) {
      none came: one paper card was all it showed). because: site.form */
   /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its facets afresh, ~0.25 s at 4x) */
   const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js facetOwn_) */
-  const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + Object.keys(LEARN.tried).length;
+  const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => facetOwn_(f, c).length)));
   const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = facetDef_(f.field), vs = facetOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
   const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
@@ -350,14 +354,14 @@ function learnHabit_(x) {
   /* PAST ITS END IT STAYS AND IS STILL ASKED (owner, 9 Dec: nothing drops out by time; was Mark 2, item 7). */
   /* ITS OCCURRENCE'S KEY, the one rule (js/shared-time.js tickKey_), the plain-text address's do=done keys by too. because: should.once */
   /* ITS KEY AS IT ALWAYS WAS (owner, 9 Dec: all tasks are equal, no tick lost): a task read from one's own list keys as `habit:docket:` (its `keyKind`). */
-  const t = tickKey_(x, x.keyKind || x.kind, id, now, Object.keys(LEARN.tried), tickListed_(x));
+  const t = tickKey_(x, x.keyKind || x.kind, id, now, triedKeys_(), tickListed_(x));
   return t ? { t, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || (x.id != null ? x.kind + ':' + x.id : '')); /* any other item, a task like every one: its own `key` (one kept from before, chess's), else its kind and id */
 /* A SELECTION MOVES ON WHEN TICKED (owner, 7 Dec): a task's ticked occurrences before the one in hand, as a `ticked` selection reads them
    (js/shared-time.js tickSelectN_). No key, null (then by time). */
-const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return Object.keys(LEARN.tried).filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };
+const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return triedKeys_().filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };
 /* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
    pills and no clear pill (owner, 5 Dec): the learner's own keyboard types and clears. because: should.now (fewest steps) */
 function learnMathsAid_(x) {
