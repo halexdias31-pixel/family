@@ -98,7 +98,7 @@ async function walk(path, signed, own) {
     if (!under(w)) missed.push('an empty body after tapping "' + t + '"' + at);
   }
   /* TUTORS ARE REACHABLE (owner, 10 Dec: a tutor is a person, by its `teaches`): under Person, cards drawn and a person who teaches among them. */
-  if ((path || [])[0] === 'Person' && !missed.length) for (let k = 0; k < 8 && !w.document.querySelector('#s-stuff article.card'); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } /* each step answered Does not matter until the cards */
+  if ((path || [])[0] === 'Person' && !missed.length) for (let k = 0; k < 8; k++) { /* the Sign in card draws at once (#2145): answer every derived step, not just until a first card */ const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); } /* each derived step answered Does not matter until none is left */
   if ((path || [])[0] === 'Person' && !missed.length && !w.eval('document.querySelectorAll("#s-stuff article.card").length > 0 && typeof screenAll_ === "function" && screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length)'))
     missed.push('no tutor (a person who teaches) drawn' + at);
   /* ONE'S OWN TASKS SHOW, SELF-CONTAINED (owner, 10 Dec: his Tasks said "Nothing here yet"; the test account owns none of its own): signed
