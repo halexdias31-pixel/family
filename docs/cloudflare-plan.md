@@ -4,6 +4,87 @@ Moving the backend and the database from Google Apps Script + Sheets (the Ledger
 **Phase 1 (this document's PRs)** builds the new backend beside the old one and proves it answers the same. Nothing is deployed, nothing is cut over, and the front end still calls Apps Script.
 **Phase 2** waits for the owner's Cloudflare account and API token. It deploys the Worker, copies the Ledger, proves the copy, and only then flips the switch.
 
+## 10 Dec: the plan with Sheets kept as the Ledger (PLAN ONLY, nothing live changed)
+
+Why now: every Apps Script deploy mints a version, the cap is 200, the API cannot delete one (`apps-script.yml`, `tools/apps-script-gate.js` stops at 180), so the owner prunes by hand. And every call pays Apps Script's floor: a bare ping is **2.6 s** live, a guest payload 3.7 s by curl and 5.3 s cold in the browser (`docs/owner-queue.md`, 8 Dec). A Worker has no version cap (every deploy replaces the last; Cloudflare keeps a rollback history) and starts in milliseconds.
+
+This variant moves **only the code** to Cloudflare. The Ledger stays the Google spreadsheet, reached through the Sheets REST API with a Google **service account**. D1 (the sections further down) becomes an optional later step, not a precondition.
+
+### 1. What exists (phase 1, on main)
+
+- `worker/src/index.mjs` (router: GET to `doGet`, POST to `doPost`, CORS), `book.mjs` (a synchronous Spreadsheet look-alike over a snapshot), `store.mjs` (D1 reads and guarded writes), `google.mjs` (Google's services), `sha256.mjs`, `schema.mjs`, `worker/wrangler.toml` (no ids).
+- `tools/worker-build.js` bundles the very same `backend/*.gs` into `worker/gen/backend.mjs` (never committed). One implementation of every action.
+- `tools/worker-test.js` + `tools/checks/worker-parity.js` + `tools/lib/worker-fixture.js`: in CI, miniflare and a made-up Ledger, 16 calls in the front end's shapes sent to Apps Script's code (`tools/lib/backend-vm.js`) and to the Worker; replies, Ledger rows, script properties and outbox must match; three planted faults must be caught. **It proves the same code gives the same answers on a local D1. It does not touch Google, Sheets, Drive, mail, triggers or the real Ledger.**
+- `tools/worker-copy.js` (Ledger export to D1 SQL, and row-for-row verify), `tools/worker-cloud.js` + `.github/workflows/cloudflare.yml` (by hand only: checks a Cloudflare token, makes a D1 database; deploy not built).
+- `settings.json backendBase` `{use: "apps-script", worker: ""}`; `js/store.js API_USE` honours it; empty `worker` falls back to Apps Script.
+
+Coverage today:
+
+| area | on the Worker today | needed for Sheets-as-Ledger |
+|---|---|---|
+| Sheets access and auth | D1 only (`store.mjs`); no Google auth at all | a new `sheets.mjs` store: service-account JWT (RS256 via WebCrypto) to an access token, `values:batchGet` for the snapshot, `values:batchUpdate` for changed rows. `book.mjs` stays as is |
+| locking (`LockService`) | D1 transaction + version guard | Sheets has no transaction. A version cell (`_meta!A1`) read before and checked after, plus a Durable Object (or single-writer queue) that serialises writes. Apps Script and Worker must **not both write** at once: whichever is not `use` gets `READ_ONLY=1` |
+| script properties | `_props` table | a `_props` tab in the Ledger (owner-only), secrets as Worker secrets |
+| `CacheService` | isolate memory | same; optionally Workers KV (free: 1,000 writes/day) |
+| Drive (videos, papers, photos, backups) | throws `GoogleOnly` | same service account, Drive REST; handlers made two-step (async fetch, then the sync handler) |
+| mail (`MailApp`) | queued to an outbox, never sent | send after reply with `ctx.waitUntil`: Gmail API (only with Workspace delegation) or a provider (Resend/Postmark free tiers) |
+| `UrlFetchApp` (Lulu, GitHub CI alarm, council pages, push) | throws | `fetch`, made async like Drive |
+| push notifications (`push.gs`, VAPID ES256 in plain JS) | not exercised | WebCrypto ECDSA P-256 can sign natively; sent through the same async fetch step |
+| triggers and nightly jobs (keep-warm, alarm flush, library Drive hourly, lib step, setup, nightly backup) | none | Cron Triggers (free: 5 per account) calling the same functions; keep-warm and on-edit triggers dropped. Nightly backup stays a Drive copy of the spreadsheet (one Drive API `files.copy`) |
+| owner jobs / `migrate_` (`?run=`, `access-job-*.gs`) | store-only jobs run | same; jobs that touch Drive wait for the async step. **Owner jobs could stay on Apps Script**: it still holds the code, so a job is run there with no new version needed if it ships with a normal deploy |
+| papers pipeline (`papers.yml`, `libImportMachine`, `papersDrive`) | store part works; Drive part throws | Drive step as above; CI key hash written into the Worker build as into `backend/ci-key.gs` |
+| CPU | ~20 ms per request to set up 14k lines | over the **Free** plan's 10 ms CPU; see 5 |
+
+### 2. What is needed to run fully on Cloudflare (Sheets kept)
+
+Code (Claude, in PRs, nothing live until the flip):
+1. `worker/src/sheets.mjs`: token from `GOOGLE_SERVICE_ACCOUNT_JSON` (cached ~55 min in the isolate), snapshot by `batchGet` of the tabs the backend reads (`items`, `events_log`, `things`, `claude_notes`, `_props`, the required tabs), sparse library rows by A1 range (the `NeedRows` retry already exists), writes by `batchUpdate`/`append`.
+2. A store switch in `index.mjs`: `STORE=sheets|d1` (a Worker variable), so the parity test runs the Worker on both.
+3. A Durable Object `Writer` that every write passes through (one at a time, re-reads the version cell, re-runs on a lost race). Free plan includes SQLite-backed Durable Objects.
+4. Async steps for Drive, mail, fetch, push; Cron Triggers in `wrangler.toml`.
+5. `READ_ONLY` gate in `postRun_` (Apps Script and Worker both honour it).
+6. Deploy: finish `cloudflare.yml` (`wrangler deploy` on main after `checks`, still `workflow_dispatch` until the owner says go).
+7. `tools/live-check.js`: take the backend address from `backendBase` and run its API checks against **both** Apps Script and the Worker on every deploy (today it reads only the Apps Script address from `js/store.js`).
+8. Parity test extended: a fake Sheets API (local HTTP stub) so CI proves `sheets.mjs` without a real Ledger.
+
+Secrets (Worker secrets, entered by the owner with `wrangler secret put` or the dashboard, never in the repo or chat): `GOOGLE_SERVICE_ACCOUNT_JSON`, `LEDGER_ID` (the spreadsheet id: a secret too, the repo must not hold it), `PIN_PEPPER`, `AUTH_PEPPER`, `AUTH_SECRET` (copied exactly from Apps Script's properties, or every PIN and session breaks), `LULU_CLIENT_KEY`, `LULU_CLIENT_SECRET`, `LULU_API`, `GITHUB_TOKEN`, VAPID private key, a mail key if chosen. GitHub Actions secrets for the deploy: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+
+### 3. Cut-over, with Apps Script as the instant fallback
+
+1. **Shadow.** Deploy the Worker with `use: apps-script`. live-check calls both on every deploy, read-only actions only (ping, guest payload, library read, docket text), and compares replies. A week of green.
+2. **Test account.** The owner signs in on the Worker's workers.dev address with the test account; writes go to the real Ledger (same spreadsheet), with Apps Script still live. Writes from both are safe only through the version cell; keep this short.
+3. **Flip.** One PR: `backendBase {use: "worker", worker: "https://family-api.<account>.workers.dev"}`. Apps Script stays deployed and untouched, with `READ_ONLY` off (no data to copy back: it is the same spreadsheet). Merge on green; live-check runs against both.
+4. **Fallback** (seconds of work, one deploy): set `use` back to `apps-script`. Nothing to copy, because the Ledger never moved. The front end's outbox retries any save that failed during the switch.
+5. After a month without a fallback: Apps Script deploys stop (no new versions); keep it as the fallback code. D1 stays a later, separate decision.
+
+### 4. What the owner must do (step by step)
+
+1. Make a Cloudflare account at dash.cloudflare.com (free). Turn on two-factor sign-in.
+2. Note the **Account ID** (Workers & Pages, right side).
+3. My Profile, API Tokens, Create Token, Custom: **Account, Workers Scripts, Edit**; **Account, Account Settings, Read**; (**Zone, Workers Routes, Edit** only if the API should live at api.atfamily.co.uk). Copy the token once.
+4. In GitHub, repo Settings, Secrets and variables, Actions: add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Run the Cloudflare workflow by hand once: it says only "token valid".
+5. In Google Cloud console (the same Google account that owns the Ledger): make a project, enable **Google Sheets API** and **Google Drive API**, IAM, Service accounts, create one (no roles), Keys, Add key, JSON. Download it.
+6. Share the Ledger spreadsheet and the videos, papers and backups folders with the service account's email (Editor).
+7. In Cloudflare, Workers, the worker (after the first deploy), Settings, Variables and secrets: add `GOOGLE_SERVICE_ACCOUNT_JSON` (paste the file), `LEDGER_ID`, and the peppers and keys from Apps Script, Project settings, Script properties (names in 2). Delete the downloaded JSON file afterwards.
+8. Choose mail: a provider (Resend or Postmark, free tier, verify the atfamily.co.uk domain with their DNS records) or Gmail with Workspace delegation.
+9. Decide the plan (see 5), then say go for the shadow, then for the flip.
+
+### 5. Speed and cost
+
+- **Measured today (Apps Script):** bare ping 2.6 s; guest payload 3.7 s (curl), 5.3 s cold in the browser; sign-in up to 15 s (owner, 10 Dec).
+- **Estimated (Worker + Sheets API), not measured:** Worker start under 50 ms; a Google token is cached; the snapshot is one `batchGet`, typically 150 to 400 ms from Cloudflare's London edge; a write adds a `batchUpdate` of 150 to 400 ms. So a ping about **0.05 s**, a read about **0.3 to 0.6 s**, a save about **0.6 to 1 s**: roughly 5 to 8 times faster. With D1 later, reads drop to about 50 ms. The first real number comes from the shadow week (live-check times both).
+- **Free plan** (Workers Free): 100,000 requests a day, **10 ms CPU per request**, 5 Cron Triggers, Durable Objects (SQLite) included, KV 100,000 reads / 1,000 writes a day. Requests fit easily. **CPU does not**: setting up 14k lines costs about 20 ms per request (phase 1 measurement), so the Free plan would fail requests unless the bundle is trimmed (lazy per-action loading, an estimate that needs proof).
+- **Workers Paid: $5 a month** (10 million requests, 30 s CPU). The owner's standing order is "no paid plan", so this is the open decision.
+- Sheets API quota: 300 reads and 300 writes a minute per project, free; ample for this site.
+- Google Cloud service account: free.
+- Mail provider: free tiers (Resend 3,000 a month) cover today's volume.
+
+### The open decision
+
+Recorded in `owner.json` `open`: pay $5/month for Workers Paid and move the code to Cloudflare (Sheets kept), or stay on Apps Script and keep pruning versions; or first try to fit the Free plan's 10 ms CPU.
+
+---
+
 ## The one idea: the same code, on a different store
 
 The backend is about 14,000 lines of `.gs` code (`backend/`) plus the shared `js/` files `backend/files.json` names. Rewriting it action by action would mean a second backend that drifts from the first, and every rule would end up written twice. So the Worker runs **the very same code**:
