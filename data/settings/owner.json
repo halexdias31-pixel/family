@@ -60,7 +60,7 @@
   "Finder: the site always opens at the most general Finder step, signed in or not, and goes general to specific (owner, 10 Dec).",
   "Tasks: overdue one-offs stay at the top (owner, 10 Dec).",
   "Privacy: people under 18 keep showing by first name only, for now (owner, 10 Dec).",
-  "Attendance (owner, 9 Dec): there is no attendance feature; an occurrence's outcome is just what is typed into its one pill, the whole entry, any case: \"done\" (it happened, 1 of 1), \"cancelled late\" (cancelled at short notice; done, 1 of 1, since the time was held), \"absent\" (a no-show; done, 1 of 1), \"cancelled\" (with notice; recorded, not done). Anything else typed is a private note. Each entry is seen only by the person who typed it (the tutor). The Finder can step on the outcome. A lesson's old cancelledBy, credit and came are entries now (settings.json outcomes, js/shared-marking.js outcomeOf_).",
+  "Attendance (owner, 9 Dec; reconciled 11 Dec): there is no attendance feature and no outcome words. \"done\" is the only special word (any case): done is a mark of 1 of 1, like a question. A late cancellation is done plus a note. Anything else typed (\"absent\", \"cancelled\", how it went) is just a note. Each entry is seen only by the person who typed it (the tutor).",
   "Tasks: everything is a task; all tasks are equal and differ only by details; kind is just a detail, and category and kind are the same single detail (owner, 9 Dec). Behaviour follows the details an item has (an answer: answerable; a time: on the Docket), never its kind; kinds.json shrinks toward one task plus detail rules (tools/kind-props.js).",
   "Tasks: there is no My tasks category (owner, 9 Dec): made by me / shared with me, by account (never admin or any role), is the only thing that picks out one's own tasks; the docket kind folds into ordinary tasks reached by that step; Docket is just a name, not a kind or a screen.",
   "Tasks: any task can carry any detail (subject, level, place, length, price, made by...); tags, categories and subjects are details. Direction: the Ledger becomes one table of tasks plus their details; the database move is deferred.",
@@ -68,7 +68,7 @@
   "Tasks: one when for every task: a due date and a lesson's time are the same field, `when` (the repeat rule beside it), read and written in one place. Any task has a length and a place; a task's length blocks that time on the Docket (a 3-hour lesson at 13:00 keeps you busy until 16:00; untimed tasks fit after it), with one overlap warning for any timed task (tools/checks/task-book.js).",
   "Tasks: Docket order: overdue tasks stay at the top forever; then dated tasks earliest first, with their dates; later ones under Later; undated items under No date, in Finder order. Birthdays show ahead under Later like any dated task (tools/checks/birthday.js). Tasks due at the same moment keep the order they were added.",
   "Tasks: items stay visible forever: done items never drop out, past lessons and events stay, no time-based hiding anywhere (tools/checks/past-stays.js). Deleting a task, shared ones included, is recoverable for 30 days.",
-  "Tasks: one repeat rule, the same detail on every task (js/shared-time.js repeatRead_ / repeatWrite_): every N hours/days is anchored at the chosen start time (every 5 hours from 09:00: 09:00, 14:00, 19:00...); with no start chosen, at 00:00. Missed repeats don't pile up: a repeating task resets at its next occurrence (brush teeth missed today is fresh tomorrow). Any repeat may end (owner, 9 Dec: `end`, the until date, offered on the one add-task form): no occurrence after it, past ones stay visible (tools/checks/repeat-until.js).",
+  "Tasks: one repeat rule (owner, 11 Dec): every repeat is a start time plus an interval; daily is every 24 hours; there are no separate daily/weekly/hourly kinds (every 5 hours from 09:00: 09:00, 14:00, 19:00...; with no start chosen, 00:00). Missed repeats don't pile up: a repeating task resets at its next occurrence. Any repeat may end (`end`, the until date): no occurrence after it, past ones stay visible.",
   "Tasks: no parts of the day (owner, 9 Dec): no morning/afternoon/evening, no day-part waves or cycles; only exact times and repeats. The old every-8-hours routines are plain every 8 hours from 00:00; a meal's pick is by which of the day's occurrences it is (the first is breakfast), from the task's own times.",
   "Tasks: any task can carry a link (owner, 9 Dec): `link` is an ordinary detail on the one add-task form and the one save, shown as a tag that opens it; a lesson's or place's Meet link is its `link` (no `meet` field).",
   "Tasks: everything is kept forever for now (owner, 9 Dec): attempts, done marks and messages are never purged; only deleted items go after their 30 days (tools/checks/kept-forever.js).",
@@ -76,7 +76,7 @@
   "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
   "Tasks: no tasks inside tasks; every group comes from Finder steps (settled).",
   "Done & marks: done is a mark: a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything.",
-  "Done & marks: one way to store done: every done, tick and answer is one attempt record per item and occurrence (a repeat's per occurrence), written by the one writer and read by the one reader (js/learn.js doneOf_). No item field says done.",
+  "Done & marks: one way to store done (owner, 11 Dec): everything anyone types in a pill (answers, notes, outcomes) lives on the task itself, as a list of entries under it, one per person and occurrence; there is no separate answers store. No item field says done; done is an entry.",
   "Done & marks: answering is the only way to complete, and every item is answerable. Lessons are never auto-done: someone ticks them.",
   "Done & marks: ONE pill: whatever is typed is kept under the task, per occurrence. On a plain task exactly done completes it; anything else is a note (replaces the Reply button). On a question it is marked as the answer.",
   "Done & marks: everything typed into a task's pill (answers, notes, how it went) is visible only to the person who typed it, e.g. the tutor leading a lesson: a private log per occurrence, not messaging; there is no messaging. A wrong answer can be retried and stays not done but shows it was tried.",
@@ -117,14 +117,25 @@
   "Process: the owner's ideas are shown to him alone as seedlings in the Finder's Ideas (tools/checks/owner.js); direction: they become his own tasks, never shared.",
   "Email (owner, 9 Dec): every email the site sends stops for now (weekly digests, forgotten-PIN mails, notices, booking mails, everything). One door, backend/people.gs mailSend_, behind one switch (settings.json mail.send, off); re-enabling is that one switch. A weekly email comes back later, rebuilt unified with tasks and sharing (feature weekly-email).",
   "Removed (owner, 9 Dec): XP, credits, game high scores and avatars (avatar, avatar_owned, the avatar shop's product rows) and the old AI settings (gemini_model, gemini_model_fallback, ai_marks_per_day, ai_thinking, ai_thinking_essay, assistant_questions_per_day, rewrite_coach_per_day). Their old records, with receipts and posts, are archived by the owner job old-gone-9dec (backup first); family_link, application and report rows stay while live code reads them.",
-  "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: the top level becomes a stored general detail (step 2) and Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.", "The first screen is derived (owner, 10 Dec): the home row is the most general stored detail that splits everything in view (kind first, then activity, then teaches...), then general to specific, each named through fieldWords_. No hand-typed door or shelf names anywhere: no find labels, no details.door, no shelf keys, column, facet or word; tools/checks/step-names.js fails on any.",
-  "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: the top level becomes a stored general detail (step 2) and Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.", "Booking money is open on the booking (owner, 10 Dec): tutor pay, profit, venue cost and card fees are visible to everyone on the booking, with no special hiding (see.hide.admin money hiding goes). A booking is a task with activity booking; its audience comes from made_by/shared_with like any task.",
-  "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: the top level becomes a stored general detail (step 2) and Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.", "Every picture a pill (owner, 10 Dec): every picture the site draws (img, picture, video, canvas, a face photo, a background-image tile) takes one rule in css/020-base.css, border-radius: var(--pill): the pill's one radius, at most half the shorter side, so a small picture reads as a pill and a big one keeps the pill's corners. No per-picture radius anywhere (the face photo's own one removed); tools/checks/pictures-pill.js proves it on the guest home, Media and a card.",
+  "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: the top level becomes a stored general detail (step 2) and Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.",
+  "The first screen is derived (owner, 10 Dec): the home row is the most general stored detail that splits everything in view (kind first, then activity, then teaches...), then general to specific, each named through fieldWords_. No hand-typed door or shelf names anywhere: no find labels, no details.door, no shelf keys, column, facet or word; tools/checks/step-names.js fails on any.",
+  "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: the top level becomes a stored general detail (step 2) and Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.",
+  "Booking money is open on the booking (owner, 10 Dec): tutor pay, profit, venue cost and card fees are visible to everyone on the booking, with no special hiding (see.hide.admin money hiding goes). A booking is a task with activity booking; its audience comes from made_by/shared_with like any task.",
+  "Learning kinds fold into task (owner, 9 Dec; step 3a): link, tag, topic, concept, level, subject, spec, insert, practical, libcard, paper, content and question rows become tasks with the detail `activity` (the old kind's name), one kind a PR, smallest first. In the end there is no Learn door: the top level becomes a stored general detail (step 2) and Learn is a step under task by activity; until then task rows with a learning activity keep showing under Learn by one temporary rule keyed on activity. The lib_* tabs (lib_questions, lib_content, lib_inserts, lib_practicals) move into the one things store by backed-up owner jobs.",
+  "Every picture a pill (owner, 10 Dec): every picture the site draws (img, picture, video, canvas, a face photo, a background-image tile) takes one rule in css/020-base.css, border-radius: var(--pill): the pill's one radius, at most half the shorter side, so a small picture reads as a pill and a big one keeps the pill's corners. No per-picture radius anywhere (the face photo's own one removed); tools/checks/pictures-pill.js proves it on the guest home, Media and a card.",
   "Tutor and venue fold into person (owner, 10 Dec: everything is a task or a person; a place is an account no one signs into): one kind a PR. A tutor's facets (rate, teaches, minHours, qualsParts, listed...) are ordinary person details; the backend's public profiles (payload tutors) are person rows joined by id. Until the top level is derived, a person who `teaches` stands on Tutoring and is open to anyone by one rule keyed on a detail (kinds.json details.door), never a kind. Old things rows stored as kind tutor become kind person by the owner job tutor-person-10dec (backup first). Then venue: its holds, goodFor, locality, focus, minCapacity and bestRate person details, its ids (PL-...) kept so a lesson's placeId still resolves, venue pricing unchanged.",
   "No empty door (owner, 10 Dec: \"Nothing here yet\" must not exist): a door or step is offered only when it has items for that viewer, so an empty screen cannot be reached; an address that lands on one (a signed-out home-screen app at Tasks) steps back until something is there. The empty look and its word are gone. tools/checks/no-empty-door.js.",
   "Sign-in says what it is doing (owner, 10 Dec: on his iPhone a slow sign-in looked like nothing): \"Signing in…\" on the item at once, then the answer or the error on the card, never silence. Its box and Submit are the one pill (no small card rule; tools/checks/sign-pill.js), replacing the small card row of 7 Dec.",
- "The path shows only steps (owner, 10 Dec): the signed-in account's name or handle is never on the Finder; the path is @f. and the Finder's steps, signed in or not, replacing the handle pill of 4 Dec (and its tap to sign out). Signing in and out lives only in the People › Sign in / Sign out item; one's own card (settings, Change PIN) is under People. tools/checks/path-steps.js.",
- "The first screen is derived (owner, 10 Dec): it is the first stored field that splits the records, kind, so Task | Person | Does not matter; no door or shelf name is typed. Task and Person stay at the top. One's own list (the Docket, a name only) is Task › Whose › Made by me (or Shared with me), in the one order (overdue, today, Later, No date); it is not a plain list or a door of its own. Under Task the steps split on the stored `activity`, so questions, textbooks, practicals, inserts, texts, icons, videos and chess are each their own value (Learn, Media, Chess and Tasks as doors are gone). Person holds tutors and places too, so the Sign in item is drawn under Person's row at once, never behind a step."
+  "The path shows only steps (owner, 10 Dec): the signed-in account's name or handle is never on the Finder; the path is @f. and the Finder's steps, signed in or not, replacing the handle pill of 4 Dec (and its tap to sign out). Signing in and out lives only in the People › Sign in / Sign out item; one's own card (settings, Change PIN) is under People. tools/checks/path-steps.js.",
+  "The first screen is derived (owner, 10 Dec): it is the first stored field that splits the records, kind, so Task | Person | Does not matter; no door or shelf name is typed. Task and Person stay at the top. One's own list (the Docket, a name only) is Task › Whose › Made by me (or Shared with me), in the one order (overdue, today, Later, No date); it is not a plain list or a door of its own. Under Task the steps split on the stored `activity`, so questions, textbooks, practicals, inserts, texts, icons, videos and chess are each their own value (Learn, Media, Chess and Tasks as doors are gone). Person holds tutors and places too, so the Sign in item is drawn under Person's row at once, never behind a step.",
+  "People (owner, 11 Dec): a person is just a task that has an account: one kind; \"can sign in\" is a detail of the task, not a separate kind.",
+  "Settings (owner, 11 Dec): site settings now in code or settings files (prices, fasting rules, prayer lists and the like) become tasks visible only to the owner, with their values in the tasks' notes.",
+  "First screen (owner, 11 Dec): the first screen splits on whatever detail is most general across the records, derived automatically; nothing is typed or fixed.",
+  "Sharing & accounts (owner, 11 Dec): no account is special: the owner's powers come from the site's settings tasks being shared with him, never from checking his email.",
+  "Money (owner, 11 Dec): money totals are just the Finder summing the price detail over whatever is selected; no special money code.",
+  "Files (owner, 11 Dec): every task can hold any files, stored in Drive behind the scenes.",
+  "Tasks: due and when are the same thing (owner, 11 Dec): a task has one time.",
+  "Tasks: core fields (owner, 11 Dec): a few details are core fields every task can have, each with its own proper handling: when, length, price, place and people. They are not generic free-text details."
  ],
  "features": [
   {
@@ -566,6 +577,86 @@
    "name": "Weekly email, rebuilt later",
    "say": "A weekly email system rebuilt in a unified way, with tasks and sharing; all email is off until then (settings.json mail.send).",
    "where": "backend/people.gs"
+  },
+  {
+   "id": "person-is-task",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "A person is a task with an account",
+   "say": "One kind: a person is a task; can sign in is a detail. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "entries-on-task",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Pill entries live on the task",
+   "say": "Answers, notes and outcomes are a list of entries under the task; no separate answers store. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "settings-as-tasks",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Settings as owner-only tasks",
+   "say": "Prices, fasting rules, prayer lists and other settings become owner-only tasks whose notes hold the values. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "one-repeat-rule",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "One repeat rule",
+   "say": "Every repeat is a start time plus an interval; daily is every 24 hours. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "done-only-word",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Done is the only special word",
+   "say": "Done is a mark of 1 of 1; late cancellation is done plus a note; other outcome words are notes. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "first-screen-derived",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "First screen derived from the most general detail",
+   "say": "The first screen splits on the most general detail, found automatically. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "no-special-account",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "No special account",
+   "say": "Owner powers come from settings tasks shared with him, not his email. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "money-is-finder-sum",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Money totals are a Finder sum",
+   "say": "Totals are the Finder summing price over the selection; no money code. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "files-on-tasks",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Files on any task",
+   "say": "Any task holds any files, stored in Drive. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "core-fields",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Core fields",
+   "say": "when, length, price, place and people are core fields with proper handling; one time per task (due is when). (owner, 11 Dec)",
+   "where": ""
   }
  ],
  "rejected": [
