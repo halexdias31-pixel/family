@@ -35,7 +35,7 @@ function faults(plant) {
   if (/threw/.test(String(said))) return ['the job stopped: ' + said];
   const g = cellOf('POWN') || {}, items = ((g.lists || [{}])[0].items) || [];
   const norm = a => JSON.stringify(a.map(y => Object.keys(y).sort().reduce((o, k) => (o[k] = y[k], o), {})));
-  if (!plant && norm(items) !== norm(WANT())) out.push('the tasks after the job: ' + norm(items).slice(0, 400));
+  if (norm(items) !== norm(WANT())) out.push('the tasks after the job: ' + norm(items).slice(0, 400));
   if ('plans' in g) out.push('`plans` kept');
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(before)) out.push('another person\'s cell changed');
   const rows = JSON.parse($('clearCache(); return JSON.stringify(storeThings_(["reading"]).rows.filter(r => S(r.kind) === "reading").map(r => [S(r.words), JSON.parse(S(r.fields))]));') || '[]');
