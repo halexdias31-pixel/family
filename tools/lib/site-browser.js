@@ -30,7 +30,21 @@ function shaped(body, user) {
 /* EACH VIEWER'S OWN DOCKET AND THE LESSON THEY SHARE (backend postLessons_, docketImport): one lesson, tomorrow 18:00, the child P-E1 learning,
    P002 teaching, P-E2 paying, the owner in every set; a child is sent no price. One own task each. The owner's own Docket stays empty here
    (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
+/* A LIBRARY RECORD'S WORDS, AS THE BACKEND SENDS THEM (backend items.gs postReadItems_; seed 337453, 11 Dec: the stand-in answered `item get`
+   with the whole payload, so every practical a walk drew came back with no words, was hidden for the visit, and a fresh load offered it
+   again): the words this machine has (data-private, joined: no lib_has left), else made-up words for each field its lib_has names (CI has none). */
+let WORDS_ = null;
+function libWords(ids) {
+  const L = require('./lib-full.js'), D = L.defs();
+  if (!WORDS_) { WORDS_ = new Map(); L.NAMES().forEach(n => { const d = D.files[n]; let rs = null;
+    try { rs = L.ABSENT ? null : L.rows(n); } catch (e) { rs = null; } if (!rs) try { rs = JSON.parse(fs.readFileSync(path.join(ROOT, d.file), 'utf8')); } catch (e) { rs = []; }
+    (Array.isArray(rs) ? rs : []).forEach(r => { const id = L.idOf(d, r); if (!id) return; const w = {};
+      (r.lib_has != null ? String(r.lib_has).split(/\s+/) : d.private.filter(f => r[f] != null && r[f] !== '')).filter(f => f && d.private.indexOf(f) !== -1).forEach(f => { w[f] = r[f] != null && r[f] !== '' ? r[f] : '<p>Made-up ' + f + '</p>'; });
+      WORDS_.set(d.prefix + ':' + id, w); }); }); }
+  const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
+}
 function fixtureAnswer(q, user) {
+  if (q.action === 'item' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, items: libWords(q.ids) };
   if (!user || user.personId === USERS.admin.personId) return null;
   if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
   if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
