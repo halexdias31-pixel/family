@@ -31,7 +31,7 @@ function backend(read, plant) {
   const c = box.row({ id: 'CCCCCCCCCC3', name: 'clip.mov', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 3e5 } }, ['shared', 'Reels'], V);
   const want = (r, f, v) => { if (r[f] !== v) out.push('a video\'s ' + f + ' is "' + r[f] + '", not "' + v + '" (' + JSON.stringify(r).slice(0, 160) + ')'); };
   want(a, 'title', 'Sunset walk'); want(a, 'videoYear', '2024'); want(a, 'videoType', 'Reel'); want(a, 'see', 'signedIn'); want(a, 'kind', 'task'); want(a, 'activity', 'video');
-  want(b, 'videoType', 'Movie'); want(b, 'videoYear', '1999'); want(b, 'see', 'owner');
+  want(b, 'videoType', 'Movie'); want(b, 'category', 'film'); want(b, 'videoYear', '1999'); want(b, 'see', 'owner');
   want(c, 'videoType', 'Reel'); want(c, 'videoCategory', 'Reels'); want(a, 'videoCategory', 'shared');
   const rows = [a, b, c], ids = rs => rs.map(r => r.id).sort().join();
   if (ids(box.for_(null, rows))) out.push('a guest is sent videos: ' + ids(box.for_(null, rows)));
