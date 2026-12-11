@@ -4,11 +4,11 @@
    Planted: topSplit_ takes the first split; the next step drops `carry`. because: should.now */
 'use strict';
 const vm = require('vm');
-const CARRY = "attemptLast_(a[0]) - attemptLast_(b[0]) || carry.get(b[0]) - carry.get(a[0]) ||";
+const CARRY = "held(a[0]) - held(b[0]) || carry.get(b[0]) - carry.get(a[0]) ||";
 const FIRST = 'if (n > most && vs.size > 1';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  const view = read('js/view.js').replace(p === 'carry' ? CARRY : '\0', 'attemptLast_(a[0]) - attemptLast_(b[0]) ||');
+  const view = read('js/view.js').replace(p === 'carry' ? CARRY : '\0', 'held(a[0]) - held(b[0]) ||');
   if (view.indexOf(CARRY) === -1) out.push('the next step is not the detail the most rows carry (js/view.js nextFacetsNow_ `carry`)');
   const sh = read('js/shell.js').replace(p === 'first' ? FIRST : '\0', 'if (!best && vs.size > 1');
   const src = (/^const topSplit_ = rows => \{[\s\S]*?\n  return \{ f: best \|\| 'kind' \}; \};$/m.exec(sh) || [''])[0], box = { facetOrder_: () => [], rowOf_: (f, vs) => ({ some: vs }), spellKey_: v => v };
