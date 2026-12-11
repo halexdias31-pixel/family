@@ -31,12 +31,40 @@ function postLibImportMachine_(body) {
     const known = ins.length ? libPublicIds_(LIB_FILES.inserts, {}) : {}, skipped = ins.filter(r => !known[String(r.id)]).map(r => String(r.id));
     const insIn = ins.filter(r => known[String(r.id)]);
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped };
+    const dropped = rows.length ? libMachineDrops_(rows) : { kept: 0 };
+    if (dropped.error) return { error: dropped.error };
     const take = {}; if (rows.length) take.questions = rows; if (insIn.length) take.inserts = insIn;
     /* the note kept short in the log. because: should.now (the log needs no more) */
     const out = libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: take, cards: { questions: vouch || [] } }, null);
     if (skipped.length && out && typeof out === 'object' && !out.error) out.skipped = skipped;
+    if (out && typeof out === 'object' && !out.error && dropped.kept) out.dropped = dropped.kept;
     return out;
   });
+}
+
+/* A HELD ANSWER DROPPED ONLY WHERE IT IS NO KEY (owner, 9 Dec: AQA 8525's whole scheme pages stayed as keys): a row sent with `answer: null`
+   (its cell read, no sure key: tools/gen/paper-pdfs.js rowOf) drops the answer it holds only where that answer is not firm (js/shared-marking.js
+   markKeyFirm_: a scheme page, never a short key a person or an older read gave); a firm one, or none, is kept as it is (the null taken off).
+   Each answer dropped is kept whole in the backup tab first (id, when, the answer in pieces) and read back; if that fails nothing is dropped. */
+const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = 45000;
+function libMachineDrops_(rows) {
+  const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
+  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
+  clears.forEach(r => { const row = at[String(r.id)]; let held = {};
+    if (row) { try { held = JSON.parse(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json) || {}; } catch (err) { held = { answer: 'unreadable' }; } }
+    const a = held.answer == null ? '' : String(held.answer);
+    if (!a.trim() || markKeyFirm_(a, held.accept)) { delete r.answer; return; }
+    const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE) cells.push(a.slice(i, i + LIB_MACHINE_PIECE)); out.push({ r: r, cells: cells }); });
+  if (!out.length) return { kept: 0 };
+  try {
+    const width = Math.max.apply(null, out.map(o => o.cells.length)), bk = tabSheet_(LIB_MACHINE_BACKUP, ['id', 'when', 'answer']);
+    const vals = out.map(o => o.cells.concat(new Array(width - o.cells.length).fill(''))), from = bk.getLastRow() + 1;
+    if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
+    bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
+    const back = bk.getRange(from, 1, vals.length, width).getValues();
+    if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back');
+  } catch (err) { out.forEach(o => { delete o.r.answer; }); return { kept: 0, error: 'no answer dropped: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
+  return { kept: out.length };
 }
 
 /* ONE ROW THE DOOR TAKES: a question's words (and its card, when new), or a new paper's document card alone. A card is the public card

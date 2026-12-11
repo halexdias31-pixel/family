@@ -51,7 +51,8 @@ function rowsOfLayout(text) {
    accept, max, if …) or more than one point: no key. Returns { answer, accept } or null. `inQ`: for a tick-box, a test that a key is one of the question's own printed options. */
 const PLAIN = s => /^[^()[\]…/;|]{1,40}$/.test(s) && s.split(/\s+/).length <= 3 && !/\b(?:any|or|and|either|max|e\.g)\b/i.test(s)
   && (!/\d/.test(s) || /^-?\d+(?:\.\d+)?(?::\d+)?$/.test(s)); /* a number bare (or a ratio): a number with a unit or words is the marker's, not a typed key */
-function keyOf(rows, marks, inQ) {
+function keyOf(rows, marks, inQ, shape) {
+  if (shape) return keyOfShape(rows, marks, shape);
   /* one printed line only: its answer, its mark, at most its own notes beside it; any other line (an alternative or a note set below, a list's
      marking, a stray figure) and the cell is not sure */
   if (rows.length !== 1 || !rows[0][0] || !/^1$/.test(String(rows[0][2]).trim())) return null;
@@ -63,4 +64,26 @@ function keyOf(rows, marks, inQ) {
   if (inQ && !inQ(alts[0])) return null;
   return { answer: alts[0], accept: alts.length > 1 ? 'rule: points max 1; ' + alts.join(' / ') : '' };
 }
-module.exports = { flow, rowsOfLayout, keyOf, NOTE, HEAD };
+/* A SCHEME'S OWN CELL SHAPE, AS DATA (owner, 9 Dec: one reader): where a board prints its cells another way, its shape is an entry here, keyed
+   by paper id (data/settings/sources.json, its source's `read.cells`), and keyOf reads the cell's rows by it; a paper with no entry reads as above, unchanged. Each shape: `head` the cell's first
+   line (its one mark beside it), `furn` lines that are the table's own, `note` a note's opening, `choice` the one note that makes the cell a
+   lettered multiple choice (its key the letter), `notes` the only other notes a key may carry, `line` the one exact answer line a key may be.
+   Anything else (alternatives, an accept, a note a typed answer could miss, two marks): no key, so "Can not be marked yet", never a wrong score. */
+/* the shapes are data: each board's `read.cells` in data/settings/sources.json, its patterns as strings, compiled here (i: case where the
+   shape's own words may be printed either way) */
+const RX = { choice: 'i', notes: 'i' };
+const shapeOf = (cells, pid) => { const c = (cells || []).find(x => new RegExp(x.ids).test(String(pid || ''))); if (!c) return null;
+  const S = {}; Object.keys(c).forEach(k => { S[k] = typeof c[k] === 'string' && k !== '_about' ? new RegExp(c[k], RX[k] || '') : c[k]; }); return S; };
+function keyOfShape(rows, marks, S) {
+  if (+marks !== 1 || !rows.length) return null;
+  const L = rows.map(r => [r[0], r[1]].filter(Boolean).join(' ').trim());
+  if (!S.head.test(L[0]) || String(rows[0][2]).trim() !== '1') return null;
+  const body = L.slice(1).filter(l => l && !S.furn.test(l)), notes = body.filter(l => S.note.test(l)), ans = body.filter(l => !S.note.test(l));
+  if (rows.slice(1).some(r => String(r[2] || '').trim())) return null;
+  if (ans.length !== 1 || !S.end.test(ans[0])) return null;
+  const a = ans[0].replace(S.end, '').trim();
+  if (notes.length === 1 && S.choice.test(notes[0])) { const m = S.letter.exec(a); return m && !S.notAlt.test(a) ? { answer: m[1], accept: '' } : null; }
+  if (!notes.every(n => S.notes.test(n))) return null;
+  return S.line.test(a) && a.length <= S.max ? { answer: a, accept: '' } : null;
+}
+module.exports = { flow, rowsOfLayout, keyOf, shapeOf, NOTE, HEAD };
