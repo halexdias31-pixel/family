@@ -36,7 +36,7 @@
  "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
  "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
  "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). No Reply: what is typed into the one pill is kept under the task (owner, 9 Dec). Sign out and Change PIN, only on the viewer's own card (`self`: their own row in People), sign out and change the PIN there (owner, 7 Dec). tools/checks/docket.js holds every card to this list.", "value": [{"word": "submit", "tap": "submit"}, {"word": "calculator", "tap": "calc"}, {"word": "read-aloud", "tap": "read"}, {"word": "share", "tap": "share"}, {"word": "draw", "tap": "draw"}, {"word": "ruler", "tap": "ruler"}, {"word": "delete", "tap": "delete"}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}]},
-  "details": {"task": {"say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its reading plans and its places. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "own": ["id","title","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a reading's bookmark is worked out from ticks or time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a person row of the things tab whose goal is `place` (backend/store-lessons.gs placeRows_; owner, 10 Dec: a place is an account no one signs into), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
+  "details": {"task": {"std": {"say": "ONE TASK STANDARD (owner, 11 Dec: core fields when, length, price, place and people; place is a venue's person card; a title carries no prefix; one repeat rule): the one table js/shared-time.js taskStd_ reads to bring any task to the standard, on every save (post-account.gs listTidy_) and once over the Ledger (owner approved, 11 Dec). `when` an ISO date or date-time, `repeat` {every, unit, on}, `length` whole minutes, `price` pounds with a booking's own costs under `costs` (its gross, payout and net worked out, never stored: taskMoney_), `place` a person card's id (`home` the task's maker's own card, `out` none), `people` person ids, `category` a lower-case word once the title's prefix. `old` is every key a new save may no longer hold (tools/checks/task-standard.js).", "length": {"minutes": 1, "hours_per_session": 60, "lasts": 1}, "lengthKeep": ["lasts"], "when": ["at", "time", "start_time", "weekday", "session_dates"], "repeat": ["every", "unit", "on"], "renamed": {"price_total": "price", "max_students": "people_max", "open_to_others": "open"}, "placeFrom": ["venue", "room"], "peopleFrom": ["for_children"], "costs": ["tutor_pay", "travel_paid", "admin_profit", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_type", "discount_value", "discount_code", "discount_absorbed_by"], "derived": ["gross", "tutor_payout", "net_profit"], "home": "home", "out": "out", "none": ["na", "n/a", "none"], "prefixes": {"Stock up": "shopping", "Tool": "tool", "Watch": "film", "Food": "food", "Car": "car", "Exercise": "exercise", "Docket": "docket", "Sync": "sync", "Tax": "tax", "Business": "business", "Money": "money", "Home": "home", "Site": "site", "Self Assessment": "tax"}, "categories": {"Movie": "film"}, "film": "film", "old": ["admin_profit", "at", "card_fees", "discount_absorbed_by", "discount_code", "discount_type", "discount_value", "every", "for_children", "gross", "hours_per_session", "materials_charge", "materials_cost", "max_students", "minutes", "net_profit", "on", "open_to_others", "price_total", "room", "session_dates", "start_time", "tickets_cost", "time", "travel_paid", "tutor_pay", "tutor_payout", "unit", "venue", "venue_cost", "weekday"]}, "say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its reading plans and its places. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "own": ["id","title","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a reading's bookmark is worked out from ticks or time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a person row of the things tab whose goal is `place` (backend/store-lessons.gs placeRows_; owner, 10 Dec: a place is an account no one signs into), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "price", "total", "price_total", "tutor_pay", "travel_paid", "admin_profit", "gross", "tutor_payout", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_value", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
   "kinds": {
   "answer": {
    "is": "record",
@@ -1679,10 +1679,10 @@
      {
       "f": "price",
       "type": "number",
-      "unit": "pence",
+      "unit": "GBP",
       "min": 0,
       "max": 10000000,
-      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices): in pence."
+      "say": "A PRICE IS A PLAIN DETAIL (owner, 9 Dec: booking is adding a task; children may see prices; ONE TASK STANDARD, owner 11 Dec): in pounds, a number; a booking's own costs under `costs`, its totals worked out (js/shared-time.js taskMoney_)."
      },
      {
       "f": "when",
@@ -1771,16 +1771,9 @@
      {
       "f": "repeat",
       "rule": true,
-      "type": "choice",
-      "options": [
-       "never",
-       "daily",
-       "weekly",
-       "monthly",
-       "yearly"
-      ],
-      "def": "",
-      "say": "the old repeat words, read by the one reader (repeatRead_) as the task form's; NO PARTS OF THE DAY (owner, 9 Dec): no 8h, every 8 hours is every 8 hours (job day-parts-gone-9dec)"
+      "type": "repeat",
+      "given_by": "rule",
+      "say": "ONE REPEAT RULE (owner, 11 Dec): { every, unit, on } (js/shared-time.js repeatWrite_ the one writer); once the old repeat words, read by the one reader (repeatRead_) as the task form's; NO PARTS OF THE DAY (owner, 9 Dec): no 8h, every 8 hours is every 8 hours (job day-parts-gone-9dec)"
      },
      {
       "f": "lasts",
@@ -1791,12 +1784,11 @@
      },
      {
       "f": "minutes",
-      "typed": "minutes",
-      "as": "minutes",
       "type": "number",
+      "given_by": "old",
       "min": 0,
       "max": 1440,
-      "say": "hands-on minutes (owner, 27 Nov: the plan, js/map.js tickSort_)"
+      "say": "OLD NAME (owner, 11 Dec: one task standard): hands-on minutes, now `length`; read (js/shared-time.js taskLen_) until the Ledger is standard, never written anew (taskStd_)"
      },
      {
       "f": "place",
@@ -1808,8 +1800,54 @@
        "phone",
        "anywhere"
       ],
-      "say": "ANY TASK MAY HAVE A PLACE (owner, 9 Dec): a place's name or an address; `options` are the words the plan groups by (home first, out last), each said as a place (js/learn.js tickPlaceSay_).",
+      "say": "ANY TASK MAY HAVE A PLACE (owner, 9 Dec): the id of the venue's own person card (ONE TASK STANDARD, owner 11 Dec: place is a person; `home` once meant the maker's own card, `out` none); `options` are the words the plan groups by (home first, out last), each said as a place (js/learn.js tickPlaceSay_).",
       "max": 200
+     },
+     {
+      "f": "length",
+      "typed": "minutes",
+      "as": "minutes",
+      "type": "number",
+      "min": 0,
+      "max": 100000,
+      "say": "ONE TASK STANDARD (owner, 11 Dec: length is a core field): whole minutes; once `minutes`, a booking's `hours_per_session` (x60) (js/shared-time.js taskLen_)."
+     },
+     {
+      "f": "category",
+      "type": "text",
+      "max": 40,
+      "say": "ONE TASK STANDARD (owner, 11 Dec: a title carries no prefix): one lower-case word, once the title's prefix (\"Car: ...\" is car; kinds.json details.task.std prefixes)."
+     },
+     {
+      "f": "year",
+      "type": "number",
+      "min": 0,
+      "max": 3000,
+      "say": "a film's (or any work's) year, once the start of its notes"
+     },
+     {
+      "f": "by",
+      "type": "text",
+      "max": 120,
+      "say": "a film's director (or any work's maker), once the start of its notes"
+     },
+     {
+      "f": "costs",
+      "type": "object",
+      "given_by": "booking",
+      "say": "a booking's own costs (tutor pay, travel, venue, materials, tickets, card fees, discount), each in pounds; its gross, payout and net are worked out from them and `price` (js/shared-time.js taskMoney_), never stored"
+     },
+     {
+      "f": "people_max",
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "say": "how many people it takes at most (once a booking's `max_students`)"
+     },
+     {
+      "f": "open",
+      "type": "flag",
+      "say": "others may join it (once a booking's `open_to_others`)"
      },
      {
       "f": "stay",
@@ -1997,7 +2035,15 @@
      "place",
      "price",
      "link",
-     "made_by"
+     "made_by",
+     "length",
+     "category",
+     "people",
+     "year",
+     "by",
+     "costs",
+     "people_max",
+     "open"
     ]
    },
    "find": {

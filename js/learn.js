@@ -484,7 +484,7 @@ function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: 
 /* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own latest entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
 function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tried[k], es = entriesOf_(x), e = es.length ? es[es.length - 1] : null;
   const w = [tr && +tr.at, e && +e.at].some(Boolean) && (e && (!tr || +e.at > +tr.at) ? e.words : tr ? tr.given : ''); return outcomeOf_(w).word || (tr && TASK_RIGHT_(tr.given) ? 'done' : ''); } catch (err) { return ''; } }
-function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(x.minutes) || 0);
+function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
   const day = m == null ? '' /* EVERY DATED ITEM SAYS ITS DATE (owner's Docket order), today's too */ : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
@@ -495,6 +495,9 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)
    is a word only in the place's sense, so it is said with what it is, "Place: out", as a rotation's pick says what it shares; a named place is its own name. because: word:word */
 const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().task || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
+  /* A PLACE IS A PERSON CARD (owner, 11 Dec): one's own card is home; another's, its name where the site knows it. */
+  if (s && typeof USER === 'object' && USER && USER.personId === s) return sayRaw_({ w: 'dk-place-is', vars: { place: 'home' } });
+  const p = s && typeof itemPeople_ === 'function' && itemPeople_().find(q => q.personId === s); if (p) return String(p.title || p.name || s);
   return s && (F.options || []).indexOf(s.toLowerCase()) !== -1 ? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s; };
 /* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): an item of a list kind that
    orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */

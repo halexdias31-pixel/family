@@ -361,6 +361,8 @@ function listTidy_(kind, items, how) {
   const whole = how === 'whole';
   let rows = Array.isArray(items) ? items : [];
   if (whole && L.most) rows = rows.slice(0, L.most);
+  /* ONE TASK STANDARD (owner, 11 Dec): every save of a task brought to the standard first (js/shared-time.js taskStd_), so nothing old is stored anew. */
+  if (L.std) rows = rows.map(it => taskStd_(it, { home: it && (it[MADE_BY_F] || pidOf_(it)) }).task);
   rows = rows.map((it, n) => listItemTidy_(L, it, whole, n));
   if (whole && L.need) rows = rows.filter(it => L.need.some(f => it[f]));
   return rows;
@@ -383,6 +385,9 @@ function listItemTidy_(L, it, whole, n) {
     else if (F.type === 'moment') k = TASK_FORM_.moment.test(S(v)) ? S(v) : '';
     /* ONE WHEN (owner, 9 Dec): a day, a moment, a list of them or { start, dates, day }, kept as it is when in its form (whenOk_). */
     else if (F.type === 'when') k = v != null && v !== '' && whenOk_(v) ? v : '';
+    /* ONE REPEAT (owner, 11 Dec): { every, unit, on } kept as it is when it reads as a repeat; an old repeat word kept as written. */
+    else if (F.type === 'repeat') k = repeatObj_(v) ? (repeatRead_({ repeat: v }) ? v : '') : S(v);
+    else if (F.type === 'object') k = repeatObj_(v) ? v : '';
     else if (F.type === 'url') k = /^https?:\/\//i.test(S(v)) ? cut(F, v) : '';
     else if (F.type === 'number') { const x = Number(S(v).replace(/[%\s]/g, '')); k = S(v) !== '' && isFinite(x) && x >= F.min && x <= F.max ? x : ''; }
     else if (F.type === 'choice') { const w = F.word ? assignWord_(v) : S(v); k = F.options.indexOf(w) !== -1 ? w : F.def; }

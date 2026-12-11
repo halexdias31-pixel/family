@@ -1,10 +1,10 @@
 /* @family. — tools/checks/task-book.js BOOKING IS ADDING A TASK (owner, 9 Dec, data/settings/owner.json decisions): any task may have a day
-   and time (`when`), a length (`minutes`), an `end`, a `place` and a `price`, asked by the one make (js/view.js fieldsOf_ over kinds.json
+   and time (`when`), a length (`length`, whole minutes; ONE TASK STANDARD, owner 11 Dec), an `end`, a `place` and a `price`, asked by the one make (js/view.js fieldsOf_ over kinds.json
    task `list.fields`) and kept by the one save (backend/items.gs itemWrite_); a price is a plain detail (owner, 9 Dec: children may see prices); `lesson:make` is gone; the booking inbox writes a task by the one save; a person on two overlapping timed
    tasks is warned (js/shared-time.js taskOverlap_), never refused. Made-up people and rows only. because: should.once+word:time+persons */
 'use strict';
 let B;
-const want = ['when', 'minutes', 'end', 'place', 'price'];
+const want = ['when', 'length', 'end', 'place', 'price'];
 function faults(read, plant) {
   plant = plant || {};
   B = B || require('../lib/backend-vm.js').load();
@@ -13,10 +13,10 @@ function faults(read, plant) {
   const K = plant.kinds || require('../lib/kinds-src.js').kindsJson(), T = K.kinds.task, F = ((T.list || {}).fields || []);
   want.forEach(f => { if (!F.some(x => x.f === f)) out.push('the one add-task form does not ask ' + f + ' (kinds.json task list.fields)');
     if ((T.sheet.columns || []).indexOf(f) < 0) out.push('a task row has no ' + f + ' column (kinds.json task sheet.columns)'); });
-  const pf = F.find(x => x.f === 'price'); if (pf && pf.unit !== 'pence') out.push('a task\'s price is not kept in pence');
+  const pf = F.find(x => x.f === 'price'); if (pf && pf.unit !== 'GBP') out.push('a task\'s price is not kept in pounds (ONE TASK STANDARD, owner 11 Dec)');
   /* THE SAVE KEEPS THEM, A MOMENT TOO */
-  const tidy = (plant.tidy || $('listTidy_'))('task', [{ task_id: 'x', when: '2026-12-10T16:00', price: '3500', place: 'Made-up Hall', minutes: '60', end: '2027-01-01' }], 'as-is')[0];
-  if (tidy.when !== '2026-12-10T16:00' || tidy.price !== 3500 || tidy.place !== 'Made-up Hall' || tidy.minutes !== 60 || tidy.end !== '2027-01-01') out.push('the one save drops a booking detail: ' + JSON.stringify(tidy));
+  const tidy = (plant.tidy || $('listTidy_'))('task', [{ task_id: 'x', when: '2026-12-10T16:00', price: '35', place: 'Made-up Hall', minutes: '60', end: '2027-01-01' }], 'as-is')[0];
+  if (tidy.when !== '2026-12-10T16:00' || tidy.price !== 35 || tidy.place !== 'Made-up Hall' || tidy.length !== 60 || 'minutes' in tidy || tidy.end !== '2027-01-01') out.push('the one save drops a booking detail: ' + JSON.stringify(tidy));
   /* NO SECOND BOOKING DOOR */
   const bk = plant.booking || read('backend/post-booking.gs');
   if (/function postMakeLesson_/.test(bk) || JSON.stringify(K.posts || {}).indexOf('lesson:make') >= 0) out.push('lesson:make (postMakeLesson_) is still a second way to book');
@@ -45,7 +45,7 @@ const kinds = () => require('../lib/kinds-src.js').kindsJson();
 module.exports = {
   run: (read, tracked, plant) => faults(read || rd, plant),
   fail: 'booking a lesson is not just adding a task (one form, one save, one overlap warning)',
-  pass: 'booking is adding a task: when, minutes, end, place and price by the one form and save; one overlap warning',
+  pass: 'booking is adding a task: when, length, end, place and price by the one form and save; one overlap warning',
   breaks: [
     { what: 'no price on the form', kinds: (() => { const k = kinds(); k.kinds.task.list.fields = k.kinds.task.list.fields.filter(f => f.f !== 'price'); return k; })() },
     { what: 'lesson:make back', booking: 'function postMakeLesson_() {}' },

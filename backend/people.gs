@@ -1113,4 +1113,3 @@ function personAge_(r) {
 }
 
 /* ANY TEXT AS A LITERAL PATTERN, said once (tools/lib/gen.js RE_SPECIAL reads this). */
-const reEsc_ = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

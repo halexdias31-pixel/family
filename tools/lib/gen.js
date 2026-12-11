@@ -62,8 +62,8 @@ function srcFiles(dirs, ext, opts) {
    scanner that knows strings and templates. strings: blanks '…' and "…" (one line each). generated: blanks the generated blocks,
    the X:BEGIN … X:END blocks (SHARED among them) and the ---------- NAME (generated) ---------- … END NAME blocks. */
 const COMMENT_RE = /\/\*[\s\S]*?\*\//g;
-/* A REGEX'S SPECIAL CHARACTERS, said once in backend/people.gs reEsc_: s.replace(RE_SPECIAL, '\\$&') makes any text a literal pattern. */
-const RE_SPECIAL = new RegExp(/const reEsc_ = s => String\(s\)\.replace\(\/(.+)\/g, /.exec(require('fs').readFileSync(require('path').join(__dirname, '../../backend/people.gs'), 'utf8'))[1], 'g');
+/* A REGEX'S SPECIAL CHARACTERS, said once in js/shared-time.js reEsc_: s.replace(RE_SPECIAL, '\\$&') makes any text a literal pattern. */
+const RE_SPECIAL = new RegExp(/const reEsc_ = s => String\(s\)\.replace\(\/(.+)\/g, /.exec(require('fs').readFileSync(require('path').join(__dirname, '../../js/shared-time.js'), 'utf8'))[1], 'g');
 const STRING_RE = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g;
 const SHARED_RE = /\/\* SHARED:BEGIN[\s\S]*?\/\* SHARED:END \*\//;
 const BLOCK_RE = /\/\*\s*([A-Z-]+):BEGIN[\s\S]*?\/\*\s*\1:END\s*\*\//g;
