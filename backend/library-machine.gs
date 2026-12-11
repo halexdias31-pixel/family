@@ -49,7 +49,7 @@ function postLibImportMachine_(body) {
 const LIB_MACHINE_BACKUP = 'backup_machine_answers', LIB_MACHINE_PIECE = 45000;
 function libMachineDrops_(rows) {
   const clears = rows.filter(r => r && r.answer === null); if (!clears.length) return { kept: 0 };
-  const def = LIB_FILES.questions, ss = SpreadsheetApp.openById(ledgerId_()), sh = ss.getSheetByName(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
+  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
   clears.forEach(r => { const row = at[String(r.id)]; let held = {};
     if (row) { try { held = JSON.parse(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json) || {}; } catch (err) { held = { answer: 'unreadable' }; } }
     const a = held.answer == null ? '' : String(held.answer);
@@ -57,7 +57,7 @@ function libMachineDrops_(rows) {
     const cells = [String(r.id), when]; for (let i = 0; i < a.length; i += LIB_MACHINE_PIECE) cells.push(a.slice(i, i + LIB_MACHINE_PIECE)); out.push({ r: r, cells: cells }); });
   if (!out.length) return { kept: 0 };
   try {
-    const width = Math.max.apply(null, out.map(o => o.cells.length)), bk = ss.getSheetByName(LIB_MACHINE_BACKUP) || ss.insertSheet(LIB_MACHINE_BACKUP);
+    const width = Math.max.apply(null, out.map(o => o.cells.length)), bk = tabSheet_(LIB_MACHINE_BACKUP, ['id', 'when', 'answer']);
     const vals = out.map(o => o.cells.concat(new Array(width - o.cells.length).fill(''))), from = bk.getLastRow() + 1;
     if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
     bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();

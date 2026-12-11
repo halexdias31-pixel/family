@@ -65,17 +65,15 @@ function keyOf(rows, marks, inQ, shape) {
   return { answer: alts[0], accept: alts.length > 1 ? 'rule: points max 1; ' + alts.join(' / ') : '' };
 }
 /* A SCHEME'S OWN CELL SHAPE, AS DATA (owner, 9 Dec: one reader): where a board prints its cells another way, its shape is an entry here, keyed
-   by paper id, and keyOf reads the cell's rows by it; a paper with no entry reads as above, unchanged. Each shape: `head` the cell's first
+   by paper id (data/settings/sources.json, its source's `read.cells`), and keyOf reads the cell's rows by it; a paper with no entry reads as above, unchanged. Each shape: `head` the cell's first
    line (its one mark beside it), `furn` lines that are the table's own, `note` a note's opening, `choice` the one note that makes the cell a
    lettered multiple choice (its key the letter), `notes` the only other notes a key may carry, `line` the one exact answer line a key may be.
    Anything else (alternatives, an accept, a note a typed answer could miss, two marks): no key, so "Can not be marked yet", never a wrong score. */
-const SHAPES = [
-  /* AQA GCSE Computer Science 8525 (Question | Part | Marking guidance | Total marks): "C  10;" under "R. if more than one lozenge shaded" is C;
-     one exact line with no space ("11;", "LEN(film);"), with no note but "I. Case", is that line */
-  { ids: /^P-AQA-8525-/, head: /^Mark is for AO\d\b/, furn: /^(?:Total|marks|(?:Question\s+)?Part\b.*|MARK SCHEME\b.*|\d{1,3})$/, note: /^[RIA]\.\s/,
-    end: /;$/, choice: /^R\.\s+if more than one lozenge shaded$/i, letter: /^([A-F])\s+\S/, notAlt: /\s\/\s|\/\//, notes: /^I\.\s+case$/i,
-    line: /^(?:-?\d+(?:\.\d+)?|[A-Za-z_][\w.]*(?:\([\w.,]*\))?)$/, max: 40 }];
-const shapeOf = pid => SHAPES.find(s => s.ids.test(String(pid || ''))) || null;
+/* the shapes are data: each board's `read.cells` in data/settings/sources.json, its patterns as strings, compiled here (i: case where the
+   shape's own words may be printed either way) */
+const RX = { choice: 'i', notes: 'i' };
+const shapeOf = (cells, pid) => { const c = (cells || []).find(x => new RegExp(x.ids).test(String(pid || ''))); if (!c) return null;
+  const S = {}; Object.keys(c).forEach(k => { S[k] = typeof c[k] === 'string' && k !== '_about' ? new RegExp(c[k], RX[k] || '') : c[k]; }); return S; };
 function keyOfShape(rows, marks, S) {
   if (+marks !== 1 || !rows.length) return null;
   const L = rows.map(r => [r[0], r[1]].filter(Boolean).join(' ').trim());
@@ -88,4 +86,4 @@ function keyOfShape(rows, marks, S) {
   if (!notes.every(n => S.notes.test(n))) return null;
   return S.line.test(a) && a.length <= S.max ? { answer: a, accept: '' } : null;
 }
-module.exports = { flow, rowsOfLayout, keyOf, shapeOf, SHAPES, NOTE, HEAD };
+module.exports = { flow, rowsOfLayout, keyOf, shapeOf, NOTE, HEAD };

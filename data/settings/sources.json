@@ -29,7 +29,13 @@
     "INS": "insert"
    },
    "index": "https://www.aqa.org.uk/subjects",
-   "subject": "href=\"(/subjects/[a-z0-9-]+)\""
+   "subject": "href=\"(/subjects/[a-z0-9-]+)\"",
+   "read": { "cells": [
+    { "_about": "AQA GCSE Computer Science 8525 (Question | Part | Marking guidance | Total marks): a cell is sure only as a lettered multiple choice ('C  10;' under 'R. if more than one lozenge shaded' is C) or one exact line with no space ('11;', 'LEN(film);') whose only note is 'I. Case'; anything else gives no key (Can not be marked yet). Read by tools/lib/ms-flow.js keyOf.",
+     "ids": "^P-AQA-8525-", "head": "^Mark is for AO\\d\\b", "furn": "^(?:Total|marks|(?:Question\\s+)?Part\\b.*|MARK SCHEME\\b.*|\\d{1,3})$", "note": "^[RIA]\\.\\s", "end": ";$",
+     "choice": "^R\\.\\s+if more than one lozenge shaded$", "letter": "^([A-F])\\s+\\S", "notAlt": "\\s\\/\\s|\\/\\/", "notes": "^I\\.\\s+case$",
+     "line": "^(?:-?\\d+(?:\\.\\d+)?|[A-Za-z_][\\w.]*(?:\\([\\w.,]*\\))?)$", "max": 40,
+     "partLine": "^(\\d\\d)[ \\t]{2,14}(\\d{1,2})(?=[ \\t]{2,}(?:Mark is for AO|\\d+ marks? for AO))" } ] }
   },
   {
    "id": "OCR",

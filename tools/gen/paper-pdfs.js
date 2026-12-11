@@ -303,8 +303,8 @@ async function read(chain, pid) {
       .replace(/^[ \t]{9,16}(?=\d\d?[ \t]{2,}[A-Z‘'“])/gm, '')
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
       .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2')
-      /* (AQA 8525's "Question | Part | Marking guidance" table sets them wider, and its 10 and over unboxed: "01         1      Mark is for AO2") */
-      .replace(MSF.shapeOf(pid) ? /^(\d\d)[ \t]{2,14}(\d{1,2})(?=[ \t]{2,}(?:Mark is for AO|\d+ marks? for AO))/gm : /(?!)/g, '$1.$2')
+      /* (a shape's `partLine`, AQA 8525's "Question | Part | Marking guidance" table sets them wider, and its 10 and over unboxed: "01         1      Mark is for AO2") */
+      .replace(new RegExp(((MSF.shapeOf(readOf(pid).cells, pid) || {}).partLine || {}).source || '(?!)', 'gm'), '$1.$2')
       /* a number and its part printed together ("35a   Read the paragraph", STA): the number, then the part */
       .replace(/^([ \t]{0,3}[1-9]\d?)([a-h])(?=[ \t]{2,}\S)/gm, '$1 $2').split('\n');
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}(?:0\s{0,6})?1\s{0,4}\.\s{0,4}1(?!\d)/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
@@ -347,7 +347,7 @@ async function read(chain, pid) {
      its key taken only where it is sure, its "allow" notes as alternatives; any other cell gives no key (the row keeps what it holds, and an
      unkeyed one says "Can not be marked yet"), never the table's columns run together as a key */
   const aqaTable = /^P-AQA-/.test(pid) && /Extra information|Marking guidance/.test(msLines.join('\n')), accepts = new Map(), cellRead = new Set();
-  const shape = aqaTable ? MSF.shapeOf(pid) : null, csKey = new Map();
+  const shape = aqaTable ? MSF.shapeOf(readOf(pid).cells, pid) : null, csKey = new Map();
   if (aqaTable) a.forEach(x => { const p = placeOf(x.q, x.part), qw = words(qWords.get(p) || ''), mk = (q.find(y => placeOf(y.q, y.part) === p) || {}).marks;
     const tick = /\btick\b/i.test(qw), opts = ' ' + norm(qw.split(/\btick\b/i).pop()) + ' ', inQ = tick ? k => opts.includes(' ' + norm(k) + ' ') : null;
     const K = MSF.keyOf(MSF.rowsOfLayout(x.text), mk != null ? mk : marksOf(qWords.get(p) || ''), inQ, shape);
@@ -404,7 +404,7 @@ async function read(chain, pid) {
       if (to > from) x.answer = words(msLines.slice(from, to).join('\n')); });
   }
   [...ans.keys()].forEach(p => { const f = p + 'i'; if (at.has(p + 'ii') && !ans.has(f)) { const g = got.find(x => x.place === f); if (g && !g.answer) g.answer = ans.get(p); } });
-  /* AN AQA 8525 PAPER'S ANSWERS ARE ITS SURE KEYS ONLY (keyOf by its shape, tools/lib/ms-flow.js SHAPES): every other part, whatever text a later step joined to it (a cell not read,
+  /* AN AQA 8525 PAPER'S ANSWERS ARE ITS SURE KEYS ONLY (keyOf by its shape, data/settings/sources.json read.cells): every other part, whatever text a later step joined to it (a cell not read,
      a part read whole, a scheme page), is read with no key, so its held page is dropped (rowOf: `answer: null`) */
   if (shape) got.forEach(x => { x.answer = csKey.get(x.place) || ''; x.accept = ''; x.read = true; x.clear = true; });
   got.forEach(x => Object.assign(x, EXTRACT.marking(x.answer)));
@@ -570,7 +570,7 @@ const insertIdOf = pid => {
 };
 
 /* A NEW PAPER'S ROWS FOR THE LEDGER: each minted card rides with its words (the document card alone), a row's answer only where there is one */
-/* A CELL READ BY A SHAPE (tools/lib/ms-flow.js SHAPES) WITH NO SURE KEY sends `answer: null` (owner, 9 Dec: AQA 8525's whole scheme pages stayed as keys, a row sent without an answer
+/* A CELL READ BY A SHAPE (data/settings/sources.json read.cells) WITH NO SURE KEY sends `answer: null` (owner, 9 Dec: AQA 8525's whole scheme pages stayed as keys, a row sent without an answer
    keeping the one it held): the Ledger drops a held answer that is not firm (js/shared-marking.js markKeyFirm_), its old value kept in the
    backup first (backend/library-machine.gs), and keeps a firm one */
 const rowOf = (id, g) => Object.assign({ id, html: html(g.words) }, g.answer ? { answer: html(g.answer) } : g.clear ? { answer: null } : {}, g.answer && g.accept ? { accept: g.accept } : {});

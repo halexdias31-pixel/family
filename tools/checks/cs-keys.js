@@ -1,6 +1,6 @@
 /* @family. — tools/checks/cs-keys.js AQA 8525 KEYS ONLY WHERE SURE, ITS SCHEME PAGES DROPPED (owner, 9 Dec: "never a wrong score"; the papers
    run kept whole scheme pages as keys, a row sent without an answer keeping the one it held). Three things:
-   1. the one cell reader (tools/lib/ms-flow.js keyOf) by 8525's shape, as data (SHAPES): a lozenge multiple choice is its letter; one exact line with no space ("11;",
+   1. the one cell reader (tools/lib/ms-flow.js keyOf) by 8525's shape, as data (data/settings/sources.json read.cells): a lozenge multiple choice is its letter; one exact line with no space ("11;",
       "LEN(film);") is that line; alternatives, "A." accepts, "I. minor spelling errors", a line with a space, two marks: no key;
    2. the papers' reader (tools/gen/paper-pdfs.js): every 8525 part's answer is its sure key or none, and a read part with none is sent as
       `answer: null`;
@@ -23,6 +23,7 @@ const CELLS = [[H(1) + 'C       10;\n\n                  R. if more than one loz
   [H(1) + 'A / B    either;\n\n                  R. if more than one lozenge shaded' + T, 1, null],
   [H(1) + 'IF num < 2 OR num > 20 THEN\n\n                  R. if more than one lozenge shaded' + T, 1, null],
   ['            3 marks for AO2 (apply)                                                 3\n\n                  C       10;\n\n                  R. if more than one lozenge shaded' + T, 3, null]];
+const CELLS_OF = read => ((JSON.parse(read('data/settings/sources.json')).sources.find(s => s.read && s.read.cells) || {}).read || {}).cells;
 function faults(read, p) {
   const out = [];
   let src = read('tools/lib/ms-flow.js'), pp = read('tools/gen/paper-pdfs.js');
@@ -31,10 +32,10 @@ function faults(read, p) {
   if (p === 'null') pp = pp.replace(': g.clear ? { answer: null } : {}', ': {}');
   const m = new Module(path.join(__dirname, '..', 'lib', 'ms-flow.js')); m.paths = Module._nodeModulePaths(path.join(__dirname, '..', 'lib'));
   try { m._compile(src, m.id); } catch (e) { return ['the cell reader does not load: ' + e.message]; }
-  CELLS.forEach(([text, marks, want]) => { const F = m.exports, got = F.keyOf(F.rowsOfLayout(text), marks, null, F.shapeOf('P-AQA-8525-2206-1'));
+  CELLS.forEach(([text, marks, want]) => { const F = m.exports, got = F.keyOf(F.rowsOfLayout(text), marks, null, F.shapeOf(CELLS_OF(read), 'P-AQA-8525-2206-1'));
     if (JSON.stringify(got) !== JSON.stringify(want)) out.push(JSON.stringify(text.split('\n')[2].trim()) + ' gives ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); });
   if (!/MSF\.keyOf\(MSF\.rowsOfLayout\(x\.text\), [^\n]*, inQ, shape\)/.test(pp) || /keyOf8525/.test(pp)) out.push('tools/gen/paper-pdfs.js does not read 8525 cells by the one reader and its shape');
-  if (m.exports.shapeOf('P-AQA-8463-2306-1H') || m.exports.shapeOf('P-EDX-9MA0-2406-01')) out.push('a paper with no shape of its own is read by one');
+  if (m.exports.shapeOf(CELLS_OF(read), 'P-AQA-8463-2306-1H') || m.exports.shapeOf(CELLS_OF(read), 'P-9MA0-2406-P1')) out.push('a paper with no shape of its own is read by one');
   if (!/if \(shape\) got\.forEach\(x => \{ x\.answer = csKey\.get\(x\.place\) \|\| ''/.test(pp)) out.push('an 8525 part may keep an answer that is not its sure key');
   if (!/g\.answer \? \{ answer: html\(g\.answer\) \} : g\.clear \? \{ answer: null \}/.test(pp)) out.push('a part read with no sure key is sent with no answer, so the Ledger keeps the page it holds');
   out.push(...door(p));
