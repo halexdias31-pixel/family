@@ -129,9 +129,20 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       # WEBKIT FOR THE IPHONE SIGN-IN (live-check webkitSignIn); a failed install only skips that step, said.
+      # 11 Dec (run 48816679877): --with-deps sat ~30 min in apt before the download. Now: the browser cached by Playwright's pinned
+      # version, apt deps bounded on their own, and the whole step capped, so it can never hang the deploy.
+      - id: pw
+        run: echo "v=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-webkit-${{ steps.pw.outputs.v }}
       - name: WebKit
         continue-on-error: true
-        run: npx playwright install --with-deps webkit
+        timeout-minutes: 6
+        run: |
+          timeout 240 sudo env PATH="$PATH" npx playwright install-deps webkit || echo "::warning::WebKit system deps not installed"
+          timeout 90 npx playwright install webkit
       # THE ONE LIVE WALK: live must name this commit and this stamp, and the home and Guest › Learn › Maths must paint with no page error; red otherwise.
       - name: Live is this deploy
         env:
