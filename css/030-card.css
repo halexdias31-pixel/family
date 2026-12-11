@@ -23,18 +23,14 @@ button:active, a[href]:active { transform: scale(.96); }
 #s-stuff > p.chips:first-child > :last-child { box-shadow: 0 0 0 calc(var(--hair) * 2) var(--bg), 0 0 0 calc(var(--hair) * 4) var(--ink-2); }
 /* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold
    white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. because: should (the owner's approval) */
-.card > div > .item > .pill, .card > div > .item > button, .card > div > .item > a[href] { min-height: 0; min-width: 0; padding: 0 var(--space); line-height: var(--line-small); font-size: var(--fs-small); color: var(--ink-2); border-color: var(--card-line); }
 .card > div > .item:has(> .pill) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin-top: calc(var(--space) * .5); }
 .card > div > .item:has(> .pill) + .words > p { color: var(--ink-mute); font-size: var(--fs-small); font-weight: normal; } /* its topic, the grey line under its words */
 /* THE DEMO'S LAST THREE (owner, 6 Dec, "do what you must"): each one rule, its values derived. */
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */
 .card .chips:has(> [data-do^="sign-"]) > * { flex: 1 1 calc(20% - var(--space)); justify-content: center; }
-/* the path's pills: their side room one space, a step smaller than the words under them (still a fingertip tall); one rule */
-#s-stuff > p.chips:first-child > * { padding: 0 var(--space); font-size: var(--fs-small); }
 .words > .head { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin: 0; } /* the one body's heading (view.js textBody_) */
 .words > * + * { margin-top: calc(var(--space) / 2); } /* its headings and paragraphs apart, from the one space */
-.card > div > .item > button[aria-pressed="true"] { color: var(--bg); border-color: var(--act); } /* a chosen pill in a card row reads on its fill */
 .frac, .vec { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.1; } /* a fraction over its line, a column vector (js/shared-typeset.js) */
 .frac-s { font-size: 0; border-top: var(--hair) solid currentColor; } /* the slash kept for copying and reading aloud, drawn as the fraction's line */
 .vec { border-left: var(--hair) solid currentColor; border-right: var(--hair) solid currentColor; border-radius: var(--space); padding: 0 calc(var(--space) / 2); }
