@@ -2897,13 +2897,19 @@
     },
     {
      "field": "category",
+     "because": "site.form",
+     "active": true,
+     "say": "what the task is, one lower-case word like every task's category (owner.json: a film is a task holding a file; category is a lower-case detail): derived from its type (settings.json videos.category), so a film says film"
+    },
+    {
+     "field": "collection",
      "read": {
       "by": "row",
       "col": "videoCategory"
      },
      "because": "site.form",
      "active": true,
-     "say": "the subfolder the file is in (owner, 7 Dec: subfolders are categories, e.g. Movies, Reels, Lessons, shared), derived, never typed"
+     "say": "the subfolder the file is in (owner, 7 Dec: subfolders, e.g. Notflix kids, Documentaries, shared), derived, never typed"
     }
    ],
    "list": {
@@ -2930,6 +2936,10 @@
      },
      {
       "f": "videoCategory",
+      "type": "text"
+     },
+     {
+      "f": "category",
       "type": "text"
      },
      {
