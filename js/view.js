@@ -250,7 +250,9 @@ function nextFacetsNow_(items) {
   if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
   const kinds = groups.map(g => Object.assign(g.filter(c => /^(type|kindEnd|activity)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
-  if (kinds.length) return kinds; /* the kinds are the row while they split, and a task's activity, its kind within Task (owner, 10 Dec: the steps under Task split on `activity`; live, 11 Dec: exam came first and the films, of no exam, sat three "Does not matter"s deep). because: site.form */
+  /* beside a task's activity, a detail only some hold (`some`: whose, Made by me, owner 9 Dec) stays a choice: one's own list is reached by it */
+  if (kinds.some(g => g.some(c => c.facet.field === 'activity'))) groups.forEach(g => g.filter(c => c.facet.some).forEach(c => { const k = kinds.find(x => x.end === g.end); if (k) k.push(c); else kinds.push(Object.assign([c], { end: g.end })); }));
+  if (kinds.length) return kinds.sort((a, b) => a.end - b.end); /* the kinds are the row while they split, and a task's activity, its kind within Task (owner, 10 Dec: the steps under Task split on `activity`; live, 11 Dec: exam came first and the films, of no exam, sat three "Does not matter"s deep). because: site.form */
   /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
