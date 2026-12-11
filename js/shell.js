@@ -81,9 +81,11 @@ const facetKind_ = x => libAct_(x);
    across the rows number two or more. Its values are the home row and a record's place on it (kindOf_), each said by fieldWords_; no door or
    shelf name is typed anywhere (tools/checks/step-names.js). Worked out once a paint. because: word:derive */
 const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(facetOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.field)).filter((f, i, a) => a.indexOf(f) === i);
-  for (const f of fs) { const vs = new Set(); for (const x of rows) { const v = x && x[f]; if (v != null && v !== '' && typeof v !== 'object') { vs.add(String(v)); if (vs.size > 1) break; } }
-    if (vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) return { f }; }
-  return { f: 'kind' }; };
+  /* GENERAL FIRST (owner, 11 Dec): of the fields that split, the one the most rows carry; one every row carries is taken at once. tools/checks/general-step.js */
+  let best = null, most = 0;
+  for (const f of fs) { const vs = new Set(); let n = 0; for (const x of rows) { const v = x && x[f]; if (v != null && v !== '' && typeof v !== 'object') { vs.add(String(v)); n++; } }
+    if (n > most && vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) { best = f; most = n; if (n === rows.length) break; } }
+  return { f: best || 'kind' }; };
 let TOP_ = null, TOP_AT_ = -1;
 const topOf_ = () => { if (!TOP_ || TOP_AT_ !== FACET_PAINT_) { TOP_AT_ = FACET_PAINT_; TOP_ = { f: 'kind' }; /* what the rows ask of a kind meanwhile */ TOP_ = topSplit_(stuffItemsBuild_()); } return TOP_; };
 const kindOf_ = x => { const v = x && x[topOf_().f]; return v == null || v === '' || typeof v === 'object' ? {} : { label: String(v) }; };
