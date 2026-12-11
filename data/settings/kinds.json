@@ -4594,9 +4594,9 @@
     "field": "examBoard",
     "read": {
      "by": "fn",
-     "col": "sourceOf_.say"
+     "col": "boardOf_.say"
     },
-    "note": "the board that set it (exam_board, else company); asked after the tier (owner, 4 Dec: level › tier › board › year › month › paper), only where it splits",
+    "note": "the board that set it (exam_board only: a maker is Made by); asked after the tier (owner, 4 Dec: level › tier › board › year › month › paper), only where it splits",
     "active": true
    },
    {
