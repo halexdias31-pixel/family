@@ -9,6 +9,10 @@
 'use strict';
 const { spawnSync } = require('child_process');
 const PIN = '1357';
+/* A LESSON AT A PLACE (owner, 11 Dec: his lessons carry a placeId, a person row; reading it asked the list being built, which counted the
+   lesson again, for ever: "Maximum call stack size exceeded"). Its break takes away the build's guard (shell.js STUFF_BUILDING_). */
+const LESSON = () => { const at = '2027-06-01T18:00';
+  return { success: true, lessons: [{ id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: at.slice(0, 10), end: at.slice(0, 10), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], placeId: 'V001', subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
 async function scene(plant) {
   const SB = require('../lib/site-browser.js'), pay = JSON.parse(SB.PAYLOAD());
   const mine = {}; for (let i = 0; i < 4000; i++) mine['q' + i] = ['right', 1793527200000, 'a'];
@@ -17,11 +21,12 @@ async function scene(plant) {
   const js = t => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = 600000');
     const bare = /-bare$/.test(plant || ''); plant = String(plant || '').replace(/-bare$/, '');
     if (bare) t = t.replace('Promise.resolve().then(load)', 'Promise.resolve(load())').replace('catch (e) { paintFailed_(e); } finally', 'catch (e) { throw e; } finally');
+    if (plant === 'reentry') t = t.replace('if (STUFF_BUILDING_) return STUFF_BUILDING_;', '');
     if (plant === 'load') t = t.replace("if (USER && LOADS.flushed !== who) {", "if (USER) throw new Error('planted'); if (USER && LOADS.flushed !== who) {");
     if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) throw new Error("planted");' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
     return t; };
   const pg = await SB.open({ as: 'none', js, timeout: 60000, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'),
-    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : q.action ? { success: true } : null) });
+    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? LESSON() : q.action ? { success: true } : null) });
   await SB.signInItem(pg, SB.USERS.admin.handle, PIN);
   await pg.waitForFunction(() => !!USER && !!window.PAYLOAD_IN && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 }).catch(() => {});
   const look = () => pg.evaluate(() => { const s = document.getElementById('s-stuff');
@@ -48,7 +53,7 @@ if (require.main === module && process.argv[2] === '--scene') {
 } else module.exports = {
   fail: 'signed in on Person, the screen stayed busy or dead',
   pass: 'signed in on Person (owner-shaped), something is drawn and a step tap changes the screen',
-  breaks: [{ what: 'load() throws as the sign-in lands, unguarded', plant: 'load-bare' }, { what: 'the draw throws once the payload is in, unguarded', plant: 'paint-bare' }],
+  breaks: [{ what: 'the list rebuilt inside its own build (a lesson at a place)', plant: 'reentry' }, { what: 'load() throws as the sign-in lands, unguarded', plant: 'load-bare' }, { what: 'the draw throws once the payload is in, unguarded', plant: 'paint-bare' }],
   run(read, tracked, plant) {
     const one = (k, say) => { const p = spawnSync(process.execPath, [__filename, '--scene', k], { encoding: 'utf8', timeout: 120000, maxBuffer: 1 << 24 });
       let r = null; try { r = JSON.parse(p.stdout); } catch (e) { r = { error: (p.stderr || p.stdout || 'no output').slice(-300) }; }
