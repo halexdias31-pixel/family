@@ -149,8 +149,7 @@ function learnRowsNow_() {
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   Object.keys(LEARN.slices).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
-  /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN (its card only, shell.js paintPath_: the Finder's rows are the address's alone, never what
-     this visit learnt, seed 337453): once asked, a record lacking any field its `lib_has` names (a question without its
+  /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
   /* a field's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
   const bare = w => { const o = {}; Object.keys(w || {}).forEach(k => { o[k] = typeof w[k] === 'string' ? w[k].replace(/^\s*(?:<!--[\s\S]*?-->\s*)+/, '') : w[k]; }); return o; };
@@ -160,7 +159,7 @@ function learnRowsNow_() {
   const F = learnForm_({ kind: J.kind }).figure || 'diagram', withFig = new Map();
   out.forEach(x => { if (x[F] && x.paper_id) withFig.set(x.paper_id + '|' + x.question, x[F]); });
   out.forEach(x => { if (x.figure && !x[F] && withFig.has(x.paper_id + '|' + x.question)) x[F] = withFig.get(x.paper_id + '|' + x.question); });
-  return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean));
+  return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x));
 }
 /* THE MARK SCHEME AS ITS OWN ITEM (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    item of the same row: every field but the private ones (lib.private), its side the scheme's word, its body the `shows` fields it holds,
