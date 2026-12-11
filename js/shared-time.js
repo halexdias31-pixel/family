@@ -414,7 +414,7 @@ function tickSelectWindow_(it, now, ctx) {
   const q = tickSelectRead_(it && it.select); if (!q) return null;
   const rows = tickSelectRows_(it), n = tickSelectN_(it, now, ctx), n0 = Math.max(0, n - 1), out = [];
   for (let k = 0; k < TICK_WINDOW_; k++) { const r = tickTurn_(rows, n0 + k, q.once); if (r) out.push(r); }
-  return { n0, rows: out, total: rows.length, reads: rows.some(r => r && r.chapters) };
+  return { n0, rows: out, total: rows.length };
 }
 /* the window sent for this task, or null when the kind's rows are whole (the backend's own read, a check). */
 const tickSelectWin_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_ROWS === 'object' && TICK_ROWS ? TICK_ROWS[q.kind] : null;
@@ -426,15 +426,6 @@ function tickSelect_(it, now, ctx) {
   if (!W.total || (q.once && n >= W.total)) return null;
   const k = q.once ? n - W.n0 : (((n - W.n0) % W.total) + W.total) % W.total;
   return k >= 0 && k < W.rows.length ? W.rows[k] : null;
-}
-/* A SELECTED ROW'S CHAPTERS (owner, 9 Dec: a reading is a task over rows of kind reading): a row's `chapters` is `file:c,file:c,...` (a
-   file under data/, a chapter number), read as [[file, c], ...]. */
-const tickChaptersOf_ = v => String(v == null ? '' : v).split(',').map(c => /^\s*(.+):(\d+)\s*$/.exec(c)).filter(Boolean).map(m => [m[1], +m[2]]);
-/* A TASK'S READING: null unless its selection's rows carry chapters; else the selected row's chapters (`at`), and `done` when a `once`
-   selection is read past its last row. The site's card (js/learn.js tickReadBlocks_) and the address's read (backend docketAnswer_) say it. */
-function tickReading_(it, now, ctx) {
-  const q = tickSelectRead_(it && it.select), W = q ? tickSelectWin_(it) : null; if (!q || !(W ? W.reads : tickSelectRows_(it).some(r => r && r.chapters))) return null;
-  const r = tickSelect_(it, now, ctx); return { at: r ? tickChaptersOf_(r.chapters) : [], done: !r && q.once && (!W || tickSelectN_(it, now, ctx) >= W.total) };
 }
 function tickOption_(it, now) {
   if (it && it.select) return ((tickSelect_(it, now) || {}).name) || '';
@@ -538,18 +529,6 @@ function tickKey_(x, kind, id, now, tried, listed, occ) {
     else if (listed) o = 'once';
   }
   return o ? 'habit:' + kind + ':' + id + '@' + o : '';
-}
-/* ---------- A READING'S TEXT, ONE READER (the site's card, js/learn.js tickChapterOf_, and the address's do=read): a plan's file
-   (data/texts/…json) and its chapter's title and lines, from the file's own data. because: should.once+persons */
-const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
-const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
-/* { say, lines, verses (a numbered text: a Bible's testament), paras (its own paragraphs) } */
-function tickChapterLines_(F, c) {
-  const L = F && Array.isArray(F.chapters) ? F.chapters : [];
-  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return F.testament ? { say: (F.work || F.book || '') + ' ' + c, lines: L[c - 1].map(tickWords_), verses: true }
-    : { say: (F.work || F.book || '') + ' ' + c, lines: L[c - 1].map(tickWords_) };
-  const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), lines: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_) : [], paras: true };
 }
 /* A PERSON ON TWO OVERLAPPING TIMED TASKS IS WARNED (owner, 9 Dec: one double-booking rule for every task, a lesson's too): the task as it
    would be against the others, each timed one (its `when` day and `time`, or its `start`) worked through its repeats and end for the next

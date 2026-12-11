@@ -455,29 +455,6 @@ function learnKeep_(t, x, o) {
   if (!tr) return;
   done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
 }
-/* A READING SHOWN (owner, 9 Dec: a reading is an ordinary task over rows of kind reading): a task whose selection's rows carry chapters
-   (js/shared-time.js tickReading_) shows the selected row's chapters, its place and its words, read from the file the site already serves,
-   asked only when the item is chosen. A `once` plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
-const TICK_TEXT = {};
-/* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
-function tickChapterOf_(file, c) {
-  /* ITS STRUCTURE KEPT (owner, 6 Dec): the chapter's lines (js/shared-time.js tickChapterLines_, the address's do=read reads them too), read by
-     the one body (view.js textBlocks_): verses numbered where the text is numbered, else its headings and paragraphs. because: persons */
-  const C = tickChapterLines_(TICK_TEXT[file], c);
-  return { say: C.say, blocks: C.verses ? textBlocks_(C.lines, true) : C.paras ? C.lines.map(t => ({ p: t })) : textBlocks_(C.lines, false) };
-}
-/* A READING TASK'S TEXT: its passage now, its place then its words, in one text; read to the end says so; no reading, none (the task's
-   title shows). Its place is its ticks (tickTicksN_: an unticked one repeats; a tick moves it on next time). because: persons+should.once */
-function tickReadBlocks_(x) {
-  const R = x && x.select ? tickReading_(x, localMinIso_()) : null, out = [];
-  if (!R) return out;
-  if (R.done) return [{ p: sayRaw_({ w: 'dk-plan-read', vars: { what: String(x.title || '').split('\n')[0] } }) }];
-  R.at.forEach(([f, c]) => { const file = tickFileOf_(f); /* because: persons (a person reads best in their own language) */
-    if (!(file in TICK_TEXT)) { TICK_TEXT[file] = undefined; learnGet_(file).then(d => { TICK_TEXT[file] = d || null; paint(); }); }
-    if (TICK_TEXT[file] === undefined) return;
-    const ch = tickChapterOf_(file, c); out.push({ h: ch.say }, ...(ch.blocks.length ? ch.blocks : [{ p: sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }) }])); });
-  return out;
-}
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
 const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
@@ -511,7 +488,7 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
   const day = m == null ? '' /* EVERY DATED ITEM SAYS ITS DATE (owner's Docket order), today's too */ : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
-  const read = tickReadBlocks_(x).length, title = read || !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
+  const title = !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
   return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
@@ -524,11 +501,11 @@ const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((
 const listOrdered_ = x => !!(x && (((defOf_(x) || {}).list || {}).order));
 const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds.json task ask `stamp`) */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
-/* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike): a reading's passage (its selected row's chapters) or the lines of its
+/* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike; reading stops cycling, owner 11 Dec): the lines of its
    own words after its name (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the
    name being the card's plain first line (owner, 7 Dec: "OPENING TRISAGION" in capitals). Drawn by the one card (shell.js card_). because: should.once+persons */
-const tickBody_ = x => { const own = String(x.title || '').split('\n').slice(1), read = tickReadBlocks_(x), body = read.length ? read : textBlocks_(own, false);
+const tickBody_ = x => { const own = String(x.title || '').split('\n').slice(1), body = textBlocks_(own, false);
   const nm = String(x.title || '').split('\n')[0].trim().toLowerCase(); if (body.length && body[0].h && String(body[0].h).trim().toLowerCase() === nm) body.shift();
   return body.length ? textBody_(body) : ''; };
 /* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
