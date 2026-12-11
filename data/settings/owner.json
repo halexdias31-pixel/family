@@ -130,7 +130,12 @@
   "The first screen is derived (owner, 10 Dec): it is the first stored field that splits the records, kind, so Task | Person | Does not matter; no door or shelf name is typed. Task and Person stay at the top. One's own list (the Docket, a name only) is Task › Whose › Made by me (or Shared with me), in the one order (overdue, today, Later, No date); it is not a plain list or a door of its own. Under Task the steps split on the stored `activity`, so questions, textbooks, practicals, inserts, texts, icons, videos and chess are each their own value (Learn, Media, Chess and Tasks as doors are gone). Person holds tutors and places too, so the Sign in item is drawn under Person's row at once, never behind a step.",
   "People (owner, 11 Dec): a person is just a task that has an account: one kind; \"can sign in\" is a detail of the task, not a separate kind.",
   "Settings (owner, 11 Dec): site settings now in code or settings files (prices, fasting rules, prayer lists and the like) become tasks visible only to the owner, with their values in the tasks' notes.",
-  "First screen (owner, 11 Dec): the first screen splits on whatever detail is most general across the records, derived automatically; nothing is typed or fixed."
+  "First screen (owner, 11 Dec): the first screen splits on whatever detail is most general across the records, derived automatically; nothing is typed or fixed.",
+  "Sharing & accounts (owner, 11 Dec): no account is special: the owner's powers come from the site's settings tasks being shared with him, never from checking his email.",
+  "Money (owner, 11 Dec): money totals are just the Finder summing the price detail over whatever is selected; no special money code.",
+  "Files (owner, 11 Dec): every task can hold any files, stored in Drive behind the scenes.",
+  "Tasks: due and when are the same thing (owner, 11 Dec): a task has one time.",
+  "Tasks: core fields (owner, 11 Dec): a few details are core fields every task can have, each with its own proper handling: when, length, price, place and people. They are not generic free-text details."
  ],
  "features": [
   {
@@ -619,6 +624,38 @@
    "status": "idea",
    "name": "First screen derived from the most general detail",
    "say": "The first screen splits on the most general detail, found automatically. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "no-special-account",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "No special account",
+   "say": "Owner powers come from settings tasks shared with him, not his email. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "money-is-finder-sum",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Money totals are a Finder sum",
+   "say": "Totals are the Finder summing price over the selection; no money code. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "files-on-tasks",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Files on any task",
+   "say": "Any task holds any files, stored in Drive. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "core-fields",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Core fields",
+   "say": "when, length, price, place and people are core fields with proper handling; one time per task (due is when). (owner, 11 Dec)",
    "where": ""
   }
  ],
