@@ -9,7 +9,7 @@ function faults(read, plant) {
   const it = plant && plant.items != null ? plant.items : read('backend/items.gs');
   const t = (K.kinds || {}).task || {};
   if (((t.sheet || {}).columns || []).indexOf('made_by') < 0) out.push('the task kind has no made_by column');
-  if (!(t.facets || []).some(f => f.active && ((f.read || {}).col === 'made_by'))) out.push('the Finder cannot step on made by (no task facet on made_by)');
+  if (!(t.facets || []).some(f => f.active && /^(made_by|madeByName_\.say)$/.test((f.read || {}).col || '') /* read as it is, or said by name (js/access.js madeByName_) */)) out.push('the Finder cannot step on made by (no task facet on made_by)');
   const w = /function itemWrite_\([\s\S]*?\n}\n/.exec(it);
   if (!w) out.push('backend/items.gs has no itemWrite_');
   else {

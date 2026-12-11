@@ -553,9 +553,13 @@ function listRows_(all) {
      Each row its occurrence's key and minute (_t, _m). tools/checks/docket-dates.js */
   /* EVERYTHING IS A TASK (owner): a row of any other kind on the Docket (a question) joins the same order by its own due day (tickDueAt_ reads `due`), never a case of its own. */
   rest.forEach(x => got.push({ x, m: tickDueAt_(x, now) }));
-  return got.map((o, n) => [o, n]).sort((a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1])
+  return got.map((o, n) => [o, n]).sort((a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1])
     .map(([o]) => Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: o.m == null ? null : o.m }));
 }
+/* WHAT IS TO DO NOW FIRST (owner, 11 Dec: his Made by me opened on last week's lessons, his prayers and food under them): a time that has
+   passed before today (a lesson or meeting held at its hour) is kept, never dropped, but after what is due today and the overdue
+   day-only tasks; one rule, read from the minute alone (tools/checks/one-look.js). because: word:time+persons */
+const tickPassed_ = (m, d0) => (m != null && m < d0 * TICK_DAY_MIN && m % TICK_DAY_MIN !== 0 ? 1 : 0);
 /* AN ITEM'S SIDE OF THE DOCKET ORDER: 0 due today or overdue, 1 later, 2 no date. The one rule (listRows_ sorts by it, day heads by it). */
 const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
 const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);

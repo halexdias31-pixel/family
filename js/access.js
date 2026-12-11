@@ -57,6 +57,12 @@ const madeSeen_ = (x, u) => { const me = [(u || {}).personId, (u || {}).person_i
   return !!x.sharedId || (!!by && me.indexOf(by) !== -1); };
 /* WHOSE IS IT (owner, 9 Dec: one's own tasks are found by Finder steps): shared with me, or made by me (one's own listed task, an item made by
    my account, a row that names me as its owner); else nothing, and the item takes no part in the step. */
+/* WHO MADE IT, BY NAME (owner decision: names by the display rule; 11 Dec: "P001" stood as a tag on his own lessons): a person's id is
+   never said; the account's display name (fmtName_) from the people the viewer holds, else nothing. tools/checks/one-look.js. */
+function madeByName_(x, u = USER) { const id = String((x && (x.made_by || x.madeBy)) || ''); if (!id) return {};
+  const D = (typeof DATA === 'object' && DATA) || {}, p = [].concat(u ? [Object.assign({ personId: u.personId || u.person_id || u.id }, u)] : [], D.family || [], D.tutors || [], D.people || [])
+    .find(q => q && String(q.personId || q.person_id || q.id || '') === id);
+  return { say: p ? fmtName_(p) : '' }; }
 function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.personId, u.person_id, u.id].filter(Boolean).map(String);
   const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1) || (!!x.made_by && me.indexOf(String(x.made_by)) !== -1)
     || (typeof itemOwned_ === 'function' && itemOwned_(x) && me.indexOf(String(x.person_id || '')) !== -1);

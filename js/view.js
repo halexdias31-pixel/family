@@ -434,7 +434,7 @@ const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('re
   return pill_('line', { html: [at ? pill_('time', { attrs: { datetime: at }, text: at.replace('T', ' ') }) : '', esc(r.words)] }); }) }) : ''; };
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'calc' ? pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] })
@@ -522,10 +522,13 @@ const MAKE_ = { got: {}, at: null, change: '' };
 /* THE ONE WRITE, its answer said by the one reply (reply_). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());
 /* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
+/* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" and "Deleted" stood as odd buttons each on a line of its own): a kind one may make is one
+   choice pill in the screen's one row of next choices, beside Deleted, the same pill as every choice. tools/checks/one-look.js. */
+const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: makeSay_(k) + ' +' }) : '');
 function newPart_(k) {
   if (!mayMake_(k)) return '';
   const say = makeSay_(k) + ' +';
-  if (STUFF.make !== k) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: { k }, text: say })] }); /* the pills. because: site.form */
+  if (STUFF.make !== k) return ''; /* not making: its one add pill stands in the one row of next choices (makePill_), never a row of its own */
   const next = fieldsOf_(k).find(F => !(F.f in MAKE_.got));
   return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: say })] /* the pills. because: site.form */
       .concat(Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => pill_('said', { text: fieldSay_(k, f, MAKE_.got[f]) })), next ? [pill_('said', { text: fieldWords_(k, next.f) })] : []) }) /* the pills. because: site.form */

@@ -59,7 +59,7 @@ async function page(seed, now, plant, docket, lessons) {
   /* row: what each card lets one tap */
   /* the items built once, each card's found by its key (was built again per card) */
   const tools = await pg.evaluate(() => { const byK = new Map(); stuffItemsBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
-    return { own: !!x.keyKind && !x.learners && !x.agreement, ask: !!c.querySelector('.ans-box'), does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
+    return { own: !!x.keyKind && !x.learners && !x.agreement, ask: !!c.querySelector('.ans-box'), q: itemAct_(x) === 'answer', does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: ([...c.querySelectorAll(':scope > div > p')].find(p => !p.classList.contains('item') && !p.classList.contains('chips')) || {}).textContent || '',
     pills: c.querySelectorAll('p.item .pill').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
@@ -168,7 +168,7 @@ function row(read, plant) {
   const cards = g.tools;
   if (!cards.length) out.push('no card on the Docket');
   const taps = WANT_ROW.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', delete: 'delete', reply: 'reply', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
-  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && w !== 'card-tool:signout' && w !== 'card-tool:pin' /* Sign out, Change PIN: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
+  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && (['card-tool:calc', 'card-tool:read', 'card-tool:draw', 'card-tool:ruler'].indexOf(w) === -1 || C.q) /* a question's tools on a question only (kinds.json `ask`, owner 11 Dec) */ && w !== 'card-tool:signout' && w !== 'card-tool:pin' /* Sign out, Change PIN: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
     if (JSON.stringify(tools) !== JSON.stringify(want)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools));
     if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
   return [...new Set(out)].slice(0, 6);
