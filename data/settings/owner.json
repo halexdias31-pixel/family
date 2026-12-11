@@ -92,7 +92,7 @@
   "Sharing & accounts: places (venues) are accounts no one signs into; lessons are shared with them like with a person (implementation later).",
   "Sharing & accounts: no sharing a group of tasks: all learning resources are already open to everyone. Homework is not a feature, just a task the owner makes and shares.",
   "Sharing & accounts: learning resources (questions, papers, cards) are tasks shared with everyone; each person's done and answers on them are their own, and nobody sees anyone else's answers. Made by for imported items is the source or company, recorded per item. Questions and imported learning items cannot be deleted by anyone.",
-  "Sharing & accounts: sign-in: one handle per account (no old-handle list; only the current handle works). A device stays signed in until Sign out, with no timeouts. No forgotten-PIN feature: the person asks the owner, who asks Claude to reset it.",
+  "Sharing & accounts: sign-in: one handle per account (no old-handle list; only the current handle works). A device stays signed in until Sign out, with no expiry or timeouts; anyone can be signed in on any number of devices at once (owner, 11 Dec). No wrong-PIN limit or lockout (owner, 11 Dec). Person › Sign in is the only way to sign in: no sign-in button anywhere else (owner, 11 Dec). No forgotten-PIN feature: the person asks the owner, who asks Claude to reset it.",
   "Sharing & accounts: there is an AI account called Daive, an account like any other.",
   "Finder: the Finder is the only way to find anything; there are no separate pages. Every menu is a Finder facet; long term the home page is the Finder's first choice.",
   "Finder: the Docket is reached by choosing Finder steps (e.g. made by me / shared with me). There are no saved Finder paths and no typing or search in the Finder. Every list (a worksheet, a paper, a food list) is a Finder selection; no featured or spotlight.",
@@ -700,6 +700,14 @@
    "status": "idea",
    "name": "Plain titles",
    "say": "Titles don't repeat a detail the task has: \"Leviathan\", not \"Watch: Leviathan\"; the Movie detail says what it is. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "sign-in-rules",
+   "area": "Sharing and accounts",
+   "status": "idea",
+   "name": "Sign-in rules",
+   "say": "Signed in until Sign out (no expiry), on any number of devices at once, no wrong-PIN lockout; Person › Sign in is the only way in. (owner, 11 Dec)",
    "where": ""
   }
  ],
