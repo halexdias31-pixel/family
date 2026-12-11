@@ -22,13 +22,13 @@ async function page(plant) {
   await tap('Task'); /* the site opens on the Finder (owner, 9 Dec): no Guest tap; the library is the Task value of the first split (owner, 10 Dec) */
   await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type'), null, { timeout: 120000 });
   const files0 = served(seen).length;
-  /* the deep tap: GCSE, Questions (the activity: owner, 10 Dec), a while to read (the warm-up asks the library and the next taps' cards), then AQA */
+  /* the deep tap: Questions (the activity, first), GCSE: owner, 10 Dec), a while to read (the warm-up asks the library and the next taps' cards), then AQA */
   const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(LEARN.asked && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type' && e.dataset.f !== 'activity'), null, { timeout: 120000 });
-  await tap('GCSE'); await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f === 'activity'), null, { timeout: 120000 });
-  await tap('Questions'); await rows(); await pg.waitForTimeout(6000);
+  await tap('Questions'); await rows(); /* activity is Task's first split (owner, 10 Dec), as a kind is */
+  await tap('GCSE'); await rows(); await pg.waitForTimeout(6000);
   const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tap('AQA'); await pg.waitForTimeout(300); await rows();
   const asked = (await pg.evaluate(() => window.ASKED_N_ || 0)) - n0, all = await pg.evaluate(() => window.ASKED_N_ || 0);
-  /* A TAP THAT BRINGS A SLICE (back to GCSE, then Edexcel: GCSE Maths' questions come): each slice's values and answers were counted at build */
+  /* A TAP THAT BRINGS A SLICE (back to Questions › GCSE, then Edexcel: GCSE Maths' questions come): each slice's values and answers were counted at build */
   await pg.evaluate(() => history.back()); await pg.waitForTimeout(500); await rows(); await pg.waitForTimeout(3000);
   const s0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tap('Edexcel'); await pg.waitForTimeout(300);
   await pg.waitForFunction(() => !Object.values(LEARN.slices).some(s => s.coming), null, { timeout: 120000 }); await rows();

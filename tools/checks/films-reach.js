@@ -2,12 +2,12 @@
    but no step led to them: Task offered exam first, and films carry no exam). With made-up films in the payload, on the owner's page (jsdom,
    tools/lib/site-browser.js), from Task every step is tapped by a value a film itself carries, never "Does not matter", until film cards show;
    it takes a few taps, and the card opens with its Drive player. Nothing is named: each step is whatever the page derives (js/view.js nextFacetsNow_).
-   Planted: the general-first rule that puts a detail every row carries (a task's activity) first is dropped. because: should.now+persons */
+   Planted: a task's activity no longer split first, as a kind is. because: should.now+persons */
 'use strict';
 const FILMS = ['Notflix kids', 'Notflix adults', 'Documentaries'].map((c, i) => ({ id: 'video-f' + i, kind: 'task', activity: 'video', category: 'film',
   title: 'Made Film ' + i, videoType: 'Movie', videoYear: String(2001 + i), videoCategory: c, minutes: 95, see: 'owner', play: 'https://drive.google.com/file/d/f' + i + 'abcdefghij/preview' }));
-const CARRY = 'n === items.length ? 2 : n * 2 >= items.length ? 1 : 0';
-const PLANTS = { flat: t => t.replace(CARRY, 'n * 2 >= items.length ? 1 : 0') };
+const KINDS = '/^(type|kindEnd|activity)$/';
+const PLANTS = { flat: t => t.replace(KINDS, '/^(type|kindEnd)$/') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'admin', at: '#type=Task', js: PLANTS[plant], answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: FILMS } : null),
@@ -46,7 +46,7 @@ module.exports = {
   fail: 'the owner\'s films are reached by no step from Task',
   pass: 'from Task, steps a film carries reach the film cards, each with its player',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a detail every row carries no longer first', p: 'flat' }],
+  breaks: [{ what: 'activity no longer split first', p: 'flat' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

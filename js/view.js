@@ -249,8 +249,8 @@ function nextFacetsNow_(items) {
   scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
-  const kinds = groups.map(g => Object.assign(g.filter(c => /^(type|kindEnd)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
-  if (kinds.length) return kinds; /* the kinds are the row while they split. because: site.form */
+  const kinds = groups.map(g => Object.assign(g.filter(c => /^(type|kindEnd|activity)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
+  if (kinds.length) return kinds; /* the kinds are the row while they split, and a task's activity, its kind within Task (owner, 10 Dec: the steps under Task split on `activity`; live, 11 Dec: exam came first and the films, of no exam, sat three "Does not matter"s deep). because: site.form */
   /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
@@ -267,7 +267,7 @@ function nextFacetsNow_(items) {
   /* a declared part (`under`) lies inside its parent's values whatever the cards in view show. */
   const held = f => ok.some(([g]) => g !== f && (f.under === g.field || (nests(g, f) && !nests(f, g) && g.under !== f.field)));
   /* GENERAL FIRST (owner, 11 Dec: a tutor-only detail, min hours, was Person's first step): a detail most rows in view carry before one only a few carry. tools/checks/general-step.js */
-  const carry = new Map(ok.map(([f]) => [f, heads.has(f.field) || f.some ? 2 /* a parent of parts is asked where it is held (finder-steps); a declared `some` (whose) is a choice by its own rule (kept-child) */ : (n => n === items.length ? 2 : n * 2 >= items.length ? 1 : 0)(vals.get(f).filter(s => s.size).length)])); /* a detail fewer than half the rows carry goes after the rest; one EVERY row carries (a task's activity: owner, 10 Dec, the steps under Task split on it) before one only most carry (live, 11 Dec: Task's first step was exam, so its films, of no exam, sat three "Does not matter"s deep); otherwise the order as before */
+  const carry = new Map(ok.map(([f]) => [f, heads.has(f.field) || f.some ? 1 /* a parent of parts is asked where it is held (finder-steps); a declared `some` (whose) is a choice by its own rule (kept-child) */ : (vals.get(f).filter(s => s.size).length * 2 >= items.length ? 1 : 0)])); /* a detail fewer than half the rows carry goes after the rest; otherwise the order as before */
   const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || carry.get(b[0]) - carry.get(a[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
