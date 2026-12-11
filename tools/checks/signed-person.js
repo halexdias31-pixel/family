@@ -21,7 +21,7 @@ async function scene(plant) {
     if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) throw new Error("planted");' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
     return t; };
   const pg = await SB.open({ as: 'none', js, timeout: 60000, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'),
-    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'That PIN does not match.' }) : q.action ? { success: true } : null) });
+    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : q.action ? { success: true } : null) });
   await SB.signInItem(pg, SB.USERS.admin.handle, PIN);
   await pg.waitForFunction(() => !!USER && !!window.PAYLOAD_IN && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 }).catch(() => {});
   const look = () => pg.evaluate(() => { const s = document.getElementById('s-stuff');

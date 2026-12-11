@@ -8,7 +8,7 @@
 'use strict';
 const { spawnSync } = require('child_process');
 const PLANTS = {
-  warm: t => t.replace('nextWarmLater_(); busyWatch_(); return r; }', 'busyWatch_(); return r; }'),
+  warm: t => t.replace(/nextWarmLater_\(\);\s*busyWatch_\(\);/, 'busyWatch_();'),
   rows: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other,', 'said = JSON.stringify([LEARN.tried || {},'),
   tried: t => t.replace('said = JSON.stringify([LEARN.tried || {}, other,', 'said = JSON.stringify([other,'),
   keptPath: t => t.replace("nextFacetsLib_(all, path, null) : null;", "nextFacetsLib_(all, '', null) : null;").split('KEPT_LIB_.get(path)').join("KEPT_LIB_.get('')").split('KEPT_LIB_.set(path,').join("KEPT_LIB_.set('',"),
