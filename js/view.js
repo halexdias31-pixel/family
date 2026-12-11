@@ -252,7 +252,12 @@ function nextFacetsNow_(items) {
   const kinds = groups.map(g => Object.assign(g.filter(c => /^(type|kindEnd|activity)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
   /* beside a task's activity, a detail only some hold (`some`: whose, Made by me, owner 9 Dec) stays a choice: one's own list is reached by it */
   if (kinds.some(g => g.some(c => c.facet.field === 'activity'))) groups.forEach(g => g.filter(c => c.facet.some).forEach(c => { const k = kinds.find(x => x.end === g.end); if (k) k.push(c); else kinds.push(Object.assign([c], { end: g.end })); }));
-  if (kinds.length) return kinds.sort((a, b) => a.end - b.end); /* the kinds are the row while they split, and a task's activity, its kind within Task (owner, 10 Dec: the steps under Task split on `activity`; live, 11 Dec: exam came first and the films, of no exam, sat three "Does not matter"s deep). because: site.form */
+  /* ONE STEP, ONE DETAIL (owner, 11 Dec: two "Does not matter"s on one step; a kind, an activity and "Made by me" side by side): of the kinds'
+     details the first that splits (type, kindEnd, a `some` such as whose, then activity) is the step, its values from every end; the rest are later steps.
+     tools/checks/one-detail-step.js. because: site.form */
+  if (kinds.length) { const pr = c => ['type', 'kindEnd'].indexOf(c.facet.field) + 1 || (c.facet.some ? 3 : 4), fs = kinds.flat().sort((a, b) => pr(a) - pr(b)), f = fs[0].facet;
+    return [Object.assign([{ facet: f, values: [...new Set(kinds.sort((a, b) => a.end - b.end).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values)))] }], { end: kinds[0].end })]; }
+  /* the kinds are the row while they split, and a task's activity, its kind within Task (owner, 10 Dec: the steps under Task split on `activity`; live, 11 Dec: exam came first and the films, of no exam, sat three "Does not matter"s deep). because: site.form */
   /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
@@ -623,6 +628,8 @@ const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(LIBS_()).some(q => (KINDS_()[q] || {}).answer && (LIBS_()[q].joined || {}).kind === k);
 /* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
    by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
+/* THE BOARD THAT SET IT (owner, 11 Dec: makers stood beside AQA in one step): the row's exam_board only; who made a worksheet is Made by (sourceOf_). tools/checks/one-detail-step.js */
+function boardOf_(x) { const k = String(x.exam_board || '').trim(); return { say: k ? (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k : '' }; }
 function sourceOf_(x) { const k = String(x.exam_board || x.company || '').trim(); return { say: (typeof SOURCE_NAMES === 'object' && SOURCE_NAMES[k]) || k }; } /* its published name (tools/source-names.js), never a URL */
 /* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
 const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());

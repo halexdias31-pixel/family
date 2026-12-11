@@ -326,7 +326,7 @@ function nextRowsData_(all, items, f) { const out = [];
   return out; }
 function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
-  const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
+  const anyOf = new Set(), putAny = (e, facet) => { if (anyOf.has(facet.field)) return; anyOf.add(facet.field); (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); }; /* one per facet, after its values: its place says which. because: should.still */
   (pv ? pv.rows : nextRowsData_(all, items, f)).forEach(r => { const facet = facetDef_(r.f); putAny(r.end, facet); r.v.forEach(v => put(r.end, filterPill_(all, facet, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a facet already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
@@ -334,7 +334,7 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
      person may see is a pill, empty or not. because: persons+site.form */
   /* THE HOME ROW IS THE FIRST SPLIT (owner, 10 Dec: derived from stored data): nothing chosen, each of its values in view and each own list
      is a pill, and nothing else. because: should.now+site.form */
-  if (!STUFF.filters.length) { rows.clear(); said.clear(); const hv = homeVals_(all);
+  if (!STUFF.filters.length) { rows.clear(); said.clear(); anyOf.clear(); const hv = homeVals_(all);
     hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v)));
     /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every value at once. tools/checks/finder-steps.js. because: should.still */
     if (hv.length) putAny(hv[hv.length - 1][1], { field: 'type' }); }
