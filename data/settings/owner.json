@@ -70,7 +70,7 @@
   "Tasks: items stay visible forever: done items never drop out, past lessons and events stay, no time-based hiding anywhere (tools/checks/past-stays.js). Deleting a task, shared ones included, is recoverable for 30 days.",
   "Tasks: one repeat rule (owner, 11 Dec): every repeat is a start time plus an interval; daily is every 24 hours; there are no separate daily/weekly/hourly kinds (every 5 hours from 09:00: 09:00, 14:00, 19:00...; with no start chosen, 00:00). Missed repeats don't pile up: a repeating task resets at its next occurrence. Any repeat may end (`end`, the until date): no occurrence after it, past ones stay visible.",
   "Tasks: no parts of the day (owner, 9 Dec): no morning/afternoon/evening, no day-part waves or cycles; only exact times and repeats. The old every-8-hours routines are plain every 8 hours from 00:00; a meal's pick is by which of the day's occurrences it is (the first is breakfast), from the task's own times.",
-  "Tasks: any task can carry a link (owner, 9 Dec): `link` is an ordinary detail on the one add-task form and the one save, shown as a tag that opens it; a lesson's or place's Meet link is its `link` (no `meet` field).",
+  "Tasks: any task can carry a link (owner, 9 Dec): `link` is an ordinary detail on the one add-task form and the one save; a lesson's or place's Meet link is its `link` (no `meet` field). A link and a file look and work the same (owner, 11 Dec): a tag you tap to open.",
   "Tasks: everything is kept forever for now (owner, 9 Dec): attempts, done marks and messages are never purged; only deleted items go after their 30 days (tools/checks/kept-forever.js).",
   "Tasks: food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js). Prayer and reading stay ordinary tasks (reading selects its rows by ticks).",
   "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
@@ -80,7 +80,7 @@
   "Done & marks: answering is the only way to complete, and every item is answerable. Lessons are never auto-done: someone ticks them.",
   "Done & marks: ONE pill: whatever is typed is kept under the task, per occurrence. On a plain task exactly done completes it; anything else is a note (replaces the Reply button). On a question it is marked as the answer.",
   "Done & marks: everything typed into a task's pill (answers, notes, how it went) is visible only to the person who typed it, e.g. the tutor leading a lesson: a private log per occurrence, not messaging; there is no messaging. A wrong answer can be retried and stays not done but shows it was tried.",
-  "Sharing & accounts: anyone can share any task with any account; everyone on a shared task sees it, can edit it and ticks it for themselves (done on a shared task is per person, final); nobody can remove themselves from it. Made by is recorded automatically.",
+  "Sharing & accounts: anyone can share any task with any account; sharing is always full access (owner, 11 Dec): everyone on a shared task sees it, types in its pill and ticks it for themselves (done on a shared task is per person, final), with no view-only sharing; nobody can remove themselves from it. Made by is recorded automatically.",
   "Sharing & accounts: what anyone sees comes only from sharing. No roles and no relationships (family, teaches) control anything (tools/checks/per-task.js).",
   "Sharing & accounts: every account is the same, with no special powers at all; the owner makes accounts by asking Claude, and nobody signs up.",
   "Sharing & accounts: signing in will become an item under People, the next job after roles and relationships go (owner, 9 Dec); not built yet.",
@@ -92,7 +92,7 @@
   "Sharing & accounts: places (venues) are accounts no one signs into; lessons are shared with them like with a person (implementation later).",
   "Sharing & accounts: no sharing a group of tasks: all learning resources are already open to everyone. Homework is not a feature, just a task the owner makes and shares.",
   "Sharing & accounts: learning resources (questions, papers, cards) are tasks shared with everyone; each person's done and answers on them are their own, and nobody sees anyone else's answers. Made by for imported items is the source or company, recorded per item. Questions and imported learning items cannot be deleted by anyone.",
-  "Sharing & accounts: sign-in: one handle per account (no old-handle list; only the current handle works). A device stays signed in until Sign out, with no timeouts. No forgotten-PIN feature: the person asks the owner, who asks Claude to reset it.",
+  "Sharing & accounts: sign-in: one handle per account (no old-handle list; only the current handle works). A device stays signed in until Sign out, with no expiry or timeouts; anyone can be signed in on any number of devices at once (owner, 11 Dec). No wrong-PIN limit or lockout (owner, 11 Dec). Person › Sign in is the only way to sign in: no sign-in button anywhere else (owner, 11 Dec). No forgotten-PIN feature: the person asks the owner, who asks Claude to reset it.",
   "Sharing & accounts: there is an AI account called Daive, an account like any other.",
   "Finder: the Finder is the only way to find anything; there are no separate pages. Every menu is a Finder facet; long term the home page is the Finder's first choice.",
   "Finder: the Docket is reached by choosing Finder steps (e.g. made by me / shared with me). There are no saved Finder paths and no typing or search in the Finder. Every list (a worksheet, a paper, a food list) is a Finder selection; no featured or spotlight.",
@@ -135,7 +135,11 @@
   "Money (owner, 11 Dec): money totals are just the Finder summing the price detail over whatever is selected; no special money code.",
   "Files (owner, 11 Dec): every task can hold any files, stored in Drive behind the scenes.",
   "Tasks: due and when are the same thing (owner, 11 Dec): a task has one time.",
-  "Tasks: core fields (owner, 11 Dec): a few details are core fields every task can have, each with its own proper handling: when, length, price, place and people. They are not generic free-text details."
+  "Tasks: core fields (owner, 11 Dec): a few details are core fields every task can have, each with its own proper handling: when, length, price, place and people. They are not generic free-text details.",
+  "Tasks: place is a person (owner, 11 Dec): a task's place points to the venue's own person card, never typed text.",
+  "Tasks: made by (owner, 11 Dec): every task records and shows who made it, the same way for everyone.",
+  "Site: local time (owner, 11 Dec): times always show in the device's own time zone, automatically.",
+  "Tasks: titles (owner, 11 Dec): a title never repeats a detail the task already has: a film task is titled \"Leviathan\", not \"Watch: Leviathan\"; its Movie detail says what it is. No area or kind comes from a title prefix."
  ],
  "features": [
   {
@@ -319,7 +323,7 @@
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "One task model",
-   "say": "One repeat format (every/unit/on) anchored at the chosen start, lasts, at, own ids, Area from the title prefix.",
+   "say": "One repeat format (every/unit/on) anchored at the chosen start, lasts, at, own ids. Titles carry no prefix; what a task is comes from its details.",
    "where": "js/shared-time.js"
   },
   {
@@ -367,7 +371,7 @@
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "Share a task with people",
-   "say": "Under a task's Share, type an account name (only existing accounts). Everyone on it sees it and edits it, each ticking it for themselves; nobody can take themselves off.",
+   "say": "Under a task's Share, type an account name (only existing accounts). Sharing is always full access: everyone on it sees it, types in its pill and ticks it for themselves; no view-only; nobody can take themselves off.",
    "where": "backend/items.gs"
   },
   {
@@ -656,6 +660,54 @@
    "status": "idea",
    "name": "Core fields",
    "say": "when, length, price, place and people are core fields with proper handling; one time per task (due is when). (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "place-is-person",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Place is a person card",
+   "say": "A task's place points to the venue's own person card, not typed text. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "made-by-shown",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Made by on every task",
+   "say": "Every task records and shows who made it, the same way for everyone. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "local-time",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Local time",
+   "say": "Times always show in the device's local time zone automatically. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "link-file-tags",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Links and files as tags",
+   "say": "A link and a file on a task look and work the same: a tag you tap to open. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "plain-titles",
+   "area": "Speed and stability",
+   "status": "idea",
+   "name": "Plain titles",
+   "say": "Titles don't repeat a detail the task has: \"Leviathan\", not \"Watch: Leviathan\"; the Movie detail says what it is. (owner, 11 Dec)",
+   "where": ""
+  },
+  {
+   "id": "sign-in-rules",
+   "area": "Sharing and accounts",
+   "status": "idea",
+   "name": "Sign-in rules",
+   "say": "Signed in until Sign out (no expiry), on any number of devices at once, no wrong-PIN lockout; Person › Sign in is the only way in. (owner, 11 Dec)",
    "where": ""
   }
  ],
