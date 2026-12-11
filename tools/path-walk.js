@@ -41,7 +41,8 @@ const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&su
   'the slice limit over only the slices not in hand': 'at=type=Task&activity=%E2%88%97&exam=A-Level&tier=%E2%88%97,choose=AQA,off' };
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
-const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas' };
+/* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */
+const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas', 'seed 337453: words short hid a row': 'at=type=%E2%88%97,choose=Practicals,choose=A-Level,choose=SATs' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
