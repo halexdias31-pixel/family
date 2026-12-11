@@ -643,7 +643,7 @@ function postDocketAgain_(body, action, began) {
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
    Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec); `&do=done&what=<name>` (or `id=`)
-   ticks what is due now or today as the site does; `&do=read[&what=<name>]` says its words, a reading's passage now (owner, 7 Dec). The order is the
+   ticks what is due now or today as the site does; `&do=read[&what=<name>]` says its words (owner, 7 Dec). The order is the
    site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
@@ -689,8 +689,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   }
   /* DONE AND READ (owner, 7 Dec: Siri, one call each): the item named by its id, else by its spoken name (case and spaces aside), among those due
      now or today (tickSort_: open, or later today); none or more than one is said, never guessed. Done is the site's tick: its occurrence's key
-     (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its words: a reading's passage now (tickReading_: its selected row's chapters, its place its ticks, read by
-     tickChapterLines_ from the site's own text files), else its own lines. Nothing named, read says what is due now. */
+     (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its own lines (reading stops cycling, owner 11 Dec: no passage). Nothing named, read says what is due now. */
   if (act === 'done' || act === 'read') {
     const g = tickSort_(items, now, leaves), due = g.open.concat(g.later.filter(i => g.when[i] != null && g.when[i] < TICK_DAY_MIN)).map(i => items[i]).filter(Boolean);
     const flat = s => S(s).split('\n')[0].toLowerCase().replace(/\s+/g, ''), id = S(q && q.id);
@@ -705,9 +704,8 @@ function docketAnswer_(items, now, q, leaves, ctx) {
       if (!key) said = text_('dk-say-no-such', { what: name(x) });
       else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }
     } else {
-      const x = hit[0], key = S(x.id) || S(x.title).split('\n')[0], R = x.select ? tickReading_(x, now, { ticks: { [key]: (C.tried || []).filter(k => k.indexOf('habit:docket:' + key + '@') === 0).length } }) : null;
-      const text = !R ? [] : R.done ? [text_('dk-plan-read', { what: S(x.title).split('\n')[0] })] : [].concat(...R.at.map(([f, c]) => { const ch = tickChapterLines_(C.text ? C.text(tickFileOf_(f)) : null, c); return [ch.say].concat(ch.lines); }));
-      const own = S(x.title).split('\n'), words = text.length ? text : own.length > 1 ? own.slice(1) : [own[0]];
+      const x = hit[0];
+      const own = S(x.title).split('\n'), words = own.length > 1 ? own.slice(1) : [own[0]];
       return { say: [name(x)].concat(words.filter(w => S(w) !== name(x))).join('\n'), items: items, changed: false, done: null };
     }
     return { say: said, items: items, changed: false, done: done };
@@ -716,10 +714,6 @@ function docketAnswer_(items, now, q, leaves, ctx) {
 }
 /* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
 const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid)).map(r => S(r.key)); };
-/* a text file of the site's (data/texts/…), fetched once a call */
-const docketText_ = () => { const got = {}; return f => { if (f in got) return got[f]; let d = null;
-  try { const res = UrlFetchApp.fetch(SITE_URL.replace(/\/$/, '') + '/' + f, { muteHttpExceptions: true }); d = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null; } catch (e) { d = null; }
-  return (got[f] = d); }; };
 const docketNow_ = () => tzNow_('yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
 const docketLeaves_ = items => tickLeaves_(items, docketNow_());
@@ -754,7 +748,7 @@ function docketAddress_(p) {
   const act = S(p.do).toLowerCase(), plan = docketPlanOf_(act === 'done' || act === 'read');
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, items = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, text: docketText_() });
+  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;

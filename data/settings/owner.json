@@ -72,7 +72,8 @@
   "Tasks: no parts of the day (owner, 9 Dec): no morning/afternoon/evening, no day-part waves or cycles; only exact times and repeats. The old every-8-hours routines are plain every 8 hours from 00:00; a meal's pick is by which of the day's occurrences it is (the first is breakfast), from the task's own times.",
   "Tasks: any task can carry a link (owner, 9 Dec): `link` is an ordinary detail on the one add-task form and the one save; a lesson's or place's Meet link is its `link` (no `meet` field). A link and a file look and work the same (owner, 11 Dec): a tag you tap to open.",
   "Tasks: everything is kept forever for now (owner, 9 Dec): attempts, done marks and messages are never purged; only deleted items go after their 30 days (tools/checks/kept-forever.js).",
-  "Tasks: food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js). Prayer and reading stay ordinary tasks (reading selects its rows by ticks).",
+  "Tasks: food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js). Prayer stays an ordinary task; reading is notes too (11 Dec, below).",
+  "Tasks: reading stops cycling, exactly like food (owner, 11 Dec): his three reading tasks are ordinary repeating tasks (every 8 hours) with notes, no plan and no passage: Bible reading (notes: Bible in a year), Wisdom (notes: one line per book of the old wisdom plan) and Writings (notes: one line per author and work of the old Church Fathers plan). Nothing moves on when ticked; the site shows no passage and the address's read says the task's own lines. The reading-plan passage engine is gone (js/shared-time.js tickReading_, js/learn.js tickReadBlocks_, backend docketAnswer_'s passage); this replaces the 9 Dec rule that reading advances only when ticked.",
   "Tasks: no Docket calendar view, no Google Tasks or Keep sync, and no assistant: the Docket plus the Finder are the assistant, with no AI.",
   "Tasks: no tasks inside tasks; every group comes from Finder steps (settled).",
   "Done & marks: done is a mark: a plain task is worth 1 mark and done scores 1 of 1; a question scores n of N; got and of show as tags on every card, the same for everything.",
@@ -315,7 +316,7 @@
    "area": "Docket, food and exercise",
    "status": "built",
    "name": "Lists as ordinary tasks",
-   "say": "Prayers, chores and reading are ordinary tasks; food and exercise are one repeating task per group whose notes list every food or exercise (no picking engine, owner 10 Dec).",
+   "say": "Prayers, chores and reading are ordinary tasks; reading, food and exercise are repeating tasks whose notes list every food or exercise (no picking engine, owner 10 Dec).",
    "where": "backend/access-job-foodNotes10Dec.gs"
   },
   {
@@ -337,10 +338,10 @@
   {
    "id": "reading-plans",
    "area": "Docket, food and exercise",
-   "status": "live",
-   "name": "Reading plans",
-   "say": "Bible, Wisdom, Fathers advance only when ticked.",
-   "where": "backend/store-docket.gs"
+   "status": "built",
+   "name": "Reading as notes",
+   "say": "Bible reading, Wisdom and Writings are ordinary repeating tasks whose notes list what to read; nothing cycles (owner, 11 Dec).",
+   "where": "js/learn.js"
   },
   {
    "id": "derived-items",

@@ -1,7 +1,7 @@
 /* @family. — tools/checks/select-window.js A DOCKET READ NEVER SHIPS A WHOLE SELECTED KIND (9 Dec): run as Apps Script runs it
    (tools/lib/backend-vm.js), a made-up Docket with reading tasks over a 90-chapter and a 16-chapter plan (made rows by reading-rows-9dec's
    readingRowsPure_) is sent by docketRowsSent_ with at most N rows per select task and none of the kind's whole list; and the site, given
-   only what was sent, reads each task's passage exactly as from the whole kind, at its ticks then and one tick on (warm-ahead), past the end
+   only what was sent, reads each task's row exactly as from the whole kind, at its ticks then and one tick on (warm-ahead), past the end
    of a `once` plan too. Planted: the whole kind sent. because: should.now+should.private */
 'use strict';
 const N = 3;
@@ -23,7 +23,7 @@ function faults(plant) {
     if (total > N * 2) out.push(t + ' ticks: ' + total + ' reading rows in one read, more than ' + N * 2);
     /* the site, from what was sent: its place now (its tick of today not counted yet) and one tick on */
     [t, t + 1].forEach(n => items.filter(x => x.select).forEach(x => {
-      const read = pools => $('tickRowsSet_(' + JSON.stringify(pools) + '); return JSON.stringify(tickReading_(' + JSON.stringify(x) + ', ' + JSON.stringify(NOW) + ', { ticks: { [' + JSON.stringify(x.id) + ']: ' + n + ' } }));');
+      const read = pools => $('tickRowsSet_(' + JSON.stringify(pools) + '); return JSON.stringify(tickSelect_(' + JSON.stringify(x) + ', ' + JSON.stringify(NOW) + ', { ticks: { [' + JSON.stringify(x.id) + ']: ' + n + ' } }));');
       const a = read(sent), b = read({ reading: { rows: R.rows } });
       if (a !== b) out.push(x.id + ' at ' + n + ' ticks reads ' + a + ' from the window, not ' + b); }));
   });
