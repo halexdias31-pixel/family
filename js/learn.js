@@ -489,7 +489,12 @@ const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) 
 /* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
-function tickFacet_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
+/* ONCE A RECORD A PAINT (owner, 11 Dec: four facets read tickFacet_.day/.kind/.area/.outcome, so each of the owner's ~1,300 rows worked its
+   occurrences out four times a tap): kept on the record by the paint (shell.js FACET_PAINT_) and the answers' version (triedKeys_). */
+const TICK_FACET_ = new WeakMap();
+function tickFacet_(x) { if (!x || typeof x !== 'object') return tickFacetNow_(x); const k = FACET_PAINT_ + ':' + TRIED_V_, o = TICK_FACET_.get(x);
+  if (o && o.k === k) return o.v; const v = tickFacetNow_(x); TICK_FACET_.set(x, { k, v }); return v; }
+function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: tickDaySay_(x._m), outcome: tickOutcome_(x) } : {}; /* EVERYTHING IS A TASK: any row on the Docket (a question too) says its side of the one order */ const tm = tickTimeOf_(x), n = HH_MM_RE.test(tm) ? 1 : 0;
   /* ITS SIDE OF THE ONE BOUNDARY (day, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm),
