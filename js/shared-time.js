@@ -57,8 +57,11 @@ const tickRepRule_ = () => (tickListKind_().repeatRule || {});
    calendar rules and keep real dates (rent, bills): they are read as the RRULE they are (rruleOf_). */
 /* THE REPEAT UNITS: the docket's `unit` field's options in kinds.json (hour, day, week, month), never typed here. */
 const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'unit') || {}).options || [];
-const repeatOn_ = i => (Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
-const repeatCal_ = i => !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length)));
+/* ONE REPEAT, ONE PLACE (owner, 11 Dec: one task standard): the rule lives in `repeat` { every, unit, on }; the fields read from it as from
+   the item, the old top-level `every`, `unit` and `on` still read until the Ledger's tasks are all standard (taskStd_). */
+const repeatObj_ = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const repeatOn_ = i => (i = repeatSrc_(i), Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
+const repeatCal_ = i => (i = repeatSrc_(i), !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length))));
 /* ONE REPEAT, ONE READER (owner, 9 Dec: "Repeat is ONE detail any task can have, the same everywhere"): repeatRead_ is the only reader of a
    task's repeat (its `every`, `unit`, `on`, and the old `rrule`, `repeat`, `again`); repeatWrite_ the only writer. It gives null (no repeat)
    or { hours, min, rule }: a fixed repeat every `hours` hours (`min` minutes: unit hour, day, week), or a calendar
@@ -68,6 +71,7 @@ const repeatCal_ = i => !!(i && i.unit && (i.unit === 'month' || (i.unit === 'we
 const TICK_HOUR_MIN = 60; // because: world:standards (an hour is 60 minutes)
 function repeatRead_(i) {
   if (!i || typeof i !== 'object') return null;
+  i = repeatSrc_(i);
   const Q = tickRepRule_(), U = u => (u == null ? null : +u > 0 ? +u : null), on = repeatOn_(i);
   const N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i);
   /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (a word naming an RRULE, repeatRule.words), read here like any. */
@@ -89,14 +93,13 @@ function repeatWrite_(x, r) {
   if (!r) return x;
   if (r.hours == null || r.rule) { x.rrule = String(r.rule); if (r.hours == null || (repeatRead_(x) || {}).hours === r.hours) return x; }
   const h = r.hours, W = 7 * 24;
-  if (h % W === 0) { x.every = h / W; x.unit = 'week'; }
-  else if (h % 24 === 0) { x.every = h / 24; x.unit = 'day'; }
-  else { x.every = h; x.unit = 'hour'; }
+  x.repeat = h % W === 0 ? { every: h / W, unit: 'week' } : h % 24 === 0 ? { every: h / 24, unit: 'day' } : { every: h, unit: 'hour' };
   return x; }
 /* THE ANCHOR RULE (owner, 9 Dec), the one place: the minute the occurrence in force at `now` began, for a fixed repeat; null when none
    (no repeat, a calendar rule, or before its start). From the chosen start; with none, from 00:00 of the day (a period that is a whole number
    of days, or divides the day, runs on from 1970-01-01 00:00, the same thing). */
 const repeatAnchor_ = (x, P, t) => { const s = tickMin_(whenRead_(x).start); return s != null ? s : P % TICK_DAY_MIN === 0 || TICK_DAY_MIN % P === 0 ? 0 : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN; };
+function repeatSrc_(i) { return i && repeatObj_(i.repeat) ? Object.assign({}, i, { repeat: '' }, i.repeat) : i; }
 function repeatAt_(x, now) {
   const r = repeatRead_(x), t = tickMin_(now); if (!r || r.min == null || t == null) return null;
   const P = r.min, A = repeatAnchor_(x, P, t);
@@ -121,7 +124,97 @@ const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ?
 const atOf_ = it => String((it && (it.at != null && it.at !== '' ? it.at : it.time)) || '');
 /* AN AREA FROM A TITLE'S PREFIX (refactor 3e, 7 Dec): "Car: book the service" is in the area Car. One capitalised word and a colon before the
    words; read at read time (the Docket's facet region), never stored, the title as written. '' when none. */
-const taskArea_ = it => { const m = /^\s*([A-Z][A-Za-z]{1,15}):\s+\S/.exec(String((it && it.title) || '')); return m ? m[1] : ''; };
+const taskArea_ = it => { if (it && it.category) return String(it.category); const m = /^\s*([A-Z][A-Za-z]{1,15}):\s+\S/.exec(String((it && it.title) || '')); return m ? m[1] : ''; };
+/* ONE TASK STANDARD (owner, 11 Dec: core fields when, length, price, place and people, each with its own handling; place is a person card;
+   a title carries no prefix; one repeat rule). kinds.json details.task.std is the table; taskStd_ the one converter of a task to it, pure,
+   run on every save (backend post-account.gs listTidy_) and once over the Ledger. `ctx`: { home } the card `home` means (else the task's
+   maker), `nameToId` a person's id from a name (else none), `people` the ids it is for when it names none. Returns { task, changed, left }.
+   tools/checks/task-standard.js. because: should.once */
+const TASK_STD_ = () => tickListKind_().std || {};
+/* LENGTH, whole minutes: `length`, else the old `minutes` (read until the Ledger is standard). */
+const taskLen_ = it => { const v = it && (it.length != null && it.length !== '' ? it.length : it.minutes); return v == null || v === '' || !isFinite(+v) ? null : Math.max(0, +v); };
+/* A BOOKING'S TOTALS, worked out, never stored (owner, 11 Dec): gross is its price; the payout its tutor's pay; net what is left after every cost. */
+function taskMoney_(it) {
+  const c = (it && repeatObj_(it.costs) ? it.costs : it) || {}, n = v => (v === '' || v == null || !isFinite(+v) ? 0 : +v);
+  const gross = n(it && (it.price != null && it.price !== '' ? it.price : it.price_total)), payout = n(c.tutor_pay);
+  const net = gross - payout - n(c.travel_paid) - n(c.venue_cost) - n(c.materials_cost) - n(c.tickets_cost) - n(c.card_fees);
+  return { gross, tutor_payout: payout, net_profit: Math.round(net * 100) / 100 };
+}
+const taskHas_ = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
+/* a text as a regex that matches it literally; a title's prefix (its words, then a colon or a middle dot, then more words). */
+const reEsc_ = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const taskPrefixRe_ = p => new RegExp('^\\s*' + reEsc_(p) + '\\s*[:\u00b7]\\s*(?=\\S)');
+/* a dd/mm/yy or dd/mm/yyyy day as YYYY-MM-DD; '' when not one. */
+const taskDayOf_ = v => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(v).trim()); return m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : ''; };
+/* a time of day (HH:MM[:SS], or a sheet's day fraction { $d }) as HH:MM; '' when none. */
+const taskHm_ = v => { if (v && typeof v === 'object' && isFinite(+v.$d)) { const m = Math.round((+v.$d % 1) * TICK_DAY_MIN); return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  const m = /^(\d{1,2}):(\d\d)/.exec(String(v == null ? '' : v).trim()); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; };
+function taskStd_(it, ctx) {
+  const T = TASK_STD_(), c = ctx || {}, changed = [], left = [];
+  if (!it || typeof it !== 'object' || Array.isArray(it)) return { task: it, changed, left };
+  const x = Object.assign({}, it), had = k => Object.prototype.hasOwnProperty.call(x, k), gone = k => { if (had(k)) { delete x[k]; changed.push(k); } };
+  /* LENGTH: whole minutes from the first old field holding one (minutes, hours x60, lasts when nothing else says). */
+  if (!taskHas_(x.length)) { const k = Object.keys(T.length || {}).find(f => taskHas_(x[f]) && isFinite(+x[f]) && (T.lengthKeep || []).indexOf(f) === -1)
+    || Object.keys(T.length || {}).find(f => taskHas_(x[f]) && isFinite(+x[f]));
+    if (k) { x.length = Math.round(+x[k] * T.length[k]); changed.push('length'); if ((T.lengthKeep || []).indexOf(k) !== -1) delete x[k]; } }
+  Object.keys(T.length || {}).filter(f => (T.lengthKeep || []).indexOf(f) === -1).forEach(gone);
+  /* WHEN: a day and its time one moment; a booking's listed dates its list of moments at its start time. */
+  const hm = taskHm_(x.at) || taskHm_(x.time) || taskHm_(x.start_time), dates = String(x.session_dates || '').split(',').map(taskDayOf_).filter(Boolean);
+  if (dates.length && !taskHas_(x.when)) { x.when = dates.map(d => hm ? d + 'T' + hm : d); changed.push('when'); }
+  else if (hm && typeof x.when === 'string' && !whenTimed_(x.when) && TASK_FORM_.moment.test(x.when)) { x.when = x.when + 'T' + hm; changed.push('when'); }
+  else if (hm && !taskHas_(x.when) && taskHas_(x.at)) left.push('at ' + x.at + ' with no day');
+  (T.when || []).filter(f => !(f === 'at' && left.length)).forEach(gone);
+  /* REPEAT: { every, unit, on } in `repeat`. */
+  const rk = (T.repeat || []).filter(f => taskHas_(x[f]));
+  if (rk.length) { const r = {}; rk.forEach(f => { r[f] = f === 'every' ? +x[f] : x[f]; }); x.repeat = r; changed.push('repeat'); }
+  else if (had('repeat') && !taskHas_(x.repeat)) gone('repeat');
+  else if (typeof x.repeat === 'string') { const r = repeatRead_({ repeat: x.repeat }); if (r || /^never$/i.test(x.repeat.trim())) { delete x.repeat; repeatWrite_(x, r); changed.push('repeat'); } } /* an old word by the one reader and writer */
+  (T.repeat || []).forEach(gone);
+  /* RENAMED: price_total is price, max_students people_max, open_to_others open. */
+  Object.keys(T.renamed || {}).forEach(f => { if (!had(f)) return; const to = T.renamed[f]; if (taskHas_(x[f]) && !taskHas_(x[to])) { x[to] = x[f]; changed.push(to); } gone(f); });
+  /* COSTS under `costs`; derived totals gone (taskMoney_ works them out). */
+  const cs = (T.costs || []).filter(f => taskHas_(x[f]));
+  if (cs.length) { x.costs = Object.assign({}, repeatObj_(x.costs) ? x.costs : {}); cs.forEach(f => { x.costs[f] = x[f]; }); changed.push('costs'); }
+  (T.costs || []).concat(T.derived || []).forEach(gone);
+  /* PLACE: a person card's id; `home` the maker's own card, `out` none; a venue's name its card. */
+  const none = v => (T.none || []).indexOf(String(v).trim().toLowerCase()) !== -1;
+  if (typeof x.place === 'string' && x.place.trim().toLowerCase() === T.home) { const h = c.home || x.made_by || ''; if (h) { x.place = h; changed.push('place'); } }
+  else if (typeof x.place === 'string' && x.place.trim().toLowerCase() === T.out) { delete x.place; changed.push('place'); }
+  (T.placeFrom || []).forEach(f => { if (!had(f)) return; const v = x[f];
+    if (taskHas_(v) && !none(v) && !taskHas_(x.place)) { const id = c.nameToId ? c.nameToId(String(v)) : ''; if (id) { x.place = id; changed.push('place'); } else left.push(f + ' "' + v + '"'); }
+    else if (taskHas_(v) && !none(v) && x.place !== (c.nameToId ? c.nameToId(String(v)) : null)) left.push(f + ' "' + v + '"');
+    gone(f); });
+  /* PEOPLE: ids, from the names it was for (a name nobody has is said in its notes). */
+  (T.peopleFrom || []).forEach(f => { if (!had(f)) return;
+    const names = String(x[f] || '').split(',').map(s => s.trim()).filter(Boolean), ids = [], miss = [];
+    names.forEach(nm => { const id = c.nameToId ? c.nameToId(nm) : ''; if (id) ids.push(id); else miss.push(nm); });
+    if (ids.length) { x.people = [...new Set([].concat(Array.isArray(x.people) ? x.people : [], ids))]; changed.push('people'); }
+    if (miss.length) left.push(f + ' "' + miss.join(', ') + '"');
+    gone(f); });
+  if (Array.isArray(c.people) && c.people.length && !taskHas_(x.people)) { x.people = c.people.slice(); changed.push('people'); }
+  /* WHAT DID NOT CONVERT is kept in its notes, in its own words, never lost. */
+  if (left.length) { x.notes = [String(x.notes || '').trim()].concat(left).filter(Boolean).join('\n'); changed.push('notes'); }
+  /* CATEGORY from the title's prefix (or an old capitalised category); the title loses it. */
+  if (taskHas_(x.category) && (T.categories || {})[x.category]) { x.category = T.categories[x.category]; changed.push('category'); }
+  else if (typeof x.category === 'string' && /[A-Z]/.test(x.category)) { x.category = x.category.toLowerCase(); changed.push('category'); }
+  const t = String(x.title || ''), P = Object.keys(T.prefixes || {}).sort((a, b) => b.length - a.length).find(p => taskPrefixRe_(p).test(t));
+  if (P) { x.title = t.replace(taskPrefixRe_(P), ''); changed.push('title');
+    if (!taskHas_(x.category)) { x.category = T.prefixes[P]; changed.push('category'); } }
+  /* A FILM'S YEAR AND MAKER: notes "YEAR, Director. ..." become `year` and `by`, the rest kept. */
+  if (x.category === T.film && typeof x.notes === 'string' && !taskHas_(x.year)) { const m = /^\s*(\d{4}),\s*([^.]+?)\.\s*([\s\S]*)$/.exec(x.notes);
+    if (m) { x.year = +m[1]; x.by = m[2].trim(); x.notes = m[3].trim(); changed.push('year', 'by', 'notes'); } }
+  return { task: x, changed: [...new Set(changed)], left };
+}
+/* WHAT IS NOT STANDARD in a task about to be saved: an old key holding a value, a title still prefixed, a repeat not { every, unit, on }. */
+function taskStdFaults_(it) {
+  const T = TASK_STD_(), out = [];
+  if (!it || typeof it !== 'object') return out;
+  (T.old || []).forEach(k => { if (taskHas_(it[k])) out.push(k + ' is not a standard key'); });
+  const t = String(it.title || ''); Object.keys(T.prefixes || {}).forEach(p => { if (taskPrefixRe_(p).test(t)) out.push('the title starts with ' + p); });
+  if (taskHas_(it.repeat) && !repeatObj_(it.repeat)) out.push('repeat is not { every, unit, on }');
+  if (typeof it.place === 'string' && [T.home, T.out].indexOf(it.place.trim().toLowerCase()) !== -1) out.push('place is a word, not a person card');
+  return out;
+}
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
 /* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
@@ -260,25 +353,25 @@ function tickSort_(items, now, leaves) {
   items = items || [];
   /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of items of its own kind
      (repeating, event, one-off), else of every item; none known at all, 0. */
-  const tickKind_ = it => (tickEv_(it) ? 'e' : tickRep_(it) ? 'r' : 'o'), known = it => it && it.minutes !== '' && it.minutes != null && isFinite(+it.minutes);
+  const tickKind_ = it => (tickEv_(it) ? 'e' : tickRep_(it) ? 'r' : 'o'), known = it => taskLen_(it) != null;
   /* because: should.once (an unknown time is the median of known ones, never a made-up number) */
   const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
-  const medAll = med(items.filter(known).map(it => it.minutes)) || 0, medOf = {};
-  [...new Set(items.map(tickKind_))].forEach(k => { const m = med(items.filter(it => known(it) && tickKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });
+  const medAll = med(items.filter(known).map(taskLen_)) || 0, medOf = {};
+  [...new Set(items.map(tickKind_))].forEach(k => { const m = med(items.filter(it => known(it) && tickKind_(it) === k).map(taskLen_)); medOf[k] = m == null ? medAll : m; });
   const unknownMin = it => medOf[tickKind_(it)];
   const day = now.slice(0, ISO_DAY_LEN), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
   const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
-  const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? unknownMin(it) : num(it.minutes));
+  const num = v => Math.max(0, +v || 0), mins = it => (taskLen_(it) == null ? unknownMin(it) : num(taskLen_(it)));
   const g = { standing: [], open: [], later: [], when: {} }, ev = {};
   /* A TASK'S LENGTH BLOCKS TIME (owner, 9 Dec: a 3-hour lesson at 13:00 makes you busy until 16:00): every timed item with a known length
      (its `when` a moment, or its day and `time`, and `minutes`), each occurrence in the next eight days, is a busy span (minutes from today's
      00:00); an untimed item is fitted only where it meets none. tools/checks/busy-blocks.js. */
   const t00 = tickMin_(day + 'T00:00'), busy = [];
-  items.forEach(it => { if (!it || !(num(it.minutes) > 0)) return; const w = whenRead_(it), tm = atOf_(it);
+  items.forEach(it => { if (!it || !(num(taskLen_(it)) > 0)) return; const w = whenRead_(it), tm = atOf_(it);
     const st = w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null;
     if (st == null) return; const y = Object.assign({}, it, { when: st });
-    tickOccur_(y, t00 - num(it.minutes), t00 + 8 * TICK_DAY_MIN).forEach(m => busy.push({ s: m - t00, e: m - t00 + num(it.minutes) })); });
+    tickOccur_(y, t00 - num(taskLen_(it)), t00 + 8 * TICK_DAY_MIN).forEach(m => busy.push({ s: m - t00, e: m - t00 + num(taskLen_(it)) })); });
   /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
@@ -368,7 +461,7 @@ function tickSort_(items, now, leaves) {
 function tickLeaves_(items, now) {
   const t0 = tickMin_(String(now || '').slice(0, ISO_DAY_LEN)), out = [];
   if (t0 == null) return out;
-  (Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +(it && it.minutes) || 0);
+  (Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +taskLen_(it) || 0);
     if (tickEv_(it) && n && it.place !== 'home') tickOccur_(it, t0 - n, t0 + 8 * TICK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
   return out;
 }
@@ -510,7 +603,7 @@ function tickTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => HH_MM_RE.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
   { const w = whenRead_(x); if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(w.day || '')))) { whenWrite_(x, Object.assign(w, { day: m[1] })); if (!atOf_(x)) x.at = m[2]; } } /* because: site.holds+persons (each person's thing, its words and time) */
-  const n = x.unit ? null : repeatRead_(x); if (n && n.hours != null && !n.rule) repeatWrite_(x, n);
+  const n = repeatSrc_(x).unit ? null : repeatRead_(x); if (n && n.hours != null && !n.rule) repeatWrite_(x, n);
   else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
   ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !atOf_(x)) x.at = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
@@ -560,7 +653,7 @@ function taskOverlap_(item, rows, now, days) {
   const set = x => String((x && x.person_id) || '').split(',').map(s => s.trim()).filter(Boolean), start = x => { const w = whenRead_(x), tm = atOf_(x);
     return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
   const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
-    const len = Math.max(1, +x.minutes || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
+    const len = Math.max(1, +taskLen_(x) || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
     return tickOccur_(y, t0 - len, t1).map(m => [m, m + len]); };
   const me = set(item), mine = spans(item), id = String(item.task_id || item.id || '');
   if (!me.length || !mine.length) return null;

@@ -9,7 +9,7 @@
 const FIELD = /(?:\.|\[['"])(every|unit|rrule|repeat)\b(?!\s*\()|FREQ=\(/g;
 /* WHERE ELSE A REPEAT FIELD IS NAMED, AND WHY (each a substring of its line). */
 const OK_ = {
-  'js/shared-time.js': [['repeatCal_ = ', 'the calendar test repeatRead_ asks'], ['const n = x.unit ? null : repeatRead_(x)', 'tickTyped_: the old form into the typed fields, by the one reader and writer'], ['else if (x.repeat) left.push', 'tickTyped_: an unread old word kept as words']],
+  'js/shared-time.js': [['repeatCal_ = ', 'the calendar test repeatRead_ asks'], ['const n = repeatSrc_(x).unit ? null : repeatRead_(x)', 'tickTyped_: the old form into the typed fields, by the one reader and writer'], ['const rk = (T.repeat', 'taskStd_: the old repeat fields into the one `repeat` (owner, 11 Dec)'], ['if (rk.length) { const r = {}', 'taskStd_: the old repeat fields into the one `repeat`'], ["else if (had('repeat')", 'taskStd_: an empty old repeat word dropped'], ['taskHas_(it.repeat) && !repeatObj_(it.repeat)', 'taskStdFaults_: a repeat not in its one form'], ['else if (typeof x.repeat === \'string\')', 'taskStd_: an old repeat word through the one reader and writer'], ['(T.repeat || []).forEach(gone)', 'taskStd_: the old repeat fields gone once in `repeat`'], ['else if (x.repeat) left.push', 'tickTyped_: an unread old word kept as words']],
   'backend/post-booking-shape.gs': [['it.rrule', 'a booking request\'s rule checked and kept (lessons)']],
   'backend/post-booking.gs': [['rrule', 'a booking request\'s rule (lessons)']],
   'backend/store-lessons.gs': [['o.rrule', 'a lesson row\'s rule moved to and from its stored `hours` (lessonEveryPure_ reads it by repeatRead_)'], ['ls.rrule', 'a lesson row\'s rule on its storage names']] };

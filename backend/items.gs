@@ -148,7 +148,10 @@ function itemWrite_(body, v) {
     if (bad.length) return { error: bad.join(' '), why: 'fields' };
   }
   /* A LIST KIND'S ROW (task, food: kinds.json `list`) goes through the one tidy as it is sent (post-account.gs listTidy_, `as-is`). */
+  if (LIST_KINDS[kind] && LIST_KINDS[kind].std) given = taskStd_(given, { home: v.id }).task; /* `home` is the writer's own card */
   if (LIST_KINDS[kind]) given = listTidy_(kind, [given], 'as-is')[0];
+  /* ONE TASK STANDARD (owner, 11 Dec): what is still not standard after the tidy is refused, never stored (tools/checks/task-standard.js). */
+  if (LIST_KINDS[kind] && LIST_KINDS[kind].std) { const nf = taskStdFaults_(given); if (nf.length) return { error: nf.join('; '), why: 'fields' }; }
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet;
   const t = read(home.tab);
   const id = itemIdOf_(home, given);
@@ -212,6 +215,9 @@ function taskWarn_(kind, next, id) {
 /* A FIELD AGAINST ITS DECLARATION: the value to store, or {bad} saying why not. Validated, never silently tidied. */
 function itemField_(F, v) {
   const say = why => ({ bad: F.f + ' ' + why });
+  /* ONE REPEAT, A BOOKING'S COSTS (owner, 11 Dec): an object, kept whole when it is one. */
+  if ((F.type === 'repeat' || F.type === 'object') && repeatObj_(v)) return F.type === 'repeat' && !repeatRead_({ repeat: v }) ? say('is not a repeat.') : { v };
+  if (F.type === 'repeat') return { v: S(v) };
   if (v === undefined || v === null || S(v) === '') {
     if (F.need) return say('is needed.');
     return { v: F.def !== undefined ? F.def : F.type === 'flag' && F.as ? F.as[1] : '' };
@@ -613,7 +619,7 @@ function itemDocket_(body, v) {
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
    task's own words go: its title, notes, when (its due day), the set by account name, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'minutes', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'minutes', 'category', 'people', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */

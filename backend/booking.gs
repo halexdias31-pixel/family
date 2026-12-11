@@ -9,7 +9,7 @@
 const BOOKING_ACTIVITY = 'booking';
 function bookingTabs_() {
   const t = readKind_('task');
-  return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
+  return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY).map(r => bookingOldPure_(r, personNameOf_)) })];
 }
 const bookingRows_ = () => [].concat(...bookingTabs_().map(t => t.rows));
 /* A BOOKING'S DECLARED FIELDS (its venue, room and level, each held to its max). */
