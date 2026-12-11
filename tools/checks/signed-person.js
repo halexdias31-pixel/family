@@ -16,7 +16,7 @@ async function scene(plant) {
   const reply = Object.assign({ success: true, owner: true, payload: pay }, SB.USERS.admin);
   const js = t => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = 600000');
     const bare = /-bare$/.test(plant || ''); plant = String(plant || '').replace(/-bare$/, '');
-    if (bare) t = t.replace('Promise.resolve().then(load)', 'Promise.resolve(load())').replace('try { r = paintPath_(); } catch (e) { paintFailed_(e); }', 'r = paintPath_();');
+    if (bare) t = t.replace('Promise.resolve().then(load)', 'Promise.resolve(load())').replace('catch (e) { paintFailed_(e); } finally', 'catch (e) { throw e; } finally');
     if (plant === 'load') t = t.replace("if (USER && LOADS.flushed !== who) {", "if (USER) throw new Error('planted'); if (USER && LOADS.flushed !== who) {");
     if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) throw new Error("planted");' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
     return t; };
