@@ -1,14 +1,16 @@
 /* @family. — sw.js THE DEVICE'S COPY OF THE FILES (owner, 8 Dec: "the site is unusable because it loads so slowly"): a return visit is drawn
    from here, never waiting on the wire. Four ways, by address, and nothing else is touched (the backend's own answers pass straight by):
-   - the page itself (a navigation): the wire first, this copy only when the wire fails, so a deploy is seen on the next open;
+   - the page itself (a navigation): the wire first (never the browser's own HTTP copy), this copy only when the wire fails, so a deploy is seen on the next open;
    - a file named with its build (`?t=`, index.html's LOAD): the copy first, it can never change under that name;
    - stamp.txt and commit.txt (the version checks, tools/live-check.js): the wire only;
    - any other file of the site (data/, the library, words): the copy at once, and a fresh one fetched behind it for next time.
    A build's file put in drops the same file of every other build, so the copy never grows past one site. because: should.now */
 'use strict';
-const CACHE = 'family-v1';
+/* ONE COPY PER BUILD (owner, 11 Dec: his phone after a deploy): index.html registers sw.js?v=<build stamp>, so each deploy is a new worker with
+   its own cache; on taking over it deletes every other build's, so no file of an old build is ever served under a new page. */
+const VER = new URL(self.location.href).searchParams.get('v') || '0', CACHE = 'family-' + VER;
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^family-/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const put = (q, r) => { if (r && r.ok && r.type === 'basic') { const c = r.clone(), p = new URL(q.url).pathname;
   caches.open(CACHE).then(k => k.keys().then(ks => Promise.all(ks.filter(x => new URL(x.url).pathname === p && x.url !== q.url).map(x => k.delete(x)))).then(() => k.put(q, c))).catch(() => {}); } return r; };
 /* DOCKET ITEMS DUE NOW (backend/push.gs): a push carries no words; this asks the backend, with this phone's secret token (kept by js/learn.js
@@ -23,7 +25,7 @@ self.addEventListener('notificationclick', e => { e.notification.close();
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
   if (q.method !== 'GET' || u.origin !== self.location.origin || /\.txt$/.test(u.pathname)) return;
-  if (q.mode === 'navigate') return e.respondWith(fetch(q).then(r => put(q, r)).catch(() => caches.match(q, { ignoreSearch: true })));
+  if (q.mode === 'navigate') return e.respondWith(fetch(q, { cache: 'no-store' }).then(r => put(q, r)).catch(() => caches.match(q, { ignoreSearch: true })));
   if (u.searchParams.has('t')) return e.respondWith(caches.match(q).then(h => h || fetch(q).then(r => put(q, r))));
   e.respondWith(caches.match(q).then(h => { const f = fetch(q).then(r => put(q, r)); return h ? (f.catch(() => {}), h) : f; }));
 });
