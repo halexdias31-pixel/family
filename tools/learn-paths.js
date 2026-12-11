@@ -72,9 +72,12 @@ async function walk() {
     const done = rows.map(r => r.v.map(v => doneUnder_(cap.all, facetDef_(r.f), v) ? 1 : 0).join('')).join('|');
     return { pass: STUFF.filters.slice(base.length).map(c => c.field), f: cap.f.field, rows, n: cap.items.length, done, items: cap.items };
   };
-  const out = [], seen = new Set(), todo = [[{ field: 'type', value: shelf }]];
+  const LEARN_PATHS_MAX_ = 48, out = [], seen = new Set(), todo = [[{ field: 'type', value: shelf }]];
   while (todo.length) {
-    const base = todo.shift(), b = JSON.stringify(base); if (seen.has(b)) continue; seen.add(b);
+    const base = todo.shift(), b = JSON.stringify(base); if (seen.has(b)) continue;
+    /* NEAREST FIRST, AT MOST LEARN_PATHS_MAX_ (11 Dec: Task's first step became activity, eight ways, and the walk grew from 25 addresses to 122,
+       its build past the check's six minutes): the walk is breadth first, so the addresses kept are the nearest; any further one asks the library. */
+    if (seen.size >= LEARN_PATHS_MAX_) break; seen.add(b);
     LEARN.tried = {}; const v = look(base); if (!v) continue;
     /* the same address with an answer to every record in view (each a full mark): a file a viewer's answers would change is not `free` */
     LEARN.tried = Object.fromEntries(v.items.map(x => [learnKeyOf_(x), Object.assign({ typed: '1', given: '1', ok: true, v: 'right', at: 1 }, doneScore_('right') || {})]).filter(e => e[0]));
