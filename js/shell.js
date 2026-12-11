@@ -484,7 +484,25 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
 /* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's items as its rows (learn.js listRows_). */
 const screenAll_ = () => listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
-function paint() { STUFF.filters = STUFF.base.slice(); const r = paintPath_(); nextWarmLater_(); return r; }
+function paint() { STUFF.filters = STUFF.base.slice(); let r; try { r = paintPath_(); } catch (e) { paintFailed_(e); } busyWatch_(); nextWarmLater_(); return r; }
+/* A DRAW THAT THROWS IS NEVER A DEAD SCREEN (owner, 11 Dec: signed in on his iPhone, Person showed its step row and nothing under it, and no
+   tap did anything): the reason is drawn with Sign in again, the screen is live to the touch (no data-was), and the backend's log is told
+   once what threw and where (backend postClientError_), so the cause is read, never guessed. tools/checks/signed-person.js. because: should.now+persons */
+function paintFailed_(e) {
+  const s = document.getElementById('s-stuff'), why = String((e && e.message) || e).slice(0, 200);
+  if (!paintFailed_.sent) { paintFailed_.sent = true;
+    try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'paint: ' + why + ' ' + String((e && e.stack) || '').slice(0, 600), at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (x) { /* the screen says it */ } }
+  if (!s) return;
+  try { s.innerHTML = screen_([MARK_()], [ROW_END_], [itemCard_({ title: say_({ w: 'load-failed', vars: { why } }) }), pill_('row', { html: [USER ? pill_('choice', { do: 'signout', text: { w: 'sign-in-again' } }) : '', STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
+  catch (x) { s.textContent = why; }
+  s.removeAttribute('data-was'); s.removeAttribute('aria-busy');
+}
+/* NEVER BUSY FOR EVER (owner, 11 Dec): signed in, the screen holds only its path and row while the payload or a request is on its way
+   (paintPath_ `busy`); if that lasts past the load limit, it is said as a failed load (store.js loadFailed_), never left as a row that does nothing. */
+let BUSY_T_ = 0;
+function busyWatch_() { const s = document.getElementById('s-stuff'); if (!s || !s.hasAttribute('aria-busy')) { clearTimeout(BUSY_T_); BUSY_T_ = 0; return; }
+  if (!BUSY_T_) BUSY_T_ = setTimeout(() => { BUSY_T_ = 0; const t = document.getElementById('s-stuff'); if (!t || !t.hasAttribute('aria-busy')) return;
+    if (typeof WAIT === 'object') WAIT.n = Math.min(WAIT.n, WAIT.shown); if (USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT) loadFailed_('no-connection'); else paint(); }, LOAD_WAIT_MS + 1000); }
 /* THE NEXT TAP WORKED OUT WHILE THE PERSON READS (live, 9 Dec: the first tap on Learn spent 1.2-1.5 s working out the library's next choices):
    once a paint has settled, each choice in the row (once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
    screen, and its next choices kept (view.js nextFacetsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
