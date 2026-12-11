@@ -30,7 +30,7 @@ function signAnswer_(typed, box) {
     const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;
     USER = Object.assign({}, d); delete USER.payload; if (!USER.name) USER.name = d.handle || who;
     window.BOOT_GET = pay ? Promise.resolve({ ok: true, json: () => pay }) : null;
-    SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve(load()).catch(() => {}).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
+    SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve().then(load) /* a throw inside load() is a rejection, never a sign-in stuck busy (owner, 11 Dec) */.catch(e => loadFailed_(String((e && e.message) || e))).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
   });
   /* SAID AT ONCE (owner, 10 Dec: a slow sign-in looked like nothing): "Signing in…" on the item until the answer or the error replaces it. */
   if (SIGN.busy) { SIGN.said = { w: 'signing-in' }; paint(); }
