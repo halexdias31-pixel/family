@@ -8,6 +8,7 @@
 /* THE OLD READING, here alone now: a repeat's period in hours as repeatRead_ read it with `L` parts to the day (null when no fixed repeat). */
 function dayPartsOldHours_(i, L) {
   if (!i || typeof i !== 'object') return null;
+  i = repeatSrc_(i); /* one task standard (owner, 11 Dec): the rule in `repeat` { every, unit } read as the old top-level fields */
   const P = 24 / L, N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i), R = String(i.rrule || '').toUpperCase();
   if (i.unit && ['hour', 'cycle', 'day', 'week'].indexOf(String(i.unit)) >= 0) return cal ? null : N * ({ hour: 1, cycle: P, day: 24, week: 168 })[i.unit];
   if (Math.floor(+i.every) >= 1) return Math.floor(+i.every) * P;
@@ -18,8 +19,8 @@ function dayPartsOldHours_(i, L) {
 }
 /* an item read in the parts it had: in hours by the one writer when it read differently or was in an old form; else the item as it is. */
 function dayPartsItem_(it, L) {
-  const h = dayPartsOldHours_(it, L), now = (repeatRead_(it) || {}).hours;
-  const old = it && (it.unit === 'cycle' || (it.every != null && it.every !== '' && !it.unit) || String(it.repeat || '').toLowerCase() === '8h' || (it.again === true && it.every == null) || /FREQ=HOURLY/i.test(String(it.rrule || '')));
+  const h = dayPartsOldHours_(it, L), now = (repeatRead_(it) || {}).hours, o = repeatSrc_(it);
+  const old = it && (o.unit === 'cycle' || (o.every != null && o.every !== '' && !o.unit) || String(o.repeat || '').toLowerCase() === '8h' || (it.again === true && o.every == null) || /FREQ=HOURLY/i.test(String(it.rrule || '')));
   if (h == null || (now === h && !old)) return it;
   const y = repeatWrite_(Object.assign({}, it), { hours: h, rule: '' }); if (it.again === true) y.again = true;
   return y;

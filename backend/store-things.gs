@@ -154,3 +154,23 @@ function storeItemWrite_(img, c) {
   POST_WROTE = true;
   clearCache();
 }
+/* A STANDARD BOOKING READ AS THE MACHINE KNOWS ONE (owner, 11 Dec: one task standard; the store layer's row<->item mapping, read by booking.gs bookingTabs_): its price, length, people, place, listed moments and
+   costs given the machine's own names on a copy (the row itself untouched), an old name already held kept; nothing worked out is stored. */
+function bookingOldPure_(r, nameOf) {
+  const o = Object.assign({}, r), has = k => o[k] != null && o[k] !== '', name = v => (nameOf ? nameOf(v) : v);
+  if (!has('price_total') && has('price')) o.price_total = o.price;
+  if (!has('hours_per_session') && has('length') && isFinite(+o.length)) o.hours_per_session = +o.length / 60;
+  if (!has('max_students') && has('people_max')) o.max_students = o.people_max;
+  if (!has('open_to_others') && o.open != null && o.open !== '') o.open_to_others = o.open;
+  if (o.costs && typeof o.costs === 'object') Object.keys(o.costs).forEach(k => { if (!has(k)) o[k] = o.costs[k]; });
+  if (!has('venue') && has('place')) o.venue = name(o.place);
+  if (!has('for_children') && Array.isArray(o.people) && o.people.length) o.for_children = o.people.map(name).join(', ');
+  const ds = whenRead_(o).dates.map(String).filter(d => /^\d{4}-\d\d-\d\d/.test(d));
+  if (!has('session_dates') && ds.length) {
+    o.session_dates = ds.map(d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4)).join(', ');
+    const hm = (/T(\d\d:\d\d)/.exec(ds[0]) || [])[1]; if (!has('start_time') && hm) o.start_time = hm + ':00';
+    if (!has('weekday')) { const on = {}; ds.forEach(d => { on[(new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay() + 6) % 7] = 1; });
+      o.weekday = SHARED_SETTINGS.days.map(([, n], i) => (on[i] ? n : '')).filter(Boolean).join(', '); }
+  }
+  return o;
+}

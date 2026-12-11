@@ -299,8 +299,10 @@ const fieldWords_ = (k, p) => { const u = fieldUnit_(k, p), s = String(p).replac
   return capFirst_(s); };
 const fieldSay_ = (k, p, v) => {
   if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
+  if (fieldUnit_(k, p) === SHARED_SETTINGS.currency && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) }); /* a price in pounds (owner, 11 Dec: one task standard) */
   const u = fieldUnit_(k, p); if (u && u !== 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ num: Number(v), unit: u }); /* because: world:standards */
   /* a date the records hold day-first (dd/mm/yyyy, the sheets' own) is the same date, written the one way. because: persons+world:cldr (a person reads best in their own language) */
+  if (v && typeof v === 'object' && !Array.isArray(v)) return Object.keys(v).map(q => q + ' ' + [].concat(v[q]).join(', ')).join(' \u00b7 '); /* a repeat { every, unit, on } said as its parts */
   const dm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v).trim());
   const m = dm ? [, dm[3], ('0' + dm[2]).slice(-2), ('0' + dm[1]).slice(-2)] : /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v));
   if (!m) return String(v);
