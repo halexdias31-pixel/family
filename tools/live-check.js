@@ -297,6 +297,10 @@ if (require.main === module) (async () => {
      test account, Task › Made by me (the Docket, one's own task made and deleted), Task and Task › Maths (skipped, and said so, when the secrets are absent). */
   if (!bad.length) for (const p of [[], ['Task', '~Maths'], ['Person'] /* a tutor is a person (owner, 10 Dec): Person's cards hold the tutors */]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
+  /* WARM THE NEW DEPLOYMENT FIRST (11 Dec, run 48816679877: the first sign-in after a new Apps Script version took 12.1 s, the next 5.2 s):
+     one unmeasured sign-in so the timed one below meets a started backend, as a person does; the 10 s limit is unchanged. */
+  if (both && apiUrl()) { const t = Date.now(); await fetch(apiUrl(), { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin, payload: 1 }) }).then(r => r.text()).catch(() => '');
+    console.log('live-check: backend warmed by one sign-in, ' + ((Date.now() - t) / 1000).toFixed(1) + ' s'); }
   /* THE DOCKET WALK SIGNS IN BY PERSON › SIGN IN (its timing said); the cold open and the Task walks reuse that one session. */
   if (!bad.length && both) bad.push(...await walk(['Task'], true, true));
   if (!bad.length && both) bad.push(...await coldOpen());
