@@ -270,19 +270,23 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
 /* DOESN'T MATTER (owner, 4 Dec: in every facet row): a choice that the facet does not matter keeps every thing, and that facet is not asked again. because: should.still (never choose for them) */
 const ANY_ = '\u2217';
 /* DELETED IS A DETAIL (owner.json decision, Tasks: recoverable for 30 days; every kind alike): a thing whose `deleted` holds when it was
-   deleted is hidden by the Finder unless the path chose "Deleted" (DELETED_F_), and then only deleted things show, each with Restore.
+   deleted is hidden by the Finder unless the path chose its state Deleted (STATE_F_), and then only deleted things show, each with Restore.
    backend/items.gs deletedPurge_ cuts it after its days, a backup first. tools/checks/deleted.js. because: should.once+persons */
-const DELETED_F_ = 'deleted', deletedOn_ = () => STUFF.filters.some(f => f.field === DELETED_F_ && f.value !== ANY_);
+const DELETED_F_ = 'deleted', STATE_F_ = 'state';
 const isDeleted_ = x => !!(x && x[DELETED_F_]);
-const kept_ = (items, but) => { const by = new Map(); STUFF.filters.filter(f => f.field !== DELETED_F_).forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
+/* ITS STATE, A DERIVED DETAIL (owner, 11 Dec: "Deleted" was a hand-added choice): read from the item (its `deleted` time), never stored as a
+   word; a step like any other (kinds.json `state`), its one value Deleted, offered while the path hides any. tools/checks/one-what.js */
+function stateOf_(x) { return { say: isDeleted_(x) ? sayRaw_({ w: 'deleted' }) : '' }; }
+const deletedOn_ = () => STUFF.filters.some(f => f.field === STATE_F_ && f.value !== ANY_);
+const kept_ = (items, but) => { const by = new Map(); STUFF.filters.filter(f => f.field !== STATE_F_).forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   /* each chosen facet found once, not once a record (a facet not declared is one object for every record, so its answers are kept once) */
   const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]), del = deletedOn_();
   const A = defs.map(([F]) => facetAnswers_(items, F));
   return items.filter((x, i) => isDeleted_(x) === del && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
-/* THE "DELETED" CHOICE: in the row while the path hides any deleted thing under it. */
-const deletedPill_ = all => { if (deletedOn_() || !all.some(isDeleted_)) return '';
-  const was = STUFF.filters; STUFF.filters = was.concat([{ field: DELETED_F_, value: 'x' }]); const n = kept_(all).length; STUFF.filters = was;
-  return n ? pill_('choice', { do: 'filter', data: { f: DELETED_F_, v: sayRaw_({ w: 'deleted' }) }, text: { w: 'deleted' } }) : ''; };
+/* THE STATE STEP: the derived detail's values over what the path keeps with its state lifted, each the one filter pill (filterPill_). */
+const statePill_ = all => { const F = facetDef_(STATE_F_); if (!F || deletedOn_() || !all.some(isDeleted_)) return '';
+  const was = STUFF.filters; STUFF.filters = was.concat([{ field: STATE_F_, value: 'x' }]); const n = kept_(all); STUFF.filters = was;
+  return [...new Set(n.flatMap(x => facetOwn_(F, x)))].filter(Boolean).map(v => filterPill_(all, F, v)).join(''); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS FIELD (owner, 9 Dec): "paperId" is "Paper", "questionNumber" "Question number"; no label is written anywhere. because: should.word */
 const anySay_ = field => fieldWords_('', field); /* a step's name is its field's own name, by the one rule (view.js fieldWords_). because: should.once */
@@ -493,6 +497,9 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 /* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's items as its rows (learn.js listRows_). */
 const screenAll_ = () => listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
 /* THE KINDS ONE MAY ADD HERE: those of the things shown, or an empty list's own. because: should.once */
+/* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
+   (everything is a task), never a pill per kind. tools/checks/one-what.js */
+const addKind_ = (ks, shown) => { const n = k => shown.filter(x => x.kind === k).length; return ks.slice().sort((a, b) => n(b) - n(a)).slice(0, 1); };
 const makeKinds_ = (items, shown, listed) => [...new Set((listed && !items.length ? ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k }))) : []).concat(shown.map(x => x.kind)))];
 function paint() { STUFF.filters = STUFF.base.slice(); try { const r = paintPath_(); nextWarmLater_(); return r; } catch (e) { paintFailed_(e); } finally { busyWatch_(); } }
 /* A DRAW THAT THROWS IS NEVER A DEAD SCREEN (owner, 11 Dec: signed in on his iPhone, Person showed its step row and nothing under it, and no
@@ -627,7 +634,7 @@ function paintPath_() {
   /* THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC, "@f. · HalexD2026" and nothing else for 17 s; live-check: "a digit key
      went missing" while the name was looked up): the next choices and the sign-in keys are drawn from what is in hand (the guest's library,
      the kept copy) whatever is still on its way; only the cards wait, with no waiting look. tools/checks/row-waits.js. because: should.now+persons */
-  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).concat([deletedPill_(all)], busy || coming || STUFF.make ? [] : makeKinds_(items, shown, listed).map(makePill_)).filter(Boolean) : [])
+  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).concat([statePill_(all)], busy || coming || STUFF.make ? [] : addKind_(makeKinds_(items, shown, listed).filter(mayMake_), shown).map(makePill_)).filter(Boolean) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCardOf_, drawn by the one card). */
     .concat([ROW_END_])

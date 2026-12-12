@@ -249,15 +249,6 @@ function nextFacetsNow_(items) {
   scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
-  const kinds = groups.map(g => Object.assign(g.filter(c => /^(type|kindEnd|activity)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
-  /* beside a task's activity, a detail only some hold (`some`: whose, Made by me, owner 9 Dec) stays a choice: one's own list is reached by it */
-  if (kinds.some(g => g.some(c => c.facet.field === 'activity'))) groups.forEach(g => g.filter(c => c.facet.some).forEach(c => { const k = kinds.find(x => x.end === g.end); if (k) k.push(c); else kinds.push(Object.assign([c], { end: g.end })); }));
-  /* ONE STEP, ONE DETAIL (owner, 11 Dec: two "Does not matter"s on one step; a kind, an activity and "Made by me" side by side): of the kinds'
-     details the first that splits (type, kindEnd, a `some` such as whose, then activity) is the step, its values from every end; the rest are later steps.
-     tools/checks/one-detail-step.js. because: site.form */
-  if (kinds.length) { const pr = c => ['type', 'kindEnd'].indexOf(c.facet.field) + 1 || (c.facet.some ? 3 : 4), fs = kinds.flat().sort((a, b) => pr(a) - pr(b)), f = fs[0].facet;
-    return [Object.assign([{ facet: f, values: [...new Set(kinds.sort((a, b) => a.end - b.end).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values)))] }], { end: kinds[0].end })]; }
-  /* the kinds are the row while they split, and a task's activity, its kind within Task (owner, 10 Dec: the steps under Task split on `activity`; live, 11 Dec: exam came first and the films, of no exam, sat three "Does not matter"s deep). because: site.form */
   /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
@@ -273,10 +264,16 @@ function nextFacetsNow_(items) {
     return any && new Set(inside.values()).size < inside.size; };
   /* a declared part (`under`) lies inside its parent's values whatever the cards in view show. */
   const held = f => ok.some(([g]) => g !== f && (f.under === g.field || (nests(g, f) && !nests(f, g) && g.under !== f.field)));
-  /* GENERAL FIRST (owner, 11 Dec: a tutor-only detail, min hours, was Person's first step): a detail most rows in view carry before one only a few carry. tools/checks/general-step.js */
-  const carry = new Map(ok.map(([f]) => [f, heads.has(f.field) || f.some ? 1 /* a parent of parts is asked where it is held (finder-steps); a declared `some` (whose) is a choice by its own rule (kept-child) */ : (vals.get(f).filter(s => s.size).length * 2 >= items.length ? 1 : 0)])); /* a detail fewer than half the rows carry goes after the rest; otherwise the order as before */
-  const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || carry.get(b[0]) - carry.get(a[0]) || rank(a[0]) - rank(b[0]))[0];
-  return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
+  /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
+     inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
+     first the detail most cards answer, then the evenest split (its groups' entropy over the most it could be), then the fewest groups; a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
+  const split = new Map(ok.map(([f]) => { const n = new Map(); let got = 0; vals.get(f).forEach(s => { if (s.size) got++; s.forEach(v => n.set(v, (n.get(v) || 0) + 1 / s.size)); });
+    const p = [...n.values()].map(c => c / (got || 1)), h = -p.reduce((a, q) => a + (q > 0 ? q * Math.log2(q) : 0), 0);
+    return [f, { cover: got / (items.length || 1), even: n.size > 1 ? h / Math.log2(n.size) : 0, groups: n.size }]; }));
+  const lone = f => (split.get(f).groups === 1 && !f.some ? 0 : 1); /* a step of one option asks nothing: it is passed first (shell.js rowReal_), whoever holds it */
+  const gen = (a, b) => { const x = split.get(a), y = split.get(b); return lone(a) - lone(b) || y.cover - x.cover || y.even - x.even || x.groups - y.groups; };
+  const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0]))[0];
+  return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }], { end: (groups.find(g => g.some(c => c.facet === best[0])) || { end: 0 }).end })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
 const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
@@ -646,6 +643,11 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 /* ITS ACTIVITY, AS STORED (owner, 10 Dec: the steps under Task split on the stored `activity`, so practicals and inserts are told from
    textbooks): the activity the item holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
    name, else its own key; an item with no activity takes no part in the step. because: word:derive */
+/* WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answered it): a task's lower-case `category` (the task standard; a
+   film says film), else its title's prefix until the standard has moved it (shared-time.js taskArea_), else its stored activity; never two
+   details for one question. tools/checks/one-what.js. because: should.once */
+function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.keys(LIBS_()).some(k => capFirst_(String(LIBS_()[k].name || k)) === a); /* a library row's own `category` is its topic, not what it is */
+  const c = !lib && x && typeof taskArea_ === 'function' ? taskArea_(x) : ''; return { say: c ? capFirst_(String(c).toLowerCase()) : a }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(ITEM_KINDS.activity || {})[a]) a = x && (ITEM_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
   return { say: a ? capFirst_(String((LIBS_()[a] || {}).name || a)) : '' }; }

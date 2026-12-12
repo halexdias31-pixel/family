@@ -7,7 +7,7 @@
 const WANT = 'var(--pill)';
 const PIC = /(^|[\s,>+~(])(img|picture|video|canvas|\.face-photo|\.prof-shot|\[style\*="background-image"\])\b/;
 const { REEL } = require('./videos.js');
-const PAGES = [{ name: 'the guest home', as: 'none', at: '#_guest=1' }, { name: 'Task › Icon', as: 'child', at: '#type=Task&activity=Icon' }, { name: 'a card', as: 'child', at: '#type=Task&activity=Icon', card: true }];
+const PAGES = [{ name: 'the guest home', as: 'none', at: '#_guest=1' }, { name: 'Task › Icon', as: 'child', at: '#type=Task&category=Icon' }, { name: 'a card', as: 'child', at: '#type=Task&activity=Icon', card: true }];
 const PLANT_CSS = { own: '.card img, .card video { border-radius: 2px; }' };
 async function page(i, plant) {
   const SB = require('../lib/site-browser.js'), P = PAGES[i];
