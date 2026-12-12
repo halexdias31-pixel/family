@@ -50,6 +50,7 @@
  ],
  "order": [
   "Refactoring and fewer SSOTs come first, before marking and imports (owner, 9 Dec): kind becomes just a detail (tools/kind-props.js only down), facts said once (tools/ssot-audit.js).",
+  "One schema (owner, 12 Dec): take every count towards zero — the 40 settings files become one schema plus the owner's own values; owner special-case checks (~240) go to zero via sharing; labels come from field names; duplicate facts (25) to zero; checks made unnecessary because the schema refuses bad data at save and import are deleted. One engine draws every Finder step, card and form from the schema. Next single job after the Finder fixes.",
   "Instant feel on Apps Script (cache-first render, outbox for saves, prefetch, service worker, cut slow backend reads).",
   "Unification decisions (the decisions below): one way to complete (the one pill), lists as Finder steps, Share and homework as tasks.",
   "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
