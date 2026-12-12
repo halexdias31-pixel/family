@@ -1,6 +1,6 @@
 # Glossary: one word per idea
 
-The owner's model (data/settings/owner.json): everything is a task or a person; tasks differ only by their details; the Finder finds by steps; what anyone types in the pill is an entry on the task; who sees what comes only from sharing. Code, comments and words.json say these words. `tools/checks/glossary.js` counts the banned words (tools/glossary-ratchet.json) and fails when one grows.
+The model is owner.json's; this page only fixes its words. Code, comments and words.json say these words. `tools/checks/glossary.js` counts the banned words (tools/glossary-ratchet.json) and fails when one grows.
 
 | Idea | Say | Do not say |
 |---|---|---|
