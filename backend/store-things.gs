@@ -91,36 +91,7 @@ function itemsFlush_(kind) {
    items row whose id things lacks, and which nobody deleted since (no `delete` record of it in events_log), is copied again; nothing is
    deleted or overwritten. */
 let ITEMS_GONE_ = null;
-function itemsDeleted_() {
-  if (ITEMS_GONE_) return ITEMS_GONE_;
-  ITEMS_GONE_ = {};
-  storeImg_(TAB.events_log, ['write']).rows.filter(r => S(r.kind) === 'write' && S(r.what) === 'delete').forEach(r => { const it = S(r.item); ITEMS_GONE_[it.slice(it.indexOf(':') + 1)] = 1; });
-  return ITEMS_GONE_;
-}
-function itemsLost_(kind, t) {
-  const sh = tabSheet_(TAB.things);
-  if (!sh) return [];
-  const have = {}, gone = itemsDeleted_();
-  storeImg_(TAB.things, [kind]).rows.forEach(r => { if (S(r.kind) === kind) have[S(r.id)] = 1; });
-  return (t || storeImg_(TAB.items, [kind])).rows.filter(r => S(r.kind) === kind && S(r.id) && !have[S(r.id)] && !gone[S(r.id)]);
-}
 const ITEMS_AGAIN_ = [];
-function itemsAgain_(kind, row) {
-  const c = itemCells_(storeItemShape_(kind), itemJson_(row.data_1) || {});
-  ITEMS_AGAIN_.push(ITEMS_COLS.map(h => (h === 'id' ? S(row.id) : h === 'kind' ? kind : c[h])));
-  return '';
-}
-function itemsAgainFlush_() {
-  const rows = ITEMS_AGAIN_.splice(0);
-  /* because: should.safe (what is known, kept) */
-  if (!rows.length) return 'nothing to copy again';
-  /* because: should.safe (a move that could lose data stops) */
-  if (ITEMS_COLS.some(c => tabHead_(itemsSheet_()).indexOf(c) < 0)) throw new Error('the things tab lacks a column: nothing copied');
-  withWriteLock_(() => itemsAppend_(rows), { block: true, wait: 30000 });
-  POST_WROTE = true;
-  clearCache();
-  return rows.length + ' row(s) copied into things again (lost in the first copy; items kept)';
-}
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its fields the inbox's columns, `to` (docket or booking)
    and `status`: not yet applied until the one run applies it as the owner, then applied; a refused row keeps its reason in `result`. No
    separate tab: the old docket_inbox and booking_inbox were read only until inbox-tabs-5dec copied their waiting rows here; never deleted. because: site.holds+owner */

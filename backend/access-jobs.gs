@@ -70,9 +70,6 @@ const MIGRATIONS = [
   { id: 'profile-share-owner2-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner2_9dec'], retry: true,
     what: 'each person\'s profile also shared with the owner\'s account, found by its address; nobody taken off (each old value backed up first)',
     change: () => profileShareJob_() },
-  { id: 'profile-share-owner-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner_9dec'], retry: true,
-    what: 'each person\'s profile also shared with the owner\'s account where the first run missed it; nobody taken off (each old value backed up first)',
-    change: () => profileShareJob_() },
   { id: 'profile-share-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_9dec'], retry: true,
     what: 'each person\'s profile shared (`shared_with`) with the owner\'s account, the other end of each of their family links, and the tutor of each lesson they learn in or pay for; nobody taken off (each old value backed up first)',
     change: () => profileShareJob_() },
@@ -206,9 +203,6 @@ const MIGRATIONS = [
      proven to rebuild each cell; the cells kept. Once proven, the rows are the Docket (backup first). */
   /* PRAYERS ARE A WORK (refactor round 1, 5 Dec): each Docket prayer keeps its name and points at its chapter of data/texts "Prayers"; the
      Docket reads the same (store-docket.gs, backup first). */
-  { id: 'docket-texts-5dec', proof: () => proofDocketTexts_(), backups: ['backup_docket_texts_5dec'], retry: true,
-    what: "each Docket prayer's text moved into the work Prayers (data/texts/prayers): the item keeps its name and shows the whole text from the work, the same as before (backup first)",
-    change: () => docketTextsJob_() },
   { id: 'docket-rows-5dec', proof: () => proofDocketRows_(), backups: ['backup_docket_rows_5dec'], retry: true,
     what: "every person's Docket (their todo cell) copied into rows: one task row per item, in order, and one docket row for the rest; each cell kept as it was (backup first)",
     change: () => docketRowsJob_() },
@@ -216,10 +210,6 @@ const MIGRATIONS = [
   { id: 'docket-cells-gone-9dec', proof: () => proofDocketCellsGone_(), backups: ['backup_docket_cells_gone_9dec'], retry: true,
     what: "every person's old Docket cell (todo) emptied: their Docket is their task rows, proven to read the same for each person first (backup first)",
     change: () => docketCellsGoneJob_() },
-  /* LESSONS END AT THE END OF THE TERM (owner, 5 Dec): each repeating lesson past the end of its term given that day as its end, its booked dates past it dropped (backup first). */
-  { id: 'term-end-5dec', proof: () => proofTermEnd_(), backups: ['backup_term_end_5dec'], retry: true,
-    what: 'every repeating lesson that runs past the end of the school term its next session is in ends on the last day of that term (England: 2026-12-18); its booked dates past it dropped, prices unchanged (backup first)',
-    change: () => termEndJob_() },
   /* THE OWNER'S BINS (owner, 6 Dec): "Clear bins" every 8 hours, 5 min, home, added only if missing; only his todo cell (backup first). */
   { id: 'owner-bins-6dec', proof: () => proofOwnerBins_(), backups: ['backup_owner_bins_6dec'], retry: true,
     what: 'the owner\'s todo: "Clear bins" added every 8 hours, 5 min, at home (like "10-minute tidy"), only if missing; titles matched on their first line (backup first)',
@@ -260,14 +250,6 @@ const MIGRATIONS = [
   { id: 'owner-car-5dec', proof: () => proofOwnerCar_(), backups: ['backup_owner_car_5dec'], retry: true,
     what: 'the owner\'s todo: "Compile car records", 8 tool and Docket ideas and 2 tax tasks added (one-offs); "Prep next week\'s lessons" (60 min) and "Philosophise" (15 min) every 8 hours; "Instruments" every 8 hours, 15 min; Spirit/Site, Learning + Philosophy?/Inst, the tool review and every older tool idea deleted (backup first)',
     change: () => ownerCarJob_() },
-  /* TWO SELF ASSESSMENT TASKS (owner, 5 Dec): file and pay due 2027-01-31 23:59; gather income and costs, no date; delete LinkedIn and Facebook accounts, no date; only his todo cell (backup first). */
-  { id: 'owner-tax-5dec', proof: () => proofOwnerTax_(), backups: ['backup_owner_tax_5dec'], retry: true,
-    what: "the owner's todo given Self Assessment: file 2025/26 tax return and pay (HMRC online) (due 2027-01-31 23:59) and Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026), Delete the LinkedIn account that keeps emailing (uni email) and Delete Facebook account, each no date; titles matched on their first line (backup first)",
-    change: () => ownerTaxJob_() },
-  /* THE TAB MOVE FINISHED (owner, 5 Dec): the things `~moved` marker rows go where the tab keeps every column without them (backup first). */
-  { id: 'marks-gone-5dec', proof: () => proofMarksGone_(), backups: ['backup_marks_gone_5dec'], retry: true,
-    what: 'the ~moved marker rows deleted from things, each only where its columns are kept without it (backup first)',
-    change: () => marksGoneJob_() },
   /* THREE NEW TASKS (owner, 5 Dec): Uni assignment due 7 Jan 23:59, Pay bills each 25th, Pay rent each last day; only his todo cell (backup first). */
   { id: 'owner-add-5dec', proof: () => proofOwnerAdd_(), backups: ['backup_owner_add_5dec'], retry: true,
     what: "the owner's todo given Uni assignment (due 2027-01-07 23:59), Pay bills (monthly on the 25th) and Pay rent (monthly on the last day) and Build the 3D printer (Prusa MK4S kit), no date (backup first)",
@@ -281,10 +263,6 @@ const MIGRATIONS = [
   { id: 'owner-tidy-5dec-d', proof: () => proofOwnerTidy_(), backups: ['backup_owner_tidy_5dec_d'], retry: true,
     what: "the owner's todo: the Bible plan from 2026-12-04, Minox named Minoxidil, Laundry and Shopping every part of the day with no time, the approved deletes, Lego circuit added, the reply task deleted, Brazil flights for April, two tool ideas in Tools, Catechumen class weekly on Tuesdays 19:30, the two tyre checks deleted, a one-off to tell that the tyres are pumped, Tool: send past papers by post (backup first)",
     change: () => ownerTidyJob_() },
-  /* THE READING TASK'S NAME (owner, 5 Dec): the one "Read 5 minutes" task in his todo named in full; nothing else touched (backup first). */
-  { id: 'read-title-5dec', proof: () => proofReadTitle_(), backups: ['backup_read_title_5dec'], retry: true,
-    what: 'the owner\'s "Read 5 minutes" task named "Read 5 minutes: Bible, wisdom and Church Fathers"; its other fields and every other task kept (backup first)',
-    change: () => readTitleJob_() },
   /* THE OWNER'S DOCKET TWEAK (owner, 5 Dec): the "Tell T." tyres message deleted, Shopping titled just "Shopping"; first lines matched, exactly one each (backup first). */
   { id: 'owner-tweak-5dec', proof: () => proofOwnerTweak_(), backups: ['backup_owner_tweak_5dec'], retry: true,
     what: 'the owner\'s todo: the one-off "Tell T." (tyres) deleted, the Shopping item titled just "Shopping" with no subline; every other item unchanged (backup first)',
@@ -294,100 +272,17 @@ const MIGRATIONS = [
   { id: 'price-formula-5dec', proof: () => proofPriceFormula_(), backups: ['backup_price_formula_5dec'], retry: true,
     what: 'the old price formula rows (formula_per_hour, formula_tutor, formula_profit, w, B, c, b, a) removed from config, the new wording and P seeded',
     change: () => priceFormulaJob_() },
-  /* P003'S RATE AND SEATS (owner, 5 Dec), and the one stored agreement set to what the formula gives (backup first). */
-  { id: 'price-tutor-5dec', proof: () => proofPriceTutor_(), backups: ['backup_price_tutor_5dec'], retry: true,
-    what: "P003's rate 15, min and max students 1; nothing else (backup first)",
-    change: () => ({ parts: [
-      { tab: storeTabOf_('person'), from: t => priceTutorRow_(t), to: () => Object.assign({}, PRICE_TUTOR_SET_) }] }) },
-  { id: 'price-agreement-5dec', proof: () => priceAgreementWrong_(), backups: ['backup_price_agreement_5dec'], retry: true,
-    what: "agreement A-L-mx7v7sof08b5d's stored amounts set to what the formula gives: £30 a lesson, £30 to the tutor (backup first)",
-    change: () => ({ tab: storeThingsTab_(), kinds: ['agreement'], from: t => lessonRowsOf_(t, 'agreement').filter(r => S(r.id) === PRICE_AGREEMENT_ID_ && priceAgreementWrong_(r)),
-      to: r => { const f = jsonOr_(r.fields, {}); Object.assign(f, PRICE_AGREEMENT_SET_); return { fields: JSON.stringify(f) }; },
-      said: l => l.length + ' agreement(s) set to the formula\'s amounts' }) },
-  /* THE OWNER'S WEEK (owner, 4 Dec): each weekly lesson set as he said it on its own record, two new places, his Sunday task, one lesson ended, two names capitalised. */
-  { id: 'week-schedule-4dec', proof: () => proofWeekSchedule_(), backups: ['backup_week_schedule_4dec'], retry: true,
-    what: "the owner's week as he said it: each weekly lesson's day, time, length, place and tutor on its own record, the new places, his Sunday 09:30 task, the ending weekday lesson's last day (Fri 4 Dec), two names with their capital (the old values in backup first)",
-    change: () => weekScheduleJob_() },
   /* ONE KIND OF STORED ROW (owner, 4 Dec): each moved kind's items rows copied into the things tab, read back and proven the same; only then
      is it read there (every kind now read there only, core.gs storeRead_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
   /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
-  /* ROWS LOST IN THE THINGS COPY (4 Dec): two runs at once wrote over each other's rows; each items row things lacks, never deleted since, copied again. */
-  { id: 'things-again-4dec', proof: () => itemsMove_().map(k => { const n = itemsLost_(k).length; return n ? k + ' ' + n : ''; }).filter(Boolean).join(', '), backups: ['backup_things_again_4dec'], retry: true,
-    what: 'every items row the things copy lost (two runs at once) copied into things again; nothing deleted',
-    change: () => ({ parts: itemsMove_().map(k => ({ tab: storeItemsTab_(), kinds: [k], from: t => itemsLost_(k, t), make: r => itemsAgain_(k, r) })), said: () => itemsAgainFlush_() }) },
   ...itemsMove_().map(k => ({ id: itemsJob_(k), proof: () => proofItems_(k), backups: ['backup_things_' + k], retry: true,
     what: 'the ' + k + ' rows copied from the items tab into the things tab and proven the same (items kept)',
     change: () => ({ tab: storeItemsTab_(), kinds: [k], from: t => itemsFrom_(k, t), make: r => itemsMake_(k, r), said: () => itemsFlush_(k) }) })),
-  /* NOTICES LIVE IN THE DOCKET (owner, 4 Dec): each alert kept before then made a task in its person's notices list (backup tab first; a re-run a no-op; alerts kept). */
-  { id: 'notices-tasks-4dec',
-    proof: () => proofNoticesTasks_(),
-    backups: ['backup_notices_tasks_4dec'],
-    retry: true,
-    what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
-    change: noticesTasksJob_ },
-  /* ONE WAY IN (Mark 2, 14): the old inbox tabs' waiting rows copied into inbox things; the runs then read the things only (tabs kept). */
-  { id: 'inbox-tabs-5dec', proof: () => proofInboxTabs_(), backups: ['backup_inbox_tabs_5dec'], retry: true,
-    what: 'every row still waiting in docket_inbox and booking_inbox copied into an inbox thing and proven there; the runs then read the things only (the tabs kept; backup first)',
-    change: () => inboxTabsJob_() },
-  /* THE THINGS TAB TIDIED (owner, 4 Dec): exact copies, dead option lists and price rules gone; misspellings and lower-case names fixed. */
-  { id: 'things-tidy-4dec', proof: () => proofItemsTidy_(), backups: ['backup_things_tidy_4dec'], retry: true,
-    what: 'every things row that copies one above it, every dead option list and price rule deleted; misspelt words and lower-case names fixed (backup first)',
-    change: () => itemsTidyJob_() },
   /* ONE RECORD PER PLACE (owner, 4 Dec): place things of one name made one (the venue's id kept), every link repointed, the copies gone. */
   { id: 'places-one-4dec', proof: () => proofPlacesOne_(), backups: ['backup_places_one_4dec'], retry: true,
     what: 'place things of one name made one record (the venue kept), every lesson and Docket link repointed to it, the copies deleted (backup first)',
     change: () => placesOneJob_() },
-  /* ONE KIND OF PLACE (owner, 4 Dec): the Online venues row holds its Meet link and no address (backup tab first; a re-run a no-op). */
-  { id: 'online-place-4dec',
-    proof: () => proofOnlinePlace_(),
-    backups: ['backup_online_place_4dec'],
-    retry: true,
-    what: "the Online place given its Meet link and no address, so online is a place with a link and no address, never a name (the old row kept in backup_online_place_4dec first)",
-    change: onlinePlaceJob_ },
-  /* VENUES ARE OF THE ONE PLACE KIND (owner, 4 Dec): each venues row copied into a place thing and proven the same; then read there alone. */
-  { id: 'venues-places-4dec', proof: () => proofVenuesPlaces_(), backups: ['backup_venues_places_4dec'], retry: true,
-    what: 'every venue copied into the things tab as a place, read back and proven the same (the venues rows kept, the old things rows in backup first)',
-    change: () => venuesPlacesJob_() },
-  /* ONE THING SHAPE (owner, 4 Dec): every row of every kind has its words, the first part of the one shape; nothing written. */
-  { id: 'thing-shape-4dec',
-    proof: () => { const d = itemShapeTodo_(); return d.length ? d.length + ' row(s) without their words: ' + d.join(', ') : ''; },
-    backups: [],
-    retry: true,
-    what: 'every row of every kind holds its words (the one thing shape: words, goal, set, time); nothing written',
-    run: () => itemShapeTodo_().length + ' row(s) without their words' },
-  /* A TASK HAS NO PARTS (owner, 3 Dec): every step on his Docket its own task, in order (backup tab first; a re-run a no-op). */
-  { id: 'docket-flat-3dec',
-    proof: () => proofDocketFlat_(),
-    retry: true,
-    what: "every step on the owner's Docket made its own task, straight after its item, in order, with its repeat and readings (backup tab first)",
-    backups: ['backup_docket_flat_3dec'],
-    change: docketFlatJob_ },
-  /* ONE TASK KIND, TYPED FIELDS (owner, 3 Dec): his Docket in the typed fields, after the flatten (backup tab first; a re-run a no-op). */
-  { id: 'docket-typed-3dec',
-    proof: () => proofDocketTyped_(),
-    retry: true,
-    what: "every task on the owner's Docket written in the typed fields (one repeat, one list, a time, a link); what does not parse kept as words and named (backup tab first)",
-    backups: ['backup_docket_typed_3dec'],
-    change: docketTypedJob_ },
-  /* NO PARENT TASK, NO COPIED FIELDS (owner, 4 Dec): his Docket's leftover parents gone, each step only its own (backup tab first; a re-run a no-op). */
-  { id: 'docket-unparent-4dec',
-    proof: () => proofDocketUnparent_(),
-    retry: true,
-    what: "each leftover parent task on the owner's Docket gone, each step with only its own fields, and no ordering key in any task's words (backup tab first)",
-    backups: ['backup_docket_unparent_4dec'],
-    change: docketUnparentJob_ },
-  /* EACH TASK ITS NAME (owner, 4 Dec): his Docket's first lines the name only, the rest a note line, a time moved into the time field (backup tab first; a re-run a no-op). */
-  { id: 'tidy-tasks-4dec', proof: () => proofTidyTasks_(), retry: true, backups: ['backup_tidy_tasks_4dec'],
-    what: "each task on the owner's Docket named by its name only, the rest one sentence-case note line, a time in the name moved into its time field when it had none (backup tab first)",
-    change: tidyTasksJob_ },
   /* Ran and cut with the role cells' last readers (owner, 9 Dec: no roles): relations-same-3dec, roles-words-3dec, roles-carer-3dec. */
-  /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): old booking moves become Book or Cancel, booked jobs active (backup tab first; a re-run a no-op). */
-  { id: 'book-at-once-3dec',
-    proof: () => proofBookAtOnce_(),
-    retry: true,
-    what: "every booking still at an old stage (waiting, agreed, paying) is booked, and every old move in the events log is now Book or Cancel; nothing deleted (old values kept in backup_booking_stages_3dec first)",
-    backups: ['backup_booking_stages_3dec'],
-    change: bookAtOnceJob_ },
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
   /* Ran and cut so their kinds move to things (4 Dec): options-focus-3dec, drop-foods-terms-1dec, options-derived-30nov. */
   /* THE OWNER'S WORD (owner, 6 Dec): his todo cell's cycle id 'keeper' written 'owner' (backup tab first; a re-run a no-op). */
@@ -397,59 +292,9 @@ const MIGRATIONS = [
     what: "role cells and the owner's day parts pointer written in the owner's word ('keeper' becomes 'owner'), the old cells kept in backup_owner_words_6dec first",
     backups: ['backup_owner_words_6dec'],
     change: ownerWordsJob_ },
-  /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
-  { id: 'docket-one-rule-30nov',
-    proof: () => proofDocketOneRule_(),
-    retry: true,
-    what: "the Docket's food lines and exercise lines each made one rotating line, and the old slot field removed (backup tab first)",
-    backups: ['backup_docket_one_rule_30nov'],
-    change: docketOneRuleJob_ },
-  /* A LESSON IS ITS BOOKING (owner, 30 Nov): the Docket's typed copies of lessons, and notes' old "was:" wordings, gone (backup tab first; a re-run a no-op). */
-  { id: 'docket-copies-1dec',
-    proof: () => proofDocketCopies_(),
-    retry: true,
-    what: "the Docket's hand-typed copies of lessons the owner teaches (the lesson is the one record) and its notes' old 'was:' wordings removed (backup tab first)",
-    backups: ['backup_docket_copies_30nov'],
-    change: docketCopiesJob_ },
-  /* VENUE PHOTOS KEPT ON DRIVE, NOT HOT-LINKED (owner, 30 Nov; backup tab first; a re-run a no-op). */
-  { id: 'venue-photos-in-30nov',
-    proof: () => proofVenuePhotos_(),
-    retry: true,
-    what: "every venue photo that pointed at an outside site fetched once and kept on Drive (backup tab first)",
-    backups: ['backup_venue_photos_30nov'],
-    change: venuePhotosJob_ },
-  /* PINS STORED HASHED (Y9, owner 30 Nov): every plain PIN cell its salted hash (backup in script properties first; a re-run a no-op). */
-  { id: 'pins-hashed-30nov',
-    proof: () => proofPinsHashed_(),
-    retry: true,
-    what: "every sign-in PIN on the people tab stored as a salted hash, never digits (the plain cells backed up in script properties first; `?run=forgetPinBackup` drops them)",
-    run: () => { const o = hashPins_(); if (o.error) throw new Error(o.error); return o; } },
   /* NO AVAILABILITY GRID (owner, 30 Nov): a tutor's free time is the gaps in their Docket (booking.gs tutorAvail_); the people tab's typed
      `availability` column kept whole in a backup tab, then removed (a re-run a no-op). Venues' and rooms' opening hours are theirs and stay. */
-  { id: 'wed-lesson-2dec',
-    retry: true,
-    proof: () => wedLessonWrong_(),
-    what: "a tutor's Wednesday 18:30 lesson from 2 Dec, 60 minutes, one or both of two children each week (who came recorded per session), priced by the usual rules; no place yet",
-    run: () => wedLesson2DecRun_() },
-  { id: 'sat-lesson-5dec',
-    retry: true,
-    proof: () => satLessonWrong_(),
-    what: "the owner's personal Saturday 09:00 lesson (GCSE) from 5 Dec, no business invoice",
-    run: () => satLesson5DecRun_() },
-  { id: 'names-to-ids-30nov',
-    retry: true,
-    proof: () => proofNamesToIds_(),
-    what: "a person's name kept only on their own record: links, receipts, the events log and session rows keep the id, the name worked out when read (backup first)",
-    backups: ['backup_names_30nov'],
-    change: namesToIdsJob_ },
   /* `lesson-cancel-30nov` (its id spent) wrote the 30 Nov cancel as the lesson's cancelledBy and credit; outcomes-9dec moved them into the one store. */
-  /* `people-availability-30nov` ran and did nothing on the items-backed people tab (its id spent); this is the job done right. */
-  { id: 'people-availability-fix-30nov',
-    proof: () => proofNoAvailability_(),
-    retry: true,
-    what: "the people tab's typed availability column removed: free time is the gaps in each Docket (the column kept whole in backup_people_availability_30nov first)",
-    backups: ['backup_people_availability_30nov'],
-    change: peopleAvailJob_ },
   /* ONE LINK (owner, 9 Dec: any task can carry a link): each lesson's and place's `meet` written as its `link` (backup first). */
   { id: 'meet-link-9dec', proof: () => proofMeetLink_(), backups: ['backup_meet_link_9dec'], retry: true,
     what: 'each lesson\'s and place\'s Google Meet link (`meet`) written as its one `link` detail, any row whose link differs left as it was (each row backed up whole first)',

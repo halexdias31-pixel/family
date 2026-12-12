@@ -38,27 +38,6 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
 /* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; a repeat with no
    end ends with the school term its first lesson is in (owner, 5 Dec: no lesson goes beyond the end of the term; js/shared-terms.js tdTermEnd_),
    '' only when that term's dates are not yet published (open-ended, owner 29 Nov). */
-function lessonEnd_(body, it) {
-  const asked = S(body.end || body.endDate).slice(0, ISO_DAY_LEN), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule)); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  if (ISO_DAY_RE.test(asked)) return asked;
-  if (u) return u[1] + '-' + u[2] + '-' + u[3];
-  const st = S(whenRead_(it).start); return S(it.rrule) ? tdTermEnd_(st.slice(0, ISO_DAY_LEN)) : st.slice(0, ISO_DAY_LEN);
-}
-/* THE CLASH CHECK AND THE ONE WRITE, under the lock: the lesson into its learner's cell; `also` (in the same lock) e.g. takes the item off a Docket. */
-function lessonKeep_(got, also) {
-  let saved = null;
-  const early = withWriteLock_(() => {
-    clearCache();
-    const busy = allLessons_().filter(x => S(x.ls.id) !== S(got.ls.id) && (S(x.ls.tutorId) === S(got.ls.tutorId) || S(x.ls.learnerId) === S(got.ls.learnerId))).map(x => x.ls);
-    const clash = lessonClashPure_(whenRead_(got.ls).dates, got.ls.minutes, busy);
-    if (clash) return jsonOut({ error: text_('msg-that-clashes-with-another-lesson-at', { v1: clash.replace('T', ' ') }), why: 'clash' });
-    if (also) { const why = also(readKind_('person')); if (why) return jsonOut({ error: why }); }
-    const why = lessonPut_(got.ls);
-    if (why) return jsonOut({ error: why });
-    saved = got.ls;
-  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
-  return early || saved;
-}
 /* MAKE IT A LESSON (makeLesson) WAS HERE: gone (owner, 9 Dec: booking is adding a task, the one form and the one save). */
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {

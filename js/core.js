@@ -4,4 +4,3 @@ const WORDS_FILE = {"add-detail":"Add a detail","dbs-checked-on":"DBS checked {d
 /* WORDS:END */
 /* THE WORDS AND ROLE HELPERS THE FRESH FRONT END READS (owner, 1 Dec: one fresh front end). The two blocks above are written by tools/cards-gen.js
    and tools/words.js from data/settings; nothing below holds a fact of its own. because: word:derive (least work: a copy is work that helps nobody) */
-const norm = s => String(s || '').toLowerCase().trim();

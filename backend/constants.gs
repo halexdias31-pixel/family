@@ -189,7 +189,6 @@ let WRITE_MISSES = [];
 let JSONP_CB = '';
 
 /* ---------- SMALL HELPERS -------------------------------------------------------------------- */
-const norm = v => S(v).toLowerCase();
 const key = v => S(v).toLowerCase().replace(/[^a-z0-9]/g, '');   // name match that ignores spacing
 const TRUE_ = v => /^(true|yes|1|✓)$/i.test(S(v));
 /* A blank flag means YES. § */
@@ -223,9 +222,6 @@ const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 /* THE SCRIPT PROPERTY HOLDING THE PRIVATE FOLDER'S ID — made on the first upload, never written in the repository. */
 const VIDEO_FOLDER_PROP = 'TUTOR_VIDEOS_FOLDER';
 const VIDEO_FOLDER_NAME = 'Tutor videos';
-/* AND THE EXTRA PHOTOS' FOLDER, the same way: a Script Property made on the first upload; 5 MB caps a 1200px JPEG generously. */
-const PHOTO_FOLDER_PROP = 'TUTOR_PHOTOS_FOLDER';
-const PHOTO_FOLDER_NAME = 'Tutor photos';
 /* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */
 const QUAL_FIELD = /^quals$/;
 
@@ -389,8 +385,6 @@ const ROOM_EDITABLE = flat(ROOM_GROUPS);
    took a booking away, and a person on a booking is booked. because: keeper+persons (each adult chooses their own way) */
 const EV_BOOK = 'Book';
 const EV_CANCEL = 'Cancel';
-/* A NOTE IN THE LOG, changing no booking. because: persons (persons mean things by marks) */
-const EV_SAY = 'Say';
 
 
 /* ---------- COLUMNS (generated) ---------- */
