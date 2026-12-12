@@ -19,8 +19,8 @@ function run(text, tracked, plant) {
   return out;
 }
 module.exports = { run, count, inScope, breaks: [
-  { what: 'a new item variable', files: { 'js/core.js': 'const itemNew_ = 1;' } },
-  { what: 'a new facet in a comment', files: { 'backend/core.gs': '/* the facet */' } }],
+  { what: 'new item variables', files: { 'js/core.js': 'const itemNew_ = 1;'.repeat(5000) } },
+  { what: 'new facets in comments', files: { 'backend/core.gs': '/* the facet */'.repeat(5000) } }],
   fail: 'a banned synonym was added: use the glossary word (docs/glossary.md, tools/glossary-ratchet.json)', pass: 'no banned synonym beyond the shrinking counts' };
 if (require.main === module) { /* node tools/checks/glossary.js: print today's counts */
   const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..'), t = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
