@@ -8,7 +8,7 @@ const KNOWN = [
   'backend/access-job-configNames7Dec.gs: business_seat_share', 'backend/access-job-configNames7Dec.gs: extra_subject_share',
   'backend/access-job-configNames7Dec.gs: hours_per_session', 'backend/store-things.gs: hours_per_session',
   'js/core-price.js: card_fee_fixed', 'js/core-price.js: card_fee_pct', 'js/core-price.js: extra_subject_share',
-  'js/core-price.js: hours_per_session', 'js/core-price.js: waitlist_extra_seat', 'js/core.js: specification'];
+  'js/core-price.js: hours_per_session', 'js/core-price.js: waitlist_extra_seat'];
 const SKIP = new Set(['_about', 'sources', 'choices', 'says', 'why']);
 function faults(read, tracked, plant) {
   const out = [], S = JSON.parse(read('data/settings/settings.json')), vals = new Set();
