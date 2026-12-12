@@ -159,24 +159,6 @@ function getPostFolder() {
   }
 }
 
-/* ---------- ONE PICTURE, KEPT IN DRIVE AND SHARED BY LINK § */
-function driveKeep_(folder, raw, name) {
-  const v = S(raw).trim();
-  if (!v) return '';
-  if (!/^data:/i.test(v)) return v;
-  const parts = v.split(',');
-  const type = ((parts[0] || '').match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
-  const ext = ({ 'image/jpeg': 'jpg', 'video/quicktime': 'mov', 'video/x-m4v': 'm4v' })[type]
-    || (type.split('/')[1] || 'jpg').replace(/[^a-z0-9]/gi, '');
-  const blob = Utilities.newBlob(Utilities.base64Decode(parts[1] || ''), type, S(name) + '.' + ext);
-  const file = folder.createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  /* `#video` IS HOW THE PHONE KNOWS WHICH ELEMENT TO DRAW. A Drive address names no type. */
-  return driveFileUrl_(file.getId())
-    + (/^video\//i.test(type) ? '#video' : '');
-}
-
-
 /* ---------- ONE REPORT RULE (486): a row's kind, item, state and weight, old rows included ---------- */
 /* WHAT IS MARKED (494): every item with an open note for Claude, as `kind|id` — sent to everybody as `reportedItems`, no names in it. */
 function reportedItems_() {
