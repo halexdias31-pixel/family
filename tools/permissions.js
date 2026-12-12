@@ -8,7 +8,7 @@ const { ROOT, read, S, writeIfChanged } = require('./lib/gen');
 const JSON_PATH = path.join(ROOT, 'data', 'settings', 'permissions.json');
 const ACTIONS = require('./lib/site-data.js').posts();
 /* WHO MAY, TWO WORDS (owner, 9 Dec: no roles, every account the same): `anyone` (a guest too) or `signed in` (a member); the owner's own
-   doors ask isOwner_ in their handler, never a tier here. */
+   doors ask holdsSite_ in their handler, never a tier here. */
 const ROLES = ['anyone', 'member'];
 function tiersOf(r, at) {
   if (Array.isArray(r)) return r.filter(t => ROLES.indexOf(t) !== -1);

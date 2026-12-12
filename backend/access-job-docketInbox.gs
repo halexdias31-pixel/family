@@ -46,7 +46,7 @@ function docketInboxFrom_(src) {
   const col = k => H.indexOf(k), rows = src.rows;
   const cell = (r, k) => (col(k) < 0 ? '' : S(r[col(k)]).trim());
   const LK = LIST_KINDS.docket, FIELDS = LK.fields.filter(F => F.f !== 'title' && col(F.f.toLowerCase()) >= 0);
-  const me = t.rows.find(r => isOwner_(r));
+  const me = t.rows.find(r => holdsSite_(r));
   if (!me) throw new Error('no owner found');
   const was = S(me.todo);
   let got = null; try { got = was ? JSON.parse(was) : { v: 1, lists: [] }; } catch (e) { got = null; }

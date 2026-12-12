@@ -7,7 +7,7 @@ const siteTaskHas_ = () => readKind_('task').rows.some(r => S(r.task_id) === SIT
 function siteTaskJob_() {
   return { parts: [{ tab: TAB.people, read: () => readKind_('person'),
     from: t => { if (siteTaskHas_()) return [];
-      const me = (t.rows || []).filter(profileShareIsOwner_);
+      const me = (t.rows || []).filter(holdsSite_);
       if (me.length !== 1) throw new Error((me.length ? 'two accounts' : 'no account') + ' found for the owner - nothing changed');
       return me; },
     make: r => { if (siteTaskHas_()) return '';

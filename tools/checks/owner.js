@@ -13,7 +13,7 @@ const PLANT_ROLE = t => t.replace("return !!x.sharedId || (!!by && me.indexOf(by
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = {};
   /* by account, never by role: the site's own account (P001, its sign-in reply saying `owner`), a student, and an admin of another account (P999) */
-  const SITE = Object.assign({}, SB.USERS.admin, { owner: true }), OTHER = Object.assign({}, SB.USERS.admin, { personId: 'P999', handle: 'otheradmin', name: 'Other Admin' });
+  const SITE = Object.assign({}, SB.USERS.admin, { site: true }), OTHER = Object.assign({}, SB.USERS.admin, { personId: 'P999', handle: 'otheradmin', name: 'Other Admin' });
   for (const as of ['admin', 'student', 'other']) {
     const pg = await SB.open(Object.assign(as === 'other' ? { user: OTHER } : as === 'admin' ? { user: SITE } : { as }, { js: plant === 'role' ? PLANT_ROLE : undefined, at: '#', ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 }));
     await SB.settled(pg);

@@ -102,7 +102,7 @@ const placeRowById_ = (img, id) => (S(id) ? placeRows_(img).find(r => S(r.id) ==
 /* THE SET OF A LESSON: its tutor, everyone who comes and the owner. because: should.persons (shown to them only) */
 function lessonSetOf_(ls) {
   const who = lessonAllWhoPure_(ls), out = [S(ls.tutorId)].concat(who);
-  const k = read(TAB.people).rows.find(r => isOwner_(r)); if (k) out.push(S(k.person_id));
+  const k = read(TAB.people).rows.find(r => holdsSite_(r)); if (k) out.push(S(k.person_id));
   return out.filter((x, i, a) => x && a.indexOf(x) === i);
 }
 

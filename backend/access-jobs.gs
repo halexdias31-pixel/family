@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OLD OWNER'S ADDRESS ROW CUT (owner, 11 Dec: no account is special): the config tab's old owner address row, read by no code since the settings task decides, cut (backup first). */
+  { id: 'owner-address-gone-12dec', proof: () => proofOwnerAddressGone_(), backups: ['backup_owner_address_gone_12dec'], retry: true,
+    what: 'the config tab\'s old owner address row, read by no code since whoever holds the site\'s settings task holds its settings, cut (kept whole in the backup first; refused while that task is missing)',
+    change: () => ownerAddressGoneJob_() },
   /* THE SITE'S SETTINGS ARE A TASK (owner, 11 Dec: no account is special): one ordinary task made by the owner's account; whoever it is shared with holds the site's settings (backup first). */
   { id: 'site-task-12dec', proof: () => proofSiteTask_(), backups: ['backup_site_task_12dec'], retry: true,
     what: 'the site\'s settings made one ordinary task (made by the owner\'s account, found this once by its address); whoever it is shared with holds the site\'s settings, so no account is special (the owner\'s person row backed up whole first)',
@@ -66,7 +70,7 @@ const MIGRATIONS = [
     change: () => repliesEntriesJob_() },
   /* PROFILES SHARED BEFORE ROLES GO (owner, 9 Dec): each person's `shared_with` given the owner's account, their family links and their lessons' tutors, so no needed profile disappears when only sharing opens it (backup first). */
   /* THE SAME, AGAIN, WITH THE OWNER'S ACCOUNT FOUND ON ITS TUTOR ROW (9 Dec: the first run missed it, so the owner was not given profiles outside his lessons). */
-  /* THE OWNER BY ADDRESS (9 Dec: profile-share-owner-9dec found nobody: isOwner_'s rank test fails on the owner's tutor row). */
+  /* THE OWNER BY ADDRESS (9 Dec: profile-share-owner-9dec found nobody: the old rank test failed on the owner's tutor row). */
   /* THE OWNER, KIND-AGNOSTIC (9 Dec: owner2 timed out live; the owner's account is a tutor row): by address or role word on any people row. */
   { id: 'profile-share-owner3-9dec', proof: () => proofProfileShare_(), backups: ['backup_profile_share_owner3_9dec'], retry: true,
     what: 'each person\'s profile also shared with the owner\'s account (found by address or its owner role word on any people row); nobody taken off (each old value backed up first)',

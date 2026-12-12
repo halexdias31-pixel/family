@@ -2,10 +2,10 @@
    settings task being shared with him, never from checking his email or id). Counts every place in js/ and backend/ (outside the one-off
    jobs' own files, access-job-*.gs, which name what they rewrite) that asks "is this the owner": isOwner, ownerEmail, owner_email,
    may_('owner'), a viewer's `.owner` flag (v.owner, u.owner, USER.owner). The count may only go down: above ALLOW fails, below it fails too until ALLOW is lowered, down to 0.
-   And the site-task-12dec job, run on a made-up book, makes the settings task once, made by the owner's account. A rule of tools/ci.js. */
+   And on a made-up book the site's settings are held (people.gs holdsSite_) by exactly whoever their task is made by or shared with. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = 68;
-const RE = /isOwner|IsOwner|ownerEmail|OWNER_EMAIL|owner_email|may_\('(?:owner|admin)'\)|\b(?:v|u|USER)\.owner\b|owner: *!!/g;
+const ALLOW = 1;
+const RE = /isOwner|IsOwner|ownerEmail|OWNER_EMAIL|owner_email|may_\('(?:owner|admin)'|\b(?:v|u|USER)\.owner\b|owner: *!!/g;
 function count(text, files) {
   const G = require('../lib/gen.js'), at = {};
   const list = files ? Object.keys(files) : G.srcFiles('js', /\.js$/).concat(G.srcFiles('backend', /\.gs$/));
@@ -22,14 +22,16 @@ function job(code) {
   const ins = bk.ss.insertSheet; bk.ss.insertSheet = n => { ins(n); mk(n, []); return bk.tabs[n]; };
   const row = (id, kind, f) => [id, kind, '', '', '', '', JSON.stringify(f)];
   const P = pid => row(pid, 'person', { person_id: pid, first_name: 'Made' + pid, last_name: 'Up', email: pid.toLowerCase() + '@example.com', date_of_birth: '1990-01-01' });
-  mk('things', [V.HEAD.things, P('POWN'), P('POTH'), row('S1', 'setting', { key: 'owner_email', value: 'pown@example.com' })]);
+  /* the site's settings task, made by POWN and shared with PSHR; the old address row names POTH, which must decide nothing. */
+  mk('things', [V.HEAD.things, P('POWN'), P('PSHR'), P('POTH'), row('S1', 'setting', { key: 'owner_email', value: 'poth@example.com' })]);
   mk('items', [V.HEAD.items]); mk('events_log', [V.HEAD.events_log]);
   if (code) B.$(code);
   const $ = c => B.$('(() => {' + c + '})()');
-  const said = [$('return S(migrate_(Object.assign(siteTaskJob_(), { backup: "backup_site_task_12dec" })));'),
-    $('clearCache(); return S(migrate_(Object.assign(siteTaskJob_(), { backup: "backup_site_task_12dec" })));')];
-  return { said, proof: $('clearCache(); return proofSiteTask_();'), maker: $('clearCache(); const r = readKind_("task").rows.find(x => S(x.task_id) === SITE_TASK); return r ? S(r.made_by) : "";'),
-    tasks: +$('clearCache(); return readKind_("task").rows.filter(x => S(x.task_id) === SITE_TASK).length;') };
+  const made = $('const me = read(TAB.people).rows.find(x => x.person_id === "POWN"); const o = itemWrite_({ kind: "task", item: { task_id: SITE_TASK, title: "Site settings", person_id: "PSHR" } }, itemViewer_(me)); return o && o.error ? S(o.error) : "";');
+  const holds = JSON.parse($('clearCache(); const o = {}; read(TAB.people).rows.forEach(r => { o[r.person_id] = [holdsSite_(r), itemViewer_(r).site].join("/"); }); return JSON.stringify(o);'));
+  const job = () => $('clearCache(); try { return S(migrate_(Object.assign(ownerAddressGoneJob_(), { backup: "backup_owner_address_gone_12dec" }))); } catch (e) { return "threw: " + e.message; }');
+  const cut = [job(), job()], proof = $('clearCache(); return proofOwnerAddressGone_();');
+  return { made, holds, cut, proof };
 }
 function run(text, tracked, plant) {
   const P = plant || {}, out = [], at = count(text, P.files), n = Object.keys(at).reduce((s, f) => s + at[f], 0);
@@ -37,17 +39,18 @@ function run(text, tracked, plant) {
   if (n > ALLOW) out.push(n + ' owner special case(s), more than the ' + ALLOW + ' allowed (' + where + '): ask whether the person can see the site\'s settings task instead');
   if (!P.files && n < ALLOW) out.push('only ' + n + ' owner special case(s) left: lower ALLOW in tools/checks/owner-ratchet.js from ' + ALLOW + ' to ' + n);
   if (P.files) return out;
-  let r; try { r = job(P.code); } catch (e) { return out.concat(['site-task-12dec does not run on a made-up book: ' + e.message]); }
-  if (r.proof) out.push('site-task-12dec is not proven after it ran: ' + r.proof + ' (it said ' + r.said[0] + ')');
-  if (r.maker !== 'POWN') out.push('the settings task is made by ' + (r.maker || 'nobody') + ', not the owner\'s account');
-  if (r.tasks !== 1) out.push('the settings task is kept ' + r.tasks + ' times');
-  if (r.said[1] !== 'nothing to do') out.push('a re-run of site-task-12dec said "' + r.said[1] + '", not "nothing to do"');
+  let r; try { r = job(P.code); } catch (e) { return out.concat(['the made-up book does not run: ' + e.message]); }
+  if (r.made) out.push('the settings task could not be saved on a made-up book: ' + r.made);
+  if (r.proof || !/^1 old owner address row/.test(r.cut[0]) || r.cut[1] !== 'nothing to do') out.push('owner-address-gone-12dec did not cut the old address row once (' + r.cut.join(' then ') + '; ' + (r.proof || 'proven') + ')');
+  const want = { POWN: 'true/true', PSHR: 'true/true', POTH: 'false/false' };
+  Object.keys(want).forEach(p => { if (r.holds[p] !== want[p]) out.push(p + ' holds the site\'s settings ' + r.holds[p] + ', not ' + want[p] + ' (only its maker and those it is shared with do)'); });
   return out;
 }
 module.exports = { run,
   breaks: [
     { what: 'a new owner check', files: { 'backend/x-owner.gs': 'const a = r => isOwner_(r);'.repeat(ALLOW + 1) } },
-    { what: 'the job makes the task with no maker', code: 'pidOf_ = (f => r => "")(pidOf_);' },
-    { what: 'the job makes the task twice', code: 'siteTaskHas_ = () => false;' }],
+    { what: 'the owner known by his address again', code: 'holdsSite_ = r => !!r && norm(S(r.email)) === norm(S(config().owner_email));' },
+    { what: 'sharing ignored, the maker alone', code: 'siteHolders_ = () => ["pown"];' },
+    { what: 'the address row left', code: 'ownerAddressGoneRows_ = t => [];' }],
   fail: 'an account is special by its email or id, or the count of owner special cases went up',
-  pass: 'owner special cases only go down, and the site\'s settings task is made once, by the owner\'s account' };
+  pass: 'owner special cases only go down, and the site\'s settings are held by whoever their task is made by or shared with, never by an address' };

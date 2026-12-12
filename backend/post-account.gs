@@ -31,7 +31,7 @@ function postMyProfile_(body, action, began) {
    `lensOpen` is admin-only in the permissions table; the gate refuses anybody else before this runs. */
 function postLensOpen_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !isOwner_(me)) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
+  if (!me || !holdsSite_(me)) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
   const r = readKind_('person').rows.find(x => pidOf_(x) === S(body.targetId));
   if (!r) return refuse_('err-no-that-person', 'not-found');
   /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
@@ -54,8 +54,8 @@ function settingsOf_(me) {
                    tutorPending: tutorPending_(me),
                    /* AND WHETHER THE ADDRESS IS PROVED YET — stale on the phone exactly as the role was: § */
                    pendingEmail: pendingEmailOf_(me),
-                   /* THE OWNER (18 Nov, `isOwner_`): what kinds.json `see.who: "owner"` asks on the phone. */
-                   owner: isOwner_(me) }, familyNamesOf_(me));
+                   /* WHO HOLDS THE SITE'S SETTINGS TASK (owner, 11 Dec: `holdsSite_`): what the phone's may_('site') asks. */
+                   site: holdsSite_(me) }, familyNamesOf_(me));
 }
 
 function postGetProfile_(body, action, began) {
@@ -197,7 +197,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each field's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
-  const t = readKind_('person'), iAmAdmin = !!v.owner, adminEditing = pidOf_(r) !== v.id;
+  const t = readKind_('person'), iAmAdmin = !!v.site, adminEditing = pidOf_(r) !== v.id;
   const fields = body.fields || {};
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;
@@ -530,7 +530,7 @@ function postVideoPart_(body, action, began) {
     setCell(t, r, colName_('videoFile'), id);
     return jsonOut({ success: true, done: true, videoFile: id });
   } catch (err) {
-    return jsonOut({ error: text_('msg-could-not-save-the-video', { v1: driveTrouble_(err, isOwner_(r)) })});
+    return jsonOut({ error: text_('msg-could-not-save-the-video', { v1: driveTrouble_(err, holdsSite_(r)) })});
   }
 }
 
@@ -554,7 +554,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), selects: docketRowsSent_(docketItemsOf_(me), docketNow_(), docketTried_(pidOf_(me))), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [], dated: isOwner_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), selects: docketRowsSent_(docketItemsOf_(me), docketNow_(), docketTried_(pidOf_(me))), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: itemSharedTasks_(itemViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -568,7 +568,7 @@ function postDocketImport_(body, action, began) {
    shown ahead under Later like any dated task (owner, 9 Dec; `ahead: 0` no longer read) (js/shared-time.js tickSort_; FREQ=YEARLY in tickOccur_). An age only when the year is
    real: 2000 is the placeholder year, and 1 January 2000 is no date at all (core.gs dobOut). because: persons+word:time */
 function docketBirthdays_(me) {
-  const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, isOwner_(me));
+  const ps = birthdayPeoplePure_(readKind_('person').rows, acceptedLinks(), me, holdsSite_(me));
   return birthdayItemsPure_(ps.map(p => ({ id: pidOf_(p), first: firstNameOf_(p).trim(), dob: isoDate_(p[colName_('dateOfBirth')]) })),
     docketNow_().slice(0, ISO_DAY_LEN));
 }
@@ -728,7 +728,7 @@ function docketSame_(a, b) {
    (each event's `lead` worked out, never saved), the lessons in his set (shared, never saved into his cell) and, when asked, his kept answer keys.
    null when there is no owner. */
 function docketPlanOf_(withTried) {
-  const me = readKind_('person').rows.find(r => isOwner_(r));
+  const me = readKind_('person').rows.find(r => holdsSite_(r));
   if (!me || !pidOf_(me)) return null;
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }

@@ -257,7 +257,7 @@ function lessonViewAs_(viewer, ls) {
   const id = pidOf_(viewer);
   if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return id === S(ls.payerId) ? 'payer' : 'learner';
   if (id && id === S(ls.payerId)) return 'payer';
-  if (isOwner_(viewer)) return 'admin';
+  if (holdsSite_(viewer)) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';
   /* ONE IN THE LESSON'S SET (owner, 9 Dec: who sees a task is its set alone, never a relation): a carer the set names sees it as the payer does. */
   if (id && lessonSetHas_(ls, id)) return 'payer';
@@ -273,7 +273,7 @@ function accessDenied(action, body) {
   return gateDenied_(need, body);
 }
 
-/* THE GATE AT ONE LEVEL (anyone, self; the owner's own doors ask isOwner_ in their handler): '' lets them through; the item door asks it at `self`. */
+/* THE GATE AT ONE LEVEL (anyone, self; the site's own doors ask holdsSite_ in their handler): '' lets them through; the item door asks it at `self`. */
 function gateDenied_(need, body) {
   if (need === 'anyone') return '';
   /* THE OLD ADMIN CHECK READ A NAME OFF THE REQUEST and is left to the token branch below, which

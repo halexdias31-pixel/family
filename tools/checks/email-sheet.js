@@ -21,7 +21,7 @@ function faults(read, plant) {
       { person_id: 'POWN', first_name: 'Made', email: 'owner@example.invalid', role: 'admin' }, { person_id: 'PTEEN', handle: 'teen', email: 'teen@example.invalid', role: 'student' }];
     globalThis.__subs = [];
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
-    isOwner_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: isOwner_(row), owner: isOwner_(row), child: !!row && row.role === 'student' });
+    holdsSite_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
     withWriteLock_ = fn => { fn(); }; clearCache = () => {}; submissionsTouched_ = () => {};
     submissionsAppend_ = (pid, items) => { items.forEach(it => __subs.push(Object.assign({ pid }, it))); return { wrote: items.length, saved: {} }; };
     const C = { 'q:Q-1': { html: '<p>Work out 3&frasl;4 + 1&frasl;8 and 2^3</p>', answer: '9', accept: 'nine', mark_words: 'B1 SECRET-MW' },
@@ -79,7 +79,7 @@ module.exports = {
     { what: 'fractions left to a stylesheet', code: 'sheetInline_ = function (h) { return typeset_(String(h)); };' },
     { what: 'the quoted email read as answers', code: 'const __r = sheetReplyPure_; sheetReplyPure_ = function (t) { return __r(String(t).replace(/\\nOn [^\\n]*wrote:/, "")); };' },
     { what: 'every answer marked right', code: 'const __m = sheetMarkPure_; sheetMarkPure_ = function (a, b, c, d) { return __m(a, b, c, d).map(q => Object.assign(q, { verdict: "right" })); };' },
-    { what: 'anyone may send', code: 'const __s = sheetAnswer_; sheetAnswer_ = function (b, v) { return __s(b, Object.assign({}, v, { owner: true })); };' },
+    { what: 'anyone may send', code: 'const __s = sheetAnswer_; sheetAnswer_ = function (b, v) { return __s(b, Object.assign({}, v, { site: true })); };' },
     { what: 'a child\'s own email only', code: 'sheetEmailOf_ = function (r) { return String(r.email || ""); };' }
   ]
 };

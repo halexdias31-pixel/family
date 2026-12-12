@@ -64,7 +64,7 @@ module.exports = {
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
     { what: 'an admin sees everything', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.admin) return true; return f(spec, data, v); })(itemMaySee_);' },
-    { what: 'the owner sees an unshared row', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.owner) return true; return f(spec, data, v); })(itemMaySee_);' },
+    { what: 'the owner sees an unshared row', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.site) return true; return f(spec, data, v); })(itemMaySee_);' },
     { what: 'a child may not write', code: 'itemMayWrite_ = (f => function (k, spec, v) { if (v.child) return false; return f(k, spec, v); })(itemMayWrite_);' },
     { what: 'the gate asks a role', code: 'accessDenied = (f => function (a, b) { const w = authWhoIs_(b.token); if (w && /child/.test(w.role)) return "no"; return f(a, b); })(accessDenied);' },
     { what: 'a role reader comes back', files: { 'backend/items.gs': 'if (hasRole(me, "admin")) return true;' } }],

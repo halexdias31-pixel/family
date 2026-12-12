@@ -31,11 +31,11 @@ function nightlyKeepBooked_() {
   return out;
 }
 
-/* WHERE A NIGHTLY JOB'S MESSAGE GOES: only the owner, the account the script runs as. */
+/* WHERE A NIGHTLY JOB'S MESSAGE GOES: the account the script runs as, else whoever holds the site's settings task. */
 function safetyOwner_() {
   let a = '';
   try { a = S(Session.getEffectiveUser().getEmail()); } catch (err) { a = ''; }
-  if (a.indexOf('@') < 1) { try { a = S(ownerEmail_()); } catch (err) { a = ''; } }
+  if (a.indexOf('@') < 1) { try { const r = readKind_('person').rows.find(holdsSite_); a = S(r && r.email); } catch (err) { a = ''; } }
   return a;
 }
 

@@ -21,8 +21,8 @@ const places = []; for (let i = 0; i < 5; i++) places.push(['PL' + i, 'person', 
 mk('things', [require('../lib/backend-vm.js').HEAD.things].concat(people, lessons, places));
 mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
 const $ = c => B.$('(() => {' + c + '})()');
-$('isOwner_ = r => String(r && r.person_id) === "P0";');
-  $('isOwner_ = r => String(r && r.person_id) === "P0";');
+$('holdsSite_ = r => String(r && r.person_id) === "P0";');
+  $('holdsSite_ = r => String(r && r.person_id) === "P0";');
   if (plant) $(plant);
   $('clearCache(); docketDated_(); docketRows_(); postLessons_({ personId: "P0" }, "lessons", Date.now()); postDocketImport_({ personId: "P0", read: true }, "docketImport", Date.now());');
   return cnt.getValues;
