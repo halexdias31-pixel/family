@@ -9,8 +9,8 @@ function faults(plant) {
   const named = new Set(I.years.map(y => I.exams[y.stage] || y.stage));
   const list = plant && plant.typed ? S.map(e => (e.level === 'GCSE' ? Object.assign({}, e, { rung: 3 }) : e)) : S;
   list.filter(e => named.has(e.level) && (e.rung !== undefined || e.stages !== undefined)).forEach(e => out.push('settings.json levels types the rung or stages of ' + e.level + ' (the school years say them)'));
-  const core = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8'), m = /const SHARED_SETTINGS = (\{.*\});/.exec(core);
-  if (!m) return out.concat(['js/core.js has no SHARED_SETTINGS (run the fast build)']);
+  const core = fs.existsSync(path.join(ROOT, 'js/settings.js')) ? fs.readFileSync(path.join(ROOT, 'js/settings.js'), 'utf8') : '', m = /const SHARED_SETTINGS = (\{.*\});/.exec(core);
+  if (!m) return out.concat(['js/settings.js has no SHARED_SETTINGS (run the fast build)']);
   let lv = JSON.stringify(JSON.parse(m[1]).levels); if (plant && plant.moved) lv = lv.replace('"rung":4', '"rung":5');
   const h = crypto.createHash('sha256').update(lv).digest('hex'), want = fs.readFileSync(path.join(ROOT, 'tools/fixtures/levels.sha256'), 'utf8').trim();
   if (h !== want) out.push('the levels both sides get moved: ' + h.slice(0, 12) + ', proven ' + want.slice(0, 12));
