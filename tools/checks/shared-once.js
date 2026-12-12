@@ -5,11 +5,11 @@
    (SHARED:BEGIN … SHARED:END, written from one json into both sides) are one source and are skipped. because: word:derive */
 'use strict';
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..', '..');
+const { ROOT, globRe } = require('../lib/gen.js');
 const TOP = /^(?:async\s+)?(?:function\*?\s+([A-Za-z_$][\w$]*)|(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)\s*(=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>))?)/;
 /* the shared files: backend/files.json's `../js/…` entries, globs read as they are */
 function sharedOf(read, tracked) {
-  const pats = JSON.parse(read('backend/files.json')).filter(p => /^\.\.\/js\//.test(p)).map(p => new RegExp('^' + p.slice(3).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$'));
+  const pats = JSON.parse(read('backend/files.json')).filter(p => /^\.\.\/js\//.test(p)).map(p => globRe(p.slice(3)));
   return tracked.filter(f => pats.some(re => re.test(f)));
 }
 /* each top-level declaration of a file: { name, fn (a function), at } */
