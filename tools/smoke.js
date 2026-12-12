@@ -7,6 +7,8 @@
 const SB = require('./lib/site-browser.js');
 const { cardShapes } = require('./lib/empty-shape.js');
 const text = pg => pg.evaluate(() => (document.getElementById('s-stuff') || {}).textContent || '');
+/* ONE'S OWN, BY ITS ADDRESS (owner, 11 Dec: no hand-pinned step order): Kind › Whose › Made by me opened as a link would, so the walk never assumes whose is the next step. */
+const mine = async (pg, kind) => { const ok = await pg.evaluate(k => { const d = facetDef_('whose'); if (!d) return false; location.hash = 'type=' + encodeURIComponent(k) + '&whose=' + encodeURIComponent(text_('made-mine')); addrRead_(); paint(); return true; }, kind); await SB.settled(pg); return ok; };
 const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
 (async () => {
   const bad = [];
@@ -79,8 +81,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('Person: no Person choice on the signed-in home row'));
     await tap(PEOPLE);
     /* their own card is Person › Made by me (owner, 9 Dec: one's own is reached by the Whose step) */
-    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="filter"][data-f="whose"]'), null, { timeout: 15000 }).catch(() => {});
-    await mk.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="whose"]')].find(b => b.textContent.trim() === text_('made-mine')); if (b) b.click(); });
+    await mine(mk, 'Person'); /* reached by its address, whatever step the generality rule asks first (js/view.js nextFacetsNow_ gen) */
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('Person: no Sign out on their own card')); /* in its one row (kinds.json actions, self) */
     if (await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-me"]'))) bad.push('Person: a separate Me choice is still drawn');
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="card-tool"][data-t="pin"]'), null, { timeout: 5000 }).catch(() => bad.push('change PIN: no Change PIN choice on own settings'));
@@ -126,8 +127,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     return b ? (b.value === 'done') + '/tick' : ''; }, t);
   /* HER OWN LIST IS TASK › WHOSE › MADE BY ME (owner, 9 Dec: no My tasks category; Docket is just a name), the one order kept. */
   if (!(await pick(kid, 'Task'))) bad.push('signed in: no Task choice');
-  await kid.waitForFunction(() => [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="whose"]')].length > 0, null, { timeout: 30000 }).catch(() => {});
-  if (!(await kid.evaluate(w => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"][data-f="whose"]')].find(b => b.textContent.trim() === text_(w)); if (b) b.click(); return !!b; }, 'made-mine'))) bad.push('signed in: no Task › Made by me choice');
+  if (!(await mine(kid, 'Task'))) bad.push('signed in: no Task › Made by me');
   await kid.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box[data-task]'), null, { timeout: 30000 }).catch(() => {});
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   /* A TICK KEEPS THE LIST (owner, 5 Dec): the paint right after the tap still holds every card. */
@@ -163,7 +163,8 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   /* ONE STEP IN, THEN THE PAPER'S ADDRESS (the screen is a function of the address, tools/path-walk.js walks the steps): Learn is tapped, then
      the address of one sliced maths paper is opened at once, as a link would, and the walk below takes only what is left to a question. */
   await kid.evaluate(() => { const ix = LEARN.index || {}, T = kept_(learnRows_()).filter(x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id] && /math/i.test(x.subject || '')).pop(); window.__T = T;
-    if (!T) return; const q = ['type=Task', 'activity=Questions']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = facetDef_(f), w = d && facetOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
+    if (!T) return; const q = ['type=Task', 'category=Questions']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = facetDef_(f), w = d && facetOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
+    q.push('questionOrMarkScheme=Question'); /* its question side, whatever step the generality rule asks next */
     location.hash = q.join('&'); addrRead_(); paint(); /* opened as a link would be: the screen read from the address */ });
   await SB.settled(kid);
   for (let i = 0; i < 24 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))); i++) {

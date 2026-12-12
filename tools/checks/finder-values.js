@@ -3,7 +3,7 @@
    on the page, at several steps under Task, the facet offered offers every value its records in view hold, none missing; and the counts that
    rank the facets (js/shell.js FACET_N_) are the distinct values over every record, never a sample. because: should.now+persons */
 'use strict';
-const STEPS = ['#type=Task&_guest=1', '#type=Task&activity=Questions&_guest=1', '#type=Task&activity=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
+const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', '#type=Task&category=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
   /* a read left out: library cards answer madeBy, the question's facet, but are no longer said to carry it (places and minHours, the old
      plant, went when tutor and venue folded into person, owner 10 Dec) */

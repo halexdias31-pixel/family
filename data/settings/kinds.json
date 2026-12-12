@@ -1480,11 +1480,6 @@
      "say": "an idea's status in data/settings/owner.json"
     },
     {
-     "field": "siteArea", "read": {"by": "row", "col": "featureArea"},
-     "active": true,
-     "say": "the area of the site an idea belongs to, as owner.json groups it"
-    },
-    {
      "field": "repeats",
      "read": {
       "by": "row",
@@ -1530,15 +1525,6 @@
      "active": true
     },
     {
-     "field": "taskKind",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.kind"
-     },
-     "active": true
-    },
-    {
      "field": "outcome",
      "because": "owner",
      "read": {
@@ -1546,16 +1532,6 @@
       "col": "tickFacet_.outcome"
      },
      "note": "AN OCCURRENCE'S OUTCOME (owner, 9 Dec: attendance is just what is typed in its one pill): done, cancelled late, absent or cancelled, read from its typer's own entry (js/learn.js tickOutcome_), never stored",
-     "active": true
-    },
-    {
-     "field": "region",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.area"
-     },
-     "note": "CATEGORY PREFIXES AS A FACET (refactor 3e, 7 Dec): a title starting \"Car:\", \"Tool:\", \"Money:\", \"Home:\", \"Site:\" (any one capitalised word and a colon) is in that area, read from the title at read time, never stored (js/shared-time.js taskArea_)",
      "active": true
     },
     {
@@ -1596,12 +1572,13 @@
      "active": true
     },
     {
-     "field": "location",
+     "field": "place",
      "because": "site.form",
      "read": {
       "by": "fn",
       "col": "tickFacet_.place"
      },
+     "note": "ONE PLACE (owner, 11 Dec: place is a person or venue card): where a task is, said from its `place` card; no region or site area stored or shown beside it (tools/checks/one-what.js)",
      "active": true
     },
     {
@@ -2894,12 +2871,6 @@
      },
      "because": "site.form",
      "active": true
-    },
-    {
-     "field": "category",
-     "because": "site.form",
-     "active": true,
-     "say": "what the task is, one lower-case word like every task's category (owner.json: a film is a task holding a file; category is a lower-case detail): derived from its type (settings.json videos.category), so a film says film"
     },
     {
      "field": "collection",
@@ -4430,6 +4401,16 @@
     "active": true
    },
    {
+    "field": "state",
+    "read": {
+     "by": "fn",
+     "col": "stateOf_.say"
+    },
+    "some": true,
+    "note": "ITS STATE (owner, 11 Dec: Deleted is a value of a derived detail, not a hand-added choice): Deleted while the item holds a `deleted` time (js/shell.js stateOf_); hidden unless chosen",
+    "active": true
+   },
+   {
     "field": "whose",
     "read": {
      "by": "fn",
@@ -4440,12 +4421,12 @@
     "active": true
    },
    {
-    "field": "activity",
+    "field": "category",
     "read": {
      "by": "fn",
-     "col": "activitySay_.say"
+     "col": "categorySay_.say"
     },
-    "note": "THE STORED ACTIVITY (owner, 10 Dec: the steps under Task split on `activity`): questions, textbooks, practicals, inserts, texts, icons, chess, each its own value (js/view.js activitySay_)",
+    "note": "WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answer it): a task's lower-case `category` (the task standard), else its title's prefix, else its stored activity (questions, textbooks, icons, chess...) (js/view.js categorySay_); the kind above it is the same answer, more general. tools/checks/one-what.js",
     "active": true
    },
    {

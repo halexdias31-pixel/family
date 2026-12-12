@@ -8,7 +8,7 @@
    anonymised owner Docket (tools/fixtures/owner-docket.js) and seeded random tasks of every schema field, at several seeds:
    - THE DOCKET HOLDS FOR EVERY TASK (refactor 3b): each card a non-empty body or pills, no "· N" in its title, never "Untitled", exactly the
      one action row; no two cards alike (one key each); completing one (Submit) never removes it.
-   - CATEGORY PREFIXES ARE A FACET (refactor 3e): "Car: …", "Tool: …", "Money: …", "Home: …", "Site: …" each carry the area pill (region) of
+   - CATEGORY PREFIXES ARE A FACET (refactor 3e): "Car: …", "Tool: …", "Money: …", "Home: …", "Site: …" each carry the category pill (category) of
      their prefix, read from the title (js/shared-time.js taskArea_), and no other card carries one.
    - A FACET THAT ORDERS A LIST HEADS IT (3i, #1687's one boundary): today's rows first, unheaded, then one "Later" heading right before the
      first later row; never a card pill, never a step; no Docket-only screen code (tickListPart_).
@@ -63,7 +63,7 @@ async function page(seed, now, plant, docket, lessons) {
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: ([...c.querySelectorAll(':scope > div > p')].find(p => !p.classList.contains('item') && !p.classList.contains('chips')) || {}).textContent || '',
     pills: c.querySelectorAll('p.item .pill').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
-    area: (c.querySelector('[data-f="region"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="region"])')].map(p => p.textContent.trim().toLowerCase()) })));
+    area: (c.querySelector('[data-f="category"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="category"])')].map(p => p.textContent.trim().toLowerCase()) })));
   /* the one boundary, read off the screen in order: each card's side (day, by its row) and each heading */
   const heads = await pg.evaluate(() => {
     const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = facetDef_('day'), byK = new Map(rows.map(x => [x._t, x]));

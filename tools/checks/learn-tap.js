@@ -19,18 +19,20 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js'), seen = [];
   const pg = await SB.open({ as: 'none', js: PLANTS[plant] || COUNT, seen, ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 90000, settle: 500 });
   const tap = t => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
+  /* TO A VALUE, WHATEVER STEP COMES FIRST (11 Dec: the one generality rule orders, nothing pinned): each step before it passed by Does not matter */
+  const tapTo = async t => { for (let i = 0; i < 8; i++) { if (await tap(t)) return true; const any = await pg.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (b) b.click(); return !!b; }); if (!any) return false; await rows(); } return false; };
   await tap('Task'); /* the site opens on the Finder (owner, 9 Dec): no Guest tap; the library is the Task value of the first split (owner, 10 Dec) */
   await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type'), null, { timeout: 120000 });
   const files0 = served(seen).length;
   /* the deep tap: Questions (the activity, first), GCSE: owner, 10 Dec), a while to read (the warm-up asks the library and the next taps' cards), then AQA */
-  const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(LEARN.asked && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type' && e.dataset.f !== 'activity'), null, { timeout: 120000 });
+  const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(LEARN.asked && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type' && e.dataset.f !== 'category'), null, { timeout: 120000 });
   await tap('Questions'); await rows(); /* activity is Task's first split (owner, 10 Dec), as a kind is */
-  await tap('GCSE'); await rows(); await pg.waitForTimeout(6000);
-  const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tap('AQA'); await pg.waitForTimeout(300); await rows();
+  await tapTo('GCSE'); await rows(); await pg.waitForTimeout(6000);
+  const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('AQA'); await pg.waitForTimeout(300); await rows();
   const asked = (await pg.evaluate(() => window.ASKED_N_ || 0)) - n0, all = await pg.evaluate(() => window.ASKED_N_ || 0);
   /* A TAP THAT BRINGS A SLICE (back to Questions › GCSE, then Edexcel: GCSE Maths' questions come): each slice's values and answers were counted at build */
   await pg.evaluate(() => history.back()); await pg.waitForTimeout(500); await rows(); await pg.waitForTimeout(3000);
-  const s0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tap('Edexcel'); await pg.waitForTimeout(300);
+  const s0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('Edexcel'); await pg.waitForTimeout(300);
   await pg.waitForFunction(() => !Object.values(LEARN.slices).some(s => s.coming), null, { timeout: 120000 }); await rows();
   const slice = (await pg.evaluate(() => window.ASKED_N_ || 0)) - s0;
   await pg.close(); SB.closeAll && SB.closeAll();
