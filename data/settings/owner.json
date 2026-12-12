@@ -28,6 +28,7 @@
    "Work comes only from the top of the order of work, one priority at a time; finish before starting the next."
   ],
   "Refactor always": [
+   "Work at the level of invariants (owner, 12 Dec): state each rule once, make it impossible to violate in the data (refuse bad data at save and import, not tidy it later), and let the code follow from the model, so the site has conceptual integrity. Above that: question whether a thing should exist at all; deleting a part beats improving it.",
    "Refactor in the idea phase first: merge ideas, unify and cut sources of truth in this document before code, so code needs less refactoring. Keep asking the owner theory-phase unification questions.",
    "Refactoring means organising and fewer sources of truth: well-structured and stable, not necessarily less code. Code may grow if it is more stable; duplication must not grow.",
    "Each fact is defined in exactly one place. Track the count (tools/ssot-audit.js) and make it go down.",
