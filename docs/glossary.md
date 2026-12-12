@@ -5,7 +5,7 @@ The model is owner.json's; this page only fixes its words. Code, comments and wo
 | Idea | Say | Do not say |
 |---|---|---|
 | The one unit of content (a question, lesson, booking, list line...) | **task** | item, thing, record |
-| A human, or an account (a place is an account no one signs into) | **person** | user, member, profile (as a separate idea) |
+| A human or a place, signed in or not | **person** | user, member, profile (as a separate idea) |
 | A named value a task carries (kind, subject, time, rate...) | **detail** | field, facet, property, attribute |
 | What kind of task it is | **kind** (one detail among others) | type, category |
 | One choice the Finder offers, derived from details | **step** | facet, door, shelf, menu, filter |
