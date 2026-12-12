@@ -21,7 +21,17 @@ function cards(name) {
    it belongs to -- and `of` is only its tag: `source` (a paper's reading text, `for_papers`) or `sheet` (formulae, equations, a periodic table). */
 const attachmentRow = r => { const o = {}; Object.keys(r).forEach(k => { if (k !== 'of') o[k] = r[k]; if (k === 'insert_id') o.of = String(r.for_papers || '').trim() ? 'source' : 'sheet'; }); return o; };
 const SHAPE = { inserts: attachmentRow };
+/* REFUSED AT IMPORT (owner, 12 Dec: data refused if it doesn't fit; tools/lib/clean.js): every row written is cleaned by the one set of rules; a
+   row no rule makes valid is kept out of the library's view (active False) and reported, never written half-broken as live. */
+const CLEAN = require('./clean.js');
+function cleanRows(name, rows) {
+  const held = [];
+  const out = rows.map(r => { const c = CLEAN.row(r); if (!c.held) return c.row; held.push((r.row_id || r.insert_id || '?') + ': ' + c.held); return Object.assign({}, r, { active: 'False' }); });
+  if (held.length) console.log('import: ' + held.length + ' ' + name + ' row(s) held back: ' + held.slice(0, 10).join('; '));
+  return out;
+}
 function writeCards(name, rows, style) {
+  rows = cleanRows(name, rows);
   if (SHAPE[name]) rows = rows.map(SHAPE[name]);
   const s = style || L.styleOf(fs.readFileSync(fileOf(name), 'utf8'));
   fs.writeFileSync(fileOf(name), s === 'indent' ? JSON.stringify(rows, null, 1) + '\n' : L.fileText(rows, s));
