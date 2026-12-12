@@ -13,7 +13,7 @@
 'use strict';
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”',
   ndash: '–', mdash: '—', hellip: '…', pound: '£', eacute: 'é', egrave: 'è', times: '×', divide: '÷', deg: '°', minus: '−' };
-const ENT_RE = /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, MANGLED_RE = /\s?\band (#x[0-9a-f]+|#\d+|[a-z]*(?:quo|amp|nbsp|dash|apos|hellip|pound));/gi;
+const ENT_RE = /&(#[xX][0-9a-fA-F]+|#[0-9]+|[A-Za-z]+);/g, MANGLED_RE = /\s?\band (#x[0-9a-f]+|#\d+|[a-z]*(?:quo|amp|nbsp|dash|apos|hellip|pound));/gi;
 const ent1 = (m, e) => { const k = e.toLowerCase(); if (k[0] === '#') { const n = k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; } return ENT[k] != null ? ENT[k] : m; };
 /* ENTITIES: decoded twice over ("&amp;rsquo;"), and the mangled form a "&" -> "and" pass leaves. */
 const decode = s => { let t = String(s); for (let i = 0; i < 3; i++) { const u = t.replace(MANGLED_RE, ent1).replace(ENT_RE, ent1); if (u === t) break; t = u; } return t; };

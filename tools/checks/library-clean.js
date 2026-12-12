@@ -11,7 +11,7 @@ function run(read, tracked, plant) {
   /* THE PLANTED ROWS, one per rule, built with the library: the rules must make each clean (or hold it back); without them each is caught. */
   const PL = [{ row_id: 'D-PLANT-1', paper_id: 'PLANT-1', kind: 'document', name: 'Le Chatelier and rsquo;s Principle (AQA)', subject: 'Chemistry', level: 'GCSE', exam_board: 'AQA', active: 'True' },
     { row_id: 'Q-PLANT-1', paper_id: 'PLANT-1', kind: 'question', topics: 'using \u2013ing, \u2013ed, \u2013er and \u2013est where no change is needed', active: 'True' },
-    { row_id: 'D-PLANT-2', paper_id: 'PLANT-2', kind: 'document', name: 'GCSE Foundation Biology, Cell biology', subject: 'Biology', level: 'GCSE', tier: 'Foundation', active: 'True' },
+    { row_id: 'D-PLANT-2', paper_id: 'PLANT-2', kind: 'document', name: 'KS3 Biology, Cell biology', subject: 'Biology', key_stage: 'KS3', active: 'True' },
     { row_id: 'D-PLANT-3', paper_id: 'PLANT-3', kind: 'document', name: 'read and write numbers to at least 100 in numerals and in words', subject: 'Maths', active: 'True' }];
   const src = JSON.parse(read('data/questions.json')).concat(PL), q = pass(src);
   const planted = new Map([['D-PLANT-1', 'Le Chatelier\u2019s Principle'], ['D-PLANT-2', 'Cell biology']]);
