@@ -33,12 +33,12 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
    at the same time, so a live clock is part of the data, never a difference. */
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
-const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&activity=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
+const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2,choose=Question,choose=__dotpaper,choose=7',
   /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */
-  'the slice limit over only the slices not in hand': 'at=type=Task&activity=%E2%88%97&exam=A-Level&tier=%E2%88%97,choose=AQA,off' };
+  'the slice limit over only the slices not in hand': 'at=type=Task&category=%E2%88%97&exam=A-Level&tier=%E2%88%97&subject=%E2%88%97,choose=2017,off' }; /* 12 Dec: the generality rule asks year here, where the pinned order asked the board; the same narrow-then-off walk */
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 /* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */

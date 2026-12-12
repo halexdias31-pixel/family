@@ -22,8 +22,9 @@ async function page(plant) {
       const r = await pg.evaluate(t => { const s = document.getElementById('s-stuff'); if (!s) return false;
         if ([...s.querySelectorAll('.card .ans-box[data-task]')].some(b => (b.closest('.card').textContent || '').indexOf(t) !== -1)) return true;
         /* her Docket is Task › Made by me (owner, 9 Dec: one's own list is reached by the Whose step) */
-        const f = [...s.querySelectorAll('[data-do="filter"]')], b = f.find(b => b.dataset.f === 'whose' && b.textContent.trim() === text_('made-mine')) || f.find(b => b.dataset.f === 'type' && b.textContent.trim() === kindSay_({ kind: 'task' }));
-        if (b) b.click(); return false; }, TASK).catch(() => false);
+        /* reached by its address, as a link would (11 Dec: the one generality rule orders the steps; Whose is not pinned first) */
+        const h = 'type=' + encodeURIComponent(kindSay_({ kind: 'task' })) + '&whose=' + encodeURIComponent(text_('made-mine'));
+        if (decodeURIComponent(location.hash.slice(1)) !== decodeURIComponent(h)) { location.hash = h; addrRead_(); paint(); } return false; }, TASK).catch(() => false);
       if (r) return true; await pg.waitForTimeout(50); }
     return false; };
   const P = PLANTS[plant];

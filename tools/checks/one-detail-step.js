@@ -1,13 +1,13 @@
 /* @family. — tools/checks/one-detail-step.js ONE STEP, ONE DETAIL (owner, 11 Dec: a step showed two "Does not matter"s, a kind, an activity and
-   "Made by me" side by side; worksheet makers stood beside AQA as boards): the kinds' step offers one detail only (js/view.js nextFacetsNow_),
+   "Made by me" side by side; worksheet makers stood beside AQA as boards): every step offers one detail only (js/view.js nextFacetsNow_ returns the one `best`; 11 Dec: the kinds' own pinned step is gone),
    "Does not matter" is drawn once per detail (js/shell.js nextRows_), and Exam board reads the row's exam_board only, never its company
    (kinds.json examBoard: boardOf_). Planted: the kinds' details all returned; a second Does not matter; the board read off the company. because: site.form */
 'use strict';
-const ONE = "const pr = c => ['type', 'kindEnd'].indexOf(c.facet.field) + 1 || (c.facet.some ? 3 : 4)";
+const ONE = "return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }]";
 const ANY = 'if (anyOf.has(facet.field)) return;';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  const view = read('js/view.js').replace(p === 'one' ? ONE : '\0', 'const pr = c => 0'), shell = read('js/shell.js').replace(p === 'any' ? ANY : '\0', '');
+  const view = read('js/view.js').replace(p === 'one' ? ONE : '\0', 'return best ? [Object.assign([{ facet: best[0], values: best[1] }, ...ok.slice(1).map(([facet, values]) => ({ facet, values }))]'), shell = read('js/shell.js').replace(p === 'any' ? ANY : '\0', '');
   let kinds = read('data/settings/kinds.json'); if (p === 'board') kinds = kinds.replace('boardOf_.say', 'sourceOf_.say');
   if (view.indexOf(ONE) === -1) out.push('the kinds\' step offers more than one detail (js/view.js nextFacetsNow_)');
   if (shell.indexOf(ANY) === -1) out.push('a step can draw Does not matter twice (js/shell.js nextRows_)');
