@@ -284,11 +284,27 @@ function doneOf_() {
    own rows), with those sent from here and not yet read back (ENTRY_HOLD), each once, newest last. A question's answers are never entries.
    Read here only. tools/checks/pill-entries.js. because: should.once+persons */
 const ENTRY_HOLD = {};
+/* WHAT WAS TYPED, FETCHED PER ITEM WHEN IT IS SHOWN (owner, 12 Dec): sign-in brings only each key's mark (backend doget.gs
+   submissionsWire_); a shown card asks for its own answer and entries once (items.gs mode `entries`, the viewer's own alone), the keys
+   of one paint in one call. tools/checks/entries-lazy.js. because: should.now+persons */
+const ENTRY_FILL = {}, ENTRY_ASKED = new Set();
+let entryWant_ = null;
+function learnFill_(t) {
+  if (!t || ENTRY_ASKED.has(t) || !((typeof DATA === 'object' && DATA && DATA.submissions) || {}).for) return;
+  ENTRY_ASKED.add(t); if (entryWant_) { entryWant_.push(t); return; }
+  entryWant_ = [t];
+  Promise.resolve().then(() => { const keys = entryWant_.splice(0, 60); entryWant_ = null;
+    return asked_(() => api({ action: 'item', mode: 'entries', keys })).then(r => { const got = (r && r.items) || {};
+      keys.forEach(k => { const g = got[k]; if (!g) { ENTRY_ASKED.delete(k); return; } ENTRY_FILL[k] = g.entries || [];
+        const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const L = String(g.answer).split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
+          Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
+      paint(); }, () => keys.forEach(k => ENTRY_ASKED.delete(k))); });
+}
 const entryKeyOf_ = x => (typeof learnAsk_ === 'function' && learnAsk_(x) ? '' : learnKeyOf_(x) || ''); /* a task's key (a Docket line's, chess's); never a question's */
 function entriesOf_(x) {
   const k = x && entryKeyOf_(x); if (!k) return [];
   const D = (typeof DATA === 'object' && DATA) || {}, seen = new Set();
-  return [].concat(((D.submissions || {}).entries || {})[k] || [], ENTRY_HOLD[k] || [])
+  return [].concat(((D.submissions || {}).entries || {})[k] || [], ENTRY_FILL[k] || [], ENTRY_HOLD[k] || [])
     .filter(e => { const id = [e.at, e.words].join('\u0001'); if (!e || !e.words || seen.has(id)) return false; seen.add(id); return true; })
     .sort((p, q) => (+p.at || 0) - (+q.at || 0));
 }
@@ -301,7 +317,7 @@ function learnSeed_() {
     if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
     if (v === 'back' || v === 'forgot' || v === 'said') return; /* taken back, an older forget row, or a note: nothing stands said. because: persons */
     const given = String(r.answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
-    LEARN.tried[t] = Object.assign({ typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
+    LEARN.tried[t] = Object.assign({ lazy: !given, typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +r.at || 0 }, doneScore_(v) || {}); }); /* its score: got of of (done is full marks) */
 }
 /* A SHARED TASK'S ROWS CAME: its done is still the person's own; the one reader again. */
 const sharedSeed_ = () => learnSeed_();
@@ -373,6 +389,7 @@ function learnAnswerPart_(x) {
   if (tickListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
   const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
+  if ((LEARN.tried[t] || {}).lazy || entryKeyOf_(x)) learnFill_(t); /* its own typed answer and entries, now it is shown */
   const aid = A ? learnMathsAid_(x) : { attrs: {} };
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
