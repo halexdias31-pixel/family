@@ -291,9 +291,6 @@ const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 /* THE SCRIPT PROPERTY HOLDING THE PRIVATE FOLDER'S ID — made on the first upload, never written in the repository. */
 const VIDEO_FOLDER_PROP = 'TUTOR_VIDEOS_FOLDER';
 const VIDEO_FOLDER_NAME = 'Tutor videos';
-/* AND THE EXTRA PHOTOS' FOLDER, the same way: a Script Property made on the first upload; 5 MB caps a 1200px JPEG generously. */
-const PHOTO_FOLDER_PROP = 'TUTOR_PHOTOS_FOLDER';
-const PHOTO_FOLDER_NAME = 'Tutor photos';
 /* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */
 const QUAL_FIELD = /^quals$/;
 
@@ -457,8 +454,6 @@ const ROOM_EDITABLE = flat(ROOM_GROUPS);
    took a booking away, and a person on a booking is booked. because: keeper+persons (each adult chooses their own way) */
 const EV_BOOK = 'Book';
 const EV_CANCEL = 'Cancel';
-/* A NOTE IN THE LOG, changing no booking. because: persons (persons mean things by marks) */
-const EV_SAY = 'Say';
 
 
 /* ---------- COLUMNS (generated) ---------- */
