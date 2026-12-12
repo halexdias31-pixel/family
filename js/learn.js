@@ -6,7 +6,7 @@
 /* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `w_work`), said in their published case (view.js sayCase_). because: word:word */
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
-   Object.keys of every answer, per facet, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
+   Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
 const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; return true; } }), paths: {} };
@@ -18,7 +18,7 @@ const learnKindOf_ = a => (KINDS_()[a] ? { kind: a } : { kind: 'task', activity:
 /* THE ONE LOADER (store.js get_), each file asked once a visit and kept in memory, so back and forward are instant; a file that did not come is
    asked again next time. (pills) because: should.now+site.form */
 const LEARN_GOT_ = new Map();
-const LEARN_SAID_ = new WeakMap(), LEARN_CARDS_ = new WeakMap(), LEARN_PROBE_ = new WeakMap(); /* per index: which facets any paper card answers (learnWant_) */
+const LEARN_SAID_ = new WeakMap(), LEARN_CARDS_ = new WeakMap(), LEARN_PROBE_ = new WeakMap(); /* per index: which details any paper card answers (learnWant_) */
 const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
   if (!LEARN_GOT_.has(u)) LEARN_GOT_.set(u, get_(u).then(d => { if (d == null) LEARN_GOT_.delete(u); return d; }));
   return LEARN_GOT_.get(u); };
@@ -52,7 +52,7 @@ const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field,
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
 const learnPathFile_ = base => { const f = libOf_('question').slices;
   return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
-/* a viewer with items of their own (whose it is: made by me, shared with me) has a Whose step the guest's file never had, so is counted live */
+/* a viewer with tasks of their own (whose it is: made by me, shared with me) has a Whose step the guest's file never had, so is counted live */
 const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang === lang_()) && (p.free || !triedKeys_().length)
   && !(typeof USER === 'object' && USER && typeof madeWhose_ === 'function' && screenAll_().some(x => madeWhose_(x).say))
   && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab || libOf_(k).tab]); return !Array.isArray(rows) || !rows.length; });
@@ -87,15 +87,15 @@ function learnLoad_() {
   }).then(() => paint());
 }
 /* THE LIBRARY'S OWN VALUES, COUNTED ONCE AT BUILD (tools/learn-paths.js counts.json; live, 9 Dec: a deep tap counted ~8,500 records over every
-   facet, ~1.8 s of a phone's main thread at 4x): for each facet, the values the paper cards and books answer, the same for every viewer (`live`: those an answer or a choice changes, counted as before).
-   stuffItemsBuild_ adds them once and asks those records nothing of these facets. LIB_ROW_ holds the records they stand for. */
+   detail, ~1.8 s of a phone's main thread at 4x): for each detail, the values the paper cards and books answer, the same for every viewer (`live`: those an answer or a choice changes, counted as before).
+   stuffItemsBuild_ adds them once and asks those records nothing of these details. LIB_ROW_ holds the records they stand for. */
 const LIB_ROW_ = new WeakSet(), LEARN_ROW_ = new WeakMap();
 /* EACH SLICE'S QUESTIONS COUNTED AT BUILD TOO (tools/learn-paths.js, <slice>.counts.json beside it): a question row's slice (SLICE_ROW_), and that
-   slice's values of each facet not `live`, so a tap that brings a slice adds its values once and asks its questions nothing of them. */
+   slice's values of each detail not `live`, so a tap that brings a slice adds its values once and asks its questions nothing of them. */
 const SLICE_ROW_ = new WeakMap();
 const learnSliceOf_ = r => { const i = SLICE_ROW_.get(r); return i != null && learnCounts_() && (LEARN.sliceCounts || {})[i] || null; };
 const learnSliceSets_ = r => { const c = learnSliceOf_(r); return c && c.sets || null; };
-/* A QUESTION'S ANSWER TO A FACET THAT DOES NOT MOVE, AS THE BUILD WORKED IT OUT (its slice's `cols`, by its row_id); undefined: ask it. */
+/* A QUESTION'S ANSWER TO A DETAIL THAT DOES NOT MOVE, AS THE BUILD WORKED IT OUT (its slice's `cols`, by its row_id); undefined: ask it. */
 const SLICE_NONE_ = Object.freeze([]);
 const learnSliceMv_ = c => c._mv || (c._mv = new Set(c.moves || []));
 const learnSliceAt_ = (c, r) => (c._at || (c._at = new Map(c.ids.map((id, p) => [id, p])))).get(r.row_id);
@@ -124,7 +124,7 @@ const learnStubs_ = () => { const J = libOf_('question').joined || {};
 /* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(libAct_(x)); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
-/* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined field the question does not hold itself; null is none. because: word:derive (least work: a copy is work that helps nobody) */
+/* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined detail the question does not hold itself; null is none. because: word:derive (least work: a copy is work that helps nobody) */
 function learnJoin_(r, card) {
   const J = libOf_('question').joined || {}, o = Object.assign({}, r);
   if (card) (J.fields || []).forEach(f => { if (o[f] === undefined && card[f] != null) o[f] = card[f]; });
@@ -144,14 +144,14 @@ function learnRowsNow_() {
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
   /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
-  /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every facet again) */
+  /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every detail again) */
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   Object.keys(LEARN.slices).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
-  /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its
+  /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
-  /* a field's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
+  /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
   const bare = w => { const o = {}; Object.keys(w || {}).forEach(k => { o[k] = typeof w[k] === 'string' ? w[k].replace(/^\s*(?:<!--[\s\S]*?-->\s*)+/, '') : w[k]; }); return o; };
   out.forEach(x => Object.assign(x, bare(LEARN.words[learnWire_(x)])));
   /* A PART THAT NAMES A FIGURE ITS QUESTION DRAWS ON ANOTHER PART (owner, 5 Dec: "Work out the length of AC" with no triangle): it shows
@@ -161,8 +161,8 @@ function learnRowsNow_() {
   out.forEach(x => { if (x.figure && !x[F] && withFig.has(x.paper_id + '|' + x.question)) x[F] = withFig.get(x.paper_id + '|' + x.question); });
   return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x));
 }
-/* THE MARK SCHEME AS ITS OWN ITEM (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
-   item of the same row: every field but the private ones (lib.private), its side the scheme's word, its body the `shows` fields it holds,
+/* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
+   task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
    its words asked under the question's own id (`same_as`), so nothing is stored twice and nothing draws it but the one card. The question
    itself is said to be the Question side. because: should.grow+should.once */
 function learnScheme_(x) {
@@ -191,7 +191,7 @@ function learnSlicesNeed_(items) {
   /* A CHOICE A PAPER'S CARD CAN ANSWER (some card in the index answers it: its level, its source) puts out a card that does not answer it
      (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths held 419 cards, most of no level at all, so their 7 slices were over the limit and
      none came: one paper card was all it showed). because: site.form */
-  /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its facets afresh, ~0.25 s at 4x) */
+  /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its details afresh, ~0.25 s at 4x) */
   const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js facetOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => facetOwn_(f, c).length)));
@@ -248,7 +248,7 @@ function learnWords_(shown) {
   });
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
-/* A MARK SCHEME ITEM IS READ, NEVER ASKED (kinds.json question answer.side). because: should.grow */
+/* A MARK SCHEME TASK IS READ, NEVER ASKED (kinds.json question answer.side). because: should.grow */
 /* A LEAD-IN (js/shared-marking.js markLeadIn_): the words before a question's parts, or a 5-a-day's lead line, ask nothing: no answer box. */
 const LEARN_IDS = new WeakMap();
 const learnHas_ = x => { const rows = (typeof DATA === 'object' && DATA && (DATA[x.kind + 's'] || DATA[((defOf_(x) || {}).sheet || {}).tab])) || []; if (!Array.isArray(rows)) return () => false;
@@ -269,9 +269,9 @@ const lostGlyphs_ = x => !!x && (((defOf_(x) || {}).answer || {}).lostGlyphs || 
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record; everyone ticks their own): every done, tick and answer
-   is an attempt row keyed by its item and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only, and
+   is an attempt row keyed by its task and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only, and
    only the person's own (the payload's `submissions.mine`): one person's done is no one else's, on a shared task too. Each is a score out
-   of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No item field says done. tools/checks/done-one.js. because: should.once+persons */
+   of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No task detail says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
   /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at, answer, feedback] read back as the attempt. */
@@ -344,7 +344,7 @@ function learnPad_(x, t, done) {
   return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t }, join: '', html: lines })] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     ;
 }
-/* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item occurrence in hand (the last begun of its rrule,
+/* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating task occurrence in hand (the last begun of its rrule,
    else its every-N-parts occurrence, every_) is the question did-you (words.json), answered in the same
    area as a question and kept by learnKeep_ as the own fact of the person; the site stores nothing of its own. Its key is the record and the occurrence. because: persons+should.private */
 function learnHabit_(x) {
@@ -358,7 +358,7 @@ function learnHabit_(x) {
   return t ? { t, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
-const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || (x.id != null ? x.kind + ':' + x.id : '')); /* any other item, a task like every one: its own `key` (one kept from before, chess's), else its kind and id */
+const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || (x.id != null ? x.kind + ':' + x.id : '')); /* any other task, a task like every one: its own `key` (one kept from before, chess's), else its kind and id */
 /* A SELECTION MOVES ON WHEN TICKED (owner, 7 Dec): a task's ticked occurrences before the one in hand, as a `ticked` selection reads them
    (js/shared-time.js tickSelectN_). No key, null (then by time). */
 const tickTicksN_ = x => { try { const k = learnKeyOf_(x); if (!k) return null; const pre = k.replace(/@[^@]*$/, '@'); return triedKeys_().filter(t => t !== k && t.indexOf(pre) === 0).length; } catch (e) { return null; } };
@@ -370,8 +370,8 @@ function learnMathsAid_(x) {
 }
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
 function learnAnswerPart_(x) {
-  if (tickListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
-  const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
+  if (tickListed_(x)) return ''; /* A LIST'S TASK IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
+  const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core task's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
   const aid = A ? learnMathsAid_(x) : { attrs: {} };
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }),
@@ -384,7 +384,7 @@ function learnAnswerPart_(x) {
   const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
   if (!tr) return pill_('answer', { join: '', html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme item, learnScheme_). because: should.grow */
+  /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
   return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) });
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
@@ -392,7 +392,7 @@ function learnAnswerPart_(x) {
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C && (C.marks > 0 || ok === false)) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
 /* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
-/* HOW MUCH OF AN ITEM IS DONE (owner, 5 Dec), 0 to 1, for every screen: a question's marks got over its marks, else its stored verdict
+/* HOW MUCH OF A TASK IS DONE (owner, 5 Dec), 0 to 1, for every screen: a question's marks got over its marks, else its stored verdict
    (doneShare_), else a tick or reading just said (1); nothing tried is 0. because: should.once */
 const learnDone_ = (x, t) => { const tr = LEARN.tried[t]; if (!tr) return 0; const G = learnAsk_(x) && learnGot_(x, tr, tr.ok);
   return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null ? doneShare_(tr.v) : tr.ok === false ? 0 : 1; };
@@ -458,15 +458,15 @@ function learnKeep_(t, x, o) {
 /* ONE WAY TO COMPLETE ANYTHING (owner.json: every task, chess and videos included, is answered): its one answer pill and Submit, its
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
 const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
-const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed item are both 'tick' (view.js itemAct_) */
+const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
   return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }) }); };
-/* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
-/* a function, not a const: facets read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
-/* A TIMED ITEM'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
+/* THE DOCKET'S DETAILS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
+/* a function, not a const: details read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
+/* A TIMED TASK'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
-/* ONCE A RECORD A PAINT (owner, 11 Dec: four facets read tickFacet_.day/.kind/.area/.outcome, so each of the owner's ~1,300 rows worked its
+/* ONCE A RECORD A PAINT (owner, 11 Dec: four details read tickFacet_.day/.kind/.area/.outcome, so each of the owner's ~1,300 rows worked its
    occurrences out four times a tap): kept on the record by the paint (shell.js FACET_PAINT_) and the answers' version (triedKeys_). */
 const TICK_FACET_ = new WeakMap();
 function tickFacet_(x) { if (!x || typeof x !== 'object') return tickFacetNow_(x); const k = FACET_PAINT_ + ':' + TRIED_V_, o = TICK_FACET_.get(x);
@@ -476,20 +476,20 @@ function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: 
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json taskName..taskSubject): its name, day and time to its end, length, how far off,
-       place, people, subject; each read from the item, never stored. because: should.once+word:time */
+       place, people, subject; each read from the task, never stored. because: should.once+word:time */
     outcome: tickOutcome_(x),
     ...tickFacetMore_(x) }; }
 /* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own latest entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
 function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tried[k], es = entriesOf_(x), e = es.length ? es[es.length - 1] : null;
   const w = [tr && +tr.at, e && +e.at].some(Boolean) && (e && (!tr || +e.at > +tr.at) ? e.words : tr ? tr.given : ''); return outcomeOf_(w).word || (tr && TASK_RIGHT_(tr.given) ? 'done' : ''); } catch (err) { return ''; } }
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
-  const day = m == null ? '' /* EVERY DATED ITEM SAYS ITS DATE (owner's Docket order), today's too */ : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+  const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too */ : fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
   const title = !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
   return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
-    who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done facet: a done item stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
+    who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)
    is a word only in the place's sense, so it is said with what it is, "Place: out", as a rotation's pick says what it shares; a named place is its own name. because: word:word */
 const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().task || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
@@ -497,13 +497,13 @@ const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((
   if (s && typeof USER === 'object' && USER && USER.personId === s) return sayRaw_({ w: 'dk-place-is', vars: { place: 'home' } });
   const p = s && typeof itemPeople_ === 'function' && itemPeople_().find(q => q.personId === s); if (p) return String(p.title || p.name || s);
   return s && (F.options || []).indexOf(s.toLowerCase()) !== -1 ? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s; };
-/* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): an item of a list kind that
+/* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): a task of a list kind that
    orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */
 const listOrdered_ = x => !!(x && (((defOf_(x) || {}).list || {}).order));
 const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds.json task ask `stamp`) */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike; reading stops cycling, owner 11 Dec): the lines of its
-   own words after its name (the backend gives a `text_id` item its chapter's text under its name, backend/store-docket.gs docketItemOf_),
+   own words after its name (the backend gives a `text_id` task its chapter's text under its name, backend/store-docket.gs docketItemOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the
    name being the card's plain first line (owner, 7 Dec: "OPENING TRISAGION" in capitals). Drawn by the one card (shell.js card_). because: should.once+persons */
 const tickBody_ = x => { const own = String(x.title || '').split('\n').slice(1), body = textBlocks_(own, false);
@@ -514,11 +514,11 @@ const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = HH_MM_RE.test(a
   return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
 /* A LENGTH OF TIME SAID ("1 h 20 min"), for a lesson's length and the time until the next thing. because: should.once */
 const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); return ((len >= TICK_DAY_MIN ? Math.floor(len / TICK_DAY_MIN) + ' d ' : '') + (len % TICK_DAY_MIN >= 60 ? Math.floor(len % TICK_DAY_MIN / 60) + ' h ' : '') + (len % 60 ? (len % 60) + ' min' : '')).trim(); };
-/* A LIST'S ROWS, THE ONE ADAPTER (owner, 7 Dec, 3i: the Docket is the Finder over its tasks and lessons): a list kind's items (kinds.json
+/* A LIST'S ROWS, THE ONE ADAPTER (owner, 7 Dec, 3i: the Docket is the Finder over its tasks and lessons): a list kind's tasks (kinds.json
    `list.order`: the Docket) as the Finder's rows, from the data as it is today (each person's Docket cell, their lessons; 3h moves them to
-   records whose `set` holds the viewer, and this is the one place that changes): every item once, a lesson each of its occurrences today and
-   then its next (its own row and key), in the plan's order (tickSort_, tickOrder_), an item said before today and not come round again gone.
-   A DONE ITEM STAYS IN ITS PLACE (owner, 6 Dec), its circle filled. Drawn by the one Finder (shell.js paintPath_), headed by day.
+   records whose `set` holds the viewer, and this is the one place that changes): every task once, a lesson each of its occurrences today and
+   then its next (its own row and key), in the plan's order (tickSort_, tickOrder_), a task said before today and not come round again gone.
+   A DONE TASK STAYS IN ITS PLACE (owner, 6 Dec), its circle filled. Drawn by the one Finder (shell.js paintPath_), headed by day.
    tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
@@ -526,7 +526,7 @@ function listRows_(all) {
   const now = localMinIso_(), g = tickSort_(items, now, []), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
     if (!t) return;
-    /* TICKING NEVER HIDES (owner's Docket order): a done item stays, its done mark shown (tickAnswer_). */
+    /* TICKING NEVER HIDES (owner's Docket order): a done task stays, its done mark shown (tickAnswer_). */
     /* A LESSON ON THE DOCKET'S ONE BOUNDARY (owner, 7 Dec: no typed window): each of its occurrences today is its own row, keyed by that
        occurrence, so each is ticked alone; after today, its next one, one row, under the one line. because: word:time+persons */
     /* ITS DATES ARE ITS BOOKED DATES, TO ITS END (owner's lessons, 6 Dec): a lesson that lists its `dates` meets on those (a date moved from its
@@ -558,12 +558,12 @@ function listRows_(all) {
    passed before today (a lesson or meeting held at its hour) is kept, never dropped, but after what is due today and the overdue
    day-only tasks; one rule, read from the minute alone (tools/checks/one-look.js). because: word:time+persons */
 const tickPassed_ = (m, d0) => (m != null && m < d0 * TICK_DAY_MIN && m % TICK_DAY_MIN !== 0 ? 1 : 0);
-/* AN ITEM'S SIDE OF THE DOCKET ORDER: 0 due today or overdue, 1 later, 2 no date. The one rule (listRows_ sorts by it, day heads by it). */
+/* A TASK'S SIDE OF THE DOCKET ORDER: 0 due today or overdue, 1 later, 2 no date. The one rule (listRows_ sorts by it, day heads by it). */
 const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
 const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);
-/* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
+/* A TASK'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
 const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = HH_MM_PARTS_RE.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
-/* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
+/* A TASK'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   const w = whenRead_(x), at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null)
@@ -576,18 +576,18 @@ const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TI
 const TICK_MEET_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.microsoft\.com|teams\.live\.com|whereby\.com|meet\.jit\.si|webex\.com|gotomeet\.me|gotomeeting\.com|skype\.com|discord\.gg)$/i;
 const tickHost_ = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test(tickHost_(u)) ? u : ''; };
-/* AN ITEM'S PLACE, a person row by its id (owner, 10 Dec: a place is an account no one signs into): the rows the site holds, never a place list. */
+/* A TASK'S PLACE, a person row by its id (owner, 10 Dec: a place is an account no one signs into): the rows the site holds, never a place list. */
 const tickPlaceOf_ = x => stuffItemsBuild_().find(p => p && p !== x && String(p.id) === String(x.placeId)) || null;
 const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
   const pl = x && x.placeId ? tickPlaceOf_(x) : null;
-  const dv = itemDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the item's root (kinds.json `derive`). because: word:derive */
+  const dv = itemDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the task's root (kinds.json `derive`). because: word:derive */
   return [x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
   return u ? (pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : (itemDerived_(x) || {}).word ? { w: itemDerived_(x).word } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } })) : ''; };
-/* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one item door's `set` mode, as a row on the thing's own
+/* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one task door's `set` mode, as a row on the thing's own
    pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
    they are in its set, pressed to add or take them out; only people already linked (no user search). A thing no one owns (a tutor) is shared
-   as a task naming it (items.gs itemSet_), so it is in both Dockets. because: should+persons */
+   as a task naming it (tasks.gs itemSet_), so it is in both Dockets. because: should+persons */
 const ITEM_SET = {};
 const itemOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
 const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = s => String(s || '').split(',').map(t => t.trim()).filter(Boolean);
@@ -598,15 +598,15 @@ const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, 
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
 const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printPills_(x), x => sheetPills_(x), x => einkPills_(x), x => pushPills_(x)];
-/* DOCKET ITEMS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket items that are due now; iPhone: the site opened from its
+/* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
    subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
-   asks with, kept in the device's cache, never in the page's storage. Each person is sent their own items only (backend/push.gs). */
+   asks with, kept in the device's cache, never in the page's storage. Each person is sent their own tasks only (backend/push.gs). */
 const PUSH = { said: '' };
 const PUSH_CACHE_ = 'family-push', PUSH_KEY_URL_ = '/push-token';
 const pushCan_ = () => typeof navigator === 'object' && 'serviceWorker' in navigator && typeof window === 'object' && 'PushManager' in window && typeof Notification === 'function';
 function pushPills_(x) {
-  if (!USER || !x || (tickDueOf_(x, localMinIso_()) == null && !atOf_(x))) return []; /* any item with a time or due detail: what is due now is the notification */
+  if (!USER || !x || (tickDueOf_(x, localMinIso_()) == null && !atOf_(x))) return []; /* any task with a time or due detail: what is due now is the notification */
   return (PUSH.said ? [pill_('said', { text: PUSH.said })] : []).concat([pill_('choice', { do: 'item-push', text: { w: 'push-on' } })]);
 }
 const pushKeyBytes_ = s => { const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -629,7 +629,7 @@ function pushTap_() {
 }
 /* THE CARD AS AN IMAGE (owner, 9 Dec: share a profile, a task, any card): the card as drawn, without its tools row, drawn into a PNG (an SVG
    foreignObject on a canvas, no library); shared as a file where the device can (Web Share), else saved. Every kind alike. A price never
-   goes into it (children never see prices): any price pill or field is taken out first. Nothing is sent. */
+   goes into it (children never see prices): any price pill or detail is taken out first. Nothing is sent. */
 const imagePills_ = x => (x ? [pill_('choice', { do: 'item-image', text: { w: 'share-image' } })] : []);
 const imageOf_ = card => { const c = card.cloneNode(true);
   c.querySelectorAll('[data-toggles], .chips, input, button, [data-f*="price" i], [data-f*="pence" i], [data-f*="cost" i]').forEach(n => n.remove());
@@ -653,12 +653,12 @@ function linkTap_() {
   const said = ok => { LINK.said = ok ? sayRaw_({ w: 'link-copied' }) : a; paint(); };
   if (cb && cb.writeText) cb.writeText(a).then(() => said(true), () => said(false)); else said(false);
 }
-/* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket item, a shared task), the same for each: who
+/* SHARE A TASK WITH ANY ACCOUNT BY NAME (owner, 9 Dec): on the one card of every task (a Docket task, a shared task), the same for each: who
    it is shared with, and a box to type an account name (a person, a place or a device such as the e-ink screen); the one door's `set` adds
-   them (items.gs itemSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
+   them (tasks.gs itemSet_: an existing account only; nobody takes themselves off). tools/checks/task-sharing.js. because: should.once+persons */
 const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(defOf_(x) || {}).list));
-/* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner, 9 Dec): its fields as the one change picker draws them (js/view.js changePills_), written
-   by the one door to the shared row itself (items.gs itemWrite_: a member writes it), so everyone on it sees the change. */
+/* A SHARED TASK IS CHANGED BY ANYONE ON IT (owner, 9 Dec): its details as the one change picker draws them (js/view.js changePills_), written
+   by the one door to the shared row itself (tasks.gs itemWrite_: a member writes it), so everyone on it sees the change. */
 const sharedChange_ = x => (x.sharedId && typeof changePills_ === 'function' ? [changePills_(Object.assign({}, x, { kind: 'task', id: x.sharedId, task_id: x.sharedId }))] : []);
 const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people || []).length ? [pill_('said', { text: (x.people || []).join(', ') })] : [], sharedChange_(x),
   [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 80, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]) : []);
