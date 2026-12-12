@@ -324,6 +324,7 @@ function secretKey_() { return (Utilities.getUuid() + Utilities.getUuid()).repla
 const ROLE_LABEL = 'Account'; /* every account is the same (owner, 9 Dec): one label */
 
 /* ---------- AND A TICKED TUTOR IS A TUTOR THE BUSINESS HAS NOT SAID YES TO YET § */
+const SITE_TASK = SHARED_SETTINGS.siteTask; /* said once: settings.json siteTask */
 const LISTED_PENDING = SHARED_SETTINGS.listedPending; /* said once: settings.json listedPending */
 
 /* POSTCODES INTO COORDINATES. § */

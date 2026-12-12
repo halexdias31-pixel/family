@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE SITE'S SETTINGS ARE A TASK (owner, 11 Dec: no account is special): one ordinary task made by the owner's account; whoever it is shared with holds the site's settings (backup first). */
+  { id: 'site-task-12dec', proof: () => proofSiteTask_(), backups: ['backup_site_task_12dec'], retry: true,
+    what: 'the site\'s settings made one ordinary task (made by the owner\'s account, found this once by its address); whoever it is shared with holds the site\'s settings, so no account is special (the owner\'s person row backed up whole first)',
+    change: () => siteTaskJob_() },
   /* A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task; its money open to everyone on it): every booking row written as a task with activity booking, the same id (backup first, the receipts too). */
   { id: 'booking-task-10dec', proof: () => proofBookingTask_(), backups: ['backup_booking_task_10dec'], retry: true,
     what: 'every booking written as a task with activity booking, its job_id kept as its id so every receipt and task naming it still finds it, its money and fields kept, seen by its made_by and shared_with (the one who booked it, its hosts and everyone booked on it); each old cell and every receipt kept in the backup first, then the count and the money proven the same',
