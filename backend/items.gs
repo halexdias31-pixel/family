@@ -648,6 +648,7 @@ function itemAnswer_(body) {
   if (mode === 'set') return itemSet_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);
   if (mode === 'docket') return itemDocket_(body, v);
+  if (mode === 'entries') return entriesOne_(row, body.keys); /* an item's own typed entries, when it is shown (doget.gs) */
   if (mode === 'print') return printAnswer_(body, v); /* print and post (backend/print-post.gs) */
   if (mode === 'sheet') return sheetAnswer_(body, v); /* email a sheet to a student, and mark the reply (backend/email-sheet.gs) */
   if (mode === 'push') return pushAnswer_(body, v); /* Docket items due now, on the phone (backend/push.gs) */

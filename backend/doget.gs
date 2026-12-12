@@ -311,11 +311,21 @@ function payloadWithFresh_(body, fresh, cached) {
 
 /* THE ANSWERS ON THE WIRE, SHORT (owner, 10 Dec: the owner's 4,000 answers were 265 KB on every open): each of `mine` as
    [verdict, at, answer, feedback], trailing blanks dropped; read back into objects by the site's one reader (js/learn.js doneOf_). */
+/* ONLY THE MARK AT SIGN-IN (owner, 12 Dec): each key as [verdict, at]; what was typed (the answer, feedback and the pill's entries) is
+   fetched per item when it is shown (entriesOne_, items.gs mode `entries`). tools/checks/entries-lazy.js. */
 function submissionsWire_(sub) {
   const m = (sub && sub.mine) || {}, w = {};
-  Object.keys(m).forEach(k => { const x = m[k] || {}, a = [x.verdict == null ? '' : x.verdict, x.at == null ? '' : x.at, x.answer == null ? '' : x.answer, x.feedback == null ? '' : x.feedback];
-    while (a.length > 2 && a[a.length - 1] === '') a.pop(); w[k] = a; });
-  return Object.assign({}, sub, { mine: w, wire: 1 });
+  Object.keys(m).forEach(k => { const x = m[k] || {}; w[k] = [x.verdict == null ? '' : x.verdict, x.at == null ? '' : x.at]; });
+  return { for: S(sub && sub.for), mine: w, wire: 2 };
+}
+/* AN ITEM'S OWN ENTRIES, TO WHOEVER TYPED THEM (owner, 11-12 Dec): for each asked key, this person's latest answer and feedback and the
+   pill's entries under it, nobody else's (the one build, submissionsFor_, reads only the viewer's rows). */
+function entriesOne_(me, keys) {
+  if (!me || !pidOf_(me)) return errOf_('err-sign-in-first', 'not-signed-in');
+  const s = submissionsFor_(me), out = {};
+  (Array.isArray(keys) ? keys : []).slice(0, 60).forEach(k0 => { const k = submissionKey_(S(k0)); if (!k) return;
+    const m = s.mine[k] || {}; out[S(k0)] = { answer: S(m.answer), feedback: S(m.feedback), entries: (s.entries || {})[k] || [] }; });
+  return { success: true, items: out };
 }
 /* ---------- `payload.submissions`, BUILT FOR ONE VIEWER § */
 function submissionsStamp_(who) {
