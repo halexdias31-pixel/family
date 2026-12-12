@@ -343,6 +343,8 @@
   "dk-before": "Goes before (names, commas; meal = every meal)",
   "dk-say-what": "Say what, after what=.",
   "dk-addr-head": "Your private address",
+  "siri-address": "Private address for Siri",
+  "dk-addr-keep": "Keep this address to yourself: anyone who has it can read and change your Docket.",
   "dk-addr-new": "Make a new address",
   "dk-addr-show": "Private address",
   "err-docket-token": "That is not your docket address.",
