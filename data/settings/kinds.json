@@ -1783,14 +1783,6 @@
       "say": "LASTS (refactor 3c, 7 Dec; once `runs`, still read): minutes it keeps running by itself once started, never part of the repeat (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/shared-time.js lasts_, tickSort_)"
      },
      {
-      "f": "minutes",
-      "type": "number",
-      "given_by": "old",
-      "min": 0,
-      "max": 1440,
-      "say": "OLD NAME (owner, 11 Dec: one task standard): hands-on minutes, now `length`; read (js/shared-time.js taskLen_) until the Ledger is standard, never written anew (taskStd_)"
-     },
-     {
       "f": "place",
       "type": "text",
       "options": [
