@@ -36,7 +36,3 @@ function nothingSaved_(msg) {
   return msg + ' Nothing was saved.';
 }
 
-/* A DRIVE FILE'S PAGE, by id. */
-function driveFileUrl_(id) {
-  return DRIVE_FILE_URL_ + id + '/view';
-}

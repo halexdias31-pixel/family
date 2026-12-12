@@ -512,7 +512,7 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
 const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().task || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};
   /* A PLACE IS A PERSON CARD (owner, 11 Dec): one's own card is home; another's, its name where the site knows it. */
   if (s && typeof USER === 'object' && USER && USER.personId === s) return sayRaw_({ w: 'dk-place-is', vars: { place: 'home' } });
-  const p = s && typeof itemPeople_ === 'function' && itemPeople_().find(q => q.personId === s); if (p) return String(p.title || p.name || s);
+  const p = s && typeof sharePeople_ === 'function' && sharePeople_().find(q => q.personId === s); if (p) return String(p.title || p.name || s);
   return s && (F.options || []).indexOf(s.toLowerCase()) !== -1 ? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s; };
 /* ON THE ONE LIST (owner, 9 Dec: all tasks are equal; his own are found by Tasks › Whose, never a category): an item of a list kind that
    orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */
@@ -610,7 +610,7 @@ const itemOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || [])
 const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = s => String(s || '').split(',').map(t => t.trim()).filter(Boolean);
   if (itemOwned_(x)) return list(x.person_id);
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
-const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
+const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
@@ -685,7 +685,7 @@ function itemShareTyped_(x, who) {
   saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => itemShareTyped_(x, who) });
 }
 function itemPills_(x) {
-  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
   if (!ppl.length && !pr.length && !typed.length) return '';
   const k = pickKey_(x), set = itemSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
@@ -720,7 +720,7 @@ const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });
 const printTap_ = el => (el.dataset.op === 'ask' ? printAskTap_(el) : el.dataset.op === 'status' ? printCheckTap_(el) : printDeclineTap_(el));
 /* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
-   papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (itemPeople_) as choices; one
+   papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (sharePeople_) as choices; one
    chosen, the backend (backend/email-sheet.gs, the one action `item`, mode sheet) emails them the sheet with its PDF. Then it says so, and
    "Mark the emailed answers" reads the replies and keeps each answer marked on their record. because: should.once+owner */
 const SHEET = { pick: '', said: {}, id: {} };
@@ -732,7 +732,7 @@ function sheetPills_(x) {
   const replies = pill_('choice', { do: 'item-sheet', data: { op: 'replies', key }, text: { w: 'sheet-replies' } });
   if (SHEET.said[key]) return [pill_('said', { text: SHEET.said[key] }), replies];
   if (SHEET.pick !== key) return [pill_('choice', { do: 'item-sheet', data: { op: 'pick', key }, text: { w: 'sheet-email' } }), replies];
-  return itemPeople_().map(p => pill_('choice', { do: 'item-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
+  return sharePeople_().map(p => pill_('choice', { do: 'item-sheet', data: { op: 'send', key, p: p.personId }, text: p.title || p.handle || '' }));
 }
 const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'item', mode: 'sheet' }, body))).then(r => {
   SHEET.said[key] = r && (r.error || r.said) || ''; if (r && r.id) SHEET.id[key] = r.id; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
