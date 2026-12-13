@@ -575,8 +575,8 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
   const items = all.filter(tickListed_), rest = all.filter(x => !tickListed_(x));
-  const now = localMinIso_(), g = tickSort_(items, now, []), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
-  tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
+  const now = localMinIso_(), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
+  tickPlanIdx_(items, now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
     if (!t) return;
     /* TICKING NEVER HIDES (owner's Docket order): a done task stays, its done mark shown (tickAnswer_). */
     /* ONE OCCURRENCE PATH FOR EVERY TASK (owner, 13 Dec: a lesson is just a task; no lesson detection): each task one row, at its occurrence in hand (tickDueAt_: today's first, else its next, else its last). */
@@ -586,18 +586,14 @@ function listRows_(all) {
      Each row its occurrence's key and minute (_t, _m). tools/checks/docket-dates.js */
   /* EVERYTHING IS A TASK (owner): a row of any other kind on the Docket (a question) joins the same order by its own due day (tickDueAt_ reads `due`), never a case of its own. */
   rest.forEach(x => got.push({ x, m: tickDueAt_(x, now) }));
-  return got.map((o, n) => [o, n]).sort((a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1])
+  return got.map((o, n) => [o, n]).sort(tickRowCmp_(d0))
     .map(([o]) => Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: o.m == null ? null : o.m }));
 }
-/* WHAT IS TO DO NOW FIRST (owner, 11 Dec: his Made by me opened on last week's lessons, his prayers and food under them): a time that has
-   passed before today (a lesson or meeting held at its hour) is kept, never dropped, but after what is due today and the overdue
-   day-only tasks; one rule, read from the minute alone (tools/checks/one-look.js). because: word:time+persons */
-const tickPassed_ = (m, d0) => (m != null && m < d0 * TICK_DAY_MIN && m % TICK_DAY_MIN !== 0 ? 1 : 0);
-/* A TASK'S SIDE OF THE DOCKET ORDER: 0 due today or overdue, 1 later, 2 no date. The one rule (listRows_ sorts by it, day heads by it). */
+/* WHAT IS TO DO NOW FIRST (owner, 11 Dec) and A TASK'S SIDE OF THE DOCKET ORDER (0 today or overdue, 1 later, 2 no date): js/shared-time.js
+   tickPassed_ and tickPart_, beside tickRowCmp_ (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
 const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
-const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);
 /* A TASK'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
-const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = HH_MM_PARTS_RE.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
+const tickDueAt_ = (x, now) => tickAtOn_(x, tickDueOf_(x, now)); /* js/shared-time.js tickAtOn_, the private address's too */
 /* A TASK'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 /* ONCE A RECORD A MINUTE (owner, 13 Dec: slowness; every paint worked out ~8,700 items' due days): a record's due minute is kept on it, by the
@@ -617,12 +613,7 @@ const tickDueOf_ = (x, now) => { if (!x || typeof x !== 'object') return tickDue
   if (o && o.k === sig && o.now === String(now)) return o.v;
   TICK_DUE_N_++; const v = tickDueOfNow_(x, now), e = { k: sig, now: String(now), v };
   if (id != null) TICK_DUE_BY_.m.set(String(x.kind || '') + '\u0003' + id + '\u0003' + String(x.activity || ''), e); else TICK_DUE_.set(tickSrc_(x), e); return v; };
-const tickDueOfNow_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
-  const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every item is asked, every paint) */
-  const at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null && !(ex && ex.has(m)) && (endM == null || m <= endM))
-    .concat(w.start != null && !w.dates.length ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
-  const next = at.find(m => m >= d0);
-  return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
+/* tickDueOfNow_ is js/shared-time.js's (the private address orders by it too). */
 /* A LESSON'S MEETING LINK (owner, 4 Dec): its place when that is an address (its own, or the place record it names), the one thing that opens
    (a new tab). because: persons (a thing belongs with the end it was made for) */
 /* A MEETING IS A MEETING SERVICE'S LINK (owner, 5 Dec: a Google Doc is no meeting): only these hosts say Join meeting; any other link is "Open <host>". because: should.word+world:standards */
