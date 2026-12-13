@@ -221,35 +221,6 @@
     "owner": [
      "person_id",
      "shared_with"
-    ],
-    "show": [
-     "person_id",
-     "role",
-     "first_name",
-     "last_name",
-     "handle",
-     "email",
-     "phone",
-     "date_of_birth",
-     "favourite_colour",
-     "children",
-     "joined_on",
-     "exam_small_date",
-     "exam_big_date",
-     "dbs_checked_on",
-     "focus",
-     "borough",
-     "town",
-     "city",
-     "travel_km",
-     "rate_per_hour",
-     "extra_seat_rate",
-     "subject_mult",
-     "level_mult",
-     "min_students",
-     "max_students",
-     "listed",
-     "dbs_checked"
     ]
    },
    "find": {
