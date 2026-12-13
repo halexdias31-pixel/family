@@ -469,7 +469,7 @@
   {
    "id": "chess-multiplayer",
    "area": "Tutoring and students",
-   "status": "idea",
+   "status": "progress",
    "name": "Chess with friends",
    "say": "4-player chess (like chess.com's), on the chess code; queued (owner, 13 Dec).",
    "where": ""
@@ -477,7 +477,7 @@
   {
    "id": "games",
    "area": "Tutoring and students",
-   "status": "idea",
+   "status": "progress",
    "name": "More games",
    "say": "Each game its own card under games (owner, 13 Dec); queued: a hometown racer, emulators and Flappy Bird (both existed in an older version of the site). Later: word and party games, arcade.",
    "where": ""
