@@ -123,15 +123,15 @@ function seatFieldParts() {
 }
 /* THE LISTS A FORM OFFERS, FROM THEIR SOURCES (owner, 30 Nov: no hand-typed option rows): subjects from the specifications the boards publish
    (data/specs.json, derived by tools/gen.js, shape regulator-chain), exam boards from those same specifications, boroughs from the official list
-   (data/settings/london-boroughs.json). Days and hours are computed in the backend (AVAIL_DAYS, AVAIL_HOURS). */
+   (data/settings/settings.json londonBoroughs). Days and hours are computed in the backend (AVAIL_DAYS, AVAIL_HOURS). */
 function optionParts() {
   const specs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/specs.json'), 'utf8'));
   const uniq = f => [...new Set(specs.map(x => String(x[f] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const o = { subjects: uniq('subject'), boards: uniq('board'),
-    boroughs: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/london-boroughs.json'), 'utf8')).boroughs,
+    boroughs: require('./lib/one-settings.js').values().londonBoroughs, /* settings.json londonBoroughs (was london-boroughs.json) */
     /* the phone codes offered, from data/settings/dialling-codes.json (Wikidata P474, filled by tools/dialling-codes.js) */
     phoneCodes: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/dialling-codes.json'), 'utf8')).countries.map(c => c.code) };
-  return '/* from data/specs.json, data/settings/london-boroughs.json and dialling-codes.json: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
+  return '/* from data/specs.json, settings.json londonBoroughs and dialling-codes.json: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
 }
 function build() {
   const parts = [inkParts(), tagParts(), factParts(), kindParts(), letterParts(), listParts(), libParts(), pageParts(), seatFieldParts(), optionParts()];
@@ -153,9 +153,9 @@ function settingsOut() {
   { const J = SD.json('data/settings/kinds.json'), KJ = J.kinds, KD = require('./kinds.js'); j.serves = KD.servesOf(KJ, KD.endsOf(KJ).end); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
-  /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each laws.json entry with an `age` of majority, by country, never typed twice. */
-  { const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/laws.json'), 'utf8')).laws, m = L.majority;
-    if (!m || !Number.isInteger(m.age)) throw new Error('laws.json: no majority age'); j.majority = { age: { [m.country]: m.age }, source: m.law }; }
+  /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each settings.json `laws` entry with an `age` of majority, by country, never typed twice. */
+  { const L = require('./lib/one-settings.js').values().laws || {}, m = L.majority; /* settings.json `laws` (was laws.json) */
+    if (!m || !Number.isInteger(m.age)) throw new Error('settings.json laws: no majority age'); j.majority = { age: { [m.country]: m.age }, source: m.law }; }
   /* AND HOW LONG A CHANGE TAKES TO BE NOTICED (owner, 3 Dec; because: persons+world:attention): read from the source's own words, "noticed within N s", never typed twice. */
   { const says = require('./lib/one-settings.js').sources()['world:attention'].says, m = /noticed within (\d+(?:\.\d+)?) s\b/.exec(says);
     if (!m) throw new Error('settings.json sources world:attention: no "noticed within N s" in its says'); j.noticeMs = Math.round(+m[1] * 1000); }
