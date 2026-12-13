@@ -1184,10 +1184,12 @@ function photoRefusal_(v) {
 }
 
 /* ---------- THE VENUES A TUTOR IS HAPPY TO TEACH AT, WHICH THE VENUES TAB ALREADY RECORDED § */
+/* a person's past handles: the people tab's own handle_was column, sheet text of handles (no schema detail, never a value with a comma). */
+const handlesWas_ = p => S(p && p.handle_was).split(',');
 function placesPersonIs_(entry, p) {
   const k = key(entry);
   if (!k || !p) return false;
-  return [p.person_id, p.handle, S(p.first_name) + S(p.last_name)].concat(S(p.handle_was).split(',')).some(v => S(v) && key(v) === k);
+  return [p.person_id, p.handle, S(p.first_name) + S(p.last_name)].concat(handlesWas_(p)).some(v => S(v) && key(v) === k);
 }
 function placesListOf_(r) {
   return S(r && r.tutors_happy_here).split(/[,\n]/).map(x => x.trim()).filter(Boolean);

@@ -579,7 +579,7 @@ function tickKey_(x, kind, id, now, tried, listed, occ) {
    unknown length, one minute). Pure: the first clash as { with, at } (its title, the minute it begins), else null. Saved all the same.
    tools/checks/task-clash.js. because: word:time+persons */
 function taskOverlap_(item, rows, now, days) {
-  const set = x => String((x && x.person_id) || '').split(',').map(s => s.trim()).filter(Boolean), start = x => { const w = whenRead_(x), tm = atOf_(x);
+  const set = x => listOf_(x && x.person_id), start = x => { const w = whenRead_(x), tm = atOf_(x);
     return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
   const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
     const len = Math.max(1, +taskLen_(x) || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
