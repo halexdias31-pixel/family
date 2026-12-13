@@ -23,7 +23,7 @@ function schemaOf_() {
     return o; };
   const kinds = {};
   Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].fields : {}, K.fields);
-    kinds[k] = Object.assign(K.is ? { is: K.is } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }); });
+    kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.fields || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }); });
   const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about').forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
   return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName) };
 }

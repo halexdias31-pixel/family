@@ -44,4 +44,7 @@ const PRICE = {
   seats: [1, 2, 3, 4, 5],
   dates: [['07/12/2026'], ['07/12/2026', '14/12/2026', '21/12/2026']],
 };
-module.exports = { USERS, REACH, PEOPLE, PRICE };
+/* PEOPLE THE OWNER MADE (owner, 13 Dec: "Halex" on every card of Person › Made by me): his own row (made by no one) and three he made, each
+   `made_by` his id, as the Ledger's things tab holds them (tools/checks/card-spec.js). */
+const MADE_BY = [{ person_id: USERS.admin.personId, full_name: USERS.admin.name }].concat(['P020', 'P021', 'P022'].map((id, i) => ({ person_id: id, full_name: 'Kid' + i + ' Madeup', made_by: USERS.admin.personId })));
+module.exports = { USERS, REACH, PEOPLE, PRICE, MADE_BY };
