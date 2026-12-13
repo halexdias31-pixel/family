@@ -436,7 +436,7 @@ function recordEvent_(who, kind, what, item, data) {
    write lands in events_log too. `fn` runs with the owner as the viewer; the viewer before it is put back. because: should.private+site.holds */
 function asOwner_(fn) {
   const was = NET_VIEWER_;
-  try { const t = read(TAB.people), me = t.rows.find(r => isOwner_(r)); if (me) netViewerSet_(me); return fn(); }
+  try { const t = read(TAB.people), me = t.rows.find(r => holdsSite_(r)); if (me) netViewerSet_(me); return fn(); }
   finally { NET_VIEWER_ = was; }
 }
 /** Write one cell and keep the in-memory object in step. Records a column that is not there. */

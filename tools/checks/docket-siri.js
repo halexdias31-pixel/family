@@ -47,14 +47,14 @@ function faults(plant) {
 function whole(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 12, 10, 0) }), out = [];
   if (plant === 'raw') B.$("taskStd_ = it => ({ task: it })");
-  if (plant === 'anyone') B.$("docketTokenRow_ = eval('(' + String(docketTokenRow_).replace('return pid ?', 'return pid || legacy ? rows.find(r => isOwner_(r)) : null; return pid ?') + ')')");
+  if (plant === 'anyone') B.$("docketTokenRow_ = eval('(' + String(docketTokenRow_).replace('return pid ?', 'return pid || legacy ? rows.find(r => holdsSite_(r)) : null; return pid ?') + ')')");
   const cell = F.CELL(); cell.lists[0].items = cell.lists[0].items.filter(x => !x.tracks)
     .concat([{ id: 'wisdom', title: 'Wisdom', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', notes: 'Book one\nBook two' }]);
   B.$(`(() => {
     const cell = ${JSON.stringify(JSON.stringify(cell))}, std = JSON.parse(cell); std.lists[0].items = std.lists[0].items.map(x => taskStd_(x, { home: 'P001' }).task);
     globalThis.__rows = [{ person_id: 'P001', todo: taskTidy_(JSON.stringify(std)), owner: true }, { person_id: 'P077', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ id: 'kite', title: 'Fly the kite' }] }] }) }];
     globalThis.__props = { DOCKET_TOKEN: 'old-owner-token', 'DOCKET_TOKEN:P077': 'p77-token' }; globalThis.__ticks = [];
-    isOwner_ = r => !!(r && r.owner); readKind_ = () => ({ rows: __rows }); findPerson = (h, id) => __rows.find(r => r.person_id === id) || null;
+    holdsSite_ = r => !!(r && r.owner); readKind_ = () => ({ rows: __rows }); findPerson = (h, id) => __rows.find(r => r.person_id === id) || null;
     PropertiesService = { getScriptProperties: () => ({ getProperties: () => Object.assign({}, __props), getProperty: k => __props[k] || null,
       setProperty: (k, v) => { __props[k] = v; }, deleteProperty: k => { delete __props[k]; } }) };
     ContentService = { MimeType: {}, createTextOutput: s => ({ setMimeType: () => ({ text: s }) }) };

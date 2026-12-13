@@ -167,7 +167,7 @@ const printProps_ = () => PropertiesService.getScriptProperties();
 function printOrder_(id) { try { return JSON.parse(printProps_().getProperty(PRINT_PROP_ + id) || 'null'); } catch (e) { return null; } }
 function printKeep_(o) { printProps_().setProperty(PRINT_PROP_ + o.id, JSON.stringify(o)); return o; }
 function printOrders_() { const all = printProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(PRINT_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); }
-const printOwnerRow_ = () => readKind_('person').rows.find(r => isOwner_(r)) || null;
+const printOwnerRow_ = () => readKind_('person').rows.find(r => holdsSite_(r)) || null;
 /* THE OWNER'S TASK TITLE (his Docket alone): what, how long, and Lulu's price. */
 const printTitlePure_ = (papers, pages, cost) => 'Approve print: ' + papers + (papers === 1 ? ' paper, ' : ' papers, ') + pages + ' pages, ~' + (cost ? '£' + Number(cost.amount).toFixed(2) : '£?');
 /* THE REQUESTER'S WORDS (their own task's notes): the step, and the tracking once posted. Never a price. */
@@ -254,7 +254,7 @@ function printStatus_(o) {
 /* THE OWNER'S TICK ON HIS "Approve print" TASK IS THE APPROVAL (post-learning.gs postSubmitAnswer_): a key `habit:task:<task id>@…`. */
 function printTicked_(pid, items) {
   const me = findPerson('', pid);
-  if (!me || !isOwner_(me)) return null;
+  if (!me || !holdsSite_(me)) return null;
   const ids = [].concat(items || []).map(it => (/^habit:task:([^@]+)@/.exec(S(it && it.key)) || [])[1]).filter(Boolean);
   if (!ids.length) return null;
   const o = printOrders_().find(x => x.step === 'requested' && ids.indexOf(x.ownerTask) !== -1);
@@ -269,8 +269,8 @@ function printAnswer_(body, v) {
     if (op === 'ask') return printAsk_(body, v);
     luluBase_();
     const o = body.order ? printOrder_(S(body.order)) : printOrders_().filter(x => x.who === v.id && x.key === S(body.key)).sort((a, b) => (a.at < b.at ? 1 : -1))[0];
-    if (op === 'status') return o && (o.who === v.id || v.owner) ? printStatus_(o) : { ok: true, step: '' };
-    if (!v.owner) return { error: text_('err-not-authorised'), why: 'owner' };
+    if (op === 'status') return o && (o.who === v.id || v.site) ? printStatus_(o) : { ok: true, step: '' };
+    if (!v.site) return { error: text_('err-not-authorised'), why: 'owner' };
     if (op === 'approve') return printApprove_(o);
     if (op === 'decline') return printDecline_(o);
     return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'op' };

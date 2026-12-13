@@ -80,7 +80,7 @@ function sheetReadOne_(o) {
 /* THE MODE (items.gs itemAnswer_): the owner's alone. */
 function sheetAnswer_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  if (!v.owner) return { error: text_('err-not-authorised'), why: 'owner' };
+  if (!v.site) return { error: text_('err-not-authorised'), why: 'owner' };
   try {
     const op = S(body.op);
     if (op === 'send') return sheetSendOp_(body);

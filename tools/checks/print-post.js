@@ -34,7 +34,7 @@ function faults(read, plant) {
       { person_id: 'POWN', first_name: 'Made', last_name: 'Owner', email: 'owner@example.invalid', role: 'admin' }];
     globalThis.__tasks = {}; globalThis.__gone = [];
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
-    isOwner_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: isOwner_(row), owner: isOwner_(row), child: !!row && row.role === 'student' });
+    holdsSite_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
     newId_ = p => p + Object.keys(__tasks).length;
     itemWrite_ = (b, v) => { const t = b.item; __tasks[t.task_id] = Object.assign({}, __tasks[t.task_id] || {}, t, { by: v.id }); return { ok: true, kind: 'task', id: t.task_id }; };
     itemDeleteOf_ = (k, b) => { __gone.push(b.task_id); delete __tasks[b.task_id]; return { ok: true }; };

@@ -144,7 +144,7 @@ function chainShares_(tutorId, people) {
   const CHAIN_GIVE = businessShare_();
   const byId = {};
   (people || []).forEach(p => { if (p && p.personId) byId[String(p.personId)] = p; });
-  const boss = p => !!p && p.owner === true; // the relation (answers for the site), never a label
+  const boss = p => !!p && p.site === true; // holds the site's settings task (owner, 11 Dec), never a label
   const me = byId[String(tutorId || '')];
   if (boss(me)) return { tutor: 1, managers: [], admin: 0 };
   const managers = [], seen = {};

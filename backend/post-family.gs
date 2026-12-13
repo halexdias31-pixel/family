@@ -18,7 +18,7 @@ function postPersonGet_(body, action, began) {
   if (want && !r) return refuse_('err-no-that-person', 'not-found');
   /* THEIR NOTIFICATIONS, AS THEIR OWN CARD DRAWS THEM: an admin ticks them on the Edit form through `setNotify` with targetId. */
   let notify = null;
-  try { notify = r && !isOwner_(r) ? notifyOf_(r) : null; } catch (err) { notify = null; }
+  try { notify = r && !holdsSite_(r) ? notifyOf_(r) : null; } catch (err) { notify = null; }
   return jsonOut({ success: true, person: r ? adminPersonOut_(r) : null, parents: adminParentChoices_(), notify: notify });
 }
 
@@ -78,7 +78,7 @@ function postPersonDelete_(body, action, began) {
   const r = t.rows.find(x => pidOf_(x) === S(body.targetId));
   if (!r) return jsonOut({ error: text_('msg-we-could-not-find-that-person-2') });
   if (pidOf_(r) === S(body.personId)) return jsonOut({ error: text_('msg-you-cannot-delete-yourself') });
-  if (isOwner_(r)) return jsonOut({ error: text_('msg-that-is-the-last-admin-nothing') });
+  if (holdsSite_(r)) return jsonOut({ error: text_('msg-that-is-the-last-admin-nothing') });
   if (!adminPersonDelete_(t, r)) return jsonOut({ error: text_('msg-the-people-tab-could-not-be-2') });
   clearCache();
   return jsonOut({ success: true, deleted: S(body.targetId) });

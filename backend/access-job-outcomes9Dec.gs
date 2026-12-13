@@ -49,7 +49,7 @@ const outcomesJob_ = () => ({ parts: [
   said: l => l.length + ' lesson(s) converted: each old cancelledBy, credit and came written as its tutor\'s entry on its occurrence, then cut' });
 /* THE OWNER'S FIRST ENTRIES, each once, on the owner's account. */
 function outcomesFirst_() {
-  const me = read(TAB.people).rows.find(r => isOwner_(r)), pid = me ? pidOf_(me) : '';
+  const me = read(TAB.people).rows.find(r => holdsSite_(r)), pid = me ? pidOf_(me) : '';
   if (!pid) return 'no owner row - the first entries not written';
   const ents = OUTCOMES_FIRST_.map(e => { const ls = outcomeLessonAt_(pid, e.at); return ls ? { key: outcomeKey_(ls, e.at), at: (tickMin_(e.at) || 0) * 6e4, typed: e.typed, label: S(ls.subject || ls.id) } : null; });
   const miss = OUTCOMES_FIRST_.filter((e, i) => !ents[i] || !ents[i].key).map(e => e.at);

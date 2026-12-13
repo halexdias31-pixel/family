@@ -479,11 +479,11 @@ function dpAdmin_(add, deep) {
   } else if (!hasPin_(brand)) {
     add('nobody can sign in as it', ADMIN_NAME + ' has no PIN',
         'Run makeBrandAccount with one. The row exists and cannot be logged into.');
-  } else if (!isOwner_(brand)) {
+  } else if (!holdsSite_(brand)) {
     add('nobody can sign in as it', ADMIN_NAME + ' is not an admin',
         'Its email is not the owner\'s. Every admin control is absent for it.');
   }
-  const admins = read(TAB.people).rows.filter(r => isOwner_(r) && hasPin_(r));
+  const admins = read(TAB.people).rows.filter(r => holdsSite_(r) && hasPin_(r));
   if (!admins.length) {
     add('locked out', 'No account with the admin role has a PIN',
         'Nothing on the site can be edited by anybody. Fix a PIN on an admin row in the sheet.');

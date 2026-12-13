@@ -150,7 +150,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   mark('who');
   const meAskedName = meAsked ? personDisplayName(meAsked) : '';
   /* `?person=` IS NO LONGER READ FOR IDENTITY ANYWHERE IN THIS FUNCTION. § */
-  const viewerIsAdmin = !!meAsked && isOwner_(meAsked);
+  const viewerIsAdmin = !!meAsked && holdsSite_(meAsked);
   /* AND THE NET IS TOLD (342): § */
   netViewerSet_(meAsked);
   /* WHO THEY MAY SEE (386, `seesWhom_`): null for nobody or an admin; else the ids a child, parent or tutor is shown. */
@@ -199,7 +199,7 @@ function getCatchUp_(p, askedBy_) {
   const migrated = (p.run || p.setup) ? autoMigrate_() : null;
   /* AND ON AN ADMIN'S PAGE LOAD (361), so "open the site once" after a deploy is the whole of setup; a visitor never waits on it. */
   if (!p.run && !p.setup && !p.warm && p.token) { /* never from the warm itself (core.gs warmSignedIn_), which setup runs */
-    try { const a = askedBy_(); if (a && isOwner_(a)) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
+    try { const a = askedBy_(); if (a && holdsSite_(a)) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
   }
 
   /* THE SHEET SAYS SO ITSELF in setup (setup.gs setupWork_: after each deploy's ?ping=setup and on an admin's load, in its own trigger),
@@ -313,13 +313,13 @@ function payloadWithFresh_(body, fresh, cached) {
 /* THE ANSWERS ON THE WIRE, SHORT (owner, 10 Dec: the owner's 4,000 answers were 265 KB on every open): each of `mine` as
    [verdict, at, answer, feedback], trailing blanks dropped; read back into objects by the site's one reader (js/learn.js doneOf_). */
 /* ONLY THE MARK AT SIGN-IN (owner, 12 Dec): each key as [verdict, at]; what was typed (the answer, feedback and the pill's entries) is
-   fetched per item when it is shown (entriesOne_, items.gs mode `entries`). tools/checks/entries-lazy.js. */
+   fetched per task when it is shown (entriesOne_, items.gs mode `entries`). tools/checks/entries-lazy.js. */
 function submissionsWire_(sub) {
   const m = (sub && sub.mine) || {}, w = {};
   Object.keys(m).forEach(k => { const x = m[k] || {}; w[k] = [x.verdict == null ? '' : x.verdict, x.at == null ? '' : x.at]; });
   return { for: S(sub && sub.for), mine: w, wire: 2 };
 }
-/* AN ITEM'S OWN ENTRIES, TO WHOEVER TYPED THEM (owner, 11-12 Dec): for each asked key, this person's latest answer and feedback and the
+/* A TASK'S OWN ENTRIES, TO WHOEVER TYPED THEM (owner, 11-12 Dec): for each asked key, this person's latest answer and feedback and the
    pill's entries under it, nobody else's (the one build, submissionsFor_, reads only the viewer's rows). */
 function entriesOne_(me, keys) {
   if (!me || !pidOf_(me)) return errOf_('err-sign-in-first', 'not-signed-in');

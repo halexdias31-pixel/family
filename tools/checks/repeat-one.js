@@ -19,7 +19,7 @@ function faults(plant) {
   const cell = F.CELL(); delete cell.plans; cell.lists[0].items.push({ title: 'Course', start: '2026-12-02T10:00', rrule: 'FREQ=WEEKLY;BYDAY=WE;UNTIL=20270301' }, { title: 'Hourly thing', start: '2026-12-01T06:00', rrule: 'FREQ=HOURLY' });
   mk('things', [require('../lib/backend-vm.js').HEAD.things, ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'POWN', todo: JSON.stringify(cell) })]]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
-  $('isOwner_ = r => String(r && r.person_id) === "POWN";');
+  $('holdsSite_ = r => String(r && r.person_id) === "POWN";');
   { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) return [f];
     const r = $('itemsAppend_([Object.assign({ id: DOCKET_ROW_ + "POWN-overflow1", kind: "task" }, itemCells_(storeItemShape_("task"), { title: "One-off today", date: "2026-12-07", list: DOCKET_LIST, person_id: "POWN", order: 99 }))]); clearCache(); return "";');
     if (r) return ['the overflow row was not added: ' + r]; }

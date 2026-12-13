@@ -42,7 +42,7 @@ function bookingInboxRun_() {
 function bookingInboxFrom_(t, ss, src) {
   const H = src.H, col = k => H.indexOf(k), rows = src.rows;
   const cell = (r, k) => (col(k) < 0 ? '' : r[col(k)]);
-  const me = t.rows.find(r => isOwner_(r));
+  const me = t.rows.find(r => holdsSite_(r));
   if (!me) throw new Error('no owner found'); // because: persons (the owner reads what the inbox did; sheet rows count from the header, 1)
   const done = [], said = [];
   rows.forEach((r, i) => {

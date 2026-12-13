@@ -22,8 +22,8 @@ function backend(read, plant) {
     SEE_FNS.map(n => (items.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}', 'm')) || [''])[0]).join('\n');
   const people = [{ person_id: 'P000', owner: true }, { person_id: 'P001' }, { person_id: 'P-E1' }];
   const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
-    readKind_: () => ({ rows: people }), isOwner_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '',
-    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.admin, owner: !!row.owner }) };
+    readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '',
+    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.admin, site: !!row.owner }) };
   try { vm.runInNewContext(rule + '\n' + P(read('backend/videos-drive.gs')) + '\nthis.row = videoRowOf_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
   const V = JSON.parse(read('data/settings/settings.json')).videos;
   const a = box.row({ id: 'AAAAAAAAAA1', name: 'Sunset_walk (2024).mp4', videoMediaMetadata: { width: 1080, height: 1920, durationMillis: 45000 } }, ['shared'], V);
@@ -51,8 +51,8 @@ function nested(rule, src, V) {
   for (let i = 0; i < 600; i++) tree.D1.push(['v', 'DOC' + String(i).padStart(8, '0'), 'A rather long documentary title number ' + i + ' (2001).mp4']);
   const kept = {}, people = [{ person_id: 'P000', owner: true }, { person_id: 'P-E1' }];
   const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
-    readKind_: () => ({ rows: people }), isOwner_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '', Logger: { log: () => {} },
-    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, owner: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
+    readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '', Logger: { log: () => {} },
+    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, site: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
     DRIVE_ID_RE: /^[A-Za-z0-9_-]{4,}$/, config: () => ({ videos_folder: 'root' }), VIDEOS_FOLDER_KEY: 'videos_folder', SHARED_SETTINGS: { videos: V },
     ScriptApp: { getOAuthToken: () => 't' }, cacheGet_: k => kept[k] || '', cachePut_: (k, b) => { kept[k] = b; },
     CacheService: { getScriptCache: () => ({ get: () => null, put: (k, b) => { if (b.length > 100000) throw new Error('Argument too large'); } }) },

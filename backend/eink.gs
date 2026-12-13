@@ -53,7 +53,7 @@ function einkAnswer_(body, v) {
   const op = S(body.op);
   if (op === 'list') return einkListOf_(S(body.key));
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  if (!v.owner) return { error: text_('err-not-authorised'), why: 'owner' };
+  if (!v.site) return { error: text_('err-not-authorised'), why: 'owner' };
   if (op === 'sync') {
     const src = einkSyncPure_(body, Date.now());
     einkProps_().setProperty(EINK_PROP_, JSON.stringify(src));
