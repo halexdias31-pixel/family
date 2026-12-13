@@ -809,11 +809,7 @@
    },
    "facets": [
     {
-     "field": "questionOrMarkScheme",
-     "read": {
-      "by": "row",
-      "col": "paper_side"
-     },
+     "field": "paperSide",
      "because": "should.grow",
      "note": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (question answer.side); which one is an ordinary choice, Does not matter shows both"
     },
