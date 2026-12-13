@@ -331,6 +331,7 @@ function libImportDrive_(by, auto) {
 }
 /* THE HOURLY TRIGGER'S HANDLER (443): no person, so the log's handle says `hourly`. Public — a trigger cannot call a name ending _. */
 function libImportHourly() {
+  requestFresh_();
   const res = libImportDrive_({ handle: 'hourly' }, true);
   if (res && res.error && res.why !== 'busy') Logger.log('libImportHourly: ' + res.error);
   libImportMoreBook_(res);

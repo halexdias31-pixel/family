@@ -18,8 +18,9 @@ function staticFaults(plant) {
   let core = (srcs.find(([f]) => f === 'core.gs') || [, ''])[1];
   if (plant && plant.drop) core = core.replace(plant.drop, '');
   const reset = bodyOf(core, 'requestFresh_') + bodyOf(core, 'clearCache');
-  if (!/requestFresh_\(\)/.test(bodyOf(fs.readFileSync(path.join(dir, 'doget.gs'), 'utf8'), 'doGet'))) out.push('doGet does not begin with requestFresh_()');
-  if (!/requestFresh_\(\)/.test(bodyOf(fs.readFileSync(path.join(dir, 'dopost.gs'), 'utf8'), 'doPost'))) out.push('doPost does not begin with requestFresh_()');
+  const FRESH = /requestFresh_\(\)/;
+  if (!FRESH.test(bodyOf(fs.readFileSync(path.join(dir, 'doget.gs'), 'utf8'), 'doGet'))) out.push('doGet does not begin with requestFresh_()');
+  if (!FRESH.test(bodyOf(fs.readFileSync(path.join(dir, 'dopost.gs'), 'utf8'), 'doPost'))) out.push('doPost does not begin with requestFresh_()');
   srcs.forEach(([f, s]) => s.split('\n').forEach(line => {
     let names = [];
     const d = /^(?:let|var)\s+([^;]*)/.exec(line);

@@ -97,6 +97,7 @@ function ledgerBackup_() {
 
 /* ONE NIGHTLY JOB, RUN: its failure kept in FAILED_<id> (the setup card shows it), cleared when it works. */
 function nightlyJob_(id, fn) {
+  requestFresh_();
   const props = PropertiesService.getScriptProperties();
   const t0 = Date.now();
   try { const out = fn(); quotaUse_('runMs', Date.now() - t0); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
@@ -120,6 +121,7 @@ function alarm_(what) {
   } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
 }
 function alarmFlush() {
+  requestFresh_();
   try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
   /* THE ADMIN-LOAD JOBS, EACH HOUR BY THEMSELVES (owner, 3 Dec: nothing waits on his page load): the one-off jobs (autoMigrate_, each
      backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.once */
