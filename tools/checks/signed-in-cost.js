@@ -9,6 +9,9 @@ const SHEET_CALLS = 11, AGAIN_CALLS = 5, ANSWERS_KB = 150;
 /* EVERY PROPERTY, CACHE, LOCK, TRIGGER AND DRIVE CALL (10 Dec, sign-in profile: 15 s live; the same token, generation and stamp were each
    asked again by the payload and every ask): the first sign-in, and the next one, the payload kept. Lower them as they fall; never raise. */
 const SERVICE_CALLS = 81, AGAIN_SERVICE_CALLS = 45; /* 13 Dec: 81 and 45 once the Docket read stopped reading selection rows (no-select); 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
+/* CELLS READ AND BYTES SENT (13 Dec, instant): the cold sign-in read 29,170 cells (the answers' whole tab) and sent 142 KB; signing in again
+   read 1,149. A ratchet: lower them as they fall, never raise. */
+const CELLS = 29170, AGAIN_CELLS = 1149, REPLY_KB = 142;
 const _SHEET = 11; /* 10 Dec, cold cache: 11 in one request (before: 5 for the PIN, then 10 for the payload, in two) */
 const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'submissionsWire_ = s => s;',
   /* the sign-in's own event row counted as a new Ledger again: every kept payload thrown away by each sign-in */
@@ -32,6 +35,9 @@ function faults(plant) {
   if (m.svc > SERVICE_CALLS) out.push('sign-in and its payload took ' + m.svc + ' property, cache and other service calls (at most ' + SERVICE_CALLS + ')');
   if (m.againSvc > AGAIN_SERVICE_CALLS) out.push('signing in again took ' + m.againSvc + ' property, cache and other service calls (at most ' + AGAIN_SERVICE_CALLS + ')');
   if (m.answersKb > ANSWERS_KB) out.push('the owner-shaped answers are ' + m.answersKb + ' KB on the payload (at most ' + ANSWERS_KB + ')');
+  if (m.cells > CELLS) out.push('sign-in read ' + m.cells + ' cells (at most ' + CELLS + ')');
+  if (m.againCells > AGAIN_CELLS) out.push('signing in again read ' + m.againCells + ' cells (at most ' + AGAIN_CELLS + ')');
+  if (m.kb > REPLY_KB) out.push('the sign-in reply is ' + m.kb + ' KB (at most ' + REPLY_KB + ')');
   if (m.setupKb) out.push('the setup status rides on the payload again (' + m.setupKb + ' KB): no screen reads it');
   return out;
 }
