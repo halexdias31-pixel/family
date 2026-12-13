@@ -47,3 +47,6 @@ button:active, a[href]:active { transform: scale(.96); }
 /* ONE ROW OF TAGS, TO ITS END (owner, 13 Dec card spec): the card's body flows as one row (css/020-base.css .chips): its tags, its wide tags
    (text, pictures, the pill) each the full width in the one tag look, then its action tags (Submit, Share, the more tag) at the end. tools/checks/card-spec.js */
 .card > div > p.item, .card > div > p.chips[data-toggles] { display: contents; }
+.card a.play { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; margin: 0 0 var(--space); overflow: hidden; border-radius: var(--pill); background: var(--card-line); text-decoration: none; } /* a video's picture; a tap plays it in Drive's own player (shell.js playPill_), never a frame. because: site.form */
+.card a.play img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.card a.play .play-mark { position: relative; display: flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); border-radius: 50%; background: var(--act); color: var(--ink-bright); font-size: var(--fs-text); }
