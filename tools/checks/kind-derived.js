@@ -13,6 +13,7 @@ function run(read, tracked, plant) {
   if (p === 'nowords') schema = schema.replace('"show": true, "words": true,', '"show": true,');
   if (p === 'einkkind') cg = cg.replace("filter(([, v]) => (v.list || {}).order).map(([k]) => [k, 'plan'])", "filter(([k]) => k === 'task').map(([k]) => [k, 'plan'])");
   if (p === 'pinsent') kinds = JSON.stringify(Object.assign(JSON.parse(kinds), { ledger: Object.assign({}, JSON.parse(kinds).ledger, { never: ['token'] }) }));
+  if (p === 'noids') schema = schema.replace('"ids": { "suffix": "_id",', '"ids": {');
   if (p === 'frontleak') sd = sd.replace(', schemaSee(k))]));', ', null)]));');
   const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }
   Object.keys(K).forEach(k => { const F = K[k].find, S = K[k].see;
@@ -35,12 +36,15 @@ function run(read, tracked, plant) {
   /* NEVER SENT, ONE LIST (ledger.never: a PIN for every kind, items.gs itemHidden_): no kind repeats it in its own sheet. */
   if (Object.keys(K).some(k => ((K[k].sheet || {}).never))) out.push('a kind repeats ledger.never in its own sheet.never');
   if ((JSON.parse(kinds).ledger || {}).never.indexOf('pin') === -1) out.push('ledger.never does not hold the PIN');
+  /* A KIND'S ROW ID FROM THE SCHEMA (ids.suffix: person_id, task_id; tools/lib/schema.js idInto, laid on as kinds.json is read). */
+  if ((SC.ids || {}).suffix !== '_id' || !/require\('\.\/schema\.js'\)\.idInto\(j, S\)/.test(read('tools/lib/kinds-src.js'))) out.push('a kind\'s row id is not read from the schema (ids)');
+  Object.keys(SC.kinds || {}).forEach(k => { if (((K[k] || {}).sheet || {}).id) out.push('kinds.json ' + k + ' says its sheet id (the schema derives it)'); });
   if ((K.person || {}).thing) out.push('kinds.json person still says its thing (the schema says its words)');
   if (((K.person || {}).see || {}).hide) out.push('kinds.json person still says see.hide (the schema says it)');
   return out;
 }
 module.exports = { run, fail: 'a kind keeps a setting the schema derives', pass: 'one\'s own card from the schema (a kind that signs in); no empty kind settings',
-  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }, { what: 'a person\'s note leaked (schema hide dropped)', p: 'leak' }, { what: 'the phone not reading the schema\'s hide', p: 'frontleak' }, { what: 'the words flag dropped', p: 'nowords' }, { what: 'the e-ink plan by kind name', p: 'einkkind' }, { what: 'the PIN not in the one never list', p: 'pinsent' }] };
+  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }, { what: 'a person\'s note leaked (schema hide dropped)', p: 'leak' }, { what: 'the phone not reading the schema\'s hide', p: 'frontleak' }, { what: 'the words flag dropped', p: 'nowords' }, { what: 'the e-ink plan by kind name', p: 'einkkind' }, { what: 'the PIN not in the one never list', p: 'pinsent' }, { what: 'the schema\'s id rule dropped', p: 'noids' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('kind-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('kind-derived: planted break not caught: ' + missed.join(', '));
