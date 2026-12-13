@@ -8,6 +8,9 @@ function run(read, tracked, plant) {
   const p = plant && plant.p; let kinds = read('data/settings/kinds.json'), sh = read('js/shell.js');
   if (p === 'self') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "find": {"self": true},');
   if (p === 'byname') sh = sh.replace("const kindSignsIn_ = k => { const S", "const kindSignsIn_ = k => k === 'person' || { const S".replace(' || {', ' ? true : (() => {')) ;
+  let schema = read('data/settings/schema.json'), sd = read('tools/lib/site-data.js'), cg = read('tools/cards-gen.js');
+  if (p === 'leak') schema = schema.replace('"note": {"type": "notes", "hide": "admin",', '"note": {"type": "notes",');
+  if (p === 'frontleak') sd = sd.replace(', schemaSee(k))]));', ', null)]));');
   const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }
   Object.keys(K).forEach(k => { const F = K[k].find, S = K[k].see;
     if (F && F.self) out.push('kinds.json ' + k + ' says find.self (one\'s own card is derived from the schema)');
@@ -17,10 +20,16 @@ function run(read, tracked, plant) {
   try { vm.runInNewContext(src + '; this.r = [kindSignsIn_("person"), kindSignsIn_("venue"), kindSignsIn_("task")].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'true,true,false') out.push('js/shell.js kindSignsIn_ is not read from the schema (a kind adding the sign-in field): ' + C.r);
   if (!/const ownCardOf_ = x => !!\(USER && x && kindSignsIn_\(x\.kind\)/.test(sh)) out.push('js/shell.js ownCardOf_ does not read kindSignsIn_');
+  /* A FIELD ONLY THE SITE'S HOLDER SEES, FROM THE SCHEMA (was kinds.json person see.hide.admin): person `note` is `hide: "admin"`, and both
+     the phone's kinds (site-data kindsBare) and the backend's (cards-gen ITEM_STORE_KINDS) carry it as see.hide.admin. */
+  let SC; try { SC = JSON.parse(schema); } catch (e) { return out.concat('schema.json does not parse'); }
+  if (((((SC.kinds || {}).person || {}).fields || {}).note || {}).hide !== 'admin') out.push('schema.json person note is not hidden from all but the site\'s holder (a leak)');
+  if (!/, schemaSee\(k\)\)\]\)\);/.test(sd) || !/require\('\.\/lib\/site-data\.js'\)\.schemaSee\(k\)/.test(cg)) out.push('the phone or the backend does not read the schema\'s hidden fields (schemaSee): a leak');
+  if (((K.person || {}).see || {}).hide) out.push('kinds.json person still says see.hide (the schema says it)');
   return out;
 }
 module.exports = { run, fail: 'a kind keeps a setting the schema derives', pass: 'one\'s own card from the schema (a kind that signs in); no empty kind settings',
-  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }] };
+  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }, { what: 'a person\'s note leaked (schema hide dropped)', p: 'leak' }, { what: 'the phone not reading the schema\'s hide', p: 'frontleak' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('kind-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('kind-derived: planted break not caught: ' + missed.join(', '));
