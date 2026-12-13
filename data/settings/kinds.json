@@ -468,20 +468,6 @@
      "because": "persons"
     },
     {
-     "field": "day",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.day"
-     },
-     "heading": {
-      "quiet": [
-       "today"
-      ]
-     },
-     "active": true,
-     "say": "`quiet`: the words of the values left unheaded (today's items come first, unlabelled). THE DOCKET ORDER (owner, recorded decision, as Google Tasks): today (or overdue), then Later (never hidden), earliest due first; the undated under No date, in the Finder order (js/learn.js tickPart_). It orders the list, so it heads it (js/shell.js headBefore_): never a step, never a card pill; a value like any other in the Finder."
-    },
-    {
      "field": "tool",
      "because": "site.form",
      "read": {
@@ -493,53 +479,6 @@
      "active": true
     },
     {
-     "field": "outcome",
-     "because": "owner",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.outcome"
-     },
-     "note": "AN OCCURRENCE'S OUTCOME (owner, 9 Dec: attendance is just what is typed in its one pill): done, cancelled late, absent or cancelled, read from its typer's own entry (js/learn.js tickOutcome_), never stored",
-     "active": true
-    },
-    {
-     "field": "taskName",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.title"
-     },
-     "note": "THE ONE CARD IS PILLS (owner, 6 Dec): a Docket item's name, its day and time, length, how far off, repeat, place, people and subject are each a facet, drawn as the card's pills where the path left them open (js/shell.js cardTags_, js/learn.js tickFacet_)",
-     "active": true
-    },
-    {
-     "field": "whenDue",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.when"
-     },
-     "active": true
-    },
-    {
-     "field": "length",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.length"
-     },
-     "active": true
-    },
-    {
-     "field": "howSoon",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.in"
-     },
-     "active": true
-    },
-    {
      "field": "place",
      "because": "site.form",
      "read": {
@@ -547,15 +486,6 @@
       "col": "tickFacet_.place"
      },
      "note": "ONE PLACE (owner, 11 Dec: place is a person or venue card): where a task is, said from its `place` card; no region or site area stored or shown beside it (tools/checks/one-what.js)",
-     "active": true
-    },
-    {
-     "field": "withWho",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.who"
-     },
      "active": true
     }
    ],
