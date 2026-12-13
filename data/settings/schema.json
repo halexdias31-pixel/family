@@ -118,11 +118,11 @@
       "name": { "field": "title", "show": "first", "say": "A PERSON'S NAME ON A CARD (owner, 13 Dec card v4; was kinds.json person card `first`): its first name only, to everyone (one's own card says one's own handle); a place (one with a best rate) its whole name. js/shell.js cardName_." },
       "fields": {
         "person_id": { "type": "ref", "show": true, "to": "person", "say": "Its own id (a task's person_id is a list)." },
-        "teaches":   { "type": "list", "of": "text", "cut": "\\s*\\(.*\\)$", "say": "What a tutor teaches; `cut`: a note in brackets after a subject is said, never a step value." },
+        "teaches":   { "type": "list", "of": "text", "cut": "\\s*\\(.*\\)$", "say": "What a tutor teaches; `cut`: a note in brackets after a subject is said, never a step value." , "find": { "end": "teaching", "moneyEnd": "offer" } },
         "rate":      { "type": "money", "find": { "per": "hour" }, "say": "A tutor's price per hour (the Finder's Rate step; a price only where the viewer may see it). FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_)." },
         "minCapacity": { "type": "number", "find": { "count": "student" }, "say": "A venue: the fewest students it takes." },
         "qualsParts": { "type": "text", "find": true, "say": "A tutor's qualifications, each its own value." },
-        "bestRate":  { "type": "money", "say": "A venue's best price per hour." },
+        "bestRate":  { "type": "money", "say": "A venue's best price per hour." , "find": { "per": "hour", "end": "teaching", "moneyEnd": "offer", "first": false } },
         "account": {
           "type": "object",
           "fields": {

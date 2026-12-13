@@ -146,6 +146,16 @@ function seeWhoOf(aud, at) {
   if (w.indexOf('signedIn') !== -1) return 'signedIn';
   return w.concat('admin').join(', ');
 }
+/* A STEP DECLARED ON ITS FIELD (schema.json `find`): laid on kinds.json as it is read, a task field's among the site's facets (everything is a
+   task: every record may carry it), another kind's among that kind's, so every reader (the Finder, the field rules, the audiences) sees one list. */
+function findInto(j, S) {
+  const K = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  Object.keys(K).forEach(k => Object.entries(K[k].fields || {}).filter(([, d]) => d && d.find).forEach(([fd, d]) => {
+    const f = Object.assign({ field: fd }, typeof d.find === 'object' ? d.find : {});
+    if (k === 'task') { j.site = j.site || {}; (j.site.facets = j.site.facets || []).push(f); return; }
+    const T = (j.kinds || {})[k]; if (!T) throw new Error('schema.json ' + k + ' declares a step, no such kind'); (T.facets = T.facets || []).push(f); }));
+  return j;
+}
 function audienceInto(j, S) {
   const SS = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).sees || {}), P = SS.public || {}, A0 = SS.audience || {};
   /* SHARED WITH EVERYONE (sees.public) is the audience anyone, said once there. */
@@ -190,4 +200,4 @@ function showInto(j, S) {
     if (K && K.sheet && show.length) K.sheet.show = show; });
   return j;
 }
-module.exports = { showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+module.exports = { findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
