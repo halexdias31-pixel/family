@@ -42,7 +42,9 @@ const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&su
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 /* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */
-const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas', 'seed 337453: words short hid a row': 'at=type=%E2%88%97,choose=Practicals,choose=A-Level,choose=SATs' };
+const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas', 'seed 337453: words short hid a row': 'at=type=%E2%88%97,choose=Practicals,choose=A-Level,choose=SATs',
+  /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
+  /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category drawn under the category step (js/shell.js unplaced_) */ 'seed 433325: own tasks under Task': 'choose=Task' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
@@ -104,8 +106,10 @@ if (process.argv[2] === '--breaks') {
     if (!(await under(pg))) bad.push('an empty body after: ' + did.join(' › '));
     /* EVERY FACET IN TURN (owner, 6 Dec): no thing's card is drawn while a facet still splits what is in view; the cards are the path's end. */
     const early = await pg.evaluate(() => { if (typeof nextFacet !== 'function') return '';
+      /* SEED 5951 (13 Dec): signed out, Task's row came from the library's path file (js/shell.js paintPath_ `lean`) while the walk counted the records in hand without it: the page's own view is the truth then */
+      if (typeof learnPathView_ === 'function' && (() => { try { const v = learnPathView_(); return v && v !== 'coming'; } catch (e) { return false; } })()) return '';
       const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))).filter(x => typeof signItemOf_ !== 'function' || !signItemOf_(x)) /* the Sign in item is never split on (js/shell.js paintPath_ `real`) */, f = nextFacet(items);
-      const cards = STUFF.shown || 0;
+      const cards = (STUFF.sel || []).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x)) && !(f && typeof unplaced_ === 'function' && unplaced_(f, x))).length; /* a card the step cannot place is drawn at once (js/shell.js unplaced_, owner 12 Dec) */
       if (!f || /^(type|kindEnd)$/.test(f.field)) return '';
       if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
       return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.field + '"]') ? '' : f.field + ' still splits ' + items.length + ' things, yet no row offers it'; });
