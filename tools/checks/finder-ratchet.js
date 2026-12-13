@@ -5,7 +5,7 @@
    `flags` per-facet special flags (school, primary, money, cut, active, attempt, and code naming the subject facet) that belong as schema
    field types; `tie` the Finder breaking a tie by kinds.json file order (js/shell.js facetOrder_), whose target is 0. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = { hand: 87, fn: 34, flags: 90, tie: 0 }; /* 13 Dec */
+const ALLOW = { hand: 80, fn: 27, flags: 83, tie: 0 }; /* 13 Dec */
 const FLAGS = ['school', 'primary', 'money', 'cut', 'active', 'attempt'];
 const SUBJ = /f\.field\s*[!=]==\s*'subject'/g, TIE = /const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\);(?: \};)?/g;
 function count(kindsText, shellText) {
