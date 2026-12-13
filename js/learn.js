@@ -444,9 +444,10 @@ function learnMarkOf_(x, given, verdict) {
    (data/word-freq.json), asked for once when a long answer is first marked; until both are in, a levels or PEEL rule is not read. because: owner */
 let LEARN_MARK_DATA = null;
 function learnMarkData_() {
-  if (!LEARN_MARK_DATA && typeof fetch === 'function') { LEARN_MARK_DATA = { rows: null, freq: null };
-    fetch('data/settings/marking.json').then(r => r.json()).then(j => { LEARN_MARK_DATA.rows = j; }).catch(() => { LEARN_MARK_DATA = null; });
-    fetch('data/word-freq.json').then(r => r.json()).then(j => { LEARN_MARK_DATA.freq = new Map((j.words || []).map((w, i) => [w, i])); }).catch(() => { LEARN_MARK_DATA = null; }); }
+  /* through the one loader (store.js get_, learnGet_), never a fetch of its own (tools/checks/one-fetch.js). */
+  if (!LEARN_MARK_DATA && typeof fetch === 'function') { const M = LEARN_MARK_DATA = { rows: null, freq: null };
+    learnGet_('data/settings/marking.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) LEARN_MARK_DATA = null; } else M.rows = j; });
+    learnGet_('data/word-freq.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) LEARN_MARK_DATA = null; } else M.freq = new Map((j.words || []).map((w, i) => [w, i])); }); }
   return LEARN_MARK_DATA && LEARN_MARK_DATA.rows && LEARN_MARK_DATA.freq ? LEARN_MARK_DATA : null;
 }
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
