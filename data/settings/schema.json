@@ -1,7 +1,7 @@
 {
   "_about": "DRAFT, not wired in (12 Dec). The one schema: one kind (task), every field once with its type and allowed values, what each task can do and who sees it. A person is a task with an account. Labels come from field names (snake_case to words) unless `label` is set. Plan: docs/schema-plan.md.",
   "version": 1,
-  "_changes": "Step 2 (validator, 13 Dec) fixed where the draft disagreed with the live task standard (kinds.json details.task.std): repeat.unit is singular (hour, day, week, month, year) and a repeat may carry `on` (RRULE day codes); `when` is London's local wall time (YYYY-MM-DDTHH:MM or a date), not UTC; `costs` is an object of named money values, not a list; `account` is an object (the draft named a type that did not exist); `place` may also be the words home or out; `id` is any one token, not prefix + number (no live id, in the repo or the Ledger, was prefix + number: they are hashes, prefixed times and slugs). Step 3 (13 Dec): what said a fact twice folded (icon_type -> topic; icon_tradition, icon_century -> tradition, century; an icon's marks, a description -> notes; feature_area -> category; feature_status dropped: every seedling is an idea, its list says so); declared only what cannot fold (topic, tradition, century, list, activity, picture, content, sum, deleted). audience and key (the chess task) wait for step 5 (sees: shared_with the guest account).",
+  "_changes": "Step 2 (validator, 13 Dec) fixed where the draft disagreed with the live task standard (kinds.json details.task.std): repeat.unit is singular (hour, day, week, month, year) and a repeat may carry `on` (RRULE day codes); `when` is London's local wall time (YYYY-MM-DDTHH:MM or a date), not UTC; `costs` is an object of named money values, not a list; `account` is an object (the draft named a type that did not exist); `place` may also be the words home or out; `id` is any one token, not prefix + number (no live id, in the repo or the Ledger, was prefix + number: they are hashes, prefixed times and slugs). Step 3 (13 Dec): what said a fact twice folded (icon_type -> topic; icon_tradition, icon_century -> tradition, century; an icon's marks, a description -> notes; feature_area -> category; feature_status dropped: every seedling is an idea, its list says so); declared only what cannot fold (topic, tradition, century, list, activity, picture, content, sum, deleted). Step 5 (13 Dec): the chess task's row `audience` became shared_with [`$guest`] (sees.guest); its `key` goes once job chess-key-13dec is proven live.",
   "types": {
     "id":       { "say": "Never reused; one token (letters, digits, - _ . : #), no spaces.", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:#-]*$" },
     "text":     { "say": "One line of plain text." },
@@ -108,9 +108,9 @@
     "sum":    { "when": "price", "say": "The Finder sums price over the selection." }
   },
   "sees": {
-    "_about": "Who sees a task: its maker, everyone in shared_with, and everyone in people. Public = shared with the guest account. Secret fields are only for the person themselves and those with whom the person task is shared.",
+    "_about": "Who sees a task: its maker, everyone in shared_with, and everyone in people. Public = shared with the guest account (`guest`, the token a built task names in shared_with, as `$site` names the site's own account; js/access.js guestShared_). Secret fields are only for the person themselves and those with whom the person task is shared.",
     "rule": ["made_by", "shared_with", "people"],
-    "guest": "shared_with contains the guest account",
+    "guest": "$guest",
     "secret_fields": "only the person and accounts the person task is shared with"
   },
   "labels": {

@@ -7,8 +7,8 @@
    the library. because: should.once */
 'use strict';
 const V = require('../lib/schema.js');
-const BASE = { /* step 3 (13 Dec): 441 -> 2; audience and key (the chess task) go with step 5 (sees) */
-  'task audience unknown': 1, 'task key unknown': 1
+const BASE = { /* step 3 (13 Dec): 441 -> 2; step 5 (13 Dec): chess's audience became shared_with the guest (2 -> 1); its key goes once chess-key-13dec is proven live */
+  'task key unknown': 1
 };
 /* kinds.json list.fields entries whose form type differs from the schema's (step 3b): task `list` (titles; the schema: a word) and task
    `deleted` (text; the schema: a datetime). */
