@@ -5,7 +5,6 @@
    a new one fails, and one that went must leave KNOWN too. because: should.once */
 'use strict';
 const KNOWN = [
-  'backend/store-things.gs: hours_per_session',
   'js/core-price.js: card_fee_fixed', 'js/core-price.js: card_fee_pct', 'js/core-price.js: extra_subject_share',
   'js/core-price.js: hours_per_session', 'js/core-price.js: waitlist_extra_seat'];
 const SKIP = new Set(['_about', 'sources', 'choices', 'says', 'why']);

@@ -21,13 +21,13 @@ function shapesOld_() {
   count('qualRowsUnmoved', () => { const t = read(TAB.qualifications); if (!t.sheet) return 0;
     return t.rows.filter(x => S(x.person_id) && !qualFactsOf_(S(x.person_id)).length).length; });
   /* booked jobs with no slot codes, read from weekday + start (booking.gs jobCodes_) */
-  count('jobsNoSlotCodes', () => bookingRows_().filter(j => !slotCodes_(j && j[colName_('slotCodes')]).length && S(j && j.weekday)).length);
+  count('jobsNoSlotCodes', () => bookingRows_().filter(j => !slotCodes_(j && j[colName_('slotCodes')]).length && bookingAt_(j).day).length);
   /* rows of a kind with the task standard still holding a key the task standard retired (kinds.json details.task.std.old: the old time and money shapes) */
   count('taskOldKeys', () => { const old = ((LIST_KINDS.task || {}).std || {}).old || []; const by = {};
     stdRows().map(fieldsOf).forEach(d => old.forEach(k => { if (d[k] !== undefined && d[k] !== '') by[k] = (by[k] || 0) + 1; }));
     return by; });
   /* BEFORE THE RETIRED BOOKING KEYS ARE MOVED (max_students, venue, room into people_max, place): how the rows holding them stand.
-     Counts only: by activity; a venue naming one place card by name (and that card read back as the same name, as bookingOldPure_ would);
+     Counts only: by activity; a venue naming one place card by name (and that card read back as the same name, as bookingPlace_ reads it);
      a room on a row; a row holding both an old key and its new one. */
   count('bookingKeys', () => { const T = ((LIST_KINDS.task || {}).std || {}), old = ['max_students', 'venue', 'room'], places = allPlaces_(), o = { byActivity: {}, venueMatched: 0, venueReadsBack: 0, venueUnmatched: 0, venueNone: 0, roomRows: 0, both: 0 };
     const none = v => (T.none || []).indexOf(S(v).trim().toLowerCase()) !== -1;
