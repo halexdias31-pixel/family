@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const ALLOWED = ['backend/access-job-bookingTask10Dec.gs'];
+const ALLOWED = [];
 function faults(read, plant) {
   const out = [], R = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   fs.readdirSync(path.join(ROOT, 'backend')).filter(f => /\.gs$/.test(f) && f !== 'cards-gen.gs').map(f => 'backend/' + f).forEach(f => {

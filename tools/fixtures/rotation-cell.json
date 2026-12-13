@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "lists": [
+  {
+   "name": "Docket",
+   "items": [
+    {
+     "title": "Food · Protein",
+     "every": 8,
+     "unit": "hour",
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Eggs: about £2; not on fast days; keeps 30 days\n- Lentils: price not noted; fine on fast days; keeps for months"
+    },
+    {
+     "title": "Food · Carbs",
+     "every": 8,
+     "unit": "hour",
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Rice: price not noted; fine on fast days; keeps 365 days"
+    },
+    {
+     "title": "Food · Veg",
+     "every": 8,
+     "unit": "hour",
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Broccoli: price not noted; fine on fast days; keeps a few days"
+    },
+    {
+     "title": "Food · Fruit",
+     "every": 8,
+     "unit": "hour",
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Apple: about £0.30; fine on fast days; keeps 20 days"
+    },
+    {
+     "title": "Exercise · Push",
+     "every": 1,
+     "unit": "day",
+     "minutes": 20,
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Dips: chest, arms"
+    },
+    {
+     "title": "Exercise · Pull",
+     "every": 1,
+     "unit": "day",
+     "minutes": 20,
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Chin-ups: back, arms"
+    },
+    {
+     "title": "Exercise · Legs",
+     "every": 1,
+     "unit": "day",
+     "minutes": 20,
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Lunges: quads, glutes"
+    },
+    {
+     "title": "Exercise · Core",
+     "every": 1,
+     "unit": "day",
+     "minutes": 20,
+     "when": {
+      "start": "2026-12-01T00:00"
+     },
+     "notes": "- Crunches: abs"
+    },
+    {
+     "id": "reading",
+     "title": "Read 5 minutes",
+     "every": 1,
+     "unit": "day",
+     "minutes": 5,
+     "place": "home"
+    },
+    {
+     "title": "Morning prayers",
+     "every": 1,
+     "unit": "day",
+     "minutes": 5,
+     "steps": [
+      "First prayer",
+      "Second prayer"
+     ]
+    },
+    {
+     "title": "Throw trash away",
+     "every": 8,
+     "unit": "hour",
+     "minutes": 5,
+     "place": "home"
+    },
+    {
+     "title": "Weekly service",
+     "every": 1,
+     "unit": "week",
+     "minutes": 120,
+     "place": "out"
+    },
+    {
+     "title": "Rent",
+     "rrule": "FREQ=MONTHLY;BYMONTHDAY=1",
+     "when": {
+      "start": "2026-12-01"
+     }
+    },
+    {
+     "title": "Laundry",
+     "every": 2,
+     "unit": "day",
+     "minutes": 10,
+     "stay": true,
+     "runs": 90
+    },
+    {
+     "title": "Shopping",
+     "every": 1,
+     "unit": "week",
+     "place": "out",
+     "minutes": 60,
+     "notes": "Bought: Rice"
+    },
+    {
+     "title": "Car: book the service"
+    },
+    {
+     "title": "Tool: sharpen the saw"
+    },
+    {
+     "title": "Money: send the invoice",
+     "when": {
+      "day": "2026-12-09"
+     }
+    },
+    {
+     "title": "Home: fix the shelf",
+     "before": [
+      "one-offs"
+     ]
+    },
+    {
+     "title": "Site: check the menu"
+    },
+    {
+     "title": "Book dentist"
+    },
+    {
+     "title": "Meeting",
+     "minutes": 60,
+     "place": "out",
+     "when": {
+      "start": "2026-12-08T10:00"
+     }
+    }
+   ]
+  }
+ ]
+}

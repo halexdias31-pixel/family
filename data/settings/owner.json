@@ -170,7 +170,7 @@
    "status": "built",
    "name": "Sign-in sessions tidied and capped",
    "say": "Old sessions removed, a cap per person.",
-   "where": "backend/access-job-authTidy8Dec.gs"
+   "where": "backend/booking.gs"
   },
   {
    "id": "sign-in-item",
@@ -322,7 +322,7 @@
    "status": "built",
    "name": "Lists as ordinary tasks",
    "say": "Prayers, chores and reading are ordinary tasks; reading, food and exercise are repeating tasks whose notes list every food or exercise (no picking engine, owner 10 Dec).",
-   "where": "backend/access-job-foodNotes10Dec.gs"
+   "where": "backend/store-docket.gs"
   },
   {
    "id": "task-model",
@@ -546,7 +546,7 @@
    "status": "live",
    "name": "LEGO instructions on his iPad",
    "say": "Technic 42212 first.",
-   "where": "backend/access-job-ownerLego6Dec.gs"
+   "where": "js/view.js"
   },
   {
    "id": "lego-trade-in",

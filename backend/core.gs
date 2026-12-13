@@ -21,10 +21,9 @@ function requestFresh_() {
   WRITE_MISSES = []; READ_LOG_ = null; POST_WROTE = false; SETTINGS_KEPT_ON_ = false; NET_VIEWER_ = null; JSONP_CB = '';
   LEDGER_ID_CACHE_ = ''; KID_MEMO_ = null; CACHE_LAST_ERR = ''; FIRST_LESSONS_ = null; OLD_ROWS_SEEN_ = null;
   DOCKET_ON_ = null; DOCKET_RAW_ = false;
-  DOCKET_IDS_ON_ = null; ITEMS_GONE_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
+  DOCKET_IDS_ON_ = null; WRITE_LOCK_DEPTH_ = 0; DATA = {};
   NEW_ID_N_ = 0; langAt_ = null; langPick_ = '';
-  [TIDY_PLAN_, VENUES_BUF_, WK4_BUF_, ITEMS_AGAIN_].forEach(a => { a.length = 0; });
-  [REL_SEEN_, ITEMS_BUF_].forEach(o => { Object.keys(o).forEach(k => { delete o[k]; }); });
+  Object.keys(REL_SEEN_).forEach(k => { delete REL_SEEN_[k]; });
 }
 
 /* ---------- WHICH FILE, AND WHAT IT IS CALLED IN THERE § */
@@ -351,7 +350,7 @@ const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
 const storeThings_ = kinds => storeImg_(TAB.things, kinds);
 const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
-const storeThingsTab_ = () => TAB.things, storeItemsTab_ = () => TAB.items;
+const storeThingsTab_ = () => TAB.things;
 const storeSheetIn_ = (ss, tab) => ss.getSheetByName(tab);
 const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
 function read(name) {
