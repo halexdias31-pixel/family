@@ -267,7 +267,7 @@ function learnWords_(shown) {
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
-    if (g) (gen[g] = gen[g] || []).push([t, x.row_id]); else ask.push(t); });
+    if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), act = Object.keys(LIBS_()).find(k => libOf_(k).prefix === pre);
@@ -597,7 +597,24 @@ const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0
 const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = HH_MM_PARTS_RE.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
 /* A TASK'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
-const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
+/* ONCE A RECORD A MINUTE (owner, 13 Dec: slowness; every paint worked out ~8,700 items' due days): a record's due minute is kept on it, by the
+   minute asked and the details it is read from, so a paint in the same minute with nothing changed asks no expander again. TICK_DUE_N_ counts
+   the ones worked out (tools/checks/draw-touch.js). because: should.now */
+const TICK_DUE_ = new WeakMap(), TICK_WHEN_F_ = ['when', 'repeat', 'rrule', 'exdate', 'rdate', 'moved', 'end', 'every', 'unit', 'on', 'again', 'at', 'time'];
+let TICK_DUE_N_ = 0;
+const tickWhenSig_ = x => TICK_WHEN_F_.map(f => { const v = x[f]; return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); }).join('\u0001');
+/* each paint builds its records anew, so they are known by kind and id (a record with neither by itself); the kept answers are dropped each minute. */
+let TICK_DUE_BY_ = { now: '', m: new Map() };
+/* a built record's source (shell.js REC_SRC_: the library row it was built from, the same object every paint), else itself. */
+const tickSrc_ = x => (typeof REC_SRC_ === 'object' && REC_SRC_ && REC_SRC_.get(x)) || x;
+const tickDueOf_ = (x, now) => { if (!x || typeof x !== 'object') return tickDueOfNow_(x, now);
+  if (TICK_DUE_BY_.now !== String(now)) TICK_DUE_BY_ = { now: String(now), m: new Map() };
+  const id = x.id != null && x.id !== '' ? x.id : x.sharedId != null ? x.sharedId : null, sig = tickWhenSig_(x);
+  const o = id != null ? TICK_DUE_BY_.m.get(String(x.kind || '') + '\u0003' + id + '\u0003' + String(x.activity || '')) : TICK_DUE_.get(tickSrc_(x));
+  if (o && o.k === sig && o.now === String(now)) return o.v;
+  TICK_DUE_N_++; const v = tickDueOfNow_(x, now), e = { k: sig, now: String(now), v };
+  if (id != null) TICK_DUE_BY_.m.set(String(x.kind || '') + '\u0003' + id + '\u0003' + String(x.activity || ''), e); else TICK_DUE_.set(tickSrc_(x), e); return v; };
+const tickDueOfNow_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every item is asked, every paint) */
   const at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null && !(ex && ex.has(m)) && (endM == null || m <= endM))
     .concat(w.start != null && !w.dates.length ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
