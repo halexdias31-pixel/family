@@ -165,7 +165,7 @@ function learnRowsNow_(use) {
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
    in its own words (so nothing that marks reads it); a part with no figure of its own is lent its stem's, else a sibling part's, whenever
    the row names a figure (`figure`) or its words refer to one (learnFigNeed_). Pure, for tools/checks/figure-shown.js. Returns part -> stem row. because: word:shows */
-const learnFigNeed_ = t => { t = String(t || ''); return /\b(diagram|shown (?:below|above|opposite|here)|labelled)\b|(?:^|[^t] )the figure\b/i.test(t) || (/<i>[A-Z]{2,3}<\/i>/.test(t) && !/<i>[A-Z]<\/i>\s*=\s*\(/.test(t)); };
+const learnFigNeed_ = t => { t = String(t || ''); return /\b(diagram|shown (?:below|above|opposite|here)|labelled)\b|(?:^|[^t] )the figure\b/i.test(t) || ((/<i>[A-Z]{2,3}<\/i>/.test(t) || /\b(?:[Ll]ength|[Ss]ide|[Ll]ine|[Dd]istance) (?:of )?(?:the )?(?:line )?[A-Z]{2}\b|\b[Aa]ngle [A-Z]{3}\b/.test(t)) && !/<i>[A-Z]<\/i>\s*=\s*\(|\b[A-Z]\s*=\s*\(/.test(t)); }; /* labelled points, italic or plain as a PDF's words give them */
 function learnStems_(rows, stems, wordsOf, F) {
   const k = r => r.paper_id + '|' + r.question, by = new Map(), fig = new Map(), out = new Map();
   stems.forEach(s => by.set(k(s), s));
