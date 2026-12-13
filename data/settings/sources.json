@@ -295,6 +295,18 @@
     "solutions": 3
    },
    "link": "href=\"([^\"]+\\.pdf)\"",
+   "text": [
+    {
+     "say": "its handle and web address print on every page, at the left edge: no question's words, and left in they set the page's edge to the margin, so a question number set in four spaces (its AQA sheets) was not read and one part held the whole sheet's marks (66 of 68, 13 Dec)",
+     "from": "^(\\f?)[^\\f\\n]*(?:@1stclassmaths|www\\.1stclassmaths\\.com)[^\\n]*$",
+     "to": "$1"
+    },
+    {
+     "say": "its AQA sheets set a question's number three or four spaces in, even on one page (\"   9 (a)\", \"    9 (b)\"): a number and its part, then its words, are brought to the margin",
+     "from": "^[ \\t]{1,6}(?=\\d{1,2}(?: \\([a-h]\\))?[ \\t]{2,}[A-Za-z(])",
+     "to": ""
+    }
+   ],
    "grade": {
     "blocks": "alphabetical",
     "top": 8,
