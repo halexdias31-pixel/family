@@ -396,7 +396,7 @@ async function read(chain, pid) {
   got.forEach(x => { if (!x.marks && x.answer) x.marks = schemeMarks(x.answer) || x.marks; });
   got.facts = EXTRACT.paperFacts(pdfText(path.join(CACHE, pid + '.pdf')));
   if (q === margin) { got.margin = true; got.gap = margin.gap; }
-  /* a SATs paper's total: the page totals an old paper prints (extract.json page_total), added up, or the test's known total */
+  /* a SATs paper's total: the page totals an old paper prints (schema.json extract page_total), added up, or the test's known total */
   if (pageTotal && !got.facts.total) got.facts = Object.assign({}, got.facts, { total: pageTotal });
   fs.writeFileSync(path.join(CACHE, pid + '.facts.json'), JSON.stringify(Object.assign({}, got.facts, (() => { try { return JSON.parse(fs.readFileSync(path.join(CACHE, pid + '.facts.json'), 'utf8')); } catch (e) { return {}; } })())));
   /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
@@ -533,7 +533,7 @@ function mintFrom(all, chain, school) {
     /* A SATS PAPER READ AS A FEW PARTS (an old KS2 maths paper read as 2 questions worth 36 marks, 8 Dec): its numbering was lost. Every
        STA test has many short questions; an essay paper of two or three parts (GCSE English) is not touched */
     if (readOf(pid).few && got.length < readOf(pid).few) return { why: 'too few parts read' };
-    /* A PAPER THAT PRINTS ITS TOTAL (data/settings/extract.json `total`) is made only when the parts read add up to it: a paper read short
+    /* A PAPER THAT PRINTS ITS TOTAL (data/settings/schema.json extract `total`) is made only when the parts read add up to it: a paper read short
        (its numbering lost after question 1) is never made (7 Dec: six 1MA1 papers went in with two or three parts) */
     if (facts.total && partsTotal(got) !== +facts.total) return { why: 'parts do not add up to the printed total' };
     /* NO MARK SCHEME YET (owner, 7 Dec): the questions are made without their key (shown, answered, "can not be marked yet"); the scheme attaches later by id */
