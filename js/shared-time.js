@@ -221,9 +221,6 @@ const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). bec
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
    start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (things are in a place at a time) */
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
-/* A TASK AT A TIME (owner, 13 Dec: one occurrence path for every task, no lesson kind): one that lists its dates or starts at a time of day;
-   each of its occurrences today is its own row on the Docket, then its next (js/learn.js listRows_). */
-const tickTimed_ = i => { const w = whenRead_(i); return w.dates.length > 0 || whenTimed_(w.start); };
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own task"): each thing a person does is its own task, so a task's `steps` are read as

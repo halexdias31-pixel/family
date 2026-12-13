@@ -7,7 +7,7 @@ function run(text, tracked, plant) {
   const read = f => (plant && plant.files[f] != null ? plant.files[f] : text(f)), bad = [];
   const I = JSON.parse(read('data/settings/kinds.json')).posts.items, F = {};
   Object.keys(I).forEach(kv => { if (I[kv].was) F[I[kv].was] = kv; });
-  ['submitAnswer', 'changePin', 'docketImport', 'lessons'].forEach(n => { if (!F[n]) bad.push('kinds.json: no item says it `was` ' + n); });
+  ['submitAnswer', 'changePin', 'docketImport'].forEach(n => { if (!F[n]) bad.push('kinds.json: no item says it `was` ' + n); });
   const gen = (read('backend/dopost-gen-actions.gs').match(/function doorFolded_\(\) \{[\s\S]*?\n\}/) || [''])[0];
   const m = read('backend/dopost.gs').match(/function postRun_\(body, action, began\) \{\n([\s\S]*?)\n  const denied = accessDenied\(action, body\);/);
   if (!m || !/doorFolded_/.test(m[1])) { bad.push('backend/dopost.gs: postRun_ does not read an old name as its door before the gate'); return bad; }

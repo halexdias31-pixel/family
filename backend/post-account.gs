@@ -766,7 +766,7 @@ function docketAddress_(p) {
   return say(r.say);
 }
 /* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (itemSharedTasks_), its price to its maker alone. */
-const docketSharedOf_ = me => itemSharedTasks_(itemViewer_(me));
+function docketSharedOf_(me) { return itemSharedTasks_(itemViewer_(me)); }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,
    its course, weight, mark and noAI), moved by access.gs assignmentsToDocket27NovRun_; the `assignments` cell, its tool and its three actions went. */

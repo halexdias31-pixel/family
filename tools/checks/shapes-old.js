@@ -19,7 +19,7 @@ function faults(plant) {
   let a = null; try { a = JSON.parse(String(r.stdout).trim().split('\n').pop()); } catch (e) { return ['?shapes=old did not answer: ' + String(r.stderr || '').slice(-300)]; }
   const out = [];
   Object.keys(a).forEach(k => { const v = a[k]; if (!(typeof v === 'number' || (v && typeof v === 'object' && Object.values(v).every(n => typeof n === 'number' || (n && typeof n === 'object'))))) out.push(k + ' answers ' + JSON.stringify(v) + ', not a count'); });
-  ['agreementRows', 'lessonFlatMoney', 'docketOrder', 'docketKeys', 'docketCounts', 'qualRowsUnmoved', 'jobsNoSlotCodes', 'taskOldKeys'].forEach(k => { if (!(k in a)) out.push(k + ' is not counted'); });
+  ['agreementRows', 'lessonRows', 'docketOrder', 'docketKeys', 'docketCounts', 'qualRowsUnmoved', 'jobsNoSlotCodes', 'taskOldKeys'].forEach(k => { if (!(k in a)) out.push(k + ' is not counted'); });
   const n = v => (typeof v === 'number' ? v : Object.values(v || {}).reduce((t, x) => t + (typeof x === 'number' ? x : 0), 0));
   if (plant && plant.want) return n(a[plant.want]) > 0 ? [plant.want + ' counts ' + JSON.stringify(a[plant.want]) + ': the old row is still in the Ledger'] : out; /* caught: a counted old row is what the live answer would show */
   return out;

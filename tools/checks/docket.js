@@ -28,6 +28,8 @@
 const F = require('../fixtures/owner-docket.js');
 /* THE PAGES: three seeds, the lessons on both days (the first and last on the Monday, the second on the Sunday); each plant on the first. */
 const RUNS = [{ seed: 11, now: F.MON }, { seed: 2024, now: F.SUN }, { seed: 77, now: F.MON }];
+/* THE LESSONS' PAGES (owner, 13 Dec: a lesson is a task shared with the child): the Monday, then the Sunday; each lessons plant on the Monday. */
+const LESSON_RUNS = [{ seed: 1, now: F.MON }, { seed: 1, now: F.SUN }];
 const PLANTS = {
   /* owner */
   dotn: t => t.replace("L || tk ? esc(sp.title ||", "L || tk ? esc(sp.title + ' · 4' ||"),
@@ -36,10 +38,8 @@ const PLANTS = {
   head: t => t.replace("shown.map((x, i) => card_(x,", "shown.map((x, i) => (i ? '' : pill_('day', { html: [pill_('day-name', { text: 'Later' })] })) + card_(x,"),
   /* lessons */
   range: t => t.replace('when: [day, at].filter(Boolean)', "when: [day, at ? at + '\\u2013' + at : ''].filter(Boolean)"),
-  first: t => t.replace('today = over ? [] : from(lo, hi);', 'today = over ? [] : from(lo, hi).slice(0, 1);'),
-  unbounded: t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];'),
-  both: t => t.replace('(listed.length ? listed.filter(m => m >= a && m < z) : xw.start != null ? tickOccur_(x, a, z) : [])', '(listed.filter(m => m >= a && m < z).concat(xw.start != null ? tickOccur_(x, a, z) : []))').replace('if (listed.length) next = ', 'if (false) next = '),
-  end: t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (i && i.end) return null; const v') /* the one end (tickEnd_) not read ,
+  twice: t => t.replace('got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });', 'got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); if (x.sharedId) got.push({ x, t: t + "@again", i, m: tickDueAt_(x, now), done: false }); });'),
+  end: t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (i && i.end) return null; const v') /* the one end (tickEnd_) not read */,
   /* row */
   anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tappable: t => t.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })"), nosubmit: t => t.replace("(t.tap !== 'submit' || (itemAct_(x) !== 'read'", "(t.tap !== 'submit' && (false"), tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(seed, now, plant, docket, lessons) {
@@ -48,18 +48,16 @@ async function page(seed, now, plant, docket, lessons) {
   const cell = F.NOW_CELL(c0); /* the Docket as served now: no reading plans */
   const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && (docket || lessons) ? { success: true, todo: JSON.stringify(docket ? cell : { v: 1, lists: [{ name: 'Docket', items: [] }] }), shared: lessons ? F.LESSONS() : [] } : null); /* the lessons are shared tasks (owner, 13 Dec) */
   /* every page counts its per-date work (lessons: bounded before per-date work) */
-  const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
-  const js = t => count(plant ? PLANTS[plant](t) : t);
-  const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Made%20by%20me', answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
+  const js = t => (plant ? PLANTS[plant](t) : t);
+  const pg = await SB.open({ as: 'child', at: docket && lessons ? '#type=Task' /* both: one's own and a shared one (the row's breaks) */ : docket ? '#type=Task&whose=Made%20by%20me' : '#type=Task&whose=Shared%20with%20me' /* the lessons are tasks shared with the child */, answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
   await SB.settled(pg);
   /* lessons: each lesson row, the per-date work, and the timed lesson's pills */
-  const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => e.getAttribute('data-k')).filter(k => /^habit:[a-z]+:L\d+@/.test(k)));
-  const perDate = await pg.evaluate(() => window.__perDate || 0);
-  const lcards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].filter(e => /:L11@/.test(e.getAttribute('data-k'))).map(e => [...e.querySelectorAll('.pill, [class*=pill]')].map(p => p.textContent.trim()).filter(Boolean).concat([e.textContent.replace(/\s+/g, ' ')])));
+  const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => [e.getAttribute('data-k'), e.getAttribute('data-at') || '']).filter(k => /:(?:shared-)?L\d+(?:@|$)/.test(k[0])).map(k => k.join(' at ')));
+  const lcards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].filter(e => /:(?:shared-)?L11(?:@|$)/.test(e.getAttribute('data-k'))).map(e => [...e.querySelectorAll('.pill, [class*=pill]')].map(p => p.textContent.trim()).filter(Boolean).concat([e.textContent.replace(/\s+/g, ' ')])));
   /* row: what each card lets one tap */
   /* the items built once, each card's found by its key (was built again per card) */
   const tools = await pg.evaluate(() => { const byK = new Map(); stuffItemsBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
-    return { own: !!x.keyKind && !x.learners && !x.agreement, ask: !!c.querySelector('.ans-box'), q: itemAct_(x) === 'answer', does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
+    return { own: !!x.keyKind && !x.sharedId, ask: !!c.querySelector('.ans-box'), q: itemAct_(x) === 'answer', does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: (c.querySelector('p.item > .name') || {}).textContent || '', /* its name tag (owner, 13 Dec card spec) */
     pills: c.querySelectorAll('p.item .pill:not(.name)').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
@@ -77,14 +75,14 @@ async function page(seed, now, plant, docket, lessons) {
   await SB.settled(pg);
   const after = await read();
   await pg.close(); SB.closeAll && SB.closeAll();
-  return { seed, before, after, done: first.k || '', heads, rows, perDate, cards: lcards, tools };
+  return { seed, before, after, done: first.k || '', heads, rows, cards: lcards, tools };
 }
 /* the pages: every run unplanted, with the Docket and the lessons; each plant on the first run (the Monday) with only the part its break
    reads (the 20,000-date lesson costs a page seconds that the Docket's breaks never read, and the Docket the lessons' breaks) */
 const INPUTS_ = () => { const area = p => module.exports.breaks.find(b => b.p === p).area;
-  return RUNS.map(r => Object.assign({ plant: '', docket: true, lessons: true }, r)).concat(Object.keys(PLANTS).map(plant => Object.assign({ plant, docket: area(plant) !== 'lessons', lessons: area(plant) === 'lessons' }, RUNS[0]))); };
+  return RUNS.map(r => Object.assign({ plant: '', docket: true, lessons: false }, r)).concat(LESSON_RUNS.map(r => Object.assign({ plant: '', docket: false, lessons: true }, r)), Object.keys(PLANTS).map(plant => Object.assign({ plant, docket: area(plant) !== 'lessons', lessons: area(plant) !== 'owner' }, area(plant) === 'lessons' ? LESSON_RUNS[0] : RUNS[0]))); };
 let INPUTS = null;
-const seen = plant => { INPUTS = INPUTS || INPUTS_(); const all = require('../lib/site-browser.js').pages(__filename, INPUTS, 2); return plant ? [all[INPUTS.findIndex(i => i.plant === plant)]] : all.slice(0, RUNS.length); };
+const seen = plant => { INPUTS = INPUTS || INPUTS_(); const all = require('../lib/site-browser.js').pages(__filename, INPUTS, 2); return plant === 'lessons' ? all.slice(RUNS.length, RUNS.length + LESSON_RUNS.length) : plant ? [all[INPUTS.findIndex(i => i.plant === plant)]] : all.slice(0, RUNS.length); };
 const opened = g => (!g || g.error ? ['the page did not open: ' + ((g && g.error) || '')] : null);
 /* OWNER: on each run */
 function owner(read, plant) {
@@ -126,34 +124,30 @@ function owner(read, plant) {
     if (H.step) out.push(at + ': the Finder offers the boundary as a step'); });
   return out;
 }
-/* LESSONS: the expected rows on the Sunday and on the Monday */
+/* LESSONS (owner, 13 Dec: a lesson is just a task, one occurrence path for every task): each lesson task drawn exactly once, at the
+   occurrence in hand (today's first, else its next, else its last: js/learn.js tickDueAt_), its cancelled dates and its end read; the
+   timed one's pills: one time, its start, and one length pill, never "Any time", never a range. */
 const PILLS = { at: '18:30', length: '2 h' };
-const PER_DATE_MAX = 50;
-const WANT = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": ["2026-12-04T09:30"], "L7": ["2026-12-07T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"]};
-WANT.L10 = ["2026-12-07T09:00"];
-WANT.L11 = ["2026-12-07T18:30"];
-const WANT_MON = {"L1": ["2026-12-09T18:00"], "L2": ["2026-12-08T18:30"], "L3": ["2026-12-07T18:30", "2026-12-14T18:30"], "L4": ["2026-12-12T09:00"], "L5": ["2026-12-09T18:30"], "L6": ["2026-12-04T09:30"], "L7": ["2026-12-07T13:15", "2026-12-09T13:15"], "L8": ["2026-12-08T13:15"], "L9": ["2027-01-04T10:00"], "L10": ["2026-12-07T09:00", "2026-12-07T15:00", "2026-12-14T09:00"], "L11": ["2026-12-07T18:30", "2026-12-14T18:30"]};
 function lessonsOn(g, WANT, day) {
   const no = opened(g); if (no) return no;
-  const { rows, perDate, cards } = g;
-  const out = perDate > PER_DATE_MAX ? ['per-date work on ' + perDate + ' lesson dates (at most ' + PER_DATE_MAX + '): expansion is not bounded to today and the next before per-date work'] : [], seen = {}, want = [].concat(...Object.keys(WANT).map(id => WANT[id].map(at => id + '@' + at)));
+  const { rows, cards } = g, out = [], seen = {};
   (cards || []).forEach(c => { const txt = c[c.length - 1], n = txt.split(PILLS.at).length - 1, any = require('../../data/settings/words.json').words['dk-any-time'];
     if (txt.indexOf(any) !== -1) out.push('a timed lesson says "' + any + '": ' + txt.slice(0, 160));
     if (n !== 1) out.push('a timed lesson shows its time ' + n + ' times, not once: ' + txt.slice(0, 160));
     if (/\d\d:\d\d\s*\u2013/.test(txt)) out.push('a timed lesson shows a time range, not its start: ' + txt.slice(0, 160));
     if (txt.indexOf(PILLS.length) === -1) out.push('a timed lesson has no length pill "' + PILLS.length + '": ' + txt.slice(0, 160)); });
   if (!(cards || []).length) out.push('no card of the timed lesson L11 to read its pills from');
-  const got = rows.map(k => { const m = /:(L\d+)@(.*)$/.exec(k); return m ? m[1] + '@' + m[2] : k; });
-  got.forEach(k => { seen[k] = (seen[k] || 0) + 1; });
-  Object.keys(seen).filter(k => seen[k] > 1).forEach(k => out.push(k + ' drawn ' + seen[k] + ' times'));
-  want.filter(k => !seen[k]).forEach(k => out.push(k + ' is not on the Docket'));
-  Object.keys(seen).filter(k => want.indexOf(k) === -1).forEach(k => out.push(k + ' is on the Docket but is neither of today nor the next'));
-  return out.length ? out.map(x => day + ': ' + x).concat([day + ' rows: ' + JSON.stringify(rows).slice(0, 400)]) : out;
+  rows.forEach(r => { const id = (/:(?:shared-)?(L\d+)/.exec(r) || [])[1]; if (id) { const m = +((/ at (\d+)$/.exec(r) || [])[1]); (seen[id] = seen[id] || []).push(m ? new Date(m * 6e4).toISOString().slice(0, 16) : ''); } }); /* a card's data-at: its minute (tickDueAt_) */
+  Object.keys(WANT).forEach(id => { const g = seen[id] || [];
+    if (!g.length) out.push(id + ' is not on the Docket'); else if (g.length > 1) out.push(id + ' drawn ' + g.length + ' times');
+    else if (WANT[id] && g[0].slice(0, 16) !== WANT[id]) out.push(id + ' drawn at ' + g[0] + ', not ' + WANT[id]); });
+  return out.length ? out.map(x => day + ': ' + x).concat([day + ' rows: ' + JSON.stringify(rows).slice(0, 600)]) : out;
 }
-/* the run on both days; a planted break on the Monday, where every one shows (several today, its next, its end, its pills) */
+const WANT_MON = {"L1": "2026-12-09T18:00", "L2": "2026-12-08T18:30", "L3": "2026-12-07T18:30", "L4": "2026-12-12T09:00", "L5": "2026-12-09T18:30", "L6": "2026-12-04T09:30", "L7": "2026-12-07T13:15", "L8": "2026-12-08T13:15", "L9": "2027-01-04T10:00", "L10": "2026-12-07T09:00", "L11": "2026-12-07T18:30"}, WANT = WANT_MON; /* the same on both days: today's first or the next (the Sunday's next is the Monday's today) */
+/* the run on both days; a planted break on the Monday */
 function lessons(plant) {
   if (plant) return lessonsOn(seen(plant)[0], WANT_MON, 'Monday');
-  const all = seen(null); return lessonsOn(all[1], WANT, 'Sunday').concat(lessonsOn(all[0], WANT_MON, 'Monday'));
+  const all = seen('lessons'); return lessonsOn(all[0], WANT_MON, 'Monday').concat(lessonsOn(all[1], WANT, 'Sunday'));
 }
 /* ROW: the one bottom row, in kinds.json and the css, and on every card of the first run */
 const WANT_ROW = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'sign-out', 'change-pin', 'siri-address'];
@@ -178,11 +172,11 @@ function row(read, plant) {
 const AREA = { owner: (read, p) => owner(read, p), lessons: (read, p) => lessons(p), row: (read, p) => row(read, p) };
 module.exports = {
   fail: "the Docket breaks an invariant: a card, an area, its one boundary, a lesson's occurrence, or the one bottom row",
-  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today first, the undated last, no heading row; each lesson's occurrences today and its next, none twice; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
+  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today first, the undated last, no heading row; each lesson task once, at its occurrence in hand; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
   /* the run: all three; a break: the one its plant is for */
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
   breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'a heading row drawn', p: 'head' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
-    .concat([{ what: 'a lesson\'s rule drawn beside its booked dates', p: 'both' }, { what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'lesson dates not bounded to the week before per-date work', p: 'unbounded' }, { what: 'only the first of several lessons today drawn', p: 'first' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
+    .concat([{ what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'a lesson task drawn twice', p: 'twice' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
     .concat([{ what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a card pill tappable again', p: 'tappable' }, { what: 'no Submit pill on a card that asks', p: 'nosubmit' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };
 if (require.main === module && process.argv[2] === '--page') {
