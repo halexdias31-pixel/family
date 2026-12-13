@@ -398,6 +398,8 @@
   "date": "Date",
   "note": "Note",
   "more-tools": "More tools",
+  "new-kind": "+ New {kind}",
+  "private-note": "Private note",
   "date-of-birth-optional": "Date of birth (optional)",
   "parents": "Parents",
   "their-parent-optional": "Their parent (optional)",

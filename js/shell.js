@@ -378,7 +378,7 @@ const cardLines_ = x => { const l = (((defOf_(x) || {}).card) || {}).lines; retu
 /* ONE SCORE (owner, 7 Dec): every item's total, 'of N' (a question's marks, 1 for a task), and once answered or done what was got (0..N);
    both facets, so the Finder narrows by them. A function, not a const: facets read by `fn` find it on the page's global object. */
 /* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
-function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x))) return {};
+function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x) || (defOf_(x) || {}).card && defOf_(x).card.photo)) return {}; /* NO MARK ON A FACE (owner, 13 Dec card spec: never on people): a kind whose card is a face (kinds.json card `photo`) is someone or somewhere, not a thing done */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
   const unmarked = ask && tr && learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong') == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr && !unmarked ? String(Math.round(learnDone_(x, t) * n)) : '' }; }

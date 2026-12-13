@@ -479,7 +479,7 @@ function learnKeep_(t, x, o) {
 const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
-  return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: cardScore_(x).of ? 'answer-place' : 'note' }, hint: { w: cardScore_(x).of ? 'your-answer' : 'note' } }) /* a private note on what cannot be done (a person) */ }) }); };
+  return pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: cardScore_(x).of ? 'answer-place' : 'private-note' }, hint: { w: cardScore_(x).of ? 'your-answer' : 'private-note' } }) /* a private note on what cannot be done (a person) */ }) }); };
 /* THE DOCKET'S DETAILS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: details read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED TASK'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's

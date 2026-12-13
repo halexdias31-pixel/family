@@ -17,7 +17,8 @@ function run(read, tracked, plant) {
   if (p === 'alltools') v = v.replace("main = t => t.tap === 'submit' || t.tap === 'share' || !!t.self;", 'main = t => true;');
   if (p === 'actrow') css = css.replace('.card > div > p.item, .card > div > p.chips[data-toggles] { display: contents; }', '');
   if (p === 'narrow') css = css.replace('.card > div > :not(p.item):not([data-toggles]), ', '');
-  if (p === 'nonote') ln = ln.replace("label: { w: cardScore_(x).of ? 'answer-place' : 'note' }", "label: { w: 'answer-place' }");
+  if (p === 'nonote') ln = ln.replace("label: { w: cardScore_(x).of ? 'answer-place' : 'private-note' }", "label: { w: 'answer-place' }");
+  if (p === 'facemark') sh = sh.replace(' || (defOf_(x) || {}).card && defOf_(x).card.photo)) return {};', ')) return {};');
   if (p === 'ids') sh = sh.replace('!/^(id|code)$|(Id|_id|Code)$/.test(f.field)', 'true');
   if (p === 'line') v = v.replace("[pic, name, head].filter(Boolean)", "[head].filter(Boolean)").replace("pill_('title', { html: [", "o.title ? pill_('line', { html: o.title }) : '', pill_('title', { html: [");
   if (p === 'nopic') v = v.replace("[pic, name, head]", "[name, head]");
@@ -45,7 +46,8 @@ function run(read, tracked, plant) {
   try { vm.runInNewContext(ph + '; this.r = [cardPillHere_({}, [1], 0), cardPillHere_({ m: null }, [1, 2], 0), cardPillHere_({ m: 1440 * 10 + 1200 }, [1, 2], 0), cardPillHere_({ m: 1440 * 9 }, [1, 2], 0), cardPillHere_({ m: 1440 * 12 }, [1, 2], 0)].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'true,false,true,true,false') out.push('js/shell.js cardPillHere_ is not: alone always, on a list only due now or today (' + C.r + ')');
   if (!/cardPillHere_\(x, view, now\)/.test(card)) out.push('js/shell.js card_ does not draw the pill by cardPillHere_');
-  if (!/label: \{ w: cardScore_\(x\)\.of \? 'answer-place' : 'note' \}/.test(ln)) out.push('js/learn.js tickAnswer_: the pill on what cannot be done (a person) is not a note');
+  if (!/label: \{ w: cardScore_\(x\)\.of \? 'answer-place' : 'private-note' \}/.test(ln)) out.push('js/learn.js tickAnswer_: the pill on what cannot be done (a person) is not a note');
+  if (!/\|\| \(defOf_\(x\) \|\| \{\}\)\.card && defOf_\(x\)\.card\.photo\)\) return \{\};/.test(sh)) out.push('js/shell.js cardScore_ gives a mark tag (of 1) to a face (a person, a place)');
   /* ACTIONS AT THE END: Submit and Share, the rest behind the more tag */
   const ac = (/^function actsPart_[\s\S]*?\n\}/m.exec(v) || [''])[0];
   if (!/main = t => t\.tap === 'submit' \|\| t\.tap === 'share' \|\| !!t\.self;/.test(ac) || !/t: 'more'/.test(ac)) out.push('js/view.js actsPart_ does not keep the tools behind the more tag (Submit and Share in sight)');
@@ -57,7 +59,7 @@ function run(read, tracked, plant) {
 module.exports = { run, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
   breaks: [{ what: 'the name a line of its own', p: 'line' }, { what: 'no picture tag', p: 'nopic' }, { what: 'the sign card without its key', p: 'nokey' },
     { what: 'a date one tag', p: 'onedate' }, { what: '"A & B" one tag', p: 'nosplit' }, { what: 'history under a task', p: 'history' }, { what: 'the pill on every listed card', p: 'pillall' },
-    { what: 'every tool in sight', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'text not a wide tag', p: 'narrow' }, { what: 'a person\'s pill not a note', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }] };
+    { what: 'every tool in sight', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'text not a wide tag', p: 'narrow' }, { what: 'a person\'s pill not a note', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-spec: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('card-spec: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }

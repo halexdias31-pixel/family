@@ -536,7 +536,7 @@ const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write'
 /* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" and "Deleted" stood as odd buttons each on a line of its own): a kind one may make is one
    choice pill in the screen's one row of next choices, beside Deleted, the same pill as every choice. tools/checks/one-look.js. */
-const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: makeSay_(k) + ' +' }) : '');
+const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: sayRaw_({ w: 'new-kind', vars: { kind: (w => /^\p{Lu}\p{Ll}/u.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w)(String(makeSay_(k))) } }) }) /* "+ New person" (owner, 13 Dec), from the kind's own word, one rule for all kinds */ : '');
 function newPart_(k) {
   if (!mayMake_(k)) return '';
   const say = makeSay_(k) + ' +';
