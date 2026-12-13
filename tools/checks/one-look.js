@@ -17,7 +17,7 @@ function faults(read, p) {
   const out = [];
   let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), shell = read('js/shell.js'), learn = read('js/learn.js');
   const css = ['css/010-tokens.css', 'css/020-base.css', 'css/030-card.css'].map(f => [f, read(f)]);
-  if (p === 'tools') view = view.replace("&& (!t.ask || itemAct_(x) === 'answer')", '');
+  if (p === 'tools') view = view.replace("(!t.ask || itemAct_(x) === 'answer')", 'true');
   if (p === 'pill') css[2][1] += '\n#s-stuff > p.chips:first-child > * { padding: 0 var(--space); font-size: var(--fs-small); }\n';
   if (p === 'row') shell = shell.replace('.map(makePill_)', '.map(() => \'\')');
   if (p === 'order') learn = learn.replace('|| tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) ', '');

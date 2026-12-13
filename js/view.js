@@ -440,7 +440,7 @@ function actsPart_(x) {
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
-  const may = t => (t.tap !== 'submit' || (itemAct_(x) !== 'read' && !(typeof CARD_NO_PILL_ === 'object' && CARD_NO_PILL_.has(x)))) /* Submit only where an answer is asked */ && (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */;
+  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */;
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
@@ -478,8 +478,6 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
     asked_(() => api({ action: 'item', item: 'address', door: 'fetch', personId: USER.personId || '', renew: t === 'address-new' })).then(r => { CARD_ADDRESS_ = (r && r.address) || (r && r.error) || ''; paint(); }).catch(() => {}); return; }
   /* SUBMIT (owner, 7 Dec): the one thing that sends what was typed or drawn in the card's answer pill and marks it; a task's key is 1. */
   if (t === 'delete') { const x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k); if (x) itemDelete_(x); return; }
-  if (t === 'submit' && k === SIGN_ITEM_ID) { const b = el.closest('.card') && el.closest('.card').querySelector('[data-sign]'); signAnswer_(b && b.value, b); return; } /* the Sign in item (sign.js) */
-  if (t === 'submit') { const b = el.closest('.card') && el.closest('.card').querySelector('.ans-box[data-k], .ans-pad[data-k]'); if (b) learnSubmit_(b); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
   const was = CARD_TOOL_[k] || ''; 

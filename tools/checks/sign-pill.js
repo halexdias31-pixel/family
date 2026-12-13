@@ -9,8 +9,8 @@ function faults(read, plant) {
   css.replace(require('../lib/gen.js').COMMENT_RE, '').replace(/([^{}]+)\{([^}]*)\}/g, (m, sel, body) => {
     if (/\.ans-box|\[data-toggles\]\s*>\s*button|data-sign/.test(sel) && /(^|;)\s*(min-height|padding|font-size|line-height|border(-width)?)\s*:/.test(body)) out.push('the sign-in card\'s controls are styled apart from the one pill: ' + sel.trim());
     return m; });
-  if (!/pill_\('box'/.test(read('js/sign.js')) || !/pill_\('choice', \{ do: 'card-tool'/.test(read('js/sign.js'))) out.push('js/sign.js draws its box or Submit without the one pill_');
+  if (!/pill_\('box'/.test(read('js/sign.js')) ) out.push('js/sign.js draws its box without the one pill_');
   return out;
 }
-module.exports = { fail: 'the sign-in card has pills of its own', pass: 'the sign-in card\'s box and Submit are the one pill',
+module.exports = { fail: 'the sign-in card has pills of its own', pass: 'the sign-in card\'s box is the one pill (Enter sends it)',
   run: (read, tr, p) => faults(read, p), breaks: [{ what: 'the small card rule put back', p: 1 }] };
