@@ -200,4 +200,11 @@ function showInto(j, S) {
     if (K && K.sheet && show.length) K.sheet.show = show; });
   return j;
 }
-module.exports = { findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* A KIND'S ROW ID IS ITS NAME AND _id (owner, 9 Dec: kind is just a detail; schema.json `ids`): laid on as its sheet's `id` (person_id,
+   task_id) where kinds.json does not say one, the column every reader (items.gs, the phone's rows) finds a row by. tools/checks/kind-derived.js */
+function idInto(j, S) {
+  const SS = S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')), SK = SS.kinds || {}, by = (SS.ids || {}).suffix;
+  if (by) Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k]; if (K && K.sheet && K.sheet.id == null) { const { tab, ...rest } = K.sheet; K.sheet = Object.assign(tab !== undefined ? { tab } : {}, { id: k + by }, rest); } }); /* in its place, after the tab, as it was written */
+  return j;
+}
+module.exports = { idInto, findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
