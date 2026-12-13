@@ -1,7 +1,7 @@
 /* @family. — tools/checks/deleted.js DELETING IS RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike), proven in the backend
    VM: a delete (items.gs itemDeleteOf_) sets the `deleted` detail and cuts no row; a save of a deleted item clears it (restore, the one save);
    the keepWarm purge (deletedPurge_) backs up, then cuts, only what was deleted more than safety.deletedDays ago, from a kind's rows and from a
-   Docket cell alike, and never cuts what the backup does not hold. The front end hides a deleted thing unless "Deleted" is chosen (js/shell.js
+   Docket cell alike, and never cuts what the backup does not hold. The front end never shows a deleted thing (owner, 13 Dec; tools/checks/never-deleted.js) (js/shell.js
    kept_) and its Delete becomes Restore (js/view.js itemDelete_). Planted: a hard delete, a purge without backup, a purge before 30 days, a
    restore lost. because: owner (backups before any Ledger deletion) */
 'use strict';
@@ -48,10 +48,10 @@ function faults(plant) {
   if (cutA && !/backed .*A/.test(cutA)) out.push('row A was cut before its backup');
   if (cellP && !/backed .*P1:d1/.test(cellP)) out.push('the Docket item was cut before its backup');
   if (!bk.some(l => l[2] === 'A' && /"title":"a"/.test(l[3]))) out.push('the backup does not hold row A whole');
-  /* 4. the front end: hidden unless Deleted is chosen, Delete becomes Restore */
+  /* 4. the front end: a deleted thing kept by no path; Delete marks it, never cuts it, and there is no restore (owner, 13 Dec) */
   const shell = fs.readFileSync(path.join(ROOT, 'js', 'shell.js'), 'utf8'), view = fs.readFileSync(path.join(ROOT, 'js', 'view.js'), 'utf8');
-  if (!/isDeleted_\(x\) === del/.test(shell)) out.push('js/shell.js kept_ no longer hides deleted things by default');
-  if (!/isDeleted_\(x\) \? 'restore'/.test(view) || !/delete o\[DELETED_F_\]/.test(view) || /its\.filter\(it => !same\(it\)\)/.test(view)) out.push('js/view.js Delete no longer marks and restores (or cuts the item)');
+  if (!/!isDeleted_\(x\) &&/.test(shell)) out.push('js/shell.js kept_ no longer hides deleted things');
+  if (!/\[DELETED_F_\]: new Date\(\)\.toISOString\(\)/.test(view) || /its\.filter\(it => !same\(it\)\)/.test(view)) out.push('js/view.js Delete no longer marks the item (or cuts it)');
   return out;
 }
 module.exports = { fail: 'a delete is not recoverable for 30 days, or the purge is unsafe', pass: 'a delete sets `deleted`, a save restores it, the purge backs up then cuts only past 30 days',

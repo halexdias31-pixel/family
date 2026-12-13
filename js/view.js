@@ -428,13 +428,12 @@ const itemCellChange_ = (x, items, rows, again) => {
   const had = DATA[askKeep_(x.kind)];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
-/* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks): Delete sets the item's `deleted` detail (when), Restore on a deleted one clears it;
-   the item stays in the cell, hidden by the Finder unless "Deleted" is chosen (shell.js kept_); backend/items.gs deletedPurge_ cuts it later,
-   a backup first. The one save, no new action. tools/checks/deleted.js. */
+/* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the item's `deleted` detail (when); the item stays in its cell,
+   kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
 const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs itemWrite_) */
-    writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: isDeleted_(x) ? '' : new Date().toISOString() }); return; }
-  const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title }), back = isDeleted_(x);
-  const mark = it => { const o = Object.assign({}, it); if (back) delete o[DELETED_F_]; else o[DELETED_F_] = new Date().toISOString(); return o; };
+    writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
+  const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
+  const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
   itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => itemDelete_(x)); };
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Reply button, no reply store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
@@ -446,7 +445,7 @@ function actsPart_(x) {
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })

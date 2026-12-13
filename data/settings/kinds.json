@@ -600,7 +600,7 @@
       "f": "deleted",
       "type": "text",
       "max": 40,
-      "say": "RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): when the item was deleted (ISO time); the Finder hides it unless Deleted is chosen, Restore clears it, backend/items.gs deletedPurge_ cuts it after settings.json safety.deletedDays, a backup first"
+      "say": "NEVER SHOWN AGAIN (owner, 13 Dec; every kind alike): when the item was deleted (ISO time); no path keeps it (js/shell.js kept_), no restore on the site; backend/items.gs deletedPurge_ cuts it after settings.json safety.deletedDays, a backup first"
      }
     ]
    },

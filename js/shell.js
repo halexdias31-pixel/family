@@ -300,24 +300,16 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
    on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+site.form */
 /* DOESN'T MATTER (owner, 4 Dec: in every facet row): a choice that the facet does not matter keeps every thing, and that facet is not asked again. because: should.still (never choose for them) */
 const ANY_ = '\u2217';
-/* DELETED IS A DETAIL (owner.json decision, Tasks: recoverable for 30 days; every kind alike): a thing whose `deleted` holds when it was
-   deleted is hidden by the Finder unless the path chose its state Deleted (STATE_F_), and then only deleted things show, each with Restore.
-   backend/items.gs deletedPurge_ cuts it after its days, a backup first. tools/checks/deleted.js. because: should.once+persons */
-const DELETED_F_ = 'deleted', STATE_F_ = 'state';
+/* A DELETED THING IS NEVER HANDED OUT (owner, 13 Dec: no Deleted choice, no restore; every kind alike): a thing holding when it was deleted
+   (`deleted`, the soft-delete record kept until backend/items.gs deletedPurge_ cuts it, a backup first) is kept by no path, so no step,
+   value, tag, count or card ever sees it. tools/checks/never-deleted.js. because: should.once+persons */
+const DELETED_F_ = 'deleted';
 const isDeleted_ = x => !!(x && x[DELETED_F_]);
-/* ITS STATE, A DERIVED DETAIL (owner, 11 Dec: "Deleted" was a hand-added choice): read from the item (its `deleted` time), never stored as a
-   word; a step like any other (kinds.json `state`), its one value Deleted, offered while the path hides any. tools/checks/one-what.js */
-function stateOf_(x) { return { say: isDeleted_(x) ? label_('', 'deleted') /* the field's own label (schema step 4) */ : '' }; }
-const deletedOn_ = () => STUFF.filters.some(f => f.field === STATE_F_ && f.value !== ANY_);
-const kept_ = (items, but) => { const by = new Map(); STUFF.filters.filter(f => f.field !== STATE_F_).forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
+const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   /* each chosen facet found once, not once a record (a facet not declared is one object for every record, so its answers are kept once) */
-  const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]), del = deletedOn_();
+  const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]);
   const A = defs.map(([F]) => facetAnswers_(items, F));
-  return items.filter((x, i) => isDeleted_(x) === del && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
-/* THE STATE STEP: the derived detail's values over what the path keeps with its state lifted, each the one filter pill (filterPill_). */
-const statePill_ = all => { const F = facetDef_(STATE_F_); if (!F || deletedOn_() || !all.some(isDeleted_)) return '';
-  const was = STUFF.filters; STUFF.filters = was.concat([{ field: STATE_F_, value: 'x' }]); const n = kept_(all); STUFF.filters = was;
-  return [...new Set(n.flatMap(x => facetOwn_(F, x)))].filter(Boolean).map(v => filterPill_(all, F, v)).join(''); };
+  return items.filter((x, i) => !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS FIELD (owner, 9 Dec): "paperId" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
 const anySay_ = field => label_('', field); /* a step's name is its field's own name, by the one rule (view.js label_). because: should.once */
@@ -736,7 +728,7 @@ function paintPath_() {
   /* THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC, "@f. · HalexD2026" and nothing else for 17 s; live-check: "a digit key
      went missing" while the name was looked up): the next choices and the sign-in keys are drawn from what is in hand (the guest's library,
      the kept copy) whatever is still on its way; only the cards wait, as the one pending outline (pending_). tools/checks/row-waits.js. because: should.now+persons */
-  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).concat([statePill_(all)]).filter(Boolean) : [])
+  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).filter(Boolean) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCardOf_, drawn by the one card). */
     .concat([ROW_END_])
