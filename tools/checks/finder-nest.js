@@ -1,11 +1,11 @@
 /* @family. — tools/checks/finder-nest.js THE FINDER GOES GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃
    question; entropy and even-split orders were tried and rejected): on the page, of two facets where every value of one lies inside a single
    value of the other, nextFacet offers the holding one first, whichever has fewer values; two that do not nest go by the same principle,
-   the one with fewer distinct values across every record first (js/shell.js facetOrder_), then the order written; and no facet in
+   the one with fewer distinct values across every record first (js/shell.js facetOrder_), then the field's own name; and no facet in
    kinds.json carries a typed order number (`sort_order`). because: should.once+persons */
 'use strict';
 const PLANT_TYPED = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0])', 'attemptLast_(a[0]) - attemptLast_(b[0]) || rank(a[0]) - rank(b[0])');
-const PLANT_COUNT = t => t.replace('n(a[0]) - n(b[0]) || a[1] - b[1]', 'a[1] - b[1]');
+const PLANT_COUNT = t => t.replace('n(a[0]) - n(b[0]) || (a[0].field', '(a[0].field');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', ready: () => typeof nextFacet === 'function' && typeof ITEM_KINDS === 'object', timeout: 60000, js: plant === 'typed' ? PLANT_TYPED : plant === 'count' ? PLANT_COUNT : undefined });
@@ -38,8 +38,8 @@ function faults(plant) {
   const typed = (K.match(/"sort_order"\s*:\s*-?[0-9.]+/g) || []).length; if (typed) out.push('kinds.json types ' + typed + ' order number(s) (sort_order) again');
   return out;
 }
-module.exports = { fail: 'a Finder step is offered by a typed order, not general before specific', pass: 'the holding facet first (nesting), else fewer distinct values, else the order written; no typed order number',
-  run: (t, tr, p) => faults(p), breaks: [{ what: 'the typed step order back in place of nesting', typed: true }, { what: 'facets ordered as written, not fewer values first', count: true }, { what: 'a typed order number back in kinds.json', number: true }] };
+module.exports = { fail: 'a Finder step is offered by a typed order, not general before specific', pass: 'the holding facet first (nesting), else fewer distinct values, else the field name; no typed order number',
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'the typed step order back in place of nesting', typed: true }, { what: 'facets ordered by name, not fewer values first', count: true }, { what: 'a typed order number back in kinds.json', number: true }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-nest: ' + x)); console.log('finder-nest: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
