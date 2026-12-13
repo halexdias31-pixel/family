@@ -361,7 +361,6 @@
    },
    "forms": {
     "person-add": {
-     "attr": "data-pa",
      "fields": [
       {
        "f": "first",
@@ -392,11 +391,9 @@
        "type": "date",
        "label": "date-of-birth-optional"
       }
-     ],
-     "draft": "form"
+     ]
     },
     "person-form": {
-     "attr": "data-pf",
      "fields": [
       {
        "f": "first",
@@ -445,11 +442,9 @@
        "label": "their-parent-optional",
        "draft": false
       }
-     ],
-     "draft": "form"
+     ]
     },
     "business-edit": {
-     "attr": "data-biz",
      "say": "the business profile's rows (owner, 28 Nov): config's policy_* rows, admin only (business:save); the address is kept whole there and shown only as its town and area",
      "fields": [
       {
@@ -496,11 +491,9 @@
        "type": "text",
        "label": "deputy-safeguarding-lead"
       }
-     ],
-     "draft": false
+     ]
     },
     "person-edit": {
-     "attr": "data-pe",
      "fields": [
       {
        "f": "first_name",
@@ -543,18 +536,13 @@
        "given_by": "person",
        "type": "text"
       }
-     ],
-     "draft": "form"
+     ]
     },
     "settings": {
-     "attr": "data-me",
-     "draft": "set",
      "fields": "groups",
      "say": "Settings cards: the backend's field groups; a timetable group is the week grid, lib/qual/job/photo names their shelves, dob_* the three boxes, phone the code and number, photo the picture."
     },
     "library-card": {
-     "attr": "data-me",
-     "draft": "set",
      "say": "one library card on the shelf; a library PIN is not a sign-in PIN and keeps no draft (setDraftOk_).",
      "fields": [
       {
@@ -582,8 +570,6 @@
      ]
     },
     "job": {
-     "attr": "data-me",
-     "draft": "set",
      "say": "one job on the shelf: role, where, from–to.",
      "fields": [
       {
@@ -613,8 +599,6 @@
      ]
     },
     "dob": {
-     "attr": "data-me",
-     "draft": "set",
      "say": "a date of birth as three boxes.",
      "fields": [
       {
@@ -641,8 +625,6 @@
      ]
     },
     "family-pick": {
-     "attr": "data-fam-q",
-     "draft": false,
      "say": "a family picker: a name looked up, not work, retyped in a second.",
      "fields": [
       {
@@ -654,8 +636,6 @@
      ]
     },
     "notify": {
-     "attr": "data-do",
-     "draft": false,
      "say": "Notifications: each tick a setNotify the moment it is ticked (formToggle_).",
      "fields": [
       {
@@ -665,7 +645,6 @@
      ]
     },
     "apply-teach": {
-     "attr": "data-app",
      "gaps": [
       {
        "say": "your full name",
@@ -779,7 +758,6 @@
        ]
       }
      ],
-     "draft": "form",
      "say": "Apply to teach (400): one sheet, kept as drafts until it is sent.",
      "fields": [
       {
@@ -1112,7 +1090,7 @@
    },
    "groups": {
     "because": "should",
-    "say": "THE PROFILE PAGES' FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js); `@name` in pages is a group here, or one the code computes (photos, quals, jobs, availability, manager). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; ageOptions, sessionOptions: the ages and session hours a tutor may give; A handle's reserved, blocked and allowed words are any handle's, not a kind's: settings.json `handle`.",
+    "say": "THE PROFILE PAGES' FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js); `@name` in pages is a group here, or one the code computes (photos, quals, jobs, availability, manager). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; the ages and session hours a tutor may give are schema.json lists (age, sessionHours); A handle's reserved, blocked and allowed words are any handle's, not a kind's: settings.json `handle`.",
     "quote": [
      "rate_per_hour",
      "extra_seat_rate",
@@ -1168,32 +1146,6 @@
      "first",
      "virtue",
      "nn"
-    ],
-    "ageOptions": [
-     "4",
-     "5",
-     "6",
-     "7",
-     "8",
-     "9",
-     "10",
-     "11",
-     "12",
-     "13",
-     "14",
-     "15",
-     "16",
-     "17",
-     "18",
-     "Adults"
-    ],
-    "sessionOptions": [
-     "1",
-     "2",
-     "3",
-     "4",
-     "5",
-     "6"
     ]
    },
    "pages": {
@@ -1486,12 +1438,6 @@
     "most": 300,
     "need": [
      "title"
-    ],
-    "trackOnly": [
-     {
-      "field": "noAI",
-      "say": "No generative AI: tracked only, never help with its content"
-     }
     ],
     "fields": [
      {
@@ -1907,8 +1853,6 @@
    },
    "forms": {
     "docket-address": {
-     "draft": false,
-     "attr": "data-dka",
      "say": "the owner's private plain-text address (owner, 21 Nov): the Docket's Private address tile opens it; the backend's doGet `?docket=<token>` answers the Docket's open items as text, `&do=add&what=` adds (no tick: owner, 1 Dec). Make a new address (action docketAddress, renew) kills the old token.",
      "fields": [
       {
@@ -1921,8 +1865,6 @@
      ]
     },
     "docket-item": {
-     "draft": false,
-     "attr": "data-dke",
      "say": "a docket item's name and what it goes before (owner, 25 Nov night: names only; 28 Nov: before): its Edit tile opens this form in its line, Save under it, saved whole through tickSave_.",
      "fields": [
       {

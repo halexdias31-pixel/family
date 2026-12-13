@@ -26,6 +26,8 @@
     "category": { "source": "task", "say": "Derived: the distinct category words already used by tasks; a new word is allowed and joins the list." },
     "unit": ["hour", "day", "week", "month", "year"],
     "currency": ["GBP"],
+    "age": ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "Adults"],
+    "sessionHours": ["1", "2", "3", "4", "5", "6"],
     "subject": { "source": "data/settings/subjects-register.json" },
     "level": { "source": "data/settings/isced.json" }
   },
@@ -130,7 +132,7 @@
     },
     "audience": {
       "_about": "WHO EACH KIND IS FOR, said once (step 5): the relationships to a row's subject that see it (self, parent, tutor; signedIn: any account; anyone: a guest too); the owner sees every row besides. tools/lib/kinds-src.js lays each on its kind or activity (`kinds`, as its audience), stored kind (`stored`, as its see.who: tools/lib/schema.js seeWhoOf) and each facet of a detail that opens its row whatever its kind (`details`: a person who teaches, a place's bestRate; js/access.js fieldRule_); kinds.json never says it (tools/checks/schema.js).",
-      "kinds": {"answer": ["signedIn"], "person": ["self", "parent", "tutor"], "task": ["self"], "booking": ["self", "parent", "tutor"]},
+      "kinds": {"answer": ["self"], "person": ["self", "parent", "tutor"], "task": ["self"], "booking": ["self", "parent", "tutor"]},
       "details": {"teaches": ["anyone"], "bestRate": ["anyone"]},
       "stored": {"answer": ["self", "parent", "tutor"], "application": ["self"], "booking_event": [], "claude_note": [], "client_error": [], "digest": [], "exam": ["self", "parent", "tutor"], "fact": ["tutor"], "family_link": ["self"], "health": [], "lens": [], "lib_serve": [], "library_card": ["self"], "price_rule": ["tutor"], "promo_code": [], "push_token": [], "reaction": [], "receipt": ["self", "parent"], "record": [], "report": [], "setting": [], "submission": [], "vote": []}
     }
