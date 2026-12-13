@@ -116,10 +116,7 @@
     "secret_fields": "only the person and accounts the person task is shared with"
   },
   "labels": {
-    "_about": "A label is the field name in words (people_max -> People max). Only these need a real sentence.",
-    "made_by": "Made by",
-    "people_max": "Places left",
-    "shared_with": "Shared with",
-    "when": "When"
+    "_about": "A label is the field name in words (people_max -> People max). Only these need a real sentence; one the rule already gives is never written (js/view.js label_, tools/checks/schema.js).",
+    "people_max": "Places left"
   }
 }
