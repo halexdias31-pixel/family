@@ -41,10 +41,10 @@ async function page(plant, only) {
   const due = await pg.evaluate(d => listRows_(stuffItemsBuild_().concat([{ id: 'Q-none', kind: 'question', title: 'Q undated' }, { id: 'Q-due', kind: 'question', title: 'Q due', when: d }]))
     .filter(x => x._m !== undefined).map(x => ({ title: String(x.title || '').split('\n')[0], m: x._m, day: (tickFacet_(x) || {}).day || '' })), day(1));
   if (only) { await pg.close(); SB.closeAll && SB.closeAll(); return { first, due, only: true }; } /* a break that shows as drawn: no taps */
-  const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Pay the window cleaner/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } return !!b; });
+  const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Pay the window cleaner/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } return !!b; });
   await require('../lib/site-browser.js').settled(pg);
   const done = await read();
-  await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Pay the window cleaner/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } });
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Pay the window cleaner/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } });
   await require('../lib/site-browser.js').settled(pg);
   const back = await read();
   await pg.close(); SB.closeAll && SB.closeAll();

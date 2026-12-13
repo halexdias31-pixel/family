@@ -12,7 +12,7 @@ function run(read, tracked, plant) {
   if (p === 'leadlast') v = v.replace("[].concat(o.lead || [] /*", "[].concat([] /*");
   if (p === 'lenone') ln = ln.replace("length: tickDur_(len).replace(/ (?=\\d)/g, ' \\u00b7 ')", 'length: tickDur_(len)');
   if (p === 'unitdrop') sh = sh.replace('const kept = /^\\d/.test(a.say) ? a.say /*', 'const kept = false ? a.say /*');
-  if (p === 'sharefirst') kinds = kinds.replace(', {"word": "share", "tap": "share"}]', ']').replace('{"word": "submit", "tap": "submit"},', '{"word": "share", "tap": "share"}, {"word": "submit", "tap": "submit"},');
+  if (p === 'sharefirst') kinds = kinds.replace(', {"word": "share", "tap": "share"}]', ']').replace('"value": [{"word": "read-aloud"', '"value": [{"word": "share", "tap": "share"}, {"word": "read-aloud"');
   const out = []; let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse']; }
   const O = (K.details || {}).cardOrder || {};
   if (JSON.stringify(O.order) !== JSON.stringify(['picture', 'name', 'when', 'length', 'people', 'place', 'subject', 'link', 'words', 'done', 'notes', 'share'])) out.push('kinds.json details.cardOrder is not the one order');
