@@ -194,25 +194,11 @@ function lessonLengthsPure_(codes) {
   for (let m = half; m <= best * 60; m += half) out.push(m);
   return out;
 }
-/* A CLASH: an occurrence overlapping one of `others` ({ dates, minutes, cancelled }). The first clash, or ''. Pure. */
-function lessonClashPure_(dates, minutes, others) {
-  const mins = Math.max(1, N(minutes) || 60);
-  for (const o of dates || []) {
-    const a = lsMin_(o);
-    for (const x of others || []) for (const p of whenRead_(x).dates) {
-      if ((x.cancelled || []).indexOf(p) >= 0) continue;
-      const b = lsMin_(p); if (a < b + Math.max(1, N(x.minutes) || 60) && b < a + mins) return o;
-    }
-  }
-  return '';
-}
 /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec; fact `site`: an agreement is a thing with those who agreed to it as its set, and the money
    agreed in it is one of its parts; fact `owner`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
    perLessonPence, tutorPayPence, seatPence, seatPayPence }, its set the payer and the tutor who agreed, never a child (agreementSet_). The old
    form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+owner */
 const agreementMoney_ = () => KIND_PAGES.lesson.groups.agreement; /* read when asked: cards-gen.gs loads after this file */
-/* THE AGREEMENT'S SET: those who agreed (the payer, the tutor), no child among them. `isKid` tells a child by id. Pure. */
-const agreementSetPure_ = (ls, isKid) => [S(ls && ls.payerId), S(ls && ls.tutorId)].filter((x, i, a) => x && a.indexOf(x) === i && !(isKid && isKid(x)));
 /* A LESSON'S AGREEMENT, from its own part, else from the old form's money on the lesson. Pure. */
 /* THE LESSON AS THE SUMS READ IT: its agreement's money beside its own parts, the agreement itself not copied. Pure. */
 function lessonFlatPure_(ls) {
@@ -221,8 +207,6 @@ function lessonFlatPure_(ls) {
   agreementMoney_().forEach(k => { if (ls.agreement[k] !== undefined) o[k] = ls.agreement[k]; });
   return o;
 }
-/* the agreement's set: its payer and its tutor (every account is the same, owner 9 Dec). because: owner */
-const agreementSet_ = ls => agreementSetPure_(ls);
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `link` (its Meet link, the Join button). Pure. */
@@ -237,11 +221,6 @@ function lessonForViewerPure_(ls, as) {
 }
 /* HOW FAR AHEAD AN OPEN-ENDED LESSON'S DATES ARE DRAWN (owner, 29 Nov: no end date runs until stopped): a year from `nowIso`. Pure. */
 const lessonHorizonPure_ = nowIso => new Date(Date.parse(S(nowIso).slice(0, ISO_DAY_LEN) + 'T00:00Z') + 365 * 864e5).toISOString().slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-/* THE FIRST OCCURRENCE FROM `nowIso` ON (an event made a lesson counts forward only, owner 28 Nov), or ''. Pure. */
-function lessonFirstFromPure_(it, nowIso) {
-  const d = new Date(Date.parse(S(nowIso).slice(0, ISO_DAY_LEN) + 'T00:00Z') + 400 * 864e5).toISOString().slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  return lessonOccurPure_(it, d).find(o => o >= S(nowIso).slice(0, ISO_MIN_LEN)) || '';
-}
 /* THROUGH WHOM IT IS BOOKED (owner, 28 Nov): `through` is '@family' or another company's name; only an @family lesson carries a price, an
    invoice or tutor pay. None given is @family. Pure. */
 const LESSON_US = '@family';
