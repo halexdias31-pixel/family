@@ -426,10 +426,11 @@ function authSessionKey_(token) { return 'AUTH_S_' + authDigest_(token); }
 function authNewSession_(t, r) {
   const token = Utilities.getUuid() + Utilities.getUuid();
   const props = authProps_();
-  /* THE PILE-UP STOPPED (owner, 8 Dec: one account held dozens): every unreadable session goes, and each account keeps its newest
-     AUTH.SESSIONS_KEPT less one, so with this one it holds at most AUTH.SESSIONS_KEPT. */
+  /* EVERY DEVICE STAYS SIGNED IN (owner, 11 Dec: any number of devices at once, until Sign out; 13 Dec: his iPhone's home-screen app asked
+     for the PIN on every open, because each sign-in elsewhere ended his oldest session under the 8 Dec cap of three). Only unreadable sessions
+     go; no sign-in ends another device's. tools/checks/sessions-kept.js. */
   timed_('sweep', () => { try {
-    authSessionsDoomed_(props.getProperties(), Date.now(), AUTH.SESSIONS_KEPT - 1).forEach(k => props.deleteProperty(k));
+    authSessionsDoomed_(props.getProperties(), Date.now(), Infinity).forEach(k => props.deleteProperty(k));
   } catch (err) { /* script properties are best-effort here; the next run tries again */ } });
   authWhoForget_();
   props.setProperty(authSessionKey_(token),
