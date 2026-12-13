@@ -5,7 +5,7 @@
    reader (tools/gen/paper-pdfs.js) does the rest, as for any paper. No site has code of its own here.
      node tools/worksheets.js                              list each source's sheets not held (a held sheet's name may be spelled otherwise
                                                             than the index spells it, so nothing is read on a list alone)
-     node tools/worksheets.js --only "<title>|<title>…"    read these titles
+     node tools/worksheets.js --only "<title>|<title>…"    read these titles, held or not
      node tools/worksheets.js --auto [--pack <dir>]        read every sheet not held of each `auto` source, and its `days` (dated sets): a
                                                             pack of their set cards for the Ledger (the papers run sends it)
      node tools/worksheets.js --days                       the dated sets only: how many each series has and how many are held */
@@ -132,7 +132,8 @@ function main(argv) {
     const index = () => once(pages(L).reduce((R, P) => R.concat(rows(P, get(P.url))), []));
     if (!only && !(auto && L.auto)) { const R = index(), isHeld = held(L);
       return console.log(L.company + ': ' + R.length + ' sheets on its index, ' + R.filter(isHeld).length + ' held; not held by name: ' + R.filter(r => !isHeld(r)).map(r => r.title).join('; ')); }
-    const R = index(), isHeld = held(L), take = R.filter(r => !isHeld(r) && (!only || only.includes(r.title.toLowerCase())));
+    const R = index(), isHeld = held(L), take = R.filter(r => only ? only.includes(r.title.toLowerCase()) : !isHeld(r));
+    /* (a title named in --only is read even when held, owner 13 Dec: a held sheet read again by today's layout; the reader judges it against the rows held, never mints it twice) */
     /* a sheet's own page read once: what it links is kept in the cache (.cache/papers/<id>-pages.json), so a later run asks it nothing */
     const pf = path.join(CACHE, L.id + '-pages.json'), seenPages = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {};
     take.forEach(r => { if (!r.page || r.sheet) return; if (!seenPages[r.page]) { try { seenPages[r.page] = pageLinks(L, get(r.page)); } catch (e) { console.log('  page not read: ' + r.title); return; }
