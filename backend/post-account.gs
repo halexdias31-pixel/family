@@ -753,7 +753,7 @@ function docketSame_(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-/* THE OWNER'S DOCKET AS ITS PLAN READS IT (one read for the private address and the e-ink screen, backend/eink.gs): his row, his cell, its items
+/* THE OWNER'S DOCKET AS ITS PLAN READS IT (one read for the private address and the e-ink screen, backend/eink.gs): his row, his cell, its tasks
    (each event's `lead` worked out, never saved), the lessons in his set (shared, never saved into his cell) and, when asked, his kept answer keys.
    null when there is no owner. `who`, a person's row, plans theirs instead (the private address of each, postDocketAddressOf_). */
 const docketOwnerRow_ = () => readKind_('person').rows.find(r => holdsSite_(r));
