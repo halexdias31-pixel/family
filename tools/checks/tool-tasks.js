@@ -17,7 +17,7 @@ async function page(plant) {
     const sp = xs.find(x => x.activity === 'speedReader'), lg = xs.find(x => x.activity === 'legoVerifier');
     const html = (sp ? card_(sp, null, false, xs, xs) : '') + (lg ? card_(lg, null, false, xs, xs) : '');
     const fire = (b, v) => { if (b) { b.value = v; b.dispatchEvent(new Event('input', { bubbles: true })); } };
-    fire(document.querySelector('#s-stuff .speed-box'), 'alpha beta gamma');
+    fire(document.querySelector('#s-stuff .speed-box'), 'north south east');
     const seen = new Set(); for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 100)); seen.add(((document.querySelector('#s-stuff .speed-out') || {}).textContent || '').trim()); }
     fire(document.querySelector('#s-stuff .lego-set'), '42213'); fire(document.querySelector('#s-stuff .lego-parts'), '3001 x4\n3002\n3003 x 2');
     for (let i = 0; i < 40 && !/943/.test((document.querySelector('#s-stuff .lego-of') || {}).textContent || ''); i++) await new Promise(r => setTimeout(r, 100));
@@ -39,7 +39,7 @@ function faults(read, plant) {
   ['speed-reader', 'lego-verifier'].forEach(id => { if (g.ids.indexOf(id) === -1) out.push('no ' + id + ' task under Task › Tool for a guest (' + g.ids.join() + ')'); });
   ['gmail-sync', 'room-organiser'].forEach(id => { if (g.ids.indexOf(id) !== -1) out.push(id + ' is shown to a guest'); });
   if (!/speed-box/.test(g.html) || !/lego-parts/.test(g.html)) out.push('a tool is not drawn through the one card_: ' + g.html.slice(0, 200));
-  if (!['alpha', 'beta', 'gamma'].every(w => g.seen.indexOf(w) !== -1) || g.seen.some(s => /\s/.test(s))) out.push('the speed reader does not show one word at a time: ' + JSON.stringify(g.seen));
+  if (!['north', 'south', 'east'].every(w => g.seen.indexOf(w) !== -1) || g.seen.some(s => /\s/.test(s))) out.push('the speed reader does not show one word at a time: ' + JSON.stringify(g.seen));
   if (g.got !== '7' || !/943/.test(g.of)) out.push('the LEGO verifier says "' + g.got + '" "' + g.of + '" for 7 pieces of set 42213, not 7 of 943');
   return out;
 }

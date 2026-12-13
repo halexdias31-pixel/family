@@ -491,7 +491,7 @@ function legoPad_(x) {
 /* a written list's count: each line's last number after x or *, else 1 (a line with only a part number is one piece) */
 const legoCount_ = s => String(s || '').split(/\n|;|,/).map(l => l.trim()).filter(Boolean).reduce((n, l) => { const m = /[x×*]\s*(\d+)\s*$/i.exec(l) || /^(\d+)\s*[x×*]\s/i.exec(l); return n + (m ? Number(m[1]) : 1); }, 0);
 let LEGO_SETS_ = null;
-const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = fetch('data/lego-sets.json').then(r => r.json()).catch(() => { LEGO_SETS_ = null; return []; }));
+const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = get_('data/lego-sets.json').then(L => { if (!L) LEGO_SETS_ = null; return L || []; }));
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !(b.classList.contains('lego-set') || b.classList.contains('lego-parts'))) return;
   const f = b.parentNode, set = (f.querySelector('.lego-set') || {}).value || '', got = legoCount_((f.querySelector('.lego-parts') || {}).value);
   legoSets_().then(L => { const s = [].concat(L || []).find(r => String(r.set_number || '') === String(set).trim()), n = s ? Number(s.pieces) || 0 : 0;
