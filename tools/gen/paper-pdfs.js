@@ -213,6 +213,12 @@ const MARK_AT_END = /(?:(?:^\s*|\s{2,}|[.…])[[(](\d{1,2})(?: marks?)?[\])]|\[(
 const markAt = l => { const m = !/total for/i.test(l) && !tag(l) && MARK_AT_END.exec(l); return m ? +(m[1] || m[2] || m[3] || m[4]) : null; };
 const marksEach = text => text.split('\n').map(markAt).filter(m => m !== null);
 const marksSum = text => text.split('\n').reduce((a, l) => a + (markAt(l) || 0), 0);
+/* A PART'S TEXT HOLDING A LATER QUESTION: a line set near the margin that opens with one of the next three question numbers, then its part
+   or its words ("    2       Here is a cuboid.", "  3 (a)  Work out"), with a mark printed after it: the part ran on past its question (a number
+   the reader missed). Pure. */
+const swallowed = (text, q) => { const L = String(text || '').split('\n'), n = +q;
+  const at = L.findIndex(l => { const m = /^\s{0,8}(\d{1,2})(?:\s{0,3}\(?[a-h]\))?\s{2,}[A-Za-z(]/.exec(l); return m && +m[1] > n && +m[1] <= n + 3; });
+  return at >= 0 && L.slice(at).some(l => markAt(l) !== null); };
 /* marks the paper states beyond doubt: one "[N mark(s)]" for the part, no other bracket ending a line; a held figure that differs is the old misreading */
 const sure = text => { const L = text.split('\n').filter(l => markAt(l) !== null); return L.length === 1 && /\[\d{1,2} marks?\]\s*$/.test(L[0]); };
 const esc = require('../lib/gen.js').escText;
@@ -277,7 +283,9 @@ async function read(chain, pid) {
   /* a scheme shared by a paper's variants stands only where its own text names this variant (else none: never a key from another paper) */
   if (ms && ms.variant && !require('../lib/sources.js').namesVariant(pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), ms.variant)) ms = null;
   /* a worksheet's text as its layout says it prints (data/settings/sources.json `text`: its cover dropped, "1." numbers as "1") */
-  const sheetText = t => ((qp.sheet || {}).text || []).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
+  /* (the source's own rules where the sheet's list entry predates them: a held sheet is read again by today's layout) */
+  const sheetSrc = /^W-([A-Z0-9]+)-/.exec(pid), layoutText = sheetSrc ? (((SOURCES = SOURCES || require('../lib/sources.js').load()).byId(sheetSrc[1]) || {}).text || []) : [];
+  const sheetText = t => ((qp.sheet || {}).text || layoutText).reduce((s, r) => s.replace(new RegExp(r.from, 'gm'), r.to), t);
   const qpText = sheetText(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))));
   let q = parts(qpText, pid);
   q = stopRead(qpText, pid, q);
@@ -352,7 +360,9 @@ async function read(chain, pid) {
     const tick = /\btick\b/i.test(qw), opts = ' ' + norm(qw.split(/\btick\b/i).pop()) + ' ', inQ = tick ? k => opts.includes(' ' + norm(k) + ' ') : null;
     const K = MSF.keyOf(MSF.rowsOfLayout(x.text), mk != null ? mk : marksOf(qWords.get(p) || ''), inQ, shape);
     cellRead.add(p); if (K && shape) csKey.set(p, K.answer); if (K) { answers.set(p, K.answer); if (K.accept) accepts.set(p, K.accept); } else answers.delete(p); });
-  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: x.marks != null ? x.marks : marksOf(x.text), sure: sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '', accept: accepts.get(placeOf(x.q, x.part)) || '', read: cellRead.has(placeOf(x.q, x.part)) }));
+  /* A PART THAT HOLDS A LATER QUESTION (owner, 13 Dec: never a wrong score): its marks are unknown, never the sum of what it swallowed; the
+     paper is not made, and a held row of it has its marks emptied (judge) */
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, swallowed: swallowed(x.text, x.q), marks: swallowed(x.text, x.q) ? null : x.marks != null ? x.marks : marksOf(x.text), sure: !swallowed(x.text, x.q) && sure(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '', accept: accepts.get(placeOf(x.q, x.part)) || '', read: cellRead.has(placeOf(x.q, x.part)) }));
   /* A QUESTION'S PRINTED TOTAL ("(Total for Question 3 is 2 marks)", Pearson): a question of one part that prints no marks of its own
      takes its total; a question whose one unmarked part reads no marks takes what its total leaves after the others */
   const tot = {}; q.forEach(x => { const m = /\(Total for Question (\d+) is (\d+) marks?\)/i.exec(x.text); if (m && m[1] === String(+x.q)) tot[x.q] = +m[2]; });
@@ -439,6 +449,8 @@ function judge(heldRows, got, noMs) {
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
+    /* (a part read as running into a later question: its held marks are emptied, never kept as a wrong score; owner, 13 Dec) */
+    if (g && g.swallowed) { if (String(r.marks || '') !== '') fix.push([r.row_id, '']); miss.push(r.row_id); map.push([r.row_id, g]); return; }
     const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer && !noMs && !g.read && !partly ? 'no answer' : (want && g.marks && want !== g.marks && !(g.sure && !extra.get(g.place)) && !sharedOk.has(g.shared)) ? 'marks differ' : '';
     /* (a held figure the paper's own "[N mark(s)]" contradicts is corrected to it) */
     if (!why && want && g.marks && want !== g.marks && !sharedOk.has(g.shared)) fix.push([r.row_id, g.marks]);
@@ -496,6 +508,8 @@ function mintFrom(all, chain, school) {
     const facts = got.facts || {};
     /* (an old STA paper read by its margin codes with a question number skipped: a part the scan lost, so the paper is short) */
     if (got.gap) return { why: 'a question number skipped' };
+    /* (a part that ran on into a later question: its marks are not settled, so nothing of the paper is made; owner, 13 Dec: never a wrong score) */
+    if (got.some(g => g.swallowed)) return { why: 'a part holds a later question: marks not settled' };
     /* A WORKSHEET (W-<publisher>-<topic>: data/settings/sources.json, kind worksheet): its card is its source's layout card and what the source's index
        says of it (title, grade); its questions are read and checked as a paper's are, under Q-<publisher>-<topic>-<label> */
     if (/^W-/.test(pid)) {
@@ -739,4 +753,4 @@ async function main() {
 }
 /* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
 const shape_ = async () => { await main(); return null; };
-module.exports = Object.assign(shape_, { stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
+module.exports = Object.assign(shape_, { swallowed, stopRead, partsTotal, sourceOf, readOf, useCache, packs, newRows, chainOf, schemeMarks, auralOf, knownTotal, marginParts, bookletText, insertIdOf, paperOfRow, markBesideNext, marksOf, parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText, fetchTo, html, mathsPapers });
