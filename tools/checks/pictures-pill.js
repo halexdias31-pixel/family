@@ -40,8 +40,8 @@ function faults(read, plant) {
         if (d.v === WANT) ones++; else out.push(f + ': "' + s.trim() + '" gives a picture its own radius (' + d.v + ')'); }); }); });
   if (!ones) out.push('no rule gives every picture ' + WANT);
   /* THE ONE EDGE TOO (owner, 13 Dec: a picture is a tag like the text, outlined and rounded): the one picture rule draws the pill's edge. */
-  let base = read('css/020-base.css'); if (plant === 'edge') base = base.replace('border-radius: var(--pic-radius); border: var(--hair) solid var(--act); }', 'border-radius: var(--pic-radius); }');
-  if (!/\{ border-radius: var\(--pic-radius\); border: var\(--hair\) solid var\(--act\); \}/.test(base)) out.push('css/020-base.css: the one picture rule draws no tag edge (a picture is outlined like every tag)');
+  let base = read('css/020-base.css'); if (plant === 'edge') base = base.replace('border-radius: var(--pic-radius); border: var(--hair) solid var(--act);', 'border-radius: var(--pic-radius);');
+  if (!/\{ border-radius: var\(--pic-radius\); border: var\(--hair\) solid var\(--act\);/.test(base)) out.push('css/020-base.css: the one picture rule draws no tag edge (a picture is outlined like every tag)');
   if (plant === 'edge') return out;
   const g = require('../lib/site-browser.js').pages(__filename, PAGES.map((p, i) => ({ i, plant: plant || '' })));
   PAGES.forEach((p, i) => { const r = g && g[i]; if (!r || r.error) return out.push(p.name + ' did not open: ' + ((r && r.error) || ''));

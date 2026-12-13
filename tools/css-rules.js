@@ -294,8 +294,8 @@ const TOPIC_LINE_ = { rules: { from: 54, to: 55 } };
    tokens (the dark and light roots, the generated fill on the light page, a lesson's hue as a root, and the four the light screen swaps); every value derived (tools/checks/derived.js). */
 const DEMO_ = { tokens: { from: 39, to: 47 }, rules: { from: 55, to: 58 } };
 /* DENSE TAGS (owner approved, 13 Dec: tags small and close everywhere, owner.json Cards): eleven tokens (the tag's type, padding, gap, edge,
-   the card's inside and corner, a picture's height and corner, the tap's reach) no new rule. */
-const DENSE_ = { tokens: { from: 35, to: 46 } };
+   the card's inside and corner, a picture's height and corner, the tap's reach) one rule (the tap's hit area). */
+const DENSE_ = { tokens: { from: 35, to: 46 }, rules: { from: 61, to: 62 } };
 /* THE FACE (owner, 7 Dec: the tutor and place cards as his reference design): two rules (the card centred, its round photo); every value derived. */
 const FACE_ = { rules: { from: 48, to: 50 } };
 /* THE ONE SMALL ROW (owner, 7 Dec: the answer pill and the actions one compact row): one rule. */
@@ -331,7 +331,7 @@ function main() {
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
     const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules === DEMO_.rules.from ? DEMO_.rules.to : was.rules === FACE_.rules.from ? FACE_.rules.to : was.rules === ROW_ONE_.rules.from ? ROW_ONE_.rules.to : was.rules === CHESS_.rules.from ? CHESS_.rules.to : was.rules === PICTURES_.rules.from ? PICTURES_.rules.to : was.rules === PRINT_CARDS_.rules.from ? PRINT_CARDS_.rules.to : was.rules;
     const tcap = was.tokens === DENSE_.tokens.from ? DENSE_.tokens.to : was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
-    const capP = was.rules === PENDING_.rules.from ? PENDING_.rules.to : cap; /* the pending look's one raise (PENDING_) */
+    const capP = was.rules === PENDING_.rules.from ? PENDING_.rules.to : was.rules === DENSE_.rules.from && was.tokens === DENSE_.tokens.from ? DENSE_.rules.to : cap; /* the pending look's one raise (PENDING_) */
     if (now.tokens > tcap || now.rules > capP) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }

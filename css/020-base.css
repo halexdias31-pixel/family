@@ -16,7 +16,7 @@ body {
 }
 img, svg, iframe { width: 100%; height: auto; aspect-ratio: auto 16 / 9; } /* ONE PICTURE SIZE: the column's width at its own shape. the pills. because: site.form */
 iframe { border: 0; } /* a frame is its page, its edge the page's own */
-img, picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pic-radius); border: var(--hair) solid var(--act); } /* every picture 12 px round (owner, 13 Dec dense tags) */
+img, picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pic-radius); border: var(--hair) solid var(--act); max-height: var(--pic-h); object-fit: contain; } /* every picture 12 px round (owner, 13 Dec dense tags) */
 :is(figure, button, a, .pill, picture, .prof-shot) > :is(img, picture, video, canvas) { border: 0; } /* a picture inside a tag takes that tag's edge, never a second one */ /* EVERY PICTURE A PILL (owner, 10 Dec): the pill's one radius, at most half the shorter side, so a small picture is a pill and a big one keeps the pill's corners. tools/checks/pictures-pill.js. because: site.form */
 p, ul, .card { margin: 0 0 var(--space); }
 .card > div > :not(p.item):not([data-toggles]), .words > :last-child { flex: 0 1 auto; max-width: 100%; min-width: 0; margin-bottom: 0; } /* A TAG IS AS BIG AS WHAT IT HOLDS (owner, 13 Dec card v4): a sentence wraps at the card's edge, no tag is made wide. tools/checks/card-spec.js */
@@ -40,8 +40,6 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
 button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; }
 /* A FINGERTIP'S HIT AREA, NOT A BIGGER LOOK (owner, 13 Dec dense tags): a tappable tag's tap reaches --tap tall, centred on it. */
 button::after, a[href]::after { content: ''; position: absolute; inset: var(--tap-reach) 0; }
-.card img, .card video, .card canvas, .card figure > svg { max-height: var(--pic-h); width: auto; max-width: 100%; object-fit: contain; } /* a picture about 70 px tall (owner, 13 Dec dense tags); tapped, full size */
-.card figure { border-radius: var(--pic-radius); } /* a text's own lines stay new lines in its one pill (owner, 4 Dec). because: site.form */
 input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--space); }
 textarea { field-sizing: content; resize: none; overflow: hidden; }
 /* FILLED: chosen, or said done. because: site.form */
