@@ -1,6 +1,6 @@
 /* @family. — tools/checks/rotation-walk.js EVERY HOUR OF A WEEK, THE SAME TASKS (owner, 9 Dec: his special lists become ordinary tasks;
    behaviour identical; 10 Dec: food and exercise are notes, no picking engine). The anonymised owner Docket (tools/fixtures/owner-docket.js)
-   as the jobs leave it (reading-rows-9dec, then food-notes-10dec with made-up food and exercise rows: their pure functions run on the
+   as served now (no reading plans), then as food-notes-10dec leaves it ( with made-up food and exercise rows: their pure functions run on the
    fixture), read at every hour from 1 to 9 Dec 2026: each task's id, title and its count (no reading passage: reading stops cycling,
    owner 11 Dec). The whole walk must hash to tools/fixtures/rotation-walk.sha256 (re-recorded once on 10 Dec, when the food and exercise
    columns went, with the owner's approval; the reading column unchanged; re-recorded again on 11 Dec when the reading column went, owner's decision), so every later step proves it changed nothing.
@@ -14,11 +14,9 @@ const ROWS = [['food', 'Eggs', 'Protein', { price: '2', fast: 'false', keeps: '3
   .map(([kind, name, group, f]) => ({ kind, name, f: Object.assign({ group }, f) }));
 function lines(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()');
-  /* THE READING AS ROWS (reading-rows-9dec), THEN FOOD AND EXERCISE AS NOTES (food-notes-10dec): the jobs' own pure functions on the fixture. */
+  /* THE DOCKET AS SERVED NOW (F.NOW_CELL), THEN FOOD AND EXERCISE AS NOTES (food-notes-10dec): the job's own pure function on the fixture. */
   if (plant && plant.code && /foodNotes/.test(plant.code)) $(plant.code);
-  const R = JSON.parse($('return JSON.stringify(readingRowsPure_(' + JSON.stringify(F.CELL()) + '));'));
-  const cell = JSON.parse($('return JSON.stringify(foodNotesPure_(' + JSON.stringify(R.cell) + ', ' + JSON.stringify(ROWS) + '));'));
-  $('tickRowsSet_(' + JSON.stringify({ reading: { rows: R.rows } }) + ');');
+  const cell = JSON.parse($('return JSON.stringify(foodNotesPure_(' + JSON.stringify(F.NOW_CELL(F.CELL())) + ', ' + JSON.stringify(ROWS) + '));'));
   if (plant && plant.code && !/foodNotes/.test(plant.code)) $(plant.code);
   return JSON.parse($('const cell = ' + JSON.stringify(cell) + ', out = [], E = taskRead_(cell.lists[0].items);'
     + ' for (let d = 1; d <= 9; d++) for (let h = 0; h < 24; h++) { const now = "2026-12-0" + d + " " + String(h).padStart(2, "0") + ":30";'

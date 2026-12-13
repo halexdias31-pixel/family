@@ -24,7 +24,7 @@ const $ = c => B.$('(() => {' + c + '})()');
 $('holdsSite_ = r => String(r && r.person_id) === "P0";');
   $('holdsSite_ = r => String(r && r.person_id) === "P0";');
   if (plant) $(plant);
-  $('clearCache(); docketDated_(); docketRows_(); postLessons_({ personId: "P0" }, "lessons", Date.now()); postDocketImport_({ personId: "P0", read: true }, "docketImport", Date.now());');
+  $('clearCache(); docketDated_(); postLessons_({ personId: "P0" }, "lessons", Date.now()); postDocketImport_({ personId: "P0", read: true }, "docketImport", Date.now());');
   return cnt.getValues;
 }
 function faults(plant) {

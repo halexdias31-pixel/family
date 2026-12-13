@@ -37,7 +37,7 @@ function faults(plant) {
   const want = ['POTHER habit:docket:walk@2026-12-07/1', 'POWN habit:docket:car-mot@once', 'POWN habit:docket:morning-prayers-s2@2026-12-07/1',
     'POWN habit:docket:walk@2026-12-06/1', 'POWN habit:docket:walk@2026-12-07/1', 'POWN habit:docket:x1@once'];
   if (JSON.stringify(keys) !== JSON.stringify(want)) out.push('the ticks after the job: ' + JSON.stringify(keys));
-  const cards = JSON.parse($('docketRowsSet_(); const g = ' + JSON.stringify(g) + '; return JSON.stringify(docketIdsCards_(g.lists[0].items).map(x => x.id || x.title));'));
+  const cards = JSON.parse($('const g = ' + JSON.stringify(g) + '; return JSON.stringify(docketIdsCards_(g.lists[0].items).map(x => x.id || x.title));'));
   keys.filter(k => k.indexOf('POWN') === 0).forEach(k => { const c = k.replace('POWN habit:docket:', '').split('@')[0]; if (cards.indexOf(c) < 0) out.push('a tick under ' + c + ', which is no card: ' + JSON.stringify(cards)); });
   if (!bk.tabs.backup_docket_ids_7dec || bk.tabs.backup_docket_ids_7dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');

@@ -465,63 +465,13 @@ function tickLeaves_(items, now) {
     if (tickEv_(it) && n && it.place !== 'home') tickOccur_(it, t0 - n, t0 + 8 * TICK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
   return out;
 }
-/* THE ROWS A TASK'S SELECTION READS (owner, 9 Dec): by kind, set from the Docket read's `rows` (js/view.js kindAsks_) or by the backend
-   (docketRowsSet_). Nothing else reads them. */
-const TICK_ROWS = {};
-const tickRowsSet_ = p => { Object.keys(TICK_ROWS).forEach(k => delete TICK_ROWS[k]); Object.assign(TICK_ROWS, p && typeof p === 'object' ? p : {}); };
 /* THE ROW AT PLACE n: rows turned by n; with `once`, nothing past the last. */
 function tickTurn_(rows, n, once) { const R = (Array.isArray(rows) ? rows : []).filter(r => r && r.name), k = Math.max(0, Math.floor(+n) || 0);
   return !R.length || (once && k >= R.length) ? null : R[k % R.length]; }
 /* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (tickCount_). */
 /* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next task. The old
    `options` is read the same for each person. because: should.once+persons */
-/* A TASK'S ROWS FROM A FINDER SELECTION (owner, 9 Dec: his special lists become ordinary tasks picked through the Finder): a task's `select`
-   is one query, `<kind>?<detail>=<value>&...`, over ordinary rows of that kind (TICK_ROWS[kind], served beside the todo); three words of the
-   query are the pick's own: `by` (the detail that orders the rows, numbers by value), `once` (no wrap: past the last row, nothing) and `from`
-   (the place the turn starts at). Each time the task comes back it shows the next row: its ticks, else its occurrences (tickCount_), plus
-   `from`. A fourth, `ticked` (owner, 9 Dec: a reading advances only when ticked), places it by ticks alone: `from` plus its ticks, 0 ticks
-   when they are not known, never moving with time. Nothing list-specific. because: should.once+persons */
-const tickSelectRead_ = q => { const m = /^([\w-]+)(?:\?(.*))?$/.exec(String(q || '').trim()); if (!m) return null; const o = { kind: m[1], where: {}, by: '', once: false, ticked: false, from: 0 };
-  String(m[2] || '').split('&').filter(Boolean).forEach(kv => { const i = kv.indexOf('='), k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1));
-    if (k === 'by') o.by = v; else if (k === 'once' || k === 'ticked') o[k] = v !== '0' && v !== 'false'; else if (k === 'from') o.from = Math.max(0, Math.floor(+v) || 0); else o.where[k] = v; });
-  return o; };
-const tickSelectRows_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_ROWS === 'object' && TICK_ROWS ? TICK_ROWS[q.kind] : null;
-  if (!P || !Array.isArray(P.rows)) return [];
-  const rows = P.rows.filter(r => r && r.name && Object.keys(q.where).every(k => String(r[k] == null ? '' : r[k]) === q.where[k]));
-  if (!q.by) return rows;
-  const key = r => { const v = r[q.by], n = +v; return v === '' || v == null || !isFinite(n) ? String(v == null ? '' : v) : n; };
-  return rows.map((r, i) => [r, i]).sort((a, b) => { const x = key(a[0]), y = key(b[0]); return typeof x === typeof y ? (x < y ? -1 : x > y ? 1 : a[1] - b[1]) : typeof x === 'number' ? -1 : 1; }).map(a => a[0]); };
-/* ITS PLACE: `from` plus its ticks (ctx.ticks by id, else tickTicksN_), else (not `ticked`) its occurrences. */
-function tickSelectN_(it, now, ctx) {
-  const q = tickSelectRead_(it && it.select); if (!q) return 0;
-  const tk = ctx && ctx.ticks && typeof ctx.ticks === 'object' ? ctx.ticks : null;
-  const t = tk && it.id != null && tk[it.id] != null ? tk[it.id] : typeof tickTicksN_ === 'function' ? tickTicksN_(it) : null;
-  return q.from + (t == null ? (q.ticked ? 0 : tickCount_(it, now)) : Math.max(0, Math.floor(+t) || 0));
-}
-/* ONLY ITS OWN ROWS SENT (owner's coordinator, 9 Dec: never the whole kind): a Docket read sends each select task a window of its rows,
-   resolved on the backend by this same code (tickSelectWindow_): the rows at places n0, n0+1, ... (one before its place then, its place,
-   the next, for warm-ahead) and the selection's length. Keyed by the task's id, else its first line. */
-const tickSelectKey_ = it => String(it && it.id != null ? it.id : String((it && it.title) || '').split('\n')[0]);
-const TICK_WINDOW_ = 3;
-function tickSelectWindow_(it, now, ctx) {
-  const q = tickSelectRead_(it && it.select); if (!q) return null;
-  const rows = tickSelectRows_(it), n = tickSelectN_(it, now, ctx), n0 = Math.max(0, n - 1), out = [];
-  for (let k = 0; k < TICK_WINDOW_; k++) { const r = tickTurn_(rows, n0 + k, q.once); if (r) out.push(r); }
-  return { n0, rows: out, total: rows.length };
-}
-/* the window sent for this task, or null when the kind's rows are whole (the backend's own read, a check). */
-const tickSelectWin_ = it => { const q = tickSelectRead_(it && it.select), P = q && typeof TICK_ROWS === 'object' && TICK_ROWS ? TICK_ROWS[q.kind] : null;
-  return P && !Array.isArray(P.rows) && P.window ? P.window[tickSelectKey_(it)] || { n0: 0, rows: [], total: 0 } : null; };
-function tickSelect_(it, now, ctx) {
-  const q = tickSelectRead_(it && it.select); if (!q) return null;
-  const n = tickSelectN_(it, now, ctx), W = tickSelectWin_(it);
-  if (!W) return tickTurn_(tickSelectRows_(it), n, q.once);
-  if (!W.total || (q.once && n >= W.total)) return null;
-  const k = q.once ? n - W.n0 : (((n - W.n0) % W.total) + W.total) % W.total;
-  return k >= 0 && k < W.rows.length ? W.rows[k] : null;
-}
 function tickOption_(it, now) {
-  if (it && it.select) return ((tickSelect_(it, now) || {}).name) || '';
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = 1; /* tickCount_ counts the repeat's own occurrences */
   return (tickTurn_(o.map(x => ({ name: String(x) })), Math.floor(tickCount_(it, now) / N)) || {}).name || ''; /* its options in turn (tickTurn_). because: should.once */
 }
