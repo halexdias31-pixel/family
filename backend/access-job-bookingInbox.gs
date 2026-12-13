@@ -115,5 +115,6 @@ function bookingInboxTaskPure_(b) {
 }
 /* ITS PRICE BY THE RULES (serverPrice_ through lessonPrice_), pence a lesson; '' when it cannot be priced. */
 function bookingInboxPrice_(tutor, subject, level, start, minutes, place) {
-  try { const p = lessonPrice_({ subject, level, venue: place }, tutor, [start], N(minutes) || 60, 1); return p && p.perLessonPence > 0 ? String(p.perLessonPence) : ''; } catch (e) { return ''; }
+  /* the inbox row's subject cell is the owner's typed text ("Maths, Physics"): its subjects, cut here once, at the input; a lesson's subject goes on as a list. */
+  try { const p = lessonPrice_({ subject: S(subject).split(',').map(S).filter(Boolean), level, venue: place }, tutor, [start], N(minutes) || 60, 1); return p && p.perLessonPence > 0 ? String(p.perLessonPence) : ''; } catch (e) { return ''; }
 }

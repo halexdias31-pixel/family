@@ -11,10 +11,8 @@
 'use strict';
 const vm = require('vm'), path = require('path');
 const SCAN = f => (/^js\/[^/]+\.js$/.test(f) && !/^js\/(kinds|settings|core|topic-order|shared)\.js$/.test(f)) || (f.indexOf('backend/') === 0 && f.slice(-3) === '.gs' && !/^backend\/(access-job-|cards-gen|00-gen|constants)/.test(f)) || /^tools\/(split-library|lib\/topic-of|lib\/clean)\.js$/.test(f);
-/* STILL TO GO, A RATCHET (may only go down): person-list-13dec made a task's person_id a declared list and a quote's subjects, dates and
-   slots go as arrays; left: a lesson's `subject` stored as one comma string ("Maths, Physics", schema `word`) cut for its price
-   (backend/post-booking.gs lessonPrice_) until a job makes it a list. */
-const DEBT = { 'backend/post-booking.gs': 1 };
+/* NO ALLOWANCE: a task's person_id is a declared list (person-list-13dec); a quote's and a lesson's subjects, dates and slots go as arrays. */
+const DEBT = {};
 const SPLIT = /\.split\(\s*(?:','|", ?"|', '|\/[^/]*,[^/]*\/[a-z]*)\s*\)/;
 function run(read, tracked, plant) {
   const out = [], txt = f => { let t = read(f); if (plant && plant.file === f) { if (t.indexOf(plant.from) === -1) return t; t = t.replace(plant.from, plant.to); } return t; };
