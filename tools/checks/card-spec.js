@@ -20,7 +20,7 @@ function run(read, tracked, plant) {
   if (p === 'nonote') ln = ln.replace("label: { w: cardScore_(x).of ? 'answer-place' : 'private-note' }", "label: { w: 'answer-place' }");
   if (p === 'facemark') sh = sh.replace(' || !cardDoable_(x))) return {};', ')) return {};');
   if (p === 'alike') sh = sh.replace('.filter(o => o.length && o.some(w => w != null && w !== \'\'))', '');
-  if (p === 'wordsedge') css = css.replace('.card > div > figure.words { border: 0;', '.card > div > .words { border: 0;');
+  if (p === 'wordsedge') css += '\n.card > div > figure.words { border: 0; }';
   if (p === 'wordsname') css = css.replace(/:not\(:has\(> \.name\)\) \+ \.words \{/, ' + .words {');
   if (p === 'ids') sh = sh.replace(/!\/\^\(id[^ ]*\.test\(f\.field\)/, 'true');
   if (p === 'line') v = v.replace("[pic, name, head].filter(Boolean)", "[head].filter(Boolean)").replace("pill_('title', { html: [", "o.title ? pill_('line', { html: o.title }) : '', pill_('title', { html: [");
@@ -62,7 +62,7 @@ function run(read, tracked, plant) {
   if (!/cardAlike_\(f, v, view\)/.test(sh)) out.push('js/shell.js cardSplit_ does not ask cardAlike_');
   /* TEXT IS A WIDE TAG: words are the card's bold title only where no name tag names it */
   if (!/\.item:has\(> \.pill\):not\(:has\(> \.name\)\) \+ \.words \{/.test(css)) out.push('css: a named card\'s words (an icon\'s description) are drawn as its title, not a wide text tag');
-  if (/\.card > div > \.words \{[^}]*border: 0/.test(css) || !/\.card > div > figure\.words \{ border: 0;/.test(css)) out.push('css: a card\'s words have no tag edge (text is a wide tag)');
+  if (/(^|[,}\s])[^{}]*(\.words|figure)[^{},]*\{[^}]*border: (0|none)/.test(css)) out.push('css: a card\'s words or picture have no tag edge (text and pictures are wide tags)');
   /* ACTIONS AT THE END: Submit and Share, the rest behind the more tag */
   const ac = (/^function actsPart_[\s\S]*?\n\}/m.exec(v) || [''])[0];
   if (!/main = t => t\.tap === 'submit' \|\| t\.tap === 'share' \|\| !!t\.self;/.test(ac) || !/t: 'more'/.test(ac)) out.push('js/view.js actsPart_ does not keep the tools behind the more tag (Submit and Share in sight)');

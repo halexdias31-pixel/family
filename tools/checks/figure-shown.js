@@ -3,14 +3,15 @@
    each part its stem (words and figure) and lends a figure to a part whose words refer to one (learnFigNeed_: a diagram, "shown below",
    labelled points such as AC). Made-up rows: the cube's two parts each get the stem and its figure; a part that names a diagram no row
    of its question holds is a fault. Where the held words are here (data-private/questions.json, never in CI) every held question is
-   counted the same way and may never be more than tools/figure-ratchet.json allows (lower it as figures are added).
+   counted the same way (each is withheld from the site, js/learn.js learnFigLost_) and may never be more than tools/figure-ratchet.json allows (lower it as figures are added).
    Planted: no stem lent; the words not read. because: word:shows */
 'use strict';
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i === -1) return ''; const j = src.indexOf('\n}\n', i); return src.slice(i, j + 2); };
 const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
 function load(ln) {
-  const box = {}; vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + fnSrc(ln, 'learnStems_') + '\nthis.need = learnFigNeed_; this.stems = learnStems_;', box);
+  const box = {}; vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + fnSrc(ln, 'learnStems_') + '\nthis.need = learnFigNeed_; this.lost = learnFigLost_; this.stems = learnStems_;', box);
+  if (typeof box.lost !== 'function') throw new Error('js/learn.js has no learnFigLost_');
   if (typeof box.stems !== 'function' || typeof box.need !== 'function') throw new Error('js/learn.js has no learnStems_ / learnFigNeed_');
   return box;
 }
@@ -18,11 +19,12 @@ const PIC = /<svg|<img/i;
 /* rows (with their words merged in), stems (preamble rows), words by row id -> the ids that name a figure and show none */
 function missing(L, rows, stems, words, F) {
   L.stems(rows, stems, s => words[s.row_id] || null, F);
-  return rows.filter(x => L.need(x.html) && !PIC.test(String(x.html || '')) && !PIC.test(String(x[F] || ''))).map(x => x.row_id);
+  return rows.filter(x => L.lost(x, F)).map(x => x.row_id);
 }
 function faults(read, plant) {
   let ln = read('js/learn.js');
   if (plant === 'stem') ln = ln.replace("const w = wordsOf(s); if (!w) return;", "return;");
+  if (plant === 'shown') ln = ln.replace(' && !learnFigLost_(x, F)', '');
   if (plant === 'words') ln = ln.replace("const learnFigNeed_ = t => {", "const learnFigNeed_ = t => { return false;");
   let L; try { L = load(ln); } catch (e) { return [e.message]; }
   const out = [], P = 'W-X-cube', svg = '<svg viewBox="0 0 10 10"></svg>';
@@ -35,6 +37,7 @@ function faults(read, plant) {
   const miss = missing(L, rows, stems, words, 'diagram');
   rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
   if (miss.join() !== 'Q-X-2') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
+  if (!/!learnShort_\(x\) && !learnFigLost_\(x, F\)/.test(ln)) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show');
   if (plant) return out;
   /* THE HELD WORDS, where they are here */
   let held = null; try { held = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || path.join(__dirname, '../..'), 'data-private/questions.json'), 'utf8')); } catch (e) { held = null; }
@@ -50,4 +53,4 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a question refers to a figure (a diagram, labelled points) and shows no picture', pass: 'every question that names a figure is shown one (its own, its stem\'s or its part\'s)',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'the words not read', p: 'words' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }] };
