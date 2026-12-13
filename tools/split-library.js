@@ -93,11 +93,11 @@ function run() {
   const named = r => { const c = r && String(r.spec_ref || '').trim(), t = r && String(r.title || '');
     return c && t.indexOf(c + ' ') === 0 ? Object.assign({}, r, { title: t.slice(c.length + 1).trim() }) : r; };
   /* EACH CHAPTER AN INFO CARD (owner, 13 Dec: Textbooks fold into info cards): an ordinary task with text that is read, found under its
-     subject, level and topic like everything else; its book is just a detail (`book`, schema.json task, a Finder step when it splits), and a
+     subject, level and topic like everything else; its book is just a detail (`book`, schema.json task, a Finder step when it splits), its chapters in their order (`_at`), and a
      detail the chapter leaves empty is its book's (chapter 0, the book itself). tools/checks/info-cards.js. because: should.once */
   const BOOK_HAS = ['subject', 'level', 'keystage', 'board', 'spec', 'tier'], books = {};
   tb.forEach(r => { if (r && +r.chapter === 0) books[String(r.book_id).trim()] = r; });
-  const booked = r => { const b = r && books[String(r.book_id).trim()]; if (!b) return r; const o = Object.assign({}, r, { book: String(b.title || '').trim() });
+  const booked = r => { const b = r && books[String(r.book_id).trim()]; if (!b) return r; const o = Object.assign({}, r, { book: String(b.title || '').trim(), _at: +r.chapter || 0 }); /* `_at`: its place in its book, so its chapters keep their order (js/shell.js orderOf_), the book itself first */
     BOOK_HAS.forEach(k => { const e = v => v == null || v === '' || (Array.isArray(v) && !v.length); if (e(o[k]) && !e(b[k])) o[k] = b[k]; }); return o; };
   const slim = tb.map(named).map(booked).map(r => {
     if (!r || !r.anim || !r.html) return r;
