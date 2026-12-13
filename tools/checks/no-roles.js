@@ -5,6 +5,7 @@
    item door's see (itemMaySee_), its write (itemMayWrite_) and doPost's gate (accessDenied, the door's itemMay_). And no role or relation
    reader is left in js/ or backend/ outside the jobs' own files (access-job-*.gs). Each break is planted and must be caught. because: should.private+persons */
 'use strict';
+const SITE_TASK_ = require('../../data/settings/settings.json').siteTask.value; /* the site's settings task (settings.json siteTask) */
 const BANNED = ['hasRole(', 'whoMay_(', 'isChild_(', 'acceptedParents', 'rankAtLeast_', 'mayWord_(', 'rankTier_('];
 function backend(code) {
   const V = require('../lib/backend-vm.js'), bk = V.book();
@@ -20,7 +21,7 @@ function backend(code) {
     P('POWN', { role: 'owner' }), P('PADM', { role: 'owner, teacher' }), P('PTUT', { role: 'teacher', listed: 'TRUE' }),
     P('PKID', { role: 'child', date_of_birth: '2016-01-01' }), P('PPAR', { role: 'carer' }), P('PPLN', {}), P('POTH', {}),
     row('F1', 'family_link', { link_id: 'F1', parent_id: 'PPAR', child_id: 'PKID', state: 'accepted' }),
-    row('site-settings', 'task', { task_id: 'site-settings', title: 'Site settings', made_by: 'POWN' })]); /* POWN holds the site's settings (holdsSite_) */
+    row(SITE_TASK_, 'task', { task_id: SITE_TASK_, title: 'Site settings', made_by: 'POWN' })]); /* POWN holds the site's settings (holdsSite_) */
   mk('items', [V.HEAD.items]); mk('events_log', [V.HEAD.events_log]);
   if (code) B.$(code);
   return B;
