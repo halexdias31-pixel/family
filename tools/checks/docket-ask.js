@@ -1,0 +1,110 @@
+/* @family. — tools/checks/docket-ask.js ONE SHORTCUT, PLAIN WORDS (owner, 13 Dec; backend/docket-ask.gs, docs/siri.md): the private address's
+   `do=ask&words=` run as doPost runs it (tools/lib/backend-vm.js, made-up tasks and accounts only). Each command does the site's own thing:
+   what's next is the site's order; what's left is the repeating tasks due now and their length; one-offs are the undated, unticked ones; add
+   saves the task standard; "mark … done" ticks by the one done path (postSubmitAnswer_) and "done" the top one; delete marks the one `deleted`
+   detail (a cell item by the Docket's save, a stored row by itemWrite_); share goes through itemSet_ with an existing account; show answers the
+   top task's card address first; anything else says what it can do. Two tasks a name fits are said back and nothing changes; an unknown
+   account shares nothing; a GET never writes; a wrong token is refused. Planted: the first of two names taken, a delete with no match taken
+   anyway, a GET that asks, share to anyone typed, show with no address, what's left counting every task, a rule table that matches nothing.
+   because: should.once+persons */
+'use strict';
+const TASKS = [
+  { id: 'a1', title: 'Water the plants', when: '2026-12-11', minutes: 5 },
+  { id: 'a2', title: 'Pray\nOur Father\nAmen', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', minutes: 10 },
+  { id: 'a3', title: 'Stretch', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', minutes: 15 },
+  { id: 'a4', title: 'Call the bank' }, { id: 'a5', title: 'Call the vet' },
+  { id: 'a6', title: 'Book the boiler', when: '2026-12-19' }, { id: 'a7', title: 'Sort the shed' },
+  { id: 'e1', title: 'Push', notes: 'Press-ups\nDips\nPike press' }, { id: 'e2', title: 'Core', notes: 'Plank' },
+  { id: 'a8', title: 'Weekly review', repeat: { every: 1, unit: 'week', on: ['SA'] }, start: '2026-12-05T09:00', minutes: 30 }];
+function faults(plant) {
+  const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 12, 10, 0) }), out = [];
+  const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");
+  if (plant === 'first') re('docketAsk_', 'if (hit.length > 1) return which(hit);', '');
+  if (plant === 'loose') re('docketAskMatch_', 'return [];\n}', 'return list.slice(0, 1);\n}');
+  if (plant === 'get') B.$("DOCKET_WRITES_.splice(DOCKET_WRITES_.indexOf('ask'), 1)");
+  if (plant === 'anyone') re('docketAddress_', 'if (!same.length)', 'if (false)');
+  if (plant === 'show') re('docketAsk_', 'docketCardLink_(nm(next[0])) + ', '');
+  if (plant === 'left') re('docketAsk_', 'return R && (!h || R.hours === +h[1]);', 'return true;');
+  if (plant === 'day') re('docketAsk_', "lines[((day % lines.length) + lines.length) % lines.length]", 'lines[0]');
+  if (plant === 'table') B.$('DOCKET_ASK_RULES_.length = 0');
+  B.$(`(() => {
+    globalThis.__rows = [{ person_id: 'P088', handle: 'pip', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: ${JSON.stringify(TASKS)} }] }) },
+      { person_id: 'P077', handle: 'kit', todo: '' }, { person_id: 'P066', handle: 'dot', todo: '' }, { person_id: 'P067', handle: 'dot', todo: '' }];
+    globalThis.__props = { 'DOCKET_TOKEN:P088': 'p88-token', 'PROVEN_docket-ids-7dec': '1' };
+    globalThis.__ticks = []; globalThis.__shares = []; globalThis.__writes = []; globalThis.__via = 0;
+    const sa = postSubmitAnswer_; postSubmitAnswer_ = (...a) => { __via++; return sa(...a); };
+    holdsSite_ = () => false; readKind_ = () => ({ rows: __rows }); findPerson = (h, id) => __rows.find(r => r.person_id === id) || null;
+    PropertiesService = { getScriptProperties: () => ({ getProperties: () => Object.assign({}, __props), getProperty: k => __props[k] || null, setProperty: () => {}, deleteProperty: () => {} }) };
+    ContentService = { MimeType: {}, createTextOutput: s => ({ setMimeType: () => ({ text: s, getContent: () => s }) }) };
+    Utilities = { getUuid: () => '0123-4567' }; tzNow_ = () => '2026-12-12 10:00';
+    postSavePerson_ = (b, f, v) => { __rows.find(r => r.person_id === b.personId)[f] = v; return { getContent: () => '{"success":true}' }; };
+    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; submissionsTouched_ = () => {};
+    requestFresh_ = () => {}; ledgerId_ = () => ''; SpreadsheetApp = { flush: () => {} }; printTicked_ = () => {};
+    submissionsAppend_ = (pid, rows) => { rows.forEach(r => __ticks.push(pid + ' ' + r.key)); return { wrote: rows.length }; };
+    docketLeads_ = () => ({}); readKindCols_ = () => ({ rows: __ticks.map(k => ({ person_id: k.split(' ')[0], key: k.split(' ')[1] })) });
+    docketSharedOf_ = () => [{ id: 'shared-T9', sharedId: 'T9', title: 'Fix the fence', made_by: 'P088' }, { id: 'shared-T8', sharedId: 'T8', title: 'Paint the hall', made_by: 'P077' }];
+    itemSet_ = (b, v) => { __shares.push(v.id + ' ' + b.kind + ' ' + b.id + ' ' + b.who); return { ok: true }; };
+    itemWrite_ = (b, v) => { __writes.push(v.id + ' ' + b.kind + ' ' + b.item.task_id + ' ' + (b.item.deleted ? 'deleted' : '')); return { ok: true }; };
+  })()`);
+  const cell = () => JSON.parse(B.$("__rows[0].todo")).lists[0].items;
+  const st = () => B.$('JSON.stringify([__rows[0].todo, __ticks, __shares, __writes])');
+  const call = (p, post) => { try { return post ? B.$('doPost(' + JSON.stringify({ parameter: p, postData: { contents: '' } }) + ').text') : B.$('docketAddress_(' + JSON.stringify(p) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
+  const ask = words => call({ docket: 'p88-token', do: 'ask', words }, true);
+  let t, s0;
+  t = ask("What's next?");
+  if (!/^Next: Water the plants, then /.test(t)) out.push("what's next did not read the site's order: " + t);
+  t = ask("What's left in my 8-hourly and how long?");
+  if (!/^Left this round: /.test(t) || !/Pray/.test(t) || !/Stretch/.test(t) || /Water|Weekly/.test(t) || !/25 minutes/.test(t)) out.push("what's left was not the 8-hourly tasks due now with their length: " + t);
+  t = ask('What one-off tasks do I have?');
+  if (!/Call the bank/.test(t) || !/Sort the shed/.test(t) || /Water|Boiler|boiler|Pray|Weekly/.test(t)) out.push('one-offs were not the undated, unrepeated ones: ' + t);
+  t = ask('Show me the next task');
+  if (t.split('\n')[0] !== B.$('SITE_URL') + '#taskName=Water%20the%20plants' || !/Water the plants/.test(t.split('\n')[1] || '')) out.push("show did not answer the top task's card address first: " + t);
+  t = ask('Add Buy milk.');
+  const mk = cell().find(x => x.title === 'Buy milk');
+  if (!/^Added Buy milk/.test(t) || !mk || [].concat(mk.people || []).indexOf('P088') < 0 || mk.made_by !== 'P088' || !mk.id) out.push('add did not save the task standard: ' + t);
+  s0 = st(); t = ask('Mark call done');
+  if (!/Which one\?/.test(t) || !/Call the bank/.test(t) || !/Call the vet/.test(t) || st() !== s0) out.push('a name two tasks fit did not say both and change nothing: ' + t);
+  s0 = st(); t = ask('Delete call');
+  if (!/Which one\?/.test(t) || st() !== s0) out.push('a delete two tasks fit changed something: ' + t);
+  s0 = st(); t = ask('Delete the kite');
+  if (!/No task is called/.test(t) || st() !== s0) out.push('a delete with no match changed something: ' + t);
+  const v0 = B.$('__via');
+  t = ask('Mark the vet done');
+  if (t !== 'Done: Call the vet.' || B.$('__ticks[__ticks.length - 1]') !== 'P088 habit:docket:a5@once' || B.$('__via') !== v0 + 1) out.push("mark … done did not tick by the site's done path: " + t + ' ' + B.$('__ticks.join("|")'));
+  t = ask('Done');
+  if (t !== 'Done: Water the plants.' || B.$('__ticks[__ticks.length - 1]') !== 'P088 habit:docket:a1@once') out.push('done did not tick the top task: ' + t);
+  t = ask('Delete sort the shed');
+  if (t !== 'Deleted Sort the shed.' || !(cell().find(x => x.id === 'a7') || {}).deleted) out.push("delete did not mark the cell item's deleted detail: " + t);
+  if (/Sort the shed/.test(ask('What one-off tasks do I have'))) out.push('a deleted task was still read');
+  t = ask('Delete fix the fence');
+  if (t !== 'Deleted Fix the fence.' || B.$('__writes.join("|")') !== 'P088 task T9 deleted') out.push("a stored row one made was not deleted by the one write: " + t + ' ' + B.$('__writes.join("|")'));
+  s0 = st(); t = ask('Delete paint the hall');
+  if (!/not yours/.test(t) || st() !== s0) out.push("a row someone else made was deleted: " + t);
+  t = ask('Share book the boiler with Kit');
+  if (t !== 'Shared Book the boiler with Kit.' || B.$('__shares.join("|")') !== 'P088 task a6 P077') out.push('share did not go through the one share with the account: ' + t + ' ' + B.$('__shares.join("|")'));
+  s0 = st(); t = ask('Share book the boiler with nobody');
+  if (!/No account is called nobody/.test(t) || st() !== s0) out.push('an unknown account was shared with: ' + t);
+  s0 = st(); t = ask('Share book the boiler with dot');
+  if (!/Which one\?/.test(t) || st() !== s0) out.push('an account name two accounts share was not asked about: ' + t);
+  /* the day's exercise: 12 Dec is day 20799 since 1970, 20799 % 3 = 0; the next day the next line */
+  s0 = st(); t = ask('Give me a push exercise');
+  if (t !== 'Push: Press-ups.' || st() !== s0) out.push("a push exercise was not today's line of its notes: " + t);
+  B.$("tzNow_ = () => '2026-12-13 10:00'"); t = ask('Give me a push exercise'); B.$("tzNow_ = () => '2026-12-12 10:00'");
+  if (t !== 'Push: Dips.') out.push("tomorrow's push exercise was not the next line: " + t);
+  t = ask('Sing me a song');
+  if (!/^I can tell you/.test(t)) out.push('an unknown ask did not say what it can do: ' + t);
+  s0 = st(); t = call({ docket: 'p88-token', do: 'ask', words: 'Delete book the boiler' }) + call({ docket: 'p88-token', do: 'ask', words: 'Add sneak in' });
+  if (!/POST/.test(t) || st() !== s0) out.push('an open of the address (GET) that asks changed something or was answered: ' + t);
+  s0 = st(); t = call({ docket: 'nope', do: 'ask', words: 'Delete book the boiler' }, true);
+  if (!/not your docket/i.test(t) || st() !== s0) out.push('a wrong token was not refused: ' + t);
+  return out;
+}
+module.exports = {
+  fail: 'the one Siri shortcut does not do the site\'s own thing for each thing said', pass: "each plain ask does the site's own thing; two matches or none change nothing; GET never writes",
+  run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the first of two names taken', p: 'first' }, { what: 'a delete with no match taken anyway', p: 'loose' },
+    { what: 'a GET that asks', p: 'get' }, { what: 'share to anyone typed', p: 'anyone' }, { what: 'show with no card address', p: 'show' },
+    { what: "what's left counting every task", p: 'left' }, { what: 'a rule table that matches nothing', p: 'table' }, { what: 'the same exercise every day', p: 'day' }],
+};
+if (require.main === module) { const f = faults(); f.forEach(x => console.error('docket-ask: ' + x));
+  const miss = module.exports.breaks.filter(b => !faults(b.p).length); miss.forEach(b => console.error('docket-ask: planted break not caught: ' + b.what));
+  console.log('docket-ask: ' + (f.length || miss.length ? 'FAIL' : module.exports.pass)); process.exit(f.length || miss.length ? 1 : 0); }
