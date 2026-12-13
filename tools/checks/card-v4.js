@@ -18,7 +18,7 @@ function run(read, tracked, plant) {
   if (p === 'wide') css = css.replace('{ flex: 0 1 auto; max-width: 100%;', '{ flex: 1 1 100%; max-width: 100%;');
   const out = [];
   /* (1) NO INVENTED INITIAL */
-  const m = /^const itemCard_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m.exec(v), ctx = { pill_: PILL };
+  const m = require('./card-spec.js').ITEM_CARD_RE.exec(v), ctx = { pill_: PILL };
   try { vm.runInNewContext((m ? m[0] : '') + '\nthis.a = itemCard_({ title: "Pay rent", tags: ["<said>Thu</said>"] });', ctx); } catch (e) { return ['js/view.js itemCard_ does not run: ' + e.message]; }
   if (/<photo>/.test(ctx.a)) out.push('a card with no picture detail wears an invented picture tag (its initial): ' + ctx.a);
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = '));

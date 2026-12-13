@@ -8,6 +8,7 @@
    each undone. because: should.once+site.form */
 'use strict';
 const vm = require('vm');
+const ITEM_CARD_RE = /^const itemCard_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m; /* js/view.js itemCard_, whole (tools/checks/card-v4.js reads it too) */
 function run(read, tracked, plant) {
   const p = plant && plant.p; let v = read('js/view.js'), sg = read('js/sign.js'), sh = read('js/shell.js'), ln = read('js/learn.js'), css = read('css/030-card.css') + read('css/020-base.css');
   if (p === 'onedate') ln = ln.replace(/\[[^\]]*\].map\(u => [^\n]*?\.join\(' \\u00b7 '\)/, "fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })");
@@ -26,7 +27,7 @@ function run(read, tracked, plant) {
   if (p === 'line') v = v.replace("[pic, name, head].filter(Boolean)", "[head].filter(Boolean)").replace("pill_('title', { html: [", "o.title ? pill_('line', { html: o.title }) : '', pill_('title', { html: [");
   if (p === 'nopic') v = v.replace("[pic, name, head]", "[name, head]");
   if (p === 'nokey') sg = sg.replace("pic: '\\u{1F511}', ", '');
-  const m = /^const itemCard_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m.exec(v); if (!m) return ['js/view.js itemCard_ not found'];
+  const m = ITEM_CARD_RE.exec(v); if (!m) return ['js/view.js itemCard_ not found'];
   const ctx = { pill_: (is, o) => '<' + is + '>' + (o.html != null ? [].concat(o.html).filter(Boolean).join('') : o.text != null ? String(o.text) : '') + '</' + is + '>' };
   try { vm.runInNewContext(m[0] + '\nthis.a = itemCard_({ title: "Pay rent", tags: ["<said>Thu</said>", "<said>0 of 1</said>"] }); this.b = itemCard_({ title: "Sign in", pic: "K" });', ctx); } catch (e) { return ['itemCard_ does not run: ' + e.message]; }
   const out = [];
@@ -71,7 +72,7 @@ function run(read, tracked, plant) {
   if (!/\.card > div > :not\(p\.item\):not\(\[data-toggles\]\), [^{]*\{ flex: 0 1 auto; max-width: 100%/.test(css) || !/\.chips, \.card > div \{ display: flex;/.test(css)) out.push('css: text, pictures and the pill are not wide tags in the card\'s one row');
   return out;
 }
-module.exports = { run, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
+module.exports = { run, ITEM_CARD_RE, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
   breaks: [{ what: 'the name a line of its own', p: 'line' }, { what: 'no picture tag', p: 'nopic' }, { what: 'the sign card without its key', p: 'nokey' },
     { what: 'a date one tag', p: 'onedate' }, { what: '"A & B" one tag', p: 'nosplit' }, { what: 'history under a task', p: 'history' }, { what: 'the pill on every listed card', p: 'pillall' },
     { what: 'every tool in sight', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'a tag not sized to what it holds', p: 'narrow' }, { what: 'a person\'s pill not a note', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }, { what: 'a blank counted as a value', p: 'alike' }, { what: 'an icon\'s words its title', p: 'wordsname' }, { what: 'words without a tag edge', p: 'wordsedge' }] };
