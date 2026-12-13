@@ -5,7 +5,10 @@
 function run(read, tracked, plant) {
   const K = JSON.parse(read('data/settings/kinds.json')).kinds || {};
   if (plant && plant.back) K.person.fields = { travel_mode: { def: 'driving' } };
+  if (plant && plant.forms) K.task.forms = { x: { fields: [] } };
   return Object.keys(K).filter(k => K[k] && K[k].fields && typeof K[k].fields === 'object' && !Array.isArray(K[k].fields))
-    .map(k => 'kinds.json ' + k + '.fields says a field\'s form kind by kind: put it in schema.json kinds.' + k + '.fields');
+    .map(k => 'kinds.json ' + k + '.fields says a field\'s form kind by kind: put it in schema.json kinds.' + k + '.fields')
+    /* NO HAND-LAID FORMS (owner: one card for everything, edited by "Add a detail"; 13 Dec: none was read): a kind's `forms` stay gone. */
+    .concat(Object.keys(K).filter(k => K[k] && K[k].forms).map(k => 'kinds.json ' + k + '.forms lays a form out by hand: the one card and Add a detail edit every item'));
 }
-module.exports = { run, breaks: [{ what: 'a person field declared on the kind again', back: true }], fail: 'a kind declares its own fields in kinds.json', pass: 'every declared field\'s form is the schema\'s' };
+module.exports = { run, breaks: [{ what: 'a person field declared on the kind again', back: true }, { what: 'a hand-laid form again', forms: true }], fail: 'a kind declares its own fields or forms in kinds.json', pass: 'every declared field\'s form is the schema\'s' };
