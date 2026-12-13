@@ -141,7 +141,7 @@ async function ownTask(w) {
   const pill = t => [...d.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
   const held = () => w.eval('(t => (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
   /* NOTHING IS ADDED ON THE SITE (owner, 13 Dec): the task is made by the one write the Siri address shares (items.gs item write), as data */
-  let wrote = null; try { wrote = await w.eval('api({ action: "item", mode: "write", kind: "task", item: { title: ' + JSON.stringify(title) + ' } })'); } catch (e) { wrote = { error: String(e) }; }
+  let wrote = null; try { wrote = await w.eval('(K => api({ action: "item", mode: "write", kind: "task", item: { [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || ""), title: ' + JSON.stringify(title) + ' } }))(KINDS_().task)'); /* a new row carries its own id (the kind's id column, newId_), as every writer sends it */ } catch (e) { wrote = { error: String(e) }; }
   if (!wrote) return ['the one write sent nothing for a task'];
   if (!wrote.ok) return ['the task made was refused: ' + JSON.stringify(wrote).slice(0, 200)];
   if (!await until(held, 40)) out.push('the task just made did not come back in the account\'s tasks');
