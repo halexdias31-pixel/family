@@ -66,6 +66,8 @@ function kindParts() {
     + 'const LEDGER_TYPED = ' + JSON.stringify(L.typed || {}) + ';\n'
     /* THE LEDGER'S LIST DETAILS (data/settings/schema.json, tools/lib/schema.js listFields: a task's and a person's `list` fields): stored and sent as arrays. */
     + 'const LIST_FIELDS = ' + JSON.stringify(require('./lib/schema.js').listFields(null, ['task', 'person'])) + ';\n'
+    /* THE MASTER LISTS GIVEN AS VALUES (data/settings/schema.json `lists`: age, sessionHours…), for the backend to offer and check. */
+    + 'const SCHEMA_LISTS = ' + JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).lists).filter(([, v]) => Array.isArray(v)))) + ';\n'
     /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (kinds.json each kind's `eink`: `plan` when the e-ink screen draws it from the live plan;
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */
