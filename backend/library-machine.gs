@@ -31,6 +31,9 @@ function postLibImportMachine_(body) {
     const known = ins.length ? libPublicIds_(LIB_FILES.inserts, {}) : {}, skipped = ins.filter(r => !known[String(r.id)]).map(r => String(r.id));
     const insIn = ins.filter(r => known[String(r.id)]);
     if (!rows.length && !insIn.length) return { counts: {}, skipped: skipped };
+    /* EVERY HELD ROW THIS PACK REPLACES IS KEPT WHOLE FIRST (owner, 13 Dec: back up before re-deriving marks); a backup that fails stops the pack */
+    const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };
+    if (saved.error) return { error: saved.error };
     const dropped = rows.length ? libMachineDrops_(rows) : { kept: 0 };
     if (dropped.error) return { error: dropped.error };
     const take = {}; if (rows.length) take.questions = rows; if (insIn.length) take.inserts = insIn;
@@ -64,6 +67,26 @@ function libMachineDrops_(rows) {
     const back = bk.getRange(from, 1, vals.length, width).getValues();
     if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back');
   } catch (err) { out.forEach(o => { delete o.r.answer; }); return { kept: 0, error: 'no answer dropped: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
+  return { kept: out.length };
+}
+
+/* THE HELD ROWS A PACK REPLACES, KEPT WHOLE (id, when, the row's stored text in pieces) in their own backup tab and read back before
+   anything is written; nothing held, nothing kept. */
+const LIB_MACHINE_ROWS_BACKUP = 'backup_machine_rows';
+function libMachineBackup_(rows) {
+  const def = LIB_FILES.questions, sh = tabSheet_(def.tab), at = sh ? libIndex_(def, sh, '', null) : {}, when = new Date().toISOString(), out = [];
+  rows.forEach(r => { const row = r && at[String(r.id)]; if (!row) return;
+    const j = String(libRowIn_(sh.getRange(row, 1, 1, 3 + LIB_PARTS).getValues()[0]).json || ''), cells = [String(r.id), when];
+    for (let i = 0; i < j.length; i += LIB_MACHINE_PIECE) cells.push(j.slice(i, i + LIB_MACHINE_PIECE)); out.push(cells); });
+  if (!out.length) return { kept: 0 };
+  try {
+    const width = Math.max.apply(null, out.map(c => c.length)), bk = tabSheet_(LIB_MACHINE_ROWS_BACKUP, ['id', 'when', 'row']);
+    const vals = out.map(c => c.concat(new Array(width - c.length).fill(''))), from = bk.getLastRow() + 1;
+    if (bk.getMaxColumns() < width) bk.insertColumnsAfter(bk.getMaxColumns(), width - bk.getMaxColumns());
+    bk.getRange(from, 1, vals.length, width).setValues(vals); SpreadsheetApp.flush();
+    const back = bk.getRange(from, 1, vals.length, width).getValues();
+    if (back.some((row, i) => row.map(String).join('') !== vals[i].join(''))) throw new Error('the backup did not read back');
+  } catch (err) { return { error: 'nothing replaced: ' + S(err && err.message || err).slice(0, NOTE_MAX) }; }
   return { kept: out.length };
 }
 
