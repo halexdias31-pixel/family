@@ -122,7 +122,7 @@ const pushJson_ = (k, dflt) => { try { return JSON.parse(pushProps_().getPropert
 
 /* ---------- SEND ONE (an empty push, signed). 404 or 410: the phone has gone, its subscription is dropped. */
 function pushSend_(pid, sub, keys) {
-  const res = UrlFetchApp.fetch(sub.endpoint, { method: 'post', muteHttpExceptions: true, payload: '',
+  const res = urlFetch_(sub.endpoint, { method: 'post', muteHttpExceptions: true, payload: '',
     headers: { Authorization: pushVapid_(sub.endpoint, keys.priv, keys.pub, Math.floor(Date.now() / 1000)), TTL: '3600', Urgency: 'high' } });
   const code = res.getResponseCode();
   if (code === 404 || code === 410) pushForget_(pid);

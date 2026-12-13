@@ -5,19 +5,21 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), HOME = 'store.js';
+/* A LINE THAT IS A COMMENT: its words are not code (one-urlfetch.js asks it too). */
+const isComment = l => /^(\/\*|\*|\/\/)/.test(l.trim());
 function faults(plant) {
   const dir = path.join(ROOT, 'js'), out = [];
   fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().forEach(f => {
     let s = fs.readFileSync(path.join(dir, f), 'utf8');
     if (plant && plant.file === f) s += '\n' + plant.add + '\n';
     if (f === HOME) return;
-    s.split('\n').forEach((l, i) => { if (/^(\/\*|\*|\/\/)/.test(l.trim())) return; /* a comment's words */
+    s.split('\n').forEach((l, i) => { if (isComment(l)) return;
       if (/(^|[^\w.$])fetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(/.test(l)) out.push('js/' + f + ':' + (i + 1) + ' asks the network itself; ask through store.js get_ (or api) so the one loader counts it and says its error'); });
   });
   if (!/\bfetch\(/.test(fs.readFileSync(path.join(dir, HOME), 'utf8'))) out.push('js/store.js no longer fetches; this rule has gone stale');
   return out;
 }
-module.exports = { fail: 'a feature asks the network outside the one loader', pass: 'only js/store.js fetches',
+module.exports = { isComment, fail: 'a feature asks the network outside the one loader', pass: 'only js/store.js fetches',
   run: (t, tr, p) => faults(p),
   breaks: [{ what: 'a feature fetching a file of its own', file: 'learn.js', add: "const plantedGet_ = () => fetch('data/word-freq.json').then(r => r.json());" },
     { what: 'an XMLHttpRequest', file: 'chess.js', add: 'const plantedX_ = () => new XMLHttpRequest();' }] };

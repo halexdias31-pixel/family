@@ -34,7 +34,7 @@ function luluToken_() {
   if (kept) return kept;
   const P = PropertiesService.getScriptProperties(), id = S(P.getProperty('LULU_CLIENT_KEY')), secret = S(P.getProperty('LULU_CLIENT_SECRET'));
   if (!id || !secret) throw new Error('print-off: LULU_CLIENT_KEY or LULU_CLIENT_SECRET is not set');
-  const res = UrlFetchApp.fetch(base + PRINT_TOKEN_PATH_, { method: 'post', muteHttpExceptions: true, contentType: 'application/x-www-form-urlencoded',
+  const res = urlFetch_(base + PRINT_TOKEN_PATH_, { method: 'post', muteHttpExceptions: true, contentType: 'application/x-www-form-urlencoded',
     headers: { Authorization: 'Basic ' + Utilities.base64Encode(id + ':' + secret) }, payload: 'grant_type=client_credentials' });
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (e) { j = {}; }
   if (!j.access_token) throw new Error('lulu: no token (' + res.getResponseCode() + ')');
@@ -43,7 +43,7 @@ function luluToken_() {
 }
 /* ONE CALL: JSON in, JSON out; an answer that is not 2xx is an error carrying Lulu's own words. */
 function luluCall_(method, path, body) {
-  const res = UrlFetchApp.fetch(luluBase_() + path, { method, muteHttpExceptions: true, contentType: 'application/json',
+  const res = urlFetch_(luluBase_() + path, { method, muteHttpExceptions: true, contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + luluToken_(), 'Cache-Control': 'no-cache' }, payload: body == null ? undefined : JSON.stringify(body) });
   const code = res.getResponseCode(), text = res.getContentText();
   let j = null; try { j = JSON.parse(text); } catch (e) { j = null; }

@@ -50,7 +50,7 @@ function libDriveWaiting_(folder, done) {
 function libDriveText_(f) {
   const mime = S(f.getMimeType && f.getMimeType());
   if (mime === 'application/vnd.google-apps.document') {
-    const res = UrlFetchApp.fetch(DRIVE_FILES_API + '/' + encodeURIComponent(f.getId()) + '/export?mimeType=text%2Fplain',
+    const res = urlFetch_(DRIVE_FILES_API + '/' + encodeURIComponent(f.getId()) + '/export?mimeType=text%2Fplain',
       { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) throw new Error('Drive would not export it as text (' + res.getResponseCode() + ')');
     return String(res.getContentText('UTF-8')).replace(/^﻿/, '');

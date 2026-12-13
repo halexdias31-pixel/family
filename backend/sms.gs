@@ -28,7 +28,7 @@ function smsSend_(to, body) {
   if (text.length > SMS_MAX_) return { ok: false, error: 'text longer than ' + SMS_MAX_ + ' characters' };
   let res;
   try {
-    res = UrlFetchApp.fetch('https://api.twilio.com/2010-04-01/Accounts/' + sid + '/Messages.json', {
+    res = urlFetch_('https://api.twilio.com/2010-04-01/Accounts/' + sid + '/Messages.json', {
       method: 'post', payload: { To: String(to), From: from, Body: text },
       headers: { Authorization: 'Basic ' + Utilities.base64Encode(sid + ':' + token) }, muteHttpExceptions: true });
   } catch (err) { return { ok: false, status: 0, error: 'fetch failed' }; }
