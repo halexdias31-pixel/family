@@ -29,8 +29,8 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
   const d0 = dates[0], wd = (Math.floor(lsMin_(d0) / 1440) + 3) % 7;
   let P = null;
   try {
-    P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: S(b.subject), level: S(b.level), n: n || 1, location: S(b.venue) || (lessonMeet_(b.link) ? 'Online' : ''),
-      day: LESSON_DAYS_[wd], time: d0.slice(11, 16), hours: minutes / 60, slots: 'x', dates: dates.map(LESSON_DMY_).join(',') });
+    P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: S(b.subject).split(',').map(S).filter(Boolean), level: S(b.level), n: n || 1, location: S(b.venue) || (lessonMeet_(b.link) ? 'Online' : ''),
+      day: LESSON_DAYS_[wd], time: d0.slice(11, 16), hours: minutes / 60, slots: ['x'], dates: dates.map(LESSON_DMY_) });
   } catch (e) { P = null; }
   if (!P || !(N(P.price) > 0)) return null;
   return lessonPence_(P, dates.length);

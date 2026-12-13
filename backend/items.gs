@@ -26,7 +26,7 @@ function itemRole_(v) { return !v.row ? 'anyone' : 'member'; }
    kind still names; no role or relation adds anyone. tools/checks/made-by-all.js. */
 function itemOwners_(spec, data) {
   const out = [];
-  (spec.sheet.owner || []).forEach(c => S(data[c]).split(',').forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
+  (spec.sheet.owner || []).forEach(c => listOf_(data[c]).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
   [S(data[colName_('madeBy')])].concat(listOf_(data[colName_('sharedWith')])).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); });
   return out;
 }
@@ -49,7 +49,7 @@ function itemPeople_(spec, data) {
   return itemOwners_(spec, data).concat([colName_('personId'), colName_('learnerId')].map(c => S(data[c])).filter(Boolean));
 }
 /* SHARING ONLY (owner, 9 Dec): a person in the item's set may see it, as they may write it (itemWrite_); a kind no see-word opens to its
-   people (`admin` alone) still opens to those its owner columns name (a task's `person_id`, a comma list). because: should.once+persons */
+   people (`admin` alone) still opens to those its owner columns name (a task's `person_id`, a list). because: should.once+persons */
 const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;
 const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', 'staff'].indexOf(norm(w)) !== -1);
 /* WHO MAY CHANGE A ROW (owner, 9 Dec: no roles; the owner made the site's rows, so made_by and shared_with decide): its `made_by` and
@@ -577,16 +577,16 @@ function itemSet_(body, v) {
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
-  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
+  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
     if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
-    return itemWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid].join(',') }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
+    return itemWrite_({ kind: 'task', item: Object.assign({ task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid] }, when ? { when } : {}, notes ? { notes } : {}) }, v); }
   const have = itemRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
-  const now = S(have.data[own]).split(',').map(S).filter(Boolean), out = body.out === true;
+  const now = listOf_(have.data[own]), out = body.out === true;
   const next = out ? now.filter(x => key(x) !== key(pid)) : now.concat(now.some(x => key(x) === key(pid)) ? [] : [pid]);
-  const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet, item = { [own]: next.join(',') };
+  const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet, item = { [own]: next };
   [].concat(home.id).forEach(c => { item[c] = have.data[c]; });
   return itemWrite_({ kind, item }, v);
 }
@@ -610,10 +610,10 @@ function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const item = S(body.item);
   if (!item) return { error: text_('err-not-found'), why: 'item' };
-  const have = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidOf_(it.data).split(',').map(S).indexOf(v.id) !== -1);
+  const have = itemRows_('task').find(it => rowItemIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
   if (have && S(have.data[DELETED_F])) return itemWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
-  return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);
+  return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id] } }, v);
 }
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their
@@ -622,7 +622,7 @@ function itemDocket_(body, v) {
    tools/checks/task-sharing.js. because: should.once+persons */
 const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'minutes', 'category', 'people', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf) {
-  const o = { id: 'shared-' + id, sharedId: id, people: pidOf_(data).split(',').map(S).filter(Boolean).map(nameOf || (p => p)) };
+  const o = { id: 'shared-' + id, sharedId: id, people: pidsOf_(data).map(nameOf || (p => p)) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */
   SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
   return o;

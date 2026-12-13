@@ -11,7 +11,7 @@ function faults(text, plant) {
   const see = P.see || B.$('(spec, row, v) => itemMaySee_(spec, row, v)'), spec = B.$('itemKind_("person")');
   const shared = P.shared || B.$('profileSharedWith_');
   const V = (id, x) => Object.assign({ row: { person_id: id }, id, admin: false, owner: false, child: false, staff: false, family: [] }, x || {});
-  const row = { person_id: 'PC', shared_with: 'PP,PT' };
+  const row = { person_id: 'PC', shared_with: ['PP', 'PT'] };
   if (!see(spec, row, V('PC'))) out.push('a person does not see their own profile');
   if (!see(spec, row, V('PP')) || !see(spec, row, V('PT'))) out.push('one a profile is shared with does not see it');
   if (see(spec, row, V('PX', { staff: true }))) out.push('a profile is seen without sharing (by a tutor\'s role)');

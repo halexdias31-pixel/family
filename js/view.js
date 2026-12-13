@@ -630,7 +630,7 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
    choices its items share, never items. because: should.once */
 const ITEM_CORE_SKIP_ = /^(kind|id|name|title|people|person_id|time|start|rrule)$/;
 const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
-  people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean),
+  people: listOf_(x.person_id),
   choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
 /* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): an item with its own answer (a question) is answered by it, every other item by the word done; no kind is marked to be one. because: should.once */
