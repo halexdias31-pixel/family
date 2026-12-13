@@ -154,5 +154,18 @@ function audienceInto(j, S) {
   Object.keys(A.details || {}).forEach(f => { const on = facets.filter(x => x && x.field === f); if (!on.length) throw new Error('schema.json sees.audience.details names ' + f + ', no facet'); on.forEach(x => { x.audience = A.details[f].slice(); }); });
   return j;
 }
+/* WHO MAY POST EACH ACTION OR ITEM DOOR, FROM THE SCHEMA ALONE (step 5): data/settings/schema.json can.posts laid on kinds.json as it is read:
+   an action's, an item door's or a verb's `roles`. kinds.json never says it (tools/checks/schema.js). */
+function canInto(j, S) {
+  const C = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).can || {}).posts || {}, P = j.posts || {};
+  Object.keys(C).filter(r => r !== '_about').forEach(role => C[role].forEach(name => {
+    const on = [];
+    if (name.indexOf(':') === -1) on.push(...(P.actions || []).filter(a => a && a.name === name));
+    else { const [k, v] = name.split(':'); if ((P.items || {})[name]) on.push(P.items[name]); const K = (j.kinds || {})[k] || (j.activities || {})[k]; if (K && K.verbs && K.verbs[v]) on.push(K.verbs[v]); }
+    if (!on.length) throw new Error('schema.json can.posts names ' + name + ', no action, item door or verb');
+    on.forEach(x => { x.roles = role; });
+  }));
+  return j;
+}
 
-module.exports = { AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+module.exports = { canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
