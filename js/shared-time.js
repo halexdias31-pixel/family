@@ -221,7 +221,10 @@ const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). bec
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
    start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (things are in a place at a time) */
 /* A LESSON'S END stays on its own billing path (core-price.js priceDates_) for now: tasks only (Mark 2, item 5: lessons not moved). */
-const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners) || !!i.tutorId);
+/* A TASK THAT MEETS (owner, 13 Dec: "a lesson is just a task with people and money involved"): one that lists its dates, or keeps a calendar
+   rule at a time of day with other people on it; decided by its details alone, never a kind. */
+const tickLesson_ = i => { if (!i || typeof i !== 'object') return false; const w = whenRead_(i), p = [].concat(i.people || [], Array.isArray(i.person_id) ? i.person_id : []);
+  return w.dates.length > 0 || (!!rruleOf_(i) && whenTimed_(w.start) && p.length > 1); };
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
@@ -280,7 +283,7 @@ const tickCount_ = (it, now) => { const w = whenRead_(it), t = tickMin_(now), s 
    them; a one-off is kept whatever the window; an RDATE is kept up to `rdateTo`. Without it, every occurrence is kept within [from, to]. */
 function tickOccur_(it, from, to, o) {
   const w = whenRead_(it), s = tickMin_(w.start), r = repeatRule_(it), list = v => (Array.isArray(v) ? v : []);
-  if (s == null) return [];
+  if (s == null && !w.dates.length) return [];
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
   const ex = new Set(list(it.exdate).map(tickMin_)), moved = {}, got = [], seen = new Set(), end = tickEnd_(it); /* sets: each date asked once, not every cancelled or found date read for it */
@@ -294,7 +297,7 @@ function tickOccur_(it, from, to, o) {
   const rp = rruleOf_(it) ? null : repeatRead_(it), P = rp && rp.min; /* the one repeat reader (repeatRead_) */
   /* A LESSON'S BOOKED DATES ARE ITS DATES (owner's lessons, 6 Dec): one that lists `dates` meets on those (moved, cancelled kept as listed),
      never also on its rule, and none after its end; one place says it for the Docket and its order (learn.js reads the same). because: word:time+should.once */
-  if (tickLesson_(it) && w.dates.length) { w.dates.map(v => tickMin_(v)).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
+  if (w.dates.length) { /* ITS LISTED DATES ARE ITS DATES, for every task (owner, 13 Dec: no lesson kind) */ w.dates.map(v => tickMin_(v)).forEach(m => { if (m != null) keep(m, 'one'); }); return got.sort((a, b) => a - b); }
   if (r.FREQ === 'MONTHLY') { /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec: bills on the 25th, rent on the last day; RFC 5545 BYMONTHDAY, -1 the
      last day): from the start's month, every INTERVAL months, at the start's time of day; a day the month lacks (the 31st in April) is no
      occurrence, as RFC 5545 says; -1 is always the month's own last day (28 or 29 February). because: word:time+world:standards */
