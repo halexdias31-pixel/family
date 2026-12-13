@@ -21,9 +21,9 @@ function shapesOld_() {
     return t.rows.filter(x => S(x.person_id) && !qualFactsOf_(S(x.person_id)).length).length; });
   /* booked jobs with no slot codes, read from weekday + start (booking.gs jobCodes_) */
   count('jobsNoSlotCodes', () => bookingRows_().filter(j => !slotCodes_(j && j[colName_('slotCodes')]).length && S(j && j.weekday)).length);
-  /* tasks still holding a key the task standard retired (kinds.json details.task.std.old: the old time and money shapes) */
+  /* rows (tasks, whatever their kind) still holding a key the task standard retired (kinds.json details.task.std.old: the old time and money shapes) */
   count('taskOldKeys', () => { const old = ((LIST_KINDS.task || {}).std || {}).old || []; const by = {};
-    things().filter(r => S(r.kind) === 'task').map(fieldsOf).forEach(d => old.forEach(k => { if (d[k] !== undefined && d[k] !== '') by[k] = (by[k] || 0) + 1; }));
+    things().map(fieldsOf).forEach(d => old.forEach(k => { if (d[k] !== undefined && d[k] !== '') by[k] = (by[k] || 0) + 1; }));
     return by; });
   return out;
 }
