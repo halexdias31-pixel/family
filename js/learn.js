@@ -274,9 +274,9 @@ const learnHtml_ = h => safeHtml_(h);
    of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No task detail says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
-  /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at, answer, feedback] read back as the attempt. */
+  /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at] read back as the mark; what was typed comes per task (learnFill_). */
   const w = (D.submissions || {}).mine || {}, m = {};
-  Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? Object.assign({ verdict: a[0], at: a[1] }, a[2] != null && a[2] !== '' ? { answer: a[2] } : {}, a[3] ? { feedback: a[3] } : {}) : a; });
+  Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? { verdict: a[0], at: a[1] } : a; });
   return { m };
 }
 /* WHAT IS TYPED INTO A TASK'S ONE PILL, KEPT UNDER THAT OCCURRENCE AND SEEN ONLY BY WHOEVER TYPED IT (owner, 9 Dec: a private log, no
@@ -303,8 +303,8 @@ function learnFill_(t) {
 const entryKeyOf_ = x => (typeof learnAsk_ === 'function' && learnAsk_(x) ? '' : learnKeyOf_(x) || ''); /* a task's key (a Docket line's, chess's); never a question's */
 function entriesOf_(x) {
   const k = x && entryKeyOf_(x); if (!k) return [];
-  const D = (typeof DATA === 'object' && DATA) || {}, seen = new Set();
-  return [].concat(((D.submissions || {}).entries || {})[k] || [], ENTRY_FILL[k] || [], ENTRY_HOLD[k] || [])
+  const seen = new Set();
+  return [].concat(ENTRY_FILL[k] || [], ENTRY_HOLD[k] || [])
     .filter(e => { const id = [e.at, e.words].join('\u0001'); if (!e || !e.words || seen.has(id)) return false; seen.add(id); return true; })
     .sort((p, q) => (+p.at || 0) - (+q.at || 0));
 }
