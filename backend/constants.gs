@@ -211,7 +211,7 @@ const PFP_CHOICES = PFP_PICTURES.map(p => 'pfp:' + p);
    kept as rows of the `qualifications` tab (qualsIn/qualsOut in core.gs). */
 const QUAL_FIELDS = ['quals'];
 /* ---------- THE JOBS: ONE FIELD, THE CELL ITSELF (owner, 2 Dec: no limits) — a JSON list, each {role, where, from, to (or "now")}. */
-const JOB_PARTS = KIND_PAGES.person.groups.jobParts;
+const JOB_PARTS = PERSON_PARTS.jobs; /* schema.json jobs `parts` */
 const JOB_FIELDS = ['jobs'];
 const JOB_FIELD = /^jobs$/;
 /* THE INTRO VIDEO'S LIMITS, asked on the phone before sending and again here: about a minute, 100 MB. */
@@ -226,10 +226,10 @@ const QUAL_FIELD = /^quals$/;
 /* ---------- A DATE OF BIRTH IS THREE NUMBERS SOMEBODY REMEMBERS, NOT A DATE THEY PICK § */
 /* THE PHONE AS A COUNTRY CODE AND A NUMBER, one cell (`phone`, "+44 7700 900123") — see
    `phoneOut`/`phoneIn` in js/shared.js. The codes offered, the first the default, are data/settings/dialling-codes.json (OPTION_SOURCES). because: world:wikidata */
-const PHONE_FIELDS = KIND_PAGES.person.groups.phone;
+const PHONE_FIELDS = PERSON_PARTS.phone; /* schema.json phone `parts` */
 const PHONE_FIELD = /^phone_(cc|no)$/;
 const PHONE_CODES = OPTION_SOURCES.phoneCodes;
-const DOB_FIELDS = KIND_PAGES.person.groups.dob;
+const DOB_FIELDS = PERSON_PARTS.date_of_birth; /* schema.json date_of_birth `parts` */
 /* ONE TEST, EVERY READER — the `LIBRARY_FIELD` argument, and for the same three jobs: keeping these
    three out of the column check, out of `wanted`, and out of what `profileOf_` reads as a column. */
 const DOB_FIELD = /^dob_[dmy]$/;
