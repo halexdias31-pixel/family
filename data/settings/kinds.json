@@ -213,17 +213,6 @@
     "category": "Tool",
     "sharedWith": ["$guest"]
    }],
-   "facets": [
-    {
-     "field": "place",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.place"
-     },
-     "note": "ONE PLACE (owner, 11 Dec: place is a person or venue card): where a task is, said from its `place` card; no region or site area stored or shown beside it (tools/checks/one-what.js)"
-    }
-   ],
    "list": {
     "name": "Tasks",
     "header": {"say":"ONE'S OWN LIST'S STORED HEADER ROW (owner, 9 Dec: the docket kind folded into task; `docket` is only the word its stored rows carry) (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).","in":"things","id":"person_id","fields":["person_id","cell","raw"]},
