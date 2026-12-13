@@ -32,11 +32,12 @@ function faults(read, plant) {
   const rows = [{ row_id: 'Q-X-1', paper_id: P, question: '1', html: '<p>Work out the length of <i>AC</i>.</p>' },
     { row_id: 'Q-X-1b', paper_id: P, question: '1', html: '<p>Work out the length of <i>CE</i>.</p>' },
     { row_id: 'Q-X-2', paper_id: P, question: '2', html: '<p>The diagram shows a prism. Work out its volume.</p>' },
-    { row_id: 'Q-X-3', paper_id: P, question: '3', html: '<p>Work out 3 + 4</p>' }];
+    { row_id: 'Q-X-3', paper_id: P, question: '3', html: '<p>Work out 3 + 4</p>' },
+    { row_id: 'Q-X-4', paper_id: P, question: '4', html: '<p>Work out the length of AC giving your answer to 1 decimal place.</p><p>Answer cm</p>' }]; /* a minted card: its words read off the PDF, plain */
   const stems = [{ row_id: 'S-Q-X-1', paper_id: P, question: '1' }];
   const miss = missing(L, rows, stems, words, 'diagram');
   rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
-  if (miss.join() !== 'Q-X-2') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
+  if (miss.join() !== 'Q-X-2,Q-X-4') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
   if (!/!learnShort_\(x\) && !learnFigLost_\(x, F\)/.test(ln)) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show');
   if (plant) return out;
   /* THE HELD WORDS, where they are here */
