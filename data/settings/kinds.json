@@ -2514,15 +2514,6 @@
  },
  "site": {
   "facets": [
-   {
-    "field": "type",
-    "read": {
-     "by": "fn",
-     "col": "kindSay_"
-    },
-    "whole": true,
-    "note": "THE DOORS (owner, 28 Nov): the first question, its answers exactly the kinds.json front doors, Docket and Find (Settings is your own profile, never a chip). Each kind's door is generated (kindUnder_); everything below is facetOrder_'s. Before: Learn, Videos, Coming soon, Profiles, Booking, Settings, Tools by hand (find.under)"
-   }
   ],
   "say": "THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind declares (or reads by its kind, read.by) is in that kind's `facets`; the Finder's order is derived from the items in view (js/view.js nextFacetsNow_: nesting, then fewer values), never written."
  },

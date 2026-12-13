@@ -98,6 +98,7 @@
         "division":  { "type": "word", "say": "boxers and bouts only; the coverage rule hides it elsewhere" },
         "personName": { "type": "text", "find": true, "say": "a person (batch D): their name, the card's only title" },
         "needs":     { "type": "list", "of": "text", "find": { "step": false }, "say": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)" },
+        "kind":      { "type": "word", "system": true, "say": "KIND IS JUST A DETAIL (owner): what sort of record it is (a task, a person); the Finder's first question reads it as the doors.", "parts": { "type": { "from": "kindSay_", "whole": true, "note": "THE DOORS (owner, 28 Nov): the first question, its answers the kinds.json front doors; each kind's door generated (kindUnder_), everything below is the Finder's order" } } },
         "schoolYear": { "type": "word", "also": "yearGroup", "say": "A school year (band_type year); not the year a paper was sat. Kept under year_group on the textbooks tab." },
         "exam":      { "type": "word", "from": "level", "school": "exam" },
         "source":    { "type": "text", "say": "Import source key (sources.json entry)." },
