@@ -3,7 +3,7 @@
    down: above ALLOW fails, below it fails too until ALLOW is lowered. A file folds into schema.json (shape, types, rules) or settings.json
    (the owner's values), or stays as named reference data; it never comes back. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = 46;
+const ALLOW = 45;
 const count = files => files.filter(f => /^data\/settings\/.+\.json$/.test(f)).length;
 function run(text, tracked, plant) {
   const files = (plant && plant.files) ? tracked.concat(plant.files) : tracked, n = count(files), out = [];
