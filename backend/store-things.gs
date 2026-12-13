@@ -1,102 +1,14 @@
 /* ONE KIND OF STORED ROW (owner, 4 Dec): the things tab, one row per thing: id, kind, words, goal, set, time, and its other typed fields
-   as JSON. A kind is read and written here only once its move job has copied every row from the items tab, read them back and proven them
-   the same (MIGRATED_things-<kind>); until then, and if the proof ever fails, it stays in items. The items rows are never deleted.
+   as JSON.
    Its parts are the kind's thing shape (tools/lib/thing.js, ITEM_STORE_KINDS.kinds[k].thing); each value is held once: in its part's
    column (as JSON, so it reads back exactly) or in `fields`, never both. because: site.holds */
 /* because: site.holds (each thing has words, the goal it is for, its set and a time) */
 const ITEMS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* THE LEDGER TABS' HEADERS, said once: the things tab (above), the old items tab (a row's JSON in data_1) and the one log (core.gs recordEvent_). */
 const TAB_HEADS = { things: ITEMS_COLS, items: ['id', 'kind', 'data_1'], events_log: ['at', 'who', 'kind', 'what', 'item', 'data'], backup: ['tab', 'id', 'field', 'was'] };
-/* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
-/* because: site.holds (each thing the site holds, moved one kind at a time) */
-function itemsMove_() { return ['product', 'holiday', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'exercise', 'task', 'drive_area', 'alert', 'hire', 'person', 'option', 'food', 'term']; } /* the saving feature's kinds left with saving-gone-7dec (7 Dec) */
-function itemsJob_(k) { return 'things-' + k; }
-/* A LIST DETAIL'S VALUES (LIST_FIELDS, from data/settings/schema.json): an array, each value as it is; a value that is no array is one value.
-   UNTIL lists-real-13dec IS DONE a Ledger cell may still hold the old comma-joined string, read as its parts here alone (listLegacy_); the
-   next PR takes that out, so no reader splits a detail at commas (tools/checks/real-lists.js). because: should.once */
-const listLegacy_ = v => S(v).split(',').map(S).filter(Boolean);
-const listOf_ = v => (Array.isArray(v) ? v.map(S).filter(Boolean) : v == null || S(v) === '' ? [] : listLegacy_(v));
 const storeItemShape_ = k => itemShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its fields split into the cells. */
 function storeItemPut_(img, item, kind, d) { setCells(img, item, itemCells_(storeItemShape_(kind), d)); }
-/* THE THINGS TAB, made with its columns if the Ledger has none yet (beside the items tab). */
-function itemsSheet_() {
-  const have = tabSheet_(TAB.things);
-  if (have) return have;
-  /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
-  if (!tabSheet_(TAB.items)) throw new Error('no items tab'); 
-  return tabSheet_(TAB.things, ITEMS_COLS);
-}
-/* ROWS ADDED TO THINGS, each { column: value } (or a list in ITEMS_COLS order), placed by the tab's own header, kept as text. */
-function itemsAppend_(rows) {
-  const sh = itemsSheet_(), H = tabHead_(sh);
-  const out = rows.map(r => (Array.isArray(r) ? (o => { ITEMS_COLS.forEach((c, i) => { o[c] = r[i]; }); return o; })({}) : r)).map(r => H.map(h => (r[h] === undefined ? '' : r[h])));
-  tabAppend_(sh, out, true);
-  return out.length;
-}
-
-/* ---------- THE MOVE OF ONE KIND (a MIGRATIONS job): copy, read back, prove. Never deletes or changes an items row. */
-function itemsBoth_(kind) {
-  clearCache();
-  const it = storeImg_(TAB.items, [kind]).rows.filter(r => S(r.kind) === kind)
-    .map(r => ({ id: S(r.id), d: itemJson_(r.data_1) || {} }));
-  const sh = tabSheet_(TAB.things);
-  const all = sh ? storeImg_(TAB.things, [kind]).rows.filter(r => S(r.kind) === kind).map(r => ({ id: S(r.id), d: itemFields_(storeItemShape_(S(r.kind)), r) })) : [];
-  /* ONE ROW PER ID, as the read path takes them (itemsOnce_). */
-  const once = itemsOnce_(all, x => x.id, (x, y) => itemKey_(x.id, x.d) === itemKey_(y.id, y.d));
-  return { it: it, th: once.rows, clash: once.clash, raw: all.length };
-}
-/* '' when the things tab holds every items row of the kind, in order, the same; else what differs. */
-/* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
-function proofItems_(kind) {
-  const b = itemsBoth_(kind);
-  if (b.clash.length) return 'things holds two different rows for ' + kind + ' ' + b.clash.join(', ') + ' (not chosen between)'; // because: should.safe
-  if (b.th.length !== b.it.length) return 'things holds ' + b.th.length + ' ' + kind + ' row(s), items ' + b.it.length;
-  const at = b.it.findIndex((x, i) => itemKey_(x.id, x.d) !== itemKey_(b.th[i].id, b.th[i].d));
-  return at < 0 ? '' : kind + ' row ' + (at + 2) + ' differs between items and things'; // because: should.safe
-}
-/* THE MOVE'S ROWS (migrate_ `from`): every items row of the kind, in order, when things has none of it yet; none when things already holds
-   the same copy (a re-run); a different copy stops the move, nothing copied. */
-function itemsFrom_(kind, t) {
-  itemsSheet_();
-  const b = itemsBoth_(kind);
-  /* because: should.safe (the job's report and refusals in words the owner reads; a move that could lose data stops) */
-  if (b.raw) {
-    if (!proofItems_(kind)) return [];
-    throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched');
-  }
-  return t.rows.filter(r => S(r.kind) === kind);
-}
-/* ONE ROW MADE IN THINGS FROM ITS ITEMS ROW (migrate_ `make`, after the backup holds it): held until itemsFlush_ writes the kind's rows at
-   once, so a move is one write (never half a kind); the items row stays. */
-const ITEMS_BUF_ = {};
-function itemsMake_(kind, row) {
-  const c = itemCells_(storeItemShape_(kind), itemJson_(row.data_1) || {});
-  (ITEMS_BUF_[kind] = ITEMS_BUF_[kind] || []).push(ITEMS_COLS.map(h => (h === 'id' ? S(row.id) : h === 'kind' ? kind : c[h])));
-  return '';
-}
-/* THE KIND'S ROWS WRITTEN IN ONE GO (migrate_ `said`, after every make), in the tab's own column order. */
-function itemsFlush_(kind) {
-  const rows = ITEMS_BUF_[kind] || [];
-  delete ITEMS_BUF_[kind];
-  /* because: should.safe (what is known, kept) */
-  if (!rows.length) return 'nothing to copy';
-  /* THINGS STILL HOLDS NONE OF THE KIND, read fresh just before the write: a second run at the same time copies nothing. */
-  clearCache();
-  /* because: should.safe (a move that could lose data stops) */
-  if (itemsBoth_(kind).raw) throw new Error('things already holds ' + kind + ' rows: nothing copied');
-  /* because: should.safe (a move that could lose data stops) */
-  if (ITEMS_COLS.some(c => tabHead_(itemsSheet_()).indexOf(c) < 0)) throw new Error('the things tab lacks a column: nothing copied');
-  const n = withWriteLock_(() => itemsAppend_(rows), { block: true, wait: 30000 });
-  POST_WROTE = true;
-  clearCache();
-  return n + ' ' + kind + ' row(s) copied into things (items kept)';
-}
-/* ---------- ROWS LOST IN THE COPY (4 Dec): two runs at once wrote over each other's rows in things (the inner lock let the outer go). Each
-   items row whose id things lacks, and which nobody deleted since (no `delete` record of it in events_log), is copied again; nothing is
-   deleted or overwritten. */
-let ITEMS_GONE_ = null;
-const ITEMS_AGAIN_ = [];
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its fields the inbox's columns, `to` (docket or booking)
    and `status`: not yet applied until the one run applies it as the owner, then applied; a refused row keeps its reason in `result`. No
    separate tab: the old docket_inbox and booking_inbox were read only until inbox-tabs-5dec copied their waiting rows here; never deleted. because: site.holds+owner */

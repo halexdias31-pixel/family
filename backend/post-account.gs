@@ -673,8 +673,6 @@ function postDocketAddressOf_(body) {
   if (!url) return refuse_('err-docket-saved', 'no-url');
   return { success: true, address: url + '?docket=' + tok };
 }
-/* A ROW'S WORDS AS WORDS: a JSON-encoded cell decoded as itemJson_ reads it ("\"Eggs\"" is Eggs), a plain cell as it is. */
-function docketWords_(v) { const w = itemJson_(v); return typeof w === 'string' ? w : S(v); }
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
    { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves, ctx) {
