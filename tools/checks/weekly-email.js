@@ -4,6 +4,7 @@
    site's own link; weeklyEmailAll, run over made-up people while settings.json mail.send is false, sends nothing.
    Planted: the week made ten weeks long; one's own tasks listed as shared; the mail door skipped. because: owner+should.once */
 'use strict';
+const FRIEND = 'Made-up from a friend';
 const PLANTS = {
   long: ['backend/weekly.gs', 'hi = lo + 7 * TICK_DAY_MIN', 'hi = lo + 70 * TICK_DAY_MIN'],
   own: ['backend/weekly.gs', "&& S(x[colName_('madeBy')]) !== S(pid)", ''],
@@ -19,11 +20,11 @@ function run(read, tracked, plant) {
   const sent = [], out = [];
   const B = require('../lib/backend-vm.js').load({ dir, google: { MailApp: { sendEmail: o => { sent.push(o); }, getRemainingDailyQuota: () => 100 } } });
   const items = JSON.stringify([{ id: 'a', title: 'Made-up soon', when: '2026-12-15T10:00' }, { id: 'b', title: 'Made-up later', when: '2027-01-30T10:00' },
-    { id: 'shared-c', sharedId: 'c', title: 'Made-up from a friend', when: '2026-12-16T09:00', made_by: 'P2' }, { id: 'shared-d', sharedId: 'd', title: 'Made-up mine', made_by: 'P1' }]);
+    { id: 'shared-c', sharedId: 'c', title: FRIEND, when: '2026-12-16T09:00', made_by: 'P2' }, { id: 'shared-d', sharedId: 'd', title: 'Made-up mine', made_by: 'P1' }]);
   const w = B.$('weeklyOf_(' + items + ', "2026-12-13 09:00", "P1")'), due = w.due.map(d => d.title), shared = w.shared;
-  if (due.indexOf('Made-up soon') === -1 || due.indexOf('Made-up from a friend') === -1) out.push('the week does not hold what is due in it: ' + JSON.stringify(due));
+  if (due.indexOf('Made-up soon') === -1 || due.indexOf(FRIEND) === -1) out.push('the week does not hold what is due in it: ' + JSON.stringify(due));
   if (due.indexOf('Made-up later') !== -1) out.push('the week holds a task due next month');
-  if (shared.join() !== 'Made-up from a friend') out.push('shared with them is not only what another person shared: ' + JSON.stringify(shared));
+  if (shared.join() !== FRIEND) out.push('shared with them is not only what another person shared: ' + JSON.stringify(shared));
   const m = B.$('weeklyMail_(weeklyOf_(' + items + ', "2026-12-13 09:00", "P1"), "made@example.invalid")');
   if (!m || !/Made-up soon/.test(m.htmlBody) || m.htmlBody.indexOf('href="' + B.$('SITE_URL') + '"') === -1 || /google\.com\/url/.test(m.htmlBody)) out.push('the email does not name the week with the site\'s own link');
   B.$('readKind_ = () => ({ rows: [{ person_id: "P1", email: "made@example.invalid" }] }); docketItemsOf_ = () => ' + items + '; itemSharedTasks_ = () => []; itemViewer_ = r => ({ row: r, id: r.person_id });');

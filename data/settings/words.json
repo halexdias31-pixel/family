@@ -17,6 +17,8 @@
   "weekly-subject": "Your week",
   "weekly-due": "Due this week",
   "weekly-shared": "Shared with you",
+  "uploadable": "Uploadable",
+  "task-file": "File {n}",
   "drawable": "Drawable",
   "answerable": "Answerable",
   "share-link": "Copy the link",
