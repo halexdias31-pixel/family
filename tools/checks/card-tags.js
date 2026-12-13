@@ -23,6 +23,7 @@ function load(read, plant) {
   if (plant === 'combined') code = code.replace("questionNumber: v => 'Q' + v", "questionNumber: v => 'Paper 1H \\u00b7 Q' + v");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
   if (plant === 'again') code = code.replace("if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
+  if (plant === 'mark') code = code.replace(' || f.attempt /*', ' /*');
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
   const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', stepNot_: f => /^(id|topic)$/.test(f.field), attemptLast_: f => (f && f.attempt ? 1 : 0), ROW_NOT_: vm.runInNewContext(/^const ROW_NOT_ = (.*);$/m.exec(read('js/view.js'))[1]), /* the page's own */
     facetOrder_: () => FACETS, facetDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, facetOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
@@ -55,6 +56,15 @@ function faults(read, plant) {
       /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say; the Finder alone narrows. */
       pills.forEach(p => { if (p.do) out.push('a card pill is tappable: ' + JSON.stringify(p)); });
       }); }
+  /* THE MARK TAG ON EVERY CARD THAT CAN BE DONE (owner, 13 Dec card spec): an `attempt` facet ("of 2") every card in view shares, or the path
+     chose, is said all the same (3D Trig and Pythagoras Q1: its parts, each of 2, showed no mark tag). */
+  { const of = { field: 'outOf', attempt: true }, keep = C.facetOrder_; C.facetOrder_ = () => FACETS.concat([of]); C.facetOwn_ = (f, x) => (f.field === 'outOf' ? ['of 2'] : x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]);
+    C.STUFF.filters = [{ field: 'type', value: 'Task' }, { field: 'outOf', value: 'of 2' }]; const v = ROWS.slice(0, 3); /* the path chose "of 2": still said on each card */
+    v.forEach(x => { if (!C.split(x, {}, ROWS, v).pills.some(h => JSON.parse(h).data.f === 'outOf')) out.push('a card that can be done has no mark tag when every card in view shares it'); });
+    C.facetOrder_ = keep; }
+  /* A QUESTION'S NAME TAG (owner, 13 Dec card spec): js/shell.js card_ names a question by its place in its paper, 1(a), when it has no name of its own. */
+  { let sh = read('js/shell.js'); if (plant === 'noname') sh = sh.replace("esc(sp.title || (L && asked ? cardNumber_(x, L) : ''))", 'esc(sp.title)');
+    if (!/esc\(sp\.title \|\| \(L && asked \? cardNumber_\(x, L\) : ''\)\)/.test(sh)) out.push('js/shell.js card_: a question card has no name tag (its place, cardNumber_)'); }
   /* THE SCORE LAST IN THE ONE ORDER (js/shell.js facetOrder_, owner 7 Dec): fewest values first, but a score after every other facet. */
   { let sh = read('js/shell.js'); if (plant === 'score') sh = sh.replace('last(a[0]) - last(b[0]) || ', '');
     const fo = (/^const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { ITEM_KINDS: { facets: [{ field: 'dkPart' }, { field: 'outOf', attempt: true }, { field: 'whenDue' }] }, FACET_N_: { outOf: 1, dkPart: 2, whenDue: 5 }, attemptLast_: f => (f && f.attempt ? 1 : 0) };
@@ -75,7 +85,7 @@ function faults(read, plant) {
 module.exports = {
   fail: "a card's pills are not the facets its path left open", pass: "for 40 random paths every card's pills are the open facets, each once, each the Finder's own choice; one card, no slot",
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'a fixed value said again under another facet (1st Class Maths as the source)', p: 'again' }, { what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill tappable again', p: 'away' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
+  breaks: [{ what: 'a fixed value said again under another facet (1st Class Maths as the source)', p: 'again' }, { what: 'a kind pill (Task) on a card', p: 'kind' }, { what: 'the score not last in the one order', p: 'score' }, { what: 'a fixed facet said on the card', p: 'fixed' }, { what: 'a card pill tappable again', p: 'away' }, { what: 'no mark tag when every card shares it', p: 'mark' }, { what: 'a question card with no name tag', p: 'noname' }, { what: 'a left slot back', p: 'slot' }, { what: 'one card in view says every open facet', p: 'single' }, { what: 'a heading on a question', p: 'heading' }, { what: 'a title element on the card', p: 'title' }, { what: 'a word repeated across pills', p: 'repeat' }, { what: 'a combined pill (1H, Paper · Q)', p: 'combined' }],
 };
 if (require.main === module) {
   const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');

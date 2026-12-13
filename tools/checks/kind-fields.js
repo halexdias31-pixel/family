@@ -7,6 +7,7 @@ function run(read, tracked, plant) {
   if (plant && plant.back) K.person.fields = { travel_mode: { def: 'driving' } };
   if (plant && plant.forms) K.task.forms = { x: { fields: [] } };
   if (plant && plant.pages) K.person.pages = { tutor: { About: ['first_name'] } };
+  if (plant && plant.order) K.task.list.order = { sections: ['open'] };
   if (plant && plant.facts) K.person.facts.row = { who: 'person id' };
   return Object.keys(K).filter(k => K[k] && K[k].fields && typeof K[k].fields === 'object' && !Array.isArray(K[k].fields))
     .map(k => 'kinds.json ' + k + '.fields says a field\'s form kind by kind: put it in schema.json kinds.' + k + '.fields')
@@ -14,7 +15,9 @@ function run(read, tracked, plant) {
     /* A FACT'S ROW IS THE FACTS TAB'S COLUMNS (ledger.columns.facts), never said again on the kind; where it is kept, the ledger's. */
     .concat(Object.keys(K).filter(k => K[k] && K[k].facts && (K[k].facts.row || K[k].facts.store)).map(k => 'kinds.json ' + k + '.facts says its row or store again: ledger.columns.facts and ledger.moved say it'))
     /* NO PAGE LAYOUTS (13 Dec): who may edit a field is schema.json `edit` (tools/checks/person-edit.js). */
+    /* AN OWN LIST'S ORDER IS A FLAG (13 Dec: its sections were read by nothing; the list sorts itself, tools/checks/list-order.js). */
+    .concat(Object.keys(K).filter(k => K[k] && K[k].list && K[k].list.order !== undefined && typeof K[k].list.order !== 'boolean').map(k => 'kinds.json ' + k + '.list.order lays out sections by hand: it is a flag'))
     .concat(Object.keys(K).filter(k => K[k] && K[k].pages).map(k => 'kinds.json ' + k + '.pages lays out pages by hand: schema.json fields `edit` says who edits what'))
     .concat(Object.keys(K).filter(k => K[k] && K[k].forms).map(k => 'kinds.json ' + k + '.forms lays a form out by hand: the one card and Add a detail edit every item'));
 }
-module.exports = { run, breaks: [{ what: 'a person field declared on the kind again', back: true }, { what: 'a hand-laid form again', forms: true }, { what: 'a fact row said on the kind again', facts: true }, { what: 'a page layout again', pages: true }], fail: 'a kind declares its own fields or forms in kinds.json', pass: 'every declared field\'s form is the schema\'s' };
+module.exports = { run, breaks: [{ what: 'a person field declared on the kind again', back: true }, { what: 'a hand-laid form again', forms: true }, { what: 'a fact row said on the kind again', facts: true }, { what: 'a page layout again', pages: true }, { what: 'list sections by hand again', order: true }], fail: 'a kind declares its own fields or forms in kinds.json', pass: 'every declared field\'s form is the schema\'s' };

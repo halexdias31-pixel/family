@@ -79,9 +79,12 @@ function itemHidden_(spec, v) {
   };
 }
 /* EVERY FIELD THAT IS NOT HIDDEN (owner, 9 Dec: no roles, no parts): who sees the item is decided by its set alone (itemMaySee_). */
+/* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
+   those fields of a row that names its maker go to that account only. because: should.private */
+const makerHides_ = (data, f, id) => { const by = S((data || {})[colName_('madeBy')]); return !!by && ((ITEM_STORE_KINDS.maker || []).indexOf(f) !== -1) && by !== S(id); };
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {};
-  Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f)) out[f] = data[f]; });
+  Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f) && !makerHides_(data, f, v && v.id)) out[f] = data[f]; });
   return out;
 }
 
@@ -625,10 +628,10 @@ function itemDocket_(body, v) {
    task's own words go: its title, notes, when (its due day), the set by account name, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
 const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'minutes', 'category', 'people', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
-function sharedRowPure_(id, data, nameOf) {
+function sharedRowPure_(id, data, nameOf, viewerId) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidsOf_(data).map(nameOf || (p => p)) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */
-  SHARED_FIELDS_.forEach(f => { if (S(data[f])) o[f] = data[f]; });
+  SHARED_FIELDS_.forEach(f => { if (S(data[f]) && (viewerId === undefined || !makerHides_(data, f, viewerId))) o[f] = data[f]; });
   return o;
 }
 function itemSharedTasks_(v) {
@@ -637,7 +640,7 @@ function itemSharedTasks_(v) {
   /* THE ONE RULE (owner, 9 Dec): every task the viewer may see, by its made_by, shared_with or person (itemMaySee_), not only those shared
      with more than one: one's own tasks reach one's Tasks here, beside the Docket's rows. tools/checks/task-private.js. */
   const rows = itemRows_('task').filter(it => !S(it.data[DELETED_F]) && itemMaySee_(K, it.data, v));
-  return rows.map(it => sharedRowPure_(it.id, it.data, name)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
+  return rows.map(it => sharedRowPure_(it.id, it.data, name, v.id)); /* no done: everyone ticks their own (owner, 9 Dec; js/learn.js doneOf_) */
 }
 /* `sharedReplyAdd_`, `itemTasksOf_` AND `itemReplyAdd_` WERE HERE: the Reply button and its store (a task's `replies` field) folded into the
    one pill's entries, each private to whoever typed it (owner, 9 Dec; js/learn.js entriesOf_); old replies converted by job replies-entries-9dec. */

@@ -70,9 +70,15 @@ function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.person
   const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1) || (!!x.made_by && me.indexOf(String(x.made_by)) !== -1)
     || (typeof itemOwned_ === 'function' && itemOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
+/* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
+   one of those fields of an item that names its maker is hidden from every other viewer. because: should.private */
+const makerOnly_ = (x, f, u) => { const F = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.schema) || {}).maker || [], by = String(x.made_by || x.madeBy || '');
+  if (F.indexOf(f) === -1 || !by) return false; const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String);
+  return me.indexOf(by === '$site' ? siteAccount_() : by) === -1; };
 function sees_(x, field, u = USER) {
   if (!x) return false;
   if (!field && x.madeBy) return madeSeen_(x, u);
+  if (field && makerOnly_(x, field, u)) return false;
   if (field) return kindHides_(typeof libAct_ === 'function' ? libAct_(x) : x.kind, u).indexOf(field) === -1 && fieldServes_(x, field, u);
   if (u) return allowedFor_(x, u);
   return readable_('anyone', x);

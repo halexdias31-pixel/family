@@ -18,14 +18,16 @@ function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--ask'], { encoding: 'utf8', timeout: 120000, env: Object.assign({}, process.env, { SHAPES_PLANT: (plant && plant.code) || '' }) });
   let a = null; try { a = JSON.parse(String(r.stdout).trim().split('\n').pop()); } catch (e) { return ['?shapes=old did not answer: ' + String(r.stderr || '').slice(-300)]; }
   const out = [];
-  Object.keys(a).forEach(k => { const v = a[k]; if (!(typeof v === 'number' || (v && typeof v === 'object' && Object.values(v).every(n => typeof n === 'number')))) out.push(k + ' answers ' + JSON.stringify(v) + ', not a count'); });
+  Object.keys(a).forEach(k => { const v = a[k]; if (!(typeof v === 'number' || (v && typeof v === 'object' && Object.values(v).every(n => typeof n === 'number' || (n && typeof n === 'object'))))) out.push(k + ' answers ' + JSON.stringify(v) + ', not a count'); });
   ['agreementRows', 'lessonFlatMoney', 'docketOrder', 'docketKeys', 'docketCounts', 'qualRowsUnmoved', 'jobsNoSlotCodes', 'taskOldKeys'].forEach(k => { if (!(k in a)) out.push(k + ' is not counted'); });
-  if (plant && plant.want) return a[plant.want] > 0 ? [plant.want + ' counts ' + a[plant.want] + ': the old row is still in the Ledger'] : out; /* caught: a counted old row is what the live answer would show */
+  const n = v => (typeof v === 'number' ? v : Object.values(v || {}).reduce((t, x) => t + (typeof x === 'number' ? x : 0), 0));
+  if (plant && plant.want) return n(a[plant.want]) > 0 ? [plant.want + ' counts ' + JSON.stringify(a[plant.want]) + ': the old row is still in the Ledger'] : out; /* caught: a counted old row is what the live answer would show */
   return out;
 }
 module.exports = { fail: 'the old shapes are not counted', pass: 'every old shape is counted, numbers only',
   run: (t, tr, p) => faults(p),
   breaks: [{ what: 'an agreement row in the things tab', want: 'agreementRows', code: PLANT_ROW('agreement', '{}') },
-    { what: 'a Docket row with an old order', want: 'docketOrder', code: PLANT_ROW('task', '{"order":1,"title":"x","list":"Docket","person_id":["P001"]}', 'docket-row-x') }] };
+    { what: 'a Docket row with an old order', want: 'docketOrder', code: PLANT_ROW('task', '{"order":1,"title":"x","list":"Docket","person_id":["P001"]}', 'docket-row-x') },
+    { what: 'a task still holding a retired key (a person, place or room keeps its own)', want: 'taskOldKeys', code: PLANT_ROW('task', '{"max_students":3}', 'task-planted') }] };
 if (require.main === module && process.argv[2] === '--ask') ask(process.env.SHAPES_PLANT).then(a => { console.log(JSON.stringify(a)); }, e => { console.error(e); process.exit(1); });
 else if (require.main === module) { const f = faults(); f.forEach(x => console.error('shapes-old: ' + x)); console.log('shapes-old: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
