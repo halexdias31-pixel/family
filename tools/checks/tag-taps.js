@@ -31,7 +31,13 @@ function faults(read, plant) {
   if (!/data: \{ f: 'got', k: pickKey_\(x\), t: 'tries' \}/.test(sh) || !/on === 'tries' \? entriesPart_\(x\)/.test(read('js/view.js'))) out.push('the mark "0" is not tapped to show one\'s attempts');
   /* A LINK: opens */
   if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
-  if (['plainsaid', 'picspan', 'marksaid'].indexOf(plant) !== -1) return out;
+  /* ONE LOOK: an action tag looks as every tag (no small, muted action row) */
+  let css = read('css/030-card.css'); if (plant === 'actsmall') css = css.replace('.card > div > p:not(.item):not([data-toggles]) {', '.card > div > p:not(.item) {');
+  if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ color: var\(--ink-bright\); font-weight: var\(--bold\);/.test(css) || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
+  /* A QUESTION'S ATTEMPTS: its earlier answers kept as a task's entries, one store */
+  if (plant === 'qnoattempt') ln = ln.replace("const entryKeyOf_ = x => learnKeyOf_(x) || '';", "const entryKeyOf_ = x => (learnAsk_(x) ? '' : learnKeyOf_(x) || '');");
+  if (!/const entryKeyOf_ = x => learnKeyOf_\(x\) \|\| '';/.test(ln) || !/\(ENTRY_HOLD\[b\.dataset\.k\] = ENTRY_HOLD\[b\.dataset\.k\] \|\| \[\]\)\.push\(\{ at: Date\.now\(\), words: v, v: 'sent' \}\)/.test(ln)) out.push('js/learn.js: a question\'s answers are not its attempts (entries, one store)');
+  if (['plainsaid', 'picspan', 'marksaid', 'actsmall', 'qnoattempt'].indexOf(plant) !== -1) return out;
   const sg = read('js/sign.js');
   if (/t: 'submit'/.test(sg) || !/t\.dataset\.sign && e\.key === 'Enter'\) \{ e\.preventDefault\(\); signAnswer_\(t\.value, t\);/.test(sg)) out.push('js/sign.js: the Sign in card has a Submit tag, or its pill does not take Enter');
   if (plant === 'submitback') return out;
@@ -42,7 +48,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a typeable tag does not save on Enter, or a Submit tag is back', pass: 'a typeable tag saves on Enter (a task marked done), no Submit tag anywhere, Sign in takes Enter',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value not tapped', p: 'plainsaid' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark not showing attempts', p: 'marksaid' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value not tapped', p: 'plainsaid' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark not showing attempts', p: 'marksaid' }, { what: 'action tags a look of their own', p: 'actsmall' }, { what: 'a question with no attempts', p: 'qnoattempt' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
