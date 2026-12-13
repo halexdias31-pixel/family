@@ -90,6 +90,8 @@
       "say": "A task with an `account`. No roles; no account is special.",
       "fields": {
         "person_id": { "type": "ref", "show": true, "to": "person", "say": "Its own id (a task's person_id is a list)." },
+        "rate":      { "type": "money", "say": "A tutor's price per hour (the Finder's Rate step; a price only where the viewer may see it)." },
+        "bestRate":  { "type": "money", "say": "A venue's best price per hour." },
         "account": {
           "type": "object",
           "fields": {

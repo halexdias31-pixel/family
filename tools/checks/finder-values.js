@@ -7,7 +7,7 @@ const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', 
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
   /* a read left out: library cards answer madeBy, the question's facet, but are no longer said to carry it (places and minHours, the old
      plant, went when tutor and venue folded into person, owner 10 Dec) */
-  unread: t => t.replace('"active":true,"kinds":["question","practical","libcard","paper"]', '"active":true,"kinds":["question","practical","paper"]'),
+  unread: t => t.replace('no exam board (O3)","kinds":["question","practical","libcard","paper"]', 'no exam board (O3)","kinds":["question","practical","paper"]'),
   sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
