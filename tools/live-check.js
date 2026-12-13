@@ -129,8 +129,8 @@ async function walk(path, signed, own) {
   CLOSED++; w.close();
   return out;
 }
-/* A TASK OF ONE'S OWN, MADE, FOUND, DELETED (owner, 10 Dec): on Task › Made by me (one's own list, empty or not), the kind's one make pill (js/view.js newPart_): its title
-   typed, every other field left (Does not matter), so the one write (itemWrite_, made_by stamped) makes it; then Task › Whose › Made by me
+/* A TASK OF ONE'S OWN, MADE, FOUND, DELETED (owner, 10 Dec): made by the one write (items.gs, made_by stamped; nothing is added on the site, owner 13 Dec), its title
+   alone; then Task › Whose › Made by me
    (each other step Does not matter) must draw it, and its card's Delete (js/view.js itemDelete_, the `deleted` detail by the one save) must
    take it off the account's tasks. Its title is made up (the run's time), never a person's. Deleted whatever else failed, so no run leaves a
    live task behind (a deleted one is cut by the backend's 30-day purge, owner.json decision, Tasks). */
@@ -140,26 +140,9 @@ async function ownTask(w) {
   const text = k => w.eval('text_(' + JSON.stringify(k) + ')');
   const pill = t => [...d.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
   const held = () => w.eval('(t => (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
-  /* ONE'S OWN LIST, EMPTY OR NOT: the Whose step's pill when the Finder asks it, else the same step the pill takes (js/shell.js `filter`) */
-  const own = () => { const m = pill(text('made-mine')); if (m) m.click(); else w.eval('pathGo_({ t: "add", field: "whose", value: ' + JSON.stringify(text('made-mine')) + ' })'); };
-  if (!d.querySelector('#s-stuff [data-do="make"][data-k="task"]')) { own(); await wait(2500); }
-  const make = await until(() => d.querySelector('#s-stuff [data-do="make"][data-k="task"]'), 20);
-  if (!make) return ['no make pill for a task under Task › Made by me'];
-  /* THE ONE WRITE SEEN ON THE WIRE (live, 10 Dec: while the asks were in, the form's pills were not drawn, and that was read as stuck) */
-  let typed = false, wrote = null; const f0 = w.fetch;
-  w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
-    if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.title === title) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { wrote = j || {}; }, e => { wrote = { error: String(e) }; }); return r; };
-  make.click(); await wait(800);
-  for (let i = 0; i < 240 && !wrote; i++) {
-    const box = d.querySelector('#s-stuff input[data-mk="make-v"][data-f="title"]'), any = [...d.querySelectorAll('#s-stuff [data-do="make-v"]')].find(b => b.dataset.v === '');
-    if (box && !typed) { typed = true; box.value = title; box.dispatchEvent(new w.Event('change', { bubbles: true })); }
-    else if (any && !box) any.click();
-    await wait(300);
-  }
-  for (let i = 0; i < 60 && wrote === null; i++) await wait(500);
-  w.fetch = f0;
-  const un = d.querySelector('#s-stuff [data-do="unmake"]'); if (un) un.click();
-  if (!wrote) return ['the make form for a task sent nothing (' + (typed ? 'its title typed; then ' + JSON.stringify(w.eval('JSON.stringify({ make: STUFF.make, got: Object.keys(MAKE_.got).length })')) : 'no title box') + ')'];
+  /* NOTHING IS ADDED ON THE SITE (owner, 13 Dec): the task is made by the one write the Siri address shares (items.gs item write), as data */
+  let wrote = null; try { wrote = await w.eval('api({ action: "item", mode: "write", kind: "task", item: { title: ' + JSON.stringify(title) + ' } })'); } catch (e) { wrote = { error: String(e) }; }
+  if (!wrote) return ['the one write sent nothing for a task'];
   if (!wrote.ok) return ['the task made was refused: ' + JSON.stringify(wrote).slice(0, 200)];
   if (!await until(held, 40)) out.push('the task just made did not come back in the account\'s tasks');
   /* TASK › WHOSE › MADE BY ME, as a person taps it */

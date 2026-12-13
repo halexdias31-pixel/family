@@ -518,12 +518,10 @@ function kindMake_() {
 const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
   const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
   return l.filter(F => F && F.f && own.indexOf(colName_(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
-/* A KIND'S NAME AS A THING TO MAKE: its list's own name (Films, Media), else its kind's name. because: word:word (the site uses each word in one sense only) */
-const makeSay_ = k => (((KINDS_()[k] || {}).list || {}).name) || kindSay_({ kind: k });
 /* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
 const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(v) ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v);
-/* WHO MAY MAKE OR CHANGE A KIND: signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
-const mayMake_ = k => { const K = KINDS_()[k] || {}, who = (K.new || {}).who || (K.edit || {}).who;
+/* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
+const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
   return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
 /* THE PICKS FOR ONE FIELD: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a field
    not needed may be left (Any). The field's name is the pill before them. because: site.form */
@@ -536,23 +534,6 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
 const MAKE_ = { got: {}, at: null, change: '' };
 /* THE ONE WRITE, its answer said by the one reply (reply_). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());
-/* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
-/* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" and "Deleted" stood as odd buttons each on a line of its own): a kind one may make is one
-   choice pill in the screen's one row of next choices, beside Deleted, the same pill as every choice. tools/checks/one-look.js. */
-const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: sayRaw_({ w: 'new-kind', vars: { kind: (w => /^\p{Lu}\p{Ll}/u.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w)(String(kindSay_({ kind: k }))) } }) }) /* "+ New person" (owner, 13 Dec), from the kind's own word (one of it: never the list's name, "Tasks"), one rule for all kinds */ : '');
-function newPart_(k) {
-  if (!mayMake_(k)) return '';
-  const say = makeSay_(k) + ' +';
-  if (STUFF.make !== k) return ''; /* not making: its one add pill stands in the one row of next choices (makePill_), never a row of its own */
-  const next = fieldsOf_(k).find(F => !(F.f in MAKE_.got));
-  return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: say })] /* the pills. because: site.form */
-      .concat(Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => pill_('said', { text: fieldSay_(k, f, MAKE_.got[f]) })), next ? [pill_('said', { text: label_(k, next.f) })] : []) }) /* the pills. because: site.form */
-    + (next ? pickPart_(k, next, 'make-v') : '')
-}
-const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) return; MAKE_.got[f] = v;
-  if (fieldsOf_(k).some(F => !(F.f in MAKE_.got))) return paint();
-  const item = Object.assign({ [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || '') }, ...Object.keys(MAKE_.got).filter(g => MAKE_.got[g] !== '').map(g => ({ [g]: MAKE_.got[g] })));
-  MAKE_.got = {}; writeItem_(k, item); };
 /* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S FIELDS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each field the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
@@ -571,13 +552,13 @@ const addDetail_ = (x, k, F) => { const empty = fieldsOf_(k).filter(G => !cardVa
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
-const pickTyped_ = t => { const v = String(t.value).trim(); const k = t.dataset.mk === 'make-v' ? STUFF.make : (MAKE_.at || {}).kind;
-  if (v) (t.dataset.mk === 'make-v' ? makeSet_ : changeSet_)(t.dataset.f, typed_(k, t.dataset.f, v)); };
+const pickTyped_ = t => { const v = String(t.value).trim(); const k = (MAKE_.at || {}).kind;
+  if (v) changeSet_(t.dataset.f, typed_(k, t.dataset.f, v)); };
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.mk && e.keyCode === 13) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
 document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.mk) pickTyped_(t); });
 /* SETTINGS ARE THE PERSON'S OWN FIELDS (owner, 4 Dec): with their handle chosen, their own record's fields (kinds/person.json `fields`: their
    one channel, how they travel, which emails) are pills, changed as any field is (changePills_); no settings area of its own. because: should.oneway+persons */
-const mePart_ = () => { if (!USER || !mayMake_('person')) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
+const mePart_ = () => { if (!USER || !mayEdit_('person')) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
   return changePills_(x); };
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
