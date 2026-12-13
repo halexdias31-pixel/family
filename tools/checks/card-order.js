@@ -23,7 +23,7 @@ function run(read, tracked, plant) {
   if (!/lead: \[P\.parts, play\]\.filter\(Boolean\)/.test(sh) || !/\[\]\.concat\(o\.lead \|\| \[\]/.test(v)) out.push('a card\'s pictures do not lead it (picture first)');
   const tf = (/^const tickDur_ = [^\n]*/m.exec(ln) || [''])[0], L = { TICK_DAY_MIN: 1440 }, le = ((/length: (tickDur_\(len\)[^\n]*?) \/\*/.exec(ln) || [])[1] || "''");
   try { vm.runInNewContext(tf + '; const len = 90; this.r = ' + le + ';', L); } catch (e) { L.r = 'throws ' + e.message; }
-  let S = null; try { S = vm.runInNewContext((/split = (\/[^\n]*?\/);/.exec(sh) || [])[1] || 'null'); } catch (e) { /* none */ } /* the one tag split, read from js/shell.js cardSplit_ */
+  const S = require('./card-spec.js').tagSplit(sh); /* the one tag split, read from js/shell.js cardSplit_ */
   const parts = S ? String(L.r).split(S) : [];
   if (JSON.stringify(parts) !== JSON.stringify(['1 h', '30 min'])) out.push('js/learn.js a length is not one tag per part, each number with its unit: ' + JSON.stringify(parts));
   const acts = ((K.actions || {}).value || []).map(a => a.tap);

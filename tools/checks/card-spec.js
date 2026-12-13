@@ -8,6 +8,7 @@
    each undone. because: should.once+site.form */
 'use strict';
 const vm = require('vm');
+const tagSplit = sh => { try { return vm.runInNewContext((/split = (\/[^\n]*?\/);/.exec(sh) || [])[1] || 'null'); } catch (e) { return null; } }; /* js/shell.js cardSplit_'s one tag split (tools/checks/card-order.js reads it too) */
 const ITEM_CARD_RE = /^const itemCard_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m; /* js/view.js itemCard_, whole (tools/checks/card-v4.js reads it too) */
 function run(read, tracked, plant) {
   const p = plant && plant.p; let v = read('js/view.js'), sg = read('js/sign.js'), sh = read('js/shell.js'), ln = read('js/learn.js'), css = read('css/030-card.css') + read('css/020-base.css');
@@ -36,7 +37,7 @@ function run(read, tracked, plant) {
   const sc = (/^const signCard_ = [^\n]*\n[^\n]*/m.exec(sg) || [''])[0];
   if (!/pic: '\\u\{1F511\}'/.test(sc) || !/'sign-in-how'/.test(sc)) out.push('js/sign.js signCard_ is not an ordinary card (a key picture tag, a text tag saying how)');
   /* A DATE IS FOUR TAGS; ONE TAG PER VALUE */
-  const spl = (/split = (\/[^\n]*?\/);/.exec(sh) || [])[1]; let S = null; try { S = vm.runInNewContext(spl); } catch (e) { /* none */ }
+  const S = tagSplit(sh);
   if (!S || 'Thu \u00b7 13 \u00b7 Dec \u00b7 09:00'.split(S).length !== 4 || 'Maths & English'.split(S).length !== 2 || 'Romeo and Juliet'.split(S).length !== 1) out.push('js/shell.js cardSplit_ does not split a date and "A & B" into one tag each');
   if (sh.indexOf('String(say).split(split)') === -1) out.push('js/shell.js cardSplit_ does not draw one tag per value');
   if (!/\['weekday', 'day', 'month'\]\.map\(u => /.test(ln)) out.push('js/learn.js a date is not its weekday, day and month, each its own tag');
@@ -72,7 +73,7 @@ function run(read, tracked, plant) {
   if (!/\.card > div > :not\(p\.item\):not\(\[data-toggles\]\), [^{]*\{ flex: 0 1 auto; max-width: 100%/.test(css) || !/\.chips, \.card > div \{ display: flex;/.test(css)) out.push('css: text, pictures and the pill are not wide tags in the card\'s one row');
   return out;
 }
-module.exports = { run, ITEM_CARD_RE, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
+module.exports = { run, ITEM_CARD_RE, tagSplit, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
   breaks: [{ what: 'the name a line of its own', p: 'line' }, { what: 'no picture tag', p: 'nopic' }, { what: 'the sign card without its key', p: 'nokey' },
     { what: 'a date one tag', p: 'onedate' }, { what: '"A & B" one tag', p: 'nosplit' }, { what: 'history under a task', p: 'history' }, { what: 'the pill on every listed card', p: 'pillall' },
     { what: 'tools behind a more tag', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'a tag not sized to what it holds', p: 'narrow' }, { what: 'a person\'s pill not a note', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }, { what: 'a blank counted as a value', p: 'alike' }, { what: 'an icon\'s words its title', p: 'wordsname' }, { what: 'words without a tag edge', p: 'wordsedge' }] };
