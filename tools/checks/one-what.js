@@ -13,7 +13,7 @@ function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), shell = read('js/shell.js');
   if (p === 'pin') view = view.replace('const best = ok.sort(', "const pin = /^(type|kindEnd|activity)$/; const best = ok.sort(");
-  if (p === 'deleted') shell = shell.replace('.map(v => filterPill_(all, F, v))', ".map(v => pill_('choice', { do: 'filter', data: { f: 'deleted', v }, text: { w: 'deleted' } }))");
+  if (p === 'deleted') shell += "\nconst deletedPill_ = () => pill_('choice', { do: 'filter', data: { f: 'deleted' }, text: { w: 'deleted' } });";
   if (p === 'add') view += "\nconst makePill_ = k => pill_('choice', { do: 'make', data: { k } });";
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
   /* every step as built (kinds.json and the schema fields' own steps and parts, tools/lib/site-data.js); the break: an activity step beside category */
