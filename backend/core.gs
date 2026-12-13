@@ -1247,7 +1247,7 @@ function placesWrites_(p, chosen, placeRows) {
 /* ---------- QUALIFICATIONS: ROWS ON `qualifications`, ONE LIST ON THE FORM */
 /* because: world:isced (qualification levels in their ladder order) */
 /* A PERSON'S QUALIFICATIONS ARE FACTS ON THE PERSON (owner-approved SSOT merge, 7 Dec): facts rows { who, what: "qualification", value: the
-   row's columns as JSON }, in the order written; until quals-facts-7dec has moved a person's, their old qualifications rows are read. The
+   row's columns as JSON }, in the order written; quals-facts-7dec moved every person's (the old rows are read no more). The
    list the form, the tutor card and its facets read (qualsOut, teachesOf_, qualsParts) is the same either way. because: should.once */
 /* a fact is one per person and `what` (kinds.json fact id who:what), so each qualification's `what` is "qualification:<subject>:<level>",
    as its row's id was (person_id, subject, level); a second of the same subject and level gets ":2". */
@@ -1257,7 +1257,7 @@ function qualFactsOf_(pid) {
   const t = read(TAB.facts); if (!t.sheet || !pid) return [];
   return t.rows.filter(x => S(x.who).trim() === pid && qualFactIs_(x.what)).map(x => { try { return JSON.parse(S(x.value)) || {}; } catch (e) { return {}; } });
 }
-function qualRowsOf_(r) { const pid = S(r && r.person_id), f = qualFactsOf_(pid); return f.length ? f : ownRows_(TAB.qualifications, r); }
+function qualRowsOf_(r) { return qualFactsOf_(S(r && r.person_id)); } /* no person's qualifications are left on the old rows alone (?shapes=old 13 Dec) */
 /* each qualification of a person as its fact row, in order. Pure but for QUAL_COLS. */
 function qualFactRows_(pid, list) {
   const used = {};

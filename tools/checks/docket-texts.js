@@ -9,7 +9,7 @@
 const L = () => require('../lib/docket-rows.js');
 const W = () => require('../docket-texts.js').texts();
 const row = (id, pid, title, n) => [id, 'task', JSON.stringify(title), 'again', JSON.stringify([pid]), '',
-  JSON.stringify({ minutes: 5, every: 1, list: 'Docket', order: n, keys: ['title', 'minutes', 'every'] })];
+  JSON.stringify({ minutes: 5, every: 1, list: 'Docket' })]; /* today's shape: no `order` or `keys` (none left live, ?shapes=old 13 Dec); its place is its place in the tab */
 const head = (pid, n) => [pid, 'docket', '', '', '', '', JSON.stringify({ person_id: pid, cell: { v: 1, lists: [{ name: 'Docket', items: { '~n': n } }] } })];
 function faults(plant, odd) {
   const out = [], T = W(), ids = Object.keys(T);
@@ -23,12 +23,14 @@ function faults(plant, odd) {
   $('DOCKET_ON_ = true; clearCache(); return "";');
   const cell = pid => $('clearCache(); return read(TAB.people).rows.find(x => x.person_id === "' + pid + '").todo;');
   const before = cell('POWN'), want = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: full(ids[0]), minutes: 5, every: 1 }, { title: 'Laundry', minutes: 5, every: 1 }, { title: full(ids[1]), minutes: 5, every: 1 }] }] });
-  if (before !== want) return ['the made-up Docket did not read as written: ' + before];
+  /* key order aside (the store hands a row's fields back in its own order; taskBase_ is order-blind) */
+  const sorted = t => JSON.stringify(JSON.parse(t), (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
+  if (sorted(before) !== sorted(want)) return ['the made-up Docket did not read as written: ' + before];
   const job = 'return migrate_(Object.assign({ id: DOCKET_TEXT_JOB, backup: "backup_docket_texts_5dec" }, docketTextsJob_()));';
   const said = $(job);
   if (odd) {
     if (!/^threw: .*not the work/.test(said)) out.push('a prayer with other words was not a stop: ' + said);
-    if (cell('POWN') !== want) out.push('a stopped job changed the Docket');
+    if (cell('POWN') !== before) out.push('a stopped job changed the Docket');
     return out;
   }
   if (!/^2 prayer\(s\)/.test(said)) out.push('the job said: ' + said);
@@ -37,7 +39,7 @@ function faults(plant, odd) {
   const words = id => (x.bk.tabs.things.v.find(r => r[0] === id) || [])[2];
   if (words('docket-POWN-a') !== JSON.stringify(T[ids[0]].say) || words('docket-POWN-c') !== JSON.stringify(T[ids[1]].say)) out.push('a prayer row still holds its text: ' + words('docket-POWN-a'));
   if (words('docket-POWN-b') !== '"Laundry"') out.push('a plain task changed');
-  if (cell('POWN') !== want) out.push('the Docket reads differently after the job: ' + cell('POWN'));
+  if (cell('POWN') !== before) out.push('the Docket reads differently after the job: ' + cell('POWN'));
   const proof = $('clearCache(); return proofDocketTexts_();');
   if (proof) out.push('its proof: ' + proof);
   if ($(job) !== 'nothing to do') out.push('a re-run was not "nothing to do"');
