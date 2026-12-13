@@ -29,7 +29,7 @@ const fbTap_ = c => { if (!FB_RUN_ || FB_RUN_.c !== c || FB_RUN_.S.dead) { FB_RU
     requestAnimationFrame(go); }
   fbFlap_(FB_RUN_.S); };
 document.addEventListener('pointerdown', e => { const c = e.target && e.target.closest && e.target.closest('canvas.flappy'); if (c) fbTap_(c); });
-document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'ArrowUp') && FB_RUN_ && FB_RUN_.c.isConnected && !/^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) { e.preventDefault(); fbTap_(FB_RUN_.c); } });
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'ArrowUp') && FB_RUN_ && FB_RUN_.c.isConnected && !(e.target && e.target.closest && e.target.closest('input, textarea'))) { e.preventDefault(); fbTap_(FB_RUN_.c); } });
 
 /* ---------- THE GAME CONSOLE: a game file the person owns (an .nes file), played by jsnes (Apache-2.0), fetched only when one is chosen.
    Nothing is sent anywhere: the file is read on this device. Arrows move, X and Z are A and B, Enter is Start, Shift is Select. */
