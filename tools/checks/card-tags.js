@@ -15,7 +15,7 @@ function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
   let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const facetSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
     grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const CARD_WORD_GAP_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
-    grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
+    grab(sh, /^const cardFieldWord_ = .*$/m), grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.field)', 'true');
   if (plant === 'single') code = code.replace('view = view && view.length === 1 ? cardSibs_(x, all) : view;', '');
   if (plant === 'heading') code = code.replace("(!x || learnAsk_(x) && !tickListed_(x) ? ''", "(!x ? ''");

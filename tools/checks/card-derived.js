@@ -9,6 +9,8 @@ function run(read, tracked, plant) {
   const p = plant && plant.p; let kinds = read('data/settings/kinds.json'), schema = read('data/settings/schema.json'), sh = read('js/shell.js');
   if (p === 'kindcard') kinds = kinds.replace('\n  "answer": {', '\n  "answer": {\n   "card": {"hide": ["at"]},');
   if (p === 'whole') schema = schema.replace('"name": { "field": "title", "show": "first"', '"name": { "field": "title", "show": "whole"');
+  if (p === 'nophoto') kinds = kinds.replace('"photo": ["photo", ', '"photo": [');
+  if (p === 'drivelink') sh = sh.replace('(?:file\\/d\\/|open\\?id=)', '(?:open\\?id=)');
   if (p === 'norule') sh = sh.replace('const cardRule_ = x => Object.assign({}, ITEM_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ');
   const out = []; let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse']; }
   ['person', 'task', 'answer'].forEach(k => { if ((K.kinds[k] || {}).card) out.push('kinds.json ' + k + ' keeps a card setting of its own'); });
@@ -21,10 +23,16 @@ function run(read, tracked, plant) {
   const C = { ITEM_KINDS: { schema: { kinds: { person: { name: person.name } } } }, sees_: () => true, nameOf_: x => x.title || '' };
   try { vm.runInNewContext(src + '; this.r = [cardName_({ kind: "person", title: "Ada Lovelace" }), cardName_({ kind: "person", title: "Hall Green Hall", bestRate: 9 }), cardName_({ kind: "task", title: "Pay rent" })].join("|");', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'Ada|Hall Green Hall|') out.push('a person\'s name is not said as the schema says (first name only, a place whole, a task by no rule): ' + C.r);
+  /* A PERSON'S PHOTO DETAIL IS ITS PICTURE TAG (owner, 13 Dec: a person's Drive /view photo shown no picture): schema.json person `photo` is
+     among details.card's picture details, and any Drive link form is read as Drive's own thumbnail (js/shell.js photoUrl_, cardPhoto_). */
+  if ((D.photo || []).indexOf('photo') === -1) out.push('kinds.json details.card.photo does not read a person\'s `photo` detail');
+  const ph = (/^const photoUrl_ = [^\n]*/m.exec(sh) || [''])[0] + '\n' + (/^const cardPhoto_ = [^\n]*/m.exec(sh) || [''])[0], P = { sees_: () => true };
+  try { vm.runInNewContext(ph + '; this.r = cardPhoto_({ photo: "https://drive.google.com/file/d/AbC_1-x/view?usp=drive_link" }, ["photo"]);', P); } catch (e) { P.r = 'throws ' + e.message; }
+  if (P.r !== 'https://drive.google.com/thumbnail?id=AbC_1-x&sz=w400') out.push('a Drive /view photo link is not read as its picture: ' + P.r);
   return out;
 }
 module.exports = { run, fail: 'a card reads a kind\'s own card settings, or a name is said more fully than the schema says', pass: 'one card rule for every kind (details.card), no per-kind card settings or cardFields; a person\'s first name only, from the schema',
-  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }] };
+  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('card-derived: planted break not caught: ' + missed.join(', '));
