@@ -39,7 +39,7 @@ function printStepOf_(lulu) {
   return s ? 'approved' : 'requested';
 }
 /* AN HTML CARD AS PLAIN LINES (the PDF's words, an email's text part): blocks and <br> are new lines, tags dropped, references read
-   (js/shared-text.js HTML_ENT). The PDF then says each in Latin-1 (backend/print-post.gs printPlain_). */
+   (js/shared-text.js HTML_ENT). An emailed sheet's text part. */
 function printText_(html) {
   return String(html == null ? '' : html).replace(/<\s*(br|\/p|\/div|\/li|\/tr|\/h\d)\b[^>]*>/gi, '\n').replace(/<li\b[^>]*>/gi, '- ').replace(/<\/t[dh]>/gi, ' ')
     .replace(/<[^>]+>/g, '').replace(new RegExp(HTML_ENTITY_REF_RE.source, 'gi'), (m, e) => e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
@@ -63,10 +63,12 @@ const SHEET_LOOKS = { frac: 'display:inline-block;vertical-align:middle;text-ali
   'frac-ix': 'display:inline-block;vertical-align:super;text-align:center;font-size:70%;line-height:1', 'frac-ix-n': 'display:block', 'frac-ix-d': 'display:block', 'frac-mixed': 'white-space:nowrap',
   vec: 'display:inline-block;vertical-align:middle;text-align:center;line-height:1.1;border-left:1px solid currentColor;border-right:1px solid currentColor;border-radius:6px;padding:0 4px', 'vec-e': 'display:block' };
 const SHEET_RULE = '1px solid currentColor';
+/* A HANDLER IN MARKUP (on…=): taken out of anything sent on (an email here, the printed copy: backend/print-post.gs printSafePure_). */
+const HTML_ON_RE = /\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
 /* A CARD'S HTML FOR AN EMAIL: nothing that could run, pictures from the site's address, typeset (typeset_), its looks inline, tables ruled. */
 function sheetInline_(html, base) {
   const s = String(html == null ? '' : html).replace(/<(script|style|iframe|object|embed|form)\b[\s\S]*?<\/\1\s*>/gi, '').replace(/<(script|iframe|object|embed|input|button)\b[^>]*>/gi, '')
-    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(HTML_ON_RE, '')
     .replace(/(<img\b[^>]*\bsrc\s*=\s*["'])(?!https?:|data:)\/?([^"']*)/gi, (m, a, p) => a + String(base || '') + p);
   return typeset_(s).replace(/class="([\w-]+)"/g, (m, c) => (SHEET_LOOKS[c] != null ? 'style="' + SHEET_LOOKS[c] + '"' : m))
     .replace(/<table\b(?![^>]*style=)/gi, '<table style="border-collapse:collapse;margin:4px 0"').replace(/<(td|th)\b(?![^>]*style=)/gi, '<$1 style="border:' + SHEET_RULE + ';padding:2px 6px;text-align:center"');

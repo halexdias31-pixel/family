@@ -733,21 +733,32 @@ const printSel_ = () => printPapersOf_(((typeof STUFF === 'object' && STUFF.sel)
 const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.item_id || '') === 'print:' + key) || null; };
 function printPills_(x) {
   if (!USER || !x) return [];
-  const own = /^print:(PR\w+)$/.exec(String(x.item_id || ''));
-  if (own) return may_('site') ? [pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
+  const own = /^print:(PR\w+)@([\w-]+)$/.exec(String(x.item_id || ''));
+  if (own) return may_('site') ? [pill_('go', { attrs: { href: 'https://drive.google.com/open?id=' + own[2], target: '_blank', rel: 'noopener' }, text: { w: 'print-preview' } }), /* PREVIEW PDF (owner, 13 Dec): the bundle, looked at before his tick */
+    pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   if (x.paper_id == null) return [];
   const papers = printSel_();
   if (!papers.length) return [];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
   if (said) return [pill_('said', { text: said }), pill_('choice', { do: 'item-print', data: { op: 'status', key: keys.find(k => PRINT_SAID[k] || printTaskOf_(k)) }, text: { w: 'print-check' } })];
-  return [pill_('choice', { do: 'item-print', data: { op: 'ask', ms: '' }, text: { w: 'print-ask' } }), pill_('choice', { do: 'item-print', data: { op: 'ask', ms: '1' }, text: { w: 'print-ask-ms' } })];
+  return [pill_('choice', { do: 'item-print', data: { op: 'ask' }, text: { w: 'print-ask' } })]; /* a mark scheme is its own Finder selection (paperSide), printed the same way */
 }
 const printSend_ = (key, body) => asked_(() => api(Object.assign({ action: 'item', mode: 'print' }, body))).then(r => { PRINT_SAID[key] = r && (r.error || r.said) || ''; paint(); }, () => { STORE.said = { w: 'no-connection-retry' }; paint(); });
+/* THE PRINTED COPY (owner, 13 Dec: exactly the site's own cards, nothing invented): the selection's cards drawn by the one card function
+   (shell.js card_, called as the Finder's paintPath_ calls it), each paper its own section, with the site's stylesheet, its @media print set applied as it is
+   (css/030-card.css); the backend makes the PDF of it (backend/print-post.gs printPdf_). tools/checks/print-cards.js. because: should.once */
+const printCss_ = () => [].slice.call(document.styleSheets).map(sh => { try { return [].slice.call(sh.cssRules).map(r => (r.media && /\bprint\b/.test(r.media.mediaText) ? [].slice.call(r.cssRules).map(x => x.cssText).join('\n') : r.cssText)).join('\n'); } catch (e) { return ''; } }).join('\n');
+function printHtml_(sel) {
+  const rows = [].concat(sel || []).filter(x => x && x.paper_id != null), all = screenAll_(), same = cardSame_(rows), by = {}, order = [];
+  rows.forEach(x => { const p = String(x.paper_id); if (!by[p]) { by[p] = []; order.push(p); } by[p].push(x); });
+  return '<!doctype html><html><head><meta charset="utf-8"><style>' + printCss_() + '</style></head><body>'
+    + order.map(p => '<section class="print-paper">' + by[p].map(x => card_(x, same, false, all, by[p], null)).join('') + '</section>').join('') + '</body></html>';
+}
 function printAskTap_(el) {
-  const papers = printSel_(), ms = !!el.dataset.ms, key = printKey_(papers, ms);
+  const papers = printSel_(), ms = false, key = printKey_(papers, ms);
   if (!papers.length) return;
   PRINT_SAID[key] = sayRaw_({ w: 'print-requested' }); paint();
-  printSend_(key, { op: 'ask', papers, ms, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
+  printSend_(key, { op: 'ask', papers, ms, html: printHtml_(STUFF.sel), words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });
 }
 const printCheckTap_ = el => printSend_(el.dataset.key, { op: 'status', key: el.dataset.key });
 const printDeclineTap_ = el => printSend_(el.dataset.o, { op: 'decline', order: el.dataset.o });

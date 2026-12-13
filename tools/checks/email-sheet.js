@@ -12,7 +12,8 @@ function faults(read, plant) {
   const google = {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, getProperties: () => Object.assign({}, props) }) },
     MailApp: { sendEmail: o => { sent.push(o); }, getRemainingDailyQuota: () => 100 },
-    Utilities: { newBlob: (bytes, type, name) => ({ bytes, type, name, getDataAsString: () => Buffer.from(bytes.map(b => b & 255)).toString('utf8') }), formatDate: () => '8 December 2026',
+    /* Apps Script's converter, stood in: the PDF of an html blob carries the html it was made from */
+    Utilities: { newBlob: (data, type, name) => ({ data, type, name, getDataAsString: () => (Array.isArray(data) ? Buffer.from(data.map(b => b & 255)).toString('utf8') : String(data)), getAs: t => ({ type: t, html: String(data), setName(x) { this.name = x; return this; }, getDataAsString: () => '%PDF-1.4\n<< /Type /Page >>' }) }), formatDate: () => '8 December 2026',
       base64DecodeWebSafe: s => Array.from(Buffer.from(s, 'base64url')) } };
   const B = V().load({ at: true, google });
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
@@ -44,9 +45,9 @@ function faults(read, plant) {
   const m = sent[0];
   if (!r.ok || !m) { out.push('the owner\'s send failed: ' + JSON.stringify(r)); return out; }
   if (m.to !== 'parent@example.invalid') out.push('a child with no email was not sent to their parent: ' + m.to);
-  const html = String(m.htmlBody), text = String(m.body), att = (m.attachments || [])[0], pdf = att ? String.fromCharCode(...att.bytes.map(b => b & 255)) : '';
+  const html = String(m.htmlBody), text = String(m.body), att = (m.attachments || [])[0], pdf = att ? att.getDataAsString() : '';
   if (/SECRET|B1 /.test(html + text + pdf)) out.push('an answer key, accept or mark words reached the child\'s email or its PDF');
-  if (!att || !/^%PDF-1\.4/.test(pdf) || att.type !== 'application/pdf') out.push('no printable PDF is attached');
+  if (!att || !/^%PDF-1\.4/.test(pdf) || att.type !== 'application/pdf' || att.html.indexOf(html.slice(0, 200)) === -1) out.push('no printable PDF of the emailed sheet is attached');
   if (!/border-top:1px solid currentColor/.test(html) || /class="frac/.test(html) || !/<sup>3<\/sup>/.test(html)) out.push('fractions or powers are not set inline in the email (over their line, raised)');
   const td = /<td (?:style="([^"]*)"|class="([\w ]+)")>x</.exec(html), tdRule = td && (td[1] || td[2].split(' ').map(c => (new RegExp('\\.' + c + '\\{([^}]*)\\}').exec(html) || [])[1] || '').join(';'));
   if (!/border:1px solid/.test(tdRule || '')) out.push('a table is not ruled in the email');
