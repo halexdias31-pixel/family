@@ -10,7 +10,7 @@ const SMS_MAX_ = 1600;
    A sender name usually needs a paid (upgraded) Twilio account and is refused on a trial; some countries do not allow names at all. */
 function smsFromOk_(from) {
   const f = String(from || '');
-  return /^\+[1-9]\d{6,14}$/.test(f) || (/^[A-Za-z0-9 ]{1,11}$/.test(f) && /[A-Za-z]/.test(f));
+  return smsToOk_(f) || (/^[A-Za-z0-9 ]{1,11}$/.test(f) && /[A-Za-z]/.test(f));
 }
 function smsToOk_(to) { return /^\+[1-9]\d{6,14}$/.test(String(to || '')); }
 /* a number shown as its last two digits only */
