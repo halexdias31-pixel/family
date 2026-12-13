@@ -65,7 +65,7 @@ const ownerPicksJob_ = () => {
   return { parts: [
     { tab: TAB.things, kinds: ['food', 'exercise'], from: t => t.rows.filter(r => { const F = pickFactsOf_(S(r.kind), pickRowName_(r)); return F && ownerPicksFill_(jsonOr_(r.fields, {}), F); }),
       to: r => ({ fields: JSON.stringify(ownerPicksFill_(jsonOr_(r.fields, {}), pickFactsOf_(S(r.kind), pickRowName_(r)))) }) },
-    { tab: TAB.people, from: t => (missing().length ? t.rows.filter(r => isOwner_(r)) : []), make: () => {
+    { tab: TAB.people, from: t => (missing().length ? t.rows.filter(r => holdsSite_(r)) : []), make: () => {
       missing().forEach(p => { const F = pickFactsOf_(p.kind, p.name), id = (p.kind === 'food' ? 'FOOD-' : 'EX-') + pickNm_(p.name).replace(/[^a-z0-9]+/g, '-');
         clearCache(); storeItemWrite_(storeImg_(TAB.things, [p.kind]), { id, kind: p.kind, words: p.name, goal: '', set: '', time: '',
           fields: JSON.stringify(Object.assign({ name: p.name }, p.kind === 'food' ? { styles: 'any', place: 'home' } : {}, F)) }); });

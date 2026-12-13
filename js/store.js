@@ -23,8 +23,8 @@ const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).c
 const keep_ = (k, v) => { DATA[k] = v; return v; };
 /* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const can_ = (role, kind, action) => { const row = (((DATA.permissions || {})[kind] || {})[action]); return row && typeof row[role] === 'boolean' ? row[role] : role === 'admin'; };
-/* MAY THEY (owner, 9 Dec: no roles, every account the same): the owner's words for the owner alone; every other word, anyone signed in (prices reach everyone). */
-const may_ = (what, u = USER) => (what === 'owner' || what === 'admin' ? !!(u && u.owner) : !!u);
+/* MAY THEY (owner, 11 Dec: no account is special): `site` for whoever holds the site's settings task (the backend's holdsSite_); every other word, anyone signed in. */
+const may_ = (what, u = USER) => (what === 'site' ? !!(u && u.site) : !!u);
 /* A GUEST'S WORK IS NOT KEPT (owner, 28 Nov): signed out, a request the guest's tier is refused but a member or the one a guest stands in for may make is never sent. */
 /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 function guestUnkept_(b) {

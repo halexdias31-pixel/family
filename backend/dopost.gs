@@ -185,8 +185,8 @@ function loginReplyFor_(r, token, extra) {
                 /* THE ADDRESS NOBODY HAS PROVED YET, or blank — see `pendingEmailOf_`. The phone draws
                    "we will email you once you open the link" and the held child card from it. */
                 pendingEmail: pendingEmailOf_(r),
-                /* THE OWNER (18 Nov, `isOwner_`): the admin whose address is the owner's — Docket and food are theirs alone. */
-                owner: isOwner_(r),
+                /* WHO HOLDS THE SITE'S SETTINGS TASK (owner, 11 Dec: `holdsSite_`, never an address). */
+                site: holdsSite_(r),
                 /* THE SESSION. Sent once, at sign-in, and never again — the phone keeps it and
                    offers it on every request, and the sheet holds only its digest. */
                 token: token || '',

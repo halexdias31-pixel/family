@@ -28,7 +28,7 @@ function faults(plant) {
   mk('things', [require('../lib/backend-vm.js').HEAD.things, person('A', 'POWN', plant && plant.cell ? plant.cell : CELL()), person('B', 'POTHER', other)]);
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
-  $('isOwner_ = r => String(r && r.person_id) === "POWN";');
+  $('holdsSite_ = r => String(r && r.person_id) === "POWN";');
   { /* ONE STORE (9 Dec): the Docket is rows, always */ const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   /* the made-up replies' hashes in place of the real ones (whose titles name people, never written here) */
   $('ownerTidyHashes_ = () => ({ dropReply: ownerTidyHash_("Reply to Alex (babysitting)"), renameReply: ownerTidyHash_("Reply to Sam") });');

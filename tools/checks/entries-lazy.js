@@ -1,5 +1,5 @@
 /* @family. — tools/checks/entries-lazy.js ONLY THE MARK AT SIGN-IN, WHAT WAS TYPED PER ITEM (owner, 12 Dec): the sign-in wire
-   (backend/doget.gs submissionsWire_) carries each key's [verdict, at] and no typed word; an item's own answer and entries come by
+   (backend/doget.gs submissionsWire_) carries each key's [verdict, at] and no typed word; a task's own answer and entries come by
    entriesOne_ (items.gs mode `entries`), only the asker's (it reads submissionsFor_, the one per-person build, tools/checks/answers-own.js),
    fetched by the shown card (js/learn.js learnFill_). Run, not read. because: should.now+should.private */
 const vm = require('vm');
@@ -29,10 +29,10 @@ function run(read, tracked, p) {
   return out;
 }
 module.exports = {
-  fail: 'sign-in carries typed words, or an item\'s entries are not fetched per item, or reach someone other than their typer',
-  pass: 'sign-in brings only each key\'s mark; an item\'s typed answer and entries come per shown item, the asker\'s own alone',
+  fail: 'sign-in carries typed words, or a task\'s entries are not fetched per task, or reach someone other than their typer',
+  pass: 'sign-in brings only each key\'s mark; a task\'s typed answer and entries come per shown task, the asker\'s own alone',
   run: (read, tracked, b) => run(read, tracked, b && b.p),
-  breaks: [{ what: 'typed answers in the sign-in wire', p: 'long' }, { what: 'another person\'s entries per item', p: 'others' }],
+  breaks: [{ what: 'typed answers in the sign-in wire', p: 'long' }, { what: 'another person\'s entries per task', p: 'others' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const f = module.exports.run(R, [], null); f.forEach(x => console.error('entries-lazy: ' + x)); console.log('entries-lazy: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

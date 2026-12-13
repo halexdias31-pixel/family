@@ -1,9 +1,10 @@
 /* @family. — tools/checks/owner-words.js THE OWNER'S WORD, PROVEN ON book() OF THE LIVE SHAPE (owner, 6 Dec: "keeper" becomes "owner"; a Ledger
-   change only as a backed-up job; the first version failed live with "no owner found" because this check had stood in its own isOwner_): the
-   owner is found as the Ledger finds him, his role cell "keeper", his address the config tab's owner_email; another admin's cell "teacher,
+   change only as a backed-up job; the first version failed live with "no owner found" because this check had stood in its own holdsSite_): the
+   owner is found as the Ledger finds him, his role cell "keeper", the site's settings task made by him; another admin's cell "teacher,
    keeper". Before the job he is the owner with the admin rank and the site's day parts are the owner setting's; the job (backend/access-job-ownerWords6Dec.gs) runs through migrate_ (a backup tab first), its proof holds, a re-run has
    nothing to do, the cell's lists are untouched and the day parts read the same after. because: should.safe+persons */
 'use strict';
+const SITE_TASK_ = require('../../data/settings/settings.json').siteTask.value; /* the site's settings task (settings.json siteTask) */
 function faults(plant) {
   const V = require('../lib/backend-vm.js'), bk = V.book(), out = [];
   const B = V.load({ at: true, google: { SpreadsheetApp: { openById: () => bk.ss, getActive: () => bk.ss },
@@ -17,14 +18,13 @@ function faults(plant) {
     ['A', 'person', '', '', '', '', JSON.stringify({ id: 'A', first_name: 'Made', person_id: 'POWN', email: 'own@example.test', role: 'keeper', todo: JSON.stringify({ v: 1, cycle: 'keeper', lists }) })],
     ['B', 'person', '', '', '', '', JSON.stringify({ id: 'B', first_name: 'Other', person_id: 'PADM', email: 'adm@example.test', role: 'teacher, keeper' })],
     ['C', 'person', '', '', '', '', JSON.stringify({ id: 'C', first_name: 'Kid', person_id: 'PKID', role: 'child' })],
-    ['S', 'setting', '', '', '', '', JSON.stringify({ key: 'owner_email', value: 'own@example.test' })]]); /* the config is rows (store-things.gs) */
-  mk('config', [['key', 'value'], ['owner_email', 'own@example.test']]);
+    [SITE_TASK_, 'task', '', '', '', '', JSON.stringify({ task_id: SITE_TASK_, title: 'Site settings', made_by: 'POWN' })]]); /* the site's settings task: its maker holds the site's settings (holdsSite_) */
   mk('events_log', [require('../lib/backend-vm.js').HEAD.events_log]); mk('items', [require('../lib/backend-vm.js').HEAD.items]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   { const _f = require('../lib/docket-rows.js').on($); if (_f) return [_f]; } /* ONE STORE (9 Dec): the Docket is rows; each planted cell becomes its person's rows first */
   if (plant && plant.code) $(plant.code);
-  const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => isOwner_(r)).todo;'));
-  const who = () => $('clearCache(); const rs = read(TAB.people).rows; return JSON.stringify({ owner: (rs.find(r => isOwner_(r)) || {}).person_id || "", roles: rs.map(r => r.role || "").join("|") });');
+  const cell = () => JSON.parse($('clearCache(); return read(TAB.people).rows.find(r => holdsSite_(r)).todo;'));
+  const who = () => $('clearCache(); const rs = read(TAB.people).rows; return JSON.stringify({ owner: (rs.find(r => holdsSite_(r)) || {}).person_id || "", roles: rs.map(r => r.role || "").join("|") });');
   const before = JSON.parse(who());
   if (before.owner !== 'POWN') out.push('before the job the owner is not found as the Ledger finds him: ' + JSON.stringify(before));
   if ($('return proofOwnerWords_();') === '') out.push('the proof holds before the job ran');

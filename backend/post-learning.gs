@@ -57,7 +57,7 @@ function libItemsReply_(body) {
 }
 
 /* THE OWNER ALONE (owner, 9 Dec: no roles): each owner-only handler asks this first, of the row the token resolved to; null lets them through. */
-function ownerOnly_(body) { return isOwner_(findPerson('', S(body && body.personId))) ? null : refuse_('err-not-authorised', 'not-allowed'); }
+function ownerOnly_(body) { return holdsSite_(findPerson('', S(body && body.personId))) ? null : refuse_('err-not-authorised', 'not-allowed'); }
 /* ONE WAY TO THE SERVER (step 2, slice 1): items of one kind by id, as the table allows. Beside libItems, not instead of it. */
 /* A library kind is read by libItems' own steps (signed in, the same reader), so it can never give more than libItems did. */
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
@@ -82,7 +82,7 @@ function readItemsOwn_(kind, how, body, began, verb) {
   delete b.target; delete b.targetId;
   if (how.self && (!want || want === self)) return how.self(b, kind + ':' + (verb || 'read'), began);
   /* SOMEBODY ELSE'S: an admin's alone, asked of the row the token resolved to. */
-  if (!how.other || !isOwner_(me)) return jsonOut({ error: text_('msg-only-your-own'), why: 'refused' });
+  if (!how.other || !holdsSite_(me)) return jsonOut({ error: text_('msg-only-your-own'), why: 'refused' });
   if (!want && !how.blank) return jsonOut({ error: text_('msg-whose-nobody-was-asked-for') });
   const o = { token: body.token, name: b.name, personId: self, targetId: want, target: want };
   if (how.logged && want !== self) {
