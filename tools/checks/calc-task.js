@@ -3,7 +3,7 @@
    typing 2+3*4 says = 14; no card's action row offers a calculator (kinds.json actions). Planted: the pad dropped; the sum read left to right. */
 'use strict';
 const PLANTS = {
-  nopad: t => t.replace('function calcPad_() {', 'function calcPadGone_() {'),
+  nopad: t => t.replace('function calcPad_(x) {', 'function calcPadGone_(x) {'),
   flat: t => t.replace("while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T();", "while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + E() : v - E();").replace("const T = () => { let v = E(); while (t[i] === '*' || t[i] === '/')", "const T = () => { let v = E(); while (false)"),
 };
 async function page(plant) {
