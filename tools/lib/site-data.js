@@ -93,13 +93,18 @@ const partFacets = () => { const S = json('data/settings/schema.json').kinds || 
 /* A FACET'S NATURE FROM ITS FIELD'S TYPE (owner, 13 Dec: flags become schema field types, one rule each): a facet on a schema field of type
    money is a price (`money`: said only where the viewer may see it, js/shell.js facetOwnNow_). */
 const fieldTypes = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => { if (d && d.type && !t[fd]) t[fd] = d.type; })); return t; };
-const FIELD_PROPS = ['school', 'primary', 'cut', 'spec']; /* a detail's sense (school), its first value alone (primary), its bracketed note cut (cut), its spec after it (spec): said once on the schema field */
+const FIELD_PROPS = ['school', 'primary', 'cut', 'spec', 'also']; /* a detail's sense (school), its first value alone (primary), its bracketed note cut (cut), its spec after it (spec): said once on the schema field */
 const fieldProps = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => FIELD_PROPS.forEach(p => { if (d && d[p] != null) (t[fd] = t[fd] || {})[p] = d[p]; }))); return t; };
-const typed = fs => { const T = fieldTypes(), P = fieldProps(); return fs.map(f => Object.assign({}, f, T[f.field] === 'money' ? { money: true } : {}, P[f.field] || {})); };
+const typed = fs => { const T = fieldTypes(), P = fieldProps(); return fs.map(f => { const p = Object.assign({}, P[f.field] || {}), also = p.also; delete p.also;
+  /* a field's other column (schema.json `also`: a library tab's own spelling) is read where its own is empty */
+  return Object.assign({}, f, T[f.field] === 'money' ? { money: true } : {}, p, also && !f.read ? { read: { by: 'row', col: also } } : {}); }); };
+/* A FIELD DECLARED A STEP (schema.json `find`): one facet of its kind, named by the field (owner, 13 Dec: the Finder's steps are the details the schema declares). */
+const findFacets = () => { const S = json('data/settings/schema.json').kinds || {};
+  return [].concat(...Object.keys(S).map(k => Object.entries(S[k].fields || {}).filter(([, d]) => d && d.find).map(([fd, d]) => Object.assign({ field: fd }, typeof d.find === 'object' ? d.find : {}, { kinds: [k] })))); };
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
   /* AND EACH LIBRARY ACTIVITY'S (step 3a): a kind folded into task keeps its facets on its activity, carried by rows of that activity. */
   const acts = Object.fromEntries(Object.entries(o.activities || {}).filter(([k]) => k !== 'say'));
-  if (asWritten) return typed([].concat((o.site || {}).facets || [], ...Object.keys(o.kinds).filter(k => !acts[k]).map(k => o.kinds[k].facets || []), ...Object.values(acts).map(a => a.facets || []), partFacets()));
+  if (asWritten) return typed([].concat((o.site || {}).facets || [], ...Object.keys(o.kinds).filter(k => !acts[k]).map(k => o.kinds[k].facets || []), ...Object.values(acts).map(a => a.facets || []), findFacets(), partFacets()));
   /* WHICH KINDS CARRY IT (owner, 7 Dec: counts over every record that can carry it): a kind's own facet is carried by that kind and by every
      kind that names it in its `facetsRead` (a place reads minHours, the tutor's); a site facet by every kind (no `kinds`). js/shell.js counts a
      facet over those kinds' records only; tools/checks/finder-values.js proves no other record answers it. */
@@ -107,7 +112,7 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
   const reads = {}; own.forEach(k => [].concat(o.kinds[k].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(k); }));
   Object.keys(acts).forEach(a => [].concat(acts[a].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(a); })); /* an activity's own reads (a folded libcard reads writing, madeBy) */
   return typed([].concat((o.site || {}).facets || [], ...own.map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) }))),
-    ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) }))), partFacets())); }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
+    ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) }))), findFacets().map(f => Object.assign(f, { kinds: f.kinds.concat(reads[f.field] || []) })), partFacets())); }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
 /* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */
 const OWN_PARTS = ['facets', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */
 /* EVERY POSTED ACTION AND ITEM DOOR (one schema, 30 Nov): kinds.json `posts`, with each kind's own `verbs` as its kind:verb items. */

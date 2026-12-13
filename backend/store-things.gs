@@ -13,6 +13,21 @@ function storeItemPut_(img, item, kind, d) { setCells(img, item, itemCells_(stor
    and `status`: not yet applied until the one run applies it as the owner, then applied; a refused row keeps its reason in `result`. No
    separate tab: the old docket_inbox and booking_inbox were read only until inbox-tabs-5dec copied their waiting rows here; never deleted. because: site.holds+owner */
 /* because: site.holds+owner (the words the owner reads on an inbox thing) */
+/* A BOOKING READ BY ITS STANDARD NAMES (owner, 11 Dec: one task standard; 13 Dec: no reader maps it back to the old booking names): its
+   listed dates (`when`) as the days a card says (dd/mm/yy), its weekdays and start time worked out from them, its place's name, its people's
+   names, its length in hours and its costs, each from the one detail that holds it. Pure but for the names. tools/checks/booking-std.js. */
+const bookingDays_ = j => whenRead_(j).dates.map(String).filter(d => /^\d{4}-\d\d-\d\d/.test(d));
+const bookingDatesOf_ = j => bookingDays_(j).map(d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4)); // because: world:standards (dd/mm/yy, as the card says a day)
+function bookingAt_(j) { const ds = bookingDays_(j), hm = (/T(\d\d:\d\d)/.exec(ds[0] || '') || [])[1], on = {};
+  ds.forEach(d => { on[(new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay() + 6) % 7] = 1; });
+  return { day: SHARED_SETTINGS.days.map(([, n], i) => (on[i] ? n : '')).filter(Boolean).join(', '), time: hm ? hm + ':00' : '' }; }
+const bookingPlace_ = (j, nameOf) => (S(j && j.place) ? (nameOf || personNameOf_)(S(j.place)) : '');
+const bookingPeople_ = (j, nameOf) => listOf_(j && j.people).map(S).filter(Boolean).map(nameOf || personNameOf_);
+const bookingHours_ = j => (S(j && j.length) !== '' && isFinite(+j.length) ? +j.length / 60 : 0);
+const bookingCost_ = (j, k) => ((j && j.costs && typeof j.costs === 'object') ? j.costs[k] : undefined);
+/* ITS SEATS, OPENNESS, PRICE AND COSTS, by the standard's own details (the store layer names the columns; its readers ask these). */
+const bookingSeats_ = j => N(j && j.people_max), bookingOpen_ = j => TRUE_(j && j.open), bookingPrice_ = j => N(j && j.price);
+const bookingMoney_ = j => ({ tutorPay: bookingCost_(j, 'tutor_pay'), adminProfit: bookingCost_(j, 'admin_profit'), venueCost: bookingCost_(j, 'venue_cost'), cardFees: bookingCost_(j, 'card_fees') });
 const INBOX_KIND = 'inbox', INBOX_WAITING = 'not yet applied', INBOX_APPLIED = 'applied';
 function inboxItems_(to) {
   const sh = tabSheet_(TAB.things);
@@ -41,24 +56,4 @@ function storeItemWrite_(img, c) {
   tabAppend_(img.sheet, [H.map(h => (h === 'id' ? c.id : h === 'kind' ? c.kind : cells[h] === undefined ? '' : cells[h]))], true);
   POST_WROTE = true;
   clearCache();
-}
-/* A STANDARD BOOKING READ AS THE MACHINE KNOWS ONE (owner, 11 Dec: one task standard; the store layer's row<->item mapping, read by booking.gs bookingTabs_): its price, length, people, place, listed moments and
-   costs given the machine's own names on a copy (the row itself untouched), an old name already held kept; nothing worked out is stored. */
-function bookingOldPure_(r, nameOf) {
-  const o = Object.assign({}, r), has = k => o[k] != null && o[k] !== '', name = v => (nameOf ? nameOf(v) : v);
-  if (!has('price_total') && has('price')) o.price_total = o.price;
-  if (!has('hours_per_session') && has('length') && isFinite(+o.length)) o.hours_per_session = +o.length / 60;
-  if (!has('max_students') && has('people_max')) o.max_students = o.people_max;
-  if (!has('open_to_others') && o.open != null && o.open !== '') o.open_to_others = o.open;
-  if (o.costs && typeof o.costs === 'object') Object.keys(o.costs).forEach(k => { if (!has(k)) o[k] = o.costs[k]; });
-  if (!has('venue') && has('place')) o.venue = name(o.place);
-  if (!has('for_children') && Array.isArray(o.people) && o.people.length) o.for_children = o.people.map(name).join(', ');
-  const ds = whenRead_(o).dates.map(String).filter(d => /^\d{4}-\d\d-\d\d/.test(d));
-  if (!has('session_dates') && ds.length) {
-    o.session_dates = ds.map(d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4)).join(', ');
-    const hm = (/T(\d\d:\d\d)/.exec(ds[0]) || [])[1]; if (!has('start_time') && hm) o.start_time = hm + ':00';
-    if (!has('weekday')) { const on = {}; ds.forEach(d => { on[(new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay() + 6) % 7] = 1; });
-      o.weekday = SHARED_SETTINGS.days.map(([, n], i) => (on[i] ? n : '')).filter(Boolean).join(', '); }
-  }
-  return o;
 }

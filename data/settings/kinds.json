@@ -119,11 +119,8 @@
   "person": {
    "facets": [
     {
-     "field": "role",
-     "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (`money`)."
-    },
-    {
      "field": "rate",
+     "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (a money field).",
      "per": "hour"
     },
     {
@@ -142,9 +139,6 @@
     },
     {
      "field": "qualsParts"
-    },
-    {
-     "field": "focus"
     },
     {
      "field": "bestRate",
@@ -287,15 +281,6 @@
     "sharedWith": ["$guest"]
    }],
    "facets": [
-    {
-     "field": "list",
-     "note": "a task (owner, 17 Nov): its list"
-    },
-    {
-     "field": "repeat",
-     "note": "a task: never, daily, weekly, monthly, yearly",
-     "because": "persons"
-    },
     {
      "field": "place",
      "because": "site.form",
@@ -809,11 +794,7 @@
    },
    "facets": [
     {
-     "field": "questionOrMarkScheme",
-     "read": {
-      "by": "row",
-      "col": "paper_side"
-     },
+     "field": "paperSide",
      "because": "should.grow",
      "note": "QUESTION OR MARK SCHEME (owner, 7 Dec): a question and its mark scheme are two items of one row (question answer.side); which one is an ordinary choice, Does not matter shows both"
     },
@@ -2857,11 +2838,11 @@
     "note": "ONE WHAT SORT (UNIFY AFTER 3, 23 Nov): every item's own sort, one facet: a paper's document type, a project's and a practical's type, a boxing card's Fighters or Fights, a mechanics or chemistry card's kind (Exam topics for a lesson written to a spec); was seven facets. histKind stays the History taxonomy's own level (a boxer is a Figure and a Fighter). the errand: revising a topic and sitting a mock want different questions after this one. ONE QUESTION SET (owner, 23 Nov: UNIFY item 3): a paper, a worksheet, an exercise, a 5-a-day are one sort, Question set (tools/lib/sets.js); the board or source, year, tier and paper are its tags; was PAPER TYPES (Exam paper: Past paper, Specimen paper), whose word mismatch hid every exam paper"
    },
    {
-    "field": "keyStage", "read": {"by": "row", "col": "keystage"},
+    "field": "keyStage",
     "note": "a comma in the cell is a list: a sheet may be KS1 and KS2"
    },
    {
-    "field": "schoolYear", "read": {"by": "row", "col": "yearGroup"},
+    "field": "schoolYear",
     "note": "band_type year. Not \"Year\" — that is the year a paper was sat"
    },
    {
