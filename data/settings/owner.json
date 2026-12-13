@@ -6,7 +6,8 @@
   "progress": "in progress",
   "waiting": "waiting on the owner",
   "idea": "not started; a seedling in the site",
-  "parked": "not now; the owner decides when"
+  "parked": "not now; the owner decides when",
+  "built-but-off": "merged, but does nothing until the owner switches it on"
  },
  "model": [
   "@family is a web app for students and families, open to anyone; not a marketing site.",
@@ -436,10 +437,10 @@
   {
    "id": "texting",
    "area": "Tutoring and students",
-   "status": "idea",
+   "status": "built-but-off",
    "name": "Texting",
-   "say": "Texts through Twilio: in the UK with a sender name (no monthly fee, about 4p a text); elsewhere (e.g. Brazil, where sender names are not allowed) the same account with a rented number. Not started.",
-   "where": ""
+   "say": "Texts through Twilio: in the UK with a sender name (no monthly fee, about 4p a text); elsewhere (e.g. Brazil, where sender names are not allowed) the same account with a rented number. The sender is built and off (13 Dec): it sends nothing until the four Script Properties are set, and the only way to send is the owner's own test, run by hand from the Apps Script editor; nothing sends on its own.",
+   "where": "backend/sms.gs"
   },
   {
    "id": "meet-links",
