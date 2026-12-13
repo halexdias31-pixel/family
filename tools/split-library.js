@@ -92,7 +92,14 @@ function run() {
      code is its own field (spec_ref). because: site.form+should.word */
   const named = r => { const c = r && String(r.spec_ref || '').trim(), t = r && String(r.title || '');
     return c && t.indexOf(c + ' ') === 0 ? Object.assign({}, r, { title: t.slice(c.length + 1).trim() }) : r; };
-  const slim = tb.map(named).map(r => {
+  /* EACH CHAPTER AN INFO CARD (owner, 13 Dec: Textbooks fold into info cards): an ordinary task with text that is read, found under its
+     subject, level and topic like everything else; its book is just a detail (`book`, schema.json task, a Finder step when it splits), and a
+     detail the chapter leaves empty is its book's (chapter 0, the book itself). tools/checks/info-cards.js. because: should.once */
+  const BOOK_HAS = ['subject', 'level', 'keystage', 'board', 'spec', 'tier'], books = {};
+  tb.forEach(r => { if (r && +r.chapter === 0) books[String(r.book_id).trim()] = r; });
+  const booked = r => { const b = r && books[String(r.book_id).trim()]; if (!b) return r; const o = Object.assign({}, r, { book: String(b.title || '').trim() });
+    BOOK_HAS.forEach(k => { const e = v => v == null || v === '' || (Array.isArray(v) && !v.length); if (e(o[k]) && !e(b[k])) o[k] = b[k]; }); return o; };
+  const slim = tb.map(named).map(booked).map(r => {
     if (!r || !r.anim || !r.html) return r;
     const b = String(r.book_id).trim(), f = 'data/q/tb/' + slug(b) + '.json';
     (svg[f] = svg[f] || {})[String(r.anim).trim()] = r.html;
