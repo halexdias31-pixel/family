@@ -100,7 +100,7 @@ const typed = fs => { const T = fieldTypes(), P = fieldProps(); return fs.map(f 
   return Object.assign({}, f, T[f.field] === 'money' ? { money: true } : {}, p, also && !f.read ? { read: { by: 'row', col: also } } : {}); }); };
 /* A FIELD DECLARED A STEP (schema.json `find`): one facet of its kind, named by the field (owner, 13 Dec: the Finder's steps are the details the schema declares). */
 const findFacets = () => { const S = json('data/settings/schema.json').kinds || {};
-  return [].concat(...Object.keys(S).map(k => Object.entries(S[k].fields || {}).filter(([, d]) => d && d.find).map(([fd, d]) => Object.assign({ field: fd }, typeof d.find === 'object' ? d.find : {}, { kinds: [k] })))); };
+  return [].concat(...Object.keys(S).map(k => Object.entries(S[k].fields || {}).filter(([, d]) => d && d.find).map(([fd, d]) => Object.assign({ field: fd }, typeof d.find === 'object' ? d.find : {}, k === 'task' ? {} : { kinds: [k] }) /* everything is a task: a task field's step is every record's */))); };
 /* EVERY DETAIL THE SCHEMA DECLARES IS A STEP (owner, 13 Dec: "get rid of all the arbitrary steps"): a field whose value is a word from a set
    (type word, a repeat, a list of words), not the system's own, and beyond a task a shown detail (`show`), is a Finder step of its kind,
    unless a facet already says it (its extras). Free text, ids, times and money are never steps by this rule. */
@@ -118,7 +118,7 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
   const reads = {}; own.forEach(k => [].concat(o.kinds[k].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(k); }));
   Object.keys(acts).forEach(a => [].concat(acts[a].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(a); })); /* an activity's own reads (a folded libcard reads writing, madeBy) */
   const all = [].concat((o.site || {}).facets || [], ...own.map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) }))),
-    ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) }))), findFacets().map(f => Object.assign(f, { kinds: f.kinds.concat(reads[f.field] || []) })), partFacets());
+    ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) }))), findFacets().map(f => (f.kinds ? Object.assign(f, { kinds: f.kinds.concat(reads[f.field] || []) }) : f)), partFacets());
   return typed(all.concat(ruleFacets(new Set(all.map(f => f.field))).map(f => (f.kinds ? Object.assign(f, { kinds: f.kinds.concat(reads[f.field] || []) }) : f))));; }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
 /* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */
 const OWN_PARTS = ['facets', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */

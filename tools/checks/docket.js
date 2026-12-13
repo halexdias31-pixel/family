@@ -41,7 +41,7 @@ const PLANTS = {
   twice: t => t.replace('got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });', 'got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); if (x.sharedId) got.push({ x, t: t + "@again", i, m: tickDueAt_(x, now), done: false }); });'),
   end: t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (i && i.end) return null; const v') /* the one end (tickEnd_) not read */,
   /* row */
-  anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tappable: t => t.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })"), tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
+  anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(seed, now, plant, docket, lessons) {
   const SB = require('../lib/site-browser.js');
   const c0 = F.CELL(); c0.lists[0].items = c0.lists[0].items.concat(F.random(seed, 20));
@@ -61,7 +61,7 @@ async function page(seed, now, plant, docket, lessons) {
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: (c.querySelector('p.item > .name') || {}).textContent || '', /* its name tag (owner, 13 Dec card spec) */
     pills: c.querySelectorAll('p.item .pill:not(.name)').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
-    area: (c.querySelector('[data-f="category"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="category"]):not(.name)')].map(p => p.textContent.trim().toLowerCase()) })));
+    area: (c.querySelector('[data-f="category"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item > :not([data-f="category"]):not(.name)')].map(p => p.textContent.trim().toLowerCase()) })));
   /* the one boundary, read off the screen in order: each card's side (day, by its row) and each heading */
   const heads = await pg.evaluate(() => {
     const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = facetDef_('day'), byK = new Map(rows.map(x => [x._t, x]));
@@ -162,7 +162,7 @@ function row(read, plant) {
   const cards = g.tools;
   if (!cards.length) out.push('no card on the Docket');
   const taps = WANT_ROW.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', 'siri-address': 'address', delete: 'delete', reply: 'reply', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
-  cards.forEach(C => { const c = C.does, want0 = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && (['card-tool:read', 'card-tool:draw'].indexOf(w) === -1 || C.q) /* a question's tools on a question only (kinds.json `ask`, owner 11 Dec) */ && w !== 'card-tool:signout' && w !== 'card-tool:pin' && w !== 'card-tool:address' /* Sign out, Change PIN, Private address for Siri: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
+  cards.forEach(C => { const c = C.does, want0 = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && (['card-tool:read', 'card-tool:draw'].indexOf(w) === -1 || C.q) /* a question's tools on a question only (kinds.json `ask`, owner 11 Dec) */ && w !== 'card-tool:signout' && w !== 'card-tool:pin' && w !== 'card-tool:address' /* Sign out, Change PIN, Private address for Siri: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d) && d !== 'card-tool:tries' /* the mark's own tap (owner, 13 Dec tag rule) */), other = c.filter(d => !/^(link|filter|card-tool:)/.test(d)); /* a plain value's tag opens the Finder (owner, 13 Dec tag rule) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
     const want = want0; /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag */
     if (JSON.stringify(tools) !== JSON.stringify(want)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools) + ' want ' + JSON.stringify(want));
     if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
@@ -176,7 +176,7 @@ module.exports = {
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
   breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'a heading row drawn', p: 'head' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
     .concat([{ what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'a lesson task drawn twice', p: 'twice' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
-    .concat([{ what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a card pill tappable again', p: 'tappable' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
+    .concat([{ what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const { seed, now, plant, docket, lessons } = JSON.parse(s);
