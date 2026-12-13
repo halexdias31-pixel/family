@@ -378,7 +378,7 @@ const cardLines_ = x => { const l = (((defOf_(x) || {}).card) || {}).lines; retu
 /* ONE SCORE (owner, 7 Dec): every item's total, 'of N' (a question's marks, 1 for a task), and once answered or done what was got (0..N);
    both facets, so the Finder narrows by them. A function, not a const: facets read by `fn` find it on the page's global object. */
 /* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
-function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x))) return {};
+function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x) || (defOf_(x) || {}).card && defOf_(x).card.photo)) return {}; /* NO MARK ON A FACE (owner, 13 Dec card spec: never on people): a kind whose card is a face (kinds.json card `photo`) is someone or somewhere, not a thing done */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
   const unmarked = ask && tr && learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong') == null; /* one no code can mark yet has no got pill: it says so in its answer pill, never a number. because: word:shows */
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr && !unmarked ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
@@ -393,9 +393,9 @@ const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the car
 const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; return last && all ? kept_(all, last.field).filter(y => y.kind === x.kind) : [x]; };
 /* A CARD'S PILLS (owner, 6 Dec): every facet the path left open, each the value alone (one atom, its facet carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
 const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
-  const pills = [];
-  facetOrder_().filter(f => open.has(f.field) && !f.heading /* a heading heads, never a pill */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
-    const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v))) return;
+  const pills = [], split = /\s+(?:\u00b7|&)\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card spec): a date's parts (" · ") and "A & B" each their own tag. tools/checks/card-spec.js */
+  facetOrder_().filter(f => open.has(f.field) && !f.heading /* a heading heads, never a pill */ && !/^(id|code)$|_id$/.test(f.field) /* NO ID OR CODE ON A CARD (owner, 13 Dec card spec) */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
+    const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */) return;
     const fs = facetSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
@@ -403,7 +403,7 @@ const cardSplit_ = (x, L, all, view) => { view = view && view.length === 1 ? car
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever facet it comes again (owner, 7 Dec: "1st Class Maths" chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
-    pills.push({ f: f.field, v, say: String(say) }); });
+    String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.field, v, say: t })); }); /* one tag per value */
   return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) })) /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say, the Finder alone narrows; as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
 /* A THING'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no facet says it. */
@@ -452,8 +452,12 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   return itemCard_({ look: C.photo ? 'face' : null, photo: C.photo ? pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : String(named || '').charAt(0).toUpperCase() }) : null,
     tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title) /* a listed item: its own name, its times its pills */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
-    P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', play, drawn, tk ? tickBody_(x) : '', tk ? entriesPart_(x) : '', /* what was typed into its pill, under its words (view.js entriesPart_) */ /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
-    P.parts, tk || taskOf_(x) ? tickAnswer_(x, tk || learnKeyOf_(x)) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
+    P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', play, drawn, tk ? tickBody_(x) : '', /* NO HISTORY ON A CARD (owner, 13 Dec card spec): what was typed before is not listed under it */ /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
+    P.parts, !cardPillHere_(x, view, now) ? (CARD_NO_PILL_.add(x), '') : (CARD_NO_PILL_.delete(x), 0) || tk || taskOf_(x) ? tickAnswer_(x, tk || learnKeyOf_(x)) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
+/* WHERE THE PILL SHOWS (owner, 13 Dec card spec): on every card alone; on a list only on what is due now or today (overdue counts as now; the undated, done any time, count as now): never on what is due on a later day. One rule, no kind case. tools/checks/card-spec.js */
+const CARD_NO_PILL_ = new WeakSet(); /* a card drawn without its pill has no Submit either (view.js actsPart_) */
+const cardPillHere_ = (x, view, now) => { if (!view || view.length < 2) return true; const m = x && '_m' in x ? x._m : typeof tickDueAt_ === 'function' ? tickDueAt_(x, now) : null;
+  return m == null || m < (Math.floor(tickMin_(now) / TICK_DAY_MIN) + 1) * TICK_DAY_MIN; }; /* the undated (a question, an idea) may be done any time: due now */
 /* NO HEADINGS (owner, 13 Dec; supersedes 7 and 12 Dec): a list is one flat list in the one order (overdue and now first, then by time, the
    undated last: learn.js listRows_); each card's date and time tags say when. A facet kinds.json marks `heading` orders the list, never a step
    nor a card pill, and never a heading row. tools/checks/list-order.js. because: site.form+word:time */
