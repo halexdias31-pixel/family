@@ -44,8 +44,9 @@ function libWords(ids) {
   const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
 }
 /* A FULLER DOCKET (SITE_DOCKET=full; tools/path-dump.js): timed, placed, shared and repeating tasks, so the Finder's task details all split. */
-const FULL_DOCKET_ = () => { const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-  return [{ title: 'Revise fractions', when: d(1) + 'T16:00', minutes: 30, place: 'home', subject: 'Maths' },
+const FIXTURE_DAY_ = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); /* the fixture's days, from now: its one read of the clock */
+const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
+  { title: 'Revise fractions', when: d(1) + 'T16:00', minutes: 30, place: 'home', subject: 'Maths' },
     { title: 'Swim club', when: d(2) + 'T17:30', minutes: 60, place: 'out', every: 1, unit: 'week' },
     { title: 'Read a chapter', when: d(0) + 'T20:00', minutes: 15, place: 'home', subject: 'English', every: 1, unit: 'day' },
     { title: 'Practise with Ada', when: d(3) + 'T10:00', minutes: 45, shared_with: ['P002'], subject: 'Maths' },
@@ -55,7 +56,7 @@ function fixtureAnswer(q, user) {
   if (!user || user.personId === USERS.admin.personId) return null;
   if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }].concat(process.env.SITE_DOCKET === 'full' ? FULL_DOCKET_() : []) }] } };
   if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
-  const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
+  const d = FIXTURE_DAY_(1), at = d + 'T18:00';
   const ls = { id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
     learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { P002: 'tutor', 'P-E2': 'family', 'P-E1': 'self' }[user.personId] };
   if (user.personId !== 'P-E1') ls.agreement = { set: ['P-E2', 'P002'], perLessonPence: 3000 };
