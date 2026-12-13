@@ -1453,12 +1453,11 @@
      "madeBy": "$site"
     }
    }, {
-    "say": "CHESS, TWO PLAYERS ROUND ONE DEVICE (owner, 8 Dec): one task anyone sees (shared with the guest account, data/settings/schema.json `sees.guest`), its board drawn by its `activity` (details.activity), done as every task is by its one pill; its `key` is the one it had as a kind of its own, so what was tried stays. Proven by tools/checks/chess.js.",
+    "say": "CHESS, TWO PLAYERS ROUND ONE DEVICE (owner, 8 Dec): one task anyone sees (shared with the guest account, data/settings/schema.json `sees.guest`), its board drawn by its `activity` (details.activity), done as every task is by its one pill, keyed as every task is (task:chess; its records moved there by job chess-key-13dec). Proven by tools/checks/chess.js.",
     "id": "chess",
     "title": "Chess",
     "activity": "chess",
-    "sharedWith": ["$guest"],
-    "key": "chess:chess"
+    "sharedWith": ["$guest"]
    }],
    "facets": [
     {

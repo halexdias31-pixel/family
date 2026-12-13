@@ -382,7 +382,7 @@ function learnHabit_(x) {
   return t ? { t, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
-const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || (x.id != null ? x.kind + ':' + x.id : '')); /* any other task, a task like every one: its own `key` (one kept from before, chess's), else its kind and id */
+const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || (x.key || (x.id != null ? x.kind + ':' + x.id : '')); /* any other task, a task like every one: its kind and id (a card's own `key`, js/cards-render.js, when it says one) */
 /* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
    pills and no clear pill (owner, 5 Dec): the learner's own keyboard types and clears. because: should.now (fewest steps) */
 function learnMathsAid_(x) {
