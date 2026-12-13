@@ -22,9 +22,10 @@ button:active, a[href]:active { transform: scale(.96); }
 /* WHERE YOU ARE: the path's last pill, the screen you are on, ringed. because: persons (hard to know what's going on) */
 #s-stuff > p.chips:first-child > :last-child { box-shadow: 0 0 0 calc(var(--hair) * 2) var(--bg), 0 0 0 calc(var(--hair) * 4) var(--ink-2); }
 /* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold
-   white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. because: should (the owner's approval) */
-.card > div > .item:has(> .pill) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin-top: calc(var(--space) * .5); }
-.card > div > .item:has(> .pill) + .words > p { color: var(--ink-mute); font-size: var(--fs-small); font-weight: normal; } /* its topic, the grey line under its words */
+   white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. Only on a card with no name tag: where a name
+   tag names the card (an icon, a tutor), its words are text, a wide tag like any other (owner, 13 Dec card spec). because: should (the owner's approval) */
+.card > div > .item:has(> .pill):not(:has(> .name)) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: var(--bold); margin-top: calc(var(--space) * .5); }
+.card > div > .item:has(> .pill):not(:has(> .name)) + .words > p { color: var(--ink-mute); font-size: var(--fs-small); font-weight: normal; } /* its topic, the grey line under its words */
 /* THE DEMO'S LAST THREE (owner, 6 Dec, "do what you must"): each one rule, its values derived. */
 /* a person's initial, a filled circle a fingertip across (the tutor card) */
 /* the PIN's boxes and keys share each line equally, five keys a line (the sign-in card) */
