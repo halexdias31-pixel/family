@@ -212,6 +212,20 @@
     "category": "Tool",
     "sharedWith": ["$guest"]
    }, {
+    "say": "PRINT AND POST IS A TOOL (owner, 13 Dec: not a Share option): one task under Task › Tool asking a printed copy of the papers last chosen in the Finder (js/learn.js printPostPad_, backend/print-post.gs). Proven by tools/checks/share-one.js.",
+    "id": "print-post",
+    "title": "Print and post",
+    "activity": "printPost",
+    "category": "Tool",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE E-INK SCREEN IS A TOOL (owner, 13 Dec: not a Share option): the owner's task under Task › Tool showing the one task last opened on his desk screen (js/learn.js einkPad_, backend/eink.gs). Proven by tools/checks/share-one.js.",
+    "id": "eink",
+    "title": "E-ink screen",
+    "activity": "eink",
+    "category": "Tool",
+    "madeBy": "$site"
+   }, {
     "say": "FLAPPY BIRD IS A GAME (owner, 13 Dec: each game its own card under games; back from the older site): one task anyone sees, under Task › Game, its canvas drawn by its activity (js/games.js flappyBoard_). Proven by tools/checks/game-tasks.js.",
     "id": "flappy-bird",
     "title": "Flappy Bird",
@@ -1161,6 +1175,16 @@
    "noun": "calculator",
    "draw": "calcPad_",
    "source": "js/view.js"
+  },
+  "printPost": {
+   "noun": "printed copy",
+   "draw": "printPostPad_",
+   "source": "js/learn.js"
+  },
+  "eink": {
+   "noun": "desk screen",
+   "draw": "einkPad_",
+   "source": "js/learn.js"
   },
   "flappy": {
    "noun": "game",
