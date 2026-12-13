@@ -137,9 +137,7 @@ const POLICY_ADDRESS_KEY = 'policy_address';
 const PAPERS_FOLDER_KEY = 'papers_folder';
 /* the videos' folder (backend/videos-drive.gs): read by the backend only, never sent to a phone */
 const VIDEOS_FOLDER_KEY = 'videos_folder';
-/* the old owner's address row (owner-address-gone-12dec cuts it; no code reads it), kept private until that cut is proven live */
-const GONE_ADDRESS_KEY = 'owner_email';
-const CONFIG_PRIVATE = [GONE_ADDRESS_KEY, POLICY_ADDRESS_KEY, PAPERS_FOLDER_KEY, VIDEOS_FOLDER_KEY];
+const CONFIG_PRIVATE = [POLICY_ADDRESS_KEY, PAPERS_FOLDER_KEY, VIDEOS_FOLDER_KEY];
 /* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov: the business is an account like any other): the config keys `business:save` may write, admin only. */
 /* POLICY_KEYS is written into cards-gen.gs from kinds.json cells.business.fields (one list). */
 /* THE RULES (496): config's `rules` row, `{set, hist}`; js/rules.js registers each rule. A locked one is in RULES_LOCKED and never saved universal. */
