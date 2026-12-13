@@ -1,0 +1,23 @@
+{
+ "_about": "THE BOXES ONE VALUE IS TYPED IN, AS kinds.json person.groups SAID THEM BEFORE schema.json field `parts` (13 Dec): tools/checks/person-parts.js holds the backend lists to these, exactly.",
+ "PHONE_FIELDS": [
+  "phone_cc",
+  "phone_no"
+ ],
+ "DOB_FIELDS": [
+  "dob_d",
+  "dob_m",
+  "dob_y"
+ ],
+ "JOB_PARTS": [
+  "role",
+  "where",
+  "from",
+  "to"
+ ],
+ "HANDLE_PARTS": [
+  "first",
+  "virtue",
+  "nn"
+ ]
+}
