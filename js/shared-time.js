@@ -490,9 +490,26 @@ function tickNowNextOf_(items, now, leaves) {
   return { name: nm, head: nm,
     rows: g.open.map(i => row(i, g.when[i] != null ? [tickWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [tickWhen_(g.when[i], now)]))) };
 }
-function tickSay_(m) {
-  return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
-}
+/* THE SITE'S ORDER OF A PERSON'S TASKS, ONE WAY (owner, 13 Dec: Siri reads them in the order the site shows): the plan (tickSort_, then the
+   person's own order, tickOrder_), then each row's due minute (tickDueOfNow_, a task's own time added: tickAtOn_) sorted by tickRowCmp_:
+   today and overdue, then later, then undated (tickPart_); a time passed before today after what is due now (tickPassed_). js/learn.js
+   listRows_ draws by it; the private address (backend/post-account.gs docketNext_) speaks by it. tools/checks/docket-siri.js. because: should.once */
+const tickPlanIdx_ = (items, now) => { const g = tickSort_(items, now, []); return tickOrder_(items, g.standing.concat(g.open, g.later), now); };
+const tickAtOn_ = (x, m) => { const tm = HH_MM_PARTS_RE.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
+const tickPassed_ = (m, d0) => (m != null && m < d0 * TICK_DAY_MIN && m % TICK_DAY_MIN !== 0 ? 1 : 0);
+
+const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);
+const tickDueOfNow_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
+  const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every item is asked, every paint) */
+  const at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null && !(ex && ex.has(m)) && (endM == null || m <= endM))
+    .concat(w.start != null && !w.dates.length ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
+  const next = at.find(m => m >= d0);
+  return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
+/* a time passed before today after what is due today and the overdue day-only tasks (owner, 11 Dec; tools/checks/one-look.js) */
+const tickRowCmp_ = d0 => (a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1];
+/* the items' indexes in the site's order (listRows_'s rows, the same plan, minute and sort). */
+const tickSiteOrder_ = (items, now) => { const d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN);
+  return tickPlanIdx_(items, now).map((i, n) => [{ i, m: tickAtOn_(items[i], tickDueOfNow_(items[i], now)) }, n]).sort(tickRowCmp_(d0)).map(([o]) => o.i); };
 /* ONE TASK KIND, TYPED DETAILS (owner, 3 Dec): every task, private or shared (a lesson), has the same details, each of one type, entered by
    picking; `words` (stored as `title`) is the only free text. [name, stored detail, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every

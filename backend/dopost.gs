@@ -69,6 +69,9 @@ function doPost(e) {
     SETTINGS_KEPT_ON_ = false;
     /* NOBODY YET — the last request's viewer is not this one's (`NET_VIEWER_`, constants.gs). */
     NET_VIEWER_ = null;
+    /* SIRI'S WRITES (post-account.gs docketAddress_): a form POST to the private address (`?docket=<token>`, body `do=tick` or `do=add&words=…`)
+       is answered as plain text, never as the site's JSON. */
+    if (e && e.parameter && e.parameter.docket != null) { JSONP_CB = ''; return docketAddress_(e.parameter, true); }
     const body = JSON.parse(e.postData.contents);
     var action = S(body.action);
     /* `debugTiming`: the same run, answered with where its time went (each tab read, and the whole) in place of its reply. */
