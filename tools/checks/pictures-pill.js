@@ -1,10 +1,10 @@
 /* @family. — tools/checks/pictures-pill.js EVERY PICTURE A PILL (owner, 10 Dec): every picture the site draws (img, picture, video, canvas, a
-   face photo, a background-image tile) takes one rule in css/020-base.css, `border-radius: var(--pill)`: the pill's own radius, at
+   face photo, a background-image tile) takes one rule in css/020-base.css, `border-radius: var(--pic-radius)` (owner, 13 Dec dense tags: 12 px; was the pill's radius), at
    most half the shorter side. No other rule in css/ gives a picture its own radius. Proven on the guest home, a made-up child's Media and a
    video's card (jsdom, tools/lib/site-browser.js): each picture there, and one of each kind put into a card, computes the one radius.
    Planted: a picture given its own radius; the one rule gone. because: site.form */
 'use strict';
-const WANT = 'var(--pill)';
+const WANT = 'var(--pic-radius)'; /* the one picture radius (owner, 13 Dec dense tags: 12 px; was the pill's) */
 const PIC = /(^|[\s,>+~(])(img|picture|video|canvas|\.face-photo|\.prof-shot|\[style\*="background-image"\])\b/;
 const { REEL } = require('./videos.js');
 const PAGES = [{ name: 'the guest home', as: 'none', at: '#_guest=1' }, { name: 'Task › Icons', as: 'child', at: '#type=Task&category=Icons' }, { name: 'a card', as: 'child', at: '#type=Task&activity=Icons', card: true }];
@@ -37,11 +37,11 @@ function faults(read, plant) {
   files.forEach(f => { let t = read(f); if (plant === 'own' && f === 'css/030-card.css') t += '\n' + PLANT_CSS.own;
     require('../css-rules.js').rules(t).forEach(r => { const d = r.decls.find(x => x.p === 'border-radius'); if (!d) return;
       r.sel.split(',').forEach(s => { if (!PIC.test(' ' + s.trim())) return;
-        if (d.v === 'var(--pill)') ones++; else out.push(f + ': "' + s.trim() + '" gives a picture its own radius (' + d.v + ')'); }); }); });
+        if (d.v === WANT) ones++; else out.push(f + ': "' + s.trim() + '" gives a picture its own radius (' + d.v + ')'); }); }); });
   if (!ones) out.push('no rule gives every picture ' + WANT);
   /* THE ONE EDGE TOO (owner, 13 Dec: a picture is a tag like the text, outlined and rounded): the one picture rule draws the pill's edge. */
-  let base = read('css/020-base.css'); if (plant === 'edge') base = base.replace('border-radius: var(--pill); border: var(--hair) solid var(--act); }', 'border-radius: var(--pill); }');
-  if (!/\{ border-radius: var\(--pill\); border: var\(--hair\) solid var\(--act\); \}/.test(base)) out.push('css/020-base.css: the one picture rule draws no tag edge (a picture is outlined like every tag)');
+  let base = read('css/020-base.css'); if (plant === 'edge') base = base.replace('border-radius: var(--pic-radius); border: var(--hair) solid var(--act); }', 'border-radius: var(--pic-radius); }');
+  if (!/\{ border-radius: var\(--pic-radius\); border: var\(--hair\) solid var\(--act\); \}/.test(base)) out.push('css/020-base.css: the one picture rule draws no tag edge (a picture is outlined like every tag)');
   if (plant === 'edge') return out;
   const g = require('../lib/site-browser.js').pages(__filename, PAGES.map((p, i) => ({ i, plant: plant || '' })));
   PAGES.forEach((p, i) => { const r = g && g[i]; if (!r || r.error) return out.push(p.name + ' did not open: ' + ((r && r.error) || ''));
