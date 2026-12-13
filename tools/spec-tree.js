@@ -301,6 +301,10 @@ function problems(opt) {
     });
   });
   const T = require('./lib/qgen.js').table(), RU = opt.rules || rulesOf();
+  /* THE HAND RULES ONLY SHRINK (owner: remove arbitrariness): rules.json's patterns (any + none) never exceed its `budget`; lower the budget when one goes. */
+  { const H = opt.hand || JSON.parse(fs.readFileSync(path.join(ROOT, RULES), 'utf8')), n = H.rules.reduce((a, r) => a + r.any.length + (r.none || []).length, 0);
+    if (!(n <= H.budget)) bad.push(RULES + ': ' + n + ' hand patterns, over its budget ' + H.budget + ' (the hand rules may only shrink)');
+    else if (n < H.budget) bad.push(RULES + ': ' + n + ' hand patterns, under its budget ' + H.budget + ': lower the budget to ' + n); }
   RU.rules.forEach((r, i) => r.skills.forEach(s => { if (!T.templates.some(t => t.id === s)) bad.push(RULES + ' rule ' + (i + 1) + ': skill ' + s + ' is no template of data/settings/qgen.json'); }));
   const b = opt.built || build({ rules: RU, skipMeasure: true, read: opt.read });
   const listed = opt.gapsText != null ? opt.gapsText : b.files[GAPS];
@@ -341,6 +345,7 @@ function prove() {
   const BREAKS = [
     { name: 'a stored text edited', o: () => ({ text: { [k0]: SR.sourceText(country, M.docs[k0].file).replace('\t0\t', '\t1\t') } }) },
     { name: 'a manifest hash wrong', o: () => { const m = JSON.parse(JSON.stringify(M)); m.docs[k0].text_sha256 = '0'.repeat(64); return { manifest: m }; } },
+    { name: 'a hand pattern over the budget', o: () => { const h = JSON.parse(fs.readFileSync(path.join(ROOT, RULES), 'utf8')); h.rules[0].any.push('x'); return { hand: h }; } },
     { name: 'a rule naming no template', o: () => { const r = JSON.parse(JSON.stringify(RU)); r.rules[0].skills.push('no-such-skill'); return { rules: r }; } },
     { name: 'a gap not listed', o: () => { const b = build({ rules: RU, skipMeasure: true }); const g = b.files[GAPS].split('\n'); const i = g.findIndex(l => /^- `/.test(l)); g.splice(i, 1); return { built: b, gapsText: g.join('\n') }; } },
     { name: 'a hand edit to the live tree', o: () => { const f = 'data/settings/curriculum/uk/maths.json', t = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); t.nodes[3].name += ' (by hand)'; return { live: { [f]: JSON.stringify(t) } }; } },
