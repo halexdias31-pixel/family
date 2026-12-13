@@ -6,7 +6,7 @@ const vm = require('vm');
 const fn = (src, name) => (new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n}\\n').exec(src) || [''])[0];
 function run(read, tracked, p) {
   const out = []; let dg = read('backend/doget.gs');
-  if (p === 'long') dg = dg.replace("w[k] = [x.verdict == null ? '' : x.verdict, x.at == null ? '' : x.at];", "w[k] = [x.verdict, x.at, x.answer];");
+  if (p === 'long') dg = dg.replace("return { for: S(sub && sub.for), by, wire: 3 };", "return { for: S(sub && sub.for), by, said: Object.keys(m).map(k => m[k].answer), wire: 3 };");
   if (p === 'others') dg = dg.replace('const s = submissionsFor_(me), out = {};', 'const s = ALL_, out = {};');
   const w = fn(dg, 'submissionsWire_'), e = fn(dg, 'entriesOne_');
   if (!w || !e) return ['backend/doget.gs has no submissionsWire_ or entriesOne_'];
@@ -17,7 +17,7 @@ function run(read, tracked, p) {
   try { vm.runInContext(w + e + 'this.w = submissionsWire_; this.e = entriesOne_;', c);
     const wire = JSON.stringify(c.w(Object.assign({ for: 'PA' }, mine.PA)));
     if (/forty-two|fine|ran late/.test(wire)) out.push('the sign-in wire carries typed words: ' + wire);
-    if (!/"Q-1":\["right",5\]/.test(wire)) out.push('the sign-in wire lost the mark: ' + wire);
+    if (!/"right":\{"Q-1":"5"\}/.test(wire)) out.push('the sign-in wire lost the mark: ' + wire);
     const a = JSON.stringify(c.e({ id: 'PA' }, ['Q-1', 'habit:t@once']));
     if (!/forty-two/.test(a) || !/ran late/.test(a)) out.push('entriesOne_ does not give a person their own answer and entries: ' + a);
     if (/other-b|b-note/.test(a)) out.push('entriesOne_ gives another person\'s entries: ' + a);

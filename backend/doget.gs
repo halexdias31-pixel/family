@@ -314,10 +314,13 @@ function payloadWithFresh_(body, fresh, cached) {
    [verdict, at, answer, feedback], trailing blanks dropped; read back into objects by the site's one reader (js/learn.js doneOf_). */
 /* ONLY THE MARK AT SIGN-IN (owner, 12 Dec): each key as [verdict, at]; what was typed (the answer, feedback and the pill's entries) is
    fetched per task when it is shown (entriesOne_, items.gs mode `entries`). tools/checks/entries-lazy.js. */
+/* GROUPED BY MARK, THE TIME IN BASE 36 (13 Dec, instant: the owner-shaped 4,000 answers were 124 KB of a 142 KB sign-in): `by` is
+   { verdict: { key: at in base 36 ms } }, nothing lost; read back by js/learn.js doneOf_. A time that is no number goes as it is. */
 function submissionsWire_(sub) {
-  const m = (sub && sub.mine) || {}, w = {};
-  Object.keys(m).forEach(k => { const x = m[k] || {}; w[k] = [x.verdict == null ? '' : x.verdict, x.at == null ? '' : x.at]; });
-  return { for: S(sub && sub.for), mine: w, wire: 2 };
+  const m = (sub && sub.mine) || {}, by = {};
+  Object.keys(m).forEach(k => { const x = m[k] || {}, v = x.verdict == null ? '' : S(x.verdict), at = x.at == null ? '' : x.at;
+    (by[v] = by[v] || {})[k] = typeof at === 'number' && isFinite(at) && at >= 0 ? Math.round(at).toString(36) : at === '' ? '' : [at]; });
+  return { for: S(sub && sub.for), by, wire: 3 };
 }
 /* A TASK'S OWN ENTRIES, TO WHOEVER TYPED THEM (owner, 11-12 Dec): for each asked key, this person's latest answer and feedback and the
    pill's entries under it, nobody else's (the one build, submissionsFor_, reads only the viewer's rows). */
