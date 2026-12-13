@@ -1,4 +1,4 @@
-/* @family. — tools/checks/shapes-old.js THE OLD SHAPES ARE COUNTED (backend/shapes.gs `?shapes=old`): over the made-up Ledger
+/* @family. — tools/checks/shapes-old.js THE OLD SHAPES ARE COUNTED (backend/store-shapes.gs `?shapes=old`): over the made-up Ledger
    (tools/lib/worker-fixture.js) every count answers a number, nothing of anyone's is in the answer, and an old row added is counted. So a
    reader kept for a retired job's rows is taken out only once the live Ledger answers 0 for its shape. Planted: an agreement row; a Docket
    row with an old `order`. because: should.safe */

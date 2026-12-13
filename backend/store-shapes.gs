@@ -1,4 +1,4 @@
-/* @family. — shapes.gs THE OLD SHAPES STILL IN THE LEDGER (`?shapes=old`; stability refactor, 13 Dec): before a reader kept for a retired
+/* @family. — store-shapes.gs (in the store layer: it reads rows as stored, tools/checks/store-layer.js) THE OLD SHAPES STILL IN THE LEDGER (`?shapes=old`; stability refactor, 13 Dec): before a reader kept for a retired
    job's old rows is taken out, the live Ledger is asked how many rows still have that shape. Counts only: no id, no name, no value.
    Read-only; each count on its own, so one that cannot be read says `null` and the rest still answer. because: should.safe */
 function shapesOld_() {
