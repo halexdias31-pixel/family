@@ -37,7 +37,7 @@ function book(plant, read) {
   /* WHO SEES WHAT: A's note on the shared task and A's answer to a question reach nobody but A; a note is no done. */
   $('submissionsAppend_("PA", [{ id: "sentry1abcdefgh", key: "habit:docket:shared-T1@once", answer: "running late", verdict: "said", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }, { id: "sentry2abcdefgh", key: "Q-maths-1", answer: "42", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 5), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   let dg = read('backend/doget.gs');
-  if (plant && plant.p === 'others') dg = dg.replace('    if (!who || !k || key(who) !== key(pid)) return;', '    if (!who || !k) return;');
+  if (plant && plant.p === 'others') dg = dg.replace('    if (!who || !k || key(who) !== key(pid)) return;', '    if (!who || !k) return;').replace('attemptsAll_(pid).forEach', 'attemptsAll_().forEach'); /* the read narrowed to the person too (core.gs storeEventsOf_): both undone */
   if (plant && plant.p === 'question') dg = dg.replace('const b = entryKey_(k, x.got);', 'const b = S(k);');
   if (plant && plant.p) { const r = $('submissionsBuild_ = ' + /function submissionsBuild_[\s\S]*?\n}\n/.exec(dg)[0].replace('function submissionsBuild_', 'function') + '; return "";'); if (r) out.push('plant: ' + r); }
   const rowsB = JSON.parse($('clearCache(); return JSON.stringify(itemSharedTasks_({ row: {}, id: "PB" }));') || '[]');
