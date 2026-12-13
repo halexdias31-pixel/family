@@ -15,7 +15,7 @@ function run(read, tracked, plant) {
   if (p === 'kind') kinds = kinds.replace('"kinds": {', '"kinds": {"textbook": {"is": "task"},');
   if (p === 'door') kinds = kinds.replace('"profile:save": {', '"textbook:get": {}, "profile:save": {');
   if (p === 'say') view = view.replace("|| {}).noun || a)));", "|| {}).name || a)));");
-  if (p === 'book') split = split.replace("{ book: String(b.title || '').trim() }", '{}');
+  if (p === 'book') split = split.replace("{ book: String(b.title || '').trim(), _at: +r.chapter || 0 }", "{ book: String(b.title || '').trim() }");
   if (p === 'schema') schema = schema.replace('"book":      {', '"bookx":     {');
   let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse: ' + e.message]; }
   const A = K.activities || {}, tb = Object.keys(A).filter(k => A[k] && A[k].file === 'data/textbooks.json');
@@ -28,7 +28,7 @@ function run(read, tracked, plant) {
   named((K.posts || {}).items).forEach(k => out.push('kinds.json posts.items: a door `' + k + '` for textbooks'));
   if (!/const activityWord_ = a => [^\n]*\.noun \|\| a\)\)\);/.test(view)) out.push('js/view.js activityWord_: an activity is not said by its noun (the info cards would show under another name)');
   if (!(((S.kinds || {}).task || {}).fields || {}).book) out.push('schema.json task: no `book` field (the step a book is)');
-  if (!/\{ book: String\(b\.title \|\| ''\)\.trim\(\) \}/.test(split)) out.push('tools/split-library.js: a chapter does not carry its book');
+  if (!/\{ book: String\(b\.title \|\| ''\)\.trim\(\), _at: \+r\.chapter \|\| 0 \}/.test(split)) out.push('tools/split-library.js: a chapter does not carry its book and its place in it (`_at`, so chapters keep their order)');
   return out;
 }
 module.exports = { run, fail: 'textbooks are a separate activity, kind or door again', pass: 'every textbook chapter is an info card: an ordinary task, its book a detail',

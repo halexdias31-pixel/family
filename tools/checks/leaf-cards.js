@@ -1,10 +1,10 @@
 /* @family. — tools/checks/leaf-cards.js NO CARD BEFORE THE LEAF (owner, 13 Dec: "None of the actual tasks need to show until the branch is
    fully completed"): on a made-up page (tools/lib/site-browser.js, the made-up child with the fuller Docket, and a guest) at addresses where
-   a step is still offered, no card is drawn under the row, but the Sign in item (js/shell.js paintPath_). Its break draws the step's records
+   a step is still offered, no card is drawn under the row, but the Sign in item and one's own card (js/shell.js paintPath_). Its break draws the step's records
    it cannot place at once again (as PR #2180's unplaced_ did). A rule of tools/ci.js. */
 'use strict';
 const AT = [['child', 'type=Task']]; /* the made-up child's own uncategorised tasks under Task's category step (one page: CI's three minutes) */
-const PLANT = "items.filter(signItemOf_)";
+const PLANT = "items.filter(x => signItemOf_(x) || ownCardOf_(x))";
 async function page(o) {
   process.env.SITE_DOCKET = 'full';
   const SB = require('../lib/site-browser.js');
@@ -12,7 +12,7 @@ async function page(o) {
     js: o.plant ? t => t.replace(PLANT, 'items.filter(x => signItemOf_(x) || (!x.activity && !facetOwn_(f, x).length))') : undefined });
   await SB.settled(pg, { timeout: 60000 }).catch(() => {});
   const r = await pg.evaluate(() => ({ chips: document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]').length,
-    cards: [...document.querySelectorAll('#s-stuff .card')].filter(c => !c.querySelector('[data-do="sign-guest"], [data-do="sign-in"]')).length }));
+    cards: (STUFF.sel || []).filter(x => !signItemOf_(x) && !ownCardOf_(x)).length /* the records drawn as cards (path-walk reads the same) */ }));
   await pg.close(); return r;
 }
 function run(text, tracked, plant) {

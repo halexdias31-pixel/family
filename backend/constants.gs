@@ -203,7 +203,7 @@ const PHOTO_FIELDS = ['photos'];
 const PHOTO_FIELD = /^photos$/;
 
 /* ---------- YOUR PICTURE CAN BE ONE OF OURS § */
-/* OURS ARE data/settings/default-pictures.json, as SHARED_SETTINGS.pictures (cards-gen); js/links.js PFP_ART draws each. */
+/* OURS ARE data/settings/settings.json `pictures`, as SHARED_SETTINGS.pictures (cards-gen); js/links.js PFP_ART draws each. */
 const PFP_PICTURES = SHARED_SETTINGS.pictures;
 const PFP_CHOICES = PFP_PICTURES.map(p => 'pfp:' + p);
 

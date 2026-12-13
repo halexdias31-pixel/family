@@ -533,7 +533,7 @@ function checkEverything() {
 
   /* 2. THE BRANDING. It listed every key of the `brand` tab. § */
   say(''); say('BRAND');
-  say('  the brand tab is data/settings/brand.json now — open it there');
+  say('  the brand is BRAND_NAME in backend/constants.gs');
   say('  the name on an e-mail: ' + BRAND_NAME);
 
   /* WHAT IT MAY DO, before anything else is guessed at. A missing scope explains a whole class
