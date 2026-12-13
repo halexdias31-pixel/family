@@ -8,6 +8,7 @@
 const { spawnSync } = require('child_process');
 const FAST = t => t.replace('OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000]', 'OUTBOX_TRIES = 3, OUTBOX_WAIT_MS = [20, 20, 20, 20, 20, 20]');
 const PLANTS = {
+  undo: t => t.replace('.catch(() => { if (o.undo) o.undo();', '.catch(() => {'),
   guest: t => t.replace("const k = USER ? DATA_KEEP_ : GUEST_KEEP_;", "const k = USER ? DATA_KEEP_ : GUEST_KEEP_; if (!USER) return;"),
   outbox: t => t.replace('outboxWrite_(outboxRead_().concat(e));', ''),
   said: t => t.replace('if (n >= OUTBOX_TRIES) { delete OUTBOX.live[e.id];', 'if (n >= 1e9) { delete OUTBOX.live[e.id];'),
@@ -45,9 +46,11 @@ async function page(plant) {
   /* 3. a save that never gets through */
   const c = await SB.open({ as: 'child', js, ready: () => window.PAYLOAD_IN === true, timeout: 60000, settle: 300,
     fail: q => (q.action === 'item' && q.item + ':' + q.door === 'attempt:save') });
-  await tick(c); /* waited for, not slept: a loaded runner took longer than a fixed 1.2 s (CI, 9 Dec); the same pill is required */
+  await c.evaluate(() => { asked_(() => done_('t:instant', 'Instant', '1', 'right', { again: () => {}, undo: () => { window.__undone = 1; } })); }); /* the tick with its undo, as every tap's save has */ /* waited for, not slept: a loaded runner took longer than a fixed 1.2 s (CI, 9 Dec); the same pill is required */
   await c.waitForFunction(() => { const b = document.querySelector('[data-do="retry"]'); return !!b && /No connection/.test(b.textContent || b.getAttribute('aria-label') || ''); }, null, { timeout: 20000 }).catch(() => {});
-  const said = await c.evaluate(() => { const b = document.querySelector('[data-do="retry"]'); return b ? b.textContent.trim() || b.getAttribute('aria-label') || '' : ''; }); await c.close();
+  const said = await c.evaluate(() => { const b = document.querySelector('[data-do="retry"]'); return b ? b.textContent.trim() || b.getAttribute('aria-label') || '' : ''; });
+  const stillDone = await c.evaluate(() => !window.__undone); await c.close(); /* A SAVE THAT FINALLY FAILS IS UNDONE ON SCREEN (owner, 13 Dec) */
+  if (stillDone) out.push('failed save: the tick is still shown as done after the save failed (not undone)');
   if (said.indexOf('No connection') === -1) out.push('failed save: after its retries, not said with a pill to retry: ' + JSON.stringify(said));
   SB.closeAll && SB.closeAll(); return out;
 }
@@ -56,9 +59,9 @@ function faults(plant) {
   try { return JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).split('\n').filter(l => l.length < 400).join('\n').slice(-900)]; /* the stack, not the bundle's one long line */ }
 }
 module.exports = {
-  fail: 'the site waits on the backend', pass: 'a kept payload drawn before the network; the outbox survives a reload; a failed save is said',
+  fail: 'the site waits on the backend', pass: 'a kept payload drawn before the network; the outbox survives a reload; a failed save is undone and said',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'no guest copy kept', p: 'guest' }, { what: 'the outbox not written', p: 'outbox' }, { what: 'a save that never gives up', p: 'said' }],
+  breaks: [{ what: 'no guest copy kept', p: 'guest' }, { what: 'the outbox not written', p: 'outbox' }, { what: 'a save that never gives up', p: 'said' }, { what: 'a failed save left on screen', p: 'undo' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
