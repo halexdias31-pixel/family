@@ -151,18 +151,6 @@
     {
      "field": "minCapacity",
      "count": "student"
-    },
-    {
-     "field": "venueArea",
-     "note": "a venue (Find › Venues): its borough, else its city"
-    },
-    {
-     "field": "venueFor",
-     "note": "a venue: its focus list off the venues tab"
-    },
-    {
-     "field": "venueSize",
-     "note": "a venue: up to how many students, and how many rooms"
     }
    ],
    "with": {
