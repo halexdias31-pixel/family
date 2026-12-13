@@ -4,3 +4,5 @@ words.*.json
 # BUILT BY tools/english-words.js (a fast step) from the stored Appendix 1 sources.
 english-words.json
 qgen-english.json
+# BUILT BY tools/concept-web.js from the country files (read by no step; the full build makes it).
+views/
