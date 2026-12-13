@@ -165,7 +165,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
      the address of one sliced maths paper is opened at once, as a link would, and the walk below takes only what is left to a question. */
   await kid.evaluate(() => { const ix = LEARN.index || {}, T = kept_(learnRows_()).filter(x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id] && /math/i.test(x.subject || '')).pop(); window.__T = T;
     if (!T) return; const q = ['type=Task', 'category=Questions']; ['exam', 'tier', 'examBoard', 'examYear', 'month', 'paperId'].forEach(f => { const d = facetDef_(f), w = d && facetOwn_(d, T)[0]; if (w != null && w !== '') q.push(f + '=' + encodeURIComponent(w)); });
-    q.push('questionOrMarkScheme=Question'); /* its question side, whatever step the generality rule asks next */
+    q.push('paperSide=Question'); /* its question side, whatever step the generality rule asks next */
     location.hash = q.join('&'); addrRead_(); paint(); /* opened as a link would be: the screen read from the address */ });
   await SB.settled(kid);
   for (let i = 0; i < 24 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))); i++) {
