@@ -29,7 +29,7 @@ function build() {
   const K = require('./lib/site-data.js').kinds() /* each kind's list as read, with the rules every list with a `when` reads (details.task) */, defs = { thing: T.SCHEMA }, E = require('./kinds.js').endsOf(K), bad = [];
   Object.keys(K).sort().forEach(k => {
     /* THE ONE THING SHAPE (fact `site`): every kind's four parts, the same schema; a kind lacking one fails the build. because: site.holds */
-    const t = T.itemOf(K[k], E.end[k]), m = T.missing(t);
+    const t = T.itemOf(K[k], E.end[k], k), m = T.missing(t);
     if (m.length) bad.push(k + ': no ' + m.join(', ') + ' (say it in its `thing`)');
     defs[k + '.thing'] = { allOf: [{ $ref: '#/$defs/thing' }], const: t };
     if (Array.isArray(K[k].fields)) defs[k] = objectOf(K[k].fields);

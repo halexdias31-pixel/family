@@ -51,7 +51,7 @@ function kindParts() {
   const KD = require('./kinds.js'), E = KD.endsOf(j.kinds), FE = KD.fieldEndsOf(j.kinds, E.end, (j.ledger || {}).columns, KD.pricesOf(j)), ME = KD.moneyEndsOf(j.kinds);
   Object.keys(kinds).forEach(k => { if (E.end[k]) kinds[k].end = E.end[k]; if (FE[k]) kinds[k].fieldEnd = FE[k]; if (ME[k]) kinds[k].moneyEnd = ME[k]; });
   /* EACH KIND'S ONE THING SHAPE (tools/lib/thing.js): its words, goal, set and time, for items.gs to store a new row in it. because: site.holds */
-  Object.keys(kinds).forEach(k => { if (j.kinds[k]) kinds[k].thing = require('./lib/thing.js').itemOf(j.kinds[k], E.end[k]); });
+  Object.keys(kinds).forEach(k => { if (j.kinds[k]) kinds[k].thing = require('./lib/thing.js').itemOf(j.kinds[k], E.end[k], k); });
   /* PRIVATE SYSTEM RECORDS (data/settings/schema.json sees.private): made_by alone sees a row (items.gs itemMaySee_). */
   (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.private || {}).stored.forEach(k => { if (!kinds[k]) throw new Error('schema.json sees.private names ' + k + ', no stored kind'); kinds[k].private = true; });
   const L = j.ledger;
@@ -75,10 +75,10 @@ function kindParts() {
     + 'const PERSON_EDIT = ' + JSON.stringify((F => ['tutor', 'client', 'student', 'venue', 'admin'].reduce((o, a) => (o[a] = Object.keys(F).filter(f => [].concat(F[f].edit || []).includes(a)), o), {}))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.fields)) + ';\n'
     /* THE BOXES ONE VALUE IS TYPED IN (schema.json field `parts`, a nested field's too: phone, date_of_birth, jobs, account.handle), by field name. */
     + 'const PERSON_PARTS = ' + JSON.stringify((function walk(F, o) { Object.entries(F || {}).forEach(([f, v]) => { if (v && v.parts) o[f] = v.parts; if (v && v.fields) walk(v.fields, o); }); return o; })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.fields, {})) + ';\n'
-    /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (kinds.json each kind's `eink`: `plan` when the e-ink screen draws it from the live plan;
+    /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (`eink`: `plan` for every kind that is one's own ordered list, drawn from the live plan;
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */
-    + 'const ITEM_KIND_DETAILS = ' + JSON.stringify(Object.assign(['eink'].reduce((o, w) => (o[w] = Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => v[w] !== undefined).map(([k, v]) => [k, v[w]])), o), {}),
+    + 'const ITEM_KIND_DETAILS = ' + JSON.stringify(Object.assign({ eink: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => (v.list || {}).order).map(([k]) => [k, 'plan'])) /* THE E-INK SCREEN DRAWS FROM THE LIVE PLAN EVERY KIND THAT IS ONE'S OWN LIST (a `list.order`: one rule, owner 9 Dec: kind is just a detail; was kinds.json task eink) */ },
       { /* an activity's declared fields (a booking's venue, room and level: post-booking-shape.gs holds them to their max) */
         fields: Object.fromEntries(Object.entries(j.activities || {}).filter(([a, v]) => a !== 'say' && v && Array.isArray(v.fields)).map(([a, v]) => [a, v.fields])),
         was: Object.fromEntries(Object.entries(j.kinds).filter(([, v]) => ((v.ask || {}).stamp || {}).keyKind).map(([k, v]) => [v.ask.stamp.keyKind, k])) })) + ';';

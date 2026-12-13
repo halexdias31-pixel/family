@@ -171,9 +171,6 @@
      "ventures",
      "notes"
     ]
-   },
-   "thing": {
-    "words": "first_name"
    }
   },
   "setting": {
@@ -656,8 +653,7 @@
    "order": [
     "when",
     "from"
-   ],
-   "eink": "plan"
+   ]
   }
  },
  "activities": {
