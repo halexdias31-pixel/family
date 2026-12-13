@@ -606,7 +606,7 @@ function paintFailed_(e) {
   if (!paintFailed_.sent) { paintFailed_.sent = true;
     try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'paint: ' + why + ' ' + String((e && e.stack) || '').slice(0, 600), at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (x) { /* the screen says it */ } }
   if (!s) return;
-  try { s.innerHTML = screen_([MARK_()], [ROW_END_], [itemCard_({ title: say_({ w: 'load-failed', vars: { why } }) }), pill_('row', { html: [USER ? pill_('choice', { do: 'signout', text: { w: 'sign-in-again' } }) : '', STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
+  try { s.innerHTML = screen_([MARK_()], [ROW_END_], [itemCard_({ title: say_({ w: 'load-failed', vars: { why } }) }), pill_('row', { html: [USER ? pill_('choice', { do: 'reload', text: { w: 'try-again' } }) : '', STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
   catch (x) { s.textContent = why; }
   s.removeAttribute('data-was'); s.removeAttribute('aria-busy');
 }
@@ -747,7 +747,7 @@ function paintPath_() {
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
   if (!busy && !coming && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
-  if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'signout', text: { w: 'sign-in-again' } })); /* Me's own rows ride on its path (signRow_) */
+  if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'reload', text: { w: 'try-again' } })); /* Me's own rows ride on its path (signRow_) */
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a reply) does not move. because: persons */
   if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
@@ -796,6 +796,8 @@ const DO_ = {
     if (!g) return; const k = el.dataset.k, was = LEARN.tried[k]; LEARN.tried[k] = g;
     learnKeep_(k, x, { undo: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; }, again: () => { LEARN.tried[k] = g; learnKeep_(k, x); paint(); },
       back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, itemCore_(x).name || k, g.given, 'back'); } }); paint(); },
+  /* A FAILED LOAD OFFERS A RETRY ONLY (owner, 13 Dec: a sign-out dressed as "Sign in again" ended sessions that were fine): the load asked again, the session kept. */
+  reload: () => { window.LOAD_FAILED = ''; window.PAYLOAD_IN = false; loadFailed_.sent = false; paint(); load(); },
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the reply pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),

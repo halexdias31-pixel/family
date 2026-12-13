@@ -464,7 +464,6 @@
   "unit": "Unit",
   "kind-of-writing": "Kind of writing",
   "decade": "Decade",
-  "division": "Division",
   "round": "Round",
   "topic-part": "Topic part",
   "price-per-hour": "{price} an hour",
@@ -481,7 +480,6 @@
   "or": "or",
   "no-connection": "No connection",
   "load-failed": "Your screen could not load: {why}",
-  "sign-in-again": "Sign in again",
   "no-connection-retry": "No connection \u00b7 tap to retry",
   "done-undo": "Done \u00b7 Undo",
   "drawing-space": "Drawing space",
@@ -506,7 +504,6 @@
   "found": "Found",
   "dated": "Dated",
   "side": "Side",
-  "calculator": "Calculator",
   "your-result": "Result",
   "your-attempt": "Attempted",
   "and": "and"

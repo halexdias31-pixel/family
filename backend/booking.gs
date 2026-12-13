@@ -468,7 +468,14 @@ function authWhoIs_(token) {
      kept in the request's own cache, which clearCache empties; a session made or ended here drops it too. because: should.now */
   const memo = '~who:' + given;
   if (_cache[memo] !== undefined) s = _cache[memo];
-  else try { s = _cache[memo] = JSON.parse(authProps_().getProperty(authSessionKey_(given)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
+  else {
+    /* A READ THAT FAILED IS "COULDN'T CHECK", NEVER "NOBODY" (owner, 13 Dec: a Google blip answered as to a guest ended a good session):
+       it throws, so the request answers an error the phone retries; only a stored value that is unreadable counts as absent. tools/checks/sessions-kept.js */
+    let raw = null;
+    try { raw = authProps_().getProperty(authSessionKey_(given)); } catch (err) { throw new Error('session-unchecked: ' + err); }
+    try { s = JSON.parse(raw || 'null'); } catch (err) { s = null; /* a malformed stored value counts as absent */ }
+    _cache[memo] = s;
+  }
   if (!s || !s.id) return null; /* no timeout (owner, 9 Dec) */
   const row = readKind_('person').rows.find(x => pidOf_(x) === S(s.id)) || null;
   /* A ROLE THAT NEVER SIGNS IN (settings.json roles `signIn: false`, a contact): no token is ever theirs. */

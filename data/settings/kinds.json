@@ -115,8 +115,6 @@
    }
   },
   "person": {
-   "facets": [
-   ],
    "with": {
     "say": "A TUTOR IS A PERSON (owner, 10 Dec: everything is a task or a person): the backend's public profiles (payload `tutors`) and the places (payload `venues`: a place is an account no one signs into, owner 10 Dec) are this kind's rows too, each joined onto the row of the same id (js/shell.js kindRowsWith_); what makes one a tutor or a place is its details (`teaches`, `bestRate`, `holds`...), never a kind.",
     "lists": [
@@ -141,10 +139,7 @@
    "sample": "check/fixture.json everyone",
    "sheet": {
     "tab": "people",
-    "never": [
-     "pin"
-    ],
-    "id": "person_id",
+        "id": "person_id",
     "owner": [
      "person_id",
      "shared_with"
@@ -933,13 +928,6 @@
    "info": true,
    "info_note": "INFO CARDS (owner, 13 Dec: Textbooks fold into info cards): each textbook chapter is an info card, an ordinary task with text that is read, never edited (its lib_has words, js/shell.js cardWords_, the one way read-only text is shown), found under its subject, level and topic like everything else; its book is a detail (`book`, schema.json task), never a Textbooks activity, kind or door (tools/checks/info-cards.js). Still `content` in the wire id (prefix ct) and the file, so every saved answer and link keeps its key",
    "library": true,
-   "facets": [
-    {
-     "field": "book",
-     "under": "writing",
-     "note": "a book of a work (the Bible's Genesis), asked once its work is chosen, so a work of many books draws one book's chapters, not all of them"
-    }
-   ],
    "store": "things",
    "name": "textbooks",
    "order": 2,
@@ -2547,54 +2535,6 @@
     },
     "whole": true,
     "note": "THE DOORS (owner, 28 Nov): the first question, its answers exactly the kinds.json front doors, Docket and Find (Settings is your own profile, never a chip). Each kind's door is generated (kindUnder_); everything below is facetOrder_'s. Before: Learn, Videos, Coming soon, Profiles, Booking, Settings, Tools by hand (find.under)"
-   },
-   {
-    "field": "subject",
-    "read": {
-     "by": "row",
-     "col": "subject"
-    },
-    "note": "asked first after What kind (494): \"the library should go subject first\"; every Library item carries one (scripture is Religious Studies)"
-   },
-   {
-    "field": "division",
-    "read": {
-     "by": "row",
-     "col": "division"
-    },
-    "note": "boxers and bouts only; the coverage rule hides it elsewhere"
-   },
-   {
-    "field": "personName",
-    "note": "a person (batch D): their name, the card's only title"
-   },
-   {
-    "field": "level",
-    "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after. The exam is its own facet, `exam` (owner, 1 Dec)"
-   },
-   {
-    "field": "exam",
-    "because": "world:isced",
-    "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left"
-   },
-   {
-    "field": "keyStage",
-    "note": "a comma in the cell is a list: a sheet may be KS1 and KS2"
-   },
-   {
-    "field": "schoolYear",
-    "note": "band_type year. Not \"Year\" — that is the year a paper was sat"
-   },
-   {
-    "field": "topic",
-    "web": true,
-    "because": "should",
-    "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics"
-   },
-   {
-    "field": "needs",
-    "step": false,
-    "note": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)"
    }
   ],
   "say": "THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind declares (or reads by its kind, read.by) is in that kind's `facets`; the Finder's order is derived from the items in view (js/view.js nextFacetsNow_: nesting, then fewer values), never written."

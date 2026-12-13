@@ -31,7 +31,7 @@ async function scene(plant) {
   await pg.waitForFunction(() => !!USER && !!window.PAYLOAD_IN && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 }).catch(() => {});
   const look = () => pg.evaluate(() => { const s = document.getElementById('s-stuff');
     return { user: !!USER, busy: s.hasAttribute('aria-busy'), was: s.hasAttribute('data-was'), cards: s.querySelectorAll('.card, [class*="card"], p.chips:not(:first-child) [data-do="filter"]').length /* a card, or the step's choices (no card before the leaf, owner 13 Dec) */,
-      steps: [...s.querySelectorAll('[data-do="filter"], [data-do="signout"]')].length, html: s.innerHTML.length, text: s.textContent.replace(/\s+/g, ' ').slice(0, 200) }; });
+      steps: [...s.querySelectorAll('[data-do="filter"], [data-do="reload"]')].length, html: s.innerHTML.length, text: s.textContent.replace(/\s+/g, ' ').slice(0, 200) }; });
   const a = await look();
   const before = await pg.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
   await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"], #s-stuff [data-do="unfilter"]')].pop(); if (b) b.click(); });
