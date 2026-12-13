@@ -108,7 +108,8 @@ const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map
 /* ONE RECORD A ROW A VERSION (owner, 13 Dec: slowness): a row's record is kept on the row while the data's version and the viewer are the same,
    so a step that narrows the library builds the list again without building each record again (no reader changes one: tools/checks/build-once.js). */
 const REC_OF_ = new WeakMap();
-const recOf_ = (r, k) => { const v = (typeof STUFF_V_ === 'number' ? STUFF_V_ : '') + '|' + stuffWho_(USER) + '|' + k, o = r && typeof r === 'object' ? REC_OF_.get(r) : null; if (o && o.v === v) return o.x;
+let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffItemsBuild_ sets it): a row's words are put on it when they come (learn.js learnRowsNow_) */
+const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? REC_OF_.get(r) : null; if (o && o.v === v) return o.x;
   const a = ((ITEM_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); if (r && typeof r === 'object') REC_OF_.set(r, { v, x }); return x; };
 /* ONE BUILD AT A TIME (owner's screen, 11 Dec: "Maximum call stack size exceeded"): counting the facets asks records for their place
    (learn.js tickPlaceOf_), which asks this list; asked again while it is being built, it answers the list as it stands, never builds anew
@@ -121,11 +122,14 @@ let STUFF_BUILT_ = new Map(), STUFF_BUILD_N_ = 0; const STUFF_KEEP_N_ = 8; /* th
 let STUFF_KEEP_V_ = '';
 const STUFF_WHO_ = new WeakMap(); let STUFF_WHO_N_ = 0;
 const stuffWho_ = o => { if (!o || typeof o !== 'object') return String(o); if (!STUFF_WHO_.has(o)) STUFF_WHO_.set(o, ++STUFF_WHO_N_); return STUFF_WHO_.get(o); };
-const stuffKey_ = () => [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', stuffWho_(DATA), stuffWho_(USER), stuffWho_(typeof learnRows_ === 'function' ? learnRows_() : null), stuffWho_(KINDS_()), typeof LOADS === 'object' ? LOADS.applied : ''].join('|');
+/* EACH LIST OF THE DATA AND EACH KIND'S OWN ITEMS BY ITSELF, ITS LENGTH AND ITS ENDS (a list put in place, grown, or refilled without keep_ still moves the key). */
+const stuffArrSig_ = v => (Array.isArray(v) ? stuffWho_(v) + ':' + v.length + ':' + stuffWho_(v[0]) + ':' + stuffWho_(v[v.length - 1]) : v && typeof v === 'object' ? stuffWho_(v) + ':' + Object.keys(v).length : String(v).length);
+const stuffDataSig_ = () => Object.keys(DATA || {}).map(k => k + ':' + stuffArrSig_(DATA[k])).join(',') + '#' + Object.keys(KINDS_()).map(k => stuffArrSig_((KINDS_()[k] || {}).items)).join(','); /* its first and last row too: rows put in place of rows in the same list */
+const stuffKey_ = () => [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', stuffWho_(DATA), stuffDataSig_(), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length + ':' + (LEARN.again ? LEARN.again.size : '') : '', /* a record's words, come or given up */ stuffWho_(USER), stuffWho_(typeof learnRows_ === 'function' ? learnRows_() : null), stuffWho_(KINDS_()), typeof LOADS === 'object' ? LOADS.applied : ''].join('|');
 function stuffItemsBuild_() {
   if (STUFF_BUILDING_) return STUFF_BUILDING_;
   const k = stuffKey_(), had = STUFF_BUILT_.get(k); if (had) return had;
-  const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++;
+  const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length : ''].join('|');
   try { const got = stuffItemsFill_(out);
     if (stuffKey_() === k) { if (String(k).split('|')[0] !== STUFF_KEEP_V_) { STUFF_BUILT_.clear(); STUFF_KEEP_V_ = String(k).split('|')[0]; } /* a new data version: the old builds go */
       STUFF_BUILT_.set(k, got); if (STUFF_BUILT_.size > STUFF_KEEP_N_) STUFF_BUILT_.delete(STUFF_BUILT_.keys().next().value); }
