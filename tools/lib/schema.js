@@ -121,4 +121,18 @@ function listFields(M, kinds) {
   return [...out].sort();
 }
 
-module.exports = { listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* A FIELD'S FORM TYPE, DERIVED (step 3b, 13 Dec): the site's form words (js/view.js fieldsOf_: text, number, when, titles, repeat, object,
+   flag, date) from the schema's one type, so kinds.json `list.fields` never restates a declared field's type: a list is titles (tags), money a
+   number in GBP, minutes a number, a datetime a when; the rest text. formOf(spec) -> { type, unit? }. */
+const FORM_ = { list: 'titles', money: 'number', minutes: 'number', number: 'number', datetime: 'when', date: 'date', repeat: 'repeat', object: 'object', bool: 'flag' };
+function formOf(spec) { const t = typeof spec === 'string' ? spec : spec.type, o = { type: FORM_[t] || 'text' }; if (t === 'money') o.unit = 'GBP'; return o; }
+/* EACH KIND'S `list.fields` WITH ITS TYPES FROM THE SCHEMA: an entry naming a field the schema declares (by its column name) takes the derived
+   type (and unit) unless it says its own (an override, counted by tools/checks/schema.js). Returns how many entries took a type. */
+function formFields(kinds, M) {
+  const F = (M || load()).kinds.task; let n = 0;
+  Object.values(kinds || {}).forEach(K => ((K && K.list && Array.isArray(K.list.fields)) ? K.list.fields : []).forEach(d => {
+    const sp = d && F[snake(d.f)]; if (!sp || d.type !== undefined) return; Object.assign(d, formOf(sp)); n++; }));
+  return n;
+}
+
+module.exports = { formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };

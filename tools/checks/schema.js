@@ -10,6 +10,9 @@ const V = require('../lib/schema.js');
 const BASE = { /* step 3 (13 Dec): 441 -> 2; audience and key (the chess task) go with step 5 (sees) */
   'task audience unknown': 1, 'task key unknown': 1
 };
+/* kinds.json list.fields entries whose form type differs from the schema's (step 3b): task `list` (titles; the schema: a word) and task
+   `deleted` (text; the schema: a datetime). */
+const OVERRIDES = 2;
 const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
   people: ['P-0002'], category: 'lesson', madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
   files: ['abc123'], link: 'https://example.com', costs: { tutor_pay: 8 }, subject: 'Mathematics', level: 'GCSE Higher',
@@ -42,11 +45,20 @@ function run(read, tracked, plant) {
     /* (3) step 3: js/kinds.js carries the schema as tools/kinds.js draws it from schema.json (ITEM_KINDS.schema), never a hand copy. */
     const want = JSON.stringify(require('../kinds.js').schemaOf_()), got = JSON.stringify(JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).schema || null);
     if (want !== got) out.push('js/kinds.js ITEM_KINDS.schema is not data/settings/schema.json as tools/kinds.js draws it (run node tools/build.js --fast)');
+    /* (4) step 3b: kinds.json never restates a field fact the schema holds: a list.fields entry naming a declared field says no type (it is
+       derived, tools/lib/schema.js formFields) unless it differs (an override, a ratchet), and details.price.fields names no money field. */
+    const KJ = JSON.parse(read('data/settings/kinds.json')), N = require('../lib/names.js');
+    if (plant && plant.p === 'restate') KJ.kinds.task.list.fields.find(d => d.f === 'title').type = 'text';
+    let over = 0;
+    Object.keys(KJ.kinds || {}).forEach(k => (((KJ.kinds[k] || {}).list || {}).fields || []).forEach(d => { const sp = d && M.kinds.task[N.colName(d.f)]; if (!sp || d.type === undefined) return;
+      const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.fields ' + d.f + ' restates its type (' + d.type + '): data/settings/schema.json says it'); else over++; }));
+    if (over > OVERRIDES) out.push('kinds.json list.fields overrides of the schema\'s type went up: ' + OVERRIDES + ' -> ' + over);
+    const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).fields || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.fields restates ' + f + ', a money field of data/settings/schema.json'); });
     const t = V.tally(M, rows), now = {};
     Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });
     Object.keys(now).forEach(k => { if (now[k] > (BASE[k] || 0)) out.push('library schema violations went up: ' + k + ' ' + (BASE[k] || 0) + ' -> ' + now[k] + ' (tools/schema-report.js)'); });
   } catch (e) { out.push(e && e.message || String(e)); }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }],
+module.exports = { run, breaks: [{ what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }],
   fail: 'bring the data no further from data/settings/schema.json', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
