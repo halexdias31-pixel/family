@@ -17,7 +17,7 @@ async function scenes(plant) {
   /* THE LOAD LIMIT IS THE CHECK'S, never the site's 20 s: ten minutes for every scene (a slow machine never trips it), 200 ms for the cold one. */
   const js = (t, limit) => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = ' + (limit || 600000));
     if (plant && plant.race) t = t.replace(/const got = window\.BOOT_GET && API_USE === API \? ([\s\S]*?\{ cache: 'no-store' \}\));/, (m, x) => 'const got = Promise.race([new Promise(r => setTimeout(() => r(null), LOAD_WAIT_MS)), window.BOOT_GET && API_USE === API ? ' + x + ']);');
-    if (plant && plant.out) t = t.replace("do: 'reload', text: { w: 'try-again' }", "do: 'signout', text: { w: 'try-again' }");
+    if (plant && plant.out) t = t.split("do: 'reload', text: { w: 'try-again' }").join("do: 'signout', text: { w: 'try-again' }");
     if (plant && plant.who) t = t.replace("if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;", 'if (false) return;');
     return t; };
   const state = pg => pg.evaluate(() => ({ limit: typeof LOAD_WAIT_MS === 'number' ? LOAD_WAIT_MS : 0, user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', applied: typeof LOADS === 'object' ? LOADS.applied : 0, said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
