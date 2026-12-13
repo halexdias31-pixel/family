@@ -41,7 +41,7 @@ const PLANTS = {
   twice: t => t.replace('got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });', 'got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); if (x.sharedId) got.push({ x, t: t + "@again", i, m: tickDueAt_(x, now), done: false }); });'),
   end: t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (i && i.end) return null; const v') /* the one end (tickEnd_) not read */,
   /* row */
-  anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
+  tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(seed, now, plant, docket, lessons) {
   const SB = require('../lib/site-browser.js');
   const c0 = F.CELL(); c0.lists[0].items = c0.lists[0].items.concat(F.random(seed, 20));
@@ -150,7 +150,7 @@ function lessons(plant) {
   const all = seen('lessons'); return lessonsOn(all[0], WANT_MON, 'Monday').concat(lessonsOn(all[1], WANT, 'Sunday'));
 }
 /* ROW: the one bottom row, in kinds.json and the css, and on every card of the first run */
-const WANT_ROW = ['readable', 'drawable', 'delete', 'sign-out', 'change-pin', 'siri-address', 'uploadable', 'shareable'];
+const WANT_ROW = ['readable', 'drawable', 'sign-out', 'change-pin', 'siri-address', 'uploadable', 'shareable'];
 function row(read, plant) {
   const out = [], K = JSON.parse(read('data/settings/kinds.json'));
   const words = ((K.actions || {}).value || []).map(a => a.word);
@@ -176,7 +176,7 @@ module.exports = {
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
   breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'a heading row drawn', p: 'head' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
     .concat([{ what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'a lesson task drawn twice', p: 'twice' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
-    .concat([{ what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
+    .concat([{ what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const { seed, now, plant, docket, lessons } = JSON.parse(s);

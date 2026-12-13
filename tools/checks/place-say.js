@@ -1,18 +1,18 @@
-/* @family. — tools/checks/place-say.js A PLACE READS CLEARLY (owner, 7 Dec: a lone "out" pill on a Docket card): js/learn.js tickPlaceSay_
-   says a place of the list's own choices (kinds.json docket place `options`) with what it is ("Place: out"), and a named place as itself.
-   Planted: the bare word back. because: word:word */
+/* @family. — tools/checks/place-say.js A VALUE TAG IS THE VALUE ONLY (owner, 13 Dec; replaces 7 Dec "Place: out"): js/learn.js tickPlaceSay_
+   says a place of the list's own choices as the word alone ("home", "out"), one's own card "home", and a named place as itself.
+   Planted: the label baked back into the value. because: should.once */
 'use strict';
 const vm = require('vm');
 function faults(read, plant) {
   let src = (/^const tickPlaceSay_ = [\s\S]*?: s; \};$/m.exec(read('js/learn.js')) || [''])[0];
   if (!src) return ['js/learn.js tickPlaceSay_ not found'];
-  if (plant) src = src.replace("? sayRaw_({ w: 'dk-place-is', vars: { place: s.toLowerCase() } }) : s", '? s : s');
+  if (plant) src = src.replace("? s.toLowerCase() : s; };", "? 'Place: ' + s.toLowerCase() : s; };");
   const K = JSON.parse(read('data/settings/kinds.json')), W = JSON.parse(read('data/settings/words.json'));
-  const c = { KINDS_: () => K.kinds, sayRaw_: o => W.words[o.w].replace('{place}', o.vars.place) };
+  const c = { KINDS_: () => K.kinds, sayRaw_: o => W.words[o.w] };
   vm.runInNewContext(src + '\nthis.f = tickPlaceSay_;', c);
   const out = [];
-  ((((K.kinds.task || {}).list || {}).fields || []).find(f => f.f === 'place') || { options: [] }).options.forEach(o => { const s = c.f(o); if (s.toLowerCase() === o) out.push('the place "' + o + '" is said bare: ' + s); });
+  ((((K.kinds.task || {}).list || {}).fields || []).find(f => f.f === 'place') || { options: [] }).options.forEach(o => { const s = c.f(o); if (s !== o) out.push('the place "' + o + '" is not said as its value alone: ' + s); });
   if (c.f('Colliers Wood Library') !== 'Colliers Wood Library') out.push('a named place is not said as its own name');
   return out;
 }
-module.exports = { fail: 'a place reads as a bare word', pass: 'a list place is said as a place, a named place as its name', run: (read, t, plant) => faults(read, plant), breaks: [{ what: 'the bare word back' }] };
+module.exports = { fail: 'a place tag says more than its value', pass: 'a list place is said as its value alone, a named place as its name', run: (read, t, plant) => faults(read, plant), breaks: [{ what: 'the label baked into the value' }] };
