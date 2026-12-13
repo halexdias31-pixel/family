@@ -17,6 +17,8 @@ const PLANTS = {
 PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': !said(F); });', ': false; });').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'); /* and no stepping back from the empty step it leaves (no-empty-door) */
 /* SEED 482109 (A-Level › AQA › off showed Mark scheme | Question where the boards had been): the slice limit over only what is not in hand. */
 PLANTS['the slice limit over only the slices not in hand'] = t => t.replace('sum = need.reduce(', 'sum = want.reduce(');
+/* SEED 202981: the rows held every slice in hand, not only those the address admits. */
+PLANTS['rows from every slice in hand'] = t => t.replace('.filter(i => use.has(i)).forEach(', '.forEach(');
 const PLANT = process.env.PATH_PLANT ? PLANTS[process.env.PATH_PLANT] : null;
 let seed = +(process.env.PATH_SEED || (Date.now() % 1e6));
 const SEED0 = seed; /* said with any failure, a page that never settled too, so it can be walked again: PATH_SEED=<n> */
@@ -38,12 +40,15 @@ const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&su
   /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2,choose=Question,choose=__dotpaper,choose=7',
   /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */
+  'rows from every slice in hand': 'at=type=Task&category=Questions,choose=English Literature,choose=Question,off=English Literature',
   'the slice limit over only the slices not in hand': 'at=type=Task&category=%E2%88%97&exam=A-Level&tier=%E2%88%97&subject=%E2%88%97,choose=2017,off' }; /* 12 Dec: the generality rule asks year here, where the pinned order asked the board; the same narrow-then-off walk */
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 /* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */
 const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas', 'seed 337453: words short hid a row': 'at=type=%E2%88%97,choose=Practicals,choose=A-Level,choose=SATs',
   /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
+  /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_) */
+  'seed 202981: slices in hand, not the address': 'at=type=Task&category=Questions,choose=English Literature,choose=Question,off=English Literature',
   /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category drawn under the category step (js/shell.js unplaced_) */ 'seed 433325: own tasks under Task': 'choose=Task' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
@@ -78,9 +83,9 @@ if (process.argv[2] === '--breaks') {
       if (/^f:/.test(t)) before.push(was); else before.length = 0;
       did.push('choose ' + JSON.stringify(t.replace(/^f:/, '')));
     } else if (n < 7) { /* a path pill taken off: the last one is held to the screen before it was chosen */
-      const len = await pathLen(), last = n === 5 && len > 0;
-      const t = await pg.evaluate(([k, last]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')], o = [];
-        const b = last ? c[c.length - 1] : c.concat(o)[k % Math.max(1, c.length + o.length)]; if (b) b.click(); return b ? (b.dataset.do === 'unfilter' && b === c[c.length - 1] ? 'last:' : '') + b.textContent.trim() : ''; }, [rnd(1000), last]);
+      const len = await pathLen(), last = n === 5 && len > 0 && !want; /* off=<pill>: that pill by its words (seed 202981 took off one before the last) */
+      const t = await pg.evaluate(([k, last, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')], o = [];
+        const b = want ? c.find(e => e.textContent.trim() === want) : last ? c[c.length - 1] : c.concat(o)[k % Math.max(1, c.length + o.length)]; if (b) b.click(); return b ? (b.dataset.do === 'unfilter' && b === c[c.length - 1] ? 'last:' : '') + b.textContent.trim() : ''; }, [rnd(1000), last, want]);
       await settle(pg);
       if (/^last:/.test(t) && before.length && before[before.length - 1].len === len - 1) { const was = before.pop(), now = await screen(pg);
         if (now !== was.screen) bad.push('taking off ' + JSON.stringify(t.slice(5)) + ' did not give back the screen before it was chosen after: ' + did.join(' › ') + '\n    before: ' + was.screen.slice(0, 300) + '\n    after:  ' + now.slice(0, 300)); }

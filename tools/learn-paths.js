@@ -27,6 +27,7 @@ async function walk() {
      (recOf_, as stuffItemsBuild_), and each slice's over its questions (<slice>.counts.json, learn.js learnSliceSets_); every record asked again (the cards,
      the books and a sample of slices) with an answer to each and with each exam chosen. A facet whose answer on any record any of these changes, or a price,
      `moves` (asked afresh each paint, as before); one that moves, or has over 500 values among the cards, is `live` (counted as before). */
+  LEARN.use = null; /* every slice in hand is counted, whatever the address (js/learn.js learnRows_) */
   const facets = (ITEM_KINDS.facets || []).filter(f => f.active !== false), n = LEARN.index.slices.length;
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
   const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };

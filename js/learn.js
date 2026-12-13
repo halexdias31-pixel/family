@@ -135,10 +135,10 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = null;
-function learnRows_() { const key = [LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
+function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
   if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
-  const r = learnRowsNow_(); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
-function learnRowsNow_() {
+  const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
+function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return LEARN.asked ? [] : learnStubs_();
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
@@ -148,7 +148,7 @@ function learnRowsNow_() {
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
-  Object.keys(LEARN.slices).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -180,9 +180,9 @@ const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
-function learnSlicesNeed_(items) {
+function learnSlicesAt_() {
   const ix = LEARN.index;
-  if (!ix || !ix.at) return [];
+  if (!ix || !ix.at) return { use: [], want: [] };
   /* THE SLICES THE ADDRESS NEEDS, NOT ONLY THOSE OF THE ROWS IN HAND (path-walk seed 814108: a fresh load of Learn › Maths › Edexcel › A-Level ›
      2024 showed nothing, the same address walked to showed its papers, because only a slice already in hand could put a 2024 paper in view):
      every paper card of the index, active or not, that the path keeps names its slice too. So what is fetched is a function of the address. because: site.form */
@@ -201,13 +201,18 @@ function learnSlicesNeed_(items) {
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
      A-Level, since with AQA's in hand what was left fitted, so Mark scheme | Question showed where a fresh load shows the boards): what is
      fetched is a function of the address alone, as a fresh load would ask. */
-  const need = [...new Set(items.concat(probe).map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
+  const need = [...new Set(probe.map(x => ix.at[x.paper_id]).filter(i => i != null))], want = need.filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = need.reduce((a, i) => a + ix.slices[i].bytes, 0);
-  return !want.length || sum > big ? [] : want;
+  return sum > big ? { use: [], want: [] } : { use: need, want };
 }
+/* WHAT THE ROWS HOLD IS WHAT THE ADDRESS ADMITS, NOT WHAT IS IN HAND (path-walk seed 202981: English Literature chosen then taken off drew a
+   board step from its slices still in hand, where a fresh load at the same address, over the limit, drew none): a slice's questions are rows
+   only while the address alone would fetch it (learnAdmit_), so the screen is a function of the address. because: site.form */
+const learnAdmit_ = () => { if (LEARN.use !== null) LEARN.use = learnSlicesAt_().use; }; /* null: every slice in hand (a build, tools/learn-paths.js) */ /* once a paint, at its address (js/shell.js paintPath_), never per hypothetical choice */
+const learnSlicesNeed_ = () => learnSlicesAt_().want;
 function learnWant_(items) {
   if (!LEARN.asked && learnNeeded_(items)) { learnLoad_(); return; }
-  const want = learnSlicesNeed_(items);
+  const want = learnSlicesNeed_();
   if (!want.length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
      asked once more, then taken as empty, so a person sees the things there are. because: should.now */

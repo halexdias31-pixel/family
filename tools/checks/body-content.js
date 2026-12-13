@@ -15,7 +15,8 @@ async function page() {
   /* Learn's own file draws its first screen (tools/learn-paths.js), so the library is asked here, as a deeper step would ask it */
   const pg = await SB.open({ as: 'child', at: '#type=Task', ready: () => typeof card_ === 'function' && (LEARN.index || (learnLoad_(), false)), timeout: 150000 });
   /* every kind in hand: the smallest slice of the library's questions (their mark schemes are items of it) and her Docket */
-  await pg.evaluate(() => Promise.all([learnSlice_(LEARN.index.slices.reduce((b, s, i, a) => (s.bytes < a[b].bytes ? i : b), 0)), typeof kindAsks_ === 'function' ? kindAsks_() : null]));
+  /* every slice in hand is a row here, whatever the address admits (js/learn.js learnRows_: LEARN.use null) */
+  await pg.evaluate(() => { LEARN.use = null; return Promise.all([learnSlice_(LEARN.index.slices.reduce((b, s, i, a) => (s.bytes < a[b].bytes ? i : b), 0)), typeof kindAsks_ === 'function' ? kindAsks_() : null]); });
   const P = { lines: String(PLANTS.lines), paper: String(PLANTS.paper) };
   const r = await pg.evaluate(P => {
     const ev = s => (0, eval)('(' + s + ')'), plant = p => ev(P[p]);
