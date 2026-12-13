@@ -526,8 +526,8 @@
    "area": "Devices",
    "status": "built",
    "name": "Siri: done and read",
-   "say": "Apple Shortcuts, no AI: what is next, add, mark done, read today's reading; one authenticated call each.",
-   "where": "backend/doget.gs"
+   "say": "Apple Shortcuts, no AI: what is next, add, mark done, read a task's own lines; one authenticated call each. Each person sees their own private address under Private address for Siri on their own card (People); docs/siri.md is the how-to.",
+   "where": "backend/doget.gs, docs/siri.md"
   },
   {
    "id": "siri-more",

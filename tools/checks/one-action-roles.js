@@ -65,7 +65,10 @@ function run() {
   /* A NEW ITEM DOOR (not before, not an alias's) must be argued for here, not slipped in. */
   const aliased = new Set(A.actions.filter(a => a.item).map(a => a.item));
   const folded = new Set(Object.values(FOLDED));
-  Object.keys(IP).forEach(kv => { if (!before.items[kv] && !aliased.has(kv) && !folded.has(kv)) bad.push('item ' + kv + ': new, with no old name it stands for'); });
+  /* THE PRIVATE ADDRESS FOR SIRI (owner, 12 Dec; the old docketAddress action's job): address:fetch answers only the asker's own Docket's
+     address (post-account.gs postDocketAddressOf_, their own row by the gate's personId), so every signed-in account may ask. */
+  const MEANT_NEW_ITEMS = { 'address:fetch': true };
+  Object.keys(IP).forEach(kv => { if (!before.items[kv] && !aliased.has(kv) && !folded.has(kv) && !MEANT_NEW_ITEMS[kv]) bad.push('item ' + kv + ': new, with no old name it stands for'); });
   return bad;
 }
 /* A RULE OF tools/ci.js (Mark 2, 39). */

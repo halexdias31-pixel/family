@@ -156,7 +156,7 @@ function lessons(plant) {
   const all = seen(null); return lessonsOn(all[1], WANT, 'Sunday').concat(lessonsOn(all[0], WANT_MON, 'Monday'));
 }
 /* ROW: the one bottom row, in kinds.json and the css, and on every card of the first run */
-const WANT_ROW = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'sign-out', 'change-pin'];
+const WANT_ROW = ['submit', 'calculator', 'read-aloud', 'share', 'draw', 'ruler', 'delete', 'sign-out', 'change-pin', 'siri-address'];
 function row(read, plant) {
   const out = [], K = JSON.parse(read('data/settings/kinds.json'));
   const words = ((K.actions || {}).value || []).map(a => a.word);
@@ -167,8 +167,8 @@ function row(read, plant) {
   const g = seen(plant)[0], no = opened(g); if (no) return out.concat(no);
   const cards = g.tools;
   if (!cards.length) out.push('no card on the Docket');
-  const taps = WANT_ROW.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', delete: 'delete', reply: 'reply', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
-  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && (['card-tool:calc', 'card-tool:read', 'card-tool:draw', 'card-tool:ruler'].indexOf(w) === -1 || C.q) /* a question's tools on a question only (kinds.json `ask`, owner 11 Dec) */ && w !== 'card-tool:signout' && w !== 'card-tool:pin' /* Sign out, Change PIN: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
+  const taps = WANT_ROW.map(w => 'card-tool:' + { 'sign-out': 'signout', 'change-pin': 'pin', 'siri-address': 'address', delete: 'delete', reply: 'reply', submit: 'submit', calculator: 'calc', 'read-aloud': 'read', share: 'share', draw: 'draw', ruler: 'ruler' }[w]);
+  cards.forEach(C => { const c = C.does, want = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && (['card-tool:calc', 'card-tool:read', 'card-tool:draw', 'card-tool:ruler'].indexOf(w) === -1 || C.q) /* a question's tools on a question only (kinds.json `ask`, owner 11 Dec) */ && w !== 'card-tool:signout' && w !== 'card-tool:pin' && w !== 'card-tool:address' /* Sign out, Change PIN, Private address for Siri: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
     if (JSON.stringify(tools) !== JSON.stringify(want)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools));
     if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
   return [...new Set(out)].slice(0, 6);

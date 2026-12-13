@@ -645,8 +645,34 @@ function postDocketAgain_(body, action, began) {
    Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec); `&do=done&what=<name>` (or `id=`)
    ticks what is due now or today as the site does; `&do=read[&what=<name>]` says its words (owner, 7 Dec). The order is the
    site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
-   repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
+   repo or a log. EACH PERSON'S OWN (owner, 12 Dec: Siri; sharing, never an owner case): a Docket cell is its person's alone, so each signed-in
+   person sees (or makes anew) the address of their own Docket only, from their own card (kinds.json actions `address`, item door address:fetch,
+   postDocketAddressOf_); the token is kept under DOCKET_TOKEN:<their id>; the first one made, DOCKET_TOKEN, stays the owner's.
+   tools/checks/docket-siri.js checks it; docs/siri.md is how to use it from Apple Shortcuts. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
+const docketTokenKey_ = pid => DOCKET_TOKEN_KEY + ':' + S(pid);
+/* THE PERSON A TOKEN OPENS: their row, or null. Every kept token is compared whole (docketSame_), so none is told apart by timing. */
+function docketTokenRow_(given) {
+  const all = PropertiesService.getScriptProperties().getProperties() || {};
+  let pid = '', legacy = false;
+  Object.keys(all).forEach(k => { if (k.indexOf(DOCKET_TOKEN_KEY) !== 0 || !docketSame_(given, all[k])) return;
+    if (k === DOCKET_TOKEN_KEY) legacy = true; else pid = k.slice(DOCKET_TOKEN_KEY.length + 1); });
+  const rows = readKind_('person').rows;
+  return pid ? rows.find(r => key(pidOf_(r)) === key(pid)) || null : legacy ? docketOwnerRow_() || null : null;
+}
+/* address:fetch: the signed-in person's own address (made the first time; `renew` makes a new one, the old one then answers nothing). */
+function postDocketAddressOf_(body) {
+  const me = findPerson('', S(body.personId));
+  if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
+  const P = PropertiesService.getScriptProperties(), k = docketTokenKey_(pidOf_(me));
+  let tok = TRUE_(body.renew) ? '' : S(P.getProperty(k));
+  const first = key(pidOf_(docketOwnerRow_() || {})) === key(pidOf_(me)); /* the first address made, the owner's (DOCKET_TOKEN) */
+  if (!tok && !TRUE_(body.renew) && first) tok = S(P.getProperty(DOCKET_TOKEN_KEY));
+  if (!tok) { tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); P.setProperty(k, tok); if (first) P.deleteProperty(DOCKET_TOKEN_KEY); }
+  const url = webAppUrl_();
+  if (!url) return refuse_('err-docket-saved', 'no-url');
+  return { success: true, address: url + '?docket=' + tok };
+}
 /* A ROW'S WORDS AS WORDS: a JSON-encoded cell decoded as itemJson_ reads it ("\"Eggs\"" is Eggs), a plain cell as it is. */
 function docketWords_(v) { const w = itemJson_(v); return typeof w === 'string' ? w : S(v); }
 /* THE ROWS A TASK'S SELECTION READS (owner, 9 Dec): `items` are the reader's tasks; each kind a task's `select` names (js/shared-time.js
@@ -685,7 +711,9 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   let said = '', changed = false, done = null;
   if (act === 'add') {
     if (!what) said = text_('dk-say-what');
-    else { items.push({ title: what }); changed = true; said = text_('dk-say-added', { title: what, name: 'Docket' }); }
+    /* IN THE ONE TASK STANDARD (owner, 11 Dec; js/shared-time.js taskStd_): made by the address's person, "Car: book it" in the category car. */
+    else { const it = taskStd_(Object.assign({ title: what }, C.me ? { made_by: S(C.me) } : {}), { home: C.me || '' }).task;
+      items.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
   }
   /* DONE AND READ (owner, 7 Dec: Siri, one call each): the item named by its id, else by its spoken name (case and spaces aside), among those due
      now or today (tickSort_: open, or later today); none or more than one is said, never guessed. Done is the site's tick: its occurrence's key
@@ -705,7 +733,8 @@ function docketAnswer_(items, now, q, leaves, ctx) {
       else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }
     } else {
       const x = hit[0];
-      const own = S(x.title).split('\n'), words = own.length > 1 ? own.slice(1) : [own[0]];
+      /* its own lines: the title's, then its notes' (a reading task's books, owner 11 Dec). */
+      const own = S(x.title).split('\n'), notes = S(x.notes).split('\n').filter(w => S(w).trim()), words = (own.length > 1 ? own.slice(1) : notes.length ? [] : [own[0]]).concat(notes);
       return { say: [name(x)].concat(words.filter(w => S(w) !== name(x))).join('\n'), items: items, changed: false, done: null };
     }
     return { say: said, items: items, changed: false, done: done };
@@ -726,9 +755,10 @@ function docketSame_(a, b) {
 }
 /* THE OWNER'S DOCKET AS ITS PLAN READS IT (one read for the private address and the e-ink screen, backend/eink.gs): his row, his cell, its items
    (each event's `lead` worked out, never saved), the lessons in his set (shared, never saved into his cell) and, when asked, his kept answer keys.
-   null when there is no owner. */
-function docketPlanOf_(withTried) {
-  const me = readKind_('person').rows.find(r => holdsSite_(r));
+   null when there is no owner. `who`, a person's row, plans theirs instead (the private address of each, postDocketAddressOf_). */
+const docketOwnerRow_ = () => readKind_('person').rows.find(r => holdsSite_(r));
+function docketPlanOf_(withTried, who) {
+  const me = who || docketOwnerRow_();
   if (!me || !pidOf_(me)) return null;
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
@@ -744,11 +774,12 @@ function docketPlanOf_(withTried) {
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 function docketAddress_(p) {
   const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
-  if (!docketSame_(p.docket, PropertiesService.getScriptProperties().getProperty(DOCKET_TOKEN_KEY))) return say(text_('err-docket-token'));
-  const act = S(p.do).toLowerCase(), plan = docketPlanOf_(act === 'done' || act === 'read');
+  const who = S(p.docket) ? docketTokenRow_(p.docket) : null;
+  if (!who) return say(text_('err-docket-token'));
+  const act = S(p.do).toLowerCase(), plan = docketPlanOf_(act === 'done' || act === 'read', who);
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, items = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried });
+  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, me: pidOf_(me) });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;

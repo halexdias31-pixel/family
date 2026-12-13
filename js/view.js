@@ -405,6 +405,7 @@ const kindActs_ = x => [].concat((defOf_(x) || {}).actions || [], (typeof ITEM_K
    Read aloud, Share, Draw, Ruler; nothing else on a card is a button. A tap opens its tool under the card, again closes it (Ruler: a ruler,
    then a protractor). tools/checks/docket.js. because: should.once+site.form */
 const CARD_TOOL_ = {};
+let CARD_ADDRESS_ = '';
 /* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
    (permissions `todo:save`, self). because: should.private+persons */
 /* A TASK ONE MADE (owner, 10 Dec: Whose › Made by me): a row of the kind's store (sharedId) whose made_by is this account is one's own too. */
@@ -440,6 +441,7 @@ function actsPart_(x) {
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'calc' ? pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] })
+  : on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
   : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
 const cardMeasure_ = on => on === 'ruler'
@@ -461,6 +463,11 @@ const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choi
 const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'signout') { pathGo_({ t: 'signout' }); return; } /* one's own card: the one way to sign out (shell.js) */
   if (t === 'pin') { signPinChange_(); return; }
+  /* PRIVATE ADDRESS FOR SIRI (owner, 12 Dec; backend post-account.gs postDocketAddressOf_): one's own Docket's address, asked when tapped, shown
+     under one's own card to copy; never kept on the page. docs/siri.md. */
+  if (t === 'address' || t === 'address-new') { if (t === 'address' && CARD_TOOL_[k] === 'address') { CARD_TOOL_[k] = ''; paint(); return; }
+    CARD_TOOL_[k] = 'address'; CARD_ADDRESS_ = ''; paint();
+    asked_(() => api({ action: 'item', item: 'address', door: 'fetch', personId: USER.personId || '', renew: t === 'address-new' })).then(r => { CARD_ADDRESS_ = (r && r.address) || (r && r.error) || ''; paint(); }).catch(() => {}); return; }
   /* SUBMIT (owner, 7 Dec): the one thing that sends what was typed or drawn in the card's answer pill and marks it; a task's key is 1. */
   if (t === 'delete') { const x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k); if (x) itemDelete_(x); return; }
   if (t === 'submit' && k === SIGN_ITEM_ID) { const b = el.closest('.card') && el.closest('.card').querySelector('[data-sign]'); signAnswer_(b && b.value, b); return; } /* the Sign in item (sign.js) */
