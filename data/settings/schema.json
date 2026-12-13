@@ -137,7 +137,7 @@
             "born":   { "type": "date", "secret": true }
           }
         },
-        "first_name": {"type": "text", "show": true, "edit": ["tutor", "client", "student"]},
+        "first_name": {"type": "text", "show": true, "words": true, "edit": ["tutor", "client", "student"], "say": "`words`: the field a new person row is stored with as its words (tools/lib/thing.js; was kinds.json person thing.words)."},
         "last_name": {"type": "text", "show": true, "edit": ["tutor", "client", "student"]},
         "age_min": {"type": "text", "edit": ["tutor"], "group": "ages"},
         "age_max": {"type": "text", "edit": ["tutor"], "group": "ages"},
