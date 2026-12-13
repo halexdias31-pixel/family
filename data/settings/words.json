@@ -491,6 +491,7 @@
   "required": "Required",
   "topic-part": "Topic part",
   "tier": "Tier",
+  "price-per-hour": "{price} an hour",
   "plus-student": "{n}+ student",
   "plus-students": "{n}+ students",
   "plus-hour": "{n}+ hour",

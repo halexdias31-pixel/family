@@ -96,7 +96,16 @@ function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 /* THE ONE PLACE READER (owner, 10 Dec: a place is a person row): the person rows that are places, every one, or the one of this id. Every
    place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket item's placeId, the venues and pricing through placesTab_) is this. */
-const placeRows_ = img => lessonRowsOf_(img, 'person').filter(r => S(r.goal) === PLACE_GOAL_);
+const personRows_ = img => lessonRowsOf_(img, 'person');
+const placeRows_ = img => personRows_(img).filter(r => S(r.goal) === PLACE_GOAL_);
+/* THE PEOPLE KEPT IN THE STORE (owner, 12 Dec: a person card shared with him, made with Person +, was never on his People screen): a person row
+   that is not a place is a person like any on the people tab, given to every viewer its set names (made by or shared with) and to nobody
+   else, as the person kind's own row. tools/checks/people-stored.js. because: persons */
+function personRowsFor_(rows, viewerId) {
+  const me = S(viewerId); if (!me) return [];
+  return personRows_({ rows: rows || [] }).filter(r => S(r.goal) !== PLACE_GOAL_ && (jsonOr_(r.set, []) || []).map(S).indexOf(me) !== -1)
+    .map(r => { const o = Object.assign({}, placeJoinPure_(r), { person_id: S(r.id) }); if (!o.first_name && o.name) o.first_name = S(o.name); return o; });
+}
 const placeRowById_ = (img, id) => (S(id) ? placeRows_(img).find(r => S(r.id) === S(id)) : undefined);
 
 /* THE SET OF A LESSON: its tutor, everyone who comes and the owner. because: should.persons (shown to them only) */

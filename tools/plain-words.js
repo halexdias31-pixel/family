@@ -3,7 +3,7 @@
 /* @family. — tools/plain-words.js ONE NAME, SENTENCE CASE (owner, 4 Dec phone: "Venn Diagrams & Set Notation"; axioms.json site): a word is
    written small in a name exactly when the government's own curriculum text writes it small more often than with a capital inside a
    sentence; a proper name (Venn, Pythagoras, Darwin) it writes only with one, so it keeps its capital, and a word it never uses is left as
-   written. No hand list: the words come from the documents. view.js sayCase_ reads PLAIN. because: site.form+should.word */
+   written. No hand list: the words come from the documents. view.js no longer recases (13 Dec). because: site.form+should.word */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, blockInto, writeIfChanged } = require('./lib/gen.js');
