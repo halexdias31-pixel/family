@@ -753,24 +753,6 @@
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart"
     },
     {
-     "field": "part",
-     "under": "question",
-     "read": {
-      "by": "fn",
-      "col": "qSplitOf_.part"
-     },
-     "note": "the part's letter, as the paper prints it"
-    },
-    {
-     "field": "subPart",
-     "under": "part",
-     "read": {
-      "by": "fn",
-      "col": "qSplitOf_.sub"
-     },
-     "note": "the roman numeral, as the paper prints it"
-    },
-    {
      "field": "madeBy",
      "read": {
       "by": "fn",
