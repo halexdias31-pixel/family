@@ -407,10 +407,11 @@ function ageRefusal_(me, asked) {
 
 /* ---------- HOW LONG A SESSION IS — `ageRefusal_`'S RULE FOR THE OTHER RANGE ON THE CARD § */
 /* because: world (a session's hours are a number) */
+const PLAIN_NUMBER_RE = /^\d+(\.\d+)?$/; /* a plain non-negative number, said once (tools/spec-formulas.js reads it) */
 function hoursRank_(v) {
   const s = S(v);
   if (!s) return null;
-  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+  return PLAIN_NUMBER_RE.test(s) ? Number(s) : NaN;
 }
 function hoursRefusal_(me, asked) {
   if (!me || !asked) return '';

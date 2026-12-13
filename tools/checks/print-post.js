@@ -117,7 +117,7 @@ module.exports = {
     { what: 'the base hard-coded', code: 'luluBase_ = function () { return "https://api.lulu.com"; };' },
     { what: 'the child told the price', code: 'const __t = printTell_; printTell_ = function (o) { __t(o); __tasks[o.myTask].notes += " ~£" + (o.cost && o.cost.amount); }; const __a = printAsk_; printAsk_ = function (b, v) { const r = __a(b, v); Object.values(__tasks).filter(t => String(t.person_id) === v.id).forEach(t => { t.notes += " £12.34"; }); return r; };' },
     { what: 'always coil bound', code: 'printBinding_ = function (p) { return p > 0 ? "coil" : null; };' },
-    { what: 'anyone\'s tick approves', code: 'printTicked_ = function (pid, items) { const ids = items.map(it => (/^habit:task:([^@]+)@/.exec(it.key) || [])[1]); const o = printOrders_().find(x => x.step === "requested" && ids.indexOf(x.ownerTask) !== -1); return o ? printApprove_(o) : null; };' },
+    { what: 'anyone\'s tick approves', code: 'printTicked_ = eval("(" + printTicked_.toString().replace("!me || !holdsSite_(me)", "!me") + ")");' },
     { what: 'no page numbers', code: 'const __l = printLayPure_; printLayPure_ = function (c, b, p) { return __l(c, b, p).map(pg => pg.filter(d => !/^Page \\d+ of/.test(d.t || ""))); };' },
     { what: 'posted without tracking', code: 'printStepOf_ = function (s) { return s === "SHIPPED" ? "printing" : s ? "approved" : "requested"; };' }
   ]
