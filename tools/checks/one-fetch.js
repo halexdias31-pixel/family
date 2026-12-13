@@ -11,7 +11,7 @@ function faults(plant) {
     let s = fs.readFileSync(path.join(dir, f), 'utf8');
     if (plant && plant.file === f) s += '\n' + plant.add + '\n';
     if (f === HOME) return;
-    s.split('\n').forEach((l, i) => { if (/^\s*(\/\*|\*|\/\/)/.test(l)) return;
+    s.split('\n').forEach((l, i) => { if (/^(\/\*|\*|\/\/)/.test(l.trim())) return; /* a comment's words */
       if (/(^|[^\w.$])fetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(/.test(l)) out.push('js/' + f + ':' + (i + 1) + ' asks the network itself; ask through store.js get_ (or api) so the one loader counts it and says its error'); });
   });
   if (!/\bfetch\(/.test(fs.readFileSync(path.join(dir, HOME), 'utf8'))) out.push('js/store.js no longer fetches; this rule has gone stale');
