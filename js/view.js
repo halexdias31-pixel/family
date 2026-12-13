@@ -95,7 +95,7 @@ const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot
   /* A CARD THAT IS A CHOICE (o.do: a paper in Learn, the demo's screen 3): the whole card is tapped, as a pill is. because: should.once */
   /* A FACE (o.look, o.photo: a kind whose card names a photo, shell.js card_): its photo first, then the one card as every card. */
   return pill_('card', { do: o.do, data: o.data, attrs: { ...(o.look ? { class: ['card', o.look] } : {}), role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
-    html: [pill_('body', { join: '', html: [pic || name || head ? pill_('title', { html: [pic, name, head].filter(Boolean).join(' ') }) : ''] /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
+    html: [pill_('body', { join: '', html: [].concat(o.lead || [] /* ITS PICTURES FIRST (owner, 13 Dec card v4: picture, name, … one order) */, [pic || name || head ? pill_('title', { html: [pic, name, head].filter(Boolean).join(' ') }) : '']) /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
@@ -439,9 +439,9 @@ function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
-  const more = (on && on !== 'share') || (ownCardOf_(x) && SIGN.step === 'change'), main = t => t.tap === 'submit' || t.tap === 'share' || !!t.self; /* one's own Sign out and Change PIN stay in sight */
+  /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
   const may = t => (t.tap !== 'submit' || (itemAct_(x) !== 'read' && !(typeof CARD_NO_PILL_ === 'object' && CARD_NO_PILL_.has(x)))) /* Submit only where an answer is asked */ && (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */;
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (main(t) || more) && may(t)).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })).concat(T.some(t => !main(t) && may(t)) ? [pill_('choice', { do: 'card-tool', data: { k, t: 'more' }, on: !!more, attrs: { 'aria-label': sayRaw_({ w: 'more-tools' }) }, text: '\u22ef' })] : []) });
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
@@ -451,6 +451,19 @@ const cardMeasure_ = on => on === 'ruler'
   ? '<svg viewBox="0 0 160 20" role="img" aria-label="ruler">' + Array.from({ length: 151 }, (_, i) => '<line x1="' + (5 + i) + '" y1="0" x2="' + (5 + i) + '" y2="' + (i % 10 ? (i % 5 ? 4 : 7) : 10) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (5 + i) + '" y="17" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
   : '<svg viewBox="0 0 120 64" role="img" aria-label="protractor"><path d="M10 60 A50 50 0 0 1 110 60 Z" fill="none" stroke="currentColor" stroke-width=".4"/>' + Array.from({ length: 19 }, (_, i) => { const r = Math.PI * i / 18, c = Math.cos(r), sn = Math.sin(r);
     return '<line x1="' + (60 + 50 * c).toFixed(2) + '" y1="' + (60 - 50 * sn).toFixed(2) + '" x2="' + (60 + 45 * c).toFixed(2) + '" y2="' + (60 - 45 * sn).toFixed(2) + '" stroke="currentColor" stroke-width=".3"/><text x="' + (60 + 40 * c).toFixed(2) + '" y="' + (61 - 40 * sn).toFixed(2) + '" font-size="4" text-anchor="middle" fill="currentColor">' + i * 10 + '</text>'; }).join('') + '</svg>';
+/* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json task items,
+   its activity's `draw`) drawn as its typed sum and its answer under it. + - * / ^ and brackets, read by a small parser (never eval).
+   tools/checks/calc-task.js */
+function calcPad_() { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  return pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] });
+}
+const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+*/^()]/g) || []; let i = 0;
+  const P = () => { let v = T(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T(); return v; };
+  const T = () => { let v = E(); while (t[i] === '*' || t[i] === '/') v = t[i++] === '*' ? v * E() : v / E(); return v; };
+  const E = () => { const b = U(); return t[i] === '^' ? (i++, Math.pow(b, E())) : b; };
+  const U = () => (t[i] === '-' ? (i++, -U()) : t[i] === '(' ? (i++, ((v) => (i++, v))(P())) : +t[i++]);
+  const v = t.length ? P() : NaN; return i === t.length && isFinite(v) ? +v.toPrecision(12) : ''; };
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);
@@ -469,7 +482,7 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'submit') { const b = el.closest('.card') && el.closest('.card').querySelector('.ans-box[data-k], .ans-pad[data-k]'); if (b) learnSubmit_(b); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
-  const was = CARD_TOOL_[k] || ''; if (t === 'more') { CARD_TOOL_[k] = was && was !== 'share' ? '' : 'more'; paint(); return; } /* the more tag: the tools shown, again hidden */
+  const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
 /* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
