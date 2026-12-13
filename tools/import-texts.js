@@ -13,6 +13,7 @@
 
    because: word:derive (least work: code does it, not a person) */
 'use strict';
+const GUTENBERG = 'https://www.gutenberg.org'; /* the public-domain source's address, said once */
 const TEXT_WORD = /[A-Za-z0-9\u00C0-\u024F']+/g;
 const ACT_IVX_RE = /^ACT ([IVX]+)\.?$/; /* said once (tools/ssot-audit.js) */
 const IVX_RE = /^([IVX]+|\d+)\.?$/; /* said once (tools/ssot-audit.js) */
@@ -124,7 +125,7 @@ function source(it, cut) { const ed = it.edition ? ' (' + it.edition + ')' : '';
   return { source: it.author + ', ' + it.title + ed + ', Project Gutenberg #' + it.pg, url: pgUrl(it.pg), licence: LICENCE, pd: true }; }
 function importGroup(g, S, cache) {
   const out = { id: g.id, writing: g.writing, text: 'Project Gutenberg', lang: 'en', source: 'Project Gutenberg etexts, each named on its book', licence: LICENCE,
-    url: 'https://www.gutenberg.org', pd: true, scripture: false, unit: g.unit || 'Line', subject: S.spec.subject, board: S.spec.board, level: S.spec.level,
+    url: GUTENBERG, pd: true, scripture: false, unit: g.unit || 'Line', subject: S.spec.subject, board: S.spec.board, level: S.spec.level,
     spec: S.spec.code, specUrl: S.spec.url, set: g.set, works: [], withheld: [] };
   const free = g.items.filter(it => !inCopyright(it, S.rule)), held = g.items.filter(it => inCopyright(it, S.rule));
   held.forEach(it => out.withheld.push(Object.assign({ title: it.title, author: it.author, reason: it.usOnly ? 'withheld: ' + it.usOnly : 'withheld: in copyright' },
@@ -158,7 +159,7 @@ function run(argv) {
   });
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(idx) + '\n');
 }
-module.exports = { run, play, novel, poem, body, inCopyright };
+module.exports = { run, play, novel, poem, body, inCopyright, GUTENBERG };
 /* ---------- CCEL TEXTS: THE VERSE LINES (7 Dec: the Didache's eucharistic prayers were missing) ----------
    The CCEL texts (data/texts/LICENSE: fathers-en, justin-en, confessions, desert-en) were read paragraph by paragraph (<p>), so what CCEL sets as
    verse (<verse><l>…</l></verse>: a prayer, a hymn, a quotation in lines) was dropped. Each verse is put back after the paragraph it follows,

@@ -13,12 +13,13 @@ async function page(plant) {
     const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false), by = n => F.find(f => f.field === n);
     const a = by('exam'), b = by('tier'); if (!a || !b) return { err: 'no exam or tier facet' };
     const was = Object.assign({}, FACET_N_), run = (sa, sb, items) => { FACET_N_ = { exam: sa, tier: sb }; /* only the two facets weighed: the page's own counts (the door counts its records ahead, js/shell.js nextWarm_) are not what this asks */ const f = nextFacet(items); return f ? f.field : ''; };
+    const [FD, HI] = SHARED_SETTINGS.levels.list.find(l => l.level === 'GCSE').tiers; /* the register's tiers */
     const mk = (n, ea, tb) => Array.from({ length: n }, (_, i) => ({ kind: 'question', id: 'Q' + i, name: 'Q' + i, exam: ea(i), tier: tb(i) }));
     /* tier inside exam: T1, T2 only under GCSE; T3, T4 only under A-Level */
     const inExam = mk(8, i => (i < 4 ? 'GCSE' : 'A-Level'), i => 'T' + (1 + (i >> 1)));
     /* exam inside tier: GCSE, A-Level only under Higher; Entry, Award only under Foundation */
-    const inTier = mk(8, i => ['GCSE', 'A-Level', 'Entry', 'Award'][i >> 1], i => (i < 4 ? 'Higher' : 'Foundation'));
-    const cross = mk(8, i => (i % 2 ? 'GCSE' : 'A-Level'), i => (i < 4 ? 'Higher' : 'Foundation'));
+    const inTier = mk(8, i => ['GCSE', 'A-Level', 'Entry', 'Award'][i >> 1], i => (i < 4 ? HI : FD));
+    const cross = mk(8, i => (i % 2 ? 'GCSE' : 'A-Level'), i => (i < 4 ? HI : FD));
     const out = { examHolds: run(9, 1, inExam), tierHolds: run(1, 9, inTier), crossA: run(2, 5, cross), crossB: run(5, 2, cross), crossTie: run(3, 3, cross),
       written: F.indexOf(a) < F.indexOf(b) ? 'exam' : 'tier' };
     FACET_N_ = was; return out; });

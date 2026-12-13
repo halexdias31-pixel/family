@@ -109,7 +109,7 @@ function cfg(e) {
   const g = (e && e.T && e.T.gen) || {}, CC = String(e.country).toUpperCase();
   return { set_prefix: g.set_prefix || SET_PREFIX + CC + '-', row_prefix: g.row_prefix || 'Q-GEN-' + CC + '-', strip: g.strip != null ? g.strip : stem(e.T),
     key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: Object.assign(ksRows(g.level), g.rows || {}), subject: g.subject || '', largest: g.largest || {},
-    row: Object.assign({ key_stage: 'KS4', band_type: 'stage', band_value: 'GCSE', level: 'GCSE', tier: 'Foundation' }, g.row || {}) };
+    row: Object.assign({ key_stage: 'KS4', band_type: 'stage', band_value: 'GCSE', level: 'GCSE', tier: require('./one-settings.js').tierByLetter('GCSE').F }, g.row || {}) };
 }
 /* THE DOTTED STEM every node id of a tree shares ("xx.ma." for xx.ma, xx.ma.num, ...), cut from its set ids. */
 function stem(T) {

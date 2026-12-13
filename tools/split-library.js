@@ -29,7 +29,7 @@ function levelOf(c) {
 }
 /* A PAPER'S TIER IS ITS CODE'S (owner, 6 Dec: tier its own step; the Ledger's cards said Foundation for every AQA Higher paper, so tier never
    split and was never asked): a paper numbered with a tier letter (1H, 8300/2F) is that tier, whatever its row typed; any other keeps its own. */
-const TIER_LETTER = { F: 'Foundation', H: 'Higher' };
+const TIER_LETTER = require('./lib/one-settings.js').tierByLetter('GCSE'); /* F, H: the register's tiers */
 const tierOf = c => { const m = /(?:^|\/)\d+([FH])$/i.exec(String(c.paper_code || c.paper || '').trim()); return m ? TIER_LETTER[m[1].toUpperCase()] : c.tier; };
 const TOPIC = require('./lib/topic-of.js'), CLEAN = require('./lib/clean.js');
 /* HELD BACK (owner, 12 Dec: data refused if it doesn't fit): every row passes tools/lib/clean.js first; a row no rule can make valid stays out of

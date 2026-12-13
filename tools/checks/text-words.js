@@ -2,7 +2,7 @@
    Each file named in data/texts/source-words.json (its source's paragraphs and verse lines, counted by tools/import-texts.js --ccel-verses) holds
    at least that many words. because: should.true */
 'use strict';
-const words = s => (String(s).match(/[A-Za-zÀ-ɏ']+/g) || []).length;
+const { words } = require('../import-texts.js'); /* the importer's own word count */
 function run(read, tracked, plant) {
   const bad = [], sw = JSON.parse(read('data/texts/source-words.json'));
   /* a key with ~ is a Gutenberg file, held to 98% of its source range (a tidied mark may split or join a word) */

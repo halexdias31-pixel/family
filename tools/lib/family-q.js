@@ -17,7 +17,7 @@ const crypto = require('crypto');
 const { S } = require('./gen.js');
 const F = require('./facts.js');
 
-const COMPANY = '@family', BOARD = 'AQA', TIER = 'Foundation';
+const COMPANY = '@family', BOARD = 'AQA', TIER = require('./one-settings.js').tierByLetter('GCSE').F;
 const SET = idea => 'P-FAM-AQA-' + idea.replace(/^sc\./, '').replace(/\./g, '-');
 const sha = t => crypto.createHash('sha1').update(t).digest('hex');
 const baseId = (fid, kind) => 'Q-FAM-' + sha(fid + '|' + kind).slice(0, 8);

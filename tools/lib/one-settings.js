@@ -33,3 +33,6 @@ module.exports.values = read => {
   if (out.levels) out.levels = module.exports.deriveLevels(out.levels, (json((read || own)('data/settings/isced.json')).school || {}).uk);
   return out;
 };
+/* A LEVEL'S TIERS, FROM THE REGISTER (settings.json levels): the names in order, and by their paper letter (F, H: the first two). */
+module.exports.tiers = (level = 'GCSE', read) => ((module.exports.values(read).levels || { list: [] }).list.find(l => l.level === level) || {}).tiers || [];
+module.exports.tierByLetter = (level, read) => { const t = module.exports.tiers(level, read); return { F: t[0], H: t[1] }; };

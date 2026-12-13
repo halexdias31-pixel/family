@@ -39,7 +39,7 @@ function read(src, name, pdf, held) {
   const tries = [named].concat(named === '06' ? ['05'] : named === '05' ? ['06'] : []).map(m => pre + m + '-' + paper);
   const paper_id = tries.find(id => held.has(id)) || (satM && (satM === named || (named === '06' && satM === '05')) ? pre + satM + '-' + paper : tries[0]);
   delete facts.month; delete facts.yyyy;
-  return { name, paper_id, role, facts: Object.assign({ spec: code, tier: facts.tier || ({ H: 'Higher', F: 'Foundation' })[paper.slice(-1)] }, facts), scanned: pdf ? !t.trim() : undefined };
+  return { name, paper_id, role, facts: Object.assign({ spec: code, tier: facts.tier || require('./lib/one-settings.js').tierByLetter('GCSE')[paper.slice(-1)] }, facts), scanned: pdf ? !t.trim() : undefined };
 }
 
 function main() {
