@@ -1045,10 +1045,6 @@
    "library": true,
    "facets": [
     {
-     "field": "writing",
-     "note": "every writing (520): the Bible, the Quran, the Talmud, the Hadith, a hymnal, a play, any work; read from each chapter's w_work (tools/lib/text-rows.js, bible-rows.js). Was read.by 'writing', which nothing reads, so Texts drew every chapter of every work, 8.5 MB of words, at once (path-walk seeds 370886, 541043, 1494: the page never settled)"
-    },
-    {
      "field": "book",
      "under": "writing",
      "note": "a book of a work (the Bible's Genesis), asked once its work is chosen, so a work of many books draws one book's chapters, not all of them"
@@ -1084,12 +1080,6 @@
   },
   "practical": {
    "library": true,
-   "facets": [
-    {
-     "field": "required",
-     "note": "Required practical, Extra or Not for now; practicals only, so the coverage rule keeps it off the first screen"
-    }
-   ],
    "facetsRead": [
     "madeBy"
    ],
@@ -1331,22 +1321,6 @@
      }
     ]
    },
-   "facets": [
-    {
-     "field": "videoType",
-     "because": "site.form",
-     "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"
-    },
-    {
-     "field": "videoYear",
-     "because": "site.form"
-    },
-    {
-     "field": "videoCategory",
-     "because": "site.form",
-     "say": "the subfolder the file is in (owner, 7 Dec: subfolders, e.g. Notflix kids, Documentaries, shared), derived, never typed"
-    }
-   ],
    "list": {
     "name": "Media",
     "need": [
