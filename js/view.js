@@ -228,7 +228,9 @@ function nextFacetsNow_(items) {
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
      own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a thing belongs with the end it was made for) */
   const lk = items.length && items.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
-  const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1)).map(f => f.field)));
+  /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its field: a task's place, said from its place card; schema.json parts, every record's) */
+  const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
+  const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   /* A FACET NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(items.map(facetKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));

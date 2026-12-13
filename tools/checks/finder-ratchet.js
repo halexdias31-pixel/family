@@ -5,7 +5,7 @@
    `flags` per-facet special flags (school, primary, money, cut, active, attempt, and code naming the subject facet) that belong as schema
    field types; `renamed` a facet whose name is not its field's (read.by row from another column: a hand-picked name); `tie` the Finder breaking a tie by kinds.json file order (js/shell.js facetOrder_), whose target is 0. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = { hand: 3, fn: 2, flags: 0, tie: 0, renamed: 0 }; /* 13 Dec */
+const ALLOW = { hand: 2, fn: 1, flags: 0, tie: 0, renamed: 0 }; /* 13 Dec */
 const FLAGS = ['school', 'primary', 'money', 'cut', 'active', 'attempt'];
 const SUBJ = /f\.field\s*[!=]==\s*'subject'/g, TIE = /const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\);(?: \};)?/g;
 function count(kindsText, shellText) {
@@ -24,7 +24,7 @@ function run(text, tracked, plant) {
 }
 const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8'); } catch (e) { return ''; } };
 const K = R('data/settings/kinds.json'), S = R('js/shell.js');
-const addFacet = f => { try { const k = JSON.parse(K); k.kinds.task.facets.push(f); return JSON.stringify(k); } catch (e) { return K; } };
+const addFacet = f => { try { const k = JSON.parse(K); (k.kinds.task.facets = k.kinds.task.facets || []).push(f); return JSON.stringify(k); } catch (e) { return K; } };
 module.exports = { run, breaks: [
   { what: 'a hand facet entry', files: { 'data/settings/kinds.json': addFacet({ field: 'planted' }) } },
   { what: 'a facet read by a function', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', read: { by: 'fn', col: 'tickFacet_.planted' } }) } },
