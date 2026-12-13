@@ -138,7 +138,6 @@
     {
      "field": "teaches",
      "cut": "\\s*\\(.*\\)$",
-     "audience": ["anyone"],
      "end": "teaching",
      "moneyEnd": "offer",
      "say": "A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): a person who teaches is a public profile, open to anyone, its fields serving teaching and its prices an offer (js/access.js fieldRule_), whatever its kind"
@@ -161,7 +160,6 @@
      "field": "bestRate",
      "per": "hour",
      "money": true,
-     "audience": ["anyone"],
      "end": "teaching",
      "moneyEnd": "offer",
      "first": false,
