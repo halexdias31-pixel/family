@@ -14,6 +14,8 @@
   "share": "Share",
   "shareable": "Shareable",
   "readable": "Readable",
+  "uploadable": "Uploadable",
+  "task-file": "File {n}",
   "drawable": "Drawable",
   "answerable": "Answerable",
   "share-link": "Copy the link",

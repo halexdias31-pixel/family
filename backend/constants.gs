@@ -219,6 +219,8 @@ const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 /* THE SCRIPT PROPERTY HOLDING THE PRIVATE FOLDER'S ID — made on the first upload, never written in the repository. */
 const VIDEO_FOLDER_PROP = 'TUTOR_VIDEOS_FOLDER';
 const VIDEO_FOLDER_NAME = 'Tutor videos';
+/* a file on a task (post-account.gs postTaskFile_): one request's base64, about 20 MB of file; Apps Script holds no more in one call */
+const TASK_FILE_MAX_B64 = 28 * 1024 * 1024;
 /* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */
 const QUAL_FIELD = /^quals$/;
 

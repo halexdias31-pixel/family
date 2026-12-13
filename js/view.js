@@ -442,12 +442,22 @@ function actsPart_(x) {
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
-  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */;
+  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
-  : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
+  : on === 'upload' ? uploadPart_(x) : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
+/* A SWITCH OF settings.json (`value.on`); none named, on. Switched off is the default: a missing switch is off. */
+const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS[name]) || {}).value || {}).on;
+/* UPLOADABLE (owner, 13 Dec: built, not offered while adding is off): a file chosen under one's own task goes to the file door
+   (kinds.json posts file:save, backend postTaskFile_), which keeps it in Drive and answers its id; the one reply pill says how it went.
+   tools/checks/task-files.js */
+const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'uploadable' }) } })] });
+document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('task-upload') || !b.files || !b.files[0] || !switchOn_('taskCreate')) return;
+  const f = b.files[0], k = b.getAttribute('data-k'), x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k), rd = new FileReader();
+  rd.onload = () => reply_(() => api({ action: 'item', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
+  rd.readAsDataURL(f); });
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
 const cardMeasure_ = on => on === 'ruler'
   ? '<svg viewBox="0 0 160 20" role="img" aria-label="ruler">' + Array.from({ length: 151 }, (_, i) => '<line x1="' + (5 + i) + '" y1="0" x2="' + (5 + i) + '" y2="' + (i % 10 ? (i % 5 ? 4 : 7) : 10) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (5 + i) + '" y="17" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'

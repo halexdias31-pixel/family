@@ -735,7 +735,7 @@ const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DAT
 function printPills_(x) {
   if (!USER || !x) return [];
   const own = /^print:(PR\w+)@([\w-]+)$/.exec(String(x.item_id || ''));
-  if (own) return may_('site') ? [pill_('go', { attrs: { href: 'https://drive.google.com/open?id=' + own[2], target: '_blank', rel: 'noopener' }, text: { w: 'print-preview' } }), /* PREVIEW PDF (owner, 13 Dec): the bundle, looked at before his tick */
+  if (own) return may_('site') ? [pill_('go', { attrs: { href: driveOpen_(own[2]), target: '_blank', rel: 'noopener' }, text: { w: 'print-preview' } }), /* PREVIEW PDF (owner, 13 Dec): the bundle, looked at before his tick */
     pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   if (x.paper_id == null) return [];
   const papers = printSel_();

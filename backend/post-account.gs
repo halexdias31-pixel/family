@@ -808,3 +808,18 @@ const assignWord_ = v => norm(S(v).trim()).replace(/[\s_]+/g, '-');
 
 /* AN AVAILABILITY SLOT'S NAME (a day's id and an hour, "m09"), said once (dopost.gs reads it too). */
 const AVAIL_SLOT_RE = /^(m|tu|w|th|f|sa|su)\d\d$/;
+
+/* ---------- A FILE ON ONE'S OWN TASK (owner, 13 Dec: tasks hold files; built, not offered while adding on the site is off). The file door
+   (kinds.json posts file:save) keeps the file in one private Drive folder (script property TASK_FILES_FOLDER, made the first time) and answers
+   its id, which the task's `files` (schema.json, a list of Drive ids) holds. While settings.json taskCreate.value.on is false it refuses and
+   keeps nothing. tools/checks/task-files.js § */
+function postTaskFile_(body) {
+  if (!((SHARED_SETTINGS.taskCreate || {}).value || {}).on) return refuse_('err-not-authorised', 'off');
+  const me = findPerson('', S(body.personId));
+  if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
+  const data = S(body.data);
+  if (!data || data.length > TASK_FILE_MAX_B64) return refuse_('err-not-authorised', 'size');
+  const blob = Utilities.newBlob(Utilities.base64Decode(data), S(body.mime) || 'application/octet-stream', S(body.name).slice(0, TAG_MAX) || 'file');
+  const f = propFolder_('TASK_FILES_FOLDER', 'Task files').createFile(blob);
+  return { success: true, file: f.getId(), task: S(body.task) };
+}
