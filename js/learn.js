@@ -3,7 +3,7 @@
    Where they come from is each learning activity's own fact (kinds.json `library`, keyed by activity): the index (question `slices`, built by tools/split-library.js) when
    the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
-/* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `w_work`), said in their published case (view.js: names as written). because: word:word */
+/* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `writing`), said in their published case (view.js: names as written). because: word:word */
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
@@ -81,7 +81,7 @@ function learnLoad_() {
     if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
-      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, learnKindOf_(k)))); rows.forEach(r => { if (r.w_work) WORK_TITLES_.add(String(r.w_work)); }); } }))
+      if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, learnKindOf_(k)))); rows.forEach(r => { if (r.writing) WORK_TITLES_.add(String(r.writing)); }); } }))
       .concat([learnGet_(f.replace(/[^/]*$/, '') + 'counts.json').then(c => { LEARN.counts = c && c.sets ? c : null; })]))
       .then(() => { LEARN.index = ix; });
   }).then(() => paint());

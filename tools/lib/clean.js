@@ -19,7 +19,7 @@ const ent1 = (m, e) => { const k = e.toLowerCase(); if (k[0] === '#') { const n 
 const decode = s => { let t = String(s); for (let i = 0; i < 3; i++) { const u = t.replace(MANGLED_RE, ent1).replace(ENT_RE, ent1); if (u === t) break; t = u; } return t; };
 const hasEntity = s => { const t = String(s || ''); return (t.match(ENT_RE) || []).concat(t.match(MANGLED_RE) || []).some(m => ent1(m, m.replace(/^\s?(&|and )|;$/g, '')) !== m); };
 /* THE PLAIN FIELDS (said as words, never markup): the only ones the rules touch. */
-const PLAIN = ['name', 'title', 'topics', 'summary', 'objective', 'w_work', 'writing', 'anthology', 'paper'];
+const PLAIN = ['name', 'title', 'topics', 'summary', 'objective', 'writing', 'anthology', 'paper'];
 /* MAKERS: a row's own board or company, and every board a paper source names. */
 let MAKERS = null;
 const makers = () => MAKERS || (MAKERS = (() => { const s = new Set(['AQA', 'Edexcel', 'Pearson Edexcel', 'OCR', 'WJEC', 'Eduqas', 'WJEC Eduqas', 'CCEA', 'CIE', 'Cambridge', 'CGP']);
