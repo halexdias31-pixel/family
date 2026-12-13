@@ -1,0 +1,51 @@
+/* @family. — tools/checks/schema.js THE ONE SCHEMA, A RATCHET (docs/schema-plan.md step 2; read-only). tools/lib/schema.js validates
+   (1) a small made-up fixture: the good task and person must pass, and each bad row must be caught by its own rule (so the validator keeps
+   looking: minutes, money, datetime, url, ref, list, word from a master list, repeat, entry, object, unknown, required); and
+   (2) the repo's built library items (js/kinds.js): the violations by kind, field and rule may only go down. BASE is today's count; when a
+   count drops, lower it here in the same PR (a count above BASE, or a new field/rule, fails). The Ledger is never read here
+   (tools/schema-report.js --ledger reads a saved copy by hand). Planted: a bad length in the fixture's good task; a new unknown field in
+   the library. because: should.once */
+'use strict';
+const V = require('../lib/schema.js');
+const BASE = {
+  'task activity unknown': 1, 'task audience unknown': 1, 'task feature_area unknown': 31, 'task feature_status unknown': 31,
+  'task icon_century unknown': 57, 'task icon_tradition unknown': 72, 'task icon_type unknown': 72, 'task key unknown': 1,
+  'task list unknown': 31, 'task marks type': 72, 'task picture unknown': 72
+};
+const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
+  people: ['P-0002'], category: 'lesson', madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
+  files: ['abc123'], link: 'https://example.com', costs: { tutor_pay: 8 }, subject: 'Mathematics', level: 'GCSE Higher',
+  entries: [{ by: 'P-0002', at: '2026-01-05T17:00Z', done: true, score: 3 }], sharedWith: ['P-0003'] };
+const GOOD_PERSON = { id: 'P-0002', title: 'Made-up Person', account: { handle: 'made1', born: '2015-03-01' }, address: 'x' };
+const BAD = [ /* [row change, field, rule] */
+  [{ length: 1.5 }, 'length', 'type'], [{ length: -5 }, 'length', 'min'], [{ price: '12' }, 'price', 'type'], [{ price: 1.234 }, 'price', 'pattern'],
+  [{ when: 'next Tuesday' }, 'when', 'type'], [{ link: 'ftp://x' }, 'link', 'pattern'], [{ place: 'The Hall' }, 'place', 'pattern'],
+  [{ people: 'P-0002' }, 'people', 'type'], [{ subject: 'Basket weaving' }, 'subject', 'allowed'], [{ level: 'Grade Z' }, 'level', 'allowed'],
+  [{ repeat: { every: 8, unit: 'hours' } }, 'repeat.unit', 'allowed'], [{ repeat: { unit: 'day' } }, 'repeat', 'required'],
+  [{ entries: [{ by: 'P-1', mood: 'x' }] }, 'entries[].mood', 'unknown'], [{ costs: { tip: 3 } }, 'costs.tip', 'unknown'],
+  [{ venue: 'x' }, 'venue', 'unknown'], [{ title: undefined }, 'title', 'required'], [{ notes: '' }, 'notes', 'empty']
+];
+function fixture(M, plant) {
+  const out = [], good = Object.assign({}, GOOD_TASK, plant && plant.p === 'fixture' ? { length: '1 h' } : {});
+  const g = V.validate(M, good, 'task').concat(V.validate(M, GOOD_PERSON, 'person'));
+  if (g.length) out.push('the good fixture rows fail: ' + g.slice(0, 3).map(x => x.field + ' ' + x.rule).join(', '));
+  BAD.forEach(([ch, field, rule]) => { const r = Object.assign({}, GOOD_TASK, ch); Object.keys(r).forEach(k => r[k] === undefined && delete r[k]);
+    if (!V.validate(M, r, 'task').some(x => x.field === field && x.rule === rule)) out.push('the validator missed ' + field + ' ' + rule + ' in ' + JSON.stringify(ch)); });
+  return out;
+}
+function run(read, tracked, plant) {
+  const out = [];
+  try {
+    const M = V.load(JSON.parse(read('data/settings/schema.json')));
+    fixture(M, plant).forEach(x => out.push(x));
+    const ks = read('js/kinds.js'), a = ks.indexOf('{'), K = JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).kinds, rows = [];
+    Object.keys(K).forEach(k => (K[k].items || []).forEach(x => rows.push({ kind: k === 'person' ? 'person' : 'task', row: x })));
+    if (plant && plant.p === 'library') rows.push({ kind: 'task', row: { id: 'x', title: 'x', plantedField: 1 } });
+    const t = V.tally(M, rows), now = {};
+    Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });
+    Object.keys(now).forEach(k => { if (now[k] > (BASE[k] || 0)) out.push('library schema violations went up: ' + k + ' ' + (BASE[k] || 0) + ' -> ' + now[k] + ' (tools/schema-report.js)'); });
+  } catch (e) { out.push(e && e.message || String(e)); }
+  return out;
+}
+module.exports = { run, breaks: [{ what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }],
+  fail: 'bring the data no further from data/settings/schema.json', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
