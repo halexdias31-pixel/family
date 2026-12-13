@@ -455,19 +455,7 @@
      "tab": "tasks"
     },
     "save": "as-is",
-    "order": {
-     "say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js tickSort_); tickCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); BY TIME (owner, 1 Dec): what is past has dropped out by itself (owner, 1 Dec: no done state, no tick), so now (standing, open), today's free gaps, then what is ahead (later, lessons); the two forms (add, book) have no time and come last.",
-     "because": "should",
-     "sections": [
-      "standing",
-      "open",
-      "free",
-      "later",
-      "lessons",
-      "add",
-      "book"
-     ]
-    },
+    "order": true,
     "most": 300,
     "need": [
      "title"
