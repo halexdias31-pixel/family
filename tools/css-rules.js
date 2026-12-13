@@ -306,6 +306,9 @@ const CHESS_ = { rules: { from: 51, to: 56 } };
 const PICTURES_ = { rules: { from: 56, to: 57 } };
 /* PRINTED AS THE SITE (owner, 13 Dec: print and post is the site's own cards): one @media print rule, each paper from a new page (css/030-card.css). */
 const PRINT_CARDS_ = { rules: { from: 57, to: 58 } };
+/* THE ONE PENDING LOOK (owner, 13 Dec: every tap answers in the same frame; what is not ready is a blank tag outline, gently pulsing): three
+   rules (the pending tag, its pulse, its stillness under reduced motion), in css/030-card.css; every value derived. */
+const PENDING_ = { rules: { from: 58, to: 61 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
@@ -328,7 +331,8 @@ function main() {
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
     const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules === DEMO_.rules.from ? DEMO_.rules.to : was.rules === FACE_.rules.from ? FACE_.rules.to : was.rules === ROW_ONE_.rules.from ? ROW_ONE_.rules.to : was.rules === CHESS_.rules.from ? CHESS_.rules.to : was.rules === PICTURES_.rules.from ? PICTURES_.rules.to : was.rules === PRINT_CARDS_.rules.from ? PRINT_CARDS_.rules.to : was.rules;
     const tcap = was.tokens === DENSE_.tokens.from ? DENSE_.tokens.to : was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
-    if (now.tokens > tcap || now.rules > cap) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
+    const capP = was.rules === PENDING_.rules.from ? PENDING_.rules.to : cap; /* the pending look's one raise (PENDING_) */
+    if (now.tokens > tcap || now.rules > capP) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }
 }

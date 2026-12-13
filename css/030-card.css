@@ -51,3 +51,10 @@ button:active, a[href]:active { transform: scale(.96); }
 /* PRINT AND POST (owner, 13 Dec: the printed copy is the site's own cards, nothing invented): A4, each paper from a new page.
    The print document (js/learn.js printHtml_) applies this set as it is. because: should.once */
 @media print { @page { size: A4; } .print-paper + .print-paper { break-before: page; } }
+
+/* ONE PENDING TAG (owner, 13 Dec: every tap answers in the same frame; whatever is not ready yet is a blank outline of a tag, gently
+   pulsing, until its value comes): the one placeholder for any value of any kind, drawn only by js/view.js pending_. No other spinner or
+   loading look exists (tools/checks/pending-one.js). because: should.now+site.form */
+.pill.pending { color: transparent; border-style: dashed; border-color: var(--ink-mute); pointer-events: none; min-width: calc(var(--target) * 2); animation: pending calc(var(--quick) * 10) ease-in-out infinite; }
+@keyframes pending { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .pill.pending { animation: none; } }
