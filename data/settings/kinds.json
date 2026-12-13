@@ -214,15 +214,6 @@
    "sample": "check/fixture.json everyone",
    "sheet": {
     "tab": "people",
-    "columns": [
-     "personId",
-     "first",
-     "last",
-     "handle",
-     "role",
-     "email",
-     "dob"
-    ],
     "never": [
      "pin"
     ],
@@ -1265,7 +1256,9 @@
    }
   },
   "content": {
-   "noun": "textbook",
+   "noun": "info card",
+   "info": true,
+   "info_note": "INFO CARDS (owner, 13 Dec: Textbooks fold into info cards): each textbook chapter is an info card, an ordinary task with text that is read, never edited (its lib_has words, js/shell.js cardWords_, the one way read-only text is shown), found under its subject, level and topic like everything else; its book is a detail (`book`, schema.json task), never a Textbooks activity, kind or door (tools/checks/info-cards.js). Still `content` in the wire id (prefix ct) and the file, so every saved answer and link keeps its key",
    "library": true,
    "facets": [
     {

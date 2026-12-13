@@ -3,11 +3,12 @@
    tools/lib/schema.js fieldsInto. because: should.once */
 'use strict';
 function run(read, tracked, plant) {
-  const K = JSON.parse(read('data/settings/kinds.json')).kinds || {};
+  const KJ = JSON.parse(read('data/settings/kinds.json')), K = KJ.kinds || {}, LC = (KJ.ledger || {}).columns || {};
   if (plant && plant.back) K.person.fields = { travel_mode: { def: 'driving' } };
   if (plant && plant.forms) K.task.forms = { x: { fields: [] } };
   if (plant && plant.pages) K.person.pages = { tutor: { About: ['first_name'] } };
   if (plant && plant.order) K.task.list.order = { sections: ['open'] };
+  if (plant && plant.columns) K.person.sheet.columns = ['personId'];
   if (plant && plant.because) K.person.facts.because = 'should';
   if (plant && plant.facts) K.person.facts.row = { who: 'person id' };
   return Object.keys(K).filter(k => K[k] && K[k].fields && typeof K[k].fields === 'object' && !Array.isArray(K[k].fields))
@@ -22,7 +23,9 @@ function run(read, tracked, plant) {
     .concat([].concat(...Object.keys(K).map(k => Object.keys(K[k] || {}).filter(p => p !== 'card' && p !== 'facets' && K[k][p] && typeof K[k][p] === 'object').map(p => [k, p, K[k][p]])))
       .filter(([, , v]) => v.because !== undefined || Object.values(v).some(w => w && typeof w === 'object' && !Array.isArray(w) && w.because !== undefined))
       .map(([k, p]) => 'kinds.json ' + k + '.' + p + ' keeps a `because` of its own: put it in the say'))
+    /* A TAB'S COLUMNS ARE THE LEDGER'S (ledger.columns, SCHEMA): a kind whose tab is there says none of its own (13 Dec). */
+    .concat(Object.keys(K).filter(k => K[k] && K[k].sheet && K[k].sheet.columns && LC[K[k].sheet.tab]).map(k => 'kinds.json ' + k + '.sheet.columns says again the columns ledger.columns.' + K[k].sheet.tab + ' says'))
     .concat(Object.keys(K).filter(k => K[k] && K[k].pages).map(k => 'kinds.json ' + k + '.pages lays out pages by hand: schema.json fields `edit` says who edits what'))
     .concat(Object.keys(K).filter(k => K[k] && K[k].forms).map(k => 'kinds.json ' + k + '.forms lays a form out by hand: the one card and Add a detail edit every item'));
 }
-module.exports = { run, breaks: [{ what: 'a person field declared on the kind again', back: true }, { what: 'a hand-laid form again', forms: true }, { what: 'a fact row said on the kind again', facts: true }, { what: 'a page layout again', pages: true }, { what: 'list sections by hand again', order: true }, { what: 'a because property again', because: true }], fail: 'a kind declares its own fields or forms in kinds.json', pass: 'every declared field\'s form is the schema\'s' };
+module.exports = { run, breaks: [{ what: 'a person field declared on the kind again', back: true }, { what: 'a hand-laid form again', forms: true }, { what: 'a fact row said on the kind again', facts: true }, { what: 'a page layout again', pages: true }, { what: 'list sections by hand again', order: true }, { what: 'a because property again', because: true }, { what: 'a tab\'s columns said on its kind again', columns: true }], fail: 'a kind declares its own fields or forms in kinds.json', pass: 'every declared field\'s form is the schema\'s' };
