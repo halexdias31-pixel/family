@@ -7,10 +7,10 @@
 const ITEM_CARD_SRC = /^const itemCard_ = [\s\S]*?\n\/\* A RECORD'S OWN MARKUP/m;
 const vm = require('vm');
 const FACETS = [{ field: 'type', sort_order: 1 }, { field: 'subject', sort_order: 2 }, { field: 'documentType', sort_order: 2.5 }, { field: 'examBoard', sort_order: 3 }, { field: 'madeBy', sort_order: 3.5 }, { field: 'year', sort_order: 4 },
-  { field: 'paperId', sort_order: 5 }, { field: 'topic', sort_order: 6 }, { field: 'questionNumber', sort_order: 7 }, { field: 'marks', sort_order: 8 }, { field: 'note', sort_order: 9 }, { field: 'taskKind', sort_order: 9.5 }];
+  { field: 'paperId', sort_order: 5 }, { field: 'topic', sort_order: 6 }, { field: 'question', sort_order: 7 }, { field: 'marks', sort_order: 8 }, { field: 'note', sort_order: 9 }, { field: 'taskKind', sort_order: 9.5 }];
 const ROWS = [];
 ['AQA', 'Edexcel'].forEach(b => [2018, 2019].forEach(y => ['Paper 1', 'Paper 2'].forEach(p => [1, 2, 3].forEach(q => ROWS.push({
-  kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), paperId: p, topic: 'Algebra', questionNumber: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
+  kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), paperId: p, topic: 'Algebra', question: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
   let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const facetSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
@@ -20,7 +20,7 @@ function load(read, plant) {
   if (plant === 'single') code = code.replace('view = view && view.length === 1 ? cardSibs_(x, all) : view;', '');
   if (plant === 'heading') code = code.replace("(!x || learnAsk_(x) && !tickListed_(x) ? ''", "(!x ? ''");
   if (plant === 'repeat') code = code.replace('pills: cardAtoms_(pills)', 'pills: pills');
-  if (plant === 'combined') code = code.replace("questionNumber: v => 'Q' + v", "questionNumber: v => 'Paper 1H \\u00b7 Q' + v");
+  if (plant === 'combined') code = code.replace("question: v => 'Q' + v", "question: v => 'Paper 1H \\u00b7 Q' + v");
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
   if (plant === 'again') code = code.replace("if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
@@ -28,7 +28,7 @@ function load(read, plant) {
     facetOrder_: () => FACETS, facetDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, facetOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
     spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffItemsBuild_: () => ROWS, esc: s => String(s),
     sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), doneUnder_: () => false,
-    cardNumber_: x => x.questionNumber, tickListed_: () => false, learnAsk_: () => true, nameOf_: x => x.paperId + ' Q' + x.questionNumber, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
+    cardNumber_: x => x.question, tickListed_: () => false, learnAsk_: () => true, nameOf_: x => x.paperId + ' Q' + x.question, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
   vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_; this.gap = CARD_WORD_GAP_;', ctx);
   return ctx;
 }
@@ -38,7 +38,7 @@ function faults(read, plant) {
   for (let k = 0; k < 40; k++) {
     /* a random path: some facets fixed to a row's value, some Does not matter, the rest not chosen. */
     const pick = ROWS[rnd(ROWS.length)], filters = [{ field: 'type', value: 'Task' }], lone = k % 4 === 0; /* every fourth path narrows to one card */
-    FACETS.slice(1).forEach(f => { const r = lone ? (/^(examBoard|year|paperId|questionNumber)$/.test(f.field) ? 0 : 1) : rnd(3); if (r === 0) filters.push({ field: f.field, value: pick[f.field] }); else if (r === 1) filters.push({ field: f.field, value: C.ANY_ }); });
+    FACETS.slice(1).forEach(f => { const r = lone ? (/^(examBoard|year|paperId|question)$/.test(f.field) ? 0 : 1) : rnd(3); if (r === 0) filters.push({ field: f.field, value: pick[f.field] }); else if (r === 1) filters.push({ field: f.field, value: C.ANY_ }); });
     C.STUFF.filters = filters;
     const fixed = filters.filter(f => f.value !== C.ANY_), view = ROWS.filter(x => fixed.every(f => x[f.field] === f.value));
     view.slice(0, 4).forEach(x => { const sp = C.split(x, {}, ROWS, view.slice()), pills = sp.pills.map(h => JSON.parse(h)), fs = pills.map(p => p.data.f);
@@ -48,7 +48,7 @@ function faults(read, plant) {
       const pp = pills.find(p => p.data.f === 'paperId'); if (pp && pills.some(p => p.data.f === 'documentType') && pp.text !== x.paperId.split(' ').pop()) out.push('the paper pill is not its atom: ' + pp.text);
       /* one card in view: its siblings (its last choice left open) say what tells it apart. */
       const sib = view.length === 1 && fixed.length > 1 ? ROWS.filter(y => fixed.slice(0, -1).every(f => y[f.field] === f.value)) : view;
-      const said = f => (f.field === 'questionNumber' ? 'Q' + x[f.field] : f.field === 'marks' ? '' : String(x[f.field]).toLowerCase()); /* what the pill would say */
+      const said = f => (f.field === 'question' ? 'Q' + x[f.field] : f.field === 'marks' ? '' : String(x[f.field]).toLowerCase()); /* what the pill would say */
       const want = FACETS.filter(f => !fixed.some(c => c.field === f.field) && !fixed.some(c => String(c.value).toLowerCase() === said(f)) /* a value the path fixed, under another facet: said once, in the path */ && !/^kind|Kind$|^topic$/.test(f.field) && !(sib.length > 1 && sib.every(y => y[f.field] === x[f.field]))).filter((f, i, a) => !said(f) || a.findIndex(g => said(g) === said(f)) === i) /* two facets of one value: said once */.map(f => f.field);
       if (JSON.stringify(fs) !== JSON.stringify(want)) out.push('path ' + JSON.stringify(filters.map(f => f.field + '=' + f.value)) + ': pills ' + JSON.stringify(fs) + ', not the open facets ' + JSON.stringify(want));
       if (new Set(pills.map(p => p.text)).size !== pills.length) out.push('a fact said twice: ' + JSON.stringify(pills.map(p => p.text)));

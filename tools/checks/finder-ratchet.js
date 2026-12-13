@@ -5,7 +5,7 @@
    `flags` per-facet special flags (school, primary, money, cut, active, attempt, and code naming the subject facet) that belong as schema
    field types; `renamed` a facet whose name is not its field's (read.by row from another column: a hand-picked name); `tie` the Finder breaking a tie by kinds.json file order (js/shell.js facetOrder_), whose target is 0. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = { hand: 71, fn: 22, flags: 0, tie: 0, renamed: 8 }; /* 13 Dec */
+const ALLOW = { hand: 71, fn: 22, flags: 0, tie: 0, renamed: 7 }; /* 13 Dec */
 const FLAGS = ['school', 'primary', 'money', 'cut', 'active', 'attempt'];
 const SUBJ = /f\.field\s*[!=]==\s*'subject'/g, TIE = /const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\);(?: \};)?/g;
 function count(kindsText, shellText) {

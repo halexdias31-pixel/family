@@ -823,18 +823,14 @@
      "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)"
     },
     {
-     "field": "questionNumber",
+     "field": "question",
      "under": "paperId",
-     "read": {
-      "by": "row",
-      "col": "question"
-     },
      "because": "site.form",
      "note": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen"
     },
     {
      "field": "part",
-     "under": "questionNumber",
+     "under": "question",
      "read": {
       "by": "fn",
       "col": "qSplitOf_.part"
@@ -3037,7 +3033,7 @@
    {
     "kind": "number",
     "fields": [
-     "questionNumber",
+     "question",
      "part",
      "subPart"
     ],
