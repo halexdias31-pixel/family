@@ -887,6 +887,7 @@ function setupOnAdminLoad_() {
 }
 /* THE SETUP ITSELF, off any request: the schema and the one-off jobs (autoMigrate_), then the keep-booked jobs; its own trigger removed. */
 function setupRun() {
+  requestFresh_();
   try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ }
   const t0 = Date.now();
   setupWork_();
