@@ -2752,26 +2752,6 @@
     "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics"
    },
    {
-    "field": "subTopic",
-    "web": true,
-    "note": "the topic inside a Topic answer (owner, 29 Nov): a maths or science question's concept-web view row one level below its strand (data/settings/views/uk.json), so the 125-answer flat Topic became the strand, asked first, with these beneath it by implication"
-   },
-   {
-    "field": "topicPart",
-    "web": true,
-    "note": "the view level below Sub-topic (a GCSE heading's statement)"
-   },
-   {
-    "field": "topicDetail",
-    "web": true,
-    "note": "the view level below Topic part (science only)"
-   },
-   {
-    "field": "topicPoint",
-    "web": true,
-    "note": "the view's deepest level (science only)"
-   },
-   {
     "field": "examBoard",
     "read": {
      "by": "fn",
