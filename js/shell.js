@@ -292,7 +292,7 @@ const statePill_ = all => { const F = facetDef_(STATE_F_); if (!F || deletedOn_(
   const was = STUFF.filters; STUFF.filters = was.concat([{ field: STATE_F_, value: 'x' }]); const n = kept_(all); STUFF.filters = was;
   return [...new Set(n.flatMap(x => facetOwn_(F, x)))].filter(Boolean).map(v => filterPill_(all, F, v)).join(''); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
-/* A STEP IS NAMED BY ITS FIELD (owner, 9 Dec): "paperId" is "Paper", "questionNumber" "Question number"; no label is written anywhere. because: should.word */
+/* A STEP IS NAMED BY ITS FIELD (owner, 9 Dec): "paperId" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
 const anySay_ = field => label_('', field); /* a step's name is its field's own name, by the one rule (view.js label_). because: should.once */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
@@ -402,7 +402,7 @@ const doneTags_ = x => { const c = cardScore_(x); return c.of ? [c.got || (c.non
 /* A VALUE SAID BY ITS FACET'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
 const facetSay_ = (f, v) => (f.per ? (Number(v) > 0 ? sayRaw_({ w: 'price-per-' + f.per, vars: { price: sayRaw_({ money: Number(v) }) } }) : '')
   : f.count ? (Number(v) > 1 /* a minimum of one is no minimum (owner, 12 Dec: "1+ student 1+ hour" on every card) */ ? sayRaw_({ w: 'plus-' + f.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } }) : '') : null);
-const CARD_PILL_SAY_ = { questionNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
+const CARD_PILL_SAY_ = { question: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
 /* A FACET THAT SAYS WHAT KIND A THING IS (its kind, its Docket kind) is never a card pill: the card itself is the thing. because: should.once */
 const CARD_KIND_ = /^kind|Kind$/;
 const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */

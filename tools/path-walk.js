@@ -12,7 +12,7 @@ const STEPS = +(process.env.PATH_STEPS || 8);
 /* PLANTED BREAKS: each a change to the page's code that the walk must catch (the reducer's and the slice probe's moved to any-pill and slices-come, where one page or none catches them). */
 const PLANTS = {
   'back not read from the address': t => t.replace("window.addEventListener('popstate', () => { addrRead_(); paint(); });", ''),
-  'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:questionNumber|part|subPart|marks)"/.test(h));').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'),
+  'a chosen paper\'s question row hidden': t => t.replace('const row = row0;', 'const row = row0.filter(h => !/data-f="(?:question|part|subPart|marks)"/.test(h));').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'),
 };
 PLANTS['a choice the paper card cannot answer puts it out'] = t => t.replace(': !said(F); });', ': false; });').replace('{ STUFF.filters.pop(); return paintPath_(); }', '{}'); /* and no stepping back from the empty step it leaves (no-empty-door) */
 /* SEED 482109 (A-Level › AQA › off showed Mark scheme | Question where the boards had been): the slice limit over only what is not in hand. */
