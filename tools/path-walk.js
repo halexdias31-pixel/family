@@ -118,7 +118,7 @@ if (process.argv[2] === '--breaks') {
       /* SEED 5951 (13 Dec): signed out, Task's row came from the library's path file (js/shell.js paintPath_ `lean`) while the walk counted the records in hand without it: the page's own view is the truth then */
       if (typeof learnPathView_ === 'function' && (() => { try { const v = learnPathView_(); return v && v !== 'coming'; } catch (e) { return false; } })()) return '';
       const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))).filter(x => typeof signItemOf_ !== 'function' || !signItemOf_(x)) /* the Sign in item is never split on (js/shell.js paintPath_ `real`) */, f = nextFacet(items);
-      const cards = (STUFF.sel || []).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x))).length; /* no card before the leaf (owner, 13 Dec) */
+      const cards = (STUFF.sel || []).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x)) && !(typeof ownCardOf_ === 'function' && ownCardOf_(x))).length; /* no card before the leaf, but the Sign in item and one's own card (owner, 13 Dec) */
       if (!f || /^(type|kindEnd)$/.test(f.field)) return '';
       if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
       return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.field + '"]') ? '' : f.field + ' still splits ' + items.length + ' things, yet no row offers it'; });
