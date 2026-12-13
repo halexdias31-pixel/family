@@ -18,7 +18,7 @@ function faults(plant) {
   mine.forEach(r => sh.v.push(r));
   for (let i = 150; i < 300; i++) sh.v.push(lib(i));
   /* AND THE QUESTIONS' OWN TAB (library.activities.question store: tab): the store's index is the things tab's alone, never a lib_ tab's. */
-  x.mk('lib_questions', [require('./inserts-things.js').LIB_HEAD].concat(Array.from({ length: 500 }, (_, i) => ['Q' + i, 'sum', 1, 'x'.repeat(200)])));
+  x.mk('lib_questions', [['id', 'checksum', 'parts', 'content_1', 'content_2', 'content_3', 'content_4', 'content_5', 'content_6']].concat(Array.from({ length: 500 }, (_, i) => ['Q' + i, 'sum', 1, 'x'.repeat(200)])));
   let qcells = 0; const qs = x.bk.tabs.lib_questions, qget = qs.getRange;
   qs.getRange = (r, c, nr, nc) => { qcells += nr * nc; return qget(r, c, nr, nc); };
   const ic = H.indexOf('id') + 1, kc = H.indexOf('kind') + 1, get = sh.getRange;

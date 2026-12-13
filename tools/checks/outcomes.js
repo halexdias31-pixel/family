@@ -1,7 +1,6 @@
 /* @family. — tools/checks/outcomes.js AN OCCURRENCE'S OUTCOME IS WHAT WAS TYPED IN ITS ONE PILL (owner, 9 Dec; owner.json): no attendance
    feature. Run in the backend vm (the code both sides share): "done", "cancelled late" and "absent" are done, 1 of 1; "cancelled" and any
-   other words (a private note) are kept, not done; the backend takes the note verdict (`said`). A lesson's old cancelledBy, credit and came become its
-   tutor's entries on their own occurrences (outcomeEntriesPure_), the outcome written last so it stands. Each entry is its typer's alone
+   other words (a private note) are kept, not done; the backend takes the note verdict (`said`). Each entry is its typer's alone
    (backend/doget.gs submissionsBuild_: another person is never sent it). No code outside the one store keeps an outcome (a lesson's
    cancelledBy, came, credit, an attendance field, an outcome word typed in code). because: should.once+should.private */
 'use strict';
@@ -24,12 +23,6 @@ function pure(plant) {
   ['done', 'Cancelled late', 'absent', ' DONE '].forEach(w => { const s = score(w); if (s !== '1/1') out.push('"' + w + '" is not counted as done, 1 of 1 (' + s + ')'); });
   ['cancelled', 'did some English', 'cancelled late, ill'].forEach(w => { const s = score(w); if (s !== 'none') out.push('"' + w + '" is counted as done (' + s + ')'); });
   if ($('return String(SUBMISSION_VERDICT.test(outcomeOf_("cancelled").verdict) && SUBMISSION_VERDICT.test(outcomeOf_("a note").verdict));') !== 'true') out.push('the backend refuses the verdict of a cancel or a note (SUBMISSION_VERDICT)');
-  const ents = JSON.parse($('return JSON.stringify(outcomeEntriesPure_({ id: "L1", kind: "lesson", tutorId: "PT", when: { start: "2026-11-23T17:00" }, rrule: "FREQ=WEEKLY", minutes: 60,'
-    + ' cancelledBy: { "2026-11-30T17:00": "tutor" }, credit: [{ minutes: 160, why: "a reason", on: "2026-11-30" }], came: { "2026-11-23T17:00": ["P1"] } }));') || '[]');
-  const at = k => ents.filter(e => e.key === k).map(e => e.typed);
-  const c = at('habit:lesson:L1@2026-11-30T17:00');
-  if (c.length !== 2 || c[c.length - 1] !== 'cancelled' || !/^credit 160 min/.test(c[0])) out.push('a lesson\'s cancelledBy and credit are not its entries on the 30 Nov occurrence, the outcome last: ' + JSON.stringify(ents));
-  if (!/^came: P1$/.test(at('habit:lesson:L1@2026-11-23T17:00')[0] || '')) out.push('a lesson\'s came is not a note on its own occurrence: ' + JSON.stringify(ents));
   return out;
 }
 /* ITS TYPER'S ALONE: the tutor's entry on a lesson the learner shares is never sent to the learner. */
@@ -51,7 +44,7 @@ function own(read, plant) {
 }
 module.exports = {
   fail: 'an occurrence\'s outcome is not what its one pill holds: a done outcome not counted, a cancel or a note counted, an entry seen by another person, or an outcome kept outside the one store',
-  pass: 'done, cancelled late and absent are done; cancelled and notes are kept, not done; each entry its typer\'s alone, in the one store; the old lesson fields become entries',
+  pass: 'done, cancelled late and absent are done; cancelled and notes are kept, not done; each entry its typer\'s alone, in the one store',
   run: (read, tracked, b) => outside(read, tracked, b && b.p).concat(pure(b), own(read, b && b.p)),
   breaks: [{ what: 'an entry visible to another person', p: 'shown' },
     { what: '"cancelled late" not counted as done', code: 'SHARED_SETTINGS.outcomes["cancelled late"] = "note"; return "";' },

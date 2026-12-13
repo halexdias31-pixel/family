@@ -17,17 +17,7 @@ const bookingFields_ = () => (ITEM_KIND_DETAILS.fields || {})[BOOKING_ACTIVITY] 
 
 /* ---------- EVENTS § */
 /* A PERSON'S NAME LIVES ON THEIR RECORD ONLY (owner, 30 Nov): a log row, a receipt or a link keeps their id, and the name is worked out when
-   read. `personIdOf_`: the id of a row, an id, or a name that is exactly one person's; '' otherwise (a name nobody or two people have stays
-   as it was written). `personNameOf_`: the name for an id, or the value as it is. */
-function personIdOf_(v) {
-  if (v && typeof v === 'object') return pidOf_(v);
-  const want = key(v);
-  if (!want) return '';
-  const rows = readKind_('person').rows, byId = rows.find(r => key(pidOf_(r)) === want);
-  if (byId) return pidOf_(byId);
-  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(firstNameOf_(r) + ' ' + lastNameOf_(r)) === want);
-  return hits.length === 1 ? pidOf_(hits[0]) : '';
-}
+   read. `personNameOf_`: the name for an id, or the value as it is. */
 function personNameOf_(v) {
   const k = key(v), r = k ? readKind_('person').rows.find(x => key(pidOf_(x)) === k) : null;
   return r ? personDisplayName(r) : S(v);

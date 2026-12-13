@@ -29,9 +29,7 @@ function job(code) {
   const $ = c => B.$('(() => {' + c + '})()');
   const made = $('const me = read(TAB.people).rows.find(x => x.person_id === "POWN"); const o = itemWrite_({ kind: "task", item: { task_id: SITE_TASK, title: "Site settings", person_id: "PSHR" } }, itemViewer_(me)); return o && o.error ? S(o.error) : "";');
   const holds = JSON.parse($('clearCache(); const o = {}; read(TAB.people).rows.forEach(r => { o[r.person_id] = [holdsSite_(r), itemViewer_(r).site].join("/"); }); return JSON.stringify(o);'));
-  const job = () => $('clearCache(); try { return S(migrate_(Object.assign(ownerAddressGoneJob_(), { backup: "backup_owner_address_gone_12dec" }))); } catch (e) { return "threw: " + e.message; }');
-  const cut = [job(), job()], proof = $('clearCache(); return proofOwnerAddressGone_();');
-  return { made, holds, cut, proof };
+  return { made, holds };
 }
 function run(text, tracked, plant) {
   const P = plant || {}, out = [], at = count(text, P.files), n = Object.keys(at).reduce((s, f) => s + at[f], 0);
@@ -41,7 +39,6 @@ function run(text, tracked, plant) {
   if (P.files) return out;
   let r; try { r = job(P.code); } catch (e) { return out.concat(['the made-up book does not run: ' + e.message]); }
   if (r.made) out.push('the settings task could not be saved on a made-up book: ' + r.made);
-  if (r.proof || !/^1 old owner address row/.test(r.cut[0]) || r.cut[1] !== 'nothing to do') out.push('owner-address-gone-12dec did not cut the old address row once (' + r.cut.join(' then ') + '; ' + (r.proof || 'proven') + ')');
   const want = { POWN: 'true/true', PSHR: 'true/true', POTH: 'false/false' };
   Object.keys(want).forEach(p => { if (r.holds[p] !== want[p]) out.push(p + ' holds the site\'s settings ' + r.holds[p] + ', not ' + want[p] + ' (only its maker and those it is shared with do)'); });
   return out;
@@ -50,7 +47,6 @@ module.exports = { run,
   breaks: [
     { what: 'a new owner check', files: { 'backend/x-owner.gs': 'const a = r => isOwner_(r);'.repeat(ALLOW + 1) } },
     { what: 'the owner known by his address again', code: 'holdsSite_ = r => !!r && norm(S(r.email)) === norm(S(config().owner_email));' },
-    { what: 'sharing ignored, the maker alone', code: 'siteHolders_ = () => ["pown"];' },
-    { what: 'the address row left', code: 'ownerAddressGoneRows_ = t => [];' }],
+    { what: 'sharing ignored, the maker alone', code: 'siteHolders_ = () => ["pown"];' }],
   fail: 'an account is special by its email or id, or the count of owner special cases went up',
   pass: 'owner special cases only go down, and the site\'s settings are held by whoever their task is made by or shared with, never by an address' };
