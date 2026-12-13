@@ -1,0 +1,53 @@
+/* @family. — tools/checks/figure-shown.js A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras":
+   "Work out the length of AC" drawn with no cube, its stem and figure on a preamble row the cards never read). js/learn.js learnStems_ gives
+   each part its stem (words and figure) and lends a figure to a part whose words refer to one (learnFigNeed_: a diagram, "shown below",
+   labelled points such as AC). Made-up rows: the cube's two parts each get the stem and its figure; a part that names a diagram no row
+   of its question holds is a fault. Where the held words are here (data-private/questions.json, never in CI) every held question is
+   counted the same way and may never be more than tools/figure-ratchet.json allows (lower it as figures are added).
+   Planted: no stem lent; the words not read. because: word:shows */
+'use strict';
+const vm = require('vm'), fs = require('fs'), path = require('path');
+const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i === -1) return ''; const j = src.indexOf('\n}\n', i); return src.slice(i, j + 2); };
+const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
+function load(ln) {
+  const box = {}; vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + fnSrc(ln, 'learnStems_') + '\nthis.need = learnFigNeed_; this.stems = learnStems_;', box);
+  if (typeof box.stems !== 'function' || typeof box.need !== 'function') throw new Error('js/learn.js has no learnStems_ / learnFigNeed_');
+  return box;
+}
+const PIC = /<svg|<img/i;
+/* rows (with their words merged in), stems (preamble rows), words by row id -> the ids that name a figure and show none */
+function missing(L, rows, stems, words, F) {
+  L.stems(rows, stems, s => words[s.row_id] || null, F);
+  return rows.filter(x => L.need(x.html) && !PIC.test(String(x.html || '')) && !PIC.test(String(x[F] || ''))).map(x => x.row_id);
+}
+function faults(read, plant) {
+  let ln = read('js/learn.js');
+  if (plant === 'stem') ln = ln.replace("const w = wordsOf(s); if (!w) return;", "return;");
+  if (plant === 'words') ln = ln.replace("const learnFigNeed_ = t => {", "const learnFigNeed_ = t => { return false;");
+  let L; try { L = load(ln); } catch (e) { return [e.message]; }
+  const out = [], P = 'W-X-cube', svg = '<svg viewBox="0 0 10 10"></svg>';
+  const words = { 'S-Q-X-1': { html: '<p><i>ABCDEFGH</i> is a cube.</p><!--fig--><p><i>BF</i> = 9 cm</p>', diagram: svg } };
+  const rows = [{ row_id: 'Q-X-1', paper_id: P, question: '1', html: '<p>Work out the length of <i>AC</i>.</p>' },
+    { row_id: 'Q-X-1b', paper_id: P, question: '1', html: '<p>Work out the length of <i>CE</i>.</p>' },
+    { row_id: 'Q-X-2', paper_id: P, question: '2', html: '<p>The diagram shows a prism. Work out its volume.</p>' },
+    { row_id: 'Q-X-3', paper_id: P, question: '3', html: '<p>Work out 3 + 4</p>' }];
+  const stems = [{ row_id: 'S-Q-X-1', paper_id: P, question: '1' }];
+  const miss = missing(L, rows, stems, words, 'diagram');
+  rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
+  if (miss.join() !== 'Q-X-2') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
+  if (plant) return out;
+  /* THE HELD WORDS, where they are here */
+  let held = null; try { held = JSON.parse(fs.readFileSync(path.join(process.env.LIB_ROOT || path.join(__dirname, '../..'), 'data-private/questions.json'), 'utf8')); } catch (e) { held = null; }
+  if (held) {
+    const all = JSON.parse(read('data/questions.json')), R = Array.isArray(all) ? all : all.rows || [];
+    const on = R.filter(r => r && String(r.active) !== 'False');
+    const qs = on.filter(r => r.kind === 'question').map(r => Object.assign({}, r, held[r.row_id] || {}));
+    const n = missing(L, qs, on.filter(r => r.kind === 'preamble'), held, 'diagram');
+    const max = JSON.parse(read('tools/figure-ratchet.json')).max;
+    if (n.length > max) out.push(n.length + ' questions name a figure and show none, above tools/figure-ratchet.json ' + max + ': ' + n.slice(0, 8).join(', '));
+    else if (n.length < max) out.push('tools/figure-ratchet.json allows ' + max + ' but only ' + n.length + ' remain: lower it');
+  }
+  return out;
+}
+module.exports = { fail: 'a question refers to a figure (a diagram, labelled points) and shows no picture', pass: 'every question that names a figure is shown one (its own, its stem\'s or its part\'s)',
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'the words not read', p: 'words' }] };

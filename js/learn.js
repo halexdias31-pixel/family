@@ -148,7 +148,8 @@ function learnRowsNow_(use) {
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
-  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  const pre = []; /* a question's stem (kind preamble: "ABCDEFGH is a cube", its picture), asked under its question's own kind, lent below */
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && r.kind === 'preamble') pre.push(Object.assign({}, r, { kind: 'question' })); if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -156,11 +157,27 @@ function learnRowsNow_(use) {
   out.forEach(x => Object.assign(x, bare(LEARN.words[learnWire_(x)])));
   /* A PART THAT NAMES A FIGURE ITS QUESTION DRAWS ON ANOTHER PART (owner, 5 Dec: "Work out the length of AC" with no triangle): it shows
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
-  const F = learnForm_({ kind: J.kind }).figure || 'diagram', withFig = new Map();
-  out.forEach(x => { if (x[F] && x.paper_id) withFig.set(x.paper_id + '|' + x.question, x[F]); });
-  out.forEach(x => { if (x.figure && !x[F] && withFig.has(x.paper_id + '|' + x.question)) x[F] = withFig.get(x.paper_id + '|' + x.question); });
+  const F = learnForm_({ kind: J.kind }).figure || 'diagram';
+  learnStems_(out, pre, r => LEARN.words[learnWire_(r)] && bare(LEARN.words[learnWire_(r)]), F).forEach((s, x) => LEARN_STEM_.set(x.row_id, s));
   return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x));
 }
+/* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
+   a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
+   in its own words (so nothing that marks reads it); a part with no figure of its own is lent its stem's, else a sibling part's, whenever
+   the row names a figure (`figure`) or its words refer to one (learnFigNeed_). Pure, for tools/checks/figure-shown.js. Returns part -> stem row. because: word:shows */
+const learnFigNeed_ = t => { t = String(t || ''); return /\b(diagram|shown (?:below|above|opposite|here)|labelled)\b|(?:^|[^t] )the figure\b/i.test(t) || (/<i>[A-Z]{2,3}<\/i>/.test(t) && !/<i>[A-Z]<\/i>\s*=\s*\(/.test(t)); };
+function learnStems_(rows, stems, wordsOf, F) {
+  const k = r => r.paper_id + '|' + r.question, by = new Map(), fig = new Map(), out = new Map();
+  stems.forEach(s => by.set(k(s), s));
+  rows.forEach(x => { if (x[F] && x.paper_id) fig.set(k(x), x[F]); });
+  rows.forEach(x => { if (!x.paper_id) return; const s = by.get(k(x)); if (!s || x.row_id === s.row_id) return; out.set(x, s);
+    const w = wordsOf(s); if (!w) return;
+    if (w.html && x.stem == null) x.stem = String(w.html).replace(/<!--(?:[^-]|-(?!->))*-->/g, '') /* its notes (<!--fig-->) dropped */;
+    if (!x[F] && w[F]) fig.set(k(x), fig.get(k(x)) || w[F]); });
+  rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || out.has(x) || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
+  return out;
+}
+const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
    its words asked under the question's own id (`same_as`), so nothing is stored twice and nothing draws it but the one card. The question
@@ -232,6 +249,7 @@ function learnWords_(shown) {
   const fig = r => r.figure && !/\bdiagram\b/.test(String(r.lib_has || ''));
   if (shown.some(fig)) { const want = new Set(shown.filter(fig).map(r => r.paper_id + '|' + r.question)), ids = new Set(shown.map(learnWire_));
     shown = shown.concat(learnRows_().filter(r => /\bdiagram\b/.test(String(r.lib_has || '')) && want.has(r.paper_id + '|' + r.question) && !ids.has(learnWire_(r)))); }
+  { const ids = new Set(shown.map(learnWire_)); shown.forEach(x => { const s = LEARN_STEM_.get(x.row_id); if (s && !ids.has(learnWire_(s))) { ids.add(learnWire_(s)); shown = shown.concat([s]); } }); }
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
