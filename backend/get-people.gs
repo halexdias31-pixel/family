@@ -134,7 +134,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
     const fam = familyOf_(meAsked);
     payload.familyFor = fam.familyFor;
     payload.family = fam.family;
-  } catch (err) { payload.familyFor = ''; payload.family = []; }
+  } catch (err) { payload.familyFor = meAsked ? pidOf_(meAsked) : ''; payload.family = []; } /* a slip building the family never says "not yours" (js/store.js payloadNotMine_ would end the session) */
 
   // --- venues -------------------------------------------------------------------------------
   placesTab.forEach((r, i) => {

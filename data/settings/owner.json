@@ -171,7 +171,7 @@
    "area": "Speed and stability",
    "status": "built",
    "name": "Sign-in sessions tidied and capped",
-   "say": "Old sessions removed, a cap per person.",
+   "say": "Unreadable sessions removed; no cap, so every device stays signed in until Sign out.",
    "where": "backend/booking.gs"
   },
   {
