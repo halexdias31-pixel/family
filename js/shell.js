@@ -420,7 +420,8 @@ const CARD_NAME_FIELD_ = x => (x && tickListed_(x) ? 'taskName' : '');
 const cardOwnName_ = x => (!x || learnAsk_(x) && !tickListed_(x) ? '' : String((tickListed_(x) ? x.title : nameOf_(x)) || '').split('\n')[0].trim());
 /* NO WORD TWICE ACROSS A CARD'S PILLS (owner, 6 Dec: "Past paper" then "Paper 1" says paper twice): each pill keeps only the words no pill
    before it said ("Past paper", "1"); a pill left with nothing is gone. Its facet and value stay, so a tap narrows as before. */
-const cardAtoms_ = pills => { const said = new Set(), w = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
+const CARD_WORD_GAP_ = /[^\p{L}\p{N}]+/gu; /* what parts a card's words (tools/checks/card-tags.js reads it) */
+const cardAtoms_ = pills => { const said = new Set(), w = t => String(t).toLowerCase().replace(CARD_WORD_GAP_, ' ').trim().split(' ').filter(Boolean);
   return pills.map(a => { const kept = a.say.split(/\s+/).filter(t => { const ks = w(t); return !ks.length || !ks.every(k => said.has(k) && !/^\d+$/.test(k)); }).join(' ').trim();
     w(a.say).forEach(k => said.add(k)); return kept ? Object.assign({}, a, { say: kept }) : null; }).filter(Boolean); };
 const cardTags_ = (x, L, all, view) => cardSplit_(x, L, all, view).pills;

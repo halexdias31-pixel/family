@@ -5,6 +5,7 @@
    itemPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
 'use strict';
 const SB = require('./lib/site-browser.js');
+const W = require('./words.js').words(); /* the site's own words, never typed again */
 const { cardShapes } = require('./lib/empty-shape.js');
 const text = pg => pg.evaluate(() => (document.getElementById('s-stuff') || {}).textContent || '');
 /* ONE'S OWN, BY ITS ADDRESS (owner, 11 Dec: no hand-pinned step order): Kind › Whose › Made by me opened as a link would, so the walk never assumes whose is the next step. */
@@ -29,7 +30,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   /* TASK, THEN WHATEVER THE RULE ASKS (owner, 7 Dec: general before specific, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
   const steps = ['Task']; for (let k = 0; k < 14; k++) steps.push(null); let maths = false;
   for (let t of steps) {
-    if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = 'Does not matter'; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
+    if (t === null) { if (await pick(pg, 'Maths')) t = 'Maths'; else { t = W['doesnt-matter']; if (!(await pick(pg, t))) { bad.push('no "Maths" choice, and nothing the rule asks, on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; } } }
     else if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
     await pg.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do]').length > 1, null, { timeout: 30000 }).catch(() => {}); await SB.settled(pg);
     if (!(await text(pg)).trim()) bad.push(t + ': drew nothing');
@@ -43,7 +44,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const SI = { handle: 'testkid', pin: '1357' };
   const inn = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000,
     answer: q => (q.action !== 'verifyLogin' ? null : q.name === SI.handle && q.pin === SI.pin
-      ? { success: true, name: 'Test Student', handle: SI.handle, personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' } : { success: false, error: 'Wrong PIN for that handle.' }) });
+      ? { success: true, name: 'Test Student', handle: SI.handle, personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' } : { success: false, error: W['msg-wrong-pin-handle'] }) });
   if (!(await SB.signInItem(inn, SI.handle, '2468'))) bad.push('sign-in: no Sign in item under People for a guest');
   await inn.waitForFunction(() => /Wrong PIN/.test(document.getElementById('s-stuff').textContent), null, { timeout: 15000 }).catch(() => bad.push('sign-in: a wrong PIN was not said on the item'));
   if (await inn.evaluate(() => !!USER)) bad.push('sign-in: a wrong PIN signed in');
@@ -66,7 +67,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     answer: q => { if ((q.action === 'verifyLogin' && !q.probe) || (q.action === 'item' && q.item + ':' + q.door === 'pin:save')) sent.push(q.action === 'item' ? 'changePin' : q.action);
       if (q.action === 'register') sent.push('register');
       if (q.action === 'verifyLogin') return q.name === NA.handle && q.pin === NA.pin ? { success: true, name: NA.handle, handle: NA.handle, personId: 'P-NEW', role: 'client', roles: ['client'], rank: 'member', token: 'tok-new' } : { success: false, error: 'bad register' };
-      if ((q.action === 'item' && q.item + ':' + q.door === 'pin:save')) { if (q.currentPin !== pinNow) return { success: false, error: 'That is not your current PIN.' }; pinNow = q.newPin; return { success: true, token: 'tok-2' }; }
+      if ((q.action === 'item' && q.item + ':' + q.door === 'pin:save')) { if (q.currentPin !== pinNow) return { success: false, error: W['msg-that-is-not-your-current-pin'] }; pinNow = q.newPin; return { success: true, token: 'tok-2' }; }
       return null; } });
   const tap = (sel) => mk.evaluate(sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }, sel);
   const digits = async ds => { for (const d of ds) if (!(await tap('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'))) return false; return true; };
@@ -87,7 +88,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="card-tool"][data-t="pin"]'), null, { timeout: 5000 }).catch(() => bad.push('change PIN: no Change PIN choice on own settings'));
     await tap('#s-stuff [data-do="card-tool"][data-t="pin"]');
     await digits('0000' + NA.next); await mk.waitForTimeout(300);
-    const saidN = await mk.evaluate(() => [...document.querySelectorAll('#s-stuff')].map(e => e.textContent).join('').split('That is not your current PIN.').length - 1);
+    const saidN = await mk.evaluate(() => [...document.querySelectorAll('#s-stuff')].map(e => e.textContent).join('').split(text_('msg-that-is-not-your-current-pin')).length - 1);
     if (saidN !== 1) bad.push('change PIN: a wrong current PIN did not say so in one reply pill (' + saidN + ')');
     await digits(NA.pin + NA.next); await mk.waitForTimeout(300);
     if (pinNow !== NA.next) bad.push('change PIN: the eighth digit did not save the new PIN');
@@ -144,10 +145,10 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p.day')].map(p => (p.firstElementChild || p).textContent.trim().replace(/ \u00b7 \d+$/, '')));
   if (!/^(Later)?(\|?No date)?$/.test(heads.join('|'))) bad.push('Docket: not the Docket order (Later, then No date), got ' + JSON.stringify(heads));
   /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): a "Join meeting" pill in its card's one row, a link that opens in a new tab. */
-  const join = await kid.evaluate(() => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
-    const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = ((rows => rows.map(x => card_(x, [], false, rows, rows)).join('')) /* the list's rows (listRows_) by the one card */)(listRows_([{ id: 'L-on', kind: k, when: { start: at, dates: [at] }, rrule: '', minutes: 60, learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.google.com/abc-defg-hij' }]));
-    const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="https://meet.google.com/abc-defg-hij"][target="_blank"]');
-    return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card > div > .item')) }; }); /* a pill in the card's one row (owner, 6 Dec: every detail a pill) */
+  const join = await kid.evaluate(MEET => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
+    const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = ((rows => rows.map(x => card_(x, [], false, rows, rows)).join('')) /* the list's rows (listRows_) by the one card */)(listRows_([{ id: 'L-on', kind: k, when: { start: at, dates: [at] }, rrule: '', minutes: 60, learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: MEET }]));
+    const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="' + MEET + '"][target="_blank"]');
+    return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card > div > .item')) }; }, require('./lib/made-up.js').MEET_URL); /* a pill in the card's one row (owner, 6 Dec: every detail a pill) */
   if (!join.a || !join.card || join.line !== 'Join meeting') bad.push('Docket: a made-up online lesson shows no "Join meeting" pill in its card row opening a new tab: ' + JSON.stringify(join));
   /* A LINK THAT IS NO MEETING (owner, 5 Dec: a Google Doc said "Join meeting"): its one link line is "Open <host>", in a new tab. */
   const doc = await kid.evaluate(() => { const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', u = 'https://docs.google.com/document/d/x1/edit';
