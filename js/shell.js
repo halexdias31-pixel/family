@@ -413,13 +413,22 @@ const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !
 const cardAlike_ = (f, v, view) => { const k = spellKey_(v); let n = 0; for (const y of view) { const o = [facetOwn_(f, y)].filter(o => o.length && o.some(w => w != null && w !== ''))[0];
   if (!o) continue; if (!o.some(w => spellKey_(w) === k)) return false; n++; } return n > 1; }; /* stops at the first card holding another value (a long view read only as far as it must be) */
 /* A CARD'S PILLS (owner, 6 Dec): every facet the path left open, each the value alone (one atom, its facet carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
+/* A VALUE THAT IS ONLY A FIELD'S NAME SAYS NOTHING (owner's own card, 13 Dec: a bare "Account"): a value spelt as its own facet's name, or as
+   the name of a detail the record holds (its `account`), is no tag. tools/checks/card-spec.js */
+const CARD_PART_NOT_ = /^(kind|id|code)$|_id$|Id$/;
+const cardParts_v_ = v => Object.keys(v).filter(k => !CARD_PART_NOT_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
+const cardFieldWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k && (k === spellKey_(f.field) || Object.keys(x || {}).some(n => spellKey_(n) === k)); };
 /* ONE CARD ASKS ONLY ITSELF WHAT IS OPEN (owner, 13 Dec: slowness; a list of one card read every item's details on every draw): a pill is
    drawn only where the card holds a value, and the card is among its siblings, so its own open facets are the ones its siblings would give;
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
 const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
-  const pills = [], split = /\s+(?:\u00b7|&)\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card spec): a date's parts (" · ") and "A & B" each their own tag. tools/checks/card-spec.js */
+  const pills = [], split = /\s+\u00b7\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card v4; lists are real lists, #2201): a list one tag per item, a value the site worked out in parts (a date's " · ") one per part; a written string is ONE value, never split at "&" or "and" ("Bible and Theology"). tools/checks/card-spec.js */
   facetOrder_().filter(f => (open.has(f.field) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !/^(id|code)$|_id$/.test(f.field) /* NO ID OR CODE ON A CARD (owner, 13 Dec card spec) */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
-    const v = facetOwn_(f, x)[0]; if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */) return;
+    facetOwn_(f, x).forEach(v => { /* every item of a list its own tag */
+      /* A VALUE WITH PARTS (owner, 13 Dec: a qualification is its subject a tag and its level a tag, as a date's parts): a
+         record held as a value says each of its parts its own tag, in its own order; never a kind word or an id. tools/checks/card-spec.js */
+      if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).forEach(t => pills.push({ f: f.field, v: t, say: t })); return; }
+      if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardFieldWord_(x, f, v) /* a value that is only a field's own name says nothing */) return;
     const fs = facetSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a facet worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
@@ -427,7 +436,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever facet it comes again (owner, 7 Dec: "1st Class Maths" chosen as the board, said again
        as the card's source): what was chosen is said once, in the path. tools/checks/card-tags.js. because: should.once */
     if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_ && [c.value, say].every(w => w != null) && spellKey_(String(c.value)) === spellKey_(String(say)))) return;
-    String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.field, v, say: t })); }); /* one tag per value */
+    String(say).split(split).map(t => t.trim()).filter(Boolean).forEach(t => pills.push({ f: f.field, v, say: t })); }); }); /* one tag per value */
   return { title: cardOwnName_(x), pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) })) /* CARD PILLS ARE NOT TAPPED (owner, 7 Dec): they say, the Finder alone narrows; as it is: a name keeps its capitals */.filter((h, i, a) => a.findIndex(g => g.replace(/<[^>]*>/g, '') === h.replace(/<[^>]*>/g, '')) === i) }; }; /* two facets of one value (a source that is its board) said once */
 /* A THING'S OWN NAME, THE FIRST LINE OF ITS BODY (owner, 6 Dec: no heading on any card; "Opening Trisagion" opens its text; a past paper's
    question has none, its paper, place and tier are pills), when no facet says it. */
@@ -437,7 +446,7 @@ const cardOwnName_ = x => (!x || learnAsk_(x) && !tickListed_(x) ? '' : String((
    before it said ("Past paper", "1"); a pill left with nothing is gone. Its facet and value stay, so a tap narrows as before. */
 const CARD_WORD_GAP_ = /[^\p{L}\p{N}]+/gu; /* what parts a card's words (tools/checks/card-tags.js reads it) */
 const cardAtoms_ = pills => { const said = new Set(), w = t => String(t).toLowerCase().replace(CARD_WORD_GAP_, ' ').trim().split(' ').filter(Boolean);
-  return pills.map(a => { const kept = a.say.split(/\s+/).filter(t => { const ks = w(t); return !ks.length || !ks.every(k => said.has(k) && !/^\d+$/.test(k)); }).join(' ').trim();
+  return pills.map(a => { const kept = /^\d/.test(a.say) ? a.say /* A NUMBER KEEPS ITS UNIT (owner, 13 Dec card v4): "2 h" stays whole though "h" was said before */ : a.say.split(/\s+/).filter(t => { const ks = w(t); return !ks.length || !ks.every(k => said.has(k) && !/^\d+$/.test(k)); }).join(' ').trim();
     w(a.say).forEach(k => said.add(k)); return kept ? Object.assign({}, a, { say: kept }) : null; }).filter(Boolean); };
 const cardTags_ = (x, L, all, view) => cardSplit_(x, L, all, view).pills;
 const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolean).join(' \u00b7 ');

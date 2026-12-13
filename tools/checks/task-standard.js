@@ -4,8 +4,8 @@
      one-off with its time, a weekly rule on a weekday, a prefixed title, a film whose notes open with its year and maker, a booking with its
      hours, listed dates, venue, children and costs), and taskStdFaults_ finds nothing left in any of them;
    - the anonymised owner Docket (tools/fixtures/owner-docket.js) repeats, counts, occurs and picks (tickNth_) the same before and after;
-   - a booking's money worked out (taskMoney_) is what was stored, and the machine reads a standard booking as it read the old (booking.gs
-     bookingOldPure_);
+   - a booking's money worked out (taskMoney_) is what was stored, and the machine reads a standard booking by its standard names as it read the old (booking.gs
+     bookingDatesOf_, bookingAt_, bookingPlace_, bookingHours_, bookingCost_);
    - the one save (post-account.gs listTidy_) stores no old key, and backend items.gs itemWrite_ refuses a task still not standard.
    Planted: a converter that changes nothing; a repeat reader blind to `repeat` { every, unit }. because: should.once+should.safe */
 'use strict';
@@ -49,9 +49,10 @@ function faults(plant) {
   /* THE MONEY, worked out, the same as was stored; the machine reads the standard booking as the old. */
   const m = JSON.parse($('return JSON.stringify(taskMoney_(' + JSON.stringify(bk) + '));'));
   if (m.gross !== 302.4 || m.tutor_payout !== 600 || m.net_profit !== -297.6) out.push('taskMoney_ gives ' + JSON.stringify(m));
-  const rd = JSON.parse($('const W = { V1: "Made Up Library", K1: "Kid One", K2: "Kid Two" }; return JSON.stringify(bookingOldPure_(' + JSON.stringify(bk) + ', v => W[v] || v));'));
-  [['price_total', 302.4], ['hours_per_session', 2], ['venue', 'Made Up Library'], ['session_dates', '10/11/26, 14/11/26, 17/11/26'], ['start_time', '17:00:00'],
-    ['weekday', 'Tuesday, Saturday'], ['max_students', 4], ['open_to_others', true], ['tutor_pay', 600]].forEach(([k, v]) => { if (rd[k] !== v) out.push('the machine reads ' + k + ' as ' + JSON.stringify(rd[k]) + ', not ' + JSON.stringify(v)); });
+  const rd = JSON.parse($('const W = { V1: "Made Up Library", K1: "Kid One", K2: "Kid Two" }, nm = v => W[v] || v, j = ' + JSON.stringify(bk) + ', at = bookingAt_(j);'
+    + ' return JSON.stringify({ price: j.price, hours: bookingHours_(j), place: bookingPlace_(j, nm), dates: bookingDatesOf_(j).join(", "), time: at.time, day: at.day, max: j.people_max, open: j.open, tutor_pay: bookingCost_(j, "tutor_pay") });'));
+  [['price', 302.4], ['hours', 2], ['place', 'Made Up Library'], ['dates', '10/11/26, 14/11/26, 17/11/26'], ['time', '17:00:00'],
+    ['day', 'Tuesday, Saturday'], ['max', 4], ['open', true], ['tutor_pay', 600]].forEach(([k, v]) => { if (rd[k] !== v) out.push('the machine reads ' + k + ' as ' + JSON.stringify(rd[k]) + ', not ' + JSON.stringify(v)); });
   /* THE OWNER'S DOCKET, BEFORE AND AFTER: every repeat, count, occurrence and pick the same. */
   const items = require('../fixtures/owner-docket.js').CELL().lists[0].items;
   const look = it => $('const it = ' + JSON.stringify(it) + '; return JSON.stringify(' + JSON.stringify(NOWS) + '.map(now => { const t = tickMin_(now.replace(" ", "T"));'
