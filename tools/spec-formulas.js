@@ -365,7 +365,7 @@ function build(opt) {
   const country = 'uk', S = readSources(country, opt), U = solveUnits(S), V = unitsShown(S, U), T = templatesOf(S, U, V);
   const hand = (opt.qgen || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/qgen.json'), 'utf8'))).templates;
   /* TAUGHT: an equation's templates are kept only when a statement at a generated level (the live science.json `gen.level`) asks for it —
-     by the derived rule, or by a rules.json rule whose hand template it retires. The rest are listed, not served. */
+     by the derived rule, or by a rules.json rule naming its template (or a hand template it retires). The rest are listed, not served. */
   const retired = retiredOf(hand, T.made, S.eqs.map(e => (e.skip ? null : termsOf(e))), V, U, S.units.named);
   const rules = rulesOf(S, T.made), eqOf = {}; T.made.forEach(m => { eqOf[m.id] = m.equation; });
   const fam = ei => T.made.filter(m => m.equation === ei).map(m => m.id);
@@ -376,7 +376,7 @@ function build(opt) {
   Object.keys(R.science || {}).forEach(doc => R.science[doc].statements.forEach(st => {
     if (lv.length && !lv.some(l => (st.levels || []).includes(l))) return;
     rules.forEach(r => { if (hits(r, st.text)) r.skills.forEach(id => taught.add(eqOf[id])); });
-    RU.rules.filter(r => r.subject === 'science').forEach(r => { if (hits(r, st.text)) r.skills.forEach(id => { if (retired[id]) taught.add(eqOf[retired[id]]); }); });
+    RU.rules.filter(r => r.subject === 'science').forEach(r => { if (hits(r, st.text)) r.skills.forEach(id => { if (retired[id]) taught.add(eqOf[retired[id]]); else if (id in eqOf) taught.add(eqOf[id]); }); });
   }));
   T.made.filter(m => !taught.has(m.equation)).forEach(m => { if (!T.skipped.some(x => x.equation === S.eqs[m.equation].text && /no statement/.test(x.why))) T.skipped.push({ equation: S.eqs[m.equation].text, why: 'no statement at a generated level asks for it' }); });
   const keep = new Set(T.made.filter(m => taught.has(m.equation)).map(m => m.id));
