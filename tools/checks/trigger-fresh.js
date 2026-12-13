@@ -20,7 +20,7 @@ function faults(plant) {
   const out = [];
   if (handlers.size < 8) out.push('only ' + handlers.size + ' trigger handlers found; the reading of ScriptApp.newTrigger has gone stale');
   const fresh = (fn, depth) => { const b = bodyOf(src, fn); if (b == null) return null;
-    if (b.includes('requestFresh_()')) return true; if (!depth) return false;
+    if (b.indexOf('requestFresh_' + '()') !== -1) return true; if (!depth) return false;
     const calls = (b.replace(/^[^{]*\{/, '').match(/\b([A-Za-z_]\w*)\(/g) || []).map(c => c.slice(0, -1)).filter(c => c !== fn);
     return calls.some(c => fresh(c, depth - 1) === true); };
   [...handlers].sort().forEach(h => { const r = fresh(h, 1);

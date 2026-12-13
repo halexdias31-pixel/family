@@ -119,6 +119,10 @@
     "rule": ["made_by", "shared_with", "people"],
     "guest": "$guest",
     "secret_fields": "only the person and accounts the person task is shared with",
+    "private": {
+      "_about": "PRIVATE SYSTEM RECORDS (owner: they stay made_by-only even when they name a person): rows of these stored kinds are sent only to the account that made them; shared_with, the person they name and a share with the guest never open them (backend/items.gs itemMaySee_, ITEM_STORE_KINDS kinds' `private`, tools/cards-gen.js).",
+      "stored": ["push_token", "submission", "vote", "lib_serve", "reaction"]
+    },
     "public": {
       "_about": "SHARED WITH EVERYONE (owner: the whole site is open to anyone; questions are just tasks shared to everyone): the content kinds whose every row is shared with the guest account, one rule rather than a `$guest` on each row. A guest and every account see them. `kinds` are kinds and activities, `stored` the stored kinds; tools/lib/schema.js audienceInto lays them on as audience anyone. A single row of any kind is public the same way when its shared_with holds `guest` (chess; backend/items.gs itemMaySee_, js/access.js guestShared_).",
       "kinds": ["setting", "question", "icon", "video"],
