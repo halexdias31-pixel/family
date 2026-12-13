@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const snake = k => String(k).replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+const snake = k => String(k).replace(/[A-Z]/g, c => '_' + c.toLowerCase()).replace(/^_/, '');
 
 function load(over) {
   const S = over || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'));
@@ -34,7 +34,7 @@ function load(over) {
   return { S, lists, kinds, idRe: new RegExp(S.types.id.pattern), urlRe: new RegExp(S.types.url.pattern) };
 }
 
-const ISO = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 const num = v => typeof v === 'number' && isFinite(v);
 
 /* ONE VALUE against one field spec; pushes faults with the given field path. */
@@ -48,7 +48,7 @@ function checkValue(M, spec, v, field, out) {
     case 'minutes': if (!num(v) || v % 1) return bad('type'); if (v < 0) bad('min'); return;
     case 'money': if (!num(v)) return bad('type'); if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-6) bad('pattern'); return;
     case 'datetime': if (typeof v !== 'string' || !ISO.test(v)) bad('type'); return;
-    case 'date': if (typeof v !== 'string' || !DATE.test(v)) bad('type'); return;
+    case 'date': if (typeof v !== 'string' || v.length !== 10 || !ISO.test(v)) bad('type'); return;
     case 'bool': if (typeof v !== 'boolean') bad('type'); return;
     case 'url': if (typeof v !== 'string') return bad('type'); if (!M.urlRe.test(v)) bad('pattern'); return;
     case 'file': if (typeof v !== 'string' || /\s/.test(v)) bad('type'); return;
