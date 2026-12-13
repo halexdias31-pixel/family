@@ -343,7 +343,7 @@ function kindAsks_(tag) {
   /* A LOAD'S ASKS CAME WITH ITS PAYLOAD (doget.gs getAsks_: one round trip, not three); one not in is asked for here. because: should.now */
   const sent = (tag && DATA && DATA.asks) || {};
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
-    (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, d.selects && tickRowsSet_(d.selects), [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
+    (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
     
     .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
@@ -509,8 +509,7 @@ function kindMake_() {
    settings) alike. No per-kind form. tools/checks/one-make.js. because: should.oneway+site.form */
 const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
   const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
-  const snake = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
-  return l.filter(F => F && F.f && own.indexOf(snake(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
+  return l.filter(F => F && F.f && own.indexOf(colName_(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
 /* A KIND'S NAME AS A THING TO MAKE: its list's own name (Films, Media), else its kind's name. because: word:word (the site uses each word in one sense only) */
 const makeSay_ = k => (((KINDS_()[k] || {}).list || {}).name) || kindSay_({ kind: k });
 /* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */

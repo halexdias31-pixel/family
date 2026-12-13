@@ -134,7 +134,7 @@ function itemMayWrite_(kind, spec, v) {
   if (spec.edit) return S(spec.edit.who || spec.edit).split(',').map(norm).some(w => w === 'signedin' || w === 'self');
   return itemMay_(kind, 'save', itemRole_(v));
 }
-const MADE_BY_F = colName_('madeBy');
+const MADE_BY_F_ = () => colName_('madeBy'); /* asked when used: colName_ is js/shared-names.js, loaded after this file */
 function itemWrite_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind);
   let given = body.item;
@@ -175,7 +175,7 @@ function itemWrite_(body, v) {
   if (own && !have && v.id && !S(given[own])) given = Object.assign({}, given, { [own]: v.id });
   /* MADE BY, STAMPED BY THE ONE SAVE (owner, 9 Dec: recorded automatically on every task, a detail the Finder steps on): a new row of a kind
      with a `made_by` column is its writer's, whatever was sent; an existing row's is never changed. tools/checks/made-by.js. */
-  if (t.moved || t.headers.indexOf(MADE_BY_F) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F]; if (!have && v.id) given[MADE_BY_F] = v.id; }
+  if (t.moved || t.headers.indexOf(MADE_BY_F_()) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F_()]; if (!have && v.id) given[MADE_BY_F_()] = v.id; }
   const hidden = itemHidden_(spec, v);
   /* THE FIELDS: the kind's own columns (its tab's headers, or what the item already holds), none hidden from this viewer. */
   /* A DELETE SENT AS A SAVE (js/view.js itemDelete_ on a task one made): its tab given the `deleted` column first, as deletedMark_ does. */

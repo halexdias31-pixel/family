@@ -7,10 +7,8 @@
    the library. because: should.once */
 'use strict';
 const V = require('../lib/schema.js');
-const BASE = {
-  'task activity unknown': 1, 'task audience unknown': 1, 'task feature_area unknown': 31, 'task feature_status unknown': 31,
-  'task icon_century unknown': 57, 'task icon_tradition unknown': 72, 'task icon_type unknown': 72, 'task key unknown': 1,
-  'task list unknown': 31, 'task marks type': 72, 'task picture unknown': 72
+const BASE = { /* step 3 (13 Dec): 441 -> 2; audience and key (the chess task) go with step 5 (sees) */
+  'task audience unknown': 1, 'task key unknown': 1
 };
 const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
   people: ['P-0002'], category: 'lesson', madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
@@ -41,6 +39,9 @@ function run(read, tracked, plant) {
     const ks = read('js/kinds.js'), a = ks.indexOf('{'), K = JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).kinds, rows = [];
     Object.keys(K).forEach(k => (K[k].items || []).forEach(x => rows.push({ kind: k === 'person' ? 'person' : 'task', row: x })));
     if (plant && plant.p === 'library') rows.push({ kind: 'task', row: { id: 'x', title: 'x', plantedField: 1 } });
+    /* (3) step 3: js/kinds.js carries the schema as tools/kinds.js draws it from schema.json (ITEM_KINDS.schema), never a hand copy. */
+    const want = JSON.stringify(require('../kinds.js').schemaOf_()), got = JSON.stringify(JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).schema || null);
+    if (want !== got) out.push('js/kinds.js ITEM_KINDS.schema is not data/settings/schema.json as tools/kinds.js draws it (run node tools/build.js --fast)');
     const t = V.tally(M, rows), now = {};
     Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });
     Object.keys(now).forEach(k => { if (now[k] > (BASE[k] || 0)) out.push('library schema violations went up: ' + k + ' ' + (BASE[k] || 0) + ' -> ' + now[k] + ' (tools/schema-report.js)'); });

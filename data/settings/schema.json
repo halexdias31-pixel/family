@@ -1,7 +1,7 @@
 {
   "_about": "DRAFT, not wired in (12 Dec). The one schema: one kind (task), every field once with its type and allowed values, what each task can do and who sees it. A person is a task with an account. Labels come from field names (snake_case to words) unless `label` is set. Plan: docs/schema-plan.md.",
   "version": 1,
-  "_changes": "Step 2 (validator, 13 Dec) fixed where the draft disagreed with the live task standard (kinds.json details.task.std): repeat.unit is singular (hour, day, week, month, year) and a repeat may carry `on` (RRULE day codes); `when` is London's local wall time (YYYY-MM-DDTHH:MM or a date), not UTC; `costs` is an object of named money values, not a list; `account` is an object (the draft named a type that did not exist); `place` may also be the words home or out; `id` is any one token, not prefix + number (no live id, in the repo or the Ledger, was prefix + number: they are hashes, prefixed times and slugs).",
+  "_changes": "Step 2 (validator, 13 Dec) fixed where the draft disagreed with the live task standard (kinds.json details.task.std): repeat.unit is singular (hour, day, week, month, year) and a repeat may carry `on` (RRULE day codes); `when` is London's local wall time (YYYY-MM-DDTHH:MM or a date), not UTC; `costs` is an object of named money values, not a list; `account` is an object (the draft named a type that did not exist); `place` may also be the words home or out; `id` is any one token, not prefix + number (no live id, in the repo or the Ledger, was prefix + number: they are hashes, prefixed times and slugs). Step 3 (13 Dec): what said a fact twice folded (icon_type -> topic; icon_tradition, icon_century -> tradition, century; an icon's marks, a description -> notes; feature_area -> category; feature_status dropped: every seedling is an idea, its list says so); declared only what cannot fold (topic, tradition, century, list, activity, picture, content, sum, deleted). audience and key (the chess task) wait for step 5 (sees: shared_with the guest account).",
   "types": {
     "id":       { "say": "Never reused; one token (letters, digits, - _ . : #), no spaces.", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:#-]*$" },
     "text":     { "say": "One line of plain text." },
@@ -59,7 +59,16 @@
         "marks":     { "type": "number", "min": 0 },
         "entries":   { "type": "list", "of": "entry", "system": true, "say": "Everything typed in its pill, one per person and occurrence; done is an entry." },
         "shared_with": { "type": "list", "of": "ref", "to": "person", "say": "Full access for each; nobody removes themselves." },
-        "account":   { "type": "object", "say": "Present = this task is a person who can sign in." }
+        "account":   { "type": "object", "say": "Present = this task is a person who can sign in." },
+        "topic":     { "type": "text", "say": "What it is about within its subject (an icon: Christ, Theotokos, Feast or Saint)." },
+        "tradition": { "type": "text", "say": "The school it belongs to (an icon: Russian, Cretan ...)." },
+        "century":   { "type": "text", "say": "When it was made, as a century word (9th)." },
+        "list":      { "type": "word", "from": "category", "say": "The list it is ticked in (Ideas): the same open list as category." },
+        "activity":  { "type": "word", "say": "What draws or marks it (chess, icon, a library activity): the one detail behind each kind's extras." },
+        "picture":   { "type": "text", "say": "Its picture's markup (a master image), until pictures are files." },
+        "content":   { "type": "object", "system": true, "say": "A library item's private half (backend/library-things.gs); its title is derived from it (js/shared-names.js libTitle_)." },
+        "sum":       { "type": "text", "system": true, "say": "The SHA-256 of content, asked again on every read: derived, never typed." },
+        "deleted":   { "type": "datetime", "system": true, "say": "When it was deleted (recoverable for 30 days); the Finder hides it." }
       }
     },
     "person": {

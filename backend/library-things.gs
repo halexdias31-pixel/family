@@ -12,11 +12,11 @@ const libInThings_ = def => !!def && def.store === 'things';
 /* THE LIBRARY'S PARTS OF THE STORE (core.gs storeParts_): each things-kept file's rows are the part `task/<prefix>`, loaded only by these readers. */
 const libThingParts_ = () => libThingDefs_().map(d => ({ kind: LIB_THING_KIND_, prefix: d.prefix }));
 const libThingImg_ = def => storeThings_([storePart_(LIB_THING_KIND_, def.prefix)]);
-/* PURE: one item ({ id, json, sum }) as its things row's cells. */
+/* PURE: one item ({ id, json, sum }) as its store row's cells; its title derived from its content (js/shared-names.js libTitle_). */
 function libThingCellsPure_(def, item) {
   const fields = JSON.stringify({ activity: def.kind, sum: item.sum, content: JSON.parse(item.json) });
   if (fields.length > LIB_THING_MAX_) throw new Error(def.prefix + ':' + item.id + ' is ' + fields.length + ' characters, more than one cell holds');
-  return { id: def.prefix + ':' + item.id, kind: LIB_THING_KIND_, words: '', fields: fields };
+  return { id: def.prefix + ':' + item.id, kind: LIB_THING_KIND_, words: libTitle_(JSON.parse(item.json), def.kind + ' ' + item.id), fields: fields };
 }
 /* PURE: a things row back as { id, json, sum }, or null when it is not this file's or does not read whole. */
 function libThingItemPure_(def, r) {
