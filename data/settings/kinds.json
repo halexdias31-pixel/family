@@ -349,24 +349,6 @@
    "groups": {
     "because": "should",
     "say": "A PERSON'S FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js). Who may edit which field is schema.json kinds.person.fields `edit` (no page layouts). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; the ages and session hours a tutor may give are schema.json lists (age, sessionHours); A handle's reserved, blocked and allowed words are any handle's, not a kind's: settings.json `handle`.",
-    "quote": [
-     "rate_per_hour",
-     "extra_seat_rate",
-     "max_students",
-     "min_students"
-    ],
-    "ages": [
-     "age_min",
-     "age_max"
-    ],
-    "session": [
-     "min_hours",
-     "max_hours"
-    ],
-    "dates": [
-     "exam_small_date",
-     "exam_big_date"
-    ],
     "phone": [
      "phone_cc",
      "phone_no"

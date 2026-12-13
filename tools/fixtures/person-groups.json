@@ -1,0 +1,21 @@
+{
+ "_about": "A PERSON'S FIELD GROUPS AS kinds.json SAID THEM BEFORE THEY WENT INTO schema.json (13 Dec): tools/checks/person-groups.js holds the derived groups (KIND_PAGES.person.groups) to these, exactly.",
+ "quote": [
+  "rate_per_hour",
+  "extra_seat_rate",
+  "max_students",
+  "min_students"
+ ],
+ "ages": [
+  "age_min",
+  "age_max"
+ ],
+ "session": [
+  "min_hours",
+  "max_hours"
+ ],
+ "dates": [
+  "exam_small_date",
+  "exam_big_date"
+ ]
+}

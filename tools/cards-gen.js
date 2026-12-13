@@ -107,6 +107,11 @@ function pageParts() {
   /* and the stored and cell kinds' (kinds.json stored, cells), the same way. */
   const j = require('./lib/kinds-src.js').kindsJson(), all = Object.assign({}, j.stored || {}, j.cells || {}, k);
   Object.keys(all).forEach(n => { if (all[n] && (all[n].pages || all[n].groups)) out[n] = { pages: noSay(all[n].pages), groups: noSay(all[n].groups) }; });
+  /* AND A FIELD'S GROUP IS THE SCHEMA'S (13 Dec): schema.json kinds.<kind>.fields `group` (quote, ages, session, dates), each group's fields in
+     the schema's order, laid on the kind's groups (PRICING_FIELDS, AGE_FIELDS, LESSON_FIELDS, DATE_COLS read them as before). */
+  { const SK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds;
+    Object.keys(SK).forEach(n => Object.entries(SK[n].fields || {}).forEach(([f, v]) => { if (!v || !v.group) return;
+      const o = out[n] = out[n] || { pages: {}, groups: {} }; (o.groups[v.group] = o.groups[v.group] || []).push(f); })); }
   return '/* from data/settings/kinds.json kinds, stored, cells: pages, groups */\nconst KIND_PAGES = ' + JSON.stringify(out) + ';';
 }
 function seatFieldParts() {
