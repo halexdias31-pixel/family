@@ -6,7 +6,7 @@ const tickMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$
 const TICK_DAY_MIN = 24 * 60, TICK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
 const tickIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const tickEv_ = i => !!i && tickMin_(whenRead_(i).start) != null;
-/* ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same field). A task's time is its one field `when`, read only by
+/* ONE WHEN (owner, 9 Dec: a task's due date and a lesson's time are the same detail). A task's time is its one detail `when`, read only by
    whenRead_ and written only by whenWrite_ (tools/checks/when-one.js finds any other read). `when` holds:
      'YYYY-MM-DD' or 'YYYY-MM-DDTHH:MM'   one moment: a date-time, or any moment of a calendar repeat (rrule, or unit week/month with `on`), is
                                           its start (it is at that time, an event); a bare date with no repeat is its day (due that day, a
@@ -15,7 +15,7 @@ const tickEv_ = i => !!i && tickMin_(whenRead_(i).start) != null;
      { start, dates, day }                more than one of those at once (a lesson's rule and its booked dates)
    whenRead_ gives { start, dates, day } (null, [], null when none); whenWrite_ writes the shortest form that reads back the same. The old names
    (`start`, `dates`, `date`, `due`) are never read: the job when-one-9dec moved every row (proven 9 Dec; none left on them), and whenWrite_
-   drops them. The repeat rule stays its own fields: `when` says when, the rule how often. because: should.once+word:time */
+   drops them. The repeat rule stays its own details: `when` says when, the rule how often. because: should.once+word:time */
 const WHEN_OLD_ = ['start', 'dates', 'date', 'due'];
 const whenHas_ = v => v != null && v !== '';
 const whenTimed_ = v => /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(String(v == null ? '' : v).trim());
@@ -52,13 +52,13 @@ const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace('
 const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.task) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).task || {}).list || {});
 const tickRepRule_ = () => (tickListKind_().repeatRule || {});
 /* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each unit, old word and simple RRULE FREQ is a number of hours. */
-/* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the item. `unit` hour, day and week
+/* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the task. `unit` hour, day and week
    are fixed periods ( `every: N` alone is N hours); 'week' with `on` (weekdays, MO..SU) and 'month' with `on` (days of the month) are
    calendar rules and keep real dates (rent, bills): they are read as the RRULE they are (rruleOf_). */
-/* THE REPEAT UNITS: the docket's `unit` field's options in kinds.json (hour, day, week, month), never typed here. */
+/* THE REPEAT UNITS: the docket's `unit` detail's options in kinds.json (hour, day, week, month), never typed here. */
 const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'unit') || {}).options || [];
-/* ONE REPEAT, ONE PLACE (owner, 11 Dec: one task standard): the rule lives in `repeat` { every, unit, on }; the fields read from it as from
-   the item, the old top-level `every`, `unit` and `on` still read until the Ledger's tasks are all standard (taskStd_). */
+/* ONE REPEAT, ONE PLACE (owner, 11 Dec: one task standard): the rule lives in `repeat` { every, unit, on }; the details read from it as from
+   the task, the old top-level `every`, `unit` and `on` still read until the Ledger's tasks are all standard (taskStd_). */
 const repeatObj_ = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const repeatOn_ = i => (i = repeatSrc_(i), Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
 const repeatCal_ = i => (i = repeatSrc_(i), !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length))));
@@ -87,7 +87,7 @@ function repeatRead_(i) {
     if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) hours = U(u) * k; }
   if (!(hours > 0)) hours = null;
   return hours == null && !rule ? null : { hours, min: hours == null ? null : Math.round(hours * TICK_HOUR_MIN), rule }; }
-/* the shortest repeat fields that repeatRead_ reads back as `r` (null clears it): a fixed repeat as `every` N `unit`, a rule as `rrule`. */
+/* the shortest repeat details that repeatRead_ reads back as `r` (null clears it): a fixed repeat as `every` N `unit`, a rule as `rrule`. */
 function repeatWrite_(x, r) {
   ['every', 'unit', 'on', 'rrule', 'repeat', 'again'].forEach(f => delete x[f]);
   if (!r) return x;
@@ -123,9 +123,9 @@ const lasts_ = it => Math.max(0, +((it && (it.lasts != null && it.lasts !== '' ?
    a one-off's due day `date`. */
 const atOf_ = it => String((it && (it.at != null && it.at !== '' ? it.at : it.time)) || '');
 /* AN AREA FROM A TITLE'S PREFIX (refactor 3e, 7 Dec): "Car: book the service" is in the area Car. One capitalised word and a colon before the
-   words; read at read time (the Docket's facet region), never stored, the title as written. '' when none. */
+   words; read at read time (the Docket's detail region), never stored, the title as written. '' when none. */
 const taskArea_ = it => { if (it && it.category) return String(it.category); const m = /^\s*([A-Z][A-Za-z]{1,15}):\s+\S/.exec(String((it && it.title) || '')); return m ? m[1] : ''; };
-/* ONE TASK STANDARD (owner, 11 Dec: core fields when, length, price, place and people, each with its own handling; place is a person card;
+/* ONE TASK STANDARD (owner, 11 Dec: core details when, length, price, place and people, each with its own handling; place is a person card;
    a title carries no prefix; one repeat rule). kinds.json details.task.std is the table; taskStd_ the one converter of a task to it, pure,
    run on every save (backend post-account.gs listTidy_) and once over the Ledger. `ctx`: { home } the card `home` means (else the task's
    maker), `nameToId` a person's id from a name (else none), `people` the ids it is for when it names none. Returns { task, changed, left }.
@@ -153,7 +153,7 @@ function taskStd_(it, ctx) {
   const T = TASK_STD_(), c = ctx || {}, changed = [], left = [];
   if (!it || typeof it !== 'object' || Array.isArray(it)) return { task: it, changed, left };
   const x = Object.assign({}, it), had = k => Object.prototype.hasOwnProperty.call(x, k), gone = k => { if (had(k)) { delete x[k]; changed.push(k); } };
-  /* LENGTH: whole minutes from the first old field holding one (minutes, hours x60, lasts when nothing else says). */
+  /* LENGTH: whole minutes from the first old detail holding one (minutes, hours x60, lasts when nothing else says). */
   if (!taskHas_(x.length)) { const k = Object.keys(T.length || {}).find(f => taskHas_(x[f]) && isFinite(+x[f]) && (T.lengthKeep || []).indexOf(f) === -1)
     || Object.keys(T.length || {}).find(f => taskHas_(x[f]) && isFinite(+x[f]));
     if (k) { x.length = Math.round(+x[k] * T.length[k]); changed.push('length'); if ((T.lengthKeep || []).indexOf(k) !== -1) delete x[k]; } }
@@ -224,14 +224,14 @@ const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
-/* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
-   tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
+/* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own task"): each thing a person does is its own task, so a task's `steps` are read as
+   tasks of their own straight after it, in the plan's order: each its full text as its title and every other detail of the task (its repeat is its own property),
    Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
-/* A STEP'S OWN FIELDS (kinds.json docket list.own): what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
+/* A STEP'S OWN DETAILS (kinds.json docket list.own): what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
 const tickSlug_ = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* ONE TASK SCHEMA, ONE VALIDATOR (refactor 3a, 7 Dec): the schema is kinds.json docket.list `fields` (each `f` and `type`); taskFaults_ is
-   the one check on write (backend items.gs ITEM_HOOKS_.todo refuses a cell with any): an item that is not an object, or has no title.
+   the one check on write (backend tasks.gs ITEM_HOOKS_.todo refuses a cell with any): a task that is not an object, or has no title.
    The rest is flagged, never refused, so nothing of the owner's is lost (taskFlags_): a date, time or moment not in its form, a number
    that is not one, a list that is not a list, a key the schema does not name.
    taskRead_ is the one place old forms become the current one on read: nested steps flat (tickFlat_),
@@ -267,7 +267,7 @@ function tickFlat_(items) {
   }));
 }
 /* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
-   from time alone: the count of the item's occurrences since its own `start` (its rrule, tickOccur_), else of its repeats or days since then;
+   from time alone: the count of the task's occurrences since its own `start` (its rrule, tickOccur_), else of its repeats or days since then;
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
 const tickCount_ = (it, now) => { const w = whenRead_(it), t = tickMin_(now), s = tickMin_(w.start);
   if (t == null) return 0;
@@ -284,7 +284,7 @@ function tickOccur_(it, from, to, o) {
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
   const ex = new Set(list(it.exdate).map(tickMin_)), moved = {}, got = [], seen = new Set(), end = tickEnd_(it); /* sets: each date asked once, not every cancelled or found date read for it */
   list(it.moved).forEach(x => { const p = String(x).split('='), a = tickMin_(p[0]), b = tickMin_(p[1]); if (a != null && b != null) moved[a] = b; });
-  /* because: word:time (a docket item's occurrences, in time order) */
+  /* because: word:time (a docket task's occurrences, in time order) */
   const span = !!(o && o.span === 'rule'), ruleTo = span && o.ruleTo != null ? o.ruleTo : Infinity, rdateTo = span && o.rdateTo != null ? o.rdateTo : Infinity;
   const keep = (m, how) => { if (ex.has(m)) return; if (span && (how === 'rdate' ? m > rdateTo : how !== 'one' && m > ruleTo)) return;
     const n = moved[m] != null ? moved[m] : m; if ((span || (n >= from && n <= to && (end == null || n <= end))) && !seen.has(n)) { seen.add(n); got.push(n); } };
@@ -351,8 +351,8 @@ function tickSlot_(it, now) {
 function tickSort_(items, now, leaves) {
   now = String(now || '');
   items = items || [];
-  /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of items of its own kind
-     (repeating, event, one-off), else of every item; none known at all, 0. */
+  /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of tasks of its own kind
+     (repeating, event, one-off), else of every task; none known at all, 0. */
   const tickKind_ = it => (tickEv_(it) ? 'e' : tickRep_(it) ? 'r' : 'o'), known = it => taskLen_(it) != null;
   /* because: should.once (an unknown time is the median of known ones, never a made-up number) */
   const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
@@ -364,9 +364,9 @@ function tickSort_(items, now, leaves) {
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
   const num = v => Math.max(0, +v || 0), mins = it => (taskLen_(it) == null ? unknownMin(it) : num(taskLen_(it)));
   const g = { standing: [], open: [], later: [], when: {} }, ev = {};
-  /* A TASK'S LENGTH BLOCKS TIME (owner, 9 Dec: a 3-hour lesson at 13:00 makes you busy until 16:00): every timed item with a known length
+  /* A TASK'S LENGTH BLOCKS TIME (owner, 9 Dec: a 3-hour lesson at 13:00 makes you busy until 16:00): every timed task with a known length
      (its `when` a moment, or its day and `time`, and `minutes`), each occurrence in the next eight days, is a busy span (minutes from today's
-     00:00); an untimed item is fitted only where it meets none. tools/checks/busy-blocks.js. */
+     00:00); an untimed task is fitted only where it meets none. tools/checks/busy-blocks.js. */
   const t00 = tickMin_(day + 'T00:00'), busy = [];
   items.forEach(it => { if (!it || !(num(taskLen_(it)) > 0)) return; const w = whenRead_(it), tm = atOf_(it);
     const st = w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null;
@@ -416,9 +416,9 @@ function tickSort_(items, now, leaves) {
   /* because: persons (events in hand first, then what is due: what he needs now first) */
   const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
   g.open.sort(by);
-  /* BEFORE (owner, 28 Nov: "Brush teeth has to go before breakfast"): an open item whose `before` names another open one (its title or its `group`,
-     any case: `meal` for every item of the meal group; `one-offs` for every open item with no `repeat` and no `start`; `*` for every other open item: owner 28 Nov, "it should still be at the top", whenever its
-     occurrence is begun, until ticked) is placed ahead of it, absolutely, over a deadline at risk too; two `*` items keep the list's order between them;
+  /* BEFORE (owner, 28 Nov: "Brush teeth has to go before breakfast"): an open task whose `before` names another open one (its title or its `group`,
+     any case: `meal` for every task of the meal group; `one-offs` for every open task with no `repeat` and no `start`; `*` for every other open task: owner 28 Nov, "it should still be at the top", whenever its
+     occurrence is begun, until ticked) is placed ahead of it, absolutely, over a deadline at risk too; two `*` tasks keep the list's order between them;
      everything else keeps the order above. An event stays on top, never
      jumped. A ticked one is not open, so it binds nothing. Each in turn, in that order, comes after whatever must go before it (pulled
      up just ahead of it, theirs ahead of them); a cycle is broken where it closes on itself, so both stay listed, each once. tools/docket-before.js. */
@@ -429,8 +429,8 @@ function tickSort_(items, now, leaves) {
   const put = (b, path) => { if (out.indexOf(b) >= 0 || path.indexOf(b) >= 0) return; rest.forEach(a => { if (must(a, b)) put(a, path.concat(b)); }); if (out.indexOf(b) < 0) out.push(b); };
   rest.forEach(b => put(b, []));
   g.open = out;
-  /* OUT WHILE IT RUNS (owner, 28 Nov): an open `out` item is a leave from the moment the plan would start it for its minutes; no order may have
-     one away over a `stay` item's end. Where one does, the out item goes just before the stay item, or the stay item just after it, whichever
+  /* OUT WHILE IT RUNS (owner, 28 Nov): an open `out` task is a leave from the moment the plan would start it for its minutes; no order may have
+     one away over a `stay` task's end. Where one does, the out task goes just before the stay task, or the stay task just after it, whichever
      finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
   const plc = i => items[i].place;
   /* because: word:place (he cannot be out while a thing at home is still running: one place at a time) */
@@ -446,8 +446,8 @@ function tickSort_(items, now, leaves) {
     if (!ok.length) break;
     g.open = ok[0].o;
   }
-  /* A COMMITMENT CLIMBS AS ITS TIME NEARS: before the first item that would make the running total (unknown minutes: the median of its kind) pass its latest
-     start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below an item. */
+  /* A COMMITMENT CLIMBS AS ITS TIME NEARS: before the first task that would make the running total (unknown minutes: the median of its kind) pass its latest
+     start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below a task. */
   const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
   let o = g.open.filter(i => ev[i] == null), lo = 0;
   while (lo < o.length && tickEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
@@ -473,7 +473,7 @@ const tickRowsSet_ = p => { Object.keys(TICK_ROWS).forEach(k => delete TICK_ROWS
 function tickTurn_(rows, n, once) { const R = (Array.isArray(rows) ? rows : []).filter(r => r && r.name), k = Math.max(0, Math.floor(+n) || 0);
   return !R.length || (once && k >= R.length) ? null : R[k % R.length]; }
 /* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (tickCount_). */
-/* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next item. The old
+/* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next task. The old
    `options` is read the same for each person. because: should.once+persons */
 /* A TASK'S ROWS FROM A FINDER SELECTION (owner, 9 Dec: his special lists become ordinary tasks picked through the Finder): a task's `select`
    is one query, `<kind>?<detail>=<value>&...`, over ordinary rows of that kind (TICK_ROWS[kind], served beside the todo); three words of the
@@ -544,12 +544,12 @@ function tickNowNextOf_(items, now, leaves) {
 function tickSay_(m) {
   return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
 }
-/* ONE TASK KIND, TYPED FIELDS (owner, 3 Dec): every task, private or shared (a lesson), has the same fields, each of one type, entered by
-   picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
+/* ONE TASK KIND, TYPED DETAILS (owner, 3 Dec): every task, private or shared (a lesson), has the same details, each of one type, entered by
+   picking; `words` (stored as `title`) is the only free text. [name, stored detail, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
 const tickTypedOf_ = () => (tickListKind_().fields || [])
-  .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */
+  .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed details, each person's task reads them from docket.json. because: site.holds+persons */
 const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
   date: v => ISO_DAY_RE.test(String(v)), when: v => whenOk_(v), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
@@ -557,7 +557,7 @@ const TICK_TYPE_OK = {
   people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
   pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's thing, its words and time) */
-/* A FIELD HOLDS ONLY ITS TYPE: the typed fields of `it` that do not ([name, why]). because: should.word (one sense only) */
+/* A DETAIL HOLDS ONLY ITS TYPE: the typed details of `it` that do not ([name, why]). because: should.word (one sense only) */
 const tickTypeBad_ = it => tickTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !TICK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
 const tickSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
@@ -566,7 +566,7 @@ const tickSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) 
 const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(), m = /MONTHLY|YEARLY/.exec(R); if (m) return text_(m[0] === 'MONTHLY' ? 'rep-monthly' : 'rep-yearly');
   const n = +v, L = 24, W = 7 * L; if (!(n > 0)) return '';
   return n === L ? text_('rep-daily') : n === W ? text_('rep-weekly') : n % W === 0 ? text_('rep-weeks', { n: n / W }) : n % L === 0 ? text_('rep-days', { n: n / L }) : text_('rep-hours', { n }); }; /* because: site.holds+persons */
-/* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; tickUnparent_ drops it and
+/* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its details into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
 const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
 const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
@@ -587,7 +587,7 @@ function tickOrder_(items, shown, now) {
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
 }
-/* THE OLD FORM INTO THE TYPED FIELDS (owner, 3 Dec), pure: { task, left } where `left` says each value that did not parse and was kept as words.
+/* THE OLD FORM INTO THE TYPED DETAILS (owner, 3 Dec), pure: { task, left } where `left` says each value that did not parse and was kept as words.
    repeat/again/simple rrule -> every; a date's time -> time; until/from (HH:MM) -> time when none; options -> list; learners -> people;
    a URL in the words or note -> link; note, course, before and an unparsed until/from join the words. because: should.once+persons */
 function tickTyped_(it) {
@@ -609,7 +609,7 @@ function tickTyped_(it) {
 }
 
 /* ---------- AN OCCURRENCE'S KEY, ONE RULE (the site's tick, js/learn.js learnHabit_, and the plain-text address's do=done, backend/post-account.gs):
-   'habit:<kind>:<id>@<occurrence>'. A lesson's occurrence is its own minute (`occ`, as the Docket's rows key it); an item asked again and again
+   'habit:<kind>:<id>@<occurrence>'. A lesson's occurrence is its own minute (`occ`, as the Docket's rows key it); a task asked again and again
    (`again`) its count of kept answers (`tried`, the keys kept); a repeat not yet begun its first occurrence, once begun its last; every N parts
    its block; a list's one-off `once`. `now` is 'YYYY-MM-DDTHH:MM'. because: should.once+word:time */
 function tickKey_(x, kind, id, now, tried, listed, occ) {
