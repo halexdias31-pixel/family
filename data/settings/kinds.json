@@ -4128,7 +4128,6 @@
    "lib_questions": "---------- THE LIBRARY'S PRIVATE HALF (397): one row per item, its private fields as JSON",
    "lib_log": "NOW ONLY THE LIBRARY IMPORT'S LOG LINES (person_id `library-import`); the per-person daily tally went with the cap (owner, 16 Nov).",
    "digest_log": "---------- THE WEEKLY PARENT EMAIL'S RECEIPTS",
-   "spotlight.kind": "The same two the tile sends: a key whole, and what kind of thing it names.",
    "holidays": "---------- A CAMPAIGN IS A DESIGN AND A SCHEDULE, AND IT WAS ONLY EVER THE SCHEDULE ---------- THE WORDS, ONE LINE PER ROW ---------- WHAT THE SEARCH ASKS, AND WHAT IT CALLS IT ---------- AND WHAT THE FIRST TWO QUESTIONS ANSWER",
    "holidays.opens_days": "HOW MANY DAYS BEFORE the date the event goes up, and how long it stays after.",
    "holidays.event_name": "---------- AND WHAT THE EVENT ACTUALLY IS",
