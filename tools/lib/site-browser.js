@@ -28,7 +28,7 @@ function shaped(body, user) {
   return JSON.stringify(p);
 }
 /* EACH VIEWER'S OWN DOCKET AND THE LESSON TASK THEY SHARE (docket:fetch `shared`): one lesson, tomorrow 18:00, the child P-E1 learning,
-   P002 teaching, P-E2 paying, the owner in every set; a child is sent no price. One own task each. The owner's own Docket stays empty here
+   P002 teaching, P-E2 paying, made by the owner; none of them is sent its price. Two own tasks each (the lesson is under Shared with me, not Made by me, so a list of one card is not what is drawn). The owner's own Docket stays empty here
    (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
 /* A LIBRARY RECORD'S WORDS, AS THE BACKEND SENDS THEM (backend items.gs postReadItems_; seed 337453, 11 Dec: the stand-in answered `item get`
    with the whole payload, so every practical a walk drew came back with no words, was hidden for the visit, and a fresh load offered it
@@ -59,7 +59,7 @@ function fixtureAnswer(q, user) {
      price to its maker alone (backend sharedRowPure_), so none of these viewers is sent it. */
   const d = FIXTURE_DAY_(1), at = d + 'T18:00';
   const ls = { id: 'shared-L-1', sharedId: 'L-1', when: [at], length: 60, end: d, made_by: USERS.admin.personId, people: ['P002', 'P-E1', 'P-E2'], subject: 'Maths', title: 'Maths' };
-  return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }].concat(process.env.SITE_DOCKET === 'full' ? FULL_DOCKET_() : []) }] }, shared: [ls] };
+  return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }, { title: 'Water the plants', when: d }].concat(process.env.SITE_DOCKET === 'full' ? FULL_DOCKET_() : []) }] }, shared: [ls] };
 }
 
 let shared = false, srv = null, base = '';
