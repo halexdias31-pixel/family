@@ -40,10 +40,10 @@ async function page(plant, only) {
   const due = await pg.evaluate(d => listRows_(stuffItemsBuild_().concat([{ id: 'Q-none', kind: 'question', title: 'Q undated' }, { id: 'Q-due', kind: 'question', title: 'Q due', when: d }]))
     .filter(x => x._m !== undefined).map(x => ({ title: String(x.title || '').split('\n')[0], m: x._m, day: (tickFacet_(x) || {}).day || '' })), day(1));
   if (only) { await pg.close(); SB.closeAll && SB.closeAll(); return { first, due, only: true }; } /* a break that shows as drawn: no taps */
-  const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } return !!b; });
+  const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Pay the window cleaner/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } return !!b; });
   await require('../lib/site-browser.js').settled(pg);
   const done = await read();
-  await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Mend the gate/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } });
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Pay the window cleaner/.test(b.closest('.card').textContent)); if (b) { b.value = b.value === 'done' ? '' : 'done'; b.closest('.card').querySelector('[data-t="submit"]').click(); } });
   await require('../lib/site-browser.js').settled(pg);
   const back = await read();
   await pg.close(); SB.closeAll && SB.closeAll();
@@ -72,9 +72,9 @@ function faults(plant) {
   const pr = g.first.rows.find(x => x.text.indexOf('Opening prayer') !== -1);
   if (!pr || JSON.stringify(pr.heads) !== JSON.stringify(['The Trisagion Hymn', "The Lord's Prayer"])) out.push('a prayer is not drawn with its headings by the one body: ' + JSON.stringify(pr && pr.heads));
   g.first.rows.forEach(x => { if (x.named && x.pills.some(p => x.named.toLowerCase() === p)) out.push('a name drawn as a pill: ' + x.named); });
-  const pos = v => v.rows.findIndex(x => x.text.indexOf('Mend the gate') !== -1);
+  const pos = v => v.rows.findIndex(x => x.text.indexOf('Pay the window cleaner') !== -1);
   if (g.only) { if (g.first.rows.some(x => x.pills.indexOf('of 1') === -1)) out.push('a task does not say its total (of 1)'); }
-  else if (!g.tapped) out.push('no circle to tick on "Mend the gate"');
+  else if (!g.tapped) out.push('no circle to tick on "Pay the window cleaner" (due today)');
   else { const d = g.done.rows[pos(g.done)];
     if (!d || !d.done) out.push('a ticked item is not drawn as done in the list');
     else if (pos(g.done) !== pos(g.first)) out.push('a ticked item moved from its place');
