@@ -43,10 +43,17 @@ function libWords(ids) {
       WORDS_.set(d.prefix + ':' + id, w); }); }); }
   const items = {}; ids.forEach(t => { if (WORDS_.has(t)) items[t] = WORDS_.get(t); }); return items;
 }
+/* A FULLER DOCKET (SITE_DOCKET=full; tools/path-dump.js): timed, placed, shared and repeating tasks, so the Finder's task details all split. */
+const FULL_DOCKET_ = () => { const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  return [{ title: 'Revise fractions', when: d(1) + 'T16:00', minutes: 30, place: 'home', subject: 'Maths' },
+    { title: 'Swim club', when: d(2) + 'T17:30', minutes: 60, place: 'out', every: 1, unit: 'week' },
+    { title: 'Read a chapter', when: d(0) + 'T20:00', minutes: 15, place: 'home', subject: 'English', every: 1, unit: 'day' },
+    { title: 'Practise with Ada', when: d(3) + 'T10:00', minutes: 45, shared_with: ['P002'], subject: 'Maths' },
+    { title: 'Tidy desk', when: d(5), place: 'home' }]; };
 function fixtureAnswer(q, user) {
   if (q.action === 'item' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, items: libWords(q.ids) };
   if (!user || user.personId === USERS.admin.personId) return null;
-  if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
+  if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }].concat(process.env.SITE_DOCKET === 'full' ? FULL_DOCKET_() : []) }] } };
   if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
   const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
   const ls = { id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
