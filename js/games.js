@@ -96,7 +96,7 @@ let RACE_RUN_ = null, RACE_LIST_ = null;
 function racerBoard_(x) {
   const places = RACE_LIST_ || [];
   if (!RACE_LIST_) { RACE_LIST_ = []; get_('data/race-maps/index.json').then(L => { RACE_LIST_ = Array.isArray(L) ? L : []; paint(); }); }
-  return pill_('row', { html: places.map((p, i) => pill_('choice', { do: 'race-place', data: { i }, on: !!(RACE_RUN_ && RACE_RUN_.i === i), text: String(p.place || '') })).join('') })
+  return pill_('row', { html: places.map((p, i) => pill_('choice', { attrs: { class: 'race-place' }, data: { i }, on: !!(RACE_RUN_ && RACE_RUN_.i === i), text: String(p.place || '') })).join('') })
     + '<canvas class="race" width="' + RACE_.w + '" height="' + RACE_.h + '" tabindex="0" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
 }
 /* A MAP'S ROADS, pure: the file's points (decimetres east, north) joined by each road's indices, in metres. */
@@ -117,6 +117,7 @@ const raceDraw_ = (c, R) => { const x = c.getContext && c.getContext('2d'); if (
   x.fillStyle = css.color || '#000'; x.font = '700 18px sans-serif'; x.fillText(Math.round(S.m) + ' m', 8, 24); };
 const RACE_KEYS_ = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }, RACE_HELD_ = {};
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = RACE_KEYS_[e.key]; if (!k || !RACE_RUN_ || !RACE_RUN_.c.isConnected) return; e.preventDefault(); RACE_HELD_[k] = t === 'keydown'; }));
-Object.assign(DO_, { 'race-place': el => { const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
+/* a place is a choice pill the card's own canvas listens for, like the console's file (no action: nothing is posted). */
+document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
   get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: { x: roads[0].line[0][0], y: roads[0].line[0][1], a: 0, v: 0, m: 0 } };
-    const go = () => { if (RACE_RUN_ !== R || !c.isConnected) return; raceStep_(R.S, roads, RACE_HELD_); raceDraw_(c, R); requestAnimationFrame(go); }; requestAnimationFrame(go); }); } });
+    const go = () => { if (RACE_RUN_ !== R || !c.isConnected) return; raceStep_(R.S, roads, RACE_HELD_); raceDraw_(c, R); requestAnimationFrame(go); }; requestAnimationFrame(go); }); });
