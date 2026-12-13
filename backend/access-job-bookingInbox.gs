@@ -105,7 +105,7 @@ function bookingInboxTaskPure_(b) {
   if (rr && (!f || Object.keys(parts).some(k => k !== 'FREQ' && k !== 'UNTIL' && !(k === 'BYDAY' && parts.BYDAY === wd)))) return { why: 'repeat "' + rr + '" is not daily, weekly, monthly or yearly from its start (an UNTIL at most)' };
   const end = S(b.end).slice(0, 10) || (u ? u[1] + '-' + u[2] + '-' + u[3] : '');
   const item = { task_id: newId_('T-'), title: [b.learner, b.subject, b.level].map(S).filter(Boolean).join(' \u2014 '), when: S(b.start).slice(0, 16),
-    person_id: (b.people || []).map(S).filter((x, i, a) => x && a.indexOf(x) === i).join(',') };
+    person_id: (b.people || []).map(S).filter((x, i, a) => x && a.indexOf(x) === i) };
   if (rr) item.repeat = f;
   if (end) item.end = end;
   if (S(b.minutes)) item.minutes = S(b.minutes);
