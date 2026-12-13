@@ -212,6 +212,27 @@
     "activity": "calculator",
     "category": "Tool",
     "sharedWith": ["$guest"]
+   }, {
+    "say": "FLAPPY BIRD IS A GAME (owner, 13 Dec: each game its own card under games; back from the older site): one task anyone sees, under Task › Game, its canvas drawn by its activity (js/games.js flappyBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "flappy-bird",
+    "title": "Flappy Bird",
+    "activity": "flappy",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE GAME CONSOLE IS A GAME (owner, 13 Dec; the emulators of the older site): a game file the person owns, played on this device by jsnes, never sent (js/games.js emulatorBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "game-console",
+    "title": "Game console",
+    "activity": "emulator",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "CHESS FOR FOUR, A STUB (owner, 13 Dec: queued): four armies on the 14 × 14 board in chess.js's pieces, no rules yet (js/games.js chess4Board_). Proven by tools/checks/game-tasks.js.",
+    "id": "chess-four",
+    "title": "Chess for four",
+    "activity": "chess4",
+    "category": "Game",
+    "sharedWith": ["$guest"]
    }],
    "list": {
     "name": "Tasks",
@@ -1117,6 +1138,21 @@
    "noun": "calculator",
    "draw": "calcPad_",
    "source": "js/view.js"
+  },
+  "flappy": {
+   "noun": "game",
+   "draw": "flappyBoard_",
+   "source": "js/games.js"
+  },
+  "emulator": {
+   "noun": "console",
+   "draw": "emulatorBoard_",
+   "source": "js/games.js"
+  },
+  "chess4": {
+   "noun": "board",
+   "draw": "chess4Board_",
+   "source": "js/games.js"
   },
   "icon": {
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
