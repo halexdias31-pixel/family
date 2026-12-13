@@ -1,0 +1,27 @@
+/* @family. — tools/checks/kind-derived.js KIND IS JUST A DETAIL (owner, 9 Dec; owner.json order of work): what a kind's own settings said is
+   derived from the schema, one rule for every kind. Here: one's own card is a row of a kind that signs in (schema.json `can.sign_in`, the kind
+   adding `account`), never a kind's `find.self` (js/shell.js kindSignsIn_, run on made-up schema); no kind keeps a setting that says nothing
+   (a `see` with only a note, an empty `find`). Planted: find.self back; the rule read by kind name. because: should.once */
+'use strict';
+const vm = require('vm');
+function run(read, tracked, plant) {
+  const p = plant && plant.p; let kinds = read('data/settings/kinds.json'), sh = read('js/shell.js');
+  if (p === 'self') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "find": {"self": true},');
+  if (p === 'byname') sh = sh.replace("const kindSignsIn_ = k => { const S", "const kindSignsIn_ = k => k === 'person' || { const S".replace(' || {', ' ? true : (() => {')) ;
+  const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }
+  Object.keys(K).forEach(k => { const F = K[k].find, S = K[k].see;
+    if (F && F.self) out.push('kinds.json ' + k + ' says find.self (one\'s own card is derived from the schema)');
+    if (F && typeof F === 'object' && !Object.keys(F).length) out.push('kinds.json ' + k + ' keeps an empty find');
+    if (S && typeof S === 'object' && Object.keys(S).every(x => x === 'say' || (S[x] && typeof S[x] === 'object' && Object.keys(S[x]).every(y => y === 'say')))) out.push('kinds.json ' + k + ' keeps a see that says nothing'); });
+  const src = (/^const kindSignsIn_ = [^\n]*/m.exec(sh) || [''])[0], C = { ITEM_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { adds: ['account'] }, venue: { adds: ['account'] } } } } };
+  try { vm.runInNewContext(src + '; this.r = [kindSignsIn_("person"), kindSignsIn_("venue"), kindSignsIn_("task")].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
+  if (C.r !== 'true,true,false') out.push('js/shell.js kindSignsIn_ is not read from the schema (a kind adding the sign-in field): ' + C.r);
+  if (!/const ownCardOf_ = x => !!\(USER && x && kindSignsIn_\(x\.kind\)/.test(sh)) out.push('js/shell.js ownCardOf_ does not read kindSignsIn_');
+  return out;
+}
+module.exports = { run, fail: 'a kind keeps a setting the schema derives', pass: 'one\'s own card from the schema (a kind that signs in); no empty kind settings',
+  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }] };
+if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
+  const o = run(read); o.forEach(x => console.error('kind-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
+  if (missed.length) console.error('kind-derived: planted break not caught: ' + missed.join(', '));
+  console.log('kind-derived: ' + (o.length || missed.length ? 'FAIL' : module.exports.pass)); process.exit(o.length || missed.length ? 1 : 0); }
