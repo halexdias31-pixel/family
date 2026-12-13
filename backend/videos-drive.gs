@@ -8,21 +8,43 @@
    again if it was open by link. Read-only otherwise: it never moves, renames or deletes a file. */
 
 /* THE PLAYER'S ADDRESS for a Drive file (its own preview player, which streams). */
-const videoPlayUrl_ = id => DRIVE_FILE_URL_ + id + '/preview';
+/* PLAYED IN DRIVE ITSELF, NEVER EMBEDDED (owner, 13 Dec, iPhone: Drive's player in a frame asks for its cookies and, even when allowed,
+   iOS keeps them from it, so it never plays): the card shows the file's picture and a tap opens its own page (/view), which on an iPhone
+   opens the Drive app or Drive's page in a tab of its own, where its cookies are first-party and it streams. */
+const videoPlayUrl_ = id => DRIVE_FILE_URL_ + id + '/view';
 
 /* ONE FILE AS ITS ROW (pure: the file as Drive's v3 API lists it, the folder names from the root down to it, settings.json `videos`). */
 function videoRowOf_(f, path, V) {
   const name = String(f.name || ''), base = name.replace(/\.[A-Za-z0-9]{2,4}$/, '');
   const yr = (base.match(/(?:^|[^0-9])((?:19|20)[0-9]{2})(?![0-9])/) || [])[1] || '';
-  const title = base.replace(/[([]\s*(?:19|20)[0-9]{2}\s*[)\]]/g, ' ').replace(/[._]+/g, ' ').replace(/\s{2,}/g, ' ').trim() || name;
+  /* AN EPISODE (owner, 13 Dec: "3 1" said nothing): a name that is a season and an episode ("3.1", "S03E01", "3x01", with or without the
+     show's name before it) is its `season` and `episode`, and its title says them in words; the show is the folder it is in. */
+  /* A SEASON'S FOLDER ("s2", "Season 2", "Series 2") is the season, never a show: the show is the folder above it; a file in it named
+     only its episode ("1", "E01") is that episode. */
+  const sf = path.length ? /^(?:s|season|series)[\s._-]*(\d{1,2})$/i.exec(String(path[path.length - 1]).trim()) : null;
+  const shows = sf ? path.slice(0, -1) : path, eOnly = sf && /^(?:.*?[\s._-])?(?:[Ee](?:p(?:isode)?)?[\s._-]*)?(\d{1,3})$/.exec(base.trim());
+  const ep = videoEpisodeOf_(base) || (sf && eOnly && Number(eOnly[1]) ? { season: Number(sf[1]), episode: Number(eOnly[1]) } : null);
+  const title = ep ? videoEpisodeSay_(ep) : base.replace(/[([]\s*(?:19|20)[0-9]{2}\s*[)\]]/g, ' ').replace(/[._]+/g, ' ').replace(/\s{2,}/g, ' ').trim() || name;
   const M = f.videoMediaMetadata || {}, w = Number(M.width) || 0, h = Number(M.height) || 0, min = Math.round((Number(M.durationMillis) || 0) / 60000);
   const low = path.map(p => String(p).trim().toLowerCase());
   const named = Object.keys(V.types || {}).find(t => low.some(p => V.types[t].indexOf(p) !== -1));
-  const type = named || (w && h > w ? 'Reel' : min >= V.movieMinutes ? 'Movie' : V.other);
+  /* AN EPISODE IS NEVER A MOVIE (owner, 13 Dec: one card under Breaking Bad): by length alone a 47-minute episode was a Movie and went under
+     Film, leaving only the shorter ones under Video; every episode of a show stays together, as `other`, under its show. */
+  const type = named || (w && h > w ? 'Reel' : ep ? V.other : min >= V.movieMinutes ? 'Movie' : V.other);
   const shared = low.some(p => (V.shared || []).indexOf(p) !== -1);
-  return { id: 'video-' + f.id, kind: 'task', activity: 'video', title, category: (V.category || {})[type] || String(type).toLowerCase(), videoType: type, videoYear: yr, videoCategory: path.length ? String(path[path.length - 1]) : '',
-    minutes: min, see: shared ? 'signedIn' : 'owner', play: videoPlayUrl_(f.id), file: f.id };
+  return { id: 'video-' + f.id, kind: 'task', activity: 'video', title, category: (V.category || {})[type] || String(type).toLowerCase(), videoType: type, videoYear: yr, videoCategory: shows.length ? String(shows[shows.length - 1]) : '',
+    minutes: min, see: shared ? 'signedIn' : 'owner', play: videoPlayUrl_(f.id), file: f.id,
+    season: ep ? ep.season : '', episode: ep ? ep.episode : '', show: ep && shows.length ? String(shows[shows.length - 1]) : '' };
 }
+
+/* A NAME'S SEASON AND EPISODE, or null: "3.1", "3x01", "S3E1", "S03 E01", after any words (the show's name). */
+function videoEpisodeOf_(base) {
+  const m = /^(?:.*?[\s._-])?(?:[Ss](\d{1,2})[\s._-]*[Ee](\d{1,3})|(\d{1,2})[.xX](\d{1,3}))(?![0-9])(?:[\s._-].*)?$/.exec(String(base).trim());
+  if (!m) return null;
+  const season = Number(m[1] || m[3]), episode = Number(m[2] || m[4]);
+  return season && episode ? { season, episode } : null;
+}
+const videoEpisodeSay_ = ep => 'Season ' + ep.season + ' \u00b7 Episode ' + ep.episode;
 
 /* EVERY VIDEO UNDER THE ROOT, any depth (Drive's v3 API, for each file's length and picture size), as [{ f, path }]. */
 function videosDriveList_(root) {

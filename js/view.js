@@ -46,7 +46,7 @@ const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], sai
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], head: ['h3', { class: 'head' }], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
   row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
   body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
-  play: ['iframe', { class: 'play', allow: 'encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, loading: 'lazy' }], /* a file played in place (kinds.json card `play`: a video task). because: site.form */
+  play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
@@ -538,7 +538,7 @@ const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write'
 /* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" and "Deleted" stood as odd buttons each on a line of its own): a kind one may make is one
    choice pill in the screen's one row of next choices, beside Deleted, the same pill as every choice. tools/checks/one-look.js. */
-const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: sayRaw_({ w: 'new-kind', vars: { kind: (w => /^\p{Lu}\p{Ll}/u.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w)(String(makeSay_(k))) } }) }) /* "+ New person" (owner, 13 Dec), from the kind's own word, one rule for all kinds */ : '');
+const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: sayRaw_({ w: 'new-kind', vars: { kind: (w => /^\p{Lu}\p{Ll}/u.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w)(String(kindSay_({ kind: k }))) } }) }) /* "+ New person" (owner, 13 Dec), from the kind's own word (one of it: never the list's name, "Tasks"), one rule for all kinds */ : '');
 function newPart_(k) {
   if (!mayMake_(k)) return '';
   const say = makeSay_(k) + ' +';

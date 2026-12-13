@@ -1672,6 +1672,18 @@
       "type": "text"
      },
      {
+      "f": "season",
+      "type": "number"
+     },
+     {
+      "f": "episode",
+      "type": "number"
+     },
+     {
+      "f": "show",
+      "type": "text"
+     },
+     {
       "f": "subject",
       "type": "text"
      }
@@ -1688,6 +1700,9 @@
      "minutes",
      "play",
      "see",
+     "season",
+     "episode",
+     "show",
      "videoCategory",
      "videoType",
      "videoYear"
