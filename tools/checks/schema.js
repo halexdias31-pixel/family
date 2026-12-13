@@ -67,6 +67,11 @@ function run(read, tracked, plant) {
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
     if (Object.keys(WJ.words || {}).length > WORDS) out.push('words.json keys went up: ' + WORDS + ' -> ' + Object.keys(WJ.words || {}).length);
     if (!/^const label_ = \(k, p\) => \{ const o = \(\(ITEM_KINDS\.schema \|\| \{\}\)\.labels/m.test(read('js/view.js'))) out.push('js/view.js label_ does not read schema.json labels first');
+    /* (5) step 5: who each kind is for is said once, in schema.json sees.audience: kinds.json says no kind's or activity's `audience` and no
+       stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
+    if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];
+    [['kinds', KJ.kinds], ['activities', KJ.activities]].forEach(([w, o]) => Object.keys(o || {}).forEach(k => { if (o[k] && typeof o[k] === 'object' && 'audience' in o[k]) out.push('kinds.json ' + w + '.' + k + ' says its audience: data/settings/schema.json sees.audience says it'); }));
+    Object.keys(KJ.stored || {}).forEach(k => { if ((((KJ.stored[k] || {}).see) || {}).who !== undefined) out.push('kinds.json stored.' + k + ' says see.who: data/settings/schema.json sees.audience.stored says it'); });
     const t = V.tally(M, rows), now = {};
     Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });
     Object.keys(now).forEach(k => { if (now[k] > (BASE[k] || 0)) out.push('library schema violations went up: ' + k + ' ' + (BASE[k] || 0) + ' -> ' + now[k] + ' (tools/schema-report.js)'); });

@@ -113,7 +113,12 @@
     "_about": "Who sees a task: its maker, everyone in shared_with, and everyone in people. Public = shared with the guest account (`guest`, the token a built task names in shared_with, as `$site` names the site's own account; js/access.js guestShared_). Secret fields are only for the person themselves and those with whom the person task is shared.",
     "rule": ["made_by", "shared_with", "people"],
     "guest": "$guest",
-    "secret_fields": "only the person and accounts the person task is shared with"
+    "secret_fields": "only the person and accounts the person task is shared with",
+    "audience": {
+      "_about": "WHO EACH KIND IS FOR, said once (step 5): the relationships to a row's subject that see it (self, parent, tutor; signedIn: any account; anyone: a guest too); the owner sees every row besides. tools/lib/kinds-src.js lays each on its kind or activity (`kinds`, as its audience) and stored kind (`stored`, as its see.who: tools/lib/schema.js seeWhoOf); kinds.json never says it (tools/checks/schema.js).",
+      "kinds": {"answer": ["signedIn"], "person": ["self", "parent", "tutor"], "setting": ["anyone"], "task": ["self"], "question": ["anyone"], "booking": ["self", "parent", "tutor"], "icon": ["anyone"], "video": ["anyone"]},
+      "stored": {"answer": ["self", "parent", "tutor"], "application": ["self"], "booking_event": [], "claude_note": [], "client_error": [], "digest": [], "exam": ["self", "parent", "tutor"], "fact": ["tutor"], "family_link": ["self"], "health": [], "herd_question": ["anyone"], "holiday": ["anyone"], "lens": [], "lib_serve": [], "library_card": ["self"], "option": ["anyone"], "price_rule": ["tutor"], "promo_code": [], "push_token": [], "qualification": ["anyone"], "reaction": [], "receipt": ["self", "parent"], "record": [], "report": [], "room": ["anyone"], "setting": [], "submission": [], "trip": ["anyone"], "vote": []}
+    }
   },
   "labels": {
     "_about": "A label is the field name in words (people_max -> People max). Only these need a real sentence; one the rule already gives is never written (js/view.js label_, tools/checks/schema.js).",
