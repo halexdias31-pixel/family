@@ -76,6 +76,7 @@
   "Tasks: one repeat rule (owner, 11 Dec): every repeat is a start time plus an interval; daily is every 24 hours; there are no separate daily/weekly/hourly kinds (every 5 hours from 09:00: 09:00, 14:00, 19:00...; with no start chosen, 00:00). Missed repeats don't pile up: a repeating task resets at its next occurrence. Any repeat may end (`end`, the until date): no occurrence after it, past ones stay visible.",
   "Tasks: no parts of the day (owner, 9 Dec): no morning/afternoon/evening, no day-part waves or cycles; only exact times and repeats. The old every-8-hours routines are plain every 8 hours from 00:00; a meal's pick is by which of the day's occurrences it is (the first is breakfast), from the task's own times.",
   "Tasks: any task can carry a link (owner, 9 Dec): `link` is an ordinary detail on the one add-task form and the one save; a lesson's or place's Meet link is its `link` (no `meet` field). A link and a file look and work the same (owner, 11 Dec): a tag you tap to open.",
+  "Messaging and texts (owner, 13 Dec): there is no messaging between people on the site. SMS (backend/sms.gs, Twilio) is only for booking/appointment reminders, and is switched off for everyone for now; nothing sends on its own and there is no public endpoint. When switched on it never goes to a Young Giants family: a property of the data (a lesson task's subject, or the person's own subjects fact, in settings.json smsNever), never a list of people (tools/checks/sms-off.js).",
   "Tasks: everything is kept forever for now (owner, 9 Dec): attempts, done marks and messages are never purged; only deleted items go after their 30 days (tools/checks/kept-forever.js).",
   "Tasks: food and exercise are notes, not a picking engine (owner, 10 Dec): each food group (Protein, Carbs, Dairy, Fats, Veg, Fruit, Sauces, Water: whatever groups the food rows use) is ONE ordinary repeating task (every 8 hours from 00:00), made by the owner, whose notes list every food in that group with its approximate price, whether it is fine on fast days and how long it keeps; exercise the same, one task per exercise group whose notes list every exercise. The site never chooses a food: he asks AI to suggest a meal from the notes. The separate food and exercise rows are folded into those notes and deleted (backend/access-job-foodNotes10Dec.gs); no rotate engine, no fast-day code (tools/checks/no-rotation.js). Prayer stays an ordinary task; reading is notes too (11 Dec, below).",
   "Tasks: reading stops cycling, exactly like food (owner, 11 Dec): his three reading tasks are ordinary repeating tasks (every 8 hours) with notes, no plan and no passage: Bible reading (notes: Bible in a year), Wisdom (notes: one line per book of the old wisdom plan) and Writings (notes: one line per author and work of the old Church Fathers plan). Nothing moves on when ticked; the site shows no passage and the address's read says the task's own lines. The reading-plan passage engine is gone (js/shared-time.js tickReading_, js/learn.js tickReadBlocks_, backend docketAnswer_'s passage); this replaces the 9 Dec rule that reading advances only when ticked.",
@@ -85,7 +86,7 @@
   "Done & marks: one way to store done (owner, 11 Dec): everything anyone types in a pill (answers, notes, outcomes) lives on the task itself, as a list of entries under it, one per person and occurrence; there is no separate answers store. No item field says done; done is an entry.",
   "Done & marks: answering is the only way to complete, and every item is answerable. Lessons are never auto-done: someone ticks them.",
   "Done & marks: ONE pill: whatever is typed is kept under the task, per occurrence. On a plain task exactly done completes it; anything else is a note (replaces the Reply button). On a question it is marked as the answer.",
-  "Done & marks: everything typed into a task's pill (answers, notes, how it went) is visible only to the person who typed it, e.g. the tutor leading a lesson: a private log per occurrence, not messaging; there is no messaging. A wrong answer can be retried and stays not done but shows it was tried.",
+  "Done & marks: everything typed into a task's pill (answers, notes, how it went) is visible only to the person who typed it, e.g. the tutor leading a lesson: a private log per occurrence, not messaging. A wrong answer can be retried and stays not done but shows it was tried.",
   "Sharing & accounts: anyone can share any task with any account; sharing is always full access (owner, 11 Dec): everyone on a shared task sees it, types in its pill and ticks it for themselves (done on a shared task is per person, final), with no view-only sharing; nobody can remove themselves from it. Made by is recorded automatically.",
   "Sharing & accounts: what anyone sees comes only from sharing. No roles and no relationships (family, teaches) control anything (tools/checks/per-task.js).",
   "Sharing & accounts: every account is the same, with no special powers at all; the owner makes accounts by asking Claude, and nobody signs up.",
@@ -443,7 +444,7 @@
    "area": "Tutoring and students",
    "status": "built-but-off",
    "name": "Texting",
-   "say": "Texts through Twilio: in the UK with a sender name (no monthly fee, about 4p a text); elsewhere (e.g. Brazil, where sender names are not allowed) the same account with a rented number. The sender is built and off (13 Dec): it sends nothing until the four Script Properties are set, and the only way to send is the owner's own test, run by hand from the Apps Script editor; nothing sends on its own.",
+   "say": "Booking/appointment reminder texts only, through Twilio (UK sender name, about 4p a text; elsewhere a rented number). Built and off for everyone (13 Dec); see decisions: Messaging and texts.",
    "where": "backend/sms.gs"
   },
   {
@@ -734,7 +735,7 @@
   "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
   "Corbett handwriting marking.",
   "The 3 Edexcel 9MA0 June 2024 papers: checking Medly A-level pages.",
-  "Daive (the AI account): undecided until messaging is designed (owner, 10 Dec): does it reply under tasks, or do tasks?",
+  "Daive (the AI account): undecided (owner, 10 Dec): does it do tasks?",
   "Cloudflare (10 Dec, docs/cloudflare-plan.md): move the backend code to a Worker with Sheets kept as the Ledger (ends the 200-version cap; about 2.6 s to under 0.6 s a call, estimated) needs Workers Paid at $5/month, against the no-paid-plan order; or stay on Apps Script; or try to fit the Free plan first."
  ]
 }

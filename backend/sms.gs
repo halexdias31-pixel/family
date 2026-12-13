@@ -45,3 +45,25 @@ function smsTest() {
   Logger.log('smsTest to ' + smsMask_(to) + ': ' + (r.off ? 'off (a TWILIO_ property is missing)' : 'ok=' + r.ok + ' status=' + (r.status || 0) + (r.error ? ' ' + r.error : '')));
   return { ok: !!r.ok, off: !!r.off, status: r.status || 0 };
 }
+
+/* ========== REMINDERS ONLY, OFF FOR EVERYONE (owner, 13 Dec; owner.json decisions) ==========
+   There is no messaging between people on the site. A text is only ever a booking/appointment reminder, and reminders are off for everyone:
+   SMS_REMINDERS_ON_ is false and nothing calls smsRemind_ (no route, no trigger, no kinds.json action). When the owner switches them on, a
+   Young Giants family is still never texted: that is a property of the data, not a list of people. A person on any lesson task whose
+   `subject` is in settings.json `smsNever`, or whose own `subjects` fact names one, is skipped for every reminder (tools/checks/sms-off.js). */
+const SMS_REMINDERS_ON_ = false;
+const smsNorm_ = s => String(s == null ? '' : s).trim().toLowerCase();
+/* PURE: is this person never to be texted? `tasks` are lesson tasks ({ subject, people: [person ids] }); `person` their row ({ person_id, subjects }). */
+function smsNeverTexted_(person, tasks, never) {
+  const no = (never || []).map(smsNorm_).filter(Boolean), pid = String((person && person.person_id) || '');
+  const marked = s => no.indexOf(smsNorm_(s)) >= 0;
+  const own = person && person.subjects; const ownList = Array.isArray(own) ? own : String(own || '').split(/[,;\n]/);
+  if (ownList.some(marked)) return true;
+  return (tasks || []).some(t => t && marked(t.subject) && (Array.isArray(t.people) ? t.people : String(t.people || '').split(/[,\s]+/)).map(String).indexOf(pid) >= 0);
+}
+/* ONE REMINDER for one lesson to one person: off while SMS_REMINDERS_ON_ is false; never to a person smsNeverTexted_ marks. */
+function smsRemind_(person, lesson, tasks, to, body) {
+  if (!SMS_REMINDERS_ON_) return { ok: false, off: true };
+  if (smsNeverTexted_(person, (tasks || []).concat([lesson]), SHARED_SETTINGS.smsNever)) return { ok: false, never: true };
+  return smsSend_(to, body);
+}
