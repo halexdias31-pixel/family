@@ -10,7 +10,7 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Shared%20with%20me', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000 });
   await SB.settled(pg);
-  const r = await pg.evaluate(() => { paint(); const P = window.pathFacets_; let asked = 0; window.pathFacets_ = i => { asked = Math.max(asked, (i || []).length); return P(i); };
+  const r = await pg.evaluate(() => { paint(); TRIED_V_++; /* the answers changed: what is kept for the load is asked afresh */ const P = window.pathFacets_; let asked = 0; window.pathFacets_ = i => { asked = Math.max(asked, (i || []).length); return P(i); };
     paint(); window.pathFacets_ = P; return { asked, cards: document.querySelectorAll('#s-stuff .card').length }; });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }

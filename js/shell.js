@@ -407,10 +407,21 @@ const CARD_PILL_SAY_ = { question: v => 'Q' + v, marks: v => sayRaw_({ w: +v ===
 const CARD_KIND_ = /^kind|Kind$/;
 const CARD_OPEN_ = new WeakMap(); /* one ask a paint: the open facets of the cards in view, kept by that list */
 /* ONE CARD IN VIEW (owner, 6 Dec): only what tells it from its siblings, the things its path would show with its last choice left open. */
-const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; return last && all ? kept_(all, last.field).filter(y => y.kind === x.kind) : [x]; };
+/* KEPT FOR THE LOAD (owner, 13 Dec: slowness): the same siblings for the same load, answers, step and kind, so their counts below are worked out once. */
+let CARD_SIBS_ = { k: '', m: new Map() }, CARD_SIBS_N_ = 0; /* CARD_SIBS_N_: siblings worked out (tools/checks/draw-touch.js) */
+const cardLoadKey_ = all => [typeof LOADS === 'object' ? LOADS.applied : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', (all || []).length, USER ? USER.personId || '' : ''].join('|');
+const cardSibsKept_ = all => { const lk = cardLoadKey_(all); if (CARD_SIBS_.k !== lk) CARD_SIBS_ = { k: lk, m: new Map() }; return CARD_SIBS_.m; };
+const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !== ANY_).slice(-1)[0]; if (!last || !all) return [x]; const k = last.field + '\u0001' + last.value + '\u0001' + x.kind, m = typeof cardSibsKept_ === 'function' ? cardSibsKept_(all) : null; if (!m) return kept_(all, last.field).filter(y => y.kind === x.kind); if (!m.has(k)) { CARD_SIBS_N_++; m.set(k, kept_(all, last.field).filter(y => y.kind === x.kind)); } return m.get(k); };
+/* EACH DETAIL'S VALUES COUNTED ONCE A VIEW (owner, 13 Dec: slowness): how many of the view hold a value, and how many hold each one, so asking
+   whether a value is on all of them reads no item again. CARD_COUNT_N_ counts the views counted (tools/checks/draw-touch.js). */
+const CARD_COUNTS_ = new WeakMap(); let CARD_COUNT_N_ = 0;
+const cardCounts_ = (f, view) => { let m = CARD_COUNTS_.get(view); if (!m) CARD_COUNTS_.set(view, m = new Map()); let c = m.get(f.field); if (c) return c;
+  CARD_COUNT_N_++; c = { n: 0, by: new Map() };
+  view.forEach(y => { const o = facetOwn_(f, y); if (!o.length || !o.some(w => w != null && w !== '')) return; c.n++; new Set(o.filter(w => w != null && w !== '').map(spellKey_)).forEach(k => c.by.set(k, (c.by.get(k) || 0) + 1)); });
+  m.set(f.field, c); return c; };
 /* ONE VALUE OVER ALL IN VIEW (owner, 13 Dec: "Halex" on every card of Made by me): a blank is no value, so a card that holds none (one's own row,
    made by no one) never keeps a value every other card shares; the value is said only where it tells cards apart. tools/checks/card-alike.js */
-const cardAlike_ = (f, v, view) => { const k = spellKey_(v); let n = 0; for (const y of view) { const o = [facetOwn_(f, y)].filter(o => o.length && o.some(w => w != null && w !== ''))[0];
+const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function' ? cardCounts_(f, view) : null; if (c) return c.n > 1 && c.by.get(spellKey_(v)) === c.n; const k = spellKey_(v); let n = 0; for (const y of view) { const o = [facetOwn_(f, y)].filter(o => o.length && o.some(w => w != null && w !== ''))[0];
   if (!o) continue; if (!o.some(w => spellKey_(w) === k)) return false; n++; } return n > 1; }; /* stops at the first card holding another value (a long view read only as far as it must be) */
 /* A CARD'S PILLS (owner, 6 Dec): every facet the path left open, each the value alone (one atom, its facet carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
 /* A VALUE THAT IS ONLY A FIELD'S NAME SAYS NOTHING (owner's own card, 13 Dec: a bare "Account"): a value spelt as its own facet's name, or as
