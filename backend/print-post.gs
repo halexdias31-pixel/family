@@ -1,8 +1,8 @@
 /* @family. — backend/print-post.gs PRINT AND POST (owner, 6 Dec: docs/print-post.md; owner, 8 Dec: data/settings/owner.json wins — no payments by
    users, no Stripe; the owner approves each order on his Docket and pays through his own Lulu account; children never see prices).
    One mode of the one action `item` (items.gs itemAnswer_, mode `print`):
-     ask      anyone signed in: a Finder selection's papers (js/shared-print.js printPapersOf_) become ONE PDF bundle (a cover sheet, page
-              numbers, each question with its answer lines, the mark schemes when asked), kept in the script owner's Drive, priced by Lulu's
+     ask      anyone signed in: a Finder selection's papers (js/shared-print.js printPapersOf_), drawn as the site's own cards (js/learn.js
+              printHtml_), become ONE PDF (printPdf_; owner, 13 Dec), kept in the script owner's Drive, priced by Lulu's
               /print-job-cost-calculations/, and two tasks: the owner's "Approve print: N papers, P pages, ~£X" (his Docket alone) and the
               requester's "Printed copy: …" whose notes say requested, approved, printing, posted (never a price).
      approve  the owner (or his tick on that task: post-learning.gs postSubmitAnswer_ → printTicked_): the bundle and its cover are shared
@@ -18,8 +18,6 @@
 
 const PRINT_PROP_ = 'PRINT:';
 const PRINT_TOKEN_PATH_ = '/auth/realms/glasstree/protocol/openid-connect/token';
-/* THE PAGE: A4 in points (ISO 216: 210 x 297 mm at 72 pt to the inch), its margins, the words' size and leading. because: world:standards */
-const PRINT_A4_ = { w: 595.28, h: 841.89, m: 56, size: 11, lead: 15 };
 
 /* ---------- LULU ---------- */
 /* THE BASE, ONLY FROM THE SCRIPT PROPERTY: unset, print and post is off (an error naming it, never a default host). */
@@ -76,91 +74,29 @@ function printCost_(pages, ship) {
   } catch (e) { return null; }
 }
 
-/* ---------- THE PDF (written here, byte by byte: A4, Helvetica, no library and no Docs scope) ---------- */
-/* HELVETICA'S WIDTHS, characters 32-126, in thousandths of the size (Adobe's Helvetica AFM); any other character 556. because: world:standards */
-const PRINT_HELV_ = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,
-  1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,
-  556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-/* A CHARACTER THE BUILT-IN FONT HAS NOT, said in letters (maths the board prints as symbols); WinAnsi's own kept. */
-const PRINT_SAY_ = { '−': '-', '–': '-', '—': '--', '‘': "'", '’': "'", '“': '"', '”': '"', '…': '...', 'π': 'pi',
-  '√': 'sqrt', '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~', '∞': 'infinity', '→': '->', 'θ': 'theta', '⁄': '/',
-  '′': "'", ' ': ' ', '•': '-', 'α': 'alpha', 'β': 'beta', 'λ': 'lambda', 'μ': 'mu', 'σ': 'sigma', 'Δ': 'Delta' };
-const printLatin_ = t => String(t == null ? '' : t).replace(/[^\x20-\x7e\xa1-\xff\n]/g, c => (PRINT_SAY_[c] != null ? PRINT_SAY_[c] : c === '\t' ? ' ' : '?'));
-/* AN HTML CARD AS PLAIN LINES (js/shared-print.js printText_), each character one the built-in font has. */
-const printPlain_ = html => printLatin_(printText_(html));
-const printWidth_ = (t, size) => { let w = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); w += c >= 32 && c <= 126 ? PRINT_HELV_[c - 32] : 556; } return w * size / 1000; };
-/* WORDS WRAPPED TO A WIDTH (a word longer than the line is cut). */
-function printWrap_(text, size, width) {
-  const out = [];
-  printLatin_(text).split('\n').forEach(par => { let line = '';
-    par.split(' ').forEach(w => { let word = w;
-      while (printWidth_(word, size) > width) { let k = word.length; while (k > 1 && printWidth_(word.slice(0, k), size) > width) k--; if (line) { out.push(line); line = ''; } out.push(word.slice(0, k)); word = word.slice(k); }
-      const next = line ? line + ' ' + word : word;
-      if (printWidth_(next, size) > width && line) { out.push(line); line = word; } else line = next; });
-    out.push(line); });
-  return out;
+/* ---------- THE PDF: THE SITE'S OWN CARDS (owner, 13 Dec: exactly the site's cards, nothing invented; no PDF engine of our own) ----------
+   The page sends the selection drawn by the one card function (js/learn.js printHtml_ → js/shell.js card_) with the site's stylesheet and
+   its @media print set (A4, each paper from a new page). Here it is made safe, each picture inlined as a data: address (the converter fetches
+   nothing), and Apps Script's own converter writes the PDF (Blob.getAs). because: should.once */
+const PRINT_HTML_MAX_ = 20e6;
+/* NOTHING THAT COULD RUN: scripts, frames, forms and handlers out. Pure. */
+function printSafePure_(html) { return String(html == null ? '' : html).slice(0, PRINT_HTML_MAX_).replace(/<(script|iframe|object|embed|form)\b[\s\S]*?<\/\1\s*>/gi, '')
+  .replace(/<(script|iframe|object|embed|link|meta http-equiv)\b[^>]*>/gi, '').replace(HTML_ON_RE, '').replace(/javascript:/gi, ''); }
+/* EACH PICTURE AS DATA: a site path read from the site, a Drive file read as the script owner; one that will not come stays as it was. */
+function printInline_(html) {
+  const got = {};
+  return html.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])(?!data:)([^"']+)/gi, (m, a, src) => {
+    const url = /^https?:/i.test(src) ? src : SITE_URL + src.replace(/^\.?\//, ''), id = (/drive\.google\.com\/(?:thumbnail\?id=|file\/d\/|uc\?(?:export=\w+&)?id=|open\?id=)([\w-]+)/.exec(url) || [])[1];
+    if (got[url] == null) { try { const b = id ? DriveApp.getFileById(id).getBlob() : urlFetch_(url, { muteHttpExceptions: true }).getBlob();
+      got[url] = 'data:' + (b.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(b.getBytes()); } catch (e) { got[url] = src; } }
+    return a + got[url]; });
 }
-const printEsc_ = t => t.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-/* THE PAGES: a list of draw lists ({ t, x, y, size, bold } words, { rule: y } an answer line), laid from blocks top to bottom; a block that
-   does not fit begins a new page. The cover is the first page and carries no number; every other page "Page n of N". Pure. */
-function printLayPure_(cover, blocks, page) {
-  const P = page || PRINT_A4_, top = P.h - P.m, bottom = P.m + 20, width = P.w - 2 * P.m, pages = [[]];
-  let y = top - 40;
-  cover.forEach((t, i) => printWrap_(t, i ? P.size + 1 : 22, width).forEach(l => { pages[0].push({ t: l, x: P.m, y, size: i ? P.size + 1 : 22, bold: !i }); y -= i ? P.lead + 4 : 34; }));
-  let cur = null;
-  const fresh = () => { cur = []; pages.push(cur); y = top; };
-  const room = n => { if (!cur || y - n < bottom) fresh(); };
-  blocks.forEach(b => {
-    if (b.page) { fresh(); }
-    if (b.h) { room(P.lead * 3); y -= 6; cur.push({ t: printLatin_(b.h).slice(0, 200), x: P.m, y, size: P.size + 3, bold: true }); y -= P.lead + 8; }
-    printWrap_(b.text || '', P.size, width).forEach(l => { room(P.lead); if (l) cur.push({ t: l, x: P.m, y, size: P.size }); y -= P.lead; });
-    for (let i = 0; i < (b.lines || 0); i++) { room(P.lead * 1.6); y -= P.lead * 1.6; cur.push({ rule: y + 4 }); }
-    if (cur) y -= P.lead / 2;
-  });
-  const n = pages.length;
-  pages.forEach((pg, i) => { if (i) pg.push({ t: 'Page ' + (i + 1) + ' of ' + n, x: P.w / 2 - 30, y: P.m - 20, size: 9 }); });
-  return pages;
+/* THE PDF OF THE PRINT DOCUMENT, and its page count (its page objects). */
+function printPdf_(html, name) {
+  const blob = Utilities.newBlob(printInline_(printSafePure_(html)), 'text/html', name + '.html').getAs('application/pdf').setName(name + '.pdf');
+  return { blob, pages: printPagesPure_(blob.getDataAsString('ISO-8859-1')) };
 }
-/* THE BYTES OF A PDF (1.4) from laid pages: one character per byte (all Latin-1 by printLatin_), its cross-reference table counted. */
-function printPdfPure_(pages, page) {
-  const P = page || PRINT_A4_, objs = [];
-  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
-  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-  const kids = [];
-  pages.forEach((pg, i) => {
-    const pid = 5 + i * 2, cid = pid + 1;
-    const s = pg.map(d => d.rule != null ? '0.6 G 0.4 w ' + P.m + ' ' + d.rule.toFixed(2) + ' m ' + (P.w - P.m) + ' ' + d.rule.toFixed(2) + ' l S 0 G'
-      : 'BT /' + (d.bold ? 'F2' : 'F1') + ' ' + d.size + ' Tf ' + d.x.toFixed(2) + ' ' + d.y.toFixed(2) + ' Td (' + printEsc_(d.t) + ') Tj ET').join('\n');
-    objs[pid] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + P.w + ' ' + P.h + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + cid + ' 0 R >>';
-    objs[cid] = '<< /Length ' + s.length + ' >>\nstream\n' + s + '\nendstream';
-    kids.push(pid + ' 0 R');
-  });
-  objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages.length + ' >>';
-  let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
-  const at = [];
-  for (let i = 1; i < objs.length; i++) { at[i] = out.length; out += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
-  const xref = out.length;
-  out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n' + at.slice(1).map(o => ('000000000' + o).slice(-10) + ' 00000 n \n').join('');
-  return out + 'trailer\n<< /Size ' + objs.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
-}
-/* THE BUNDLE'S BLOCKS from the library's private half (library.gs libContent_): each paper a heading on a new page, each question its label,
-   marks, lead and words and its answer lines; the mark scheme (settings print.ms) after the paper when asked. A question the library lacks
-   is said as missing, never dropped silently. */
-function printBlocksPure_(papers, content, ms) {
-  const P = PRINT_(), blocks = [];
-  papers.forEach(p => {
-    blocks.push({ page: true, h: p.name });
-    p.rows.forEach(r => { const c = content['q:' + r.id], label = String(r.id).split('-').pop(), marks = Number(r.marks) || 0;
-      blocks.push({ h: label + (marks ? ' (' + marks + (marks === 1 ? ' mark)' : ' marks)') : ''), text: c ? [printPlain_(c.lead), printPlain_(c.html)].filter(Boolean).join('\n') : text_('sheet-missing'), lines: c && marks ? marks * (P.linesPerMark || 2) : 0 }); });
-    if (ms) { blocks.push({ page: true, h: p.name + ': mark scheme' });
-      p.rows.forEach(r => { const c = content['q:' + r.id] || {}; const t = (P.ms || []).map(f => printPlain_(c[f])).filter(Boolean).join('\n');
-        if (t) blocks.push({ h: String(r.id).split('-').pop(), text: t }); }); }
-  });
-  return blocks;
-}
-/* A STRING OF BYTES AS A BLOB Apps Script takes (signed bytes). */
-const printBlob_ = (bytes, name) => Utilities.newBlob(Array.prototype.map.call(bytes, c => { const b = c.charCodeAt(0) & 255; return b > 127 ? b - 256 : b; }), 'application/pdf', name);
+const printPagesPure_ = pdf => (String(pdf).match(/\/Type\s*\/Page(?!s)\b/g) || []).length;
 
 /* ---------- AN ORDER ---------- */
 const printProps_ = () => PropertiesService.getScriptProperties();
@@ -193,21 +129,16 @@ function printAsk_(body, v) {
   if (open) return { ok: true, key, step: open.step, said: printNotesPure_(open.step, open.tracking) };
   const home = printHomeOf_(v.row), ship = home && printShipTo_(home);
   if (!ship) return { error: text_('print-no-address'), why: 'address' };
-  const content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
-  const when = tzNow_('d MMMM yyyy');
-  const cover = ['@family. printed copy', 'For: ' + (S(v.row.handle) || firstNameOf_(v.row)), 'What: ' + (S(body.words).slice(0, 200) || papers.map(p => p.name).join(', ')), 'Date: ' + when,
-    papers.length + (papers.length === 1 ? ' paper' : ' papers') + (ms ? ', with mark schemes' : '')].concat(papers.map(p => '- ' + p.name));
-  const laid = printLayPure_(cover, printBlocksPure_(papers, content, ms));
-  while (laid.length < (P.minPages || 2)) laid.push([]);
-  const pages = laid.length;
+  if (!S(body.html)) return { error: text_('print-nothing'), why: 'html' };
+  const id = 'PR' + Date.now().toString(36), pdf = printPdf_(body.html, id), pages = Math.max(pdf.pages, P.minPages || 2);
   if (!printBinding_(pages)) return { error: text_('print-too-long', { n: pages, max: P.capPages }), why: 'pages' };
-  const id = 'PR' + Date.now().toString(36), file = DriveApp.createFile(printBlob_(printPdfPure_(laid), id + '.pdf'));
+  const file = DriveApp.createFile(pdf.blob);
   const cost = printCost_(pages, ship), owner = printOwnerRow_();
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
   const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
     cost, file: file.getId(), step: 'requested', at: new Date().toISOString() };
   const mine = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), item_id: 'print:' + key, person_id: [v.id] } }, v);
-  const his = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, item_id: 'print:' + id, person_id: [pidOf_(owner)] } }, itemViewer_(owner));
+  const his = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, item_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, itemViewer_(owner));
   o.myTask = S(mine && (mine.id || (mine.item && mine.item.task_id))); o.ownerTask = S(his && (his.id || (his.item && his.item.task_id)));
   printKeep_(o);
   return { ok: true, key, step: o.step, said: printNotesPure_(o.step) };
@@ -219,12 +150,13 @@ function printApprove_(o) {
   if (!ship) return { error: text_('print-no-address'), why: 'address' };
   const pod = printPod_(o.pages), dim = luluCall_('post', '/cover-dimensions/', { pod_package_id: pod, interior_page_count: o.pages, unit: 'pt' });
   const cw = Number(dim.width), ch = Number(dim.height);
-  const cover = DriveApp.createFile(printBlob_(printPdfPure_([[{ t: '@family.', x: cw * 0.75 - 40, y: ch * 0.6, size: 28, bold: true },
-    { t: printLatin_(o.papers.map(p => p.name).join(', ')).slice(0, 60), x: cw / 2 + 36, y: ch * 0.5, size: 12 }]], { w: cw, h: ch, m: 36 }), o.id + '-cover.pdf'));
+  /* LULU'S COVER (it asks for one): the site's name and the papers' names, on a page of the size Lulu gives, by the same converter. */
+  const cover = DriveApp.createFile(printPdf_('<!doctype html><html><head><meta charset="utf-8"><style>@page { size: ' + cw + 'pt ' + ch + 'pt; margin: 36pt; } body { font-family: sans-serif; text-align: right; }</style></head><body><h1>'
+    + esc(BRAND_NAME) + '</h1><p>' + esc(o.papers.map(p => p.name).join(', ')) + '</p></body></html>', o.id + '-cover').blob);
   const link = f => { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); return 'https://drive.google.com/uc?export=download&id=' + f.getId(); };
   const owner = printOwnerRow_();
   const job = luluCall_('post', '/print-jobs/', { contact_email: S(owner && owner.email), external_id: o.id, shipping_level: PRINT_().shipping,
-    line_items: [{ external_id: o.id, title: printLatin_('@family. ' + o.papers.map(p => p.name).join(', ')).slice(0, 250), quantity: 1, pod_package_id: pod,
+    line_items: [{ external_id: o.id, title: (BRAND_NAME + ' ' + o.papers.map(p => p.name).join(', ')).slice(0, 250), quantity: 1, pod_package_id: pod,
       printable_normalization: { cover: { source_url: link(cover) }, interior: { source_url: link(DriveApp.getFileById(o.file)) } } }],
     shipping_address: Object.assign({}, ship, { email: ship.email || S(owner && owner.email) }) });
   o.cover = cover.getId(); o.job = S(job.id); o.lulu = S(job.status && job.status.name); o.step = 'approved';

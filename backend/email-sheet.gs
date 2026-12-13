@@ -35,8 +35,7 @@ function sheetSendOp_(body) {
   if (!to) return { error: text_('sheet-no-email', { who: sheetWho_(row) }), why: 'email' };
   const id = newId_('').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20), content = libContent_([].concat(...papers.map(p => p.rows.map(r => 'q:' + r.id)))).items;
   const mail = sheetMailPure_(id, papers, content, body.words);
-  const laid = printLayPure_([BRAND_NAME + ' ' + mail.subject.replace(SHEET_TAG, '').trim(), 'For: ' + sheetWho_(row)].concat(papers.map(p => '- ' + p.name)), printBlocksPure_(papers, content, false));
-  mailSend_({ to, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: BRAND_NAME, attachments: [printBlob_(printPdfPure_(laid), 'sheet-' + id + '.pdf')] }, false, itemViewer_(row));
+  mailSend_({ to, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: BRAND_NAME, attachments: [printPdf_(mail.htmlBody, 'sheet-' + id).blob] /* the email's own sheet as its PDF: one look */ }, false, itemViewer_(row));
   sheetKeep_({ id, who: pidOf_(row), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows })), at: new Date().toISOString(), read: [] });
   return { ok: true, id, said: text_('sheet-sent', { who: sheetWho_(row) }) };
 }
