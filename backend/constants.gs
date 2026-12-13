@@ -321,17 +321,10 @@ const AGE_OPTIONS = SCHEMA_LISTS.age; /* data/settings/schema.json lists.age */
 const LESSON_FIELDS = PERSON_GROUPS.session;
 const LESSON_OPTIONS = SCHEMA_LISTS.sessionHours;
 
-/* ---------- WHAT A TUTOR/CLIENT MAY EDIT: kinds/person.json `pages` (tutor, client, student), each `@name` a group there or one computed here. because: word:derive (least work: a copy is work that helps nobody) */
-const PAGE_PARTS_ = () => ({ photos: PHOTO_FIELDS, quals: QUAL_FIELDS, jobs: JOB_FIELDS, manager: [MANAGER_FIELD],
-  availability: AVAIL_DAYS.reduce((a, [p]) => a.concat(AVAIL_HOURS.map(h => availCode_(p, h))), []) });
-const pagesOf_ = (kind, who) => {
-  const parts = PAGE_PARTS_(), G = KIND_PAGES[kind].groups || {}, P = KIND_PAGES[kind].pages[who];
-  return Object.keys(P).reduce((o, page) => { o[page] = P[page].reduce((a, f) => a.concat(f[0] !== '@' ? [f]
-    : (G[f.slice(1)] || parts[f.slice(1)] || (() => { throw new Error('pages: no group ' + f); })())), []); return o; }, {}); // because: word:derive (least work: a copy is work that helps nobody)
-};
-const PROFILE_GROUPS = pagesOf_('person', 'tutor');
-const CLIENT_GROUPS = pagesOf_('person', 'client');
-const CHILD_GROUPS = pagesOf_('person', 'student');
+/* ---------- WHAT A PERSON MAY EDIT: schema.json kinds.person.fields `edit` (PERSON_EDIT, tools/cards-gen.js), a field in PAGE_PARTS_ standing for
+   its parts (availability: every hour's slot). because: word:derive (least work: a copy is work that helps nobody) */
+const PAGE_PARTS_ = () => ({ availability: AVAIL_DAYS.reduce((a, [p]) => a.concat(AVAIL_HOURS.map(h => availCode_(p, h))), []) });
+const editOf_ = who => { const parts = PAGE_PARTS_(); return [].concat(...PERSON_EDIT[who].map(f => parts[f] || [f])); };
 /* `RESOURCE_GROUPS` WAS HERE — the seven sections of the admin form that relabelled a paper, and `RESOURCE_EDITABLE` was its flattened allow-list. § */
 
 /* ONE map: which list in `options` fills a field's dropdown. § */
@@ -348,12 +341,12 @@ const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
                       get travel_mode() { return travelModeField_().options; } }; // because: word:derive (least work: a copy is work that helps nobody)
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
-const VENUE_GROUPS = pagesOf_('person', 'venue');
+const VENUE_FIELDS = editOf_('venue');
 const flat = g => Object.keys(g).reduce((a, k) => a.concat(g[k]), []);
-const PROFILE_EDITABLE = [...new Set([].concat(flat(PROFILE_GROUPS), flat(CLIENT_GROUPS), flat(CHILD_GROUPS)))];
+const PROFILE_EDITABLE = [...new Set([].concat(editOf_('tutor'), editOf_('client'), editOf_('student')))];
 // Admin-only. `role` decides what someone can see and do, so it can't be self-served — and it's a
 // comma list, because holding two roles is normal rather than an exception.
-const PROFILE_READONLY = PERSON_GROUPS.readonly;
+const PROFILE_READONLY = editOf_('admin');
 
 /* WHAT A PERSON MAY CALL THEMSELVES `handle` IS NOT IN `PROFILE_EDITABLE` AND MUST NOT BE. § */
 
