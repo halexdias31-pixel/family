@@ -119,26 +119,12 @@
   "person": {
    "facets": [
     {
-     "field": "teaches",
-     "end": "teaching",
-     "moneyEnd": "offer",
-     "say": "A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): a person who teaches is a public profile, open to anyone, its fields serving teaching and its prices an offer (js/access.js fieldRule_), whatever its kind"
-    },
-    {
      "field": "minStudents",
      "count": "student"
     },
     {
      "field": "minHours",
      "count": "hour"
-    },
-    {
-     "field": "bestRate",
-     "per": "hour",
-     "end": "teaching",
-     "moneyEnd": "offer",
-     "first": false,
-     "say": "a place (an account no one signs into, owner 10 Dec) is open as a tutor's profile is, by its bestRate, its name said whole (`first` false)"
     }
    ],
    "with": {
