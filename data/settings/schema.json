@@ -45,7 +45,7 @@
     "task": {
       "say": "Everything is a task: a lesson, a question, a book, a film, an idea, a setting, a person, a place.",
       "id_prefix": "T",
-      "find": "`find` on a field: it is a Finder step, said once here (owner, 13 Dec: steps are the details the schema declares).",
+      "find": "EVERY DETAIL THE SCHEMA DECLARES IS A STEP (owner, 13 Dec: no arbitrary steps): a field is a Finder step of its kind when its value is a word from a set (type word, a repeat, or a list of words), it is not the system's own (`system`), and, beyond a task, it is a shown detail (`show`); free text, ids, times and money are never steps by this rule (tools/lib/site-data.js ruleFacets). `find` on a field adds a step's extras.",
       "parts": { "from": "tickFacet_", "say": "DERIVED PARTS (owner, 13 Dec: a date is weekday, day, month and time tags): a field's `parts` are words worked out from it (its day, time, how soon; its length; who else; its outcome), each a Finder step and a card pill, all worked out in one place (js/learn.js tickFacet_) and read by one rule (tools/lib/site-data.js facets)." },
       "core": ["title", "when", "length", "price", "place", "people", "category", "made_by", "repeat", "notes", "files", "link"],
       "fields": {
@@ -61,7 +61,7 @@
         "people_max":{ "type": "number", "min": 1 },
         "category":  { "type": "word", "from": "category" },
         "made_by":   { "type": "ref", "to": "person", "system": true, "say": "Set on first save; never edited.", "parts": { "author": { "part": "say", "from": "madeByName_", "note": "the account that made it, said by name (owner, 9 Dec)" } } },
-        "repeat":    { "type": "repeat", "say": "Start is `when` (00:00 if none); missed repeats do not pile up." , "find": true },
+        "repeat":    { "type": "repeat", "say": "Start is `when` (00:00 if none); missed repeats do not pile up."  },
         "notes":     { "type": "notes" },
         "files":     { "type": "list", "of": "file" },
         "link":      { "type": "url" },
@@ -80,10 +80,10 @@
         "account":   { "type": "object", "say": "Present = this task is a person who can sign in." },
         "topic":     { "type": "text", "primary": true, "say": "What it is about within its subject (an icon: Christ, Theotokos, Feast or Saint). `primary`: a record is about its first topic only; the rest are mentions, never a step that opens it." },
         "book":      { "type": "text", "say": "The book it is a chapter of (an info card's, a set text's): a Finder step when it splits, its chapters in their order." },
-        "tradition": { "type": "text", "say": "The school it belongs to (an icon: Russian, Cretan ...)." },
-        "century":   { "type": "text", "say": "When it was made, as a century word (9th)." },
-        "list":      { "type": "word", "from": "category", "say": "The list it is ticked in (Ideas): the same open list as category." , "find": true },
-        "activity":  { "type": "word", "say": "What draws or marks it (chess, icon, a library activity): the one detail behind each kind's extras.", "parts": { "tool": { "from": "toolNameOf_", "choose": true, "note": "under Tools (owner, 20 Nov): each tool its own tag, a widget by its name, any other kind there by its label; asked however lopsided" } } },
+        "tradition": { "type": "word", "say": "The school it belongs to (an icon: Russian, Cretan ...)." },
+        "century":   { "type": "word", "say": "When it was made, as a century word (9th)." },
+        "list":      { "type": "word", "from": "category", "say": "The list it is ticked in (Ideas): the same open list as category."  },
+        "activity":  { "type": "word", "system": true, "say": "What draws or marks it (chess, icon, a library activity): the one detail behind each kind's extras.", "parts": { "tool": { "from": "toolNameOf_", "choose": true, "note": "under Tools (owner, 20 Nov): each tool its own tag, a widget by its name, any other kind there by its label; asked however lopsided" } } },
         "picture":   { "type": "text", "say": "Its picture's markup (a master image), until pictures are files." },
         "content":   { "type": "object", "system": true, "say": "A library item's private half (backend/library-things.gs); its title is derived from it (js/shared-names.js libTitle_)." },
         "sum":       { "type": "text", "system": true, "say": "The SHA-256 of content, asked again on every read: derived, never typed." },
@@ -147,7 +147,7 @@
         "notice_days": {"type": "text", "edit": ["venue"]},
         "cost_per_hour": {"type": "text", "edit": ["venue"]},
         "dbs_checked": {"type": "text", "show": true, "edit": ["admin"]},
-        "role": {"type": "text", "show": true, "edit": ["admin"], "find": true },
+        "role": {"type": "word", "show": true, "edit": ["admin"] },
         "weekly_email": {"type": "bool", "def": false, "say": "A BLANK CELL IS THE FIELD'S `def` (owner, 9 Dec: no roles): one value for everyone, so nobody gets an email until they tick it. One reader: backend/people.gs notifyCellOn_."},
         "bookings_email": {"type": "bool", "def": false},
         "referrals_email": {"type": "bool", "def": false},
@@ -156,7 +156,7 @@
         "children": {"type": "text", "show": true},
         "joined_on": {"type": "text", "show": true},
         "dbs_checked_on": {"type": "text", "show": true},
-        "focus": {"type": "text", "show": true, "find": true },
+        "focus": {"type": "word", "show": true },
         "listed": {"type": "text", "show": true}
       }
     }

@@ -1301,14 +1301,6 @@
      "notes": "{marks}"
     }
    },
-   "facets": [
-    {
-     "field": "tradition"
-    },
-    {
-     "field": "century"
-    }
-   ],
    "card": {
     "because": "should",
     "body": [
