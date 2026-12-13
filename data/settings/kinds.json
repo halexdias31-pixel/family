@@ -1373,19 +1373,11 @@
      "say": "movie, reel or other: derived from the folder's name, else the picture's shape (tall is a reel), else the length (settings.json videos)"
     },
     {
-     "field": "released",
-     "read": {
-      "by": "row",
-      "col": "videoYear"
-     },
+     "field": "videoYear",
      "because": "site.form"
     },
     {
-     "field": "collection",
-     "read": {
-      "by": "row",
-      "col": "videoCategory"
-     },
+     "field": "videoCategory",
      "because": "site.form",
      "say": "the subfolder the file is in (owner, 7 Dec: subfolders, e.g. Notflix kids, Documentaries, shared), derived, never typed"
     }
