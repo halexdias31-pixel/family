@@ -33,7 +33,7 @@ const PLANTS = {
   dotn: t => t.replace("L || tk ? esc(sp.title)", "L || tk ? esc(sp.title + ' · 4')"),
   tworows: t => t.replace("actsPart_(x)]", "actsPart_(x), actsPart_(x)]"),
   noarea: t => t.replace("const m = /^\\s*([A-Z][A-Za-z]{1,15}):\\s+\\S/.exec(", "const m = null && /x/.exec("),
-  quiet: t => t.replace("return v && v !== w && quiet.indexOf(v) === -1 ? pill_('day',", "return false && v && v !== w && quiet.indexOf(v) === -1 ? pill_('day',"),
+  head: t => t.replace("shown.map((x, i) => card_(x,", "shown.map((x, i) => (i ? '' : pill_('day', { html: [pill_('day-name', { text: 'Later' })] })) + card_(x,"),
   /* lessons */
   range: t => t.replace('when: [day, at].filter(Boolean)', "when: [day, at ? at + '\\u2013' + at : ''].filter(Boolean)"),
   first: t => t.replace('today = over ? [] : from(lo, hi);', 'today = over ? [] : from(lo, hi).slice(0, 1);'),
@@ -61,9 +61,9 @@ async function page(seed, now, plant, docket, lessons) {
   const tools = await pg.evaluate(() => { const byK = new Map(); stuffItemsBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
     return { own: !!x.keyKind && !x.learners && !x.agreement, ask: !!c.querySelector('.ans-box'), q: itemAct_(x) === 'answer', does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
-    title: ([...c.querySelectorAll(':scope > div > p')].find(p => !p.classList.contains('item') && !p.classList.contains('chips')) || {}).textContent || '',
-    pills: c.querySelectorAll('p.item .pill').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
-    area: (c.querySelector('[data-f="category"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="category"])')].map(p => p.textContent.trim().toLowerCase()) })));
+    title: (c.querySelector('p.item > .name') || {}).textContent || '', /* its name tag (owner, 13 Dec card spec) */
+    pills: c.querySelectorAll('p.item .pill:not(.name)').length, rows: c.querySelectorAll('p.chips[data-toggles]').length, text: c.textContent,
+    area: (c.querySelector('[data-f="category"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item .pill:not([data-f="category"]):not(.name)')].map(p => p.textContent.trim().toLowerCase()) })));
   /* the one boundary, read off the screen in order: each card's side (day, by its row) and each heading */
   const heads = await pg.evaluate(() => {
     const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = facetDef_('day'), byK = new Map(rows.map(x => [x._t, x]));
@@ -118,10 +118,10 @@ function owner(read, plant) {
     if (!cards.some(c => c.day === H.later)) out.push(at + ': no later row, so the boundary was not tried');
     const firstLater = H.seq.findIndex(s => s.card != null && s.day === H.later), lastToday = H.seq.map(s => s.card != null && s.day !== H.later && s.day !== H.none).lastIndexOf(true);
     if (firstLater !== -1 && lastToday > firstLater) out.push(at + ': a today row comes after a later row');
-    const lh = heads.filter(([h]) => h.head !== H.none), nd = H.seq.findIndex(s => s.card != null && s.day === H.none);
-    if (nd !== -1 && !heads.some(([h, i]) => h.head === H.none && i === nd - 1)) out.push(at + ': the undated rows are not under one "' + H.none + '" heading');
+    /* NO HEADINGS (owner, 13 Dec): one flat list, overdue and today first, the undated last; no heading row */
+    const nd = H.seq.findIndex(s => s.card != null && s.day === H.none);
     if (nd !== -1 && H.seq.some((s, i) => i > nd && s.card != null && s.day !== H.none)) out.push(at + ': a dated row comes after the undated');
-    if (firstLater !== -1 && !(lh.length === 1 && lh[0][1] === firstLater - 1 && lh[0][0].head === H.later)) out.push(at + ': the one boundary is not one "' + H.later + '" heading right before the first later row: ' + JSON.stringify(heads.map(([s, i]) => [s.head, i])));
+    if (heads.length) out.push(at + ': a heading row is drawn: ' + JSON.stringify(heads.map(([s, i]) => [s.head, i])));
     if (cards.some(c => c.pill)) out.push(at + ': a card says its side of the boundary as a pill');
     if (H.step) out.push(at + ': the Finder offers the boundary as a step'); });
   return out;
@@ -176,10 +176,10 @@ function row(read, plant) {
 const AREA = { owner: (read, p) => owner(read, p), lessons: (read, p) => lessons(p), row: (read, p) => row(read, p) };
 module.exports = {
   fail: "the Docket breaks an invariant: a card, an area, its one boundary, a lesson's occurrence, or the one bottom row",
-  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today, then one Later heading; each lesson's occurrences today and its next, none twice; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
+  pass: "the Docket at every seed: every card a body, one row, no duplicate, kept when done; each prefix its area; today first, the undated last, no heading row; each lesson's occurrences today and its next, none twice; every card's row Submit, Calculator, Read aloud, Share, Draw, Ruler (Delete and Reply on one's own), nothing else",
   /* the run: all three; a break: the one its plant is for */
   run: (read, tr, b) => (b ? AREA[b.area](read, b.p) : [].concat(owner(read), lessons(), row(read))),
-  breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'the heading never drawn', p: 'quiet' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
+  breaks: [{ what: 'a "· N" title', p: 'dotn' }, { what: 'two action rows', p: 'tworows' }, { what: 'no area read', p: 'noarea' }, { what: 'a heading row drawn', p: 'head' }, { what: 'the heading as a card pill', p: 'pill' }].map(b => Object.assign({ area: 'owner' }, b))
     .concat([{ what: 'a lesson\'s rule drawn beside its booked dates', p: 'both' }, { what: 'a lesson\'s end not read (its dates after it drawn, not its last)', p: 'end' }, { what: 'lesson dates not bounded to the week before per-date work', p: 'unbounded' }, { what: 'only the first of several lessons today drawn', p: 'first' }, { what: 'a timed lesson shown as a range', p: 'range' }].map(b => Object.assign({ area: 'lessons' }, b)))
     .concat([{ what: 'Delete on an item not one\'s own', p: 'anydel' }, { what: 'a card pill tappable again', p: 'tappable' }, { what: 'no Submit pill on a card that asks', p: 'nosubmit' }, { what: 'a Docket button back on the card', p: 'docket' }, { what: 'a tick ring back', p: 'tick' }].map(b => Object.assign({ area: 'row' }, b))),
 };

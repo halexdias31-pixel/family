@@ -25,19 +25,22 @@ function signAnswer_(typed, box) {
   const m = /^@?(\S+)\s+(\d{4})$/.exec(v);
   if (!m) { SIGN.said = { w: 'sign-in-how' }; paint(); return; }
   const who = m[1], pin = m[2];
+  /* SIGNED IN, YOUR OWN CARD (owner, 13 Dec card spec): the site opens People, where one's own card is (the sign item's own type, read as the Finder reads it). */
+  let at = null; try { const si = stuffItemsBuild_().find(signItemOf_), tf = facetDef_('type'), tv = si && tf ? facetOwn_(tf, si)[0] : ''; if (tv) at = [{ field: 'type', value: tv }]; } catch (e) { at = null; }
   /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the reply carries the signed-in payload; load() draws from it, asking nothing more. */
   signSend_({ action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
     const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;
     USER = Object.assign({}, d); delete USER.payload; if (!USER.name) USER.name = d.handle || who;
     window.BOOT_GET = pay ? Promise.resolve({ ok: true, json: () => pay }) : null;
-    SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve().then(load) /* a throw inside load() is a rejection, never a sign-in stuck busy (owner, 11 Dec) */.catch(e => loadFailed_(String((e && e.message) || e))).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
+    SIGN.who = handleSay_(USER); if (at) STUFF.base = at; saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve().then(load) /* a throw inside load() is a rejection, never a sign-in stuck busy (owner, 11 Dec) */.catch(e => loadFailed_(String((e && e.message) || e))).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
   });
   /* SAID AT ONCE (owner, 10 Dec: a slow sign-in looked like nothing): "Signing in…" on the item until the answer or the error replaces it. */
   if (SIGN.busy) { SIGN.said = { w: 'signing-in' }; paint(); }
 }
 /* THE ITEM'S CARD: its title, what the site said, the one pill and Submit, as on every task. because: site.form */
-const signCard_ = x => itemCard_({ title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
-  SIGN.said && SIGN.at === 'item' ? pill_('line', { text: SIGN.said }) : '',
+/* AN ORDINARY CARD (owner, 13 Dec card spec): its picture tag a key, its name tag, its one text tag (how to sign in, or what the site said), the one pill. */
+const signCard_ = x => itemCard_({ pic: '\u{1F511}', title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
+  pill_('line', { text: SIGN.said && SIGN.at === 'item' ? SIGN.said : { w: USER ? 'sign-out-hint' : 'sign-in-how' } }),
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) }),
   pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'card-tool', data: { k: SIGN_ITEM_ID, t: 'submit' }, text: { w: 'submit' } })] })].filter(Boolean) });
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); signAnswer_(t.value, t); } });

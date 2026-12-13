@@ -20,7 +20,6 @@ const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
 const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths', 'Sort the shed'];
 const PLANTS = {
   score: t => t.replace("return { of: sayRaw_({ w: 'of-n', vars: { n } }),", "return { of: '',"),
-  now: t => t.replace("return { day: tickDaySay_(dm),", "return { day: dm != null && dm <= tickMin_(now.replace(' ', 'T')) ? 'Now' : tickDaySay_(dm),"), /* a second boundary: what has begun said Now, a heading of its own */
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
   undated: t => t.replace("const tickPart_ = (m, d0) => (m == null ? 2 :", "const tickPart_ = (m, d0) => (m == null ? 1 :"), /* the undated mixed into Later, no "No date" */
   qdue: t => t.replace("w.day != null && !tickRep_(x) ? [w.day] : []", "[]"), /* a question's due never read: it sits under No date */
@@ -34,7 +33,7 @@ async function page(plant, only) {
   await require('../lib/site-browser.js').settled(pg);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';
     const rows = [...S.querySelectorAll('.day, .card')].map(n => { if (n.classList.contains('day')) { lab = n.textContent.trim(); return null; }
-      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('.ans-box[data-task]') || {}).value || '') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > *')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.card > div > p:not(.item)') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
+      return { lab, at: n.dataset.at == null ? '' : n.dataset.at, text: n.textContent, done: ((n.querySelector('.ans-box[data-task]') || {}).value || '') === 'done', k: n.dataset.k || '', pills: [...n.querySelectorAll('.item > :not(.name):not(.face-photo)')].map(p => p.textContent.trim().toLowerCase()), heads: [...n.querySelectorAll('.words > .head')].map(h => h.textContent.trim()), named: ((n.querySelector('.item > .name') || {}).textContent || '').trim(), slot: !!n.querySelector('.slot') }; }).filter(Boolean);
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   /* EVERYTHING IS A TASK: a question among the Docket's rows takes the one order by its own `due` (made-up questions) */
@@ -53,17 +52,17 @@ async function page(plant, only) {
 function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant && plant.js, only: !!(plant && plant.drawn) }), encoding: 'utf8', timeout: 170000 });
   let g; try { g = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  const out = [], LAB = ['', 'Later', 'No date'];
+  const out = [];
   [['as drawn', g.first], ['with one done', g.done], ['taken back', g.back]].filter(w => w[1]).forEach(([when, v]) => {
     TITLES.forEach(t => { const n = v.rows.filter(x => x.text.indexOf(t) !== -1).length; if (n !== 1) out.push(when + ': "' + t + '" is drawn ' + n + ' times'); });
     const ks = v.rows.map(x => x.k).filter(Boolean); if (new Set(ks).size !== ks.length) out.push(when + ': an item is drawn twice');
-    /* THE DOCKET ORDER (owner's recorded decision, as Google Tasks): earliest due first, "Later" shown, the undated under "No date" in the Finder's order */
-    if (!/^(Later)?(\|No date)?$/.test(v.labels.join('|').replace(/^\|/, '')) || v.labels.indexOf('No date') === -1) out.push(when + ': not the Docket order (today, Later, No date): ' + JSON.stringify(v.labels));
-    v.rows.forEach(x => { if ((x.at === '') !== (x.lab === 'No date')) out.push(when + ': "' + x.named + '" is ' + (x.at === '' ? 'undated but not' : 'dated but') + ' under No date'); });
-    const nd = v.rows.filter(x => x.lab === 'No date').map(x => x.named); if (nd.join('|') !== ['Mend the gate', 'Sort the shed'].filter(t => nd.indexOf(t) !== -1).join('|')) out.push(when + ': No date is not in the Finder order: ' + nd.join(', '));
+    /* ONE FLAT LIST (owner, 13 Dec: no headings): earliest due first, the undated last in the Finder's order; no heading row */
+    if (v.labels.length) out.push(when + ': a heading row is drawn: ' + JSON.stringify(v.labels));
+    const fu = v.rows.findIndex(x => x.at === ''); if (fu !== -1 && v.rows.slice(fu).some(x => x.at !== '')) out.push(when + ': a dated row comes after the undated');
+    const nd = v.rows.filter(x => x.at === '').map(x => x.named); if (nd.join('|') !== ['Mend the gate', 'Sort the shed'].filter(t => nd.indexOf(t) !== -1).join('|')) out.push(when + ': the undated are not in the Finder order: ' + nd.join(', '));
     if (v.chips.some(c => /^(To do|Done|All)$/.test(c))) out.push(when + ': To do / Done / All chips are drawn');
     v.rows.forEach(x => { if (new Set(x.pills).size !== x.pills.length) out.push(when + ': a card says a fact twice: ' + JSON.stringify(x.pills)); if (x.slot) out.push(when + ': a card has a left slot'); });
-    LAB.forEach(l => { const at = v.rows.filter(x => x.lab === l).map(x => (x.at === '' ? Infinity : +x.at)); if (at.some((a, i) => i && a < at[i - 1])) out.push(when + ': ' + l + ' is not in time order: ' + at.join(',')); }); });
+    { const at = v.rows.filter(x => x.at !== '').map(x => +x.at); if (at.some((a, i) => i && a < at[i - 1])) out.push(when + ': the list is not in time order: ' + at.join(',')); } });
   /* EVERYTHING IS A TASK: a question with a due day sits among the dated by it, under Later; one without, under No date; no case of its own */
   const qd = (g.due || []).findIndex(x => x.title === 'Q due'), qn = (g.due || []).findIndex(x => x.title === 'Q undated'), ms = (g.due || []).map(x => x.m);
   if (qd === -1 || qn === -1) out.push('a question on the Docket is not one of its rows');
@@ -85,9 +84,9 @@ function faults(plant) {
   return out;
 }
 module.exports = {
-  fail: 'the Docket is not one list of every item once', pass: 'the Docket is one list in the Docket order (today, Later, No date): every item once, a done one in its place, no chips',
+  fail: 'the Docket is not one list of every item once', pass: 'the Docket is one list in the Docket order (earliest due first, the undated last, no heading row): every item once, a done one in its place, no chips',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'no total said', js: 'score', drawn: true }, { what: 'a second boundary (Now)', js: 'now', drawn: true }, { what: 'a done item hidden', js: 'hide' }, { what: 'the undated in Later, no No date', js: 'undated', drawn: true }, { what: 'a question\'s due not read', js: 'qdue', drawn: true }, { what: 'the next lesson drawn twice', js: 'twice', drawn: true }], /* drawn: it shows as first drawn, so its page takes no taps */
+  breaks: [{ what: 'no total said', js: 'score', drawn: true }, { what: 'a done item hidden', js: 'hide' }, { what: 'the undated in Later, no No date', js: 'undated', drawn: true }, { what: 'a question\'s due not read', js: 'qdue', drawn: true }, { what: 'the next lesson drawn twice', js: 'twice', drawn: true }], /* drawn: it shows as first drawn, so its page takes no taps */
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => (o => page(o.plant, o.only))(JSON.parse(s)).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

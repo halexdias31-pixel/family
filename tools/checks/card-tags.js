@@ -63,13 +63,13 @@ function faults(read, plant) {
   /* THE ONE CARD: no left slot; the Docket's card is it, with the same pills. */
   const view = plant === 'slot' ? read('js/view.js').replace("pill_('body', { join: ''", "pill_('slot', { text: o.slot }), pill_('body', { join: ''") : read('js/view.js');
   const card = (ITEM_CARD_SRC.exec(view) || [''])[0];
-  const vw = plant === 'title' ? view.replace("o.title ? pill_('line', { html: o.title }) : ''", "o.title ? pill_('title', { html: o.title }) : ''") : view, cd = (ITEM_CARD_SRC.exec(vw) || [''])[0];
+  const vw = plant === 'title' ? view.replace("o.title ? pill_('name-tag', { html: o.title }) : ''", "o.title ? pill_('title', { html: o.title }) : ''") : view, cd = (ITEM_CARD_SRC.exec(vw) || [''])[0];
   if (/o\.title \? pill_\('title'/.test(cd) || (cd.match(/pill_\('title'/g) || []).length !== 1) out.push('a card draws a title or heading outside its body (js/view.js itemCard_)');
   if (!card) out.push('js/view.js itemCard_ not found'); else if (/'slot'|class: 'slot'/.test(card) || /slot: \[/.test(view)) out.push('the one card has a left slot');
   /* the Docket's task is the one card (shell.js card_, its pills cardSplit_'s): the Finder draws the list's rows (learn.js listRows_) by it, no card of its own */
   const cardSrc = (/^const card_ = [\s\S]*?actsPart_\(x\)\] \}\); \};/m.exec(read('js/shell.js')) || [''])[0];
   const shSrc = read('js/shell.js');
-  if (!/listRows_\(stuffItemsBuild_\(\)/.test(shSrc) || !/headBefore_\(shown, i\) \+ card_\(x,/.test(shSrc) || !/cardSplit_\(x, L, all, view\)/.test(cardSrc) || /const tickPills_ = |function tickListPart_/.test(read('js/learn.js'))) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js listRows_, js/shell.js paintPath_ and card_)");
+  if (!/listRows_\(stuffItemsBuild_\(\)/.test(shSrc) || !/shown\.map\(\(x, i\) => card_\(x,/.test(shSrc) || !/cardSplit_\(x, L, all, view\)/.test(cardSrc) || /const tickPills_ = |function tickListPart_/.test(read('js/learn.js'))) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js listRows_, js/shell.js paintPath_ and card_)");
   return [...new Set(out)].slice(0, 10);
 }
 module.exports = {
