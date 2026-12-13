@@ -10,11 +10,11 @@ const { slug } = require('./gen.js');
 const texts = () => (T.index().texts || []).filter(t => t.subject && (t.works || []).length);
 /* each book with its text and its words file's key (`_in`, index.gen). */
 const books = () => [].concat(...texts().map(t => t.works.map(b => Object.assign({}, b, { t, key: 'text-' + t.id + '-' + slug(b.name) }))));
-/* one record per chapter: its parents as fields (subject, exam_board, level, w_work), its name the chapter's own words alone (owner, 12 Dec: a
+/* one record per chapter: its parents as fields (subject, exam_board, level, writing), its name the chapter's own words alone (owner, 12 Dec: a
    derived name never says its parents: "Act 1 Scene 1", never "Macbeth, Act 1 Scene 1"; tools/lib/clean.js glued), `_at` its place, `_in` its book's words file. */
 const rows = () => [].concat(...books().map((b, n) => b.parts.map(([say, id], i) => ({ _in: b.key, row_id: String(id), _at: n * 1000 + i,
   name: say, subject: b.t.subject, exam_board: b.t.board, level: b.t.level,
-  w_work: b.name, lib_has: 'text' }))));
+  writing: b.name, lib_has: 'text' }))));
 /* a book's words: each chapter's lines, its source and licence last (attribution on every page read). */
 const words = b => { const L = T.chapters(b), src = (b.sources || [b]);
   return Object.fromEntries(b.parts.map(([say, id], i) => { const s = src.find(x => !x.poem || say.indexOf(x.poem + ',') === 0) || src[0];
