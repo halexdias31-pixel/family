@@ -4,7 +4,7 @@
    may_('owner'), a viewer's `.owner` flag (v.owner, u.owner, USER.owner). The count may only go down: above ALLOW fails, below it fails too until ALLOW is lowered, down to 0.
    And the site-task-12dec job, run on a made-up book, makes the settings task once, made by the owner's account. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = 68;
+const ALLOW = 67;
 const RE = /isOwner|IsOwner|ownerEmail|OWNER_EMAIL|owner_email|may_\('(?:owner|admin)'\)|\b(?:v|u|USER)\.owner\b|owner: *!!/g;
 function count(text, files) {
   const G = require('../lib/gen.js'), at = {};
