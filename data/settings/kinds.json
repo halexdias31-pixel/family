@@ -42,7 +42,7 @@
    "is": "record",
    "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
    "rows": {
-    "because": "persons",
+    "say": "because: persons",
     "from": [
      "submissions",
      "kids"
@@ -303,7 +303,7 @@
     }
    },
    "facts": {
-    "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves (`ages`): school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only (`see`), never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact.",
+    "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves (`ages`): school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only (`see`), never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact. because: should",
     "keys": [
      "age",
      "school_year",
@@ -323,7 +323,6 @@
      "ventures",
      "notes"
     ],
-    "because": "should",
     "ages": {
      "school_year": "september",
      "age": "year"
@@ -897,7 +896,7 @@
    ],
    "see": {
     "hide": {
-     "because": "persons"
+     "say": "because: persons"
     }
    },
    "eink": "plan"

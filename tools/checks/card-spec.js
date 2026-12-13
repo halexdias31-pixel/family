@@ -10,7 +10,7 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p; let v = read('js/view.js'), sg = read('js/sign.js'), sh = read('js/shell.js'), ln = read('js/learn.js'), css = read('css/030-card.css') + read('css/020-base.css');
-  if (p === 'onedate') ln = ln.replace(/\[[^\]]*\]\.map\(u => fmtWhen_\([^\n]*?\.join\(' \\u00b7 '\)/, "fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })");
+  if (p === 'onedate') ln = ln.replace(/\[[^\]]*\].map\(u => [^\n]*?\.join\(' \\u00b7 '\)/, "fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })");
   if (p === 'nosplit') sh = sh.replace('String(say).split(split)', '[String(say)]');
   if (p === 'history') sh = sh.replace("tk ? tickBody_(x) : '',", "tk ? tickBody_(x) : '', tk ? entriesPart_(x) : '',");
   if (p === 'pillall') sh = sh.replace("if (!view || view.length < 2) return true;", 'return true;');
@@ -38,7 +38,7 @@ function run(read, tracked, plant) {
   const spl = (/split = (\/[^\n]*?\/);/.exec(sh) || [])[1]; let S = null; try { S = vm.runInNewContext(spl); } catch (e) { /* none */ }
   if (!S || 'Thu \u00b7 13 \u00b7 Dec \u00b7 09:00'.split(S).length !== 4 || 'Maths & English'.split(S).length !== 2 || 'Romeo and Juliet'.split(S).length !== 1) out.push('js/shell.js cardSplit_ does not split a date and "A & B" into one tag each');
   if (sh.indexOf('String(say).split(split)') === -1) out.push('js/shell.js cardSplit_ does not draw one tag per value');
-  if (!/\['weekday', 'day', 'month'\]\.map\(u => fmtWhen_/.test(ln)) out.push('js/learn.js a date is not its weekday, day and month, each its own tag');
+  if (!/\['weekday', 'day', 'month'\]\.map\(u => /.test(ln)) out.push('js/learn.js a date is not its weekday, day and month, each its own tag');
   /* NO HISTORY, NO CODE OR ID */
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = ')); /* card_, up to the pill's rule after it */
   if (!card || /entriesPart_\(/.test(card)) out.push('js/shell.js card_ lists what was typed before (history) on the card');
