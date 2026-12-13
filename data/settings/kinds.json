@@ -141,10 +141,7 @@
    "sample": "check/fixture.json everyone",
    "sheet": {
     "tab": "people",
-    "never": [
-     "pin"
-    ],
-    "id": "person_id",
+        "id": "person_id",
     "owner": [
      "person_id",
      "shared_with"
