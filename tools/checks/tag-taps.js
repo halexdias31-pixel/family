@@ -3,6 +3,7 @@
    js/sign.js signCard_); on a made-up page a task's pill typed "done" and Enter marks it done; the Sign in card's pill takes Enter (js/sign.js).
    Planted: Enter not saving; Submit back. because: should.once+site.form */
 'use strict';
+const vm = require('vm');
 const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); } });", "e.preventDefault(); } });") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
@@ -16,6 +17,21 @@ const PAGE_PLANTS = ['', 'noenter'];
 function faults(read, plant) {
   const out = [], kinds = plant === 'submitback' ? read('data/settings/kinds.json').replace('"value": [{"word": "read-aloud"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "read-aloud"') : read('data/settings/kinds.json');
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
+  let sh = read('js/shell.js'), ln = read('js/learn.js');
+  if (plant === 'plainsaid') sh = sh.replace("pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) }))", "pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) }))");
+  if (plant === 'picspan') sh = sh.replace("const cardPicTag_ = u => pill_('picture',", "const cardPicTag_ = u => pill_('photo',");
+  if (plant === 'marksaid') sh = sh.replace("data: { f: 'got', k: pickKey_(x), t: 'tries' }", "data: { f: 'got' }");
+  /* A PLAIN VALUE: the Finder with it chosen */
+  if (!/pills: cardAtoms_\(pills\)\.map\(a => pill_\('choice', \{ do: 'filter', data: \{ f: a\.f, v: a\.v \}/.test(sh)) out.push('js/shell.js cardSplit_: a plain value\'s tag does not open the Finder with it chosen');
+  /* A PICTURE: full size */
+  const pt = (/^const cardPicTag_ = [^\n]*/m.exec(sh) || [''])[0], P = { pill_: (is, o) => is + ' ' + JSON.stringify(o.attrs), sayRaw_: () => 'Full size' };
+  try { vm.runInNewContext(pt + '; this.r = cardPicTag_("https://drive.google.com/thumbnail?id=A&sz=w400");', P); } catch (e) { P.r = 'throws ' + e.message; }
+  if (!/^picture /.test(P.r) || !/"href":"https:\/\/drive\.google\.com\/thumbnail\?id=A&sz=w2000"/.test(P.r)) out.push('js/shell.js cardPicTag_: a picture tag is not a link to the picture full size: ' + P.r);
+  /* THE MARK: one's attempts */
+  if (!/data: \{ f: 'got', k: pickKey_\(x\), t: 'tries' \}/.test(sh) || !/on === 'tries' \? entriesPart_\(x\)/.test(read('js/view.js'))) out.push('the mark "0" is not tapped to show one\'s attempts');
+  /* A LINK: opens */
+  if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
+  if (['plainsaid', 'picspan', 'marksaid'].indexOf(plant) !== -1) return out;
   const sg = read('js/sign.js');
   if (/t: 'submit'/.test(sg) || !/t\.dataset\.sign && e\.key === 'Enter'\) \{ e\.preventDefault\(\); signAnswer_\(t\.value, t\);/.test(sg)) out.push('js/sign.js: the Sign in card has a Submit tag, or its pill does not take Enter');
   if (plant === 'submitback') return out;
@@ -26,7 +42,7 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a typeable tag does not save on Enter, or a Submit tag is back', pass: 'a typeable tag saves on Enter (a task marked done), no Submit tag anywhere, Sign in takes Enter',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'Submit back', p: 'submitback' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'Enter not saving', p: 'noenter' }, { what: 'Submit back', p: 'submitback' }, { what: 'a plain value not tapped', p: 'plainsaid' }, { what: 'a picture not a link', p: 'picspan' }, { what: 'the mark not showing attempts', p: 'marksaid' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) {
