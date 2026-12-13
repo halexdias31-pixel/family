@@ -47,3 +47,7 @@ button:active, a[href]:active { transform: scale(.96); }
 /* ONE ROW OF TAGS, TO ITS END (owner, 13 Dec card spec): the card's body flows as one row (css/020-base.css .chips): its tags, its wide tags
    (text, pictures, the pill) each the full width in the one tag look, then its action tags (Submit, Share, the more tag) at the end. tools/checks/card-spec.js */
 .card > div > p.item, .card > div > p.chips[data-toggles] { display: contents; }
+
+/* PRINT AND POST (owner, 13 Dec: the printed copy is the site's own cards, nothing invented): A4, each paper from a new page.
+   The print document (js/learn.js printHtml_) applies this set as it is. because: should.once */
+@media print { @page { size: A4; } .print-paper + .print-paper { break-before: page; } }

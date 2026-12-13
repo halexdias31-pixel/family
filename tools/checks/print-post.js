@@ -1,8 +1,8 @@
 /* @family. — tools/checks/print-post.js PRINT AND POST, RUN AS THE BACKEND RUNS IT WITH LULU STUBBED (owner, 8 Dec: docs/print-post.md, with
    the owner's later word (data/settings/owner.json): no payments by users; the owner approves each order on his Docket and pays through his own Lulu account;
    children never see prices). No network: UrlFetchApp, Drive, the cache and the Script Properties are stand-ins, the people made up.
-   (1) LULU_API unset: nothing runs and nothing is fetched. (2) A child asks for a selection: one PDF (A4, a cover, "Page n of N", its
-   cross-reference true), the token and the price asked of the base the property names, the owner's task "Approve print: N papers, P pages,
+   (1) LULU_API unset: nothing runs and nothing is fetched. (2) A child asks for a selection: one PDF (the cards the page sent, made safe, its pictures inlined, by Apps Script's converter; its
+   page count its own), the token and the price asked of the base the property names, the owner's task "Approve print: N papers, P pages,
    ~£X", the child's own task and the reply with no price. (3) Coil or perfect bound by page count, none over the cap. (4) The child cannot
    approve; the owner's tick on his task makes the Lulu print job (A4 B&W coil, shipped to the address on the people data) and the child's
    task says approved; his task goes. (5) Lulu's SHIPPED is "posted" with its tracking, and the files' links are taken back. (6) No Lulu
@@ -17,9 +17,12 @@ function faults(read, plant) {
   const google = {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, getProperties: () => Object.assign({}, props) }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
-    Utilities: { base64Encode: s => Buffer.from(String(s)).toString('base64'), newBlob: (bytes, type, name) => ({ bytes, type, name }), formatDate: () => '8 December 2026' },
+    /* Apps Script's converter, stood in: the PDF it gives has a page per paper section and one more, and keeps the html it was given */
+    Utilities: { base64Encode: s => Buffer.from(String(s)).toString('base64'), formatDate: () => '8 December 2026',
+      newBlob: (data, type, name) => ({ data: String(data), type, name, getAs: t => { const n = (String(data).match(/class="print-paper"/g) || []).length + 1;
+        const pdf = { html: String(data), type: t, setName(x) { this.name = x; return this; }, getDataAsString: () => '%PDF-1.4\n' + '<< /Type /Page >>\n'.repeat(n) + '<< /Type /Pages >>' }; return pdf; } }) },
     DriveApp: { Access: { ANYONE_WITH_LINK: 'link', PRIVATE: 'private' }, Permission: { VIEW: 'view', NONE: 'none' },
-      createFile: b => { const f = file('F' + (++n)); f.blob = b; return f; }, getFileById: id => file(id) },
+      createFile: b => { const f = file('F' + (++n)); f.blob = b; return f; }, getFileById: id => Object.assign(file(id), { getBlob: () => ({ getContentType: () => 'image/png', getBytes: () => [1, 2, 3] }) }) },
     UrlFetchApp: { fetch: (url, o) => { calls.push({ url, o }); const path = url.slice(BASE.length);
       const json = path.indexOf('/auth/realms/glasstree/protocol/openid-connect/token') === 0 ? { access_token: 'tok', expires_in: 3600 }
         : path === '/print-job-cost-calculations/' ? { total_cost_incl_tax: '12.34', currency: 'GBP' }
@@ -41,7 +44,8 @@ function faults(read, plant) {
     libContent_ = ids => ({ items: Object.fromEntries(ids.map(t => [t, { html: '<p>Work out 3 &times; 4 &le; &pi;r<sup>2</sup></p>', answer: '12', mark_words: 'B1 cao' }])), missing: [] });`);
   if (plant && plant.code) $(plant.code);
   const kid = 'findPerson("", "PKID")', own = 'findPerson("", "POWN")';
-  const ask = { op: 'ask', words: 'Edexcel Higher Maths Past papers', ms: true,
+  const html = '<!doctype html><html><head><style>@page { size: A4; }</style></head><body><section class="print-paper"><article class="card"><p>Work out 4 cm<sup>2</sup></p><img src="https://drive.google.com/thumbnail?id=FIGX&sz=w400"><script>bad()</script></article></section></body></html>';
+  const ask = { op: 'ask', words: 'Edexcel Higher Maths Past papers', html,
     papers: [{ paper: 'P-MADE-1', name: 'Made-up Paper 1', rows: Array.from({ length: 12 }, (_, i) => ({ id: 'Q-MADE-1-' + (i + 1), marks: 4 })) }] };
 
   /* (1) no LULU_API: refused, nothing fetched */
@@ -64,16 +68,13 @@ function faults(read, plant) {
   const cost = calls.find(c => c.url === BASE + '/print-job-cost-calculations/');
   if (!cost || JSON.parse(cost.o.payload).line_items[0].page_count !== order.pages) out.push('the price was not asked of /print-job-cost-calculations/ for the bundle\'s page count');
   if (calls.some(c => c.url.indexOf(BASE) !== 0)) out.push('a call went somewhere other than the LULU_API base: ' + calls.map(c => c.url).join(' '));
-  /* the PDF */
-  const pdf = files[order.file] && files[order.file].blob ? String.fromCharCode(...files[order.file].blob.bytes.map(b => b & 255)) : '';
-  const pages = (pdf.match(/\/Type \/Page /g) || []).length;
-  if (!/^%PDF-1\.4/.test(pdf) || pages !== order.pages || pages < 3) out.push('the bundle is not one PDF of the order\'s pages (' + pages + ' vs ' + order.pages + ')');
-  if (pdf.indexOf('/MediaBox [0 0 595.28 841.89]') === -1) out.push('the bundle is not A4');
-  if (pdf.indexOf('(Page 2 of ' + pages + ')') === -1 || pdf.indexOf('(@family. printed copy)') === -1) out.push('the bundle has no cover sheet or no page numbers');
-  if (pdf.indexOf('mark scheme') === -1 || pdf.indexOf('(B1 cao)') === -1) out.push('the mark schemes asked for are not in the bundle');
-  if (pdf.indexOf('pi') === -1 || /[^\x00-\xff]/.test(pdf)) out.push('a character the built-in font has not was written as it is');
-  const xref = /startxref\n(\d+)/.exec(pdf), offs = xref ? pdf.slice(+xref[1]).split('\n').slice(3).filter(l => / 00000 n $/.test(l)).map(l => +l.slice(0, 10)) : [];
-  if (!xref || pdf.slice(+xref[1], +xref[1] + 4) !== 'xref' || offs.some((o, i) => pdf.slice(o, o + String(i + 1).length + 6) !== (i + 1) + ' 0 obj')) out.push('the PDF\'s cross-reference table does not point at its objects');
+  /* the PDF: the page's own cards, as sent, made safe, pictures inlined, by the converter */
+  const pdf = files[order.file] && files[order.file].blob || {};
+  if (pdf.type !== 'application/pdf' || !/<sup>2<\/sup>/.test(pdf.html || '') || !/class="card"/.test(pdf.html || '')) out.push('the PDF is not the converter\'s of the cards sent (superscripts and all)');
+  if (/<script/i.test(pdf.html || '')) out.push('a script in the sent page reached the PDF');
+  if (!/src="data:image\/png;base64,/.test(pdf.html || '')) out.push('a Drive picture was not inlined as data (the converter fetches nothing)');
+  if (order.pages !== 2) out.push('the page count is not the PDF\'s own (' + order.pages + ')');
+  if (!his || his.item_id !== 'print:' + order.id + '@' + order.file) out.push('the owner\'s task does not carry the PDF for its Preview PDF tag: ' + (his && his.item_id));
 
   /* (3) the binding */
   const bind = JSON.parse($('return JSON.stringify([printBinding_(2), printBinding_(SHARED_SETTINGS.print.coilMaxPages), printBinding_(SHARED_SETTINGS.print.coilMaxPages + 1), printBinding_(SHARED_SETTINGS.print.capPages + 1)]);') || '[]');
@@ -118,7 +119,7 @@ module.exports = {
     { what: 'the child told the price', code: 'const __t = printTell_; printTell_ = function (o) { __t(o); __tasks[o.myTask].notes += " ~£" + (o.cost && o.cost.amount); }; const __a = printAsk_; printAsk_ = function (b, v) { const r = __a(b, v); Object.values(__tasks).filter(t => String(t.person_id) === v.id).forEach(t => { t.notes += " £12.34"; }); return r; };' },
     { what: 'always coil bound', code: 'printBinding_ = function (p) { return p > 0 ? "coil" : null; };' },
     { what: 'anyone\'s tick approves', code: 'printTicked_ = eval("(" + printTicked_.toString().replace("!me || !holdsSite_(me)", "!me") + ")");' },
-    { what: 'no page numbers', code: 'const __l = printLayPure_; printLayPure_ = function (c, b, p) { return __l(c, b, p).map(pg => pg.filter(d => !/^Page \\d+ of/.test(d.t || ""))); };' },
+    { what: 'the sent page not made safe', code: 'printSafePure_ = function (h) { return String(h); };' },
     { what: 'posted without tracking', code: 'printStepOf_ = function (s) { return s === "SHIPPED" ? "printing" : s ? "approved" : "requested"; };' }
   ]
 };
