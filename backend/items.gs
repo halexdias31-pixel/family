@@ -35,6 +35,8 @@ function itemOwners_(spec, data) {
 /* NO ROLE SEES MORE (owner, 9 Dec): an admin, the owner and an `owner` kind are seen by sharing alone, like everything else. tools/checks/no-roles.js. */
 function itemMaySee_(spec, data, v) {
   const words = S((spec.see || {}).who || 'admin').split(',').map(norm);
+  /* A PRIVATE SYSTEM RECORD (data/settings/schema.json sees.private: a push token, a submission, a vote, a library serve, a reaction): its maker alone. */
+  if (spec.private) return !!v.row && !!S(v.id) && S(data[colName_('madeBy')]) === S(v.id);
   if (words.indexOf('anyone') !== -1) return true;
   /* SHARED WITH EVERYONE (owner: the whole site is open to anyone): a row whose shared_with holds the guest account (data/settings/schema.json sees.guest) is sent to a guest and every account. */
   if (typeof ITEM_STORE_KINDS === 'object' && S(ITEM_STORE_KINDS.guest) && listOf_(data[colName_('sharedWith')]).map(S).indexOf(S(ITEM_STORE_KINDS.guest)) !== -1) return true;
