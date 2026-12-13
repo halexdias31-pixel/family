@@ -13,7 +13,7 @@ async function page(plant) {
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const xs = stuffItemsBuild_().filter(x => libAct_(x) === 'icon' && /^icon-/.test(x.id)), x = xs.find(y => y.id === 'icon-christ_pantokrator');
-    const html = x ? card_(x, null, false, xs, xs) : '';
+    const html = x ? card_(x, null, false, xs, [x]) /* the icon alone: on a list the pill shows only when due today (owner, 13 Dec card spec) */ : '';
     const kept = kept_(stuffItemsBuild_()).map(y => y.kind + ':' + y.id);
     return { n: xs.length, rs: xs.filter(y => y.subject === 'Religious Studies').length, html, kept };
   });
