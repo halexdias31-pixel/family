@@ -592,10 +592,6 @@ function* nextWarmSteps_(base, make, field, value) {
     path.push({ field: f.field, value: ANY_ });
   }
 }
-/* A CARD THE OPEN STEP CANNOT PLACE IS DRAWN NOW (owner, 12 Dec: signed in, Person showed min hours and no people; Dardan, a person card shared
-   with him, holds no hours): one of a person's own records (not a library row) that holds no value of the step asked, no choice of that step
-   would lead to it, so it is under the row at once; those it places wait for the choice. A `some` step (whose) places by its own rule. tools/checks/signed-person.js */
-const unplaced_ = (f, x) => !f.some && !x.activity && !LIB_ROW_.has(REC_SRC_.get(x) || x) && !facetOwn_(f, x).length;
 function paintPath_() {
   FACET_PAINT_++; /* what a record answers is asked afresh each paint (facetOwn_) */
   addrWrite_();
@@ -624,7 +620,7 @@ function paintPath_() {
   /* EVERY FACET IN TURN (owner, 6 Dec: the Finder uniform; this replaces "a paper chosen shows all its questions", 4 Dec): while any facet
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
-  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(x => signItemOf_(x) || unplaced_(f, x)) : [] } /* SIGNING IN NEVER WAITS BEHIND A STEP (owner, 10 Dec: Person holds the tutors and places too): chosen its value, it is drawn under the row at once */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
+  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(signItemOf_) : [] } /* NO CARD BEFORE THE LEAF (owner, 13 Dec: "none of the actual tasks need to show until the branch is fully completed"): while a step is offered only its choices are drawn; the one exception, SIGNING IN NEVER WAITS BEHIND A STEP (owner, 10 Dec), is drawn under the row at once. tools/checks/leaf-cards.js */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
   STUFF.shown = shown.filter(x => !signItemOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */

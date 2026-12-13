@@ -51,7 +51,7 @@ const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Task,choose=Questi
   /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
   /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_) */
   'seed 202981: slices in hand, not the address': 'at=type=Task&category=Questions,choose=English Literature,choose=Question,off=English Literature',
-  /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category drawn under the category step (js/shell.js unplaced_) */ 'seed 433325: own tasks under Task': 'choose=Task' };
+  /* SEED 433325 (13 Dec): a signed-in child's own tasks with no category: never drawn under the category step (owner, 13 Dec: no card before the leaf) */ 'seed 433325: own tasks under Task': 'choose=Task' };
 if (process.argv[2] === '--breaks') {
   const { spawn } = require('child_process');
   /* all at once: each its own page and process */
@@ -118,7 +118,7 @@ if (process.argv[2] === '--breaks') {
       /* SEED 5951 (13 Dec): signed out, Task's row came from the library's path file (js/shell.js paintPath_ `lean`) while the walk counted the records in hand without it: the page's own view is the truth then */
       if (typeof learnPathView_ === 'function' && (() => { try { const v = learnPathView_(); return v && v !== 'coming'; } catch (e) { return false; } })()) return '';
       const items = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))).filter(x => typeof signItemOf_ !== 'function' || !signItemOf_(x)) /* the Sign in item is never split on (js/shell.js paintPath_ `real`) */, f = nextFacet(items);
-      const cards = (STUFF.sel || []).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x)) && !(f && typeof unplaced_ === 'function' && unplaced_(f, x))).length; /* a card the step cannot place is drawn at once (js/shell.js unplaced_, owner 12 Dec) */
+      const cards = (STUFF.sel || []).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x))).length; /* no card before the leaf (owner, 13 Dec) */
       if (!f || /^(type|kindEnd)$/.test(f.field)) return '';
       if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';
       return document.querySelector('#s-stuff [data-do="filter"][data-f="' + f.field + '"]') ? '' : f.field + ' still splits ' + items.length + ' things, yet no row offers it'; });

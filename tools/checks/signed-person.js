@@ -30,7 +30,7 @@ async function scene(plant) {
   await SB.signInItem(pg, SB.USERS.admin.handle, PIN);
   await pg.waitForFunction(() => !!USER && !!window.PAYLOAD_IN && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 }).catch(() => {});
   const look = () => pg.evaluate(() => { const s = document.getElementById('s-stuff');
-    return { user: !!USER, busy: s.hasAttribute('aria-busy'), was: s.hasAttribute('data-was'), cards: s.querySelectorAll('.card, [class*="card"]').length,
+    return { user: !!USER, busy: s.hasAttribute('aria-busy'), was: s.hasAttribute('data-was'), cards: s.querySelectorAll('.card, [class*="card"], p.chips:not(:first-child) [data-do="filter"]').length /* a card, or the step's choices (no card before the leaf, owner 13 Dec) */,
       steps: [...s.querySelectorAll('[data-do="filter"], [data-do="signout"]')].length, html: s.innerHTML.length, text: s.textContent.replace(/\s+/g, ' ').slice(0, 200) }; });
   const a = await look();
   const before = await pg.evaluate(() => document.getElementById('s-stuff').innerHTML + location.hash);
@@ -44,7 +44,7 @@ const faults = r => { const out = [];
   if (!r || r.error) return ['signed-person: the page did not run (' + ((r && r.error) || 'no answer') + ')'];
   if (!r.user) out.push('signed in on Person: nobody was signed in (' + r.text + ')');
   if (r.busy || r.was) out.push('signed in on Person: the screen stayed busy, nothing under its row (' + r.text + ')');
-  if (!r.cards) out.push('signed in on Person: nothing drawn under the row (' + r.text + ')');
+  if (!r.cards) out.push('signed in on Person: nothing drawn under the row, no card and no choice (' + r.text + ')');
   if (!r.steps || !r.changed) out.push('signed in on Person: a tap did not change the screen (' + r.text + ')');
   return out; };
 if (require.main === module && process.argv[2] === '--scene') {
