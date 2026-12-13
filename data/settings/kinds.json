@@ -177,9 +177,6 @@
       "say": "History (owner, 18 Nov): every student's card in Settings › Student — pick a day, see its questions, marks and the Sunday email's own summary (`history` action: digestLearners_ + digestSummary_ over one day). js/work-file.js historyCard_."
      }
     }
-   },
-   "thing": {
-    "words": "name"
    }
   },
   "task": {
