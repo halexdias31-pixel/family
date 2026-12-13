@@ -46,10 +46,10 @@ async function page(seed, now, plant, docket, lessons) {
   const SB = require('../lib/site-browser.js');
   const c0 = F.CELL(); c0.lists[0].items = c0.lists[0].items.concat(F.random(seed, 20));
   const cell = F.NOW_CELL(c0); /* the Docket as served now: no reading plans */
-  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && (docket || lessons) ? { success: true, todo: JSON.stringify(docket ? cell : { v: 1, lists: [{ name: 'Docket', items: [] }] }), shared: lessons ? F.LESSONS() : [] } : null); /* the lessons are shared tasks (owner, 13 Dec) */
+  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && (docket || lessons) ? { success: true, todo: JSON.stringify(docket ? cell : { v: 1, lists: [{ name: 'Docket', items: [] }] }), shared: lessons === 'one' ? F.LESSONS().filter(l => l.id === 'L11') /* one shared card beside one's own (the row's breaks), not every lesson shape */ : lessons ? F.LESSONS() : [] } : null); /* the lessons are shared tasks (owner, 13 Dec) */
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const js = t => (plant ? PLANTS[plant](t) : t);
-  const pg = await SB.open({ as: 'child', at: docket && lessons ? '#type=Task' /* both: one's own and a shared one (the row's breaks) */ : docket ? '#type=Task&whose=Made%20by%20me' : '#type=Task&whose=Shared%20with%20me' /* the lessons are tasks shared with the child */, answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
+  const pg = await SB.open({ as: 'child', at: docket && !lessons ? '#type=Task&whose=Made%20by%20me' : '#type=Task&whose=Shared%20with%20me' /* the lessons are tasks shared with the child */, answer, js, now, ready: () => !!document.querySelector('#s-stuff article.card'), timeout: 90000 });
   await SB.settled(pg);
   /* lessons: each lesson row, the per-date work, and the timed lesson's pills */
   const rows = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].map(e => [e.getAttribute('data-k'), e.getAttribute('data-at') || '']).filter(k => /:(?:shared-)?L\d+(?:@|$)/.test(k[0])).map(k => k.join(' at ')));
@@ -80,7 +80,7 @@ async function page(seed, now, plant, docket, lessons) {
 /* the pages: every run unplanted, with the Docket and the lessons; each plant on the first run (the Monday) with only the part its break
    reads (the 20,000-date lesson costs a page seconds that the Docket's breaks never read, and the Docket the lessons' breaks) */
 const INPUTS_ = () => { const area = p => module.exports.breaks.find(b => b.p === p).area;
-  return RUNS.map(r => Object.assign({ plant: '', docket: true, lessons: false }, r)).concat(LESSON_RUNS.map(r => Object.assign({ plant: '', docket: false, lessons: true }, r)), Object.keys(PLANTS).map(plant => Object.assign({ plant, docket: area(plant) !== 'lessons', lessons: area(plant) !== 'owner' }, area(plant) === 'lessons' ? LESSON_RUNS[0] : RUNS[0]))); };
+  return RUNS.map(r => Object.assign({ plant: '', docket: true, lessons: false }, r)).concat(LESSON_RUNS.map(r => Object.assign({ plant: '', docket: false, lessons: true }, r)), Object.keys(PLANTS).map(plant => Object.assign({ plant, docket: area(plant) !== 'lessons', lessons: area(plant) === 'lessons' ? true : area(plant) === 'row' ? 'one' : false }, area(plant) === 'lessons' ? LESSON_RUNS[0] : RUNS[0]))); };
 let INPUTS = null;
 const seen = plant => { INPUTS = INPUTS || INPUTS_(); const all = require('../lib/site-browser.js').pages(__filename, INPUTS, 2); return plant === 'lessons' ? all.slice(RUNS.length, RUNS.length + LESSON_RUNS.length) : plant ? [all[INPUTS.findIndex(i => i.plant === plant)]] : all.slice(0, RUNS.length); };
 const opened = g => (!g || g.error ? ['the page did not open: ' + ((g && g.error) || '')] : null);
