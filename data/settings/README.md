@@ -6,7 +6,7 @@ comparison is the whole reason this commit exists on its own — the `libraryExt
 repository already records twice, *prove it identical first, then make it*.
 
 **These files are read now.** The phone fetches the ones in `SETTINGS_TABS` (js/settings.js) and
-`settingsInto_` lays them over the payload; the backend reads `brand.json` and others off the
+`settingsInto_` lays them over the payload; the backend reads them off the
 repository. The export below describes the day they were written, not who reads them today.
 
 **The sheet's own column names are kept** — `list_name`, `surcharge_per_hour`, `mustsign` — not the
@@ -33,7 +33,7 @@ The three-question test in CLAUDE.md decides it, and the first question that ans
 `brand` carries the business's own e-mail and phone. **Both are already published**: every row of
 that tab goes into `payload.brand` and out to every anonymous visitor, `brand('phone')` is printed
 on the flyer the app makes. `brand.email` was read by **nothing** in the app — a dead key as well as
-a personal one — and 431 took it out of `brand.json`; the owner's address for notices is the
+a personal one — and 431 took it out of the old brand file (gone 13 Dec, read by nothing); the owner's address for notices is the
 `owner_email` config key.
 
 ### 2. Does the app write to it? — eleven handlers say yes and not one of them is called
