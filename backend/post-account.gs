@@ -646,7 +646,7 @@ function postDocketAgain_(body, action, began) {
    ticks what is due now or today as the site does; `&do=read[&what=<name>]` says its words (owner, 7 Dec). The order is the
    site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log. EACH PERSON'S OWN (owner, 12 Dec: Siri; sharing, never an owner case): a Docket cell is its person's alone, so each signed-in
-   person sees (or makes anew) the address of their own Docket only, from their own card (kinds.json actions `address`, item door address:fetch,
+   person sees (or makes anew) the address of their own Docket only, from their own card (kinds.json actions `address`, task door address:fetch,
    postDocketAddressOf_); the token is kept under DOCKET_TOKEN:<their id>; the first one made, DOCKET_TOKEN, stays the owner's.
    tools/checks/docket-siri.js checks it; docs/siri.md is how to use it from Apple Shortcuts. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
