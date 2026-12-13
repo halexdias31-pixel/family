@@ -15,8 +15,20 @@
   --target: calc(var(--space) * 5.5); /* 44 CSS px at the reader's 16 px: a fingertip from the one gap. because: persons+world:standards */
   --hair: 1px; /* because: persons (the least line a screen draws, seen clearly) */
   /* THE PILL: a one-line pill as tall as a fingertip, its ends round at every width. because: site.form */
-  --pill-line: max(calc(var(--target) - var(--space) * 2), calc(1.45 * var(--fs-text)));
-  --pill: min(calc(var(--pill-line) / 2 + var(--space) + var(--hair)), 50%); /* choices:pill-shape */ /* the one radius of a pill and a picture: at most half the shorter side, so a small box is a pill and a big one keeps the pill's corners (owner, 10 Dec) */
+  /* DENSE TAGS (owner approved, 13 Dec): the one tag look everywhere, small and close; a tappable tag keeps a fingertip's hit area (--tap) without a bigger look. */
+  --tag-fs: .875rem; /* 14 px at the reader's 16 */
+  --tag-pad-y: 1px;
+  --tag-pad-x: 7px;
+  --tag-gap: 3px;
+  --tag-edge: 1.5px;
+  --card-pad: 6px;
+  --card-radius: 16px;
+  --pic-h: 70px;
+  --pic-radius: 12px;
+  --tap: 32px;
+  --tap-reach: min(0%, calc(50% - var(--tap) / 2)); /* above and below a tag, out to --tap tall */
+  --pill-line: calc(var(--tag-fs) * 1.3);
+  --pill: calc(var(--pill-line) / 2 + var(--tag-pad-y) + var(--tag-edge)); /* choices:pill-shape */ /* a tag's round ends */
   /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */
   --measure: 390px; /* because: persons (a phone a person can have with them) */
   /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the owner's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
