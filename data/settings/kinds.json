@@ -2062,8 +2062,7 @@
       {
        "f": "title",
        "given_by": "person",
-       "type": "text",
-       "label": "title-2"
+       "type": "text"
       },
       {
        "f": "before",

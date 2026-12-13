@@ -1,11 +1,11 @@
 /* @family. — tools/checks/step-names.js A STEP'S NAME IS ITS FIELD'S NAME (owner, 9 Dec: no artificial names in the Finder): every Finder step,
-   and every field a card says, is named by its own field name through one rule (js/view.js fieldWords_: split at each capital, a trailing Id or
+   and every field a card says, is named by its own field name through one rule (js/view.js label_: split at each capital, a trailing Id or
    unit dropped). Nothing writes a name by hand: no words.json `field-<name>` (nor an alias of one), no facet in kinds.json carrying a `label`,
-   `name` or `words`, no settings.json list of label gaps, and fieldWords_ reads no words file. A name that reads badly is fixed by renaming the
+   `name` or `words`, no settings.json list of label gaps, and label_ reads no words file. A name that reads badly is fixed by renaming the
    field, so the field name is the single source. NO DOOR OR SHELF NAME (owner, 10 Dec: the first screen is derived from stored data, js/shell.js
    topSplit_): no activity `shelf`, no details.door, no `door` naming a place in a permissions row, no find `label` (nor an entry's), no
    `shelf` facet or word; the API's door verb (an item's get or save) and a card's `door` part are no names and stand. Planted: a hand label
-   back in words.json; a facet's label; fieldWords_ reading words again; an activity's shelf; details.door; a find label; a find entry's label.
+   back in words.json; a facet's label; label_ reading words again; an activity's shelf; details.door; a find label; a find entry's label.
    because: should.once+should.word */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -19,7 +19,7 @@ function faults(plant) {
   if (plant === 'door') K.details.door = { teaches: { shelf: 'tutoring' } };
   if (plant === 'find') K.kinds.task.find = Object.assign({}, K.kinds.task.find, { label: 'tasks' });
   if (plant === 'entry') K.kinds.setting.find = { entries: { setting: { label: 'settings' } } };
-  if (plant === 'read') view = view.replace('const fieldWords_ = (k, p) => {', "const fieldWords_ = (k, p) => { const w = WORDS_FILE['field-' + p]; if (w) return w;");
+  if (plant === 'read') view = view.replace('const label_ = (k, p) => {', "const label_ = (k, p) => { const w = WORDS_FILE['field-' + p]; if (w) return w;");
   Object.keys(W.words || {}).concat(Object.keys(W.aliases || {})).forEach(k => { if (/^field-/.test(k)) out.push('words.json names a field by hand: ' + k + ' (rename the field instead)'); });
   Object.entries(W.aliases || {}).forEach(([k, v]) => { if (/^field-/.test(v)) out.push('words.json alias ' + k + ' points at a field name by hand: ' + v); });
   [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => ['label', 'name', 'words'].forEach(p => { if (f && p in f) out.push(f.field + ': a facet carries a hand-written ' + p); }));
@@ -35,12 +35,12 @@ function faults(plant) {
   [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && f.field === 'shelf') out.push('a `shelf` facet: the library\'s shelves are typed again'); });
   if ('shelf' in (W.words || {})) out.push('words.json says a `shelf` word: no shelf is named');
   if ('labelGaps' in S) out.push('settings.json lists label gaps again (labelGaps): a step\'s name is its field\'s');
-  const def = (/^const fieldWords_ = [\s\S]*?\n(?=const )/m.exec(view) || [''])[0];
-  if (!def) out.push('js/view.js has no fieldWords_, the one naming rule'); else if (/WORDS_FILE|text_\(|sayRaw_\(/.test(def)) out.push('fieldWords_ reads a words file: a field is named by its own name only');
+  const def = (/^const label_ = [\s\S]*?\n(?=const )/m.exec(view) || [''])[0];
+  if (!def) out.push('js/view.js has no label_, the one naming rule'); else if (/WORDS_FILE|text_\(|sayRaw_\(/.test(def)) out.push('label_ reads a words file: a field is named by its own name only');
   return out;
 }
 module.exports = { fail: 'a Finder step or field is named by hand', pass: 'every step and field named by its own field name, through the one rule',
-  run: (t, tr, p) => faults(p && typeof p === 'object' ? p.p : p), breaks: [{ what: 'a hand label in words.json', p: 'word' }, { what: 'a facet\'s label', p: 'facet' }, { what: 'fieldWords_ reading words', p: 'read' },
+  run: (t, tr, p) => faults(p && typeof p === 'object' ? p.p : p), breaks: [{ what: 'a hand label in words.json', p: 'word' }, { what: 'a facet\'s label', p: 'facet' }, { what: 'label_ reading words', p: 'read' },
     { what: 'an activity\'s shelf', p: 'shelf' }, { what: 'details.door', p: 'door' }, { what: 'a find label', p: 'find' }, { what: 'a find entry\'s label', p: 'entry' }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('step-names: ' + x));
   const caught = module.exports.breaks.map(b => [b.what, faults(b.p).length > 0]); caught.forEach(([w, c]) => { if (!c) console.error('step-names: a planted break was not caught: ' + w); });
