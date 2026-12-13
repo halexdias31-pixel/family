@@ -18,7 +18,10 @@ function run(read, tracked, plant) {
   if (p === 'actrow') css = css.replace('.card > div > p.item, .card > div > p.chips[data-toggles] { display: contents; }', '');
   if (p === 'narrow') css = css.replace('.card > div > :not(p.item):not([data-toggles]), ', '');
   if (p === 'nonote') ln = ln.replace("label: { w: cardScore_(x).of ? 'answer-place' : 'private-note' }", "label: { w: 'answer-place' }");
-  if (p === 'facemark') sh = sh.replace(' || (defOf_(x) || {}).card && defOf_(x).card.photo)) return {};', ')) return {};');
+  if (p === 'facemark') sh = sh.replace(' || !cardDoable_(x))) return {};', ')) return {};');
+  if (p === 'alike') sh = sh.replace('.filter(o => o.length && o.some(w => w != null && w !== \'\'))', '');
+  if (p === 'wordsedge') css = css.replace('.card > div > figure.words { border: 0;', '.card > div > .words { border: 0;');
+  if (p === 'wordsname') css = css.replace(/:not\(:has\(> \.name\)\) \+ \.words \{/, ' + .words {');
   if (p === 'ids') sh = sh.replace(/!\/\^\(id[^ ]*\.test\(f\.field\)/, 'true');
   if (p === 'line') v = v.replace("[pic, name, head].filter(Boolean)", "[head].filter(Boolean)").replace("pill_('title', { html: [", "o.title ? pill_('line', { html: o.title }) : '', pill_('title', { html: [");
   if (p === 'nopic') v = v.replace("[pic, name, head]", "[name, head]");
@@ -47,7 +50,19 @@ function run(read, tracked, plant) {
   if (C.r !== 'true,true,true,true,false') out.push('js/shell.js cardPillHere_ is not: alone always, on a list only due now, today or undated, never later (' + C.r + ')');
   if (!/cardPillHere_\(x, view, now\)/.test(card)) out.push('js/shell.js card_ does not draw the pill by cardPillHere_');
   if (!/label: \{ w: cardScore_\(x\)\.of \? 'answer-place' : 'private-note' \}/.test(ln)) out.push('js/learn.js tickAnswer_: the pill on what cannot be done (a person) is not a note');
-  if (!/\|\| \(defOf_\(x\) \|\| \{\}\)\.card && defOf_\(x\)\.card\.photo\)\) return \{\};/.test(sh)) out.push('js/shell.js cardScore_ gives a mark tag (of 1) to a face (a person, a place)');
+  if (!/\|\| !cardDoable_\(x\)\)\) return \{\};/.test(sh)) out.push('js/shell.js cardScore_ gives a mark tag (of 1) to what cannot be done (a person, a place)');
+  /* WHAT CAN BE DONE, FROM THE SCHEMA: a person (a task that adds an account) cannot; an icon (a task) can */
+  const dd = (/^const cardDoable_ = [^\n]*/m.exec(sh) || [''])[0], DC = { ITEM_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { is: 'task', adds: ['account', 'address'] } } } } };
+  try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "person" }), cardDoable_({ kind: "task", activity: "icon" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
+  if (DC.r !== 'false,true') out.push('js/shell.js cardDoable_ is not derived from the schema (a person not done, an icon done): ' + DC.r);
+  /* ONE VALUE OVER ALL IN VIEW: a blank is no value (the owner's own row among the people he made, tools/fixtures/made-up.js MADE_BY) */
+  const al = (/^const cardAlike_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], { MADE_BY } = require('../fixtures/made-up.js'), AC = { MADE_BY, facetOwn_: (f, y) => (y.made_by ? [y.made_by] : []), spellKey_: w => String(w).toLowerCase() };
+  try { vm.runInNewContext(al + '; this.r = [cardAlike_({}, MADE_BY[1].made_by, MADE_BY), cardAlike_({}, "P001", MADE_BY.slice(0, 2)), cardAlike_({}, "P001", MADE_BY.concat({ made_by: "P002" }))].join();', AC); } catch (e) { AC.r = 'throws ' + e.message; }
+  if (AC.r !== 'true,false,false') out.push('js/shell.js cardAlike_: a value every card holding one shares is still a tag beside a card holding none (' + AC.r + ')');
+  if (!/cardAlike_\(f, v, view\)/.test(sh)) out.push('js/shell.js cardSplit_ does not ask cardAlike_');
+  /* TEXT IS A WIDE TAG: words are the card's bold title only where no name tag names it */
+  if (!/\.item:has\(> \.pill\):not\(:has\(> \.name\)\) \+ \.words \{/.test(css)) out.push('css: a named card\'s words (an icon\'s description) are drawn as its title, not a wide text tag');
+  if (/\.card > div > \.words \{[^}]*border: 0/.test(css) || !/\.card > div > figure\.words \{ border: 0;/.test(css)) out.push('css: a card\'s words have no tag edge (text is a wide tag)');
   /* ACTIONS AT THE END: Submit and Share, the rest behind the more tag */
   const ac = (/^function actsPart_[\s\S]*?\n\}/m.exec(v) || [''])[0];
   if (!/main = t => t\.tap === 'submit' \|\| t\.tap === 'share' \|\| !!t\.self;/.test(ac) || !/t: 'more'/.test(ac)) out.push('js/view.js actsPart_ does not keep the tools behind the more tag (Submit and Share in sight)');
@@ -59,7 +74,7 @@ function run(read, tracked, plant) {
 module.exports = { run, fail: 'a card breaks the one card rule set (picture tag, name tag, then its tags)', pass: 'every card one row of tags: picture, name, its tags (a date four, one per value), wide text and pill, Submit, Share and the more tag; the pill alone or due today; no history, code or id; Sign in an ordinary card',
   breaks: [{ what: 'the name a line of its own', p: 'line' }, { what: 'no picture tag', p: 'nopic' }, { what: 'the sign card without its key', p: 'nokey' },
     { what: 'a date one tag', p: 'onedate' }, { what: '"A & B" one tag', p: 'nosplit' }, { what: 'history under a task', p: 'history' }, { what: 'the pill on every listed card', p: 'pillall' },
-    { what: 'every tool in sight', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'text not a wide tag', p: 'narrow' }, { what: 'a person\'s pill not a note', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }] };
+    { what: 'every tool in sight', p: 'alltools' }, { what: 'the actions a row of their own', p: 'actrow' }, { what: 'text not a wide tag', p: 'narrow' }, { what: 'a person\'s pill not a note', p: 'nonote' }, { what: 'an id as a tag', p: 'ids' }, { what: 'of 1 on a person', p: 'facemark' }, { what: 'a blank counted as a value', p: 'alike' }, { what: 'an icon\'s words its title', p: 'wordsname' }, { what: 'words without a tag edge', p: 'wordsedge' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-spec: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);
   console.log('card-spec: ' + (o.length || !caught ? 'FAIL' : module.exports.pass)); process.exit(o.length || !caught ? 1 : 0); }
