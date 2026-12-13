@@ -5,9 +5,9 @@
 'use strict';
 const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', '#type=Task&category=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
-  /* a read left out: library cards answer madeBy, the question's facet, but are no longer said to carry it (places and minHours, the old
+  /* a read left out: libcards answer book, content's facet, but are no longer said to carry it (madeBy, the old plant, became a part of company that every record carries, 13 Dec; (places and minHours, the old
      plant, went when tutor and venue folded into person, owner 10 Dec) */
-  unread: t => t.replace('no exam board (O3)","kinds":["question","practical","libcard","paper"]', 'no exam board (O3)","kinds":["question","practical","paper"]'),
+  unread: t => t.replace('not all of them","kinds":["content","libcard"]', 'not all of them","kinds":["content"]'),
   sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];

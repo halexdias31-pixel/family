@@ -91,6 +91,9 @@
         "topicPart": { "type": "word", "find": { "web": true }, "say": "the view level below Sub-topic (a GCSE heading's statement)" },
         "topicDetail": { "type": "word", "find": { "web": true }, "say": "the view level below Topic part (science only)" },
         "topicPoint": { "type": "word", "find": { "web": true }, "say": "the view's deepest level (science only)" },
+        "exam_board": { "type": "text", "say": "The board that set it.", "parts": { "examBoard": { "part": "say", "from": "boardOf_", "note": "the board that set it (exam_board only: a maker is Made by); asked where it splits (owner, 4 Dec)" } } },
+        "company":   { "type": "text", "say": "Who made it: a worksheet maker, or a board for its own past paper.", "parts": { "madeBy": { "part": "say", "from": "sourceOf_", "note": "ASKED FIRST where it splits (owner, 4 Dec): who made it, read from the row's company, else its board (owner, 29 Nov: past paper or @family generated)" } } },
+        "paper_id":  { "type": "id", "say": "The paper it belongs to.", "parts": { "paperId": { "part": "say", "from": "paperName_", "note": "the paper as its name says it without its date (owner, 4 Dec: Paper 2 (Calculator); year and month are their own choices)" } } },
         "schoolYear": { "type": "word", "also": "yearGroup", "say": "A school year (band_type year); not the year a paper was sat. Kept under year_group on the textbooks tab." },
         "exam":      { "type": "word", "from": "level", "school": "exam" },
         "source":    { "type": "text", "say": "Import source key (sources.json entry)." },
@@ -109,7 +112,7 @@
         "picture":   { "type": "text", "say": "Its picture's markup (a master image), until pictures are files." },
         "content":   { "type": "object", "system": true, "say": "A library item's private half (backend/library-things.gs); its title is derived from it (js/shared-names.js libTitle_)." },
         "sum":       { "type": "text", "system": true, "say": "The SHA-256 of content, asked again on every read: derived, never typed." },
-        "deleted":   { "type": "datetime", "system": true, "say": "When it was deleted (recoverable for 30 days); the Finder hides it." }
+        "deleted":   { "type": "datetime", "system": true, "say": "When it was deleted (recoverable for 30 days); the Finder hides it.", "parts": { "state": { "part": "say", "from": "stateOf_", "some": true, "note": "ITS STATE (owner, 11 Dec: Deleted is a value of a derived detail): Deleted while the item holds a deleted time (js/shell.js stateOf_); hidden unless chosen" } } }
       }
     },
     "person": {
