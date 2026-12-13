@@ -88,7 +88,7 @@ function monomial(side, alias) {
     const pw = /\^(\d+)\s*$/.exec(raw); if (pw) { e = +pw[1]; raw = raw.slice(0, pw.index); }
     const sym = /\(([a-z])\)/i.exec(raw), name = clean(raw.replace(/^\((.*)\)$/, '$1'));
     if (sym) alias[sym[1]] = name;
-    if (/^\d+(\.\d+)?$/.test(name)) { out.coef *= Math.pow(+name, sign * e); continue; }
+    if (require('./lib/site-re.js')('backend/people.gs', 'PLAIN_NUMBER_RE').test(name)) { out.coef *= Math.pow(+name, sign * e); continue; }
     if (!name) return { skip: 'an empty factor' };
     if (name === 'constant') return { skip: '"constant": a quantity that stays the same, not one to work out' };
     out.f.push({ name, e: sign * e });
