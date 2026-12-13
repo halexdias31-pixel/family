@@ -21,6 +21,7 @@
    "Always keep working. When nothing is running, start the next item of the order of work. Never sit idle waiting to be told.",
    "Up to three agents at once, each in its own area. Report results in plain words; never ask whether to keep going.",
    "Ask the owner only for: spending money, deleting his data, emailing anyone but him, outward actions on his accounts, and real choices only he can make. Everything else: decide (pick the recommended option) and do it.",
+   "Room to act (owner, 13 Dec): go ahead without asking when a change raises no ratchet (duplicate facts, hand-written steps, kind or owner special cases, settings files, and the rest), adds no special case for one kind, person or screen, deletes something or turns two ways into one, or fixes something clearly broken. A change to how the site looks: before and after screenshots to the owner once live, always reversible. Still ask: money, privacy and who sees what, new or removed features, the model itself (what a task, person or place is; how the Finder splits), and changes to his own data.",
    "Before asking the owner anything, check owner.json; never re-ask a settled decision."
   ],
   "Capture, don't start": [
