@@ -741,15 +741,6 @@
      "field": "calculator",
      "step": false,
      "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart"
-    },
-    {
-     "field": "madeBy",
-     "read": {
-      "by": "fn",
-      "col": "sourceOf_.say"
-     },
-     "because": "should",
-     "note": "ASKED FIRST (owner, 4 Dec: path facets in the order of what splits: source, subject, topic, paper number, month, year, question, part, sub-part, marks); who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)"
     }
    ],
    "source": "data/questions.json + data-private + Ledger lib_questions",
@@ -2577,15 +2568,6 @@
     "note": "asked first after What kind (494): \"the library should go subject first\"; every Library item carries one (scripture is Religious Studies)"
    },
    {
-    "field": "state",
-    "read": {
-     "by": "fn",
-     "col": "stateOf_.say"
-    },
-    "some": true,
-    "note": "ITS STATE (owner, 11 Dec: Deleted is a value of a derived detail, not a hand-added choice): Deleted while the item holds a `deleted` time (js/shell.js stateOf_); hidden unless chosen"
-   },
-   {
     "field": "carOrPart",
     "read": {
      "by": "fn",
@@ -2661,23 +2643,6 @@
     "web": true,
     "because": "should",
     "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics"
-   },
-   {
-    "field": "examBoard",
-    "read": {
-     "by": "fn",
-     "col": "boardOf_.say"
-    },
-    "note": "the board that set it (exam_board only: a maker is Made by); asked after the tier (owner, 4 Dec: level › tier › board › year › month › paper), only where it splits"
-   },
-   {
-    "field": "paperId",
-    "because": "should",
-    "note": "the paper as its name says it without its date (owner, 4 Dec: \"Paper 2 (Calculator)\"; year and month are their own choices)",
-    "read": {
-     "by": "fn",
-     "col": "paperName_.say"
-    }
    },
    {
     "field": "needs",
