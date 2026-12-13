@@ -642,9 +642,10 @@ function postDocketAgain_(body, action, began) {
 }
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
-   Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec); `&do=done&what=<name>` (or `id=`)
-   ticks what is due now or today as the site does; `&do=read[&what=<name>]` says its words (owner, 7 Dec). The order is the
-   site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
+   Siri Shortcuts, ChatGPT or Gemini: the next three in the site's order and how long what is due now takes (docketSayNext_);
+   `&do=read[&what=<name>]` says its words (owner, 7 Dec). WRITES ONLY BY POST (owner, 13 Dec): a form body `do=tick` ticks the top one,
+   `do=add&words=<words>` adds an undated one-off (no tick: owner, 1 Dec), `do=done&what=<name>` (or `id=`) ticks what is due now or today
+   as the site does. The token lives in Script Properties only, never in the
    repo or a log. EACH PERSON'S OWN (owner, 12 Dec: Siri; sharing, never an owner case): a Docket cell is its person's alone, so each signed-in
    person sees (or makes anew) the address of their own Docket only, from their own card (kinds.json actions `address`, task door address:fetch,
    postDocketAddressOf_); the token is kept under DOCKET_TOKEN:<their id>; the first one made, DOCKET_TOKEN, stays the owner's.
@@ -675,13 +676,44 @@ function postDocketAddressOf_(body) {
 }
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
    { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
+/* SIRI'S THREE (owner, 13 Dec: read, tick, add, each one Shortcut of ~3 steps; docs/siri.md). WHAT IS NEXT: the person's tasks in the order
+   the site shows them (js/shared-time.js tickSiteOrder_, listRows_'s own plan, minute and sort: one way), those due today or overdue
+   (tickPart_ 0) and not ticked for the occurrence in hand (its tick key among their kept keys), standing lines aside. */
+function docketNext_(items, now, tried) {
+  const iso = S(now).replace(' ', 'T'), d0 = Math.floor(tickMin_(iso) / TICK_DAY_MIN), had = new Set((tried || []).map(S));
+  return tickSiteOrder_(items, iso).map(i => items[i]).filter(x => x && x.standing !== true && tickPart_(tickAtOn_(x, tickDueOfNow_(x, iso)), d0) === 0
+    && !had.has(docketTickKey_(x, now, tried)));
+}
+/* AN ITEM'S TICK KEY NOW: the site's (tickKey_), a task that lists its dates by today's occurrence (one occurrence path). */
+function docketTickKey_(x, now, tried) {
+  const iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, at = whenRead_(x).dates.length ? tickOccur_(x, lo, lo + TICK_DAY_MIN)[0] : null;
+  return tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, tried || [], true, at == null ? null : at);
+}
+/* A LENGTH SAID ("1 hour and 20 minutes"), words.json dk-len-*. */
+const docketLen_ = n => { const h = Math.floor(n / 60), m = Math.round(n % 60), w = (k, v) => text_(v === 1 ? k + '1' : k, { n: v });
+  return [h ? w('dk-len-h', h) : '', m ? w('dk-len-m', m) : ''].filter(Boolean).join(' ' + text_('and') + ' '); };
+/* WHAT SIRI SAYS ON A READ: the next three by name, then how long all that is due now takes (the sum of their known lengths, taskLen_). */
+function docketSayNext_(items, now, tried) {
+  const due = docketNext_(items, now, tried), name = x => S(tickTitle_(x, now, items)).split('\n')[0];
+  if (!due.length) return text_('dk-say-over', { name: 'Docket' });
+  const len = due.reduce((a, x) => a + Math.max(0, +taskLen_(x) || 0), 0);
+  const wave = len > 0 ? ' ' + (due.length > 1 ? text_('dk-say-wave', { n: due.length, len: docketLen_(len) }) : text_('dk-say-wave-one', { len: docketLen_(len) })) : '';
+  return text_('dk-say-next', { list: due.slice(0, 3).map(name).join(text_('dk-say-then')) }) + wave;
+}
 function docketAnswer_(items, now, q, leaves, ctx) {
-  const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, NOTE_MAX), C = ctx || {};
+  /* `words` (Siri's add, docs/siri.md) or `what` */
+  const act = S(q && q.do).toLowerCase(), what = S(q && (q.words != null && S(q.words) ? q.words : q.what)).slice(0, NOTE_MAX), C = ctx || {};
+  const nm = x => S(tickTitle_(x, now, items)).split('\n')[0];
+  /* TICK THE TOP ONE (owner, 13 Dec): the first of what is next, by the site's own tick key, written by the site's own done path (docketAddress_). */
+  if (act === 'tick') { const x = docketNext_(items, now, C.tried)[0], key = x ? docketTickKey_(x, now, C.tried) : '';
+    if (!x) return { say: text_('dk-say-over', { name: 'Docket' }), items: items, changed: false, done: null };
+    if (!key) return { say: text_('dk-say-no-such', { what: nm(x) }), items: items, changed: false, done: null };
+    return { say: text_('dk-say-done', { title: nm(x) }), items: items, changed: false, done: { key: key, label: nm(x) } }; }
   let said = '', changed = false, done = null;
   if (act === 'add') {
     if (!what) said = text_('dk-say-what');
     /* IN THE ONE TASK STANDARD (owner, 11 Dec; js/shared-time.js taskStd_): made by the address's person, "Car: book it" in the category car. */
-    else { const it = taskStd_(Object.assign({ title: what }, C.me ? { made_by: S(C.me) } : {}), { home: C.me || '' }).task;
+    else { const it = taskStd_(Object.assign({ title: what }, C.me ? { made_by: S(C.me), people: [S(C.me)] } : {}), { home: C.me || '' }).task;
       items.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
   }
   /* DONE AND READ (owner, 7 Dec: Siri, one call each): the item named by its id, else by its spoken name (case and spaces aside), among those due
@@ -695,9 +727,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
     if (!hit.length) said = what || id ? text_('dk-say-no-such', { what: what || id }) : text_('dk-say-which', { list: due.map(name).join(', ') || text_('dk-say-over', { name: 'Docket' }) });
     else if (hit.length > 1) said = text_('dk-say-which', { list: hit.map(name).join(', ') });
     else if (act === 'done') {
-      const x = hit[0], iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, hi = lo + TICK_DAY_MIN;
-      xw = whenRead_(x), at = xw.dates.length ? tickOccur_(x, lo, hi)[0] : null; /* a task that lists its dates is ticked by today's one (one occurrence path) */
-      const key = tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, C.tried || [], true, at == null ? null : at);
+      const x = hit[0], key = docketTickKey_(x, now, C.tried);
       if (!key) said = text_('dk-say-no-such', { what: name(x) });
       else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }
     } else {
@@ -708,7 +738,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
     }
     return { say: said, items: items, changed: false, done: done };
   }
-  return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed, done: done };
+  return { say: said || docketSayNext_(items, now, C.tried), items: items, changed: changed, done: done };
 }
 /* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
 const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid)).map(r => S(r.key)); };
@@ -740,11 +770,16 @@ function docketPlanOf_(withTried, who) {
   return { me: me, got: got, items: items, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
 }
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
-function docketAddress_(p) {
+/* WRITES ONLY BY POST (owner, 13 Dec): doPost hands a form body with `docket` here with `post` true; an open of the address (doGet) that asks
+   to tick, add or mark done changes nothing and says so. The token is the only key. */
+const DOCKET_WRITES_ = ['add', 'done', 'tick'];
+function docketAddress_(p, post) {
   const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
   const who = S(p.docket) ? docketTokenRow_(p.docket) : null;
   if (!who) return say(text_('err-docket-token'));
-  const act = S(p.do).toLowerCase(), plan = docketPlanOf_(act === 'done' || act === 'read', who);
+  const act = S(p.do).toLowerCase();
+  if (DOCKET_WRITES_.indexOf(act) >= 0 && !post) return say(text_('err-docket-post'));
+  const plan = docketPlanOf_(true, who);
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, items = plan.items, shared = plan.shared, tried = plan.tried;
   const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, me: pidOf_(me) });
@@ -756,12 +791,10 @@ function docketAddress_(p) {
     const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
   }
-  /* DONE IS THE SITE'S TICK (postSubmitAnswer_'s own write, under the lock): one row of their submissions, answer 1, right. */
+  /* DONE IS THE SITE'S TICK: postSubmitAnswer_ itself (the lock, the write, the flush, an approval's tick), one row, answer 1, right. */
   if (r.done) {
-    let out = {}; const busy = withWriteLock_(() => { clearCache(); out = submissionsAppend_(pidOf_(me), [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }], Date.now()); },
-      { keepPayload: 'after', busy: () => null });
-    if (busy || out.error || !out.wrote) return say(text_('err-docket-saved'));
-    submissionsTouched_(pidOf_(me));
+    let out = {}; try { out = JSON.parse(S(postSubmitAnswer_({ personId: pidOf_(me), items: [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }], sent: Date.now() }, 'submitAnswer', Date.now()).getContent())); } catch (e) { out = {}; }
+    if (!out.success) return say(text_('err-docket-saved'));
   }
   return say(r.say);
 }
