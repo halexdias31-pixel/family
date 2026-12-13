@@ -97,8 +97,8 @@ fault impossible because the field exists once, with one type, or the kind is go
 - gone kinds/stores (nothing left to drift): `answers-gone answers-own
   answer-only marks-gone marks-beside rel-gone venues-gone saving-gone
   docket-cells-gone day-parts-gone old-gone deleted no-roles no-signup
-  no-rotation rotation-walk food-notes reading-rows outcomes task-answer
-  task-book task-private task-select task-sharing booking-task booking-readers
+  no-rotation rotation-walk food-notes outcomes task-answer
+  task-book task-private task-sharing booking-task booking-readers
   book-items person-lessons signed-person sign-states sign-in-reads
   profile-seen profile-share owner-of owner-tap`
 - labels/settings readers: `config-names settings-readers step-names
@@ -108,7 +108,7 @@ fault impossible because the field exists once, with one type, or the kind is go
 `finder-derived finder-keep finder-nest finder-steps finder-values
 general-step path-steps no-empty-door door-folded dated-items past-stays
 overdue-stays kept-child kept-forever pill-entries any-pill sign-pill
-pictures-pill select-window items-archive tabs-archive lib-tabs-archive
+pictures-pill items-archive tabs-archive lib-tabs-archive
 store-layer store-parts row-waits`.
 
 **b: stay as they are (about 115)**: syntax, privacy, deploy and content
