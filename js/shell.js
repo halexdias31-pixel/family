@@ -140,7 +140,7 @@ function stuffItemsFill_(out) {
     if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); FACET_LIB_ = null; FACET_SL_ = new Set(); }
     const add = out.filter(x => !FACET_SEEN_.has(id(x)));
     /* A PLAIN COLUMN COUNTED BY ITS WORDS (every fresh page counted each facet over every record through facetOwn_, 0.75 s a page): a facet
-       read from a column as it is (no function, money, cut, school, subject or kind) answers a string as its one value, so those are counted
+       read from a column as it is (no function, money, cut, school, spec or kind) answers a string as its one value, so those are counted
        directly; every other facet as it answers (facetOwn_). The same counts. */
     /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): a facet with `kinds` (the kind that declares it and those that read it, kinds.json
        facetsRead; tools/lib/site-data.js) counted over those kinds' records only; a site facet over all. tools/checks/finder-values.js proves no
@@ -176,8 +176,8 @@ function stuffItemsFill_(out) {
    may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; a tie by the
    field's own name (owner, 13 Dec: never kinds.json's file order; tools/checks/finder-ratchet.js). The Finder's ties and a card's pills both follow it. because: persons+should.once */
 let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map(), FACET_LIB_ = null, FACET_SL_ = new Set();
-/* A FACET READ FROM A COLUMN AS IT IS (no function, money, cut, school, subject or kind): a string its one value, a list each (stuffItemsBuild_, tools/learn-paths.js). */
-const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'subject' && !f.money && !f.cut;
+/* A FACET READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffItemsBuild_, tools/learn-paths.js). */
+const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => FACET_N_[f.field] || Infinity, last = attemptLast_;
@@ -240,7 +240,7 @@ const FACET_STR_ = new WeakMap();
 const facetRead_ = (f, w, c) => {
   const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
-  const m = f.field === 'subject' ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
+  const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
   return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the facet's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only a few things at once) */
 const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
@@ -511,7 +511,7 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
 const chipName_ = (all, f, v) => { if (f.field === 'type' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
   return ns.length === 1 ? chosenOff_(ns[0]) : v; };
 /* A PILL DOES NOT SAY AGAIN WHAT THE PATH SAYS (screen-walk mark: "Biology Paper 2" under Biology): a chosen subject that begins a name is left off it. because: should.now */
-const chosenOff_ = n => STUFF.filters.filter(f => f.field === 'subject').reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
+const chosenOff_ = n => STUFF.filters.filter(f => facetDef_(f.field).spec).reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
 /* EACH VALUE'S PROPER NAMES, read once per list and field (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();
 const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAMES_.set(all, new Map()).get(all); if (by.has(field)) return by.get(field);
