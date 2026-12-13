@@ -369,7 +369,7 @@ const attemptsAll_ = pid => ((pid && typeof storeEventsOf_ === 'function' && sto
    attempt; on a task (a `habit:` key) each is an entry under that occurrence (its whole key), newest last, sent to that person alone;
    a question's answers are never entries. A note (`said`) is no done: the latest per key, the done state, passes over it.
    tools/checks/pill-entries.js. because: should.once+persons */
-const entryKey_ = (k, v) => (v === 'said' || /^habit:/.test(S(k)) ? S(k) : ''); /* a note on any task, or anything typed on a Docket line; a question's answer never */
+const entryKey_ = (k, v) => (v === 'said' || /^habit:/.test(S(k)) || /^Q-/.test(S(k)) ? S(k) : ''); /* a note on any task, anything typed on a Docket line, and each answer to a question (owner, 13 Dec tag rule: the mark's tap shows one's attempts) */
 const entryOf_ = x => ({ at: x.when, words: x.typed, v: x.got });
 const ENTRY_GONE_ = ['back', 'forgot'];
 function submissionsBuild_(pid) {
