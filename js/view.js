@@ -654,11 +654,15 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 /* WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answered it): a task's lower-case `category` (the task standard; a
    film says film), else its title's prefix until the standard has moved it (shared-time.js taskArea_), else its stored activity; never two
    details for one question. tools/checks/one-what.js. because: should.once */
-function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.keys(LIBS_()).some(k => capFirst_(String(LIBS_()[k].name || k)) === a); /* a library row's own `category` is its topic, not what it is */
+function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.keys(LIBS_()).some(k => activityWord_(k) === a); /* a library row's own `category` is its topic, not what it is */
   const c = !lib && x && typeof taskArea_ === 'function' ? taskArea_(x) : ''; return { say: c ? capFirst_(String(c).toLowerCase()) : a }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(ITEM_KINDS.activity || {})[a]) a = x && (ITEM_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
-  return { say: a ? capFirst_(String((LIBS_()[a] || {}).name || a)) : '' }; }
+  return { say: a ? activityWord_(a) : '' }; }
+/* AN ACTIVITY'S NAME, ONE RULE (owner, 13 Dec: Questions beside Icon and Chess, Texts beside Textbooks): the plural of the one thing it holds,
+   its kinds.json `noun` (what it is: a set text, a textbook, a chess game), else its key; never a file's or a store's name. because: should.word */
+const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
+const activityWord_ = a => capFirst_(PLURAL_(String(((ITEM_KINDS.activity || {})[a] || {}).noun || a)));
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
