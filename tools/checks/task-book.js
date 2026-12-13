@@ -25,11 +25,11 @@ function faults(read, plant) {
   if (/postAddLesson_\(/.test(ib) || ib.indexOf("itemWrite_({ kind: 'task', item: task.item }") < 0) out.push('the booking inbox does not book through the one task save');
   const mk = plant.task || $('bookingInboxTaskPure_'), got = mk({ start: '2026-12-10T16:00', minutes: '60', repeat: 'RRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20270301', place: 'Made-up Hall', subject: 'Maths', learner: 'Kid Madeup', people: ['PO', 'PK', 'PO'], price: '3500' });
   const it = got.item || {};
-  if (it.when !== '2026-12-10T16:00' || it.repeat !== 'weekly' || it.end !== '2027-03-01' || it.place !== 'Made-up Hall' || it.price !== '3500' || it.person_id !== 'PO,PK') out.push('a booking row is not one task with its time, repeat, end, place, price and people: ' + JSON.stringify(got));
+  if (it.when !== '2026-12-10T16:00' || it.repeat !== 'weekly' || it.end !== '2027-03-01' || it.place !== 'Made-up Hall' || it.price !== '3500' || JSON.stringify(it.person_id) !== '["PO","PK"]') out.push('a booking row is not one task with its time, repeat, end, place, price and people: ' + JSON.stringify(got));
   if (!mk({ start: '2026-12-10T16:00', repeat: 'FREQ=WEEKLY;BYDAY=MO,TH' }).why) out.push('a repeat a task cannot say (two weekdays) is booked anyway');
   /* ONE DOUBLE-BOOKING RULE, ANY TASK */
   const ov = plant.overlap || $('taskOverlap_'), now = '2026-12-09T09:00';
-  const a = { task_id: 'A', title: 'Maths', person_id: 'PO,PK', when: '2026-12-10T16:00', minutes: 60, repeat: 'weekly' };
+  const a = { task_id: 'A', title: 'Maths', person_id: ['PO', 'PK'], when: '2026-12-10T16:00', minutes: 60, repeat: 'weekly' };
   const b = (p, w, x) => Object.assign({ task_id: 'B', title: 'Piano', person_id: p, when: w }, x || {});
   if (!ov(a, [b('PK', '2026-12-17T16:30')], now)) out.push('two overlapping timed tasks of one person (a repeat\'s second week) are not warned of');
   if (ov(a, [b('PX', '2026-12-17T16:30')], now)) out.push('tasks of different people are warned of');
