@@ -1,5 +1,5 @@
 {
- "say": "THE MASTER SSOT (owner, 16 Nov, the four step 1): every kind described once. Each kind gives its source, its sheet tab and columns, its Finder label (`find`; the Finder's steps are its declared `facets`, ordered by the nesting rule, never listed), its card (`card`: which field fills the picture slot, which are its tags, which blocks make the body, its tiles), its computed fields (`live`), who may see it and which fields are kept from whom (`see`), and its forms (`forms`, drawn by formOf_). Read by js/kinds.js (written from this file by tools/kinds.js) and nothing else: cardOfItem_, item_, formOf_ and may_ all read KINDS.",
+ "say": "THE MASTER SSOT (owner, 16 Nov, the four step 1): every kind described once. Each kind gives its source, its sheet tab and columns, its Finder label (`find`; the Finder's steps are its declared `facets`, ordered by the nesting rule, never listed), its card (`card`: which field fills the picture slot, which are its tags, which blocks make the body, its tiles), its computed fields (`live`), who may see it and which fields are kept from whom, and its forms (`forms`, drawn by formOf_). Read by js/kinds.js (written from this file by tools/kinds.js) and nothing else: cardOfItem_, item_, formOf_ and may_ all read KINDS.",
  "hooks": "A card or live entry is a column name, or \"fn(arg, ...)\" naming a global function: args are row (the item's row), live (its computed fields), item, raw, entry (the Find entry), entryRow, pic (its picture), or a JSON literal. A missing function gives the slot's empty value (`lookElse` for look).",
  "shape": {
   "id": {
@@ -263,7 +263,7 @@
     }
    },
    "facts": {
-    "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves (`ages`): school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only (`see`), never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact. because: should",
+    "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves: school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only, never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact. because: should",
     "keys": [
      "age",
      "school_year",
@@ -282,14 +282,6 @@
      "business",
      "ventures",
      "notes"
-    ],
-    "ages": {
-     "school_year": "september",
-     "age": "year"
-    },
-    "see": [
-     "admin",
-     "staff"
     ]
    },
    "thing": {
