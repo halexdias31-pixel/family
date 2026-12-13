@@ -131,8 +131,9 @@ function posts() {
 const kindRows_ = I => [].concat(((I.path ? String(I.path).split('.').reduce((o, k) => (o || {})[k], json(I.from)) : json(I.from))) || [])
   .filter(r => Object.entries(I.only || {}).every(([f, v]) => r[f] === v));
 /* `items` may be a list of sources (owner, 10 Dec: everything is a task): each a file read as above, or one row as written (its `say` its note, left off). */
+const kindFill_ = (t, r) => String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == null ? '' : /^</.test(t) ? String(r[n]).replace(/[<>"&]/g, c => '&#' + c.charCodeAt(0) + ';') : String(r[n])));
 const kindSource_ = I => (I && I.from ? kindRows_(I).map(r => Object.fromEntries(Object.entries(I.as || {})
-  .map(([f, t]) => [f, String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == null ? '' : /^</.test(t) ? String(r[n]).replace(/[<>"&]/g, c => '&#' + c.charCodeAt(0) + ';') : String(r[n])))])
+  .map(([f, t]) => [f, Array.isArray(t) ? t.map(u => kindFill_(u, r)) : kindFill_(t, r)]) /* a list (sharedWith) filled value by value */
   .filter(([, v]) => v !== ''))) : [Object.fromEntries(Object.entries(I).filter(([f]) => f !== 'say'))]); /* a value put into markup is escaped; words stay as written */
 const kindItems_ = I => (Array.isArray(I) && I.some(s => s && s.from) ? I.flatMap(kindSource_) : I && !Array.isArray(I) && I.from ? kindSource_(I) : I);
 /* WHO MAY SEE A FIELD, FROM THE SCHEMA (owner, 9 Dec: kind is just a detail; was kinds.json person see.hide.admin): a schema field marked

@@ -28,7 +28,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | term-dates.json | derived (councils' published dates, tools/gen.js), copied into SHARED_SETTINGS.termDates |
 | brand.json | root for the name, slogan, site, phone, logos and the print palette (`ink`, `accent`, `ground`: a flyer's colours, read by no code, not the site's); `google_client_id` removed (D2) |
 | email-look.json | root for the mail palette (D1 checked: a design of its own, mail cannot read var(); only its page black equals --dark, and its greys, gold, green and red have no site token) |
-| facts.json, premises.json, definitions.json, laws.json, countries.json, london-boroughs.json, dialling-codes.json, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, default-pictures.json, curriculum/rules.json | root |
+| facts.json, premises.json, definitions.json, settings.json `laws`, countries.json, settings.json `londonBoroughs`, dialling-codes.json, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, default-pictures.json, curriculum/rules.json | root |
 | isced.json | root (UNESCO); see D4 |
 | concepts.json, views/uk.json, english-words.json, qgen-derived.json, qgen-english.json, qgen-facts.json, qgen-ranges.json, subjects-register.json, oldest-living.json, taxonomy.json | derived (each says GENERATED, by its tool) |
 | qgen.json | root (templates) |
@@ -98,7 +98,7 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | The Ledger move | backend store | the owner (deferred) | deferred |
 | Words and labels | words.json, kinds.json labels | each source's own word or Wikidata sense (#7) | to do |
 | Bottom-row actions | the card's action row | one data list (#8) | to do |
-| Grade options | typed option lists | each scale's source: GCSE 1–9 (Ofqual), BTEC Pass/Merit/Distinction (Pearson), A-level A–E, a publisher's own scale read by its importer (1st Class Maths about 1–8) | done (data/settings/grade-scales.json; publishers' from their rows; check grades-derived) |
+| Grade options | typed option lists | each scale's source: GCSE 1–9 (Ofqual), BTEC Pass/Merit/Distinction (Pearson), A-level A–E, a publisher's own scale read by its importer (1st Class Maths about 1–8) | done (data/settings/settings.json `gradeScales`; publishers' from their rows; check grades-derived) |
 | resource_type | typed per item | the item's provenance: what the importer read it as (question paper, mark scheme, exercise) | no such field in the repo (Ledger-only; waits on the Ledger move) |
 | company | typed per item | the source's own published name (site title or organisation), never a URL | done (data/settings/source-names.json from each site's title; check source-names) |
 | link_category | typed per link | the link's own content type | no such field in the repo (removed in 30bff809; Ledger-only if anywhere) |

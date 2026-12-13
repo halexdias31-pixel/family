@@ -428,13 +428,12 @@ const itemCellChange_ = (x, items, rows, again) => {
   const had = DATA[askKeep_(x.kind)];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
-/* RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks): Delete sets the item's `deleted` detail (when), Restore on a deleted one clears it;
-   the item stays in the cell, hidden by the Finder unless "Deleted" is chosen (shell.js kept_); backend/items.gs deletedPurge_ cuts it later,
-   a backup first. The one save, no new action. tools/checks/deleted.js. */
+/* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the item's `deleted` detail (when); the item stays in its cell,
+   kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
 const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs itemWrite_) */
-    writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: isDeleted_(x) ? '' : new Date().toISOString() }); return; }
-  const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title }), back = isDeleted_(x);
-  const mark = it => { const o = Object.assign({}, it); if (back) delete o[DELETED_F_]; else o[DELETED_F_] = new Date().toISOString(); return o; };
+    writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
+  const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
+  const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
   itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => itemDelete_(x)); };
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Reply button, no reply store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
@@ -445,12 +444,22 @@ function actsPart_(x) {
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
-  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */;
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
+  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
-  : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
+  : on === 'upload' ? uploadPart_(x) : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
+/* A SWITCH OF settings.json (`value.on`); none named, on. Switched off is the default: a missing switch is off. */
+const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS[name]) || {}).value || {}).on;
+/* UPLOADABLE (owner, 13 Dec: built, not offered while adding is off): a file chosen under one's own task goes to the file door
+   (kinds.json posts file:save, backend postTaskFile_), which keeps it in Drive and answers its id; the one reply pill says how it went.
+   tools/checks/task-files.js */
+const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'uploadable' }) } })] });
+document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('task-upload') || !b.files || !b.files[0] || !switchOn_('taskCreate')) return;
+  const f = b.files[0], k = b.getAttribute('data-k'), x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k), rd = new FileReader();
+  rd.onload = () => reply_(() => api({ action: 'item', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
+  rd.readAsDataURL(f); });
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
 const cardMeasure_ = on => on === 'ruler'
   ? '<svg viewBox="0 0 160 20" role="img" aria-label="ruler">' + Array.from({ length: 151 }, (_, i) => '<line x1="' + (5 + i) + '" y1="0" x2="' + (5 + i) + '" y2="' + (i % 10 ? (i % 5 ? 4 : 7) : 10) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (5 + i) + '" y="17" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
@@ -469,6 +478,33 @@ const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/
   const U = () => (t[i] === '-' ? (i++, -U()) : t[i] === '(' ? (i++, ((v) => (i++, v))(P())) : +t[i++]);
   const v = t.length ? P() : NaN; return i === t.length && isFinite(v) ? +v.toPrecision(12) : ''; };
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
+/* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json task items): any text typed or pasted into its one typed pill is shown
+   one word at a time in the pill under it, a word every SPEED_MS_; typed again, it starts again. tools/checks/tool-tasks.js */
+const SPEED_MS_ = 240;
+function speedPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  return pill_('form', { html: [pill_('long-box', { attrs: { class: 'speed-box', 'aria-label': String((x && x.title) || '') } }), pill_('said', { attrs: { class: ['pill', 'speed-out'] }, text: ' ' })] });
+}
+const speedWords_ = s => String(s || '').split(/\s+/).filter(Boolean);
+let SPEED_RUN_ = 0;
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('speed-box')) return; const o = b.parentNode.querySelector('.speed-out'); if (!o) return;
+  const run = ++SPEED_RUN_, w = speedWords_(b.value); let i = 0;
+  const step = () => { if (run !== SPEED_RUN_ || !o.isConnected) return; o.textContent = w.length ? w[i % w.length] : ' '; if (++i < w.length) setTimeout(step, SPEED_MS_); };
+  setTimeout(step, SPEED_MS_); });
+/* THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number, then a written parts list (one line each: a part and
+   how many, "3001 x4"); the counted pieces said as got of the set's own total (data/lego-sets.json `pieces`), in the mark's two tags.
+   tools/checks/tool-tasks.js */
+function legoPad_(x) {
+  return pill_('form', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': String((x && x.title) || '') } }), pill_('long-box', { attrs: { class: 'lego-parts', 'aria-label': String((x && x.title) || '') } }),
+    pill_('said', { attrs: { class: ['pill', 'lego-got'] }, text: ' ' }), pill_('said', { attrs: { class: ['pill', 'lego-of'] }, text: ' ' })] });
+}
+/* a written list's count: each line's last number after x or *, else 1 (a line with only a part number is one piece) */
+const legoCount_ = s => String(s || '').split(/\n|;|,/).map(l => l.trim()).filter(Boolean).reduce((n, l) => { const m = /[x×*]\s*(\d+)\s*$/i.exec(l) || /^(\d+)\s*[x×*]\s/i.exec(l); return n + (m ? Number(m[1]) : 1); }, 0);
+let LEGO_SETS_ = null;
+const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = get_('data/lego-sets.json').then(L => { if (!L) LEGO_SETS_ = null; return L || []; }));
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !(b.classList.contains('lego-set') || b.classList.contains('lego-parts'))) return;
+  const f = b.parentNode, set = (f.querySelector('.lego-set') || {}).value || '', got = legoCount_((f.querySelector('.lego-parts') || {}).value);
+  legoSets_().then(L => { const s = [].concat(L || []).find(r => String(r.set_number || '') === String(set).trim()), n = s ? Number(s.pieces) || 0 : 0;
+    const g = f.querySelector('.lego-got'), o = f.querySelector('.lego-of'); if (g) g.textContent = String(got); if (o) o.textContent = n ? sayRaw_({ w: 'of-n', vars: { n } }) : ' '; }); });
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);

@@ -300,24 +300,16 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
    on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+site.form */
 /* DOESN'T MATTER (owner, 4 Dec: in every facet row): a choice that the facet does not matter keeps every thing, and that facet is not asked again. because: should.still (never choose for them) */
 const ANY_ = '\u2217';
-/* DELETED IS A DETAIL (owner.json decision, Tasks: recoverable for 30 days; every kind alike): a thing whose `deleted` holds when it was
-   deleted is hidden by the Finder unless the path chose its state Deleted (STATE_F_), and then only deleted things show, each with Restore.
-   backend/items.gs deletedPurge_ cuts it after its days, a backup first. tools/checks/deleted.js. because: should.once+persons */
-const DELETED_F_ = 'deleted', STATE_F_ = 'state';
+/* A DELETED THING IS NEVER HANDED OUT (owner, 13 Dec: no Deleted choice, no restore; every kind alike): a thing holding when it was deleted
+   (`deleted`, the soft-delete record kept until backend/items.gs deletedPurge_ cuts it, a backup first) is kept by no path, so no step,
+   value, tag, count or card ever sees it. tools/checks/never-deleted.js. because: should.once+persons */
+const DELETED_F_ = 'deleted';
 const isDeleted_ = x => !!(x && x[DELETED_F_]);
-/* ITS STATE, A DERIVED DETAIL (owner, 11 Dec: "Deleted" was a hand-added choice): read from the item (its `deleted` time), never stored as a
-   word; a step like any other (kinds.json `state`), its one value Deleted, offered while the path hides any. tools/checks/one-what.js */
-function stateOf_(x) { return { say: isDeleted_(x) ? label_('', 'deleted') /* the field's own label (schema step 4) */ : '' }; }
-const deletedOn_ = () => STUFF.filters.some(f => f.field === STATE_F_ && f.value !== ANY_);
-const kept_ = (items, but) => { const by = new Map(); STUFF.filters.filter(f => f.field !== STATE_F_).forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
+const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   /* each chosen facet found once, not once a record (a facet not declared is one object for every record, so its answers are kept once) */
-  const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]), del = deletedOn_();
+  const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]);
   const A = defs.map(([F]) => facetAnswers_(items, F));
-  return items.filter((x, i) => isDeleted_(x) === del && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
-/* THE STATE STEP: the derived detail's values over what the path keeps with its state lifted, each the one filter pill (filterPill_). */
-const statePill_ = all => { const F = facetDef_(STATE_F_); if (!F || deletedOn_() || !all.some(isDeleted_)) return '';
-  const was = STUFF.filters; STUFF.filters = was.concat([{ field: STATE_F_, value: 'x' }]); const n = kept_(all); STUFF.filters = was;
-  return [...new Set(n.flatMap(x => facetOwn_(F, x)))].filter(Boolean).map(v => filterPill_(all, F, v)).join(''); };
+  return items.filter((x, i) => !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS FIELD (owner, 9 Dec): "paperId" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
 const anySay_ = field => label_('', field); /* a step's name is its field's own name, by the one rule (view.js label_). because: should.once */
@@ -422,6 +414,12 @@ const aidTags_ = x => [].concat(x && x.needs != null ? x.needs : []).map(v => St
   .map(v => { const t = v.toLowerCase(), k = pickKey_(x); return CARD_AIDS_.indexOf(t) !== -1 ? pill_('choice', { do: 'card-tool', data: { k, t }, on: CARD_TOOL_[k] === t, text: v }) : pill_('said', { data: { f: 'needs' }, text: v }); });
 /* ONE ORDER ON EVERY CARD (owner, 13 Dec card v4; kinds.json details.cardOrder): a tag's place by its detail (its `data-f`), the same on every
    card; within a place the Finder's order is kept. tools/checks/card-order.js */
+/* A DRIVE FILE'S OWN PAGE, said once on the site (a task's file tag; the print bundle's preview). */
+const driveOpen_ = id => 'https://drive.google.com/open?id=' + id;
+/* A TASK'S FILES ARE TAGS (owner, 13 Dec; schema.json task `files`, a list of Drive file ids): one tag each, tapped to open the file in Drive,
+   in the link's place, as a link is. tools/checks/task-files.js */
+const fileTags_ = x => [].concat(x && x.files != null ? (typeof listOf_ === 'function' && !Array.isArray(x.files) ? listOf_(x.files) : x.files) : []).map(v => String(v).trim()).filter(v => /^[\w-]{10,}$/.test(v))
+  .map((id, i) => pill_('go', { do: 'link', data: { f: 'files' }, attrs: { href: driveOpen_(id), target: '_blank', rel: 'noopener' }, text: { w: 'task-file', vars: { n: i + 1 } } }));
 const cardRank_ = f => { const O = ITEM_KINDS.cardOrder || {}, L = O.order || [], g = Object.keys(O.of || {}).find(k => (O.of[k] || []).indexOf(f) !== -1) || O.rest; return L.indexOf(g) + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000; /* within a place, the order its `of` lists (a date before how soon) */ };
 const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_((/data-f="([^"]+)"/.exec(String(h)) || [])[1] || '') })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
 /* THE MARK, TWO TAGS (owner, 13 Dec card v4: "0 of 2" is a "0" tag and an "of 2" tag): what was got (0 before any try; none while it waits to be marked), then its total; after the words, before the notes. tools/checks/card-spec.js */
@@ -543,7 +541,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (itemCard_). */
   const thumb = !u && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
   return itemCard_({ look: face ? 'face' : null, photo: thumb ? cardPicTag_(thumb) : u ? cardPicTag_(u) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,
-    tags: (tag ? [sayRaw_(tag)] : []).concat(cardOrdered_([].concat(L && asked && !bare ? [cardNumber_(x, L)].filter(Boolean).map(n => pill_('said', { data: { f: 'questionNumber' }, text: n })) /* A QUESTION'S NUMBER IS A DETAIL (owner, 13 Dec card v4), a description */ : [], sp.pills, bare ? [] : aidTags_(x), tickJoinPill_(x) ? [String(tickJoinPill_(x)).replace(/^<(\w+)/, '<$1 data-f="join"')] : []))), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title || '') /* a listed item: its own name, its times its pills; A QUESTION'S NAME IS ITS WORDS (owner, 13 Dec card v4): no name tag, its number a tag */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, lead: [P.parts, play].filter(Boolean) /* its pictures first, in the one order */, html: [
+    tags: (tag ? [sayRaw_(tag)] : []).concat(cardOrdered_([].concat(L && asked && !bare ? [cardNumber_(x, L)].filter(Boolean).map(n => pill_('said', { data: { f: 'questionNumber' }, text: n })) /* A QUESTION'S NUMBER IS A DETAIL (owner, 13 Dec card v4), a description */ : [], sp.pills, bare ? [] : aidTags_(x), tickJoinPill_(x) ? [String(tickJoinPill_(x)).replace(/^<(\w+)/, '<$1 data-f="join"')] : [], fileTags_(x)))), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title || '') /* a listed item: its own name, its times its pills; A QUESTION'S NAME IS ITS WORDS (owner, 13 Dec card v4): no name tag, its number a tag */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, lead: [P.parts, play].filter(Boolean) /* its pictures first, in the one order */, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', drawn, tk ? tickBody_(x) : '', bare ? '' : doneTags_(x), /* NO HISTORY ON A CARD (owner, 13 Dec card spec): what was typed before is not listed under it */ /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
     !cardPillHere_(x, view, now) ? (CARD_NO_PILL_.add(x), '') : (CARD_NO_PILL_.delete(x), 0) || tk || taskOf_(x) ? tickAnswer_(x, tk || learnKeyOf_(x)) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
@@ -730,7 +728,7 @@ function paintPath_() {
   /* THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC, "@f. · HalexD2026" and nothing else for 17 s; live-check: "a digit key
      went missing" while the name was looked up): the next choices and the sign-in keys are drawn from what is in hand (the guest's library,
      the kept copy) whatever is still on its way; only the cards wait, as the one pending outline (pending_). tools/checks/row-waits.js. because: should.now+persons */
-  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).concat([statePill_(all)]).filter(Boolean) : [])
+  const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).filter(Boolean) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCardOf_, drawn by the one card). */
     .concat([ROW_END_])
@@ -748,7 +746,10 @@ function paintPath_() {
   if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'reload', text: { w: 'try-again' } })); /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
      coming are the one pending row under the path, the same frame as the tap, never a blank body. tools/checks/pending-one.js. because: should.now */
-  if ((busy || coming) && !(USER && window.LOAD_FAILED) && typeof pending_ === 'function') parts.push(pending_(busy ? 4 : 3));
+  /* AND A BODY STILL EMPTY WHILE ITS FILES COME (owner, 13 Dec: a guest's first open drew the path, then nothing for a second while the
+     library's own files came): nothing yet under the path and a file on its way (store.js STORE.flying) is the same pending row. */
+  const filesComing = !said && typeof STORE === 'object' && STORE.flying > 0;
+  if ((busy || coming || filesComing) && !(USER && window.LOAD_FAILED) && typeof pending_ === 'function') parts.push(pending_(busy ? 4 : 3));
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a reply) does not move. because: persons */
   if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */

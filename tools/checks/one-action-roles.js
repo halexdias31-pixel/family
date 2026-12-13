@@ -67,7 +67,8 @@ function run() {
   const folded = new Set(Object.values(FOLDED));
   /* THE PRIVATE ADDRESS FOR SIRI (owner, 12 Dec; the old docketAddress action's job): address:fetch answers only the asker's own Docket's
      address (post-account.gs postDocketAddressOf_, their own row by the gate's personId), so every signed-in account may ask. */
-  const MEANT_NEW_ITEMS = { 'address:fetch': true };
+  /* A FILE ON ONE'S OWN TASK (owner, 13 Dec; post-account.gs postTaskFile_): refused while settings.json taskCreate is off. */
+  const MEANT_NEW_ITEMS = { 'address:fetch': true, 'file:save': true };
   Object.keys(IP).forEach(kv => { if (!before.items[kv] && !aliased.has(kv) && !folded.has(kv) && !MEANT_NEW_ITEMS[kv]) bad.push('item ' + kv + ': new, with no old name it stands for'); });
   return bad;
 }
