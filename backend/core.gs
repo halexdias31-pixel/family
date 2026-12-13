@@ -340,8 +340,8 @@ function storeTabOf_(kind) {
 function readKind_(kind) { return read(storeTabOf_(kind)); }
 /* A ROW AS AN ITEM, one field at a time (the row<->item mapping): a row's person, by the store's column. */
 /* THE ONE ROW<->ITEM NAME RULE (owner direction, 9 Dec): an item's field (firstName) is its store column (first_name), said here alone, so a
-   one-table move changes only this. Outside the layer a column is asked for by its field: r[colName_('firstName')]. tools/checks/store-layer.js. */
-const colName_ = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+   one-table move changes only this. Outside the layer a column is asked for by its detail: r[colName_('firstName')] (js/shared-names.js colName_,
+   the one rule both sides and the tools take). tools/checks/store-layer.js. */
 const pidOf_ = r => S(r && r.person_id);
 const firstNameOf_ = r => S(r && r.first_name), lastNameOf_ = r => S(r && r.last_name);
 const parentIdOf_ = r => S(r && r.parent_id), childIdOf_ = r => S(r && r.child_id); /* a family link's two people */

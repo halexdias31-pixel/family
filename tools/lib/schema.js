@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const snake = k => String(k).replace(/[A-Z]/g, c => '_' + c.toLowerCase()).replace(/^_/, '');
+const { colName: snake, libTitle } = require('./names.js'); /* the one field<->column rule (js/shared-names.js) */
 
 function load(over) {
   const S = over || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'));
@@ -97,6 +97,7 @@ function ledgerRow(r) {
   let f = {}; try { f = JSON.parse(r[6] || '{}') || {}; } catch (e) { f = { '(fields)': r[6] }; }
   const o = Object.assign({ id: r[0] }, f);
   if (o.title == null && r[2]) { let w = r[2]; try { w = JSON.parse(w); } catch (e) { /* plain text */ } o.title = w; }
+  if ((o.title == null || o.title === '') && o.content) o.title = libTitle(o.content, (o.activity || 'item') + ' ' + o.id); /* a library item: its title derived, once (js/shared-names.js) */
   if (o.when == null && r[5]) { let w = r[5]; try { w = JSON.parse(w); } catch (e) { /* plain text */ } if (w !== '') o.when = w; }
   return { kind, row: o };
 }

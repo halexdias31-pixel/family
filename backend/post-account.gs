@@ -362,7 +362,7 @@ function listTidy_(kind, items, how) {
   let rows = Array.isArray(items) ? items : [];
   if (whole && L.most) rows = rows.slice(0, L.most);
   /* ONE TASK STANDARD (owner, 11 Dec): every save of a task brought to the standard first (js/shared-time.js taskStd_), so nothing old is stored anew. */
-  if (L.std) rows = rows.map(it => taskStd_(it, { home: it && (it[MADE_BY_F] || pidOf_(it)) }).task);
+  if (L.std) rows = rows.map(it => taskStd_(it, { home: it && (it[MADE_BY_F_()] || pidOf_(it)) }).task);
   rows = rows.map((it, n) => listItemTidy_(L, it, whole, n));
   if (whole && L.need) rows = rows.filter(it => L.need.some(f => it[f]));
   return rows;
