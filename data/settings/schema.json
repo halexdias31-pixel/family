@@ -119,7 +119,7 @@
         "picture":   { "type": "text", "say": "Its picture's markup (a master image), until pictures are files." },
         "content":   { "type": "object", "system": true, "say": "A library item's private half (backend/library-things.gs); its title is derived from it (js/shared-names.js libTitle_)." },
         "sum":       { "type": "text", "system": true, "say": "The SHA-256 of content, asked again on every read: derived, never typed." },
-        "deleted":   { "type": "datetime", "system": true, "say": "When it was deleted (recoverable for 30 days); the Finder hides it.", "parts": { "state": { "part": "say", "from": "stateOf_", "some": true, "note": "ITS STATE (owner, 11 Dec: Deleted is a value of a derived detail): Deleted while the item holds a deleted time (js/shell.js stateOf_); hidden unless chosen" } } }
+        "deleted":   { "type": "datetime", "system": true, "say": "When it was deleted (recoverable for 30 days); the Finder hides it." }
       }
     },
     "person": {
