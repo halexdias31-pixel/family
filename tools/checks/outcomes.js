@@ -10,7 +10,7 @@ const nc = s => s.replace(require('../lib/gen.js').COMMENT_RE, '');
 const OUTSIDE_RE = /\b(?:cancelledBy|attended|attendance)\b|\.(?:came|credit|outcome)\s*=[^=]|['"](?:cancelled late|absent)['"]/i;
 function outside(read, tracked, plant) {
   const out = [], top = (f, d, e) => f.indexOf(d + '/') === 0 && f.split('/').length === 2 && f.slice(-e.length) === e && f.indexOf('-gen') < 0;
-  /* js/core.js and backend/constants.gs carry the settings' copy (SHARED_SETTINGS), the one table itself. */
+  /* the settings' generated modules (js/settings.js, backend/00-gen-settings.gs) are untracked, so never read here. */
   tracked.filter(f => f !== 'js/core.js' && f !== 'backend/constants.gs' && (top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job') !== 0))).forEach(f => {
     let s = read(f);
     if (plant === 'outside' && f === 'backend/booking.gs') s += '\nfunction lessonCancel_(ls, at) { ls.cancelledBy = Object.assign({}, ls.cancelledBy, { [at]: "cancelled late" }); }\n';

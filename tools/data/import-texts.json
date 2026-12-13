@@ -4,7 +4,7 @@
   "rule": { "copyrightYears": 70, "year": 2026, "says": "A work is public domain in the UK when its author died more than 70 years before the end of the year now (life + 70, CDPA 1988 s.12); Project Gutenberg's etexts are public domain in the US." },
   "groups": [
     {
-      "id": "aqa-shakespeare", "writing": "Shakespeare (AQA)", "set": "Shakespeare", "cut": "play", "unit": "Line",
+      "id": "aqa-shakespeare", "writing": "Shakespeare", "set": "Shakespeare", "cut": "play", "unit": "Line",
       "items": [
         { "title": "Macbeth", "author": "William Shakespeare", "died": 1616, "pg": 1533 },
         { "title": "Romeo and Juliet", "author": "William Shakespeare", "died": 1616, "pg": 1513 },
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "id": "aqa-novels", "writing": "19th-century novels (AQA)", "set": "The 19th-century novel", "cut": "novel", "unit": "Paragraph",
+      "id": "aqa-novels", "writing": "19th-century novels", "set": "The 19th-century novel", "cut": "novel", "unit": "Paragraph",
       "items": [
         { "title": "The Strange Case of Dr Jekyll and Mr Hyde", "author": "Robert Louis Stevenson", "died": 1894, "pg": 43, "heading": "^(STORY OF THE DOOR|SEARCH FOR MR\\. HYDE|DR\\. JEKYLL WAS QUITE AT EASE|THE CAREW MURDER CASE|INCIDENT OF THE LETTER|INCIDENT OF DR\\. LANYON|INCIDENT AT THE WINDOW|THE LAST NIGHT|DR\\. LANYON[’']S NARRATIVE|HENRY JEKYLL[’']S FULL STATEMENT OF THE CASE)$", "say": "title" },
         { "title": "A Christmas Carol", "author": "Charles Dickens", "died": 1870, "pg": 46, "heading": "^STAVE ([IVX]+)[:.]?\\s*(.*)$", "word": "Stave" },
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "id": "aqa-poetry", "writing": "Poetry anthology (AQA)", "set": "Poetry anthology", "cut": "poem", "unit": "Line",
+      "id": "aqa-poetry", "writing": "Poetry anthology", "set": "Poetry anthology", "cut": "poem", "unit": "Line",
       "clusters": ["Power and Conflict", "Love and Relationships"],
       "items": [
         { "cluster": "Power and Conflict", "title": "Ozymandias", "author": "Percy Bysshe Shelley", "died": 1822, "pg": 4798, "first": "I met a traveller from an antique land", "last": "The lone and level sands stretch far away." },
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "id": "aqa-modern", "writing": "Modern texts (AQA)", "set": "Modern texts", "cut": "none",
+      "id": "aqa-modern", "writing": "Modern texts", "set": "Modern texts", "cut": "none",
       "items": [
         { "title": "An Inspector Calls", "author": "J. B. Priestley", "died": 1984 },
         { "title": "Blood Brothers", "author": "Willy Russell", "died": null },

@@ -31,7 +31,11 @@ function levelOf(c) {
    split and was never asked): a paper numbered with a tier letter (1H, 8300/2F) is that tier, whatever its row typed; any other keeps its own. */
 const TIER_LETTER = { F: 'Foundation', H: 'Higher' };
 const tierOf = c => { const m = /(?:^|\/)\d+([FH])$/i.exec(String(c.paper_code || c.paper || '').trim()); return m ? TIER_LETTER[m[1].toUpperCase()] : c.tier; };
-const TOPIC = require('./lib/topic-of.js');
+const TOPIC = require('./lib/topic-of.js'), CLEAN = require('./lib/clean.js');
+/* HELD BACK (owner, 12 Dec: data refused if it doesn't fit): every row passes tools/lib/clean.js first; a row no rule can make valid stays out of
+   every file this writes, and is reported (data/q/held.json, the console). because: should.once */
+const HELD = [];
+const clean = (rs, what) => { const c = CLEAN.rows(rs); c.held.forEach(h => HELD.push(Object.assign({ from: what }, h))); return c.rows; };
 function split(rows, status, tax) {
   const names = TOPIC.ideaNames(tax || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8')));
   const cards = new Map(), slices = {}, held = new Set(), tops = {};
@@ -69,7 +73,7 @@ function findColumns(cards) {
   return { n: cards.length, cols: Object.fromEntries(Object.entries(cols).map(([k, c]) => [k, [c.vals, c.v]])) };
 }
 function run() {
-  const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8'));
+  const rows = clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), 'questions');
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
   const { cards, slices, topics } = split(rows, status);
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -83,7 +87,7 @@ function run() {
   index.slices.sort((a, b) => a.file < b.file ? -1 : 1);
   /* THE TEXTBOOKS' ANIMATIONS (1.8 MB of SVG, 1 Dec) go to one file per book, data/q/tb/<book>.json, fetched when a chapter is opened;
      the rows the boot reads keep everything else (data/q/textbooks.json, named in index.slim so the client reads it there). */
-  const tb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), svg = {};
+  const tb = clean(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), 'textbooks'), svg = {};
   /* ONE NAME, NO CODE (owner, 4 Dec phone: "P6 Sets, Venn diagrams and outcomes"): a chapter's title carries no spec code in front of it; its
      code is its own field (spec_ref). because: site.form+should.word */
   const named = r => { const c = r && String(r.spec_ref || '').trim(), t = r && String(r.title || '');
@@ -111,7 +115,7 @@ function run() {
      (index.slim.texts), each book's words a file fetched once a chapter of it is shown (index.gen, by the book's key). tools/lib/bible-rows.js,
      tools/lib/text-rows.js. because: site.form */
   const BR = require('./lib/bible-rows.js'), TR = require('./lib/text-rows.js');
-  fs.writeFileSync(path.join(OUT, 'texts.json'), JSON.stringify(BR.rows().concat(TR.rows())));
+  fs.writeFileSync(path.join(OUT, 'texts.json'), JSON.stringify(clean(BR.rows().concat(TR.rows()), 'texts')));
   index.slim.texts = REL + 'texts.json';
   fs.mkdirSync(path.join(OUT, 'texts'), { recursive: true });
   BR.books().forEach(b => { const f = REL + 'texts/' + BR.paperOf(b) + '.json'; fs.writeFileSync(path.join(ROOT, f), JSON.stringify(BR.words(b))); index.gen[BR.paperOf(b)] = f; });
@@ -131,6 +135,8 @@ function run() {
   const big = index.slices.reduce((m, s) => Math.max(m, s.bytes), 0);
   const noLv = cards.filter(c => !c.level).length, derived = cards.filter(c => c.level && !(rows.find(r => r.row_id === c.row_id) || {}).level).length;
   console.log('split-library: levels: ' + derived + ' derived from the papers\' own facts, ' + noLv + ' still none');
+  fs.writeFileSync(path.join(OUT, 'held.json'), JSON.stringify(HELD, null, 1));
+  console.log('split-library: ' + HELD.length + ' row(s) held back (data/q/held.json)' + HELD.slice(0, 5).map(h => '; ' + h.id + ': ' + h.why).join(''));
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP };

@@ -214,6 +214,16 @@ const conceptName = (node, e) => {
   const k = (e.country || 'uk') + ':' + node, own = best(CONCEPT_OF.get(k) || []);
   return own ? own.label : ((best([...CONCEPT_OF.keys()].filter(st => st.startsWith(k + '.')).flatMap(st => CONCEPT_OF.get(st))) || {}).label || null);
 };
+/* A STATEMENT IS ITS OBJECTIVE, NEVER ITS NAME (owner, 12 Dec; tools/lib/clean.js statement): with no concept's name, a node whose own words are
+   a curriculum sentence names its set by the nearest node above it that has a short name, and keeps the sentence whole as the set's `objective`. */
+const CLEAN = require('./clean.js');
+function setName(node, n, e) {
+  const name = conceptName(node, e); if (name) return { name, objective: n && CLEAN.isStatement(n.name) ? String(n.name) : '' };
+  const own = n ? String(n.name) : String(node); if (!CLEAN.isStatement(own)) return { name: own, objective: '' };
+  for (let p = n && n.parent ? nodeOf({ _node: n.parent }, e.T) : null; p; p = p.parent ? nodeOf({ _node: p.parent }, e.T) : null)
+    if (p.name && !CLEAN.isStatement(p.name) ) return { name: String(p.name), objective: own };
+  return { name: '', objective: own };
+}
 const setOf = (node, e) => { const c = cfg(e), s = String(node); return c.set_prefix + (s.startsWith(c.strip) ? s.slice(c.strip.length) : s).replace(/\./g, '-'); };
 /* THE NODE A GENERATED SET IS FOR in one country's tree, read back from its id (null: not that country's generated set). */
 const SET_IDS = new WeakMap();
@@ -260,9 +270,10 @@ function emit(T, E, rows0) {
     if (!ideas.has(e)) ideas.set(e, ideaOfNode(D));
     const idea = ideas.get(e);
     const R = rowOf(n, c);
-    rows.push({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: conceptName(node, e) || (n ? n.name : node), subject: subjectOf(node, e, c), key_stage: R.key_stage,
+    const said = setName(node, n, e);
+    rows.push(Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: said.name, subject: subjectOf(node, e, c), key_stage: R.key_stage,
       band_type: R.band_type, band_value: R.band_value, level: R.level, tier: R === c.row ? tierOf(n, c) : R.tier, company: COMPANY, document_type: 'Question set',
-      trackable: 'True', printable: 'False', active: 'True' });
+      trackable: 'True', printable: 'False', active: 'True' }, said.objective ? { objective: said.objective } : {}));
     let k = 0;
     list.forEach(t => fixed(t, D).forEach((q, j) => {
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
