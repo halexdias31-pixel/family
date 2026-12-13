@@ -76,15 +76,15 @@ function priceCore_(data) {
 function serverPrice_(body, data) {
   const P = priceCore_(data || priceData_());
   const tutor = S(body.requestedTutor);
-  const dates = S(body.dates).split(',').map(x => P.parseDMY(x.trim())).filter(Boolean);
+  const dates = listOf_(body.dates).map(x => P.parseDMY(x)).filter(Boolean);
   const disc = S(body.discountType) ? { type: S(body.discountType), value: N(body.discountValue), code: S(body.discountCode) } : null;
   const L = P.priceFrom({
-    subjects: S(body.subject).split(',').map(x => x.trim()).filter(Boolean), level: S(body.level),
+    subjects: listOf_(body.subject), level: S(body.level),
     n: N(body.n) || 1, loc: S(body.location), hosting: takesAllSeats_(body.location) || TRUE_(body.hosting), splitOthers: 0,
     day: S(body.day), time: S(body.time), hours: N(body.hours),
-    hoursPerWeek: S(body.slots).split(',').filter(x => x.trim()).length,
+    hoursPerWeek: listOf_(body.slots).length,
     sessionDates: dates, tutor: OPEN_TUTOR_RE.test(tutor) ? '' : tutor, discount: disc,
-    slotCodes: S(body.slots).split(',').map(x => x.trim()).filter(Boolean),
+    slotCodes: listOf_(body.slots),
   });
   /* NEVER MORE CHILDREN THAN THE TUTOR'S MAX (seatsCharged_): such a booking has no price. */
   if (L.seats && L.seats.over) return null;

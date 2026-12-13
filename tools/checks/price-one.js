@@ -37,8 +37,8 @@ function lines(plant) {
     tutors.forEach(t => PRICE.venues.forEach(v => PRICE.subjects.forEach(subj => PRICE.discounts.forEach(d => PRICE.seats.forEach(n => PRICE.dates.forEach(ds => {
       const level = PRICE.levels[i % 2], day = PRICE.days[(i >> 1) % 2], time = PRICE.times[(i >> 2) % 2], hours = PRICE.hours[(i >> 3) % 2];
       i++;
-      const body = { requestedTutor: t.title || 'No preference', subject: subj.join(', '), level, n, location: v.title, hosting: v.takesAllSeats ? 'TRUE' : '',
-        day, time, hours, slots: 'x', dates: ds.join(','), discountType: d ? d.type : '', discountValue: d ? d.value : '', discountCode: d ? 'X' : '' };
+      const body = { requestedTutor: t.title || 'No preference', subject: subj, level, n, location: v.title, hosting: v.takesAllSeats ? 'TRUE' : '',
+        day, time, hours, slots: ['x'], dates: ds, discountType: d ? d.type : '', discountValue: d ? d.value : '', discountCode: d ? 'X' : '' };
       const key = [si, t.title || '-', v.title, subj.join('+'), d ? d.type + d.value : '0', n, ds.length, level, day, time, hours].join('|');
       let a;
       try { a = JSON.stringify(serverPrice(body, data)); } catch (e) { a = 'error ' + e.message; }

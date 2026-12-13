@@ -11,18 +11,22 @@
 'use strict';
 const vm = require('vm'), path = require('path');
 const SCAN = f => (/^js\/[^/]+\.js$/.test(f) && !/^js\/(kinds|settings|core|topic-order|shared)\.js$/.test(f)) || (f.indexOf('backend/') === 0 && f.slice(-3) === '.gs' && !/^backend\/(access-job-|cards-gen|00-gen|constants)/.test(f)) || /^tools\/(split-library|lib\/topic-of|lib\/clean)\.js$/.test(f);
-/* STILL TO GO, A RATCHET (may only go down; lower it in the PR that ends one): a person list carried in person_id (not yet a declared list:
-   the booking's people, a shared task's people) and a booking form's subjects sent as one string. Each file's count of such splits. */
-const DEBT = { 'backend/booking-price.gs': 1, 'backend/items.gs': 1, 'js/view.js': 1 };
+/* STILL TO GO, A RATCHET (may only go down): person-list-13dec made a task's person_id a declared list and a quote's subjects, dates and
+   slots go as arrays; left: a lesson's `subject` stored as one comma string ("Maths, Physics", schema `word`) cut for its price
+   (backend/post-booking.gs lessonPrice_) until a job makes it a list. */
+const DEBT = { 'backend/post-booking.gs': 1 };
 const SPLIT = /\.split\(\s*(?:','|", ?"|', '|\/[^/]*,[^/]*\/[a-z]*)\s*\)/;
 function run(read, tracked, plant) {
   const out = [], txt = f => { let t = read(f); if (plant && plant.file === f) { if (t.indexOf(plant.from) === -1) return t; t = t.replace(plant.from, plant.to); } return t; };
   const names = require('../lib/schema.js').listFields().concat(['sharedWith']);
-  const nameRe = new RegExp('\\b(' + names.join('|') + ')\\b|facetRead_|schoolWords_|x\\[f\\.field\\]|x\\[facetCol_');
+  /* beside a list detail's name, in a facet reader, or a person's id or a quote's subjects and slots (a task's people, a quote's
+     parts: carried as lists end to end); the readers learn.js itemSetOf_, shared-levels.js levelsIn_ and shared-time.js taskOverlap_ */
+  const nameRe = new RegExp('\\b(' + names.join('|') + '|pidOf_|pidsOf_|subjects?|slots|slotCodes|levelsIn_|itemSetOf_|taskOverlap_)\\b|facetRead_|schoolWords_|x\\[f\\.field\\]|x\\[facetCol_');
   /* (1) the readers */
   tracked.filter(SCAN).forEach(f => { const lines = txt(f).split('\n'); let inRead = false;
     lines.forEach((l, i) => { if (/^const facetRead_ = /.test(l)) inRead = true; else if (inRead && /^const /.test(l)) inRead = false;
       if (f === 'tools/lib/clean.js' && /^\s*has\.forEach\(k => \{ const v = k === 'topics'/.test(l)) return; /* the one reader of the committed comma text */
+      if (f === 'js/shared-levels.js' && /^const levelAtoms_ = /.test(l)) return; /* its twin for levels: the committed text, never a list */
       if (/^\s*(\/\*|\*)/.test(l)) return;
       if (SPLIT.test(l) && (inRead || nameRe.test(l.slice(Math.max(0, l.search(SPLIT) - 160), l.search(SPLIT))))) out.push(f + ':' + (i + 1) + ' splits a detail at commas: ' + l.trim().slice(0, 140)); }); });
   { const by = {}; out.splice(0).forEach(x => { const f = x.split(':')[0]; (by[f] = by[f] || []).push(x); });
@@ -53,7 +57,8 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a detail is split at commas, or a list leaves the build as a string', pass: 'every list detail an array; no reader splits a value at commas; "Animals, including humans" one value',
-  breaks: [{ what: 'facetRead_ splitting a string at commas', file: 'js/shell.js', from: "const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w])", to: "const l = (Array.isArray(w) ? w : typeof w === 'string' ? w.split(',').map(t => t.trim()) : [w])" },
+  breaks: [{ what: 'the people line splitting a task\'s person_id again', file: 'js/view.js', from: "people: listOf_(x.person_id),", to: "people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean)," },
+    { what: 'facetRead_ splitting a string at commas', file: 'js/shell.js', from: "const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w])", to: "const l = (Array.isArray(w) ? w : typeof w === 'string' ? w.split(',').map(t => t.trim()) : [w])" },
     { what: 'the build joining a question\'s topics', build: s => { Object.values(s.slices).forEach(x => x.rows.forEach(r => { if (Array.isArray(r.topics)) r.topics = r.topics.join(', '); })); return s; } }] };
 if (require.main === module) {
   const fs = require('fs'), ROOT = path.join(__dirname, '../..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');

@@ -15,7 +15,7 @@ function faults(read, plant) {
   if (plant === 'gate') it = it.replace('const linked = !!pid;', 'const linked = !!pid && (!!spec.list || v.admin || pid === v.id || !!itemReach_(v)[pid]);');
   if (plant === 'unknown') it = it.replace('const linked = !!pid;', 'const linked = true;');
   /* A MEMBER SEES AND WRITES; A NON-MEMBER NEITHER (run, not read). */
-  const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim()); const pidOf_ = r => S(r.person_id); const colName_ = k => k.replace(/[A-Z]/g, c => "_" + c.toLowerCase());\n';
+  const on = line(it, /const sharedOn_ = [^\n]*\n/), S = 'const S = v => (v == null ? "" : String(v).trim()); const listOf_ = v => (Array.isArray(v) ? v.map(S).filter(Boolean) : S(v) === "" ? [] : [S(v)]); const pidsOf_ = r => listOf_(r && r.person_id); const colName_ = k => k.replace(/[A-Z]/g, c => "_" + c.toLowerCase());\n';
   if (!on) out.push('backend/items.gs has no sharedOn_ (is this person on the task?)');
   else { const c = vm.createContext({}); vm.runInContext(S + on + 'this.f = sharedOn_;', c);
     if (c.f(['P1', 'P2'], 'P9')) out.push('a person not on a shared task may see or write it (items.gs sharedOn_)');
@@ -31,7 +31,7 @@ function faults(read, plant) {
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
   else { const c = vm.createContext({}); vm.runInContext(S + sf + sr[0] + 'this.f = sharedRowPure_;', c);
-    const o = c.f('T1', { title: 'Homework: p. 12', when: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: 'P1,P2' });
+    const o = c.f('T1', { title: 'Homework: p. 12', when: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: ['P1', 'P2'] });
     if (o.price !== '2500') out.push('a shared task does not carry its price like any other detail');
     if (o.title !== 'Homework: p. 12' || o.when !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' ) out.push('a shared task is not sent with its title, due and people: ' + JSON.stringify(o)); }
   /* ONE DONE FOR ALL (owner.json: anyone on a shared task ticks it done): the one attempt record, tools/checks/done-one.js. */

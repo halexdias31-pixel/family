@@ -65,7 +65,7 @@ function madeByName_(x, u = USER) { const id = String((x && (x.made_by || x.made
   return { say: p ? fmtName_(p) : '' }; }
 function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.personId, u.person_id, u.id].filter(Boolean).map(String);
   const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1) || (!!x.made_by && me.indexOf(String(x.made_by)) !== -1)
-    || (typeof itemOwned_ === 'function' && itemOwned_(x) && me.indexOf(String(x.person_id || '')) !== -1);
+    || (typeof itemOwned_ === 'function' && itemOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
 function sees_(x, field, u = USER) {
   if (!x) return false;

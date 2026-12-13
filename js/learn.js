@@ -609,7 +609,7 @@ const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TIC
    as a task naming it (tasks.gs itemSet_), so it is in both Dockets. because: should+persons */
 const ITEM_SET = {};
 const itemOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
-const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = s => String(s || '').split(',').map(t => t.trim()).filter(Boolean);
+const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = listOf_;
   if (itemOwned_(x)) return list(x.person_id);
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
