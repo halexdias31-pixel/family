@@ -4,7 +4,7 @@
    as the source itself publishes it: its site's own title, the part of it the site's address spells (corbettmaths.com is "Corbettmaths" of
    "Corbettmaths – Videos, worksheets…"; gl-assessment.co.uk "GL Assessment"; "&" read as "and"). `--fetch` reads each site in `sites` and
    writes `names` (GENERATED; run by hand or a workflow, never by the build); the build only copies `names` into js/shared.js SOURCE_NAMES, so
-   the page says a source's name as published and never recases it (js/view.js sayCase_). A source with no site is said as its rows spell it.
+   the page says a source's name as published and never recases it (js/view.js sayTidy_). A source with no site is said as its rows spell it.
    because: should.word+world */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');

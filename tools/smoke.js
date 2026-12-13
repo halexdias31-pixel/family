@@ -49,12 +49,12 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (await inn.evaluate(() => !!USER)) bad.push('sign-in: a wrong PIN signed in');
   await SB.signInItem(inn, SI.handle, SI.pin);
   await inn.waitForFunction(() => !!USER, null, { timeout: 15000 }).catch(() => bad.push('sign-in: "handle PIN" did not sign in'));
-  /* signed in, Person splits (whose, then what they teach): "Does not matter" each step until the Sign item is among the cards */
-  for (let i = 0; i < 6 && !(await inn.evaluate(() => !!document.querySelector('#s-stuff [data-sign]'))); i++) {
-    await inn.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === 'Does not matter'); if (b) b.click(); }); await SB.settled(inn); }
-  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-sign]') && /Sign out/.test(document.querySelector('#s-stuff [data-sign]').closest('.card').textContent), null, { timeout: 15000 }).catch(() => bad.push('sign-in: signed in, the item does not say Sign out'));
-  await inn.evaluate(() => { const b = document.querySelector('#s-stuff [data-sign]'); if (b) { b.value = 'sign out'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } });
-  await inn.waitForFunction(() => !USER, null, { timeout: 5000 }).catch(() => bad.push('sign-out: "sign out" in the item did not sign out'));
+  /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec): one signs out from one's own card (Person › Made by me), its Sign out tool */
+  if (await inn.evaluate(() => !!document.querySelector('#s-stuff [data-sign]'))) bad.push('sign-in: signed in, a Sign out card is still among the people');
+  await mine(inn, 'Person');
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 15000 }).catch(() => bad.push('sign-in: signed in, no Sign out on their own card'));
+  await inn.evaluate(() => { const b = document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'); if (b) b.click(); });
+  await inn.waitForFunction(() => !USER, null, { timeout: 5000 }).catch(() => bad.push('sign-out: Sign out on their own card did not sign out'));
   bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
   await inn.close();
   /* SIGN IN, THEN CHANGE PIN (owner, 4 Dec), on the one path, against the fixture: a made-up account the owner made (nobody signs up)

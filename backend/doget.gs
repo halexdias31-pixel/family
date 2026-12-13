@@ -169,6 +169,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   mark('payloadInit');
 
   getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload);
+  getPersonThings_(meAsked, payload);
 
   getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload);
 

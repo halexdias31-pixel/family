@@ -273,3 +273,8 @@ function ageOf_(dob, now) {
 }
 /* The ISCED stage a year group is in (settings.json schoolYear.isced). */
 function iscedOf_(year) { return SHARED_SETTINGS.schoolYear.isced.find(x => year <= x.upTo); }
+
+/* THE PEOPLE KEPT AS THINGS, to this viewer (store-lessons.gs personThingsFor_), as payload `persons`. */
+function getPersonThings_(meAsked, payload) {
+  try { payload.persons = personThingsFor_(lessonImg_().rows, pidOf_(meAsked)); } catch (err) { payload.persons = []; }
+}

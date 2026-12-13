@@ -37,7 +37,9 @@ const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0]
   /* A THING'S PLACE IN ITS SOURCE (owner, 6 Dec: Letters before Chapter 1, a prologue before Act 1): a record that carries `_at`, its place in
      the book it comes from, keeps the book's own order, never a sort by its name. because: site.form (its address is its parents) */
   const src = v => (v && typeof v === 'object' && typeof v._at === 'number' ? v._at : Infinity);
-  return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || byName_(say)(a, b) || 0); };
+  /* CENTURIES IN TIME'S ORDER (owner, 13 Dec: "9th BC" sat among the AD centuries): an ordinal century, BC before AD, counted back. tools/checks/era-order.js. because: world */
+  const era = v => { const m = /^(\d+)(?:st|nd|rd|th)\b(.*)$/i.exec(String(v)); return m ? (/\bBC\b/i.test(m[2]) ? -Number(m[1]) : Number(m[1])) : null; };
+  return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
@@ -120,7 +122,8 @@ function stuffItemsFill_(out) {
     /* ONESELF IS ONE OF THE PEOPLE (kinds.json person find.self): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in item (Sign out once signed in) in People (sign.js signItem_). */
-    if ((K.find || {}).self) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextFacetsLib_) */ out.push(si); }
+    /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
+    if (!USER && (K.find || {}).self) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextFacetsLib_) */ out.push(si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (sees_(x)) out.push(x); });
@@ -381,7 +384,7 @@ function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk
   return { of: sayRaw_({ w: 'of-n', vars: { n } }), got: tr && !unmarked ? String(Math.round(learnDone_(x, t) * n)) : '' }; }
 /* A VALUE SAID BY ITS FACET'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
 const facetSay_ = (f, v) => (f.per ? (Number(v) > 0 ? sayRaw_({ w: 'price-per-' + f.per, vars: { price: sayRaw_({ money: Number(v) }) } }) : '')
-  : f.count ? (Number(v) > 0 ? sayRaw_({ w: 'plus-' + f.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } }) : '') : null);
+  : f.count ? (Number(v) > 1 /* a minimum of one is no minimum (owner, 12 Dec: "1+ student 1+ hour" on every card) */ ? sayRaw_({ w: 'plus-' + f.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } }) : '') : null);
 const CARD_PILL_SAY_ = { questionNumber: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
 /* A FACET THAT SAYS WHAT KIND A THING IS (its kind, its Docket kind) is never a card pill: the card itself is the thing. because: should.once */
 const CARD_KIND_ = /^kind|Kind$/;
@@ -454,7 +457,9 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
 /* A FACET THAT ORDERS A LIST HEADS IT (owner, 7 Dec: one general Finder rule; the Docket's day boundary, #1687): a facet kinds.json marks
    `heading` is never a step nor a card pill; over the cards in view, in their order, each new value of it is a heading, but for the values its
    `heading.quiet` names (today's items unheaded, then "Later"). docs/derive.md, tools/checks/docket.js. because: site.form+word:time */
-const headFacet_ = xs => facetOrder_().find(f => f.heading && xs.some(x => facetOwn_(f, x).length)) || null;
+/* A HEADING SPLITS OR IS NOT DRAWN (owner, 12 Dec: one "No date" over his people): a heading detail heads the list only where the cards in view
+   hold two or more of its values; one value over all of them says nothing. tools/checks/head-splits.js */
+const headFacet_ = xs => facetOrder_().find(f => f.heading && new Set(xs.flatMap(x => facetOwn_(f, x).slice(0, 1))).size > 1) || null;
 const headBefore_ = (xs, i) => { if (!('H' in xs)) xs.H = headFacet_(xs); const H = xs.H; if (!H) return '';
   const v = facetOwn_(H, xs[i])[0] || '', w = i ? facetOwn_(H, xs[i - 1])[0] || '' : '', quiet = [].concat((H.heading || {}).quiet || []).map(q => sayRaw_({ w: q }));
   return v && v !== w && quiet.indexOf(v) === -1 ? pill_('day', { html: [pill_('day-name', { text: v })] }) : ''; };
@@ -579,6 +584,10 @@ function* nextWarmSteps_(base, make, field, value) {
     path.push({ field: f.field, value: ANY_ });
   }
 }
+/* A CARD THE OPEN STEP CANNOT PLACE IS DRAWN NOW (owner, 12 Dec: signed in, Person showed min hours and no people; Dardan, a person card shared
+   with him, holds no hours): one of a person's own records (not a library row) that holds no value of the step asked, no choice of that step
+   would lead to it, so it is under the row at once; those it places wait for the choice. A `some` step (whose) places by its own rule. tools/checks/signed-person.js */
+const unplaced_ = (f, x) => !f.some && !x.activity && !LIB_ROW_.has(REC_SRC_.get(x) || x) && !facetOwn_(f, x).length;
 function paintPath_() {
   FACET_PAINT_++; /* what a record answers is asked afresh each paint (facetOwn_) */
   addrWrite_();
@@ -606,7 +615,7 @@ function paintPath_() {
   /* EVERY FACET IN TURN (owner, 6 Dec: the Finder uniform; this replaces "a paper chosen shows all its questions", 4 Dec): while any facet
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
-  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(signItemOf_) : [] } /* THE SIGN IN ITEM NEVER WAITS BEHIND A STEP (owner, 10 Dec: Person holds the tutors and places too): chosen its value, it is drawn under the row at once */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
+  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(x => signItemOf_(x) || unplaced_(f, x)) : [] } /* THE SIGN IN ITEM NEVER WAITS BEHIND A STEP (owner, 10 Dec: Person holds the tutors and places too): chosen its value, it is drawn under the row at once */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
   STUFF.shown = shown.filter(x => !signItemOf_(x)).length; /* the Sign in item is no thing of the path's end (it never waits behind a step) */ STUFF.sel = shown; /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
