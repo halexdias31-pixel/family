@@ -77,9 +77,10 @@ const SSID = 'Made-up Wifi 5G', PASS = 'not a real password', URL_OK = 'https://
 const fill = async (p, ssid, pass, url) => { await p.fill('#ssid', ssid); await p.fill('#pass', pass); await p.fill('#url', url); await p.click('#send'); };
 const stored = p => p.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie);
 
+const CABLE = /Try a different cable/, NOT_SCREEN = /not the screen address/;
 const cases = [
   /* STEP 1: INSTALL */
-  ['install: no board in the list', { none: 1 }, async p => { await p.click('#go'); await until(p, 'say', /Try a different cable/); return true; }],
+  ['install: no board in the list', { none: 1 }, async p => { await p.click('#go'); await until(p, 'say', CABLE); return true; }],
   ['install: port busy', { main: 'NetworkError' }, async p => { await p.click('#go'); await until(p, 'say', /Close other tabs/); return true; }],
   ['install: will not enter download mode, told to hold ☀', { main: 'Error' }, async p => { await p.click('#go'); await until(p, 'say', /hold ☀/); return true; }],
   ['install: filtered, written at 0 against the md5, reset, told to replug', {}, async p => {
@@ -108,11 +109,11 @@ const cases = [
     return !(await p.evaluate(() => SENT.some(l => /^(WIFI|PASS|URL)/.test(l))));
   }],
   ['settings: not the screen address is refused before anything is sent', {}, async p => {
-    await fill(p, SSID, PASS, 'http://example.test/?eink=x'); await until(p, 'say2', /not the screen address/);
-    await fill(p, SSID, PASS, 'https://example.test/exec?docket=' + 'f'.repeat(64)); await until(p, 'say2', /not the screen address/);
+    await fill(p, SSID, PASS, 'http://example.test/?eink=x'); await until(p, 'say2', NOT_SCREEN);
+    await fill(p, SSID, PASS, 'https://example.test/exec?docket=' + 'f'.repeat(64)); await until(p, 'say2', NOT_SCREEN);
     return (await p.evaluate(() => SENT.length)) === 0;
   }],
-  ['settings: no screen in the list', { none: 1 }, async p => { await fill(p, SSID, PASS, URL_OK); await until(p, 'say2', /Try a different cable/); return true; }],
+  ['settings: no screen in the list', { none: 1 }, async p => { await fill(p, SSID, PASS, URL_OK); await until(p, 'say2', CABLE); return true; }],
 ];
 
 (async () => {

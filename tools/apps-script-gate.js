@@ -48,9 +48,10 @@ async function gate({ get, scriptId, deploymentId, hash }) {
       + ' (https://script.google.com/home/usersettings) and CLASP_CREDENTIALS current?';
     return out;
   }
-  if (out.count >= STOP) out.error = 'Apps Script project has ' + out.count + ' of ' + CAP + ' versions (this deploy stops at ' + STOP
+  const HAS = 'Apps Script project has ' + out.count;
+  if (out.count >= STOP) out.error = HAS + ' of ' + CAP + ' versions (this deploy stops at ' + STOP
     + ', the API cannot delete versions). ' + PRUNE;
-  else if (out.count >= WARN) out.warn = 'Apps Script project has ' + out.count + ' of ' + CAP + ' versions; deploys stop at ' + STOP + '. ' + PRUNE;
+  else if (out.count >= WARN) out.warn = HAS + ' of ' + CAP + ' versions; deploys stop at ' + STOP + '. ' + PRUNE;
   return out;
 }
 

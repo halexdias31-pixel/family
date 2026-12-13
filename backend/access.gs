@@ -9,7 +9,7 @@ function runClearPayloadCache_() {
   clearPayloadCache();
   return { cleared: true, generation: payloadGen_(), means: 'the next request rebuilds from the sheet as it is now' };
 }
-function runRegeocode_() { return geocodeVenues(true); }
+function runRegeocode_() { return geocodeVenues_(true); }
 /* LIBRARY UPDATES WAITING IN THE OWNER'S DRIVE (407), imported as the Business card's tile does. */
 function runLibImportDrive_() { return libImportDrive_(null); }
 /* FORGET A ONE-OFF JOB, so it runs again on the next request. § */

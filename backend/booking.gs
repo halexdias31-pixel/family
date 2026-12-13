@@ -381,6 +381,7 @@ function spaceBusy(label, from, to) {
 /* ---------- daily trigger § */
 /* because: should.once (the site derives all that follows from the facts: a booking whose last time is past is finished) */
 function closeFinishedJobs() {
+  requestFresh_();
   const today = new Date(); today.setHours(0, 0, 0, 0);
   bookingTabs_().forEach(t => t.rows.forEach(j => {
     const dates = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
