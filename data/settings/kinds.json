@@ -2605,16 +2605,6 @@
     "note": "asked first after What kind (494): \"the library should go subject first\"; every Library item carries one (scripture is Religious Studies)"
    },
    {
-    "field": "option",
-    "under": "subject",
-    "read": {
-     "by": "fn",
-     "col": "subjectSplit_.option"
-    },
-    "because": "should.word",
-    "note": "a subject's option or spec, after its colon (owner, 4 Dec: Combined Science: Synergy is Combined science, option Synergy)"
-   },
-   {
     "field": "state",
     "read": {
      "by": "fn",
@@ -2622,23 +2612,6 @@
     },
     "some": true,
     "note": "ITS STATE (owner, 11 Dec: Deleted is a value of a derived detail, not a hand-added choice): Deleted while the item holds a `deleted` time (js/shell.js stateOf_); hidden unless chosen"
-   },
-   {
-    "field": "whose",
-    "read": {
-     "by": "fn",
-     "col": "madeWhose_.say"
-    },
-    "some": true,
-    "note": "MADE BY ME OR SHARED WITH ME (owner, 9 Dec: one's tasks are reached by Finder steps, no saved paths): a detail of any item that says whose it is (js/access.js madeWhose_)"
-   },
-   {
-    "field": "category",
-    "read": {
-     "by": "fn",
-     "col": "categorySay_.say"
-    },
-    "note": "WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answer it): a task's lower-case `category` (the task standard), else its title's prefix, else its stored activity (questions, textbooks, icons, chess...) (js/view.js categorySay_); the kind above it is the same answer, more general. tools/checks/one-what.js"
    },
    {
     "field": "carOrPart",
