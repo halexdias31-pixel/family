@@ -8,7 +8,7 @@
    cell, what changed), then each good row in order: `replaces` (" | ", any case) removes those items, the new one taking the first one's place; a
    title not there is added at the end of the one list ("Docket"; made when missing) with its given fields; a title already there (any case) has
    only its given fields set (an empty cell leaves a field alone; with none given it is skipped); `delete` yes removes the titled item; a row with no
-   title and a `replaces` only removes; `uncut` (plan ids or names, " | ") drops those plans' `cuts`, one chapter a reading. The size cap is kept and the cell read back, then the rows applied are deleted (the header and refused rows
+   title and a `replaces` only removes. The size cap is kept and the cell read back, then the rows applied are deleted (the header and refused rows
    stay). No tab or no rows: nothing happens. No item text is ever in the repo. tools/docket-inbox.js checks it. */
 const TICK_ONE_LIST = 'Docket';
 const DOCKET_INBOX_TAB = 'docket_inbox', DOCKET_INBOX_BACKUP = 'backup_docket_inbox';
@@ -55,7 +55,7 @@ function docketInboxFrom_(src) {
   let L = got.lists.find(x => S(x.name) === TICK_ONE_LIST) || got.lists[0];
   if (!L) { L = { name: TICK_ONE_LIST, items: [] }; got.lists.push(L); }
   L.items = (L.items || []).filter(Boolean);
-  const added = [], uncutDone = [], skipped = [], removed = [], updated = [], refused = [], done = [], doneTaps = [];
+  const added = [], skipped = [], removed = [], updated = [], refused = [], done = [], doneTaps = [];
   const lc = v => S(v).trim().toLowerCase();
   rows.forEach((r, i) => {
     if (cell(r, 'result') === INBOX_DONE) return; // every record kept, a done one passed over. because: site.holds
@@ -70,13 +70,8 @@ function docketInboxFrom_(src) {
       const same = Array.isArray(a) ? Array.isArray(b) && b.length === a.length && b.every((x, k) => x === a[k]) : F.type === 'number' ? b === Number(a) : b === a;
       if (!same) why.push(f + ' "' + (Array.isArray(a) ? a.join(' | ') : S(a)) + '" is not a ' + F.type + (F.type === 'number' ? ' from ' + F.min + ' to ' + F.max : '') + (F.max && F.type !== 'number' ? ' (at most ' + F.max + ' characters)' : '') + (F.options ? ' (' + F.options.join(', ') + ')' : '')); });
     if (!title && (Object.keys(given).length || del)) why.push('no title');
-    /* ONE CHAPTER A READING (owner, 3 Dec): `uncut` names plans (id or name, " | ", any case) on the owner's own `plans` whose `cuts` go. */
-    const uncut = cell(r, 'uncut').split('|').map(x => x.trim().toLowerCase()).filter(Boolean), plans = Array.isArray(got.plans) ? got.plans.filter(Boolean) : [];
-    const cutOf = uncut.map(u => plans.find(p => lc(p.id) === u || lc(p.name) === u));
-    uncut.forEach((u, k) => { if (!cutOf[k]) why.push('no plan "' + u + '"'); }); /* because: persons (the owner reads why a row was left) */
     if (why.length) { refused.push('row ' + (i + 2) + ': ' + why.join('; ')); return; }
     done.push(i);
-    cutOf.forEach(p => { if (p && p.cuts) { delete p.cuts; uncutDone.push(S(p.name || p.id)); } });
     if (!title && !rep.length) return;
     const delTitle = del ? [title.toLowerCase()] : [];
     let at = -1, kept = 0;
@@ -101,9 +96,9 @@ function docketInboxFrom_(src) {
   });
   /* A TASK HAS NO PARTS (owner, 3 Dec): a `steps` cell becomes tasks of their own, each its own item straight after its row's (js/shared-time.js tickFlat_). because: site.holds+persons */
   const flat = tickFlat_(L.items), split = flat.length !== L.items.length; L.items = flat;
-  if (added.length || removed.length || updated.length || uncutDone.length || split) {
+  if (added.length || removed.length || updated.length || split) {
     const titles = 'added (' + added.length + '): ' + added.join(' | ') + (skipped.length ? '; skipped (' + skipped.length + '): ' + skipped.join(' | ') : '')
-      + (removed.length ? '; replaced (' + removed.length + '): ' + removed.join(' | ') : '') + (updated.length ? '; updated (' + updated.length + '): ' + updated.join(' | ') : '') + (uncutDone.length ? '; one chapter a reading: ' + uncutDone.join(' | ') : '');
+      + (removed.length ? '; replaced (' + removed.length + '): ' + removed.join(' | ') : '') + (updated.length ? '; updated (' + updated.length + '): ' + updated.join(' | ') : '');
     const bk = ss.getSheetByName(DOCKET_INBOX_BACKUP) || ss.insertSheet(DOCKET_INBOX_BACKUP);
     bk.appendRow([new Date(), was, titles]);
     if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
@@ -117,6 +112,6 @@ function docketInboxFrom_(src) {
   if (doneTaps.length) { const w = submissionsAppend_(S(me.person_id), doneTaps.map(x => ({ id: 's' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now()); /* because: site.holds+persons (each person's thing, its words and time) */
     if (w && w.error) throw new Error(w.error + ' - the inbox rows were kept'); } /* because: persons (the owner reads what the inbox did) */
   done.forEach(i => src.mark(i, rows[i], INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
-  return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading, ' + doneTaps.length + ' said done; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */
+  return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + doneTaps.length + ' said done; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */
     + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : ''); /* because: persons (the owner reads what the inbox did) */
 }
