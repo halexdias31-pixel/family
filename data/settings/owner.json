@@ -276,7 +276,7 @@
   {
    "id": "speed-reader",
    "area": "Learn and content",
-   "status": "idea",
+   "status": "built",
    "name": "Speed reader",
    "say": "A tool, a task under Task › Tool (owner, 13 Dec): one word at a time from any text, beside read-aloud.",
    "where": ""
@@ -396,7 +396,7 @@
   {
    "id": "gmail-sync",
    "area": "Docket, food and exercise",
-   "status": "idea",
+   "status": "built-but-off",
    "name": "Gmail sync",
    "say": "A tool (a task under Task › Tool, like the calculator), built switched off (owner, 13 Dec). Useful emails become Docket items; the design is not known yet.",
    "where": ""
@@ -412,7 +412,7 @@
   {
    "id": "room-organiser",
    "area": "Docket, food and exercise",
-   "status": "idea",
+   "status": "progress",
    "name": "Room organiser",
    "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans.",
    "where": ""
@@ -540,7 +540,7 @@
   {
    "id": "lego-verifier",
    "area": "Business ideas",
-   "status": "idea",
+   "status": "built",
    "name": "LEGO verifier",
    "say": "A tool, a task under Task › Tool, in place of the trade-in (owner, 13 Dec): check a set's parts against its inventory. Later: batches photographed on a white backing with a calibration card and scale, weights cross-check, minifigures checked.",
    "where": ""
