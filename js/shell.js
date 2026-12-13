@@ -101,7 +101,7 @@ const kindItemsWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c
 const ROWS_WITH_ = new WeakMap();
 const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map(n => DATA[n]).filter(Array.isArray); if (!ls.length) return kept;
   const key = ls[0], c = ROWS_WITH_.get(key); if (c && c.kept === kept && c.ls.length === ls.length && c.ls.every((l, i) => l === ls[i])) return c.rows;
-  const ids = [].concat((K.sheet || {}).id || [], (K.card || {}).id || []), idOf = r => String((r && ids.map(f => r[f]).find(v => v != null && v !== '')) || ''), rows = Array.isArray(kept) ? kept.slice() : [], at = new Map(rows.map((r, i) => [idOf(r), i]));
+  const ids = [].concat((K.sheet || {}).id || [], (K.card || {}).id || (ITEM_KINDS.card || {}).id || []), idOf = r => String((r && ids.map(f => r[f]).find(v => v != null && v !== '')) || ''), rows = Array.isArray(kept) ? kept.slice() : [], at = new Map(rows.map((r, i) => [idOf(r), i]));
   ls.forEach(l => l.forEach(r => { const id = idOf(r), i = id ? at.get(id) : undefined; if (i === undefined) { at.set(id, rows.length); rows.push(r); } else rows[i] = Object.assign({}, rows[i], r); }));
   ROWS_WITH_.set(key, { kept, ls, rows }); return rows; };
 /* a row of an activity that defines its items is a task carrying that activity (kinds.json activities.<a> `is`). */
@@ -349,7 +349,7 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
-const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((defOf_(x) || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
+const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat((ITEM_KINDS.card || {}).hide || [], ((defOf_(x) || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
@@ -458,7 +458,13 @@ const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f =
 const ownCardOf_ = x => !!(USER && x && (defOf_(x) || {}).find && defOf_(x).find.self && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
 /* THE ONE CARD FOR EVERY ITEM (owner, 7 Dec): pills its facets the path left open, a body of its content only, then the one row; a kind's
    photo, name and body fields are its data (kinds.json card `photo`, `name`, `first`, `body`), never a card of its own. tools/checks/one-card.js */
-const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return signCard_(x); /* the Sign in item: its own pill (sign.js) */ const C = (defOf_(x) || {}).card || {}, own = ownCardOf_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+/* ONE CARD RULE FOR EVERY KIND (owner, 13 Dec card v4; kinds.json details.card): its picture, words and hidden details read alike for every
+   kind; a kind's own card (an activity's `play`, `lines`) adds to it. A name the schema says (schema.json kinds.<k>.name: a person's first
+   name) is said that way, never more. tools/checks/card-derived.js */
+const cardRule_ = x => Object.assign({}, ITEM_KINDS.card || {}, (defOf_(x) || {}).card || {});
+const cardNameRule_ = x => ((((ITEM_KINDS.schema || {}).kinds || {})[x && x.kind] || {}).name) || null;
+const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.field) && x[R.field] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
+const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return signCard_(x); /* the Sign in item: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
@@ -469,18 +475,18 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   const asked = !!learnAsk_(x) || taskOf_(x);
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name field as written (`first`: the first name only). */
-  const named = own ? handleSay_(USER) : C.photo && C.name ? String(sees_(x, C.name) && x[C.name] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(C.first && x.bestRate == null /* a place's whole name (kinds.json bestRate `first`) */ ? /\s+/ : /\n/)[0] : null;
+  const named = own ? handleSay_(USER) : face ? cardName_(x) : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
      (learn.js tickAnswer_); one with a meeting link says Join in its pills. because: should.once+persons */
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
-  const u = C.photo ? cardPhoto_(x, C.photo) : '', body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
+  const u = cardPhoto_(x, C.photo), body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each field the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the item, chess's board, owner 8 Dec); none, nothing. */
   const draw = ((ITEM_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (itemCard_). */
-  const thumb = !C.photo && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
-  return itemCard_({ look: C.photo ? 'face' : null, photo: thumb ? pill_('photo', { attrs: { style: 'background-image:url("' + thumb.replace(/["\\()]/g, '') + '")' } }) : u ? pill_('photo', { attrs: { style: 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' } }) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,
+  const thumb = !u && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
+  return itemCard_({ look: face ? 'face' : null, photo: thumb ? pill_('photo', { attrs: { style: 'background-image:url("' + thumb.replace(/["\\()]/g, '') + '")' } }) : u ? pill_('photo', { attrs: { style: 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' } }) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,
     tags: (tag ? [sayRaw_(tag)] : []).concat(cardOrdered_([].concat(L && asked && !bare ? [cardNumber_(x, L)].filter(Boolean) /* A QUESTION'S NUMBER IS A DETAIL (owner, 13 Dec card v4) */ : [], sp.pills, bare ? [] : aidTags_(x), tickJoinPill_(x) ? [String(tickJoinPill_(x)).replace(/^<(\w+)/, '<$1 data-f="join"')] : []))), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title || '') /* a listed item: its own name, its times its pills; A QUESTION'S NAME IS ITS WORDS (owner, 13 Dec card v4): no name tag, its number a tag */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, lead: [P.parts, play].filter(Boolean) /* its pictures first, in the one order */, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', drawn, tk ? tickBody_(x) : '', bare ? '' : doneTags_(x), /* NO HISTORY ON A CARD (owner, 13 Dec card spec): what was typed before is not listed under it */ /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */

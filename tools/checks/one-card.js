@@ -14,7 +14,7 @@ const ALLOWED = [
   { file: 'js/view.js', has: "return itemCard_({ tags: [pill_('said', { text: { w: 'add-detail' } })]", why: 'the one add-a-detail control under the fields: no item' }];
 const PLANTS = {
   face: t => t.replace('/* THE ONE CARD FOR EVERY ITEM', "const tutorCard_ = x => itemCard_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY ITEM"),
-  data: t => t.replace('"say": "THE PHOTO, THE NAME', '"face": {"photo": ["image"]}, "say": "THE PHOTO, THE NAME') };
+  data: t => t.replace('\n  "answer": {', '\n  "answer": {\n   "card": {"face": {"photo": ["image"]}},') };
 function faults(read, plant) {
   const out = [], files = ['js/shell.js', 'js/view.js', 'js/learn.js', 'js/sign.js', 'js/store.js', 'js/access.js', 'js/core.js'];
   files.forEach(f => { let src; try { src = read(f); } catch (e) { return; } if (plant === 'face' && f === 'js/shell.js') src = PLANTS.face(src);
@@ -27,7 +27,7 @@ function faults(read, plant) {
   let kinds = read('data/settings/kinds.json'); if (plant === 'data') kinds = PLANTS.data(kinds);
   const K = JSON.parse(kinds).kinds || {};
   Object.keys(K).forEach(k => { if ((K[k].card || {}).face) out.push('kind ' + k + "'s card names a face of its own (draw its photo, name and body by card data)"); });
-  ['person'] /* a tutor and a place are persons (owner, 10 Dec) */.forEach(k => { const c = (K[k] || {}).card || {}; if (!c.photo || !c.name || !c.body) out.push('kind ' + k + "'s card does not name its photo, name and body as data"); });
+  /* ONE CARD RULE (owner, 13 Dec card v4): the photo and body are the site's one card data (kinds.json details.card), never a kind's; tools/checks/card-derived.js */
   return out;
 }
 module.exports = {

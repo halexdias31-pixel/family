@@ -91,6 +91,7 @@
     "person": {
       "is": "task",
       "say": "A task with an `account`. No roles; no account is special.",
+      "name": { "field": "title", "show": "first", "say": "A PERSON'S NAME ON A CARD (owner, 13 Dec card v4; was kinds.json person card `first`): its first name only, to everyone (one's own card says one's own handle); a place (one with a best rate) its whole name. js/shell.js cardName_." },
       "fields": {
         "person_id": { "type": "ref", "show": true, "to": "person", "say": "Its own id (a task's person_id is a list)." },
         "teaches":   { "type": "list", "of": "text", "cut": "\\s*\\(.*\\)$", "say": "What a tutor teaches; `cut`: a note in brackets after a subject is said, never a step value." },
