@@ -27,7 +27,7 @@ function readFaults(read, plant) {
   const out = [], strip = t => t.replace(require('../lib/gen.js').COMMENT_RE, ' ');
   let css = fs.readdirSync(path.join(ROOT, 'css')).filter(f => f.endsWith('.css') && !/\.min\.css$/.test(f)).map(f => read('css/' + f)).join('\n');
   if (plant === 'style') css += '\n.spinner { animation: spin 1s linear infinite; }';
-  css = css.replace(/\/\*[\s\S]*?\*\//g, ' '); /* a comment's words are not a style */
+  css = css.replace(require('../lib/gen.js').COMMENT_RE, ' '); /* a comment's words are not a style */
   if (/spinner|skeleton|\.loading\b/i.test(css)) out.push('a second waiting look is styled (spinner, skeleton or loading)');
   if (!/\.pill\.pending[^{]*\{/.test(css)) out.push('the one pending tag is not styled (css .pill.pending)');
   fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && ['kinds.js', 'core.js', 'shared.js'].indexOf(f) === -1).forEach(f => { const s = strip(read('js/' + f));
