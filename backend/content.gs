@@ -12,7 +12,9 @@ function consentUrl_() {
 }
 
 
-function geocodeVenues(force) {
+/* THE DAILY TRIGGER: its own request. An admin's re-geocode inside a POST calls geocodeVenues_ and keeps that request's viewer. */
+function geocodeVenues(force) { requestFresh_(); return geocodeVenues_(force); }
+function geocodeVenues_(force) {
   const t = placesTab_();
   if (!t.sheet) return { error: text_('msg-no-venues-tab') };
   if (t.headers.indexOf('postcode') < 0) {

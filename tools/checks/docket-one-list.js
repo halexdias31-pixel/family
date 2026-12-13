@@ -8,16 +8,17 @@ const { spawnSync } = require('child_process');
    for the made-up days and the page's clock alike. */
 const NOW = Date.UTC(2026, 11, 8, 12, 0);
 const day = n => new Date(NOW + n * 864e5).toISOString().slice(0, 10);
+const PAY = 'Pay the window cleaner', BDAY = 'Birthday of Pat Made-up', BOIL = 'Book the boiler check';
 const TODO = () => ({ v: 1, lists: [{ name: 'Docket', items: [
   { id: 'a1', title: 'Water the plants', every: 1, when: day(-3) + 'T00:00' },
-  { id: 'a2', title: 'Pay the window cleaner', when: day(0), time: '23:50' },
+  { id: 'a2', title: PAY, when: day(0), time: '23:50' },
   { id: 'a3', title: 'Post the parcel', when: day(2), time: '10:00' },
   { id: 'a4', title: 'Mend the gate' },
   { id: 'a8', title: 'Sort the shed' },
-  { id: 'a5', title: 'Birthday of Pat Made-up', when: '2001-' + day(0).slice(5) + 'T00:00', rrule: 'FREQ=YEARLY', ahead: 0 },
-  { id: 'a6', title: 'Book the boiler check', when: day(1), time: '09:00' },
+  { id: 'a5', title: BDAY, when: '2001-' + day(0).slice(5) + 'T00:00', rrule: 'FREQ=YEARLY', ahead: 0 },
+  { id: 'a6', title: BOIL, when: day(1), time: '09:00' },
   { id: 'a7', title: 'Opening prayer\nThe Trisagion Hymn\nHoly God, Holy Mighty, have mercy on us.\nThe Lord\'s Prayer\nOur Father, Who art in heaven, hallowed be Thy', every: 1, when: day(-3) + 'T00:00' }] }] });
-const TITLES = ['Opening prayer', 'Water the plants', 'Pay the window cleaner', 'Post the parcel', 'Mend the gate', 'Birthday of Pat Made-up', 'Book the boiler check', 'Maths', 'Sort the shed'];
+const TITLES = ['Opening prayer', 'Water the plants', PAY, 'Post the parcel', 'Mend the gate', BDAY, BOIL, 'Maths', 'Sort the shed'];
 const PLANTS = {
   score: t => t.replace("return { of: sayRaw_({ w: 'of-n', vars: { n } }),", "return { of: '',"),
   hide: t => t.replace("got.push({ x, t, i, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1 }); });", "if (learnDone_(x, t) >= 1) return; got.push({ x, t, i, m: tickDueAt_(x, now), done: false }); });"),
