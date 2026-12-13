@@ -74,6 +74,7 @@
         "shared_with": { "type": "list", "of": "ref", "to": "person", "say": "Full access for each; nobody removes themselves." },
         "account":   { "type": "object", "say": "Present = this task is a person who can sign in." },
         "topic":     { "type": "text", "say": "What it is about within its subject (an icon: Christ, Theotokos, Feast or Saint)." },
+        "book":      { "type": "text", "say": "The book it is a chapter of (an info card's, a set text's): a Finder step when it splits, its chapters in their order." },
         "tradition": { "type": "text", "say": "The school it belongs to (an icon: Russian, Cretan ...)." },
         "century":   { "type": "text", "say": "When it was made, as a century word (9th)." },
         "list":      { "type": "word", "from": "category", "say": "The list it is ticked in (Ideas): the same open list as category." },
