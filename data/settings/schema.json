@@ -66,7 +66,9 @@
         "link":      { "type": "url" },
         "tags":      { "type": "list", "of": "text" },
         "subject":   { "type": "word", "from": "subject" },
-        "level":     { "type": "word", "from": "level" },
+        "level":     { "type": "word", "from": "level", "school": "qualification", "say": "`school`: the sense a school word holds in this detail (data/settings/isced.json): a qualification here, a key stage in keyStage, an exam in exam, whatever cell it was typed in (js/shell.js schoolOwn_)." },
+        "keyStage":  { "type": "word", "from": "level", "school": "stage" },
+        "exam":      { "type": "word", "from": "level", "school": "exam" },
         "source":    { "type": "text", "say": "Import source key (sources.json entry)." },
         "ask":       { "type": "notes", "say": "The question it asks; present = answerable." },
         "answer":    { "type": "notes", "hidden_from_card": true, "say": "The mark scheme; shown only when the Finder's question step is Doesn't matter." },
@@ -74,7 +76,7 @@
         "entries":   { "type": "list", "of": "entry", "system": true, "say": "Everything typed in its pill, one per person and occurrence; done is an entry.", "parts": { "outcome": { "part": "outcome", "note": "AN OCCURRENCE'S OUTCOME (owner, 9 Dec): done, cancelled late, absent or cancelled, read from its typer's own entry (js/learn.js tickOutcome_), never stored" } } },
         "shared_with": { "type": "list", "of": "ref", "to": "person", "say": "Full access for each; nobody removes themselves." },
         "account":   { "type": "object", "say": "Present = this task is a person who can sign in." },
-        "topic":     { "type": "text", "say": "What it is about within its subject (an icon: Christ, Theotokos, Feast or Saint)." },
+        "topic":     { "type": "text", "primary": true, "say": "What it is about within its subject (an icon: Christ, Theotokos, Feast or Saint). `primary`: a record is about its first topic only; the rest are mentions, never a step that opens it." },
         "book":      { "type": "text", "say": "The book it is a chapter of (an info card's, a set text's): a Finder step when it splits, its chapters in their order." },
         "tradition": { "type": "text", "say": "The school it belongs to (an icon: Russian, Cretan ...)." },
         "century":   { "type": "text", "say": "When it was made, as a century word (9th)." },
@@ -91,6 +93,7 @@
       "say": "A task with an `account`. No roles; no account is special.",
       "fields": {
         "person_id": { "type": "ref", "show": true, "to": "person", "say": "Its own id (a task's person_id is a list)." },
+        "teaches":   { "type": "list", "of": "text", "cut": "\\s*\\(.*\\)$", "say": "What a tutor teaches; `cut`: a note in brackets after a subject is said, never a step value." },
         "rate":      { "type": "money", "say": "A tutor's price per hour (the Finder's Rate step; a price only where the viewer may see it)." },
         "bestRate":  { "type": "money", "say": "A venue's best price per hour." },
         "account": {

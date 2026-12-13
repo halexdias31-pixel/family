@@ -136,7 +136,6 @@
     },
     {
      "field": "teaches",
-     "cut": "\\s*\\(.*\\)$",
      "end": "teaching",
      "moneyEnd": "offer",
      "say": "A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): a person who teaches is a public profile, open to anyone, its fields serving teaching and its prices an offer (js/access.js fieldRule_), whatever its kind"
@@ -3030,12 +3029,10 @@
    },
    {
     "field": "level",
-    "school": "qualification",
     "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after. The exam is its own facet, `exam` (owner, 1 Dec)"
    },
    {
     "field": "exam",
-    "school": "exam",
     "because": "world:isced",
     "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left"
    },
@@ -3049,7 +3046,6 @@
    },
    {
     "field": "keyStage", "read": {"by": "row", "col": "keystage"},
-    "school": "stage",
     "note": "a comma in the cell is a list: a sheet may be KS1 and KS2"
    },
    {
@@ -3059,7 +3055,6 @@
    {
     "field": "topic",
     "web": true,
-    "primary": true,
     "because": "should",
     "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics"
    },
