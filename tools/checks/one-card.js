@@ -14,7 +14,7 @@ const ALLOWED = [
   { file: 'js/view.js', has: "return itemCard_({ tags: [pill_('said', { text: { w: 'add-detail' } })]", why: 'the one add-a-detail control under the fields: no item' }];
 const PLANTS = {
   face: t => t.replace('/* THE ONE CARD FOR EVERY ITEM', "const tutorCard_ = x => itemCard_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY ITEM"),
-  data: t => t.replace('"photoSay":', '"face": {"photo": ["image"]}, "photoSay":') };
+  data: t => t.replace('"say": "THE PHOTO, THE NAME', '"face": {"photo": ["image"]}, "say": "THE PHOTO, THE NAME') };
 function faults(read, plant) {
   const out = [], files = ['js/shell.js', 'js/view.js', 'js/learn.js', 'js/sign.js', 'js/store.js', 'js/access.js', 'js/core.js'];
   files.forEach(f => { let src; try { src = read(f); } catch (e) { return; } if (plant === 'face' && f === 'js/shell.js') src = PLANTS.face(src);

@@ -221,7 +221,6 @@
     "notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"
    },
    "shape": "Card",
-   "bodyAs": "person",
    "source": "Ledger people tab",
    "loader": "payload -> find-doors.js",
    "sample": "check/fixture.json everyone",
@@ -278,7 +277,7 @@
     "self": true
    },
    "card": {
-    "photoSay": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
+    "say": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
     "photo": [
      "photos",
      "image",
@@ -344,30 +343,6 @@
     "see": [
      "admin",
      "staff"
-    ]
-   },
-   "groups": {
-    "because": "should",
-    "say": "A PERSON'S FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js). Who may edit which field is schema.json kinds.person.fields `edit` (no page layouts). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; the ages and session hours a tutor may give are schema.json lists (age, sessionHours); A handle's reserved, blocked and allowed words are any handle's, not a kind's: settings.json `handle`.",
-    "phone": [
-     "phone_cc",
-     "phone_no"
-    ],
-    "dob": [
-     "dob_d",
-     "dob_m",
-     "dob_y"
-    ],
-    "jobParts": [
-     "role",
-     "where",
-     "from",
-     "to"
-    ],
-    "handleParts": [
-     "first",
-     "virtue",
-     "nn"
     ]
    },
    "thing": {
@@ -472,7 +447,6 @@
     }
    ],
    "shape": "Card",
-   "bodyAs": "item",
    "list": {
     "name": "Tasks",
     "header": {"say":"ONE'S OWN LIST'S STORED HEADER ROW (owner, 9 Dec: the docket kind folded into task; `docket` is only the word its stored rows carry) (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).","in":"things","id":"person_id","fields":["person_id","cell","raw"]},
@@ -1210,7 +1184,6 @@
     }
    },
    "shape": "Card",
-   "bodyAs": "question",
    "card": {
     "id": [
      "row_id",
@@ -1469,7 +1442,6 @@
    "fields": [{"f": "room", "type": "text", "max": 80}, {"f": "venue", "type": "text", "max": 80}, {"f": "level", "type": "text", "max": 80}],
    "find": {"entries": {"receipt": {}, "offBooking": {}}},
    "shape": "Card",
-   "bodyAs": "record",
    "live": {"money": "kcBookingMoney_(row)"},
    "thing": {"words": "subject"},
    "card": {
