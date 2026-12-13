@@ -172,7 +172,7 @@ function learnStems_(rows, stems, wordsOf, F) {
   rows.forEach(x => { if (x[F] && x.paper_id) fig.set(k(x), x[F]); });
   rows.forEach(x => { if (!x.paper_id) return; const s = by.get(k(x)); if (!s || x.row_id === s.row_id) return; out.set(x, s);
     const w = wordsOf(s); if (!w) return;
-    if (w.html && x.stem == null) x.stem = String(w.html).replace(/<!--[\s\S]*?-->/g, '');
+    if (w.html && x.stem == null) x.stem = String(w.html).replace(/<!--(?:[^-]|-(?!->))*-->/g, '') /* its notes (<!--fig-->) dropped */;
     if (!x[F] && w[F]) fig.set(k(x), fig.get(k(x)) || w[F]); });
   rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || out.has(x) || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
   return out;
