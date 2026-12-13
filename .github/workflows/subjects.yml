@@ -22,7 +22,7 @@ jobs:
         with: { node-version: 22 }
       - run: node tools/content.js gen data/settings/subjects-register.json && node tools/subjects.js
       - run: node tools/content.js gen data/settings/oldest-living.json && node tools/oldest-living.js
-      - run: node tools/content.js gen data/settings/dialling-codes.json || echo 'dialling codes kept, Wikidata did not answer'
+      - run: node tools/content.js gen 'data/settings/settings.json#phoneCodes' || echo 'dialling codes kept, Wikidata did not answer'
       # ITS OWN TIME BUDGET (6 Dec): the tool stops fetching at SCIENCE_BUDGET_S and keeps the tables it did not reach; the step's own limit
       # is the backstop, and the commit below runs whatever it did.
       - run: node tools/content.js gen 'data/science/*.json' || echo 'science tables kept, Wikidata did not answer'
@@ -30,7 +30,7 @@ jobs:
         timeout-minutes: 13
         continue-on-error: true
       - run: |
-          git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/dialling-codes.json data/science js/shared.js
+          git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/settings.json data/science js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Subjects: Ofqual's register, weekly (tools/subjects.js)"
           # MAIN MAY HAVE MOVED WHILE THE FETCH RAN (6 Dec: a run's push was rejected): put this one commit on top of it, then push.
