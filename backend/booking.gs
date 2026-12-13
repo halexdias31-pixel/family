@@ -9,9 +9,21 @@
 const BOOKING_ACTIVITY = 'booking';
 function bookingTabs_() {
   const t = readKind_('task');
-  return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY).map(r => bookingOldPure_(r, personNameOf_)) })];
+  return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
 }
 const bookingRows_ = () => [].concat(...bookingTabs_().map(t => t.rows));
+/* A BOOKING READ BY ITS STANDARD NAMES (owner, 11 Dec: one task standard; 13 Dec: no reader maps it back to the old booking names): its
+   listed dates (`when`) as the days a card says (dd/mm/yy), its weekdays and start time worked out from them, its place's name, its people's
+   names, its length in hours and its costs, each from the one detail that holds it. Pure but for the names. tools/checks/booking-std.js. */
+const bookingDays_ = j => whenRead_(j).dates.map(String).filter(d => /^\d{4}-\d\d-\d\d/.test(d));
+const bookingDatesOf_ = j => bookingDays_(j).map(d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4)); // because: world:standards (dd/mm/yy, as the card says a day)
+function bookingAt_(j) { const ds = bookingDays_(j), hm = (/T(\d\d:\d\d)/.exec(ds[0] || '') || [])[1], on = {};
+  ds.forEach(d => { on[(new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay() + 6) % 7] = 1; });
+  return { day: SHARED_SETTINGS.days.map(([, n], i) => (on[i] ? n : '')).filter(Boolean).join(', '), time: hm ? hm + ':00' : '' }; }
+const bookingPlace_ = (j, nameOf) => (S(j && j.place) ? (nameOf || personNameOf_)(S(j.place)) : '');
+const bookingPeople_ = (j, nameOf) => listOf_(j && j.people).map(S).filter(Boolean).map(nameOf || personNameOf_);
+const bookingHours_ = j => (S(j && j.length) !== '' && isFinite(+j.length) ? +j.length / 60 : 0);
+const bookingCost_ = (j, k) => ((j && j.costs && typeof j.costs === 'object') ? j.costs[k] : undefined);
 /* A BOOKING'S DECLARED FIELDS (its venue, room and level, each held to its max). */
 const bookingFields_ = () => (ITEM_KIND_DETAILS.fields || {})[BOOKING_ACTIVITY] || [];
 
@@ -116,9 +128,6 @@ function takesAllSeats_(loc) {
 
 /* REFUNDS WERE HERE: no money moves on the site (book-at-once), so the site owes nobody money back. */
 
-function lessonDatesOf(j) {
-  return S(j[colName_('sessionDates')]).split(',').map(x => x.trim()).filter(Boolean);
-}
 
 /* ========== A LESSON IS AN EVENT ON THE ONE LIST (owner, 27 Nov: BOOKING IS ADDING TO THE ONE LIST; NO ACCEPT/DECLINE; MONEY) ==========
    A lesson is a Docket event (kinds.json docket list: start, rrule, rdate, exdate, moved; the .ics standard) plus who (tutor, learner, payer),
@@ -254,7 +263,7 @@ function busyHours(tutorName, from, to) {
     if (key(confirmedTutorOf_(id)) !== key(tutorName)) return;
 
     /* ---------- A SESSION MAY RUN ON MORE THAN ONE DAY, AND THIS MISSED ALL OF THEM § */
-    const when = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
+    const when = bookingDatesOf_(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (when.length && (when[when.length - 1] < lo || when[0] > hi)) return;
 
     /* EVERY BOOKED HOUR, off `slot_codes` (434) — the old weekday + start + length read Mon 10–12 + Fri 16–18 as Fri 10–12. */
@@ -291,10 +300,10 @@ function spaceBusy(label, from, to) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lo = from || today, hi = to || lo;
   bookingRows_().forEach(j => {
-    if (key(j.venue) !== key(label)) return;
+    if (key(bookingPlace_(j)) !== key(label)) return;
     const id = jobIdOf_(j) || String(j._row);
     if (!id || jobStatusOf(id) === 'cancelled') return;
-    const when = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
+    const when = bookingDatesOf_(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (when.length && (when[when.length - 1] < lo || when[0] > hi)) return;
     jobCodes_(j).forEach(c => { out[c] = S(j.subject) || 'Booked'; });
   });
@@ -317,7 +326,7 @@ function closeFinishedJobs() {
   requestFresh_();
   const today = new Date(); today.setHours(0, 0, 0, 0);
   bookingTabs_().forEach(t => t.rows.forEach(j => {
-    const dates = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
+    const dates = bookingDatesOf_(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (!dates.length) return;
     if (dates[dates.length - 1] < today && norm(j.status) !== 'ended') {
       setCell(t, j, 'status', 'ended');

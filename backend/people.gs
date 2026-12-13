@@ -556,7 +556,7 @@ function bookedCircles_() {
     try { ps = participantsOf(jobId); } catch (err) { ps = []; }
     const tutors = ps.filter(p => p.seat === 'tutor').map(p => findPerson(p.name)).filter(Boolean);
     if (!tutors.length) return;
-    const named = S(j[colName_('forChildren')]).split(/[,\n]/).map(x => key(x.trim())).filter(Boolean);
+    const named = bookingPeople_(j).map(x => key(x)).filter(Boolean);
     const children = [], families = [];
     ps.filter(p => p.seat === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
       children.push(c); families.push(c); /* every account is the same (owner, 9 Dec): each seat is a learner and kin */
