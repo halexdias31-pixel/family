@@ -280,8 +280,11 @@ const learnHtml_ = h => safeHtml_(h);
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
   /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at] read back as the mark; what was typed comes per task (learnFill_). */
-  const w = (D.submissions || {}).mine || {}, m = {};
+  const sub = D.submissions || {}, w = sub.mine || {}, m = {};
   Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? { verdict: a[0], at: a[1] } : a; });
+  /* wire 3: { verdict: { key: at in base 36 } }, a time that was no number as [at] */
+  Object.keys(sub.by || {}).forEach(v => { const g = sub.by[v] || {}; Object.keys(g).forEach(k => { const t = g[k];
+    m[k] = { verdict: v, at: Array.isArray(t) ? t[0] : t === '' ? '' : parseInt(t, 36) }; }); });
   return { m };
 }
 /* WHAT IS TYPED INTO A TASK'S ONE PILL, KEPT UNDER THAT OCCURRENCE AND SEEN ONLY BY WHOEVER TYPED IT (owner, 9 Dec: a private log, no

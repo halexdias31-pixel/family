@@ -5,18 +5,20 @@
    tools/live-check.js says the same live (requests and seconds). Planted: no payload on the reply. because: should.now */
 'use strict';
 const path = require('path'), { spawnSync } = require('child_process');
-const SHEET_CALLS = 11, AGAIN_CALLS = 5, ANSWERS_KB = 150;
+const SHEET_CALLS = 11, AGAIN_CALLS = 5, ANSWERS_KB = 73; /* 13 Dec: 124 -> 73 KB, answers grouped by mark, times in base 36 (wire 3) */
 /* EVERY PROPERTY, CACHE, LOCK, TRIGGER AND DRIVE CALL (10 Dec, sign-in profile: 15 s live; the same token, generation and stamp were each
    asked again by the payload and every ask): the first sign-in, and the next one, the payload kept. Lower them as they fall; never raise. */
 const SERVICE_CALLS = 81, AGAIN_SERVICE_CALLS = 45; /* 13 Dec: 81 and 45 once the Docket read stopped reading selection rows (no-select); 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
 /* CELLS READ AND BYTES SENT (13 Dec, instant): the cold sign-in read 29,170 cells (the answers' whole tab) and sent 142 KB; signing in again
    read 1,149. A ratchet: lower them as they fall, never raise. */
-const CELLS = 29170, AGAIN_CELLS = 1149, REPLY_KB = 142;
+const CELLS = 29170, AGAIN_CELLS = 1149, REPLY_KB = 91; /* 142 -> 91 KB, wire 3 */
 const _SHEET = 11; /* 10 Dec, cold cache: 11 in one request (before: 5 for the PIN, then 10 for the payload, in two) */
 const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'submissionsWire_ = s => s;',
   /* the sign-in's own event row counted as a new Ledger again: every kept payload thrown away by each sign-in */
   stamp: 'ledgerOwnWrite_ = function () {};',
   /* the token looked up again by every ask */
+  /* nothing kept in CacheService: the answers' whole tab read again by every sign-in (the cells limit's planted break) */
+  wholeTab: 'cacheGet_ = () => null;',
   whoAgain: 'authWhoForget_(); const __w = authWhoIs_; authWhoIs_ = function (t) { authWhoForget_(); return __w(t); };' };
 function measure(plant) {
   const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')].concat(plant ? ['--plant', PLANTS[plant]] : []), { encoding: 'utf8', timeout: 120000 });
@@ -46,6 +48,7 @@ module.exports = {
   pass: 'signing in is one request that carries the payload and its asks, within ' + SHEET_CALLS + ' sheet calls on an owner-shaped Ledger',
   run: (read, tracked, plant) => faults(plant && plant.p),
   breaks: [{ what: 'no payload on the sign-in reply', p: 'nopayload' }, { what: 'answers sent in the long form', p: 'longwire' },
-    { what: 'each sign-in throwing every kept payload away', p: 'stamp' }, { what: 'the token looked up again by every ask', p: 'whoAgain' }],
+    { what: 'each sign-in throwing every kept payload away', p: 'stamp' }, { what: 'the token looked up again by every ask', p: 'whoAgain' },
+    { what: 'the answers\' whole tab read on every sign-in', p: 'wholeTab' }],
 };
 if (require.main === module) { const f = faults(process.argv[2]); f.forEach(x => console.error('signed-in-cost: ' + x)); console.log('signed-in-cost: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
