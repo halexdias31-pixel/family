@@ -229,7 +229,7 @@ const QUAL_FIELD = /^quals$/;
 
 /* ---------- A DATE OF BIRTH IS THREE NUMBERS SOMEBODY REMEMBERS, NOT A DATE THEY PICK § */
 /* THE PHONE AS A COUNTRY CODE AND A NUMBER, one cell (`phone`, "+44 7700 900123") — see
-   `phoneOut`/`phoneIn` in js/shared.js. The codes offered, the first the default, are data/settings/dialling-codes.json (OPTION_SOURCES). because: world:wikidata */
+   `phoneOut`/`phoneIn` in js/shared.js. The codes offered, the first the default, are data/settings/settings.json phoneCodes (OPTION_SOURCES). because: world:wikidata */
 const PHONE_FIELDS = PERSON_PARTS.phone; /* schema.json phone `parts` */
 const PHONE_FIELD = /^phone_(cc|no)$/;
 const PHONE_CODES = OPTION_SOURCES.phoneCodes;
