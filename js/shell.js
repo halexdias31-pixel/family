@@ -437,7 +437,9 @@ const photoUrl_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|
    from it even once allowed, so it never played): its picture (Drive's thumbnail of the file), a play mark over it, and a tap opens the file's
    own page in a tab of its own (on an iPhone the Drive app), where it streams. A picture that will not load leaves the play mark. */
 const playHref_ = u => u.replace(/^(https:\/\/drive\.google\.com\/file\/d\/[\w-]+)\/(?:preview|edit)\b.*$/, '$1/view');
-const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h); return pill_('play', { attrs: { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : '') }, html: (pic !== h ? '<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" src="' + esc(pic) + '">' : '') + '<span class="play-mark" aria-hidden="true">\u25b6</span>' }); };
+const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : '') };
+  return (pic !== h ? pill_('play', { attrs: a, html: '<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" src="' + esc(pic) + '">' }) : '')
+    + pill_('row', { html: pill_('play', { attrs: a, text: '\u25b6 ' + sayRaw_({ w: 'play' }) }) }); };
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* YOUR OWN CARD (owner, 7 Dec; kinds.json person find.self): the viewer's own row in People, drawn by the one card: Sign out and Change PIN
    are in its one row (kinds.json actions `self`), its body their own fields as pills (view.js mePart_). because: persons+should.once */

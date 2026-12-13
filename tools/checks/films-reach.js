@@ -16,7 +16,7 @@ async function page(plant) {
   const taps = [];
   for (let i = 0; i < 6; i++) {
     const t = await pg.evaluate(() => {
-      if (document.querySelector('#s-stuff article.card iframe.play')) return { done: true };
+      if (document.querySelector('#s-stuff article.card a.play')) return { done: true };
       const film = stuffItemsBuild_().find(x => x.id === 'video-f0'), bs = [...document.querySelectorAll('#s-stuff button[data-do="filter"]:not([data-any])')];
       const b = film && bs.find(e => facetOwn_(facetDef_(e.dataset.f), film).some(v => spellKey_(v) === spellKey_(e.dataset.v)));
       const said = bs.map(e => e.dataset.f + '=' + e.dataset.v).slice(0, 12).join(', ');
@@ -26,7 +26,7 @@ async function page(plant) {
     if (t.done || t.stuck) { taps.push(t); break; }
     taps.push(t); await SB.settled(pg);
   }
-  const cards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ text: c.textContent.slice(0, 80), play: (c.querySelector('iframe.play') || {}).src || '' })));
+  const cards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ text: c.textContent.slice(0, 80), play: (c.querySelector('a.play') || {}).href || '' })));
   await pg.close(); SB.closeAll && SB.closeAll(); return { taps, cards };
 }
 const PAGE_PLANTS = ['', 'flat'];
@@ -38,7 +38,7 @@ function faults(read, plant) {
   if (last.stuck) out.push('from Task no step a film carries is offered after ' + (path || 'no tap') + ' (offered: ' + last.stuck + ')');
   else if (!last.done) out.push('six steps a film carries (' + path + ') never reach a film card');
   else if (g.taps.length > 4) out.push('a film takes ' + (g.taps.length - 1) + ' taps from Task (' + path + ')');
-  if (last.done && !g.cards.some(c => /Made Film/.test(c.text) && /^https:\/\/drive\.google\.com\/file\/d\/f\dabcdefghij\/preview$/.test(c.play))) out.push('a film card does not open with its player: ' + JSON.stringify(g.cards.slice(0, 2)));
+  if (last.done && !g.cards.some(c => /Made Film/.test(c.text) && /^https:\/\/drive\.google\.com\/file\/d\/f\dabcdefghij\/view$/.test(c.play))) out.push('a film card does not open with its player: ' + JSON.stringify(g.cards.slice(0, 2)));
   return out;
 }
 module.exports = {
