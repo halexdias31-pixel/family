@@ -18,7 +18,7 @@ function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--ask'], { encoding: 'utf8', timeout: 120000, env: Object.assign({}, process.env, { SHAPES_PLANT: (plant && plant.code) || '' }) });
   let a = null; try { a = JSON.parse(String(r.stdout).trim().split('\n').pop()); } catch (e) { return ['?shapes=old did not answer: ' + String(r.stderr || '').slice(-300)]; }
   const out = [];
-  Object.keys(a).forEach(k => { const v = a[k]; if (!(typeof v === 'number' || (v && typeof v === 'object' && Object.values(v).every(n => typeof n === 'number')))) out.push(k + ' answers ' + JSON.stringify(v) + ', not a count'); });
+  Object.keys(a).forEach(k => { const v = a[k]; if (!(typeof v === 'number' || (v && typeof v === 'object' && Object.values(v).every(n => typeof n === 'number' || (n && typeof n === 'object'))))) out.push(k + ' answers ' + JSON.stringify(v) + ', not a count'); });
   ['agreementRows', 'lessonFlatMoney', 'docketOrder', 'docketKeys', 'docketCounts', 'qualRowsUnmoved', 'jobsNoSlotCodes', 'taskOldKeys'].forEach(k => { if (!(k in a)) out.push(k + ' is not counted'); });
   if (plant && plant.want) return a[plant.want] > 0 ? [plant.want + ' counts ' + a[plant.want] + ': the old row is still in the Ledger'] : out; /* caught: a counted old row is what the live answer would show */
   return out;

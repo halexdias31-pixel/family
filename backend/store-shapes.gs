@@ -25,5 +25,17 @@ function shapesOld_() {
   count('taskOldKeys', () => { const old = ((LIST_KINDS.task || {}).std || {}).old || []; const by = {};
     things().map(fieldsOf).forEach(d => old.forEach(k => { if (d[k] !== undefined && d[k] !== '') by[k] = (by[k] || 0) + 1; }));
     return by; });
+  /* BEFORE THE RETIRED BOOKING KEYS ARE MOVED (max_students, venue, room into people_max, place): how the rows holding them stand.
+     Counts only: by activity; a venue naming one place card by name (and that card read back as the same name, as bookingOldPure_ would);
+     a room on a row; a row holding both an old key and its new one. */
+  count('bookingKeys', () => { const T = ((LIST_KINDS.task || {}).std || {}), old = ['max_students', 'venue', 'room'], places = allPlaces_(), o = { byActivity: {}, venueMatched: 0, venueReadsBack: 0, venueUnmatched: 0, venueNone: 0, roomRows: 0, both: 0 };
+    const none = v => (T.none || []).indexOf(S(v).trim().toLowerCase()) !== -1;
+    things().map(fieldsOf).filter(d => old.some(k => d[k] !== undefined && d[k] !== '')).forEach(d => {
+      const a = S(d.activity) || '-'; o.byActivity[a] = (o.byActivity[a] || 0) + 1;
+      if ((d.max_students !== undefined && d.people_max !== undefined) || ((d.venue || d.room) && d.place)) o.both++;
+      if (S(d.room)) o.roomRows++;
+      if (S(d.venue)) { if (none(d.venue)) { o.venueNone++; return; } const p = places.filter(x => key(x.name) === key(d.venue));
+        if (p.length === 1) { o.venueMatched++; if (key(personNameOf_(S(p[0].id))) === key(d.venue)) o.venueReadsBack++; } else o.venueUnmatched++; } });
+    return o; });
   return out;
 }
