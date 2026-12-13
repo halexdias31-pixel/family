@@ -2519,6 +2519,7 @@
    }
   },
   "content": {
+   "noun": "textbook",
    "library": true,
    "facets": [
     {
@@ -2630,6 +2631,7 @@
    ]
   },
   "libcard": {
+   "noun": "set text",
    "library": true,
    "facetsRead": [
     "writing",
@@ -2770,6 +2772,7 @@
    }
   },
   "chess": {
+   "noun": "chess game",
    "draw": "chessBoard_",
    "source": "js/chess.js"
   },

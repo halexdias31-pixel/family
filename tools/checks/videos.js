@@ -70,12 +70,12 @@ function nested(rule, src, V) {
 }
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), js = PLANTS[plant] ? PLANTS[plant] : undefined;
-  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Video&videoType=Reel', js, answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
+  const pg = await SB.open({ as: 'child', at: '#type=Task&category=Videos&videoType=Reel', js, answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: [REEL, MOVIE] } : null),
     ready: () => !!document.querySelector('#s-stuff') && typeof KIND_ASKED_ === 'object' && !!KIND_ASKED_.video, timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const xs = stuffItemsBuild_().filter(x => libAct_(x) === 'video' && /^video-/.test(x.id)), x = xs.find(y => y.id === 'video-r1');
-    const html = x ? card_(x, null, false, xs, xs) : '', cards = [...document.querySelectorAll('#s-stuff article.card')].map(c => c.textContent);
+    const html = x ? card_(x, null, false, xs, [x]) /* alone: on a list the pill shows only when due today (owner, 13 Dec card spec) */ : '', cards = [...document.querySelectorAll('#s-stuff article.card')].map(c => c.textContent);
     const k = x && learnKeyOf_(x), box = [...document.querySelectorAll('#s-stuff input[data-task]')].find(b => b.dataset.k === k);
     if (box) { box.value = 'done'; learnSubmit_(box); }
     const y = stuffItemsBuild_().find(z => z.id === 'video-r1');

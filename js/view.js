@@ -86,7 +86,7 @@ const textBlocks_ = (lines, numbered) => { const out = []; let cur = null; const
   return out; };
 const textBody_ = blocks => pill_('reading', { join: '', html: blocks.map(b => (b.h ? pill_('head', { text: b.h }) : pill_('line', { text: b.p }))) });
 /* ITS TAGS (owner, 6 Dec: derived from the path): o.tags, small pills on the title line, each a fact said once (shell.js cardTags_). */
-const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.code ? [o.code] : [], o.tags || []).filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
+const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.tags || []) /* no code or id on a card (owner, 13 Dec card spec) */.filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
   /* ONE RULE FOR EVERY CARD (owner, 13 Dec card spec, owner.json decisions): one row of tags: its picture tag (o.photo, else its name's initial), its name tag (bold), then its tags. tools/checks/card-spec.js */
   const plain = o.title ? String(o.title).replace(/<[^>]*>/g, '').trim() : '', pic = o.photo || (plain ? pill_('photo', { text: o.pic || Array.from(plain)[0].toUpperCase() }) : ''), name = o.title ? pill_('name-tag', { html: o.title }) : '';
   const ring = ''; /* NO TICK RING, NO DONE LOOK (owner, 7 Dec): the score pills say it (shell.js cardScore_); the answer pill does it */
@@ -436,7 +436,11 @@ const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('re
   return pill_('line', { html: [at ? pill_('time', { attrs: { datetime: at }, text: at.replace('T', ' ') }) : '', esc(r.words)] }); }) }) : ''; };
 function actsPart_(x) {
   const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
-  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (t.tap !== 'submit' || itemAct_(x) !== 'read') /* Submit only where an answer is asked */ && (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
+  /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
+     tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
+  const more = (on && on !== 'share') || (ownCardOf_(x) && SIGN.step === 'change'), main = t => t.tap === 'submit' || t.tap === 'share' || !!t.self; /* one's own Sign out and Change PIN stay in sight */
+  const may = t => (t.tap !== 'submit' || (itemAct_(x) !== 'read' && !(typeof CARD_NO_PILL_ === 'object' && CARD_NO_PILL_.has(x)))) /* Submit only where an answer is asked */ && (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */;
+  const row = pill_('row', { data: { toggles: true }, html: T.filter(t => (main(t) || more) && may(t)).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })).concat(T.some(t => !main(t) && may(t)) ? [pill_('choice', { do: 'card-tool', data: { k, t: 'more' }, on: !!more, attrs: { 'aria-label': sayRaw_({ w: 'more-tools' }) }, text: '\u22ef' })] : []) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
 const cardToolPart_ = (x, k, on) => on === 'calc' ? pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] })
@@ -473,7 +477,8 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'submit') { const b = el.closest('.card') && el.closest('.card').querySelector('.ans-box[data-k], .ans-pad[data-k]'); if (b) learnSubmit_(b); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
-  const was = CARD_TOOL_[k] || ''; CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
+  const was = CARD_TOOL_[k] || ''; if (t === 'more') { CARD_TOOL_[k] = was && was !== 'share' ? '' : 'more'; paint(); return; } /* the more tag: the tools shown, again hidden */
+  CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
 /* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
    because: should.oneway+should.word */
@@ -531,7 +536,7 @@ const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write'
 /* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" and "Deleted" stood as odd buttons each on a line of its own): a kind one may make is one
    choice pill in the screen's one row of next choices, beside Deleted, the same pill as every choice. tools/checks/one-look.js. */
-const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: makeSay_(k) + ' +' }) : '');
+const makePill_ = k => (mayMake_(k) && STUFF.make !== k ? pill_('choice', { do: 'make', data: { k }, text: sayRaw_({ w: 'new-kind', vars: { kind: (w => /^\p{Lu}\p{Ll}/u.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w)(String(makeSay_(k))) } }) }) /* "+ New person" (owner, 13 Dec), from the kind's own word, one rule for all kinds */ : '');
 function newPart_(k) {
   if (!mayMake_(k)) return '';
   const say = makeSay_(k) + ' +';
@@ -654,11 +659,15 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 /* WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answered it): a task's lower-case `category` (the task standard; a
    film says film), else its title's prefix until the standard has moved it (shared-time.js taskArea_), else its stored activity; never two
    details for one question. tools/checks/one-what.js. because: should.once */
-function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.keys(LIBS_()).some(k => capFirst_(String(LIBS_()[k].name || k)) === a); /* a library row's own `category` is its topic, not what it is */
+function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.keys(LIBS_()).some(k => activityWord_(k) === a); /* a library row's own `category` is its topic, not what it is */
   const c = !lib && x && typeof taskArea_ === 'function' ? taskArea_(x) : ''; return { say: c ? capFirst_(String(c).toLowerCase()) : a }; }
 function activitySay_(x) { let a = x && x.activity; if (!a || !(ITEM_KINDS.activity || {})[a]) a = x && (ITEM_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
-  return { say: a ? capFirst_(String((LIBS_()[a] || {}).name || a)) : '' }; }
+  return { say: a ? activityWord_(a) : '' }; }
+/* AN ACTIVITY'S NAME, ONE RULE (owner, 13 Dec: Questions beside Icon and Chess, Texts beside Textbooks): the plural of the one thing it holds,
+   its kinds.json `noun` (what it is: a set text, a textbook, a chess game), else its key; never a file's or a store's name. because: should.word */
+const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
+const activityWord_ = a => capFirst_(PLURAL_(String(((ITEM_KINDS.activity || {})[a] || {}).noun || a)));
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
