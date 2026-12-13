@@ -177,7 +177,7 @@ function cardChoice_(o) {
 function cardChoices_(b) {
   const inner = (b.ask ? `<p class="book-ask">${esc(b.ask)}</p>` : '')
     + (b.rows || []).map(r => answersRow_((r.options || []).map(cardChoice_).join(''), r.look ? esc(r.look) : '', r.id ? esc(r.id) : '')).join('')
-    + (b.wait && typeof loading_ === 'function' ? loading_() : '') + cardBlocks_(b.then);
+    + (b.wait && typeof pending_ === 'function' ? pending_() : '') + cardBlocks_(b.then);
   return b.id ? `<div id="${esc(b.id)}" class="kc-choices">${inner}</div>` : inner;
 }
 /* THE BODY BLOCKS, each with its one renderer. */
@@ -216,7 +216,7 @@ const CARD_BLOCKS = {
   timeline: b => ((b.events || []).length ? `<ol class="kc-tl"${b.label ? ` aria-label="${esc(b.label)}"` : ''}>${b.events.map(e => `<li class="kc-tl-stop"><span class="kc-tl-when">${esc(e.when || '')}</span>`
     + `<div class="kc-tl-what"><b>${cardRuns_(e.title)}</b>${e.text ? `<p>${cardRuns_(e.text)}</p>` : ''}${e.who ? `<p class="kc-tl-who">${cardRuns_(e.who)}</p>` : ''}</div></li>`).join('')}</ol>` : ''),
   grid: cardGrid_,
-  /* A WAIT is `loading_()` and nothing else; `look` and `data` name a region its redraw finds (`.err-body`). */
+  /* A WAIT is `pending_()` (js/view.js, the one placeholder) and nothing else; `look` and `data` name a region its redraw finds (`.err-body`). */
   choices: cardChoices_,
   /* A WHOLE CARD AMONG THE BLOCKS (Make an account inside Find's menu): its spec, drawn by `renderCard`. */
   card: b => (b.spec ? renderCard(b.spec) : ''),
@@ -238,7 +238,7 @@ const CARD_BLOCKS = {
   drawing: b => cardDraw_(b.node),
   /* A STATUS LINE (what was saved, what went wrong, what is waiting): its room kept from the start; `saved` marks the one a form's autosave writes to. */
   status: b => `<p class="note${b.saved ? ' me-said' : ''}${b.look ? ' ' + esc(b.look) : ''}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.live ? ' aria-live="polite"' : ''}>${cardRuns_(b.text == null ? '' : b.text)}</p>`,
-  wait: b => `<div class="kc-wait${b.look ? ' ' + esc(b.look) : ''}"${cardAttrs_(b.data)}${b.on ? ' aria-busy="true"' : ''}>${b.on && typeof loading_ === 'function' ? loading_() : ''}</div>`,
+  wait: b => `<div class="kc-wait${b.look ? ' ' + esc(b.look) : ''}"${cardAttrs_(b.data)}${b.on ? ' aria-busy="true"' : ''}>${b.on && typeof pending_ === 'function' ? pending_() : ''}</div>`,
 };
 const CARD_DRAW_ELS = /^(svg|g|defs|clipPath|path|rect|line|circle|ellipse|polygon|polyline|text|figure|div|image)$/;
 function cardDraw_(n) {

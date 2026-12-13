@@ -735,7 +735,7 @@ function paintPath_() {
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
   /* THE ROW NEVER WAITS (owner, 7 Dec: signed in on a library PC, "@f. · HalexD2026" and nothing else for 17 s; live-check: "a digit key
      went missing" while the name was looked up): the next choices and the sign-in keys are drawn from what is in hand (the guest's library,
-     the kept copy) whatever is still on its way; only the cards wait, with no waiting look. tools/checks/row-waits.js. because: should.now+persons */
+     the kept copy) whatever is still on its way; only the cards wait, as the one pending outline (pending_). tools/checks/row-waits.js. because: should.now+persons */
   const row0 = (!door ? nextRows_(all, items, f || (listed && items.length > 1), listed, pv && pv !== 'coming' ? pv : null).concat([statePill_(all)]).filter(Boolean) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
     /* NO ME PILL (owner, 7 Dec): oneself is in People, a kind like any other (ownCardOf_, drawn by the one card). */
@@ -745,13 +745,16 @@ function paintPath_() {
   const parts = (busy || coming ? [] : [])
     .concat(coming ? [] : (lo => shown.map((x, i) => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));
   /* NEVER AN EMPTY BODY (owner, 5 Dec: removing pills down to his handle left nothing until he tapped it again): whatever the path ends on,
-     something is drawn under it once in: its next choices, its things, or the one empty look; while it loads, the path alone. because: should.now+persons */
+     something is drawn under it once in: its next choices, its things, or the one empty look; while it loads, the path and the one pending outline (owner, 13 Dec). because: should.now+persons */
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');
   /* NO EMPTY DOOR (owner, 10 Dec: "Nothing here yet" must not exist): a step with nothing behind it for this viewer (a guest at a saved
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
   if (!busy && !coming && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
   if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'reload', text: { w: 'try-again' } })); /* Me's own rows ride on its path (signRow_) */
+  /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
+     coming are the one pending row under the path, the same frame as the tap, never a blank body. tools/checks/pending-one.js. because: should.now */
+  if ((busy || coming) && !(USER && window.LOAD_FAILED) && typeof pending_ === 'function') parts.push(pending_(busy ? 4 : 3));
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a reply) does not move. because: persons */
   if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
@@ -759,7 +762,7 @@ function paintPath_() {
   if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-/* WHILE IT LOADS, THE PATH ALONE (owner, 6 Dec): nothing under it until the real content comes; no loading card, no date heading. because: persons */
+/* WHILE IT LOADS, THE PATH AND THE ONE PENDING OUTLINE (owner, 13 Dec, replacing the path alone of 6 Dec): no loading card, no date heading. because: persons */
 /* THE LAST SCREEN A SIGNED-IN PERSON SAW, at its address, kept on this device only for the next first paint (index.html); gone at sign-out
    (store.js saveUser_). because: persons (shown only to them) */
 let LAST_T_ = 0;
