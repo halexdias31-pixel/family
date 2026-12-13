@@ -12,6 +12,14 @@ const SITE = process.env.LIVE_SITE || ('https://' + fs.readFileSync(path.join(RO
 const [sha, stamp] = process.argv.slice(2);
 const FIRST_BUDGET_KB = require('./checks/first-bytes.js').BUDGET_KB;
 const wait = ms => new Promise(o => setTimeout(o, ms));
+/* EVERY WAIT HAS A CEILING (13 Dec: a deploy's live walk hung 70+ minutes and every later deploy queued behind it): each request gives up
+   after FETCH_MS (the page's own through w.fetch, which calls this one, and the script's), and the whole walk after WALK_MS, said as a clear
+   failure; .github/workflows/pages.yml's timeout-minutes is the last stop for a hang no timer can see (a page's own endless loop). */
+/* a promise given at most `ms`, else rejected with what it was (so a page's own request that never settles is a failure said, not a hang) */
+const ceiling_ = (ms, what) => p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(what + ': no answer in ' + ms / 1000 + ' s')), ms).unref())]);
+const FETCH_MS = 90000, WALK_MS = 25 * 60000; /* the commit may take 15 minutes to be served (served), the walks a few more */
+{ const F0 = globalThis.fetch; globalThis.fetch = (u, o) => F0(u, Object.assign({}, o, { signal: (o && o.signal) || AbortSignal.timeout(FETCH_MS) })); }
+setTimeout(() => { console.error('live-check: FAIL: no answer within ' + WALK_MS / 60000 + ' minutes (a request or a page never settled); the deploy is not proven'); process.exit(1); }, WALK_MS).unref();
 const get = f => fetch(SITE + f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => t.trim()).catch(() => '');
 
 async function served() {
@@ -141,7 +149,7 @@ async function ownTask(w) {
   const pill = t => [...d.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
   const held = () => w.eval('(t => (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
   /* NOTHING IS ADDED ON THE SITE (owner, 13 Dec): the task is made by the one write the Siri address shares (items.gs item write), as data */
-  let wrote = null; try { wrote = await w.eval('(K => api({ action: "item", mode: "write", kind: "task", item: { [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || ""), title: ' + JSON.stringify(title) + ' } }))(KINDS_().task)'); /* a new row carries its own id (the kind's id column, newId_), as every writer sends it */ } catch (e) { wrote = { error: String(e) }; }
+  let wrote = null; try { wrote = await ceiling_(FETCH_MS + 30000, 'the task write') /* never waited on for ever */ (w.eval('(K => api({ action: "item", mode: "write", kind: "task", item: { [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || ""), title: ' + JSON.stringify(title) + ' } }))(KINDS_().task)')); /* a new row carries its own id (the kind's id column, newId_), as every writer sends it */ } catch (e) { wrote = { error: String(e) }; }
   if (!wrote) return ['the one write sent nothing for a task'];
   if (!wrote.ok) return ['the task made was refused: ' + JSON.stringify(wrote).slice(0, 200)];
   if (!await until(held, 40)) out.push('the task just made did not come back in the account\'s tasks');
