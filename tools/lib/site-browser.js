@@ -46,7 +46,7 @@ function libWords(ids) {
 function fixtureAnswer(q, user) {
   if (q.action === 'item' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, items: libWords(q.ids) };
   if (!user || user.personId === USERS.admin.personId) return null;
-  if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag', every: 1 }] /* daily, so due today: its pill shows on the list (owner, 13 Dec card spec) */ }] } };
+  if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
   if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
   const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
   const ls = { id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',

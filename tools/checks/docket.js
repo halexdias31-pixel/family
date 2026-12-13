@@ -171,7 +171,7 @@ function row(read, plant) {
   cards.forEach(C => { const c = C.does, want0 = taps.filter(w => (w !== 'card-tool:delete' || C.own) && (w !== 'card-tool:reply' || C.own) && (w !== 'card-tool:submit' || C.ask) && (['card-tool:calc', 'card-tool:read', 'card-tool:draw', 'card-tool:ruler'].indexOf(w) === -1 || C.q) /* a question's tools on a question only (kinds.json `ask`, owner 11 Dec) */ && w !== 'card-tool:signout' && w !== 'card-tool:pin' && w !== 'card-tool:address' /* Sign out, Change PIN, Private address for Siri: one's own People card only, never a Docket card */), tools = c.filter(d => /^card-tool:/.test(d)), other = c.filter(d => !/^(link|card-tool:)/.test(d)); /* no filter: a card pill is never tapped (owner, 7 Dec) */ /* no tick ring (owner, 7 Dec): a task is answered in its answer pill */
     /* SHARE AND THE MORE TAG AT THE END (owner, 13 Dec card spec): Submit and Share in sight, the rest behind the more tag (⋯) */
     const main = w => w === 'card-tool:submit' || w === 'card-tool:share', want = want0.filter(main).concat(want0.some(w => !main(w)) ? ['card-tool:more'] : []);
-    if (JSON.stringify(tools) !== JSON.stringify(want)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools));
+    if (JSON.stringify(tools) !== JSON.stringify(want)) out.push('a card\'s bottom row is not the one list: ' + JSON.stringify(tools) + ' want ' + JSON.stringify(want));
     if (other.length) out.push('a card shows an action outside the one row: ' + JSON.stringify(other)); });
   return [...new Set(out)].slice(0, 6);
 }

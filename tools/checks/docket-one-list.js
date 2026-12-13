@@ -72,7 +72,7 @@ function faults(plant) {
   const pr = g.first.rows.find(x => x.text.indexOf('Opening prayer') !== -1);
   if (!pr || JSON.stringify(pr.heads) !== JSON.stringify(['The Trisagion Hymn', "The Lord's Prayer"])) out.push('a prayer is not drawn with its headings by the one body: ' + JSON.stringify(pr && pr.heads));
   g.first.rows.forEach(x => { if (x.named && x.pills.some(p => x.named.toLowerCase() === p)) out.push('a name drawn as a pill: ' + x.named); });
-  const pos = v => v.rows.findIndex(x => x.text.indexOf('Pay the window cleaner') !== -1);
+  const pos = v => v.rows.findIndex(x => x.text.indexOf(TITLES[2]) !== -1); /* Pay the window cleaner, due today */
   if (g.only) { if (g.first.rows.some(x => x.pills.indexOf('of 1') === -1)) out.push('a task does not say its total (of 1)'); }
   else if (!g.tapped) out.push('no circle to tick on "Pay the window cleaner" (due today)');
   else { const d = g.done.rows[pos(g.done)];
