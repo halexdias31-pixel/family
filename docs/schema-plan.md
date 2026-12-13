@@ -155,8 +155,13 @@ tab (the existing `book()` archive pattern) and the PR says how to restore.
    task-private, owner-of.
    *Landed 13 Dec (first part):* the chess task is public by `sees` (shared_with [`$guest`]; js/access.js guestShared_ reads the token
    from schema.json `sees.guest`), the row-audience rule in kindWho_ deleted; its records moved from `chess:chess` to `task:chess` by job
-   chess-key-13dec (backup first, proven live), then its `key` went. The library is at 0 schema violations. Left: each kind's `audience`,
-   `see.who` and the permissions rows (`can_`) still restate who sees what.
+   chess-key-13dec (backup first, proven live), then its `key` went. The library is at 0 schema violations.
+   *Second part (13 Dec):* tools/checks/sees-matrix.js captured who sees what (142 rows x guest/self/parent/tutor/site holder, and all 31
+   permissions rows) before any move and holds it byte for byte. Then, each fact once in schema.json: `sees.audience.kinds` (8 kinds and
+   activities), `sees.audience.stored` (29 stored kinds' see.who), `sees.audience.details` (teaches, bestRate: fieldRule_), `can.posts`
+   (56 action/item/verb roles, behind can_/guestMay_). tools/lib/kinds-src.js lays them on as kinds.json is read (tools/lib/schema.js
+   audienceInto, canInto); permissions.json and the backend gates came out byte-identical; tools/checks/schema.js fails any restatement.
+   Left for later steps: the access code still reads kinds' audience words (self/parent/tutor) rather than made_by/shared_with/people alone.
 6. **Ledger backup, then task standard pass.** Backup all task/person tabs;
    one job brings every row to the schema types (minutes, GBP, ISO, refs);
    leftovers go to a `~moved` column, not deleted. Retire the field-shape checks.
