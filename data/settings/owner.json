@@ -493,7 +493,7 @@
   {
    "id": "weekly-email",
    "area": "Sending and printing",
-   "status": "idea",
+   "status": "built-but-off",
    "name": "Weekly email",
    "say": "Rebuilt unified on the one core (what is due and shared this week, per person), sent as HTML with proper links; built switched off (settings.json mail.send); queued (owner, 13 Dec).",
    "where": "backend/people.gs"
