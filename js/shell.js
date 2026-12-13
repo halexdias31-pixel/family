@@ -433,6 +433,13 @@ const cardMarks_ = (x, L) => { const m = Number(x[(L.title || {}).marks]) || 0; 
    round photo first (else its name's initial); a field the viewer may not see (sees_) is never read. A Drive file's page is not a picture:
    its picture is Drive's own thumbnail of that file id. because: word:notice+should.private+world */
 const photoUrl_ = u => { const m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/.exec(u); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; };
+/* A FILE PLAYED BY A TAP, NEVER IN A FRAME (owner, 13 Dec, iPhone: Drive's player in a frame needs its third-party cookies, which iOS keeps
+   from it even once allowed, so it never played): its picture (Drive's thumbnail of the file), a play mark over it, and a tap opens the file's
+   own page in a tab of its own (on an iPhone the Drive app), where it streams. A picture that will not load leaves the play mark. */
+const playHref_ = u => u.replace(/^(https:\/\/drive\.google\.com\/file\/d\/[\w-]+)\/(?:preview|edit)\b.*$/, '$1/view');
+const playPill_ = (u, title) => { const h = playHref_(u), pic = photoUrl_(h), a = { href: h, 'aria-label': sayRaw_({ w: 'play' }) + (title ? ': ' + title : '') };
+  return (pic !== h ? pill_('play', { attrs: a, html: '<img alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" src="' + esc(pic) + '">' }) : '')
+    + pill_('row', { html: pill_('play', { attrs: a, text: '\u25b6 ' + sayRaw_({ w: 'play' }) }) }); };
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* YOUR OWN CARD (owner, 7 Dec; kinds.json person find.self): the viewer's own row in People, drawn by the one card: Sign out and Change PIN
    are in its one row (kinds.json actions `self`), its body their own fields as pills (view.js mePart_). because: persons+should.once */
@@ -456,10 +463,12 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   const tk = tickListed_(x) ? ((o && o.t) || x._t || TICK_HOLD[pickKey_(x)] || learnKeyOf_(x)) : null, now = (o && o.now) || localMinIso_();
   const u = C.photo ? cardPhoto_(x, C.photo) : '', body = [].concat(C.body || []).filter(f => sees_(x, f) && x[f] != null && x[f] !== '').flatMap(f => sayLines_(x[f]).map(l => pill_('line', { text: l })));
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each field the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
-  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => pill_('play', { attrs: { src: String(x[f]), title: String(x.title || '') } })).join('');
+  const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the item, chess's board, owner 8 Dec); none, nothing. */
   const draw = ((ITEM_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
-  return itemCard_({ look: C.photo ? 'face' : null, photo: C.photo ? pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : String(named || '').charAt(0).toUpperCase() }) : null,
+  /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its name's initial (itemCard_). */
+  const thumb = !C.photo && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
+  return itemCard_({ look: C.photo ? 'face' : null, photo: thumb ? pill_('photo', { attrs: { style: 'background-image:url("' + thumb.replace(/["\\()]/g, '') + '")' } }) : C.photo ? pill_('photo', { attrs: { style: u ? 'background-image:url("' + u.replace(/["\\()]/g, '') + '")' : null }, text: u ? '' : String(named || '').charAt(0).toUpperCase() }) : null,
     tags: (tag ? [sayRaw_(tag)] : []).concat(sp.pills, tickJoinPill_(x) || []), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title || (L && asked ? cardNumber_(x, L) : '')) /* a listed item: its own name, its times its pills; a question's, its place in its paper, 1(a) (owner, 13 Dec card spec: a name tag on every card) */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', play, drawn, tk ? tickBody_(x) : '', /* NO HISTORY ON A CARD (owner, 13 Dec card spec): what was typed before is not listed under it */ /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
