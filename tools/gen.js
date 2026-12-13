@@ -58,6 +58,18 @@ function cards(S) {
   Object.keys(S).forEach(k => Object.entries((S[k] && S[k].gen) || {}).forEach(([f, c]) => (out[f] = Object.assign({ source: k, file: f }, c))));
   return out;
 }
+/* A CARD'S TARGET: a data file, or one entry of the one settings file (`<file>#<key>`, owner.json: "the settings files become one schema
+   plus the owner's own values"), read as that entry's `value` and written back into its own line, every other entry untouched. */
+const splitTarget_ = f => { const i = f.indexOf('#'); return i < 0 ? [f, ''] : [f.slice(0, i), f.slice(i + 1)]; };
+function readTarget_(f) { const [file, key] = splitTarget_(f); let o = null; try { o = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')); } catch (e) { return null; /* a glob, or none kept yet */ }
+  return key ? ((o || {})[key] || {}).value || null : o; }
+function writeTarget_(f, v, c) { const [file, key] = splitTarget_(f), full = path.join(ROOT, file);
+  if (!key) return fs.writeFileSync(full, JSON.stringify(v, null, c.indent == null ? 1 : c.indent) + '\n');
+  const t = fs.readFileSync(full, 'utf8'), o = JSON.parse(t); if (!o[key]) throw new Error('gen: ' + file + ' has no entry ' + key);
+  const L = t.split('\n'), head = ' ' + JSON.stringify(key) + ': ', n = L.findIndex(l => l.indexOf(head) === 0);
+  if (n < 0) throw new Error('gen: ' + file + ' entry ' + key + ' is not on one line');
+  L[n] = head + JSON.stringify(Object.assign({}, o[key], { value: v })) + (/,\s*$/.test(L[n]) ? ',' : '');
+  fs.writeFileSync(full, L.join('\n')); }
 async function run(files) {
   const C = cards(sources());
   /* GEN_KEEP=1 (apps-script.yml): the build's live reads are skipped and the committed files stand, so the backend's hash moves only with a commit */
@@ -65,14 +77,13 @@ async function run(files) {
   for (const f of files === 'build' ? Object.keys(C).filter(k => C[k].every === 'build') : files.length ? files : Object.keys(C)) {
     const c = C[f];
     if (!c || !SHAPES[c.shape]) throw new Error('gen: no card with a known shape for ' + f);
-    let old = null; try { old = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); } catch (e) { /* a glob, or none kept yet */ }
-    const v = await SHAPES[c.shape](c, old);
+    const v = await SHAPES[c.shape](c, readTarget_(f));
     /* a shape that writes its own files (a folder of tables, a document's text) returns null */
-    if (v !== null) fs.writeFileSync(path.join(ROOT, f), JSON.stringify(v, null, c.indent == null ? 1 : c.indent) + '\n');
+    if (v !== null) writeTarget_(f, v, c);
     console.log('gen: ' + f + ' from ' + c.source);
   }
 }
-module.exports = { SHAPES, cards, sources, SOURCES, run: () => run('build') };
+module.exports = { SHAPES, cards, sources, SOURCES, readTarget_, writeTarget_, run: () => run('build') };
 /* WHAT THE BUILD'S READS ARE (tools/build.js orders steps by them): every card read on each build writes its file; a card's `reads` are the site files it reads too. */
 const buildCards = () => { const C = cards(sources()); return Object.keys(C).filter(k => C[k].every === 'build').map(k => C[k]); };
 module.exports.io = { reads: ['data/settings/settings.json'].concat(...buildCards().map(c => c.reads || [])),

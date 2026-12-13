@@ -129,9 +129,9 @@ function optionParts() {
   const uniq = f => [...new Set(specs.map(x => String(x[f] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const o = { subjects: uniq('subject'), boards: uniq('board'),
     boroughs: require('./lib/one-settings.js').values().londonBoroughs, /* settings.json londonBoroughs (was london-boroughs.json) */
-    /* the phone codes offered, from data/settings/dialling-codes.json (Wikidata P474, filled by tools/dialling-codes.js) */
-    phoneCodes: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/dialling-codes.json'), 'utf8')).countries.map(c => c.code) };
-  return '/* from data/specs.json, settings.json londonBoroughs and dialling-codes.json: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
+    /* the phone codes offered, from settings.json phoneCodes (Wikidata P474, filled by tools/dialling-codes.js) */
+    phoneCodes: require('./lib/one-settings.js').values().phoneCodes.countries.map(c => c.code) }; /* settings.json phoneCodes (was dialling-codes.json) */
+  return '/* from data/specs.json, settings.json londonBoroughs and phoneCodes: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
 }
 function build() {
   const parts = [inkParts(), tagParts(), factParts(), kindParts(), letterParts(), listParts(), libParts(), pageParts(), seatFieldParts(), optionParts()];
