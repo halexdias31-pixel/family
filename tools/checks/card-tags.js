@@ -14,7 +14,7 @@ const ROWS = [];
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
   let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const facetSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
-    grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
+    grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const CARD_WORD_GAP_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
     grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.field)', 'true');
   if (plant === 'single') code = code.replace('view = view && view.length === 1 ? cardSibs_(x, all) : view;', '');
@@ -24,12 +24,12 @@ function load(read, plant) {
   if (plant === 'fixed') code = code.replace('!set.has(fd)', 'true');
   if (plant === 'again') code = code.replace("if (!f.attempt && STUFF.filters.some(c => c.value !== ANY_", 'if (false && STUFF.filters.some(c => c.value !== ANY_');
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
-  const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', stepNot_: f => /^(id|topic)$/.test(f.field), attemptLast_: f => (f && f.attempt ? 1 : 0), ROW_NOT_: /^(true|false)$/,
+  const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', stepNot_: f => /^(id|topic)$/.test(f.field), attemptLast_: f => (f && f.attempt ? 1 : 0), ROW_NOT_: vm.runInNewContext(/^const ROW_NOT_ = (.*);$/m.exec(read('js/view.js'))[1]), /* the page's own */
     facetOrder_: () => FACETS, facetDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, facetOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
     spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffItemsBuild_: () => ROWS, esc: s => String(s),
     sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), doneUnder_: () => false,
     cardNumber_: x => x.questionNumber, tickListed_: () => false, learnAsk_: () => true, nameOf_: x => x.paperId + ' Q' + x.questionNumber, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
-  vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_;', ctx);
+  vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_; this.gap = CARD_WORD_GAP_;', ctx);
   return ctx;
 }
 function faults(read, plant) {
@@ -43,7 +43,7 @@ function faults(read, plant) {
     const fixed = filters.filter(f => f.value !== C.ANY_), view = ROWS.filter(x => fixed.every(f => x[f.field] === f.value));
     view.slice(0, 4).forEach(x => { const sp = C.split(x, {}, ROWS, view.slice()), pills = sp.pills.map(h => JSON.parse(h)), fs = pills.map(p => p.data.f);
       if (sp.title) out.push('a name line on a thing with no name of its own: ' + sp.title);
-      const ws = pills.flatMap(p => String(p.text).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t => t && !/^\d+$/.test(t))); if (new Set(ws).size !== ws.length) out.push('a word repeats across a card\'s pills: ' + JSON.stringify(pills.map(p => p.text)));
+      const ws = pills.flatMap(p => String(p.text).toLowerCase().split(C.gap).filter(t => t && !/^\d+$/.test(t))); if (new Set(ws).size !== ws.length) out.push('a word repeats across a card\'s pills: ' + JSON.stringify(pills.map(p => p.text)));
       pills.forEach(p => { if (/\u00b7/.test(p.text) || /^\d+[A-Z]$/.test(p.text)) out.push('a combined pill: ' + p.text); });
       const pp = pills.find(p => p.data.f === 'paperId'); if (pp && pills.some(p => p.data.f === 'documentType') && pp.text !== x.paperId.split(' ').pop()) out.push('the paper pill is not its atom: ' + pp.text);
       /* one card in view: its siblings (its last choice left open) say what tells it apart. */

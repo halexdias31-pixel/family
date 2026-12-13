@@ -440,6 +440,7 @@
   "whose-email-will-you-give": "Whose email will you give?",
   "pin-4-digits": "PIN — 4 digits",
   "wrong-pin": "Wrong PIN",
+  "msg-wrong-pin-handle": "Wrong PIN for that handle.",
   "your-username-or-email": "Your username or email",
   "current-pin": "current PIN",
   "new-pin-4-numbers-not": "new PIN, 4 numbers, not 1234",

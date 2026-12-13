@@ -69,6 +69,7 @@ const repeatCal_ = i => (i = repeatSrc_(i), !!(i && i.unit && (i.unit === 'month
    THE ANCHOR (owner, 9 Dec): a fixed repeat counts from the start the person chose (every 5 hours from 09:00: 09:00, 14:00, 19:00, 00:00, …);
    with no start, from 00:00 at the start of the day (00:00, 05:00, 10:00, 15:00, 20:00, and again from 00:00), repeatAt_. */
 const TICK_HOUR_MIN = 60; // because: world:standards (an hour is 60 minutes)
+const RRULE_INTERVAL_ = /INTERVAL=(\d+)/; /* an RRULE's INTERVAL, said once (tools/checks/repeat-rule.js reads it) */
 function repeatRead_(i) {
   if (!i || typeof i !== 'object') return null;
   i = repeatSrc_(i);
@@ -83,7 +84,7 @@ function repeatRead_(i) {
   else if (+i.every > 0) hours = +i.every;
   else if (i.again === true && Q.again) hours = U(Q.again);
   else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase()) && !wr) hours = U(Q.words[String(i.repeat || '').toLowerCase()]);
-  else { const R = rule.toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
+  else { const R = rule.toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((RRULE_INTERVAL_.exec(R) || [])[1]) || 1);
     if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) hours = U(u) * k; }
   if (!(hours > 0)) hours = null;
   return hours == null && !rule ? null : { hours, min: hours == null ? null : Math.round(hours * TICK_HOUR_MIN), rule }; }
