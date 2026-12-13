@@ -23,15 +23,9 @@ function schemaOf_() {
     return o; };
   const kinds = {};
   Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].fields : {}, K.fields);
-    kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.fields || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }); });
+    kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.fields || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }, K.name ? { name: { field: K.name.field, show: K.name.show } } : {}); });
   const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about' && S.can[k].when !== undefined).forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
   return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).fields || []).map(N.detailName) };
-}
-/* EACH KIND'S CARD FIELDS: its own `cardFields` (a kind) or a top `cardFields` row (a name with no kind); `own` is the four own* parts, a missing part ''. */
-function cardFields(j) {
-  const row = (kind, r) => Object.assign({ kind, cls: '', pic: '', title: '', tags: '', lines: '', tiles: '', notes: '', facts: false, icon: '' },
-    r.own ? { pic: 'ownPic', title: 'ownHead', tags: 'ownTags', lines: 'ownLines' } : {}, Object.fromEntries(Object.entries(r).filter(([f]) => f !== 'own' && f !== 'kind')));
-  return Object.keys(j.kinds).filter(k => j.kinds[k].cardFields).map(k => row(k, j.kinds[k].cardFields)).concat(j.cardFields.map(r => row(r.kind, r)));
 }
 /* EACH KIND'S END, DERIVED (`persons`: a person does things for an end; what serves the same end belongs together; root plan, 1 Dec). No
    kind types its end: it follows from the kind's own fields and links, by the first rule that holds; a kind no rule reaches fails the build.
@@ -174,14 +168,13 @@ function run() {
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price.fields`), hidden from nobody. */
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), settings: ((j.details || {}).setting) || [] /* never added by hand (owner, 13 Dec card spec) */, cardOrder: ((j.details || {}).cardOrder) || {} /* one order on every card (owner, 13 Dec card v4) */, activity: SD.activities(), schema: schemaOf_() }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), settings: ((j.details || {}).setting) || [] /* never added by hand (owner, 13 Dec card spec) */, card: ((j.details || {}).card) || {} /* one card rule for every kind (owner, 13 Dec card v4) */, cardOrder: ((j.details || {}).cardOrder) || {} /* one order on every card (owner, 13 Dec card v4) */, activity: SD.activities(), schema: schemaOf_() }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions
       .filter(a => a.word != null || a.icon != null).map(a => [a.name, Object.assign({}, a.word != null ? { word: a.word } : {}, a.icon != null ? { icon: a.icon } : {})]))) + ';\n'
     + 'const CARD_TAGS = ' + JSON.stringify((t => ({ max: t.max, kinds: t.kinds }))(j.tagSet)) + ';\n'
-    /* EACH KIND'S CARD FIELDS (owner, 8 Nov): kinds.json `cardFields`, read by setCardFields_ (settings-read.js). */
-    + 'const CARD_FIELDS = ' + JSON.stringify(cardFields(j)) + ';\n';
+    ;
   const file = path.join(ROOT, 'js/kinds.js');
   let have = '';
   try { have = fs.readFileSync(file, 'utf8'); } catch (e) { /* not written yet */ }
