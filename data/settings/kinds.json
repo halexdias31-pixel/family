@@ -2554,24 +2554,6 @@
     "note": "asked first after What kind (494): \"the library should go subject first\"; every Library item carries one (scripture is Religious Studies)"
    },
    {
-    "field": "carOrPart",
-    "read": {
-     "by": "fn",
-     "col": "mechScope_",
-     "tag": false,
-     "choose": true
-    },
-    "note": "mechanics (owner, 7 Nov): a car, or a car part (a part then answers the cars it fits)"
-   },
-   {
-    "field": "decade",
-    "read": {
-     "by": "fn",
-     "col": "decadesOf_"
-    },
-    "note": "an era before a weight"
-   },
-   {
     "field": "division",
     "read": {
      "by": "row",
@@ -2580,24 +2562,8 @@
     "note": "boxers and bouts only; the coverage rule hides it elsewhere"
    },
    {
-    "field": "era",
-    "read": {
-     "by": "fn",
-     "col": "histErasOf_"
-    },
-    "note": "history database only: Ancient, Medieval, Early modern, Modern, from the row's years (histEras_)"
-   },
-   {
     "field": "personName",
     "note": "a person (batch D): their name, the card's only title"
-   },
-   {
-    "field": "years",
-    "read": {
-     "by": "fn",
-     "col": "personYears_"
-    },
-    "note": "a person (batch D), boxer or figure: born–died"
    },
    {
     "field": "level",
@@ -2607,14 +2573,6 @@
     "field": "exam",
     "because": "world:isced",
     "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left"
-   },
-   {
-    "field": "documentType",
-    "read": {
-     "by": "fn",
-     "col": "sortOf_"
-    },
-    "note": "ONE WHAT SORT (UNIFY AFTER 3, 23 Nov): every item's own sort, one facet: a paper's document type, a project's and a practical's type, a boxing card's Fighters or Fights, a mechanics or chemistry card's kind (Exam topics for a lesson written to a spec); was seven facets. histKind stays the History taxonomy's own level (a boxer is a Figure and a Fighter). the errand: revising a topic and sitting a mock want different questions after this one. ONE QUESTION SET (owner, 23 Nov: UNIFY item 3): a paper, a worksheet, an exercise, a 5-a-day are one sort, Question set (tools/lib/sets.js); the board or source, year, tier and paper are its tags; was PAPER TYPES (Exam paper: Past paper, Specimen paper), whose word mismatch hid every exam paper"
    },
    {
     "field": "keyStage",
@@ -2634,24 +2592,6 @@
     "field": "needs",
     "step": false,
     "note": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)"
-   },
-   {
-    "field": "attempted",
-    "step": false,
-    "read": {
-     "by": "fn",
-     "col": "myTriedOf_"
-    },
-    "note": "TWO MENUS (owner, 25 Nov): Attempted or Unattempted, the signed-in person's latest answer to the part, by statusOf_ and the words status-*"
-   },
-   {
-    "field": "result",
-    "step": false,
-    "read": {
-     "by": "fn",
-     "col": "myResultOf_"
-    },
-    "note": "TWO MENUS (owner, 25 Nov): an attempted, marked part's result, Correct / Part correct / Incorrect, by statusOf_ and the words status-*; asked only of attempted parts (others have none)"
    }
   ],
   "say": "THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind declares (or reads by its kind, read.by) is in that kind's `facets`; the Finder's order is derived from the items in view (js/view.js nextFacetsNow_: nesting, then fewer values), never written."
