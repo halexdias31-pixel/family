@@ -24,7 +24,7 @@ const $ = c => B.$('(() => {' + c + '})()');
 $('holdsSite_ = r => String(r && r.person_id) === "P0";');
   $('holdsSite_ = r => String(r && r.person_id) === "P0";');
   if (plant) $(plant);
-  $('clearCache(); docketDated_(); postLessons_({ personId: "P0" }, "lessons", Date.now()); postDocketImport_({ personId: "P0", read: true }, "docketImport", Date.now());');
+  $('clearCache(); docketDated_(); postDocketImport_({ personId: "P0", read: true }, "docketImport", Date.now());');
   return cnt.getValues;
 }
 function faults(plant) {
@@ -36,6 +36,6 @@ function faults(plant) {
 module.exports = {
   fail: 'the signed-in open reads the sheet too often', pass: 'the owner\'s Docket and lessons read the sheet a few times, whatever the rows',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a read per lesson', code: 'const __a = allLessons_; allLessons_ = () => { clearCache(); return __a(); }; const __d = docketDated_; docketDated_ = () => { allLessons_().forEach(() => { clearCache(); read(TAB.people); }); return __d(); };' }],
+  breaks: [{ what: 'a read per lesson', code: 'const __d = docketDated_; docketDated_ = () => { readKind_("person").rows.forEach(() => { clearCache(); read(TAB.people); }); return __d(); };' }],
 };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('read-count: ' + x)); console.log('read-count: ' + (f.length ? 'FAIL' : module.exports.pass) + ' (' + reads(1) + ' reads)'); process.exit(f.length ? 1 : 0); }

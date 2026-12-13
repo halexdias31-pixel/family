@@ -15,7 +15,7 @@ async function page(plant) {
   /* the child's payload as live sends it (its asks with it, doget.gs getAsks_) */
   const body = JSON.parse(SB.shaped(SB.PAYLOAD(), user));
   body.asks = { 'docket:fetch': { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: TASK }] }] } },
-    'lesson:fetch': { success: true, lessons: [] }, 'video:fetch': { success: true, videos: [] } };
+    'video:fetch': { success: true, videos: [] } };
   const answer = q => (!q.action ? body : null), delay = () => SLOW_MS;
   const shown = async pg => { const T = Date.now() + 30000;
     while (Date.now() < T) {

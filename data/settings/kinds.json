@@ -723,12 +723,6 @@
        ]
       ],
       "flat": true
-     },
-     {
-      "item": "lesson:fetch",
-      "path": [
-       "lessons"
-      ]
      }
     ]
    },
@@ -1598,7 +1592,7 @@
  },
  "stored": {
   "venue": {
-   "say": "THE OLD VENUES TAB'S NAME (owner, 10 Dec: a place is a person row): its rows are place things since venues-places-4dec, read by placesTab_ (backend/store-lessons.gs) and sent as person rows (payload venues); kept only so the done jobs venues-places-4dec and venues-gone-6dec, and their proofs, still name it.",
+   "say": "THE OLD VENUES TAB'S NAME (owner, 10 Dec: a place is a person row): its rows are place things since venues-places-4dec, read by placesTab_ (backend/store-places.gs) and sent as person rows (payload venues); kept only so the done jobs venues-places-4dec and venues-gone-6dec, and their proofs, still name it.",
    "sheet": {
     "tab": "venues",
     "columns": [
@@ -1620,33 +1614,6 @@
     "goal": "teaching",
     "set": [],
     "time": null
-   }
-  },
-  "lesson": {
-   "say": "A LESSON (owner, 9 Dec: its row in the things tab is the only truth, read and written through backend/store-lessons.gs; no person keeps a copy): its money and who it is shown to.",
-   "groups": {
-    "because": "should",
-    "say": "THE MONEY ON A LESSON, taken off the copy a child, the tutor or a learner who does not pay is sent (booking.gs LESSON_MONEY); `agreement`, the money that is a part of the lesson's agreement, whose set is those who agreed, never a child (booking.gs agreementMoney_); `viewers`, WHO A LESSON IS SHOWN TO (owner, 30 Nov), each a viewer's place on the lesson (booking.gs lessonViewAs_, read by lessonForViewerPure_), a child never sent a price.",
-    "money": [
-     "totalPence",
-     "perLessonPence",
-     "seatPence",
-     "paid"
-    ],
-    "agreement": [
-     "totalPence",
-     "perLessonPence",
-     "tutorPayPence",
-     "seatPence",
-     "seatPayPence"
-    ],
-    "viewers": [
-     "payer",
-     "admin",
-     "tutor",
-     "learner",
-     "child"
-    ]
    }
   },
   "answer": {
@@ -4235,10 +4202,6 @@
    },
    "address:fetch": {
     "handler": "postDocketAddressOf_"
-   },
-   "lesson:fetch": {
-    "was": "lessons",
-    "handler": "postLessons_"
    },
    "pin:save": {
     "was": "changePin",

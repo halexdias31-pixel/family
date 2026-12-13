@@ -94,7 +94,7 @@ function doGet(e) {
    Ledger's own stamp, the viewer's submissions and the day. */
 const GET_ASKS_TTL = 3600;
 /* AND THE VIDEOS (owner, 10 Dec: profiled after sign-in, video:fetch was the page's one request beyond the payload). */
-const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'lesson:fetch', body: {} }, { ask: 'video:fetch', body: {} }];
+const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'video:fetch', body: {} }];
 function getAsks_(out, p, askedBy_) {
   const viewer = S(p.asks) === '1' ? askedBy_() : null;
   if (!viewer || !out || typeof out.getContent !== 'function') return out;
@@ -409,7 +409,7 @@ function submissionsFor_(me) {
   return out;
 }
 
-/* THE REQUIRED TABS NOT THERE: a kept settings tab counts, the venues are the place things (store-lessons.gs placesTab_), any other its sheet.
+/* THE REQUIRED TABS NOT THERE: a kept settings tab counts, the venues are the place things (store-places.gs placesTab_), any other its sheet.
    tools/checks/one-place.js runs it on a book(). because: should.safe */
 /* A TAB IS THERE IF ITS SHEET IS (6 Dec: every required tab was read whole only to see it was there, about a second of every load before the
    first record): a tab already read is asked of what was read; any other only by its sheet's name, and a kind kept in the things tab by the

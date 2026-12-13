@@ -10,7 +10,7 @@ let IV; /* js/shared-time.js RRULE_INTERVAL_, read in faults() */
 const old = i => { if (!i) return null; const n = +i.every; if (n > 0) return n;
   const r = String(i.repeat || '').toLowerCase(); if (i.again === true) return 24; if (r === 'daily') return 24; if (r === 'weekly') return 168;
   const R = String(i.rrule || '').toUpperCase(), f = /FREQ=(HOURLY|DAILY|WEEKLY)/.exec(R), k = Math.max(1, +((IV.exec(R) || [])[1]) || 1);
-  return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: 24, WEEKLY: 168 })[f[1]] * k : null; };
+  return f && !/BYDAY|UNTIL|COUNT/.test(R)  ? ({ HOURLY: 1, DAILY: 24, WEEKLY: 168 })[f[1]] * k : null; };
 function faults(plant) {
   const out = [], K = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8'));
   const list = JSON.parse(JSON.stringify(Object.assign({}, K.details.task, K.kinds.task.list))); if (plant && plant.rule) Object.assign(list.repeatRule, plant.rule);

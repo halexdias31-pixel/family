@@ -576,17 +576,17 @@ function docketBirthdays_(me) {
    the fields each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
-  const people = readKind_('person').rows, named = id => { const p = findPerson('', S(id)); return p ? firstNameOf_(p).trim() || fmtName_(p) : ''; };
+  const people = readKind_('person').rows;
   return datedItemsPure_(people.filter(r => S(r[colName_('dbsCheckedOn')])).map(r => ({ id: pidOf_(r), first: firstNameOf_(r).trim(), dbs: isoDate_(r[colName_('dbsCheckedOn')]) })),
-    allLessons_().map(x => ({ id: S(x.ls.id), end: S(x.ls.end).slice(0, ISO_DAY_LEN), what: lessonHeading_(named(x.ls.learnerId), x.ls.subject) })), docketNow_().slice(0, ISO_DAY_LEN))
+    [], docketNow_().slice(0, ISO_DAY_LEN))
     .concat(docketBookings_());
 }
 /* BOOKING A PLACE BEFORE A LESSON (owner, 6 Dec, round 2): a place whose own fields hold `book_days` (no column of its own) is booked that
    many days before the next lesson there; the item is that day, worked out on each read, never stored. because: persons+word:time */
 function docketBookings_() {
   const places = allPlaces_(), now = docketNow_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN);
-  return bookItemsPure_(allLessons_().map(x => { const pl = x.ls.placeId ? placeFindPure_(places, S(x.ls.placeId), '') : null;
-    return pl ? { id: S(x.ls.id), place: placeNameOf_(pl), days: pl.book_days, next: (lessonOccurPure_(x.ls, S(x.ls.end) || far).find(a => S(a).slice(0, ISO_MIN_LEN) >= now.slice(0, ISO_MIN_LEN).replace(' ', 'T')) || '').slice(0, ISO_DAY_LEN) } : null; }).filter(Boolean), today);
+  return bookItemsPure_(placedTasks_().map(d => { const pl = placeFindPure_(places, S(d.place), '');
+    return pl ? { id: S(d.task_id), place: placeNameOf_(pl), days: pl.book_days, next: (lessonOccurPure_(d, S(d.end) || far).find(a => S(a).slice(0, ISO_MIN_LEN) >= now.slice(0, ISO_MIN_LEN).replace(' ', 'T')) || '').slice(0, ISO_DAY_LEN) } : null; }).filter(Boolean), today);
 }
 /* Pure. One item per lesson whose place says `book_days` (a whole number of days, 1 or more) and which has a next one: `days` before it. */
 function bookItemsPure_(lessons, today) {
@@ -696,7 +696,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
     else if (hit.length > 1) said = text_('dk-say-which', { list: hit.map(name).join(', ') });
     else if (act === 'done') {
       const x = hit[0], iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, hi = lo + TICK_DAY_MIN;
-      const lesson = Array.isArray(x.learners) || !!x.tutorId, xw = whenRead_(x), at = lesson ? xw.dates.map(v => tickMin_(v)).filter(m => m != null && m >= lo && m < hi).concat(xw.start != null ? tickOccur_(x, lo, hi) : [])[0] : null;
+      xw = whenRead_(x), at = xw.dates.length ? tickOccur_(x, lo, hi)[0] : null; /* a task that lists its dates is ticked by today's one (one occurrence path) */
       const key = tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, C.tried || [], true, at == null ? null : at);
       if (!key) said = text_('dk-say-no-such', { what: name(x) });
       else { done = { key: key, label: name(x) }; said = text_('dk-say-done', { title: name(x) }); }
@@ -765,15 +765,8 @@ function docketAddress_(p) {
   }
   return say(r.say);
 }
-/* EVERY LESSON `me` IS IN THE SET OF (booking.gs lessonViewAs_: learner, payer, carer, tutor, the owner), as that viewer may see it, headed as postLessons_ heads it. */
-function docketSharedOf_(me) {
-  const out = [];
-  allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
-    if (!o) return;
-    if (!S(o.title)) o.title = lessonHeading_(fmtName_(x.row), x.ls.subject);
-    out.push(o); });
-  return out;
-}
+/* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (itemSharedTasks_), its price to its maker alone. */
+function docketSharedOf_(me) { return itemSharedTasks_(itemViewer_(me)); }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,
    its course, weight, mark and noAI), moved by access.gs assignmentsToDocket27NovRun_; the `assignments` cell, its tool and its three actions went. */

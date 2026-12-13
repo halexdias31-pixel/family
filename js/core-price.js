@@ -140,15 +140,15 @@ function bookMoney_(m) {
 /* THE BUSINESS SHARE OF EACH EXTRA SEAT: config `business_seat_share` (once `P`, read first while it is there, so a new-name row seeded before config-names-7dec renames it never wins). */
 const businessShare_ = () => { const V = (((typeof DATA !== 'undefined' && DATA && DATA.constants) || {}).vars || {}), raw = String(V.P != null && String(V.P).trim() !== '' ? V.P : (V.business_seat_share == null ? '' : V.business_seat_share)), v = Number(raw);
   return isFinite(v) && v >= 0 && v <= 1 && raw.trim() !== '' ? v : 0.5; };
-function chainShares_(tutorId, people) {
+function chainShares_(teacherId, people) {
   const CHAIN_GIVE = businessShare_();
   const byId = {};
   (people || []).forEach(p => { if (p && p.personId) byId[String(p.personId)] = p; });
   const boss = p => !!p && p.site === true; // holds the site's settings task (owner, 11 Dec), never a label
-  const me = byId[String(tutorId || '')];
+  const me = byId[String(teacherId || '')];
   if (boss(me)) return { tutor: 1, managers: [], admin: 0 };
   const managers = [], seen = {};
-  seen[String(tutorId || '')] = 1;
+  seen[String(teacherId || '')] = 1;
   let left = CHAIN_GIVE, m = String((me && me.manager) || '').trim();
   while (m && byId[m] && !boss(byId[m]) && !seen[m]) {
     managers.push({ id: m, name: String(byId[m].title || m), share: left / 2 });

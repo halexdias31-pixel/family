@@ -4,7 +4,7 @@
    So a one-table move changes only that layer. Counted outside it: a tab named through TAB, a sheet opened by name, a kind's tab written as a
    quoted word. The count may only fall (tools/store-ratchet.json `max`); lower `max` as places move. because: should.once */
 'use strict';
-const STORE_LAYER = ['core.gs', 'constants.gs', 'cards-gen.gs', 'setup.gs', 'store-things.gs', 'store-docket.gs', 'store-lessons.gs', 'store-shapes.gs'];
+const STORE_LAYER = ['core.gs', 'constants.gs', 'cards-gen.gs', 'setup.gs', 'store-things.gs', 'store-docket.gs', 'store-places.gs', 'store-shapes.gs'];
 /* THE ONE-OFF MIGRATIONS (backend/access-job-*.gs): proven moves of the Ledger, each due to go with the cleanup job (14 Dec); allowed as they are. */
 const ALLOWED_ = f => /^access-job-/.test(f);
 /* A RAW COLUMN NAME: a Ledger column of kinds.json `ledger.columns` in snake case (person_id, date_of_birth), as `.name` or a quoted word.

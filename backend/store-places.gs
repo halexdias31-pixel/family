@@ -1,46 +1,9 @@
-/* @family. — store-lessons.gs LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec; fact `site`: a lesson is a task of a teacher and a
-   person they teach, at a time; a place where lessons are is a thing; an agreement is a thing with those who agreed as its set, the money
-   agreed one of its parts; no child is in money's set). Each is one row of the things tab:
-     lesson     words its subject; set its tutor, learner(s), their carers and the owner; time { when, minutes, hours, end }; its other fields (ids only)
-                hours: done again after that number of hours, as a Docket task's every N hours (a plain daily or weekly rrule
-                only; any other rrule stays in its fields as said); end: the last day of it and of its agreement
-     agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
-     place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
-   Every reader and writer goes through this file: allLessons_, lessonFind_, allPlaces_, placesOf_, placePut_, routesOf_,
-   routesPut_. The old copy on each person (their `lessons` field) is gone
-   (person-lessons-gone-9dec): no code reads or writes it (tools/checks/person-lessons.js). because: site.holds+should.once */
+/* @family. — store-places.gs PLACES ARE PERSON ROWS (owner, 10 Dec: a place is an account no one signs into; owner, 13 Dec: a lesson is just
+   a task, so no lesson rows are left: lesson-tasks-13dec wrote each as a task). One row of the things tab each: words its name; set whose
+   place it is; online when it has a Meet link (placeOnlinePure_). Every place reader and writer goes through this file: allPlaces_,
+   placesOf_, placeSet_, placesTab_, routesOf_, routesPut_; and the person rows a viewer is given (personRowsFor_). because: site.holds+should.once */
 const jsonOr_ = (v, d) => { const x = itemJson_(v); return x === undefined ? d : x; };
 
-/* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
-/* AGAIN AFTER N HOURS (owner, 9 Dec: no parts of the day; once `every` in the owner's day parts, moved by day-parts-gone-9dec) <-> the plain
-   rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
-function lessonRrulePure_(hours) {
-  const days = hours / 24, w = days % 7 === 0, n = w ? days / 7 : days; // because: world:standards (a day is 24 hours, a week 7 days, RFC 5545)
-  return 'FREQ=' + (w ? 'WEEKLY' : 'DAILY') + (n === 1 ? '' : ';INTERVAL=' + n);
-}
-function lessonEveryPure_(rrule) {
-  /* read by the one repeat reader (js/shared-time.js repeatRead_), in hours; kept only when it is the plain rule that says it. */
-  const r = repeatRead_({ rrule: String(rrule || '') }), days = r && r.min ? r.min / TICK_DAY_MIN : 0, hours = days >= 1 && days % 1 === 0 ? days * 24 : 0;
-  return hours && lessonRrulePure_(hours) === rrule ? hours : 0;
-}
-/* a lesson row (and its agreement row, or null) back as the lesson. */
-function lessonJoinPure_(r) {
-  const o = jsonOr_(r.fields, {}), w = itemJson_(r.words), t = jsonOr_(r.time, {});
-  if (w !== undefined) o.subject = w;
-  if (t.when !== undefined) o.when = t.when;
-  if (t.minutes !== undefined) o.minutes = t.minutes;
-  if (t.end !== undefined) o.end = t.end;
-  if (t.hours) o.rrule = lessonRrulePure_(t.hours);
-  /* the money in the lesson (since lesson-money-7dec; no agreement row is left in the live Ledger, ?shapes=old 13 Dec). */
-  if (o.money && typeof o.money === 'object') {
-    const m = Object.assign({}, o.money); delete o.money; delete o.agreementId;
-    if (m.paid !== undefined) { o.paid = m.paid; delete m.paid; }
-    o.agreement = Object.assign({ set: Array.isArray(m.set) ? m.set : [] }, m);
-    return o;
-  }
-  delete o.agreementId;
-  return o;
-}
 /* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): one place, kept by `owner`, as its things row of kind
    person, its goal `place` (what makes it one, as `teaches` makes a tutor), its set [its own id, the owner] as a person's [person_id,
    shared_with]; and back (placeJoinPure_). place-person-10dec moved the old place rows. because: should.once */
@@ -61,14 +24,14 @@ function venuePlacePure_(v) {
 /* THE SAME, whatever the order of keys. */
 const sameDeepPure_ = (a, b) => JSON.stringify(taskCanon_(a)) === JSON.stringify(taskCanon_(b)); /* the one key-order-blind compare (post-account.gs taskCanon_). because: should.once */
 
-/* THE KINDS THIS STORE HOLDS: those its writers make. */
-const LESSON_KINDS = ['lesson', 'person'];
-/* ---------- WHERE THEY ARE READ: things only (the lesson rows are the only truth). */
-function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
-const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
+/* THE KINDS THIS STORE HOLDS: a place is a person row. */
+const PLACE_KINDS = ['person'];
+/* ---------- WHERE THEY ARE READ: things only. */
+function placeImg_() { const img = storeImg_(TAB.things, PLACE_KINDS); img.tab = TAB.things; return img; }
+const storeRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 /* THE ONE PLACE READER (owner, 10 Dec: a place is a person row): the person rows that are places, every one, or the one of this id. Every
    place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket item's placeId, the venues and pricing through placesTab_) is this. */
-const personRows_ = img => lessonRowsOf_(img, 'person');
+const personRows_ = img => storeRowsOf_(img, 'person');
 const placeRows_ = img => personRows_(img).filter(r => S(r.goal) === PLACE_GOAL_);
 /* THE PEOPLE KEPT IN THE STORE (owner, 12 Dec: a person card shared with him, made with Person +, was never on his People screen): a person row
    that is not a place is a person like any on the people tab, given to every viewer its set names (made by or shared with) and to nobody
@@ -80,27 +43,8 @@ function personRowsFor_(rows, viewerId) {
 }
 const placeRowById_ = (img, id) => (S(id) ? placeRows_(img).find(r => S(r.id) === S(id)) : undefined);
 
-/* THE SET OF A LESSON: its tutor, everyone who comes and the owner. because: should.persons (shown to them only) */
-function lessonSetOf_(ls) {
-  const who = lessonAllWhoPure_(ls), out = [S(ls.tutorId)].concat(who);
-  const k = read(TAB.people).rows.find(r => holdsSite_(r)); if (k) out.push(S(k.person_id));
-  return out.filter((x, i, a) => x && a.indexOf(x) === i);
-}
-
-/* IS THIS PERSON IN THE LESSON'S SET (its stored set, else the set its people make). */
-/* AND ITS MADE BY AND SHARED WITH, the one pair every stored kind has (owner, 9 Dec). */
-const lessonSetHas_ = (ls, id) => (Array.isArray(ls._set) ? ls._set : lessonSetOf_(ls)).concat(S(ls[colName_('madeBy')]), listOf_(ls[colName_('sharedWith')])).map(S).filter(Boolean).indexOf(S(id)) !== -1;
-/* EVERY LESSON: [{ ls, row }], `row` the learner's person row. */
-function allLessons_() {
-  const img = lessonImg_();
-  return lessonRowsOf_(img, 'lesson').map(r => { const ls = lessonJoinPure_(r);
-    /* ITS SET, kept out of sight (never sent): who may see it (lessonViewAs_). */
-    Object.defineProperty(ls, '_set', { value: (jsonOr_(r.set, []) || []).map(S).filter(Boolean), enumerable: false });
-    return { ls, row: findPerson('', S(ls.learnerId)) || {} }; });
-}
-function lessonFind_(id) { const x = allLessons_().find(y => S(y.ls.id) === S(id)); return x ? x.ls : null; }
 /* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
-function allPlaces_() { return placeRows_(lessonImg_()).map(placeJoinPure_); }
+function allPlaces_() { return placeRows_(placeImg_()).map(placeJoinPure_); }
 /* THE PLACES IN THE VENUES COLUMNS (refactor round 1: one place reader): each place that came from a venue (`venue`) as its venues row was
    read, venuePlacePure_ undone (id the venue_id, address the town), each cell as the sheet hands it (storeCellOut_), every
    column there, blank ''. { sheet, headers, rows } as read(tab) gave it; placeSet_ its one write. because: site.holds+should.once */
@@ -116,7 +60,7 @@ function placesTab_() {
 }
 /* THE ONE WRITE OF A VENUES CELL: onto its place thing (a blank cell left out, as venuePlacePure_ does); the cells that changed. */
 function placeSet_(t, row, values) {
-  const img = lessonImg_(), h = placeRowById_(img, row && row.venue_id);
+  const img = placeImg_(), h = placeRowById_(img, row && row.venue_id);
   if (!h) return [];
   const p = placeJoinPure_(h), changed = [];
   Object.keys(values || {}).forEach(f => {
@@ -130,7 +74,7 @@ function placeSet_(t, row, values) {
 }
 /* THE PLACES ONE PERSON KEEPS. */
 function placesOf_(personId) {
-  return placeRows_(lessonImg_()).filter(r => (jsonOr_(r.set, []) || []).slice(1).indexOf(S(personId)) >= 0).map(placeJoinPure_);
+  return placeRows_(placeImg_()).filter(r => (jsonOr_(r.set, []) || []).slice(1).indexOf(S(personId)) >= 0).map(placeJoinPure_);
 }
 /* THE ROUTE MINUTES ASKED OF THE MAPS SERVICE: a cache, worked out, never a fact (a script property). */
 const ROUTES_PROP = 'PLACE_ROUTES';

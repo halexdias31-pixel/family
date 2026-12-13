@@ -1,5 +1,5 @@
 /* @family. — tools/checks/one-place.js ONE PLACE READER, PROVEN ON A BOOK() (refactor round 1): every venues reader reads the place things
-   (store-lessons.gs placesTab_, allPlaces_ underneath), not the venue rows. On an in-memory Ledger holding made-up venue rows and the place
+   (store-places.gs placesTab_, allPlaces_ underneath), not the venue rows. On an in-memory Ledger holding made-up venue rows and the place
    things the move venues-places-4dec made of them (venuePlacePure_ then placeItemPure_), the old read (venue still a moved kind) and the new
    give the same rows, and priceData_, spaceOf_/capacityFor, takesAllSeats_ and a guest's whole payload come out byte-identical. A place not
    from a venue (a home) is never a venues row. placeSet_ writes a venues cell onto its place thing. because: should.safe+should.once */

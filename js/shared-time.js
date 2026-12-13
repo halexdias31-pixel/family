@@ -85,7 +85,7 @@ function repeatRead_(i) {
   else if (i.again === true && Q.again) hours = U(Q.again);
   else if (Object.prototype.hasOwnProperty.call(Q.words || {}, String(i.repeat || '').toLowerCase()) && !wr) hours = U(Q.words[String(i.repeat || '').toLowerCase()]);
   else { const R = rule.toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((RRULE_INTERVAL_.exec(R) || [])[1]) || 1);
-    if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId) hours = U(u) * k; }
+    if (i.rrule && u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) ) hours = U(u) * k; }
   if (!(hours > 0)) hours = null;
   return hours == null && !rule ? null : { hours, min: hours == null ? null : Math.round(hours * TICK_HOUR_MIN), rule }; }
 /* the shortest repeat details that repeatRead_ reads back as `r` (null clears it): a fixed repeat as `every` N `unit`, a rule as `rrule`. */
@@ -220,11 +220,6 @@ const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). bec
 /* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
    start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (things are in a place at a time) */
-/* A LESSON'S END stays on its own billing path (core-price.js priceDates_) for now: tasks only (Mark 2, item 5: lessons not moved). */
-/* A TASK THAT MEETS (owner, 13 Dec: "a lesson is just a task with people and money involved"): one that lists its dates, or keeps a calendar
-   rule at a time of day with other people on it; decided by its details alone, never a kind. */
-const tickLesson_ = i => { if (!i || typeof i !== 'object') return false; const w = whenRead_(i), p = [].concat(i.people || [], Array.isArray(i.person_id) ? i.person_id : []);
-  return w.dates.length > 0 || (!!rruleOf_(i) && whenTimed_(w.start) && p.length > 1); };
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
@@ -552,7 +547,6 @@ function tickTyped_(it) {
   else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
   ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !atOf_(x)) x.at = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
-  if (Array.isArray(x.learners) && !x.people) x.people = x.learners.map(String).concat(x.tutorId ? [String(x.tutorId)] : []);
   if (x.note != null && x.note !== '') { const u = url.exec(String(x.note)); if (u && !x.link) x.link = u[0]; const r = String(x.note).replace(url, '').trim(); if (r) { words.push(r); left.push('note "' + r + '"'); } delete x.note; } /* because: site.holds+persons (each person's thing, its words and time) */
   delete x.before; /* an internal ordering key, never words (owner, 4 Dec). because: should.word */
   ['course'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
