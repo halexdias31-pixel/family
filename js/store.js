@@ -20,7 +20,11 @@ const get_ = (u, o) => { const n = !(o && o.cache === 'no-store'); if (n) STORE.
 const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
-const keep_ = (k, v) => { DATA[k] = v; return v; };
+/* THE DATA'S VERSION (owner, 13 Dec: 8 s to show a card; every paint built every record again): moved on by every write to DATA, every load,
+   every save and every reply, so the records built from it (shell.js stuffItemsBuild_) are built once a version. because: should.now */
+let STUFF_V_ = 0;
+const stuffDirty_ = () => { STUFF_V_++; };
+const keep_ = (k, v) => { DATA[k] = v; stuffDirty_(); return v; };
 /* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const can_ = (role, kind, action) => { const row = (((DATA.permissions || {})[kind] || {})[action]); return row && typeof row[role] === 'boolean' ? row[role] : role === 'admin'; };
 /* MAY THEY (owner, 11 Dec: no account is special): `site` for whoever holds the site's settings task (the backend's holdsSite_); every other word, anyone signed in. */
@@ -49,7 +53,7 @@ const undoPill_ = () => (SAVE.undo && Date.now() < SAVE.until ? pill_('row', { h
    the one reply pill is "Done · Undo", which takes the tap back (back). because: should.now+world (change takes time) */
 const SAVE = { again: null, undo: null, until: 0 };
 /* A SAVE ALREADY SHOWN IS NO WAIT (owner, 5 Dec: a tick blanked the Docket): its request counts in WAIT.shown, so the screen stays and no dots show. because: should.now */
-const saved_ = (p, o = {}) => { if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + 5000; setTimeout(waitPaint_, 5050); }
+const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirty_, stuffDirty_); if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + 5000; setTimeout(waitPaint_, 5050); }
   const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
   return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
   .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
@@ -98,9 +102,10 @@ function outboxFlush_(failedOnly) {
 }
 const outboxRetry_ = () => { STORE.said = null; SAVE.again = null; outboxFlush_(true); waitPaint_(); };
 function api(body) {
-  if (!WAIT.asked) return apiSend_(body);
+  stuffDirty_(); /* a request may change what is shown; its reply too */
+  if (!WAIT.asked) return apiSend_(body).finally(stuffDirty_);
   if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
-  return apiSend_(body).finally(() => { WAIT.n--; waitPaint_(); });
+  return apiSend_(body).finally(() => { stuffDirty_(); WAIT.n--; waitPaint_(); });
 }
 function apiSend_(body) {
   if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
@@ -150,7 +155,7 @@ function load() {
   /* THE KEPT COPY FIRST: this person's payload not yet in hand (a cold open, or just signed in) and their last one kept, it is drawn now (its asks with it); the fresh load below wins. */
   const kept = LOADS.whoIn !== who ? dataKept_() : null;
   window.PAYLOAD_KEPT = false;
-  if (kept) { DATA = Object.assign({}, kept.d, { permissions: kept.m || {} }); window.PAYLOAD_KEPT = true;
+  if (kept) { DATA = Object.assign({}, kept.d, { permissions: kept.m || {} }); stuffDirty_(); window.PAYLOAD_KEPT = true;
     try { if (USER && typeof kindAsks_ === 'function') kindAsks_(tag); else paint(); } catch (e) { DATA = {}; window.PAYLOAD_KEPT = false; } }
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&asks=1&' : '?';
   /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
@@ -174,7 +179,7 @@ function load() {
     if (USER && ((!d && LOADS.whoIn !== who && !window.PAYLOAD_KEPT) || (d && d.error && !d.success && Object.keys(d).length <= 3))) return loadFailed_(d ? d.error : 'no-connection');
     if (!d) { window.PAYLOAD_IN = true; const sc = document.getElementById('s-stuff'); if (sc) sc.removeAttribute('data-was'); }
     if (!d && Object.keys(DATA).length) { paint(); return; }
-    DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
+    DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions }); stuffDirty_();
     LOADS.applied = tag; LOADS.whoIn = who; window.PAYLOAD_IN = true; window.LOAD_FAILED = '';
     if (d && STORE.said && STORE.said.w === 'no-connection') STORE.said = null; /* a late answer ends the timeout's words */
     if (d && !d.error) dataKeep_(d, DATA.permissions);
