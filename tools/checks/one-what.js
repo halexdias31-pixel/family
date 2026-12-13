@@ -12,13 +12,12 @@ function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); 
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), shell = read('js/shell.js');
-  if (p === 'activity') kinds = kinds.replace('"col": "categorySay_.say"', '"col": "categorySay_.say"},"x":{"field":"activity","active":true');
-  if (p === 'region') kinds = kinds.replace('"field": "place",', '"field": "region",');
   if (p === 'pin') view = view.replace('const best = ok.sort(', "const pin = /^(type|kindEnd|activity)$/; const best = ok.sort(");
   if (p === 'deleted') shell = shell.replace('.map(v => filterPill_(all, F, v))', ".map(v => pill_('choice', { do: 'filter', data: { f: 'deleted', v }, text: { w: 'deleted' } }))");
   if (p === 'add') shell = shell.replace('.slice(0, 1); };', '; };');
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
-  const fs = facets(K, []).map(f => f.field);
+  /* every step as built (kinds.json and the schema fields' own steps and parts, tools/lib/site-data.js); the break: an activity step beside category */
+  const fs = facets(require('../lib/site-data.js').facets().concat(p === 'activity' ? [{ field: 'activity', read: { by: 'row', col: 'activity' } }] : p === 'region' ? [{ field: 'region', read: { by: 'row', col: 'region' } }] : []), []).map(f => f.field);
   ['activity', 'region', 'taskKind', 'siteArea', 'location'].forEach(f => { if (fs.indexOf(f) !== -1) out.push('kinds.json still has a `' + f + '` detail beside the one ' + (/activity|taskKind/.test(f) ? 'category' : 'place')); });
   if (fs.filter(f => f === 'category').length !== 1) out.push('kinds.json: "what is this" is not one `category` detail (found ' + fs.filter(f => f === 'category').length + ')');
   if (fs.filter(f => f === 'place').length !== 1) out.push('kinds.json: "where" is not one `place` detail');
