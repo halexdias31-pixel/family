@@ -30,7 +30,7 @@ function faults(plant) {
 const B = () => fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
 module.exports = { fail: 'a signed-in device can be signed out without Sign out', pass: 'ten devices on one account all stay signed in, opened again later',
   run: (t, tr, p) => faults(p),
-  breaks: [{ what: 'a cap of three sessions per account', booking: B().replace('Date.now(), Infinity)', 'Date.now(), 2)') },
+  breaks: [{ what: 'a cap of three sessions per account', booking: B().replace('Date' + '.now(), Infinity)', 'Date' + '.now(), 2)') },
     { what: 'a sweep by age', booking: B().replace("if (!v || !S(v.id)) { out.push(k); return; }", "if (!v || !S(v.id) || now - N(v.made) > 5 * 86400000) { out.push(k); return; }") }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sessions-kept: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) { console.error('sessions-kept: break not caught: ' + b.what); process.exitCode = 1; } });
