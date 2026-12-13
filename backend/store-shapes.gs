@@ -1,0 +1,29 @@
+/* @family. — store-shapes.gs (in the store layer: it reads rows as stored, tools/checks/store-layer.js) THE OLD SHAPES STILL IN THE LEDGER (`?shapes=old`; stability refactor, 13 Dec): before a reader kept for a retired
+   job's old rows is taken out, the live Ledger is asked how many rows still have that shape. Counts only: no id, no name, no value.
+   Read-only; each count on its own, so one that cannot be read says `null` and the rest still answer. because: should.safe */
+function shapesOld_() {
+  const out = {}, count = (k, fn) => { try { out[k] = fn(); } catch (err) { out[k] = null; } };
+  const things = () => { const i = storeImg_(TAB.things, []); return storeImg_(TAB.things, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)).rows.filter(r => S(r.id) && S(r.id)[0] !== '~'); };
+  const fieldsOf = r => itemFields_(storeItemShape_(S(r.kind)), r);
+  /* agreement rows (store-lessons.gs LESSON_KINDS: read until lesson-money-7dec moved them) */
+  count('agreementRows', () => things().filter(r => S(r.kind) === 'agreement').length);
+  /* a lesson's money written on the lesson, no `agreement` part (booking.gs lessonFlatPure_; money-agreement-3dec) */
+  count('lessonFlatMoney', () => { const M = agreementMoney_(); return things().filter(r => S(r.kind) === 'lesson').map(fieldsOf)
+    .filter(d => !(d.agreement && typeof d.agreement === 'object') && M.some(k => d[k] !== undefined && d[k] !== '')).length; });
+  /* Docket rows with an old `order` or `keys` (store-docket.gs docketOrdered_, docketItemOf_; docket-order-7dec) */
+  const dock = () => { const all = docketAll_(docketImg_()); return Object.keys(all).map(k => all[k]); };
+  count('docketOrder', () => [].concat(...dock().map(b => b.rows)).filter(x => x.d.order !== undefined && x.d.order !== '').length);
+  count('docketKeys', () => [].concat(...dock().map(b => b.rows)).filter(x => Array.isArray(x.d.keys)).length);
+  /* a Docket header of several lists, each kept as a count (store-docket.gs `~n`) */
+  count('docketCounts', () => dock().filter(b => b.head && JSON.stringify(b.head.d).indexOf('"~n"') !== -1).length);
+  /* qualifications rows of a person with no qualification facts yet (core.gs qualRowsOf_; quals-facts-7dec) */
+  count('qualRowsUnmoved', () => { const t = read(TAB.qualifications); if (!t.sheet) return 0;
+    return t.rows.filter(x => S(x.person_id) && !qualFactsOf_(S(x.person_id)).length).length; });
+  /* booked jobs with no slot codes, read from weekday + start (booking.gs jobCodes_) */
+  count('jobsNoSlotCodes', () => bookingRows_().filter(j => !slotCodes_(j && j[colName_('slotCodes')]).length && S(j && j.weekday)).length);
+  /* rows (tasks, whatever their kind) still holding a key the task standard retired (kinds.json details.task.std.old: the old time and money shapes) */
+  count('taskOldKeys', () => { const old = ((LIST_KINDS.task || {}).std || {}).old || []; const by = {};
+    things().map(fieldsOf).forEach(d => old.forEach(k => { if (d[k] !== undefined && d[k] !== '') by[k] = (by[k] || 0) + 1; }));
+    return by; });
+  return out;
+}
