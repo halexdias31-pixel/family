@@ -132,8 +132,7 @@
     },
     {
      "field": "rate",
-     "per": "hour",
-     "money": true
+     "per": "hour"
     },
     {
      "field": "teaches",
@@ -159,7 +158,6 @@
     {
      "field": "bestRate",
      "per": "hour",
-     "money": true,
      "end": "teaching",
      "moneyEnd": "offer",
      "first": false,
