@@ -512,7 +512,7 @@ function sharedProfiles_(meId) {
 /* THE PEOPLE A PROFILE IS SHARED WITH (its `made_by` and `shared_with` ids, itself left out), as rows. */
 function profileSet_(row) {
   const out = [];
-  [colName_('madeBy'), colName_('sharedWith')].forEach(c => S(row && row[c]).split(',').forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
+  [S(row && row[colName_('madeBy')])].concat(listOf_(row && row[colName_('sharedWith')])).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); });
   return out;
 }
 function profileSharers_(row) {
