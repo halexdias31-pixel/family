@@ -14,7 +14,7 @@ function faults(plant) {
   const learn = (plant && plant.learn) || fs.readFileSync(path.join(__dirname, '../../js/learn.js'), 'utf8');
   if (/endM != null && endM < lo\) return/.test(learn)) out.push('js/learn.js drops an ended lesson from the Docket');
   if (/tickEnded_\(x, now\)\) return null/.test(learn)) out.push('js/learn.js stops asking a repeat past its end, so it leaves the Docket');
-  if (!/its last one stays/.test(learn)) out.push('js/learn.js does not keep an ended lesson\'s last occurrence');
+  if (!/next != null \? next : at\.length \? at\[at.length - 1\]/.test(learn)) out.push('js/learn.js does not keep an ended task\'s last occurrence (tickDueOf_)');
   return out;
 }
 module.exports = {
