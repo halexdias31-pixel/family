@@ -92,7 +92,7 @@
         "account": {
           "type": "object",
           "fields": {
-            "handle": { "type": "text", "unique": true, "say": "One handle; only the current one works." },
+            "handle": { "type": "text", "unique": true, "parts": ["first", "virtue", "nn"], "say": "One handle; only the current one works." },
             "pin":    { "type": "text", "secret": true, "say": "Stored hashed; reset by the owner asking Claude." },
             "email":  { "type": "text", "secret": true },
             "phone":  { "type": "text", "secret": true },
@@ -105,8 +105,8 @@
         "age_max": {"type": "text", "edit": ["tutor"], "group": "ages"},
         "favourite_colour": {"type": "text", "edit": ["tutor"]},
         "email": {"type": "text", "edit": ["tutor", "client", "student"]},
-        "phone": {"type": "text", "edit": ["tutor", "client", "student"]},
-        "date_of_birth": {"type": "text", "edit": ["tutor", "student"]},
+        "phone": {"type": "text", "edit": ["tutor", "client", "student"], "parts": ["phone_cc", "phone_no"]},
+        "date_of_birth": {"type": "text", "edit": ["tutor", "student"], "parts": ["dob_d", "dob_m", "dob_y"]},
         "city": {"type": "text", "edit": ["tutor", "client", "student", "venue"]},
         "town": {"type": "text", "edit": ["tutor", "client", "student", "venue"]},
         "borough": {"type": "text", "edit": ["tutor", "client", "student", "venue"]},
@@ -127,7 +127,7 @@
         "max_hours": {"type": "text", "edit": ["tutor"], "group": "session"},
         "manager": {"type": "text", "edit": ["tutor"]},
         "quals": {"type": "text", "edit": ["tutor"]},
-        "jobs": {"type": "text", "edit": ["tutor"]},
+        "jobs": {"type": "text", "edit": ["tutor"], "parts": ["role", "where", "from", "to"]},
         "availability": {"type": "text", "edit": ["tutor"], "say": "Each hour's slot of the week (the backend's PAGE_PARTS_ availability)."},
         "exam_small_date": {"type": "text", "edit": ["student"], "group": "dates"},
         "exam_big_date": {"type": "text", "edit": ["student"], "group": "dates"},
