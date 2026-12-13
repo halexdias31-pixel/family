@@ -19,6 +19,8 @@ async function page(plant) {
     Object.keys(K).sort().forEach(k => { const D = K[k] || {};
       [].concat(D.items || []).forEach((x, i) => add(k, x, 'items' + i)); [].concat(D.sample || []).slice(0, 3).forEach((x, i) => add(k, x, 'sample' + i));
       add(k, { id: 'made-' + k, title: 'Made-up', person_id: 'P-E1', made_by: 'P-E1' }, 'made'); add(k, { id: 'made2-' + k, title: 'Made-up', madeBy: 'P002' }, 'madeBy'); });
+    /* A TASK'S MONEY, SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; schema.json sees.maker). */
+    add('task', { id: 'priced-task', title: 'Made-up', made_by: 'P-E1', shared_with: [U.tutor.personId || 'P002'], price: 5, costs: { tutor_pay: 1 } }, 'priced');
     Object.keys(DATA).sort().forEach(a => { if (Array.isArray(DATA[a])) DATA[a].slice(0, 2).forEach((x, i) => x && typeof x === 'object' && add(x.kind || a, x, 'data.' + a + i)); });
     const acts = {}; try { stuffItemsBuild_().forEach(x => { const a = x.activity || ''; acts[a] = (acts[a] || 0) + 1; if (acts[a] <= 2) add(x.kind, x, 'lib.' + a + acts[a]); }); } catch (e) { rows.push({ k: 'lib', from: 'error', x: { error: String(e.message) } }); }
     const out = rows.map(({ k, from, x }) => { const fields = Array.from(new Set(Object.keys(x).concat(((K[k] || {}).see || {}).hide ? [].concat(...Object.values(K[k].see.hide).filter(Array.isArray)) : []))).sort();

@@ -119,6 +119,7 @@
 ["task","madeBy","made2-task","self,admin",{"guest":[false,"id,kind,madeBy,title"],"self":[false,""],"parent":[false,""],"tutor":[true,""],"site":[false,""]}],
 ["video","made","made-video","anyone",{"guest":[true,""],"self":[true,""],"parent":[true,""],"tutor":[true,""],"site":[true,""]}],
 ["video","madeBy","made2-video","anyone",{"guest":[false,""],"self":[false,""],"parent":[false,""],"tutor":[true,""],"site":[false,""]}],
+["task","priced","priced-task","self,admin",{"guest":[false,"costs,id,kind,made_by,price,shared_with,title"],"self":[true,""],"parent":[true,"costs,price"],"tutor":[true,"costs,price"],"site":[true,"costs,price"]}],
 ["bank","data.closures0","","",{"guest":[false,""],"self":[true,""],"parent":[true,""],"tutor":[true,""],"site":[true,""]}],
 ["bank","data.closures1","","",{"guest":[false,""],"self":[true,""],"parent":[true,""],"tutor":[true,""],"site":[true,""]}],
 ["everyone","data.everyone0","Evie","",{"guest":[false,""],"self":[true,""],"parent":[true,""],"tutor":[true,""],"site":[true,""]}],
