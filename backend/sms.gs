@@ -53,13 +53,13 @@ function smsTest() {
    `subject` is in settings.json `smsNever`, or whose own `subjects` fact names one, is skipped for every reminder (tools/checks/sms-off.js). */
 const SMS_REMINDERS_ON_ = false;
 const smsNorm_ = s => String(s == null ? '' : s).trim().toLowerCase();
-/* PURE: is this person never to be texted? `tasks` are lesson tasks ({ subject, people: [person ids] }); `person` their row ({ person_id, subjects }). */
+/* PURE: is this person never to be texted? `tasks` are lesson task items ({ subject, people: [person ids] }); `person` their item ({ id, subjects: [] }).
+   Lists are arrays end to end (tools/checks/real-lists.js): a value that is not one is one value. */
 function smsNeverTexted_(person, tasks, never) {
-  const no = (never || []).map(smsNorm_).filter(Boolean), pid = String((person && person.person_id) || '');
+  const no = (never || []).map(smsNorm_).filter(Boolean), pid = String((person && person.id) || ''), list = v => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);
   const marked = s => no.indexOf(smsNorm_(s)) >= 0;
-  const own = person && person.subjects; const ownList = Array.isArray(own) ? own : String(own || '').split(/[,;\n]/);
-  if (ownList.some(marked)) return true;
-  return (tasks || []).some(t => t && marked(t.subject) && (Array.isArray(t.people) ? t.people : String(t.people || '').split(/[,\s]+/)).map(String).indexOf(pid) >= 0);
+  if (list(person && person.subjects).some(marked)) return true;
+  return (tasks || []).some(t => t && marked(t.subject) && list(t.people).map(String).indexOf(pid) >= 0);
 }
 /* ONE REMINDER for one lesson to one person: off while SMS_REMINDERS_ON_ is false; never to a person smsNeverTexted_ marks. */
 function smsRemind_(person, lesson, tasks, to, body) {

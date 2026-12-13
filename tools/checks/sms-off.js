@@ -42,12 +42,12 @@ function run(read, tracked, plant) {
   /* REMINDERS OFF, AND NEVER TO A YOUNG GIANTS FAMILY even with them switched on (made-up ids) */
   const yg = { subject: 'young giants', people: ['P-A', 'P-B'] }, other = { subject: 'Maths', people: ['P-A', 'P-C'] };
   const R = sandbox(src, all);
-  if (R.ctx.ON !== false || R.ctx.smsRemind_({ person_id: 'P-C' }, other, [other], '+15005550006', 'hi').off !== true || R.calls.length) out.push('reminders are not off for everyone');
+  if (R.ctx.ON !== false || R.ctx.smsRemind_({ id: 'P-C' }, other, [other], '+15005550006', 'hi').off !== true || R.calls.length) out.push('reminders are not off for everyone');
   const on = sandbox(src.replace(/const SMS_REMINDERS_ON_ = false;/, 'const SMS_REMINDERS_ON_ = true;'), all);
-  [[{ person_id: 'P-A' }, other, [yg, other]], [{ person_id: 'P-B' }, yg, [yg]], [{ person_id: 'P-D', subjects: 'Maths, Young Giants' }, other, []]].forEach(([p, l, t]) => {
-    const r = on.ctx.smsRemind_(p, l, t, '+15005550006', 'reminder'); if (!r || r.never !== true) out.push(p.person_id + ', marked Young Giants in the data, gets a reminder: ' + JSON.stringify(r)); });
+  [[{ id: 'P-A' }, other, [yg, other]], [{ id: 'P-B' }, yg, [yg]], [{ id: 'P-D', subjects: ['Maths', 'Young Giants'] }, other, []]].forEach(([p, l, t]) => {
+    const r = on.ctx.smsRemind_(p, l, t, '+15005550006', 'reminder'); if (!r || r.never !== true) out.push(p.id + ', marked Young Giants in the data, gets a reminder: ' + JSON.stringify(r)); });
   if (on.calls.length) out.push('a Young Giants-marked person was texted');
-  if ((on.ctx.smsRemind_({ person_id: 'P-C' }, other, [yg, other], '+15005550006', 'reminder') || {}).ok !== true) out.push('switched on, an unmarked person gets no reminder');
+  if ((on.ctx.smsRemind_({ id: 'P-C' }, other, [yg, other], '+15005550006', 'reminder') || {}).ok !== true) out.push('switched on, an unmarked person gets no reminder');
   return out;
 }
 module.exports = { run, fail: 'the text sender can be reached from the web, sends while off, or holds secrets', pass: 'texting is built but off; only the owner\'s editor-run test sends',
