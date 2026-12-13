@@ -516,8 +516,8 @@ function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: 
   /* ITS SIDE OF THE ONE BOUNDARY (day, kinds.json `heading`): today (or overdue), else later; a row's own minute (listRows_ _m) when it has one. */
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm),
-    /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json taskName..taskSubject): its name, day and time to its end, length, how far off,
-       place, people, subject; each read from the task, never stored. because: should.once+word:time */
+    /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json taskName..withWho): its name, day and time to its end, length, how far off,
+       place, people (its subject is the site's own subject facet, read from the row); each read from the task, never stored. because: should.once+word:time */
     outcome: tickOutcome_(x),
     ...tickFacetMore_(x) }; }
 /* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own latest entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
@@ -530,7 +530,7 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
   const title = !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
   return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
-    who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '', subject: tickSentence_(String(x.subject || '').trim()) }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
+    who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '' }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)
    is a word only in the place's sense, so it is said with what it is, "Place: out", as a rotation's pick says what it shares; a named place is its own name. because: word:word */
 const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((((KINDS_().task || {}).list || {}).fields) || []).find(f => f.f === 'place') || {};

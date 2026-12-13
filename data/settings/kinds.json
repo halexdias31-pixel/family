@@ -1357,15 +1357,6 @@
       "col": "tickFacet_.who"
      },
      "active": true
-    },
-    {
-     "field": "taskSubject",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "tickFacet_.subject"
-     },
-     "active": true
     }
    ],
    "shape": "Card",
