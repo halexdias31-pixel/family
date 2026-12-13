@@ -4,7 +4,7 @@
    its set the columns that name its owners (sheet.owner), else those it is for (`audience`); its time its one time column, or none. A kind
    whose parts cannot be read says them in its own `thing` ({words, set, time}). Its other fields are its own typed fields. because: site.holds */
 'use strict';
-/* the columns of each shared part are said once, in kinds.json `parts` (js/shared-things.js itemParts_ reads them too). */
+/* the columns of each shared part are said once, in kinds.json `parts`. */
 const { words, time } = require('../../data/settings/kinds.json').parts, PART = { words, time };
 const colsOf = K => { const sh = K.sheet || {}, f = Array.isArray(K.fields) ? K.fields.map(x => x.f) : Object.keys(K.fields || {});
   return [].concat(sh.columns || [], f, ((K.list || {}).fields || []).map(x => x.f)); };
