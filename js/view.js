@@ -456,8 +456,8 @@ const cardMeasure_ = on => on === 'ruler'
 /* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json task items,
    its activity's `draw`) drawn as its typed sum and its answer under it. + - * / ^ and brackets, read by a small parser (never eval).
    tools/checks/calc-task.js */
-function calcPad_() { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
-  return pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': sayRaw_({ w: 'calculator' }) } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] });
+function calcPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  return pill_('form', { html: [pill_('typed', { attrs: { class: 'calc-box', inputmode: 'decimal', 'aria-label': String((x && x.title) || '') /* the task's own name: no word of its own (owner, 13 Dec: the calculator is a task, not a card tool) */ } }), pill_('said', { attrs: { class: ['pill', 'calc-out'] }, text: '=' })] });
 }
 const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').match(/\d+\.?\d*|\.\d+|[-+*/^()]/g) || []; let i = 0;
   const P = () => { let v = T(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + T() : v - T(); return v; };
