@@ -367,13 +367,13 @@ const PRICING_COOLDOWN_DAYS = SHARED_SETTINGS.limits.pricingCooldownDays;
 /* NAMES THAT WOULD SPEAK FOR THE BUSINESS. Someone called @office or @admin messaging a parent is
    not rude, it is a person with the school's voice — and the roles system cannot help, because the
    name is what the parent reads. */
-const HANDLE_RESERVED = KIND_PAGES.person.groups.handleReserved;
+const HANDLE_RESERVED = SHARED_SETTINGS.handle.reserved; /* data/settings/settings.json `handle` */
 
 /* ---------- THE WORDS, AND WHAT THIS LIST IS AND IS NOT § */
-const HANDLE_BLOCKED = KIND_PAGES.person.groups.handleBlocked;
+const HANDLE_BLOCKED = SHARED_SETTINGS.handle.blocked;
 
 /* ---------- AND THE INNOCENT WORDS THOSE STRINGS ARE INSIDE § */
-const HANDLE_ALLOWED = KIND_PAGES.person.groups.handleAllowed;
+const HANDLE_ALLOWED = SHARED_SETTINGS.handle.allowed;
 
 const ROOM_GROUPS = SHARED_SETTINGS.roomGroups; /* data/settings/settings.json `roomGroups` */
 const ROOM_EDITABLE = flat(ROOM_GROUPS);
