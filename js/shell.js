@@ -80,7 +80,7 @@ const defOf_ = x => KINDS_()[libAct_(x)] || KINDS_()[x && x.kind];
 const facetKind_ = x => libAct_(x);
 /* THE FIRST SPLIT, FROM THE STORED DATA (owner, 10 Dec: the first screen is derived, kind first, then activity, then teaches...): the first
    stored field (the record's own `kind` and `activity`, then each facet read from a row, in the door order: view.js facetOrder_) whose values
-   across the rows number two or more. Its values are the home row and a record's place on it (kindOf_), each said by fieldWords_; no door or
+   across the rows number two or more. Its values are the home row and a record's place on it (kindOf_), each said by label_; no door or
    shelf name is typed anywhere (tools/checks/step-names.js). Worked out once a paint. because: word:derive */
 const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(facetOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.field)).filter((f, i, a) => a.indexOf(f) === i);
   for (const f of fs) { const vs = new Set(); for (const x of rows) { const v = x && x[f]; if (v != null && v !== '' && typeof v !== 'object') { vs.add(String(v)); if (vs.size > 1) break; } }
@@ -204,7 +204,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
 /* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
    answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
-function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); const l = kindOf_(x).label; return l ? fieldWords_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind facet reads it by name (kinds.json read.by fn) */
+function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); const l = kindOf_(x).label; return l ? label_(x.kind, l) : capFirst_(x.kind || ''); } /* a declared function: the Finder's kind facet reads it by name (kinds.json read.by fn) */
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a facet marked `primary` (facets.json) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (a false thing shown makes a person know less) */
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each facet four or five times over, by the row, its ends,
@@ -280,7 +280,7 @@ const DELETED_F_ = 'deleted', STATE_F_ = 'state';
 const isDeleted_ = x => !!(x && x[DELETED_F_]);
 /* ITS STATE, A DERIVED DETAIL (owner, 11 Dec: "Deleted" was a hand-added choice): read from the item (its `deleted` time), never stored as a
    word; a step like any other (kinds.json `state`), its one value Deleted, offered while the path hides any. tools/checks/one-what.js */
-function stateOf_(x) { return { say: isDeleted_(x) ? sayRaw_({ w: 'deleted' }) : '' }; }
+function stateOf_(x) { return { say: isDeleted_(x) ? label_('', 'deleted') /* the field's own label (schema step 4) */ : '' }; }
 const deletedOn_ = () => STUFF.filters.some(f => f.field === STATE_F_ && f.value !== ANY_);
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.filter(f => f.field !== STATE_F_).forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   /* each chosen facet found once, not once a record (a facet not declared is one object for every record, so its answers are kept once) */
@@ -293,7 +293,7 @@ const statePill_ = all => { const F = facetDef_(STATE_F_); if (!F || deletedOn_(
   return [...new Set(n.flatMap(x => facetOwn_(F, x)))].filter(Boolean).map(v => filterPill_(all, F, v)).join(''); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS FIELD (owner, 9 Dec): "paperId" is "Paper", "questionNumber" "Question number"; no label is written anywhere. because: should.word */
-const anySay_ = field => fieldWords_('', field); /* a step's name is its field's own name, by the one rule (view.js fieldWords_). because: should.once */
+const anySay_ = field => label_('', field); /* a step's name is its field's own name, by the one rule (view.js label_). because: should.once */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'type' || !triedKeys_().length) return false; const k = spellKey_(v);

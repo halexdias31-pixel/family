@@ -13,6 +13,9 @@ const BASE = { /* step 3 (13 Dec): 441 -> 2; step 5 (13 Dec): chess's audience b
 /* kinds.json list.fields entries whose form type differs from the schema's (step 3b): task `list` (titles; the schema: a word) and task
    `deleted` (text; the schema: a datetime). */
 const OVERRIDES = 2;
+/* step 4 (labels, 13 Dec): words.json 537 -> 532 keys (people, repeat, notes, deleted, title-2 said the field's label); one left, answer-place
+   ("Answer", the answer box's word, aliased by act-answer and your-answer). Lower these when a count drops. */
+const WORDS = 532, LABEL_WORDS = 1;
 const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
   people: ['P-0002'], category: 'lesson', madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
   files: ['abc123'], link: 'https://example.com', costs: { tutor_pay: 8 }, subject: 'Mathematics', level: 'GCSE Higher',
@@ -54,11 +57,22 @@ function run(read, tracked, plant) {
       const f = V.formOf(sp); if (f.type === d.type && (f.unit || '') === (d.unit || '')) out.push('kinds.json ' + k + ' list.fields ' + d.f + ' restates its type (' + d.type + '): data/settings/schema.json says it'); else over++; }));
     if (over > OVERRIDES) out.push('kinds.json list.fields overrides of the schema\'s type went up: ' + OVERRIDES + ' -> ' + over);
     const money = require('../kinds.js').pricesOf({}); (((KJ.details || {}).price || {}).fields || []).forEach(f => { if (money.indexOf(f) !== -1) out.push('kinds.json details.price.fields restates ' + f + ', a money field of data/settings/schema.json'); });
+    /* (5) step 4, labels: a field's label is its name in words (js/view.js label_), schema.json `labels` the only exceptions; no exception
+       restates the rule, and no words.json key says what the rule gives for a schema field (a ratchet: WORDS keys in all, LABEL_WORDS left). */
+    const SJ = JSON.parse(read('data/settings/schema.json')), WJ = JSON.parse(read('data/settings/words.json')), rule = f => (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, ' ');
+    if (plant && plant.p === 'label') WJ.words['planted-notes'] = 'Notes';
+    if (plant && plant.p === 'restated') SJ.labels.made_by = 'Made by';
+    Object.keys(SJ.labels || {}).filter(f => f !== '_about').forEach(f => { if (SJ.labels[f] === rule(f)) out.push('schema.json labels.' + f + ' restates what the name gives (' + rule(f) + ')'); });
+    const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.fields || {})))), said = new Set([...fields].map(f => (SJ.labels || {})[f] || rule(f)));
+    const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
+    if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
+    if (Object.keys(WJ.words || {}).length > WORDS) out.push('words.json keys went up: ' + WORDS + ' -> ' + Object.keys(WJ.words || {}).length);
+    if (!/^const label_ = \(k, p\) => \{ const o = \(\(ITEM_KINDS\.schema \|\| \{\}\)\.labels/m.test(read('js/view.js'))) out.push('js/view.js label_ does not read schema.json labels first');
     const t = V.tally(M, rows), now = {};
     Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });
     Object.keys(now).forEach(k => { if (now[k] > (BASE[k] || 0)) out.push('library schema violations went up: ' + k + ' ' + (BASE[k] || 0) + ' -> ' + now[k] + ' (tools/schema-report.js)'); });
   } catch (e) { out.push(e && e.message || String(e)); }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }],
+module.exports = { run, breaks: [{ what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a schema label the rule gives', p: 'restated' }],
   fail: 'bring the data no further from data/settings/schema.json', pass: 'the schema validator catches its fixture and the library is no further from the schema' };

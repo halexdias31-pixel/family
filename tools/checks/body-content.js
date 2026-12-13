@@ -1,12 +1,12 @@
 /* @family. — tools/checks/body-content.js A CARD'S BODY IS CONTENT ONLY; A COLLECTION IS NEVER A CARD (owner, 7 Dec: a worksheet drawn as a card
    whose body was "Subject: Maths / Key stage: KS4 / Band type: grade / …"). In the site (tools/lib/site-browser.js, jsdom) as a made-up child, every
    kind held (up to 40 of each, the library's papers among them) is drawn by the one card (js/shell.js card_): no line of its body says one of
-   its own fields as "Key: value" (view.js fieldWords_). And the card list never takes a record of a parent kind (kinds.json library.activities.question.joined.kind).
+   its own fields as "Key: value" (view.js label_). And the card list never takes a record of a parent kind (kinds.json library.activities.question.joined.kind).
    Planted: the field lines back; a paper offered as a card. because: site.form+should.word */
 'use strict';
 const { spawnSync } = require('child_process');
 const PLANTS = {
-  lines: t => t.replace("P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '',", "pill_('reading', { join: '', html: P.words.concat(Object.keys(x).filter(p => x[p] != null && typeof x[p] !== 'object').map(p => pill_('line', { text: fieldWords_(x.kind, p) + ': ' + x[p] }))) }),"),
+  lines: t => t.replace("P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '',", "pill_('reading', { join: '', html: P.words.concat(Object.keys(x).filter(p => x[p] != null && typeof x[p] !== 'object').map(p => pill_('line', { text: label_(x.kind, p) + ': ' + x[p] }))) }),"),
   paper: t => t.replace("rowOf_('cards', items.filter(x => !collection_(x)), pickKey_,", "rowOf_('cards', items, pickKey_,").replace('const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));', 'const collection_ = x => false;') };
 /* ONE PAGE FOR ALL (CI's time): the plants are tried in the same page, each the planted source of the one function it changes evaluated
    beside the real one (card_, paintPath_ with collection_), so the screen is opened once. */
@@ -29,7 +29,7 @@ async function page() {
         let h = ''; try { h = card(x, [], false, by[k], [x]); } catch (e) { bad.push(k + ': card_ threw ' + e.message); return; }
         const d = document.createElement('div'); d.innerHTML = h;
         const lines = [...d.querySelectorAll('*')].filter(e => !e.children.length).map(e => e.textContent.trim()); /* every leaf of the card, whatever draws it */
-        const said = Object.keys(x).filter(p => x[p] != null && x[p] !== '' && typeof x[p] !== 'object').map(p => fieldWords_(x.kind, p) + ': ');
+        const said = Object.keys(x).filter(p => x[p] != null && x[p] !== '' && typeof x[p] !== 'object').map(p => label_(x.kind, p) + ': ');
         const hit = lines.find(l => said.some(s => l.indexOf(s) === 0));
         if (hit && bad.length < 8) bad.push(k + ' ' + pickKey_(x) + ': "' + hit.slice(0, 80) + '"'); }));
       return bad; };
