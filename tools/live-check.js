@@ -65,9 +65,9 @@ async function signIn(w) {
   if (reqs.length > SIGNED_MAX_REQUESTS) return 'sign-in: ' + reqs.length + ' backend requests before the payload was in (at most ' + SIGNED_MAX_REQUESTS + ')';
   if (tIn - t0 > SIGNED_MAX_S * 1000) return 'sign-in: the payload took ' + sec(tIn) + ' (at most ' + SIGNED_MAX_S + ' s)';
   /* SIGNED IN ON PERSON, THE SCREEN IS LIVE (owner, 11 Dec: his iPhone kept Person's step row, nothing under it, and no tap did anything):
-     a card or the step's choices are drawn under the row once the payload is in, the screen is not busy, and a step's tap changes it (tools/checks/signed-person.js on made-up pages). */
+     a card is drawn under the row once the payload is in, the screen is not busy, and a step's tap changes it (tools/checks/signed-person.js on made-up pages). */
   await wait(1500);
-  const live = w.eval('(s => s && !s.hasAttribute("aria-busy") && !s.hasAttribute("data-was") && s.querySelectorAll("[class*=card], p.chips:not(:first-child) [data-do=filter]").length > 0)(document.getElementById("s-stuff"))');
+  const live = w.eval('(s => s && !s.hasAttribute("aria-busy") && !s.hasAttribute("data-was") && s.querySelectorAll("[class*=card]").length > 0)(document.getElementById("s-stuff"))');
   if (!live) return 'sign-in: signed in on Person, nothing drawn under the row or the screen stayed busy (' + w.document.getElementById('s-stuff').textContent.replace(/\s+/g, ' ').slice(0, 160) + ')';
   const was = w.document.getElementById('s-stuff').innerHTML + w.location.hash;
   w.eval('(b => b && b.click())([...document.querySelectorAll("#s-stuff [data-do=filter], #s-stuff [data-do=unfilter]")].pop())');
