@@ -178,8 +178,16 @@ function fieldsInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
   Object.keys(SK).forEach(k => { const own = SK[k].fields || {}, K = (j.kinds || {})[k]; if (!K) return;
     Object.keys(own).forEach(f => { const v = own[f]; if (!v || typeof v !== 'object' || !(FORM_PARTS_.some(p => v[p] !== undefined) || (v.type === 'word' && Array.isArray(v.values)))) return;
-      const o = {}; Object.keys(v).filter(p => p !== 'type').forEach(p => { o[p === 'values' ? 'options' : p] = v[p]; });
+      const o = {}; Object.keys(v).filter(p => p !== 'type' && p !== 'show').forEach(p => { o[p === 'values' ? 'options' : p] = v[p]; });
       K.fields = Object.assign(K.fields || {}, { [f]: o }); }); });
   return j;
 }
-module.exports = { fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* WHICH OF A KIND'S FIELDS A VIEWER MAY BE SENT IS THE SCHEMA'S (13 Dec): a kind's own schema fields marked `show`, in the schema's order, laid on
+   as its sheet's `show` (backend items.gs reads it by indexOf); kinds.json no longer lists them. */
+function showInto(j, S) {
+  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}, show = Object.keys(F).filter(f => F[f] && F[f].show === true);
+    if (K && K.sheet && show.length) K.sheet.show = show; });
+  return j;
+}
+module.exports = { showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
