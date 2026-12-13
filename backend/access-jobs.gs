@@ -12,6 +12,10 @@ const MIGRATIONS = [
   { id: 'cell-keys-gone-13dec', proof: () => proofCellKeysGone_(), backups: ['backup_cell_keys_gone_13dec'], retry: true,
     what: 'the owner\'s todo: the old reading plans\' top-level keys removed from his cell and docket header row, every list and item kept (backup first)',
     change: () => cellKeysGoneJob_() },
+  /* THE SITE'S SETTINGS TASK UNDER SETTINGS (owner, 13 Dec): its row given category Settings, so it shows only when Settings is chosen (backup first). */
+  { id: 'site-settings-category-13dec', proof: () => proofSiteSettings_(), backups: ['backup_site_settings_13dec'], retry: true,
+    what: 'the site\'s settings task given category Settings, nothing else changed (its old cell kept in the backup first)',
+    change: () => siteSettingsJob_() },
   /* A JOB GOES ONCE PROVEN LIVE (owner, 13 Dec: fewest parts): its entry and its own file are deleted; the runner keeps no list of them. Its
      MIGRATED_<id> script property stays, so an id is never reused: name a new job with its date. Every job up to 12 Dec ran, was proven and is cut; so are lists-real-13dec and lesson-tasks-13dec. */
 ];
