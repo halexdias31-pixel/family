@@ -233,7 +233,7 @@ const learnAdmit_ = () => { if (LEARN.use !== null) LEARN.use = learnSlicesAt_()
 const learnSlicesNeed_ = () => learnSlicesAt_().want;
 /* THE NEXT TAP'S FILES ASKED WHILE THE PERSON READS (owner, 13 Dec: slowness; live, each narrowing tap then waited 0.4-0.8 s on the network):
    while a next path is worked out ahead (shell.js nextWarmSteps_), the slices its address would fetch, and, once it is down to a few cards,
-   their papers' words files, are asked through the one fetch (learnGet_, one request an address), and nothing else: nothing is put in hand
+   their papers' words files, are asked through the one loader, learnGet_ (one request an address), and nothing else: nothing is put in hand
    or drawn until the tap asks them, which then finds them come. Never more than one slice's bytes, as the tap itself. because: should.now */
 const learnNextFiles_ = items => { const ix = LEARN.index; if (!ix || !ix.slices) return;
   learnSlicesNeed_().forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } });
