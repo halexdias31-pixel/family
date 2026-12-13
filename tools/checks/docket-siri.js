@@ -16,17 +16,13 @@ const ITEMS = () => [
   { id: 'T2', title: 'Call  Mum' }, { id: 'T3', title: 'call mum' },
   { id: 'T4', title: 'Pray\nOur Father\nAmen' },
   { id: 'L9', title: 'Lesson Maths', learners: ['P-E1'], tutorId: 'P002', when: { start: '2026-11-13T16:00', dates: ['2026-11-13T16:00', '2026-11-20T16:00'] }, minutes: 60, subject: 'Maths', rrule: 'FREQ=WEEKLY' },
-  { id: 'R1', title: 'Read: Bible', every: 1, minutes: 5, tracks: ['9@00:00=bible'] }, { id: 'R2', title: 'Read: Short', every: 1, tracks: ['1@00:00=short'] }];
-const CELL = { v: 1, plans: [{ id: 'bible', name: 'Bible', from: '2026-11-01', read: 2, parts: [['texts/made-up/book', 1, 50]] }, { id: 'short', name: 'Short', read: 2, parts: [['texts/made-up/book', 1, 2]] }] };
+  { id: 'R1', title: 'Read: Bible', every: 1, minutes: 5 }, { id: 'R2', title: 'Read: Short', every: 1 }];
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 10, 20, 10, 0) }), out = [];
   if (plant === 'rule') B.$("(() => { const k = tickKey_; tickKey_ = (x, kind, id, now, tried, listed, occ) => k(x, kind, id, now, tried, listed, null); })()");
   if (plant === 'first') B.$("docketAnswer_ = eval('(' + String(docketAnswer_).replace('else if (hit.length > 1)', 'else if (false)') + ')')");
   B.ctx = B; 
-  /* THE READINGS AS ROWS (reading-rows-9dec): the plans made rows of kind reading by the job's own pure function, served as the Docket serves them */
-  const R = JSON.parse(B.$('JSON.stringify(readingRowsPure_(' + JSON.stringify(Object.assign({ lists: [{ name: 'Docket', items: ITEMS() }] }, CELL)) + '))'));
-  B.$('tickRowsSet_(' + JSON.stringify({ reading: { rows: R.rows } }) + ')');
-  const ask = (q, tried) => B.$('(q => { const r = docketAnswer_(' + JSON.stringify(R.cell.lists[0].items) + ', ' + JSON.stringify(NOW) + ', q, [], { tried: ' + JSON.stringify(tried || []) + ' }); return JSON.stringify({ say: r.say, done: r.done }); })(' + JSON.stringify(q) + ')');
+  const ask = (q, tried) => B.$('(q => { const r = docketAnswer_(' + JSON.stringify(ITEMS()) + ', ' + JSON.stringify(NOW) + ', q, [], { tried: ' + JSON.stringify(tried || []) + ' }); return JSON.stringify({ say: r.say, done: r.done }); })(' + JSON.stringify(q) + ')');
   const sayT = (q, tried) => { try { return JSON.parse(ask(q, tried)); } catch (e) { return { say: 'threw: ' + e.message, done: null }; } };
   const say = q => { try { return JSON.parse(ask(q)); } catch (e) { return { say: 'threw: ' + e.message, done: null }; } };
   let r = say({ do: 'done', what: 'mend THE  gate' });
@@ -62,7 +58,7 @@ function whole(plant) {
     postSavePerson_ = (b, f, v) => { __rows.find(r => r.person_id === b.personId)[f] = v; return { getContent: () => '{"success":true}' }; };
     withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; submissionsTouched_ = () => {};
     submissionsAppend_ = (pid, rows) => { rows.forEach(r => __ticks.push(pid + ' ' + r.key)); return { wrote: rows.length }; };
-    docketSharedOf_ = () => []; readKindCols_ = () => ({ rows: [] }); docketLeads_ = () => ({}); docketRows_ = () => ({});
+    docketSharedOf_ = () => []; readKindCols_ = () => ({ rows: [] }); docketLeads_ = () => ({});
   })()`);
   const get = p => { try { return B.$('docketAddress_(' + JSON.stringify(p) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
   const cellOf = id => JSON.parse(B.$('__rows.find(r => r.person_id === ' + JSON.stringify(id) + ').todo')).lists[0].items;
