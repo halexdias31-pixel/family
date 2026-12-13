@@ -37,15 +37,16 @@ const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
 const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
   /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
-  /* A PAPER NAMED BY A SENTENCE WITH A FULL STOP, THEN A QUESTION (checks on #1653): a choice its card cannot answer must not put it out. */
-  'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2,choose=Question,choose=__dotpaper,choose=7',
+  /* A PAPER, THEN A QUESTION (checks on #1653; once a paper named with a full stop, 13 Dec: KS2 papers are named by topic now): a choice its card cannot answer must not put it out. */
+  'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2,choose=Question,choose=Electricity,choose=7',
   /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */
   'rows from every slice in hand': 'at=type=Task&category=Questions,choose=English Literature,choose=Question,off=English Literature',
   'the slice limit over only the slices not in hand': 'at=type=Task&category=%E2%88%97&exam=A-Level&tier=%E2%88%97&subject=%E2%88%97,choose=2017,off' }; /* 12 Dec: the generality rule asks year here, where the pinned order asked the board; the same narrow-then-off walk */
 /* FAILED SEEDS, WALKED IN EVERY RUN (CI, 8-9 Dec: seeds 206386, 791915, 790886, 93056, 27148 and 80570 each chose "Ideas" and drew its 23 cards
    while siteArea still split them; fixed in a30e078f): the random walk keeps its seed, a seed that found a bug stays as a fixed walk. */
 /* SEED 337453 (CI, 11 Dec): A-Level's practicals shown, their words short, then hidden from the rows for the visit; a fresh load offered KS5 again. */
-const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Ideas', 'seed 337453: words short hid a row': 'at=type=%E2%88%97,choose=Practicals,choose=A-Level,choose=SATs',
+/* 13 Dec: a scripted choice not offered fails the walk; Ideas are the owner's own tasks (a child sees none), so 791915 walks Task › Questions; the level step is keyStage now (KS5, not A-Level). */
+const FIXED = { 'seed 791915: Ideas a facet skipped': 'choose=Task,choose=Questions', 'seed 337453: words short hid a row': 'at=type=%E2%88%97&category=Practicals&subject=%E2%88%97,choose=KS5,off,choose=KS2',
   /* SEED 5951 (13 Dec): signed out, Task's row from the library's path file was taken for a skipped step */ 'seed 5951: signed out, Task': 'guest,choose=Task',
   /* SEED 202981 (13 Dec): English Literature chosen then taken off drew a board step from its slices still in hand (js/learn.js learnAdmit_) */
   'seed 202981: slices in hand, not the address': 'at=type=Task&category=Questions,choose=English Literature,choose=Question,off=English Literature',
@@ -80,6 +81,8 @@ if (process.argv[2] === '--breaks') {
     if (n < 5) { /* a next choice: any filter pill in the rows under the path */
       const was = { screen: await screen(pg), len: await pathLen() };
       const t = await pg.evaluate(([k, want]) => { const c = [...document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"], #s-stuff > p.chips:not(:first-child) [data-do="sign-guest"]')]; const c2 = want ? c.concat([...document.querySelectorAll('#s-stuff [data-do]')]) : c; const b = want ? c2.find(x => x.textContent.trim() === want || x.dataset.v === want || (want === '__paper' && x.dataset.f === 'paperId' && x.dataset.v !== ANY_) || (want === '__dotpaper' && x.dataset.f === 'paperId' && /\./.test(x.dataset.v || ''))) : c[k % Math.max(1, c.length)]; if (b) b.click(); return b ? (b.dataset.do === 'filter' ? 'f:' : '') + b.textContent.trim() : ''; }, [rnd(1000), want]);
+      /* A SCRIPTED CHOICE NOT OFFERED IS A FAILURE, never a silent skip (13 Dec: Science › KS2 › Question offered no paper, walked and fresh alike, so a break the screen shows the same both ways went uncaught) */
+      if (SCRIPT && want && !t) bad.push('a facet skipped: the scripted choice ' + JSON.stringify(want) + ' is not offered after: ' + did.join(' › '));
       if (/^f:/.test(t)) before.push(was); else before.length = 0;
       did.push('choose ' + JSON.stringify(t.replace(/^f:/, '')));
     } else if (n < 7) { /* a path pill taken off: the last one is held to the screen before it was chosen */
