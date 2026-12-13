@@ -123,15 +123,15 @@ function seatFieldParts() {
 }
 /* THE LISTS A FORM OFFERS, FROM THEIR SOURCES (owner, 30 Nov: no hand-typed option rows): subjects from the specifications the boards publish
    (data/specs.json, derived by tools/gen.js, shape regulator-chain), exam boards from those same specifications, boroughs from the official list
-   (data/settings/london-boroughs.json). Days and hours are computed in the backend (AVAIL_DAYS, AVAIL_HOURS). */
+   (data/settings/settings.json londonBoroughs). Days and hours are computed in the backend (AVAIL_DAYS, AVAIL_HOURS). */
 function optionParts() {
   const specs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/specs.json'), 'utf8'));
   const uniq = f => [...new Set(specs.map(x => String(x[f] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const o = { subjects: uniq('subject'), boards: uniq('board'),
-    boroughs: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/london-boroughs.json'), 'utf8')).boroughs,
+    boroughs: require('./lib/one-settings.js').values().londonBoroughs, /* settings.json londonBoroughs (was london-boroughs.json) */
     /* the phone codes offered, from data/settings/dialling-codes.json (Wikidata P474, filled by tools/dialling-codes.js) */
     phoneCodes: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/dialling-codes.json'), 'utf8')).countries.map(c => c.code) };
-  return '/* from data/specs.json, data/settings/london-boroughs.json and dialling-codes.json: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
+  return '/* from data/specs.json, settings.json londonBoroughs and dialling-codes.json: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
 }
 function build() {
   const parts = [inkParts(), tagParts(), factParts(), kindParts(), letterParts(), listParts(), libParts(), pageParts(), seatFieldParts(), optionParts()];
