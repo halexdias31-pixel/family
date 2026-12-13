@@ -3,6 +3,8 @@
    the door's own itemMaySee_ (backend/items.gs) over made-up rows, and a lesson's viewers (backend/booking.gs lessonViewAs_) from its set alone.
    because: should.private+persons */
 'use strict';
+/* a list detail's values, the one reader both sides run (js/shared-cells.js listOf_) */
+const listOf_ = read => { const c = require('vm').createContext({}); require('vm').runInContext(read('js/shared-cells.js') + ';this.listOf_ = listOf_;', c); return c.listOf_; };
 /* THE ONE SEE RULE'S PIECES in backend/items.gs (videos.js reads them from here). */
 const SEE_CONSTS = ['itemSetWords_', 'sharedOn_'], SEE_FNS = ['itemMaySee_', 'itemPeople_', 'itemOwners_', 'itemSharedWith_'];
 const vm = require('vm');
@@ -22,7 +24,7 @@ function faults(read, plant) {
   if (code.split('\n').filter(Boolean).length < 8) out.push('backend/items.gs has lost a piece of the one see rule (itemMaySee_, itemPeople_, itemSharedWith_, sharedOn_)');
   else {
     const reach = { P1: { P1: ['self'], P2: ['family'] }, P3: { P3: ['self'], P2: ['staff'] } };
-    const c = vm.createContext({ S: v => (v == null ? '' : String(v).trim()), norm: v => String(v == null ? '' : v).trim().toLowerCase(),
+    const c = vm.createContext({ listOf_: listOf_(read), S: v => (v == null ? '' : String(v).trim()), norm: v => String(v == null ? '' : v).trim().toLowerCase(),
       colName_: require('../lib/names.js').colName,
       itemReach_: v => reach[v.id] || {} });
     try { vm.runInContext(code + 'this.see = itemMaySee_;', c); } catch (e) { out.push('the one see rule does not run: ' + e.message); return out; }
