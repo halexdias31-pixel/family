@@ -506,6 +506,11 @@ const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, t
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
   return pill_('answer', { attrs: { style: '--w: 10em' } /* the pill a tag in the row, growing to its end (owner's mock, 13 Dec) */, html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: cardScore_(x).of ? 'answer-place' : 'private-note' }, hint: { w: cardScore_(x).of ? 'type-done' : 'private-note-hint' } }) /* a private note on what cannot be done (a person) */ }) }); };
+/* THE DAY OF THE MONTH AS AN ORDINAL (owner, 13 Dec: "14th", "1st", "22nd", not "14"): the `when` type's day part, one rule for cards and the
+   Finder alike: the locale's own ordinal class (Intl.PluralRules, type ordinal) picks the site's word (words.json day-ord-*), so another language
+   says its own. tools/checks/day-ordinal.js */
+const DAY_ORD_ = new Map();
+const dayOrd_ = n => { const l = locale_(); let r = DAY_ORD_.get(l); if (!r) DAY_ORD_.set(l, r = new Intl.PluralRules(l, { type: 'ordinal' })); return sayRaw_({ w: 'day-ord-' + r.select(n), vars: { n: String(n) } }); };
 /* THE DOCKET'S DETAILS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
 /* a function, not a const: details read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
 /* A TIMED TASK'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
@@ -528,7 +533,7 @@ function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: 
 function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tried[k], es = entriesOf_(x), e = es.length ? es[es.length - 1] : null;
   const w = [tr && +tr.at, e && +e.at].some(Boolean) && (e && (!tr || +e.at > +tr.at) ? e.words : tr ? tr.given : ''); return outcomeOf_(w).word || (tr && TASK_RIGHT_(tr.given) ? 'done' : ''); } catch (err) { return ''; } }
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
-  const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too; A DATE IS FOUR TAGS (owner, 13 Dec card spec): weekday, day, month, time, each its own, joined by the one tag split (shell.js cardSplit_) */ : ['weekday', 'day', 'month'].map(u => fmtWhen_(m * 6e4, { [u]: u === 'day' ? 'numeric' : 'short', timeZone: 'UTC' })).join(' \u00b7 ');
+  const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too; A DATE IS FOUR TAGS (owner, 13 Dec card spec): weekday, day, month, time, each its own, joined by the one tag split (shell.js cardSplit_) */ : ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
   const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
   const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
   const title = !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
