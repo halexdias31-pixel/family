@@ -123,6 +123,13 @@
         "deleted":   { "type": "datetime", "system": true, "say": "When it was deleted (recoverable for 30 days); the Finder hides it." }
       }
     },
+    "setting": {
+      "is": "task",
+      "say": "A SETTING OF THE SITE'S OWN (owner, 9 Dec: kind is just a detail): named by its `name` (`words`: the field a row is stored with, tools/lib/thing.js; was kinds.json setting thing.words).",
+      "fields": {
+        "name": {"type": "text", "words": true}
+      }
+    },
     "person": {
       "is": "task",
       "say": "A task with an `account`. No roles; no account is special.",
