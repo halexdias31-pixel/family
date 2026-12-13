@@ -153,9 +153,9 @@ function settingsOut() {
   { const J = SD.json('data/settings/kinds.json'), KJ = J.kinds, KD = require('./kinds.js'); j.serves = KD.servesOf(KJ, KD.endsOf(KJ).end); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
-  /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each laws.json entry with an `age` of majority, by country, never typed twice. */
-  { const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/laws.json'), 'utf8')).laws, m = L.majority;
-    if (!m || !Number.isInteger(m.age)) throw new Error('laws.json: no majority age'); j.majority = { age: { [m.country]: m.age }, source: m.law }; }
+  /* AND THE AGE OF MAJORITY (owner, 2 Dec; because: persons+world:legislation): each settings.json `laws` entry with an `age` of majority, by country, never typed twice. */
+  { const L = require('./lib/one-settings.js').values().laws || {}, m = L.majority; /* settings.json `laws` (was laws.json) */
+    if (!m || !Number.isInteger(m.age)) throw new Error('settings.json laws: no majority age'); j.majority = { age: { [m.country]: m.age }, source: m.law }; }
   /* AND HOW LONG A CHANGE TAKES TO BE NOTICED (owner, 3 Dec; because: persons+world:attention): read from the source's own words, "noticed within N s", never typed twice. */
   { const says = require('./lib/one-settings.js').sources()['world:attention'].says, m = /noticed within (\d+(?:\.\d+)?) s\b/.exec(says);
     if (!m) throw new Error('settings.json sources world:attention: no "noticed within N s" in its says'); j.noticeMs = Math.round(+m[1] * 1000); }
