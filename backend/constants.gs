@@ -89,8 +89,6 @@ const TAB = {
   health_log: 'health_log',
   /* Who changed somebody else's settings — see SCHEMA.lens_log. */
   lens_log: 'lens_log',
-  /* What the BUSINESS has chosen to put in front of everybody — see SCHEMA.spotlight. */
-  spotlight: 'spotlight',
   /* What the Reels column shows. One row is one slide: a subject, a heading, a line or two, and a
      few words to find a photograph by — see SCHEMA.facts. */
   posts: 'posts', post_votes: 'post_votes',
