@@ -93,9 +93,11 @@ const partFacets = () => { const S = json('data/settings/schema.json').kinds || 
 /* A FACET'S NATURE FROM ITS FIELD'S TYPE (owner, 13 Dec: flags become schema field types, one rule each): a facet on a schema field of type
    money is a price (`money`: said only where the viewer may see it, js/shell.js facetOwnNow_). */
 const fieldTypes = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => { if (d && d.type && !t[fd]) t[fd] = d.type; })); return t; };
-const FIELD_PROPS = ['school', 'primary', 'cut', 'spec']; /* a detail's sense (school), its first value alone (primary), its bracketed note cut (cut), its spec after it (spec): said once on the schema field */
+const FIELD_PROPS = ['school', 'primary', 'cut', 'spec', 'also']; /* a detail's sense (school), its first value alone (primary), its bracketed note cut (cut), its spec after it (spec): said once on the schema field */
 const fieldProps = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => FIELD_PROPS.forEach(p => { if (d && d[p] != null) (t[fd] = t[fd] || {})[p] = d[p]; }))); return t; };
-const typed = fs => { const T = fieldTypes(), P = fieldProps(); return fs.map(f => Object.assign({}, f, T[f.field] === 'money' ? { money: true } : {}, P[f.field] || {})); };
+const typed = fs => { const T = fieldTypes(), P = fieldProps(); return fs.map(f => { const p = Object.assign({}, P[f.field] || {}), also = p.also; delete p.also;
+  /* a field's other column (schema.json `also`: a library tab's own spelling) is read where its own is empty */
+  return Object.assign({}, f, T[f.field] === 'money' ? { money: true } : {}, p, also && !f.read ? { read: { by: 'row', col: also } } : {}); }); };
 const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
   /* AND EACH LIBRARY ACTIVITY'S (step 3a): a kind folded into task keeps its facets on its activity, carried by rows of that activity. */
   const acts = Object.fromEntries(Object.entries(o.activities || {}).filter(([k]) => k !== 'say'));
