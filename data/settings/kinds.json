@@ -207,16 +207,13 @@
    "is": "record",
    "verbs": {
     "read": {
-     "roles": "signed in",
      "other": "postPersonGet_",
      "blank": true
     },
     "save": {
-     "roles": "signed in",
      "handler": "postPersonSave_"
     },
     "delete": {
-     "roles": "signed in",
      "handler": "postPersonDelete_"
     }
    },
@@ -2174,15 +2171,10 @@
    "is": "thing",
    "verbs": {
     "read": {
-     "roles": "anyone",
      "library": true
     },
-    "save": {
-     "roles": "signed in"
-    },
-    "delete": {
-     "roles": "signed in"
-    }
+    "save": {},
+    "delete": {}
    },
    "cardFields": {
     "notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)",
@@ -5014,182 +5006,152 @@
   "actions": [
    {
     "name": "verifyLogin",
-    "handler": "postVerifyLogin_",
-    "roles": "anyone"
+    "handler": "postVerifyLogin_"
    },
    {
     "name": "clientError",
-    "handler": "postClientError_",
-    "roles": "anyone"
+    "handler": "postClientError_"
    },
    {
     "name": "item",
     "handler": "postItem_",
-    "roles": "anyone",
     "feature": true
    },
    {
     "name": "libImportMachine",
-    "handler": "postLibImportMachine_",
-    "roles": "anyone"
+    "handler": "postLibImportMachine_"
    },
    {
     "name": "papersDrive",
-    "handler": "postPapersDrive_",
-    "roles": "anyone"
+    "handler": "postPapersDrive_"
    },
    {
     "name": "ensureSchema",
     "run": true,
-    "handler": "runEnsureSchema_",
-    "roles": "signed in"
+    "handler": "runEnsureSchema_"
    },
    {
     "name": "schemaGaps",
     "run": true,
-    "handler": "schemaGaps",
-    "roles": "signed in"
+    "handler": "schemaGaps"
    },
    {
     "name": "makeBrandAccount",
     "run": true,
     "handler": "makeBrandAccount",
-    "roles": "signed in",
     "arg": true
    },
    {
     "name": "installTriggers",
     "run": true,
-    "handler": "installTriggers_",
-    "roles": "signed in"
+    "handler": "installTriggers_"
    },
    {
     "name": "listTriggers",
     "run": true,
-    "handler": "listTriggers",
-    "roles": "signed in"
+    "handler": "listTriggers"
    },
    {
     "name": "installSheetWatch",
     "run": true,
-    "handler": "installSheetWatch_",
-    "roles": "signed in"
+    "handler": "installSheetWatch_"
    },
    {
     "name": "sheetWatchStatus",
     "run": true,
-    "handler": "sheetWatchStatus",
-    "roles": "signed in"
+    "handler": "sheetWatchStatus"
    },
    {
     "name": "clearPayloadCache",
     "run": true,
-    "handler": "runClearPayloadCache_",
-    "roles": "signed in"
+    "handler": "runClearPayloadCache_"
    },
    {
     "name": "warmPayload",
     "run": true,
-    "handler": "warmPayload",
-    "roles": "signed in"
+    "handler": "warmPayload"
    },
    {
     "name": "checkEverything",
     "run": true,
-    "handler": "checkEverything",
-    "roles": "signed in"
+    "handler": "checkEverything"
    },
    {
     "name": "libraryCopyStep",
     "run": true,
-    "handler": "libraryCopyStep",
-    "roles": "signed in"
+    "handler": "libraryCopyStep"
    },
    {
     "name": "libraryStatus",
     "run": true,
-    "handler": "libMigState_",
-    "roles": "signed in"
+    "handler": "libMigState_"
    },
    {
     "name": "libImportDrive",
     "run": true,
-    "handler": "runLibImportDrive_",
-    "roles": "signed in"
+    "handler": "runLibImportDrive_"
    },
    {
     "name": "authoriseDrive",
     "run": true,
-    "handler": "authoriseDrive",
-    "roles": "signed in"
+    "handler": "authoriseDrive"
    },
    {
     "name": "checkScopes",
     "run": true,
-    "handler": "checkScopes",
-    "roles": "signed in"
+    "handler": "checkScopes"
    },
    {
     "name": "geocode",
     "run": true,
-    "handler": "geocodeVenues",
-    "roles": "signed in"
+    "handler": "geocodeVenues"
    },
    {
     "name": "regeocode",
     "run": true,
-    "handler": "runRegeocode_",
-    "roles": "signed in"
+    "handler": "runRegeocode_"
    },
    {
     "name": "rename",
     "run": true,
     "handler": "renameValue_",
-    "roles": "signed in",
     "arg": true
    },
    {
     "name": "seedOptions",
     "run": true,
-    "handler": "seedOptions",
-    "roles": "signed in"
+    "handler": "seedOptions"
    },
    {
     "name": "fillHandles",
     "run": true,
-    "handler": "fillHandles",
-    "roles": "signed in"
+    "handler": "fillHandles"
    },
    {
     "name": "tidyOldRows",
     "run": true,
-    "handler": "migrateOldRows_",
-    "roles": "signed in"
+    "handler": "migrateOldRows_"
    },
    {
     "name": "renameHandles",
     "run": true,
-    "handler": "renameHandles_",
-    "roles": "signed in"
+    "handler": "renameHandles_"
    },
    {
     "name": "rerun",
     "run": true,
     "handler": "runRerun_",
-    "roles": "signed in",
     "arg": true
    },
    {
     "name": "hashPins",
     "run": true,
-    "handler": "hashPins_",
-    "roles": "signed in"
+    "handler": "hashPins_"
    },
    {
     "name": "forgetPinBackup",
     "run": true,
-    "handler": "forgetPinBackup_",
-    "roles": "signed in"
+    "handler": "forgetPinBackup_"
    },
    {
     "name": "pad-undo",
@@ -5755,95 +5717,74 @@
   ],
   "items": {
    "profile:save": {
-    "roles": "signed in",
     "handler": "itemSave_"
    },
    "todo:save": {
-    "roles": "signed in",
     "handler": "itemSave_"
    },
    "words:save": {
-    "roles": "signed in",
     "handler": "itemSave_"
    },
    "business:save": {
-    "roles": "signed in",
     "handler": "itemSave_"
    },
    "profile:read": {
-    "roles": "signed in",
     "handler": "postMyProfile_",
     "other": "postLensOpen_",
     "logged": true
    },
    "notify:save": {
-    "roles": "signed in",
     "handler": "itemSave_"
    },
    "card:read": {
-    "roles": "signed in",
     "other": "postGetProfile_"
    },
    "listed:save": {
-    "roles": "signed in",
     "handler": "itemSave_"
    },
    "attempt:save": {
     "was": "submitAnswer",
-    "roles": "signed in",
     "handler": "postSubmitAnswer_"
    },
    "repeat:save": {
     "was": "docketAgain",
-    "roles": "signed in",
     "handler": "postDocketAgain_"
    },
    "address:fetch": {
-    "roles": "signed in",
     "handler": "postDocketAddressOf_"
    },
    "lesson:fetch": {
     "was": "lessons",
-    "roles": "signed in",
     "handler": "postLessons_"
    },
    "pin:save": {
     "was": "changePin",
-    "roles": "signed in",
     "handler": "postChangePin_"
    },
    "video:fetch": {
     "was": "videos",
-    "roles": "signed in",
     "handler": "postVideos_"
    },
    "docket:fetch": {
     "was": "docketImport",
-    "roles": "signed in",
     "handler": "postDocketImport_"
    },
    "library:export": {
     "was": "libExport",
-    "roles": "signed in",
     "handler": "postLibExport_"
    },
    "library:import": {
     "was": "libImport",
-    "roles": "signed in",
     "handler": "postLibImport_"
    },
    "video:part": {
     "was": "videoPart",
-    "roles": "signed in",
     "handler": "postVideoPart_"
    },
    "library:read": {
-    "roles": "anyone",
     "library": true
    },
-   "tools:read": {
-    "roles": "anyone"
-   }
+   "tools:read": {}
   }
  }
 }

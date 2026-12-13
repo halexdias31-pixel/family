@@ -72,6 +72,10 @@ function run(read, tracked, plant) {
     if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];
     [['kinds', KJ.kinds], ['activities', KJ.activities]].forEach(([w, o]) => Object.keys(o || {}).forEach(k => { if (o[k] && typeof o[k] === 'object' && 'audience' in o[k]) out.push('kinds.json ' + w + '.' + k + ' says its audience: data/settings/schema.json sees.audience says it'); }));
     [].concat(((KJ.site || {}).facets) || [], ...Object.values(KJ.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(KJ.activities || {}).map(K => (K && K.facets) || [])).forEach(x => { if (x && 'audience' in x) out.push('kinds.json facet ' + x.field + ' says its audience: data/settings/schema.json sees.audience.details says it'); });
+    if (plant && plant.p === 'roles') KJ.posts.actions[0].roles = 'anyone';
+    (((KJ.posts || {}).actions) || []).forEach(a => { if (a && a.roles !== undefined) out.push('kinds.json posts action ' + a.name + ' says its roles: data/settings/schema.json can.posts says it'); });
+    Object.keys(((KJ.posts || {}).items) || {}).forEach(k => { if (KJ.posts.items[k].roles !== undefined) out.push('kinds.json posts item ' + k + ' says its roles: data/settings/schema.json can.posts says it'); });
+    [KJ.kinds, KJ.activities].forEach(o => Object.keys(o || {}).forEach(k => Object.keys(((o[k] || {}).verbs) || {}).forEach(v => { if (o[k].verbs[v].roles !== undefined) out.push('kinds.json ' + k + ' verb ' + v + ' says its roles: data/settings/schema.json can.posts says it'); })));
     Object.keys(KJ.stored || {}).forEach(k => { if ((((KJ.stored[k] || {}).see) || {}).who !== undefined) out.push('kinds.json stored.' + k + ' says see.who: data/settings/schema.json sees.audience.stored says it'); });
     const t = V.tally(M, rows), now = {};
     Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });
