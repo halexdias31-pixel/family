@@ -663,6 +663,7 @@ function* nextWarmSteps_(base, make, field, value) {
     const all = screenAll_(), items = joinedOf_(keptKept_(all)), key = JSON.stringify(STUFF.filters), n = typeof FACET_N_ === 'object' ? FACET_N_ : null;
     if (items.length < 2 || items.every(tickListed_)) return;
     if (typeof learnSlicesNeed_ === 'function') learnSlicesNeed_(items); /* what the tap will ask of the cards, kept by path (learn.js) */
+    if (typeof learnNextFiles_ === 'function') learnNextFiles_(items); /* and its files asked now, while the person reads */
     const lib = nextFacetsLib_(items, key, n); if (!lib) return;
     const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.field);
     const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
