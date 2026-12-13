@@ -34,6 +34,7 @@
    "Refactor in the idea phase first: merge ideas, unify and cut sources of truth in this document before code, so code needs less refactoring. Keep asking the owner theory-phase unification questions.",
    "Refactoring means organising and fewer sources of truth: well-structured and stable, not necessarily less code. Code may grow if it is more stable; duplication must not grow.",
    "Each fact is defined in exactly one place. Track the count (tools/ssot-audit.js) and make it go down.",
+   "Have as many checks as you like to keep everything from increasing in arbitrariness and SSOTness (owner, 13 Dec): each hand-picked or repeated thing gets a ratchet check (only down, with planted breaks), e.g. tools/checks/finder-ratchet.js for the Finder.",
    "One way to do each thing; no arbitrary values; rules as data, not code; a general engine beats a special case. Each feature tidies only what it touches.",
    "Derive everything: nothing hand-picked that could be worked out from a root. A choice that is not a root is a bug. The roots: outside-world facts (curricula, exam boards' papers and schemes, Wikidata, the calendar, published texts); one premise per web; the owner's personal and business choices (his Docket, prices, places, people, the few style roots).",
    "Goal: the site just works.",
