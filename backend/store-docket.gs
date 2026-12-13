@@ -46,7 +46,7 @@ function docketFieldsOf_(pid, it, n) {
   if (tid) { d.title = docketTexts_()[tid].say; d.text_id = tid; }
   /* NO `order`, NO `keys` (refactor 3f, 7 Dec): a row's place among its person's rows is its place in the tab (docketWrite_ writes them in
      order), and an item's fields read back in the shape's order (the cell's text may differ in key order only; taskBase_ is order-blind). */
-  d.list = DOCKET_LIST; d.person_id = pid;
+  d.list = DOCKET_LIST; d.person_id = [pid]; /* a task's people, a list (person-list-13dec) */
   return d;
 }
 function docketItemOf_(d) {
@@ -94,7 +94,7 @@ function docketAll_(img) {
   const of = pid => (by[pid] = by[pid] || { head: null, rows: [] });
   img.rows.forEach(r => {
     if (S(r.kind) === DOCKET_KIND) { of(S(r.id)).head = { r: r, d: itemFields_(H, r) }; return; }
-    if (docketIsRow_(r)) { const d = itemFields_(T, r); of(S(d.person_id)).rows.push({ r: r, d: d }); }
+    if (docketIsRow_(r)) { const d = itemFields_(T, r); of(S(listOf_(d.person_id)[0])).rows.push({ r: r, d: d }); }
   });
   Object.keys(by).forEach(k => docketOrdered_(by[k].rows));
   return by;

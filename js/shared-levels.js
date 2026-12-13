@@ -34,6 +34,8 @@ const spellKey_ = v => {
   return k;
 };
 /* ---------- from js/find-levels.js ---------- */
+/* the committed library text of levels ("KS2, KS3"): its comma-cut atoms, the one reader of that text here. */
+const levelAtoms_ = t => String(t == null ? '' : t).split(',');
 function levelsIn_(cell) {
   const key = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9+]/g, '');
   const find = v => LEVEL_TABLE.find(l => key(l.level) === key(v) || l.says.some(s => key(s) === key(v)));
@@ -49,8 +51,10 @@ function levelsIn_(cell) {
     }
     return null;
   };
-  String(Array.isArray(cell) ? cell.join(',') : cell == null ? '' : cell).split(',').forEach(atom => {
-    const t = atom.trim();
+  /* a list is its values, each one atom whatever commas it holds; only the committed library files' comma text (a string) is cut, as
+     tools/lib/clean.js lists reads it. */
+  (Array.isArray(cell) ? cell : levelAtoms_(cell)).forEach(atom => {
+    const t = String(atom == null ? '' : atom).trim();
     if (!t) return;
     const l = find(t);
     if (l) { add(l.level); return; }

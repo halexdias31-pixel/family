@@ -30,8 +30,8 @@ function faults(read, plant) {
     try { vm.runInContext(code + 'this.see = itemMaySee_;', c); } catch (e) { out.push('the one see rule does not run: ' + e.message); return out; }
     const V = id => ({ row: { person_id: id }, id, admin: false, owner: false }), task = { sheet: { owner: ['person_id'] }, see: { who: 'admin' } };
     const person = { sheet: { owner: ['person_id'] }, see: { who: 'self, family, staff, admin' } };
-    const row = { task_id: 'T1', person_id: 'P4,P5,P6' };
-    ['P4', 'P5', 'P6'].forEach(p => { if (!c.see(task, row, V(p))) out.push('a member (' + p + ') does not see a task shared with them'); });
+    const row = { task_id: 'T1', person_id: ['P4', 'P5', 'P6'] };
+    row.person_id.forEach(p => { if (!c.see(task, row, V(p))) out.push('a member (' + p + ') does not see a task shared with them'); });
     ['P1', 'P3', 'P7'].forEach(p => { if (c.see(task, row, V(p))) out.push('a non-member (' + p + ') sees a task not shared with them'); });
     if (!c.see(person, { person_id: 'P2' }, V('P2'))) out.push('a person does not see their own record');
     if (c.see(person, { person_id: 'P2' }, V('P1'))) out.push('a relation ("family": one who looks after) grants visibility again');
