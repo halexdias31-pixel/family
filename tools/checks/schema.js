@@ -71,6 +71,7 @@ function run(read, tracked, plant) {
        stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
     if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];
     [['kinds', KJ.kinds], ['activities', KJ.activities]].forEach(([w, o]) => Object.keys(o || {}).forEach(k => { if (o[k] && typeof o[k] === 'object' && 'audience' in o[k]) out.push('kinds.json ' + w + '.' + k + ' says its audience: data/settings/schema.json sees.audience says it'); }));
+    [].concat(((KJ.site || {}).facets) || [], ...Object.values(KJ.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(KJ.activities || {}).map(K => (K && K.facets) || [])).forEach(x => { if (x && 'audience' in x) out.push('kinds.json facet ' + x.field + ' says its audience: data/settings/schema.json sees.audience.details says it'); });
     Object.keys(KJ.stored || {}).forEach(k => { if ((((KJ.stored[k] || {}).see) || {}).who !== undefined) out.push('kinds.json stored.' + k + ' says see.who: data/settings/schema.json sees.audience.stored says it'); });
     const t = V.tally(M, rows), now = {};
     Object.keys(t.by).forEach(k => { now[k.replace(/\t/g, ' ')] = t.by[k].n; });

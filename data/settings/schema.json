@@ -115,8 +115,9 @@
     "guest": "$guest",
     "secret_fields": "only the person and accounts the person task is shared with",
     "audience": {
-      "_about": "WHO EACH KIND IS FOR, said once (step 5): the relationships to a row's subject that see it (self, parent, tutor; signedIn: any account; anyone: a guest too); the owner sees every row besides. tools/lib/kinds-src.js lays each on its kind or activity (`kinds`, as its audience) and stored kind (`stored`, as its see.who: tools/lib/schema.js seeWhoOf); kinds.json never says it (tools/checks/schema.js).",
+      "_about": "WHO EACH KIND IS FOR, said once (step 5): the relationships to a row's subject that see it (self, parent, tutor; signedIn: any account; anyone: a guest too); the owner sees every row besides. tools/lib/kinds-src.js lays each on its kind or activity (`kinds`, as its audience), stored kind (`stored`, as its see.who: tools/lib/schema.js seeWhoOf) and each facet of a detail that opens its row whatever its kind (`details`: a person who teaches, a place's bestRate; js/access.js fieldRule_); kinds.json never says it (tools/checks/schema.js).",
       "kinds": {"answer": ["signedIn"], "person": ["self", "parent", "tutor"], "setting": ["anyone"], "task": ["self"], "question": ["anyone"], "booking": ["self", "parent", "tutor"], "icon": ["anyone"], "video": ["anyone"]},
+      "details": {"teaches": ["anyone"], "bestRate": ["anyone"]},
       "stored": {"answer": ["self", "parent", "tutor"], "application": ["self"], "booking_event": [], "claude_note": [], "client_error": [], "digest": [], "exam": ["self", "parent", "tutor"], "fact": ["tutor"], "family_link": ["self"], "health": [], "herd_question": ["anyone"], "holiday": ["anyone"], "lens": [], "lib_serve": [], "library_card": ["self"], "option": ["anyone"], "price_rule": ["tutor"], "promo_code": [], "push_token": [], "qualification": ["anyone"], "reaction": [], "receipt": ["self", "parent"], "record": [], "report": [], "room": ["anyone"], "setting": [], "submission": [], "trip": ["anyone"], "vote": []}
     }
   },

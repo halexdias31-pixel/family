@@ -12,7 +12,7 @@ const fieldRule_ = x => { if (!x || typeof ITEM_KINDS !== 'object') return null;
 /* SHARED WITH THE GUEST ACCOUNT (data/settings/schema.json `sees`: public = shared with the guest; its token, `sees.guest`, read from the
    schema the build carries, never restated). because: should.once */
 const guestShared_ = x => { const g = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.schema) || {}).guest; return !!(x && g && [].concat(x.sharedWith || x.shared_with || []).indexOf(g) !== -1); };
-/* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
+/* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (both from data/settings/schema.json sees.audience, laid on by the build). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = m ? KINDS_()[m.kind] : defOf_(x || {});
   if (guestShared_(x)) return ['anyone']; /* a row shared with the guest account is public (data/settings/schema.json sees.guest: chess) */
   const D = fieldRule_(x); if (D && D.audience) return [].concat(D.audience); /* a detail's audience (fieldRule_: a listed profile, anyone) */

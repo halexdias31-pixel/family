@@ -150,6 +150,8 @@ function audienceInto(j, S) {
   const A = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).sees || {}).audience || {};
   Object.keys(A.kinds || {}).forEach(k => { const K = (j.kinds || {})[k] || (j.activities || {})[k]; if (!K) throw new Error('schema.json sees.audience.kinds names ' + k + ', no kind or activity'); K.audience = A.kinds[k].slice(); });
   Object.keys(A.stored || {}).forEach(k => { const K = (j.stored || {})[k]; if (!K) throw new Error('schema.json sees.audience.stored names ' + k + ', no stored kind'); K.see = Object.assign({ who: seeWhoOf(A.stored[k], k) }, K.see || {}); });
+  const facets = [].concat(((j.site || {}).facets) || [], ...Object.values(j.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(j.activities || {}).map(K => (K && K.facets) || []));
+  Object.keys(A.details || {}).forEach(f => { const on = facets.filter(x => x && x.field === f); if (!on.length) throw new Error('schema.json sees.audience.details names ' + f + ', no facet'); on.forEach(x => { x.audience = A.details[f].slice(); }); });
   return j;
 }
 
