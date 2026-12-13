@@ -536,7 +536,7 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
   const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too; A DATE IS FOUR TAGS (owner, 13 Dec card spec): weekday, day, month, time, each its own, joined by the one tag split (shell.js cardSplit_) */ : ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
   const who = [];
   const title = String(x.title || '').split('\n')[0];
-  return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
+  return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len).replace(/ (?=\d)/g, ' \u00b7 ') /* A LENGTH'S PARTS ONE TAG EACH, each number with its unit (owner, 13 Dec card v4): "1 h", "30 min"; the one tag split (shell.js cardSplit_) */,
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '' }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)

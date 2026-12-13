@@ -1,0 +1,38 @@
+/* @family. — tools/checks/card-order.js ONE ORDER ON EVERY CARD, AND A VALUE'S PARTS (owner approved, 13 Dec; owner.json decisions "Cards" v4):
+   kinds.json details.cardOrder is the one order (picture, name, when, length, people, place, subject, link, words, done, notes, share);
+   js/shell.js cardOrdered_, run on made-up tags given out of order, puts them in it (a detail it does not name is a subject-place one);
+   a card's pictures lead it (card_ `lead`, view.js itemCard_); a length's parts are one tag each, each number with its unit (js/learn.js);
+   every tool an ordinary tag, Share last (kinds.json actions). Planted: each undone. because: should.once+site.form */
+'use strict';
+const vm = require('vm');
+function run(read, tracked, plant) {
+  const p = plant && plant.p; let sh = read('js/shell.js'), v = read('js/view.js'), ln = read('js/learn.js'), kinds = read('data/settings/kinds.json');
+  if (p === 'finder') sh = sh.replace('.sort((a, b) => a.r - b.r || a.i - b.i)', '');
+  if (p === 'nolead') sh = sh.replace("lead: [P.parts, play].filter(Boolean)", 'lead: []');
+  if (p === 'leadlast') v = v.replace("[].concat(o.lead || [] /*", "[].concat([] /*");
+  if (p === 'lenone') ln = ln.replace("length: tickDur_(len).replace(/ (?=\\d)/g, ' \\u00b7 ')", 'length: tickDur_(len)');
+  if (p === 'sharefirst') kinds = kinds.replace(', {"word": "share", "tap": "share"}]', ']').replace('{"word": "submit", "tap": "submit"},', '{"word": "share", "tap": "share"}, {"word": "submit", "tap": "submit"},');
+  const out = []; let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse']; }
+  const O = (K.details || {}).cardOrder || {};
+  if (JSON.stringify(O.order) !== JSON.stringify(['picture', 'name', 'when', 'length', 'people', 'place', 'subject', 'link', 'words', 'done', 'notes', 'share'])) out.push('kinds.json details.cardOrder is not the one order');
+  const src = (/^const cardRank_ = [^\n]*\nconst cardOrdered_ = [^\n]*/m.exec(sh) || [''])[0], C = { ITEM_KINDS: { cardOrder: O } };
+  const t = f => '<span data-f="' + f + '">' + f + '</span>';
+  try { vm.runInNewContext(src + '; this.r = cardOrdered_([' + ['join', 'topic', 'withWho', 'place', 'length', 'whenDue', 'subject'].map(f => JSON.stringify(t(f))).join(',') + ']).map(h => /data-f="([^"]+)"/.exec(h)[1]).join();', C); } catch (e) { C.r = 'throws ' + e.message; }
+  if (C.r !== 'whenDue,length,withWho,place,topic,subject,join') out.push('js/shell.js cardOrdered_ does not put a card\'s tags in the one order (when, length, people, place, subject, link): ' + C.r);
+  if (!/tags: \(tag \? \[sayRaw_\(tag\)\] : \[\]\)\.concat\(cardOrdered_\(/.test(sh)) out.push('js/shell.js card_ does not order its tags by cardOrdered_');
+  if (!/lead: \[P\.parts, play\]\.filter\(Boolean\)/.test(sh) || !/\[\]\.concat\(o\.lead \|\| \[\]/.test(v)) out.push('a card\'s pictures do not lead it (picture first)');
+  const tf = (/^const tickDur_ = [^\n]*/m.exec(ln) || [''])[0], L = { TICK_DAY_MIN: 1440 }, le = ((/length: (tickDur_\(len\)[^\n]*?) \/\*/.exec(ln) || [])[1] || "''");
+  try { vm.runInNewContext(tf + '; const len = 90; this.r = ' + le + ';', L); } catch (e) { L.r = 'throws ' + e.message; }
+  const S = require('./card-spec.js').tagSplit(sh); /* the one tag split, read from js/shell.js cardSplit_ */
+  const parts = S ? String(L.r).split(S) : [];
+  if (JSON.stringify(parts) !== JSON.stringify(['1 h', '30 min'])) out.push('js/learn.js a length is not one tag per part, each number with its unit: ' + JSON.stringify(parts));
+  const acts = ((K.actions || {}).value || []).map(a => a.tap);
+  if (acts[acts.length - 1] !== 'share') out.push('kinds.json actions: Share is not the last tag');
+  return out;
+}
+module.exports = { run, fail: 'a card\'s tags are not in the one order, or a value\'s parts are one tag', pass: 'one order on every card (pictures first, when, length, people, place, subject, link, …, Share last); a length one tag per part with its unit',
+  breaks: [{ what: 'the Finder\'s order kept', p: 'finder' }, { what: 'pictures not passed first', p: 'nolead' }, { what: 'pictures not drawn first', p: 'leadlast' }, { what: 'a length one tag', p: 'lenone' }, { what: 'Share first', p: 'sharefirst' }] };
+if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
+  const o = run(read); o.forEach(x => console.error('card-order: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
+  if (missed.length) console.error('card-order: planted break not caught: ' + missed.join(', '));
+  console.log('card-order: ' + (o.length || missed.length ? 'FAIL' : module.exports.pass)); process.exit(o.length || missed.length ? 1 : 0); }
