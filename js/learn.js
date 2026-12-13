@@ -425,7 +425,7 @@ function learnAnswerPart_(x) {
   if ((!A && !H) || !t) return '';
   if ((LEARN.tried[t] || {}).lazy || (entryKeyOf_(x) && (!learnAsk_(x) || LEARN.tried[t]))) learnFill_(t); /* a question asks only once it has been tried: one untried has no attempts to fetch */ /* its own typed answer and entries, now it is shown */
   const aid = A ? learnMathsAid_(x) : { attrs: {} };
-  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'answer-hint' } }) }),
+  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answerable' }, hint: { w: 'answerable' } }) /* THE ANSWER IS A PROPERTY TAG, AN ADJECTIVE (owner, 13 Dec): Answerable */ }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some things again and again) */
     return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t)] : given(tr)) }); }
