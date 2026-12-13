@@ -173,15 +173,15 @@ function stuffItemsFill_(out) {
 }
 /* THE QUESTIONS Find may ask, in kinds.json's facet order (because: word:derive (least work: code does it, not a person)); a record answers by its field (the kind's own label for `type`). */
 /* GENERAL BEFORE SPECIFIC, ONE RULE (owner, 7 Dec: no typed order number): a facet with fewer distinct values across every record the viewer
-   may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; then the order
-   the facets are written in kinds.json. The Finder's ties and a card's pills both follow it. because: persons+should.once */
+   may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; a tie by the
+   field's own name (owner, 13 Dec: never kinds.json's file order; tools/checks/finder-ratchet.js). The Finder's ties and a card's pills both follow it. because: persons+should.once */
 let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map(), FACET_LIB_ = null, FACET_SL_ = new Set();
 /* A FACET READ FROM A COLUMN AS IT IS (no function, money, cut, school, subject or kind): a string its one value, a list each (stuffItemsBuild_, tools/learn-paths.js). */
 const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'subject' && !f.money && !f.cut;
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => FACET_N_[f.field] || Infinity, last = attemptLast_;
-  return F.map((f, i) => [f, i]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || a[1] - b[1]).map(x => x[0]); };
+  return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].field < b[0].field ? -1 : a[0].field > b[0].field ? 1 : 0)).map(x => x[0]); };
 /* A FACET'S FIELD ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
 const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each facet's candidate columns, worked out once (it was a regex per record per facet). because: should.now */
 const facetCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
