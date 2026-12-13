@@ -109,11 +109,11 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     if (!got.keys || got.busy || !got.t) bad.push('kept payload: with the backend stalled, the kept copy was not drawn at once: ' + JSON.stringify(got));
     bad.push(...fast.errors.map(e => 'kept payload, page error: ' + e)); await fast.close();
   }
-  /* A FAILED LOAD IS SAID (owner, 5 Dec): the backend's error is drawn with Sign in again, and told once to the log (clientError). */
+  /* A FAILED LOAD IS SAID (owner, 5 Dec): the backend's error is drawn with Try again (never a sign-out), and told once to the log (clientError). */
   const told = [];
   const bad1 = await SB.open({ as: 'admin', ready: false, settle: 3000, answer: q => (q.action === 'clientError' ? (told.push(q), { success: true }) : !q.action ? { error: 'boom-test' } : null) });
-  const fail = await bad1.evaluate(() => ({ t: document.getElementById('s-stuff').textContent, again: !!document.querySelector('#s-stuff [data-do="signout"]'), busy: document.querySelectorAll('#s-stuff [aria-busy="true"]').length }));
-  if (!/boom-test/.test(fail.t) || !fail.again || fail.busy) bad.push('failed load: the error and Sign in again were not drawn: ' + JSON.stringify(fail).slice(0, 200));
+  const fail = await bad1.evaluate(() => ({ t: document.getElementById('s-stuff').textContent, again: !!document.querySelector('#s-stuff [data-do="reload"]') && !document.querySelector('#s-stuff [data-do="signout"]'), busy: document.querySelectorAll('#s-stuff [aria-busy="true"]').length }));
+  if (!/boom-test/.test(fail.t) || !fail.again || fail.busy) bad.push('failed load: the error and Try again (never a sign-out) were not drawn: ' + JSON.stringify(fail).slice(0, 200));
   if (told.length !== 1 || !/boom-test/.test(told[0].what || '')) bad.push('failed load: not told to the log once (clientError): ' + told.length);
   await bad1.close();
   const cold = await SB.open({ as: 'admin', stall: true, ready: false, settle: 1500 });
