@@ -16,7 +16,7 @@ function sandbox(src, props) {
 }
 function run(read, tracked, plant) {
   const out = [], get = f => { const t = read(f); return plant && plant.file === f ? plant.edit(t) : t; };
-  const src = get('backend/sms.gs');
+  const src = get('backend/sms.gs') + '\n' + require('../lib/url-fetch-src.js')(read);
   /* NO ROUTE IN */
   tracked.filter(f => /^backend\/[\w-]+\.gs$/.test(f) && f !== 'backend/sms.gs').forEach(f => { if (/\bsms(Send_|Test)\b/.test(get(f))) out.push(f + ' reaches the text sender'); });
   if (/\bsms(Send_|Test)\b|"name":\s*"sms/i.test(get('data/settings/kinds.json'))) out.push('kinds.json names a texting action');

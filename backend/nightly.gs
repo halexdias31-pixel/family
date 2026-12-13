@@ -48,14 +48,14 @@ function namesScan_() {
   const names = {};
   readKind_('person').rows.forEach(r => [r[colName_('firstName')], r[colName_('lastName')]].forEach(v =>
     S(v).toLowerCase().split(/[^a-zà-ɏ]+/).forEach(w => { if (w.length >= 3) names[w] = 1; })));
-  const tree = JSON.parse(UrlFetchApp.fetch(GITHUB_API_REPO_ + '/git/trees/main?recursive=1',
+  const tree = JSON.parse(urlFetch_(GITHUB_API_REPO_ + '/git/trees/main?recursive=1',
     { headers: { Accept: 'application/vnd.github+json' } }).getContentText());
   const files = (tree.tree || []).filter(t => t.type === 'blob' && !/^(data|attic|node_modules)\//.test(t.path)
     && /\.(js|gs|md|html|css|json|yml|txt)$/.test(t.path)).map(t => t.path);
   const hits = [];
   {
     const part = files;
-    UrlFetchApp.fetchAll(part.map(f => ({ url: GITHUB_RAW_REPO_ + '/main/' + f.split('/').map(encodeURIComponent).join('/'),
+    urlFetchAll_(part.map(f => ({ url: GITHUB_RAW_REPO_ + '/main/' + f.split('/').map(encodeURIComponent).join('/'),
       muteHttpExceptions: true }))).forEach((res, k) => {
       if (res.getResponseCode() !== 200) return;
       res.getContentText().split('\n').forEach((l, n) => (l.toLowerCase().match(/[a-zà-ɏ]{3,}/g) || []).forEach(w => {
@@ -65,7 +65,7 @@ function namesScan_() {
   }
   quotaUse_('fetches', files.length + 2);
   /* AN ORDINARY WORD is one in the English frequency list (data/word-freq.json, tools/word-freq.js): a name that is also a common word passes. */
-  const freq = {}; (JSON.parse(UrlFetchApp.fetch(GITHUB_RAW_REPO_ + '/main/data/word-freq.json').getContentText()).words || [])
+  const freq = {}; (JSON.parse(urlFetch_(GITHUB_RAW_REPO_ + '/main/data/word-freq.json').getContentText()).words || [])
     .forEach(w => { freq[S(w).toLowerCase()] = 1; });
   const bad = hits.filter(h => !freq[h[0]]).map(h => h[1]);
   if (bad.length) {
@@ -140,7 +140,7 @@ function alarmFromCi_(p) {
   if (!run) return { ok: false };
   const props = PropertiesService.getScriptProperties(), seen = JSON.parse(props.getProperty('ALARM_RUNS') || '[]');
   if (seen.indexOf(run) !== -1) return { ok: true, already: true };
-  const get = path => JSON.parse(UrlFetchApp.fetch(GITHUB_API_REPO_ + '/actions/runs/' + run + path,
+  const get = path => JSON.parse(urlFetch_(GITHUB_API_REPO_ + '/actions/runs/' + run + path,
     { headers: { Accept: 'application/vnd.github+json' }, muteHttpExceptions: true }).getContentText() || '{}');
   quotaUse_('fetches', 2);
   const r = get(''), jobs = get('/jobs').jobs || [];

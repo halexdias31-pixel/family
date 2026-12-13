@@ -507,7 +507,7 @@ function postVideoPart_(body, action, began) {
   try { st = JSON.parse(cache.get(ck) || 'null'); } catch (err) { st = null; }
   try {
     if (part === 0) {
-      const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+      const res = urlFetch_('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
         method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
         headers: { Authorization: 'Bearer ' + token, 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
         payload: JSON.stringify({ name: 'intro-' + (pidOf_(r) || 'tutor') + '-' + Date.now(), parents: [videoFolder_().getId()] }) });
@@ -518,7 +518,7 @@ function postVideoPart_(body, action, began) {
     if (!st || !st.url) return jsonOut({ error: text_('msg-that-upload-was-lost-choose-the') });
     const bytes = Utilities.base64Decode(S(body.data));
     const end = st.at + bytes.length - 1;
-    const res = UrlFetchApp.fetch(st.url, { method: 'put', muteHttpExceptions: true, payload: bytes,
+    const res = urlFetch_(st.url, { method: 'put', muteHttpExceptions: true, payload: bytes,
       contentType: mime, headers: { 'Content-Range': 'bytes ' + st.at + '-' + end + '/' + size } });
     const code = res.getResponseCode();
     if (code === 308) { st.at = end + 1; cache.put(ck, JSON.stringify(st), 21600); return jsonOut({ success: true, part, parts, at: st.at }); }

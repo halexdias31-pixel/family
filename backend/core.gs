@@ -822,7 +822,7 @@ function warmPayload() {
   asks.forEach(q => {
     try {
       /* MUTED AND FOLLOWED. Apps Script answers a web app with a 302 to a content address, so the redirect has to be followed or nothing is fetched; and an error here § */
-      UrlFetchApp.fetch(url + q, { muteHttpExceptions: true, followRedirects: true });
+      urlFetch_(url + q, { muteHttpExceptions: true, followRedirects: true });
       done.push(q.indexOf('person=') === -1 ? 'anonymous' : 'admin');
     } catch (err) { done.push('failed: ' + String(err && err.message || err)); }
   });
@@ -866,7 +866,7 @@ function keepWarm_() {
     const url = webAppUrl_();
     if (!url) return 'no web app url';
     quotaUse_('fetches', 1);
-    const r = UrlFetchApp.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'ping=1', { muteHttpExceptions: true, followRedirects: true });
+    const r = urlFetch_(url + (url.indexOf('?') === -1 ? '?' : '&') + 'ping=1', { muteHttpExceptions: true, followRedirects: true });
     return 'pinged ' + r.getResponseCode();
   } catch (err) { return 'ping failed: ' + String((err && err.message) || err); }
 }

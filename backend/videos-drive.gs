@@ -37,7 +37,7 @@ function videosDriveList_(root) {
         + '&fields=' + encodeURIComponent('nextPageToken,files(id,name,mimeType,videoMediaMetadata,permissions(id,type))')
         + (page ? '&pageToken=' + encodeURIComponent(page) : '');
       /* ONE FOLDER DRIVE WILL NOT LIST IS SKIPPED AND LOGGED, never the whole list lost with it. */
-      const res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+      const res = urlFetch_(url, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
       let r = {};
       try { r = res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : {}; } catch (err) { r = {}; }
       if (res.getResponseCode() !== 200) Logger.log('videos: a folder was not listed (' + res.getResponseCode() + ')');
@@ -58,10 +58,10 @@ function videoShareSync_(f, row) {
     const token = ScriptApp.getOAuthToken(), at = DRIVE_FILES_API + '/' + f.id + '/permissions';
     const open = (f.permissions || []).filter(p => p.type === 'anyone');
     if (row.see === 'signedIn' && !open.length) {
-      UrlFetchApp.fetch(at + '?supportsAllDrives=true', { method: 'post', contentType: 'application/json',
+      urlFetch_(at + '?supportsAllDrives=true', { method: 'post', contentType: 'application/json',
         headers: { Authorization: 'Bearer ' + token }, payload: JSON.stringify({ type: 'anyone', role: 'reader' }) });
     }
-    if (row.see !== 'signedIn') open.forEach(p => UrlFetchApp.fetch(at + '/' + p.id + '?supportsAllDrives=true', { method: 'delete', headers: { Authorization: 'Bearer ' + token } }));
+    if (row.see !== 'signedIn') open.forEach(p => urlFetch_(at + '/' + p.id + '?supportsAllDrives=true', { method: 'delete', headers: { Authorization: 'Bearer ' + token } }));
   } catch (err) { Logger.log('videos: sharing not changed for ' + f.id + ': ' + err); }
 }
 

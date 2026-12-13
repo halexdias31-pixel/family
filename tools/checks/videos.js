@@ -26,7 +26,7 @@ function backend(read, plant) {
   const box = { listOf_: listOf_(), S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: require('../lib/names.js').colName,
     readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '',
     itemViewer_: row => ({ row, id: row.person_id, admin: !!row.admin, site: !!row.owner }) };
-  try { vm.runInNewContext(rule + '\n' + P(read('backend/videos-drive.gs')) + '\nthis.row = videoRowOf_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
+  try { vm.runInNewContext(rule + '\n' + P(read('backend/videos-drive.gs')) + '\n' + require('../lib/url-fetch-src.js')(read) + '\nthis.row = videoRowOf_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
   const V = JSON.parse(read('data/settings/settings.json')).videos;
   const a = box.row({ id: 'AAAAAAAAAA1', name: 'Sunset_walk (2024).mp4', videoMediaMetadata: { width: 1080, height: 1920, durationMillis: 45000 } }, ['shared'], V);
   const b = box.row({ id: 'BBBBBBBBBB2', name: 'Some.Film.1999.mkv', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 7.2e6 } }, [], V);
@@ -42,7 +42,7 @@ function backend(read, plant) {
   if (admin.some(r => r.see !== 'signedIn')) out.push('a video not shared reaches an admin who is not the owner: ' + ids(admin));
   if (ids(other) !== ids([a, c])) out.push('a signed-in account is not sent the shared videos: ' + ids(other));
   if (ids(owner) !== ids(rows)) out.push('the owner is not sent every video: ' + ids(owner));
-  return out.concat(nested(rule, P(read('backend/videos-drive.gs')), V));
+  return out.concat(nested(rule, P(read('backend/videos-drive.gs')) + '\n' + require('../lib/url-fetch-src.js')(read), V));
 }
 /* A FILM SEVERAL FOLDERS DEEP IS LISTED (owner, 9 Dec: his films sit inside category folders, a few levels down): a made-up Drive of three
    categories, one film four folders under the root and enough films that the list is more than one cache value, walked by the real

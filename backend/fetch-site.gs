@@ -11,7 +11,7 @@ function fetchSiteThenRaw_(path, take, site) {
   const said = [];
   for (let i = 0; i < urls.length; i++) {
     try {
-      const res = UrlFetchApp.fetch(urls[i] + '?v=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
+      const res = urlFetch_(urls[i] + '?v=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
       const code = res.getResponseCode();
       if (code !== 200) { said.push(urls[i] + ' answered ' + code); continue; }
       const got = take(String(res.getContentText('UTF-8')), urls[i]);
@@ -23,3 +23,8 @@ function fetchSiteThenRaw_(path, take, site) {
   }
   return { got: null, url: '', said: said };
 }
+
+/* THE ONE WAY OUT TO THE NETWORK (stability refactor: one fetch path): every outside call the backend makes goes through these two, so a
+   count, a log or a stand-in is put in one place (tools/checks/one-urlfetch.js). because: should.once */
+function urlFetch_(url, opts) { return opts === undefined ? UrlFetchApp.fetch(url) : UrlFetchApp.fetch(url, opts); }
+function urlFetchAll_(reqs) { return UrlFetchApp.fetchAll(reqs); }

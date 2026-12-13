@@ -10,7 +10,7 @@ const INBOX_NOT_ALLOWED_ = 'Gmail is not switched on yet. In the Apps Script edi
   + 'ticking every box; only then Deploy → Manage deployments → New version.';
 
 function inboxGet_(path) {
-  const r = UrlFetchApp.fetch(INBOX_API_ + path, { muteHttpExceptions: true,
+  const r = urlFetch_(INBOX_API_ + path, { muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
   const code = r.getResponseCode();
   /* GOOGLE'S OWN WORDS IN THE LOG: a 403 is either the permission not allowed or the Gmail API not turned on — they need different fixes. */

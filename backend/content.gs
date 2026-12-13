@@ -39,7 +39,7 @@ function geocodeVenues_(force) {
     const batch = want.slice(i, i + 100);
     let out;
     try {
-      const res = UrlFetchApp.fetch('https://api.postcodes.io/postcodes', {
+      const res = urlFetch_('https://api.postcodes.io/postcodes', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         payload: JSON.stringify({ postcodes: batch.map(r => S(r.postcode)) }),
       });
@@ -74,7 +74,7 @@ function driveDenied_(raw) {
 /* ---------- WHICH SCOPES THE TOKEN IN THIS DEPLOYMENT'S HAND ACTUALLY HOLDS § */
 function heldScopes_() {
   try {
-    const res = UrlFetchApp.fetch(
+    const res = urlFetch_(
       'https://oauth2.googleapis.com/tokeninfo?access_token='
         + encodeURIComponent(ScriptApp.getOAuthToken()),
       { muteHttpExceptions: true });

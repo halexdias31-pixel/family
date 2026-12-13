@@ -115,7 +115,7 @@ function libSource_(def, fetchText) {
   try {
     if (fetchText) text = fetchText(def.file);
     else {
-      const res = UrlFetchApp.fetch(LIB_SOURCE_RAW + def.file, { muteHttpExceptions: true, followRedirects: true });
+      const res = urlFetch_(LIB_SOURCE_RAW + def.file, { muteHttpExceptions: true, followRedirects: true });
       if (res.getResponseCode() !== 200) return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' answered ' + res.getResponseCode() };
       text = String(res.getContentText('UTF-8'));
     }
