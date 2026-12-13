@@ -20,7 +20,7 @@ function backend(code) {
     P('POWN', { role: 'owner' }), P('PADM', { role: 'owner, teacher' }), P('PTUT', { role: 'teacher', listed: 'TRUE' }),
     P('PKID', { role: 'child', date_of_birth: '2016-01-01' }), P('PPAR', { role: 'carer' }), P('PPLN', {}), P('POTH', {}),
     row('F1', 'family_link', { link_id: 'F1', parent_id: 'PPAR', child_id: 'PKID', state: 'accepted' }),
-    row('S1', 'setting', { key: 'owner_email', value: 'pown@example.com', made_by: 'POWN' })]);
+    row('site-settings', 'task', { task_id: 'site-settings', title: 'Site settings', made_by: 'POWN' })]); /* POWN holds the site's settings (holdsSite_) */
   mk('items', [V.HEAD.items]); mk('events_log', [V.HEAD.events_log]);
   if (code) B.$(code);
   return B;
