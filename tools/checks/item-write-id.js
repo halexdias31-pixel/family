@@ -5,11 +5,11 @@
 'use strict';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  let src = read('tools/lib/kinds-src.js'), lc = read('tools/live-check.js');
-  if (p === 'noid') src = src.replace(" require('./schema.js').idInto(j, S);", '');
+  let lc = read('tools/live-check.js');
   if (p === 'lcbare') lc = lc.replace('item: { [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || ""), title:', 'item: { title:');
-  if (!/require\('\.\/schema\.js'\)\.idInto\(j, S\)/.test(src)) out.push('tools/lib/kinds-src.js does not lay the schema\'s id column on (a task has no task_id to be found by)');
-  else { const K = require('../lib/kinds-src.js').kindsJson(); if ([].concat(((K.kinds.task || {}).sheet || {}).id || [])[0] !== 'task_id') out.push('the task kind\'s id column is not task_id as read'); }
+  /* the task as every tool reads it (the schema's id laid on); planted: as written, with nothing laid on */
+  const KS = require('../lib/kinds-src.js'), K = p === 'noid' ? KS.kindsRaw() : KS.kindsJson();
+  if ([].concat(((K.kinds.task || {}).sheet || {}).id || [])[0] !== 'task_id') out.push('the task kind has no task_id to be found by, as read (the schema\'s id rule not laid on)');
   if (!/item: \{ \[\[\]\.concat\(K\.sheet\.id\)\[0\]\]: newId_\(/.test(lc)) out.push('tools/live-check.js makes its task with no id: the backend refuses it ("The item needs its task_id")');
   return out;
 }
