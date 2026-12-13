@@ -2892,25 +2892,6 @@
  "site": {
   "facets": [
    {
-    "field": "outOf",
-    "attempt": true,
-    "because": "site.form",
-    "read": {
-     "by": "fn",
-     "col": "cardScore_.of"
-    },
-    "note": "ONE SCORE FOR EVERY ITEM (owner, 7 Dec; 9 Dec: done is a mark): a site facet, so every card that can be answered or done carries it, no kind declaring it: its total, 'of N' (a question's marks, a task's 1), and once answered or done what was got, 0..N (js/shell.js cardScore_); done is got = N"
-   },
-   {
-    "field": "got",
-    "attempt": true,
-    "because": "site.form",
-    "read": {
-     "by": "fn",
-     "col": "cardScore_.got"
-    }
-   },
-   {
     "field": "purpose", "read": {"by": "row", "col": "forLabel"},
     "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
     "active": false
