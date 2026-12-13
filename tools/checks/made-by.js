@@ -1,5 +1,5 @@
 /* @family. — tools/checks/made-by.js MADE BY ON EVERY TASK (owner, 9 Dec: "made by" is recorded automatically on every task, and the Finder can
-   step on it). The task kind keeps a `made_by` column and a Finder facet on it (kinds.json task `facets`, `find.facetCols`); the one save
+   step on it). The task kind keeps a `made_by` column and a Finder facet on it (kinds.json task `facets`, `find`); the one save
    (backend/items.gs itemWrite_) stamps a new row's `made_by` with its writer, whatever was sent, and never changes an existing row's. Each
    break is planted and must be caught. because: should.once+persons */
 'use strict';
