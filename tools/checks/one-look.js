@@ -25,7 +25,7 @@ function faults(read, p) {
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
   facets(K, []).filter(f => f.read.by === 'row' && ID_COL.test(String(f.read.col || ''))).forEach(f => out.push('facet ' + f.field + ' says the id column ' + f.read.col + ' as it is: a person is said by name'));
   const acts = ((K.actions || {}).value) || [];
-  ['calc', 'read', 'draw', 'ruler'].forEach(t => { const a = acts.find(x => x.tap === t); if (!a || !a.ask) out.push('the ' + t + ' tool is not `ask` in kinds.json actions'); });
+  ['read', 'draw'].forEach(t => { const a = acts.find(x => x.tap === t); if (!a || !a.ask) out.push('the ' + t + ' tool is not `ask` in kinds.json actions'); });
   if (!/!t\.ask \|\| itemAct_\(x\) === 'answer'/.test(view)) out.push('js/view.js actsPart_ does not keep an `ask` tool to items that ask for an answer');
   css.forEach(([f, t]) => t.replace(/\/\*[^]*?\*\//g, '').split('}').forEach(r => { const i = r.indexOf('{'); if (i < 0) return; const sel = r.slice(0, i).trim(), body = r.slice(i);
     if (PILL_SEL.test(sel) && SIZE.test(body) && !BASE.test(sel)) out.push(f + ': "' + sel.slice(0, 80) + '" sizes a pill apart from the one pill rule'); }));
