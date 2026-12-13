@@ -15,7 +15,8 @@ body {
   overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
 img, svg, iframe { width: 100%; height: auto; aspect-ratio: auto 16 / 9; border: 0; } /* ONE PICTURE SIZE: the column's width at its own shape. the pills. because: site.form */
-img, picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pill); } /* EVERY PICTURE A PILL (owner, 10 Dec): the pill's one radius, at most half the shorter side, so a small picture is a pill and a big one keeps the pill's corners. tools/checks/pictures-pill.js. because: site.form */
+img, picture, video, canvas, .face-photo, [style*="background-image"] { border-radius: var(--pill); border: var(--hair) solid var(--act); }
+:is(figure, button, a, .pill, picture, .prof-shot) > :is(img, picture, video, canvas) { border: 0; } /* a picture inside a tag takes that tag's edge, never a second one */ /* EVERY PICTURE A PILL (owner, 10 Dec): the pill's one radius, at most half the shorter side, so a small picture is a pill and a big one keeps the pill's corners. tools/checks/pictures-pill.js. because: site.form */
 p, ul, .card { margin: 0 0 var(--space); }
 .card > div > :not(p.item):not([data-toggles]), .words > :last-child { flex: 1 1 var(--w, 100%); min-width: 0; margin-bottom: 0; } /* a card's wide tags (the pill, --w, a tag growing to the row's end) the full width (owner, 13 Dec card spec) */
 /* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
@@ -48,6 +49,6 @@ cite, [lang$="-Latn"] { font-style: italic; }
 /* THE FOUR TYPES, each told apart and the same within its type (owner, 4 Dec): the path, small filled pills; the choices, outlined pills;
    an item, a full-width card, its title bold and its details smaller; done, a tick and the fill. A little space after the path and the row. because: site.form+persons (see clearly only what stands out) */
 #s-stuff > p.chips:has(+ .card) { padding-bottom: var(--space); }
-.card > div > figure.words { border: 0; padding: 0; min-height: 0; } /* TEXT IS A WIDE TAG (owner, 13 Dec card spec): a card's words (an icon's description, a tutor's about) keep the one pill's edge, as the pill beside them does; a picture is its own edge. tools/checks/card-spec.js */
+/* TEXT AND PICTURES ARE WIDE TAGS (owner, 13 Dec card spec; 13 Dec: "the diagram should be a wide tag like the question text"): a card's words and its figure keep the one pill's edge and corners, nothing takes them off. tools/checks/card-spec.js, pictures-pill.js */
 .card > p:first-child, .item { font-weight: bold; }
 .card[aria-pressed="true"] > p:first-child::before, .item[aria-pressed="true"]::before, .card[aria-pressed="mixed"] > p:first-child::before, .item[aria-pressed="mixed"]::before { content: "\2713\00a0"; }

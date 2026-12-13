@@ -39,14 +39,18 @@ function faults(read, plant) {
       r.sel.split(',').forEach(s => { if (!PIC.test(' ' + s.trim())) return;
         if (d.v === 'var(--pill)') ones++; else out.push(f + ': "' + s.trim() + '" gives a picture its own radius (' + d.v + ')'); }); }); });
   if (!ones) out.push('no rule gives every picture ' + WANT);
+  /* THE ONE EDGE TOO (owner, 13 Dec: a picture is a tag like the text, outlined and rounded): the one picture rule draws the pill's edge. */
+  let base = read('css/020-base.css'); if (plant === 'edge') base = base.replace('border-radius: var(--pill); border: var(--hair) solid var(--act); }', 'border-radius: var(--pill); }');
+  if (!/\{ border-radius: var\(--pill\); border: var\(--hair\) solid var\(--act\); \}/.test(base)) out.push('css/020-base.css: the one picture rule draws no tag edge (a picture is outlined like every tag)');
+  if (plant === 'edge') return out;
   const g = require('../lib/site-browser.js').pages(__filename, PAGES.map((p, i) => ({ i, plant: plant || '' })));
   PAGES.forEach((p, i) => { const r = g && g[i]; if (!r || r.error) return out.push(p.name + ' did not open: ' + ((r && r.error) || ''));
     if (r.bad.length) out.push('on ' + p.name + ', ' + r.bad.length + ' of ' + r.n + ' pictures are not ' + WANT + ': ' + JSON.stringify(r.bad.slice(0, 4))); });
   return out;
 }
 module.exports = {
-  fail: 'a picture is not a pill', pass: 'every picture on the guest home, Task › Icon and a card computes the one pill radius, var(--pill) (min of the pill radius and 50%)',
-  run: (read, tr, p) => faults(read, p), breaks: [{ what: 'a picture given its own radius', p: 'own' }, { what: 'the one rule gone (a picture with no radius)', p: 'none' }],
+  fail: 'a picture is not a pill (its radius and its edge)', pass: 'every picture on the guest home, Task › Icon and a card computes the one pill radius, var(--pill) (min of the pill radius and 50%)',
+  run: (read, tr, p) => faults(read, p), breaks: [{ what: 'a picture given its own radius', p: 'own' }, { what: 'the one rule gone (a picture with no radius)', p: 'none' }, { what: 'a picture with no tag edge', p: 'edge' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const a = JSON.parse(s); page(a.i, a.plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }); });
