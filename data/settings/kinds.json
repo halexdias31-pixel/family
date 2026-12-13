@@ -69,8 +69,6 @@
      "as": "who"
     }
    },
-   "find": {
-   },
    "order": [
     "at"
    ],
@@ -151,9 +149,6 @@
      "person_id",
      "shared_with"
     ]
-   },
-   "find": {
-    "self": true
    },
    "see": {
     "hide": {
@@ -669,11 +664,6 @@
     "when",
     "from"
    ],
-   "see": {
-    "hide": {
-     "say": "because: persons"
-    }
-   },
    "eink": "plan"
   }
  },
