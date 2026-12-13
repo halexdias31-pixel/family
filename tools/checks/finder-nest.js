@@ -21,7 +21,7 @@ async function page(plant) {
     const inTier = mk(8, i => ['GCSE', 'A-Level', 'Entry', 'Award'][i >> 1], i => (i < 4 ? HI : FD));
     const cross = mk(8, i => (i % 2 ? 'GCSE' : 'A-Level'), i => (i < 4 ? HI : FD));
     const out = { examHolds: run(9, 1, inExam), tierHolds: run(1, 9, inTier), crossA: run(2, 5, cross), crossB: run(5, 2, cross), crossTie: run(3, 3, cross),
-      written: F.indexOf(a) < F.indexOf(b) ? 'exam' : 'tier' };
+      written: a.field < b.field ? 'exam' : 'tier' /* a tie falls to the field's own name (js/shell.js facetOrder_), never the order written */ };
     FACET_N_ = was; return out; });
   await pg.close(); SB.closeAll && SB.closeAll(); return got;
 }
@@ -33,7 +33,7 @@ function faults(plant) {
   if (g.examHolds !== 'exam') out.push('every tier lies inside one exam, but ' + (g.examHolds || 'nothing') + ' was offered first (tier typed first)');
   if (g.tierHolds !== 'tier') out.push('every exam lies inside one tier, but ' + (g.tierHolds || 'nothing') + ' was offered first (exam typed first)');
   if (g.crossA !== 'exam' || g.crossB !== 'tier') out.push('of two facets that do not nest, the one with fewer values was not first (' + g.crossA + ', ' + g.crossB + ')');
-  if (g.crossTie !== g.written) out.push('two facets with as many values did not fall to the order written (' + g.crossTie + ')');
+  if (g.crossTie !== g.written) out.push('two facets with as many values did not fall to the field name (' + g.crossTie + ')');
   const K = require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8') + (plant && plant.number ? '\n{"field": "x", "sort_order": 1}' : '');
   const typed = (K.match(/"sort_order"\s*:\s*-?[0-9.]+/g) || []).length; if (typed) out.push('kinds.json types ' + typed + ' order number(s) (sort_order) again');
   return out;

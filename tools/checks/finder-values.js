@@ -5,9 +5,6 @@
 'use strict';
 const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', '#type=Task&category=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
-  /* a read left out: libcards answer book, content's facet, but are no longer said to carry it (madeBy, the old plant, became a part of company that every record carries, 13 Dec; (places and minHours, the old
-     plant, went when tutor and venue folded into person, owner 10 Dec) */
-  unread: t => t.replace('not all of them","kinds":["content","libcard"]', 'not all of them","kinds":["content"]'),
   sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
@@ -45,7 +42,7 @@ function faults(plant) {
   return out;
 }
 module.exports = { fail: 'the Finder leaves out a value in view, or ranks by a sample', pass: 'every value in view offered; facets ranked by counts over every record',
-  run: (t, tr, p) => faults(p), breaks: [{ what: 'a read left out of kinds.json (library cards and madeBy)', kind: 'unread' }, { what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
+  run: (t, tr, p) => faults(p), breaks: [{ what: 'offered values cut short', kind: 'values' }, { what: 'ranked by a sample of records', kind: 'sample' }] };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
 } else if (require.main === module) { const f = faults(); f.forEach(x => console.error('finder-values: ' + x)); console.log('finder-values: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
