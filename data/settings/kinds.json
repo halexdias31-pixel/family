@@ -119,11 +119,8 @@
   "person": {
    "facets": [
     {
-     "field": "role",
-     "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (`money`)."
-    },
-    {
      "field": "rate",
+     "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (a money field).",
      "per": "hour"
     },
     {
@@ -142,9 +139,6 @@
     },
     {
      "field": "qualsParts"
-    },
-    {
-     "field": "focus"
     },
     {
      "field": "bestRate",
@@ -287,15 +281,6 @@
     "sharedWith": ["$guest"]
    }],
    "facets": [
-    {
-     "field": "list",
-     "note": "a task (owner, 17 Nov): its list"
-    },
-    {
-     "field": "repeat",
-     "note": "a task: never, daily, weekly, monthly, yearly",
-     "because": "persons"
-    },
     {
      "field": "place",
      "because": "site.form",
