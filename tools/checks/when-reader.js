@@ -8,7 +8,7 @@
 const OLD = /(?:\.|\[['"])(start|dates|date|due)\b(?!\s*\()/g;
 /* WHAT HOLDS A WHEN READ BY whenRead_ (its result), and the other names whose `.start` and the like are not a task's time. */
 const OK_ = {
-  wr: 'whenRead_\'s answer as it is made', w: 'whenRead_\'s answer', xw: 'whenRead_\'s answer', keep: 'whenRead_\'s answer (whenLost_)', sd: 'whenRead_\'s dates',
+  wr: 'whenRead_\'s answer as it is made', w: 'whenRead_\'s answer', xw: 'whenRead_\'s answer', keep: 'whenRead_\'s answer', sd: 'whenRead_\'s dates',
   v: 'a when being checked for its form (whenOk_)',
   body: 'a request\'s own words (what a booking form sent), not a stored task', plan: 'lessonPlanPure_\'s answer (its dates), not a task',
   rule: 'a clash rule naming its fields (js/shared-forms.js)', WAIT: 'the store\'s wait state (js/store.js)', l: 'a card line\'s declaration (`date: true`)',
@@ -39,7 +39,7 @@ module.exports = { fail: 'a task\'s time is read by an old name outside the one 
     { what: 'the fallback back in the reader', file: 'js/shared-time.js', add: 'function whenRead2_(x) { return { start: x.start, dates: [], day: x.date }; }' },
     { what: 'an old name read by its key', file: 'backend/booking.gs', add: 'const whenKey_ = it => it["dates"];' }] };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-  const tracked = require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f))).concat(['backend/access-job-whenOne9Dec.gs']);
+  const tracked = require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f)));
   const f = faults(read, tracked); f.forEach(x => console.error('when-reader: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(read, tracked, b).length) { f.push(b.what); console.error('when-reader: planted break not caught: ' + b.what); } });
   console.log('when-reader: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

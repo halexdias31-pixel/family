@@ -6,7 +6,7 @@
                 only; any other rrule stays in its fields as said); end: the last day of it and of its agreement
      agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
      place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
-   Every reader and writer goes through this file: allLessons_, lessonFind_, lessonPut_, allPlaces_, placesOf_, placePut_, routesOf_,
+   Every reader and writer goes through this file: allLessons_, lessonFind_, allPlaces_, placesOf_, placePut_, routesOf_,
    routesPut_. The old copy on each person (their `lessons` field) is gone
    (person-lessons-gone-9dec): no code reads or writes it (tools/checks/person-lessons.js). because: site.holds+should.once */
 /* THE IDS OF ONE AGREEMENT: its lesson's, prefixed. */
@@ -14,27 +14,6 @@ const agreementIdOf_ = lessonId => 'A-' + S(lessonId);
 const jsonOr_ = (v, d) => { const x = itemJson_(v); return x === undefined ? d : x; };
 
 /* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
-/* `ls` a lesson as the site uses it; `set` the ids of its set. [lessonCells, agreementCells?], each { id, kind, words, goal, set, time, fields }. */
-function lessonItemsPure_(ls, set) {
-  /* ONE WHEN (owner, 9 Dec): its start and booked dates are its one `when` in its time part (whenWrite_), never `start` or `dates`. */
-  const when = whenWrite_(Object.assign({}, ls), whenRead_(ls)).when;
-  const { subject, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
-  WHEN_OLD_.forEach(f => { delete o[f]; }); delete o.when;
-  const time = {}; if (when !== undefined) time.when = when; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
-  const hours = lessonEveryPure_(o.rrule); if (hours) { time.hours = hours; delete o.rrule; }
-  /* ONE LESSON, ITS MONEY IN IT (step 4, 7 Dec: lesson + agreement -> one lesson): what was agreed is the lesson's own `money`, its set
-     (the payer and the tutor, never a child) inside it; the lesson as the site reads it is the same (lessonJoinPure_ gives `agreement` back). */
-  const a = null;
-  if (ag) {
-    const m = Object.assign({}, ag, { set: Array.isArray(ag.set) ? ag.set : [] });
-    if (o.paid !== undefined) { m.paid = o.paid; delete o.paid; }
-    o.money = m;
-  }
-  out.push({ id: S(ls.id), kind: 'lesson', words: subject === undefined ? '' : JSON.stringify(subject), goal: 'lesson',
-    set: JSON.stringify(set || []), time: Object.keys(time).length ? JSON.stringify(time) : '', fields: JSON.stringify(o) });
-  if (a) out.push(a);
-  return out;
-}
 /* AGAIN AFTER N HOURS (owner, 9 Dec: no parts of the day; once `every` in the owner's day parts, moved by day-parts-gone-9dec) <-> the plain
    rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
 function lessonRrulePure_(hours) {
@@ -117,7 +96,7 @@ function lessonSetOf_(ls) {
 
 /* IS THIS PERSON IN THE LESSON'S SET (its stored set, else the set its people make). */
 /* AND ITS MADE BY AND SHARED WITH, the one pair every stored kind has (owner, 9 Dec). */
-const lessonSetHas_ = (ls, id) => (Array.isArray(ls._set) ? ls._set : lessonSetOf_(ls)).concat(S(ls[colName_('madeBy')]), S(ls[colName_('sharedWith')]).split(',')).map(S).filter(Boolean).indexOf(S(id)) !== -1;
+const lessonSetHas_ = (ls, id) => (Array.isArray(ls._set) ? ls._set : lessonSetOf_(ls)).concat(S(ls[colName_('madeBy')]), listOf_(ls[colName_('sharedWith')])).map(S).filter(Boolean).indexOf(S(id)) !== -1;
 /* EVERY LESSON: [{ ls, row }], `row` the learner's person row. */
 function allLessons_() {
   const img = lessonImg_(), ag = {};
@@ -128,11 +107,6 @@ function allLessons_() {
     return { ls, row: findPerson('', S(ls.learnerId)) || {} }; });
 }
 function lessonFind_(id) { const x = allLessons_().find(y => S(y.ls.id) === S(id)); return x ? x.ls : null; }
-/* THE ONE WRITE OF A LESSON (callers hold the lock): '' or why not. */
-function lessonPut_(ls) {
-  lessonItemsPure_(ls, lessonSetOf_(ls)).forEach(c => storeItemWrite_(lessonImg_(), c));
-  return '';
-}
 /* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
 function allPlaces_() { return placeRows_(lessonImg_()).map(placeJoinPure_); }
 /* THE PLACES IN THE VENUES COLUMNS (refactor round 1: one place reader): each place that came from a venue (`venue`) as its venues row was

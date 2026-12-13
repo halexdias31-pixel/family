@@ -1,7 +1,6 @@
 /* @family. — tools/checks/made-by-all.js ONE MADE BY AND ONE SHARED WITH FOR EVERY STORED KIND (owner, 9 Dec): run in the backend as it runs
    (tools/lib/backend-vm.js): any kind's row opens to its `made_by` and to those on its `shared_with`, whatever owner column the kind names or
-   none (items.gs itemOwners_), and a lesson likewise (store-lessons.gs lessonSetHas_); nobody else. The made-by-owner job stamps only the
-   owner's rows that have none. Each break is planted and must be caught. because: should.once+persons */
+   none (items.gs itemOwners_), and a lesson likewise (store-lessons.gs lessonSetHas_); nobody else. Each break is planted and must be caught. because: should.once+persons */
 'use strict';
 let B;
 function faults(text, plant) {
@@ -14,13 +13,11 @@ function faults(text, plant) {
   const ls = Object.defineProperty({ made_by: 'PM', shared_with: 'PA' }, '_set', { value: ['PT'] });
   if (!has(ls, 'PM') || !has(ls, 'PA') || !has(ls, 'PT')) out.push('a lesson does not open to its made_by and shared_with beside its set');
   if (has(ls, 'PX')) out.push('a lesson opens to someone outside it');
-  const rows = B.$('madeByOwnerRows_')({ rows: [{ kind: 'booking', id: 'B1' }, { kind: 'booking', id: 'B2', fields: '{"made_by":"PQ"}' }, { kind: 'food', id: 'F1' }, { kind: 'lesson', id: '~moved' }] });
-  if (rows.length !== 1 || rows[0].id !== 'B1') out.push('the made-by-owner job would stamp a row it should not (one with a maker, another kind, a marker)');
   return out;
 }
 module.exports = {
   fail: 'a row does not open to its made_by and shared_with, or opens to anyone else',
-  pass: 'every stored kind\'s row, and a lesson, opens to its made_by and shared_with and nobody else; the owner job stamps only unmade rows',
+  pass: 'every stored kind\'s row, and a lesson, opens to its made_by and shared_with and nobody else',
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
     { what: 'made_by ignored', owners: (spec, d) => String(d.shared_with || '').split(',').filter(Boolean) },
