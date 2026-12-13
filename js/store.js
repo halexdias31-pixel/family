@@ -44,7 +44,7 @@ const WAIT = { n: 0, shown: 0, asked: false, due: false, since: 0 }; /* the dots
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-/* NO LOADING INDICATOR (owner, 7 Dec): nothing stands for what is coming; only the reply in words (a retry, what went wrong). tools/checks/no-loading.js */
+/* ONE PENDING LOOK (owner, 13 Dec, replacing "no loading indicator" of 7 Dec): what is coming is the one pending outline (view.js pending_); the reply in words is a retry or what went wrong. tools/checks/no-loading.js, tools/checks/pending-one.js */
 const waitPill_ = () => SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('said', { text: STORE.said }) : '';
 /* UNDO AT THE BOTTOM (item 20): for five seconds after a tap, "Done · Undo" stands under what was changed, at the end of the screen, never in the path. because: should.now */
 const undoPill_ = () => (SAVE.undo && Date.now() < SAVE.until ? pill_('row', { html: [pill_('choice', { do: 'undo', text: { w: 'done-undo' } })] }) : '');

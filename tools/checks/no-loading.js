@@ -1,5 +1,5 @@
-/* @family. — tools/checks/no-loading.js NO LOADING INDICATOR ANYWHERE (owner, 7 Dec: no spinner, no "Loading…", no wait pill, no skeleton, no
-   pulsing placeholder; while data comes, only what is already in hand). On made-up pages (tools/lib/site-browser.js, jsdom) caught while
+/* @family. — tools/checks/no-loading.js NO LOADING WORDS OR SPINNERS (owner, 7 Dec: no spinner, no "Loading…", no wait pill, no skeleton;
+   13 Dec: the one pending tag outline, js/view.js pending_, is the only look of what is coming, tools/checks/pending-one.js). On made-up pages (tools/lib/site-browser.js, jsdom) caught while
    they wait: a signed-in open with the backend stalled, and a PIN being checked; nothing drawn is a wait element (.wait, .kc-wait with words,
    a pulsing animation) or says it is coming ("…", "Loading", "Getting", "ready"). The sign-in states themselves are tools/checks/sign-states.js.
    Planted: the wait pill back. because: persons */
@@ -24,7 +24,7 @@ function faults(plant) {
   return [].concat(...g.map(([at, v]) => [].concat(v.els.length ? [at + ': a wait element is drawn: ' + v.els.join(', ')] : [], v.said ? [at + ': it says something is coming: ' + v.said] : [])));
 }
 module.exports = {
-  fail: 'a loading indicator is drawn', pass: 'while data comes, only what is in hand: no wait pill, no loading words, no placeholder',
+  fail: 'a loading indicator is drawn', pass: 'while data comes, no wait pill, no loading words, no spinner: only the one pending outline',
   run: (text, tracked, plant) => faults(plant),
   breaks: [{ what: 'the wait pill back' }],
 };
