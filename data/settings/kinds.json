@@ -1065,19 +1065,11 @@
    "facets": [
     {
      "field": "writing",
-     "read": {
-      "by": "row",
-      "col": "wWork"
-     },
      "note": "every writing (520): the Bible, the Quran, the Talmud, the Hadith, a hymnal, a play, any work; read from each chapter's w_work (tools/lib/text-rows.js, bible-rows.js). Was read.by 'writing', which nothing reads, so Texts drew every chapter of every work, 8.5 MB of words, at once (path-walk seeds 370886, 541043, 1494: the page never settled)"
     },
     {
      "field": "book",
      "under": "writing",
-     "read": {
-      "by": "row",
-      "col": "wBook"
-     },
      "note": "a book of a work (the Bible's Genesis), asked once its work is chosen, so a work of many books draws one book's chapters, not all of them"
     },
     {
