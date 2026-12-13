@@ -446,7 +446,7 @@ function actsPart_(x) {
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.tap === 'delete' && isDeleted_(x) ? 'restore' : t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
-const cardToolPart_ = (x, k, on) => on === 'tries' ? entriesPart_(x) /* the mark tapped: one's attempts (owner, 13 Dec tag rule) */ : on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
+const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pill_('typed', { attrs: { readonly: true, 'aria-label': sayRaw_({ w: 'siri-address' }), value: CARD_ADDRESS_ } }), pill_('said', { text: { w: 'dk-addr-keep' } }), pill_('choice', { do: 'card-tool', data: { k, t: 'address-new' }, text: { w: 'dk-addr-new' } })] })
   : on === 'share' ? itemPills_(x) : on === 'draw' ? learnPad_(x, 'scratch:' + k) : on === 'ruler' || on === 'protractor' ? pill_('figure', { html: cardMeasure_(on) }) : '';
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
 const cardMeasure_ = on => on === 'ruler'
