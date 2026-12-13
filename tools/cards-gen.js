@@ -70,6 +70,9 @@ function kindParts() {
     + 'const LIST_FIELDS = ' + JSON.stringify(require('./lib/schema.js').listFields(null, ['task', 'person'])) + ';\n'
     /* THE MASTER LISTS GIVEN AS VALUES (data/settings/schema.json `lists`: age, sessionHours…), for the backend to offer and check. */
     + 'const SCHEMA_LISTS = ' + JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).lists).filter(([, v]) => Array.isArray(v)))) + ';\n'
+    /* WHO MAY EDIT A PERSON'S FIELD (data/settings/schema.json kinds.person.fields `edit`: tutor, client, student, venue, admin), each audience's
+       fields in the schema's order: the backend's PROFILE_EDITABLE, PROFILE_READONLY and venue fields (constants.gs), one rule, no page layout. */
+    + 'const PERSON_EDIT = ' + JSON.stringify((F => ['tutor', 'client', 'student', 'venue', 'admin'].reduce((o, a) => (o[a] = Object.keys(F).filter(f => [].concat(F[f].edit || []).includes(a)), o), {}))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.fields)) + ';\n'
     /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (kinds.json each kind's `eink`: `plan` when the e-ink screen draws it from the live plan;
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */

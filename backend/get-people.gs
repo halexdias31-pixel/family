@@ -178,7 +178,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
             fields: ROOM_EDITABLE.reduce((a, f) => { a[f] = S(x[f]); return a; }, {})
           };
         }),
-      fields: flat(VENUE_GROUPS).reduce((a, f) => { a[f] = S(r[f]); return a; }, {}),
+      fields: VENUE_FIELDS.reduce((a, f) => { a[f] = S(r[f]); return a; }, {}),
       avail: availGridOut(r.availability)
     });
     /* THE BOROUGHS ARE THE OFFICIAL LIST (OPTION_SOURCES): a venue's own spelling never widens it. */

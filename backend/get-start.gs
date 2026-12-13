@@ -95,8 +95,7 @@ function getPayloadLists_() {
     facets: [],
     /* And what its first two questions answer — see SCHEMA.kinds. */
     kinds: [],
-    profileFields: PROFILE_GROUPS, clientFields: CLIENT_GROUPS, phoneCodes: PHONE_CODES,
-    studentFields: CHILD_GROUPS,
+    phoneCodes: PHONE_CODES, /* profileFields, clientFields, studentFields went (13 Dec): the page layouts went, and the site read none */
     /* `resourceFields` AND `resourceOptions` WERE HERE — the admin form that relabelled a document, built from the server's own allow-list so it could not offer a § */
     /* The admin forms' field lists (venue, post, shop, trip, room, link), `options`, `availGrid`, `multiSelect`, `pricingRows` and `galleryError` went in 433: nothing read them. */
     /* `resourceInUse` WAS HERE. § */

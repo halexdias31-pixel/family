@@ -348,7 +348,7 @@
    },
    "groups": {
     "because": "should",
-    "say": "THE PROFILE PAGES' FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js); `@name` in pages is a group here, or one the code computes (photos, quals, jobs, availability, manager). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; the ages and session hours a tutor may give are schema.json lists (age, sessionHours); A handle's reserved, blocked and allowed words are any handle's, not a kind's: settings.json `handle`.",
+    "say": "A PERSON'S FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js). Who may edit which field is schema.json kinds.person.fields `edit` (no page layouts). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; the ages and session hours a tutor may give are schema.json lists (age, sessionHours); A handle's reserved, blocked and allowed words are any handle's, not a kind's: settings.json `handle`.",
     "quote": [
      "rate_per_hour",
      "extra_seat_rate",
@@ -366,24 +366,6 @@
     "dates": [
      "exam_small_date",
      "exam_big_date"
-    ],
-    "readonly": [
-     "dbs_checked",
-     "role"
-    ],
-    "about": [
-     "first_name",
-     "last_name",
-     "photo"
-    ],
-    "contact": [
-     "email",
-     "phone",
-     "city",
-     "town",
-     "borough",
-     "postcode",
-     "address"
     ],
     "phone": [
      "phone_cc",
@@ -405,90 +387,6 @@
      "virtue",
      "nn"
     ]
-   },
-   "pages": {
-    "because": "should",
-    "tutor": {
-     "About you": [
-      "first_name",
-      "last_name",
-      "@ages",
-      "favourite_colour"
-     ],
-     "Contact & address": [
-      "email",
-      "phone",
-      "date_of_birth",
-      "city",
-      "town",
-      "borough",
-      "postcode",
-      "address",
-      "travel_km",
-      "travel_mode",
-      "venues_ok"
-     ],
-     "Photos": [
-      "photo",
-      "@photos"
-     ],
-     "Your rate and group size": [
-      "@quote",
-      "subject_mult",
-      "level_mult",
-      "@session",
-      "@manager"
-     ],
-     "Qualifications": [
-      "@quals"
-     ],
-     "Jobs": [
-      "@jobs"
-     ],
-     "Availability": [
-      "@availability"
-     ]
-    },
-    "client": {
-     "About you": [
-      "@about"
-     ],
-     "Contact & address": [
-      "@contact"
-     ]
-    },
-    "student": {
-     "About you": [
-      "@about",
-      "date_of_birth",
-      "@dates"
-     ],
-     "Contact & address": [
-      "@contact"
-     ]
-    },
-    "venue": {
-     "Details": [
-      "name",
-      "description",
-      "photo",
-      "link"
-     ],
-     "Where": [
-      "postcode",
-      "borough",
-      "city",
-      "town"
-     ],
-     "Capacity & booking": [
-      "max_students",
-      "min_students",
-      "notice_days"
-     ],
-     "Rate": [
-      "cost_per_hour"
-     ]
-    }
    },
    "thing": {
     "words": "first_name"
