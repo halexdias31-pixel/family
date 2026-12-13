@@ -27,7 +27,7 @@ function shaped(body, user) {
     p[key] = p[key].filter(r => ids(r).some(id => (reach[id] || []).some(h => who.indexOf(h) !== -1))); });
   return JSON.stringify(p);
 }
-/* EACH VIEWER'S OWN DOCKET AND THE LESSON THEY SHARE (backend postLessons_, docketImport): one lesson, tomorrow 18:00, the child P-E1 learning,
+/* EACH VIEWER'S OWN DOCKET AND THE LESSON TASK THEY SHARE (docket:fetch `shared`): one lesson, tomorrow 18:00, the child P-E1 learning,
    P002 teaching, P-E2 paying, the owner in every set; a child is sent no price. One own task each. The owner's own Docket stays empty here
    (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
 /* A LIBRARY RECORD'S WORDS, AS THE BACKEND SENDS THEM (backend items.gs postReadItems_; seed 337453, 11 Dec: the stand-in answered `item get`
@@ -54,13 +54,12 @@ const FULL_DOCKET_ = () => { const d = FIXTURE_DAY_; return [
 function fixtureAnswer(q, user) {
   if (q.action === 'item' && q.door === 'get' && Array.isArray(q.ids)) return { success: true, items: libWords(q.ids) };
   if (!user || user.personId === USERS.admin.personId) return null;
-  if ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }].concat(process.env.SITE_DOCKET === 'full' ? FULL_DOCKET_() : []) }] } };
-  if (!(q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch')) return null;
+  if (!(q.action === 'item' && q.item + ':' + q.door === 'docket:fetch')) return null;
+  /* THE LESSON THEY SHARE IS A TASK (owner, 13 Dec): tomorrow 18:00, made by the site's holder, the tutor, the child and the payer on it; its
+     price to its maker alone (backend sharedRowPure_), so none of these viewers is sent it. */
   const d = FIXTURE_DAY_(1), at = d + 'T18:00';
-  const ls = { id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
-    learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { P002: 'tutor', 'P-E2': 'family', 'P-E1': 'self' }[user.personId] };
-  if (user.personId !== 'P-E1') ls.agreement = { set: ['P-E2', 'P002'], perLessonPence: 3000 };
-  return { success: true, lessons: [ls] };
+  const ls = { id: 'shared-L-1', sharedId: 'L-1', when: [at], length: 60, end: d, made_by: USERS.admin.personId, people: ['P002', 'P-E1', 'P-E2'], subject: 'Maths', title: 'Maths' };
+  return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }].concat(process.env.SITE_DOCKET === 'full' ? FULL_DOCKET_() : []) }] }, shared: [ls] };
 }
 
 let shared = false, srv = null, base = '';

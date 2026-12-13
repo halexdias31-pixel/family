@@ -534,9 +534,8 @@ function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tr
   const w = [tr && +tr.at, e && +e.at].some(Boolean) && (e && (!tr || +e.at > +tr.at) ? e.words : tr ? tr.given : ''); return outcomeOf_(w).word || (tr && TASK_RIGHT_(tr.given) ? 'done' : ''); } catch (err) { return ''; } }
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
   const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too; A DATE IS FOUR TAGS (owner, 13 Dec card spec): weekday, day, month, time, each its own, joined by the one tag split (shell.js cardSplit_) */ : ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
-  const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
-  const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
-  const title = !x.kind || x.kind !== 'lesson' && !Array.isArray(x.learners) ? String(x.title || '').split('\n')[0] : '';
+  const who = [];
+  const title = String(x.title || '').split('\n')[0];
   return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len),
     in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '' }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
@@ -577,12 +576,12 @@ function listRows_(all) {
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
     if (!t) return;
     /* TICKING NEVER HIDES (owner's Docket order): a done task stays, its done mark shown (tickAnswer_). */
-    /* A LESSON ON THE DOCKET'S ONE BOUNDARY (owner, 7 Dec: no typed window): each of its occurrences today is its own row, keyed by that
+    /* ONE OCCURRENCE PATH FOR EVERY TIMED TASK (owner, 13 Dec: a lesson is just a task): A TASK AT A TIME ON THE DOCKET'S ONE BOUNDARY (owner, 7 Dec: no typed window): each of its occurrences today is its own row, keyed by that
        occurrence, so each is ticked alone; after today, its next one, one row, under the one line. because: word:time+persons */
     /* ITS DATES ARE ITS BOOKED DATES, TO ITS END (owner's lessons, 6 Dec): a lesson that lists its `dates` meets on those (a date moved from its
        start, a cancelled one gone), never also on its rule; one with none meets by its rule; none after its `end` (the last day of it and its
        agreement); an ended lesson STAYS (owner, 9 Dec: past lessons stay, like overdue tasks), as its last occurrence. */
-    if (tickLesson_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endM = tickEnd_(x); /* the one end (shared-time.js tickEnd_) */
+    if (tickTimed_(x)) { const id = t.replace(/@[^@]*$/, '@'), lo = d0 * TICK_DAY_MIN, hi = (d0 + 1) * TICK_DAY_MIN, endM = tickEnd_(x); /* the one end (shared-time.js tickEnd_) */
       const ex = new Set([].concat(x.exdate || []).map(v => tickMin_(v))), keep = m => !ex.has(m) && (endM == null || m <= endM); /* a set: each date asked once, not every cancelled date read for it (20,000 dates, 2,000 cancelled: 7 s a paint) */
       const xw = whenRead_(x), listed = xw.dates.map(v => tickMin_(v)).filter(m => m != null && m >= lo);
       /* today's, then the first after today: a listed lesson's from its dates; a ruled one's from windows that double from one day until one is found or its end passes (each window bounded before any per-date work). */
@@ -616,8 +615,8 @@ const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = HH_MM_PARTS_
 /* A TASK'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
-  const w = whenRead_(x), at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null)
-    .concat(w.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
+  const w = whenRead_(x), at = (w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null)
+    .concat(w.start != null || w.dates.length ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b); /* listed dates, a rule, its cancelled and moved dates: the one expander */
   const next = at.find(m => m >= d0);
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
 /* A LESSON'S MEETING LINK (owner, 4 Dec): its place when that is an address (its own, or the place record it names), the one thing that opens

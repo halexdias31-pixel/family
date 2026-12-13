@@ -44,47 +44,10 @@ function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
 }
-/* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as
-   lessonForViewerPure_ sends it (a child no money; the paid tick the admin's alone). */
-function postLessons_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  const out = [], places = allPlaces_(), now = tickIso_(Math.floor(Date.now() / 6e4));
-  /* HOW LONG TO GET THERE (owner, 29 Nov: worked out, never typed): on the day of each lesson's next one, from the place before it that day,
-     else home (placeLeads_). because: should.now (show only what they need now: a fortnight's window was a span no fact gives) */
-  const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || tickIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN)).map(a => S(a).slice(0, ISO_MIN_LEN)).find(a => a >= now) || ''; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  const days = [];
-  allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, ISO_DAY_LEN)) < 0) days.push(n.slice(0, ISO_DAY_LEN)); });
-  const leads = placeLeads_(placeEventsOn_(days, []));
-  allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
-    if (!o) return;
-    const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
-    o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || named(x.ls.learnerId);
-    o.tutor = fmtName_(tutor || ''); o.as = as;
-    /* ITS HEADING, worked out on each read, never stored: who learns, and what (an id is never what a card is called). because: persons (marks that mean things to other persons) */
-    if (!S(o.title)) o.title = lessonHeading_(o.learner, x.ls.subject); // js/shared-names.js
-    /* A VARYING LESSON'S LEARNERS BY NAME, for "who came" (owner, 30 Nov). */
-    if (x.ls.varies) o.who = lessonAllWhoPure_(x.ls).map(id => { const p = findPerson('', id); return { id, name: p ? firstNameOf_(p) || fmtName_(p) : id }; });
-    /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): the profiles shared with the viewer, to the payer and the owner only. */
-    if (as === 'payer' || as === 'admin') { o.swaps = {};
-      lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = sharedProfiles_(pidOf_(me)).filter(c => pidOf_(c) !== id)
-        .map(c => ({ id: pidOf_(c), name: fmtName_(c) })); }); }
-    /* ITS PLACE to everyone it is shared with (the address is how they get there), never to anyone else. */
-    const pl = placeFindPure_(places, S(x.ls.placeId), '');
-    if (pl) { const pre = 'L:' + S(x.ls.id) + '@', mine = {}, n = nextOf(x.ls);
-      Object.keys(leads).forEach(k => { if (k.indexOf(pre) === 0) mine[k.slice(pre.length)] = leads[k]; });
-      o.venue = placeNameOf_(pl);
-      o.place = { name: placeNameOf_(pl), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
-    /* NO PAYMENT STATUS, INVOICE OR RECEIPT (owner, Mark 1): the agreement keeps its price only. */
-    /* AN OPEN-ENDED LESSON (no end date) keeps going: its dates drawn afresh a year ahead of today. */
-    if (!S(x.ls.end) && S(x.ls.rrule)) whenWrite_(o, Object.assign(whenRead_(o), { dates: lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, ISO_DAY_LEN)) }));
-    out.push(o); });
-  return jsonOut({ success: true, lessons: out });
-}
 
 /* --- A PLACE (owner, 28 Nov): the owner keeps each place once, privately (name, address, postcode, Online's Meet link; the minutes to get there
    are worked out, owner 29 Nov: placeLeadsPure_), as a place row of the
-   things tab (store-lessons.gs); lessons point to it. Same id (or name) replaces it. */
+   things tab (store-places.gs); lessons point to it. Same id (or name) replaces it. */
 /* --- ONE DATE'S LEARNER SWAPPED (owner, 28 Nov: a sibling instead, that date only): a RECURRENCE-ID override in `moved`
    ('<start>=<start>=<out>><in>'); the payer (a parent of both) or the owner. The price is not changed (a swap is the same lesson). */
 

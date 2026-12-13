@@ -14,7 +14,7 @@ function faults(plant) {
   if ((T.sheet.columns || []).indexOf('link') < 0) out.push('a task row has no link column (kinds.json task sheet.columns)');
   /* NO `meet` ANYWHERE (a field of no kind; no code reads it) */
   if (/"f":\s*"meet"/.test(JSON.stringify(K))) out.push('kinds.json still declares a `meet` field');
-  const files = ['js/learn.js', 'backend/post-booking.gs', 'backend/booking-places.gs', 'backend/store-lessons.gs'];
+  const files = ['js/learn.js', 'backend/post-booking.gs', 'backend/booking-places.gs', 'backend/store-places.gs'];
   files.forEach(f => { const t = (plant.file && plant.file[0] === f ? plant.file[1] : rd(f)); const c = require('./kept-forever.js').code(t); if (/\.meet\b|\bmeet:/.test(c)) out.push(f + ' still reads or writes `meet`'); });
   /* THE TAG THAT OPENS IT, on every card */
   if (rd('js/shell.js').indexOf('tickJoinPill_(x)') < 0) out.push('the card does not show the link as a tag (js/shell.js tags)');

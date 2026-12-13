@@ -7,11 +7,10 @@ function shapesOld_() {
   const fieldsOf = r => itemFields_(storeItemShape_(S(r.kind)), r);
   /* the rows the task standard is for: a kind that has one (kinds.json `std`); a person, place or room keeps its own max_students, venue, room */
   const stdRows = () => things().filter(r => LIST_KINDS[S(r.kind)] && LIST_KINDS[S(r.kind)].std);
-  /* agreement rows (store-lessons.gs LESSON_KINDS: read until lesson-money-7dec moved them) */
+  /* agreement rows (store-places.gs PLACE_KINDS: read until lesson-money-7dec moved them) */
   count('agreementRows', () => things().filter(r => S(r.kind) === 'agreement').length);
-  /* a lesson's money written on the lesson, no `agreement` part (booking.gs lessonFlatPure_; money-agreement-3dec) */
-  count('lessonFlatMoney', () => { const M = agreementMoney_(); return things().filter(r => S(r.kind) === 'lesson').map(fieldsOf)
-    .filter(d => !(d.agreement && typeof d.agreement === 'object') && M.some(k => d[k] !== undefined && d[k] !== '')).length; });
+  /* rows still of kind lesson (lesson-tasks-13dec wrote every one as a task) */
+  count('lessonRows', () => things().filter(r => S(r.kind) === 'lesson').length);
   /* Docket rows with an old `order` or `keys` (store-docket.gs docketOrdered_, docketItemOf_; docket-order-7dec) */
   const dock = () => { const all = docketAll_(docketImg_()); return Object.keys(all).map(k => all[k]); };
   count('docketOrder', () => [].concat(...dock().map(b => b.rows)).filter(x => x.d.order !== undefined && x.d.order !== '').length);

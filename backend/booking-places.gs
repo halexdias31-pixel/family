@@ -2,7 +2,7 @@
    commitment climbs, js/map.js tickSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
    Online is 0; no address, or no route found, is routeUnknownPure_ (below). Each origin>destination pair's minutes are kept
-   in the site's route cache (store-lessons.gs routesOf_), keyed by the two addresses as written, so the Maps service is asked only when an address changes
+   in the site's route cache (store-places.gs routesOf_), keyed by the two addresses as written, so the Maps service is asked only when an address changes
    (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (unknown) and asked again on a later day, at most
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
@@ -73,10 +73,13 @@ function placeEventsOn_(days, docketItems) {
   if (!last) return out;
   const add = (pre, it, pl) => lessonOccurPure_(it, last).map(a => S(a).slice(0, ISO_MIN_LEN)).filter(a => days.indexOf(a.slice(0, ISO_DAY_LEN)) >= 0)
     .forEach(a => out.push({ key: pre + '@' + a, at: a, place: pl }));
-  allLessons_().forEach(x => { const pl = placeFindPure_(places, S(x.ls.placeId), ''); if (pl) add('L:' + S(x.ls.id), x.ls, pl); });
+  placedTasks_().forEach(d => { const pl = placeFindPure_(places, S(d.place), ''); if (pl) add('T:' + S(d[colName_('taskId')] || d.task_id), d, pl); }); /* every task at a place (owner, 13 Dec: a lesson is a task) */
   (docketItems || []).forEach((it, n) => { const pl = it && S(it.placeId) && whenRead_(it).start ? placeFindPure_(places, S(it.placeId), '') : null; if (pl) add('D:' + n, it, pl); });
   return out;
 }
+/* EVERY TASK AT A PLACE AND A TIME (owner, 13 Dec: a lesson is just a task with people and money): the task rows, not deleted, whose place
+   and when are set. because: should.once */
+const placedTasks_ = () => itemRows_('task').map(it => Object.assign({ task_id: it.id }, it.data)).filter(d => !S(d[DELETED_F]) && S(d.place) && (whenRead_(d).start || whenRead_(d).dates.length));
 /* THE OWNER'S DOCKET EVENTS' LEADS TODAY (by their place in the list): what tickSort_ reads as `lead`, worked out, never stored. */
 function docketLeads_(items, now) {
   const day = ISO_DAY_START_RE.test(S(now)) ? S(now).slice(0, ISO_DAY_LEN) : tickIso_(Math.floor(Date.now() / 6e4)).slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)

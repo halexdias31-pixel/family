@@ -39,14 +39,14 @@ const PLANTS = {
   first: t => t.replace('today = over ? [] : from(lo, hi);', 'today = over ? [] : from(lo, hi).slice(0, 1);'),
   unbounded: t => t.replace('.sort((p, q) => p - q).find(keep);', '.filter(keep).sort((p, q) => p - q)[0];'),
   both: t => t.replace('(listed.length ? listed.filter(m => m >= a && m < z) : xw.start != null ? tickOccur_(x, a, z) : [])', '(listed.filter(m => m >= a && m < z).concat(xw.start != null ? tickOccur_(x, a, z) : []))').replace('if (listed.length) next = ', 'if (false) next = '),
-  end: t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (tickLesson_(i)) return null; const v') /* the one end (tickEnd_) not read for lessons */,
+  end: t => t.replace('const tickEnd_ = i => { const v', 'const tickEnd_ = i => { if (i && i.end) return null; const v') /* the one end (tickEnd_) not read ,
   /* row */
   anydel: t => t.replace('const ownItem_ = x => !!(USER && x && ', 'const ownItem_ = x => true || !!(USER && x && '), tappable: t => t.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })"), nosubmit: t => t.replace("(t.tap !== 'submit' || (itemAct_(x) !== 'read'", "(t.tap !== 'submit' && (false"), tick: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'tick', data: { k }, text: 'o' }) + (on ? cardToolPart_(x, k, on) : '');"), docket: t => t.replace("return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');", "return row + pill_('choice', { do: 'dk-item', data: { k }, text: 'Docket' }) + (on ? cardToolPart_(x, k, on) : '');") };
 async function page(seed, now, plant, docket, lessons) {
   const SB = require('../lib/site-browser.js');
   const c0 = F.CELL(); c0.lists[0].items = c0.lists[0].items.concat(F.random(seed, 20));
   const cell = F.NOW_CELL(c0); /* the Docket as served now: no reading plans */
-  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && docket ? { success: true, todo: JSON.stringify(cell) } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') && lessons ? { success: true, lessons: F.LESSONS() } : null);
+  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') && (docket || lessons) ? { success: true, todo: JSON.stringify(docket ? cell : { v: 1, lists: [{ name: 'Docket', items: [] }] }), shared: lessons ? F.LESSONS() : [] } : null); /* the lessons are shared tasks (owner, 13 Dec) */
   /* every page counts its per-date work (lessons: bounded before per-date work) */
   const count = t => t.replace(', keep = m => !ex.has(m)', ', keep = m => (window.__perDate = (window.__perDate || 0) + 1) && !ex.has(m)');
   const js = t => count(plant ? PLANTS[plant](t) : t);

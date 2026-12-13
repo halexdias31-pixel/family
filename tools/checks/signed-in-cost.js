@@ -1,7 +1,7 @@
 /* @family. — tools/checks/signed-in-cost.js THE SIGNED-IN OPEN IS ONE ROUND TRIP, AND STAYS CHEAP (owner, 10 Dec: signed in, the site was
    slow: the PIN answered, then a second Apps Script request, about 2.6 s each before any work, brought the payload). On an owner-shaped
    made-up Ledger (tools/signed-in-cost.mjs): the sign-in reply carries the signed-in payload, for that person, with both its asks
-   (docket:fetch, lesson:fetch), so the page asks nothing more (requests after the PIN: 0); and the whole takes at most SHEET_CALLS sheet calls.
+   (docket:fetch, video:fetch), so the page asks nothing more (requests after the PIN: 0); and the whole takes at most SHEET_CALLS sheet calls.
    tools/live-check.js says the same live (requests and seconds). Planted: no payload on the reply. because: should.now */
 'use strict';
 const path = require('path'), { spawnSync } = require('child_process');
@@ -30,7 +30,7 @@ function faults(plant) {
   if (process.env.SIGNED_COST_SHOW) console.log('signed-in-cost ' + (plant || 'plain') + ': ' + JSON.stringify(m));
   if (!m.signedIn) out.push('the owner-shaped account did not sign in');
   if (!m.payload || !m.forMe) out.push('the sign-in reply did not carry the signed-in payload: the page needs a second request');
-  else if (['docket:fetch', 'lesson:fetch', 'video:fetch'].some(k => m.asks.indexOf(k) === -1)) out.push('the payload on the sign-in reply lacks its asks: ' + m.asks.join(', '));
+  else if (['docket:fetch', 'video:fetch'].some(k => m.asks.indexOf(k) === -1)) out.push('the payload on the sign-in reply lacks its asks: ' + m.asks.join(', '));
   if (m.calls > SHEET_CALLS) out.push('sign-in and its payload took ' + m.calls + ' sheet calls (at most ' + SHEET_CALLS + ')');
   if (m.againCalls > AGAIN_CALLS) out.push('signing in again (caches warm) took ' + m.againCalls + ' sheet calls (at most ' + AGAIN_CALLS + ')');
   if (!m.againKept) out.push('signing in again built the payload again: the first sign-in\'s kept copy was thrown away (its own event row read as a new Ledger?)');

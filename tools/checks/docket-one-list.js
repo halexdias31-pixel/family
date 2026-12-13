@@ -28,8 +28,8 @@ const PLANTS = {
 };
 async function page(plant, only) {
   const SB = require('../lib/site-browser.js');
-  const lesson = () => { const at = day(1) + 'T18:00'; return { success: true, lessons: [{ id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: day(1), end: day(1), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
-  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(TODO()) } : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? lesson() : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
+  const lesson = () => { const at = day(1) + 'T18:00'; return [{ id: 'L-1', sharedId: 'L-1', when: [at], length: 60, end: day(1), people: ['P002', 'P-E1'], subject: 'Maths', title: 'Maths', made_by: 'P001' }]; }; /* a lesson is a shared task (owner, 13 Dec) */
+  const answer = q => ((q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? { success: true, todo: JSON.stringify(TODO()), shared: lesson() } : require('../lib/patterns.js').TICK_WORDS.test(q.action || '') ? { success: true } : null);
   const pg = await SB.open({ as: 'admin', at: '#type=Task&whose=Made%20by%20me', answer, js: plant ? PLANTS[plant] : undefined, timeout: 60000, now: NOW });
   await require('../lib/site-browser.js').settled(pg);
   const read = () => pg.evaluate(() => { const S = document.getElementById('s-stuff'); let lab = '';

@@ -48,8 +48,10 @@ LS.push({ id: "L10", start: "2026-12-07T09:00", minutes: 60, end: "2026-12-18", 
 /* A TIMED LESSON'S PILLS (owner, 7 Dec: a weekly Monday 18:30 two-hour lesson for two showed "Any time" and a range): one time pill, its
    start, and one length pill; never "Any time", never a range, never a day part beside its time. Kept as `time.hours` 168 (weekly). */
 LS.push({ id: "L11", start: "2026-11-30T18:30", minutes: 120, end: "2026-12-18", rrule: "FREQ=WEEKLY", learners: ["P-E1", "P-E2"], dates: ["2026-11-30T18:30", "2026-12-07T18:30", "2026-12-14T18:30"], subject: "Maths" });
-/* EVERY LESSON AS THE BACKEND ANSWERS IT (`lessons`): each of the shapes above with the one row's defaults. */
-const LESSONS = () => LS.map(l => Object.assign({ kind: 'lesson', minutes: 60, rrule: '', tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], from: l.start.slice(0, 10), as: 'self' }, l));
+/* EVERY LESSON AS THE BACKEND SENDS IT NOW (owner, 13 Dec: a lesson is just a task): a shared task (docket:fetch `shared`), each of the shapes
+   above as lesson-tasks-13dec wrote it: its length, its people (the tutor and its learners), its title its subject, its maker the site's holder. */
+const LESSONS = () => LS.map(l => { const o = Object.assign({ minutes: 60, rrule: '' }, l), t = Object.assign({}, o, { sharedId: o.id, length: o.minutes, title: o.subject, made_by: 'P001', people: ['P002'].concat(o.learners || ['P-E1']) });
+  delete t.minutes; delete t.learners; if (!t.rrule) delete t.rrule; return t; });
 /* THE TWO CLOCKS the Docket is read at: Sunday 6 Dec 2026 at noon, and the Monday after at 08:00 (the owner's clock). */
 const SUN = Date.UTC(2026, 11, 6, 12, 0), MON = Date.UTC(2026, 11, 7, 8, 0);
 /* ONE WHEN (owner, 9 Dec; step 3: the readers read `when` alone): each shape's start, dates and date written as its one `when` object

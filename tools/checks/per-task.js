@@ -1,6 +1,6 @@
 /* @family. — tools/checks/per-task.js WHO SEES WHAT IS DECIDED ONLY PER TASK (owner.json decisions, 9 Dec): a task shared with three people is
    seen by those three, plus whoever made it; no relation ("family", "teaches") widens it. Run, not read:
-   the door's own itemMaySee_ (backend/items.gs) over made-up rows, and a lesson's viewers (backend/booking.gs lessonViewAs_) from its set alone.
+   the door's own itemMaySee_ (backend/items.gs) over made-up rows (a lesson is a task: no viewers of its own).
    because: should.private+persons */
 'use strict';
 /* a list detail's values, the one reader both sides run (js/shared-cells.js listOf_) */
@@ -12,12 +12,11 @@ const fn = (src, name) => { const m = new RegExp('function ' + name + '\\([^)]*\
 const line = (src, re) => { const m = re.exec(src); return m ? m[0] : ''; };
 function faults(read, plant) {
   const out = [];
-  let it = read('backend/items.gs'), bk = read('backend/booking.gs');
+  let it = read('backend/items.gs');
   if (plant === 'relation') it = it.replace('function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (',
     'function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || itemPeople_(spec, data).some(id => ((itemReach_(v) || {})[id] || []).some(h => [].concat(via || []).indexOf(h) !== -1)) || (');
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => !!S(me);');
   if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return false && (');
-  if (plant === 'lesson') bk = bk.replace('  if (id && lessonSetHas_(ls, id)) return \'payer\';\n', "  if (id && lessonSetHas_(ls, id)) return 'payer';\n  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => pidOf_(p) === id))) return 'payer';\n");
   /* THE DOOR, RUN: a child P2 looked after by P1 and taught by P3; a task shared with P4 and P5, made by P4. */
   const code = SEE_CONSTS.map(n => line(it, new RegExp('const ' + n + ' = [^\\n]*\\n'))).join('') +
     SEE_FNS.map(n => fn(it, n)).join('');
@@ -38,19 +37,14 @@ function faults(read, plant) {
     if (c.see(person, { person_id: 'P2' }, V('P3'))) out.push('a relation ("teaches") grants visibility again');
     if (c.see(task, row, { row: null, id: '', admin: false, owner: false })) out.push('a signed-out viewer sees a shared task');
   }
-  /* A LESSON IS SEEN BY ITS SET (the learner, the tutor, the payer and the carers it names), never by a relation outside it. */
-  const lv = fn(bk, 'lessonViewAs_');
-  if (!lv) out.push('backend/booking.gs has no lessonViewAs_');
-  else if (/acceptedParents|childrenOf|bookedCircles_/.test(lv)) out.push('a lesson is seen through a relation (lessonViewAs_ reads a family or teaching link, not the lesson\'s set)');
-  else if (lv.indexOf('lessonSetHas_(ls, id)') < 0) out.push('a lesson is not seen by the people in its set (lessonViewAs_)');
   return out;
 }
 module.exports = { SEE_CONSTS, SEE_FNS,
   fail: 'who sees what is not decided per task: a relation grants visibility, a non-member sees a task, or a member does not',
-  pass: 'who sees what is decided per task alone: members see, non-members and relations do not; a lesson by its set',
+  pass: 'who sees what is decided per task alone: members see, non-members and relations do not',
   run: (read, tr, b) => faults(read, b && b.p),
   breaks: [{ what: 'a relation grants visibility again', p: 'relation' }, { what: 'a non-member sees a task', p: 'nonmember' },
-    { what: 'a member does not see it', p: 'member' }, { what: 'a carer outside the set sees a lesson', p: 'lesson' }],
+    { what: 'a member does not see it', p: 'member' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
   const f = faults(R); f.forEach(x => console.error('per-task: ' + x)); console.log('per-task: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

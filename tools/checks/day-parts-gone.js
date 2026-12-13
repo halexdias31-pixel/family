@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..');
 const L = () => require('../lib/docket-rows.js');
-const SRC = ['js/shared-time.js', 'js/learn.js', 'backend/nightly.gs', 'backend/store-lessons.gs', 'backend/post-account.gs', 'backend/push.gs', 'backend/post-booking.gs', 'data/settings/settings.json', 'data/settings/kinds.json', 'tools/cards-gen.js'];
+const SRC = ['js/shared-time.js', 'js/learn.js', 'backend/nightly.gs', 'backend/store-places.gs', 'backend/post-account.gs', 'backend/push.gs', 'backend/post-booking.gs', 'data/settings/settings.json', 'data/settings/kinds.json', 'tools/cards-gen.js'];
 function faults(plant) {
   plant = plant || {}; const out = [];
   /* NOTHING HOLDS A PART OF THE DAY */

@@ -12,7 +12,7 @@ const PIN = '1357';
 /* A LESSON AT A PLACE (owner, 11 Dec: his lessons carry a placeId, a person row; reading it asked the list being built, which counted the
    lesson again, for ever: "Maximum call stack size exceeded"). Its break takes away the build's guard (shell.js STUFF_BUILDING_). */
 const LESSON = () => { const at = '2027-06-01T18:00';
-  return { success: true, lessons: [{ id: 'L-1', when: { start: at, dates: [at] }, rrule: '', kind: 'lesson', minutes: 60, from: at.slice(0, 10), end: at.slice(0, 10), tutorId: 'P002', learnerId: 'P-E1', learners: ['P-E1'], placeId: 'V001', subject: 'Maths', title: 'Lesson Maths', as: 'tutor' }] }; };
+  return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [] }] }, shared: [{ id: 'L-1', sharedId: 'L-1', when: [at], length: 60, end: at.slice(0, 10), people: ['P002', 'P-E1'], place: 'V001', subject: 'Maths', title: 'Maths', made_by: 'P001' }] }; }; /* a lesson is a shared task at a place (owner, 13 Dec) */
 async function scene(plant) {
   const SB = require('../lib/site-browser.js'), pay = JSON.parse(SB.PAYLOAD());
   const mine = {}; for (let i = 0; i < 4000; i++) mine['q' + i] = ['right', 1793527200000, 'a'];
@@ -26,7 +26,7 @@ async function scene(plant) {
     if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) throw new Error("planted");' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
     return t; };
   const pg = await SB.open({ as: 'none', js, timeout: 60000, ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'),
-    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : (q.action === 'item' && q.item + ':' + q.door === 'lesson:fetch') ? LESSON() : q.action ? { success: true } : null) });
+    answer: q => (q.action === 'verifyLogin' ? (q.pin === PIN ? reply : { success: false, error: 'wrong' }) : (q.action === 'item' && q.item + ':' + q.door === 'docket:fetch') ? LESSON() : q.action ? { success: true } : null) });
   await SB.signInItem(pg, SB.USERS.admin.handle, PIN);
   await pg.waitForFunction(() => !!USER && !!window.PAYLOAD_IN && !document.getElementById('s-stuff').hasAttribute('aria-busy'), null, { timeout: 60000 }).catch(() => {});
   const look = () => pg.evaluate(() => { const s = document.getElementById('s-stuff');

@@ -123,7 +123,7 @@ function lessonDatesOf(j) {
 /* ========== A LESSON IS AN EVENT ON THE ONE LIST (owner, 27 Nov: BOOKING IS ADDING TO THE ONE LIST; NO ACCEPT/DECLINE; MONEY) ==========
    A lesson is a Docket event (kinds.json docket list: start, rrule, rdate, exdate, moved; the .ics standard) plus who (tutor, learner, payer),
    place/room or an online Meet link, and its price (no payment on the site, owner 28 Nov; the owner's private per-term paid tick). It lives
-   once, as its own lesson row of the things tab (store-lessons.gs, the only truth: no person keeps a copy), never written by a Docket
+   once, as its own lesson row of the things tab (store-places.gs, the only truth: no person keeps a copy), never written by a Docket
    save, so nobody edits their own price; the learner's, payer's and tutor's Dockets read it (lessons). The tutor's availability (settings, m09 to su20) is their yes
    in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs every week from its start date to
    its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
@@ -184,53 +184,9 @@ function lessonLengthsPure_(codes) {
   for (let m = half; m <= best * 60; m += half) out.push(m);
   return out;
 }
-/* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec; fact `site`: an agreement is a thing with those who agreed to it as its set, and the money
-   agreed in it is one of its parts; fact `owner`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
-   perLessonPence, tutorPayPence, seatPence, seatPayPence }, its set the payer and the tutor who agreed, never a child (agreementSet_). The old
-   form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+owner */
-const agreementMoney_ = () => KIND_PAGES.lesson.groups.agreement; /* read when asked: cards-gen.gs loads after this file */
-/* A LESSON'S AGREEMENT, from its own part, else from the old form's money on the lesson. Pure. */
-/* THE LESSON AS THE SUMS READ IT: its agreement's money beside its own parts, the agreement itself not copied. Pure. */
-function lessonFlatPure_(ls) {
-  if (!ls || !ls.agreement || typeof ls.agreement !== 'object') return ls;
-  const o = Object.assign({}, ls); delete o.agreement;
-  agreementMoney_().forEach(k => { if (ls.agreement[k] !== undefined) o[k] = ls.agreement[k]; });
-  return o;
-}
-/* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
-   'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
-   private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `link` (its Meet link, the Join button). Pure. */
-function lessonForViewerPure_(ls, as) {
-  if (!ls || KIND_PAGES.lesson.groups.viewers.indexOf(as) < 0) return null;
-  const o = JSON.parse(JSON.stringify(lessonFlatPure_(ls)));
-  if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
-  delete o.paid; /* no payment status (owner, Mark 1); the tick stays stored */
-  if (as !== 'tutor' && as !== 'admin') { delete o.tutorPayPence; delete o.seatPayPence; }
-  if (!lessonOursPure_(ls)) LESSON_MONEY.concat(['tutorPayPence', 'seatPayPence']).forEach(k => { delete o[k]; });
-  return o;
-}
-/* HOW FAR AHEAD AN OPEN-ENDED LESSON'S DATES ARE DRAWN (owner, 29 Nov: no end date runs until stopped): a year from `nowIso`. Pure. */
-const lessonHorizonPure_ = nowIso => new Date(Date.parse(S(nowIso).slice(0, ISO_DAY_LEN) + 'T00:00Z') + 365 * 864e5).toISOString().slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-/* THROUGH WHOM IT IS BOOKED (owner, 28 Nov): `through` is '@family' or another company's name; only an @family lesson carries a price, an
-   invoice or tutor pay. None given is @family. Pure. */
-const LESSON_US = '@family';
-const lessonOursPure_ = ls => { const t = S(ls && ls.through).trim().toLowerCase().replace(/[.\s]+$/, ''); return !t || t === LESSON_US; };
-/* WHO COMES TO ONE OCCURRENCE (owner, 28 Nov: siblings): the lesson's `learners` (else its learnerId), with a swap for that date only, kept
-   the .ics way as a RECURRENCE-ID override in `moved`: '<its start>=<its start, or a new one>=<out id>><in id>'. `occ` is the occurrence as
-   drawn (the moved start). Pure. */
-function lessonWhoPure_(ls, occ) {
-  let who = (Array.isArray(ls && ls.learners) && ls.learners.length ? ls.learners : [S(ls && ls.learnerId)]).map(S).filter(Boolean);
-  (Array.isArray(ls && ls.moved) ? ls.moved : []).forEach(x => { const p = S(x).split('='), sw = /^([^>]+)>(.+)$/.exec(S(p[2]).trim());
-    if (!sw || (S(p[1]) || S(p[0])).slice(0, ISO_MIN_LEN) !== S(occ).slice(0, ISO_MIN_LEN)) return;
-    who = who.map(id => (id === sw[1] ? sw[2] : id)); });
-  return who.filter((x, i, a) => a.indexOf(x) === i);
-}
-/* EVERYONE WHO COMES TO ANY OCCURRENCE: its learners and anyone swapped in for a date. Pure. */
-const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls && ls.moved) ? ls.moved : []).map(x => (/>(.+)$/.exec(S(S(x).split('=')[2])) || [])[1]).filter(Boolean))
-  .filter((x, i, a) => a.indexOf(x) === i);
 /* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, link (Online's Google Meet link) }; the minutes to get there are
    worked out (placeLeadsPure_, owner 29 Nov), never typed;
-   kept as a place row of the things tab (store-lessons.gs), never on the public venues list; a lesson points to it by `placeId`. By id, else
+   kept as a place row of the things tab (store-places.gs), never on the public venues list; a lesson points to it by `placeId`. By id, else
    by name (any case). Pure. */
 /* A PLACE'S NAME AS SHOWN: an online place kept for one learner (`learnerId`) is "Online (<their name>)", worked out when shown. */
 function placeNameOf_(p) {
@@ -240,18 +196,6 @@ function placeNameOf_(p) {
 function placeFindPure_(places, id, name) {
   const L = Array.isArray(places) ? places : [], k = v => S(v).trim().toLowerCase();
   return L.find(p => S(id) && S(p.id) === S(id)) || L.find(p => k(name) && k(p.name) === k(name)) || null;
-}
-/* HOW `viewer` STANDS TO A LESSON: payer (or a parent of the learner), learner (an adult), child (the learner, a child), admin, tutor, or ''. */
-function lessonViewAs_(viewer, ls) {
-  if (!viewer || !ls) return '';
-  const id = pidOf_(viewer);
-  if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return id === S(ls.payerId) ? 'payer' : 'learner';
-  if (id && id === S(ls.payerId)) return 'payer';
-  if (holdsSite_(viewer)) return 'admin';
-  if (id && id === S(ls.tutorId)) return 'tutor';
-  /* ONE IN THE LESSON'S SET (owner, 9 Dec: who sees a task is its set alone, never a relation): a carer the set names sees it as the payer does. */
-  if (id && lessonSetHas_(ls, id)) return 'payer';
-  return '';
 }
 /** Refuse anything this person may not do — once, before any handler runs. */
 function accessDenied(action, body) {
