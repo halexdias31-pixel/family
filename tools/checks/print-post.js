@@ -54,7 +54,7 @@ function faults(read, plant) {
   let got = {}; try { got = JSON.parse(r); } catch (e) { out.push('the ask threw: ' + r); return out; }
   if (!got.ok) { out.push('the ask failed: ' + r); return out; }
   const tasks = JSON.parse($('return JSON.stringify(__tasks);')), list = Object.values(tasks);
-  const his = list.find(t => t.person_id === 'POWN'), mine = list.find(t => t.person_id === 'PKID');
+  const his = list.find(t => JSON.stringify(t.person_id) === '["POWN"]'), mine = list.find(t => JSON.stringify(t.person_id) === '["PKID"]');
   const order = Object.keys(props).filter(k => k.indexOf('PRINT:') === 0).map(k => JSON.parse(props[k]))[0] || {};
   if (!his || !/^Approve print: 1 paper, \d+ pages, ~£12\.34$/.test(his.title)) out.push('the owner\'s task is not "Approve print: N papers, P pages, ~£X": ' + JSON.stringify(his));
   if (!mine || /£|\d+\.\d\d/.test(JSON.stringify(mine)) || /£|cost|12\.34/.test(r)) out.push('the child is sent a price (their task or the reply): ' + JSON.stringify(mine) + ' ' + r);

@@ -24,8 +24,6 @@ function itemRole_(v) { return !v.row ? 'anyone' : 'member'; }
 /* WHOSE AN ITEM IS: the values of its kind's `owner` columns (a cell may list several, comma-separated). */
 /* ONE FIELD FOR EVERYONE (owner, 9 Dec): every stored kind's people are its `made_by` and its `shared_with`, beside any owner column the
    kind still names; no role or relation adds anyone. tools/checks/made-by-all.js. */
-/* a task's people (its person_id, a list: data/settings/schema.json), each id once as it is. */
-const pidsOf_ = r => listOf_(r && r.person_id);
 function itemOwners_(spec, data) {
   const out = [];
   (spec.sheet.owner || []).forEach(c => listOf_(data[c]).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
