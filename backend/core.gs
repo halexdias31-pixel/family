@@ -350,6 +350,25 @@ const handleWasOf_ = r => S(r && r.handle_was), nameWasOf_ = r => S(r && r.name_
 function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); }
 const storeThings_ = kinds => storeImg_(TAB.things, kinds);
 const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
+/* ONE PERSON'S EVENT ROWS OF THESE KINDS, NOT THE WHOLE LOG (13 Dec, instant: a cold sign-in read every answer row of everyone to build one
+   person's): the log's `who` column read once a request, then only the `data` cells of that person's rows, a span per run; each row's fields
+   as storeRead_ gives them. Never put in the image (its rows are whole rows). null when the log has no `who` or `data` column: read it all. */
+function storeEventsOf_(kinds, who) {
+  const img = storeImg_(TAB.events_log, []), wc = img.headers.indexOf('who'), dc = img.headers.indexOf('data');
+  if (!img.sheet || wc < 0 || dc < 0) return null;
+  if (!img.whoOf || img.whoOf.length !== img.keyOf.length) img.whoOf = tabRows_(img.sheet, 2, img.keyOf.length, 1, wc + 1).map(r => key(r[0]));
+  const k = key(who), need = [], out = [];
+  img.keyOf.forEach((x, i) => { if (k && img.whoOf[i] === k && kinds.indexOf(x) !== -1) need.push(i + 2); });
+  for (let a = 0; a < need.length;) {
+    let b = a; while (b + 1 < need.length && need[b + 1] - need[b] <= STORE_GAP_) b++;
+    const want = {}; need.slice(a, b + 1).forEach(r => { want[r] = true; });
+    tabRows_(img.sheet, need[a], need[b] - need[a] + 1, 1, dc + 1).forEach((v, j) => { if (!want[need[a] + j]) return;
+      let d = {}; try { d = JSON.parse(S(v[0]) || '{}'); } catch (err) { d = {}; }
+      if (d._headers) return; const row = { _row: need[a] + j }; Object.keys(d).forEach(h => { row[h] = storeCell_(d[h]); }); out.push(row); });
+    a = b + 1;
+  }
+  return out;
+}
 const storeThingsTab_ = () => TAB.things;
 const storeSheetIn_ = (ss, tab) => ss.getSheetByName(tab);
 const storeSheet_ = tab => storeSheetIn_(SpreadsheetApp.openById(ledgerId_()), tab);
