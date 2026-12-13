@@ -227,6 +227,27 @@
     "category": "Tool",
     "madeBy": "$site"
    }, {
+    "say": "FLAPPY BIRD IS A GAME (owner, 13 Dec: each game its own card under games; back from the older site): one task anyone sees, under Task › Game, its canvas drawn by its activity (js/games.js flappyBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "flappy-bird",
+    "title": "Flappy Bird",
+    "activity": "flappy",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE GAME CONSOLE IS A GAME (owner, 13 Dec; the emulators of the older site): a game file the person owns, played on this device by jsnes, never sent (js/games.js emulatorBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "game-console",
+    "title": "Game console",
+    "activity": "emulator",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "CHESS FOR FOUR, A STUB (owner, 13 Dec: queued): four armies on the 14 × 14 board in chess.js's pieces, no rules yet (js/games.js chess4Board_). Proven by tools/checks/game-tasks.js.",
+    "id": "chess-four",
+    "title": "Chess for four",
+    "activity": "chess4",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
     "say": "THE SPEED READER IS A TOOL (owner, 13 Dec): one task anyone sees, under Task › Tool; any text typed or pasted is shown one word at a time (js/view.js speedPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
     "from": "data/settings/owner.json",
     "path": "features",
@@ -593,7 +614,7 @@
       "f": "deleted",
       "type": "text",
       "max": 40,
-      "say": "RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike): when the item was deleted (ISO time); the Finder hides it unless Deleted is chosen, Restore clears it, backend/items.gs deletedPurge_ cuts it after settings.json safety.deletedDays, a backup first"
+      "say": "NEVER SHOWN AGAIN (owner, 13 Dec; every kind alike): when the item was deleted (ISO time); no path keeps it (js/shell.js kept_), no restore on the site; backend/items.gs deletedPurge_ cuts it after settings.json safety.deletedDays, a backup first"
      }
     ]
    },
@@ -1165,6 +1186,21 @@
    "noun": "desk screen",
    "draw": "einkPad_",
    "source": "js/learn.js"
+  },
+  "flappy": {
+   "noun": "game",
+   "draw": "flappyBoard_",
+   "source": "js/games.js"
+  },
+  "emulator": {
+   "noun": "console",
+   "draw": "emulatorBoard_",
+   "source": "js/games.js"
+  },
+  "chess4": {
+   "noun": "board",
+   "draw": "chess4Board_",
+   "source": "js/games.js"
   },
   "speedReader": {
    "noun": "speed reader",
