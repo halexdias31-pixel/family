@@ -123,7 +123,7 @@ function stuffItemsFill_(out) {
     if (USER && (K.find || {}).self && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in item (Sign out once signed in) in People (sign.js signItem_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
-    if (!USER && (K.find || {}).self) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextFacetsLib_) */ out.push(si); }
+    if (!USER && (K.find || {}).self) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextFacetsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (sees_(x)) out.push(x); });
@@ -184,7 +184,7 @@ const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.ac
   return F.map((f, i) => [f, i]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || a[1] - b[1]).map(x => x[0]); };
 /* A FACET'S FIELD ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
 const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each facet's candidate columns, worked out once (it was a regex per record per facet). because: should.now */
-const facetCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = String(n).replace(/[A-Z]/g, c => '_' + c.toLowerCase()); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
+const facetCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* a word means one thing: a comma-joined value ("Maths, English") is that many values, in every facet. because: word:word (the site uses each word in one sense only) */
 /* ONE WORD, ONE SENSE (isced.json school.uk): a school word in a record's level, key stage or exam is a key stage when the school years
@@ -454,15 +454,9 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', play, drawn, tk ? tickBody_(x) : '', tk ? entriesPart_(x) : '', /* what was typed into its pill, under its words (view.js entriesPart_) */ /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a field as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
     P.parts, tk || taskOf_(x) ? tickAnswer_(x, tk || learnKeyOf_(x)) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
-/* A FACET THAT ORDERS A LIST HEADS IT (owner, 7 Dec: one general Finder rule; the Docket's day boundary, #1687): a facet kinds.json marks
-   `heading` is never a step nor a card pill; over the cards in view, in their order, each new value of it is a heading, but for the values its
-   `heading.quiet` names (today's items unheaded, then "Later"). docs/derive.md, tools/checks/docket.js. because: site.form+word:time */
-/* A HEADING SPLITS OR IS NOT DRAWN (owner, 12 Dec: one "No date" over his people): a heading detail heads the list only where the cards in view
-   hold two or more of its values; one value over all of them says nothing. tools/checks/head-splits.js */
-const headFacet_ = xs => facetOrder_().find(f => f.heading && new Set(xs.flatMap(x => facetOwn_(f, x).slice(0, 1))).size > 1) || null;
-const headBefore_ = (xs, i) => { if (!('H' in xs)) xs.H = headFacet_(xs); const H = xs.H; if (!H) return '';
-  const v = facetOwn_(H, xs[i])[0] || '', w = i ? facetOwn_(H, xs[i - 1])[0] || '' : '', quiet = [].concat((H.heading || {}).quiet || []).map(q => sayRaw_({ w: q }));
-  return v && v !== w && quiet.indexOf(v) === -1 ? pill_('day', { html: [pill_('day-name', { text: v })] }) : ''; };
+/* NO HEADINGS (owner, 13 Dec; supersedes 7 and 12 Dec): a list is one flat list in the one order (overdue and now first, then by time, the
+   undated last: learn.js listRows_); each card's date and time tags say when. A facet kinds.json marks `heading` orders the list, never a step
+   nor a card pill, and never a heading row. tools/checks/list-order.js. because: site.form+word:time */
 /* WHERE YOU LEFT OFF, IN ITS PLACE (owner, 6 Dec: no separate box): in a paper with something answered, the first question after the last one
    answered that is not yet answered says "Carry on" as the first pill of its own card in the list; nothing answered, or all of it, none. because: should.now */
 const leftOff_ = shown => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
@@ -652,7 +646,7 @@ function paintPath_() {
   const row = row0; /* every choice a pill in the row, a paper too (owner, 6 Dec: a collection is never a card) */
   const parts = busy || coming ? [] : makeKinds_(items, shown, listed).map(newPart_) /* the one being made: its fields */
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
-    .concat(coming || STUFF.make ? [] : (lo => shown.map((x, i) => headBefore_(shown, i) + card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));
+    .concat(coming || STUFF.make ? [] : (lo => shown.map((x, i) => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));
   /* NEVER AN EMPTY BODY (owner, 5 Dec: removing pills down to his handle left nothing until he tapped it again): whatever the path ends on,
      something is drawn under it once in: its next choices, its things, or the one empty look; while it loads, the path alone. because: should.now+persons */
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');

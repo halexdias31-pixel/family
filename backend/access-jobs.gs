@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE READING PLANS' LAST KEYS GONE (owner, 11 Dec: reading stops cycling): the owner's todo cell, and so his docket header row, without its old top-level keys (backup first). */
+  { id: 'cell-keys-gone-13dec', proof: () => proofCellKeysGone_(), backups: ['backup_cell_keys_gone_13dec'], retry: true,
+    what: 'the owner\'s todo: the old reading plans\' top-level keys removed from his cell and docket header row, every list and item kept (backup first)',
+    change: () => cellKeysGoneJob_() },
   /* THE OLD OWNER'S ADDRESS ROW CUT (owner, 11 Dec: no account is special): the config tab's old owner address row, read by no code since the settings task decides, cut (backup first). */
   { id: 'owner-address-gone-12dec', proof: () => proofOwnerAddressGone_(), backups: ['backup_owner_address_gone_12dec'], retry: true,
     what: 'the config tab\'s old owner address row, read by no code since whoever holds the site\'s settings task holds its settings, cut (kept whole in the backup first; refused while that task is missing)',
@@ -40,10 +44,6 @@ const MIGRATIONS = [
   { id: 'inserts-things-9dec', proof: () => proofInsertsThings_(), backups: ['backup_inserts_things_9dec'], retry: true,
     what: 'every row of the lib_inserts tab (a reading booklet\'s text) written as one things row of kind task with activity insert, read by the library from now on; each row kept whole in the backup first; the tab left as it was',
     change: () => insertsThingsJob_() },
-  /* READING PLANS ARE ROWS (owner, 9 Dec: his special lists become ordinary tasks with details): each person's plans written as rows of kind reading, each reading task an ordinary task selecting them by ticks; tracks and plans gone (backup first). */
-  { id: 'reading-rows-9dec', proof: () => proofReadingRows_(), backups: ['backup_reading_rows_9dec'], retry: true,
-    what: 'each person\'s reading plans written as rows of kind reading (plan, n, chapters, name), each reading task made one ordinary task per plan selecting its rows by ticks (the same ids, so every tick keeps), `tracks` and `plans` removed (backup first)',
-    change: () => readingRowsJob_() },
   /* RELATIONS' OLD ROWS ARCHIVED (owner, 9 Dec: no roles, no relationships): every family_link, report and application row cut, backup first. */
   { id: 'rel-gone-9dec', proof: () => proofRelGone_(), backups: ['backup_rel_gone_9dec'], retry: true,
     what: 'every family_link, report and application row (and its ~moved marker) cut, each kept whole in the backup first',

@@ -13,8 +13,8 @@ function faults(read, plant) {
   const w = /function itemWrite_\([\s\S]*?\n}\n/.exec(it);
   if (!w) out.push('backend/items.gs has no itemWrite_');
   else {
-    if (it.indexOf("const MADE_BY_F = colName_('madeBy');") < 0) out.push('items.gs: MADE_BY_F is not made_by');
-    if (!/delete given\[MADE_BY_F\]; if \(!have && v\.id\) given\[MADE_BY_F\] = v\.id;/.test(w[0])) out.push('itemWrite_ does not stamp a new task\'s made_by with its writer (or lets one be sent or changed)');
+    if (it.indexOf("const MADE_BY_F_ = () => colName_('madeBy');") < 0) out.push('items.gs: MADE_BY_F is not made_by');
+    if (!/delete given\[MADE_BY_F_\(\)\]; if \(!have && v\.id\) given\[MADE_BY_F_\(\)\] = v\.id;/.test(w[0])) out.push('itemWrite_ does not stamp a new task\'s made_by with its writer (or lets one be sent or changed)');
   }
   return out;
 }
@@ -23,7 +23,7 @@ module.exports = {
   pass: 'every new task is stamped made_by its writer by the one save, never changed after; the Finder steps on it',
   run: (read, tracked, plant) => faults(read, plant),
   breaks: [
-    { what: 'made-by missing on a new task', items: "const MADE_BY_F = colName_('madeBy');\nfunction itemWrite_(body, v) {\n}\n" },
+    { what: 'made-by missing on a new task', items: "const MADE_BY_F_ = () => colName_('madeBy');\nfunction itemWrite_(body, v) {\n}\n" },
     { what: 'no made_by column', kinds: JSON.stringify({ kinds: { task: { sheet: { columns: ['task_id'] }, facets: [], find: {} } } }) }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');

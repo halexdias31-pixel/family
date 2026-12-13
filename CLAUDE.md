@@ -20,4 +20,4 @@ A tutoring business's site: a static front end on GitHub Pages (https://atfamily
 - `data/settings/owner.json` holds everything the owner wants: the model, how we work (standing orders, hard rules), the order of work, decisions, and every feature with its status. Read it first; `node tools/build.js --fast` draws it as `docs/owner.md`. Each idea there is a seedling in the site (kind `feature`). Never say a wish again in another doc (`tools/checks/owner.js`).
 
 ## Reference
-- `docs/map-detail.md` (screens, data, deploying); `docs/owner-queue.md` (the log of owner requests; new wishes go into owner.json).
+- `data/settings/owner.json` (drawn as `docs/owner.md`) for decisions and features; `docs/owner-queue.md` (the log of owner requests; new wishes go into owner.json).

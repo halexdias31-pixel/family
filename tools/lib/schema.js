@@ -1,0 +1,116 @@
+/* @family. — tools/lib/schema.js THE ONE SCHEMA, READ-ONLY VALIDATOR (docs/schema-plan.md step 2). Loads data/settings/schema.json and checks
+   one task or person row against it: every field declared once with its type (minutes, money, datetime, text, url/file, ref, list, word from a
+   master list, repeat, entry, object), the required core fields, and allowed values. It never changes a row; it only says what is wrong:
+   validate(row, kind) -> [{ field, rule, value }]. Field names are read as the schema's snake_case (madeBy -> made_by).
+   Rules: unknown (a field the schema does not declare), type, required, allowed (a word not in its master list), empty (a declared field
+   stored as "" or null: absent would do), min, pattern. */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', '..');
+const { colName: snake, libTitle } = require('./names.js'); /* the one field<->column rule (js/shared-names.js) */
+
+function load(over) {
+  const S = over || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'));
+  const lists = {};
+  Object.keys(S.lists || {}).filter(k => k !== '_about').forEach(k => {
+    const L = S.lists[k];
+    if (Array.isArray(L)) lists[k] = new Set(L);
+    else if (L && L.source === 'data/settings/subjects-register.json') {
+      try { lists[k] = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, L.source), 'utf8')).subjects || {}).map(s => s.toLowerCase())); } catch (e) { lists[k] = null; }
+    } else if (L && L.source === 'data/settings/isced.json') {
+      /* a level is '<isced>:<stage>', an isced number, or a stage word (any country), or a register level name */
+      try {
+        const I = JSON.parse(fs.readFileSync(path.join(ROOT, L.source), 'utf8')), set = new Set(Object.keys(I.levels || {}));
+        Object.keys(I.stages || {}).forEach(c => I.stages[c].forEach(s => { set.add(s.stage.toLowerCase()); set.add(s.isced + ':' + s.stage.toLowerCase()); }));
+        try { const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/subjects-register.json'), 'utf8')).subjects || {};
+          Object.keys(R).forEach(s => (R[s].levels || []).forEach(l => set.add(l.toLowerCase()))); } catch (e) { /* register absent: stages only */ }
+        lists[k] = set;
+      } catch (e) { lists[k] = null; }
+    } else lists[k] = null; /* open list (category: derived from use) */
+  });
+  const kinds = {};
+  Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], base = K.is ? S.kinds[K.is] : null;
+    kinds[k] = Object.assign({}, base ? base.fields : {}, K.fields); });
+  return { S, lists, kinds, idRe: new RegExp(S.types.id.pattern), urlRe: new RegExp(S.types.url.pattern) };
+}
+
+const ISO = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+const num = v => typeof v === 'number' && isFinite(v);
+
+/* ONE VALUE against one field spec; pushes faults with the given field path. */
+function checkValue(M, spec, v, field, out) {
+  const t = typeof spec === 'string' ? spec : spec.type, bad = (rule) => out.push({ field, rule, value: v });
+  if (v === '' || v == null) return bad('empty');
+  switch (t) {
+    case 'id': if (typeof v !== 'string') return bad('type'); if (!M.idRe.test(v)) bad('pattern'); return;
+    case 'text': case 'notes': if (typeof v !== 'string') bad('type'); return;
+    case 'number': if (!num(v)) return bad('type'); if (spec.min != null && v < spec.min) bad('min'); return;
+    case 'minutes': if (!num(v) || v % 1) return bad('type'); if (v < 0) bad('min'); return;
+    case 'money': if (!num(v)) return bad('type'); if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-6) bad('pattern'); return;
+    case 'datetime': if (typeof v !== 'string' || !ISO.test(v)) bad('type'); return;
+    case 'date': if (typeof v !== 'string' || v.length !== 10 || !ISO.test(v)) bad('type'); return;
+    case 'bool': if (typeof v !== 'boolean') bad('type'); return;
+    case 'url': if (typeof v !== 'string') return bad('type'); if (!M.urlRe.test(v)) bad('pattern'); return;
+    case 'file': if (typeof v !== 'string' || /\s/.test(v)) bad('type'); return;
+    case 'ref':
+      if (typeof v !== 'string') return bad('type');
+      if (spec.also && spec.also.indexOf(v) !== -1) return;
+      if (!(M.idRe.test(v) || /^\$[a-z]+$/.test(v))) bad('pattern'); return;
+    case 'word': {
+      if (typeof v !== 'string' || !v.trim()) return bad('type');
+      const L = spec.from ? M.lists[spec.from] : spec.values ? new Set(spec.values) : null;
+      if (L && !L.has(v.toLowerCase())) bad('allowed'); return; }
+    case 'list':
+      if (!Array.isArray(v)) return bad('type');
+      v.forEach(x => checkValue(M, Object.assign({}, spec, { type: spec.of }), x, field + '[]', out)); return;
+    case 'object':
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('type');
+      if (spec.fields) Object.keys(v).forEach(k => spec.fields[k] ? checkValue(M, spec.fields[k], v[k], field + '.' + k, out) : out.push({ field: field + '.' + k, rule: 'unknown', value: v[k] }));
+      else Object.keys(v).forEach(k => { if (spec.keys && spec.keys.indexOf(k) === -1) out.push({ field: field + '.' + k, rule: 'unknown', value: v[k] });
+        else if (spec.of) checkValue(M, spec.of, v[k], field + '.' + k, out); });
+      return;
+    case 'repeat': case 'entry': {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return bad('type');
+      const F = M.S.types[t].fields;
+      Object.keys(v).forEach(k => F[k] ? checkValue(M, F[k], v[k], field + '.' + k, out) : out.push({ field: field + '.' + k, rule: 'unknown', value: v[k] }));
+      if (t === 'repeat' && (v.every == null || v.unit == null)) bad('required');
+      return; }
+    default: bad('type');
+  }
+}
+
+/* ONE ROW (a plain object of fields) as a task or person. */
+function validate(M, row, kind) {
+  const F = M.kinds[kind || 'task'], out = [], seen = {};
+  if (!F) return [{ field: '(kind)', rule: 'unknown', value: kind }];
+  Object.keys(row).forEach(k0 => { const k = snake(k0); seen[k] = 1;
+    if (!F[k]) return out.push({ field: k, rule: 'unknown', value: row[k0] });
+    checkValue(M, F[k], row[k0], k, out); });
+  Object.keys(F).forEach(k => { if (F[k].required && !seen[k]) out.push({ field: k, rule: 'required', value: undefined }); });
+  return out;
+}
+
+/* A LEDGER `things` ROW [id, kind, words, goal, set, time, fields] as the plain object the schema reads: id, title (fields.title or the
+   words cell), when (fields.when or the time cell), the rest from the fields json. Not a task/person row: null. */
+function ledgerRow(r) {
+  const kind = r[1]; if (kind !== 'task' && kind !== 'person') return null;
+  let f = {}; try { f = JSON.parse(r[6] || '{}') || {}; } catch (e) { f = { '(fields)': r[6] }; }
+  const o = Object.assign({ id: r[0] }, f);
+  if (o.title == null && r[2]) { let w = r[2]; try { w = JSON.parse(w); } catch (e) { /* plain text */ } o.title = w; }
+  if ((o.title == null || o.title === '') && o.content) o.title = libTitle(o.content, (o.activity || 'item') + ' ' + o.id); /* a library item: its title derived, once (js/shared-names.js) */
+  if (o.when == null && r[5]) { let w = r[5]; try { w = JSON.parse(w); } catch (e) { /* plain text */ } if (w !== '') o.when = w; }
+  return { kind, row: o };
+}
+
+/* COUNTS by field and rule over many rows, with up to `n` anonymised examples each (shape only: letters a, digits 9). */
+const shape = v => v === undefined ? '(absent)' : JSON.stringify(v).replace(/[A-Za-z]/g, 'a').replace(/[0-9]/g, '9').slice(0, 40);
+function tally(M, rows, n) {
+  const by = {}; let bad = 0;
+  rows.forEach(({ kind, row }) => { const f = validate(M, row, kind); if (f.length) bad++;
+    f.forEach(x => { const k = kind + '\t' + x.field.replace(/\[\]/g, '[]') + '\t' + x.rule, e = by[k] || (by[k] = { n: 0, ex: [] }); e.n++;
+      const s = shape(x.value); if (e.ex.length < (n || 3) && e.ex.indexOf(s) === -1) e.ex.push(s); }); });
+  return { rows: rows.length, bad, by };
+}
+function total(t) { return Object.keys(t.by).reduce((n, k) => n + t.by[k].n, 0); }
+
+module.exports = { load, validate, checkValue, ledgerRow, tally, total, shape, snake };

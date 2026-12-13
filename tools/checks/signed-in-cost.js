@@ -8,7 +8,7 @@ const path = require('path'), { spawnSync } = require('child_process');
 const SHEET_CALLS = 11, AGAIN_CALLS = 5, ANSWERS_KB = 150;
 /* EVERY PROPERTY, CACHE, LOCK, TRIGGER AND DRIVE CALL (10 Dec, sign-in profile: 15 s live; the same token, generation and stamp were each
    asked again by the payload and every ask): the first sign-in, and the next one, the payload kept. Lower them as they fall; never raise. */
-const SERVICE_CALLS = 96, AGAIN_SERVICE_CALLS = 51; /* 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
+const SERVICE_CALLS = 81, AGAIN_SERVICE_CALLS = 45; /* 13 Dec: 81 and 45 once the Docket read stopped reading selection rows (no-select); 10 Dec: 4,000 answers 233 KB before the short wire form, 140 after; no setup status on the payload */
 const _SHEET = 11; /* 10 Dec, cold cache: 11 in one request (before: 5 for the PIN, then 10 for the payload, in two) */
 const PLANTS = { nopayload: 'signInWithPayload_ = (b, a, o) => o;', longwire: 'submissionsWire_ = s => s;',
   /* the sign-in's own event row counted as a new Ledger again: every kept payload thrown away by each sign-in */

@@ -132,6 +132,16 @@ tab (the existing `book()` archive pattern) and the PR says how to restore.
 3. **Generate kinds.js from schema.json** alongside kinds.json; a check proves
    both produce identical `KINDS`. Delete kinds.json/kinds.schema.json only
    when identical. Retire kind-props, kind-ratchet, task-schema.
+   *Landed 13 Dec (first half):* `tools/kinds.js` draws schema.json into
+   `ITEM_KINDS.schema` (fields by the site's name, types, labels, can, sees);
+   `tools/checks/schema.js` proves the copy and ratchets the library (441 -> 2
+   violations: icon_type -> topic, icon tradition/century -> tradition/century,
+   an icon's marks -> notes, feature_area -> category, feature_status dropped;
+   declared topic, tradition, century, list, activity, picture, content, sum,
+   deleted). One field<->column rule: js/shared-names.js `colName_`/`detailName_`
+   (tools take it through tools/lib/names.js). A library item's title is derived
+   from its content once (`libTitle_`). Left: audience and key (step 5),
+   and reading KINDS from the schema in place of kinds.json.
 4. **Labels.** One `label_(field)` function (name to words, then `labels`
    override). Delete words.json keys that equal the derived label (a script
    proves equality first). Retire text-words, step-names.

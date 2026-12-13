@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @step fast — data/settings/kinds.json (its facets and card actions) -> js/kinds.js because: word:derive (least work: code does it, not a person) */
-/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json (every kind and every facet and its order: SD.facets()). */
+/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json and data/settings/schema.json (ITEM_KINDS.schema) (every kind and every facet and its order: SD.facets()). */
 /* Edit the JSON, never js/kinds.js. tools/build.js runs it. */
 'use strict';
 const SD = require('./lib/site-data.js');
@@ -10,6 +10,24 @@ const { main } = require('./lib/gen.js');
 const deriveOf_ = j => (((j.derive || {}).value) || []).map(r => { let rows = []; try { rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', r.from), 'utf8')); } catch (e) { rows = []; }
   return Object.assign({}, r, { names: rows.reduce((o, x) => (x && x[r.field] ? (o[x[r.field]] = { name: x.name || '', theme: x.theme || '' }, o) : o), {}) }); });
 const ROOT = path.resolve(__dirname, '..');
+/* THE ONE SCHEMA, AS THE BROWSER READS IT (docs/schema-plan.md step 3, 13 Dec): data/settings/schema.json drawn into ITEM_KINDS.schema at
+   build, never typed in js/: each kind's fields by the site's own name (js/shared-names.js detailName_: made_by -> madeBy) with its type, its
+   list's type (`of`), its master list (`from`), system and secret marks and its label (the field name in words unless schema.json `labels`
+   says otherwise), and what a task can do (`can`: the field whose presence gives it) and who sees it (`sees`). tools/checks/schema.js proves the
+   built library carries no field it does not declare (a ratchet). because: should.once (every fact once, the rest derived) */
+function schemaOf_() {
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')), N = require('./lib/names.js'), L = S.labels || {};
+  const say = f => L[f] || (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, ' ');
+  const field = (f, d) => { const v = typeof d === 'string' ? { type: d } : d, o = { type: v.type, label: say(f) };
+    ['of', 'from', 'to', 'also', 'keys', 'min', 'system', 'secret', 'required', 'unique'].forEach(k => { if (v[k] !== undefined) o[k] = v[k]; });
+    if (v.fields) o.fields = Object.fromEntries(Object.keys(v.fields).map(k => [N.detailName(k), field(k, v.fields[k])]));
+    return o; };
+  const kinds = {};
+  Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].fields : {}, K.fields);
+    kinds[k] = Object.assign(K.is ? { is: K.is } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }); });
+  const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about').forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
+  return { version: S.version, kinds, can, sees: (S.sees.rule || []).map(N.detailName) };
+}
 /* EACH KIND'S CARD FIELDS: its own `cardFields` (a kind) or a top `cardFields` row (a name with no kind); `own` is the four own* parts, a missing part ''. */
 function cardFields(j) {
   const row = (kind, r) => Object.assign({ kind, cls: '', pic: '', title: '', tags: '', lines: '', tiles: '', notes: '', facts: false, icon: '' },
@@ -156,7 +174,7 @@ function run() {
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price.fields`), hidden from nobody. */
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), activity: SD.activities() }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), settings: ((j.details || {}).setting) || [] /* never added by hand (owner, 13 Dec card spec) */, activity: SD.activities(), schema: schemaOf_() }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions
@@ -170,7 +188,7 @@ function run() {
   if (have !== want) fs.writeFileSync(file, want);
   return have !== want;
 }
-module.exports = { run, holdsKinds, fieldRulesOf, endsOf, fieldEndsOf, moneyEndsOf, pricesOf, servesOf, factsTeaching };
+module.exports = { run, schemaOf_, holdsKinds, fieldRulesOf, endsOf, fieldEndsOf, moneyEndsOf, pricesOf, servesOf, factsTeaching };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};
+module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**", "data/settings/schema.json", "js/shared-names.js"], "writes": ["js/kinds.js"]};
