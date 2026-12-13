@@ -170,29 +170,17 @@
      "count": "student"
     },
     {
-     "field": "locality",
-     "read": {
-      "by": "row",
-      "col": "venueArea"
-     },
+     "field": "venueArea",
      "note": "a venue (Find › Venues): its borough, else its city",
      "active": true
     },
     {
-     "field": "goodFor",
-     "read": {
-      "by": "row",
-      "col": "venueFor"
-     },
+     "field": "venueFor",
      "note": "a venue: its focus list off the venues tab",
      "active": true
     },
     {
-     "field": "holds",
-     "read": {
-      "by": "row",
-      "col": "venueSize"
-     },
+     "field": "venueSize",
      "note": "a venue: up to how many students, and how many rooms",
      "active": true
     }
@@ -357,20 +345,12 @@
    }],
    "facets": [
     {
-     "field": "onList",
-     "read": {
-      "by": "row",
-      "col": "list"
-     },
+     "field": "list",
      "note": "a task (owner, 17 Nov): its list",
      "active": true
     },
     {
-     "field": "repeats",
-     "read": {
-      "by": "row",
-      "col": "repeat"
-     },
+     "field": "repeat",
      "note": "a task: never, daily, weekly, monthly, yearly",
      "active": true,
      "because": "persons"
@@ -789,11 +769,7 @@
     ]
    },
    "find": {
-    "from": "store",
-    "facetCols": {
-     "onList": "list",
-     "repeats": "repeat"
-    }
+    "from": "store"
    },
    "card": {
     "lines": true,
@@ -1276,21 +1252,13 @@
      "active": true
     },
     {
-     "field": "examTopic",
-     "read": {
-      "by": "row",
-      "col": "specTopic"
-     },
+     "field": "specTopic",
      "web": true,
      "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first",
      "active": true
     },
     {
-     "field": "examSubTopic",
-     "read": {
-      "by": "row",
-      "col": "specPoint"
-     },
+     "field": "specPoint",
      "web": true,
      "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file",
      "active": true
@@ -3003,20 +2971,12 @@
     "active": false
    },
    {
-    "field": "accountType",
-    "read": {
-     "by": "row",
-     "col": "profileType"
-    },
+    "field": "profileType",
     "note": "a profile (batch C): Parent, Student, Tutor; an admin also Over/Under 18, Apprentice, Admin",
     "active": true
    },
    {
-    "field": "whoFor",
-    "read": {
-     "by": "row",
-     "col": "settingFor"
-    },
+    "field": "settingFor",
     "note": "a settings card (batch C): Student, Parent, Staff, Apprentice, Admin",
     "active": true
    },
@@ -3276,7 +3236,7 @@
     }
    },
    {
-    "field": "whatYouNeed", "read": {"by": "row", "col": "needs"},
+    "field": "needs",
     "step": false,
     "note": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)",
     "active": true
@@ -3341,7 +3301,7 @@
      "pcType",
      "cCategory",
      "wForm",
-     "accountType",
+     "profileType",
      "tool"
     ]
    },
