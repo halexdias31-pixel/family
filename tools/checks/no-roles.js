@@ -5,6 +5,7 @@
    item door's see (itemMaySee_), its write (itemMayWrite_) and doPost's gate (accessDenied, the door's itemMay_). And no role or relation
    reader is left in js/ or backend/ outside the jobs' own files (access-job-*.gs). Each break is planted and must be caught. because: should.private+persons */
 'use strict';
+const SITE_TASK_ = require('../../data/settings/settings.json').siteTask.value; /* the site's settings task (settings.json siteTask) */
 const BANNED = ['hasRole(', 'whoMay_(', 'isChild_(', 'acceptedParents', 'rankAtLeast_', 'mayWord_(', 'rankTier_('];
 function backend(code) {
   const V = require('../lib/backend-vm.js'), bk = V.book();
@@ -20,7 +21,7 @@ function backend(code) {
     P('POWN', { role: 'owner' }), P('PADM', { role: 'owner, teacher' }), P('PTUT', { role: 'teacher', listed: 'TRUE' }),
     P('PKID', { role: 'child', date_of_birth: '2016-01-01' }), P('PPAR', { role: 'carer' }), P('PPLN', {}), P('POTH', {}),
     row('F1', 'family_link', { link_id: 'F1', parent_id: 'PPAR', child_id: 'PKID', state: 'accepted' }),
-    row('S1', 'setting', { key: 'owner_email', value: 'pown@example.com', made_by: 'POWN' })]);
+    row(SITE_TASK_, 'task', { task_id: SITE_TASK_, title: 'Site settings', made_by: 'POWN' })]); /* POWN holds the site's settings (holdsSite_) */
   mk('items', [V.HEAD.items]); mk('events_log', [V.HEAD.events_log]);
   if (code) B.$(code);
   return B;
@@ -64,7 +65,7 @@ module.exports = {
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
     { what: 'an admin sees everything', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.admin) return true; return f(spec, data, v); })(itemMaySee_);' },
-    { what: 'the owner sees an unshared row', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.owner) return true; return f(spec, data, v); })(itemMaySee_);' },
+    { what: 'the owner sees an unshared row', code: 'itemMaySee_ = (f => function (spec, data, v) { if (v.site) return true; return f(spec, data, v); })(itemMaySee_);' },
     { what: 'a child may not write', code: 'itemMayWrite_ = (f => function (k, spec, v) { if (v.child) return false; return f(k, spec, v); })(itemMayWrite_);' },
     { what: 'the gate asks a role', code: 'accessDenied = (f => function (a, b) { const w = authWhoIs_(b.token); if (w && /child/.test(w.role)) return "no"; return f(a, b); })(accessDenied);' },
     { what: 'a role reader comes back', files: { 'backend/items.gs': 'if (hasRole(me, "admin")) return true;' } }],

@@ -19,7 +19,7 @@ function faults(plant) {
   const thing = (id, kind, words, f) => [id, kind, words, '', '', '', JSON.stringify(f)];
   FOOD.forEach(([n, g, f], i) => x.bk.tabs.things.v.push(thing('FD' + i, 'food', n, Object.assign({ name: n, styles: 'any' }, g ? { group: g } : {}, f))));
   EX.forEach(([n, g, f], i) => x.bk.tabs.things.v.push(thing('EX' + i, 'exercise', n, Object.assign({ name: n, group: g }, f))));
-  $('isOwner_ = r => String(r && r.person_id) === "POWN";');
+  $('holdsSite_ = r => String(r && r.person_id) === "POWN";');
   { const f = L.on($); if (f) return [f]; }
   if (plant && plant.code) $(plant.code);
   const said = $('return migrate_(Object.assign({ id: "food-notes-10dec", backup: "backup_food_notes_10dec" }, foodNotesJob_()));');

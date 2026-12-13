@@ -29,7 +29,7 @@ const PRICE = {
     { title: 'Ben Tutor', personId: 'P010', rate: 15, extraSeat: 1, manager: 'P002', minStudents: 1, maxStudents: 1, subjectMult: 'Maths=1.1', levelMult: 'GCSE=1.2', dayMult: 'Saturday=1.25', timeMult: '09:00=1.1' },
     { title: 'Cal Tutor', personId: 'P011', rate: 22.5, extraSeat: 0.3, manager: 'P010', minStudents: 2, maxStudents: 4, subjectMult: 'Physics=1.2, English=0.9', levelMult: 'A-level=1.3', dayMult: '', timeMult: '16:00=1.05' },
     { title: 'Dee Tutor', personId: 'P012', rate: 27, extraSeat: 0.45, manager: '', minStudents: 1, maxStudents: 0, subjectMult: 'Maths=1.15', levelMult: '', dayMult: 'Monday=0.95', timeMult: '' },
-    { title: 'Eve Keeper', personId: 'P001', rate: 40, extraSeat: 0.6, manager: '', minStudents: 1, maxStudents: 3, owner: true, subjectMult: '', levelMult: 'GCSE=1.1', dayMult: '', timeMult: '' },
+    { title: 'Eve Keeper', personId: 'P001', rate: 40, extraSeat: 0.6, manager: '', minStudents: 1, maxStudents: 3, site: true, subjectMult: '', levelMult: 'GCSE=1.1', dayMult: '', timeMult: '' },
   ],
   venues: [
     { title: 'Hall', bestRate: 10, postcode: 'ZZ1 1ZZ', takesAllSeats: false, minCapacity: 1, maxCapacity: 0, rooms: [] },

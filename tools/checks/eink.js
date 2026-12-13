@@ -20,8 +20,8 @@ function backendFaults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 10, 20, 10, 0), google });
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $(`const ppl = [{ person_id: 'POWN', first_name: 'Made', role: 'admin' }, { person_id: 'PTUT', first_name: 'Made', role: 'tutor' }];
-    findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null; isOwner_ = r => !!r && r.person_id === 'POWN';
-    itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: isOwner_(row), owner: isOwner_(row), child: false });
+    findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null; holdsSite_ = r => !!r && r.person_id === 'POWN';
+    itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: false });
     docketPlanOf_ = () => ({ items: ${JSON.stringify(ITEMS)}, shared: [] });`);
   if (plant && plant.code) $(plant.code);
   const call = (who, b) => { const r = $('return JSON.stringify(einkAnswer_(' + JSON.stringify(b) + ', itemViewer_(findPerson("", "' + who + '"))));'); try { return JSON.parse(r); } catch (e) { return { threw: r }; } };
@@ -96,7 +96,7 @@ module.exports = {
     { what: 'any key answered', code: "docketSame_ = () => true;" },
     { what: 'a Docket shown as the lines kept at sync', code: "einkLinesPure_ = eval('(' + String(einkLinesPure_).replace(\"einkPlanKind_(src.kind) && plan\", 'false') + ')');" },
     { what: 'no cap on the lines sent', code: "einkText_ = eval('(' + String(einkText_).replace('.slice(0, Number(E.lines))', '') + ')'); einkSyncPure_ = eval('(' + String(einkSyncPure_).replace('.slice(0, Number(EINK_().lines))', '') + ')');" },
-    { what: 'anyone may sync', code: "einkAnswer_ = eval('(' + String(einkAnswer_).replace(\"if (!v.owner) return\", 'if (false) return') + ')');" },
+    { what: 'anyone may sync', code: "einkAnswer_ = eval('(' + String(einkAnswer_).replace(\"if (!v.site) return\", 'if (false) return') + ')');" },
     { what: 'the firmware takes any minutes (no clamp)', fit: ['out.minutes = m < SLEEP_MIN ? SLEEP_MIN : m > SLEEP_MAX ? SLEEP_MAX : m;', 'out.minutes = m;'] },
     { what: 'the installer sends the old Docket address', js: ["[?&]eink=[^&\\s]+/", "[?&](eink|docket)=[^&\\s]+/"] },
     { what: 'the installer keeps the password field filled', js: ["$('pass').value = '';", ""] },

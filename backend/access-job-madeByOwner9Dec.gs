@@ -3,7 +3,7 @@
    `made_by` is given the owner's account (found as profile-share-owner3-9dec finds it: any people row, by address or owner role word).
    Each old value kept in backup_made_by_owner_9dec first; a re-run is "nothing to do". tools/checks/made-by-all.js. because: should.once+should.safe */
 const MADE_BY_OWNER_KINDS_ = ['booking', 'record', 'setting', 'lesson', 'place', 'task', 'fact'];
-const madeByOwnerId_ = () => { const r = readKind_('person').rows.find(profileShareIsOwner_); return r ? pidOf_(r) : ''; };
+const madeByOwnerId_ = () => { const r = readKind_('person').rows.find(holdsSite_); return r ? pidOf_(r) : ''; };
 /* a things row's made_by: its own column if the image has one, else inside its fields cell (where a things row keeps its other fields). */
 const madeByOwnerOf_ = r => S(r[colName_('madeBy')]) || S((jsonOr_(r.fields, {}) || {})[colName_('madeBy')]);
 const madeByOwnerRows_ = t => (t.rows || []).filter(r => MADE_BY_OWNER_KINDS_.indexOf(S(r.kind)) >= 0 && S(r.id) && S(r.id)[0] !== '~' && !madeByOwnerOf_(r));

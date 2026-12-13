@@ -2,10 +2,10 @@
 const HANDLE_SPECIAL_RE = /[.*+?^$()|[\]\\]/g; /* a handle pattern's special characters, all but {} (its {n} is filled after), said once */
 
 
-const teaches_ = r => !!r && (relationsOf_(r).teaches || isOwner_(r)); /* a listed tutor, or the owner */
+const teaches_ = r => !!r && (relationsOf_(r).teaches || holdsSite_(r)); /* a listed tutor, or the owner */
 /* A TUTOR WHO TICKED THE BOX AND HAS NOT BEEN SAID YES TO — see `LISTED_PENDING`. An admin is never
    pending: they are the person who says yes, so their own tick is its own approval. */
-function tutorPending_(row) { return !!row && norm(row.listed) === norm(LISTED_PENDING) && !isOwner_(row); }
+function tutorPending_(row) { return !!row && norm(row.listed) === norm(LISTED_PENDING) && !holdsSite_(row); }
 
 
 
@@ -533,7 +533,7 @@ function typedKids_(personRow) {
    every set). Otherwise a set of ids. because: should.private */
 function seesWhom_(me) {
   if (!me || !pidOf_(me)) return null;
-  if (isOwner_(me)) return null;
+  if (holdsSite_(me)) return null;
   const meId = pidOf_(me), ids = {}, has = rows => rows.some(r => pidOf_(r) === meId);
   const put = rows => rows.forEach(r => { if (r && pidOf_(r)) ids[pidOf_(r)] = true; });
   ids[meId] = true;
@@ -572,7 +572,7 @@ function seesPerson_(vis, row) {
   if (!vis) return true;
   if (!row) return false;
   if (vis[pidOf_(row)]) return true;
-  return isOwner_(row);
+  return holdsSite_(row);
 }
 
 /* FIRST AND LAST, AND NOTHING ELSE. `full_name` was the same fact typed a third time and the people
@@ -586,7 +586,7 @@ function personDisplayName(r) {
 function netViewerSet_(row) {
   if (!row) { NET_VIEWER_ = null; return NET_VIEWER_; }
   /* EVERY ACCOUNT IS THE SAME (owner, 9 Dec): who they are is their id, and whether they are the owner (by email). */
-  NET_VIEWER_ = { id: key(pidOf_(row)), admin: isOwner_(row) };
+  NET_VIEWER_ = { id: key(pidOf_(row)), admin: holdsSite_(row) };
   return NET_VIEWER_;
 }
 
@@ -620,7 +620,7 @@ function relationsOf_(row) {
    up, or one whose date of birth puts them under that age, or, with no date of birth, one who said at sign-up they are learning (said_child). */
 function relOfRow_(row, id, listed, age) {
   return {
-    owner: !!S(row && row.email) && norm(S(row.email)) === norm(S((config() || {})[OWNER_EMAIL_KEY])),
+    owner: holdsSite_(row), /* holds the site's settings task (holdsSite_), never an address */
     teaches: !!listed && listed !== norm(LISTED_PENDING),
     cares: false, /* nobody is related to anybody (owner, 9 Dec) */
     cared: !!S(row && row[colName_('parentEmail')]) || (age !== null ? age < adultAge_(row.country) : norm(row && row[colName_('saidChild')]) === 'yes'),
@@ -636,7 +636,7 @@ function netKin_(v) { return {}; }
    to is not a public card. */
 function namePrivate_(r) {
   if (!r) return false;
-  return minorName_(r) || !(isOwner_(r) || relationsOf_(r).teaches);
+  return minorName_(r) || !(holdsSite_(r) || relationsOf_(r).teaches);
 }
 /* THE ADDRESS AN EMAIL GOES TO, AS A VIEWER: § */
 function mailViewer_(to) {
@@ -968,7 +968,7 @@ const NOTICE_LIST_ = 'notices';
 function alert_(person, kind, msg) {
   let p = null;
   try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
-  if (!p && S(kind) === 'owner') try { p = readKind_('person').rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
+  if (!p && S(kind) === 'owner') try { p = readKind_('person').rows.find(r => holdsSite_(r)) || null; } catch (err) { p = null; }
   /* ONE LANGUAGE (owner, 4 Dec): an email or notice said as a function is said in the words of the person it reaches. because: persons */
   const say = x => (typeof x === 'function' ? inLang_(S(p && p.language), x) : x);
   msg = Object.assign({}, msg || {}, { email: say(msg && msg.email), push: say(msg && msg.push) });
@@ -1096,15 +1096,17 @@ function adminPersonDelete_(t, r) {
   return delRow(t, r, true); /* the law says it must not keep the record. because: site.holds */
 }
 
-/* THE OWNER (owner, 9 Dec: every account is the same, no roles): the one whose address is `ownerEmail_`. kinds.json `see.who: "owner"` (Docket,
-   food) and every owner tool are theirs alone; the sign-in reply and `myProfile` carry `owner: true` to them, which the phone's may_('owner') reads. */
-function isOwner_(r) { return !!r && !!S(r.email) && norm(r.email) === norm(ownerEmail_()); }
-/* ---------- THE OWNER'S ADDRESS (400): `owner_email` on the config tab, and nothing else ---------- */
-function ownerEmail_() {
-  let v = '';
-  try { v = S(config()[OWNER_EMAIL_KEY]); } catch (err) { v = ''; }
-  return v.indexOf('@') > 0 ? v : '';
+/* WHO HOLDS THE SITE'S SETTINGS (owner, 11 Dec: no account is special; the owner's powers come from the site's settings task being shared
+   with him, never from checking his email): whoever the settings task (settings.json siteTask, made by site-task-12dec) is made by or shared
+   with, by the one sharing rule. The sign-in reply and `myProfile` carry `site: true` to them, which the phone's
+   may_('site') reads. Read once a request (`_cache`). tools/checks/owner-ratchet.js. because: should.private+persons */
+function siteHolders_() {
+  if (_cache.siteHolders_) return _cache.siteHolders_;
+  let t = null;
+  try { t = readKind_('task').rows.find(x => S(x.task_id) === SITE_TASK) || null; } catch (err) { t = null; }
+  return (_cache.siteHolders_ = t ? itemOwners_(itemKind_('task'), t).map(key) : []);
 }
+function holdsSite_(r) { const me = r ? key(pidOf_(r)) : ''; return !!me && siteHolders_().indexOf(me) !== -1; }
 
 /* A PERSON'S AGE TODAY in whole years from their date of birth; null when none is given. */
 function personAge_(r) {

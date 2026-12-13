@@ -25,7 +25,7 @@ function faults(plant) {
   const out = [], L = require('../lib/docket-rows.js'), x = L.book({ v: 1, plans: PLANS(), lists: [{ name: 'Docket', items: START() }] }), $ = x.$;
   const other = { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Walk' }] }] };
   x.bk.tabs.things.v.push(x.person('B', 'POTHER', other).slice());
-  $('isOwner_ = r => String(r && r.person_id) === "POWN";');
+  $('holdsSite_ = r => String(r && r.person_id) === "POWN";');
   { const f = L.on($); if (f) return [f]; }
   if (plant && plant.code) $(plant.code);
   const cellOf = pid => { const r = $('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "' + pid + '") || {});'); try { return JSON.parse(JSON.parse(r).todo || 'null'); } catch (e) { return null; } };

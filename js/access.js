@@ -24,7 +24,7 @@ const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guest
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
 /* THE FIELDS A VIEWER CANNOT SEE (kinds.json `see.hide.admin` unless the admin; prices are hidden from nobody, owner 9 Dec). */
 /* because: word:shows (fields a viewer's role may not see) */
-const roleHides_ = (admin, u = USER) => seeHides_({ admin }, typeof may_ === 'function' && may_('admin', u));
+const roleHides_ = (admin, u = USER) => seeHides_({ admin }, typeof may_ === 'function' && may_('site', u));
 /* because: word:shows (fields a viewer's role may not see) */
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
@@ -32,7 +32,7 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
 /* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
-const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('owner', u) ? 'admin' : 'member';
+const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
   const D = fieldRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (fieldRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
@@ -46,10 +46,10 @@ const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? 
 /* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its fields. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */
 /* THE SITE'S OWN ACCOUNT (owner, 9 Dec: no roles, every account the same): the person row the data marks as the site's (the backend's
-   isOwner_, said to that account alone by its sign-in reply's `owner`, else a tutor row's), by its account id; `$site` in a built item's
-   `madeBy` (kinds.json task items: the owner.json ideas) is that account. Another viewer is not told it, and sees none of them. */
-const siteAccount_ = () => { const u = typeof USER === 'object' && USER, t = ((typeof DATA === 'object' && DATA && DATA.tutors) || []).find(r => r && r.owner === true);
-  return String((u && u.owner === true && (u.personId || u.person_id || u.id)) || (t && (t.personId || t.person_id)) || ''); };
+   holdsSite_, said to whoever holds the site's settings task by its sign-in reply's `site`, else a tutor row's), by its account id; `$site` in a built task's
+   `madeBy` (kinds.json tasks: the owner.json ideas) is that account. Another viewer is not told it, and sees none of them. */
+const siteAccount_ = () => { const u = typeof USER === 'object' && USER, t = ((typeof DATA === 'object' && DATA && DATA.tutors) || []).find(r => r && r.site === true);
+  return String((u && u.site === true && (u.personId || u.person_id || u.id)) || (t && (t.personId || t.person_id)) || ''); };
 const madeByOf_ = x => (x.madeBy === '$site' ? siteAccount_() : String(x.madeBy));
 /* MADE BY YOU, OR SHARED WITH YOU (owner, 9 Dec: who sees a task is decided only by the task): an item that says who made it is seen by that
    account, and by those it is shared with (a shared task reaches only its members), never by a role. */

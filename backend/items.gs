@@ -14,9 +14,9 @@ function itemKind_(kind) {
 /* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
-  if (!row) return { row: null, id: '', owner: false, family: [], children: null, reach: null };
+  if (!row) return { row: null, id: '', site: false, family: [], children: null, reach: null };
   const id = pidOf_(row), cares = []; /* no relations (owner, 9 Dec) */
-  return { row, id, owner: isOwner_(row), family: cares, children: null, reach: null };
+  return { row, id, site: holdsSite_(row), family: cares, children: null, reach: null };
 }
 /* THE ROLE permissions.json names: every account is the same (owner, 9 Dec), so a guest or a member. */
 function itemRole_(v) { return !v.row ? 'anyone' : 'member'; }
@@ -65,7 +65,7 @@ function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for everyone, */
 /* `see.hide.admin` for all but the owner, and outside `sheet.show` when the kind has one. */
 function itemHidden_(spec, v) {
-  const seen = seeHides_((spec.see || {}).hide, !!v.owner);
+  const seen = seeHides_((spec.see || {}).hide, !!v.site);
   return f => {
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
     if (seen.indexOf(f) !== -1) return true;

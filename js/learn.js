@@ -701,7 +701,7 @@ const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DAT
 function printPills_(x) {
   if (!USER || !x) return [];
   const own = /^print:(PR\w+)$/.exec(String(x.item_id || ''));
-  if (own) return may_('owner') ? [pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
+  if (own) return may_('site') ? [pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
   if (x.paper_id == null) return [];
   const papers = printSel_();
   if (!papers.length) return [];
@@ -725,7 +725,7 @@ const printTap_ = el => (el.dataset.op === 'ask' ? printAskTap_(el) : el.dataset
    "Mark the emailed answers" reads the replies and keeps each answer marked on their record. because: should.once+owner */
 const SHEET = { pick: '', said: {}, id: {} };
 function sheetPills_(x) {
-  if (!USER || !x || x.paper_id == null || !may_('owner')) return [];
+  if (!USER || !x || x.paper_id == null || !may_('site')) return [];
   const papers = printSel_();
   if (!papers.length) return [];
   const key = printKey_(papers, false);
@@ -752,7 +752,7 @@ function sheetTap_(el) {
 const EINK = { said: '', key: '' };
 const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
 function einkPills_(x) {
-  if (!USER || !x || !may_('owner')) return [];
+  if (!USER || !x || !may_('site')) return [];
   const show = pill_('choice', { do: 'item-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
   if (!EINK.said) return [show];
   return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'item-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);

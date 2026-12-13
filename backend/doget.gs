@@ -150,7 +150,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   mark('who');
   const meAskedName = meAsked ? personDisplayName(meAsked) : '';
   /* `?person=` IS NO LONGER READ FOR IDENTITY ANYWHERE IN THIS FUNCTION. § */
-  const viewerIsAdmin = !!meAsked && isOwner_(meAsked);
+  const viewerIsAdmin = !!meAsked && holdsSite_(meAsked);
   /* AND THE NET IS TOLD (342): § */
   netViewerSet_(meAsked);
   /* WHO THEY MAY SEE (386, `seesWhom_`): null for nobody or an admin; else the ids a child, parent or tutor is shown. */
@@ -198,7 +198,7 @@ function getCatchUp_(p, askedBy_) {
   const migrated = (p.run || p.setup) ? autoMigrate_() : null;
   /* AND ON AN ADMIN'S PAGE LOAD (361), so "open the site once" after a deploy is the whole of setup; a visitor never waits on it. */
   if (!p.run && !p.setup && !p.warm && p.token) { /* never from the warm itself (core.gs warmSignedIn_), which setup runs */
-    try { const a = askedBy_(); if (a && isOwner_(a)) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
+    try { const a = askedBy_(); if (a && holdsSite_(a)) setupOnAdminLoad_(); } catch (err) { /* admin setup is best-effort; the page loads without it */ }
   }
 
   /* THE SHEET SAYS SO ITSELF in setup (setup.gs setupWork_: after each deploy's ?ping=setup and on an admin's load, in its own trigger),
