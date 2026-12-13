@@ -9,8 +9,8 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'backend/cards-gen.gs');
 /* THE CODE IS NOT COPIED (owner queue 29 Nov, unification 2): the pure functions both sides run live once (js/shared.js and the site files
    backend/files.json names). What is left here is DATA: the json-made tables below. */
-/* THE EMAIL'S LOOK is its own source (data/settings/email-look.json): the site's CSS is one pill rule and holds no email colours. because: should.once */
-function inkOf() { return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../data/settings/email-look.json'), 'utf8')).ink; }
+/* THE EMAIL'S LOOK is its own entry (data/settings/settings.json emailLook): the site's CSS is one pill rule and holds no email colours. because: should.once */
+function inkOf() { return require('./lib/one-settings.js').values().emailLook.ink; }
 function inkParts() {
   return '/* from style.css :root (tools/cards-gen.js DIGEST_INK_TOKENS) */\nconst DIGEST_INK = ' + JSON.stringify(inkOf()).replace(/":"/g, '": "').replace(/","/g, '", "') + ';';
 }
@@ -143,7 +143,7 @@ function build() {
 const { writeIfChanged } = require('./lib/gen.js');
 function settingsOut() {
   const j = SD.settings();
-  /* AND OUR PICTURES' NAMES (owner, 20 Nov): data/settings/default-pictures.json, the one list, as `pictures` (PFP_PICTURES, PFP_ART's keys). */
+  /* OUR PICTURES' NAMES (owner, 20 Nov) are settings.json `pictures`, the one list (PFP_PICTURES, PFP_ART's keys). */
   /* AND THE SCHOOL YEARS (owner, 30 Nov): data/settings/isced.json `school`, the one base fact the Level ladder is derived from. */
   j.school = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school;
   /* AND EACH SCHOOL LEVEL'S RUNG AND KEY STAGES (owner, 6 Dec: fewer sources of truth, docs/ssot.md D4): a level the school years name (an exam that
@@ -159,8 +159,7 @@ function settingsOut() {
   /* AND HOW LONG A CHANGE TAKES TO BE NOTICED (owner, 3 Dec; because: persons+world:attention): read from the source's own words, "noticed within N s", never typed twice. */
   { const says = require('./lib/one-settings.js').sources()['world:attention'].says, m = /noticed within (\d+(?:\.\d+)?) s\b/.exec(says);
     if (!m) throw new Error('settings.json sources world:attention: no "noticed within N s" in its says'); j.noticeMs = Math.round(+m[1] * 1000); }
-  j.pictures = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/default-pictures.json'), 'utf8')).map(r => String(r.picture || '').trim()).filter(Boolean);
-  const body = 'const SHARED_SETTINGS = ' + JSON.stringify(j, function (k, v) { return k === '_about' || (this === j && (k === 'choices' || k === 'sources')) ? undefined : v; }) + ';\n'
+  const body = 'const SHARED_SETTINGS = ' + JSON.stringify(j, function (k, v) { return k === '_about' || (this === j && (k === 'choices' || k === 'sources' || k === 'emailLook')) ? undefined : v; }) + ';\n'
     /* AND THE WORDS (data/settings/words.json through tools/words.js, read by text_): the same module, never a block copied into core.js. */
     + 'const WORDS_FILE = ' + JSON.stringify(require('./words.js').words()) + ';\n';
   /* ONE READ-ONLY MODULE PER SIDE, BUILT, NEVER COMMITTED (js/.gitignore, backend/.gitignore): the site's js/settings.js (bundled first by
