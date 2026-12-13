@@ -595,6 +595,7 @@ function paintPath_() {
   /* THE PATH'S OWN FILE (learn.js learnPathView_): its rows stand for the library's, and nothing of the library is counted. because: should.now */
   const pv = asking || door ? null : learnPathView_(), lean = !!pv;
   if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
+  if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
   const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), real = items.filter(x => !signItemOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? facetDef_(pv.f) : real.length > 1 && !listed ? nextFacet(real) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(items);
   NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
