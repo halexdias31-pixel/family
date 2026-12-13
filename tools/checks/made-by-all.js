@@ -6,11 +6,11 @@ let B;
 function faults(text, plant) {
   B = B || require('../lib/backend-vm.js').load();
   const P = plant || {}, out = [], owners = P.owners || B.$('itemOwners_'), has = P.has || B.$('lessonSetHas_');
-  const spec = { sheet: { owner: [] } }, row = { made_by: 'PM', shared_with: 'PA,PB' };
+  const spec = { sheet: { owner: [] } }, row = { made_by: 'PM', shared_with: ['PA', 'PB'] }; /* a real list (lists-real-13dec) */
   const got = owners(spec, row);
   ['PM', 'PA', 'PB'].forEach(p => { if (got.indexOf(p) < 0) out.push('a row of a kind with no owner column does not open to ' + p + ' (made_by / shared_with)'); });
   if (got.indexOf('PX') >= 0 || owners(spec, {}).length) out.push('a row opens to someone not its maker and not shared with');
-  const ls = Object.defineProperty({ made_by: 'PM', shared_with: 'PA' }, '_set', { value: ['PT'] });
+  const ls = Object.defineProperty({ made_by: 'PM', shared_with: ['PA'] }, '_set', { value: ['PT'] });
   if (!has(ls, 'PM') || !has(ls, 'PA') || !has(ls, 'PT')) out.push('a lesson does not open to its made_by and shared_with beside its set');
   if (has(ls, 'PX')) out.push('a lesson opens to someone outside it');
   return out;
@@ -20,7 +20,7 @@ module.exports = {
   pass: 'every stored kind\'s row, and a lesson, opens to its made_by and shared_with and nobody else',
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
-    { what: 'made_by ignored', owners: (spec, d) => String(d.shared_with || '').split(',').filter(Boolean) },
+    { what: 'made_by ignored', owners: (spec, d) => [].concat(d.shared_with || []) },
     { what: 'a lesson ignores made_by', has: (ls, id) => ls._set.indexOf(id) >= 0 }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');

@@ -10,7 +10,7 @@
    Planted: facetRead_ splitting a string at commas again; the build joining topics. because: should.once+word:word */
 'use strict';
 const vm = require('vm'), path = require('path');
-const SCAN = f => (/^js\/[^/]+\.js$/.test(f) && !/^js\/(kinds|settings|core|topic-order|shared)\.js$/.test(f)) || (/^backend\/[^/]+\.gs$/.test(f) && !/^backend\/(access-job-|cards-gen|00-gen|constants)/.test(f)) || /^tools\/(split-library|lib\/topic-of|lib\/clean)\.js$/.test(f);
+const SCAN = f => (/^js\/[^/]+\.js$/.test(f) && !/^js\/(kinds|settings|core|topic-order|shared)\.js$/.test(f)) || (f.indexOf('backend/') === 0 && f.slice(-3) === '.gs' && !/^backend\/(access-job-|cards-gen|00-gen|constants)/.test(f)) || /^tools\/(split-library|lib\/topic-of|lib\/clean)\.js$/.test(f);
 /* STILL TO GO, A RATCHET (may only go down; lower it in the PR that ends one): a person list carried in person_id (not yet a declared list:
    the booking's people, a shared task's people) and a booking form's subjects sent as one string. Each file's count of such splits. */
 const DEBT = { 'backend/booking-price.gs': 1, 'backend/items.gs': 1, 'js/view.js': 1 };
