@@ -13,7 +13,7 @@ async function page(plant) {
   for (const [n, at] of [['one', '#type=Task&whose=Shared%20with%20me'], ['mine', '#type=Task&whose=Made%20by%20me']]) {
     const pg = await SB.open({ as: 'child', at, js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000 });
     await SB.settled(pg);
-    out[n] = await pg.evaluate(() => { paint(); const a = TICK_DUE_N_, b = CARD_COUNT_N_, c = CARD_SIBS_N_; paint(); return { due: TICK_DUE_N_ - a, counts: CARD_COUNT_N_ - b, sibs: CARD_SIBS_N_ - c }; });
+    out[n] = await pg.evaluate(() => { let r; for (let i = 0; i < 3; i++) { paint(); const m = localMinIso_(), a = TICK_DUE_N_, b = CARD_COUNT_N_, c = CARD_SIBS_N_; paint(); r = { due: TICK_DUE_N_ - a, counts: CARD_COUNT_N_ - b, sibs: CARD_SIBS_N_ - c }; if (localMinIso_() === m) break; } return r; }); /* the same minute: a paint across a minute's turn works its due days out again, rightly */
     await pg.close();
   }
   SB.closeAll && SB.closeAll(); return out;
