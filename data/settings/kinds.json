@@ -345,25 +345,6 @@
      "because": "persons"
     },
     {
-     "field": "author",
-     "read": {
-      "by": "fn",
-      "col": "madeByName_.say"
-     },
-     "note": "a task: the account that made it, stamped by the one save (owner, 9 Dec)",
-     "because": "persons"
-    },
-    {
-     "field": "tool",
-     "because": "site.form",
-     "read": {
-      "by": "fn",
-      "col": "toolNameOf_",
-      "choose": true
-     },
-     "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided"
-    },
-    {
      "field": "place",
      "because": "site.form",
      "read": {

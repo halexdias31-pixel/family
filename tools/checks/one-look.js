@@ -17,13 +17,13 @@ function faults(read, p) {
   const out = [];
   let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), shell = read('js/shell.js'), learn = read('js/learn.js');
   const css = ['css/010-tokens.css', 'css/020-base.css', 'css/030-card.css'].map(f => [f, read(f)]);
-  if (p === 'idtag') kinds = kinds.replace('"col": "madeByName_.say"', '"col": "made_by"').replace(/("col": "madeByName_\.say")/, '$1').replace(/"by": "fn",(\s*)"col": "made_by"/, '"by": "row",$1"col": "made_by"');
   if (p === 'tools') view = view.replace("&& (!t.ask || itemAct_(x) === 'answer')", '');
   if (p === 'pill') css[2][1] += '\n#s-stuff > p.chips:first-child > * { padding: 0 var(--space); font-size: var(--fs-small); }\n';
   if (p === 'row') shell = shell.replace('.map(makePill_)', '.map(() => \'\')');
   if (p === 'order') learn = learn.replace('|| tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) ', '');
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
-  facets(K, []).filter(f => f.read.by === 'row' && ID_COL.test(String(f.read.col || ''))).forEach(f => out.push('facet ' + f.field + ' says the id column ' + f.read.col + ' as it is: a person is said by name'));
+  /* every facet as built (kinds.json and the schema fields' parts, tools/lib/site-data.js); the break: made by said as its id */
+  facets(require('../lib/site-data.js').facets().concat(p === 'idtag' ? [{ field: 'author', read: { by: 'row', col: 'made_by' } }] : []), []).filter(f => f.read.by === 'row' && ID_COL.test(String(f.read.col || ''))).forEach(f => out.push('facet ' + f.field + ' says the id column ' + f.read.col + ' as it is: a person is said by name'));
   const acts = ((K.actions || {}).value) || [];
   ['read', 'draw'].forEach(t => { const a = acts.find(x => x.tap === t); if (!a || !a.ask) out.push('the ' + t + ' tool is not `ask` in kinds.json actions'); });
   if (!/!t\.ask \|\| itemAct_\(x\) === 'answer'/.test(view)) out.push('js/view.js actsPart_ does not keep an `ask` tool to items that ask for an answer');
