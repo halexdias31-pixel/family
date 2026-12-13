@@ -26,7 +26,8 @@ function itemRole_(v) { return !v.row ? 'anyone' : 'member'; }
    kind still names; no role or relation adds anyone. tools/checks/made-by-all.js. */
 function itemOwners_(spec, data) {
   const out = [];
-  (spec.sheet.owner || []).concat([colName_('madeBy'), colName_('sharedWith')]).forEach(c => S(data[c]).split(',').forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
+  (spec.sheet.owner || []).forEach(c => S(data[c]).split(',').forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
+  [S(data[colName_('madeBy')])].concat(listOf_(data[colName_('sharedWith')])).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); });
   return out;
 }
 
@@ -56,7 +57,7 @@ const itemSetWords_ = via => [].concat(via || []).some(w => ['self', 'family', '
    anyone's by its name. tools/checks/no-roles.js. because: should.once+persons */
 function itemWriters_(kind, spec, data) {
   if (LIST_KINDS[kind] || !S((data || {})[colName_('madeBy')])) return itemOwners_(spec, data || {});
-  const out = []; [colName_('madeBy'), colName_('sharedWith')].forEach(c => S(data[c]).split(',').forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); }));
+  const out = []; [S(data[colName_('madeBy')])].concat(listOf_(data[colName_('sharedWith')])).forEach(x => { if (S(x) && out.indexOf(S(x)) < 0) out.push(S(x)); });
   return out;
 }
 const itemMayChange_ = (kind, spec, data, v) => !!v && !!S(v.id) && itemWriters_(kind, spec, data).indexOf(S(v.id)) !== -1;

@@ -11,6 +11,11 @@ const TAB_HEADS = { things: ITEMS_COLS, items: ['id', 'kind', 'data_1'], events_
 /* because: site.holds (each thing the site holds, moved one kind at a time) */
 function itemsMove_() { return ['product', 'holiday', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'exercise', 'task', 'drive_area', 'alert', 'hire', 'person', 'option', 'food', 'term']; } /* the saving feature's kinds left with saving-gone-7dec (7 Dec) */
 function itemsJob_(k) { return 'things-' + k; }
+/* A LIST DETAIL'S VALUES (LIST_FIELDS, from data/settings/schema.json): an array, each value as it is; a value that is no array is one value.
+   UNTIL lists-real-13dec IS DONE a Ledger cell may still hold the old comma-joined string, read as its parts here alone (listLegacy_); the
+   next PR takes that out, so no reader splits a detail at commas (tools/checks/real-lists.js). because: should.once */
+const listLegacy_ = v => S(v).split(',').map(S).filter(Boolean);
+const listOf_ = v => (Array.isArray(v) ? v.map(S).filter(Boolean) : v == null || S(v) === '' ? [] : listLegacy_(v));
 const storeItemShape_ = k => itemShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its fields split into the cells. */
 function storeItemPut_(img, item, kind, d) { setCells(img, item, itemCells_(storeItemShape_(kind), d)); }

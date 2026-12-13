@@ -113,4 +113,12 @@ function tally(M, rows, n) {
 }
 function total(t) { return Object.keys(t.by).reduce((n, k) => n + t.by[k].n, 0); }
 
-module.exports = { load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* THE FIELDS THAT HOLD SEVERAL VALUES (type `list`), over the given kinds (all when none): the one statement of which details are lists. A list
+   is an array end to end (library build, Ledger, site); no reader splits a string at commas (tools/checks/real-lists.js). */
+function listFields(M, kinds) {
+  const m = M || load(), out = new Set();
+  (kinds || Object.keys(m.kinds)).forEach(k => Object.keys(m.kinds[k] || {}).forEach(f => { const sp = m.kinds[k][f]; if ((typeof sp === 'string' ? sp : sp.type) === 'list') out.add(f); }));
+  return [...out].sort();
+}
+
+module.exports = { listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
