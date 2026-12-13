@@ -320,8 +320,6 @@ function busyHours(tutorName, from, to) {
 }
 
 /* ---------- THE HOURS A BOOKING ASKS FOR, AS THE GRID'S OWN CODES § */
-/* Each day's name and its first three letters, from settings.json `days` (the one list of days and their codes). */
-const dayCode_ = x => (SHARED_SETTINGS.days.find(([c, n]) => { const w = n.toLowerCase(); return x === w || x === w.slice(0, 'mon'.length); }) || [])[0];
 
 /* ---------- THE CODES A REQUEST SENDS, READ STRICTLY § */
 function slotCodes_(v) {
@@ -334,18 +332,9 @@ function slotCodes_(v) {
 }
 
 /* ---------- A JOB'S BOOKED HOURS, AS CODES (434) ---------- */
-/* `slot_codes` when the row has it; an older row's weekday + start + length otherwise — what the backfill writes, so both read alike. */
+/* its `slot_codes` (no booked row is left on weekday + start alone, ?shapes=old 13 Dec). */
 function jobCodes_(j) {
-  const kept = slotCodes_(j && j[colName_('slotCodes')]);
-  if (kept.length) return kept;
-  const days = String(S(j && j.weekday)).split(',').map(x => dayCode_(norm(x))).filter(Boolean);
-  const raw = S(j && j[colName_('startTime')]);
-  const from = Number(String(fmtTime(j && j[colName_('startTime')])).split(':')[0]);
-  if (!days.length || !raw || !isFinite(from)) return [];
-  const hours = Math.max(1, N(j[colName_('hoursPerSession')]) || N(config().h) || 2);
-  const out = [];
-  days.forEach(d => { for (let h = from; h < from + hours && h < TICK_DAY_MIN / 60; h++) out.push(availCode_(d, h)); }); // because: world (each change is from one time to a time after it)
-  return out;
+  return slotCodes_(j && j[colName_('slotCodes')]);
 }
 
 /* ---------- THE HOURS A ROOM IS ALREADY TAKEN (434) ---------- */
