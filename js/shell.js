@@ -479,7 +479,7 @@ const leftOff_ = shown => { const L = shown.length > 1 && cardLines_(shown[0]), 
    fields its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
    figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */
 const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.before || [], ans = learnAnswerPart_(x), shown = [];
-  const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f));
+  const rank = f => (f === 'stem' ? -1 /* its question's stem first (learn.js learnStems_) */ : B.indexOf(f) === -1 ? B.length : B.indexOf(f));
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
   const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
   const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) || cardInline_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list field a line per item (view.js sayLines_). because: site.form */
