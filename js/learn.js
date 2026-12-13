@@ -58,7 +58,7 @@ const learnPathFits_ = p => (!p.lang || typeof lang_ !== 'function' || p.lang ==
   && (p.kinds || []).every(k => { const K = KINDS_()[k] || {}, rows = typeof DATA === 'object' && DATA && (DATA[k + 's'] || DATA[(K.sheet || {}).tab || libOf_(k).tab]); return !Array.isArray(rows) || !rows.length; });
 /* THE PATH'S FILE FOR THE ADDRESS: the file, 'coming' while it is on its way, or null (none, not this deep, or not true for this viewer). */
 function learnPathView_() {
-  if (STUFF.make || !STUFF.base.length) return null;
+  if (!STUFF.base.length) return null;
   const f = learnPathFile_(STUFF.base); if (!f) return null;
   const p = LEARN.paths[f], b = learnPathSaid_(STUFF.base);
   if (p === undefined) { learnPathAsk_(STUFF.base); return 'coming'; }
@@ -114,7 +114,7 @@ function learnFind_(ix, f) {
   return Object.assign({}, ix, { cards, at, gen });
 }
 /* DOES THE SCREEN NEED THE LIBRARY YET: a step chosen, or a library record in view (a Docket task names a paper). */
-const learnNeeded_ = items => !!(STUFF.filters.length || (STUFF.make && libOf_(STUFF.make).name) || (items || []).some(x => x && x.paper_id != null && !x._stub));
+const learnNeeded_ = items => !!(STUFF.filters.length || (items || []).some(x => x && x.paper_id != null && !x._stub));
 /* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
    papers' card kind; the questions come in slices, and the rest of the library with its index: textbooks, texts, practicals and inserts,
    index.slim, each its own `activity` value under Task). Never on a path: once a step

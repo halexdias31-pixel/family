@@ -5,7 +5,7 @@
    - WHERE: one detail, `place` (a person or venue card); no region, siteArea or location stored or shown beside it.
    - ORDER: js/view.js nextFacetsNow_ pins no field first (no type/kindEnd/activity list, no "half the rows" threshold); the one rule `gen` orders.
    - DELETED is the value of the derived detail `state` (js/shell.js stateOf_), drawn by the one filter pill; never a hand-made choice.
-   - ADD: one add control a screen (js/shell.js addKind_), never a pill per kind.
+   - ADD: nothing is added on the site (owner, 13 Dec): no make pill.
    Planted: each put back. because: should.once+site.form */
 'use strict';
 function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); else if (o && typeof o === 'object') { if (typeof o.field === 'string' && ('read' in o || 'active' in o)) out.push(o); Object.values(o).forEach(v => facets(v, out)); } return out; }
@@ -14,7 +14,7 @@ function run(read, tracked, plant) {
   let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), shell = read('js/shell.js');
   if (p === 'pin') view = view.replace('const best = ok.sort(', "const pin = /^(type|kindEnd|activity)$/; const best = ok.sort(");
   if (p === 'deleted') shell = shell.replace('.map(v => filterPill_(all, F, v))', ".map(v => pill_('choice', { do: 'filter', data: { f: 'deleted', v }, text: { w: 'deleted' } }))");
-  if (p === 'add') shell = shell.replace('.slice(0, 1); };', '; };');
+  if (p === 'add') view += "\nconst makePill_ = k => pill_('choice', { do: 'make', data: { k } });";
   let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse: ' + e.message]; }
   /* every step as built (kinds.json and the schema fields' own steps and parts, tools/lib/site-data.js); the break: an activity step beside category */
   const fs = facets(require('../lib/site-data.js').facets().concat(p === 'activity' ? [{ field: 'activity', read: { by: 'row', col: 'activity' } }] : p === 'region' ? [{ field: 'region', read: { by: 'row', col: 'region' } }] : []), []).map(f => f.field);
@@ -26,7 +26,7 @@ function run(read, tracked, plant) {
   if (!/\|\| gen\(a\[0\], b\[0\]\) \|\|/.test(view)) out.push('js/view.js nextFacetsNow_ is not ordered by the one generality rule `gen`');
   if (/f: DELETED_F_|text: \{ w: 'deleted' \}/.test(shell) || !/function stateOf_\(x\)/.test(shell) || !/\.map\(v => filterPill_\(all, F, v\)\)/.test(shell)) out.push('js/shell.js: Deleted is a hand-made choice, not the derived `state` detail');
   if (fs.indexOf('state') === -1) out.push('kinds.json declares no `state` detail');
-  if (!/const addKind_ = [^\n]*\.slice\(0, 1\); \};/.test(shell) || !/addKind_\(makeKinds_/.test(shell)) out.push('js/shell.js: more than one add control (addKind_)');
+  if (/do: 'make'|makePill_|newPart_|STUFF\.make/.test(shell + view)) out.push('the site still adds things (a make pill or STUFF.make): nothing is added on the site (owner, 13 Dec)');
   return out;
 }
 module.exports = { run, fail: 'two details answer one question, or a step or choice is hand-pinned', pass: 'one category, one place, the generality rule orders, Deleted is a state, one add control',
