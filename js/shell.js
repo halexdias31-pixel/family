@@ -171,10 +171,11 @@ let FACET_N_ = {};
 let FACET_C_ = null;
 function facetCount_(out) {
   const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (ITEM_KINDS.facets || []).filter(f => f.active !== false);
-  if (!FACET_C_ || FACET_C_.data !== DATA || FACET_C_.L !== L || FACET_C_.tried !== tried) {
+  const FS = ITEM_KINDS.facets || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
+  if (!FACET_C_ || FACET_C_.data !== DATA || FACET_C_.L !== L || FACET_C_.tried !== tried || FACET_C_.fs !== FS || FACET_C_.fsig !== fsig) { /* new facets (a kind added) count afresh too */
     const rule = f => { const pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried);
       return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: facetPlain_(f) }; };
-    FACET_C_ = { data: DATA, L, tried, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
+    FACET_C_ = { data: DATA, L, tried, fs: FS, fsig, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
     if (L) F.forEach(f => { if (FACET_C_.rule.get(f).pre) (L.sets[f.field] || []).forEach(t => facetBump_(f, t, 1)); }); }
   const C = FACET_C_, now = new Set(out);
   C.recs.forEach((c, x) => { if (!now.has(x)) { facetRecAdd_(c, -1); C.recs.delete(x); } });
