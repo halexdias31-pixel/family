@@ -41,7 +41,7 @@ async function page(plant) {
     const same = (a, b) => !!a && !!b && a.key.every((v, i) => v === b.key[i]) && a.src.length === b.src.length && a.src.every((v, i) => v === b.src[i]);
     const r = { kept: kept ? say(kept.out) : null, fresh, freshRows, lib: !!k0 };
     /* a payload row changed in place, under a path where the kind's own items are in view (Task › Icon: the icons, built rows, not the library's) */
-    STUFF.filters = [{ field: 'type', value: 'Task' }, { field: 'category', value: 'Icon' }]; FACET_PAINT_++;
+    STUFF.filters = [{ field: 'type', value: 'Task' }, { field: 'category', value: 'Icons' }]; FACET_PAINT_++;
     const path2 = JSON.stringify(STUFF.filters), it2 = items(), k02 = nextFacetsLib_(it2, path2, N());
     const other = it2.map(x => REC_SRC_.get(x)).find(s => s && learnRows_().indexOf(s) === -1);
     if (other) { const f = Object.keys(other).find(k => typeof other[k] === 'string') || 'note', o = other[f]; other[f] = String(o) + ' (changed)';
