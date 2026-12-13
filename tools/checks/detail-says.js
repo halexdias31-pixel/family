@@ -8,7 +8,7 @@ function run(read, tracked, plant) {
   let W = read('data/settings/words.json'), sh = read('js/shell.js');
   if (p === 'word') W = W.replace('"price-per-hour"', '"price-per-hour-gone"');
   if (p === 'one') sh = sh.replace('f.count ? (Number(v) > 1', 'f.count ? (Number(v) > 0');
-  const words = JSON.parse(W).words || {}, K = JSON.parse(read('data/settings/kinds.json'));
+  const words = JSON.parse(W).words || {}, K = require('../lib/site-data.js').facets(); /* every step as built: kinds.json and the schema fields' own (find) */
   [...new Set(details(K, []).filter(f => typeof f.per === 'string').map(f => f.per))].forEach(per => { if (!words['price-per-' + per]) out.push('no words.json "price-per-' + per + '": the key would show as the value'); });
   if (!/f\.count \? \(Number\(v\) > 1/.test(sh)) out.push('js/shell.js facetSay_ says a count of one ("1+ student")');
   return out;
