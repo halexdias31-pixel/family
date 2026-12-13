@@ -119,11 +119,6 @@
   "person": {
    "facets": [
     {
-     "field": "rate",
-     "say": "FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_); a price only where the viewer may see it (a money field).",
-     "per": "hour"
-    },
-    {
      "field": "teaches",
      "end": "teaching",
      "moneyEnd": "offer",
@@ -138,19 +133,12 @@
      "count": "hour"
     },
     {
-     "field": "qualsParts"
-    },
-    {
      "field": "bestRate",
      "per": "hour",
      "end": "teaching",
      "moneyEnd": "offer",
      "first": false,
      "say": "a place (an account no one signs into, owner 10 Dec) is open as a tutor's profile is, by its bestRate, its name said whole (`first` false)"
-    },
-    {
-     "field": "minCapacity",
-     "count": "student"
     }
    ],
    "with": {
