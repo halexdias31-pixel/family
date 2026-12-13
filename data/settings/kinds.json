@@ -139,7 +139,6 @@
    "sample": "check/fixture.json everyone",
    "sheet": {
     "tab": "people",
-        "id": "person_id",
     "owner": [
      "person_id",
      "shared_with"
@@ -563,7 +562,6 @@
    "say": "the owner's tasks (owner, 17 Nov); rows in the items tab",
    "sheet": {
     "tab": "tasks",
-    "id": "task_id",
     "owner": [
      "person_id"
     ],

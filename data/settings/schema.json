@@ -32,6 +32,7 @@
     "subject": { "source": "data/settings/subjects-register.json" },
     "level": { "source": "data/settings/isced.json" }
   },
+  "ids": { "suffix": "_id", "say": "A KIND'S ROW ID (owner, 9 Dec: kind is just a detail): its name and this suffix (person_id, task_id), its sheet's id column; tools/lib/schema.js idInto lays it on as kinds.json is read." },
   "kinds": {
     "library": { "say": "A library row as the build sends it to the site (a question, a paper's card, a textbook chapter, a practical): each detail that holds several values is an array, never a comma-joined string (tools/split-library.js, tools/lib/clean.js; tools/checks/real-lists.js).",
       "fields": {

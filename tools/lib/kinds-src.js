@@ -11,7 +11,7 @@ const ACT_ONLY_ = ['shelf', 'say', 'library', 'store', 'tab', 'name', 'order', '
 const kindsRaw = root => JSON.parse(fs.readFileSync(path.join(root || ROOT, KINDS), 'utf8'));
 const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
   /* WHO EACH KIND IS FOR IS THE SCHEMA'S (docs/schema-plan.md step 5): data/settings/schema.json sees.audience, laid on as it is read. */
-  { const S = root ? JSON.parse(fs.readFileSync(path.join(root, 'data/settings/schema.json'), 'utf8')) : undefined; require('./schema.js').findInto(j, S); require('./schema.js').audienceInto(j, S); require('./schema.js').canInto(j, S); require('./schema.js').fieldsInto(j, S); require('./schema.js').showInto(j, S); }
+  { const S = root ? JSON.parse(fs.readFileSync(path.join(root, 'data/settings/schema.json'), 'utf8')) : undefined; require('./schema.js').findInto(j, S); require('./schema.js').audienceInto(j, S); require('./schema.js').canInto(j, S); require('./schema.js').fieldsInto(j, S); require('./schema.js').showInto(j, S); require('./schema.js').idInto(j, S); }
   Object.keys(A).filter(a => a !== 'say' && A[a] && A[a].is && !(j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1)); });
   /* AN ACTIVITY OF A STORED KIND'S NAME (a booking, owner 10 Dec: its card and letter said on the activity) lays its own parts under the kind's. */
   Object.keys(A).filter(a => a !== 'say' && A[a] && !A[a].is && (j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.assign(Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1 && p !== 'shared')), j.kinds[a]); });
