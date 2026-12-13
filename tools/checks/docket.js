@@ -30,7 +30,7 @@ const F = require('../fixtures/owner-docket.js');
 const RUNS = [{ seed: 11, now: F.MON }, { seed: 2024, now: F.SUN }, { seed: 77, now: F.MON }];
 const PLANTS = {
   /* owner */
-  dotn: t => t.replace("L || tk ? esc(sp.title)", "L || tk ? esc(sp.title + ' · 4')"),
+  dotn: t => t.replace("L || tk ? esc(sp.title ||", "L || tk ? esc(sp.title + ' · 4' ||"),
   tworows: t => t.replace("actsPart_(x)]", "actsPart_(x), actsPart_(x)]"),
   noarea: t => t.replace("const m = /^\\s*([A-Z][A-Za-z]{1,15}):\\s+\\S/.exec(", "const m = null && /x/.exec("),
   head: t => t.replace("shown.map((x, i) => card_(x,", "shown.map((x, i) => (i ? '' : pill_('day', { html: [pill_('day-name', { text: 'Later' })] })) + card_(x,"),
@@ -90,8 +90,8 @@ const opened = g => (!g || g.error ? ['the page did not open: ' + ((g && g.error
 function owner(read, plant) {
   const out = [];
   /* the heading is never a card pill: a line of cardSplit_ (js/shell.js), read as written */
-  let sh = read('js/shell.js'); if (plant === 'pill') sh = sh.replace('open.has(f.field) && !f.heading', 'open.has(f.field)');
-  if (!/const cardSplit_ = [\s\S]{0,900}?open\.has\(f\.field\) && !f\.heading/.test(sh)) out.push('a card may say its side of the boundary as a pill (js/shell.js cardSplit_)');
+  let sh = read('js/shell.js'); if (plant === 'pill') sh = sh.replace(') && !f.heading', ')');
+  if (!/const cardSplit_ = [\s\S]{0,900}?open\.has\(f\.field\)(?: \|\| f\.attempt[^)]*\))? && !f\.heading/.test(sh)) out.push('a card may say its side of the boundary as a pill (js/shell.js cardSplit_)');
   if (plant === 'pill') return out;
   seen(plant).forEach(g => {
     const no = opened(g); if (no) { out.push(no[0]); return; }
