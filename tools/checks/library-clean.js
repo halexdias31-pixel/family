@@ -22,7 +22,7 @@ function run(read, tracked, plant) {
   const icons = JSON.parse(read('data/icons.json')), texts = JSON.parse(read('data/texts/index.json')).texts || [], pd = JSON.parse(read('data/pdtexts/index.json')).texts || [];
   const named = [].concat(built, tb, tx);
   named.forEach(r => C.PLAIN.forEach(k => { if (typeof r[k] === 'string' && C.hasEntity(r[k])) add('an HTML entity in a plain field', r.row_id || r.book_id, r[k]); }));
-  built.forEach(r => { if (r.kind === 'question') String(r.topics || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => { if (C.isScrap(t) || t.split(/\s+/).length > 12 || /:$|\[for example/.test(t)) add('a topic that is a scrap or a sentence', r.row_id, t); }); });
+  built.forEach(r => { if (r.kind === 'question') [].concat(r.topics || []).forEach(t => { if (C.isScrap(t) || t.split(/\s+/).length > 12 || /:$|\[for example/.test(t)) add('a topic that is a scrap or a sentence', r.row_id, t); }); });
   [].concat(built.filter(r => r.kind === 'document'), tx).forEach(r => {
     if (C.isGlued(r.name, r) || (r.w_work && String(r.name).indexOf(r.w_work + ', ') === 0)) add('a name glued to its parents', r.row_id, r.name);
     if (C.stripMaker(r.name, r).maker) add('a maker in a name', r.row_id, r.name);

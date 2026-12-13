@@ -12,7 +12,7 @@ const INDEX = require('./lib/site-data.js').library().activities.question.slices
 const OUT = path.join(ROOT, path.dirname(INDEX)), REL = path.dirname(INDEX) + '/';
 const slug = s => String(s == null || s === '' ? 'any' : s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'any';
 /* THE FACETS A SLICE IS CUT BY, read off a card: the client reads the same names from index.json, so the two never drift. */
-const FACETS = { subject: c => c.subject || '', level: c => c.level || c.band_value || '', source: c => c.exam_board || c.company || '@family' };
+const FACETS = { subject: c => [].concat(c.subject || []).join(' '), level: c => [].concat(c.level || c.band_value || []).join(' '), source: c => c.exam_board || c.company || '@family' };
 /* A MISSING LEVEL FROM THE PAPER'S OWN FACTS (root plan, 1 Dec): the one school stage its key stage, its band (a stage, an exam, a school
    year) names, through data/settings/isced.json school.uk; the stage's exam is the level when no other stage sits it (GCSE, A-Level), else
    the stage (KS2: SATs end KS1 too). Two stages are each one's level, a list ("KS3, GCSE": owner, 7 Dec, 200 1st Class Maths worksheets
@@ -25,7 +25,7 @@ function levelOf(c) {
   STAGES.forEach(s => { if (word(c.key_stage, s) || word(band, s) || (SCHOOL.exams[s] && word(band, SCHOOL.exams[s]) && STAGES.filter(x => SCHOOL.exams[x] === SCHOOL.exams[s]).length === 1)) st.add(s); });
   if (c.band_type === 'year') SCHOOL.years.filter(y => String(y.year) === String(c.band_value)).forEach(y => st.add(y.stage));
   const one = s => { const ex = SCHOOL.exams[s]; return ex && STAGES.filter(x => SCHOOL.exams[x] === ex).length === 1 ? ex : s; };
-  return STAGES.filter(s => st.has(s)).map(one).join(', ');
+  return STAGES.filter(s => st.has(s)).map(one); /* a list: one value a stage (tools/lib/schema.js library `level`) */
 }
 /* A PAPER'S TIER IS ITS CODE'S (owner, 6 Dec: tier its own step; the Ledger's cards said Foundation for every AQA Higher paper, so tier never
    split and was never asked): a paper numbered with a tier letter (1H, 8300/2F) is that tier, whatever its row typed; any other keeps its own. */
@@ -39,12 +39,12 @@ const clean = (rs, what) => { const c = CLEAN.rows(rs); c.held.forEach(h => HELD
 function split(rows, status, tax) {
   const names = TOPIC.ideaNames(tax || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8')));
   const cards = new Map(), slices = {}, held = new Set(), tops = {};
-  rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? '' : levelOf(r), t = tierOf(r);
-    cards.set(r.paper_id, lv || (t && t !== r.tier) ? Object.assign({}, r, lv ? { level: lv } : {}, t ? { tier: t } : {}) : r); });
+  rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? [] : levelOf(r), t = tierOf(r);
+    cards.set(r.paper_id, lv.length || (t && t !== r.tier) ? Object.assign({}, r, lv.length ? { level: lv } : {}, t ? { tier: t } : {}) : r); });
   rows.forEach(r => {
     if (!r || r.kind === 'document') return;
     const c = cards.get(r.paper_id) || {};
-    if (r.kind === 'question') { const t = TOPIC.topicsOf(r, c, names).join(', '); if (t !== String(r.topics || '')) r = Object.assign({}, r, { topics: t }); } /* a document's own title is never its topic */
+    if (r.kind === 'question') { const t = TOPIC.topicsOf(r, c, names); if (JSON.stringify(t) !== JSON.stringify(r.topics || [])) r = Object.assign({}, r, t.length ? { topics: t } : { topics: undefined }); } /* a document's own title is never its topic */
     const f = Object.fromEntries(Object.entries(FACETS).map(([k, of]) => [k, String(of(c))]));
     const key = [f.subject, f.level, f.source].map(slug).join('/');
     const s = slices[key] || (slices[key] = Object.assign({ file: REL + key + '.json', rows: [], status: {} }, f));
@@ -53,7 +53,7 @@ function split(rows, status, tax) {
     if (String(r.active) === 'True' && r.kind === 'question') held.add(r.paper_id);
     /* A PAPER IS ABOUT ITS QUESTIONS' TOPICS (owner, 3 Dec: topic before paper): each card lists, as places in index.topics, the topic each
        of its questions is written for (its first), so Find can ask the topic before any slice is fetched. because: persons (a person notices only a few things at once) */
-    const t = String(r.active) === 'True' && String(r.topics || '').split(',')[0].trim();
+    const t = String(r.active) === 'True' && (r.topics || [])[0];
     if (t && cards.has(r.paper_id)) (tops[r.paper_id] = tops[r.paper_id] || new Set()).add(t);
   });
   const topics = [...new Set([].concat(...Object.values(tops).map(x => [...x])))].sort();
@@ -104,7 +104,7 @@ function run() {
   index.slim = { textbooks: REL + 'textbooks.json' };
   /* THE PRACTICALS AND THE INSERTS (owner, 10 Dec: activity values like any other, reached under Task by `activity`): their public rows as
      they are kept (their private half is the Ledger's), read with the textbooks. */
-  ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8')); index.slim[n] = REL + n + '.json'; });
+  ['practicals', 'inserts'].forEach(n => { fs.writeFileSync(path.join(OUT, n + '.json'), JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/' + n + '.json'), 'utf8')).map(CLEAN.lists))); index.slim[n] = REL + n + '.json'; }); /* each detail list an array (tools/lib/clean.js lists) */
   /* EACH PAPER'S SLICE (its place in index.slices) and, for a generated set, the file of its words (tools/gen-questions.js, data/gen/<set>.json),
      so the page finds both by the paper's id and never works out a path itself. */
   const at = {};

@@ -143,9 +143,9 @@ function learnRowsNow_(use) {
   if (!ix) return LEARN.asked ? [] : learnStubs_();
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
-  /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
+  /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the facet's own name), a list it answers whole (shell.js facetRead_). because: persons */
   /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every detail again) */
-  const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
+  const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));

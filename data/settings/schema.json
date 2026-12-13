@@ -30,6 +30,15 @@
     "level": { "source": "data/settings/isced.json" }
   },
   "kinds": {
+    "library": { "say": "A library row as the build sends it to the site (a question, a paper's card, a textbook chapter, a practical): each detail that holds several values is an array, never a comma-joined string (tools/split-library.js, tools/lib/clean.js; tools/checks/real-lists.js).",
+      "fields": {
+        "topics":    { "type": "list", "of": "text", "say": "What it is about; its first is the topic it is written for." },
+        "level":     { "type": "list", "of": "text", "say": "Its school levels (KS3, GCSE)." },
+        "key_stage": { "type": "list", "of": "text" },
+        "keystage":  { "type": "list", "of": "text" },
+        "subject":   { "type": "list", "of": "text", "say": "A textbook chapter may serve two subjects." },
+        "needs":     { "type": "list", "of": "text", "say": "What a practical needs." }
+      } },
     "task": {
       "say": "Everything is a task: a lesson, a question, a book, a film, an idea, a setting, a person, a place.",
       "id_prefix": "T",

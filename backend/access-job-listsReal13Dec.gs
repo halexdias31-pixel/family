@@ -3,6 +3,8 @@
    value. Every things row whose list detail is still a string has it written as the array of its parts (trimmed, empty parts dropped), in the
    same cell it was in (its `set` or its `fields`); nothing else in the row changes. Each old cell kept in backup_lists_real_13dec first; a
    re-run is "nothing to do". Proven on a book() by tools/checks/lists-real.js. because: should.once+should.safe */
+/* the old comma-joined cell as its parts: read here alone, once, by the job that ends it. */
+const listLegacy_ = v => S(v).split(',').map(S).filter(Boolean);
 /* pure: the row's fields with each string list detail made its array, or null when none is a string. */
 function listsRealPure_(d) {
   const has = LIST_FIELDS.filter(f => typeof d[f] === 'string');

@@ -4,13 +4,13 @@
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '../..');
 function run(read, tracked, plant) {
-  const T = require('../lib/topic-of.js'), names = T.ideaNames(JSON.parse(read('data/settings/taxonomy.json'))), said = n => n && String(n).replace(/\s*,\s*/g, '; '), rows = JSON.parse(read('data/questions.json'));
+  const T = require('../lib/topic-of.js'), names = T.ideaNames(JSON.parse(read('data/settings/taxonomy.json'))), said = n => n && String(n), rows = require('../lib/clean.js').rows(JSON.parse(read('data/questions.json'))).rows; /* as the build reads them: topics a list */
   const L = require('../split-library.js'), out = [], bad = {};
   const docs = new Map(rows.filter(r => r.kind === 'document').map(r => [r.paper_id, r]));
   const built = plant && plant.p === 'keep' ? rows : [].concat(...Object.values(L.split(rows, {}).slices).map(s => s.rows));
   built.forEach(r => { if (r.kind !== 'question') return; const d = docs.get(r.paper_id), own = T.key(T.docName(d));
-    String(r.topics || '').split(',').map(t => t.trim()).filter(t => t && t !== said(names[r.idea_id])).forEach(t => { if (T.key(t) === own || /^paper \d/.test(T.key(t))) { const c = (d && d.company) || '?'; bad[c] = (bad[c] || 0) + 1; } });
-    if (names[r.idea_id] && String(r.topics || '') !== said(names[r.idea_id])) bad['(idea not the topic)'] = (bad['(idea not the topic)'] || 0) + 1; });
+    [].concat(r.topics || []).filter(t => t && t !== said(names[r.idea_id])).forEach(t => { if (T.key(t) === own || /^paper \d/.test(T.key(t))) { const c = (d && d.company) || '?'; bad[c] = (bad[c] || 0) + 1; } });
+    if (names[r.idea_id] && JSON.stringify(r.topics || []) !== JSON.stringify([said(names[r.idea_id])])) bad['(idea not the topic)'] = (bad['(idea not the topic)'] || 0) + 1; });
   Object.keys(bad).forEach(c => out.push(c + ': ' + bad[c] + ' question(s) carry their document\'s own name, a paper\'s name, or not their idea, as a topic'));
   return out;
 }
