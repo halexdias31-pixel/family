@@ -147,7 +147,9 @@ function seeWhoOf(aud, at) {
   return w.concat('admin').join(', ');
 }
 function audienceInto(j, S) {
-  const A = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).sees || {}).audience || {};
+  const SS = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).sees || {}), P = SS.public || {}, A0 = SS.audience || {};
+  /* SHARED WITH EVERYONE (sees.public) is the audience anyone, said once there. */
+  const A = { kinds: Object.assign({}, A0.kinds, Object.fromEntries((P.kinds || []).map(k => [k, ['anyone']]))), stored: Object.assign({}, A0.stored, Object.fromEntries((P.stored || []).map(k => [k, ['anyone']]))), details: A0.details };
   Object.keys(A.kinds || {}).forEach(k => { const K = (j.kinds || {})[k] || (j.activities || {})[k]; if (!K) throw new Error('schema.json sees.audience.kinds names ' + k + ', no kind or activity'); K.audience = A.kinds[k].slice(); });
   Object.keys(A.stored || {}).forEach(k => { const K = (j.stored || {})[k]; if (!K) throw new Error('schema.json sees.audience.stored names ' + k + ', no stored kind'); K.see = Object.assign({ who: seeWhoOf(A.stored[k], k) }, K.see || {}); });
   const facets = [].concat(((j.site || {}).facets) || [], ...Object.values(j.kinds || {}).map(K => (K && K.facets) || []), ...Object.values(j.activities || {}).map(K => (K && K.facets) || []));

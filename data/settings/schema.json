@@ -119,11 +119,16 @@
     "rule": ["made_by", "shared_with", "people"],
     "guest": "$guest",
     "secret_fields": "only the person and accounts the person task is shared with",
+    "public": {
+      "_about": "SHARED WITH EVERYONE (owner: the whole site is open to anyone; questions are just tasks shared to everyone): the content kinds whose every row is shared with the guest account, one rule rather than a `$guest` on each row. A guest and every account see them. `kinds` are kinds and activities, `stored` the stored kinds; tools/lib/schema.js audienceInto lays them on as audience anyone. A single row of any kind is public the same way when its shared_with holds `guest` (chess; backend/items.gs itemMaySee_, js/access.js guestShared_).",
+      "kinds": ["setting", "question", "icon", "video"],
+      "stored": ["herd_question", "holiday", "option", "qualification", "room", "trip"]
+    },
     "audience": {
       "_about": "WHO EACH KIND IS FOR, said once (step 5): the relationships to a row's subject that see it (self, parent, tutor; signedIn: any account; anyone: a guest too); the owner sees every row besides. tools/lib/kinds-src.js lays each on its kind or activity (`kinds`, as its audience), stored kind (`stored`, as its see.who: tools/lib/schema.js seeWhoOf) and each facet of a detail that opens its row whatever its kind (`details`: a person who teaches, a place's bestRate; js/access.js fieldRule_); kinds.json never says it (tools/checks/schema.js).",
-      "kinds": {"answer": ["signedIn"], "person": ["self", "parent", "tutor"], "setting": ["anyone"], "task": ["self"], "question": ["anyone"], "booking": ["self", "parent", "tutor"], "icon": ["anyone"], "video": ["anyone"]},
+      "kinds": {"answer": ["signedIn"], "person": ["self", "parent", "tutor"], "task": ["self"], "booking": ["self", "parent", "tutor"]},
       "details": {"teaches": ["anyone"], "bestRate": ["anyone"]},
-      "stored": {"answer": ["self", "parent", "tutor"], "application": ["self"], "booking_event": [], "claude_note": [], "client_error": [], "digest": [], "exam": ["self", "parent", "tutor"], "fact": ["tutor"], "family_link": ["self"], "health": [], "herd_question": ["anyone"], "holiday": ["anyone"], "lens": [], "lib_serve": [], "library_card": ["self"], "option": ["anyone"], "price_rule": ["tutor"], "promo_code": [], "push_token": [], "qualification": ["anyone"], "reaction": [], "receipt": ["self", "parent"], "record": [], "report": [], "room": ["anyone"], "setting": [], "submission": [], "trip": ["anyone"], "vote": []}
+      "stored": {"answer": ["self", "parent", "tutor"], "application": ["self"], "booking_event": [], "claude_note": [], "client_error": [], "digest": [], "exam": ["self", "parent", "tutor"], "fact": ["tutor"], "family_link": ["self"], "health": [], "lens": [], "lib_serve": [], "library_card": ["self"], "price_rule": ["tutor"], "promo_code": [], "push_token": [], "reaction": [], "receipt": ["self", "parent"], "record": [], "report": [], "setting": [], "submission": [], "vote": []}
     }
   },
   "labels": {

@@ -36,6 +36,8 @@ function itemOwners_(spec, data) {
 function itemMaySee_(spec, data, v) {
   const words = S((spec.see || {}).who || 'admin').split(',').map(norm);
   if (words.indexOf('anyone') !== -1) return true;
+  /* SHARED WITH EVERYONE (owner: the whole site is open to anyone): a row whose shared_with holds the guest account (data/settings/schema.json sees.guest) is sent to a guest and every account. */
+  if (S(ITEM_STORE_KINDS.guest) && listOf_(data[colName_('sharedWith')]).map(S).indexOf(S(ITEM_STORE_KINDS.guest)) !== -1) return true;
   if (!v.row) return false;
   if (words.indexOf('signedin') !== -1) return true;
   /* ONE SET CHECK (should): the viewer's own id against the ids the item names (its owner columns, its person or learner); never a relation. */
