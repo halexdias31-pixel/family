@@ -21,6 +21,9 @@ function faults(plant) {
   const its = mk([{ id: 'P1', first: 'Ann', dob: '2012-02-29' }, { id: 'P2', first: 'Bo', dob: '2000-05-06' }, { id: 'P3', first: 'Cy', dob: '2000-01-01' }], '2026-12-05');
   const t = its.map(x => x.title).join(' | ');
   if (t !== "Ann's birthday (15) | Bo's birthday") out.push('titles and ages: ' + t);
+  /* THE NEXT ONE, NEVER A PAST ONE (owner, 13 Dec: "Sat 4th Dec" shown on the 13th): read on 13 December, a 4 December birthday's first day is next year's. */
+  const nx = mk([{ id: 'P4', first: 'Di', dob: '2010-12-04' }], '2026-12-13')[0], first = [...occ(via(nx), M('2026-01-01'), M('2028-12-31'))].map(iso)[0] || '';
+  if (first.slice(0, 10) !== '2027-12-04') out.push('a birthday read after its day starts at ' + (first || 'nothing') + ', not next year\'s (2027-12-04)');
   /* WHOSE (owner, 5 Dec): the owner sees a made-up tutor with no family link, a child and a parent he teaches, and his links; another viewer
      only their own links; nobody themselves. */
   const who = (plant && plant.who) || $('birthdayPeoplePure_');
@@ -40,6 +43,7 @@ module.exports = {
   fail: 'a birthday is not on its day every year',
   pass: 'birthdays yearly, 29 February on 1 March, an age only from a real year',
   breaks: [{ what: 'yearly read as once', occur: (it, a, b) => B.$('tickOccur_')(Object.assign({}, it, { rrule: '' }), a, b) },
+    { what: 'a birthday from its birth date', items: (p, d) => B.$('birthdayItemsPure_')(p, d).map((x, i) => Object.assign({}, x, { start: p[i].dob, when: p[i].dob })) },
     { what: 'owner by links only', who: (r, l, m) => B.$('birthdayPeoplePure_')(r, l, m, false) },
     { what: 'hidden before its day', sort: (its, now, l) => { const g = B.$('tickSort_')(its, now, l); return Object.assign({}, g, { later: g.later.filter(i => +its[i].ahead !== 0) }); } },
     { what: 'placeholder year aged', items: (p, d) => B.$('birthdayItemsPure_')(p.map(x => Object.assign({}, x, { dob: x.dob.replace(/^2000-05/, '2001-05') })), d) }],

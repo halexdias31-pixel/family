@@ -746,7 +746,10 @@ function paintPath_() {
   if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'reload', text: { w: 'try-again' } })); /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
      coming are the one pending row under the path, the same frame as the tap, never a blank body. tools/checks/pending-one.js. because: should.now */
-  if ((busy || coming) && !(USER && window.LOAD_FAILED) && typeof pending_ === 'function') parts.push(pending_(busy ? 4 : 3));
+  /* AND A BODY STILL EMPTY WHILE ITS FILES COME (owner, 13 Dec: a guest's first open drew the path, then nothing for a second while the
+     library's own files came): nothing yet under the path and a file on its way (store.js STORE.flying) is the same pending row. */
+  const filesComing = !said && typeof STORE === 'object' && STORE.flying > 0;
+  if ((busy || coming || filesComing) && !(USER && window.LOAD_FAILED) && typeof pending_ === 'function') parts.push(pending_(busy ? 4 : 3));
   const html = screen_(path, row, parts.concat(busy ? [] : [undoPill_()])); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a reply) does not move. because: persons */
   if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
