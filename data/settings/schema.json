@@ -100,6 +100,7 @@
         "needs":     { "type": "list", "of": "text", "find": { "step": false }, "say": "a comma-list: compasses and the printed sheet at once; the calculator is its own step, Calculator. One pick, asked once, like every facet (owner, 29 Nov: no picking several)" },
         "kind":      { "type": "word", "system": true, "say": "KIND IS JUST A DETAIL (owner): what sort of record it is (a task, a person); the Finder's first question reads it as the doors.", "parts": { "type": { "from": "kindSay_", "whole": true, "note": "THE DOORS (owner, 28 Nov): the first question, its answers the kinds.json front doors; each kind's door generated (kindUnder_), everything below is the Finder's order" } } },
         "calculator": { "type": "word", "find": { "step": false }, "say": "Calculator allowed or Non-calculator (owner, R204): a question's own detail, so What you need is a step apart." },
+        "format":    { "type": "word", "say": "How a book is written: point by point (one card a spec point), question by question; a series, never baked into the book's name as the only way to tell two books apart." },
         "schoolYear": { "type": "word", "also": "yearGroup", "say": "A school year (band_type year); not the year a paper was sat. Kept under year_group on the textbooks tab." },
         "exam":      { "type": "word", "from": "level", "school": "exam" },
         "source":    { "type": "text", "say": "Import source key (sources.json entry)." },

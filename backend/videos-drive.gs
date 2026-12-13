@@ -89,14 +89,18 @@ function videoShareSync_(f, row) {
 
 /* EVERY ROW, kept a few minutes (settings.json videos.keepMinutes) so a page load does not walk Drive. */
 function videosAll_() {
-  const root = S(config()[VIDEOS_FOLDER_KEY] || '').trim();
-  if (!DRIVE_ID_RE.test(root)) return [];
+  /* HIS REELS (owner, 13 Dec): a second folder (config `reels_folder`, private) walked the same way, each file under it as if in a folder
+     named `reels`, so the one type rule makes it a Reel (settings.json videos.types) and the one set rule decides who sees it. */
+  const cfg = config(), root = S(cfg[VIDEOS_FOLDER_KEY] || '').trim(), reels = S(cfg[REELS_FOLDER_KEY] || '').trim();
+  const roots = [[root, []], [reels, ['reels']]].filter(r => DRIVE_ID_RE.test(r[0]));
+  if (!roots.length) return [];
   /* KEPT IN THE ONE CHUNKED CACHE (core.gs cachePut_): a few hundred films are more than one cache value holds (100 KB), and the old
      single put silently kept nothing, so every open walked the whole tree again. */
-  const V = SHARED_SETTINGS.videos, key = 'videos:' + root;
+  const V = SHARED_SETTINGS.videos, key = 'videos:' + roots.map(r => r[0]).join('+');
   const kept = cacheGet_(key);
   if (kept) { try { return JSON.parse(kept); } catch (err) { /* read again */ } }
-  const rows = videosDriveList_(root).map(e => { const r = videoRowOf_(e.f, e.path, V); videoShareSync_(e.f, r); return r; });
+  const rows = [].concat(...roots.map(([id, pre]) => videosDriveList_(id).map(e => ({ f: e.f, path: pre.concat(e.path) }))))
+    .map(e => { const r = videoRowOf_(e.f, e.path, V); videoShareSync_(e.f, r); return r; });
   if (rows.length) cachePut_(key, JSON.stringify(rows), Math.max(1, Number(V.keepMinutes) || 1) * 60);
   return rows;
 }

@@ -59,7 +59,8 @@
   "Unification decisions (the decisions below): one way to complete (the one pill), lists as Finder steps, Share and homework as tasks.",
   "Stability refactor: one cache/outbox/fetch path; no request state in globals; every feature on the one core; checks for each.",
   "Marking coverage: algebra equivalence; more computed-key types; handwritten reads only where they agree with the site's own working.",
-  "Print and post via Lulu (built; waits for the owner's sandbox keys).",
+  "Print and post via Lulu (owner's test keys done, 13 Dec; being wired).",
+  "Queued (owner, 13 Dec), bare-bones on the one core, after the refactor items: reels as media tasks; files on tasks (Uploadable built, hidden); tools as tasks (speed reader, Gmail sync off, room organiser, LEGO verifier); games as tasks (Flappy Bird, emulators, 4-player chess, hometown racer); weekly email rebuilt, sending off.",
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
@@ -149,7 +150,8 @@
   "Tasks: made by (owner, 11 Dec): every task records and shows who made it, the same way for everyone.",
   "Site: local time (owner, 11 Dec): times always show in the device's own time zone, automatically.",
   "Tasks: titles (owner, 11 Dec): a title never repeats a detail the task already has: a film task is titled \"Leviathan\", not \"Watch: Leviathan\"; its Movie detail says what it is. No area or kind comes from a title prefix.",
-  "Cards: version 4 (owner approved, 13 Dec; supersedes the earlier card spec; mock: card version 4). Three rules only: (1) every detail the path has not chosen is a tag; (2) a value with parts is one tag per part (a date: weekday, ordinal day, month, time; people one each; a number keeps its unit; the mark \"0 of 2\" is a \"0\" tag and an \"of 2\" tag); (3) a tag is as big as what it holds (sentences wrap, pictures fill; no wide or picture special style). One site-wide order, general to specific, the same position on every card: picture, name, when, length, people, place, subject, link, words, done, notes, share. No invented initial; notes and share are details (notes typeable, share tappable), and so are the aids that belong to a question (a ruler it needs, from its own data), one tappable tag each in the same order, never a separate toolbar or per-kind buttons; a general tool such as the calculator is never a card button: it is its own task, found under Task › Tool; a question's name is its words, its number a detail. No history, defaults, codes or ids on a card; no headings on any list (one flat list by due time, overdue and now first, the undated last). Sign in is an ordinary card. Everything is derived: where the mock and a derived rule disagree, the rule wins. A written string is one value, never split at \"and\" or \"&\"; a value with parts is one tag per part, uniform, never grouped with \"|\": a qualification is a \"Bible and Theology\" tag and a \"Bachelor's degree\" tag (owner, 13 Dec). A value that is only a field's own name (\"Account\") is no tag. TAGS ARE THE ONLY CONTROLS (owner, 13 Dec; replaces the earlier tag-tap rule): no buttons. A plain value is a description tag and is not tapped, and nor is the mark (\"0\" \u00b7 \"of 2\"; attempts stay stored). What a record allows is a property tag named as an adjective and tapped to do it: Shareable, Readable (read aloud), Drawable, Answerable (typed to answer, Enter saves; no Submit tag); each only where the record's data allows it; Sign out and Change PIN stay on one's own card. A link opens, a picture shows full size, the notes tag is typed. One look for all; only chosen (filled, in the path) and not chosen (outlined) differ. Nothing is added on the site (no New task); the Siri address adds through the one save."
+  "Cards: version 4 (owner approved, 13 Dec; supersedes the earlier card spec; mock: card version 4). Three rules only: (1) every detail the path has not chosen is a tag; (2) a value with parts is one tag per part (a date: weekday, ordinal day, month, time; people one each; a number keeps its unit; the mark \"0 of 2\" is a \"0\" tag and an \"of 2\" tag); (3) a tag is as big as what it holds (sentences wrap, pictures fill; no wide or picture special style). One site-wide order, general to specific, the same position on every card: picture, name, when, length, people, place, subject, link, words, done, notes, share. No invented initial; notes and share are details (notes typeable, share tappable), and so are the aids that belong to a question (a ruler it needs, from its own data), one tappable tag each in the same order, never a separate toolbar or per-kind buttons; a general tool such as the calculator is never a card button: it is its own task, found under Task › Tool; a question's name is its words, its number a detail. No history, defaults, codes or ids on a card; no headings on any list (one flat list by due time, overdue and now first, the undated last). Sign in is an ordinary card. Everything is derived: where the mock and a derived rule disagree, the rule wins. A written string is one value, never split at \"and\" or \"&\"; a value with parts is one tag per part, uniform, never grouped with \"|\": a qualification is a \"Bible and Theology\" tag and a \"Bachelor's degree\" tag (owner, 13 Dec). A value that is only a field's own name (\"Account\") is no tag. TAGS ARE THE ONLY CONTROLS (owner, 13 Dec; replaces the earlier tag-tap rule): no buttons. A plain value is a description tag and is not tapped, and nor is the mark (\"0\" · \"of 2\"; attempts stay stored). What a record allows is a property tag named as an adjective and tapped to do it: Shareable, Readable (read aloud), Drawable, Answerable (typed to answer, Enter saves; no Submit tag); each only where the record's data allows it; Sign out and Change PIN stay on one's own card. A link opens, a picture shows full size, the notes tag is typed. One look for all; only chosen (filled, in the path) and not chosen (outlined) differ. Nothing is added on the site (no New task); the Siri address adds through the one save. DENSE TAGS (owner approved, 13 Dec): one tag look everywhere: padding 1px 7px, 3px between tags, a 1.5px edge, line height 1.3, 14px type; a card 6px inside, 16px round; pictures about 70px tall, 12px round; a tappable tag keeps a 32px hit area, never a bigger look.",
+    "Waiting (owner, 13 Dec; replaces \"while it loads, the path alone\", 6 Dec, and \"no loading indicator\", 7 Dec): every tap responds in the same frame. The tapped tag fills as chosen at once; anything not ready yet is drawn as a blank tag outline of the same shape, gently pulsing, until the real value arrives (js/view.js pending_, css .pill.pending: the one placeholder, no per-screen or per-kind spinner). Saves show at once, save through the outbox with retry, and a save that finally fails is undone on screen and said with one tag."
  ],
  "features": [
   {
@@ -157,7 +159,7 @@
    "area": "Speed and stability",
    "status": "live",
    "name": "The site just works",
-   "say": "Every tap lands, never an empty body, last good payload drawn at once.",
+   "say": "Every tap answers in the same frame: the tapped tag fills as chosen at once, and anything not ready yet (the next choices, cards, words, pictures) is a blank tag outline of the same shape, gently pulsing, until its real value comes; one placeholder style, no spinners. Saves show at once and save through the outbox with retry; a save that finally fails is undone on screen and said in one tag. The last good payload is drawn at once.",
    "where": "js/store.js"
   },
   {
@@ -275,9 +277,9 @@
   {
    "id": "speed-reader",
    "area": "Learn and content",
-   "status": "parked",
+   "status": "idea",
    "name": "Speed reader",
-   "say": "One word at a time, beside read-aloud. Pinned: the owner has not decided.",
+   "say": "A tool, a task under Task › Tool (owner, 13 Dec): one word at a time from any text, beside read-aloud.",
    "where": ""
   },
   {
@@ -291,9 +293,9 @@
   {
    "id": "media",
    "area": "Learn and content",
-   "status": "idea",
+   "status": "progress",
    "name": "Media",
-   "say": "A task holding a file of any type (videos, reels, clips, music, audio) with one player, in place of the reels and music apps; icons are media with an image.",
+   "say": "Reels (short portrait videos in his Drive) become media tasks like films, imported the same way (owner, 13 Dec: infrastructure now, not perfect). Later: any file type (music, audio, clips) with one player; icons are media with an image.",
    "where": ""
   },
   {
@@ -389,7 +391,7 @@
    "area": "Docket, food and exercise",
    "status": "parked",
    "name": "Notifications are Docket items due now",
-   "say": "What is due now on the Docket is the notification. Built (Web Push on Apps Script) but untested on a phone.",
+   "say": "What is due now on the Docket is the notification. Built (Web Push on Apps Script) but untested on a phone; still to figure out (owner, 13 Dec).",
    "where": "backend/push.gs"
   },
   {
@@ -397,15 +399,15 @@
    "area": "Docket, food and exercise",
    "status": "idea",
    "name": "Gmail sync",
-   "say": "Useful emails become Docket items; the design is not known yet.",
+   "say": "A tool (a task under Task › Tool, like the calculator), built switched off (owner, 13 Dec). Useful emails become Docket items; the design is not known yet.",
    "where": ""
   },
   {
    "id": "tasks-hold-files",
    "area": "Docket, food and exercise",
-   "status": "idea",
+   "status": "progress",
    "name": "Tasks hold files",
-   "say": "Any task holds any amount of text, photos and files of any type: your own tasks are your personal drive.",
+   "say": "Infrastructure only (owner, 13 Dec): a task's files (stored in Drive) show as tags you tap to open; an Uploadable property tag (same look as Shareable/Readable) is how a file is added, built but not offered while creating tasks is off. No create-a-task feature yet.",
    "where": ""
   },
   {
@@ -413,7 +415,7 @@
    "area": "Docket, food and exercise",
    "status": "idea",
    "name": "Room organiser",
-   "say": "Rooms and their things from photos or 3D scans.",
+   "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans.",
    "where": ""
   },
   {
@@ -451,25 +453,17 @@
   {
    "id": "meet-links",
    "area": "Tutoring and students",
-   "status": "idea",
+   "status": "live",
    "name": "Lesson Meet links",
-   "say": "When a lesson is booked, the backend creates the Calendar event with its Meet link and invites the student and tutor as guests, so nobody has to be let in.",
-   "where": ""
-  },
-  {
-   "id": "video-calls",
-   "area": "Tutoring and students",
-   "status": "idea",
-   "name": "Video calls",
-   "say": "Inside lessons and shared tasks (Jitsi/Daily); no recording without consent.",
+   "say": "When a lesson is booked, the backend creates the Calendar event with its Meet link and invites the student and tutor as guests, so nobody has to be let in. Done (owner, 13 Dec).",
    "where": ""
   },
   {
    "id": "chess",
    "area": "Tutoring and students",
-   "status": "built",
+   "status": "live",
    "name": "Chess",
-   "say": "Two players on one device; a game played against people, not marked questions.",
+   "say": "Two players on one device; a game played against people, not marked questions. Done (owner, 13 Dec).",
    "where": "js/chess.js"
   },
   {
@@ -477,7 +471,7 @@
    "area": "Tutoring and students",
    "status": "idea",
    "name": "Chess with friends",
-   "say": "Chess: 2- and 4-player play with friends (like chess.com's 4-player chess).",
+   "say": "4-player chess (like chess.com's), on the chess code; queued (owner, 13 Dec).",
    "where": ""
   },
   {
@@ -485,7 +479,7 @@
    "area": "Tutoring and students",
    "status": "idea",
    "name": "More games",
-   "say": "Word and party games, arcade, emulators, a hometown racer.",
+   "say": "Each game its own card under games (owner, 13 Dec); queued: a hometown racer, emulators and Flappy Bird (both existed in an older version of the site). Later: word and party games, arcade.",
    "where": ""
   },
   {
@@ -501,24 +495,16 @@
    "area": "Sending and printing",
    "status": "idea",
    "name": "Weekly email",
-   "say": "Rebuilt later, unified; sent as HTML with proper links (avoiding Gmail's redirect page), like every future email.",
-   "where": ""
+   "say": "Rebuilt unified on the one core (what is due and shared this week, per person), sent as HTML with proper links; built switched off (settings.json mail.send); queued (owner, 13 Dec).",
+   "where": "backend/people.gs"
   },
   {
    "id": "print-post",
    "area": "Sending and printing",
-   "status": "waiting",
+   "status": "built",
    "name": "Print and post live",
-   "say": "Any Finder selection printed and posted via Lulu; the owner pays through his Lulu account; waits for his sandbox keys.",
+   "say": "Any Finder selection printed and posted via Lulu; the owner pays through his Lulu account. His test keys are done (owner, 13 Dec); being wired.",
    "where": "docs/print-post.md"
-  },
-  {
-   "id": "amazon",
-   "area": "Sending and printing",
-   "status": "idea",
-   "name": "Buy links",
-   "say": "A buy link on any item (food, LEGO, books) so it can be reordered.",
-   "where": ""
   },
   {
    "id": "eink",
@@ -531,9 +517,9 @@
   {
    "id": "siri",
    "area": "Devices",
-   "status": "built",
+   "status": "live",
    "name": "Siri: done and read",
-   "say": "Apple Shortcuts, no AI: what is next, add, mark done, read a task's own lines; one authenticated call each. Each person sees their own private address under Private address for Siri on their own card (People); docs/siri.md is the how-to.",
+   "say": "Apple Shortcuts, no AI: what is next, add, mark done, read a task's own lines; one authenticated call each. Each person sees their own private address under Private address for Siri on their own card (People); docs/siri.md is the how-to. Fine as is (owner, 13 Dec).",
    "where": "backend/doget.gs, docs/siri.md"
   },
   {
@@ -553,11 +539,11 @@
    "where": "js/view.js"
   },
   {
-   "id": "lego-trade-in",
+   "id": "lego-verifier",
    "area": "Business ideas",
    "status": "idea",
-   "name": "LEGO trade-in",
-   "say": "Batches of up to 100 pieces photographed on a white backing with a calibration card and scale; plain code matches against the set's Rebrickable inventory; weights cross-check; minifigures checked.",
+   "name": "LEGO verifier",
+   "say": "A tool, a task under Task › Tool, in place of the trade-in (owner, 13 Dec): check a set's parts against its inventory. Later: batches photographed on a white backing with a calibration card and scale, weights cross-check, minifigures checked.",
    "where": ""
   },
   {
@@ -565,7 +551,7 @@
    "area": "Later",
    "status": "parked",
    "name": "Cloudflare backend",
-   "say": "Workers and D1, phase 1 built beside the old one; phase 2 waits on the owner (account, token, paid plan).",
+   "say": "Workers and D1, phase 1 built beside the old one; phase 2 waits on the owner (account, token, paid plan). Future, not now (owner, 13 Dec).",
    "where": "docs/cloudflare-plan.md"
   },
   {
@@ -573,7 +559,7 @@
    "area": "Later",
    "status": "parked",
    "name": "Database switch",
-   "say": "Firebase or another; not now.",
+   "say": "Firebase or another; not now. Future, not now (owner, 13 Dec).",
    "where": ""
   },
   {
@@ -581,16 +567,8 @@
    "area": "Later",
    "status": "parked",
    "name": "Languages",
-   "say": "The site in other languages, Brazilian Portuguese first, eventually universal. Parked.",
+   "say": "The site in other languages, Brazilian Portuguese first, eventually universal. Parked. Future, not now (owner, 13 Dec).",
    "where": ""
-  },
-  {
-   "id": "weekly-email",
-   "area": "Speed and stability",
-   "status": "idea",
-   "name": "Weekly email, rebuilt later",
-   "say": "A weekly email system rebuilt in a unified way, with tasks and sharing; all email is off until then (settings.json mail.send).",
-   "where": "backend/people.gs"
   },
   {
    "id": "person-is-task",
@@ -654,14 +632,6 @@
    "status": "idea",
    "name": "Money totals are a Finder sum",
    "say": "Totals are the Finder summing price over the selection; no money code. (owner, 11 Dec)",
-   "where": ""
-  },
-  {
-   "id": "files-on-tasks",
-   "area": "Speed and stability",
-   "status": "idea",
-   "name": "Files on any task",
-   "say": "Any task holds any files, stored in Drive. (owner, 11 Dec)",
    "where": ""
   },
   {
@@ -730,7 +700,11 @@
   "Lesson requests.",
   "Saved Finder paths, and typing or search in the Finder.",
   "Roles, relationships or special powers for any account.",
-  "Hiding prices from children."
+  "Hiding prices from children.",
+  "Video calls (rejected for now, owner, 13 Dec).",
+  "Buy links (rejected for now, owner, 13 Dec).",
+  "Messaging or texting between people: the only way to communicate on the site is sharing tasks (owner, 13 Dec).",
+  "LEGO trade-in: replaced by the LEGO verifier tool (owner, 13 Dec)."
  ],
  "open": [
   "One answer source: mark scheme (leaning) or the site's own computation; undecided.",
