@@ -168,10 +168,14 @@ function load() {
     if (USER && !window.PAYLOAD_KEPT) loadFailed_('no-connection');
     else if (!USER && !STORE.said && !window.PAYLOAD_KEPT) { STORE.said = { w: 'no-connection' }; try { paint(); } catch (e) { /* drawn at the next paint */ } } }, LOAD_WAIT_MS + 500);
   const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
+  /* THE PERMISSIONS THE MOMENT THEY COME (owner, 13 Dec: a guest at Questions waited 7 s for the backend, the library hidden meanwhile because
+     no permissions row yet opened it to anyone): the rows are a static file of the site, so they are put in hand at once, and a guest's screen
+     drawn from them, while the payload is still on its way; the payload, when in, keeps them. because: should.now */
+  perms.then(p => { if (!p || tag !== LOADS.asked || (DATA.permissions && Object.keys(DATA.permissions).length)) return; keep_('permissions', permsOf_(p)); if (!USER && !window.PAYLOAD_IN) { try { paint(); } catch (e) { /* drawn at the next paint */ } } });
   /* both answers in. because: should.now */
   return Promise.all([got, perms]).then(([d, p]) => {
     if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;
-    const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
+    const permissions = permsOf_(p);
     if (payloadNotMine_(d)) sessionEnded_();
     /* NOT LOADED: the screen as it was, and the pill says "No connection" (no offline copy, owner, Mark 1). (pills) because: site.form */
     if (!d && !STORE.said) STORE.said = { w: 'no-connection' };
@@ -187,6 +191,8 @@ function load() {
     return USER && typeof kindAsks_ === 'function' ? kindAsks_(tag) : paint();
   }).catch(e => loadFailed_(String((e && e.message) || e)));
 }
+/* THE PERMISSIONS ROWS AS THE ONE TABLE can_ READS: { kind: { action: { role: allowed } } }. */
+const permsOf_ = p => (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
 function loadFailed_(why) {
   window.LOAD_FAILED = String(why || 'error').slice(0, 200); window.PAYLOAD_IN = true; window.PAYLOAD_KEPT = false;
   /* AND TOLD TO THE LOG (backend postClientError_), once per open: what failed and where, never a token. */
