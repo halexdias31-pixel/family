@@ -14,7 +14,7 @@ function run(read, tracked, plant) {
   if (p === 'markone') sh = sh.replace("[c.got || (c.none ? '0' : ''), c.of].filter(Boolean)", "[[c.got || (c.none ? '0' : ''), c.of].filter(Boolean).join(' ')]");
   if (p === 'markfirst') sh = sh.replace("bare ? '' : doneTags_(x), ", '').replace("P.words.length || body.length ? pill_('reading'", "doneTags_(x), P.words.length || body.length ? pill_('reading'");
   if (p === 'aids') sh = sh.replace(' bare ? [] : aidTags_(x),', '');
-  if (p === 'calc') kinds = kinds.replace('"value": [{"word": "read-aloud"', '"value": [{"word": "calculator", "tap": "calc", "ask": true}, {"word": "read-aloud"');
+  if (p === 'calc') kinds = kinds.replace('"value": [{"word": "readable"', '"value": [{"word": "calculator", "tap": "calc", "ask": true}, {"word": "readable"');
   if (p === 'wide') css = css.replace('{ flex: 0 1 auto; max-width: 100%;', '{ flex: 1 1 100%; max-width: 100%;');
   const out = [];
   /* (1) NO INVENTED INITIAL */
@@ -28,14 +28,14 @@ function run(read, tracked, plant) {
   /* (3) THE MARK, TWO TAGS, AFTER THE WORDS */
   const dt = (/^const doneTags_ = [^\n]*/m.exec(sh) || [''])[0], D = { pill_: PILL, cardScore_: x => x, pickKey_: () => 'k', CARD_TOOL_: {} };
   try { vm.runInNewContext(dt + '; this.r = [doneTags_({ of: "of 2", got: "", none: true }), doneTags_({ of: "of 2", got: "1" }), doneTags_({ of: "of 2", got: "" }), doneTags_({})].join("|");', D); } catch (e) { D.r = 'throws ' + e.message; }
-  if (D.r !== '<choice t=tries>0</choice><choice>of 2</choice>|<choice t=tries>1</choice><choice>of 2</choice>|<choice>of 2</choice>|') out.push('js/shell.js doneTags_: the mark is not a got tag ("0" before a try) and an "of N" tag: ' + D.r);
+  if (D.r !== '<said>0</said><said>of 2</said>|<said>1</said><said>of 2</said>|<said>of 2</said>|') out.push('js/shell.js doneTags_: the mark is not a got tag ("0" before a try) and an "of N" tag: ' + D.r);
   const wi = card.indexOf("P.words.length || body.length ? pill_('reading'"), di = card.indexOf('doneTags_(x)');
   if (di === -1 || wi === -1 || di < wi) out.push('js/shell.js card_ does not draw the mark after the words');
   if (/\|\| f\.attempt \/\*|open\.has\(f\.field\) \|\| f\.attempt/.test(sh)) out.push('js/shell.js cardSplit_ still draws the mark among the tags before the words');
   /* (4) A QUESTION'S OWN AIDS ARE TAGS */
   const at = (/^const CARD_AIDS_ = [^\n]*\nconst aidTags_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], A = { pill_: PILL, pickKey_: () => 'k', CARD_TOOL_: {} };
   try { vm.runInNewContext(at + '; this.r = aidTags_({ needs: ["Protractor", "Compass"] }).join("") + "|" + aidTags_({}).join("");', A); } catch (e) { A.r = 'throws ' + e.message; }
-  if (A.r !== '<choice t=protractor>Protractor</choice><choice>Compass</choice>|') out.push('js/shell.js aidTags_: a question\'s needs are not one tag each, a tool tapped: ' + A.r);
+  if (A.r !== '<choice t=protractor>Protractor</choice><said>Compass</said>|') out.push('js/shell.js aidTags_: a question\'s needs are not one tag each, a tool tapped: ' + A.r);
   if (!/ bare \? \[\] : aidTags_\(x\),/.test(card)) out.push('js/shell.js card_ does not draw a question\'s aids as its tags');
   /* (5) NO CALCULATOR BUTTON */
   let K; try { K = JSON.parse(kinds); } catch (e) { return out.concat('kinds.json does not parse'); }
