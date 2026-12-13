@@ -1,7 +1,7 @@
 /* @family. — js/shared-forms.js FORM GAPS, CLASHES, PHONE, HANDLE AND EMAIL: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
 /* ---------- from js/form.js ---------- */
 /* WHAT A FORM STILL LACKS (job G: one form engine): its kind's form `gaps` in kinds.json, each a `say` and `all` (or `any` of lists) of "field:test". */
-/* The phone asks it before sending and the backend again on receipt (this same code, with FORM_GAPS). */
+/* The phone asks it before sending and the backend again on receipt (this same code). */
 const FORM_TESTS = {
   filled: v => String(v == null ? '' : v).trim() !== '',
   email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()),
