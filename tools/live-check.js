@@ -231,7 +231,7 @@ async function coldOpen() {
   return out;
 }
 /* SIGN IN ON AN IPHONE (owner, 10 Dec: on his iPhone Sign in did nothing): in WebKit as an iPhone 13, Person › Sign in, a made-up handle and
-   PIN typed and Submit tapped; the card must answer in words (never silent). Skipped (said) when WebKit is not installed. */
+   PIN typed and Enter pressed; the card must answer in words (never silent). Skipped (said) when WebKit is not installed. */
 async function webkitSignIn() {
   let webkit, devices; try { ({ webkit, devices } = require('playwright')); } catch (e) { console.log('live-check: WebKit sign-in skipped (no playwright)'); return []; }
   const b = await webkit.launch().catch(() => null); if (!b) { console.log('live-check: WebKit sign-in skipped (no WebKit)'); return []; }
@@ -244,9 +244,9 @@ async function webkitSignIn() {
     await p.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
     await p.locator('#s-stuff [data-sign]').first().tap({ timeout: 30000 }); await p.keyboard.type('nobody-made-up 0000');
     const before = (await p.textContent('#s-stuff')) || '';
-    await p.locator('#s-stuff [data-do="card-tool"][data-t="submit"]').first().tap({ timeout: 30000 });
+    await p.keyboard.press('Enter'); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the Sign in pill takes Enter */
     for (let i = 0; i < 60; i++) { const t = (await p.textContent('#s-stuff')) || ''; if (t !== before && !/^\s*$/.test(t)) return []; await wait(500); }
-    return ['WebKit sign-in: Submit on the Sign in item said nothing in 30 s'];
+    return ['WebKit sign-in: Enter in the Sign in pill said nothing in 30 s'];
   } catch (e) { return ['WebKit sign-in: ' + String(e.message || e).split('\n')[0]]; } finally { await b.close(); }
 }
 /* THE SPEED, EVERY DEPLOY (owner.json, top priority: instant feel): as a guest at an iPhone-sized viewport in real Chrome, the time to a usable
