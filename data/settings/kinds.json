@@ -213,6 +213,20 @@
     "category": "Tool",
     "sharedWith": ["$guest"]
    }, {
+    "say": "PRINT AND POST IS A TOOL (owner, 13 Dec: not a Share option): one task under Task › Tool asking a printed copy of the papers last chosen in the Finder (js/learn.js printPostPad_, backend/print-post.gs). Proven by tools/checks/share-one.js.",
+    "id": "print-post",
+    "title": "Print and post",
+    "activity": "printPost",
+    "category": "Tool",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE E-INK SCREEN IS A TOOL (owner, 13 Dec: not a Share option): the owner's task under Task › Tool showing the one task last opened on his desk screen (js/learn.js einkPad_, backend/eink.gs). Proven by tools/checks/share-one.js.",
+    "id": "eink",
+    "title": "E-ink screen",
+    "activity": "eink",
+    "category": "Tool",
+    "madeBy": "$site"
+   }, {
     "say": "THE SPEED READER IS A TOOL (owner, 13 Dec): one task anyone sees, under Task › Tool; any text typed or pasted is shown one word at a time (js/view.js speedPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
     "from": "data/settings/owner.json",
     "path": "features",
@@ -1141,6 +1155,16 @@
    "noun": "calculator",
    "draw": "calcPad_",
    "source": "js/view.js"
+  },
+  "printPost": {
+   "noun": "printed copy",
+   "draw": "printPostPad_",
+   "source": "js/learn.js"
+  },
+  "eink": {
+   "noun": "desk screen",
+   "draw": "einkPad_",
+   "source": "js/learn.js"
   },
   "speedReader": {
    "noun": "speed reader",

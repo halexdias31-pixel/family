@@ -13,7 +13,10 @@ function run(text, tracked, plant) {
   if (plant) src[plant.file] = src[plant.file].replace(plant.from, plant.to);
   const bad = [], L = src['js/learn.js'];
   const parts = (/const SHARE_PARTS_ = \[([^\]]*)\]/.exec(L) || [])[1] || '';
-  ['imagePills_', 'linkPills_', 'printPills_', 'sheetPills_', 'einkPills_'].forEach(f => { if (parts.indexOf(f) === -1) bad.push('Share (SHARE_PARTS_) is missing ' + f); });
+  ['imagePills_', 'linkPills_', 'sheetPills_'].forEach(f => { if (parts.indexOf(f) === -1) bad.push('Share (SHARE_PARTS_) is missing ' + f); });
+  /* PRINT AND POST AND THE E-INK ARE TOOLS (owner, 13 Dec): never in Share; each its task's activity draw under Task › Tool (kinds.json). */
+  ['printPills_', 'einkPills_'].forEach(f => { if (parts.indexOf(f + '(') !== -1) bad.push('Share (SHARE_PARTS_) still holds ' + f + ' (a tool now)'); });
+  ['printPostPad_', 'einkPad_'].forEach(f => { if (src['data/settings/kinds.json'].indexOf('"draw": "' + f + '"') === -1) bad.push(f + ' is not a tool task\'s draw (kinds.json)'); });
   if (!/pr = \[\]\.concat\(\.\.\.SHARE_PARTS_\.map/.test(L)) bad.push('itemPills_ no longer draws Share from SHARE_PARTS_');
   if (!/on === 'share' \? itemPills_\(x\)/.test(src['js/view.js'])) bad.push('the card\'s Share tool no longer opens itemPills_');
   Object.keys(src).filter(f => /^js\//.test(f) && f !== 'js/learn.js').forEach(f => {
@@ -35,14 +38,15 @@ function run(text, tracked, plant) {
   return bad;
 }
 module.exports = {
-  run, fail: 'Share is not the one place to send things', pass: 'Share holds the card image, link, email, print and post and e-ink; no other send button',
+  run, fail: 'Share is not the one place to send things', pass: 'Share holds the card image, link and email; print and post and the e-ink are tools; no other send button',
   breaks: [
     { what: 'the image dropped from Share', file: 'js/learn.js', from: 'const SHARE_PARTS_ = [x => imagePills_(x), ', to: 'const SHARE_PARTS_ = [' },
     { what: 'prices left in the card image', file: 'js/learn.js', from: ', [data-f*="price" i], [data-f*="pence" i]', to: ', [data-f*="pence" i]' },
-    { what: 'the link dropped from Share', file: 'js/learn.js', from: 'x => linkPills_(x), x => printPills_(x)', to: 'x => printPills_(x)' },
+    { what: 'the link dropped from Share', file: 'js/learn.js', from: 'x => linkPills_(x), x => printOwnPills_(x)', to: 'x => printOwnPills_(x)' },
+    { what: 'print and post back in Share', file: 'js/learn.js', from: 'x => sheetPills_(x),', to: 'x => sheetPills_(x), x => printPills_(x),' },
     { what: 'a print button on the bottom row', file: 'js/view.js', from: "pill_('choice', { do: 'card-tool'", to: "pill_('choice', { do: 'item-print'" },
-    { what: 'a per-kind special case in Share', file: 'js/learn.js', from: "if (!USER || !x || !may_('site')) return [];", to: "if (!USER || !x || x.kind === 'docket' || !may_('owner')) return [];" },
-    { what: 'a price shown in print and post', file: 'js/learn.js', from: "pill_('said', { text: said })", to: "pill_('said', { text: said + x.price })" },
+    { what: 'a per-kind special case in Share', file: 'js/learn.js', from: "function sheetPills_(x) {", to: "function sheetPills_(x) { if (x && x.kind === 'docket') return [];" },
+    { what: 'a price shown in print and post', file: 'js/learn.js', from: "if (said) return [pill_('said', { text: said })", to: "if (said) return [pill_('said', { text: said + papers.price })" },
     { what: 'print-off says something else', file: 'data/settings/words.json', from: '"print-off": "Print and post is not set up', to: '"print-off": "Print and post is off' },
     { what: 'a dead print action back in kinds.json', file: 'data/settings/kinds.json', from: '"name": "file-view",', to: '"name": "ins-print", "client": true }, { "name": "file-view",' }
   ]
