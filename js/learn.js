@@ -159,7 +159,7 @@ function learnRowsNow_(use) {
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
   learnStems_(out, pre, r => LEARN.words[learnWire_(r)] && bare(LEARN.words[learnWire_(r)]), F).forEach((s, x) => LEARN_STEM_.set(x.row_id, s));
-  return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x));
+  return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x) && !learnFigLost_(x, F));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
@@ -177,6 +177,10 @@ function learnStems_(rows, stems, wordsOf, F) {
   rows.forEach(x => { if (!x[F] && fig.has(k(x)) && (x.figure || out.has(x) || learnFigNeed_(x.html))) x[F] = fig.get(k(x)); });
   return out;
 }
+/* A QUESTION THAT NAMES A FIGURE IT CAN NOT SHOW IS NOT SHOWN (owner, 13 Dec: a minted 1st Class Maths card, "Work out the length of AC"
+   read off the PDF with no cube): once its words are in, a question whose words refer to a figure and that holds none (its own, its stem's,
+   a part's: learnStems_) waits unseen, as a question without its words does. tools/checks/figure-shown.js. because: word:shows */
+const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
 const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
    task of the same row: every detail but the private ones (lib.private), its side the scheme's word, its body the `shows` details it holds,
