@@ -691,6 +691,24 @@ async function words_main(argv) {
       if (fixed.has(id) && c) r.card = JSON.stringify(Object.assign({}, c, { marks: String(fixed.get(id)) }));
       else if (fixed.has(id)) revived.push({ id, marks: String(fixed.get(id)), keep: true });
       made_rows.push(r); });
+    /* A HELD WORKSHEET READ WHOLE AGAIN (owner, 13 Dec: the AQA sheets whose part swallowed the rest): each question it prints that no row
+       holds becomes its own row, worth only the mark the sheet prints for it (blank where it prints none, never guessed); a machine row the
+       sheet does not print ("5b" where it prints 5 whole) is retired, inactive and its marks emptied; the sheet's card carries the new total.
+       Only where no part ran on into another (swallowed). The Ledger backs up every row it replaces first (backend/library-machine.gs). */
+    if (/^W-/.test(pid) && !got.some(g => g.swallowed)) {
+      const have = new Set(held.get(pid).map(r => r.row_id)), all_ids = new Set(all.map(r => r.row_id)), first = held.get(pid)[0] || {};
+      const fresh = got.filter(g => !have.has(g.id) && !all_ids.has(g.id) && g.words);
+      const cards = fresh.map(g => { const p = NUMBERED_RE.exec(g.place) || [, g.place, ''];
+        return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {},
+          { kind: 'question', marks: g.marks ? String(g.marks) : '', active: 'True', lib_has: g.answer ? 'html answer' : 'html' }, first.worksheet ? { worksheet: first.worksheet, topics: first.topics || first.worksheet } : {}); });
+      if (cards.length) newRows(pid, got, cards, (chain.papers.find(x => x.paper_id === pid && x.role === 'qp') || {}).sheet).forEach(w => { paperOf.set(w.id, pid); made_rows.push(w); });
+      const gone = retire.filter(id => machineCard.get(id));
+      gone.forEach(id => { const r = held.get(pid).find(x => x.row_id === id), up = got.find(g => id.startsWith(g.id) && g.id !== id);
+        if (!up) return; const w = row(id, up); w.card = JSON.stringify(Object.assign({}, machineCard.get(id), { active: 'False', marks: '' })); paperOf.set(id, pid); made_rows.push(w); });
+      const doc = machineCard.get('D-' + pid), total = got.every(g => g.marks) ? String(partsTotal(got)) : '';
+      if (doc && (cards.length || gone.length || fix.length) && String(doc.total_marks) !== total) { paperOf.set('D-' + pid, pid); made_rows.push({ id: 'D-' + pid, card: JSON.stringify(Object.assign({}, doc, { total_marks: total })) }); }
+      if (cards.length || gone.length) console.log('paper-parse --words: ' + pid + ': ' + cards.length + ' printed questions made rows (' + cards.filter(c => !c.marks).length + ' with no printed mark), ' + gone.length + ' retired, total ' + (total || 'unknown (a part prints no mark)'));
+    }
     if (fix.length) console.log('paper-parse --words: marks corrected by the paper: ' + fix.map(([id, m]) => id + '->' + m).join(' '));
     if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], row(id, g)); delete W[id].id; });
   }
