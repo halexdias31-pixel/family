@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A LESSON IS A TASK (owner, 13 Dec: "a lesson is just a task with people and money involved"): every lesson row written as a task row, its people, place, when, link and price kept, the price seen by its maker alone (backup first). */
+  { id: 'lesson-tasks-13dec', proof: () => proofLessonTasks_(), backups: ['backup_lesson_tasks_13dec'], retry: true,
+    what: 'every lesson written as an ordinary task in the same row: its title from its subject, its people its tutor, learners and payer, its place, when, repeat, end, link and price kept, the price seen by its maker alone (each old cell kept in the backup first)',
+    change: () => lessonTasksJob_() },
   /* CHESS KEYED AS EVERY TASK (docs/schema-plan.md step 5): the chess task's records moved from its old kind key to task:chess, so its `key` can go (backup first). */
   { id: 'chess-key-13dec', proof: () => proofChessKey_(), backups: ['backup_chess_key_13dec'], retry: true,
     what: 'the chess task\'s records moved from its old key (chess:chess) to the key every task has (task:chess), nothing else changed (each old key kept in the backup first)',

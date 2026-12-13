@@ -93,7 +93,7 @@
         "account": {
           "type": "object",
           "fields": {
-            "handle": { "type": "text", "unique": true, "say": "One handle; only the current one works." },
+            "handle": { "type": "text", "unique": true, "parts": ["first", "virtue", "nn"], "say": "One handle; only the current one works." },
             "pin":    { "type": "text", "secret": true, "say": "Stored hashed; reset by the owner asking Claude." },
             "email":  { "type": "text", "secret": true },
             "phone":  { "type": "text", "secret": true },
@@ -106,8 +106,8 @@
         "age_max": {"type": "text", "edit": ["tutor"], "group": "ages"},
         "favourite_colour": {"type": "text", "edit": ["tutor"]},
         "email": {"type": "text", "edit": ["tutor", "client", "student"]},
-        "phone": {"type": "text", "edit": ["tutor", "client", "student"]},
-        "date_of_birth": {"type": "text", "edit": ["tutor", "student"]},
+        "phone": {"type": "text", "edit": ["tutor", "client", "student"], "parts": ["phone_cc", "phone_no"]},
+        "date_of_birth": {"type": "text", "edit": ["tutor", "student"], "parts": ["dob_d", "dob_m", "dob_y"]},
         "city": {"type": "text", "edit": ["tutor", "client", "student", "venue"]},
         "town": {"type": "text", "edit": ["tutor", "client", "student", "venue"]},
         "borough": {"type": "text", "edit": ["tutor", "client", "student", "venue"]},
@@ -128,7 +128,7 @@
         "max_hours": {"type": "text", "edit": ["tutor"], "group": "session"},
         "manager": {"type": "text", "edit": ["tutor"]},
         "quals": {"type": "text", "edit": ["tutor"]},
-        "jobs": {"type": "text", "edit": ["tutor"]},
+        "jobs": {"type": "text", "edit": ["tutor"], "parts": ["role", "where", "from", "to"]},
         "availability": {"type": "text", "edit": ["tutor"], "say": "Each hour's slot of the week (the backend's PAGE_PARTS_ availability)."},
         "exam_small_date": {"type": "text", "edit": ["student"], "group": "dates"},
         "exam_big_date": {"type": "text", "edit": ["student"], "group": "dates"},
@@ -164,6 +164,7 @@
     "_about": "Who sees a task: its maker, everyone in shared_with, and everyone in people. Public = shared with the guest account (`guest`, the token a built task names in shared_with, as `$site` names the site's own account; js/access.js guestShared_). Secret fields are only for the person themselves and those with whom the person task is shared.",
     "rule": ["made_by", "shared_with", "people"],
     "guest": "$guest",
+    "maker": {"_about": "MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price): these fields of a task are sent and drawn only to the account in its made_by; those it is shared with, the people it names and a guest never see them. A task naming no maker keeps them open as before. backend/items.gs itemShape_ and sharedRowPure_, js/access.js sees_; held by tools/checks/sees-matrix.js and sees-matrix-backend.js.", "fields": ["price", "costs"]},
     "secret_fields": "only the person and accounts the person task is shared with",
     "private": {
       "_about": "PRIVATE SYSTEM RECORDS (owner: they stay made_by-only even when they name a person): rows of these stored kinds are sent only to the account that made them; shared_with, the person they name and a share with the guest never open them (backend/items.gs itemMaySee_, ITEM_STORE_KINDS kinds' `private`, tools/cards-gen.js).",

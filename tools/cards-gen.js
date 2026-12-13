@@ -56,7 +56,7 @@ function kindParts() {
   (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.private || {}).stored.forEach(k => { if (!kinds[k]) throw new Error('schema.json sees.private names ' + k + ', no stored kind'); kinds[k].private = true; });
   const L = j.ledger;
   return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst ITEM_STORE_KINDS = '
-    + JSON.stringify({ guest: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.guest /* a row shared with it is shared with everyone (schema.json sees.guest) */, moved: L.moved || [], never: L.never, items: L.items, events: L.events, prices: KD.pricesOf(j), kinds }) + ';\n'
+    + JSON.stringify({ guest: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.guest /* a row shared with it is shared with everyone (schema.json sees.guest) */, maker: (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).sees.maker || {}).fields || [] /* seen by the maker alone (schema.json sees.maker) */, moved: L.moved || [], never: L.never, items: L.items, events: L.events, prices: KD.pricesOf(j), kinds }) + ';\n'
     /* THE KINDS KEPT IN CELLS (kinds.json `cells`): a column of a person's row, or config rows; saved by items.gs itemCellSave_. */
     + 'const ITEM_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';\n'
     /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.fields. */
@@ -73,6 +73,8 @@ function kindParts() {
     /* WHO MAY EDIT A PERSON'S FIELD (data/settings/schema.json kinds.person.fields `edit`: tutor, client, student, venue, admin), each audience's
        fields in the schema's order: the backend's PROFILE_EDITABLE, PROFILE_READONLY and venue fields (constants.gs), one rule, no page layout. */
     + 'const PERSON_EDIT = ' + JSON.stringify((F => ['tutor', 'client', 'student', 'venue', 'admin'].reduce((o, a) => (o[a] = Object.keys(F).filter(f => [].concat(F[f].edit || []).includes(a)), o), {}))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.fields)) + ';\n'
+    /* THE BOXES ONE VALUE IS TYPED IN (schema.json field `parts`, a nested field's too: phone, date_of_birth, jobs, account.handle), by field name. */
+    + 'const PERSON_PARTS = ' + JSON.stringify((function walk(F, o) { Object.entries(F || {}).forEach(([f, v]) => { if (v && v.parts) o[f] = v.parts; if (v && v.fields) walk(v.fields, o); }); return o; })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).kinds.person.fields, {})) + ';\n'
     /* A KIND'S OWN DETAILS THE BACKEND ASKS BY NAME (kinds.json each kind's `eink`: `plan` when the e-ink screen draws it from the live plan;
        `was`: an old kind word its rows still carry, from its ask's `stamp.keyKind` (the docket folded into task, owner 9 Dec), to the kind
        it now is), so no backend code names a kind. */

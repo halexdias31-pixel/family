@@ -25,7 +25,7 @@ function schemaOf_() {
   Object.keys(S.kinds).forEach(k => { const K = S.kinds[k], F = Object.assign({}, K.is ? S.kinds[K.is].fields : {}, K.fields);
     kinds[k] = Object.assign(K.is ? { is: K.is, adds: Object.keys(K.fields || {}).map(N.detailName) /* what it adds to what it is (a person: a task with an account) */ } : {}, { fields: Object.fromEntries(Object.keys(F).map(f => [N.detailName(f), field(f, F[f])])) }); });
   const can = {}; Object.keys(S.can || {}).filter(k => k !== '_about' && S.can[k].when !== undefined).forEach(k => { can[N.detailName(k)] = S.can[k].when === 'always' ? true : N.detailName(S.can[k].when); });
-  return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest };
+  return { version: S.version, kinds, can, labels: Object.fromEntries(Object.keys(L).filter(f => f !== '_about').map(f => [f, L[f]])) /* only the overrides: every other label is derived in the browser (js/view.js label_) */, sees: (S.sees.rule || []).map(N.detailName), guest: S.sees.guest, maker: ((S.sees.maker || {}).fields || []).map(N.detailName) };
 }
 /* EACH KIND'S CARD FIELDS: its own `cardFields` (a kind) or a top `cardFields` row (a name with no kind); `own` is the four own* parts, a missing part ''. */
 function cardFields(j) {
@@ -158,10 +158,8 @@ function run() {
   /* A KIND'S `card` IS ITS CARD SPEC (an object): any `card` makes ITEM_MAPS (cards-parts.js) draw the kind from a map, so a string there drew every
      Settings card as its name alone (23 Nov). The settings card type is setting.cardType. */
   Object.keys(j.kinds).forEach(k => { const c = j.kinds[k].card; if (c != null && (typeof c !== 'object' || Array.isArray(c))) bad.push(k + ': card is ' + JSON.stringify(c) + ', not a card spec (the settings card type is setting.cardType)'); });
-  /* ONE CARD (owner, 25 Nov): every kind with a shape wears the one card, `Card`; its `bodyAs` names only which body its content draws. */
-  const BODIES = ['person', 'item', 'reference', 'record', 'thread', 'question'];
-  Object.keys(j.kinds).forEach(k => { const K = j.kinds[k]; if (typeof K.shape === 'string' && K.shape !== 'Card') bad.push(k + ': shape ' + K.shape + ' is not the one card (Card)');
-    if (K.shape && BODIES.indexOf(K.bodyAs) < 0) bad.push(k + ': bodyAs ' + K.bodyAs + ' is not one of ' + BODIES.join(', ')); });
+  /* ONE CARD (owner, 25 Nov): every kind with a shape wears the one card, `Card` (`bodyAs` went, 13 Dec: nothing drew by it). */
+  Object.keys(j.kinds).forEach(k => { const K = j.kinds[k]; if (typeof K.shape === 'string' && K.shape !== 'Card') bad.push(k + ': shape ' + K.shape + ' is not the one card (Card)'); });
   /* EACH KIND IS ONE THE FACTS NAME (fact `holds`, owner 3 Dec): the site holds only the kinds of thing that fact lists, each for its goal; a
      kind says which in its `is`, and a kind whose `is` the fact does not list fails. because: site.holds */
   const HOLDS = holdsKinds();

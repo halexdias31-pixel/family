@@ -34,6 +34,12 @@ function backend(read, plant) {
   const want = (r, f, v) => { if (r[f] !== v) out.push('a video\'s ' + f + ' is "' + r[f] + '", not "' + v + '" (' + JSON.stringify(r).slice(0, 160) + ')'); };
   want(a, 'title', 'Sunset walk'); want(a, 'videoYear', '2024'); want(a, 'videoType', 'Reel'); want(a, 'see', 'signedIn'); want(a, 'kind', 'task'); want(a, 'activity', 'video');
   want(b, 'videoType', 'Movie'); want(b, 'category', 'film'); want(b, 'videoYear', '1999'); want(b, 'see', 'owner');
+  /* AN EPISODE (owner, 13 Dec): "3.1" in a show's folder is Season 3, Episode 1, said in words; a film's year is never an episode. */
+  const e = box.row({ id: 'EEEEEEEEEE4', name: '3.1.mkv', videoMediaMetadata: { width: 1920, height: 1080, durationMillis: 2.8e6 } }, ['Shows', 'A Show'], V);
+  const s2 = box.row({ id: 'FFFFFFFFFF5', name: '2.1.mkv', videoMediaMetadata: {} }, ['Shows', 'B Show', 's2'], V), s3 = box.row({ id: 'GGGGGGGGGG6', name: 'E04.mp4', videoMediaMetadata: {} }, ['B Show', 'Season 3'], V);
+  want(s2, 'videoCategory', 'B Show'); want(s2, 'show', 'B Show'); want(s2, 'season', 2); want(s3, 'title', 'Season 3 \u00b7 Episode 4'); want(s3, 'videoCategory', 'B Show');
+  want(e, 'title', 'Season 3 \u00b7 Episode 1'); want(e, 'season', 3); want(e, 'episode', 1); want(e, 'show', 'A Show'); want(e, 'videoType', 'Other'); want(b, 'season', '');
+  if (!/\/view$/.test(a.play)) out.push('a video plays in a frame (' + a.play + '), which an iPhone will not play: it opens Drive\'s own page');
   want(c, 'videoType', 'Reel'); want(c, 'videoCategory', 'Reels'); want(a, 'videoCategory', 'shared');
   const rows = [a, b, c], ids = rs => rs.map(r => r.id).sort().join();
   if (ids(box.for_(null, rows))) out.push('a guest is sent videos: ' + ids(box.for_(null, rows)));
@@ -92,7 +98,7 @@ function faults(read, plant) {
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
   if (g.n !== 2) out.push('the child\'s page holds ' + g.n + ' videos, not the 2 the backend sent');
-  if (!require('../lib/patterns.js').CARD_START.test(g.html) || !/<iframe class="play"[^>]*src="https:\/\/drive\.google\.com\/file\/d\/r1abcdefghij\/preview"/.test(g.html)) out.push('a video does not draw through the one card_ with its player: ' + g.html.slice(0, 200));
+  if (!require('../lib/patterns.js').CARD_START.test(g.html) || !/<a class="play"[^>]*href="https:\/\/drive\.google\.com\/file\/d\/r1abcdefghij\/view"/.test(g.html)) out.push('a video does not draw through the one card_ with its player: ' + g.html.slice(0, 200));
   if (!/data-task="1"/.test(g.html) || !require('../lib/patterns.js').SUBMIT_BUTTON.test(g.html)) out.push('a video\'s card has no answer pill and Submit');
   if (g.cards.length !== 1 || !/Sunset walk/.test(g.cards[0] || '')) out.push('the Finder at Task › Video › Reel does not narrow to the one reel: ' + JSON.stringify(g.cards.map(c => c.slice(0, 60))));
   if (!g.box || !g.done || !(g.got >= 1)) out.push('Submit with 1 does not mark a video done (box ' + g.box + ', saved ' + g.done + ', done ' + g.got + ')');

@@ -42,7 +42,7 @@
    "is": "record",
    "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
    "rows": {
-    "because": "persons",
+    "say": "because: persons",
     "from": [
      "submissions",
      "kids"
@@ -221,7 +221,6 @@
     "notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"
    },
    "shape": "Card",
-   "bodyAs": "person",
    "source": "Ledger people tab",
    "loader": "payload -> find-doors.js",
    "sample": "check/fixture.json everyone",
@@ -278,7 +277,7 @@
     "self": true
    },
    "card": {
-    "photoSay": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
+    "say": "THE PHOTO, THE NAME AND THE BODY, AS DATA (owner, 7 Dec: one card for every kind, js/shell.js card_): `photo` the fields its picture is in (a large round photo, else its initial, the card centred), `name` its name field and `first` its first name only, `body` the fields drawn as its words; its pills are its facets.",
     "photo": [
      "photos",
      "image",
@@ -316,7 +315,7 @@
     }
    },
    "facts": {
-    "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves (`ages`): school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only (`see`), never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact.",
+    "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves (`ages`): school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only (`see`), never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact. because: should",
     "keys": [
      "age",
      "school_year",
@@ -336,7 +335,6 @@
      "ventures",
      "notes"
     ],
-    "because": "should",
     "ages": {
      "school_year": "september",
      "age": "year"
@@ -344,30 +342,6 @@
     "see": [
      "admin",
      "staff"
-    ]
-   },
-   "groups": {
-    "because": "should",
-    "say": "A PERSON'S FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js). Who may edit which field is schema.json kinds.person.fields `edit` (no page layouts). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; the ages and session hours a tutor may give are schema.json lists (age, sessionHours); A handle's reserved, blocked and allowed words are any handle's, not a kind's: settings.json `handle`.",
-    "phone": [
-     "phone_cc",
-     "phone_no"
-    ],
-    "dob": [
-     "dob_d",
-     "dob_m",
-     "dob_y"
-    ],
-    "jobParts": [
-     "role",
-     "where",
-     "from",
-     "to"
-    ],
-    "handleParts": [
-     "first",
-     "virtue",
-     "nn"
     ]
    },
    "thing": {
@@ -472,7 +446,6 @@
     }
    ],
    "shape": "Card",
-   "bodyAs": "item",
    "list": {
     "name": "Tasks",
     "header": {"say":"ONE'S OWN LIST'S STORED HEADER ROW (owner, 9 Dec: the docket kind folded into task; `docket` is only the word its stored rows carry) (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).","in":"things","id":"person_id","fields":["person_id","cell","raw"]},
@@ -481,19 +454,7 @@
      "tab": "tasks"
     },
     "save": "as-is",
-    "order": {
-     "say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js tickSort_); tickCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); BY TIME (owner, 1 Dec): what is past has dropped out by itself (owner, 1 Dec: no done state, no tick), so now (standing, open), today's free gaps, then what is ahead (later, lessons); the two forms (add, book) have no time and come last.",
-     "because": "should",
-     "sections": [
-      "standing",
-      "open",
-      "free",
-      "later",
-      "lessons",
-      "add",
-      "book"
-     ]
-    },
+    "order": true,
     "most": 300,
     "need": [
      "title"
@@ -959,7 +920,7 @@
    ],
    "see": {
     "hide": {
-     "because": "persons"
+     "say": "because: persons"
     }
    },
    "eink": "plan"
@@ -1210,7 +1171,6 @@
     }
    },
    "shape": "Card",
-   "bodyAs": "question",
    "card": {
     "id": [
      "row_id",
@@ -1471,7 +1431,6 @@
    "fields": [{"f": "room", "type": "text", "max": 80}, {"f": "venue", "type": "text", "max": 80}, {"f": "level", "type": "text", "max": 80}],
    "find": {"entries": {"receipt": {}, "offBooking": {}}},
    "shape": "Card",
-   "bodyAs": "record",
    "live": {"money": "kcBookingMoney_(row)"},
    "thing": {"words": "subject"},
    "card": {
@@ -1714,6 +1673,18 @@
       "type": "text"
      },
      {
+      "f": "season",
+      "type": "number"
+     },
+     {
+      "f": "episode",
+      "type": "number"
+     },
+     {
+      "f": "show",
+      "type": "text"
+     },
+     {
       "f": "subject",
       "type": "text"
      }
@@ -1730,6 +1701,9 @@
      "minutes",
      "play",
      "see",
+     "season",
+     "episode",
+     "show",
      "videoCategory",
      "videoType",
      "videoYear"
