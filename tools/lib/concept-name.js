@@ -15,7 +15,7 @@ const HOLDER = new Set('answer answers question questions value values idea idea
 const LINK = new Set('of involving with including for about on'.split(' '));
 const DROP = new Set('a an the their its his her simple given appropriate different suitable standard all any some each other'.split(' '));
 
-const clean = t => String(t).replace(/\bper cent\b/gi, 'percent').replace(/(\w)\/(\w)/g, '$1 or $2').replace(/\b([1-4])-D\b/g, '$1D').replace(/\s*\([^)]*\)/g, ',').replace(/\s*\[[^\]]*\]/g, ',').replace(/,(\s*,)+/g, ',').replace(/[‘’“”]/g, "'").replace(/\s+/g, ' ').trim();
+const clean = t => String(t).replace(/\bper cent\b/gi, 'percent').replace(/(\w)\/(\w)/g, '$1 or $2').replace(/\b([1-4])-D\b/g, '$1D').replace(new RegExp(require('./site-re.js')('js/core-price.js', 'PAREN_ASIDE_RE').source, 'g'), ',').replace(/\s*\[[^\]]*\]/g, ',').replace(/,(\s*,)+/g, ',').replace(/[‘’“”]/g, "'").replace(/\s+/g, ' ').trim();
 
 function termsOf(text) {
   const out = [];
