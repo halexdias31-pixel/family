@@ -9,7 +9,7 @@ function faults(plant) {
   fs.readdirSync(dir).filter(f => f.endsWith('.gs')).sort().forEach(f => {
     let s = fs.readFileSync(path.join(dir, f), 'utf8'); if (plant && plant.file === f) s += '\n' + plant.add + '\n';
     if (f === HOME) return;
-    const n = s.split('\n').filter(l => !/^(\/\*|\*|\/\/)/.test(l.trim()) && /UrlFetchApp\s*\./.test(l)).length;
+    const n = s.split('\n').filter(l => !require('./one-fetch.js').isComment(l) && /UrlFetchApp\s*\./.test(l)).length;
     if (n > (WAIT[f] || 0)) out.push('backend/' + f + ' calls UrlFetchApp ' + n + ' time(s); ask through fetch-site.gs urlFetch_ / urlFetchAll_');
   });
   if (!/function urlFetch_\(/.test(fs.readFileSync(path.join(dir, HOME), 'utf8'))) out.push('fetch-site.gs has no urlFetch_');
