@@ -142,6 +142,11 @@ tab (the existing `book()` archive pattern) and the PR says how to restore.
    (tools take it through tools/lib/names.js). A library item's title is derived
    from its content once (`libTitle_`). Left: audience and key (step 5),
    and reading KINDS from the schema in place of kinds.json.
+   *Second half (step 3b):* every field fact kinds.json restated now comes from schema.json: a `list.fields` entry naming a declared
+   field takes its form type from the schema's (tools/lib/schema.js `formOf`: a list is titles, money a number in GBP, minutes a number,
+   a datetime a when, the rest text), so 19 `type`/`unit` restatements left kinds.json; `details.price.fields` lost the 10 money fields the
+   schema declares (price and the costs keys; tools/kinds.js `pricesOf` adds them). Two entries keep a type of their own (task `list`,
+   titles; `deleted`, text), an override ratchet in tools/checks/schema.js, which also fails any restatement. The built KINDS is the same.
 4. **Labels.** One `label_(field)` function (name to words, then `labels`
    override). Delete words.json keys that equal the derived label (a script
    proves equality first). Retire text-words, step-names.

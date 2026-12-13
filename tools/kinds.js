@@ -63,7 +63,11 @@ const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
 const routesOf_ = j => { const used = new Set(); Object.values(j.kinds || {}).concat([{ actions: ((j.actions || {}).value) || [] }]).forEach(k => [].concat((k && k.actions) || []).forEach(a => a && a.route && used.add(a.route)));
   const out = {}; ((j.posts || {}).actions || []).forEach(a => { if (a && used.has(a.name)) out[a.name] = a.roles == null ? 'admin' : a.roles; }); return out; };
 /* A PRICE IS A DETAIL (owner, 9 Dec): kinds.json `details.price.fields`, the fields that make a price, every kind alike; hidden from nobody. */
-const pricesOf = j => (((j || {}).details || {}).price || {}).fields || [];
+/* step 3b (13 Dec): the money fields data/settings/schema.json declares (a `money` field, the keys of an object `of` money: price and a
+   booking's costs) come from it, never restated; `details.price.fields` holds only the older names the schema does not declare. */
+const pricesOf = j => { const F = require('./lib/schema.js').load().kinds.task, m = [];
+  Object.keys(F).forEach(f => { const s = F[f]; if (s.type === 'money') m.push(f); if (s.type === 'object' && s.of === 'money') m.push(...(s.keys || [])); });
+  return [...new Set(m.concat((((j || {}).details || {}).price || {}).fields || []))]; };
 /* EACH KIND'S MONEY END: a price field it holds is an exchange when its rows name their parties, else an offer (js/shared-country.js
    fieldEnd_ gives it to any price field the kind does not end by name). */
 const moneyEndsOf = K => { const out = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {};
