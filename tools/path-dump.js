@@ -7,10 +7,17 @@
 process.env.SITE_DOCKET = process.env.SITE_DOCKET || 'full'; /* the fuller made-up Docket (tools/lib/site-browser.js), so task details split */
 const SB = require('./lib/site-browser.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), NOW = Date.UTC(2026, 11, 14, 9);
+const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), SLICES = +arg('--slices', 6), NOW = Date.UTC(2026, 11, 14, 9);
 (async () => {
   for (const as of AS ? [AS] : ['none', 'child']) {
     const pg = await SB.open({ as, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000, now: NOW });
+    await SB.settled(pg, { timeout: 60000 }).catch(() => {});
+    /* THE LIBRARY TOO (13 Dec: a library column change went unseen): SLICES of the library's slices, spread evenly over its index, fetched and
+       painted in, so their rows are walked with the rest (js/learn.js learnSlice_). */
+    await pg.evaluate(() => { if (typeof learnLoad_ === 'function') learnLoad_(); });
+    await pg.waitForFunction(() => !!LEARN.index, null, { timeout: 60000 }).catch(() => {});
+    await pg.evaluate(n => { const all = ((LEARN.index || {}).slices || []).map((_, i) => i), pick = all.filter((_, k) => n > 0 && k % Math.max(1, Math.floor(all.length / n)) === 0).slice(0, n);
+      return Promise.all(pick.map(i => learnSlice_(i))).then(() => { if (typeof paint === 'function') paint(); }); }, SLICES).catch(() => {});
     await SB.settled(pg, { timeout: 60000 }).catch(() => {});
     /* `--lib`: the library asked first (learn.js learnLoad_), so its rows (questions' papers, textbook chapters, texts) are walked too */
     if (process.argv.includes('--lib')) { await pg.evaluate(() => { learnLoad_(); }); await pg.waitForFunction(() => !!LEARN.index, null, { timeout: 120000 }).catch(() => {}); await SB.settled(pg, { timeout: 60000 }).catch(() => {}); }
@@ -23,6 +30,12 @@ const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), NOW = Date.UTC(2026, 11,
       const all = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x)));
       walk(all, [], 0); return out; }, DEPTH);
     lines.forEach(l => console.log(as + ' ' + l));
+    /* EACH LOADED LIBRARY ROW'S ANSWERS, AS COUNTS (the slices sit behind the library's own path, not in the records walked above): per facet,
+       each value and how many rows answer it, so a step that stops reading a library column shows here. */
+    const lib = await pg.evaluate(() => { const n = {}; [{ rows: LEARN.books || [] }].concat(Object.values(LEARN.slices || {})).forEach(sl => ((sl && sl.rows) || []).forEach(r => (ITEM_KINDS.facets || []).forEach(f => {
+      if (f.active === false || (f.read && f.read.by === 'fn')) return; let v = []; try { v = [].concat(facetOwn_(f, r) || []); } catch (e) { v = ['!']; } v.forEach(w => { const k = f.field + '=' + w; n[k] = (n[k] || 0) + 1; }); })));
+      return Object.keys(n).sort().map(k => k + ' ' + n[k]); }).catch(e => ['!! ' + e.message]);
+    lib.forEach(l => console.log(as + ' library ' + l));
     await pg.close();
   }
   SB.closeAll && SB.closeAll(); process.exit(0);
