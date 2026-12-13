@@ -4,8 +4,8 @@
    the person's own and stays on this device), and chess for four (a stub on chess.js's pieces: four armies on the 14 × 14 board, each move a
    tap and a tap, no rules yet). Proven by tools/checks/game-tasks.js. */
 
-/* ---------- FLAPPY BIRD: the bird falls, a tap flaps; pipes come every FB_.every frames; a hit ends the round, a tap starts another. */
-const FB_ = { grav: 0.45, flap: -7, gap: 98, pipeW: 42, speed: 2, every: 90, w: 300, h: 400 };
+/* ---------- FLAPPY BIRD: the bird falls, a tap flaps; pipes come every FB_.spawn frames; a hit ends the round, a tap starts another. */
+const FB_ = { grav: 0.45, flap: -7, gap: 98, pipeW: 42, speed: 2, spawn: 90, w: 300, h: 400 };
 let FB_RUN_ = null;
 function flappyBoard_() { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   return '<canvas class="flappy" width="' + FB_.w + '" height="' + FB_.h + '" role="img" aria-label="Flappy Bird"></canvas>';
@@ -13,7 +13,7 @@ function flappyBoard_() { /* a function, not a const: card_ finds an activity's 
 /* ONE ROUND'S STATE, pure (tools/checks/game-tasks.js steps it): a new round, one frame, a flap. */
 const fbNew_ = () => ({ y: FB_.h / 2, vy: 0, pipes: [], score: 0, frame: 0, dead: false });
 const fbStep_ = (S, rnd) => { if (S.dead) return S; S.frame++; S.vy += FB_.grav; S.y += S.vy;
-  if (S.frame % FB_.every === 0) S.pipes.push({ x: FB_.w, top: 40 + (rnd == null ? Math.random() : rnd) * (FB_.h - FB_.gap - 110), scored: false });
+  if (S.frame % FB_.spawn === 0) S.pipes.push({ x: FB_.w, top: 40 + (rnd == null ? Math.random() : rnd) * (FB_.h - FB_.gap - 110), scored: false });
   S.pipes.forEach(p => { p.x -= FB_.speed; if (!p.scored && p.x + FB_.pipeW < 60) { p.scored = true; S.score++; } });
   S.pipes = S.pipes.filter(p => p.x + FB_.pipeW > 0);
   const r = 9, hit = S.pipes.some(p => 60 + r > p.x && 60 - r < p.x + FB_.pipeW && (S.y - r < p.top || S.y + r > p.top + FB_.gap));
