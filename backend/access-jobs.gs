@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* CHESS KEYED AS EVERY TASK (docs/schema-plan.md step 5): the chess task's records moved from its old kind key to task:chess, so its `key` can go (backup first). */
+  { id: 'chess-key-13dec', proof: () => proofChessKey_(), backups: ['backup_chess_key_13dec'], retry: true,
+    what: 'the chess task\'s records moved from its old key (chess:chess) to the key every task has (task:chess), nothing else changed (each old key kept in the backup first)',
+    change: () => chessKeyJob_() },
   /* A TASK'S PEOPLE A REAL LIST (13 Dec, after lists-real-13dec): a task's person_id held as a comma string written as the array of its ids (backup first). */
   { id: 'person-list-13dec', proof: () => proofPersonList_(), backups: ['backup_person_list_13dec'], retry: true,
     what: 'every task\'s people (person_id) still held as a comma-joined string written as a real list of its ids, in the same cell, nothing else changed (each old cell kept in the backup first)',
