@@ -860,7 +860,7 @@ const KEEP_WARM_FN = 'keepWarm';
 /* The trigger's handler. Public: a trigger cannot call a name ending _. */
 /* AND THE SETUP (owner, 30 Nov: nothing waits on a person): every five minutes the one-off jobs still pending and the keep-booked jobs run here,
    so no job waits for an admin to open the site. `autoMigrate_` reads only script properties when nothing is due. */
-function keepWarm() { const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } try { pushStep_(); } catch (err) { Logger.log('keepWarm push: ' + err); } try { deletedPurge_(); } catch (err) { Logger.log('keepWarm deleted: ' + err); } return out; }
+function keepWarm() { requestFresh_(); const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } try { pushStep_(); } catch (err) { Logger.log('keepWarm push: ' + err); } try { deletedPurge_(); } catch (err) { Logger.log('keepWarm deleted: ' + err); } return out; }
 function keepWarm_() {
   try {
     const url = webAppUrl_();
@@ -892,6 +892,8 @@ const WARM_BOOKING_MS = EDIT_WARM_DELAY_MS + 4 * 60 * 1000;
 
 /* SOMEBODY CHANGED THE SPREADSHEET BY HAND. § */
 function onSheetChange(e) {
+  /* A TRIGGER IS ITS OWN REQUEST: a warm instance may have answered someone just before (tools/checks/trigger-fresh.js). */
+  requestFresh_();
   try { clearPayloadCache(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
   try { settingsTouched_(); } catch (err) { /* the kept settings end with their TTL */ }
   /* AN EDIT BY HAND TO A LIBRARY TAB (397): the cached items are forgotten, so the next card opened is the edit. */
@@ -920,6 +922,7 @@ function scheduleWarmAfterEdit_() {
 
 /* THE BOOKED REBUILD. Tidies itself away first, then builds. § */
 function warmAfterEdit() {
+  requestFresh_();
   try {
     ScriptApp.getProjectTriggers().forEach(t => {
       if (t.getHandlerFunction() === 'warmAfterEdit') ScriptApp.deleteTrigger(t);

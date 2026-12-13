@@ -139,7 +139,7 @@ function libSource_(def, fetchText) {
 
 /* ONE STEP. Writes from where the last step stopped (row 2 + n is item n, always, so writing a row twice writes it the
    same), then reads every row back and checks its id and checksum against the source before the file counts as done. */
-function libraryCopyStep() { return libCopy_({}); }
+function libraryCopyStep() { requestFresh_(); return libCopy_({}); }
 function libCopy_(o) {
   o = o || {};
   const budget = o.budgetMs || LIB_STEP_MS;
