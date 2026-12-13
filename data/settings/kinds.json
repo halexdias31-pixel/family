@@ -40,7 +40,7 @@
   "kinds": {
   "answer": {
    "is": "record",
-   "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
+   "say": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
    "rows": {
     "say": "because: persons",
     "from": [
@@ -208,9 +208,7 @@
    "cardFields": {
     "notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"
    },
-   "shape": "Card",
-   "source": "Ledger people tab",
-   "loader": "payload -> find-doors.js",
+   "say": "Ledger people tab",
    "sample": "check/fixture.json everyone",
    "sheet": {
     "tab": "people",
@@ -387,7 +385,6 @@
      "active": true
     }
    ],
-   "shape": "Card",
    "list": {
     "name": "Tasks",
     "header": {"say":"ONE'S OWN LIST'S STORED HEADER ROW (owner, 9 Dec: the docket kind folded into task; `docket` is only the word its stored rows carry) (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).","in":"things","id":"person_id","fields":["person_id","cell","raw"]},
@@ -734,7 +731,7 @@
      }
     ]
    },
-   "source": "the owner's tasks (owner, 17 Nov); rows in the items tab",
+   "say": "the owner's tasks (owner, 17 Nov); rows in the items tab",
    "sheet": {
     "tab": "tasks",
     "id": "task_id",
