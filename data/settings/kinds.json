@@ -204,6 +204,7 @@
     "id": "chess",
     "title": "Chess",
     "activity": "chess",
+    "category": "Game",
     "sharedWith": ["$guest"]
    }, {
     "say": "THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: a general tool is never a card button): one task anyone sees, under Task › Tool, its sum and answer drawn by its `activity` (js/view.js calcPad_). Proven by tools/checks/calc-task.js.",
