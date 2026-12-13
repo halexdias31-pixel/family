@@ -135,7 +135,13 @@ const kindSource_ = I => (I && I.from ? kindRows_(I).map(r => Object.fromEntries
   .map(([f, t]) => [f, String(t).replace(/\{(\w+)\}/g, (m, n) => (r[n] == null ? '' : /^</.test(t) ? String(r[n]).replace(/[<>"&]/g, c => '&#' + c.charCodeAt(0) + ';') : String(r[n])))])
   .filter(([, v]) => v !== ''))) : [Object.fromEntries(Object.entries(I).filter(([f]) => f !== 'say'))]); /* a value put into markup is escaped; words stay as written */
 const kindItems_ = I => (Array.isArray(I) && I.some(s => s && s.from) ? I.flatMap(kindSource_) : I && !Array.isArray(I) && I.from ? kindSource_(I) : I);
-const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v]))]));
+/* WHO MAY SEE A FIELD, FROM THE SCHEMA (owner, 9 Dec: kind is just a detail; was kinds.json person see.hide.admin): a schema field marked
+   `hide: "admin"` (its own or what its kind is) is sent to the site's holder alone; the phone (js/access.js kindHides_) and the backend
+   (items.gs itemHidden_) both read it as the kind's `see.hide.admin`. tools/checks/sees-matrix.js, sees-matrix-backend.js. because: should.private */
+const schemaSee = k => { const S = json('data/settings/schema.json').kinds || {}, K = S[k]; if (!K) return null;
+  const F = Object.assign({}, K.is && S[K.is] ? S[K.is].fields : {}, K.fields || {}), admin = Object.keys(F).filter(f => F[f] && F[f].hide === 'admin');
+  return admin.length ? { hide: { admin } } : null; };
+const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, ((o, sv) => (sv ? Object.assign(o, { see: Object.assign({}, o.see, sv) }) : o))(Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)).map(([p, v]) => [p, p === 'items' ? kindItems_(v) : v])), schemaSee(k))]));
 const settings = () => require('./one-settings.js').values();
 const permissions = () => json('data/settings/permissions.json');
 const words = () => (json('data/settings/words.json') || {}).words || {};
@@ -149,4 +155,4 @@ const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'question
 /* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
 const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
-module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
+module.exports = { schemaSee, posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, activities, library, kindsBare, facets, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };

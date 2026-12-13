@@ -117,6 +117,7 @@
       "say": "A task with an `account`. No roles; no account is special.",
       "name": { "field": "title", "show": "first", "say": "A PERSON'S NAME ON A CARD (owner, 13 Dec card v4; was kinds.json person card `first`): its first name only, to everyone (one's own card says one's own handle); a place (one with a best rate) its whole name. js/shell.js cardName_." },
       "fields": {
+        "note": {"type": "notes", "hide": "admin", "say": "The owner's note on a person: sent to the site's holder alone (was kinds.json person see.hide.admin; tools/lib/site-data.js schemaSee)."},
         "person_id": { "type": "ref", "show": true, "to": "person", "say": "Its own id (a task's person_id is a list)." },
         "teaches":   { "type": "list", "of": "text", "cut": "\\s*\\(.*\\)$", "say": "What a tutor teaches; `cut`: a note in brackets after a subject is said, never a step value." , "find": { "end": "teaching", "moneyEnd": "offer" } },
         "rate":      { "type": "money", "find": { "per": "hour" }, "say": "A tutor's price per hour (the Finder's Rate step; a price only where the viewer may see it). FACE PILLS ARE FACETS (owner, 7 Dec): price per hour and the counts are values like any other, offered in the Finder and said on a card by their `per` or `count` (js/shell.js facetSay_)." },

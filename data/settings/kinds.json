@@ -150,13 +150,6 @@
      "shared_with"
     ]
    },
-   "see": {
-    "hide": {
-     "admin": [
-      "note"
-     ]
-    }
-   },
    "facts": {
     "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves: school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only, never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact. because: should",
     "keys": [
