@@ -8,7 +8,7 @@ function run(read, tracked, plant) {
   if (p === 'row') sh = sh.replace('shown.map((x, i) => card_(x,', "shown.map((x, i) => pill_('day', { text: 'Later' }) + card_(x,");
   if (p === 'maker') sh += "\nconst headBefore_ = (xs, i) => '';";
   const out = [];
-  if (!/shown\.map\(\(x, i\) => card_\(x,/.test(sh)) out.push('js/shell.js draws something before each card in the list (a heading row)');
+  if (!/\(x, i\) => card_\(x, same/.test(sh)) out.push('js/shell.js draws something before each card in the list (a heading row)');
   if (/\bhead(Before|Facet)_\b/.test(sh)) out.push('js/shell.js still has a heading maker (headBefore_ / headFacet_)');
   return out;
 }
