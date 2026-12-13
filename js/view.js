@@ -479,6 +479,33 @@ const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/
   const U = () => (t[i] === '-' ? (i++, -U()) : t[i] === '(' ? (i++, ((v) => (i++, v))(P())) : +t[i++]);
   const v = t.length ? P() : NaN; return i === t.length && isFinite(v) ? +v.toPrecision(12) : ''; };
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
+/* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json task items): any text typed or pasted into its one typed pill is shown
+   one word at a time in the pill under it, a word every SPEED_MS_; typed again, it starts again. tools/checks/tool-tasks.js */
+const SPEED_MS_ = 240;
+function speedPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
+  return pill_('form', { html: [pill_('long-box', { attrs: { class: 'speed-box', 'aria-label': String((x && x.title) || '') } }), pill_('said', { attrs: { class: ['pill', 'speed-out'] }, text: ' ' })] });
+}
+const speedWords_ = s => String(s || '').split(/\s+/).filter(Boolean);
+let SPEED_RUN_ = 0;
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('speed-box')) return; const o = b.parentNode.querySelector('.speed-out'); if (!o) return;
+  const run = ++SPEED_RUN_, w = speedWords_(b.value); let i = 0;
+  const step = () => { if (run !== SPEED_RUN_ || !o.isConnected) return; o.textContent = w.length ? w[i % w.length] : ' '; if (++i < w.length) setTimeout(step, SPEED_MS_); };
+  setTimeout(step, SPEED_MS_); });
+/* THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number, then a written parts list (one line each: a part and
+   how many, "3001 x4"); the counted pieces said as got of the set's own total (data/lego-sets.json `pieces`), in the mark's two tags.
+   tools/checks/tool-tasks.js */
+function legoPad_(x) {
+  return pill_('form', { html: [pill_('typed', { attrs: { class: 'lego-set', inputmode: 'numeric', 'aria-label': String((x && x.title) || '') } }), pill_('long-box', { attrs: { class: 'lego-parts', 'aria-label': String((x && x.title) || '') } }),
+    pill_('said', { attrs: { class: ['pill', 'lego-got'] }, text: ' ' }), pill_('said', { attrs: { class: ['pill', 'lego-of'] }, text: ' ' })] });
+}
+/* a written list's count: each line's last number after x or *, else 1 (a line with only a part number is one piece) */
+const legoCount_ = s => String(s || '').split(/\n|;|,/).map(l => l.trim()).filter(Boolean).reduce((n, l) => { const m = /[x×*]\s*(\d+)\s*$/i.exec(l) || /^(\d+)\s*[x×*]\s/i.exec(l); return n + (m ? Number(m[1]) : 1); }, 0);
+let LEGO_SETS_ = null;
+const legoSets_ = () => LEGO_SETS_ || (LEGO_SETS_ = get_('data/lego-sets.json').then(L => { if (!L) LEGO_SETS_ = null; return L || []; }));
+document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !(b.classList.contains('lego-set') || b.classList.contains('lego-parts'))) return;
+  const f = b.parentNode, set = (f.querySelector('.lego-set') || {}).value || '', got = legoCount_((f.querySelector('.lego-parts') || {}).value);
+  legoSets_().then(L => { const s = [].concat(L || []).find(r => String(r.set_number || '') === String(set).trim()), n = s ? Number(s.pieces) || 0 : 0;
+    const g = f.querySelector('.lego-got'), o = f.querySelector('.lego-of'); if (g) g.textContent = String(got); if (o) o.textContent = n ? sayRaw_({ w: 'of-n', vars: { n } }) : ' '; }); });
 /* A TOOL TAPPED: open under its card, tapped again closed; Read aloud speaks the card's body (again: stops). */
 /* THE PIN BEING CHANGED, under one's own card's row: the boxes as dots, what was said, then the keys (sign.js signKeys_). */
 const pinPart_ = () => { const dots = from => SIGN.pin.map((d, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })).slice(from, from + SIGN_PIN_LEN);

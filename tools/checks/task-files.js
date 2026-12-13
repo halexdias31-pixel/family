@@ -45,7 +45,7 @@ function faults(read, plant) {
   if ((JSON.parse(read('data/settings/settings.json')).taskCreate || {}).value.on !== false) out.push('adding on the site is not switched off (settings.json taskCreate)');
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return out.concat(['the page did not open: ' + ((g && g.error) || '')]);
-  [ID1, ID2].forEach(id => { if (g.off.indexOf('https://drive.google.com/open?id=' + id) === -1) out.push('a task\'s file ' + id + ' is not a tag that opens it'); });
+  [ID1, ID2].forEach(id => { if (g.off.indexOf('/open?id=' + id + '"') === -1) out.push('a task\'s file ' + id + ' is not a tag that opens it'); });
   if (/>[^<]*FILE[ab]{10}0[12][^<]*</.test(g.off)) out.push('a file\'s id is said as words on the card');
   if (g.off.indexOf('>' + g.word + '<') !== -1) out.push('Uploadable is offered while adding is switched off');
   if (g.on.indexOf('>' + g.word + '<') === -1) out.push('Uploadable is not offered on one\'s own task once adding is on');
