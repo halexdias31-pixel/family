@@ -274,7 +274,7 @@ const learnHtml_ = h => safeHtml_(h);
    of a total (js/shared-marking.js doneScore_: done is full marks, a plain task 1 of 1). No task detail says done. tools/checks/done-one.js. because: should.once+persons */
 function doneOf_() {
   const D = (typeof DATA === 'object' && DATA) || {};
-  /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at] read back as the mark; what was typed comes per item (learnFill_). */
+  /* THE WIRE'S SHORT FORM (backend doget.gs submissionsWire_): [verdict, at] read back as the mark; what was typed comes per task (learnFill_). */
   const w = (D.submissions || {}).mine || {}, m = {};
   Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? { verdict: a[0], at: a[1] } : a; });
   return { m };
