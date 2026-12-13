@@ -3,7 +3,7 @@
      ok        "handle PIN" signs in and the home is drawn;
      wrong     a PIN not matched says so on the item, its pill stays, nobody is signed in;
      offline   no network says "No connection · tap to retry"; the tap sends it again, once, and signs in;
-     error     the backend's own error on the payload is drawn with Sign in again;
+     error     the backend's own error on the payload is drawn with Try again only, never a sign-out, and the session is kept;
      cold      the payload comes after the load limit (a backend's first answer after a deploy): "no connection" is said on time, and the late
                answer is still drawn when it comes (the root of the walk's "not signed in" and the owner's failed first open);
      race      a saved session's slow payload, then a fresh sign-in as another person before it lands: the screen is the new person's only.
@@ -17,10 +17,11 @@ async function scenes(plant) {
   /* THE LOAD LIMIT IS THE CHECK'S, never the site's 20 s: ten minutes for every scene (a slow machine never trips it), 200 ms for the cold one. */
   const js = (t, limit) => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = ' + (limit || 600000));
     if (plant && plant.race) t = t.replace(/const got = window\.BOOT_GET && API_USE === API \? ([\s\S]*?\{ cache: 'no-store' \}\));/, (m, x) => 'const got = Promise.race([new Promise(r => setTimeout(() => r(null), LOAD_WAIT_MS)), window.BOOT_GET && API_USE === API ? ' + x + ']);');
+    if (plant && plant.out) t = t.split("do: 'reload', text: { w: 'try-again' }").join("do: 'signout', text: { w: 'try-again' }");
     if (plant && plant.who) t = t.replace("if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;", 'if (false) return;');
     return t; };
   const state = pg => pg.evaluate(() => ({ limit: typeof LOAD_WAIT_MS === 'number' ? LOAD_WAIT_MS : 0, user: USER ? USER.personId : '', failed: window.LOAD_FAILED || '', applied: typeof LOADS === 'object' ? LOADS.applied : 0, said: JSON.stringify(SIGN.said || ''), store: JSON.stringify(STORE.said || ''),
-    keys: document.querySelectorAll('#s-stuff [data-sign]').length, again: !!document.querySelector('[data-do="signout"]'), family: (DATA.familyFor || ''),
+    keys: document.querySelectorAll('#s-stuff [data-sign]').length, again: !!document.querySelector('#s-stuff [data-do="reload"]'), out: !!document.querySelector('#s-stuff [data-do="signout"]'), family: (DATA.familyFor || ''),
     text: ((document.getElementById('s-stuff') || {}).textContent || '').replace(/\s+/g, ' ').slice(0, 240) }));
   /* SIGNING IN IS THE PEOPLE › SIGN IN ITEM (owner, 9 Dec): "handle PIN" in its one pill; signed in, back to the home. */
   const signIn = (pg, who, pin) => SB.signInItem(pg, who, pin, { home: true });
@@ -74,7 +75,7 @@ function faults(plant) {
   if (has('wrong') && (g.wrong.user || !/does not match/.test(g.wrong.said + g.wrong.text) || !g.wrong.keys)) bad('wrong', 'a wrong PIN was not said with the Sign in pill back');
   if (has('offline') && (g.offline.user || !/no-connection/.test(g.offline.store))) bad('offline', 'no network was not said');
   if (has('retried') && (g.retried.user !== 'P-E1' || g.retried.sent !== 1)) bad('retried', 'the retry did not sign in with one ask');
-  if (has('error') && (!g.error.failed || !g.error.again)) bad('error', 'the backend\'s error was not drawn with Sign in again');
+  if (has('error') && (!g.error.failed || !g.error.again || g.error.out || !g.error.user)) bad('error', 'the backend\'s error was not drawn with Try again alone, the session kept');
   if (has('coldEarly') && !g.coldEarly.failed) bad('coldEarly', 'the load limit passed and nothing was said');
   /* BY THE PAYLOAD APPLIED, NOT BY A WORD ON SCREEN (CI under load: 'Docket' was on the screen from the path or the home row while the late answer had been thrown away, so the plant passed) */
   if (has('cold') && (g.cold.failed || !g.cold.applied || !/\bTask\b/.test(g.cold.text))) bad('cold', 'the late payload was thrown away');
@@ -84,7 +85,7 @@ function faults(plant) {
 module.exports = {
   fail: 'a sign-in state is not drawn, or two sign-ins race', pass: 'ok, wrong PIN, offline and one retry, backend error, cold start and a saved-session race each drawn right',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'a late payload thrown away', race: true, only: ['cold'] }, { what: 'a payload for the person signed out kept', who: true, only: ['race'] }],
+  breaks: [{ what: 'a late payload thrown away', race: true, only: ['cold'] }, { what: 'a payload for the person signed out kept', who: true, only: ['race'] }, { what: 'a failed load offering a sign-out', out: true, only: ['error'] }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   /* a page's own work still queued when the test closed it (its window gone) is no fault of the site: said, not fatal */

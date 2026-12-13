@@ -2,7 +2,8 @@
    expiry; 13 Dec: his iPhone's home-screen app asked for the PIN on every open). The backend's own session code (backend/booking.gs
    authNewSession_, authSessionsDoomed_, authWhoIs_) is run against a made-up property store: one account signs in on ten devices, then every
    device cold-opens with its stored token and must still be known (a known token is what keeps js/store.js from asking for the PIN again).
-   Planted: the 8 Dec cap of three sessions per account; a sweep that drops sessions by age. because: persons */
+   A failed property read (a Google blip) throws ("couldn't check"), never answers nobody.
+   Planted: a failed read answered as nobody; the 8 Dec cap of three sessions per account; a sweep that drops sessions by age. because: persons */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '../..');
 const fn = (t, name) => { const m = new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}').exec(t); return m ? m[0] : ''; };
@@ -25,12 +26,18 @@ function faults(plant) {
   for (let i = 0; i < 10; i++) { ctx._cache = {}; tokens.push(ctx.authNewSession_(null, me)); }
   /* and years of cold opens later, each device opens again with its stored token */
   const lost = tokens.filter(tk => { ctx._cache = {}; const who = ctx.authWhoIs_(tk); return !who || who.personId !== me.personId; });
+  /* A FAILED READ (a Google blip) must not say "nobody": it throws, and the phone retries. */
+  const real = props.getProperty; props.getProperty = () => { throw new Error('blip'); }; ctx._cache = {};
+  let blip = 'nobody'; try { blip = ctx.authWhoIs_(tokens[0]) ? 'known' : 'nobody'; } catch (e) { blip = 'thrown'; }
+  props.getProperty = real;
+  if (blip !== 'thrown') return ['a failed session read answered "' + blip + '" (backend/booking.gs authWhoIs_ must throw, so the session is never ended by a blip)'];
   return lost.length ? [lost.length + ' of 10 devices signed in to one account were signed out by the others (backend/booking.gs authNewSession_ must end no other session)'] : [];
 }
 const B = () => fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
 module.exports = { fail: 'a signed-in device can be signed out without Sign out', pass: 'ten devices on one account all stay signed in, opened again later',
   run: (t, tr, p) => faults(p),
   breaks: [{ what: 'a cap of three sessions per account', booking: B().replace('Date' + '.now(), Infinity)', 'Date' + '.now(), 2)') },
+    { what: 'a failed read answered as nobody', booking: B().replace("throw new Error('session-unchecked: ' + err);", 'return null;') },
     { what: 'a sweep by age', booking: B().replace("if (!v || !S(v.id)) { out.push(k); return; }", "if (!v || !S(v.id) || now - N(v.made) > 5 * 86400000) { out.push(k); return; }") }] };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('sessions-kept: ' + x));
   module.exports.breaks.forEach(b => { if (!faults(b).length) { console.error('sessions-kept: break not caught: ' + b.what); process.exitCode = 1; } });

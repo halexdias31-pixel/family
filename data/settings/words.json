@@ -472,7 +472,6 @@
   "or": "or",
   "no-connection": "No connection",
   "load-failed": "Your screen could not load: {why}",
-  "sign-in-again": "Sign in again",
   "no-connection-retry": "No connection \u00b7 tap to retry",
   "done-undo": "Done \u00b7 Undo",
   "drawing-space": "Drawing space",
