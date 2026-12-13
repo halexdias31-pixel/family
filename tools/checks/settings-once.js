@@ -1,6 +1,6 @@
 /* @family. — tools/checks/settings-once.js THE SETTINGS ARE READ, NEVER COPIED (owner: one settings file). data/settings/settings.json reaches
    each side as ONE generated module (tools/cards-gen.js: js/settings.js, backend/00-gen-settings.gs), built on deploy and never committed. So no
-   tracked js/*.js or backend/*.gs defines SHARED_SETTINGS or carries a SHARED block, and a settings value (a string of 12 or more characters)
+   tracked js/*.js or backend/*.gs defines SHARED_SETTINGS or carries a SHARED block, nor defines WORDS_FILE or carries a WORDS block (data/settings/words.json, same module), and a settings value (a string of 12 or more characters)
    is never typed as a literal in one. A RATCHET: the literals already typed (KNOWN, each a name the code looks up, not yet moved) may only go;
    a new one fails, and one that went must leave KNOWN too. because: should.once */
 'use strict';
@@ -21,6 +21,7 @@ function faults(read, tracked, plant) {
     let s = read(f);
     if (plant && plant.file === f) s += plant.add;
     if (/\bSHARED_SETTINGS\s*=[^=]|\/\* SHARED:BEGIN/.test(s)) out.push(f + ' keeps a copy of the settings (SHARED_SETTINGS); read the generated module instead');
+    if (/\bWORDS_FILE\s*=[^=]|\/\* WORDS:BEGIN/.test(s)) out.push(f + ' keeps a copy of the words (WORDS_FILE); read the generated module instead');
     vals.forEach(v => { const q = JSON.stringify(v).slice(1, -1); if (s.indexOf("'" + q + "'") !== -1 || s.indexOf('"' + q + '"') !== -1) got.add(f + ': ' + v); });
   });
   got.forEach(h => { if (KNOWN.indexOf(h) === -1) out.push(h + ' is a settings.json value typed again; read SHARED_SETTINGS'); });
@@ -31,6 +32,7 @@ module.exports = { fail: 'a settings value is copied or typed outside data/setti
   pass: 'each side reads the one settings module built from settings.json; no value typed again',
   run: (read, tracked, plant) => faults(read, tracked, plant),
   breaks: [{ what: 'the settings copied into core.js', file: 'js/core.js', add: '\nconst SHARED_SETTINGS = {};\n' },
+    { what: 'the words copied into core.js', file: 'js/core.js', add: '\nconst WORDS_FILE = {};\n' },
     { what: 'a settings value typed in the backend', file: 'backend/constants.gs', add: "\nconst TZ_ = 'Europe/London';\n" }] };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const tr = require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean);
