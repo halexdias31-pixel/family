@@ -707,13 +707,6 @@
     "save": {},
     "delete": {}
    },
-   "facets": [
-    {
-     "field": "calculator",
-     "step": false,
-     "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart"
-    }
-   ],
    "source": "data/questions.json + data-private + Ledger lib_questions",
    "loader": "js/data.js, js/library.js",
    "sheet": {
@@ -2513,8 +2506,6 @@
   }
  },
  "site": {
-  "facets": [
-  ],
   "say": "THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind declares (or reads by its kind, read.by) is in that kind's `facets`; the Finder's order is derived from the items in view (js/view.js nextFacetsNow_: nesting, then fewer values), never written."
  },
  "tagSet": {
