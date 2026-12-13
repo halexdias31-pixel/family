@@ -65,7 +65,7 @@
         "files":     { "type": "list", "of": "file" },
         "link":      { "type": "url" },
         "tags":      { "type": "list", "of": "text" },
-        "subject":   { "type": "word", "from": "subject" },
+        "subject":   { "type": "word", "from": "subject", "spec": true, "say": "`spec`: a value may carry its spec or option after the subject (Biology A, Combined Science: Synergy); the subject is the part before it (js/view.js subjectSplit_), the option its own detail." },
         "level":     { "type": "word", "from": "level", "school": "qualification", "say": "`school`: the sense a school word holds in this detail (data/settings/isced.json): a qualification here, a key stage in keyStage, an exam in exam, whatever cell it was typed in (js/shell.js schoolOwn_)." },
         "keyStage":  { "type": "word", "from": "level", "school": "stage" },
         "exam":      { "type": "word", "from": "level", "school": "exam" },
