@@ -170,4 +170,16 @@ function canInto(j, S) {
   return j;
 }
 
-module.exports = { canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* A FIELD'S OWN FORM IS THE SCHEMA'S (kind is just a detail, 13 Dec): a kind's own schema field that carries a form part (label, def, chars,
+   max, step, or a word's `values`) is laid on as the kind's declared field ({ label, options, def, chars, min, max, step, say }), the shape
+   the generic save (items.gs itemSave_), askProps_, travelModeField_ and notifyCellOn_ read; kinds.json no longer says it kind by kind. */
+const FORM_PARTS_ = ['label', 'def', 'chars', 'max', 'step'];
+function fieldsInto(j, S) {
+  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  Object.keys(SK).forEach(k => { const own = SK[k].fields || {}, K = (j.kinds || {})[k]; if (!K) return;
+    Object.keys(own).forEach(f => { const v = own[f]; if (!v || typeof v !== 'object' || !(FORM_PARTS_.some(p => v[p] !== undefined) || (v.type === 'word' && Array.isArray(v.values)))) return;
+      const o = {}; Object.keys(v).filter(p => p !== 'type').forEach(p => { o[p === 'values' ? 'options' : p] = v[p]; });
+      K.fields = Object.assign(K.fields || {}, { [f]: o }); }); });
+  return j;
+}
+module.exports = { fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };

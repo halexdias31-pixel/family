@@ -85,7 +85,7 @@ function levelMult(name, tutorRow) {
 
 /* ---------- WHAT ONE EXTRA SEAT ADDS, AS A FRACTION OF THE RATE § */
 /* AN EXTRA SEAT COSTS AT MOST THE FIRST STUDENT (620) — the server's `SEAT_RATE_MAX`, as a share of the rate. */
-/* THE MOST AN EXTRA SEAT MAY BE, AS A SHARE OF THE RATE: kinds.json's `extra_seat_rate` max (askProps_, form.js), read when asked. */
+/* THE MOST AN EXTRA SEAT MAY BE, AS A SHARE OF THE RATE: schema.json person `extra_seat_rate` max (askProps_, form.js), read when asked. */
 const STAFF_SEAT_MAX_ = () => askProps_('extra_seat_rate').max;
 /* THE EXTRA SEAT IS THE TUTOR'S OWN FIELD ONLY (owner, 28 Nov): their `extra_seat_rate`, a share of their rate, blank = 0.5 (owner, 5 Dec), never above 1.
    No site-wide `c` and no `B`; the extra-seat money goes up the manager chain (`chainShares_`). */
