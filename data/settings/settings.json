@@ -1021,7 +1021,6 @@
        "data/settings/roles.js": "owner",
        "data/settings/settings.json": "owner",
        "data/settings/words.json": "owner",
-       "data/settings/brand.json": "owner",
        "data/settings/countries.json": "owner",
        "data/settings/sources.json": "owner",
        "data/settings/default-pictures.json": "owner",

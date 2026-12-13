@@ -491,7 +491,7 @@ function ensurePersonIds_() {
  * is written down, and changing it is a cell rather than a search through the source.
  */
 function brandName() {
-  /* THE NAME CAME OFF THE `brand` TAB AND THAT TAB IS `data/settings/brand.json` NOW. § */
+  /* THE NAME IS BRAND_NAME (backend/constants.gs); the old brand tab and brand.json are gone. § */
   return BRAND_NAME;
 }
 
