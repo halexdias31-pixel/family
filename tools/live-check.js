@@ -156,7 +156,7 @@ async function ownTask(w) {
   const off = w.eval('JSON.stringify(STUFF.base.map(f => f.value))');
   if (!found) out.push('the task just made is not drawn under Task › Whose › Made by me (path ' + off + ')');
   /* EVERY DELETE'S ANSWER SEEN ON THE WIRE, so a refusal is said */
-  const gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
+  const f0 = w.fetch, gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
     if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
   /* ITS DELETE, on its card (else, the task never drawn, the same function the pill calls, so nothing is left behind) */
   { const more = card() && card().querySelector('[data-do="card-tool"][data-t="more"]'); if (more && !card().querySelector('[data-t="delete"]')) { more.click(); await new Promise(r => setTimeout(r, 300)); } } /* the tools behind the more tag (owner, 13 Dec card spec) */
