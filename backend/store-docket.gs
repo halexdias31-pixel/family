@@ -51,7 +51,7 @@ function docketFieldsOf_(pid, it, n) {
 }
 function docketItemOf_(d) {
   if (Object.prototype.hasOwnProperty.call(d, '~raw')) return d['~raw'];
-  const ks = Array.isArray(d.keys) ? d.keys : Object.keys(d).filter(k => DOCKET_OWN_.indexOf(k) === -1).map(docketUnesc_), it = {};
+  const ks = Object.keys(d).filter(k => DOCKET_OWN_.indexOf(k) === -1).map(docketUnesc_), it = {};
   ks.forEach(k => { const s = docketEsc_(k); if (Object.prototype.hasOwnProperty.call(d, s)) it[k] = d[s]; });
   const x = d.text_id != null && typeof it.title === 'string' ? docketTexts_()[S(d.text_id)] : null;
   if (x) it.title = it.title + '\n' + x.text;
@@ -69,9 +69,8 @@ function docketHeadOf_(pid, value) {
   });
   return { head: { person_id: pid, cell: cell }, items: items };
 }
-/* A PERSON'S ROWS IN THEIR ORDER: by an old `order` while every row still has one (until docket-order-7dec), else as they stand in the tab. */
-function docketOrdered_(rows) { return ( rows.length && rows.every(x => x.d.order !== undefined && x.d.order !== '' && isFinite(Number(x.d.order)))
-  ? rows.sort((a, b) => Number(a.d.order) - Number(b.d.order)) : rows.sort((a, b) => Number(a.r._row) - Number(b.r._row))); }
+/* A PERSON'S ROWS IN THEIR ORDER: as they stand in the tab (no row holds an old `order` any more, ?shapes=old 13 Dec). */
+function docketOrdered_(rows) { return rows.sort((a, b) => Number(a.r._row) - Number(b.r._row)); }
 /* THE CELL REBUILT from its header and its rows, in the order given: the cell as written, key order aside. */
 function docketCellOf_(head, rows) {
   if (Object.prototype.hasOwnProperty.call(head, 'raw')) return head.raw;

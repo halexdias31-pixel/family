@@ -9,8 +9,6 @@
    Every reader and writer goes through this file: allLessons_, lessonFind_, allPlaces_, placesOf_, placePut_, routesOf_,
    routesPut_. The old copy on each person (their `lessons` field) is gone
    (person-lessons-gone-9dec): no code reads or writes it (tools/checks/person-lessons.js). because: site.holds+should.once */
-/* THE IDS OF ONE AGREEMENT: its lesson's, prefixed. */
-const agreementIdOf_ = lessonId => 'A-' + S(lessonId);
 const jsonOr_ = (v, d) => { const x = itemJson_(v); return x === undefined ? d : x; };
 
 /* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
@@ -26,26 +24,21 @@ function lessonEveryPure_(rrule) {
   return hours && lessonRrulePure_(hours) === rrule ? hours : 0;
 }
 /* a lesson row (and its agreement row, or null) back as the lesson. */
-function lessonJoinPure_(r, a) {
+function lessonJoinPure_(r) {
   const o = jsonOr_(r.fields, {}), w = itemJson_(r.words), t = jsonOr_(r.time, {});
   if (w !== undefined) o.subject = w;
   if (t.when !== undefined) o.when = t.when;
   if (t.minutes !== undefined) o.minutes = t.minutes;
   if (t.end !== undefined) o.end = t.end;
   if (t.hours) o.rrule = lessonRrulePure_(t.hours);
-  /* the money in the lesson (since lesson-money-7dec), else the old agreement row. */
+  /* the money in the lesson (since lesson-money-7dec; no agreement row is left in the live Ledger, ?shapes=old 13 Dec). */
   if (o.money && typeof o.money === 'object') {
     const m = Object.assign({}, o.money); delete o.money; delete o.agreementId;
     if (m.paid !== undefined) { o.paid = m.paid; delete m.paid; }
     o.agreement = Object.assign({ set: Array.isArray(m.set) ? m.set : [] }, m);
     return o;
   }
-  const aid = o.agreementId; delete o.agreementId;
-  if (aid && a) {
-    const f = jsonOr_(a.fields, {}); delete f.lessonId;
-    if (f.paid !== undefined) { o.paid = f.paid; delete f.paid; }
-    o.agreement = Object.assign({ set: jsonOr_(a.set, []) }, f);
-  }
+  delete o.agreementId;
   return o;
 }
 /* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): one place, kept by `owner`, as its things row of kind
@@ -69,7 +62,7 @@ function venuePlacePure_(v) {
 const sameDeepPure_ = (a, b) => JSON.stringify(taskCanon_(a)) === JSON.stringify(taskCanon_(b)); /* the one key-order-blind compare (post-account.gs taskCanon_). because: should.once */
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
-const LESSON_KINDS = ['lesson', 'agreement', 'person']; /* agreement: the old rows, read until lesson-money-7dec has moved them */
+const LESSON_KINDS = ['lesson', 'person'];
 /* ---------- WHERE THEY ARE READ: things only (the lesson rows are the only truth). */
 function lessonImg_() { const img = storeImg_(TAB.things, LESSON_KINDS); img.tab = TAB.things; return img; }
 const lessonRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
@@ -99,9 +92,8 @@ function lessonSetOf_(ls) {
 const lessonSetHas_ = (ls, id) => (Array.isArray(ls._set) ? ls._set : lessonSetOf_(ls)).concat(S(ls[colName_('madeBy')]), listOf_(ls[colName_('sharedWith')])).map(S).filter(Boolean).indexOf(S(id)) !== -1;
 /* EVERY LESSON: [{ ls, row }], `row` the learner's person row. */
 function allLessons_() {
-  const img = lessonImg_(), ag = {};
-  lessonRowsOf_(img, 'agreement').forEach(a => { ag[S(a.id)] = a; });
-  return lessonRowsOf_(img, 'lesson').map(r => { const ls = lessonJoinPure_(r, ag[agreementIdOf_(r.id)] || null);
+  const img = lessonImg_();
+  return lessonRowsOf_(img, 'lesson').map(r => { const ls = lessonJoinPure_(r);
     /* ITS SET, kept out of sight (never sent): who may see it (lessonViewAs_). */
     Object.defineProperty(ls, '_set', { value: (jsonOr_(r.set, []) || []).map(S).filter(Boolean), enumerable: false });
     return { ls, row: findPerson('', S(ls.learnerId)) || {} }; });
