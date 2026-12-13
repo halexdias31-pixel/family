@@ -416,7 +416,7 @@ function learnAnswerPart_(x) {
   if (tickListed_(x)) return ''; /* A LIST'S TASK IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
   const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core task's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
-  if ((LEARN.tried[t] || {}).lazy || entryKeyOf_(x)) learnFill_(t); /* its own typed answer and entries, now it is shown */
+  if ((LEARN.tried[t] || {}).lazy || (entryKeyOf_(x) && (!learnAsk_(x) || LEARN.tried[t]))) learnFill_(t); /* a question asks only once it has been tried: one untried has no attempts to fetch */ /* its own typed answer and entries, now it is shown */
   const aid = A ? learnMathsAid_(x) : { attrs: {} };
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'answer-hint' } }) }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
