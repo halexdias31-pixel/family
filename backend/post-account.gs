@@ -349,7 +349,7 @@ function taskBase_(cell) {
   return s.length.toString(36) + '.' + h.toString(36);
 }
 /* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
-/* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its items one shape,
+/* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
    `whole` makes every item whole, each field in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
