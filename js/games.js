@@ -1,6 +1,6 @@
 /* @family. — js/games.js GAMES ARE TASKS (owner, 13 Dec: each game its own card under games; bare-bones on the one core). Each a task under
    Task › Game (kinds.json task items), drawn by the one card_ through its activity's `draw`: Flappy Bird (back from games.js before 1cbc137f,
-   one canvas, a tap or the space bar, nothing kept), the game console (an emulator: jsnes, fetched only when a game file is chosen; the file is
+   one canvas, a tap or the space bar, nothing kept), the game console (NES by jsnes, Game Boy to DS by EmulatorJS, fetched only when a game file is chosen; the file is
    the person's own and stays on this device), and chess for four (a stub on chess.js's pieces: four armies on the 14 × 14 board, each move a
    tap and a tap, no rules yet). Proven by tools/checks/game-tasks.js. */
 
@@ -37,16 +37,34 @@ const EMU_LIB_ = 'https://cdn.jsdelivr.net/npm/jsnes@2.1.0/dist/jsnes.min.js';
 const EMU_KEYS_ = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyX: 0, KeyZ: 1, ShiftLeft: 2, ShiftRight: 2, Enter: 3 };
 let EMU_ = null;
 function emulatorBoard_(x) {
-  return pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'emu-file', accept: '.nes', 'aria-label': String((x && x.title) || '') } })] })
-    + '<canvas class="emu" width="256" height="240" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
+  return pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'emu-file', accept: EMU_ACCEPT_, 'aria-label': String((x && x.title) || '') } })] })
+    + '<canvas class="emu" width="256" height="240" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas><div class="emu-host"></div>';
 }
 const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = EMU_LIB_; s.onload = () => ok(window.jsnes); s.onerror = no; document.head.appendChild(s); }));
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('emu-file') || !b.files || !b.files[0]) return;
+  if (emuSys_(b.files[0].name) !== 'nes') { emuOther_(b); return; }
   const c = b.closest('.card') && b.closest('.card').querySelector('canvas.emu'), rd = new FileReader(); if (!c) return;
   rd.onload = () => emuLib_().then(J => { const x = c.getContext('2d'), img = x.createImageData(256, 240);
     const nes = new J.NES({ onFrame: buf => { for (let i = 0; i < buf.length; i++) { const p = buf[i]; img.data[i * 4] = p & 255; img.data[i * 4 + 1] = (p >> 8) & 255; img.data[i * 4 + 2] = (p >> 16) & 255; img.data[i * 4 + 3] = 255; } x.putImageData(img, 0, 0); } });
     nes.loadROM(String(rd.result)); const R = EMU_ = { nes, c }; const go = () => { if (EMU_ !== R || !c.isConnected) return; nes.frame(); requestAnimationFrame(go); }; requestAnimationFrame(go); }).catch(() => {});
   rd.readAsBinaryString(b.files[0]); });
+/* THE OTHER SYSTEMS (owner, 13 Dec: back as the older site had them): Game Boy and Color, Advance, N64 and DS, by EmulatorJS (GPL-3.0) and its
+   cores, pinned, fetched only when such a file is chosen; the file is the person's own, read on this device and never sent. Its own keys play it. */
+const EMU_SYS_ = { nes: 'nes', gb: 'gb', gbc: 'gb', gba: 'gba', z64: 'n64', n64: 'n64', v64: 'n64', nds: 'nds' };
+const EMU_ACCEPT_ = Object.keys(EMU_SYS_).map(e => '.' + e).join(',');
+const EMU_CORE_ = { gb: 'gambatte', gba: 'mgba', n64: 'mupen64plus_next', nds: 'melonds' };
+const EMU_VER_ = '4.2.3', EMU_CDN_ = 'https://cdn.jsdelivr.net/npm/', EMU_SRC_ = ['storage.js', 'gamepad.js', 'nipplejs.js', 'shaders.js', 'GameManager.js', 'compression.js', 'emulator.js'];
+const emuSys_ = name => EMU_SYS_[String(name || '').toLowerCase().replace(/^.*\./, '')] || '';
+const emuScript_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+let EMU_JS_ = null;
+const emuJs_ = () => EMU_JS_ || (EMU_JS_ = EMU_SRC_.reduce((p, f) => p.then(() => emuScript_(EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/src/' + f)), Promise.resolve()).catch(e => { EMU_JS_ = null; throw e; }));
+function emuOther_(b) {
+  const card = b.closest('.card'), host = card && card.querySelector('.emu-host'), sys = emuSys_(b.files[0].name), core = EMU_CORE_[sys]; if (!host || !core) return;
+  EMU_ = null; const url = URL.createObjectURL(b.files[0]);
+  emuJs_().then(() => { const pkg = EMU_CDN_ + '@emulatorjs/core-' + core + '@' + EMU_VER_ + '/'; host.id = 'emu-host';
+    new window.EmulatorJS('#emu-host', { gameUrl: url, system: core, dataPath: EMU_CDN_ + '@emulatorjs/emulatorjs@' + EMU_VER_ + '/data/', startOnLoad: true, disableLocalStorage: true,
+      filePaths: { [core + '.json']: pkg + 'reports/' + core + '.json', [core + '-wasm.data']: pkg + core + '-wasm.data', [core + '-legacy-wasm.data']: pkg + core + '-legacy-wasm.data' } }); }).catch(() => {});
+}
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = EMU_KEYS_[e.code]; if (k == null || !EMU_ || !EMU_.c.isConnected) return; e.preventDefault(); EMU_.nes[t === 'keydown' ? 'buttonDown' : 'buttonUp'](1, k); }));
 
 /* ---------- CHESS FOR FOUR (a stub, owner 13 Dec: queued): the 14 × 14 board less its four 3 × 3 corners, four armies (red, blue, yellow,

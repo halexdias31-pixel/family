@@ -196,7 +196,8 @@
      "title": "{name}",
      "notes": "{say}",
      "list": "Ideas",
-     "category": "{area}",
+     "category": "Ideas",
+     "area": "{area}",
      "madeBy": "$site"
     }
    }, {
