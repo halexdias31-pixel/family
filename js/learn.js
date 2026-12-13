@@ -550,7 +550,10 @@ const tickPlaceSay_ = v => { const s = String(v == null ? '' : v).trim(), F = ((
    orders (kinds.json task `list.order`) is listed when it has a when, or is made by me / shared with me (one's own cell's rows are one's own). */
 const listOrdered_ = x => !!(x && (((defOf_(x) || {}).list || {}).order));
 const listOwnCell_ = x => !!(x && x.keyKind); /* read from one's own list (kinds.json task ask `stamp`) */
-const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, localMinIso_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
+/* THE MINUTE, ONCE A PAINT (owner, 13 Dec: slowness; every record asked the clock): the paint's own minute for every record it lists. */
+let TICK_NOW_ = [-1, '', 0];
+const tickNow_ = () => { const t = Date.now(); if (TICK_NOW_[0] === FACET_PAINT_ && TICK_NOW_[1] && t - TICK_NOW_[2] < 1000) return TICK_NOW_[1]; TICK_NOW_ = [FACET_PAINT_, localMinIso_(), t]; return TICK_NOW_[1]; }; /* and never older than a second */
+const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, tickNow_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike; reading stops cycling, owner 11 Dec): the lines of its
    own words after its name (the backend gives a `text_id` task its chapter's text under its name, backend/store-docket.gs docketItemOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the

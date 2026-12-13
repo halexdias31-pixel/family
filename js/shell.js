@@ -108,6 +108,9 @@ const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map
 /* ONE RECORD A ROW A VERSION (owner, 13 Dec: slowness): a row's record is kept on the row while the data's version and the viewer are the same,
    so a step that narrows the library builds the list again without building each record again (no reader changes one: tools/checks/build-once.js). */
 const REC_OF_ = new WeakMap();
+/* MAY THE VIEWER SEE IT, ONCE A RECORD (owner, 13 Dec: slowness): a record is made anew for a new data version or viewer (recOf_), so its answer is kept on it. */
+const REC_SEES_ = new WeakMap();
+const recSees_ = x => { const o = REC_SEES_.get(x); if (o !== undefined) return o; const v = !!sees_(x); REC_SEES_.set(x, v); return v; };
 let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffItemsBuild_ sets it): a row's words are put on it when they come (learn.js learnRowsNow_) */
 const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? REC_OF_.get(r) : null; if (o && o.v === v) return o.x;
   const a = ((ITEM_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); if (r && typeof r === 'object') REC_OF_.set(r, { v, x }); return x; };
@@ -138,7 +141,7 @@ function stuffItemsBuild_() {
 function stuffItemsFill_(out) {
   Object.keys(KINDS_()).forEach(k => {
     const K = KINDS_()[k], kept0 = kindRowsWith_(K, DATA[k + 's'] || DATA[(K.sheet || {}).tab]), ask = (K.ask || {}).keep, kept = ask && DATA[ask] ? [].concat(DATA[ask], kept0 || []) : kept0, rows = K.rows ? kindRows_(K.rows) : K.items && Array.isArray(kept) ? kindItemsWith_(K, kept) : K.items /* a kind's own fixed items (kinds.json `items`: chess, the owner's ideas) */ || kept;
-    if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (sees_(x)) out.push(x); });
+    if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (recSees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (a kind that signs in, from the schema: kindSignsIn_): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
     /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in item (Sign out once signed in) in People (sign.js signItem_). */
@@ -146,7 +149,7 @@ function stuffItemsFill_(out) {
     if (!USER && kindSignsIn_(k)) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextFacetsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
-  learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (sees_(x)) out.push(x); });
+  learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; in an end, each after another as they came. because: persons */
   const at = x => (ITEM_KINDS.ends || []).indexOf((ITEM_KINDS.endOf || {})[x.kind]);
