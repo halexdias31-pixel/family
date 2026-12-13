@@ -627,7 +627,7 @@ function itemDocket_(body, v) {
    Docket beside their own (post-account.gs postDocketImport_ `shared`) and on the e-ink screen when shared with its account (eink.gs). Only a
    task's own words go: its title, notes, when (its due day), the set by account name, its time, place and price (owner, 9 Dec: a price is a plain detail).
    tools/checks/task-sharing.js. because: should.once+persons */
-const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'minutes', 'category', 'people', 'place', 'price']; /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
+const SHARED_FIELDS_ = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'minutes', 'category', 'people', 'place', 'price', 'costs', 'rrule', 'exdate', 'rdate', 'moved', 'link', 'subject', 'level', 'board', 'spec']; /* a lesson is a task (owner, 13 Dec): its rule, its changed dates, its Join link and its tags go too; price and costs to its maker alone (makerHides_) */ /* every detail goes to everyone on it (owner, 9 Dec: a price is a plain detail, children may see it) */
 function sharedRowPure_(id, data, nameOf, viewerId) {
   const o = { id: 'shared-' + id, sharedId: id, people: pidsOf_(data).map(nameOf || (p => p)) };
   const by = colName_('madeBy'); if (S(data[by])) o[by] = S(data[by]); /* who made it: Whose › Made by me (js/access.js madeWhose_) */

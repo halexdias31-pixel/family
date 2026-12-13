@@ -32,5 +32,5 @@
 "trip": "made:1111111 shared:1111111 person:1111111 learner:1111111 guest:1111111 personMade:1111111 none:1111111",
 "venue": "made:1111111 shared:1111111 person:1111111 learner:1111111 guest:1111111 personMade:1111111 none:1111111",
 "vote": "made:0100000 shared:0000000 person:0000000 learner:0000000 guest:0000000 personMade:0100000 none:0000000",
-"~task money": "price:00,11,00,00,00,00,00 costs:00,10,00,00,00,00,00"
+"~task money": "price:00,11,00,00,00,00,00 costs:00,11,00,00,00,00,00"
 }
