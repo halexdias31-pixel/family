@@ -3,7 +3,7 @@
    Movie, a folder named for a type that type, a file under `shared` seen by anyone signed in and every other by the owner alone); (2) the one set
    rule sends a non-shared video to the owner only, never to another account, and a guest nothing; (3) on a made-up child's page (jsdom,
    tools/lib/site-browser.js) a video draws through the one card_ with its player and its answer pill, the Finder narrows Task › Video to Reel, and
-   Submit with 1 marks it done. Planted: the type rule turned round, the set rule skipped, the player dropped from the card, Submit not saving. because: should.private+should.once */
+   Submit with 1 marks it done. Planted: the type rule turned round, the set rule skipped, the player dropped from the card, Submit not saving, the reels folder (owner, 13 Dec) not typed Reel. because: should.private+should.once */
 'use strict';
 /* a list detail's values, the one reader both sides run (js/shared-cells.js listOf_) */
 const listOf_ = () => { const c = require('vm').createContext({}); require('vm').runInContext(require('fs').readFileSync(require('path').join(__dirname, '../../js/shared-cells.js'), 'utf8') + ';this.listOf_ = listOf_;', c); return c.listOf_; };
@@ -15,6 +15,7 @@ const PLANTS = {
   leak: t => t.replace('.filter(r => itemMaySee_(', '.filter(r => true || itemMaySee_('),
   noplay: t => t.replace('const play = [].concat(C.play || [])', 'const play = [].concat([])'),
   nosubmit: t => t.replace("if (TASK_RIGHT_(v) ? !done : done && !v) {", 'if (false) {'),
+  noreels: t => t.replace("[reels, ['reels']]", "[reels, []]"),
 };
 /* THE BACKEND'S OWN CODE, in a box: videos-drive.gs and the one set rule (items.gs itemMaySee_). */
 function backend(read, plant) {
@@ -55,13 +56,13 @@ function backend(read, plant) {
    videosDriveList_ and videosAll_ against a fake Drive; the film is listed, typed Movie by its folder, owner-only, kept, and sent to the owner. */
 function nested(rule, src, V) {
   const out = [], tree = { root: [['f', 'A1', 'Notflix adults'], ['f', 'K1', 'Notflix kids'], ['f', 'D1', 'documentaries']],
-    A1: [['f', 'A2', 'Films']], A2: [['f', 'A3', 'Drama']], A3: [['f', 'A4', 'Old']], A4: [['v', 'DEEPFILM01', 'Deep.Film.1987.mkv']], K1: [], D1: [] };
+    A1: [['f', 'A2', 'Films']], A2: [['f', 'A3', 'Drama']], A3: [['f', 'A4', 'Old']], A4: [['v', 'DEEPFILM01', 'Deep.Film.1987.mkv']], K1: [], D1: [], REELROOT: [['v', 'WIDECLIP01', 'Beach day.mp4']] };
   for (let i = 0; i < 600; i++) tree.D1.push(['v', 'DOC' + String(i).padStart(8, '0'), 'A rather long documentary title number ' + i + ' (2001).mp4']);
   const kept = {}, people = [{ person_id: 'P000', owner: true }, { person_id: 'P-E1' }];
   const box = { listOf_: listOf_(), S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: require('../lib/names.js').colName,
     readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '', Logger: { log: () => {} },
     itemViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, site: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
-    DRIVE_ID_RE: /^[A-Za-z0-9_-]{4,}$/, config: () => ({ videos_folder: 'root' }), VIDEOS_FOLDER_KEY: 'videos_folder', SHARED_SETTINGS: { videos: V },
+    DRIVE_ID_RE: /^[A-Za-z0-9_-]{4,}$/, config: () => ({ videos_folder: 'root', reels_folder: 'REELROOT' }), VIDEOS_FOLDER_KEY: 'videos_folder', REELS_FOLDER_KEY: 'reels_folder', SHARED_SETTINGS: { videos: V },
     ScriptApp: { getOAuthToken: () => 't' }, cacheGet_: k => kept[k] || '', cachePut_: (k, b) => { kept[k] = b; },
     CacheService: { getScriptCache: () => ({ get: () => null, put: (k, b) => { if (b.length > 100000) throw new Error('Argument too large'); } }) },
     UrlFetchApp: { fetch: u => { const id = (decodeURIComponent(u).match(/'([^']+)' in parents/) || [])[1];
@@ -71,6 +72,9 @@ function nested(rule, src, V) {
   const rows = box.all(), deep = rows.find(r => r.id === 'video-DEEPFILM01');
   if (!deep) return ['a film four folders under the root is not listed (' + rows.length + ' videos listed)'];
   if (deep.videoType !== 'Movie' || deep.see !== 'owner' || deep.videoCategory !== 'Old') out.push('the deep film is not an owner-only Movie in its own folder: ' + JSON.stringify(deep));
+  /* HIS REELS (owner, 13 Dec): a video under the reels folder is a Reel task, even one wider than tall, seen by the owner alone. */
+  const reel = rows.find(r => r.id === 'video-WIDECLIP01');
+  if (!reel) out.push('a video in the reels folder is not listed'); else if (reel.videoType !== 'Reel' || reel.category !== 'reel' || reel.see !== 'owner') out.push('a video in the reels folder is not an owner-only Reel: ' + JSON.stringify(reel));
   if (!Object.keys(kept).length) out.push('a list of ' + rows.length + ' videos is not kept between opens, so every open walks Drive again');
   if (!box.for_(people[0]).some(r => r.id === 'video-DEEPFILM01')) out.push('the owner is not sent his deep film');
   if (box.for_(people[1]).some(r => r.id === 'video-DEEPFILM01')) out.push('another account is sent the owner\'s film');
@@ -109,7 +113,7 @@ module.exports = {
   fail: 'a video is not an item like any task',
   pass: 'a video\'s fields are derived, a non-shared one reaches the owner alone, it draws through card_ with its player, the Finder narrows to reels, and Submit done marks it done',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the type rule turned round', p: 'tall' }, { what: 'the set rule skipped', p: 'leak' }, { what: 'the player dropped from the card', p: 'noplay' }, { what: 'Submit not saving', p: 'nosubmit' }],
+  breaks: [{ what: 'the type rule turned round', p: 'tall' }, { what: 'the set rule skipped', p: 'leak' }, { what: 'the player dropped from the card', p: 'noplay' }, { what: 'Submit not saving', p: 'nosubmit' }, { what: 'the reels folder not typed Reel', p: 'noreels' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));
