@@ -12,18 +12,6 @@ function bookingTabs_() {
   return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
 }
 const bookingRows_ = () => [].concat(...bookingTabs_().map(t => t.rows));
-/* A BOOKING READ BY ITS STANDARD NAMES (owner, 11 Dec: one task standard; 13 Dec: no reader maps it back to the old booking names): its
-   listed dates (`when`) as the days a card says (dd/mm/yy), its weekdays and start time worked out from them, its place's name, its people's
-   names, its length in hours and its costs, each from the one detail that holds it. Pure but for the names. tools/checks/booking-std.js. */
-const bookingDays_ = j => whenRead_(j).dates.map(String).filter(d => /^\d{4}-\d\d-\d\d/.test(d));
-const bookingDatesOf_ = j => bookingDays_(j).map(d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4)); // because: world:standards (dd/mm/yy, as the card says a day)
-function bookingAt_(j) { const ds = bookingDays_(j), hm = (/T(\d\d:\d\d)/.exec(ds[0] || '') || [])[1], on = {};
-  ds.forEach(d => { on[(new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay() + 6) % 7] = 1; });
-  return { day: SHARED_SETTINGS.days.map(([, n], i) => (on[i] ? n : '')).filter(Boolean).join(', '), time: hm ? hm + ':00' : '' }; }
-const bookingPlace_ = (j, nameOf) => (S(j && j.place) ? (nameOf || personNameOf_)(S(j.place)) : '');
-const bookingPeople_ = (j, nameOf) => listOf_(j && j.people).map(S).filter(Boolean).map(nameOf || personNameOf_);
-const bookingHours_ = j => (S(j && j.length) !== '' && isFinite(+j.length) ? +j.length / 60 : 0);
-const bookingCost_ = (j, k) => ((j && j.costs && typeof j.costs === 'object') ? j.costs[k] : undefined);
 /* A BOOKING'S DECLARED FIELDS (its venue, room and level, each held to its max). */
 const bookingFields_ = () => (ITEM_KIND_DETAILS.fields || {})[BOOKING_ACTIVITY] || [];
 

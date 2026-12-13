@@ -26,7 +26,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
 
     const confirmedTutor = ts[0];
     const caps = [capacityFor('person', confirmedTutor && confirmedTutor.name),
-                  capacityFor('venue', bookingPlace_(j)), N(j.people_max)].filter(x => x > 0);
+                  capacityFor('venue', bookingPlace_(j)), bookingSeats_(j)].filter(x => x > 0);
     const maxKids = caps.length ? Math.min.apply(null, caps) : 4;
     const dates = bookingDatesOf_(j), at = bookingAt_(j);
 
@@ -36,7 +36,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
     const iAmIn = viewerIsAdmin
       || (!!meAskedName && cs.some(c => key(c.name) === key(meAskedName)))
       || (!!meAskedName && ts.some(t2 => key(t2.name) === key(meAskedName)));
-    const openToOthers = TRUE_(j.open);
+    const openToOthers = bookingOpen_(j);
     const seatsGoing = Math.max(0, maxKids - cs.length);
     /* NO PREFERENCE IS OPEN TO EVERY APPROVED TUTOR until one is chosen: tutors apply, the client picks. */
     const canApply = viewerTutor && TRUE_(j.stealable) && !confirmedTutor && !ts.some(t2 => key(t2.name) === key(meAskedName));
@@ -84,11 +84,11 @@ function jobCardWhat_(j, x, viewerIsAdmin, cfg) {
     slotCodes: typeof jobCodes_ === 'function' ? jobCodes_(j).join(',') : '',
     location: bookingPlace_(j) || 'Online',
     /* WHAT A SEAT COSTS. A class row carried no price at all — so the card read `j.price`, found nothing, and printed "Your seat £0.00" on a list that is priced § */
-    price: tutorOnly ? '' : N(j.price),
-    tutorPay: (viewerIsAdmin || iTeach) && S(bookingCost_(j, 'tutor_pay')) !== '' ? N(bookingCost_(j, 'tutor_pay')) : '',
-    adminKeeps: viewerIsAdmin && S(bookingCost_(j, 'admin_profit')) !== '' ? N(bookingCost_(j, 'admin_profit')) : '',
+    price: tutorOnly ? '' : bookingPrice_(j),
+    tutorPay: (viewerIsAdmin || iTeach) && S(bookingMoney_(j).tutorPay) !== '' ? N(bookingMoney_(j).tutorPay) : '',
+    adminKeeps: viewerIsAdmin && S(bookingMoney_(j).adminProfit) !== '' ? N(bookingMoney_(j).adminProfit) : '',
     /* THE ROOM AND CARD FEES, so the admin's card adds up: client pays = tutor + this + admin. */
-    feesKept: viewerIsAdmin ? money_(N(bookingCost_(j, 'venue_cost')) + N(bookingCost_(j, 'card_fees'))) : '',
+    feesKept: viewerIsAdmin ? money_(N(bookingMoney_(j).venueCost) + N(bookingMoney_(j).cardFees)) : '',
     /* AND WHICH TERM, so the card can say when. `term_name` is the column; `term` is what I
        called it and it does not exist. */
     term: S(j[colName_('termName')]),
