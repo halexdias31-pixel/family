@@ -60,14 +60,7 @@ function json(rel) {
 /* columns) that see it: self, parent (family_link), tutor, signedIn (any account), anyone (a guest too), owner (the one owner, no other admin). */
 /* An admin sees every item but an owner one. `see.who` is DERIVED here, in the words the site and backend read (itemMaySee_); never hand-written. */
 /* Prices are no relationship, and hidden from nobody (owner, 9 Dec). */
-const AUDIENCE_WORDS = { self: 'self', parent: 'family', tutor: 'staff', signedIn: 'signedIn', anyone: 'anyone', guest: 'anyone', owner: 'owner' };
-function seeWhoOf(aud, at) {
-  const w = (aud || []).map(a => { if (!AUDIENCE_WORDS[a]) throw new Error('kinds.json ' + at + ': audience "' + a + '" is not one of ' + Object.keys(AUDIENCE_WORDS).join(', ')); return AUDIENCE_WORDS[a]; });
-  if (w.indexOf('owner') !== -1) return 'owner';
-  if (w.indexOf('anyone') !== -1) return 'anyone';
-  if (w.indexOf('signedIn') !== -1) return 'signedIn';
-  return w.concat('admin').join(', ');
-}
+const { seeWhoOf } = require('./schema.js'); /* one statement (step 5) */
 /* A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail): kinds.json `details.task`, the rules every list of tasks holding a `when` reads
    (its repeat rule, rotations, plans, places, `each`), given to each such list here, so no kind keeps them as its own. */
 function tasked(o) {

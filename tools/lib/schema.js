@@ -135,4 +135,22 @@ function formFields(kinds, M) {
   return n;
 }
 
-module.exports = { formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* WHO EACH KIND IS FOR, FROM THE SCHEMA ALONE (docs/schema-plan.md step 5): data/settings/schema.json `sees.audience` laid on kinds.json as
+   it is read (tools/lib/kinds-src.js): a kind's or activity's `audience`, a stored kind's `see.who` (seeWhoOf: the words the site and backend
+   read, itemMaySee_). kinds.json never says either (tools/checks/schema.js). */
+const AUDIENCE_WORDS = { self: 'self', parent: 'family', tutor: 'staff', signedIn: 'signedIn', anyone: 'anyone', guest: 'anyone', owner: 'owner' };
+function seeWhoOf(aud, at) {
+  const w = (aud || []).map(a => { if (!AUDIENCE_WORDS[a]) throw new Error((at || '') + ': audience "' + a + '" is not one of ' + Object.keys(AUDIENCE_WORDS).join(', ')); return AUDIENCE_WORDS[a]; });
+  if (w.indexOf('owner') !== -1) return 'owner';
+  if (w.indexOf('anyone') !== -1) return 'anyone';
+  if (w.indexOf('signedIn') !== -1) return 'signedIn';
+  return w.concat('admin').join(', ');
+}
+function audienceInto(j, S) {
+  const A = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).sees || {}).audience || {};
+  Object.keys(A.kinds || {}).forEach(k => { const K = (j.kinds || {})[k] || (j.activities || {})[k]; if (!K) throw new Error('schema.json sees.audience.kinds names ' + k + ', no kind or activity'); K.audience = A.kinds[k].slice(); });
+  Object.keys(A.stored || {}).forEach(k => { const K = (j.stored || {})[k]; if (!K) throw new Error('schema.json sees.audience.stored names ' + k + ', no stored kind'); K.see = Object.assign({ who: seeWhoOf(A.stored[k], k) }, K.see || {}); });
+  return j;
+}
+
+module.exports = { AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };

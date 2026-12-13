@@ -41,9 +41,6 @@
   "answer": {
    "is": "record",
    "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
-   "audience": [
-    "signedIn"
-   ],
    "rows": {
     "because": "persons",
     "from": [
@@ -360,11 +357,6 @@
      "GCSE": 5
     }
    },
-   "audience": [
-    "self",
-    "parent",
-    "tutor"
-   ],
    "see": {
     "hide": {
      "admin": [
@@ -1428,9 +1420,6 @@
      }
     }
    },
-   "audience": [
-    "anyone"
-   ],
    "thing": {
     "words": "name"
    }
@@ -2035,9 +2024,6 @@
      "kind"
     ]
    },
-   "audience": [
-    "self"
-   ],
    "forms": {
     "docket-address": {
      "draft": false,
@@ -2490,9 +2476,6 @@
      }
     }
    },
-   "audience": [
-    "anyone"
-   ],
    "thing": {
     "words": "name"
    }
@@ -2640,7 +2623,6 @@
    "shape": "Card",
    "bodyAs": "record",
    "live": {"money": "kcBookingMoney_(row)"},
-   "audience": ["self", "parent", "tutor"],
    "thing": {"words": "subject"},
    "card": {
     "card": "receipt",
@@ -2758,9 +2740,6 @@
   "icon": {
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
    "is": "thing",
-   "audience": [
-    "anyone"
-   ],
    "thing": {
     "words": "title"
    },
@@ -2803,9 +2782,6 @@
   "video": {
    "say": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
    "is": "thing",
-   "audience": [
-    "anyone"
-   ],
    "thing": {
     "words": "title"
    },
@@ -3093,9 +3069,6 @@
     "owner": [
      "person_id"
     ]
-   },
-   "see": {
-    "who": "self, family, staff, admin"
    }
   },
   "application": {
@@ -3116,9 +3089,6 @@
     "owner": [
      "person_id"
     ]
-   },
-   "see": {
-    "who": "self, admin"
    },
    "groups": {
     "because": "should",
@@ -3143,18 +3113,12 @@
     "who": "actor",
     "what": "action",
     "item": "job_id"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "claude_note": {
    "sheet": {
     "tab": "claude_notes",
     "id": "note_id"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "client_error": {
@@ -3179,9 +3143,6 @@
      "sort": "-last",
      "max": 50
     }
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "digest": {
@@ -3192,9 +3153,6 @@
     "who": "learner_id",
     "what": "status",
     "item": "week_of"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "exam": {
@@ -3204,9 +3162,6 @@
     "owner": [
      "person_id"
     ]
-   },
-   "see": {
-    "who": "self, family, staff, admin"
    }
   },
   "fact": {
@@ -3245,9 +3200,6 @@
     "owner": [
      "who"
     ]
-   },
-   "see": {
-    "who": "staff, admin"
    }
   },
   "family_link": {
@@ -3258,9 +3210,6 @@
      "parent_id",
      "child_id"
     ]
-   },
-   "see": {
-    "who": "self, admin"
    }
   },
   "health": {
@@ -3271,27 +3220,18 @@
     "who": "device",
     "what": "version",
     "item": ""
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "herd_question": {
    "sheet": {
     "tab": "herd",
     "id": "question_id"
-   },
-   "see": {
-    "who": "anyone"
    }
   },
   "holiday": {
    "sheet": {
     "tab": "holidays",
     "id": "holiday_id"
-   },
-   "see": {
-    "who": "anyone"
    }
   },
   "lens": {
@@ -3302,9 +3242,6 @@
     "who": "by_id",
     "what": "action",
     "item": "for_id"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "lib_serve": {
@@ -3315,9 +3252,6 @@
     "who": "person_id",
     "what": "served",
     "item": "day"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "library_card": {
@@ -3330,9 +3264,6 @@
     "owner": [
      "person_id"
     ]
-   },
-   "see": {
-    "who": "self, admin"
    }
   },
   "option": {
@@ -3342,9 +3273,6 @@
      "list_name",
      "value"
     ]
-   },
-   "see": {
-    "who": "anyone"
    }
   },
   "price_rule": {
@@ -3354,27 +3282,18 @@
      "kind",
      "label"
     ]
-   },
-   "see": {
-    "who": "staff, admin"
    }
   },
   "promo_code": {
    "sheet": {
     "tab": "promo_codes",
     "id": "code"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "push_token": {
    "sheet": {
     "tab": "push_tokens",
     "id": "token_id"
-   },
-   "see": {
-    "who": "admin"
    },
    "groups": {
     "because": "should+persons",
@@ -3397,9 +3316,6 @@
     "owner": [
      "person_id"
     ]
-   },
-   "see": {
-    "who": "anyone"
    }
   },
   "reaction": {
@@ -3410,9 +3326,6 @@
     "who": "person_id",
     "what": "emoji",
     "item": "post_id"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "receipt": {
@@ -3422,9 +3335,6 @@
     "owner": [
      "person_id"
     ]
-   },
-   "see": {
-    "who": "self, family, admin"
    }
   },
   "record": {
@@ -3450,9 +3360,6 @@
      }
     }
    },
-   "see": {
-    "who": "admin"
-   },
    "groups": {
     "because": "should",
     "say": "THE FIELDS A RECORD'S CARD SHOWS ON ITS PAGE (records.gs RECORD_PAGE_FIELDS).",
@@ -3469,27 +3376,18 @@
    "sheet": {
     "tab": "reports",
     "id": "report_id"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "room": {
    "sheet": {
     "tab": "rooms",
     "id": "room_id"
-   },
-   "see": {
-    "who": "anyone"
    }
   },
   "setting": {
    "sheet": {
     "tab": "config",
     "id": "key"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "submission": {
@@ -3500,18 +3398,12 @@
     "who": "person_id",
     "what": "verdict",
     "item": "key"
-   },
-   "see": {
-    "who": "admin"
    }
   },
   "trip": {
    "sheet": {
     "tab": "trips",
     "id": "trip_id"
-   },
-   "see": {
-    "who": "anyone"
    }
   },
   "vote": {
@@ -3522,9 +3414,6 @@
     "who": "person_id",
     "what": "choice",
     "item": "post_id"
-   },
-   "see": {
-    "who": "admin"
    }
   }
  },
