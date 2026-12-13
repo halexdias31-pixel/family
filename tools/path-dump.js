@@ -4,6 +4,7 @@
    rule (js/view.js nextFacet, js/shell.js facetOwn_) down every value: one line per path, its steps `field=value` and the ids it ends on.
    `node tools/path-dump.js [--as none|child] [--depth N] > out.txt`; diff two runs to list the paths a change moves. Never a CI rule. */
 'use strict';
+process.env.SITE_DOCKET = process.env.SITE_DOCKET || 'full'; /* the fuller made-up Docket (tools/lib/site-browser.js), so task details split */
 const SB = require('./lib/site-browser.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), NOW = Date.UTC(2026, 11, 14, 9);
