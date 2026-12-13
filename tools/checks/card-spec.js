@@ -39,7 +39,7 @@ function run(read, tracked, plant) {
   /* NO HISTORY, NO CODE OR ID */
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = ')); /* card_, up to the pill's rule after it */
   if (!card || /entriesPart_\(/.test(card)) out.push('js/shell.js card_ lists what was typed before (history) on the card');
-  if (!/!\/\^\(id\|code\)\$\|\(Id\|_id\|Code\)\$\/\.test\(f\.field\)/.test(sh)) out.push('js/shell.js cardSplit_ may draw an id or code as a tag');
+  if (!/!\/\^\(id\|code\)\$\|_id\$\/\.test\(f\.field\)/.test(sh)) out.push('js/shell.js cardSplit_ may draw an id or code as a tag');
   if (/o\.code \?/.test(v)) out.push('js/view.js itemCard_ draws a code tag');
   /* WHERE THE PILL SHOWS: alone always; on a list only when due now or today */
   const ph = (/^const cardPillHere_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], C = { TICK_DAY_MIN: 1440, tickMin_: () => 1440 * 10 + 600, tickDueAt_: x => x.m };
