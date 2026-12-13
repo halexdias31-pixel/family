@@ -330,7 +330,7 @@ function learnFill_(t) {
           Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
       paint(); }, () => keys.forEach(k => ENTRY_ASKED.delete(k))); });
 }
-const entryKeyOf_ = x => (typeof learnAsk_ === 'function' && learnAsk_(x) ? '' : learnKeyOf_(x) || ''); /* a task's key (a Docket line's, chess's); never a question's */
+const entryKeyOf_ = x => learnKeyOf_(x) || ''; /* a task's key (a Docket line's, chess's), and a question's: its earlier answers are its attempts (owner, 13 Dec tag rule; backend doget.gs entryKey_) */
 function entriesOf_(x) {
   const k = x && entryKeyOf_(x); if (!k) return [];
   const seen = new Set();
@@ -537,7 +537,7 @@ function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 
   const who = [];
   const title = String(x.title || '').split('\n')[0];
   return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len).replace(/ (?=\d)/g, ' \u00b7 ') /* A LENGTH'S PARTS ONE TAG EACH, each number with its unit (owner, 13 Dec card v4): "1 h", "30 min"; the one tag split (shell.js cardSplit_) */,
-    in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
+    in: m != null && m > t0 && at ? sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0).replace(/ (?=\d)/g, ' \u00b7 ') } }) /* HOW SOON, ONE TAG PER PART (owner, 13 Dec card v4): "in 1 d", "7 h", "7 min"; after the date in the one order */ : '', place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '' }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)
    is a word only in the place's sense, so it is said with what it is, "Place: out", as a rotation's pick says what it shares; a named place is its own name. because: word:word */
@@ -833,6 +833,7 @@ function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOL
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
     if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t, v); return; } /* right: done; cleared: taken back */
     if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); [].slice.call(document.querySelectorAll('.ans-box')).forEach(box => { if (box.dataset.k === t) box.value = ''; }); } return; } /* not done: a private note, kept under it */
+  const v = String(b.value || '').trim(); if (v && b.dataset.k) (ENTRY_HOLD[b.dataset.k] = ENTRY_HOLD[b.dataset.k] || []).push({ at: Date.now(), words: v, v: 'sent' }); /* this answer an attempt at once (owner, 13 Dec tag rule) */
   learnSend_(b.dataset.k); };
 /* ENTER SAVES (owner, 13 Dec tag rule: a typeable tag is typed, Enter saves; no Submit tag): Enter in a card's pill sends it (learnSubmit_); Shift+Enter a new line. tools/checks/tag-taps.js */
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && b.dataset.k && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); learnSubmit_(b); } });

@@ -38,7 +38,7 @@ function book(plant, read) {
   $('submissionsAppend_("PA", [{ id: "sentry1abcdefgh", key: "habit:docket:shared-T1@once", answer: "running late", verdict: "said", at: Date.UTC(2026, 11, 9, 9, 0), label: "x" }, { id: "sentry2abcdefgh", key: "Q-maths-1", answer: "42", verdict: "right", at: Date.UTC(2026, 11, 9, 9, 5), label: "x" }], Date.UTC(2026, 11, 9, 20, 0)); clearCache(); return "";');
   let dg = read('backend/doget.gs');
   if (plant && plant.p === 'others') dg = dg.replace('    if (!who || !k || key(who) !== key(pid)) return;', '    if (!who || !k) return;').replace('attemptsAll_(pid).forEach', 'attemptsAll_().forEach'); /* the read narrowed to the person too (core.gs storeEventsOf_): both undone */
-  if (plant && plant.p === 'question') dg = dg.replace('const b = entryKey_(k, x.got);', 'const b = S(k);');
+  if (plant && plant.p === 'question') dg = dg.replace('const b = entryKey_(k, x.got);', "const b = (x.got === 'said' || /^habit:/.test(S(k)) ? S(k) : '');");
   if (plant && plant.p) { const r = $('submissionsBuild_ = ' + /function submissionsBuild_[\s\S]*?\n}\n/.exec(dg)[0].replace('function submissionsBuild_', 'function') + '; return "";'); if (r) out.push('plant: ' + r); }
   const rowsB = JSON.parse($('clearCache(); return JSON.stringify(itemSharedTasks_({ row: {}, id: "PB" }));') || '[]');
   if (/running late|"42"/.test(JSON.stringify(rowsB))) out.push('a person\'s entry is sent to another member of a shared task: entries are private');
@@ -47,7 +47,7 @@ function book(plant, read) {
   const subA = JSON.parse($('clearCache(); return JSON.stringify(submissionsBuild_("PA"));') || '{}');
   if ((subA.mine || {})['habit:docket:shared-T1@once']) out.push('a note stands as the task\'s done state (submissions.mine)');
   if (!((subA.entries || {})['habit:docket:shared-T1@once'] || []).some(e => e.words === 'running late')) out.push('a person\'s own note is not kept under that occurrence (submissions.entries)');
-  if (Object.keys(subA.entries || {}).some(k => k === 'Q-maths-1')) out.push('a question\'s answer is kept as an entry: ' + JSON.stringify(subA.entries));
+  if (!((subA.entries || {})['Q-maths-1'] || []).some(e => e.words === '42')) out.push('a question\'s answer is not kept as an attempt (owner, 13 Dec tag rule: the mark\'s tap shows one\'s attempts): ' + JSON.stringify(subA.entries));
   return out;
 }
 module.exports = {
@@ -55,7 +55,7 @@ module.exports = {
   pass: 'one pill: entries kept as attempts under the task, exactly "done" completes it, others are private notes; every entry seen only by its typer',
   run: (read, tracked, b) => reads(read, tracked, b && b.p).concat(book(b, read)),
   breaks: [{ what: 'a reply store read outside the one store', p: 'replies' }, { what: '"done with part 1" ticks the task', p: 'part' },
-    { what: 'an answer or note visible to others', p: 'others' }, { what: 'a question answer kept as a task entry', p: 'question' }],
+    { what: 'an answer or note visible to others', p: 'others' }, { what: 'a question\'s answers not kept as attempts', p: 'question' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const tr = require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean);

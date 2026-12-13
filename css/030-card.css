@@ -7,8 +7,8 @@
    its own green edge and title (the mock-up). The old per-screen looks went with it: the Docket's tappable card ([data-do="tick"]
    as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
 article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-color: var(--card-line); border-radius: calc(var(--space) * 2); background: var(--card-fill); color: var(--ink-mute); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
-.card > div > .item { color: var(--ink-bright); font-weight: var(--bold); margin: 0; }
-.card > div > .words, .card > div > p:not(.item) { color: var(--ink-mute); font-size: var(--fs-small); line-height: normal; margin: 0; }
+.card > div > .item, .card > div > p.chips[data-toggles] { color: var(--ink-bright); font-weight: var(--bold); margin: 0; } /* EVERY TAG ONE LOOK (owner, 13 Dec tag rule): an action tag (Read aloud, Draw, Share) looks as every tag */
+.card > div > .words, .card > div > p:not(.item):not([data-toggles]) { color: var(--ink-mute); font-size: var(--fs-small); line-height: normal; margin: 0; }
 .day { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--space) * 2) calc(var(--hair) * 2) var(--space); color: var(--ink-mute); font-size: var(--fs-small); }
 [data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: calc(var(--space) * 2); color: var(--ink-bright); font-size: var(--fs-small); }
 [data-do="undo"] > span:last-child { color: var(--act); font-weight: var(--bold); }
