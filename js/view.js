@@ -45,7 +45,7 @@ const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], sai
   typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], head: ['h3', { class: 'head' }], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
   row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
-  body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], title: ['p', { class: 'item' }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
+  body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
   play: ['iframe', { class: 'play', allow: 'encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, loading: 'lazy' }], /* a file played in place (kinds.json card `play`: a video task). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 function pill_(is, o) {
@@ -87,13 +87,15 @@ const textBlocks_ = (lines, numbered) => { const out = []; let cur = null; const
 const textBody_ = blocks => pill_('reading', { join: '', html: blocks.map(b => (b.h ? pill_('head', { text: b.h }) : pill_('line', { text: b.p }))) });
 /* ITS TAGS (owner, 6 Dec: derived from the path): o.tags, small pills on the title line, each a fact said once (shell.js cardTags_). */
 const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.code ? [o.code] : [], o.tags || []).filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
+  /* ONE RULE FOR EVERY CARD (owner, 13 Dec card spec, owner.json decisions): one row of tags: its picture tag (o.photo, else its name's initial), its name tag (bold), then its tags. tools/checks/card-spec.js */
+  const plain = o.title ? String(o.title).replace(/<[^>]*>/g, '').trim() : '', pic = o.photo || (plain ? pill_('photo', { text: o.pic || Array.from(plain)[0].toUpperCase() }) : ''), name = o.title ? pill_('name-tag', { html: o.title }) : '';
   const ring = ''; /* NO TICK RING, NO DONE LOOK (owner, 7 Dec): the score pills say it (shell.js cardScore_); the answer pill does it */
   /* THE LEFT SLOT (mock-up, 5 Dec): a time, a paper's code, or a question's number said "Q1"; the number's levels and its marks are also pills in the head (owner, 5 Dec). */
   /* NO LEFT SLOT (owner, 6 Dec): a time, a paper's code, a question's place are pills in the one row above the body (o.slot, o.code, o.tags). */
   /* A CARD THAT IS A CHOICE (o.do: a paper in Learn, the demo's screen 3): the whole card is tapped, as a pill is. because: should.once */
   /* A FACE (o.look, o.photo: a kind whose card names a photo, shell.js card_): its photo first, then the one card as every card. */
   return pill_('card', { do: o.do, data: o.data, attrs: { ...(o.look ? { class: ['card', o.look] } : {}), role: o.do ? 'button' : null, tabindex: o.do ? '0' : null }, join: '',
-    html: [pill_('body', { join: '', html: [o.photo || '', head ? pill_('title', { html: head }) : '', o.title ? pill_('line', { html: o.title }) : ''] /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
+    html: [pill_('body', { join: '', html: [pic || name || head ? pill_('title', { html: [pic, name, head].filter(Boolean).join(' ') }) : ''] /* NO HEADING (owner, 6 Dec): its pill row, then its body, its name (o.title) the body's first line */.concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
@@ -231,7 +233,7 @@ function nextFacetsNow_(items) {
   /* A FACET NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(items.map(facetKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   const scan = full => facetOrder_().forEach(facet => { if (none(facet)) return;
-    if (facet.heading /* a facet that orders a list heads it (shell.js headBefore_), never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
+    if (facet.heading /* a facet that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
@@ -546,14 +548,17 @@ const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) retu
 /* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S FIELDS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each field the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
-   A CARD SHOWS ONLY DETAILS THAT HAVE A VALUE (owner, 10 Dec): a field with none is no row, never an empty row said as unset (tools/checks/card-valued.js). because: should.once+site.form */
+   A CARD SHOWS ONLY DETAILS THAT HAVE A VALUE (owner, 10 Dec): a detail with none is no row, never an empty row said as unset (tools/checks/card-valued.js). because: should.once+site.form */
 const cardValued_ = (x, f) => x[f] != null && x[f] !== '';
 const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
   return fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_({ tags: [fieldWords_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
       text: fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join('') + addDetail_(x, k, F); };
 /* ADD A DETAIL (owner, 10 Dec: any record may carry any detail its kind allows): every card one may change ends in one control, its
    pills the kind's fields that have no value; one tapped, its choices (or a box to type in) follow, picked it is written as any change. because: should.once+site.form */
-const addDetail_ = (x, k, F) => { const empty = fieldsOf_(k).filter(G => !cardValued_(x, G.f)); if (!empty.length) return '';
+/* A SETTING IS NEVER A DETAIL ONE ADDS (owner, 13 Dec card spec): a detail kinds.json lists as a `setting` (travel mode, email switches, multipliers)
+   is the site's own, never offered under Add a detail; one list for every kind (kinds.json details.setting). tools/checks/card-valued.js. because: should.once */
+const settingOf_ = f => [].concat(ITEM_KINDS.settings || []).indexOf(f) !== -1;
+const addDetail_ = (x, k, F) => { const empty = fieldsOf_(k).filter(G => !cardValued_(x, G.f) && !settingOf_(G.f)); if (!empty.length) return '';
   return itemCard_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: fieldWords_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
