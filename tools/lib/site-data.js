@@ -89,7 +89,7 @@ const partFacets = () => { const S = json('data/settings/schema.json').kinds || 
     /* EVERYTHING IS A TASK (owner, 13 Dec): a part applies to every record that carries it, no kind listed; a part may name its own reader
        (`from`); a field whose type comes last (schema.json types `last`: a score) has parts that come last too (`attempt`, js/view.js attemptLast_). */
     const T = json('data/settings/schema.json').types || {};
-    return [].concat(...Object.keys(F).map(fd => Object.entries(F[fd].parts || {}).map(([name, p]) => { const f = Object.assign({ field: name }, p, { read: { by: 'fn', col: (p.from || from) + '.' + p.part }, of: fd }, (T[F[fd].type] || {}).last ? { attempt: true } : {}); delete f.part; delete f.from; return f; }))); })); };
+    return [].concat(...Object.keys(F).map(fd => Object.entries(F[fd].parts || {}).map(([name, p]) => { const f = Object.assign({ field: name }, p, { read: Object.assign({ by: 'fn', col: (p.from || from) + (p.part ? '.' + p.part : '') }, p.choose ? { choose: true } : {}), of: fd }, (T[F[fd].type] || {}).last ? { attempt: true } : {}); delete f.part; delete f.from; delete f.choose; return f; }))); })); };
 /* A FACET'S NATURE FROM ITS FIELD'S TYPE (owner, 13 Dec: flags become schema field types, one rule each): a facet on a schema field of type
    money is a price (`money`: said only where the viewer may see it, js/shell.js facetOwnNow_). */
 const fieldTypes = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => { if (d && d.type && !t[fd]) t[fd] = d.type; })); return t; };
