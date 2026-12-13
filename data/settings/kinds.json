@@ -233,6 +233,30 @@
     "activity": "chess4",
     "category": "Game",
     "sharedWith": ["$guest"]
+   }, {
+    "say": "THE SPEED READER IS A TOOL (owner, 13 Dec): one task anyone sees, under Task › Tool; any text typed or pasted is shown one word at a time (js/view.js speedPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {"id": "speed-reader"},
+    "as": {"id": "speed-reader", "title": "{name}", "activity": "speedReader", "category": "Tool", "sharedWith": ["$guest"]}
+   }, {
+    "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number and a written parts list (one line each, a part and its count) counted against the set's pieces in data/lego-sets.json, said as got of the set's total (js/view.js legoPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {"id": "lego-verifier"},
+    "as": {"id": "lego-verifier", "title": "{name}", "activity": "legoVerifier", "category": "Tool", "sharedWith": ["$guest"]}
+   }, {
+    "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec): a stub, the owner's own until it does something (perhaps a variant of the LEGO verifier later). Its name is its idea's (owner.json).",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {"id": "room-organiser"},
+    "as": {"id": "room-organiser", "title": "{name}", "category": "Tool", "madeBy": "$site"}
+   }, {
+    "say": "GMAIL SYNC IS A TOOL, BUILT SWITCHED OFF (owner, 13 Dec): listed only while settings.json gmailSync.on is true (off); it reads no mail yet. Proven by tools/checks/tool-tasks.js.",
+    "from": "data/settings/settings.json",
+    "path": "gmailSync",
+    "only": {"on": true},
+    "as": {"id": "gmail-sync", "title": "Gmail sync", "category": "Tool", "madeBy": "$site"}
    }],
    "list": {
     "name": "Tasks",
@@ -1153,6 +1177,16 @@
    "noun": "board",
    "draw": "chess4Board_",
    "source": "js/games.js"
+  },
+  "speedReader": {
+   "noun": "speed reader",
+   "draw": "speedPad_",
+   "source": "js/view.js"
+  },
+  "legoVerifier": {
+   "noun": "parts check",
+   "draw": "legoPad_",
+   "source": "js/view.js"
   },
   "icon": {
    "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
