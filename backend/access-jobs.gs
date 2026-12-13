@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE READING PLANS' LAST KEYS GONE (owner, 11 Dec: reading stops cycling): the owner's todo cell, and so his docket header row, without its old top-level keys (backup first). */
+  { id: 'cell-keys-gone-13dec', proof: () => proofCellKeysGone_(), backups: ['backup_cell_keys_gone_13dec'], retry: true,
+    what: 'the owner\'s todo: the old reading plans\' top-level keys removed from his cell and docket header row, every list and item kept (backup first)',
+    change: () => cellKeysGoneJob_() },
   /* THE OLD OWNER'S ADDRESS ROW CUT (owner, 11 Dec: no account is special): the config tab's old owner address row, read by no code since the settings task decides, cut (backup first). */
   { id: 'owner-address-gone-12dec', proof: () => proofOwnerAddressGone_(), backups: ['backup_owner_address_gone_12dec'], retry: true,
     what: 'the config tab\'s old owner address row, read by no code since whoever holds the site\'s settings task holds its settings, cut (kept whole in the backup first; refused while that task is missing)',
