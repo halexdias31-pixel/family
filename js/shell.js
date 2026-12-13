@@ -140,7 +140,7 @@ function stuffItemsFill_(out) {
     if (fresh) { FACET_SEEN_ = new Set(); FACET_VALS_ = new Map(); FACET_LIB_ = null; FACET_SL_ = new Set(); }
     const add = out.filter(x => !FACET_SEEN_.has(id(x)));
     /* A PLAIN COLUMN COUNTED BY ITS WORDS (every fresh page counted each facet over every record through facetOwn_, 0.75 s a page): a facet
-       read from a column as it is (no function, money, cut, school, subject or kind) answers its words split at commas, so those are counted
+       read from a column as it is (no function, money, cut, school, subject or kind) answers a string as its one value, so those are counted
        directly; every other facet as it answers (facetOwn_). The same counts. */
     /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): a facet with `kinds` (the kind that declares it and those that read it, kinds.json
        facetsRead; tools/lib/site-data.js) counted over those kinds' records only; a site facet over all. tools/checks/finder-values.js proves no
@@ -165,7 +165,7 @@ function stuffItemsFill_(out) {
       const preSl = pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && triedKeys_().length));
       if (preSl) slSets.forEach(s => (s[f.field] || []).forEach(t => v.add(t)));
       for (const x of (pre ? recsRest(f) : preSl ? recsB(f) : recs(f))) { const w = plain ? x[facetCol_(f, x)] : null;
-        if (plain && typeof w === 'string') { if (w.indexOf(',') === -1) { const s = w.trim(); if (s) v.add(s); } else { const ps = w.split(',').map(s => s.trim()).filter(Boolean); (f.primary ? ps.slice(0, 1) : ps).forEach(s => v.add(s)); } }
+        if (plain && typeof w === 'string') { const s = w.trim(); if (s) v.add(s); } /* one string, one value: a list is an array (tools/lib/schema.js) */
         else for (const t of facetOwn_(f, x)) v.add(t); } });
     add.forEach(x => FACET_SEEN_.add(id(x)));
     FACET_AT_ = [DATA, out.length]; FACET_N_ = {}; FACET_VALS_.forEach((v, f) => { if (v.size) FACET_N_[f.field] = v.size; }); }
@@ -176,7 +176,7 @@ function stuffItemsFill_(out) {
    may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a facet no record answers last; then the order
    the facets are written in kinds.json. The Finder's ties and a card's pills both follow it. because: persons+should.once */
 let FACET_N_ = {}, FACET_AT_ = [], FACET_SEEN_ = new Set(), FACET_VALS_ = new Map(), FACET_LIB_ = null, FACET_SL_ = new Set();
-/* A FACET READ FROM A COLUMN AS IT IS (no function, money, cut, school, subject or kind): its words split at commas (stuffItemsBuild_, tools/learn-paths.js). */
+/* A FACET READ FROM A COLUMN AS IT IS (no function, money, cut, school, subject or kind): a string its one value, a list each (stuffItemsBuild_, tools/learn-paths.js). */
 const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && f.field !== 'subject' && !f.money && !f.cut;
 const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a facet set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
@@ -186,14 +186,16 @@ const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.ac
 const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each facet's candidate columns, worked out once (it was a regex per record per facet). because: should.now */
 const facetCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
-/* a word means one thing: a comma-joined value ("Maths, English") is that many values, in every facet. because: word:word (the site uses each word in one sense only) */
+/* ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", a paper's name cut at its commas): a detail
+   that holds several values comes as an array (data/settings/schema.json `list`; tools/lib/clean.js lists, the backend's LIST_FIELDS), each
+   of its items one value; a string is one value, whatever commas it holds. No reader splits a value (tools/checks/real-lists.js). because: word:word */
 /* ONE WORD, ONE SENSE (isced.json school.uk): a school word in a record's level, key stage or exam is a key stage when the school years
    name it a stage, an exam when they name it an exam, else a qualification (the Level); so each is its own question, whatever cell it was
    typed in (facets.json `school`). An exam says the stage it ends; once an exam is chosen, a record answers only the stages that exam ends. because: word:word (the site uses each word in one sense only), true-now, world:isced */
 const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDER_.indexOf(v) !== -1 ? 'exam' : 'qualification');
 const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
-/* a record's school words: every cell a facet with a `school` sense reads, split at commas. */
-const schoolWords_ = x => [...new Set([].concat(...(ITEM_KINDS.facets || []).filter(f => f.school).map(f => String(x[f.field] == null ? '' : x[f.field]).split(',').map(t => t.trim()))).filter(Boolean))];
+/* a record's school words: every value of each cell a facet with a `school` sense reads (a list each of its items). */
+const schoolWords_ = x => [...new Set([].concat(...(ITEM_KINDS.facets || []).filter(f => f.school).map(f => [].concat(x[f.field] == null ? [] : x[f.field]).map(t => String(t).trim()))).filter(Boolean))];
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
@@ -233,14 +235,13 @@ const facetOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   /* ONE STRING, READ ONCE PER FACET (a paint counts every facet's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the facet alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
   if (typeof w === 'string' && !f.whole) { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(facetRead_(f, w))); return o; }
-  return facetRead_(f, w); };
+  return facetRead_(f, w, c); };
 const FACET_STR_ = new WeakMap();
-const facetRead_ = (f, w) => {
-  const v = typeof w === 'string' && !f.whole ? w.split(',').map(t => t.trim()) : w;
-  const l = (Array.isArray(v) ? v : [v]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
+const facetRead_ = (f, w, c) => {
+  const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.field === 'subject' ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
-  return f.primary && !Array.isArray(w) ? m.slice(0, 1) : m; }; /* a list (a paper's topics) is each of them; a record's own words, its first. because: persons (a person notices only a few things at once) */
+  return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the facet's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only a few things at once) */
 const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
@@ -491,7 +492,7 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
   const m = new Map(), fd = facetDef_(field); all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); [...new Set(facetOwn_(fd, x))].forEach(v => { const l = m.get(v) || m.set(v, []).get(v); if (l.indexOf(n) === -1) l.push(n); }); });
   /* TWO VALUES, ONE NAME (a Paper 3 of each subject): those names say the subject as well, so each pill differs. because: should.word */
   const said = new Map(); m.forEach(l => { if (l.length === 1) said.set(l[0], (said.get(l[0]) || 0) + 1); });
-  if ([...said.values()].some(n => n > 1)) all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); const by = [x.level, x.tier, x.subject].filter(p => p && n.indexOf(p) === -1 && !STUFF.filters.some(f => f.value === p)); /* never the site's own name (company), never what the path chose. because: site.form */ if (said.get(n) > 1 && by.length)
+  if ([...said.values()].some(n => n > 1)) all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); const by = [].concat(x.level || [], x.tier || [], x.subject || []).filter(p => p && n.indexOf(p) === -1 && !STUFF.filters.some(f => f.value === p)); /* never the site's own name (company), never what the path chose. because: site.form */ if (said.get(n) > 1 && by.length)
     [...new Set(facetOwn_(fd, x))].forEach(v => { const l = m.get(v); if (l && l.length === 1 && l[0] === n) l[0] = [...new Set(by)].join(' ') + ', ' + n; }); });
   by.set(field, m); return m; };
 /* A THING'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name; 4 Dec: no "@family GCSE Foundation, …" before every topic): its own

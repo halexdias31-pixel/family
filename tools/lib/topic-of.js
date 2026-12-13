@@ -9,8 +9,8 @@ const docName = d => String((d && d.name) || '').replace(/ — .*$/, '');
 const PAPER = /^paper \d/;
 function ideaNames(tax) { return Object.assign({}, ...Object.values(tax || {}).map(s => (s && s.ideaNames) || {})); }
 function topicsOf(r, doc, names) {
-  const idea = names && r.idea_id && names[r.idea_id]; if (idea) return [String(idea).replace(/\s*,\s*/g, '; ')]; /* a topics cell is a comma list, so an idea's own comma is said as a semicolon */
+  const idea = names && r.idea_id && names[r.idea_id]; if (idea) return [String(idea)]; /* topics are a real list (tools/lib/clean.js lists): an idea's own comma stays in its one name */
   const own = key(docName(doc));
-  return String(r.topics || '').split(',').map(t => t.trim()).filter(t => t && key(t) !== own && !PAPER.test(key(t)));
+  return [].concat(r.topics || []).filter(t => t && key(t) !== own && !PAPER.test(key(t))); /* r as the build cleaned it: topics an array */
 }
 module.exports = { topicsOf, ideaNames, key, docName };

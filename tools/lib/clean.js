@@ -33,7 +33,7 @@ function stripMaker(name, r) {
 }
 /* GLUED: the leading comma-ended part of a name whose every word is one of its parents' details (level, tier, stage, subject, board, code). */
 const PARENT_WORDS = /^(gcse|igcse|a-?level|as|ks[1-5]|key|stage|foundation|higher|maths|mathematics|english|science|combined|biology|chemistry|physics|year|\d+|\(?[0-9a-z]{3,6}\/\d+[a-z]?\)?)$/i;
-function parentsOf(r) { return [r.subject, r.level, r.key_stage, r.tier, r.exam_board, r.board, r.band_value, r.paper_code].filter(Boolean).join(' ').toLowerCase().split(/[\s,]+/).filter(Boolean); }
+function parentsOf(r) { return [r.subject, r.level, r.key_stage, r.tier, r.exam_board, r.board, r.band_value, r.paper_code].filter(Boolean).join(' ').toLowerCase().replace(/,/g, ' ').split(/\s+/).filter(Boolean); } /* its parents' words, for matching a name's front (no detail read as a list here) */
 function unglue(name, r) {
   let t = String(name); if (isStatement(t)) return t; /* a statement is its objective, never cut */ const own = new Set(parentsOf(r || {}));
   for (let m; (m = /^([^,]{1,40}),\s+(?=\S)/.exec(t));) {
@@ -82,10 +82,24 @@ function row(r0) {
   if (PLAIN.some(k => typeof r[k] === 'string' && hasEntity(r[k]))) return { row: r0, held: 'an entity no rule decodes' };
   return { row: changed ? r : r0, held: '' };
 }
-/* MANY ROWS: { rows, held: [{ id, why }] }. */
+/* REAL LISTS (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", one name cut at its commas): a detail data/settings/schema.json
+   declares a library list (tools/lib/schema.js listFields) leaves the build as an array. The committed library files write such a cell as
+   comma-joined text, so this is the one place it is read as its parts (a topics cell by topicsCell's rule); every reader after the build
+   takes the array as it is and never splits a value (tools/checks/real-lists.js), so "Animals, including humans" stays one value. */
+let LISTS = null;
+const listFields = () => LISTS || (LISTS = require('./schema.js').listFields(null, ['library']));
+function lists(r) {
+  if (!r || typeof r !== 'object') return r;
+  const has = listFields().filter(k => r[k] != null && !Array.isArray(r[k]));
+  if (!has.length) return r;
+  const o = Object.assign({}, r);
+  has.forEach(k => { const v = k === 'topics' ? topicsCell(r[k]).topics : String(r[k]).split(',').map(x => x.trim()).filter(Boolean); if (v.length) o[k] = v; else delete o[k]; });
+  return o;
+}
+/* MANY ROWS, AS THE BUILD SENDS THEM: { rows (each detail list an array), held: [{ id, why }] }. */
 function rows(rs) {
   const out = [], held = [];
-  (rs || []).forEach(r => { const c = row(r); if (c.held) held.push({ id: r.row_id || r.book_id || r.id, why: c.held }); else out.push(c.row); });
+  (rs || []).forEach(r => { const c = row(r); if (c.held) held.push({ id: r.row_id || r.book_id || r.id, why: c.held }); else out.push(lists(c.row)); });
   return { rows: out, held };
 }
-module.exports = { decode, hasEntity, stripMaker, unglue, isGlued, isStatement, isScrap, topicsCell, isCentury, century, row, rows, PLAIN, makers };
+module.exports = { lists, listFields, decode, hasEntity, stripMaker, unglue, isGlued, isStatement, isScrap, topicsCell, isCentury, century, row, rows, PLAIN, makers };
