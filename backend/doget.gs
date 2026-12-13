@@ -37,6 +37,8 @@ function doGet(e) {
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
     if (S(p.jobs) === 'done') return jsonRaw_(JSON.stringify(jobsDone_()));
+    /* `?shapes=old`: how many Ledger rows still have each retired shape, counts only (shapes.gs shapesOld_). */
+    if (S(p.shapes) === 'old') return jsonRaw_(JSON.stringify(shapesOld_()));
     if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */
