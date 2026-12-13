@@ -46,8 +46,8 @@ const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? 
 /* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its fields. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */
 /* THE SITE'S OWN ACCOUNT (owner, 9 Dec: no roles, every account the same): the person row the data marks as the site's (the backend's
-   holdsSite_, said to whoever holds the site's settings task by its sign-in reply's `site`, else a tutor row's), by its account id; `$site` in a built item's
-   `madeBy` (kinds.json task items: the owner.json ideas) is that account. Another viewer is not told it, and sees none of them. */
+   holdsSite_, said to whoever holds the site's settings task by its sign-in reply's `site`, else a tutor row's), by its account id; `$site` in a built task's
+   `madeBy` (kinds.json tasks: the owner.json ideas) is that account. Another viewer is not told it, and sees none of them. */
 const siteAccount_ = () => { const u = typeof USER === 'object' && USER, t = ((typeof DATA === 'object' && DATA && DATA.tutors) || []).find(r => r && r.site === true);
   return String((u && u.site === true && (u.personId || u.person_id || u.id)) || (t && (t.personId || t.person_id)) || ''); };
 const madeByOf_ = x => (x.madeBy === '$site' ? siteAccount_() : String(x.madeBy));

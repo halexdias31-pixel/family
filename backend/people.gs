@@ -1098,7 +1098,7 @@ function adminPersonDelete_(t, r) {
 
 /* WHO HOLDS THE SITE'S SETTINGS (owner, 11 Dec: no account is special; the owner's powers come from the site's settings task being shared
    with him, never from checking his email): whoever the settings task (settings.json siteTask, made by site-task-12dec) is made by or shared
-   with, by the one sharing rule (items.gs itemOwners_). The sign-in reply and `myProfile` carry `site: true` to them, which the phone's
+   with, by the one sharing rule. The sign-in reply and `myProfile` carry `site: true` to them, which the phone's
    may_('site') reads. Read once a request (`_cache`). tools/checks/owner-ratchet.js. because: should.private+persons */
 function siteHolders_() {
   if (_cache.siteHolders_) return _cache.siteHolders_;
