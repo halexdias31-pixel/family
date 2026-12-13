@@ -4,14 +4,14 @@
    admin's page (tools/lib/site-browser.js, jsdom), every answerable card carries "of N", and one ticked done gets its "1" at the next paint.
    Planted: the old per-kind rule (a question or a Docket line only), which leaves chess with no score. because: should.once+site.form */
 'use strict';
-const PLANTS = { kind: t => t.replace('if (!ask && (!t || learnWire_(x) || (defOf_(x) || {}).card && defOf_(x).card.photo)) return {};', "if (!ask && !(typeof tickListed_ === 'function' && tickListed_(x))) return {};") };
+const PLANTS = { kind: t => t.replace('if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {};', "if (!ask && !(typeof tickListed_ === 'function' && tickListed_(x))) return {};") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'admin', at: '#', js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
   for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffItemsBuild_().some(x => x.activity === 'chess'))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const O = facetDef_('outOf'), G = facetDef_('got'), all = stuffItemsBuild_().filter(x => learnKeyOf_(x) && (learnAsk_(x) || !learnWire_(x)) && !((defOf_(x) || {}).card || {}).photo); /* a face (a person, a place) is not done: no mark (owner, 13 Dec card spec) */
+    const O = facetDef_('outOf'), G = facetDef_('got'), all = stuffItemsBuild_().filter(x => learnKeyOf_(x) && (learnAsk_(x) || !learnWire_(x)) && cardDoable_(x)); /* what cannot be done (a person, a place: js/shell.js cardDoable_, from the schema) is not done: no mark (owner, 13 Dec card spec) */
     const say = x => facetOwn_(O, x).join(), kinds = {};
     all.forEach(x => { const k = x.kind + (learnAsk_(x) ? '/q' : ''); kinds[k] = kinds[k] || { n: 0, scored: 0, of: {} }; kinds[k].n++; if (say(x)) { kinds[k].scored++; kinds[k].of[say(x)] = 1; } });
     const c = all.find(x => x.activity === 'chess' && !LEARN.tried[learnKeyOf_(x)]); let got = null;
