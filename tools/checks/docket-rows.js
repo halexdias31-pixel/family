@@ -7,7 +7,7 @@
 const L = () => require('../lib/docket-rows.js');
 const OWN = { v: 1, plans: [{ id: 'bible-year', from: '2026-12-04' }], slots: [{ name: 'Morning', options: ['a'] }], lists: [{ name: 'Docket', items: [
   { id: 'dk1', title: 'Laundry', every: 1, start: '2026-12-01T00:00' }, { title: 'Read\nsecond line', minutes: 5, due: '2026-12-09', notes: 'x' },
-  { title: 'Same' }, { title: 'Same', link: 'https://x.invalid/' }, { title: 'Odd fields', list: 'mine', order: 7, person_id: 'nope', keys: [1], '~t': true },
+  { title: 'Same' }, { title: 'Same', link: require('../lib/made-up.js').DEAD_LINK }, { title: 'Odd fields', list: 'mine', order: 7, person_id: 'nope', keys: [1], '~t': true },
   { z: 1, title: 'Keys out of order', a: [1, { b: null }] }] }] };
 const TWO = { v: 1, lists: [{ name: 'Every 8 hours', items: [{ title: 'Walk' }] }, { name: 'Other', note: 'kept', items: [{ title: 'Walk' }, { title: 'Run' }] }] };
 function faults(plant) {

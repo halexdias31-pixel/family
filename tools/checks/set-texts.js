@@ -27,7 +27,7 @@ function run(text, tracked, plant) {
   });
   return bad;
 }
-const T = { id: 'x', subject: 'English Literature', url: 'https://www.gutenberg.org', licence: 'Public domain', pd: true };
+const T = { id: 'x', subject: 'English Literature', url: require('../import-texts.js').GUTENBERG, licence: 'Public domain', pd: true };
 module.exports = { run, breaks: [
   { what: 'a book with no source URL', index: { texts: [Object.assign({}, T, { works: [{ name: 'Macbeth', file: 'x/m.json', parts: [], licence: 'Public domain', pd: true }] })] } },
   { what: 'a withheld text with its words', index: { texts: [Object.assign({}, T, { works: [], withheld: [{ title: 'Remains', author: 'A', reason: 'withheld: in copyright', text: 'words' }] })] } },
