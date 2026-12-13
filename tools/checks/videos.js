@@ -21,7 +21,7 @@ function backend(read, plant) {
   const rule = SEE_CONSTS.map(n => (items.match(new RegExp('^const ' + n + ' = .*$', 'm')) || [''])[0]).join('\n') + '\n' +
     SEE_FNS.map(n => (items.match(new RegExp('^function ' + n + '\\([\\s\\S]*?\\n\\}', 'm')) || [''])[0]).join('\n');
   const people = [{ person_id: 'P000', owner: true }, { person_id: 'P001' }, { person_id: 'P-E1' }];
-  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
+  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: require('../lib/names.js').colName,
     readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '',
     itemViewer_: row => ({ row, id: row.person_id, admin: !!row.admin, site: !!row.owner }) };
   try { vm.runInNewContext(rule + '\n' + P(read('backend/videos-drive.gs')) + '\nthis.row = videoRowOf_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
@@ -50,7 +50,7 @@ function nested(rule, src, V) {
     A1: [['f', 'A2', 'Films']], A2: [['f', 'A3', 'Drama']], A3: [['f', 'A4', 'Old']], A4: [['v', 'DEEPFILM01', 'Deep.Film.1987.mkv']], K1: [], D1: [] };
   for (let i = 0; i < 600; i++) tree.D1.push(['v', 'DOC' + String(i).padStart(8, '0'), 'A rather long documentary title number ' + i + ' (2001).mp4']);
   const kept = {}, people = [{ person_id: 'P000', owner: true }, { person_id: 'P-E1' }];
-  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase()),
+  const box = { S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: require('../lib/names.js').colName,
     readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '', Logger: { log: () => {} },
     itemViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, site: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
     DRIVE_ID_RE: /^[A-Za-z0-9_-]{4,}$/, config: () => ({ videos_folder: 'root' }), VIDEOS_FOLDER_KEY: 'videos_folder', SHARED_SETTINGS: { videos: V },

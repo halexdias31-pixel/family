@@ -5,11 +5,11 @@
 'use strict';
 const PLANTS = {
   nopic: t => t.replace("const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p])", "const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && !/^icon-/.test(x.id) && cardMarkup_(x[p])"),
-  nonarrow: t => t.replace(".forEach(f => { if (f.field !== but && f.value !== ANY_)", ".forEach(f => { if (f.field !== but && f.field !== 'iconType' && f.value !== ANY_)"),
+  nonarrow: t => t.replace(".forEach(f => { if (f.field !== but && f.value !== ANY_)", ".forEach(f => { if (f.field !== but && f.field !== 'topic' && f.value !== ANY_)"),
 };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: '#subject=Religious%20Studies&iconType=Feast', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: '#subject=Religious%20Studies&topic=Feast', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
     const xs = stuffItemsBuild_().filter(x => libAct_(x) === 'icon' && /^icon-/.test(x.id)), x = xs.find(y => y.id === 'icon-christ_pantokrator');

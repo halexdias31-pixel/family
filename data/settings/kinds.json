@@ -1452,8 +1452,7 @@
      "title": "{name}",
      "notes": "{say}",
      "list": "Ideas",
-     "featureStatus": "{status}",
-     "featureArea": "{area}",
+     "category": "{area}",
      "madeBy": "$site"
     }
    }, {
@@ -1473,11 +1472,6 @@
      },
      "note": "a task (owner, 17 Nov): its list",
      "active": true
-    },
-    {
-     "field": "progress", "read": {"by": "row", "col": "featureStatus"},
-     "active": true,
-     "say": "an idea's status in data/settings/owner.json"
     },
     {
      "field": "repeats",
@@ -2769,7 +2763,7 @@
    "source": "js/chess.js"
   },
   "icon": {
-   "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its body its identifying marks. Proven by tools/checks/icons.js.",
+   "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
    "is": "thing",
    "audience": [
     "anyone"
@@ -2785,45 +2779,31 @@
      "id": "icon-{id}",
      "title": "{title}",
      "subject": "Religious Studies",
-     "iconType": "{subject}",
-     "iconTradition": "{tradition}",
-     "iconCentury": "{century}",
+     "topic": "{subject}",
+     "tradition": "{tradition}",
+     "century": "{century}",
      "picture": "<img src=\"data/icons/master/{id}.jpg\" alt=\"{title}\" loading=\"lazy\">",
-     "marks": "{marks}"
+     "notes": "{marks}"
     }
    },
    "facets": [
     {
-     "field": "iconType",
-     "active": true,
-     "say": "Christ, Theotokos, Feast or Saint: the row's own subject"
-    },
-    {
      "field": "tradition",
-     "read": {
-      "by": "row",
-      "col": "iconTradition"
-     },
      "active": true
     },
     {
      "field": "century",
-     "read": {
-      "by": "row",
-      "col": "iconCentury"
-     },
      "active": true
     }
    ],
    "card": {
     "because": "should",
     "body": [
-     "marks"
+     "notes"
     ],
     "hide": [
      "id",
-     "kind",
-     "marks"
+     "kind"
     ]
    }
   },
