@@ -7,14 +7,14 @@
    records built anew on every paint. because: should.now+should.once */
 'use strict';
 const PLANTS = { mark: t => t.replace('const tickListed_ = x => !!(', 'const tickListed_ = x => (x && typeof x === "object" && (x.seenBy = 1), 0) || !!('),
-  rebuild: t => t.replace('had = STUFF_BUILT_.get(k); if (had) return had;', 'had = null;') };
+  rebuild: t => t.replace('had = STUFF_BUILT_.get(k); if (had) { FACET_N_ = had.n; return had.out; }', 'had = null;') };
 const SCENES = [['guest', 'none', '#type=Task&category=Questions&subject=Maths'], ['child', 'child', '#type=Task&whose=Made%20by%20me']];
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = {};
   for (const [n, as, at] of SCENES) {
     const pg = await SB.open({ as, at, js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do], #s-stuff .card'), timeout: 120000 });
     await SB.settled(pg);
-    out[n] = await pg.evaluate(() => { paint(); TRIED_V_++; /* a fresh build no reader has seen yet */ const recs = stuffItemsBuild_(), was = recs.map(x => JSON.stringify(x));
+    out[n] = await pg.evaluate(() => { paint(); stuffDirty_(); /* a fresh build, fresh records, no reader has seen yet */ const recs = stuffItemsBuild_(), was = recs.map(x => JSON.stringify(x));
       for (let i = 0; i < 3; i++) { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')][i]; if (b) b.click(); paint(); }
       const n0 = STUFF_BUILD_N_; paint(); paint(); paint(); /* nothing written, nothing tapped: built no more */
       const changed = recs.map((x, i) => (JSON.stringify(x) !== was[i] ? String(x.id || x.title || i) : '')).filter(Boolean);

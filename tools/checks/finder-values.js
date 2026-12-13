@@ -8,7 +8,7 @@ const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet);
   /* a read left out: library cards answer madeBy, the question's facet, but are no longer said to carry it (places and minHours, the old
      plant, went when tutor and venue folded into person, owner 10 Dec) */
   unread: t => t.replace('no exam board (O3)","kinds":["question","practical","libcard","paper"]', 'no exam board (O3)","kinds":["question","practical","paper"]'),
-  sample: t => t.replace('const add = out.filter(x => !FACET_SEEN_.has(id(x)));', 'const add = out.filter(x => !FACET_SEEN_.has(id(x))).slice(0, 300);') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
+  sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
   /* a planted run opens only the page its break shows on: the counts on the first; values cut short where a choice has many (GCSE's boards) */

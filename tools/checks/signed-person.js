@@ -21,7 +21,7 @@ async function scene(plant) {
   const js = t => { t = t.replace('const LOAD_WAIT_MS = 20000', 'const LOAD_WAIT_MS = 600000');
     const bare = /-bare$/.test(plant || ''); plant = String(plant || '').replace(/-bare$/, '');
     if (bare) t = t.replace('Promise.resolve().then(load)', 'Promise.resolve(load())').replace('catch (e) { paintFailed_(e); } finally', 'catch (e) { throw e; } finally');
-    if (plant === 'reentry') t = t.replace('if (STUFF_BUILDING_) return STUFF_BUILDING_;', '').replace('had = STUFF_BUILT_.get(k); if (had) return had;', 'had = null;').replace('if (o && o.v === v) return o.x;', ''); /* the guard, and what is kept once a version, which hides a build inside a build */
+    if (plant === 'reentry') t = t.replace('if (STUFF_BUILDING_) return STUFF_BUILDING_;', '').replace('had = STUFF_BUILT_.get(k); if (had) { FACET_N_ = had.n; return had.out; }', 'had = null;').replace('if (o && o.v === v) return o.x;', '').replace('out.forEach(x => { if (!C.recs.has(x)) {', 'out.forEach(x => { if (true) {'); /* the guard, and what is kept once a version, which hides a build inside a build */
     if (plant === 'load') t = t.replace("if (USER && LOADS.flushed !== who) {", "if (USER) throw new Error('planted'); if (USER && LOADS.flushed !== who) {");
     if (plant === 'paint') t = t.replace("const html = screen_(path, row, parts.concat(", (bare ? 'if (USER && window.PAYLOAD_IN) throw new Error("planted");' : "if (USER && window.PAYLOAD_IN && !window.__thrown) { window.__thrown = 1; throw new Error('planted'); }") + " const html = screen_(path, row, parts.concat(");
     return t; };
@@ -45,6 +45,7 @@ const faults = r => { const out = [];
   if (!r.user) out.push('signed in on Person: nobody was signed in (' + r.text + ')');
   if (r.busy || r.was) out.push('signed in on Person: the screen stayed busy, nothing under its row (' + r.text + ')');
   if (!r.cards) out.push('signed in on Person: nothing drawn under the row, no card and no choice (' + r.text + ')');
+  { const lf = require('../../data/settings/words.json').words['load-failed'].split('{why}')[0].trim(); if (lf && String(r.text || '').indexOf(lf) !== -1 && String(r.text || '').indexOf(lf + ' planted') === -1) out.push('signed in on Person: the screen could not load (' + r.text + ')'); } /* the failure's own words (words.json load-failed); a guarded planted throw ('planted') is the load break's own, drawn as it should be */
   if (!r.steps || !r.changed) out.push('signed in on Person: a tap did not change the screen (' + r.text + ')');
   return out; };
 if (require.main === module && process.argv[2] === '--scene') {
