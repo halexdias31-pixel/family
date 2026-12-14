@@ -425,8 +425,8 @@ const driveOpen_ = id => 'https://drive.google.com/open?id=' + id;
 const fileTags_ = x => [].concat(x && x.files != null ? (typeof listOf_ === 'function' && !Array.isArray(x.files) ? listOf_(x.files) : x.files) : []).map(v => String(v).trim()).filter(v => /^[\w-]{10,}$/.test(v))
   .map((id, i) => pill_('go', { do: 'link', data: { f: 'files' }, attrs: { href: driveOpen_(id), target: '_blank', rel: 'noopener' }, text: { w: 'task-file', vars: { n: i + 1 } } }));
 const cardRank_ = f => { const O = ITEM_KINDS.cardOrder || {}, L = O.order || [], g = Object.keys(O.of || {}).find(k => (O.of[k] || []).indexOf(f) !== -1) || O.rest; return L.indexOf(g) + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000; /* within a place, the order its `of` lists (a date before how soon) */ };
-const tagField_ = h => (/data-f="([^"]+)"/.exec(String(h)) || [])[1] || ''; /* a tag's detail, by its data-f */
-const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_(tagField_(h)) })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
+const tagDetail_ = h => (/data-f="([^"]+)"/.exec(String(h)) || [])[1] || ''; /* a tag's detail, by its data-f */
+const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_(tagDetail_(h)) })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
 /* THE MARK, TWO TAGS (owner, 13 Dec card v4: "0 of 2" is a "0" tag and an "of 2" tag): what was got (0 before any try; none while it waits to be marked), then its total; after the words, before the notes. tools/checks/card-spec.js */
 const doneTags_ = x => { const c = cardScore_(x); return c.of ? [c.got || (c.none ? '0' : ''), c.of].filter(Boolean).map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })).join('') : ''; }; /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); attempts stay stored */
 /* A VALUE SAID BY ITS DETAIL'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
@@ -539,7 +539,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   /* ITS NUMBER ONCE (owner, 14 Dec: "1" and "Q1", "9(a)" and "Q9" on every card): where the card says its number with its parts (cardNumber_), the
      details that number is made of are not said again as tags. */
   const numF = L && asked && !bare && cardNumber_(x, L) ? [(L.title || {}).number].concat((L.title || {}).parts || []) : [];
-  if (numF.length) sp.pills = sp.pills.filter(h => numF.indexOf(tagField_(h)) === -1);
+  if (numF.length) sp.pills = sp.pills.filter(h => numF.indexOf(tagDetail_(h)) === -1);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name detail as written (`first`: the first name only). */
   const named = own ? handleSay_(USER) : face ? cardName_(x) : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
