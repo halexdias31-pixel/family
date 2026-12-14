@@ -110,9 +110,9 @@ const LIB_SOURCE_RAW = 'https://raw.githubusercontent.com/halexdias31-pixel/fami
 /* LIB_FILES (each library file's tab, id columns and private details) is written into cards-gen.gs from kinds.json `library` by tools/cards-gen.js. */
 /* A CELL HOLDS 50,000 CHARACTERS; an item's JSON is cut at 40,000 into up to six cells (the largest is 87,440). */
 const LIB_PARTS = 6;
-const LIB_CELL = 40000;
+const LIB_CELL = SHARED_SETTINGS.storeLimits.libCell;
 /* AT MOST THIS MANY ITEMS IN ONE `libItems` CALL — one question with its stems and parts, and the next few. */
-const LIB_PER_CALL = 50;
+const LIB_PER_CALL = SHARED_SETTINGS.storeLimits.libPerCall;
 
 /* ---------- SCHEMA, AND KEEPING IT IN STEP § */
 /* THE TABS' COLUMNS ARE THE SCHEMA'S (owner queue 29 Nov, 8): kinds.json `ledger.columns` (each column's note in `ledger.columnsSay`), as SCHEMA in cards-gen.gs. */
@@ -217,12 +217,12 @@ const JOB_PARTS = PERSON_PARTS.jobs; /* schema.json jobs `parts` */
 const JOB_FIELDS = ['jobs'];
 const JOB_FIELD = /^jobs$/;
 /* THE INTRO VIDEO'S LIMITS, asked on the phone before sending and again here: about a minute, 100 MB. */
-const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
+const VIDEO_MAX_BYTES = SHARED_SETTINGS.storeLimits.videoMaxBytes;
 /* THE SCRIPT PROPERTY HOLDING THE PRIVATE FOLDER'S ID — made on the first upload, never written in the repository. */
 const VIDEO_FOLDER_PROP = 'TUTOR_VIDEOS_FOLDER';
 const VIDEO_FOLDER_NAME = 'Tutor videos';
 /* a file on a task (post-account.gs postTaskFile_): one request's base64, about 20 MB of file; Apps Script holds no more in one call */
-const TASK_FILE_MAX_B64 = 28 * 1024 * 1024;
+const TASK_FILE_MAX_B64 = SHARED_SETTINGS.storeLimits.taskFileMaxB64;
 /* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */
 const QUAL_FIELD = /^quals$/;
 
@@ -297,7 +297,7 @@ const DIGEST_RUN = 'weeklyDigestRun';
 /* `DIGEST_BOOKED`: the hour `installWeeklyDigest` booked the email at, kept in Script Properties. § */
 const DIGEST_BOOKED = 'DIGEST_BOOKED_HOUR';
 /* THE MOST THE SHARED <style> BLOCK MAY GROW BY (`digestSlim_`): Gmail drops a <style> past 16 KB whole, and every colour with it. */
-const DIGEST_STYLE_MAX = 9000;
+const DIGEST_STYLE_MAX = SHARED_SETTINGS.storeLimits.digestStyleMax;
 
 /* ---------- WHAT THE BUSINESS IS CALLED, ON THE SERVER § */
 const BRAND_NAME = '@family.';
