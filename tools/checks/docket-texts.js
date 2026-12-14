@@ -53,7 +53,7 @@ function faults(plant, odd) {
 }
 module.exports = {
   run: (text, tracked, plant) => faults(plant).concat(faults(plant, true)),
-  breaks: [{ what: 'the text not added back on read', code: 'const _i = docketItemOf_; docketItemOf_ = d => { const c = Object.assign({}, d); delete c.text_id; return _i(c); };' },
+  breaks: [{ what: 'the text not added back on read', code: 'const _i = docketTaskOf_; docketTaskOf_ = d => { const c = Object.assign({}, d); delete c.text_id; return _i(c); };' },
     { what: 'the job writing the work over other words', code: 'const _o = docketTextOf_; docketTextOf_ = t => _o(t) || (docketTextNamed_(t)[0] || "");' }],
   fail: 'the Docket prayers do not read the same from the work Prayers',
   pass: 'each Docket prayer points at its chapter of the work Prayers and the Docket reads exactly as before'

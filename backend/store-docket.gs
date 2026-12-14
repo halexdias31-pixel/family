@@ -49,7 +49,7 @@ function docketFieldsOf_(pid, it, n) {
   d.list = DOCKET_LIST; d.person_id = [pid]; /* a task's people, a list (person-list-13dec) */
   return d;
 }
-function docketItemOf_(d) {
+function docketTaskOf_(d) {
   if (Object.prototype.hasOwnProperty.call(d, '~raw')) return d['~raw'];
   const ks = Object.keys(d).filter(k => DOCKET_OWN_.indexOf(k) === -1).map(docketUnesc_), it = {};
   ks.forEach(k => { const s = docketEsc_(k); if (Object.prototype.hasOwnProperty.call(d, s)) it[k] = d[s]; });
@@ -74,7 +74,7 @@ function docketOrdered_(rows) { return rows.sort((a, b) => Number(a.r._row) - Nu
 /* THE CELL REBUILT from its header and its rows, in the order given: the cell as written, key order aside. */
 function docketCellOf_(head, rows) {
   if (Object.prototype.hasOwnProperty.call(head, 'raw')) return head.raw;
-  const items = rows.map(docketItemOf_);
+  const items = rows.map(docketTaskOf_);
   const cell = JSON.parse(JSON.stringify(head.cell || {}));
   let at = 0, last = null;
   (cell.lists || []).forEach(L => {
@@ -189,7 +189,7 @@ function proofDocketRows_() {
     if (!b || !b.head) { bad.push(p.pid + ' has no rows'); return; }
     const back = docketCellOf_(b.head.d, b.rows.map(x => x.d));
     if (!docketSameCell_(back, p.todo)) bad.push(p.pid + "'s rows do not rebuild the cell");
-    else if (!sameDeepPure_(docketItemsOf_({ todo: back }), docketItemsOf_({ todo: p.todo }))) bad.push(p.pid + "'s Docket reads differently");
+    else if (!sameDeepPure_(docketTasksOf_({ todo: back }), docketTasksOf_({ todo: p.todo }))) bad.push(p.pid + "'s Docket reads differently");
   });
   Object.keys(by).forEach(pid => { if (!people.some(p => p.pid === pid)) bad.push('rows for ' + pid + ', who is not a person'); });
   return bad.join('; ');
@@ -201,7 +201,7 @@ const DOCKET_GONE_JOB = 'docket-cells-gone-9dec';
 function docketSameAsCell_(b, todo) {
   if (!b || !b.head) return false;
   const back = docketCellOf_(b.head.d, b.rows.map(x => x.d));
-  return docketSameCell_(back, todo) && sameDeepPure_(docketItemsOf_({ todo: back }), docketItemsOf_({ todo: todo }));
+  return docketSameCell_(back, todo) && sameDeepPure_(docketTasksOf_({ todo: back }), docketTasksOf_({ todo: todo }));
 }
 function docketCellsGoneJob_() {
   return { tab: TAB.people, read: () => { DOCKET_RAW_ = true; clearCache(); const t = read(TAB.people); DOCKET_RAW_ = false; return t; },
@@ -239,9 +239,9 @@ function docketTextsJob_() {
       return r;
     }),
     to: r => {
-      const d = taskDetails_(T(), r), id = docketTextOf_(d.title), was = docketItemOf_(d);
+      const d = taskDetails_(T(), r), id = docketTextOf_(d.title), was = docketTaskOf_(d);
       const n = Object.assign({}, d, { title: docketTexts_()[id].say, text_id: id }), c = taskCells_(T(), n);
-      if (!sameDeepPure_(docketItemOf_(taskDetails_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
+      if (!sameDeepPure_(docketTaskOf_(taskDetails_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
       return { words: c.words, fields: c.fields };
     },
     said: l => l.length + ' prayer(s) in the Docket now point at the work Prayers' };
