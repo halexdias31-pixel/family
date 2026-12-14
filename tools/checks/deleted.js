@@ -1,8 +1,8 @@
 /* @family. — tools/checks/deleted.js DELETING IS RECOVERABLE FOR 30 DAYS (owner.json decision, Tasks; every kind alike), proven in the backend
-   VM: a delete (items.gs itemDeleteOf_) sets the `deleted` detail and cuts no row; a save of a deleted item clears it (restore, the one save);
+   VM: a delete (items.gs taskDeleteOf_) sets the `deleted` detail and cuts no row; a save of a deleted item clears it (restore, the one save);
    the keepWarm purge (deletedPurge_) backs up, then cuts, only what was deleted more than safety.deletedDays ago, from a kind's rows and from a
    Docket cell alike, and never cuts what the backup does not hold. The front end never shows a deleted thing (owner, 13 Dec; tools/checks/never-deleted.js) (js/shell.js
-   kept_) and its Delete becomes Restore (js/view.js itemDelete_). Planted: a hard delete, a purge without backup, a purge before 30 days, a
+   kept_) and its Delete becomes Restore (js/view.js taskDelete_). Planted: a hard delete, a purge without backup, a purge before 30 days, a
    restore lost. because: owner (backups before any Ledger deletion) */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -18,7 +18,7 @@ function faults(plant) {
     + 'const todo = JSON.stringify({ lists: [{ name: "Docket", items: [{ id: "d1", title: "old", deleted: ' + JSON.stringify(iso(40)) + ' }, { id: "d2", title: "new", deleted: ' + JSON.stringify(iso(1)) + ' }, { id: "d3", title: "kept" }] }] });'
     + 'globalThis.__t = { sheet: {}, headers: ["task_id", "person_id", "title", "deleted"], rows }; globalThis.__p = { sheet: {}, headers: ["person_id", "todo"], rows: [{ _row: 2, person_id: "P1", todo }] };'
     + 'Object.keys(TASK_STORE_KINDS.kinds).forEach(k => { delete TASK_STORE_KINDS.kinds[k]; }); TASK_STORE_KINDS.kinds.zz = { sheet: { tab: "x", id: "task_id", owner: ["person_id"] } };'
-    + 'read = n => (n === "x" ? __t : __p); readKind_ = k => (k === "zz" ? __t : __p); clearCache = () => {}; taskMayWrite_ = () => true; itemHidden_ = () => () => false;'
+    + 'read = n => (n === "x" ? __t : __p); readKind_ = k => (k === "zz" ? __t : __p); clearCache = () => {}; taskMayWrite_ = () => true; taskHidden_ = () => () => false;'
     + 'taskRows_ = k => __t.rows.map(r => ({ id: r.task_id, kind: k, data: Object.assign({}, r), _row: r }));'
     + 'delRow = (t, r) => { __log.push("cut " + (r.task_id || r.person_id) + " backed " + __bk.map(l => l[2]).join("|")); t.rows.splice(t.rows.indexOf(r), 1); return true; };'
     + 'setCells = (t, r, v) => { __log.push("set " + r.task_id + " " + JSON.stringify(v)); Object.assign(r, v); return Object.keys(v); };'
@@ -28,7 +28,7 @@ function faults(plant) {
   const up = $(setup); if (/threw/.test(String(up))) return ['the setup: ' + up];
   if (plant && plant.code) $(plant.code);
   /* 1. a delete is a detail, never a cut */
-  const del = $('return JSON.stringify(itemDeleteOf_("zz", { id: "C" }, { admin: true, id: "P1", row: {} }));');
+  const del = $('return JSON.stringify(taskDeleteOf_("zz", { id: "C" }, { admin: true, id: "P1", row: {} }));');
   const log1 = (JSON.parse($('return JSON.stringify(__log);') || '[]')).join('\n');
   if (/cut C/.test(log1) || !/set C \{"deleted":"20/.test(log1)) out.push('a delete cut the row or set no deleted time: ' + del + ' ' + log1);
   /* 2. a save of a deleted item restores it */

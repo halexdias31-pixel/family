@@ -18,8 +18,8 @@ function run(read, tracked, plant) {
   const out = [], txt = f => { let t = read(f); if (plant && plant.file === f) { if (t.indexOf(plant.from) === -1) return t; t = t.replace(plant.from, plant.to); } return t; };
   const names = require('../lib/schema.js').listFields().concat(['sharedWith']);
   /* beside a list detail's name, in a facet reader, or a person's id or a quote's subjects and slots (a task's people, a quote's
-     parts: carried as lists end to end); the readers learn.js itemSetOf_, shared-levels.js levelsIn_ and shared-time.js taskOverlap_ */
-  const nameRe = new RegExp('\\b(' + names.join('|') + '|pidOf_|pidsOf_|subjects?|slots|slotCodes|levelsIn_|itemSetOf_|taskOverlap_)\\b|detailRead_|schoolWords_|x\\[f\\.field\\]|x\\[detailCol_');
+     parts: carried as lists end to end); the readers learn.js taskSetOf_, shared-levels.js levelsIn_ and shared-time.js taskOverlap_ */
+  const nameRe = new RegExp('\\b(' + names.join('|') + '|pidOf_|pidsOf_|subjects?|slots|slotCodes|levelsIn_|taskSetOf_|taskOverlap_)\\b|detailRead_|schoolWords_|x\\[f\\.field\\]|x\\[detailCol_');
   /* (1) the readers */
   tracked.filter(SCAN).forEach(f => { const lines = txt(f).split('\n'); let inRead = false;
     lines.forEach((l, i) => { if (/^const detailRead_ = /.test(l)) inRead = true; else if (inRead && /^const /.test(l)) inRead = false;

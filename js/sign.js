@@ -10,9 +10,9 @@ const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u &
 const SIGN_ITEM_ID = '_sign';
 /* ONE OBJECT WHILE THE VIEWER IS THE SAME (signed in or not), so what is kept of a path's records (view.js keptKept_) stays kept across paints. */
 const SIGN_ITEMS_ = {};
-const signItem_ = (k, idf) => { const at = k + '|' + (idf || '') + '|' + (USER ? 1 : 0);
+const signTask_ = (k, idf) => { const at = k + '|' + (idf || '') + '|' + (USER ? 1 : 0);
   return SIGN_ITEMS_[at] || (SIGN_ITEMS_[at] = { kind: k, _sign: true, [idf || 'person_id']: SIGN_ITEM_ID, first_name: sayRaw_({ w: USER ? 'sign-out' : 'sign-in-title' }), handle: '' }); };
-const signItemOf_ = x => !!(x && x._sign);
+const signTaskOf_ = x => !!(x && x._sign);
 /* WHAT WAS TYPED INTO THE TASK'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
    The PIN is never kept: it goes in the one verifyLogin and the box is emptied. because: persons */
 function signAnswer_(typed, box) {
@@ -26,7 +26,7 @@ function signAnswer_(typed, box) {
   if (!m) { SIGN.said = { w: 'sign-in-how' }; paint(); return; }
   const who = m[1], pin = m[2];
   /* SIGNED IN, YOUR OWN CARD (owner, 13 Dec card spec): the site opens People, where one's own card is (the sign item's own type, read as the Finder reads it). */
-  let at = null; try { const si = stuffTasksBuild_().find(signItemOf_), tf = detailDef_('type'), tv = si && tf ? detailOwn_(tf, si)[0] : ''; if (tv) at = [{ field: 'type', value: tv }]; } catch (e) { at = null; }
+  let at = null; try { const si = stuffTasksBuild_().find(signTaskOf_), tf = detailDef_('type'), tv = si && tf ? detailOwn_(tf, si)[0] : ''; if (tv) at = [{ field: 'type', value: tv }]; } catch (e) { at = null; }
   /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the entry carries the signed-in payload; load() draws from it, asking nothing more. */
   signSend_({ action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
     const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;

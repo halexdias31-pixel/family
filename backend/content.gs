@@ -176,7 +176,7 @@ function myFlags_(pid) {
   const t = readKind_('claude_note');
   if (!t.sheet || !S(pid)) return [];
   const out = [];
-  t.rows.forEach(r => { if (S(r[colName_('madeBy')]) === S(pid) && flagRow_(r) && out.indexOf(rowItemIdOf_(r)) === -1) out.push(rowItemIdOf_(r)); });
+  t.rows.forEach(r => { if (S(r[colName_('madeBy')]) === S(pid) && flagRow_(r) && out.indexOf(rowTaskIdOf_(r)) === -1) out.push(rowTaskIdOf_(r)); });
   return out;
 }
 
@@ -196,7 +196,7 @@ function claudeNotesOpen_() {
   const at = v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0);
   /* OPEN IS BLANK OR `open`: not done, dismissed or still waiting for the admin (`pending`, 494). */
   return t.rows.filter(r => S(r[colName_('noteId')]) && (!norm(r.status) || norm(r.status) === 'open'))
-    .map((r, i) => ({ id: S(r[colName_('noteId')]), at: at(r[colName_('madeAt')]), by: S(r[colName_('madeBy')]), column: S(r.column), itemId: rowItemIdOf_(r),
+    .map((r, i) => ({ id: S(r[colName_('noteId')]), at: at(r[colName_('madeAt')]), by: S(r[colName_('madeBy')]), column: S(r.column), itemId: rowTaskIdOf_(r),
                       itemLabel: S(r[colName_('itemLabel')]), note: S(r.note), _i: i }))
     .sort((a, b) => (a.at - b.at) || (a._i - b._i)).map(r => { delete r._i; return r; }); // because: word:time (in the order written)
 }

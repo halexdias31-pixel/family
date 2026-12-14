@@ -46,11 +46,11 @@
   "js/shared-names.js": 3,
   "js/shared-print.js": 3,
   "js/shared-text.js": 5,
-  "js/shared-time.js": 18,
+  "js/shared-time.js": 7,
   "js/shared-typeset.js": 3,
   "js/shell.js": 10,
   "js/sign.js": 1,
-  "js/store.js": 14,
+  "js/store.js": 7,
   "js/view.js": 15
  },
  "lists": {

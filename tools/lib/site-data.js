@@ -139,7 +139,7 @@ const kindSource_ = I => (I && I.from ? kindRows_(I).map(r => Object.fromEntries
 const kindItems_ = I => (Array.isArray(I) && I.some(s => s && s.from) ? I.flatMap(kindSource_) : I && !Array.isArray(I) && I.from ? kindSource_(I) : I);
 /* WHO MAY SEE A FIELD, FROM THE SCHEMA (owner, 9 Dec: kind is just a detail; was kinds.json person see.hide.admin): a schema field marked
    `hide: "admin"` (its own or what its kind is) is sent to the site's holder alone; the phone (js/access.js kindHides_) and the backend
-   (items.gs itemHidden_) both read it as the kind's `see.hide.admin`. tools/checks/sees-matrix.js, sees-matrix-backend.js. because: should.private */
+   (items.gs taskHidden_) both read it as the kind's `see.hide.admin`. tools/checks/sees-matrix.js, sees-matrix-backend.js. because: should.private */
 const schemaSee = k => { const S = json('data/settings/schema.json').kinds || {}, K = S[k]; if (!K) return null;
   const F = Object.assign({}, K.is && S[K.is] ? S[K.is].fields : {}, K.fields || {}), admin = Object.keys(F).filter(f => F[f] && F[f].hide === 'admin');
   return admin.length ? { hide: { admin } } : null; };

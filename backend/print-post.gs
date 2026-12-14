@@ -178,7 +178,7 @@ function printDecline_(o) {
   return { ok: true, step: o.step };
 }
 /* THE OWNER'S TASK GOES ONCE HE HAS DECIDED. */
-function printDone_(o) { const owner = siteHolderRow_(); if (owner && o.ownerTask) itemDeleteOf_('task', { task_id: o.ownerTask }, taskViewer_(owner)); }
+function printDone_(o) { const owner = siteHolderRow_(); if (owner && o.ownerTask) taskDeleteOf_('task', { task_id: o.ownerTask }, taskViewer_(owner)); }
 function printStatus_(o) {
   if (!o) return { error: text_('err-not-found'), why: 'order' };
   if (o.job && o.step !== 'posted' && o.step !== 'declined') {
