@@ -273,8 +273,8 @@ function learnWords_(shown) {
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
   /* A PAPER'S WORDS KEPT IN THIS BROWSER FOR THIS VERSION OF THE SITE (owner, 4 Dec: a guest waited 4–8 s for a paper's words): asked once, then
      drawn at once on every later visit until the site changes; a convenience only, never the record. because: should.now */
-  const keyOf = t => 'lw:' + (window.LOAD || '') + ':' + t, keep = (t, w) => { try { localStorage.setItem(keyOf(t), JSON.stringify(w)); } catch (_) { /* none */ } };
-  need.slice().forEach(x => { const t = learnWire_(x); let w = null; try { w = JSON.parse(localStorage.getItem(keyOf(t)) || 'null'); } catch (_) { w = null; }
+  const keyOf = t => 'lw:' + (window.LOAD || '') + ':' + t, keep = (t, w) => keepSet_(keyOf(t), w);
+  need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
   const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) { LEARN.words[t] = (items || {})[t] || {}; if (items && items[t]) keep(t, items[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
@@ -695,7 +695,7 @@ function pushTap_() {
       return navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription().then(old => old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes_(r.key) })))
         .then(sub => asked_(() => api({ action: 'item', mode: 'push', op: 'on', sub: JSON.parse(JSON.stringify(sub)) })))
         .then(o => { if (!o || !o.token) { PUSH.said = (o && o.error) || sayRaw_({ w: 'push-bad-sub' }); return paint(); }
-          return caches.open(PUSH_CACHE_).then(c => c.put(PUSH_KEY_URL_, new Response(JSON.stringify({ api: API, token: o.token }), { headers: { 'Content-Type': 'application/json' } })))
+          return keepFile_(PUSH_CACHE_, PUSH_KEY_URL_, { api: API, token: o.token })
             .then(() => { PUSH.said = o.said || sayRaw_({ w: 'push-on-done' }); paint(); }); });
     });
   }).catch(() => say('push-no-support'));

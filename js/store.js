@@ -62,6 +62,12 @@ const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirt
    open sends what is left, then loads again so the screen holds it). Only after OUTBOX_TRIES with no answer, or the backend's own refusal, is
    it failed: the one entry pill says "No connection · tap to retry" and the tap sends every failed one again. Never a token in storage beyond
    familyUser's own; a sign-out empties it. outbox_ answers a promise of the entry, as api does, so saved_ is the one save path. because: should.now */
+/* WHAT THIS BROWSER KEEPS, ONE PATH (owner, 14 Dec: one cache/outbox/fetch path): every value the page keeps in the browser is read, written and
+   dropped here (a value as JSON; no storage, nothing kept, never an error); and the push service worker's one cached file. tools/checks/one-store.js */
+const keepGet_ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const keepSet_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const keepDrop_ = k => { try { localStorage.removeItem(k); } catch (e) { /* no storage */ } };
+const keepFile_ = (cache, url, o) => caches.open(cache).then(c => c.put(url, new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } })));
 const OUTBOX_KEY_ = 'familyOutbox', OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 const OUTBOX = { live: {}, timer: null };
 const outboxRead_ = () => { try { const a = JSON.parse(localStorage.getItem(OUTBOX_KEY_) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
