@@ -7,6 +7,7 @@
 const PLANTS = {
   noflap: t => t.replace('const fbFlap_ = S => { S.vy = FB_.flap; return S; };', 'const fbFlap_ = S => S;'),
   noturn: t => t.replace('G.turn = (G.turn + 1) % 4;', ''),
+  grass: t => t.replace('S.v *= on ? RACE_.drag : RACE_.grass;', 'S.v *= RACE_.drag;'),
   nosys: t => t.replace("gba: 'gba', z64", "z64"),
   nocanvas: t => t.replace("return '<canvas class=\"flappy\"", "return '<p class=\"flappy\"'; return '<canvas class=\"flappy\""),
 };
@@ -21,18 +22,24 @@ async function page(plant) {
     S = fbNew_(); for (let i = 0; i < 60; i++) { if (i % 20 === 0) fbFlap_(S); fbStep_(S, 0.5); }
     const G = c4New_(), pieces = G.b.filter(Boolean).length, sides = [0, 1, 2, 3].map(s => G.b.filter(c => c && c.s === s).length);
     c4Tap_(G, 12 * 14 + 5); c4Tap_(G, 10 * 14 + 5);
-    return { ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_), accept: EMU_ACCEPT_ };
+    const roads = raceRoads_({ pts: [0, 0, 0, 10000, 0, 0], roads: [['Made-up Road', 'residential', 80, 0, 0, [0, 1], 0]] });
+    const on = { x: 10, y: 0, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(on, roads, { up: true });
+    const off = { x: 10, y: 500, a: 0, v: 0, m: 0 }; for (let i = 0; i < 60; i++) raceStep_(off, roads, { up: true });
+    return { ids: games.map(x => x.id), html, fell, flying: !S.dead, pieces, sides, turn: G.turn, moved: !!G.b[10 * 14 + 5], race: { len: roads.length && roads[0].line[1][0], onM: on.m, onX: on.x, offX: off.x - 10, offM: off.m }, lib: !!document.querySelector('script[src*="jsnes"], script[src*="emulatorjs"]'), sys: ['a.gb', 'b.GBA', 'c.z64', 'd.nds', 'e.nes', 'f.txt'].map(emuSys_), accept: EMU_ACCEPT_ };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noflap', 'noturn', 'nocanvas', 'nosys'];
+const PAGE_PLANTS = ['', 'noflap', 'noturn', 'grass', 'nocanvas', 'nosys'];
 function faults(read, plant) {
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return ['the page did not open: ' + ((g && g.error) || '')];
   const out = [];
-  ['flappy-bird', 'game-console', 'chess-four'].forEach(id => { if (g.ids.indexOf(id) === -1) out.push('no ' + id + ' task under Task › Game for a guest (' + g.ids.join() + ')'); });
+  ['flappy-bird', 'game-console', 'chess-four', 'racer'].forEach(id => { if (g.ids.indexOf(id) === -1) out.push('no ' + id + ' task under Task › Game for a guest (' + g.ids.join() + ')'); });
   if (!/<canvas class="flappy"/.test(g.html)) out.push('Flappy Bird is not drawn through the one card_ with its canvas');
   if (!/emu-file/.test(g.html) || !/<canvas class="emu"/.test(g.html)) out.push('the game console does not ask for a game file');
+  if (g.race.len !== 1000) out.push('the racer does not read a map\'s roads in metres: ' + JSON.stringify(g.race));
+  if (!(g.race.onM > 50) || !(g.race.offX < g.race.onX - 10) || g.race.offM) out.push('the racer\'s car does not drive on the road and slow off it: ' + JSON.stringify(g.race));
+  if (/geolocation/.test(read('js/games.js'))) out.push('a game asks where the player is (owner, 13 Dec: public maps only, no location)');
   if (g.sys.join() !== 'gb,gba,n64,nds,nes,') out.push('the console does not know a game file\'s system by its name: ' + g.sys.join());
   if (!/\.gba/.test(g.accept) || !/\.nds/.test(g.accept)) out.push('the console does not take Game Boy Advance or DS files');
   if (g.lib) out.push('the console fetched its engine before a game file was chosen');
@@ -46,7 +53,7 @@ module.exports = {
   fail: 'a game is not its own task under Task › Game',
   pass: 'Flappy Bird, the game console and chess for four are tasks under Task › Game drawn by card_; the bird falls and flaps; four armies, the turn passes',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the flap does nothing', p: 'noflap' }, { what: 'the turn never passes', p: 'noturn' }, { what: 'the bird\'s canvas dropped', p: 'nocanvas' }, { what: 'Game Boy Advance files not known', p: 'nosys' }],
+  breaks: [{ what: 'the flap does nothing', p: 'noflap' }, { what: 'the turn never passes', p: 'noturn' }, { what: 'the bird\'s canvas dropped', p: 'nocanvas' }, { what: 'the car never slows off the road', p: 'grass' }, { what: 'Game Boy Advance files not known', p: 'nosys' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

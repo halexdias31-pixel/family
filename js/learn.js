@@ -550,15 +550,20 @@ function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: 
 /* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own latest entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
 function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tried[k], es = entriesOf_(x), e = es.length ? es[es.length - 1] : null;
   const w = [tr && +tr.at, e && +e.at].some(Boolean) && (e && (!tr || +e.at > +tr.at) ? e.words : tr ? tr.given : ''); return outcomeOf_(w).word || (tr && TASK_RIGHT_(tr.given) ? 'done' : ''); } catch (err) { return ''; } }
+/* A DATE IS FOUR TAGS (owner, 13 Dec card spec): weekday, ordinal day, month (and its time, said by its caller), each its own, joined by the one tag split (shell.js cardSplit_); one rule for every date a task says. */
 /* THE WEEKDAY TAG SAYS TODAY, TOMORROW OR OVERDUE WHEN TRUE (owner, 13 Dec; one rule for every date): a due time already past, not done, is
    Overdue; else its own day today or the next; else its weekday. tools/checks/card-order.js */
 const tickDayWord_ = (x, m, t0, d0) => { const d = Math.floor(m / TICK_DAY_MIN), done = typeof learnDone_ === 'function' && learnDone_(x, learnKeyOf_(x)) >= 1;
   return m < t0 && !done ? sayRaw_({ w: 'overdue' }) : d === d0 ? sayRaw_({ w: 'today' }) : d === d0 + 1 ? sayRaw_({ w: 'tomorrow-tag' }) : fmtWhen_(m * 6e4, { weekday: 'short', timeZone: 'UTC' }); };
+const dateTags_ = (m, x, t0, d0) => ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : u === 'weekday' ? tickDayWord_(x, m, t0, d0) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
 function tickFacetMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
-  const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too; A DATE IS FOUR TAGS (owner, 13 Dec card spec): weekday, day, month, time, each its own, joined by the one tag split (shell.js cardSplit_) */ : ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : u === 'weekday' ? tickDayWord_(x, m, t0, d0) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
+  const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too */ : dateTags_(m, x, t0, d0);
+  /* ITS DEADLINE (owner, 13 Dec: two dates, as Google Tasks: `when` when he plans to do it, `deadline` the last possible day): said by the same
+     date rule, after its when; shown, never what orders the list (the due date does). */
+  const dl = tickMin_(x.deadline), dlAt = /T\d\d:\d\d/.test(String(x.deadline || '')) ? String(x.deadline).slice(11, 16) : '';
   const who = [];
   const title = String(x.title || '').split('\n')[0];
-  return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, length: tickDur_(len).replace(/ (?=\d)/g, ' \u00b7 ') /* A LENGTH'S PARTS ONE TAG EACH, each number with its unit (owner, 13 Dec card v4): "1 h", "30 min"; the one tag split (shell.js cardSplit_) */,
+  return { title, when: [day, at].filter(Boolean).join(' \u00b7 ') /* one time pill, its start; its length is its own pill (owner, 7 Dec) */, deadline: dl == null ? '' : [dateTags_(dl, x, t0, d0), dlAt].filter(Boolean).join(' \u00b7 '), length: tickDur_(len).replace(/ (?=\d)/g, ' \u00b7 ') /* A LENGTH'S PARTS ONE TAG EACH, each number with its unit (owner, 13 Dec card v4): "1 h", "30 min"; the one tag split (shell.js cardSplit_) */,
     in: '' /* NO HOW SOON (owner, 13 Dec): it repeated the date; the weekday tag says Today, Tomorrow or Overdue (tickDayWord_) */, place: tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue ? String(x.venue) : tickPlaceSay_(x.place),
     who: who.length ? new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(who) : '' }; } /* no done detail: a done task stays in its place (owner, 6 Dec). */ /* because: site.holds+persons (each person's thing, its words and time) */
 /* A PLACE SAID CLEARLY (owner, 7 Dec: a lone "out" pill): a place of the list's own choices (kinds.json task place `options`: home, out…)

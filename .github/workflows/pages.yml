@@ -145,6 +145,7 @@ jobs:
           timeout 90 npx playwright install webkit
       # THE ONE LIVE WALK: live must name this commit and this stamp, and the home and Guest › Learn › Maths must paint with no page error; red otherwise.
       - name: Live is this deploy
+        timeout-minutes: 30 # a hang can never block later deploys (13 Dec: one sat 70+ minutes); the script's own ceiling is 25
         env:
           TEST_HANDLE: ${{ secrets.TEST_HANDLE }}
           TEST_PIN: ${{ secrets.TEST_PIN }}
