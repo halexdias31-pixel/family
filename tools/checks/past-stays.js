@@ -7,7 +7,7 @@ let B;
 function faults(plant) {
   B = B || require('../lib/backend-vm.js').load();
   const sort = (plant && plant.sort) || B.$('tickSort_'), now = '2026-12-09 09:00', out = [];
-  const its = [{ title: 'Fair', start: '2026-11-01T10:00', minutes: 60 }, { title: 'Stretch', every: 3, end: '2026-12-04' },
+  const its = [{ title: 'Fair', start: '2026-11-01T10:00', length: 60 }, { title: 'Stretch', every: 3, end: '2026-12-04' },
     { title: 'Club', start: '2026-10-01T16:00', rrule: 'FREQ=WEEKLY;COUNT=3' }];
   const g = sort(its, now, []);
   its.forEach((x, i) => { if (g.open.indexOf(i) < 0) out.push('a past ' + x.title + ' is not open on the Docket'); });

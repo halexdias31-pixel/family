@@ -9,7 +9,7 @@
 const L = () => require('../lib/docket-rows.js');
 const W = () => require('../docket-texts.js').texts();
 const row = (id, pid, title, n) => [id, 'task', JSON.stringify(title), 'again', JSON.stringify([pid]), '',
-  JSON.stringify({ minutes: 5, every: 1, list: 'Docket' })]; /* today's shape: no `order` or `keys` (none left live, ?shapes=old 13 Dec); its place is its place in the tab */
+  JSON.stringify({ length: 5, every: 1, list: 'Docket' })]; /* today's shape: no `order` or `keys` (none left live, ?shapes=old 13 Dec); its place is its place in the tab */
 const head = (pid, n) => [pid, 'docket', '', '', '', '', JSON.stringify({ person_id: pid, cell: { v: 1, lists: [{ name: 'Docket', items: { '~n': n } }] } })];
 function faults(plant, odd) {
   const out = [], T = W(), ids = Object.keys(T);
@@ -22,7 +22,7 @@ function faults(plant, odd) {
   if (plant && plant.code) $(plant.code);
   $('DOCKET_ON_ = true; clearCache(); return "";');
   const cell = pid => $('clearCache(); return read(TAB.people).rows.find(x => x.person_id === "' + pid + '").todo;');
-  const before = cell('POWN'), want = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: full(ids[0]), minutes: 5, every: 1 }, { title: 'Laundry', minutes: 5, every: 1 }, { title: full(ids[1]), minutes: 5, every: 1 }] }] });
+  const before = cell('POWN'), want = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: full(ids[0]), length: 5, every: 1 }, { title: 'Laundry', length: 5, every: 1 }, { title: full(ids[1]), length: 5, every: 1 }] }] });
   /* key order aside (the store hands a row's fields back in its own order; taskBase_ is order-blind) */
   const sorted = t => JSON.stringify(JSON.parse(t), (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
   if (sorted(before) !== sorted(want)) return ['the made-up Docket did not read as written: ' + before];
