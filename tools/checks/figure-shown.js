@@ -27,6 +27,7 @@ function faults(read, plant) {
   if (plant === 'shown') ln = ln.replace(' && !learnFigLost_(x, F)', '');
   if (plant === 'below') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')", ".replace(/shown below/gi, '')");
   if (plant === 'drawn') ln = ln.replace("m => (/\\b(?:on|in|onto) (?:the|this) (?:diagram|grid|figure)\\b/i.test(m) ? m : ' ')", "' '");
+  if (plant === 'shape') ln = ln.replace('(?:the|this) shape\\b', '(?:the|this) shapeless\\b');
   if (plant === 'words') ln = ln.replace("const learnFigNeed_ = t => {", "const learnFigNeed_ = t => { return false;");
   let L; try { L = load(ln); } catch (e) { return [e.message]; }
   const out = [], P = 'W-X-cube', svg = '<svg viewBox="0 0 10 10"></svg>';
@@ -43,11 +44,15 @@ function faults(read, plant) {
     { row_id: 'Q-X-7', paper_id: P, question: '7', html: '<p>Draw a sketch of circle <b>B</b>.</p><p>Type the coordinates your sketch would be labelled with. Your diagram should show the centre.</p>' },
     { row_id: 'Q-X-8', paper_id: P, question: '8', html: '<p>Lily has a spinner that has sections labelled 1 to 5.</p><p>Here are her scores. 1 4 4 2 3</p>' },
     { row_id: 'Q-X-9', paper_id: P, question: '9', html: '<p>The points <i>A</i>, <i>B</i>, <i>C</i> and <i>D</i> lie in order on a straight line.</p><p><i>AB</i> : <i>BD</i> = 1 : 5</p>' },
-    { row_id: 'Q-X-10', paper_id: P, question: '10', html: '<p>Draw the line of symmetry on the diagram.</p>' }];
+    { row_id: 'Q-X-10', paper_id: P, question: '10', html: '<p>Draw the line of symmetry on the diagram.</p>' },
+    /* THE SHAPE (14 Dec): "the shape" or "this shape" with no picture names one; its name asked for, or a shape told in words, does not */
+    { row_id: 'Q-X-11', paper_id: P, question: '11', html: '<p>What is the perimeter of the shape?</p>' },
+    { row_id: 'Q-X-12', paper_id: P, question: '12', html: '<p>Write down the name of the shape.</p>' },
+    { row_id: 'Q-X-13', paper_id: P, question: '13', html: '<p>The shape of a box is a cuboid with sides 2 cm, 3 cm and 4 cm.</p>' }];
   const stems = [{ row_id: 'S-Q-X-1', paper_id: P, question: '1' }];
   const miss = missing(L, rows, stems, words, 'diagram');
   rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
-  if (miss.join() !== 'Q-X-2,Q-X-4,Q-X-6,Q-X-10') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
+  if (miss.join() !== 'Q-X-2,Q-X-4,Q-X-6,Q-X-10,Q-X-11') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
   if (!/!learnShort_\(x\) && !learnFigLost_\(x, F\)/.test(ln)) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show');
   if (plant) return out;
   /* THE HELD WORDS, where they are here */
@@ -64,4 +69,4 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a question refers to a figure (a diagram, labelled points) and shows no picture', pass: 'every question that names a figure is shown one (its own, its stem\'s or its part\'s)',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }, { what: 'every "shown below" read as words: Shown below is a 2p coin, with no coin, shown', p: 'below' }, { what: 'every drawing asked for taken as the answer: Draw the line of symmetry on the diagram, with no diagram, shown', p: 'drawn' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: '"the shape" with no picture read as words', p: 'shape' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }, { what: 'every "shown below" read as words: Shown below is a 2p coin, with no coin, shown', p: 'below' }, { what: 'every drawing asked for taken as the answer: Draw the line of symmetry on the diagram, with no diagram, shown', p: 'drawn' }] };

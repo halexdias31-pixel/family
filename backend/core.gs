@@ -154,7 +154,7 @@ function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].shee
    six hours, its ceiling) and largest piece (`cacheChunk`, under its 100 KB), how long one's own Ledger write counts as known (`ownMs`, its
    mark kept `ownS`), a signed-in warm-up's span and most (`warmMs`, `warmMax`), the settings kept (`settingsS`), and the year a blank date
    of birth was once written as (`blankDobYear`). */
-const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000 };
+const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000, uncached: ['run', 'setup', 'pages', 'receipts', 'triggers', 'debugTiming', 'health'], settingsTabs: ['config', 'options', 'pricing'] };
 const STORE_GAP_ = CORE_.storeGap;
 /* A KIND'S PARTS (11 Dec): rows of one kind that only their own reader wants (the library's private halves, tasks with ids `in:...`) are a
    part, keyed `kind/prefix` by their id's prefix. The image's index is each row's key, read from the kind and id columns, so a read of a kind
@@ -748,8 +748,7 @@ function cachePut_(key, body, ttl) {
 /* ---------- WHO GETS WHOSE COPY § */
 /* ---------- KEYED ON WHO THE TOKEN SAYS, NEVER ON WHO THE URL SAYS § */
 function payloadKey_(p, viewer) {
-  const special = ['run', 'setup', 'pages', 'receipts',
-                   'triggers', 'debugTiming', 'health'];
+  const special = CORE_.uncached;
   for (let i = 0; i < special.length; i++) if (S(p[special[i]])) return '';
   /* THE VERSION AND THE GENERATION ARE BOTH IN IT. § */
   return payloadGen_() + '|' + BACKEND_VERSION + '|' + S(viewer);
@@ -1022,7 +1021,7 @@ function fmtTime(v) { return fmtTime_(typeof v === 'number' ? String(v) : v); }
    under their own generation (`SETTINGS_GEN`: a new one on any site write to config, options or pricing, recordWrite_, and on any edit to the
    Ledger by hand, onSheetChange) for at most SETTINGS_KEPT_TTL seconds; not the payload's, which a sign-in's own log row moves. A value a JSON
    copy would change (a date) is never kept. Same rows, same answer: only where they are read from. */
-const SETTINGS_TABS_ = ['config', 'options', 'pricing'];
+const SETTINGS_TABS_ = CORE_.settingsTabs;
 /* ASKED ONCE A REQUEST (6 Dec: config, options and pricing each asked the property store, three round trips before any record); a write
    of the settings (settingsTouched_) or clearCache forgets it. */
 function settingsGen_() {

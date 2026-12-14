@@ -29,7 +29,7 @@ function shapesOld_() {
   /* BEFORE THE RETIRED BOOKING KEYS ARE MOVED (max_students, venue, room into people_max, place): how the rows holding them stand.
      Counts only: by activity; a venue naming one place card by name (and that card read back as the same name, as bookingPlace_ reads it);
      a room on a row; a row holding both an old key and its new one. */
-  count('bookingKeys', () => { const T = ((LIST_KINDS.task || {}).std || {}), old = ['max_students', 'venue', 'room'], places = allPlaces_(), o = { byActivity: {}, venueMatched: 0, venueReadsBack: 0, venueUnmatched: 0, venueNone: 0, roomRows: 0, both: 0 };
+  count('bookingKeys', () => { const T = ((LIST_KINDS.task || {}).std || {}), old = Object.keys(T.renamed || {}).filter(k => T.renamed[k] === 'people_max').concat(T.placeFrom || []), places = allPlaces_(), o = { byActivity: {}, venueMatched: 0, venueReadsBack: 0, venueUnmatched: 0, venueNone: 0, roomRows: 0, both: 0 };
     const none = v => (T.none || []).indexOf(S(v).trim().toLowerCase()) !== -1;
     stdRows().map(detailsOf).filter(d => old.some(k => d[k] !== undefined && d[k] !== '')).forEach(d => {
       const a = S(d.activity) || '-'; o.byActivity[a] = (o.byActivity[a] || 0) + 1;
