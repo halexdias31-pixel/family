@@ -9,7 +9,7 @@ const KINDS = 'data/settings/kinds.json'; /* its old name, kept as the kinds' na
    every tool as a kind of that name (its rows are tasks carrying the activity, js/shell.js recOf_); `kindsRaw` is the file as written. */
 const ACT_ONLY_ = ['shelf', 'say', 'library', 'store', 'tab', 'name', 'order', 'file', 'prefix', 'key', 'private', 'slices', 'joined', 'because', 'skip', 'newer', 'facetsRead'];
 /* THE PARTS A KIND DECLARES IN THE SCHEMA (schema.json kinds.<k>): laid on the kinds as every tool reads them. */
-const PARTS = ['sheet', 'list', 'order'];
+const PARTS = ['sheet', 'list', 'order', 'with', 'facts', 'sample', 'source', 'items'];
 const layOn = (j, S) => { Object.keys((S || {}).kinds || {}).forEach(k => PARTS.forEach(p => { const v = (S.kinds[k] || {})[p]; if (v !== undefined && (j.kinds || {})[k]) j.kinds[k][p] = JSON.parse(JSON.stringify(v)); })); return j; };
 const kindsRaw = root => require('./kinds-text.js').json(root ? f => fs.readFileSync(path.join(root, f), 'utf8') : undefined);
 const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
