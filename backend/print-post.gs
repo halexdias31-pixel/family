@@ -187,10 +187,10 @@ function printStatus_(o) {
   return { ok: true, step: o.step, said: printNotesPure_(o.step, o.tracking) };
 }
 /* THE OWNER'S TICK ON HIS "Approve print" TASK IS THE APPROVAL (post-learning.gs postSubmitAnswer_): a key `habit:task:<task id>@…`. */
-function printTicked_(pid, items) {
+function printTicked_(pid, tasks) {
   const me = findPerson('', pid);
   if (!me || !holdsSite_(me)) return null;
-  const ids = [].concat(items || []).map(it => (/^habit:task:([^@]+)@/.exec(S(it && it.key)) || [])[1]).filter(Boolean);
+  const ids = [].concat(tasks || []).map(it => (/^habit:task:([^@]+)@/.exec(S(it && it.key)) || [])[1]).filter(Boolean);
   if (!ids.length) return null;
   const o = printOrders_().find(x => x.step === 'requested' && ids.indexOf(x.ownerTask) !== -1);
   return o ? printApprove_(o) : null;

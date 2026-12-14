@@ -26,8 +26,8 @@ function postSubmitAnswer_(body, action, began) {
 function answersLocked_(body, none, write) {
   const me = findPerson('', S(body.personId));
   if (!me || !pidOf_(me)) return refuse_('err-sign-in-first', 'not-signed-in');
-  const items = (Array.isArray(body.items) ? body.items : []);
-  if (!items.length) return jsonOut({ error: none });
+  const tasks = (Array.isArray(body.items) ? body.items : []);
+  if (!tasks.length) return jsonOut({ error: none });
   let out = {};
   const busy = withWriteLock_(() => { clearCache(); out = write(pidOf_(me)); },
     { keepPayload: 'after', busy: () => refuse_('err-busy-resend', 'busy') });
@@ -120,14 +120,14 @@ function itemsWrite_(verb, body, began) {
   return itemDoor_(S(body.item), verb, b, began);
 }
 /* THE ONE DOOR ITSELF: the `item` action's, and every old action name's (kinds.json `item`; tools/permissions.js dopostGs), the request as sent. */
-function itemDoor_(item, verb, body, began) {
-  const how = taskDoors_()[item + ':' + verb];
+function itemDoor_(task, verb, body, began) {
+  const how = taskDoors_()[task + ':' + verb];
   if (!how || !how.self) return jsonOut({ error: text_('msg-that-kind-cannot-be-here-yet', { v1: (verb === 'save' ? 'saved' : 'deleted') }), why: 'kind' });
-  const b = Object.assign({}, body, { action: item + ':' + verb });
+  const b = Object.assign({}, body, { action: task + ':' + verb });
   const me = findPerson('', S(b.personId));
   /* THE PRIVACY RULES IN ONE PLACE: who may write is the kind:verb's tiers (taskMay_); whose row is the handler's own `self`. */
-  if (!me || !pidOf_(me) || !taskMay_(item, verb, readItemsRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
-  return how.self(b, item + ':' + verb, began);
+  if (!me || !pidOf_(me) || !taskMay_(task, verb, readItemsRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
+  return how.self(b, task + ':' + verb, began);
 }
 
 /* THE TOOLS' COPY OF THE PRIVATE HALF — a page out, rows back in (tools/content.js library). Admin only, at the gate. */

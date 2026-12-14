@@ -50,11 +50,11 @@ function sheetPlainOf_(part) {
 function sheetRepliesOp_(body) {
   const id = S(body.id).replace(/[^a-z0-9]/gi, ''), sends = id ? [sheetSendOf_(id)].filter(Boolean) : sheetSends_();
   if (id && !sends.length) return { error: text_('err-not-found'), why: 'send' };
-  const items = [];
-  sends.forEach(o => sheetReadOne_(o).forEach(q => items.push(q)));
-  if (!items.length) return { ok: true, said: text_('sheet-none') };
-  const n = k => items.filter(q => q.verdict === k).length;
-  return { ok: true, said: text_('sheet-marked', { n: items.length, right: n('right'), wrong: n('wrong'), later: n('sent') }) };
+  const tasks = [];
+  sends.forEach(o => sheetReadOne_(o).forEach(q => tasks.push(q)));
+  if (!tasks.length) return { ok: true, said: text_('sheet-none') };
+  const n = k => tasks.filter(q => q.verdict === k).length;
+  return { ok: true, said: text_('sheet-marked', { n: tasks.length, right: n('right'), wrong: n('wrong'), later: n('sent') }) };
 }
 const sheetSends_ = () => { const all = sheetProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(SHEET_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); };
 /* THE MARKER'S DATA, as the site loads it (backend/cards-gen.gs MARK_DATA, built from marking.json and word-freq.json): levels and PEEL rules read */
@@ -64,16 +64,16 @@ function sheetReadOne_(o) {
   const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=20').messages || [];
   const fresh = list.filter(m => o.read.indexOf(S(m.id)) === -1);
   if (!fresh.length) return [];
-  const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, items = [], D = sheetMarkData_();
+  const content = libContent_([].concat(...o.papers.map(p => p.rows.map(r => 'q:' + r.id)))).items, tasks = [], D = sheetMarkData_();
   fresh.forEach(m => { const msg = inboxGet_('messages/' + encodeURIComponent(S(m.id)) + '?format=full'), at = Number(msg.internalDate) || Date.now();
-    sheetMarkPure_(o.papers, content, sheetReplyPure_(sheetPlainOf_(msg.payload)), null, D).forEach(q => items.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
+    sheetMarkPure_(o.papers, content, sheetReplyPure_(sheetPlainOf_(msg.payload)), null, D).forEach(q => tasks.push({ id: newId_('s'), key: q.key, answer: q.given, verdict: q.verdict, at, label: q.label })); });
   let out = {};
-  const busy = withWriteLock_(() => { clearCache(); out = items.length ? submissionsAppend_(o.who, items) : {}; }, { keepPayload: 'after', busy: () => ({ busy: true }) });
+  const busy = withWriteLock_(() => { clearCache(); out = tasks.length ? submissionsAppend_(o.who, tasks) : {}; }, { keepPayload: 'after', busy: () => ({ busy: true }) });
   if ((busy && busy.busy) || out.error) throw new Error(out.error || text_('err-busy-resend'));
   if (out.wrote) submissionsTouched_(o.who);
   fresh.forEach(m => o.read.push(S(m.id)));
   sheetKeep_(o);
-  return items;
+  return tasks;
 }
 
 /* THE MODE (items.gs taskAnswer_): the owner's alone. */

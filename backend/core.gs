@@ -274,13 +274,13 @@ function storeAdd_(t, obj) {
   const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;
   /* AN ID ALREADY IN THINGS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
   if (t.moved.th && id && t.rows.some(r => r._item && S(r._item.kind) === kind && S(r._item.id) === id)) throw new Error('that ' + kind + ' is already kept');
-  const item = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
+  const task = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
                           : addRow(t.moved.items, { id: id, kind: kind, fields: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
-  if (item && t.moved.items.kindOf) { t.moved.items.kindOf[item._row - 2] = S(item.kind); if (t.moved.items.keyOf) t.moved.items.keyOf[item._row - 2] = t.moved.th ? storeKeyOf_(item) : S(item.kind); t.moved.items.loaded[item._row] = item; }
+  if (task && t.moved.items.kindOf) { t.moved.items.kindOf[task._row - 2] = S(task.kind); if (t.moved.items.keyOf) t.moved.items.keyOf[task._row - 2] = t.moved.th ? storeKeyOf_(task) : S(task.kind); t.moved.items.loaded[task._row] = task; }
   /* A NEW ROW HAS EVERY COLUMN, blank where not given, as an appended sheet row has. */
   const row = Object.assign({ _row: t.rows.length + 2 }, Object.fromEntries(t.headers.map(h => [h, ''])), obj);
-  Object.defineProperty(row, '_item', { value: item, enumerable: false, writable: true });
+  Object.defineProperty(row, '_item', { value: task, enumerable: false, writable: true });
   storeSave_(t, row);
   t.rows.push(row);
   return row;

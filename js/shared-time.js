@@ -351,16 +351,16 @@ function tickSlot_(it, now) {
   return cur != null ? tickIso_(cur) : next != null ? tickIso_(next) : '';
 }
 /* because: persons (what he needs now comes first) */
-function tickSort_(items, now, leaves) {
+function tickSort_(tasks, now, leaves) {
   now = String(now || '');
-  items = items || [];
+  tasks = tasks || [];
   /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of tasks of its own kind
      (repeating, event, one-off), else of every task; none known at all, 0. */
   const tickKind_ = it => (tickEv_(it) ? 'e' : tickRep_(it) ? 'r' : 'o'), known = it => taskLen_(it) != null;
   /* because: should.once (an unknown time is the median of known ones, never a made-up number) */
   const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
-  const medAll = med(items.filter(known).map(taskLen_)) || 0, medOf = {};
-  [...new Set(items.map(tickKind_))].forEach(k => { const m = med(items.filter(it => known(it) && tickKind_(it) === k).map(taskLen_)); medOf[k] = m == null ? medAll : m; });
+  const medAll = med(tasks.filter(known).map(taskLen_)) || 0, medOf = {};
+  [...new Set(tasks.map(tickKind_))].forEach(k => { const m = med(tasks.filter(it => known(it) && tickKind_(it) === k).map(taskLen_)); medOf[k] = m == null ? medAll : m; });
   const unknownMin = it => medOf[tickKind_(it)];
   const day = now.slice(0, ISO_DAY_LEN), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
   const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
@@ -371,7 +371,7 @@ function tickSort_(items, now, leaves) {
      (its `when` a moment, or its day and `time`, and `minutes`), each occurrence in the next eight days, is a busy span (minutes from today's
      00:00); an untimed task is fitted only where it meets none. tools/checks/busy-blocks.js. */
   const t00 = tickMin_(day + 'T00:00'), busy = [];
-  items.forEach(it => { if (!it || !(num(taskLen_(it)) > 0)) return; const w = whenRead_(it), tm = atOf_(it);
+  tasks.forEach(it => { if (!it || !(num(taskLen_(it)) > 0)) return; const w = whenRead_(it), tm = atOf_(it);
     const st = w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null;
     if (st == null) return; const y = Object.assign({}, it, { when: st });
     tickOccur_(y, t00 - num(taskLen_(it)), t00 + 8 * TICK_DAY_MIN).forEach(m => busy.push({ s: m - t00, e: m - t00 + num(taskLen_(it)) })); });
@@ -393,7 +393,7 @@ function tickSort_(items, now, leaves) {
     }
     return null;
   };
-  items.forEach((it, i) => {
+  tasks.forEach((it, i) => {
     if (!it) return;
     /* A STANDING LINE (owner, 28 Nov): never ticked, never gone, above everything, not open work. */
     if (it.standing === true) return g.standing.push(i);
@@ -411,10 +411,10 @@ function tickSort_(items, now, leaves) {
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
-  const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
+  const free = t + g.open.reduce((n, i) => n + mins(tasks[i]), 0);
   const last = it => (tickRep_(it) || !whenRead_(it).day ? null : Math.round((ut(String(whenRead_(it).day)) - ut(day)) / (TICK_DAY_MIN * 6e4)) * TICK_DAY_MIN + (hm(it.until) == null ? TICK_DAY_MIN : hm(it.until)) - mins(it) - lasts_(it));
   const tier = it => { const ls = last(it); return tickEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
-  const key = i => { const it = items[i], k = tier(it), r = lasts_(it);
+  const key = i => { const it = tasks[i], k = tier(it), r = lasts_(it);
     return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
   /* because: persons (events in hand first, then what is due: what he needs now first) */
   const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
@@ -425,20 +425,20 @@ function tickSort_(items, now, leaves) {
      everything else keeps the order above. An event stays on top, never
      jumped. A ticked one is not open, so it binds nothing. Each in turn, in that order, comes after whatever must go before it (pulled
      up just ahead of it, theirs ahead of them); a cycle is broken where it closes on itself, so both stay listed, each once. tools/docket-before.js. */
-  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), must = (a, b) => { const A = items[a], B = items[b];
+  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), must = (a, b) => { const A = tasks[a], B = tasks[b];
     const star = X => Array.isArray(X.before) && X.before.some(x => nm(x) === '*');
     return a !== b && Array.isArray(A.before) && ((star(A) && (!star(B) || a < b)) || A.before.some(x => nm(x) === nm(B.title) || (!!nm(B.group) && nm(x) === nm(B.group)) || (nm(x) === 'one-offs' && !tickRep_(B) && !tickEv_(B)))); };
-  const top = g.open.filter(i => tier(items[i]) <= 0), rest = g.open.filter(i => tier(items[i]) > 0), out = top.slice();
+  const top = g.open.filter(i => tier(tasks[i]) <= 0), rest = g.open.filter(i => tier(tasks[i]) > 0), out = top.slice();
   const put = (b, path) => { if (out.indexOf(b) >= 0 || path.indexOf(b) >= 0) return; rest.forEach(a => { if (must(a, b)) put(a, path.concat(b)); }); if (out.indexOf(b) < 0) out.push(b); };
   rest.forEach(b => put(b, []));
   g.open = out;
   /* OUT WHILE IT RUNS (owner, 28 Nov): an open `out` task is a leave from the moment the plan would start it for its minutes; no order may have
      one away over a `stay` task's end. Where one does, the out task goes just before the stay task, or the stay task just after it, whichever
      finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
-  const plc = i => items[i].place;
+  const plc = i => tasks[i].place;
   /* because: word:place (he cannot be out while a task at home is still running: one place at a time) */
   const span = o => { let c = t, fin = t; const ends = [], outs = [];
-    o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && lasts_(it)) ends.push([i, c + m + lasts_(it)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
+    o.forEach(i => { const it = tasks[i], m = mins(it); if (it.stay && lasts_(it)) ends.push([i, c + m + lasts_(it)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
       c += m; fin = Math.max(fin, c + lasts_(it)); });
     const bad = outs.map(([o2, s, e]) => { const w = ends.find(([, E]) => s <= E && E < e); return w ? [o2, w[0]] : null; }).find(Boolean);
     return { fin, bad }; };
@@ -453,9 +453,9 @@ function tickSort_(items, now, leaves) {
      start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below a task. */
   const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
   let o = g.open.filter(i => ev[i] == null), lo = 0;
-  while (lo < o.length && tickEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
+  while (lo < o.length && tickEv_(tasks[o[lo]]) && ev[o[lo]] == null) lo++;
   up.forEach(e => { let run = t, k = 0;
-    for (; k < o.length; k++) { if (k >= lo && run + mins(items[o[k]]) > ev[e]) break; run += mins(items[o[k]]); }
+    for (; k < o.length; k++) { if (k >= lo && run + mins(tasks[o[k]]) > ev[e]) break; run += mins(tasks[o[k]]); }
     o.splice(k, 0, e); lo = k + 1; });
   g.open = o;
   g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
@@ -512,8 +512,8 @@ const tickDueOfNow_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t /
 /* a time passed before today after what is due today and the overdue day-only tasks (owner, 11 Dec; tools/checks/one-look.js) */
 const tickRowCmp_ = d0 => (a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1];
 /* the tasks' indexes in the site's order (listRows_'s rows, the same plan, minute and sort). */
-const tickSiteOrder_ = (items, now) => { const d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN);
-  return tickPlanIdx_(items, now).map((i, n) => [{ i, m: tickAtOn_(items[i], tickDueOfNow_(items[i], now)) }, n]).sort(tickRowCmp_(d0)).map(([o]) => o.i); };
+const tickSiteOrder_ = (tasks, now) => { const d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN);
+  return tickPlanIdx_(tasks, now).map((i, n) => [{ i, m: tickAtOn_(tasks[i], tickDueOfNow_(tasks[i], now)) }, n]).sort(tickRowCmp_(d0)).map(([o]) => o.i); };
 /* ONE TASK KIND, TYPED DETAILS (owner, 3 Dec): every task, private or shared (a lesson), has the same details, each of one type, entered by
    picking; `words` (stored as `title`) is the only free text. [name, stored detail, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's task, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every
@@ -550,9 +550,9 @@ function tickUnparent_(tasks) {
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
    first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
 /* choices:docket-order */
-function tickOrder_(items, shown, now) {
+function tickOrder_(tasks, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(now);
-  const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a task at its time. because: site.holds+persons */
+  const at = i => { const it = tasks[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a task at its time. because: site.holds+persons */
     return it && HH_MM_RE.test(atOf_(it)) ? tickMin_((whenRead_(it).day || day) + 'T' + atOf_(it)) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's task, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
@@ -597,13 +597,13 @@ function tickKey_(x, kind, id, now, tried, listed, occ) {
    `days` days from `now`; two overlap when they share a person (`person_id`, a comma set) and their spans [start, start + minutes) meet (an
    unknown length, one minute). Pure: the first clash as { with, at } (its title, the minute it begins), else null. Saved all the same.
    tools/checks/task-clash.js. because: word:time+persons */
-function taskOverlap_(item, rows, now, days) {
+function taskOverlap_(task, rows, now, days) {
   const set = x => listOf_(x && x.person_id), start = x => { const w = whenRead_(x), tm = atOf_(x);
     return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
   const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
     const len = Math.max(1, +taskLen_(x) || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
     return tickOccur_(y, t0 - len, t1).map(m => [m, m + len]); };
-  const me = set(item), mine = spans(item), id = String(item.task_id || item.id || '');
+  const me = set(task), mine = spans(task), id = String(task.task_id || task.id || '');
   if (!me.length || !mine.length) return null;
   for (const r of rows || []) {
     if (id && String(r.task_id || r.id || '') === id) continue;

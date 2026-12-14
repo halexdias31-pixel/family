@@ -145,13 +145,13 @@ function markPoints_(body, given, of) {
 function markItems_(body, given, x, kind, or) {
   const cl = body.split(/\s*,\s*/), spell = {};
   cl.slice(1).forEach(c => { const m = /^\s*spell\s+(.*)$/i.exec(c); if (m) m[1].split(/\s+/).forEach(g => { const s = g.toLowerCase().split('~'); s.forEach(t => { spell[t] = s[0]; }); }); });
-  const item = s => String(s).toLowerCase().replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, '$1$2 ').split(/[^a-z0-9.]+/).filter(t => t && t !== 'and').map(t => spell[t] || t);
-  const items = s => markLines_(s).split(kind === 'set' ? /\s*(?:,|;|\n)\s*/ : /\s*(?:,|;|:|\n|→|->|>|<|≤|≥|\band\b)\s*/i).map(item).filter(i => i.length && !(kind === 'ordered' && i.length === 1 && /^[a-z]$/.test(i[0]) && /[<≤≥]/.test(s)));
-  const g = items(given);
-  if (kind === 'ordered') { const keys = [x && x.answer].concat(String(x && x.accept || '').split(or || '|')).filter(k => k && !/^\s*rule:/i.test(k)).map(items).filter(k => k.length > 1);
+  const task = s => String(s).toLowerCase().replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, '$1$2 ').split(/[^a-z0-9.]+/).filter(t => t && t !== 'and').map(t => spell[t] || t);
+  const tasks = s => markLines_(s).split(kind === 'set' ? /\s*(?:,|;|\n)\s*/ : /\s*(?:,|;|:|\n|→|->|>|<|≤|≥|\band\b)\s*/i).map(task).filter(i => i.length && !(kind === 'ordered' && i.length === 1 && /^[a-z]$/.test(i[0]) && /[<≤≥]/.test(s)));
+  const g = tasks(given);
+  if (kind === 'ordered') { const keys = [x && x.answer].concat(String(x && x.accept || '').split(or || '|')).filter(k => k && !/^\s*rule:/i.test(k)).map(tasks).filter(k => k.length > 1);
     const ok = keys.some(k => k.length === g.length && k.every((t, i) => t.join(' ') === g[i].join(' ')));
     return keys.length ? { marks: ok ? null : 0, ok, met: [], missed: [] } : null; }
-  const want = cl[0].trim().split(/\s*\/\s*/).map(w => w.split('~').map(a => item(a.replace(/\+/g, ' ')).join(' ')));
+  const want = cl[0].trim().split(/\s*\/\s*/).map(w => w.split('~').map(a => task(a.replace(/\+/g, ' ')).join(' ')));
   const got = g.map(i => i.join(' ')), used = new Set();
   const ok = got.length === want.length && got.every(t => { const j = want.findIndex((w, k) => !used.has(k) && (w.indexOf(t) !== -1 || w.some(a => a.replace(/ /g, '') === t.replace(/ /g, '')))); if (j < 0) return false; used.add(j); return true; });
   return { marks: ok ? null : 0, ok, met: [], missed: [] };

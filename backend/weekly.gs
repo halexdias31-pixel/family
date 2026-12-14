@@ -5,12 +5,12 @@
    trigger is installed; the owner runs weeklyEmailAll by hand once he switches mail on. Proven by tools/checks/weekly-email.js. § */
 
 /* ONE PERSON'S WEEK, pure: their tasks, now (London's 'YYYY-MM-DD HH:MM'), their id; { due: [{ title, at }], shared: [title] }. */
-function weeklyOf_(items, now, pid) {
+function weeklyOf_(tasks, now, pid) {
   const lo = tickMin_(S(now).replace(' ', 'T')), hi = lo + 7 * TICK_DAY_MIN, name = x => S(x && x.title).split('\n')[0];
   const due = [];
-  (items || []).forEach(x => { if (!x || !name(x)) return; tickOccur_(x, lo, hi).forEach(m => { if (m >= lo && m < hi) due.push({ title: name(x), at: m }); }); });
+  (tasks || []).forEach(x => { if (!x || !name(x)) return; tickOccur_(x, lo, hi).forEach(m => { if (m >= lo && m < hi) due.push({ title: name(x), at: m }); }); });
   due.sort((a, b) => a.at - b.at || (a.title < b.title ? -1 : 1));
-  const shared = (items || []).filter(x => x && x.sharedId && S(x[colName_('madeBy')]) && S(x[colName_('madeBy')]) !== S(pid)).map(name).filter(Boolean);
+  const shared = (tasks || []).filter(x => x && x.sharedId && S(x[colName_('madeBy')]) && S(x[colName_('madeBy')]) !== S(pid)).map(name).filter(Boolean);
   return { due, shared: shared.filter((t, i) => shared.indexOf(t) === i) };
 }
 /* THE WEEK AS AN EMAIL: plain HTML with the site's own link (never a redirect), or null when there is nothing to say. */
@@ -30,7 +30,7 @@ function weeklyEmailAll() {
   let sent = 0;
   readKind_('person').rows.forEach(p => {
     if (!S(p.email) || S(p.weeklyEmail) === 'false' || p.weeklyEmail === false) return;
-    const items = docketTasksOf_(p).concat(sharedTasksOf_(taskViewer_(p))), m = weeklyMail_(weeklyOf_(items, now, pidOf_(p)), S(p.email));
+    const tasks = docketTasksOf_(p).concat(sharedTasksOf_(taskViewer_(p))), m = weeklyMail_(weeklyOf_(tasks, now, pidOf_(p)), S(p.email));
     if (m && mailSend_(m)) sent++;
   });
   return sent;

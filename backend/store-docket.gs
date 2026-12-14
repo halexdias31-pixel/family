@@ -62,29 +62,29 @@ function docketTaskOf_(d) {
 function docketHeadOf_(pid, value) {
   let o = null; try { o = JSON.parse(S(value)); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || Array.isArray(o) || !Array.isArray(o.lists)) return { head: { person_id: pid, raw: value == null ? '' : value }, items: [] };
-  const items = [], cell = Object.assign({}, o), one = o.lists.filter(L => L && typeof L === 'object' && Array.isArray(L.items)).length === 1;
+  const tasks = [], cell = Object.assign({}, o), one = o.lists.filter(L => L && typeof L === 'object' && Array.isArray(L.items)).length === 1;
   cell.lists = o.lists.map(L => {
     if (!L || typeof L !== 'object' || !Array.isArray(L.items)) return L;
-    const c = Object.assign({}, L); c.items = one ? [] : { '~n': L.items.length }; L.items.forEach(x => items.push(x)); return c;
+    const c = Object.assign({}, L); c.items = one ? [] : { '~n': L.items.length }; L.items.forEach(x => tasks.push(x)); return c;
   });
-  return { head: { person_id: pid, cell: cell }, items: items };
+  return { head: { person_id: pid, cell: cell }, items: tasks };
 }
 /* A PERSON'S ROWS IN THEIR ORDER: as they stand in the tab (no row holds an old `order` any more, ?shapes=old 13 Dec). */
 function docketOrdered_(rows) { return rows.sort((a, b) => Number(a.r._row) - Number(b.r._row)); }
 /* THE CELL REBUILT from its header and its rows, in the order given: the cell as written, key order aside. */
 function docketCellOf_(head, rows) {
   if (Object.prototype.hasOwnProperty.call(head, 'raw')) return head.raw;
-  const items = rows.map(docketTaskOf_);
+  const tasks = rows.map(docketTaskOf_);
   const cell = JSON.parse(JSON.stringify(head.cell || {}));
   let at = 0, last = null;
   (cell.lists || []).forEach(L => {
-    if (L && Array.isArray(L.items) && !L.items.length && at === 0 && last === null) { L.items = items.slice(); at = items.length; last = L; return; }
+    if (L && Array.isArray(L.items) && !L.items.length && at === 0 && last === null) { L.items = tasks.slice(); at = tasks.length; last = L; return; }
     const n = L && L.items && typeof L.items === 'object' && !Array.isArray(L.items) ? L.items['~n'] : undefined;
     if (typeof n !== 'number') return;
-    L.items = items.slice(at, at + n); at += n; last = L;
+    L.items = tasks.slice(at, at + n); at += n; last = L;
   });
   /* a row past the counts is never lost: it shows at the end of the last list. */
-  if (at < items.length && last) last.items = last.items.concat(items.slice(at));
+  if (at < tasks.length && last) last.items = last.items.concat(tasks.slice(at));
   return JSON.stringify(cell);
 }
 /* EVERY PERSON'S HEADER AND ROWS: { pid: { head: {r, d} | null, rows: [{r, d}] } }. */

@@ -131,11 +131,11 @@ const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [RO
 /* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
 const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf || {}, D = typeof detailRule_ === 'function' && detailRule_(x), e = ends.indexOf(D && D.end != null ? D.end /* a detail's own end (access.js detailRule_) */ : E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
-function answerEnds_(items, facet, endAt) {
+function answerEnds_(tasks, facet, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
   const at = new Map(); let covered = 0;
-  const A = detailAnswers_(items, facet);
-  items.forEach((x, i) => { const l = A[i]; if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
+  const A = detailAnswers_(tasks, facet);
+  tasks.forEach((x, i) => { const l = A[i]; if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
     l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
   if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
   return { at, covered };
@@ -166,8 +166,8 @@ const attemptLast_ = f => (f && f.attempt ? 1 : 0);
    answered "Does not matter" too: any work's books; a question number means nothing without its paper), or once its parent no longer splits what is in view (one paper in view: its questions are the next split). because: site.form (every task has one parent only; its address is
    its parents). Path-walk seed 313289 (14 Dec): Set texts › writing "Does not matter" left book unasked, so the leaf drew every chapter of
    every work (9.8 MB of cards, 38 s of jsdom) and a loaded CI runner never settled. */
-const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
-  || detailValues(items, detailDef_(f.under)).length < 2;
+const underOpen_ = (f, tasks) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
+  || detailValues(tasks, detailDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every task): the answer for the
    same list on the same path in the same paint is the one already worked out (shell.js DETAIL_PAINT_ counts paints). */
@@ -226,7 +226,7 @@ function keptKept_(all) {
   if (KEPT_LIB_.size > 12) KEPT_LIB_.delete(KEPT_LIB_.keys().next().value);
   return out;
 }
-function nextStepsNow_(items) {
+function nextStepsNow_(tasks) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some tasks in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every task has one parent only; its address is its parents) */
@@ -235,23 +235,23 @@ function nextStepsNow_(items) {
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the details its
      own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a task belongs with the end it was made for) */
-  const lk = items.length && items.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
+  const lk = tasks.length && tasks.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(tasks.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
   /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
   const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
   const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
-  const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
+  const probe = [0, tasks.length >> 1, tasks.length - 1].map(i => tasks[i]).filter(Boolean), endAt = tasks.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
-  const kindsIn = new Set(items.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
+  const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   const scan = full => stepOrder_().forEach(facet => { if (none(facet)) return;
-    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
+    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, tasks)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
-    const { at, covered } = answerEnds_(items, facet, endAt);
+    const { at, covered } = answerEnds_(tasks, facet, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
     /* A DETAIL ONLY SOME ITEMS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
-    const some = facet.some && covered && covered < items.length;
-    if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < items.length)) || (covered < 2 && !some) || (!full && covered < items.length) || facetWhy_(items, facet)) return;
-    const vals = detailValues(items, facet); if (!vals.length) return;
+    const some = facet.some && covered && covered < tasks.length;
+    if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < tasks.length)) || (covered < 2 && !some) || (!full && covered < tasks.length) || facetWhy_(tasks, facet)) return;
+    const vals = detailValues(tasks, facet); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
   });
@@ -262,13 +262,13 @@ function nextStepsNow_(items) {
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
   const order = stepOrder_(), rank = f => order.indexOf(f);
-  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field) || f.some) && (v.length < items.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
+  const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field) || f.some) && (v.length < tasks.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
      one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
-  const vals = new Map(ok.map(([f]) => [f, detailAnswers_(items, f).map(l => new Set(l.map(spellKey_)))]));
+  const vals = new Map(ok.map(([f]) => [f, detailAnswers_(tasks, f).map(l => new Set(l.map(spellKey_)))]));
   const nests = (A, B) => { const a = vals.get(A), b = vals.get(B), inside = new Map(); let any = false;
-    for (let i = 0; i < items.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
+    for (let i = 0; i < tasks.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
       for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }
     return any && new Set(inside.values()).size < inside.size; };
   /* a declared part (`under`) lies inside its parent's values whatever the cards in view show. */
@@ -278,14 +278,14 @@ function nextStepsNow_(items) {
      first the detail most cards answer, then the fewest groups (owner, 14 Dec: Info cards ask subject before book), then the evenest split (its groups' entropy over the most it could be); a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
   const split = new Map(ok.map(([f]) => { const n = new Map(); let got = 0; vals.get(f).forEach(s => { if (s.size) got++; s.forEach(v => n.set(v, (n.get(v) || 0) + 1 / s.size)); });
     const p = [...n.values()].map(c => c / (got || 1)), h = -p.reduce((a, q) => a + (q > 0 ? q * Math.log2(q) : 0), 0);
-    return [f, { cover: got / (items.length || 1), even: n.size > 1 ? h / Math.log2(n.size) : 0, groups: n.size }]; }));
+    return [f, { cover: got / (tasks.length || 1), even: n.size > 1 ? h / Math.log2(n.size) : 0, groups: n.size }]; }));
   const lone = f => (split.get(f).groups === 1 && !f.some ? 0 : 1); /* a step of one option asks nothing: it is passed first (shell.js rowReal_), whoever holds it */
   const gen = (a, b) => { const x = split.get(a), y = split.get(b); return lone(a) - lone(b) || y.cover - x.cover || x.groups - y.groups || y.even - x.even; };
   const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }], { end: (groups.find(g => g.some(c => c.facet === best[0])) || { end: 0 }).end })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
-const nextStep = items => ((nextSteps(items)[0] || [])[0] || {}).facet || null;
+const nextStep = tasks => ((nextSteps(tasks)[0] || [])[0] || {}).facet || null;
 
 /* ANY OTHER PART IS A DETAIL (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
@@ -425,8 +425,8 @@ const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id :
 const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
 /* ONE CHANGE TO ONE'S OWN DOCKET TASK (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
-const itemCellChange_ = (x, items, rows, again) => {
-  const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = items(l.items || []); }); return c; };
+const itemCellChange_ = (x, tasks, rows, again) => {
+  const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = tasks(l.items || []); }); return c; };
   const D = KIND_ANSWER_['docket:fetch'] = KIND_ANSWER_['docket:fetch'] || {}, was = D.todo, send = (base, raw) => api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId || '', base, todo: JSON.stringify(cut(raw)) });
   const had = DATA[askKeep_(x.kind)];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
@@ -592,7 +592,7 @@ const settingOf_ = f => [].concat(ITEM_KINDS.settings || []).indexOf(f) !== -1;
 const addDetail_ = (x, k, F) => { const empty = detailsOf_(k).filter(G => !cardValued_(x, G.f) && !settingOf_(G.f)); if (!empty.length) return '';
   return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: label_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
-  const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
+  const task = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, task); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
 const pickTyped_ = t => { const v = String(t.value).trim(); const k = (MAKE_.at || {}).kind;
   if (v) changeSet_(t.dataset.f, typed_(k, t.dataset.f, v)); };

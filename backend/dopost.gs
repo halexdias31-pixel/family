@@ -226,7 +226,7 @@ function loginReplyFor_(r, token, extra) {
   return jsonOut(out);
 }
 /* ---------- ONE ROW PER PRESS, APPENDED § */
-function submissionsAppend_(pid, items, sent) {
+function submissionsAppend_(pid, tasks, sent) {
   const t = readKindCols_('submission', [colName_('personId'), colName_('eventId')]);
   if (!t.sheet) return { error: text_('msg-the-sheet-has-no-submissions-tab') };
   const has = c => t.headers.indexOf(c) !== -1;
@@ -248,7 +248,7 @@ function submissionsAppend_(pid, items, sent) {
   const pressedMs = r => answerAtMs_(r[colName_('pressedAt')]) || answerAtMs_(r[colName_('submittedAt')]);
   const saved = {};
   let wrote = 0;
-  items.forEach(it => {
+  tasks.forEach(it => {
     const id = S(it && it.id);
     if (!SUBMISSION_ID.test(id)) return;
     const had = seen[id];
