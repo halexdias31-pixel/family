@@ -21,7 +21,10 @@ function run(read, tracked, plant) {
   ['activity', 'region', 'taskKind', 'siteArea', 'location'].forEach(f => { if (fs.indexOf(f) !== -1) out.push('kinds.json still has a `' + f + '` detail beside the one ' + (/activity|taskKind/.test(f) ? 'category' : 'place')); });
   if (fs.filter(f => f === 'category').length !== 1) out.push('kinds.json: "what is this" is not one `category` detail (found ' + fs.filter(f => f === 'category').length + ')');
   if (fs.filter(f => f === 'place').length !== 1) out.push('kinds.json: "where" is not one `place` detail');
-  if (!/function categorySay_\(x\)/.test(view)) out.push('js/view.js has no categorySay_');
+  { const fn = ['categorySay_', 'activitySay_'].map(n => (new RegExp('^function ' + n + '\\([^)]*\\) \\{[^\\n]*\\n(?:  [^\\n]*\\n)*', 'm').exec(view) || [''])[0]).join('\n'),
+      C = { LIBS_: () => ({}), TASK_KINDS: { activity: { icon: {} } }, activityWord_: a => a, taskArea_: x => x.category || '', capFirst_: s => s ? s[0].toUpperCase() + s.slice(1) : s };
+    try { require('vm').runInNewContext(fn + '; this.r = [categorySay_({ kind: "task", category: "FOOD" }).say, categorySay_({ kind: "task", activity: "icon" }).say].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
+    if (C.r !== 'Food,icon') out.push('js/view.js categorySay_ does not say what a task is (its category, else its activity): ' + C.r); }
   if (/\(type\|kindEnd\|activity\)|\w+\.length \? 1 : 0|carry\.get/.test(view)) out.push('js/view.js nextStepsNow_ pins a field first or keeps the half-the-rows threshold');
   if (!/\|\| gen\(a\[0\], b\[0\]\) \|\|/.test(view)) out.push('js/view.js nextStepsNow_ is not ordered by the one generality rule `gen`');
   if (/f: DELETED_F_|text: \{ w: 'deleted' \}/.test(shell) || fs.indexOf('state') !== -1) out.push('Deleted is offered as a choice (owner, 13 Dec: a deleted thing is never shown; tools/checks/never-deleted.js)');
