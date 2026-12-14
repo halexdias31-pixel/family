@@ -50,9 +50,9 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (await inn.evaluate(() => !!USER)) bad.push('sign-in: a wrong PIN signed in');
   await SB.signInItem(inn, SI.handle, SI.pin);
   await inn.waitForFunction(() => !!USER, null, { timeout: 15000 }).catch(() => bad.push('sign-in: "handle PIN" did not sign in'));
-  /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec): one signs out from one's own card (Person › Made by me), its Sign out tool */
+  /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec): one signs out from one's own card, reached through Person's steps, its Sign out tool */
   if (await inn.evaluate(() => !!document.querySelector('#s-stuff [data-sign]'))) bad.push('sign-in: signed in, a Sign out card is still among the people');
-  await mine(inn, 'Person');
+  { const why = await SB.ownCard(inn); if (why) bad.push('sign-in: own card not reached through Person\'s steps: ' + why); } /* no own-card exception (owner, 14 Dec) */
   await inn.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 15000 }).catch(() => bad.push('sign-in: signed in, no Sign out on their own card'));
   await inn.evaluate(() => { const b = document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'); if (b) b.click(); });
   await inn.waitForFunction(() => !USER, null, { timeout: 5000 }).catch(() => bad.push('sign-out: Sign out on their own card did not sign out'));
@@ -81,8 +81,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     const PEOPLE = '#s-stuff [data-do="filter"][data-f="type"][data-v="Person"]';
     await mk.waitForFunction(s => !!document.querySelector(s), PEOPLE, { timeout: 15000 }).catch(() => bad.push('Person: no Person choice on the signed-in home row'));
     await tap(PEOPLE);
-    /* their own card is Person › Made by me (owner, 9 Dec: one's own is reached by the Whose step) */
-    await mine(mk, 'Person'); /* reached by its address, whatever step the generality rule asks first (js/view.js nextFacetsNow_ gen) */
+    { const why = await SB.ownCard(mk); if (why) bad.push('Person: own card not reached through Person\'s steps: ' + why); } /* through Person's steps like any card (owner, 14 Dec: no own-card exception) */
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]'), null, { timeout: 5000 }).catch(() => bad.push('Person: no Sign out on their own card')); /* in its one row (kinds.json actions, self) */
     if (await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-me"]'))) bad.push('Person: a separate Me choice is still drawn');
     await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="card-tool"][data-t="pin"]'), null, { timeout: 5000 }).catch(() => bad.push('change PIN: no Change PIN choice on own settings'));
