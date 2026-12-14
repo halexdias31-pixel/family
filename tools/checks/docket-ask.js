@@ -50,20 +50,21 @@ function faults(plant) {
   const st = () => B.$('JSON.stringify([__rows[0].todo, __ticks, __shares, __writes])');
   const call = (p, post) => { try { return post ? B.$('doPost(' + JSON.stringify({ parameter: p, postData: { contents: '' } }) + ').text') : B.$('docketAddress_(' + JSON.stringify(p) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
   const ask = words => call({ docket: 'p88-token', do: 'ask', words }, true);
+  const has = (t, id) => t.indexOf(TASKS.find(x => x.id === id).title) >= 0;
   let t, s0;
   t = ask("What's next?");
   if (!/^Next: Water the plants, then /.test(t)) out.push("what's next did not read the site's order: " + t);
   t = ask("What's left in my 8-hourly and how long?");
   if (!/^Left this round: /.test(t) || !/Pray/.test(t) || !/Stretch/.test(t) || /Water|Weekly/.test(t) || !/25 minutes/.test(t)) out.push("what's left was not the 8-hourly tasks due now with their length: " + t);
   t = ask('What one-off tasks do I have?');
-  if (!/Call the bank/.test(t) || !/Sort the shed/.test(t) || /Water|Boiler|boiler|Pray|Weekly/.test(t)) out.push('one-offs were not the undated, unrepeated ones: ' + t);
+  if (!has(t, 'a4') || !has(t, 'a7') || /Water|Boiler|boiler|Pray|Weekly/.test(t)) out.push('one-offs were not the undated, unrepeated ones: ' + t);
   t = ask('Show me the next task');
   if (t.split('\n')[0] !== B.$('SITE_URL') + '#taskName=Water%20the%20plants' || !/Water the plants/.test(t.split('\n')[1] || '')) out.push("show did not answer the top task's card address first: " + t);
   t = ask('Add Buy milk.');
   const mk = cell().find(x => x.title === 'Buy milk');
   if (!/^Added Buy milk/.test(t) || !mk || [].concat(mk.people || []).indexOf('P088') < 0 || mk.made_by !== 'P088' || !mk.id) out.push('add did not save the task standard: ' + t);
   s0 = st(); t = ask('Mark call done');
-  if (!/Which one\?/.test(t) || !/Call the bank/.test(t) || !/Call the vet/.test(t) || st() !== s0) out.push('a name two tasks fit did not say both and change nothing: ' + t);
+  if (!/Which one\?/.test(t) || !has(t, 'a4') || !has(t, 'a5') || st() !== s0) out.push('a name two tasks fit did not say both and change nothing: ' + t);
   s0 = st(); t = ask('Delete call');
   if (!/Which one\?/.test(t) || st() !== s0) out.push('a delete two tasks fit changed something: ' + t);
   s0 = st(); t = ask('Delete the kite');
@@ -72,10 +73,10 @@ function faults(plant) {
   t = ask('Mark the vet done');
   if (t !== 'Done: Call the vet.' || B.$('__ticks[__ticks.length - 1]') !== 'P088 habit:docket:a5@once' || B.$('__via') !== v0 + 1) out.push("mark … done did not tick by the site's done path: " + t + ' ' + B.$('__ticks.join("|")'));
   t = ask('Done');
-  if (t !== 'Done: Water the plants.' || B.$('__ticks[__ticks.length - 1]') !== 'P088 habit:docket:a1@once') out.push('done did not tick the top task: ' + t);
+  if (t !== 'Done: ' + TASKS[0].title + '.' || B.$('__ticks[__ticks.length - 1]') !== 'P088 habit:docket:a1@once') out.push('done did not tick the top task: ' + t);
   t = ask('Delete sort the shed');
   if (t !== 'Deleted Sort the shed.' || !(cell().find(x => x.id === 'a7') || {}).deleted) out.push("delete did not mark the cell item's deleted detail: " + t);
-  if (/Sort the shed/.test(ask('What one-off tasks do I have'))) out.push('a deleted task was still read');
+  if (has(ask('What one-off tasks do I have'), 'a7')) out.push('a deleted task was still read');
   t = ask('Delete fix the fence');
   if (t !== 'Deleted Fix the fence.' || B.$('__writes.join("|")') !== 'P088 task T9 deleted') out.push("a stored row one made was not deleted by the one write: " + t + ' ' + B.$('__writes.join("|")'));
   s0 = st(); t = ask('Delete paint the hall');
@@ -87,16 +88,18 @@ function faults(plant) {
   s0 = st(); t = ask('Share book the boiler with dot');
   if (!/Which one\?/.test(t) || st() !== s0) out.push('an account name two accounts share was not asked about: ' + t);
   /* the day's exercise: 12 Dec is day 20799 since 1970, 20799 % 3 = 0; the next day the next line */
-  s0 = st(); t = ask('Give me a push exercise');
+  s0 = st(); const PUSH = 'Give me a push exercise';
+  t = ask(PUSH);
   if (t !== 'Push: Press-ups.' || st() !== s0) out.push("a push exercise was not today's line of its notes: " + t);
-  B.$("tzNow_ = () => '2026-12-13 10:00'"); t = ask('Give me a push exercise'); B.$("tzNow_ = () => '2026-12-12 10:00'");
+  B.$("tzNow_ = () => '2026-12-13 10:00'"); t = ask(PUSH); B.$("tzNow_ = () => '2026-12-12 10:00'");
   if (t !== 'Push: Dips.') out.push("tomorrow's push exercise was not the next line: " + t);
   t = ask('Sing me a song');
   if (!/^I can tell you/.test(t)) out.push('an unknown ask did not say what it can do: ' + t);
-  s0 = st(); t = call({ docket: 'p88-token', do: 'ask', words: 'Delete book the boiler' }) + call({ docket: 'p88-token', do: 'ask', words: 'Add sneak in' });
+  const DEL_B = 'Delete book the boiler';
+  s0 = st(); t = call({ docket: 'p88-token', do: 'ask', words: DEL_B }) + call({ docket: 'p88-token', do: 'ask', words: 'Add sneak in' });
   if (!/POST/.test(t) || st() !== s0) out.push('an open of the address (GET) that asks changed something or was answered: ' + t);
-  s0 = st(); t = call({ docket: 'nope', do: 'ask', words: 'Delete book the boiler' }, true);
-  if (!/not your docket/i.test(t) || st() !== s0) out.push('a wrong token was not refused: ' + t);
+  s0 = st(); t = call({ docket: 'nope', do: 'ask', words: DEL_B }, true);
+  if (t !== B.$("text_('err-docket-token')") || st() !== s0) out.push('a wrong token was not refused: ' + t);
   return out;
 }
 module.exports = {

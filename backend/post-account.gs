@@ -798,7 +798,7 @@ function docketAddress_(p, post) {
     if (!out.success) return say(text_('err-docket-saved'));
   }
   /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (itemWrite_) and the one share (itemSet_), as the site sends them. */
-  if (r.del) { const w = itemWrite_({ kind: 'task', item: { task_id: r.del.id, [DELETED_F]: new Date(Date.now()).toISOString() } }, itemViewer_(me));
+  if (r.del) { const w = itemWrite_({ kind: 'task', item: { [[].concat(itemKind_('task').sheet.id)[0]]: r.del.id, [DELETED_F]: new Date(Date.now()).toISOString() } }, itemViewer_(me));
     if (!w || !w.ok) return say(text_('err-docket-saved')); }
   if (r.share) {
     const k = key(r.share.who), same = readKind_('person').rows.filter(p => key(pidOf_(p)) === k || key(p.handle) === k || key(firstNameOf_(p) + ' ' + lastNameOf_(p)) === k);

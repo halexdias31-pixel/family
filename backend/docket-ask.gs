@@ -73,8 +73,8 @@ function docketAsk_(items, now, q, leaves, ctx) {
   }
   /* THE ONE-OFFS: no date, no repeat, not yet ticked (their @once key not among the person's kept keys). */
   if (r.act === 'oneoffs') {
-    const had = new Set((C.tried || []).map(S)), w = x => whenRead_(x);
-    const one = docketAskLive_(items).filter(x => !repeatRead_(x) && w(x).start == null && w(x).day == null && !w(x).dates.length && !had.has(docketTickKey_(x, now, C.tried)));
+    const had = new Set((C.tried || []).map(S));
+    const one = docketAskLive_(items).filter(x => !repeatRead_(x) && whenRead_(x).start == null && whenRead_(x).day == null && !whenRead_(x).dates.length && !had.has(docketTickKey_(x, now, C.tried)));
     return out(one.length ? text_('dk-say-oneoffs', { list: one.map(nm).join(', ') }) : text_('dk-say-oneoffs-none'));
   }
   /* ONE EXERCISE A DAY: the push, pull, legs or core task's notes, one exercise a line; today's is the line the day's number picks, so
@@ -95,7 +95,7 @@ function docketAsk_(items, now, q, leaves, ctx) {
     const x = hit[0];
     if (r.act === 'share') return out(text_('dk-say-shared', { title: nm(x), who: r.b }), { share: { id: S(x.sharedId || x.id), who: r.b, title: nm(x) } });
     /* one's own cell item: its `deleted` detail, saved by the Docket's one save; a stored row one made: by the one write (itemWrite_). */
-    if (x.sharedId) return S(x.made_by) === S(C.me) ? out(text_('dk-say-deleted', { title: nm(x) }), { del: { id: S(x.sharedId) } }) : out(text_('dk-say-not-yours', { title: nm(x) }));
+    if (x.sharedId) return S(x[colName_('madeBy')]) === S(C.me) ? out(text_('dk-say-deleted', { title: nm(x) }), { del: { id: S(x.sharedId) } }) : out(text_('dk-say-not-yours', { title: nm(x) }));
     x[DELETED_F] = new Date(Date.now()).toISOString();
     return out(text_('dk-say-deleted', { title: nm(x) }), { changed: true });
   }
