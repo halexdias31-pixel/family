@@ -33,13 +33,16 @@ function drawFig_(svg) {
    degrees, so it reads to ±1°; the pen snaps a corner to a grid point within PEN_TOOLS.snapSq of a square, which can turn a line by up to the
    angle that snap makes over its length; a fingertip touches about 1 cm of glass, so a tap lands within half that of where it was meant,
    on a picture shown at most --pic-w (style.css, 34rem = 544 CSS px) wide, 96 CSS px to the inch. */
-/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `vb` a figure's default drawing box (its side, in its own units); `ends` how near an interval's ends must be (times the tolerance);
+/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `kite` how near a kite's pairs of sides are to count as equal; `areaTol` an area's tolerance (a fraction of it); `niceSteps`
+   the steps an axis is read in (times a power of ten); `simplify` how far a stroke is smoothed (squares); `stepTol` the default
+   tolerance a frame's step is made from; `arrowBack` and `arrowWide` an arrowhead's length and half-width (times the square);
+   `vb` a figure's default drawing box (its side, in its own units); `ends` how near an interval's ends must be (times the tolerance);
    `dialReach` how far out from a dial's centre ink still counts (times its radius); `cover` how much of a line ink must cover, between
    `coverFrom` and `coverTo` of the way along; `same` how near two values are the same (a fraction of the larger); `sides` how near a shape's shortest and longest sides are to count as equal; `cross` a cross's arm (times the square);
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -139,7 +142,7 @@ function drawFrame_() {
       const pitch = (lines[lines.length - 1] - lines[0]) / (lines.length - 1);
       /* a square is a round number of units: 1, 2, 2.5 or 5 times a power of ten */
       const u = pitch / Math.abs(best.b), e = Math.pow(10, Math.floor(Math.log10(u)));
-      const nice = [1, 2, 2.5, 5, 10].map(f => f * e).find(n => Math.abs(n - u) <= 0.06 * n);
+      const nice = MARK_DRAW_.niceSteps.map(f => f * e).find(n => Math.abs(n - u) <= MARK_DRAW_.same * n);
       if (nice) best.b = Math.sign(best.b) * pitch / nice;
       const p0 = best.a + best.b * best.v0;
       const g = lines.reduce((m, l) => Math.abs(l - p0) < Math.abs(m - p0) ? l : m, lines[0]);
@@ -177,7 +180,7 @@ function drawInk_(g) { const { H, R, near, dSeg, dPoly, len, rdp, bearing } = g;
       const pl = [];
       for (let i = 0; i + 1 < s.length; i += 2) pl.push([vb[0] + s[i] / MARK_DRAW_.vb * vb[2], vb[1] + s[i + 1] / MARK_DRAW_.vb * vb[3]]);
       /* a hand's wobble leaves a corner that is no corner: one turning under 12 degrees and close to the line is dropped, so a straight side stays one piece */
-      const kept = rdp(pl, F.sq * 0.15);
+      const kept = rdp(pl, F.sq * MARK_DRAW_.simplify);
       for (let i = kept.length - 2; i > 0; i--) {
         const a = kept[i - 1], b = kept[i], c = kept[i + 1];
         const t = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) / R;
@@ -261,7 +264,7 @@ function drawShapes_(g) { const { H, R, near, dirOf, dDir, straights } = g;
   });
   const same = (a, b, rel) => Math.abs(a - b) <= rel * Math.max(a, b);
   const SHAPE = {
-    kite: (p, s) => p.length === 4 && ((same(s[0], s[1], 0.08) && same(s[2], s[3], 0.08)) || (same(s[1], s[2], 0.08) && same(s[3], s[0], 0.08))),
+    kite: (p, s) => p.length === 4 && ((same(s[0], s[1], MARK_DRAW_.kite) && same(s[2], s[3], MARK_DRAW_.kite)) || (same(s[1], s[2], MARK_DRAW_.kite) && same(s[3], s[0], MARK_DRAW_.kite))),
     scalene: (p, s) => p.length === 3 && !same(s[0], s[1], MARK_DRAW_.same) && !same(s[1], s[2], MARK_DRAW_.same) && !same(s[0], s[2], MARK_DRAW_.same),
     right: (p, s, a) => p.length === 3 && a.some(x => Math.abs(x - QUARTER_TURN) <= 4),
     acute: (p, s, a) => p.length === 3 && a.every(x => x < 87),
@@ -573,7 +576,7 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
       const box = it.in.map(F.v), inBox = p => p[0] >= Math.min(box[0][0], box[1][0]) && p[0] <= Math.max(box[0][0], box[1][0]) && p[1] >= Math.min(box[0][1], box[1][1]) && p[1] <= Math.max(box[0][1], box[1][1]);
       const P = polygons(ink, F, F.sq * 0.4).filter(p => p.every(inBox));
       const A = P.reduce((t, p) => t + area(p.map(F.f)), 0);
-      return { ok: Math.abs(A - it.want) <= (it.rtol || 0.08) * it.want, ex: inBox };
+      return { ok: Math.abs(A - it.want) <= (it.rtol || MARK_DRAW_.areaTol) * it.want, ex: inBox };
     },
     /* CONSTRUCTION ARCS: compass curves, near where the construction puts them */
     curves(it, ink, F) {
@@ -701,7 +704,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const b = one ? [a[0] + way * Math.sign(F.u[0]) * run, a[1]] : F.v([it.b, 0]), y = it.y != null ? F.v([0, it.y])[1] : lineY != null ? lineY : a[1] - q * 1.5, r = q * 0.35;
         const d = Math.sign(b[0] - a[0]);
         put([[a[0] + d * r, y], [b[0] - (one ? 0 : d * r), y]]);
-        if (one) put([[b[0] - d * q * 0.6, y - q * 0.45], [b[0], y], [b[0] - d * q * 0.6, y + q * 0.45]]);
+        if (one) put([[b[0] - d * q * MARK_DRAW_.arrowBack, y - q * MARK_DRAW_.arrowWide], [b[0], y], [b[0] - d * q * MARK_DRAW_.arrowBack, y + q * MARK_DRAW_.arrowWide]]);
         (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += FULL_TURN / 12) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, HALF_TURN, r * 0.8)]); put([at(c, QUARTER_TURN, r * 0.8), at(c, HALF_TURN + QUARTER_TURN, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
       }
       if (it.k === 'fit') {
@@ -806,7 +809,7 @@ function drawOne_(spec) {
   if (spec.sq != null) frame.sq = spec.sq;
   /* a key that held tolerances of its own holds the narrowest as its frame's step (a piece that said none had 0.3 of a square):
      the one rule (half a step) then accepts nothing the key refused before */
-  if (tols.some(t => t != null)) frame.step = Math.round(2 * Math.min.apply(null, tols.map(t => (t == null ? 0.3 : t))) * 1000) / 1000;
+  if (tols.some(t => t != null)) frame.step = Math.round(2 * Math.min.apply(null, tols.map(t => (t == null ? MARK_DRAW_.stepTol : t))) * 1000) / 1000;
   const out = { one: 1, frame, pieces };
   ['marks', 'loose', 'eg'].forEach(f => { if (spec[f] != null) out[f] = spec[f]; });
   return out;
