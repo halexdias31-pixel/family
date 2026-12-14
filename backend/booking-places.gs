@@ -1,6 +1,6 @@
 /* GETTING THERE IS WORKED OUT, NEVER TYPED (owner, 29 Nov): a place's lead (minutes to get there: "leave by" on the Docket, and when a
    commitment climbs, js/map.js tickSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
-   Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
+   Docket event with a place), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
    Online is 0; no address, or no route found, is routeUnknownPure_ (below). Each origin>destination pair's minutes are kept
    in the site's route cache (store-places.gs routesOf_), keyed by the two addresses as written, so the Maps service is asked only when an address changes
    (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (unknown) and asked again on a later day, at most
@@ -65,7 +65,7 @@ function placeLeads_(events) {
   }, { busy: () => null });
   return r.leads;
 }
-/* EVERY EVENT WITH A PLACE on these days (yyyy-mm-dd): each lesson's occurrences ('L:<id>@<at>') and the owner's Docket events with a placeId
+/* EVERY EVENT WITH A PLACE on these days (yyyy-mm-dd): each lesson's occurrences ('L:<id>@<at>') and the owner's Docket events with a place
    ('D:<n>@<at>', n its place in the list), each with its place record. */
 /* because: word:place+word:time (lessons and docket events happen at a time and a place) */
 function placeEventsOn_(days, docketItems) {
@@ -74,7 +74,7 @@ function placeEventsOn_(days, docketItems) {
   const add = (pre, it, pl) => lessonOccurPure_(it, last).map(a => S(a).slice(0, ISO_MIN_LEN)).filter(a => days.indexOf(a.slice(0, ISO_DAY_LEN)) >= 0)
     .forEach(a => out.push({ key: pre + '@' + a, at: a, place: pl }));
   placedTasks_().forEach(d => { const pl = placeFindPure_(places, S(d.place), ''); if (pl) add('T:' + S(d[colName_('taskId')] || d.task_id), d, pl); }); /* every task at a place (owner, 13 Dec: a lesson is a task) */
-  (docketItems || []).forEach((it, n) => { const pl = it && S(it.placeId) && whenRead_(it).start ? placeFindPure_(places, S(it.placeId), '') : null; if (pl) add('D:' + n, it, pl); });
+  (docketItems || []).forEach((it, n) => { const pl = it && S(it.place) && whenRead_(it).start ? placeFindPure_(places, S(it.place), '') : null; if (pl) add('D:' + n, it, pl); });
   return out;
 }
 /* EVERY TASK AT A PLACE AND A TIME (owner, 13 Dec: a lesson is just a task with people and money): the task rows, not deleted, whose place
