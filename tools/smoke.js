@@ -159,7 +159,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
   await kid.evaluate(() => pathGo_({ t: 'clear' })); await SB.settled(kid);
   if (!(await pick(kid, 'Task'))) bad.push('signed in: no Task choice');
-  const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
+  const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); askClear_('words:'); paint(); });
   await kid.waitForFunction(() => !!LEARN.index, null, { timeout: 60000 }).catch(() => {}); await SB.settled(kid); /* the paper below is one of the library's */
   /* ONE STEP IN, THEN THE PAPER'S ADDRESS (the screen is a function of the address, tools/path-walk.js walks the steps): Learn is tapped, then
      the address of one sliced maths paper is opened at once, as a link would, and the walk below takes only what is left to a question. */
