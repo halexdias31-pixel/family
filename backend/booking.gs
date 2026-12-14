@@ -200,7 +200,7 @@ function accessDenied(action, body) {
   const need = permNeed_(action);
   // An action nobody has classified is refused. A new handler should be unreachable until
   // somebody has decided who it is for, rather than open until somebody notices.
-  if (!need) return 'That action is not recognised.';
+  if (!need) return text_('msg-action-unknown');
   return gateDenied_(need, body);
 }
 
