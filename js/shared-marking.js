@@ -171,6 +171,12 @@ function markExprSame_(given, rule) {
     const w = {}; g.vars.forEach(x => { w[x] = v[ren[x] || x]; });
     const a = k.f(v), b = g.f(w); return isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)); });
 }
+/* THE KEY'S NUMBER, AND NO OTHER (owner: never a wrong score; 14 Dec: "35 + 1", "2 × 35" and "35 or 36" were each right against 35 m): a typed
+   answer is the key's number when every number in it is that number; one that holds it among others is not marked by it (markNumAmong_). */
+const markNumOnly_ = (g, p) => { const n = markNums_(g); return n.length === 1 && g.split(/\D+/).filter(Boolean).length === 1 && Math.abs(n[0] - p) < 1e-9; }; /* one number: 35 − 35 holds only 35s, and is 0 */
+const markNumAmong_ = (given, key, accept, or) => { const g = markBare_(given); if (!g) return false;
+  return [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => markBare_(String(a == null ? '' : a))).some(w => w && w.split(/[()]|\bor\b/).map(p => p.trim())
+    .some(p => /^-?\d+(?:\.\d+)?$/.test(p) && markNums_(g).some(n => Math.abs(n - +p) < 1e-9) && !markNumOnly_(g, +p))); };
 function markAccepts_(given, key, accept, or) {
   const g = markBare_(given); if (!g) return false;
   if (String(accept == null ? '' : accept).split(or || '|').some(a => /^\s*rule:\s*(?:expr|eqn)\s/i.test(a) && markExprSame_(given, a))) return true;
@@ -180,7 +186,7 @@ function markAccepts_(given, key, accept, or) {
       return markNums_(g).some(n => (!lo || n >= +lo[1]) && (!hi || n <= +hi[1])); }
     const w = markBare_(a); if (w === g) return true;
     /* the key's parts: "6.93 cm (√48)" is 6.93 and √48, each a right answer. */
-    return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNums_(g).some(n => Math.abs(n - +p) < 1e-9)
+    return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNumOnly_(g, +p)
       : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) : false); });
 }
 /* A TYPED ANSWER, RIGHT OR WRONG, the one way (owner, 8 Dec: an emailed sheet's entry is marked as an answer in the site is; js/learn.js
