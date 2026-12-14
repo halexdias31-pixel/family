@@ -138,6 +138,12 @@ let LR_MEMO_ = null;
 function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
   if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
   const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
+/* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
+   record and count was worked out again): a slice row joined with its card once (kept while its card is the same), and its mark scheme made
+   once while the words in hand are the same; the rows are the same objects step after step, so what is kept on them stays kept. because: should.now */
+const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
+/* a question's mark scheme made again (new words came): its side field cleared, as when it was first made, then made. */
+const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.field] === S.question) delete x[S.field]; return learnScheme_(x); };
 function learnRowsNow_(use) {
   const ix = LEARN.index;
   if (!ix) return LEARN.asked ? [] : learnStubs_();
@@ -149,7 +155,7 @@ function learnRowsNow_(use) {
   LEARN.books.filter(on).forEach(r => out.push(r));
   out.forEach(r => LIB_ROW_.add(r)); /* the cards and books, which counts.json counts (not the questions of a slice) */
   const pre = []; /* a question's stem (kind preamble: "ABCDEFGH is a cube", its picture), asked under its question's own kind, lent below */
-  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && r.kind === 'preamble') pre.push(Object.assign({}, r, { kind: 'question' })); if (on(r) && KINDS_()[r.kind]) { const q = learnJoin_(r, cards.get(r[J.by])); SLICE_ROW_.set(q, +i); out.push(q); } }));
+  Object.keys(LEARN.slices).filter(i => use.has(i)).forEach(i => (LEARN.slices[i].rows || []).forEach(r => { if (on(r) && r.kind === 'preamble') pre.push(Object.assign({}, r, { kind: 'question' })); if (on(r) && KINDS_()[r.kind]) { const c = cards.get(r[J.by]), o = LEARN_JOINED_.get(r), q = o && o.card === c ? o.q : learnJoin_(r, c); if (!o || o.q !== q) LEARN_JOINED_.set(r, { card: c, q }); SLICE_ROW_.set(q, +i); out.push(q); } }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any detail its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
   /* a detail's words that open with a note (<!--fig-->) are markup all the same: the note is dropped so they draw, never show their tags. because: word:shows */
@@ -159,7 +165,8 @@ function learnRowsNow_(use) {
      that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
   learnStems_(out, pre, r => LEARN.words[learnWire_(r)] && bare(LEARN.words[learnWire_(r)]), F).forEach((s, x) => LEARN_STEM_.set(x.row_id, s));
-  return out.concat(out.map(x => { const m = learnScheme_(x); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x) && !learnFigLost_(x, F));
+  const wn = Object.keys(LEARN.words).length;
+  return out.concat(out.map(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x) && !learnFigLost_(x, F));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
@@ -648,7 +655,7 @@ const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {},
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 /* SHARE IS THE ONE PLACE TO SEND ANYTHING (owner, 9 Dec, owner.json decisions: Unification): a link, the people it is shared with, email a
    worksheet, print and post, the e-ink; every kind the same, no send button anywhere else (tools/checks/share-one.js). */
-const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printPills_(x), x => sheetPills_(x), x => einkPills_(x), x => pushPills_(x)];
+const SHARE_PARTS_ = [x => imagePills_(x), x => linkPills_(x), x => printOwnPills_(x), x => sheetPills_(x), x => pushPills_(x)]; /* print and post and the e-ink are tools (owner, 13 Dec): printPostPad_, einkPad_ */
 /* DOCKET TASKS DUE NOW, ON THIS PHONE (owner, 9 Dec: notifications are just Docket tasks that are due now; iPhone: the site opened from its
    Home Screen icon, permission asked from this tap). Under Share on a Docket card, for whoever is signed in: the phone's permission, its push
    subscription with the backend's public key (the one action `item`, mode `push`), and the secret address token the service worker (sw.js)
@@ -730,14 +737,24 @@ function itemPills_(x) {
    task (item_id print:<key>) or the reply; never a price (children never see prices: the price is on the owner's task alone). On the owner's
    own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
 const PRINT_SAID = {};
-const printSel_ = () => printPapersOf_(((typeof STUFF === 'object' && STUFF.sel) || []));
+const printSel_ = () => printPapersOf_(TOOL_FROM_.sel);
 const printTaskOf_ = key => { const T = (typeof DATA === 'object' && DATA && DATA.tasks) || []; return T.find(t => String(t.item_id || '') === 'print:' + key) || null; };
-function printPills_(x) {
+/* WHAT A TOOL ACTS ON (owner, 13 Dec: print and post and the e-ink are tools, tasks under Task › Tool): the last selection in view that was not
+   the tools' own (shell.js keeps it as each path is drawn), so a selection is chosen in the Finder and then sent from its tool. */
+const TOOL_FROM_ = { sel: [] };
+const toolFrom_ = shown => { if (shown.length && !shown.some(x => x && x.category === 'Tool')) TOOL_FROM_.sel = shown; };
+/* THE OWNER'S OWN "Approve print" TASK: its Preview and Decline, on that task's Share (it is that task's own, not a send). */
+function printOwnPills_(x) {
   if (!USER || !x) return [];
   const own = /^print:(PR\w+)@([\w-]+)$/.exec(String(x.item_id || ''));
   if (own) return may_('site') ? [pill_('go', { attrs: { href: driveOpen_(own[2]), target: '_blank', rel: 'noopener' }, text: { w: 'print-preview' } }), /* PREVIEW PDF (owner, 13 Dec): the bundle, looked at before his tick */
     pill_('choice', { do: 'item-print', data: { op: 'decline', o: own[1] }, text: { w: 'print-decline' } })] : [];
-  if (x.paper_id == null) return [];
+  return [];
+}
+/* PRINT AND POST IS A TOOL (owner, 13 Dec): its task draws "Ask for a printed copy" for the papers of the last selection chosen. */
+function printPostPad_() { return pill_('row', { html: printPills_().join('') }); }
+function printPills_() {
+  if (!USER) return [];
   const papers = printSel_();
   if (!papers.length) return [];
   const keys = [printKey_(papers, false), printKey_(papers, true)], said = keys.map(k => PRINT_SAID[k] || (printTaskOf_(k) || {}).notes).find(Boolean);
@@ -796,8 +813,11 @@ function sheetTap_(el) {
    the key. because: should.once+owner */
 const EINK = { said: '', key: '' };
 const einkAddr_ = key => API + '?eink=' + encodeURIComponent(key);
-function einkPills_(x) {
-  if (!USER || !x || !may_('site')) return [];
+/* THE E-INK IS A TOOL (owner, 13 Dec): its task (the owner's) shows the one task last opened alone in the Finder on his desk screen. */
+function einkPad_() { const one = TOOL_FROM_.sel.length === 1 ? TOOL_FROM_.sel[0] : null; return pill_('row', { html: (one ? einkPills_(one) : einkPills_(null, true)).join('') }); }
+function einkPills_(x, bare) {
+  if (!USER || !may_('site') || (!x && !bare)) return [];
+  if (!x) return EINK.said ? [pill_('said', { text: EINK.said })] : [pill_('said', { text: sayRaw_({ w: 'eink-choose' }) })];
   const show = pill_('choice', { do: 'item-eink', data: { op: 'sync', k: pickKey_(x) }, text: { w: 'eink-show' } });
   if (!EINK.said) return [show];
   return [pill_('said', { text: EINK.said })].concat(EINK.key ? [pill_('said', { text: sayRaw_({ w: 'eink-address' }) + ': ' + einkAddr_(EINK.key) })] : [], [pill_('choice', { do: 'item-eink', data: { op: 'renew' }, text: { w: 'eink-renew' } })]);

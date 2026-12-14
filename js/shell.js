@@ -312,7 +312,6 @@ const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f =>
   return items.filter((x, i) => !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS FIELD (owner, 9 Dec): "paperId" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
-const anySay_ = field => label_('', field); /* a step's name is its field's own name, by the one rule (view.js label_). because: should.once */
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'type' || !triedKeys_().length) return false; const k = spellKey_(v);
@@ -701,7 +700,7 @@ function paintPath_() {
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
   const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(x => signItemOf_(x) || ownCardOf_(x)) : [] } /* NO CARD BEFORE THE LEAF (owner, 13 Dec: "none of the actual tasks need to show until the branch is fully completed"): while a step is offered only its choices are drawn; the exceptions, the Sign in item (SIGNING IN NEVER WAITS BEHIND A STEP, owner, 10 Dec) and one's own card once signed in (its Sign out and Change PIN; owner: signed in, one stays on Person), are drawn under the row at once. tools/checks/leaf-cards.js */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
-  STUFF.shown = shown.filter(x => !signItemOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
+  STUFF.shown = shown.filter(x => !signItemOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many things this draw shows as cards (path-walk: none while a facet still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
@@ -714,10 +713,9 @@ function paintPath_() {
      handle of the account. Signing in and out is the People › Sign in / Sign out item; one's own card is under People. tools/checks/path-steps.js. because: site.form */
   const path = [MARK_()]
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
-    /* A DOES NOT MATTER THE PERSON CHOSE IS ON THE PATH (owner, 7 Dec: to change his mind, as every step): "Any year", from the facet's own
-       label (anySay_); tapped, that step opens again. One the Finder passed by itself (a row of one real choice) is not theirs, so no pill.
-       tools/checks/any-pill.js. because: site.form */
-    .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-facet', vars: { facet: anySay_(x.field).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
+    /* A DOES NOT MATTER IS NO PILL (owner, 13 Dec, superseding 7 Dec's "Any year" pill: his own list showed 19 of them): the path holds the
+       real choices only; under it only the next step's choices. tools/checks/any-pill.js. because: site.form */
+    .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? '' /* a Does not matter is no pill (owner, 13 Dec: only the next step's choices at the top, never a row of every Any) */ : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat([waitPill_()]);
   const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT); /* LOAD BEFORE SHOWING (form). because: site.form */
