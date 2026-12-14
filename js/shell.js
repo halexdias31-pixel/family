@@ -57,14 +57,19 @@ const shareOf_ = (f, tasks) => { const ends = TASK_KINDS.ends || [];
     return v => (at.has(v) ? { k: v, at: at.get(v), say: '' } : null); }
   /* ONE SORT (owner, 4 Dec: Library's subjects were topics first, then A–Z): only a topic detail sorts by its concept's web. because: site.form */
   const web = !!f.web; /* its values are topics of the learning web (declared `web`) */
-  return v => { const t = web && topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should.now+persons (a person notices only so much at once) */
+  return v => { const t = web && topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * SHELL_.topicRank + t[1], say: t[2] }; /* because: should.now+persons (a person notices only so much at once) */
     const m = /^(\d{4})-(0[1-9]|1[0-2])\b/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: sayRaw_({ when: m[0] + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) } : null; }; }; /* because: should.now+persons */
 /* AN END'S NAME: the root's own words for it (TASK_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should.now (show only what a person needs now; fewest parts) */
 const endSay_ = (e, kinds) => (TASK_KINDS.endSay || {})[e] || kinds.join(' · ');
 /* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should.now+persons (a person notices only so much at once) */
 const dayOf_ = t => { const d = new Date(t.slice(0, ISO_DAY_LEN) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, ISO_DAY_LEN) + 'T12:00')) / 864e5); /* because: world:standards */
   return n === 0 ? sayRaw_({ w: 'today' }) : n === 1 ? sayRaw_({ w: 'tomorrow' }) : sayRaw_({ when: d, opts: { weekday: 'short', day: 'numeric', month: 'short' } }); };
-const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!ISO_DAY_START_RE.test(t)) return { k: '~', at: 9e15, say: sayRaw_({ w: 'no-time' }) };
+/* THE SHELL'S OWN NUMBERS, ONE TABLE (owner, 14 Dec: a module's numbers named once): a topic's rank within its level (`topicRank`), the
+   place of a task with no time (`never`, after every date), how much of a paint error is said and of its stack sent (`whySaid`,
+   `stackSent`), the next-step warm-up's wait, retry and slice of work (`warmMs`, `warmRetryMs`, `warmSliceMs`), the most of a page kept
+   for the next visit and the pause before keeping it (`lastMax`, `lastMs`), and the Enter key's code (`enterKey`). */
+const SHELL_ = { topicRank: 1e4, never: 9e15, whySaid: 200, stackSent: 600, warmMs: 250, warmRetryMs: 200, warmSliceMs: 25, lastMax: 750000, lastMs: 300, enterKey: 13 };
+const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!ISO_DAY_START_RE.test(t)) return { k: '~', at: SHELL_.never, say: sayRaw_({ w: 'no-time' }) };
   const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, ISO_DAY_LEN)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : sayRaw_({ when: k + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) }; }; /* because: world:standards */
 /* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed tasks. */
 const cardShare_ = [x => { const e = (TASK_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (TASK_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_(ISO_DAY_LEN), timeShare_('YYYY-MM'.length)];
@@ -613,9 +618,9 @@ function paint() { STUFF.filters = STUFF.base.slice(); try { const r = paintPath
    tap did anything): the reason is drawn with Sign in again, the screen is live to the touch (no data-was), and the backend's log is told
    once what threw and where (backend postClientError_), so the cause is read, never guessed. tools/checks/signed-person.js. because: should.now+persons */
 function paintFailed_(e) {
-  const s = document.getElementById('s-stuff'), why = String((e && e.message) || e).slice(0, 200);
+  const s = document.getElementById('s-stuff'), why = String((e && e.message) || e).slice(0, SHELL_.whySaid);
   if (!paintFailed_.sent) { paintFailed_.sent = true;
-    try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'paint: ' + why + ' ' + String((e && e.stack) || '').slice(0, 600), at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (x) { /* the screen says it */ } }
+    try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'paint: ' + why + ' ' + String((e && e.stack) || '').slice(0, SHELL_.stackSent), at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (x) { /* the screen says it */ } }
   if (!s) return;
   try { s.innerHTML = screen_([MARK_()], [ROW_END_], [taskCardOf_({ title: say_({ w: 'load-failed', vars: { why } }) }), pill_('row', { html: [USER ? pill_('choice', { do: 'reload', text: { w: 'try-again' } }) : '', STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
   catch (x) { s.textContent = why; }
@@ -631,7 +636,7 @@ function busyWatch_() { const s = document.getElementById('s-stuff'); if (!s || 
    once a paint has settled, each choice in the row (once no file is on its way, store.js STORE.flying) is followed as its tap would (pathReduce_, then the passes of one real choice), off
    screen, and its next choices kept (view.js nextStepsLib_), so the tap itself finds them done. Nothing is drawn and the path is put back. */
 let NEXT_WARM_T_ = 0, NEXT_WARM_NOT_ = false;
-const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, 250); };
+const nextWarmLater_ = () => { clearTimeout(NEXT_WARM_T_); NEXT_WARM_T_ = setTimeout(nextWarm_, SHELL_.warmMs); };
 function nextWarm_() {
   if (typeof nextStepsLib_ !== 'function' || NEXT_WARM_NOT_) return;
   const s = document.getElementById('s-stuff'); if (!s) return;
@@ -650,7 +655,7 @@ function nextWarm_() {
   const one = () => { if (window.closed || JSON.stringify(STUFF.base) !== JSON.stringify(base)) return;
     /* IT WAITS WHILE A FILE IS ON ITS WAY (a slice of the library, a book; the payload not counted): what comes paints first, so a head start
        never holds back the screen it would change (path-walk under load: slices painting one by one behind it never settled) */
-    if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, 200); return; }
+    if (STORE.flying > 0) { NEXT_WARM_T_ = setTimeout(one, SHELL_.warmRetryMs); return; }
     if (!gen) { if (!todo.length) return;
       const t = todo.shift();
       /* A NEXT PATH WITH A FILE OF ITS OWN (learn.js learnPathFile_) is that file asked now, never worked out here. */
@@ -660,7 +665,7 @@ function nextWarm_() {
       if (typeof learnPathFile_ === 'function' && learnPathFile_(base) && !asking_('index')) learnLoad_();
       gen = nextWarmSteps_(base, t[0], t[1]); gen.shelf = t[2]; }
     const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
-    try { while (!r.done && (gen.shelf || Date.now() - t0 < 25)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
+    try { while (!r.done && (gen.shelf || Date.now() - t0 < SHELL_.warmSliceMs)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;
     if (r.done) gen = null;
     NEXT_WARM_T_ = setTimeout(one, 0); };
   one();
@@ -778,10 +783,10 @@ function paintPath_() {
 let LAST_T_ = 0;
 const lastKeep_ = html => { if (!USER || !window.PAYLOAD_IN) return; clearTimeout(LAST_T_); LAST_T_ = setTimeout(() => { try {
   /* BY ADDRESS, the home's kept beside the last (hotfix 5 Dec): a home-screen app opens at its start address, never the last one left. */
-  if (html.length >= 750000) return; const l = keepGet_('familyLast');
+  if (html.length >= SHELL_.lastMax) return; const l = keepGet_('familyLast');
   const p = USER.personId || '', was = l && l.p === p && l.s && typeof l.s === 'object' ? l.s : {}, keep = { [location.hash]: html };
   if (location.hash && was['']) keep[''] = was[''];
-  keepSet_('familyLast', { p, s: keep }); } catch (e) { /* this visit only */ } }, 300); };
+  keepSet_('familyLast', { p, s: keep }); } catch (e) { /* this visit only */ } }, SHELL_.lastMs); };
 const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them, */
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
@@ -846,5 +851,5 @@ document.addEventListener('DOMContentLoaded', () => { let last = ''; { const k =
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */
 document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
   t.setAttribute('autocorrect', 'off'); t.setAttribute('autocapitalize', 'off'); t.setAttribute('autocomplete', t.getAttribute('autocomplete') || 'off'); t.spellcheck = false; });
-document.addEventListener('keydown', e => { const t = e.target; if (e.keyCode !== 13 || e.shiftKey || e.defaultPrevented || !t || t.tagName !== 'TEXTAREA' || !t.form) return; /* because: world:standards (Enter is key 13) */
+document.addEventListener('keydown', e => { const t = e.target; if (e.keyCode !== SHELL_.enterKey || e.shiftKey || e.defaultPrevented || !t || t.tagName !== 'TEXTAREA' || !t.form) return; /* because: world:standards (Enter is key 13) */
   e.preventDefault(); t.form.requestSubmit ? t.form.requestSubmit() : t.form.submit(); });

@@ -4,6 +4,11 @@
    the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
 /* THE TITLES OF THE WORKS THE LIBRARY HOLDS (each record's `writing`), said in their published case (view.js: names as written). because: word:word */
+/* LEARN'S OWN NUMBERS, ONE TABLE (owner, 14 Dec: a module's numbers named once): hex's radix (`hex`) and a stored id's base (`idBase`), an
+   ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the wait before an index is asked again (`missMs`), the papers kept at hand
+   (`papersKept`), a card picture's fallback size (`shotW` by `shotH`), a shared word's most characters (`shareMax`), and how long ink rests
+   before it is read (`inkRestMs`). */
+const LEARN_ = { hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500 };
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
@@ -49,7 +54,7 @@ function learnPrefetch_(tasks, f) {
    language, no rows of their own on the path's kinds, and their answers either none or not read by it (`free`). because: should.now */
 const LEARN_PATH_DEPTH_ = 3;
 const learnPathKey_ = base => { const s = JSON.stringify(base.map(c => [c.field, String(c.value)])); let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(LEARN_.hex)).slice(-8); };
 const learnPathFile_ = base => { const f = libOf_('question').slices;
   return f && base.length && base.length <= LEARN_PATH_DEPTH_ && base[0].field === 'type' ? f.replace(/[^/]*$/, '') + 'path/' + learnPathKey_(base) + '.json' : null; };
 /* a viewer with tasks of their own (whose it is: made by me, shared with me) has a Whose step the guest's file never had, so is counted live */
@@ -78,7 +83,7 @@ function learnLoad_() {
   askOnce_('index');
   learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => {
     /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left the index asked and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
-    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { askDone_('index'); paint(); }, 2000); return; }
+    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { askDone_('index'); paint(); }, LEARN_.missMs); return; }
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
       if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, learnKindOf_(k)))); rows.forEach(r => { if (r.writing) WORK_TITLES_.add(String(r.writing)); }); } }))
@@ -225,7 +230,7 @@ function learnSlicesAt_() {
   const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => detailOwn_(f, c).length)));
   const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.field), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
   const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
-  if (P.size > 40) P.delete(P.keys().next().value);
+  if (P.size > LEARN_.papersKept) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
      A-Level, since with AQA's in hand what was left fitted, so Mark scheme | Question showed where a fresh load shows the boards): what is
      fetched is a function of the address alone, as a fresh load would ask. */
@@ -329,7 +334,7 @@ function doneOf_() {
   Object.keys(w).forEach(k => { const a = w[k]; m[k] = Array.isArray(a) ? { verdict: a[0], at: a[1] } : a; });
   /* wire 3: { verdict: { key: at in base 36 } }, a time that was no number as [at] */
   Object.keys(sub.by || {}).forEach(v => { const g = sub.by[v] || {}; Object.keys(g).forEach(k => { const t = g[k];
-    m[k] = { verdict: v, at: Array.isArray(t) ? t[0] : t === '' ? '' : parseInt(t, 36) }; }); });
+    m[k] = { verdict: v, at: Array.isArray(t) ? t[0] : t === '' ? '' : parseInt(t, LEARN_.idBase) }; }); });
   return { m };
 }
 /* WHAT IS TYPED INTO A TASK'S ONE PILL, KEPT UNDER THAT OCCURRENCE AND SEEN ONLY BY WHOEVER TYPED IT (owner, 9 Dec: a private log, no
@@ -539,7 +544,7 @@ const dayOrd_ = n => { const l = locale_(); let r = DAY_ORD_.get(l); if (!r) DAY
 /* a function, not a const: details read by `fn` find it on the page's global object (shell.js detailOwn_), which a const never joins. */
 /* A TIMED TASK'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
-const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };
+const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(LEARN_.hmAt, LEARN_.hmEnd); return HH_MM_RE.test(v) ? v : ''; };
 /* ONCE A RECORD A PAINT (owner, 11 Dec: four details read tickDetail_.day/.kind/.area/.outcome, so each of the owner's ~1,300 rows worked its
    occurrences out four times a tap): kept on the record by the paint (shell.js DETAIL_PAINT_) and the answers' version (triedKeys_). */
 const TICK_DETAIL_ = new WeakMap();
@@ -566,7 +571,7 @@ function tickDetailMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0
   const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too */ : dateTags_(m, x, t0, d0);
   /* ITS DEADLINE (owner, 13 Dec: two dates, as Google Tasks: `when` when he plans to do it, `deadline` the last possible day): said by the same
      date rule, after its when; shown, never what orders the list (the due date does). */
-  const dl = tickMin_(x.deadline), dlAt = /T\d\d:\d\d/.test(String(x.deadline || '')) ? String(x.deadline).slice(11, 16) : '';
+  const dl = tickMin_(x.deadline), dlAt = /T\d\d:\d\d/.test(String(x.deadline || '')) ? String(x.deadline).slice(LEARN_.hmAt, LEARN_.hmEnd) : '';
   /* PEOPLE ON EVERY SHARED TASK THAT HAS THEM (owner, 13 Dec: lessons showed their place but not their people): each person on it but the
      viewer, by the name the viewer is shown (sharePeople_); one rule for every task. tools/checks/card-people.js */
   const who = [].concat(x.people || []).map(String).filter((p, i, a) => p && a.indexOf(p) === i && !(USER && String(USER.personId || '') === p)).map(p => ((sharePeople_().find(q => q.personId === p) || {}).title || '').split(/\s+/)[0]).filter(Boolean);
@@ -712,7 +717,7 @@ function pushTap_() {
 const imagePills_ = x => (x ? [pill_('choice', { do: 'item-image', text: { w: 'share-image' } })] : []);
 const imageOf_ = card => { const c = card.cloneNode(true);
   c.querySelectorAll('[data-toggles], .chips, input, button, [data-f*="price" i], [data-f*="pence" i], [data-f*="cost" i]').forEach(n => n.remove());
-  const r = card.getBoundingClientRect(), w = Math.max(1, Math.ceil(r.width) || 480), h = Math.max(1, Math.ceil(r.height) || 320), cs = getComputedStyle(document.body);
+  const r = card.getBoundingClientRect(), w = Math.max(1, Math.ceil(r.width) || LEARN_.shotW), h = Math.max(1, Math.ceil(r.height) || LEARN_.shotH), cs = getComputedStyle(document.body);
   const css = [].slice.call(document.styleSheets).map(sh => { try { return [].slice.call(sh.cssRules).map(q => q.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:' + cs.backgroundColor + ';color:' + cs.color + ';font-family:' + cs.fontFamily + '"><style>' + css.replace(/</g, '\\3c ') + '</style>' + new XMLSerializer().serializeToString(c) + '</div></foreignObject></svg>';
   return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); if (!g) return no(new Error('no canvas')); g.scale(2, 2); g.drawImage(im, 0, 0); cv.toBlob(b => (b ? ok(b) : no(new Error('no png'))), 'image/png'); }; im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); };
@@ -740,7 +745,7 @@ const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(de
    by the one door to the shared row itself (tasks.gs taskWrite_: a member writes it), so everyone on it sees the change. */
 const sharedChange_ = x => (x.sharedId && typeof changePills_ === 'function' ? [changePills_(Object.assign({}, x, { kind: 'task', id: x.sharedId, task_id: x.sharedId }))] : []);
 const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people || []).length ? [pill_('said', { text: (x.people || []).join(', ') })] : [], sharedChange_(x),
-  [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 80, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]) : []);
+  [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: LEARN_.shareMax, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]) : []);
 function taskShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
@@ -862,7 +867,7 @@ function taskSetPerson_(el) {
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
-const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
+const LEARN_INK_REST_MS = LEARN_.inkRestMs; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer) asked_(() => DO_.answer({ dataset: { k: t } })); }; /* every Enter sends: the tag is empty again, so an answer may be given again (owner, 13 Dec) */
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; const p = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'); if (p) learnSubmit_(p); }, LEARN_INK_REST_MS); } /* NO SUBMIT TAG (owner, 13 Dec tag rule): a drawing is sent once the pen has rested */
