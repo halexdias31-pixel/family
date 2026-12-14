@@ -7,7 +7,7 @@ const vm = require('vm');
 function run(text, tracked, plant) {
   let sh = text('js/shell.js'); if (plant && plant.keep) sh = sh.replace('!isDeleted_(x) && defs.every(', 'defs.every(');
   const out = [], grab = re => (re.exec(sh) || [''])[0];
-  const src = [grab(/^const DELETED_F_ = [^\n]*$/m), grab(/^const isDeleted_ = [^\n]*$/m), grab(/^const kept_ = [\s\S]*?\n  return items\.filter\([^\n]*/m)].join('\n');
+  const src = [grab(/^const DELETED_F_ = [^\n]*$/m), grab(/^const isDeleted_ = [^\n]*$/m), grab(/^const kept_ = [\s\S]*?\n  return \w+\.filter\([^\n]*/m)].join('\n');
   if (!/const kept_/.test(src)) return ['js/shell.js has no kept_'];
   const recs = [{ kind: 'task', id: 'a', subject: 'Maths' }, { kind: 'task', id: 'b', subject: 'Maths', deleted: '2026-12-01T10:00:00Z' }, { kind: 'person', id: 'c' }, { kind: 'person', id: 'd', deleted: '2026-12-02T10:00:00Z' }];
   const paths = [[], [{ field: 'subject', value: 'Maths' }], [{ field: 'subject', value: '∗' }]];

@@ -13,7 +13,7 @@ const ROWS = [];
   kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), paperId: p, topic: 'Algebra', question: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
-  let code = [grab(sh, /^function pathSteps_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const detailSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
+  let code = [grab(sh, /^function pathSteps_\([^)]*\) \{[\s\S]*?\n\}$/m), grab(sh, /^const detailSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
     grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const CARD_WORD_GAP_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
     grab(sh, /^const CARD_PART_NOT_ = .*$/m), grab(sh, /^const cardParts_v_ = .*$/m), grab(sh, /^const cardFieldWord_ = .*$/m), grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.field)', 'true');

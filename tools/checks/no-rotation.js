@@ -24,7 +24,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'the rotation engine or food-specific code is back', pass: 'no rotation engine, no fast-day or food code, no rotate fields in kinds.json',
-  breaks: [{ what: 'tickRot back', file: 'js/shared-time.js', edit: t => t + '\nfunction tickRot_(items, i) { return items[i]; }' },
+  breaks: [{ what: 'tickRot back', file: 'js/shared-time.js', edit: t => t + '\nfunction tickRot_(list, i) { return list[i]; }' },
     { what: 'a fast-day rule back', file: 'backend/post-account.gs', edit: t => t + '\nconst docketFastDay_ = d => d === 3 || d === 5;' },
     { what: 'the rotate field back', file: 'data/settings/kinds.json', edit: t => { const o = JSON.parse(t); (o.kinds.task.list = o.kinds.task.list || { fields: [] }).fields = (o.kinds.task.list.fields || []).concat({ f: 'rotate', type: 'text' }); return JSON.stringify(o); } }] };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..'); const tracked = require('child_process').execSync('git ls-files js backend data/settings', { cwd: R }).toString().split('\n').filter(Boolean);
