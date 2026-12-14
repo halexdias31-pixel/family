@@ -10,7 +10,7 @@ function run(read, tracked, plant) {
   const src = (/^const ROW_ENDED_ = [^\n]*\nconst rowDone_ = [^\n]*/m.exec(ln) || [''])[0], C = {}, out = [];
   try { vm.runInNewContext(src + '; this.r = [rowDone_({ done: true }), rowDone_({ done: "TRUE" }), rowDone_({ status: "ended" }), rowDone_({ status: "Cancelled" }), rowDone_({ status: "booked" }), rowDone_({})].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'true,true,true,true,false,false') out.push('js/learn.js rowDone_ does not read done: true or an ended status as done: ' + C.r);
-  if (!/const learnDone_ = \(x, t\) => \{ if \(rowDone_\(x\)\) return 1;/.test(ln) || !/rowDone_\(x\)\) return \{ of: sayRaw_/.test(sh)) out.push('learnDone_ or the mark does not read a row said done');
+  if (!/const learnDone_ = \(x, t\) => \{ if \(rowDone_\(x\)\) return 1;/.test(ln) || !/rowDone_\(x\)\) return \{ got: String\(n\)/.test(sh)) out.push('learnDone_ or the mark does not read a row said done');
   return out;
 }
 module.exports = { run, fail: 'a row said done (done: true, ended, cancelled) does not read as done', pass: 'a row said done reads as done everywhere a tick does', breaks: [{ what: 'the rule unread', p: 'unread' }, { what: 'a status ignored', p: 'nostatus' }] };
