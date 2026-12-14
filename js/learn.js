@@ -561,7 +561,7 @@ function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tr
    Overdue; else its own day today or the next; else its weekday. tools/checks/card-order.js */
 const tickDayWord_ = (x, m, t0, d0) => { const d = Math.floor(m / TICK_DAY_MIN), done = typeof learnDone_ === 'function' && learnDone_(x, learnKeyOf_(x)) >= 1;
   return m < t0 && !done ? sayRaw_({ w: 'overdue' }) : d === d0 ? sayRaw_({ w: 'today' }) : d === d0 + 1 ? sayRaw_({ w: 'tomorrow-tag' }) : fmtWhen_(m * 6e4, { weekday: 'short', timeZone: 'UTC' }); };
-const dateTags_ = (m, x, t0, d0) => ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : u === 'weekday' && x ? tickDayWord_(x, m, t0, d0) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
+const dateTags_ = (m, x, t0, d0) => [x ? tickDayWord_(x, m, t0, d0) : fmtWhen_(m * 6e4, { weekday: 'short', timeZone: 'UTC' }), dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })), fmtWhen_(m * 6e4, { month: 'short', timeZone: 'UTC' })].join(' \u00b7 '); /* weekday (a task's own day word), ordinal day, month */
 function tickDetailMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
   const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too */ : dateTags_(m, x, t0, d0);
   /* ITS DEADLINE (owner, 13 Dec: two dates, as Google Tasks: `when` when he plans to do it, `deadline` the last possible day): said by the same

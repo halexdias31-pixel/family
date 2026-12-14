@@ -12,7 +12,7 @@ const tagSplit = sh => { try { return vm.runInNewContext((/split = (\/[^\n]*?\/)
 const ITEM_CARD_RE = /^const itemCard_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m; /* js/view.js itemCard_, whole (tools/checks/card-v4.js reads it too) */
 function run(read, tracked, plant) {
   const p = plant && plant.p; let v = read('js/view.js'), sg = read('js/sign.js'), sh = read('js/shell.js'), ln = read('js/learn.js'), css = read('css/030-card.css') + read('css/020-base.css');
-  if (p === 'onedate') ln = ln.replace(/\[[^\]]*\].map\(u => [^\n]*?\.join\(' \\u00b7 '\)/, "fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })");
+  if (p === 'onedate') ln = ln.replace(require('../lib/date-tags.js').LINE, "const dateTags_ = (m, x, t0, d0) => fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });");
   if (p === 'nosplit') sh = sh.replace('String(say).split(split)', '[String(say)]');
   if (p === 'ampsplit') sh = sh.replace('split = /\\s+\\u00b7\\s+/;', 'split = /\\s+(?:\\u00b7|&|and)\\s+/;');
   if (p === 'listone') sh = sh.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every item', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every item');
@@ -53,7 +53,7 @@ function run(read, tracked, plant) {
   try { vm.runInNewContext(fw + '; this.r = [cardFieldWord_({ account: {} }, { field: "type" }, "Account"), cardFieldWord_({}, { field: "role" }, "Role"), cardFieldWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false' || !/ \|\| cardFieldWord_\(x, f, v\) \/\*/.test(sh)) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
   if (sh.indexOf('String(say).split(split)') === -1) out.push('js/shell.js cardSplit_ does not draw one tag per value');
-  if (!/\['weekday', 'day', 'month'\]\.map\(u => /.test(ln)) out.push('js/learn.js a date is not its weekday, day and month, each its own tag');
+  { const t = require('../lib/date-tags.js').tags(ln, JSON.parse(read('data/settings/words.json')).words, Date.UTC(2027, 0, 7)); if (t instanceof Error || t.join('|') !== 'Thu|7th|Jan') out.push('js/learn.js a date is not its weekday, day and month, each its own tag: ' + JSON.stringify(t instanceof Error ? t.message : t)); }
   /* NO HISTORY, NO CODE OR ID */
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = ')); /* card_, up to the pill's rule after it */
   if (!card || /entriesPart_\(/.test(card)) out.push('js/shell.js card_ lists what was typed before (history) on the card');

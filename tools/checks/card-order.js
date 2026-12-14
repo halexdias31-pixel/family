@@ -13,7 +13,7 @@ function run(read, tracked, plant) {
   if (p === 'lenone') ln = ln.replace("length: tickDur_(len).replace(/ (?=\\d)/g, ' \\u00b7 ')", 'length: tickDur_(len)');
   if (p === 'soonfirst') sh = sh.replace(' + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000;', ';');
   if (p === 'soonback') ln = ln.replace("    in: '' /* NO HOW SOON", "    in: sayRaw_({ w: 'dk-in', vars: { in: tickDur_(m - t0) } }) /* NO HOW SOON");
-  if (p === 'noweekword') ln = ln.replace("u === 'weekday' && x ? tickDayWord_(x, m, t0, d0) : ", '');
+  if (p === 'noweekword') ln = ln.replace("x ? tickDayWord_(x, m, t0, d0) : ", '');
   if (p === 'unitdrop') sh = sh.replace('const kept = /^\\d/.test(a.say) ? a.say /*', 'const kept = false ? a.say /*');
   if (p === 'sharefirst') kinds = kinds.replace(', {"word": "shareable", "tap": "share"}]', ']').replace('"value": [{"word": "readable"', '"value": [{"word": "shareable", "tap": "share"}, {"word": "readable"');
   const out = []; let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse']; }
@@ -35,7 +35,7 @@ function run(read, tracked, plant) {
   if (A.r !== 'in 7 h|2 h|Past paper|1') out.push('js/shell.js cardAtoms_ drops a number\'s unit said before ("2 h" -> "2"): ' + A.r);
   /* NO HOW SOON; THE WEEKDAY SAYS TODAY, TOMORROW OR OVERDUE (owner, 13 Dec) */
   if (!/    in: '' \/\* NO HOW SOON/.test(ln)) out.push('js/learn.js still says how soon ("in 1 d 7 h"): it repeats the date');
-  if (!/u === 'weekday' && x \? tickDayWord_\(x, m, t0, d0\)/.test(ln) || !/sayRaw_\(\{ w: 'overdue' \}\) : d === d0 \? sayRaw_\(\{ w: 'today' \}\) : d === d0 \+ 1 \? sayRaw_\(\{ w: 'tomorrow-tag' \}\)/.test(ln)) out.push('js/learn.js: the weekday tag does not say Today, Tomorrow or Overdue when true');
+  if ((t => t instanceof Error || t[0] !== 'DAYWORD')(require('../lib/date-tags.js').tags(ln, JSON.parse(read('data/settings/words.json')).words, Date.UTC(2027, 0, 7), { kind: 'task' })) || !/sayRaw_\(\{ w: 'overdue' \}\) : d === d0 \? sayRaw_\(\{ w: 'today' \}\) : d === d0 \+ 1 \? sayRaw_\(\{ w: 'tomorrow-tag' \}\)/.test(ln)) out.push('js/learn.js: the weekday tag does not say Today, Tomorrow or Overdue when true');
   const acts = ((K.actions || {}).value || []).map(a => a.tap);
   if (acts[acts.length - 1] !== 'share') out.push('kinds.json actions: Share is not the last tag');
   return out;
