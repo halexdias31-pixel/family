@@ -416,5 +416,5 @@ function submissionsFor_(me) {
    things tab's (its rows are built when a part of the page needs them, not to see they could be). */
 function tabsMissing_(names, kept) {
   return names.filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
-    && (name === storeTabOf_('venue') ? !placesTab_().rows.length : !(_cache[name] ? _cache[name].sheet : findSheet_(sheetFor_(storeMoved_(name).length ? storeThingsTab_() : name)))));
+    && (name === storeTabOf_('venue') ? !placesTab_().rows.length : !(_cache[name] ? _cache[name].sheet : findSheet_(sheetFor_(storeMoved_(name).length ? storeTasksTab_() : name)))));
 }
