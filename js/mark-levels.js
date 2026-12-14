@@ -341,7 +341,7 @@ function markEquivKey_(x, given) {
   return Q === null ? null : true;
 }
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
-   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, round, root, reciprocal, share, convert). Only a question whose words carry no markup the pattern
+   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, round, root, reciprocal, share, rectangle, interest, average, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
 /* AN EQUATION IN ONE LETTER ("2x + 3 = 11"), as the difference of its two sides at a value of that letter; null where it is not one (solve, quadratic). */
 const markOneLetter_ = q => { const p = q.split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
@@ -387,12 +387,21 @@ const MARK_OPS = {
     if (!rest) return S; if (/^work out the value of the larger share\.?$/.test(rest)) return Math.max(...S); if (/^work out the value of the smaller share\.?$/.test(rest)) return Math.min(...S);
     const w = /^(?:work out )?how (?:much(?: money)?|many sweets) (?:does )?([a-z]+) (?:receives?|gets?|have|has)\??\.?$/.exec(rest); if (!w || names.length !== R.length) return null;
     const i = names.indexOf(w[1]); return i < 0 ? null : S[i]; },
+  /* a rectangle's area or perimeter, both sides in one unit (a mixed pair: no key) */
+  rectangle: m => (m[2] !== m[4] ? null : /^area/i.test(m[5]) ? +m[1] * +m[3] : 2 * (+m[1] + +m[3])),
+  /* money invested: its value or the interest, to the penny (half up on the pence, as a bank rounds) */
+  interest: m => { const P = +(m[2] || m[6]), n = +(m[3] || m[7]), r = +(m[4] || m[9]) / 100, simple = /simple/i.test(m[5] || m[8] || ''), whole = /value of/i.test(m[0]);
+    const v = simple ? P * (1 + r * n) : P * Math.pow(1 + r, n), pence = Math.round(+(v * 100).toPrecision(12)) / 100; return whole ? pence : +(pence - P).toFixed(2); },
+  /* the mean, median or range of the numbers a question lists (62, 55, 40, 59); a mean that does not end within two places: no key (its rounding is the scheme's) */
+  average: m => { const ns = String(m[1]).split(/\s*,\s*(?:and\s+)?|\s+and\s+/).map(Number).filter(n => isFinite(n)); if (ns.length < 3) return null; const s = ns.slice().sort((a, b) => a - b);
+    if (/^range/i.test(m[2])) return s[s.length - 1] - s[0]; if (/^median/i.test(m[2])) return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+    const v = ns.reduce((a, b) => a + b, 0) / ns.length; return Math.round(v * 100) === +(v * 100).toPrecision(12) ? v : null; },
   convert: (m, lines, D) => { const U = {}; (D && D.rows || []).filter(r => r.kind === 'unit').forEach(r => String(r.names).split('/').forEach(n => { U[n.trim()] = r; }));
     const a = U[m[2].toLowerCase()], b = U[m[3].toLowerCase()]; return a && b && a.of === b.of ? +m[1] * a.size / b.size : null; } };
 function markComputed_(html, D) {
   const H = String(html || ''), FR = /<sup>\s*([^<]+?)\s*<\/sup>\s*(?:&frasl;|\/|\u2044)\s*<sub>\s*([^<]+?)\s*<\/sub>/g;
-  if (/[<&√∛]/.test(H.replace(FR, '').replace(MARK_TAGS, '').replace(/&(?:times|divide|minus|nbsp|pound|sup2);/g, ''))) return null;
-  const lines = markLines_(H.replace(FR, ' (($1)/($2)) ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '-').replace(/&pound;/g, '£').replace(/&sup2;|²/g, '^2'))
+  if (/[<&√∛]/.test(H.replace(FR, '').replace(MARK_TAGS, '').replace(/&(?:times|divide|minus|nbsp|pound|sup2|rsquo|apos|#39);/g, ''))) return null;
+  const lines = markLines_(H.replace(FR, ' (($1)/($2)) ').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '-').replace(/&pound;/g, '£').replace(/&(?:rsquo|apos|#39);/g, "'").replace(/&sup2;|²/g, '^2'))
     .split('\n').map(l => l.replace(/\s+/g, ' ').trim().replace(/(\d+)\s+\(\((\d+)\)\/\((\d+)\)\)/g, '($1+$2/$3)')).filter(Boolean), t = lines.join(' ');
   for (const r of (D && D.rows || []).filter(r => r.kind === 'compute')) { const m = new RegExp(r.pattern, 'i').exec(t), op = m && MARK_OPS[r.op];
     if (!op) continue; const v = op(m, lines, D), list = [].concat(v == null ? [] : v); if (list.length && list.every(n => isFinite(n))) return Array.isArray(v) ? list.map(n => +n.toPrecision(12)) : +v.toPrecision(12); }
