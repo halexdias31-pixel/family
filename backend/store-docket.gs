@@ -92,8 +92,8 @@ function docketAll_(img) {
   const T = storeItemShape_('task'), H = storeItemShape_(DOCKET_KIND), by = {};
   const of = pid => (by[pid] = by[pid] || { head: null, rows: [] });
   img.rows.forEach(r => {
-    if (S(r.kind) === DOCKET_KIND) { of(S(r.id)).head = { r: r, d: itemFields_(H, r) }; return; }
-    if (docketIsRow_(r)) { const d = itemFields_(T, r); of(S(listOf_(d.person_id)[0])).rows.push({ r: r, d: d }); }
+    if (S(r.kind) === DOCKET_KIND) { of(S(r.id)).head = { r: r, d: taskDetails_(H, r) }; return; }
+    if (docketIsRow_(r)) { const d = taskDetails_(T, r); of(S(listOf_(d.person_id)[0])).rows.push({ r: r, d: d }); }
   });
   Object.keys(by).forEach(k => docketOrdered_(by[k].rows));
   return by;
@@ -126,7 +126,7 @@ function docketWrite_(pid, value, also) {
   const T = storeItemShape_('task'), want = w.items.map((it, i) => docketFieldsOf_(pid, it, i));
   /* IN PLACE, IN ORDER (refactor 3f): item i is the person's i-th row as it stands in the tab; more items are added after, fewer cut from the end. */
   const old = b.rows.slice().sort((p, q) => Number(p.r._row) - Number(q.r._row)).map(x => ({ x: x, used: false })), at = want.map((d, i) => (old[i] ? (old[i].used = true, old[i]) : null));
-  const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, itemCells_(Tk, d));
+  const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, taskCells_(Tk, d));
   const same = (r, c) => ['words', 'goal', 'set', 'time', 'fields'].every(h => S(r[h]) === S(c[h]));
   const adds = [];
   want.forEach((d, i) => {
@@ -231,17 +231,17 @@ const docketHeld_ = t => (t && t.moved && t.moved.items && t.moved.items.rows) |
    stops and nothing changes. A re-run with every prayer pointed at is "nothing to do". because: should.once+should.safe */
 function docketTextsJob_() {
   const T = () => storeItemShape_('task');
-  const named = r => { const d = itemFields_(T(), r); return d.text_id != null ? [] : docketTextNamed_(d.title); };
+  const named = r => { const d = taskDetails_(T(), r); return d.text_id != null ? [] : docketTextNamed_(d.title); };
   return { tab: TAB.things, kinds: ['task'],
     from: t => t.rows.filter(r => docketIsRow_(r) && named(r).length).map(r => {
-      const d = itemFields_(T(), r), ids = named(r), id = docketTextOf_(d.title);
+      const d = taskDetails_(T(), r), ids = named(r), id = docketTextOf_(d.title);
       if (ids.length !== 1 || !id) throw new Error('the Docket row ' + S(r.id) + ' is named as a prayer but its text is not the work\'s - nothing changed');
       return r;
     }),
     to: r => {
-      const d = itemFields_(T(), r), id = docketTextOf_(d.title), was = docketItemOf_(d);
-      const n = Object.assign({}, d, { title: docketTexts_()[id].say, text_id: id }), c = itemCells_(T(), n);
-      if (!sameDeepPure_(docketItemOf_(itemFields_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
+      const d = taskDetails_(T(), r), id = docketTextOf_(d.title), was = docketItemOf_(d);
+      const n = Object.assign({}, d, { title: docketTexts_()[id].say, text_id: id }), c = taskCells_(T(), n);
+      if (!sameDeepPure_(docketItemOf_(taskDetails_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
       return { words: c.words, fields: c.fields };
     },
     said: l => l.length + ' prayer(s) in the Docket now point at the work Prayers' };
@@ -250,7 +250,7 @@ function docketTextsJob_() {
 function proofDocketTexts_() {
   const T = storeItemShape_('task'), bad = [];
   docketImg_().rows.filter(docketIsRow_).forEach(r => {
-    const d = itemFields_(T, r);
+    const d = taskDetails_(T, r);
     if (d.text_id != null) { if (!docketTexts_()[S(d.text_id)]) bad.push(S(r.id) + ' points at no chapter (' + S(d.text_id) + ')'); }
     else if (docketTextNamed_(d.title).length) bad.push(S(r.id) + ' still holds its prayer text');
   });

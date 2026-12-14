@@ -808,7 +808,7 @@ const DO_ = {
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; const k = el.dataset.k, was = LEARN.tried[k]; LEARN.tried[k] = g;
     learnKeep_(k, x, { undo: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; }, again: () => { LEARN.tried[k] = g; learnKeep_(k, x); paint(); },
-      back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, itemCore_(x).name || k, g.given, 'back'); } }); paint(); },
+      back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, taskCore_(x).name || k, g.given, 'back'); } }); paint(); },
   /* A FAILED LOAD OFFERS A RETRY ONLY (owner, 13 Dec: a sign-out dressed as "Sign in again" ended sessions that were fine): the load asked again, the session kept. */
   reload: () => { window.LOAD_FAILED = ''; window.PAYLOAD_IN = false; loadFailed_.sent = false; paint(); load(); },
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },

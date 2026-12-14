@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, '../..');
 const GONE = ['family_link', 'report', 'application'];
 function named(read, plant) {
   const out = [], strip = t => t.replace(require('../lib/gen.js').COMMENT_RE, ' ');
-  const RE = new RegExp('\\b(?:readKind_|itemRows_|storeImg_|storeEvents_)\\([^)]*[\'"](?:' + GONE.join('|') + ')[\'"]');
+  const RE = new RegExp('\\b(?:readKind_|taskRows_|storeImg_|storeEvents_)\\([^)]*[\'"](?:' + GONE.join('|') + ')[\'"]');
   const files = fs.readdirSync(path.join(ROOT, 'backend')).filter(f => f.endsWith('.gs') && !/^access-job/.test(f) && f !== 'constants.gs' && f !== 'cards-gen.gs').map(f => 'backend/' + f)
     .concat(fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'core.js' && f !== 'kinds.js').map(f => 'js/' + f));
   files.forEach(f => { let t = read(f); if (plant && plant.file === f) t += plant.put; const m = strip(t).match(RE); if (m) out.push(f + ' reads ' + m[0] + ' again'); });

@@ -46,7 +46,7 @@ module.exports = { fail: 'every task (any activity) is seen only by its made_by,
   pass: 'every task, of any activity, seen by its made_by, shared_with and person alone; no activity has a visibility flag of its own',
   run: (read, tracked, plant) => faults(read, plant),
   breaks: [{ what: 'another signed-in account sees an unshared task', code: 'const seen0 = taskMaySee_; taskMaySee_ = (s, d, v) => !!(v && v.row) || seen0(s, d, v);' },
-    { what: 'own tasks hidden (only tasks shared with two or more reach Tasks)', code: 'itemSharedTasks_ = v => (!v || !v.row) ? [] : itemRows_("task").filter(it => !S(it.data[DELETED_F]) && sharedOn_(taskOwners_(itemKind_("task"), it.data), v.id) && taskOwners_(itemKind_("task"), it.data).length > 1).map(it => sharedRowPure_(it.id, it.data));' },
+    { what: 'own tasks hidden (only tasks shared with two or more reach Tasks)', code: 'itemSharedTasks_ = v => (!v || !v.row) ? [] : taskRows_("task").filter(it => !S(it.data[DELETED_F]) && sharedOn_(taskOwners_(taskKind_("task"), it.data), v.id) && taskOwners_(taskKind_("task"), it.data).length > 1).map(it => sharedRowPure_(it.id, it.data));' },
     { what: 'the Docket the owner\'s alone', code: 'const imp0 = postDocketImport_; postDocketImport_ = (b, a, t) => ownerOnly_(b) || imp0(b, a, t);' },
     { what: 'privacy for bookings alone', code: 'const seen0 = taskMaySee_; taskMaySee_ = (s, d, v) => (!!(v && v.row) && S(d && d.activity) !== "booking") || seen0(s, d, v);' }] };
 if (require.main === module) { const f = faults(); f.forEach(y => console.error('task-private: ' + y)); console.log('task-private: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
