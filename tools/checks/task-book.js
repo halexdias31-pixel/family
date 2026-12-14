@@ -1,5 +1,5 @@
 /* @family. — tools/checks/task-book.js BOOKING IS ADDING A TASK (owner, 9 Dec, data/settings/owner.json decisions): any task may have a day
-   and time (`when`), a length (`length`, whole minutes; ONE TASK STANDARD, owner 11 Dec), an `end`, a `place` and a `price`, asked by the one make (js/view.js fieldsOf_ over kinds.json
+   and time (`when`), a length (`length`, whole minutes; ONE TASK STANDARD, owner 11 Dec), an `end`, a `place` and a `price`, asked by the one make (js/view.js detailsOf_ over kinds.json
    task `list.fields`) and kept by the one save (backend/items.gs taskWrite_); a price is a plain detail (owner, 9 Dec: children may see prices); `lesson:make` is gone; the booking inbox writes a task by the one save; a person on two overlapping timed
    tasks is warned (js/shared-time.js taskOverlap_), never refused. Made-up people and rows only. because: should.once+word:time+persons */
 'use strict';

@@ -1045,7 +1045,7 @@ function notify(name, subject, body, kind) {
 
 /* ---------- PEOPLE MADE, CHANGED AND REMOVED BY AN ADMIN (373) ---------- */
 /* A DATE PICKER'S `yyyy-mm-dd` AS THE THREE BOXES `dobRefusal_` AND `dobIn` READ; null for anything else. */
-function adminDobFields_(v) {
+function adminDobDetails_(v) {
   const t = S(v);
   if (!t) return { dob_d: '', dob_m: '', dob_y: '' };
   const m = t.match(ISO_DAY_PARTS_RE);
@@ -1083,7 +1083,7 @@ function adminPersonRefusal_(t, body, r) {
   if (email && t.rows.some(x => !mine(x) && norm(x.email) === norm(email))) return text_('msg-email-taken');
   const clash = findPerson((first + ' ' + last).trim());
   if (clash && !mine(clash)) return 'There is already somebody called ' + first + ' ' + last + '.';
-  const dob = adminDobFields_(body.dob);
+  const dob = adminDobDetails_(body.dob);
   if (!dob) return text_('msg-dob-not-date');
   const dobSaid = dobRefusal_(dob);
   if (dobSaid) return dobSaid;

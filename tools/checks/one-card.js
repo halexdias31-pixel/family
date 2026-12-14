@@ -10,7 +10,7 @@ const ALLOWED = [
   { file: 'js/shell.js', in: 'card_', why: 'the one card' },
   { file: 'js/sign.js', in: 'signCard_', why: 'the sign-in form: no item' },
   { file: 'js/shell.js', has: "w: 'load-failed'", why: 'the load failed: no item' },
-  { file: 'js/view.js', has: 'fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => taskCardOf_(', why: "one's own fields, each a row to change: no item" },
+  { file: 'js/view.js', has: 'detailsOf_(k).filter(G => cardValued_(x, G.f)).map(G => taskCardOf_(', why: "one's own fields, each a row to change: no item" },
   { file: 'js/view.js', has: "return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })]", why: 'the one add-a-detail control under the fields: no item' }];
 const PLANTS = {
   face: t => t.replace('/* THE ONE CARD FOR EVERY TASK', "const tutorCard_ = x => taskCardOf_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY TASK"),
