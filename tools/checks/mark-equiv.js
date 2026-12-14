@@ -3,15 +3,14 @@
    an equal answer in another form is right where no form is asked; under "simplify" only a simplified equal one; under a form asked
    (factorise, complete the square) only the key's own form spelt another way; an answer holding the key's words but unequal ((2x + 2) + 1)
    is wrong, with or without a rule; a letter the question does not write as a variable (a unit, m) is not read as algebra.
-   Planted: the form asked not looked at; the key's words deciding over the algebra; a unit read as a variable; the rule path's key words
-   deciding over an unequal algebra answer. because: owner */
+   Planted: the form asked not looked at; the key's words deciding over the algebra; a unit read as a variable (the rule path's unequal
+   answers are held by tools/checks/wrong-awards.js). because: owner */
 'use strict';
 const vm = require('vm');
 const PLANTS = {
   form: s => s.replace('if (MARK_FORM_ASK.test(w)) return', 'if (false) return'),
   unequal: s => s.replace("if (Q && Q.marks === 0) return false;", ''),
   unit: s => s.replace("vs.some(v => !new RegExp('<i>\\\\s*' + v + '\\\\s*</i>', 'i').test(h))", 'false'),
-  rule: s => s.replace('const asKey = !unequal &&', 'const asKey ='),
 };
 function load(read, plant) {
   const lv = (PLANTS[plant] || (s => s))(read('js/mark-levels.js'));
@@ -48,4 +47,4 @@ function faults(read, plant) {
 }
 module.exports = { fail: 'an algebra answer is marked wrongly against a plain key', pass: 'an equal algebra answer is right, an unequal one wrong, the form asked and units looked at',
   run: (read, tracked, plant) => faults(read, plant && plant.p),
-  breaks: [{ what: 'the form asked not looked at', p: 'form' }, { what: 'the key\'s words deciding over the algebra', p: 'unequal' }, { what: 'a unit read as a variable', p: 'unit' }, { what: 'the rule path\'s key words deciding over an unequal answer', p: 'rule' }] };
+  breaks: [{ what: 'the form asked not looked at', p: 'form' }, { what: 'the key\'s words deciding over the algebra', p: 'unequal' }, { what: 'a unit read as a variable', p: 'unit' }] };
