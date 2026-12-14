@@ -1,7 +1,7 @@
 /* @family. — tools/checks/finder-nest.js THE FINDER GOES GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃
    question; entropy and even-split orders were tried and rejected): on the page, of two facets where every value of one lies inside a single
    value of the other, nextFacet offers the holding one first, whichever has fewer values; two that do not nest go by the same principle,
-   the one with fewer distinct values across every record first (js/shell.js facetOrder_), then the field's own name; and no facet in
+   the one with fewer distinct values across every record first (js/shell.js stepOrder_), then the field's own name; and no facet in
    kinds.json carries a typed order number (`sort_order`). because: should.once+persons */
 'use strict';
 const PLANT_TYPED = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0])', 'attemptLast_(a[0]) - attemptLast_(b[0]) || rank(a[0]) - rank(b[0])');
@@ -21,7 +21,7 @@ async function page(plant) {
     const inTier = mk(8, i => ['GCSE', 'A-Level', 'Entry', 'Award'][i >> 1], i => (i < 4 ? HI : FD));
     const cross = mk(8, i => (i % 2 ? 'GCSE' : 'A-Level'), i => (i < 4 ? HI : FD));
     const out = { examHolds: run(9, 1, inExam), tierHolds: run(1, 9, inTier), crossA: run(2, 5, cross), crossB: run(5, 2, cross), crossTie: run(3, 3, cross),
-      written: a.field < b.field ? 'exam' : 'tier' /* a tie falls to the field's own name (js/shell.js facetOrder_), never the order written */ };
+      written: a.field < b.field ? 'exam' : 'tier' /* a tie falls to the field's own name (js/shell.js stepOrder_), never the order written */ };
     FACET_N_ = was; return out; });
   await pg.close(); SB.closeAll && SB.closeAll(); return got;
 }

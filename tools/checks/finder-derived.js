@@ -25,7 +25,7 @@ async function page(plant) {
       const recs = stuffItemsBuild_(), mine = joinedOf_(kept_(recs.filter(x => x.kind === 'gizmo'))), g = nextFacets(mine), c = (g[0] || [])[0];
       return { n: mine.length, all: recs.filter(x => x.kind === 'gizmo').length, field: c ? c.facet.field : '', values: c ? c.values.length : 0 }; };
     const kinds = (() => { STUFF.filters = []; if (typeof FACET_PAINT_ === 'number') FACET_PAINT_++; const recs = stuffItemsBuild_();
-      return [...new Set([].concat(...recs.map(x => facetOwn_(facetDef_('type'), x))))]; })();
+      return [...new Set([].concat(...recs.map(x => detailOwn_(detailDef_('type'), x))))]; })();
     const out = { kinds, root: walk([]), maker: walk([{ field: 'gizmoMaker', value: 'Acme' }]), any: walk([{ field: 'gizmoMaker', value: ANY_ }]),
       label: label_('', 'gizmoMaker'), plain: label_('', 'gizmoColour') };
     STUFF.filters = []; STUFF.base = []; return out; });

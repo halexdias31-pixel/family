@@ -18,7 +18,7 @@ async function page(plant) {
     const t = await pg.evaluate(() => {
       if (document.querySelector('#s-stuff article.card a.play')) return { done: true };
       const film = stuffItemsBuild_().find(x => x.id === 'video-f0'), bs = [...document.querySelectorAll('#s-stuff button[data-do="filter"]:not([data-any])')];
-      const b = film && bs.find(e => facetOwn_(facetDef_(e.dataset.f), film).some(v => spellKey_(v) === spellKey_(e.dataset.v)));
+      const b = film && bs.find(e => detailOwn_(detailDef_(e.dataset.f), film).some(v => spellKey_(v) === spellKey_(e.dataset.v)));
       const said = bs.map(e => e.dataset.f + '=' + e.dataset.v).slice(0, 12).join(', ');
       if (!b) return { stuck: said || '(no step)' };
       b.click(); return { tap: b.dataset.f + '=' + b.dataset.v };

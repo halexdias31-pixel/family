@@ -22,7 +22,7 @@ function pathReduce_(st, act) {
 function pathFacets_(items) {
   const fixed = STUFF.filters.filter(f => f.value !== ANY_).map(f => ({ field: f.field, value: f.value })), any = STUFF.filters.filter(f => f.value === ANY_).map(f => f.field);
   const set = new Set(fixed.map(f => f.field));
-  const open = facetOrder_().map(f => f.field).filter(fd => !set.has(fd) && (items || []).some(x => facetOwn_(facetDef_(fd), x).length));
+  const open = stepOrder_().map(f => f.field).filter(fd => !set.has(fd) && (items || []).some(x => detailOwn_(detailDef_(fd), x).length));
   return { fixed, any, open };
 }
 function pathGo_(act) { const r = pathReduce_({ base: STUFF.base }, act); STUFF.base = r.base; if (r.out) return signOut_(); paint(); }
@@ -50,7 +50,7 @@ const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
   /* the ends in should's order (tools/kinds.js endsOf, derived from the kinds' goals), each its own share. because: should.grow */
   /* A PART IN ITS PARENT'S ORDER (details `at`: the column holding its place, a book's in its work). because: site.form */
-  if (f.at) { const at = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const n = Number(x[f.at]); if (isFinite(n) && !(at.get(v) <= n)) at.set(v, n); }));
+  if (f.at) { const at = new Map(); items.forEach(x => detailOwn_(f, x).forEach(v => { const n = Number(x[f.at]); if (isFinite(n) && !(at.get(v) <= n)) at.set(v, n); }));
     return v => (at.has(v) ? { k: v, at: at.get(v), say: '' } : null); }
   /* ONE SORT (owner, 4 Dec: Library's subjects were topics first, then A–Z): only a topic detail sorts by its concept's web. because: site.form */
   const web = !!f.web; /* its values are topics of the learning web (declared `web`) */
@@ -77,12 +77,12 @@ const libAct_ = x => (x && x.activity && (LIBS_()[x.activity] || KINDS_()[x.acti
 /* A RECORD'S DEFINITION (owner, 10 Dec: everything is a task): its activity's, when the activity defines its items (kinds.json activities.<a> `is`: icon, video), else its kind's. */
 const defOf_ = x => KINDS_()[libAct_(x)] || KINDS_()[x && x.kind];
 /* A RECORD'S DETAIL KIND (step 3a): a library row folded into task answers its activity's details (kinds.json library.activities.<a>.facets). */
-const facetKind_ = x => libAct_(x);
+const detailKind_ = x => libAct_(x);
 /* THE FIRST SPLIT, FROM THE STORED DATA (owner, 10 Dec: the first screen is derived, kind first, then activity, then teaches...): the first
-   stored detail (the record's own `kind` and `activity`, then each detail read from a row, in the door order: view.js facetOrder_) whose values
+   stored detail (the record's own `kind` and `activity`, then each detail read from a row, in the door order: view.js stepOrder_) whose values
    across the rows number two or more. Its values are the home row and a record's place on it (kindOf_), each said by label_; no door or
    shelf name is typed anywhere (tools/checks/step-names.js). Worked out once a paint. because: word:derive */
-const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(facetOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.field)).filter((f, i, a) => a.indexOf(f) === i);
+const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(stepOrder_().filter(f => !(f.read && f.read.by === 'fn')).map(f => f.field)).filter((f, i, a) => a.indexOf(f) === i);
   for (const f of fs) { const vs = new Set(); for (const x of rows) { const v = x && x[f]; if (v != null && v !== '' && typeof v !== 'object') { vs.add(String(v)); if (vs.size > 1) break; } }
     if (vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) return { f }; }
   return { f: 'kind' }; };
@@ -91,7 +91,7 @@ const topOf_ = () => { if (!TOP_ || TOP_AT_ !== FACET_PAINT_) { TOP_AT_ = FACET_
 const kindOf_ = x => { const v = x && x[topOf_().f]; return v == null || v === '' || typeof v === 'object' ? {} : { label: String(v) }; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden details left out, its kind said), made each build; the row it was made from is kept beside
-   it, so what the row alone answers of a detail is kept with the row across paints while the viewer is the same (facetOwn_). */
+   it, so what the row alone answers of a detail is kept with the row across paints while the viewer is the same (detailOwn_). */
 const REC_SRC_ = new WeakMap();
 /* A KIND'S FIXED ITEMS BESIDE ITS KEPT ROWS (the owner's ideas among his tasks): one array while the kept rows are the same, so what was worked out of them is kept. */
 const KIND_WITH_ = new WeakMap();
@@ -179,39 +179,39 @@ function facetCount_(out) {
     const rule = f => { const pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried);
       return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: facetPlain_(f) }; };
     FACET_C_ = { data: DATA, L, tried, fs: FS, fsig, rule: new Map(F.map(f => [f, rule(f)])), cnt: new Map(F.map(f => [f, new Map()])), recs: new Map(), sl: new Map() };
-    if (L) F.forEach(f => { if (FACET_C_.rule.get(f).pre) (L.sets[f.field] || []).forEach(t => facetBump_(f, t, 1)); }); }
+    if (L) F.forEach(f => { if (FACET_C_.rule.get(f).pre) (L.sets[f.field] || []).forEach(t => detailBump_(f, t, 1)); }); }
   const C = FACET_C_, now = new Set(out);
   C.recs.forEach((c, x) => { if (!now.has(x)) { facetRecAdd_(c, -1); C.recs.delete(x); } });
   out.forEach(x => { if (!C.recs.has(x)) { const c = facetRecOf_(x, L, F); C.recs.set(x, c); facetRecAdd_(c, 1); } });
   FACET_N_ = {}; C.cnt.forEach((m, f) => { if (m.size) FACET_N_[f.field] = m.size; });
 }
-const facetBump_ = (f, t, d) => { const m = FACET_C_.cnt.get(f); if (!m) return; const n = (m.get(t) || 0) + d; if (n > 0) m.set(t, n); else m.delete(t); };
+const detailBump_ = (f, t, d) => { const m = FACET_C_.cnt.get(f); if (!m) return; const n = (m.get(t) || 0) + d; if (n > 0) m.set(t, n); else m.delete(t); };
 /* ONE RECORD'S OWN PART OF THE COUNTS, by the same rules as ever: a detail counted at build for the library or a slice is not asked of the rows
-   it was counted for; a plain column's one string is its value; any other answer as facetOwn_ gives it. */
+   it was counted for; a plain column's one string is its value; any other answer as detailOwn_ gives it. */
 function facetRecOf_(x, L, F) {
   const r = REC_SRC_.get(x), lib = !!L && !!r && LIB_ROW_.has(r), sets = !!L && !!r && !lib && typeof learnSliceSets_ === 'function' ? learnSliceSets_(r) : null;
-  const inRest = !L || !r || (!lib && !sets), inRestB = !L || !(r && SLICE_ROW_.has(r) && typeof learnSliceSets_ === 'function' && learnSliceSets_(r)), fk = facetKind_(x), vals = [];
+  const inRest = !L || !r || (!lib && !sets), inRestB = !L || !(r && SLICE_ROW_.has(r) && typeof learnSliceSets_ === 'function' && learnSliceSets_(r)), fk = detailKind_(x), vals = [];
   F.forEach(f => { const R = FACET_C_.rule.get(f); if (f.kinds && f.kinds.indexOf(fk) === -1) return; if (R.pre ? !inRest : R.preSl ? !inRestB : false) return;
-    const w = R.plain ? x[facetCol_(f, x)] : null, got = new Set();
-    if (R.plain && typeof w === 'string') { const t = w.trim(); if (t) got.add(t); } else for (const t of facetOwn_(f, x)) got.add(t);
+    const w = R.plain ? x[detailCol_(f, x)] : null, got = new Set();
+    if (R.plain && typeof w === 'string') { const t = w.trim(); if (t) got.add(t); } else for (const t of detailOwn_(f, x)) got.add(t);
     got.forEach(t => vals.push([f, t])); });
   return { vals, sets };
 }
 function facetRecAdd_(c, d) {
-  c.vals.forEach(([f, t]) => facetBump_(f, t, d));
+  c.vals.forEach(([f, t]) => detailBump_(f, t, d));
   if (!c.sets) return; const S = FACET_C_.sl, n = (S.get(c.sets) || 0) + d;
-  if ((d > 0 && n === 1) || (d < 0 && n === 0)) FACET_C_.rule.forEach((R, f) => { if (R.preSl) (c.sets[f.field] || []).forEach(t => facetBump_(f, t, d)); });
+  if ((d > 0 && n === 1) || (d < 0 && n === 0)) FACET_C_.rule.forEach((R, f) => { if (R.preSl) (c.sets[f.field] || []).forEach(t => detailBump_(f, t, d)); });
   if (n > 0) S.set(c.sets, n); else S.delete(c.sets);
 }
 /* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffItemsBuild_, tools/learn-paths.js). */
 const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
-const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
+const stepOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => FACET_N_[f.field] || Infinity, last = attemptLast_;
   return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].field < b[0].field ? -1 : a[0].field > b[0].field ? 1 : 0)).map(x => x[0]); };
 /* A DETAIL'S DETAIL ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
 const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each detail's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
-const facetCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
+const detailCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", a paper's name cut at its commas): a detail
    that holds several values comes as an array (data/settings/schema.json `list`; tools/lib/clean.js lists, the backend's LIST_FIELDS), each
@@ -243,33 +243,33 @@ const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
 const FACET_PURE_ = new WeakMap();
-const facetPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
+const detailPure_ = f => !f.school && !f.money && !(f.read && f.read.by === 'fn');
 let STEADY_ = [null, null];
-const facetSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves), new Set(L.tried || [])]; return !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !triedKeys_().length); }; /* one moved only by answers is steady while the viewer has none */
-const facetOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return facetOwnNow_(f, x);
+const detailSteady_ = f => { const L = typeof learnCounts_ === 'function' && learnCounts_(); if (!L || !L.moves) return false; if (STEADY_[0] !== L) STEADY_ = [L, new Set(L.moves), new Set(L.tried || [])]; return !STEADY_[1].has(f.field) || (STEADY_[2].has(f.field) && !triedKeys_().length); }; /* one moved only by answers is steady while the viewer has none */
+const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return detailOwnNow_(f, x);
   const i = f[FACET_NO_] != null ? f[FACET_NO_] : (f[FACET_NO_] = FACET_IX_++);
   /* A LIBRARY CARD'S OR BOOK'S ANSWER THAT NO ANSWER OR CHOICE MOVES (learn.js learnCounts_ `moves`, proven at build) is kept with its row too */
-  const src = (facetPure_(f) || facetSteady_(f)) && REC_SRC_.get(x);
-  if (src && (facetPure_(f) || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : facetOwnNow_(f, x)); }
+  const src = (detailPure_(f) || detailSteady_(f)) && REC_SRC_.get(x);
+  if (src && (detailPure_(f) || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = FACET_PURE_.get(src); if (!p || p.u !== USER) FACET_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   let s = x[FACET_SYM_];
   if (!s) { s = { at: FACET_PAINT_, v: [] }; Object.defineProperty(x, FACET_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
   else if (s.at !== FACET_PAINT_) { s.at = FACET_PAINT_; s.v = []; }
-  const o = s.v[i]; return o !== undefined ? o : (s.v[i] = facetOwnNow_(f, x)); };
-const facetOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
-  if (f.money && x && typeof x === 'object' && !sees_(x, facetCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */
+  const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); };
+const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
+  if (f.money && x && typeof x === 'object' && !sees_(x, detailCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A DETAIL READ BY A FUNCTION (details `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the thing itself says. because: site.form */
-  const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : facetCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
+  const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : detailCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
   /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the detail alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
-  if (typeof w === 'string' && !f.whole) { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(facetRead_(f, w))); return o; }
-  return facetRead_(f, w, c); };
+  if (typeof w === 'string' && !f.whole) { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(detailRead_(f, w))); return o; }
+  return detailRead_(f, w, c); };
 const FACET_STR_ = new WeakMap();
-const facetRead_ = (f, w, c) => {
+const detailRead_ = (f, w, c) => {
   const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
   return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only a few things at once) */
-const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
+const detailDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
@@ -277,18 +277,18 @@ const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x |
 /* ONE NAME, ONE CHIP: values that spell the same name (spellKey_: case, spaces, marks) are one answer, said as first met. because: word:word (the site uses each word in one sense only) */
 /* EACH RECORD'S ANSWERS TO ONE DETAIL, IN THE LIST'S ORDER, ONCE A PAINT (live, 9 Dec: a slice's ~9,000 questions asked each detail one call at a
    time, ~2 s at 4x): a question's answer to a detail that does not move is read straight from its slice's build (learn.js learnSliceAns_, a
-   place per row); every other answer as facetOwn_ gives it. The same answers, read in one pass. */
+   place per row); every other answer as detailOwn_ gives it. The same answers, read in one pass. */
 const FACET_ANS_ = new WeakMap();
-function facetAnswers_(items, f) {
+function detailAnswers_(items, f) {
   let c = FACET_ANS_.get(items); if (!c || c.at !== FACET_PAINT_) FACET_ANS_.set(items, c = { at: FACET_PAINT_, m: new Map(), slots: null });
   const had = c.m.get(f); if (had) return had;
   if (!c.slots) c.slots = typeof learnSliceOf_ === 'function' ? items.map(x => { const r = REC_SRC_.get(x), s = r && SLICE_ROW_.has(r) && learnSliceOf_(r);
     if (!s || !s.cols || !s.ids) return null; const p = learnSliceAt_(s, r); return p === undefined ? null : [s, p]; }) : [];
-  const steady = facetSteady_(f), a = new Array(items.length);
+  const steady = detailSteady_(f), a = new Array(items.length);
   for (let i = 0; i < items.length; i++) { const sl = steady && c.slots[i];
-    if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; } else a[i] = facetOwn_(f, items[i]); }
+    if (sl && !learnSliceMv_(sl[0]).has(f.field)) { const k = sl[0].cols[f.field], j = k ? k[1][sl[1]] : 0; a[i] = j ? k[0][j - 1] : SLICE_NONE_; } else a[i] = detailOwn_(f, items[i]); }
   c.m.set(f, a); return a; }
-const facetValues = (items, f) => { const m = new Map(), A = facetAnswers_(items, f); items.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
+const facetValues = (items, f) => { const m = new Map(), A = detailAnswers_(items, f); items.forEach((x, i) => A[i].forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
 const facetWhy_ = () => '';
 /* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `library` `joined`: a paper's details are joined onto its questions): while any record it
    is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: word:word (the site uses each word in one sense only), persons */
@@ -307,8 +307,8 @@ const DELETED_F_ = 'deleted';
 const isDeleted_ = x => !!(x && x[DELETED_F_]);
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   /* each chosen detail found once, not once a record (a detail not declared is one object for every record, so its answers are kept once) */
-  const defs = [...by].map(([fd, vs]) => [facetDef_(fd), vs]);
-  const A = defs.map(([F]) => facetAnswers_(items, F));
+  const defs = [...by].map(([fd, vs]) => [detailDef_(fd), vs]);
+  const A = defs.map(([F]) => detailAnswers_(items, F));
   return items.filter((x, i) => !isDeleted_(x) && defs.every(([F, vs], d) => A[d][i].some(v => vs.has(spellKey_(v))))); };
 const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A STEP IS NAMED BY ITS DETAIL (owner, 9 Dec): "paperId" is "Paper", "question" "Question number" (one schema label: the library's own column); no label is written anywhere. because: should.word */
@@ -316,7 +316,7 @@ const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'type' || !triedKeys_().length) return false; const k = spellKey_(v);
   if (!DONE_KEPT_ || DONE_KEPT_.all !== all || DONE_KEPT_.at !== JSON.stringify(STUFF.filters)) DONE_KEPT_ = { all, at: JSON.stringify(STUFF.filters), xs: kept_(all) };
-  const xs = DONE_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && learnDone_(x, learnWire_(x)) >= 1); };
+  const xs = DONE_KEPT_.xs.filter(x => detailOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && learnDone_(x, learnWire_(x)) >= 1); };
 /* A COLLECTION IS NEVER A CARD (owner, 6 Dec: three papers drawn as task cards): a value that holds other things (a paper of questions, any
    parent) is a choice in the row, plain, as every Finder choice is; only a thing with nothing under it is a card. tools/checks/body-content.js and one-card.js. because: site.form */
 /* A COLLECTION, BY THE DATA (owner, 7 Dec: a worksheet drawn as a card): a record of a kind some library joins onto its children (kinds.json
@@ -325,7 +325,7 @@ const PARENT_KINDS_ = () => new Set(Object.keys(LIBS_()).map(k => (libOf_(k).joi
 const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));
 const filterPill_ = (all, f, v, name) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || (name != null ? name : chipName_(all, f, v)) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
-const partName_ = (f, v) => (facetSay_(f, v) || (f.field === 'part' && /^\d+$/.test(String(v)) ? '.' + v
+const partName_ = (f, v) => (detailSay_(f, v) || (f.field === 'part' && /^\d+$/.test(String(v)) ? '.' + v
   : f.field === 'marks' && /^\d+$/.test(String(v)) ? { w: 'n-marks', vars: { n: v } } : '')); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
    detail still to add: pills a person can choose). because: site.form */
@@ -353,7 +353,7 @@ function nextRowsData_(all, items, f) { const out = [];
 function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = new Set();
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || /data-v="([^"]*)"/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const anyOf = new Set(), putAny = (e, facet) => { if (anyOf.has(facet.field)) return; anyOf.add(facet.field); (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); }; /* one per detail, after its values: its place says which. because: should.still */
-  (pv ? pv.rows : nextRowsData_(all, items, f)).forEach(r => { const facet = facetDef_(r.f); putAny(r.end, facet); r.v.forEach(v => put(r.end, filterPill_(all, facet, v, (r.n || {})[v] != null ? r.n[v] : v))); });
+  (pv ? pv.rows : nextRowsData_(all, items, f)).forEach(r => { const facet = detailDef_(r.f); putAny(r.end, facet); r.v.forEach(v => put(r.end, filterPill_(all, facet, v, (r.n || {})[v] != null ? r.n[v] : v))); });
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a detail already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
@@ -425,7 +425,7 @@ const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_((/data-f="
 /* THE MARK, TWO TAGS (owner, 13 Dec card v4: "0 of 2" is a "0" tag and an "of 2" tag): what was got (0 before any try; none while it waits to be marked), then its total; after the words, before the notes. tools/checks/card-spec.js */
 const doneTags_ = x => { const c = cardScore_(x); return c.of ? [c.got || (c.none ? '0' : ''), c.of].filter(Boolean).map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })).join('') : ''; }; /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); attempts stay stored */
 /* A VALUE SAID BY ITS DETAIL'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
-const facetSay_ = (f, v) => (f.per ? (Number(v) > 0 ? sayRaw_({ w: 'price-per-' + f.per, vars: { price: sayRaw_({ money: Number(v) }) } }) : '')
+const detailSay_ = (f, v) => (f.per ? (Number(v) > 0 ? sayRaw_({ w: 'price-per-' + f.per, vars: { price: sayRaw_({ money: Number(v) }) } }) : '')
   : f.count ? (Number(v) > 1 /* a minimum of one is no minimum (owner, 12 Dec: "1+ student 1+ hour" on every card) */ ? sayRaw_({ w: 'plus-' + f.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } }) : '') : null);
 const CARD_PILL_SAY_ = { question: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
 /* A DETAIL THAT SAYS WHAT KIND A THING IS (its kind, its Docket kind) is never a card pill: the card itself is the thing. because: should.once */
@@ -442,11 +442,11 @@ const cardSibs_ = (x, all) => { const last = STUFF.filters.filter(c => c.value !
 const CARD_COUNTS_ = new WeakMap(); let CARD_COUNT_N_ = 0;
 const cardCounts_ = (f, view) => { let m = CARD_COUNTS_.get(view); if (!m) CARD_COUNTS_.set(view, m = new Map()); let c = m.get(f.field); if (c) return c;
   CARD_COUNT_N_++; c = { n: 0, by: new Map() };
-  view.forEach(y => { const o = facetOwn_(f, y); if (!o.length || !o.some(w => w != null && w !== '')) return; c.n++; new Set(o.filter(w => w != null && w !== '').map(spellKey_)).forEach(k => c.by.set(k, (c.by.get(k) || 0) + 1)); });
+  view.forEach(y => { const o = detailOwn_(f, y); if (!o.length || !o.some(w => w != null && w !== '')) return; c.n++; new Set(o.filter(w => w != null && w !== '').map(spellKey_)).forEach(k => c.by.set(k, (c.by.get(k) || 0) + 1)); });
   m.set(f.field, c); return c; };
 /* ONE VALUE OVER ALL IN VIEW (owner, 13 Dec: "Halex" on every card of Made by me): a blank is no value, so a card that holds none (one's own row,
    made by no one) never keeps a value every other card shares; the value is said only where it tells cards apart. tools/checks/card-alike.js */
-const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function' ? cardCounts_(f, view) : null; if (c) return c.n > 1 && c.by.get(spellKey_(v)) === c.n; const k = spellKey_(v); let n = 0; for (const y of view) { const o = [facetOwn_(f, y)].filter(o => o.length && o.some(w => w != null && w !== ''))[0];
+const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function' ? cardCounts_(f, view) : null; if (c) return c.n > 1 && c.by.get(spellKey_(v)) === c.n; const k = spellKey_(v); let n = 0; for (const y of view) { const o = [detailOwn_(f, y)].filter(o => o.length && o.some(w => w != null && w !== ''))[0];
   if (!o) continue; if (!o.some(w => spellKey_(w) === k)) return false; n++; } return n > 1; }; /* stops at the first card holding another value (a long view read only as far as it must be) */
 /* A CARD'S PILLS (owner, 6 Dec): every detail the path left open, each the value alone (one atom, its detail carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
 /* A VALUE THAT IS ONLY A DETAIL'S NAME SAYS NOTHING (owner's own card, 13 Dec: a bare "Account"): a value spelt as its own detail's name, or as
@@ -459,13 +459,13 @@ const cardFieldWord_ = (x, f, v) => { const k = spellKey_(String(v)); return !!k
    the siblings are still asked, value by value, only whether one is said on all of them (cardAlike_). tools/checks/one-card-fast.js. because: should.now */
 const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 1; view = view && view.length === 1 ? cardSibs_(x, all) : view; const vs = one ? [x] : view && view.length ? view : [x], open = CARD_OPEN_.get(vs) || (CARD_OPEN_.set(vs, new Set(pathFacets_(vs).open)), CARD_OPEN_.get(vs)); /* the one place the view asks what the path left open (pathFacets_) */
   const pills = [], split = /\s+\u00b7\s+/; /* ONE TAG PER VALUE (owner, 13 Dec card v4; lists are real lists, #2201): a list one tag per item, a value the site worked out in parts (a date's " · ") one per part; a written string is ONE value, never split at "&" or "and" ("Bible and Theology"). tools/checks/card-spec.js */
-  facetOrder_().filter(f => (open.has(f.field) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !/^(id|code)$|_id$/.test(f.field) /* NO ID OR CODE ON A CARD (owner, 13 Dec card spec) */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
-    ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : facetOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every item of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
+  stepOrder_().filter(f => (open.has(f.field) && !f.attempt) && !f.heading /* a heading heads, never a pill; the mark is its own tags after the words (card_ doneTags_) */ && !/^(id|code)$|_id$/.test(f.field) /* NO ID OR CODE ON A CARD (owner, 13 Dec card spec) */ && !CARD_KIND_.test(f.field) /* NO KIND PILL (owner, 7 Dec: "Task" on a Docket card) */ && !stepNot_(f)).forEach(f => {
+    ((raw => (Array.isArray(raw) && raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw : detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every item of a list its own tag; a list of records (qualifications) read as the records, each part its own tag */
       /* A VALUE WITH PARTS (owner, 13 Dec: a qualification is its subject a tag and its level a tag, as a date's parts): a
          record held as a value says each of its parts its own tag, in its own order; never a kind word or an id. tools/checks/card-spec.js */
       if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.field, v: t, say: t })); return; }
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardFieldWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
-    const fs = facetSay_(f, v); if (fs === '') return;
+    const fs = detailSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a detail worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
@@ -577,15 +577,15 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
 const chipName_ = (all, f, v) => { if (f.field === 'type' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
   return ns.length === 1 ? chosenOff_(ns[0]) : v; };
 /* A PILL DOES NOT SAY AGAIN WHAT THE PATH SAYS (screen-walk mark: "Biology Paper 2" under Biology): a chosen subject that begins a name is left off it. because: should.now */
-const chosenOff_ = n => STUFF.filters.filter(f => facetDef_(f.field).spec).reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
+const chosenOff_ = n => STUFF.filters.filter(f => detailDef_(f.field).spec).reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
 /* EACH VALUE'S PROPER NAMES, read once per list and detail (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();
 const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAMES_.set(all, new Map()).get(all); if (by.has(field)) return by.get(field);
-  const m = new Map(), fd = facetDef_(field); all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); [...new Set(facetOwn_(fd, x))].forEach(v => { const l = m.get(v) || m.set(v, []).get(v); if (l.indexOf(n) === -1) l.push(n); }); });
+  const m = new Map(), fd = detailDef_(field); all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); [...new Set(detailOwn_(fd, x))].forEach(v => { const l = m.get(v) || m.set(v, []).get(v); if (l.indexOf(n) === -1) l.push(n); }); });
   /* TWO VALUES, ONE NAME (a Paper 3 of each subject): those names say the subject as well, so each pill differs. because: should.word */
   const said = new Map(); m.forEach(l => { if (l.length === 1) said.set(l[0], (said.get(l[0]) || 0) + 1); });
   if ([...said.values()].some(n => n > 1)) all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); const by = [].concat(x.level || [], x.tier || [], x.subject || []).filter(p => p && n.indexOf(p) === -1 && !STUFF.filters.some(f => f.value === p)); /* never the site's own name (company), never what the path chose. because: site.form */ if (said.get(n) > 1 && by.length)
-    [...new Set(facetOwn_(fd, x))].forEach(v => { const l = m.get(v); if (l && l.length === 1 && l[0] === n) l[0] = [...new Set(by)].join(' ') + ', ' + n; }); });
+    [...new Set(detailOwn_(fd, x))].forEach(v => { const l = m.get(v); if (l && l.length === 1 && l[0] === n) l[0] = [...new Set(by)].join(' ') + ', ' + n; }); });
   by.set(field, m); return m; };
 /* A THING'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name; 4 Dec: no "@family GCSE Foundation, …" before every topic): its own
    words alone, first letter capital; level, tier and subject join it (never the board: it is its own choice, owner 4 Dec) only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
@@ -628,7 +628,7 @@ function nextWarm_() {
      likeliest tap), and every shelf (a type choice: the first tap a visit makes); the rest AT MOST ~25 MS A TURN (a detail's count at a
      time), so the person's own taps, and the page's own work, come between them. Each is [detail, value, whole]. */
   const firsts = new Set();
-  const pills = door ? [...new Set([].concat(...screenAll_().map(x => facetOwn_(facetDef_('type'), x))))].map(v => ['type', v, true])
+  const pills = door ? [...new Set([].concat(...screenAll_().map(x => detailOwn_(detailDef_('type'), x))))].map(v => ['type', v, true])
     : [...s.querySelectorAll('[data-do="filter"]')].map(el => { const row = el.parentNode, real = el.dataset.v !== ANY_, first = real && !firsts.has(row);
       if (first) firsts.add(row); return [el.dataset.f, el.dataset.v, first || el.dataset.f === 'type']; });
   const base = STUFF.base.slice(), todo = pills
@@ -666,7 +666,7 @@ function* nextWarmSteps_(base, field, value) {
     const ends = nextEndsOf_(key, lib), endAt = items.map(endAt_), asked = STUFF.filters.map(c => c.field);
     const probe = [0, items.length >> 1, items.length - 1].map(j => items[j]).filter(Boolean);
     /* only the details the first look asks (view.js nextFacetsNow_ scan: answered by the first, middle and last card, not chosen, its parent open) */
-    for (const facet of facetOrder_()) { STUFF.filters = path.slice(); if (ends.has(facet) || facet.heading || asked.indexOf(facet.field) !== -1 || probe.some(x => !facetOwn_(facet, x).length) || !underOpen_(facet, items)) continue; yield;
+    for (const facet of stepOrder_()) { STUFF.filters = path.slice(); if (ends.has(facet) || facet.heading || asked.indexOf(facet.field) !== -1 || probe.some(x => !detailOwn_(facet, x).length) || !underOpen_(facet, items)) continue; yield;
       STUFF.filters = path.slice(); ENDS_NOW_ = ends; try { answerEnds_(items, facet, endAt); } finally { ENDS_NOW_ = null; } }
     yield; STUFF.filters = path.slice();
     const f = nextFacet(items);
@@ -675,7 +675,7 @@ function* nextWarmSteps_(base, field, value) {
   }
 }
 function paintPath_() {
-  FACET_PAINT_++; /* what a record answers is asked afresh each paint (facetOwn_) */
+  FACET_PAINT_++; /* what a record answers is asked afresh each paint (detailOwn_) */
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;
@@ -688,7 +688,7 @@ function paintPath_() {
   const pv = asking || door ? null : learnPathView_(), lean = !!pv;
   if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
   if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
-  const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), real = items.filter(x => !signItemOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? facetDef_(pv.f) : real.length > 1 && !listed ? nextFacet(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door || lean ? [] : screenAll_(), items = lean ? [] : joinedOf_(keptKept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!lean && !items.length && ownListChosen_()), real = items.filter(x => !signItemOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextFacet(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(items);
   NEXT_WARM_NOT_ = items.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextFacetsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
