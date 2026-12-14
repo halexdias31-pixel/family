@@ -10,7 +10,7 @@ function run(read, tracked, plant) {
   /* the task as every tool reads it (the schema's id laid on); planted: as written, with nothing laid on */
   const KS = require('../lib/kinds-src.js'), K = p === 'noid' ? KS.kindsRaw() : KS.kindsJson();
   if ([].concat(((K.kinds.task || {}).sheet || {}).id || [])[0] !== 'task_id') out.push('the task kind has no task_id to be found by, as read (the schema\'s id rule not laid on)');
-  if (!/item: \{ \[\[\]\.concat\(K\.sheet\.id\)\[0\]\]: newId_\(/.test(lc)) out.push('tools/live-check.js makes its task with no id: the backend refuses it ("The item needs its task_id")');
+  if (!/item: \{ \[\[\]\.concat\(K\.sheet\.id\)\[0\]\]: newId_\(/.test(lc)) out.push('tools/live-check.js makes its task with no id: the backend refuses it ("The task needs its task_id")');
   /* live-check's own task (ownTask) runs whole: every name it uses is its own (live, 13 Dec: "f0 is not defined" after the write) */
   const ot = (/^async function ownTask\(w\) \{[\s\S]*?\n\}\n/m.exec(p === 'nof0' ? lc.replace('const f0 = w.fetch, gone = [];', 'const gone = [];') : lc) || [''])[0];
   if (/\bf0\(/.test(ot) && !/const f0 = /.test(ot)) out.push('tools/live-check.js ownTask uses f0 without its own (a ReferenceError live)');
