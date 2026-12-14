@@ -12,7 +12,7 @@ const FULL_TURN = 360, HALF_TURN = FULL_TURN / 2, QUARTER_TURN = FULL_TURN / 4;
 function drawFig_(svg) {
   const s = String(svg || '');
   const m = SVG_VIEWBOX_RE.exec(s);
-  const vb = m ? [+m[1], +m[2], +m[3], +m[4]] : [0, 0, 340, 340];
+  const vb = m ? [+m[1], +m[2], +m[3], +m[4]] : [0, 0, MARK_DRAW_.vb, MARK_DRAW_.vb];
   /* a figure wrapped whole in one translate (the metric-units dial): its tasks are in the group's units, so the frame shifts by it */
   const tm = /^<svg\b[^>]*>\s*<g\s+transform\s*=\s*["']\s*translate\(\s*([-\d.eE+]+)(?:[\s,]+([-\d.eE+]+))?\s*\)\s*["']\s*>/.exec(s.trim());
   const shift = tm ? [+tm[1], +(tm[2] || 0)] : [0, 0];
@@ -33,11 +33,13 @@ function drawFig_(svg) {
    degrees, so it reads to ±1°; the pen snaps a corner to a grid point within PEN_TOOLS.snapSq of a square, which can turn a line by up to the
    angle that snap makes over its length; a fingertip touches about 1 cm of glass, so a tap lands within half that of where it was meant,
    on a picture shown at most --pic-w (style.css, 34rem = 544 CSS px) wide, 96 CSS px to the inch. */
-/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `same` how near two values are the same (a fraction of the larger); `sides` how near a shape's shortest and longest sides are to count as equal; `cross` a cross's arm (times the square);
+/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `vb` a figure's default drawing box (its side, in its own units); `ends` how near an interval's ends must be (times the tolerance);
+   `dialReach` how far out from a dial's centre ink still counts (times its radius); `cover` how much of a line ink must cover, between
+   `coverFrom` and `coverTo` of the way along; `same` how near two values are the same (a fraction of the larger); `sides` how near a shape's shortest and longest sides are to count as equal; `cross` a cross's arm (times the square);
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
+const MARK_DRAW_ = { vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -173,7 +175,7 @@ function drawInk_(g) { const { H, R, near, dSeg, dPoly, len, rdp, bearing } = g;
     const gp = (v, list) => list.reduce((m, l) => Math.abs(l - v) < Math.abs(m - v) ? l : m, list[0]);
     return (strokes || []).filter(s => Array.isArray(s) && s.length >= 2).map(s => {
       const pl = [];
-      for (let i = 0; i + 1 < s.length; i += 2) pl.push([vb[0] + s[i] / 340 * vb[2], vb[1] + s[i + 1] / 340 * vb[3]]);
+      for (let i = 0; i + 1 < s.length; i += 2) pl.push([vb[0] + s[i] / MARK_DRAW_.vb * vb[2], vb[1] + s[i + 1] / MARK_DRAW_.vb * vb[3]]);
       /* a hand's wobble leaves a corner that is no corner: one turning under 12 degrees and close to the line is dropped, so a straight side stays one piece */
       const kept = rdp(pl, F.sq * 0.15);
       for (let i = kept.length - 2; i > 0; i--) {
@@ -196,7 +198,7 @@ function drawInk_(g) { const { H, R, near, dSeg, dPoly, len, rdp, bearing } = g;
   /* a line, a side or a curve is drawn when nearly all of it has ink within the tolerance */
   const covered = (a, b, ink, tol, from, to, frac) => {
     const pts = samples(a, b, tol / 2).filter((p, i, all) => i / (all.length - 1) >= (from || 0) - 1e-9 && i / (all.length - 1) <= (to == null ? 1 : to) + 1e-9);
-    return pts.filter(p => dInk(p, ink) <= tol).length >= pts.length * (frac || 0.85);
+    return pts.filter(p => dInk(p, ink) <= tol).length >= pts.length * (frac || MARK_DRAW_.cover);
   };
   /* straight pieces of ink, for the kinds that ask about directions and corners */
   const straights = (ink, min) => {
@@ -335,7 +337,7 @@ function drawKinds1_(g) { const { near, dSeg, dLine, dInk, covered } = g;
     line(it, ink, F, tol) {
       const a = F.v(it.thru[0]), b = F.v(it.thru[1]);
       /* `cover`: how much of it must be inked -- a dashed line (a strict inequality) is about half */
-      return { ok: covered(a, b, ink, tol, it.from == null ? 0.15 : it.from, it.to == null ? 0.85 : it.to, it.cover),
+      return { ok: covered(a, b, ink, tol, it.from == null ? MARK_DRAW_.coverFrom : it.from, it.to == null ? MARK_DRAW_.coverTo : it.to, it.cover),
         ex: q => dLine(q, a, b) <= tol * MARK_DRAW_.exBand };
     },
   };
@@ -436,9 +438,9 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
     clock(it, ink, F) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
       const hands = [];
-      rays(ink, c, r, 0.3, 0.2).sort((a, b) => b.L - a.L).forEach(h => { if (!hands.some(o => Math.abs(((o.g - h.g + 540) % FULL_TURN) - HALF_TURN) < 5)) hands.push(h); });
-      const off = (a, b) => Math.abs(((a - b + 540) % FULL_TURN) - HALF_TURN);
-      const mi = (it.min % 60) * 6, hr = ((it.h % 12) * 30 + it.min * 0.5) % FULL_TURN;
+      rays(ink, c, r, 0.3, 0.2).sort((a, b) => b.L - a.L).forEach(h => { if (!hands.some(o => Math.abs(((o.g - h.g + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN) < 5)) hands.push(h); });
+      const off = (a, b) => Math.abs(((a - b + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN);
+      const mi = (it.min % 60) * 6, hr = ((it.h % 12) * (FULL_TURN / 12) + it.min * 0.5) % FULL_TURN;
       const ok = hands.length === 2 && off(hands[0].g, mi) <= (it.mtol || 6) && off(hands[1].g, hr) <= (it.htol || 9) && hands[0].L > hands[1].L * 1.05;
       return { ok: ok, ex: q => near(q, c) <= r * 1.05 };
     },
@@ -447,7 +449,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
       /* a pointer from the centre, or an arrow outside pointing in: the way of the ink's outer half, read from the centre */
       let P = rays(ink, c, r, 0.35, 0.3).sort((a, b) => b.L - a.L)[0];
       if (!P) {
-        const pts = [].concat.apply([], ink.map(s => s.pl)).filter(p => near(p, c) >= r * 0.5 && near(p, c) <= r * 1.6);
+        const pts = [].concat.apply([], ink.map(s => s.pl)).filter(p => near(p, c) >= r * 0.5 && near(p, c) <= r * MARK_DRAW_.dialReach);
         if (!pts.length) return { ok: false, ex: () => false };
         let x = 0, y = 0;
         pts.forEach(p => { const d = near(p, c); x += (p[0] - c[0]) / d; y += (p[1] - c[1]) / d; });
@@ -455,7 +457,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
       }
       const g = (P.g - it.a[0] + FULL_TURN) % FULL_TURN, span = (it.a[1] - it.a[0] + FULL_TURN) % FULL_TURN || FULL_TURN;
       const v = it.v[0] + g / span * (it.v[1] - it.v[0]);
-      return { ok: Math.abs(v - it.want) <= it.vtol, ex: q => near(q, c) <= r * 1.6 };
+      return { ok: Math.abs(v - it.want) <= it.vtol, ex: q => near(q, c) <= r * MARK_DRAW_.dialReach };
     },
     scale(it, ink, F, tol) {
       const a = F.v(it.a), b = F.v(it.b);
@@ -471,7 +473,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
     pie(it, ink, F) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
       const g = (it.given || []).slice();
-      rays(ink, c, r, 0.18, 0.5).forEach(h => { const b = h.g; if (!g.some(x => Math.abs(((x - b + 540) % FULL_TURN) - HALF_TURN) < 3)) g.push(b); });
+      rays(ink, c, r, 0.18, 0.5).forEach(h => { const b = h.g; if (!g.some(x => Math.abs(((x - b + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN) < 3)) g.push(b); });
       g.sort((a, b) => a - b);
       const gaps = g.map((x, i) => ((g[(i + 1) % g.length] - x + FULL_TURN) % FULL_TURN) || FULL_TURN);
       const want = it.sect.slice(), at = atol(r, F);
@@ -556,8 +558,8 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
         return Lsum >= 1.2 * Math.PI * Math.max(size, 1) ? 'filled' : 'open';
       };
       const ea = end(A), eb = one ? null : end(B);
-      const at = one ? Math.abs((way > 0 ? xs[0] : xs[1]) - A) <= tol * 1.6 && (B - A) * way >= F.sq * 2
-        : Math.abs(xs[0] - A) <= tol * 1.6 && Math.abs(xs[1] - B) <= tol * 1.6;
+      const at = one ? Math.abs((way > 0 ? xs[0] : xs[1]) - A) <= tol * MARK_DRAW_.ends && (B - A) * way >= F.sq * 2
+        : Math.abs(xs[0] - A) <= tol * MARK_DRAW_.ends && Math.abs(xs[1] - B) <= tol * MARK_DRAW_.ends;
       const circles = it.loose ? !!ea && (one || !!eb) : ea === (it.ca ? 'filled' : 'open') && (one || eb === (it.cb ? 'filled' : 'open'));
       const lo = Math.min(A, B), hi = Math.max(A, B);
       return { ok: at && circles, ex: q => q[0] >= lo - r * 1.5 && q[0] <= hi + r * 1.5 && Math.abs(q[1] - ya) <= r * 2 };
@@ -660,7 +662,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
     const F = frameOf(spec, fig), vb = F.vb, out = [];
     /* A NUMBER LINE WITH NO y OF ITS OWN: drawn on the line, just above its numbers (so a finger can draw it on the canvas) */
     const ly = (fig.labels || []).map(l => l[2]).sort((p, q) => p - q), lineY = !F.grid && F.u[1] === 1 && ly.length ? ly[ly.length >> 1] - F.sq * 0.75 : null;
-    const put = pl => out.push([].concat.apply([], pl.map(p => [Math.round((p[0] - vb[0]) / vb[2] * 3400) / 10, Math.round((p[1] - vb[1]) / vb[3] * 3400) / 10])));
+    const put = pl => out.push([].concat.apply([], pl.map(p => [Math.round((p[0] - vb[0]) / vb[2] * MARK_DRAW_.vb * 10) / 10, Math.round((p[1] - vb[1]) / vb[3] * MARK_DRAW_.vb * 10) / 10])));
     const at = (c, g, r) => [c[0] + r * Math.sin(g * R), c[1] - r * Math.cos(g * R)];
     const zig = poly => { const m = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]);
       const k = poly.map(p => [m[0] + (p[0] - m[0]) * 0.6, m[1] + (p[1] - m[1]) * 0.6]); put(k.concat([k[0], k[2 % k.length], m, k[1 % k.length]])); };
@@ -700,7 +702,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const d = Math.sign(b[0] - a[0]);
         put([[a[0] + d * r, y], [b[0] - (one ? 0 : d * r), y]]);
         if (one) put([[b[0] - d * q * 0.6, y - q * 0.45], [b[0], y], [b[0] - d * q * 0.6, y + q * 0.45]]);
-        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += 30) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, HALF_TURN, r * 0.8)]); put([at(c, QUARTER_TURN, r * 0.8), at(c, HALF_TURN + QUARTER_TURN, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
+        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += FULL_TURN / 12) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, HALF_TURN, r * 0.8)]); put([at(c, QUARTER_TURN, r * 0.8), at(c, HALF_TURN + QUARTER_TURN, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
       }
       if (it.k === 'fit') {
         const y = lsq(it.at, it.deg || 1), X = it.at.map(p => p[0]), x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), pl = [];
@@ -721,7 +723,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const o = it.rel === 'perp' ? [0, 0] : [-d[1] / L * q * 3, d[0] / L * q * 3], h = q * 2.5;
         put([[m[0] + o[0] - u[0] * h, m[1] + o[1] - u[1] * h], [m[0] + o[0] + u[0] * h, m[1] + o[1] + u[1] * h]]);
       }
-      if (it.k === 'clock') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put([c, at(c, (it.min % 60) * 6, r * 0.8)]); put([c, at(c, ((it.h % 12) * 30 + it.min * 0.5) % FULL_TURN, r * 0.5)]); }
+      if (it.k === 'clock') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put([c, at(c, (it.min % 60) * 6, r * 0.8)]); put([c, at(c, ((it.h % 12) * (FULL_TURN / 12) + it.min * 0.5) % FULL_TURN, r * 0.5)]); }
       if (it.k === 'dial') {
         const c = F.v(it.c), r = Math.abs(it.r * F.u[0]), span = (it.a[1] - it.a[0] + FULL_TURN) % FULL_TURN || FULL_TURN;
         const g = it.a[0] + (it.want - it.v[0]) / (it.v[1] - it.v[0]) * span;
@@ -958,7 +960,7 @@ function markDrawnSound_(key, svg, marks) {
   if (!markDrawn_('', key, svg, marks)) return false;
   const K = drawOne_(key), fig = drawFig_(svg), S = DRAW_MARK.example(K, fig); if (!S.length) return false;
   const full = DRAW_MARK.mark(S, K, fig, marks); if (!full || full.got < full.of) return false;
-  const F = DRAW_MARK.frameOf(drawFrameSpec_(K), fig), d = Math.max(1.5 * F.sq, 3 * drawTol_(K, F)) / fig.vb[2] * 340, all = [].concat(...S);
+  const F = DRAW_MARK.frameOf(drawFrameSpec_(K), fig), d = Math.max(1.5 * F.sq, 3 * drawTol_(K, F)) / fig.vb[2] * MARK_DRAW_.vb, all = [].concat(...S);
   const mid = k => all.filter((v, i) => i % 2 === k).reduce((a, b) => a + b, 0) / (all.length / 2), cx = mid(0), cy = mid(1);
   const misses = [[1, 0], [0, 1], [1, 1], [1, -1]].map(([u, w]) => S.map(s => s.map((v, i) => i % 2 ? v + w * d : v + u * d)))
     .concat([S.map(s => s.map((v, i) => i % 2 ? cy + (v - cy) * 1.4 : cx + (v - cx) * 1.4))]);
