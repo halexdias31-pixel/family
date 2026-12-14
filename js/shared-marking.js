@@ -1,6 +1,11 @@
 /* @family. — js/shared-marking.js MARKING AN ANSWER: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once */
 /* ---------- from js/find-marking.js ---------- */
 /* THE STATUSES ARE THE ONES words.json names (`status-<id>`). because: word:derive (least work: code does it, not a person) */
+/* THE MARKER'S OWN MEASURES, ONE TABLE (owner, 14 Dec: a module's numbers named once): `probes` and `algProbes` the points two
+   expressions are compared at (odd, unround values no two different forms share), `skew` the step each further variable is moved by
+   so no two take the same value, `maxTerms` the most terms an expansion may grow to, `maxDivisorsOf` the largest number whose divisors
+   are listed. */
+const MARKING_ = { probes: [[1.37, 0.71, 2.3], [2.19, 1.53, 0.41], [0.63, 3.07, 1.9], [3.41, 0.29, 2.77], [1.11, 2.47, 0.83]], algProbes: [1.37, -0.71, 2.3, 0.41, -1.93, 3.07, 0.83, -2.47, 1.61, 2.89, -0.37, 1.13], skew: 0.173, maxTerms: 500, maxDivisorsOf: 1e6 };
 const statusIds_ = () => Object.keys(WORDS_FILE).filter(k => /^status-/.test(k)).map(k => k.slice('status-'.length));
 /* THE ONE MARK RESULT: marks of outOf, the verdict they make, one line why. A `state` (empty | wait | unmarked) means nothing was marked. */
 function markResult_(marks, outOf, why, more) {
@@ -67,7 +72,7 @@ function markNorm_(s) {
     /* WHAT A PASTE OR A PHONE'S SMART PUNCTUATION ADDS (508): invisible characters go, curly quotes are straight, full-width digits are digits. */
     .replace(MARK_INVIS, '')
     .replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"')
-    .replace(/[\uff10-\uff19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xff10 + 48))
+    .replace(/[\uff10-\uff19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xff10 + '0'.charCodeAt(0)))
     .toLowerCase()
     /* A LINE BREAK OR A SEMICOLON BETWEEN VALUES IS THE LIST'S COMMA (R2): 3⏎4 and 3; 4 are "3, 4". */
     .replace(/\s*[\r\n;]+\s*/g, ', ').replace(/^[,\s]+|[,\s]+$/g, '')
@@ -166,8 +171,8 @@ function markExprSame_(given, rule) {
   if (!K.lhs && G.lhs && g.vars.indexOf(G.lhs) !== -1) return false; /* n = 4n - 3 is the expression spoiled, not written (the scheme's B1) */
   const ren = k.vars.length === 1 && g.vars.length === 1 ? { [g.vars[0]]: k.vars[0] } : {};
   if (!g.vars.every(x => k.vars.indexOf(ren[x] || x) !== -1)) return false;
-  const pts = [[1.37, 0.71, 2.3], [2.19, 1.53, 0.41], [0.63, 3.07, 1.9], [3.41, 0.29, 2.77], [1.11, 2.47, 0.83]];
-  return pts.every(P => { const v = {}; k.vars.forEach((x, j) => { v[x] = P[j % 3] + j * 0.173; });
+  const pts = MARKING_.probes;
+  return pts.every(P => { const v = {}; k.vars.forEach((x, j) => { v[x] = P[j % 3] + j * MARKING_.skew; });
     const w = {}; g.vars.forEach(x => { w[x] = v[ren[x] || x]; });
     const a = k.f(v), b = g.f(w); return isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)); });
 }
@@ -236,7 +241,7 @@ const algPut_ = (P, m, c) => { const k = algKey_(m), o = P.get(k), s = o ? algQa
 const algPc_ = q => algPut_(new Map(), {}, q), algPv_ = v => algPut_(new Map(), { [v]: 1 }, [1, 1]);
 const algPadd_ = (A, B, s) => { const P = new Map(A); B.forEach(t => algPut_(P, t.m, s < 0 ? [-t.c[0], t.c[1]] : t.c)); return P; };
 const algPmul_ = (A, B) => { const P = new Map(); A.forEach(a => B.forEach(b => { const m = Object.assign({}, a.m); Object.keys(b.m).forEach(v => { m[v] = (m[v] || 0) + b.m[v]; }); algPut_(P, m, algQmul_(a.c, b.c)); }));
-  if (P.size > 500) ALG_NO(); return P; };
+  if (P.size > MARKING_.maxTerms) ALG_NO(); return P; };
 const algPk_ = P => P.size === 0 ? [0, 1] : P.size === 1 && P.has('') ? P.get('').c : null; /* its value when it is a number, else null */
 /* THE READING: markNorm_'s tokens to a tree that keeps the shape as written (for the form) and gives the value (exact, and at a point). */
 /* the characters as typed, and no more: markNorm_'s keypad tidying drops brackets round a fraction's top, which algebra needs */
@@ -298,13 +303,13 @@ const algFloat_ = (e, v) => { switch (e.t) {
   case 'n': return e.v[0] / e.v[1]; case 'v': return v[e.n]; case 'pi': return Math.PI; case 'br': return algFloat_(e.a, v); case 'neg': return -algFloat_(e.a, v);
   case 'root': return Math.sqrt(algFloat_(e.a, v)); case 'add': return e.a.reduce((s, p) => s + p[0] * algFloat_(p[1], v), 0);
   case 'mul': return algFloat_(e.a[0], v) * algFloat_(e.a[1], v); case 'div': return algFloat_(e.a, v) / algFloat_(e.b, v); case 'pow': return Math.pow(algFloat_(e.a, v), algFloat_(e.e, v)); } return NaN; };
-const ALG_PTS = [1.37, -0.71, 2.3, 0.41, -1.93, 3.07, 0.83, -2.47, 1.61, 2.89, -0.37, 1.13];
+const ALG_PTS = MARKING_.algProbes;
 /* TWO EXPRESSIONS THE SAME: true, false, or null (can not be decided: the exact form and the values disagree, or either is not to be had) */
 function algSame_(a, b) {
   const A = typeof a === 'string' ? algParse_(a) : a, B = typeof b === 'string' ? algParse_(b) : b; if (!A || !B) return null;
   let exact = null; try { const x = algExact_(A), y = algExact_(B); exact = algPadd_(algPmul_(x.N, y.D), algPmul_(y.N, x.D), -1).size === 0; } catch (e) { exact = null; }
   const vs = [...new Set([...algVars_(A), ...algVars_(B)])].sort(); let n = 0, near = true;
-  for (let p = 0; p < 8; p++) { const v = {}; vs.forEach((x, j) => { v[x] = ALG_PTS[(p + 5 * j) % ALG_PTS.length] + 0.173 * j; });
+  for (let p = 0; p < 8; p++) { const v = {}; vs.forEach((x, j) => { v[x] = ALG_PTS[(p + 5 * j) % ALG_PTS.length] + MARKING_.skew * j; });
     const u = algFloat_(A, v), w = algFloat_(B, v); if (!isFinite(u) || !isFinite(w)) continue; n++;
     if (Math.abs(u - w) > 1e-9 * Math.max(1, Math.abs(u), Math.abs(w))) near = false; }
   const value = n >= 5 ? near : null;
@@ -344,7 +349,7 @@ const algCommonMono_ = P => { const t = [...P.values()]; if (!t.length) return {
 const algUni_ = (P, v) => { const a = []; for (const t of P.values()) { const ks = Object.keys(t.m).filter(x => t.m[x]); if (ks.some(x => x !== v)) return null; const k = t.m[v] || 0; if (k < 0) return null; a[k] = t.c; }
   for (let j = 0; j < a.length; j++) a[j] = a[j] || [0, 1]; return a; };
 const algEvalQ_ = (a, q) => a.reduceRight((s, c) => algQadd_(algQmul_(s, q), c), [0, 1]);
-const algDivisors_ = n => { n = Math.abs(n); if (!n || n > 1e6) return null; const d = []; for (let j = 1; j <= n; j++) if (n % j === 0) d.push(j); return d; };
+const algDivisors_ = n => { n = Math.abs(n); if (!n || n > MARKING_.maxDivisorsOf) return null; const d = []; for (let j = 1; j <= n; j++) if (n % j === 0) d.push(j); return d; };
 /* a rational root of a whole-number polynomial (lowest power first), or null where none; undefined where it can not be looked for */
 function algRoot_(a) {
   const ints = a.every(q => q[1] === 1); if (!ints || a.length < 2) return undefined; if (!a[0][0]) return [0, 1];
