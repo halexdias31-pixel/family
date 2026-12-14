@@ -10,7 +10,7 @@ const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i === -1) return ''; const j = src.indexOf('\n}\n', i); return src.slice(i, j + 2); };
 const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
-function learnBox(read) { const ln = read('js/learn.js'), box = {}, wl = lineSrc(ln, 'LEARN_PIC_') + (/^const learnWordsLost_ = [^\n]*\n[^\n]*\n/m.exec(ln) || [''])[0];
+function learnBox(read) { const ln = read('js/learn.js'), box = {}, wl = lineSrc(ln, 'LEARN_PIC_') + (/^const learnWordsLost_ = [\s\S]*?\n(?=const )/m.exec(ln) || [''])[0];
   vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + wl + fnSrc(ln, 'learnStems_') + '\nthis.lost = learnFigLost_; this.stems = learnStems_; this.wordsLost = learnWordsLost_; this.PIC = LEARN_PIC_;', box); return box; }
 /* THE CLASSES: each a test of one question with its words merged in (x), true when it is broken that way. */
 const NUM = /-?\d+(?:[.,]\d+)?/g;
@@ -25,7 +25,7 @@ const CLASSES = {
   'duplicate-list': x => { if (!x._words) return false; const lists = [];
     String(x.html || '').replace(/<(ul|ol)[^>]*>([\s\S]*?)<\/\1>/gi, (m, t, b) => { lists.push((b.match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || []).map(strip)); return m; });
     return lists.some(l => l.length > 1 && new Set(l.map(s => s.toLowerCase())).size < l.length); }, /* the choices are drawn once each (js/shell.js cardParts_), so only a list in the words counts */
-  'no-key': x => x._words && /^(calculation|number|numeric|short|multiple.?choice|one word|fill)/i.test(String(x.answer_type || '')) && ![x.answer, x.accept, x.choice_right, x.draw_answer, x.cells].some(v => v != null && String(v).trim() !== ''),
+  'no-key': x => x._words && /^(calculation|number|numeric|short|multiple.?choice|one word|fill)/i.test(String(x.answer_type || '')) && !/\b(show that|prove|explain|sketch|draw|construct|describe|justify)\b/i.test(strip(x.html)) /* a proof or a drawing has no one key */ && ![x.answer, x.accept, x.choice_right, x.draw_answer, x.cells].some(v => v != null && String(v).trim() !== ''),
   'choices-not-drawn': x => x._words && ((x.choices != null && typeof x.choices !== 'string') || (/multiple.?choice/i.test(String(x.answer_type || '')) && !(typeof x.choices === 'string' && x.choices.trim()))) };
 function audit(read) {
   read = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
