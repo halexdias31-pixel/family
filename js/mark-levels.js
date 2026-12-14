@@ -286,6 +286,7 @@ function markEnglish_(type, body, given, of, D, source) {
 }
 /* THE TYPES READ, by their first word; `levels` and `peel` need `D` (marking.json's rows, the word list), else null. */
 function markRule_(rule, given, x, or, D, source) {
+  if (/^\s*rule:\s*(?:count|set|ordered|sum)\b/i.test(rule) && /-\s*[(\[]/.test(markNorm_(given))) return null; /* a sign before a bracket (-(112)): its numbers or entries are not read with it, so not sure */
   const m = /^\s*rule:\s*([a-z]+)\b\s*(.*)$/i.exec(String(rule || '')); if (!m) return null;
   const type = m[1].toLowerCase(), body = m[2], of = Math.max(1, Number(x && x.marks) || 1);
   if (type === 'points') return markPoints_(body, given, of);

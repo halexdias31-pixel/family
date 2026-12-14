@@ -173,7 +173,8 @@ function markExprSame_(given, rule) {
 }
 /* THE KEY'S NUMBER, AND NO OTHER (owner: never a wrong score; 14 Dec: "35 + 1", "2 × 35" and "35 or 36" were each right against 35 m): a typed
    answer is the key's number when every number in it is that number; one that holds it among others is not marked by it (markNumAmong_). */
-const markNumOnly_ = (g, p) => { const n = markNums_(g); return n.length === 1 && g.split(/\D+/).filter(Boolean).length === 1 && Math.abs(n[0] - p) < 1e-9; }; /* one number: 35 − 35 holds only 35s, and is 0 */
+const markOneNum_ = g => { const n = markNums_(g); return n.length === 1 && (g.match(/-/g) || []).length === (n[0] < 0 ? 1 : 0) /* each sign is the number's own (-(3) is −3, -(−5) is 5) */ && g.split(/[^\d.]+/).filter(t => /\d/.test(t)).length === 1 ? n[0] : null; }; /* one number: 35 − 35 holds only 35s, and is 0 */
+const markNumOnly_ = (g, p) => { const n = markOneNum_(g); return n !== null && Math.abs(n - p) < 1e-9; };
 const markNumAmong_ = (given, key, accept, or) => { const g = markBare_(given); if (!g) return false;
   return [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => markBare_(String(a == null ? '' : a))).some(w => w && w.split(/[()]|\bor\b/).map(p => p.trim())
     .some(p => /^-?\d+(?:\.\d+)?$/.test(p) && markNums_(g).some(n => Math.abs(n - +p) < 1e-9) && !markNumOnly_(g, +p))); };
@@ -183,11 +184,11 @@ function markAccepts_(given, key, accept, or) {
   const alts = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => String(a == null ? '' : a)).filter(a => a.trim());
   return alts.some(a => { const r = /^\s*rule:/i.test(a) ? a.toLowerCase() : '';
     if (r) { const lo = /each over\s*(-?[\d.]+)/.exec(r), hi = /each under\s*(-?[\d.]+)/.exec(r); if (!lo && !hi) return false;
-      return markNums_(g).some(n => (!lo || n >= +lo[1]) && (!hi || n <= +hi[1])); }
+      const n = markOneNum_(g); return n !== null && (!lo || n >= +lo[1]) && (!hi || n <= +hi[1]); } /* one number, in the range: 61 or 75 is not */
     const w = markBare_(a); if (w === g) return true;
     /* the key's parts: "6.93 cm (√48)" is 6.93 and √48, each a right answer. */
     return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNumOnly_(g, +p)
-      : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) : false); });
+      : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) && !/[\d+×÷*\/^√π()=-]/.test(g.split(p).join(' ')) : false); }); /* the form alone (its unit beside it): √48 + 1 holds √48 but is not it */
 }
 /* A TYPED ANSWER, RIGHT OR WRONG, the one way (owner, 8 Dec: an emailed sheet's entry is marked as an answer in the site is; js/learn.js
    learnCheck_ and backend/email-sheet.gs both ask this): the key or an accept as plain words, else the scheme's forms (markAccepts_). */
