@@ -20,10 +20,14 @@ const PRINT_PROP_ = 'PRINT:';
 const PRINT_TOKEN_PATH_ = '/auth/realms/glasstree/protocol/openid-connect/token';
 
 /* ---------- LULU ---------- */
-/* THE BASE, ONLY FROM THE SCRIPT PROPERTY: unset, print and post is off (an error naming it, never a default host). */
+/* THE BASE, ONLY FROM THE SCRIPT PROPERTY: unset, print and post is off (an error naming it, never a default host). AND ONLY LULU'S SANDBOX
+   (owner, 14 Dec: test keys only; nothing is printed or charged): a base whose host is not a sandbox one is refused, nothing fetched, until
+   the owner switches settings.json print `live` on. The switch is his alone. */
+function printSandboxPure_(base) { return /^https:\/\/([a-z0-9-]+\.)*sandbox\.[a-z0-9.-]+$/i.test(S(base)); }
 function luluBase_() {
   const b = S(PropertiesService.getScriptProperties().getProperty('LULU_API')).replace(/\/+$/, '');
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(b)) throw new Error('print-off: the Script Property LULU_API is not set');
+  if (!printSandboxPure_(b) && PRINT_().live !== true) throw new Error('print-off: LULU_API is not Lulu\'s sandbox, and print is not switched live');
   return b;
 }
 /* A TOKEN BY CLIENT CREDENTIALS, kept in the script cache until a minute before it runs out. */
