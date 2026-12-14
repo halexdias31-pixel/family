@@ -4,7 +4,7 @@
    wide screen: #s-stuff a grid of columns at least --measure wide. Planted: the words full width; the typed place growing; one column. because: owner */
 'use strict';
 const PILL = /(^|[\s>,(])(?:\.pill|\.words|\.ans|button)(?![\w-])/, FILL = /figure|\.play|\.ans-draw|\.ans-pad|img|svg|iframe|video|canvas|\.chess/;
-function rules(src) { return src.replace(require('../lib/gen.js').COMMENT_RE, '').replace(/:root\s*\{[^}]*\}/g, '').split('}').map(b => b.split('{')).filter(p => p.length === 2).map(([sel, body]) => ({ sel: sel.trim(), body })); }
+function rules(src) { return src.replace(require('../lib/gen.js').COMMENT_RE, '').replace(require('./css-literals.js').ROOT_RE, '').split('}').map(b => b.split('{')).filter(p => p.length === 2).map(([sel, body]) => ({ sel: sel.trim(), body })); }
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = []; let css = (tracked || []).filter(f => /^css\/[^/]+\.css$/.test(f)).map(f => read(f)).join('\n');
   if (p === 'words') css += '\n.card .words { width: 100%; }'; if (p === 'grow') css += '\n.card > div > .ans { flex: 1 1 auto; }'; if (p === 'column') css = css.replace(/#s-stuff \{ display: grid;[^}]*\}/, '#s-stuff { display: block; }');
