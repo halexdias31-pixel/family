@@ -10,7 +10,7 @@ const PLANTS = {
   home: t => t.replace("if (hv.length) putAny(hv[0][1], { field: 'type' });", ''),
   last: t => t.replace('putAny(r.end, facet); r.v.forEach(v => put(r.end, filterPill_(all, facet, v, (r.n || {})[v] != null ? r.n[v] : v)));', 'r.v.forEach(v => put(r.end, filterPill_(all, facet, v, (r.n || {})[v] != null ? r.n[v] : v))); putAny(r.end, facet);'),
   step: t => t.replace('putAny(r.end, facet); r.v.forEach', 'r.v.forEach'),
-  one: t => t.replace('rowReal_(all, items, f) === 1) {', 'rowReal_(all, items, f) === -1) {'),
+  one: t => t.replace('const rowReal_ = (', 'const rowReal_ = (...a) => (n => (n === 1 ? 2 : n))(rowRealAll_(...a)), rowRealAll_ = ('),
   back: t => t.replace("addEventListener('popstate', () => { addrRead_(); paint(); });", "addEventListener('popstate', () => { addrRead_(); STUFF.base.pop(); paint(); });"),
 };
 async function page(plant) {
