@@ -14,7 +14,9 @@ const BASE = { /* step 3 (13 Dec): 441 -> 2; step 5 (13 Dec): chess's audience b
 const OVERRIDES = 2;
 /* step 4 (labels, 13 Dec): words.json 537 -> 532 keys (people, repeat, notes, deleted, title-2 said the field's label); one left, answer-place
    ("Answer", the answer box's word, aliased by act-answer and your-answer). Lower these when a count drops. */
-const WORDS = 532, LABEL_WORDS = 1;
+/* ONE WORDS TOTAL (owner, 14 Dec): words.json keys plus the sentences still typed in code (tools/arbitrary-audit.js `words`), so moving a
+   sentence from code into words.json is neutral and reusing an existing key lowers it. Lower WORDS when the total drops. */
+const WORDS = 563, LABEL_WORDS = 1;
 const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
   people: ['P-0002'], category: 'lesson', madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
   files: ['abc123'], link: 'https://example.com', costs: { tutor_pay: 8 }, subject: 'Mathematics', level: 'GCSE Higher',
@@ -65,7 +67,8 @@ function run(read, tracked, plant) {
     const fields = new Set([].concat(...Object.values(SJ.kinds).map(k => Object.keys(k.fields || {})))), said = new Set([...fields].map(f => (SJ.labels || {})[f] || rule(f)));
     const asLabel = Object.keys(WJ.words || {}).filter(k => typeof WJ.words[k] === 'string' && said.has(WJ.words[k]));
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
-    if (Object.keys(WJ.words || {}).length > WORDS) out.push('words.json keys went up: ' + WORDS + ' -> ' + Object.keys(WJ.words || {}).length);
+    { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;
+      if (total > WORDS) out.push('the words went up (words.json keys plus sentences typed in code): ' + WORDS + ' -> ' + total); }
     if (!/^const label_ = \(k, p\) => \{ const o = \(\(ITEM_KINDS\.schema \|\| \{\}\)\.labels/m.test(read('js/view.js'))) out.push('js/view.js label_ does not read schema.json labels first');
     /* (5) step 5: who each kind is for is said once, in schema.json sees.audience: kinds.json says no kind's or activity's `audience` and no
        stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
@@ -83,5 +86,5 @@ function run(read, tracked, plant) {
   } catch (e) { out.push(e && e.message || String(e)); }
   return out;
 }
-module.exports = { run, breaks: [{ what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a schema label the rule gives', p: 'restated' }],
+module.exports = { run, breaks: [{ what: 'a sentence typed in code beside the words', p: 'sentence' }, { what: 'a bad length in the good fixture task', p: 'fixture' }, { what: 'a new unknown field in the library', p: 'library' }, { what: 'a list field restating its schema type', p: 'restate' }, { what: 'a words.json key saying a field\'s label', p: 'label' }, { what: 'a schema label the rule gives', p: 'restated' }],
   fail: 'bring the data no further from data/settings/schema.json', pass: 'the schema validator catches its fixture and the library is no further from the schema' };
