@@ -644,7 +644,7 @@ function nextWarm_() {
       const nb = pathReduce_({ base }, { t: 'add', field: t[0], value: t[1] }).base;
       if (typeof learnPathFile_ === 'function' && learnPathFile_(nb)) { learnPathAsk_(nb); NEXT_WARM_T_ = setTimeout(one, 0); return; }
       /* THE LAST STEP WITH A FILE (its next taps have none): the library is asked now, while the person reads, so the deeper tap finds it in hand */
-      if (typeof learnPathFile_ === 'function' && learnPathFile_(base) && !LEARN.asked) learnLoad_();
+      if (typeof learnPathFile_ === 'function' && learnPathFile_(base) && !asking_('index')) learnLoad_();
       gen = nextWarmSteps_(base, t[0], t[1]); gen.shelf = t[2]; }
     const was = STUFF.filters, t0 = Date.now(); let r = { done: false };
     try { while (!r.done && (gen.shelf || Date.now() - t0 < 25)) r = gen.next(); } catch (e) { r = { done: true }; } STUFF.filters = was;

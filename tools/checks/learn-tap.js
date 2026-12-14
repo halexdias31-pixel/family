@@ -25,7 +25,7 @@ async function page(plant) {
   await pg.waitForFunction(() => STORE.flying === 0 && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type'), null, { timeout: 120000 });
   const files0 = served(seen).length;
   /* the deep tap: Questions (the activity, first), GCSE: owner, 10 Dec), a while to read (the warm-up asks the library and the next taps' cards), then AQA */
-  const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(LEARN.asked && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type' && e.dataset.f !== 'category'), null, { timeout: 120000 });
+  const rows = () => pg.waitForFunction(() => STORE.flying === 0 && !(asking_('index') && !LEARN.index) && [...document.querySelectorAll('#s-stuff [data-do="filter"]')].some(e => e.dataset.f !== 'type' && e.dataset.f !== 'category'), null, { timeout: 120000 });
   await tap('Questions'); await rows(); /* activity is Task's first split (owner, 10 Dec), as a kind is */
   await tapTo('GCSE'); await rows(); await pg.waitForTimeout(6000);
   const n0 = await pg.evaluate(() => window.ASKED_N_ || 0); await tapTo('AQA'); await pg.waitForTimeout(300); await rows();
