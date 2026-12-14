@@ -1,5 +1,5 @@
 /* @family. — tools/checks/card-tags.js A CARD'S PILLS ARE THE FACETS THE PATH LEFT OPEN (owner, 6 Dec), pure, over made-up rows: js/shell.js
-   cardTags_ (with the one pathFacets_) for random paths gives, for each card, exactly the facets no choice fixed, in the facet order, each the
+   cardTags_ (with the one pathSteps_) for random paths gives, for each card, exactly the facets no choice fixed, in the facet order, each the
    card's own value, each once (Q1 its place, its marks in words); a card pill is the Finder's own choice (filterPill_: the same `filter` tap,
    field and value, so the same address); the one card (js/view.js taskCardOf_) has no left slot; and the Docket's task card is the same card
    (js/learn.js draws each by shell.js card_, its pills cardSplit_'s). One card in view says only what tells it from its siblings. Planted: a fixed facet said, every open facet on a lone card, a card pill that goes elsewhere, a left slot back. because: should.once+site.form */
@@ -13,7 +13,7 @@ const ROWS = [];
   kind: 'question', type: 'Task', subject: 'Maths', documentType: q === 3 ? 'Practice paper' : 'Past paper', examBoard: b, madeBy: b, year: String(y), paperId: p, topic: 'Algebra', question: String(q), marks: String(q % 2 + 1), note: b + y + p.replace(' ', '') + q, taskKind: q === 3 ? 'Lesson' : 'Task' })))));
 function load(read, plant) {
   const sh = read('js/shell.js'), grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('not found: ' + re); return m[0]; };
-  let code = [grab(sh, /^function pathFacets_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const detailSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
+  let code = [grab(sh, /^function pathSteps_\(items\) \{[\s\S]*?\n\}$/m), grab(sh, /^const detailSay_ = [\s\S]*?: null\);$/m), grab(sh, /^const CARD_PILL_SAY_ = .*$/m), grab(sh, /^const CARD_KIND_ = .*$/m), grab(sh, /^const CARD_OPEN_ = .*$/m), grab(sh, /^const cardSibs_ = .*$/m), grab(sh, /^const cardAlike_ = .*\n.*$/m),
     grab(sh, /^const CARD_NAME_FIELD_ = .*$/m), grab(sh, /^const cardOwnName_ = .*$/m), grab(sh, /^const CARD_WORD_GAP_ = .*$/m), grab(sh, /^const cardAtoms_ = [\s\S]*?\.filter\(Boolean\); \};$/m),
     grab(sh, /^const CARD_PART_NOT_ = .*$/m), grab(sh, /^const cardParts_v_ = .*$/m), grab(sh, /^const cardFieldWord_ = .*$/m), grab(sh, /^const cardSplit_ = [\s\S]*?\}; \/\*[^\n]*$/m), grab(sh, /^const cardTags_ = .*$/m), grab(sh, /^const filterPill_ = .*$/m)].join('\n');
   if (plant === 'kind') code = code.replace('!CARD_KIND_.test(f.field)', 'true');
@@ -58,7 +58,7 @@ function faults(read, plant) {
   /* THE MARK AND A QUESTION'S NAME (owner, 13 Dec card v4): the mark is two tags after the words, a question named by its words: tools/checks/card-v4.js. */
   /* THE SCORE LAST IN THE ONE ORDER (js/shell.js stepOrder_, owner 7 Dec): fewest values first, but a score after every other facet. */
   { let sh = read('js/shell.js'); if (plant === 'score') sh = sh.replace('last(a[0]) - last(b[0]) || ', '');
-    const fo = (/^const stepOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { ITEM_KINDS: { facets: [{ field: 'dkPart' }, { field: 'outOf', attempt: true }, { field: 'whenDue' }] }, FACET_N_: { outOf: 1, dkPart: 2, whenDue: 5 }, attemptLast_: f => (f && f.attempt ? 1 : 0) };
+    const fo = (/^const stepOrder_ = [\s\S]*?\.map\(x => x\[0\]\); \};$/m.exec(sh) || [''])[0], c = { ITEM_KINDS: { facets: [{ field: 'dkPart' }, { field: 'outOf', attempt: true }, { field: 'whenDue' }] }, DETAIL_N_: { outOf: 1, dkPart: 2, whenDue: 5 }, attemptLast_: f => (f && f.attempt ? 1 : 0) };
     try { vm.runInNewContext(fo + '\nthis.o = stepOrder_().map(f => f.field);', c); } catch (e) { out.push('stepOrder_ does not load: ' + e.message); }
     if (!c.o || c.o[c.o.length - 1] !== 'outOf') out.push('the score is not last in the one order: ' + JSON.stringify(c.o)); }
   /* THE ONE CARD: no left slot; the Docket's card is it, with the same pills. */

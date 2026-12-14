@@ -31,7 +31,7 @@ async function walk() {
   const facets = (ITEM_KINDS.facets || []).filter(f => f.active !== false), n = LEARN.index.slices.length;
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
   const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };
-  const look1 = keep => { FACET_PAINT_++; const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, REC_SRC_.get(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
+  const look1 = keep => { DETAIL_PAINT_++; const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, REC_SRC_.get(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
     facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); recs.forEach(([x, r]) => { if (f.kinds && f.kinds.indexOf(detailKind_(x)) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
       const l = detailOwn_(f, x); if (!keep) h = hash(h, l.join('\u0001'));
       if (keep && SLICE_ROW_.has(r)) { const i = SLICE_ROW_.get(r), c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size);
@@ -59,7 +59,7 @@ async function walk() {
     Object.keys(m).forEach(k => { if (sliceLive.indexOf(k) === -1) o[k] = [...m[k]].sort(); });
     Object.keys(c.f).forEach(k => { if (moves.indexOf(k) !== -1) return; const a = c.f[k]; cols[k] = [[...a.at.keys()].map(j => JSON.parse(j)), Array.from({ length: c.ids.size }, (_, p) => a.v[p] || 0)]; });
     return { file: s.file, sets: { sets: o, ids: [...c.ids.keys()], cols, moves } }; });
-  LEARN.slices = {}; LEARN.sliceCounts = {}; FACET_PAINT_++;
+  LEARN.slices = {}; LEARN.sliceCounts = {}; DETAIL_PAINT_++;
   const counts = { sets, live, sliceLive, moves, tried };
   const cards = LEARN.index.cards || [], at = new Map(cards.map((c, i) => [String(c.paper_id), i]));
   /* the library's own value of the first split (js/shell.js topSplit_): what a question's task is said as on the home row */

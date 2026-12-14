@@ -7,7 +7,7 @@
    records built anew on every paint. because: should.now+should.once */
 'use strict';
 const PLANTS = { mark: t => t.replace('const tickListed_ = x => !!(', 'const tickListed_ = x => (x && typeof x === "object" && (x.seenBy = 1), 0) || !!('),
-  rebuild: t => t.replace('had = STUFF_BUILT_.get(k); if (had) { FACET_N_ = had.n; return had.out; }', 'had = null;') };
+  rebuild: t => t.replace('had = STUFF_BUILT_.get(k); if (had) { DETAIL_N_ = had.n; return had.out; }', 'had = null;') };
 const SCENES = [['guest', 'none', '#type=Task&category=Questions&subject=Maths'], ['child', 'child', '#type=Task&whose=Made%20by%20me']];
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), out = {};
