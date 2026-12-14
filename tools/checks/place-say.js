@@ -7,7 +7,7 @@ function faults(read, plant) {
   let src = (/^const tickPlaceSay_ = [\s\S]*?: s; \};$/m.exec(read('js/learn.js')) || [''])[0];
   if (!src) return ['js/learn.js tickPlaceSay_ not found'];
   if (plant) src = src.replace("? s.toLowerCase() : s; };", "? 'Place: ' + s.toLowerCase() : s; };");
-  const K = JSON.parse(read('data/settings/kinds.json')), W = JSON.parse(read('data/settings/words.json'));
+  const K = require('../lib/kinds-src.js').kindsJson() /* the task as every tool reads it: its list fields are the schema's */, W = JSON.parse(read('data/settings/words.json'));
   const c = { KINDS_: () => K.kinds, sayRaw_: o => W.words[o.w] };
   vm.runInNewContext(src + '\nthis.f = tickPlaceSay_;', c);
   const out = [];

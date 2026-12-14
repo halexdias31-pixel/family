@@ -221,6 +221,9 @@ function listInto(j, S) {
   const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
   Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}; if (!K || !K.list) return;
     if (!K.list.store && K.sheet && K.sheet.tab) K.list.store = { tab: K.sheet.tab };
+    /* A LIST'S FIELDS ARE THE SCHEMA'S (owner, 14 Dec: one schema; was kinds.json task list.fields): each schema field with a `form` (its place `at`,
+       its list name `f` when it differs from the column name, and what the form asks), in that order. */
+    if (!K.list.fields) { const fs2 = Object.keys(F).filter(f => F[f] && F[f].form).sort((a, b) => F[a].form.at - F[b].form.at); if (fs2.length) K.list.fields = fs2.map(f => { const { at, f: name, ...rest } = F[f].form; return Object.assign({ f: name || f }, rest); }); }
     if (!K.list.need) { const need = Object.keys(F).filter(f => F[f] && F[f].required === true); if (need.length) K.list.need = need; } });
   return j;
 }
