@@ -100,7 +100,7 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | Bottom-row actions | the card's action row | one data list (#8) | to do |
 | Grade options | typed option lists | each scale's source: GCSE 1–9 (Ofqual), BTEC Pass/Merit/Distinction (Pearson), A-level A–E, a publisher's own scale read by its importer (1st Class Maths about 1–8) | done (data/settings/settings.json `gradeScales`; publishers' from their rows; check grades-derived) |
 | resource_type | typed per item | the item's provenance: what the importer read it as (question paper, mark scheme, exercise) | no such field in the repo (Ledger-only; waits on the Ledger move) |
-| company | typed per item | the source's own published name (site title or organisation), never a URL | done (data/settings/source-names.json from each site's title; check source-names) |
+| company | typed per item | the source's own published name (site title or organisation), never a URL | done (settings.json sourceNames from each site's title; check source-names) |
 | link_category | typed per link | the link's own content type | no such field in the repo (removed in 30bff809; Ledger-only if anywhere) |
 | exam_wave | typed per item | the exam calendar | done (series from the month, js/shared-levels.js seriesOf_; check exam-wave) |
 | The 7-day lesson window | js/learn.js tickListPart_ | the Docket's one boundary (today, then the rest) | done (today's each, then the next; check docket) |

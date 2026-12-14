@@ -94,7 +94,9 @@ function audit(files) {
     Object.keys(keys).filter(k => keys[k] > 1).forEach(k => { for (let i = 0; i < keys[k]; i++) add('word', 'K:' + k, 'key written twice ' + k.trim(), 'data/settings/words.json', 'twice' + i); }); } }
   /* data: each data file's leaves; a fact is one stated in two files */
   Object.keys(files).filter(DATA).sort().forEach(f => { let j; try { j = JSON.parse(files[f]); } catch (e) { return; } if (!j || j.generated || /^GENERATED\b/.test(j._about || '')) return; /* a generated file (its _about says so) is a copy, never a source */
-    const gen = [].concat(j._generated || [], f === 'data/settings/settings.json' ? [...require('./lib/one-settings.js').genFilled(j)] : []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
+    /* an entry's own `_generated` (the parts of its value a tool writes from outside) are copies, as a file's are */
+    const own = f === 'data/settings/settings.json' ? [].concat(...Object.keys(j).map(k => [].concat((j[k] || {})._generated || []).map(g => k + '.value.' + g))) : [];
+    const gen = [].concat(j._generated || [], own, f === 'data/settings/settings.json' ? [...require('./lib/one-settings.js').genFilled(j)] : []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
     const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p) || gen.some(g => p === g || p.startsWith(g + '.'))) return;
       if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', f, p); v.forEach((x, i) => walk(x, p + '.' + i)); }
       else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
