@@ -37,7 +37,6 @@
   "backend/videos-drive.gs": 3,
   "backend/weekly.gs": 1,
   "js/core-price.js": 3,
-  "js/learn.js": 10,
   "js/mark-draw.js": 87,
   "js/mark-levels.js": 8,
   "js/shared-country.js": 5,
@@ -47,7 +46,6 @@
   "js/shared-text.js": 5,
   "js/shared-time.js": 7,
   "js/shared-typeset.js": 3,
-  "js/shell.js": 10,
   "js/sign.js": 1,
   "js/store.js": 7,
   "js/view.js": 5
