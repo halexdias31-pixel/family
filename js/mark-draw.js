@@ -42,7 +42,7 @@ function drawFig_(svg) {
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35 };
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35, headBack: 0.8, stretch: 1.4, axisSlant: 0.05, axisSpan: 0.25, evenGap: 0.15, minuteOver: 1.05, dialEx: 1.05, tickOut: 1.12, tickIn: 0.9 };
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -444,8 +444,8 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
       rays(ink, c, r, 0.3, 0.2).sort((a, b) => b.L - a.L).forEach(h => { if (!hands.some(o => Math.abs(((o.g - h.g + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN) < 5)) hands.push(h); });
       const off = (a, b) => Math.abs(((a - b + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN);
       const mi = (it.min % 60) * (FULL_TURN / 60), hr = ((it.h % 12) * (FULL_TURN / 12) + it.min * (FULL_TURN / 12 / 60)) % FULL_TURN;
-      const ok = hands.length === 2 && off(hands[0].g, mi) <= (it.mtol || 6) && off(hands[1].g, hr) <= (it.htol || 9) && hands[0].L > hands[1].L * 1.05;
-      return { ok: ok, ex: q => near(q, c) <= r * 1.05 };
+      const ok = hands.length === 2 && off(hands[0].g, mi) <= (it.mtol || 6) && off(hands[1].g, hr) <= (it.htol || 9) && hands[0].L > hands[1].L * MARK_DRAW_.minuteOver;
+      return { ok: ok, ex: q => near(q, c) <= r * MARK_DRAW_.dialEx };
     },
     dial(it, ink, F) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
@@ -681,7 +681,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
       }
       if (it.k === 'segs' && it.head && it.at && it.at[0]) {
         const t = it.at[0], a = F.v([t[0], t[1]]), b = F.v([t[2], t[3]]), L = H(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
-        put([[b[0] - u[0] * q * 0.8 - u[1] * q * 0.5, b[1] - u[1] * q * 0.8 + u[0] * q * 0.5], b, [b[0] - u[0] * q * 0.8 + u[1] * q * 0.5, b[1] - u[1] * q * 0.8 - u[0] * q * 0.5]]);
+        put([[b[0] - u[0] * q * MARK_DRAW_.headBack - u[1] * q * 0.5, b[1] - u[1] * q * MARK_DRAW_.headBack + u[0] * q * 0.5], b, [b[0] - u[0] * q * MARK_DRAW_.headBack + u[1] * q * 0.5, b[1] - u[1] * q * MARK_DRAW_.headBack - u[0] * q * 0.5]]);
       }
       if (it.k === 'hist') {
         /* an axis with no numbers: drawn to a scale that fills most of the grid */
@@ -730,7 +730,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
       if (it.k === 'dial') {
         const c = F.v(it.c), r = Math.abs(it.r * F.u[0]), span = (it.a[1] - it.a[0] + FULL_TURN) % FULL_TURN || FULL_TURN;
         const g = it.a[0] + (it.want - it.v[0]) / (it.v[1] - it.v[0]) * span;
-        put(it.out ? [at(c, g, r * 1.12), at(c, g, r)] : [c, at(c, g, r * 0.9)]);
+        put(it.out ? [at(c, g, r * MARK_DRAW_.tickOut), at(c, g, r)] : [c, at(c, g, r * MARK_DRAW_.tickIn)]);
       }
       if (it.k === 'scale') {
         const a = F.v(it.a), b = F.v(it.b), t = (it.want - it.v[0]) / (it.v[1] - it.v[0]), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -896,8 +896,8 @@ function padGrid_(svg) {
     const vb = [+m[1], +m[2], +m[3], +m[4]];
     const V = [], H = [];
     const seg = (x1, y1, x2, y2) => {
-      if (Math.abs(x1 - x2) < 0.05 && Math.abs(y2 - y1) >= vb[3] * 0.25) V.push(x1);
-      else if (Math.abs(y1 - y2) < 0.05 && Math.abs(x2 - x1) >= vb[2] * 0.25) H.push(y1);
+      if (Math.abs(x1 - x2) < MARK_DRAW_.axisSlant && Math.abs(y2 - y1) >= vb[3] * MARK_DRAW_.axisSpan) V.push(x1);
+      else if (Math.abs(y1 - y2) < MARK_DRAW_.axisSlant && Math.abs(x2 - x1) >= vb[2] * MARK_DRAW_.axisSpan) H.push(y1);
     };
     const num = (t, k) => { const r = new RegExp('\\b' + k + '\\s*=\\s*["\']\\s*([-\\d.eE+]+)').exec(t); return r ? +r[1] : 0; };
     /* NOTHING INSIDE A TRANSFORM OR A DEFINITION: its numbers are not where it is drawn. */
@@ -929,7 +929,7 @@ function padGrid_(svg) {
       let best = [0, 0];
       for (let i = 0, j = 0; i < d.length; i = j) {
         j = i;
-        while (j < d.length && Math.abs(d[j] - med) <= med * 0.15) j++;
+        while (j < d.length && Math.abs(d[j] - med) <= med * MARK_DRAW_.evenGap) j++;
         if (j - i > best[1] - best[0]) best = [i, j];
         if (j === i) j++;
       }
@@ -938,7 +938,7 @@ function padGrid_(svg) {
       const st = r.slice(1).map((v, i) => v - r[i]);
       const mean = st.reduce((a, b) => a + b, 0) / st.length;
       const cv = Math.sqrt(st.reduce((a, b) => a + (b - mean) * (b - mean), 0) / st.length) / mean;
-      return cv < 0.15 ? r : null;
+      return cv < MARK_DRAW_.evenGap ? r : null;
     };
     const xs = run(V), ys = run(H);
     if (xs && ys) out = { vb, xs, ys };
@@ -966,7 +966,7 @@ function markDrawnSound_(key, svg, marks) {
   const F = DRAW_MARK.frameOf(drawFrameSpec_(K), fig), d = Math.max(1.5 * F.sq, 3 * drawTol_(K, F)) / fig.vb[2] * MARK_DRAW_.vb, all = [].concat(...S);
   const mid = k => all.filter((v, i) => i % 2 === k).reduce((a, b) => a + b, 0) / (all.length / 2), cx = mid(0), cy = mid(1);
   const misses = [[1, 0], [0, 1], [1, 1], [1, -1]].map(([u, w]) => S.map(s => s.map((v, i) => i % 2 ? v + w * d : v + u * d)))
-    .concat([S.map(s => s.map((v, i) => i % 2 ? cy + (v - cy) * 1.4 : cx + (v - cx) * 1.4))]);
+    .concat([S.map(s => s.map((v, i) => i % 2 ? cy + (v - cy) * MARK_DRAW_.stretch : cx + (v - cx) * MARK_DRAW_.stretch))]);
   return misses.some(M => { const r = DRAW_MARK.mark(M, K, fig, marks); return !!r && r.got < r.of; });
 }
 if (typeof module !== 'undefined') module.exports = { markDrawn_, markDrawnSound_, drawOne_, drawFig_, DRAW_MARK };
