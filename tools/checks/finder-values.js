@@ -1,10 +1,10 @@
 /* @family. — tools/checks/finder-values.js THE FINDER OFFERS EVERY VALUE IN VIEW, AND RANKS BY ALL OF THEM (live, 7 Dec: a 300-record sample
    ranked `level` beside `exam`, and after Answer only 11+, AS, ESL and Theory test were offered, GCSE and Maths only under "Does not matter"):
    on the page, at several steps under Task, the facet offered offers every value its records in view hold, none missing; and the counts that
-   rank the facets (js/shell.js FACET_N_) are the distinct values over every record, never a sample. because: should.now+persons */
+   rank the facets (js/shell.js DETAIL_N_) are the distinct values over every record, never a sample. because: should.now+persons */
 'use strict';
 const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', '#type=Task&category=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
-const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
+const PLANTS = { values: t => t.replace('const vals = detailValues(items, facet); if (!vals.length) return;', 'const vals = detailValues(items, facet).slice(0, 2); if (!vals.length) return;'),
   sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffTasksBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
@@ -17,7 +17,7 @@ async function page(plant) {
     await pg.evaluate(() => learnLoad_()); await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 });
     /* the counts and what can carry them are of every record, the same at every step (a guest's): proven once, on the first */
     res.push(Object.assign({ at }, await pg.evaluate(whole => {
-      FACET_PAINT_++; const all = stuffTasksBuild_(), items = kept_(all), g = nextFacets(items)[0] || [], c = g[0];
+      DETAIL_PAINT_++; const all = stuffTasksBuild_(), items = kept_(all), g = nextSteps(items)[0] || [], c = g[0];
       const drawn = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.facet.field).map(b => b.dataset.v);
       const offered = c ? nextRowsData_(all, items, c.facet).filter(r => r.f === c.facet.field).flatMap(r => r.v) : [];
       const held = c ? [...new Set([].concat(...items.map(x => detailOwn_(c.facet, x))))] : [];
@@ -25,7 +25,7 @@ async function page(plant) {
       /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): no record outside a facet's kinds (kinds.json: the kind declaring it, those whose
          facetsRead name it) answers it, so counting only those kinds' records skips nothing */
       const skipped = !whole ? [] : (ITEM_KINDS.facets || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(detailKind_(x)) === -1 && detailOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.field + ' (carried by ' + f.kinds.join(', ') + ')'));
-      return { skipped, field: c ? c.facet.field : '', drawn: JSON.stringify(drawn.slice().sort()) === JSON.stringify(offered.map(String).sort()) ? '' : drawn.join(', ') + ' / ' + offered.join(', '), missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: !whole || JSON.stringify(FACET_N_) === JSON.stringify(exact) };
+      return { skipped, field: c ? c.facet.field : '', drawn: JSON.stringify(drawn.slice().sort()) === JSON.stringify(offered.map(String).sort()) ? '' : drawn.join(', ') + ' / ' + offered.join(', '), missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: !whole || JSON.stringify(DETAIL_N_) === JSON.stringify(exact) };
     }, at === STEPS[0])));
     await pg.close();
   }

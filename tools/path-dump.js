@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/path-dump.js EVERY FINDER PATH, SAID (owner, 13 Dec: a Finder change shows its before and after): opens the built site
    (tools/lib/site-browser.js, the made-up Ledger) as a guest and as the made-up child, and from the records in hand walks the Finder's own
-   rule (js/view.js nextFacet, js/shell.js detailOwn_) down every value: one line per path, its steps `field=value` and the ids it ends on.
+   rule (js/view.js nextStep, js/shell.js detailOwn_) down every value: one line per path, its steps `field=value` and the ids it ends on.
    `node tools/path-dump.js [--as none|child] [--depth N] [--lib] > out.txt`; diff two runs to list the paths a change moves. Never a CI rule. */
 'use strict';
 process.env.SITE_DOCKET = process.env.SITE_DOCKET || 'full'; /* the fuller made-up Docket (tools/lib/site-browser.js), so task details split */
@@ -22,7 +22,7 @@ const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), SLICES = +arg('--slices'
     /* `--lib`: the library asked first (learn.js learnLoad_), so its rows (questions' papers, textbook chapters, texts) are walked too */
     if (process.argv.includes('--lib')) { await pg.evaluate(() => { learnLoad_(); }); await pg.waitForFunction(() => !!LEARN.index, null, { timeout: 120000 }).catch(() => {}); await SB.settled(pg, { timeout: 60000 }).catch(() => {}); }
     const lines = await pg.evaluate(D => { const out = [], id = x => String(x.kind || '') + ':' + String(x.row_id || x.id || x.paper_id || x.task_id || x.person_id || (typeof learnWire_ === 'function' && learnWire_(x)) || x.title || '?');
-      const walk = (items, path, d) => { let f = null; try { f = d < D ? nextFacet(items) : null; } catch (e) { out.push(path.join(' › ') + ' !! ' + e.message); return; }
+      const walk = (items, path, d) => { let f = null; try { f = d < D ? nextStep(items) : null; } catch (e) { out.push(path.join(' › ') + ' !! ' + e.message); return; }
         if (!f) { out.push((path.join(' › ') || '(top)') + ' => ' + items.map(id).sort().join(' ')); return; }
         const by = new Map(); items.forEach(x => { let v = []; try { v = [].concat(detailOwn_(f, x) || []); } catch (e) {} (v.length ? v : ['∅']).forEach(w => { w = String(w); if (!by.has(w)) by.set(w, []); by.get(w).push(x); }); });
         if (by.size < 2 && by.has('∅')) { out.push(path.join(' › ') + ' => ' + items.map(id).sort().join(' ')); return; }

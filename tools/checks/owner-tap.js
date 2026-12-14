@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process'), fs = require('fs'), os = require
    (FACET_MAX a tap; planted, 70,528). The slowest tap's time is said, never judged (BUDGET_MS is the figure the owner was promised). */
 const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 12000; /* measured 11 Dec: 8,812 (a tap paints more than once) */
 const COUNT = t => t.replace('(TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])', '(window.KEYS_N_ = (window.KEYS_N_ || 0) + 1, TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])')
-  .replace('function tickDetailNow_(x) {', 'function tickDetailNow_(x) { window.FACET_N_ = (window.FACET_N_ || 0) + 1;');
+  .replace('function tickDetailNow_(x) {', 'function tickDetailNow_(x) { window.DETAIL_N_ = (window.DETAIL_N_ || 0) + 1;');
 const PLANTS = { keys: t => COUNT(t).replace('const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ?', 'const triedKeys_ = () => (false ?'),
   facet: t => COUNT(t).replace('if (o && o.k === k) return o.v; const v = tickDetailNow_(x);', 'const v = tickDetailNow_(x);') };
 async function page(plant, file) {
@@ -23,10 +23,10 @@ async function page(plant, file) {
   for (let round = 0; round < 2 && !(plant && taps.some(x => x[2] > KEYS_MAX || x[3] > FACET_MAX)); round++) {
     const labels = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do]')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 3));
     for (const t of labels) {
-      const m0 = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; window.KEYS_N_ = 0; window.FACET_N_ = 0; const s = performance.now(); b.click(); return Math.round(performance.now() - s); }, t);
+      const m0 = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; window.KEYS_N_ = 0; window.DETAIL_N_ = 0; const s = performance.now(); b.click(); return Math.round(performance.now() - s); }, t);
       if (m0 == null) continue;
       await SB.settled(pg, { timeout: 60000 }).catch(() => {});
-      const m = [m0].concat(await pg.evaluate(() => [window.KEYS_N_, window.FACET_N_])); taps.push([t].concat(m)); if (plant && (m[1] > KEYS_MAX || m[2] > FACET_MAX)) break; await pg.waitForTimeout(200); await pg.evaluate(() => history.back()); await pg.waitForTimeout(200);
+      const m = [m0].concat(await pg.evaluate(() => [window.KEYS_N_, window.DETAIL_N_])); taps.push([t].concat(m)); if (plant && (m[1] > KEYS_MAX || m[2] > FACET_MAX)) break; await pg.waitForTimeout(200); await pg.evaluate(() => history.back()); await pg.waitForTimeout(200);
     }
   }
   const after = calls.slice(c0); await pg.close(); SB.closeAll && SB.closeAll();

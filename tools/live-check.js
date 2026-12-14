@@ -110,7 +110,7 @@ async function walk(path, signed, own) {
   if (reuse) { for (let i = 0; i < 60 && !w.eval('!!window.PAYLOAD_IN'); i++) await wait(500); if (!w.eval('typeof USER !== "undefined" && !!USER')) { CLOSED++; w.close(); return ['signed in' + at + ': the reused session was not signed in']; } await wait(3000); }
   for (let t of path || []) {
     let b = null;
-    /* `~Maths`: WHATEVER THE FINDER ASKS FIRST (owner, 7 Dec: its order by rule, js/view.js nextFacets), each answered "Does not matter" until Maths is a choice. */
+    /* `~Maths`: WHATEVER THE FINDER ASKS FIRST (owner, 7 Dec: its order by rule, js/view.js nextSteps), each answered "Does not matter" until Maths is a choice. */
     const later = t[0] === '~'; if (later) t = t.slice(1);
     const find = () => [...w.document.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
     for (let k = 0; later && k < 14 && !find(); k++) { const any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]'); if (!any) break; any.click(); await wait(2500); }
