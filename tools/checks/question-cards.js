@@ -12,7 +12,7 @@ const PLANTS = {
   twice: ['js/shell.js', t => t.replace('if (numF.length) sp.pills =', 'if (false) sp.pills =')],
   order: ['js/shell.js', t => t.replace('(src(a) - src(b)) || byQn(a, b) ||', '(src(a) - src(b)) ||')],
   choices: ['js/shell.js', t => t.replace("const opts = learnAsk_(x) && typeof x.choices === 'string'", "const opts = false && typeof x.choices === 'string'")],
-  list: ['js/learn.js', t => t.replace('const learnHtml_ = h => safeHtml_(numList_(h));', 'const learnHtml_ = h => safeHtml_(h);')],
+  list: ['js/learn.js', t => t.replace('const learnHtml_ = h => safeHtml_(numRun_(numList_(h)));', 'const learnHtml_ = h => safeHtml_(h);')],
 };
 async function page(o) {
   const SB = require('../lib/site-browser.js'), P = PLANTS[o.plant];
@@ -30,8 +30,9 @@ function listFaults(read, plant) {
   let t = read('js/learn.js'); if (plant === 'list') t = PLANTS.list[1](t);
   const box = { safeHtml_: h => h }; vm.runInNewContext(t.match(/const NUM_CELL_[\s\S]*?\nconst learnHtml_ = [^\n]*/)[0] + '\nthis.H = learnHtml_;', box);
   const got = box.H('<p>Here is a list</p><table><tr><td>6</td><td>8</td><td>1,000</td><td>0.5</td></tr></table>'), want = '<p>Here is a list</p><p>6, 8, 1,000, 0.5</p>';
-  const keep = '<table><tr><td>6</td><td>dog</td></tr></table>';
-  return [].concat(got === want ? [] : ['a row of numbers is not said as a list: ' + got], box.H(keep) === keep ? [] : ['a row that is not all numbers was changed']);
+  const keep = '<table><tr><td>6</td><td>dog</td></tr></table>', run = box.H('<p>8 &nbsp; 24 &nbsp; 27</p>'), big = '<p>1 000 000</p>';
+  return [].concat(got === want ? [] : ['a row of numbers is not said as a list: ' + got], box.H(keep) === keep ? [] : ['a row that is not all numbers was changed'],
+    run === '<p>8, 24, 27</p>' ? [] : ['a paragraph of numbers apart is not said as a list: ' + run], box.H(big) === big ? [] : ['a number written in groups was split: ' + box.H(big)]);
 }
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = listFaults(read, p); if (p === 'list') return out;
