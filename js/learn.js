@@ -9,7 +9,7 @@ const WORK_TITLES_ = new Set();
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -74,11 +74,11 @@ function learnPathAsk_(base) {
 }
 function learnLoad_() {
   const f = libOf_('question').slices;
-  if (LEARN.asked || !f) return;
-  LEARN.asked = true;
+  if (asking_('index') || !f) return;
+  askOnce_('index');
   learnGet_(f).then(ix => (ix && ix.find ? learnGet_(ix.find).then(c => (c ? learnFind_(ix, c) : null)) : ix)).then(ix => {
-    /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left LEARN.asked set and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
-    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
+    /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left the index asked and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
+    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { askDone_('index'); paint(); }, 2000); return; }
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
       if (k && Array.isArray(rows)) { LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, learnKindOf_(k)))); rows.forEach(r => { if (r.writing) WORK_TITLES_.add(String(r.writing)); }); } }))
@@ -135,7 +135,7 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = null;
-function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:')].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
+function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:')].map(String).join('|') + (LEARN.index ? '' : asking_('index') ? 'a' : 'n');
   if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
   const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
@@ -146,7 +146,7 @@ const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
 const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.field] === S.question) delete x[S.field]; return learnScheme_(x); };
 function learnRowsNow_(use) {
   const ix = LEARN.index;
-  if (!ix) return LEARN.asked ? [] : learnStubs_();
+  if (!ix) return asking_('index') ? [] : learnStubs_();
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
   /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the facet's own name), a list it answers whole (shell.js facetRead_). because: persons */
@@ -246,7 +246,7 @@ const learnNextFiles_ = items => { const ix = LEARN.index; if (!ix || !ix.slices
   learnSlicesNeed_().forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } });
   if ((items || []).length <= 60) [...new Set(items.map(x => (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]).filter(Boolean))].slice(0, 8).forEach(g => learnGet_(g)); };
 function learnWant_(items) {
-  if (!LEARN.asked && learnNeeded_(items)) { learnLoad_(); return; }
+  if (!asking_('index') && learnNeeded_(items)) { learnLoad_(); return; }
   const want = learnSlicesNeed_();
   if (!want.length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):

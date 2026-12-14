@@ -340,7 +340,6 @@ const fieldParts_ = (p, r, k) => { const v = r && r[p];
    opened), else — refused — the same `mine` path on the viewer's own record; the rows land as DATA[<kind>s], drawn like any kind's. Signed in only. because: persons (what is known about a person is shown only to them and those who look after them) */
 const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map(x => { if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return []; } }
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
-const KIND_ASKED_ = {};
 /* `also` (kinds.json): more paths read from the same answer, after `path` (the Docket's birthdays). `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
 /* AN ASK IS ONE ITEM DOOR (kinds.json `item`: kind:verb, backend itemDoor_), keyed by it; an old `action` is read as it was. */
@@ -357,7 +356,7 @@ function kindAsks_(tag) {
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     (sent[askKey_(a)] ? Promise.resolve(sent[askKey_(a)]) : api(Object.assign(askBody_(a), { personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[askKey_(a)] = d, [].concat(askPath_(d, a.path), ...(a.also || []).map(p => askPath_(d, p)))) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? taskRead_(r) : r))))
     
-    .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
+    .then(ls => { if (fresh()) ASKS_.rows[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named detail of
    `open`; each row wears the details `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
@@ -550,7 +549,7 @@ document.addEventListener('submit', e => {
    copied by `map` (this detail: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
 function kindMake_() {
   const K = KINDS_(), rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
-  Object.keys(K).filter(k => K[k].make).forEach(k => { keep_(k + 's', [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
+  Object.keys(K).filter(k => K[k].make).forEach(k => { keep_(k + 's', [].concat(ASKS_.rows[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
     .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {}))))))); });
 }
 /* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a thing is made by picking its kind, then each of its typed details by

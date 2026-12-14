@@ -71,7 +71,7 @@ const keepFile_ = (cache, url, o) => caches.open(cache).then(c => c.put(url, new
 /* WHAT IS ASKED, ONE PLACE (owner, 14 Dec: no request state in globals): a key asked of the network is marked here (askOnce_: true the first
    time, askDone_ forgets it so it may be asked again), asking_ says whether it is, and askBatch_ gathers the keys asked within one turn into one
    call (run(keys), at most `most` at a time). tools/checks/one-store.js */
-const ASKS_ = { on: new Set(), batch: {} };
+const ASKS_ = { on: new Set(), batch: {}, rows: {} }; /* rows: each kind's asked rows as they last came (view.js kindAsks_). */
 const asking_ = k => ASKS_.on.has(k);
 const askOnce_ = k => (ASKS_.on.has(k) ? false : (ASKS_.on.add(k), true));
 const askDone_ = k => { ASKS_.on.delete(k); };
