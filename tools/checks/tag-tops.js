@@ -4,6 +4,7 @@
    paragraphs have no margins (the line gap is the token's alone); the typed place has no margin of its own, so it stands a tag's height.
    Planted: the row centred; one tag offset; paragraphs apart again. because: owner */
 'use strict';
+const NO_MARGIN = /margin:\s*0\b/; /* a rule that clears its margin */
 function run(read, tracked, plant) {
   const p = plant && plant.p; let css = (tracked || []).filter(f => /^css\/[^/]+\.css$/.test(f)).map(f => read(f)).join('\n');
   if (p === 'centred') css = css.replace('.chips, .card > div { display: flex; flex-wrap: wrap; align-items: flex-start;', '.chips, .card > div { display: flex; flex-wrap: wrap; align-items: center;');
@@ -15,8 +16,8 @@ function run(read, tracked, plant) {
   rules.filter(r => /\.card > div > /.test(r.s) || /\.card > div \./.test(r.s)).forEach(r => {
     if (/align-self:\s*(?!flex-start|start|auto)/.test(r.b) || /(?:^|;)\s*margin(?:-top)?\s*:\s*(?=\S)(?!0(?:[\s;]|$))/.test(r.b) || /vertical-align:\s*(?!top|baseline)/.test(r.b) || /(?:^|;)\s*top:/.test(r.b))
       out.push(r.s.slice(0, 80) + ': moves a tag off its row\'s top line'); });
-  if (!rules.some(r => r.s === '.words > *' && /margin:\s*0\b/.test(r.b)) || rules.some(r => /^\.words > \* \+ \*/.test(r.s) && /margin/.test(r.b))) out.push('a text tag\'s paragraphs stand apart');
-  if (!rules.some(r => /\.ans p, \.ans textarea/.test(r.s) && /margin:\s*0\b/.test(r.b))) out.push('the typed place keeps a margin of its own');
+  if (!rules.some(r => r.s === '.words > *' && NO_MARGIN.test(r.b)) || rules.some(r => /^\.words > \* \+ \*/.test(r.s) && /margin/.test(r.b))) out.push('a text tag\'s paragraphs stand apart');
+  if (!rules.some(r => /\.ans p, \.ans textarea/.test(r.s) && NO_MARGIN.test(r.b))) out.push('the typed place keeps a margin of its own');
   return out;
 }
 module.exports = { run, fail: 'a tag in a row is not on its row\'s top line', pass: 'every tag in a row shares the same top edge',
