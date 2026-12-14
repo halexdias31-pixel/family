@@ -100,13 +100,63 @@ function faults(plant) {
   if (!/POST/.test(t) || st() !== s0) out.push('an open of the address (GET) that asks changed something or was answered: ' + t);
   s0 = st(); t = call({ docket: 'nope', do: 'ask', words: DEL_B }, true);
   if (t !== B.$("text_('err-docket-token')") || st() !== s0) out.push('a wrong token was not refused: ' + t);
+  return out.concat(reading(plant));
+}
+/* READING WITH ITS PLACE (owner, 14 Dec): the Bible and Writings tasks over a made-up index of the texts; each note an entry (verdict said). */
+const TEXTS = { texts: [{ id: 'bible', lang: 'en', works: [{ name: 'Genesis', parts: [['Chapter 1', '1'], ['Chapter 2', '2'], ['Chapter 3', '3']] }, { name: 'Exodus', parts: [['Chapter 1', '1']] }] },
+  { id: 'fathers-en', lang: 'en', works: [{ name: 'Ignatius to the Romans', parts: [['Salutation', ''], ['Chapter 1', '1']] }] }] };
+function reading(plant) {
+  const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 12, 10, 0) }), out = [];
+  const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");
+  if (plant === 'place') re('docketReadState_', 'return { place: p.i,', 'return { place: -1,');
+  if (plant === 'untick') re('docketAsk_', 'done: { key: keyOf(o.x), label: nm(o.x) } });', 'done: null });');
+  if (plant === 'nolink') re('docketAsk_', "(p.card ? SITE_URL + '#name=' + encodeURIComponent(p.label) + '\\n' : '') + ", '');
+  B.$(`(() => {
+    globalThis.__rows = [{ person_id: 'P088', handle: 'pip', todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [
+      { id: 'r1', title: 'Bible reading', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00' },
+      { id: 'r2', title: 'Writings', notes: 'Ignatius to the Romans\\nA lost work', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00' }] }] }) }];
+    globalThis.__props = { 'DOCKET_TOKEN:P088': 'p88-token', 'PROVEN_docket-ids-7dec': '1' }; globalThis.__att = []; let clock = 0;
+    holdsSite_ = () => false; readKind_ = () => ({ rows: __rows }); findPerson = (h, id) => __rows.find(r => r.person_id === id) || null;
+    PropertiesService = { getScriptProperties: () => ({ getProperties: () => Object.assign({}, __props), getProperty: k => __props[k] || null, setProperty: () => {}, deleteProperty: () => {} }) };
+    ContentService = { MimeType: {}, createTextOutput: s => ({ setMimeType: () => ({ text: s, getContent: () => s }) }) };
+    Utilities = { getUuid: () => '0123-4567' }; tzNow_ = () => '2026-12-12 10:00';
+    postSavePerson_ = (b, f, v) => { __rows[0][f] = v; return { getContent: () => '{"success":true}' }; };
+    withWriteLock_ = f => { f(); return null; }; clearCache = () => {}; submissionsTouched_ = () => {};
+    requestFresh_ = () => {}; ledgerId_ = () => ''; SpreadsheetApp = { flush: () => {} }; printTicked_ = () => {};
+    submissionsAppend_ = (pid, rows) => { rows.forEach(r => __att.push({ key: r.key, typed: r.answer, got: r.verdict, when: ++clock })); return { wrote: rows.length }; };
+    readKindCols_ = (k, cols) => ({ rows: __att.map(a => ({ person_id: 'P088', key: a.key, answer: a.typed, verdict: ${plant === 'note'} && cols.length < 4 ? 'right' : a.got, [colName_('pressedAt')]: Date.UTC(2026, 11, 12, 9, 0) + a.when * 1000 })) });
+    docketLeads_ = () => ({}); docketSharedOf_ = () => []; fetchSiteThenRaw_ = () => ({ got: ${JSON.stringify(TEXTS)} });
+  })()`);
+  const st = () => B.$('JSON.stringify(__att)'), ticks = () => +B.$("__att.filter(a => a.got === 'right').length");
+  const ask = words => { try { return B.$('doPost(' + JSON.stringify({ parameter: { docket: 'p88-token', do: 'ask', words }, postData: { contents: '' } }) + ').text'); } catch (e) { return 'threw: ' + e.message; } };
+  const link = p => B.$('SITE_URL') + '#name=' + encodeURIComponent(p) + '\n';
+  const BIBLE = 'Give me my Bible reading', gave = (t, p) => (t.split('\n')[1] || '').indexOf(p + '. ') === 0;
+  let t = ask(BIBLE);
+  if (t !== link('Genesis 1') + 'Genesis 1. Say done when finished.' || ticks()) out.push('the first Bible reading was not Genesis 1 by its address, untouched: ' + JSON.stringify(t));
+  if (!/^Next: Bible reading/.test(ask("What's next"))) out.push('a reading given (a note) counted as its round done');
+  t = ask('Done');
+  if (!/^Done: Genesis 1/.test(t) || ticks() !== 1 || !/Place: Genesis 1/.test(st())) out.push('done after a reading did not keep its place and tick the round: ' + t);
+  t = ask(BIBLE);
+  if (!gave(t, 'Genesis 2')) out.push('the next Bible reading was not after the place: ' + JSON.stringify(t));
+  t = ask('Skip');
+  if (!/Skipped Genesis 2/.test(t) || ticks() !== 1) out.push('skip did not move the place without a tick: ' + t);
+  t = ask(BIBLE); ask('Go back'); t = ask(BIBLE);
+  if (!gave(t, 'Genesis 2')) out.push('go back did not step the place one back: ' + JSON.stringify(t));
+  t = ask('Give me Exodus 1');
+  if (t.split('\n')[0] + '\n' !== link('Exodus 1')) out.push('a chapter by its name was not given: ' + JSON.stringify(t));
+  t = ask('Give me the Fathers');
+  if (t !== 'Ignatius to the Romans, Salutation. Say done when finished.') out.push("the Writings did not give the first part of its notes' first work: " + JSON.stringify(t));
+  t = ask('Give me Ignatius to the Romans');
+  if (!/^Ignatius to the Romans, Salutation\./.test(t)) out.push('a work by its name was not given: ' + JSON.stringify(t));
   return out;
 }
 module.exports = {
   fail: 'the one Siri shortcut does not do the site\'s own thing for each thing said', pass: "each plain ask does the site's own thing; two matches or none change nothing; GET never writes",
   run: (t, tr, p) => faults(p && p.p), breaks: [{ what: 'the first of two names taken', p: 'first' }, { what: 'a delete with no match taken anyway', p: 'loose' },
     { what: 'a GET that asks', p: 'get' }, { what: 'share to anyone typed', p: 'anyone' }, { what: 'show with no card address', p: 'show' },
-    { what: "what's left counting every task", p: 'left' }, { what: 'a rule table that matches nothing', p: 'table' }, { what: 'the same exercise every day', p: 'day' }],
+    { what: "what's left counting every task", p: 'left' }, { what: 'a rule table that matches nothing', p: 'table' }, { what: 'the same exercise every day', p: 'day' },
+    { what: 'a reading forgetting its place', p: 'place' }, { what: 'done after a reading not ticking', p: 'untick' }, { what: 'a chapter with no address', p: 'nolink' },
+    { what: 'a note counted as a done', p: 'note' }],
 };
 if (require.main === module) { const f = faults(); f.forEach(x => console.error('docket-ask: ' + x));
   const miss = module.exports.breaks.filter(b => !faults(b.p).length); miss.forEach(b => console.error('docket-ask: planted break not caught: ' + b.what));
