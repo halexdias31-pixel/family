@@ -209,7 +209,10 @@ const markKeyFirm_ = (key, accept, or) => { const h = markKeyHead_(key), t = mar
   if (t && t.length <= 60 && (h.match(/<(?:p|li|br|tr|td|div)\b/gi) || []).length <= 1 && !/\S\s{3,}\S/.test(h.replace(/<[^>]*>/g, ''))) return true;
   return String(accept == null ? '' : accept).split(or || '|').some(a => a.trim() && !/^\s*rule:\s*(?!expr\s|eqn\s)/i.test(a)); };
 function markTyped_(given, key, accept, or) {
-  const keys = markKeyForms_(key).concat(String(accept == null ? '' : accept).split(or || '|')).map(markPlain_).filter(Boolean);
+  const forms = markKeyForms_(key).concat(String(accept == null ? '' : accept).split(or || '|')), keys = forms.map(markPlain_).filter(Boolean);
+  /* A KEY THAT IS ONLY PUNCTUATION ("." for a full stop, "?"): plain words drop it, so it is matched as typed (owner: never a wrong score) */
+  const bare = v => String(v == null ? '' : v).replace(/<[^>]*>/g, '').trim();
+  if (bare(given) && !markPlain_(given) && forms.some(f => bare(f) && bare(f) === bare(given))) return true;
   return keys.indexOf(markPlain_(given)) !== -1 || markAccepts_(given, key, accept, or);
 }
 /* A LEAD-IN IS NOT A QUESTION (owner: "Can not be marked yet" only for a question that is asked): a row with no key, no accept, no options,
