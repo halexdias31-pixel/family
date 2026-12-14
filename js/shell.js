@@ -90,7 +90,7 @@ const topSplit_ = rows => { const fs = ['kind', 'activity'].concat(stepOrder_().
     if (vs.size > 1 && rowOf_(f, [...vs], spellKey_, v => v).some.length > 1) return { f }; }
   return { f: 'kind' }; };
 let TOP_ = null, TOP_AT_ = -1;
-const topOf_ = () => { if (!TOP_ || TOP_AT_ !== FACET_PAINT_) { TOP_AT_ = FACET_PAINT_; TOP_ = { f: 'kind' }; /* what the rows ask of a kind meanwhile */ TOP_ = topSplit_(stuffItemsBuild_()); } return TOP_; };
+const topOf_ = () => { if (!TOP_ || TOP_AT_ !== FACET_PAINT_) { TOP_AT_ = FACET_PAINT_; TOP_ = { f: 'kind' }; /* what the rows ask of a kind meanwhile */ TOP_ = topSplit_(stuffTasksBuild_()); } return TOP_; };
 const kindOf_ = x => { const v = x && x[topOf_().f]; return v == null || v === '' || typeof v === 'object' ? {} : { label: String(v) }; };
 /* EVERY RECORD THE VIEWER MAY SEE: a kind's rows are DATA[<kind>s] or DATA[<its sheet tab>]. */
 /* A ROW AS A RECORD THE VIEWER SEES (its hidden details left out, its kind said), made each build; the row it was made from is kept beside
@@ -114,7 +114,7 @@ const REC_OF_ = new WeakMap();
 /* MAY THE VIEWER SEE IT, ONCE A RECORD (owner, 13 Dec: slowness): a record is made anew for a new data version or viewer (recOf_), so its answer is kept on it. */
 const REC_SEES_ = new WeakMap();
 const recSees_ = x => { const o = REC_SEES_.get(x); if (o !== undefined) return o; const v = !!sees_(x); REC_SEES_.set(x, v); return v; };
-let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffItemsBuild_ sets it): a row's words are put on it when they come (learn.js learnRowsNow_) */
+let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffTasksBuild_ sets it): a row's words are put on it when they come (learn.js learnRowsNow_) */
 const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? REC_OF_.get(r) : null; if (o && o.v === v) return o.x;
   const a = ((ITEM_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); if (r && typeof r === 'object') REC_OF_.set(r, { v, x }); return x; };
 /* ONE BUILD AT A TIME (owner's screen, 11 Dec: "Maximum call stack size exceeded"): counting the details asks records for their place
@@ -132,7 +132,7 @@ const stuffWho_ = o => { if (!o || typeof o !== 'object') return String(o); if (
 const stuffArrSig_ = v => (Array.isArray(v) ? stuffWho_(v) + ':' + v.length + ':' + stuffWho_(v[0]) + ':' + stuffWho_(v[v.length - 1]) : v && typeof v === 'object' ? stuffWho_(v) + ':' + Object.keys(v).length : String(v).length);
 const stuffDataSig_ = () => Object.keys(DATA || {}).map(k => k + ':' + stuffArrSig_(DATA[k])).join(',') + '#' + Object.keys(KINDS_()).map(k => stuffArrSig_((KINDS_()[k] || {}).items)).join(','); /* its first and last row too: rows put in place of rows in the same list */
 const stuffKey_ = () => [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', typeof TRIED_V_ === 'number' ? TRIED_V_ : '', stuffWho_(DATA), stuffDataSig_(), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length + ':' + (LEARN.again ? LEARN.again.size : '') : '', /* a record's words, come or given up */ stuffWho_(USER), stuffWho_(typeof learnRows_ === 'function' ? learnRows_() : null), stuffWho_(KINDS_()), typeof LOADS === 'object' ? LOADS.applied : ''].join('|');
-function stuffItemsBuild_() {
+function stuffTasksBuild_() {
   if (STUFF_BUILDING_) return STUFF_BUILDING_;
   const k = stuffKey_(), had = STUFF_BUILT_.get(k); if (had) { FACET_N_ = had.n; return had.out; } /* the counts that went with that build */
   const out = []; STUFF_BUILDING_ = out; STUFF_BUILD_N_++; REC_V_ = [typeof STUFF_V_ === 'number' ? STUFF_V_ : '', stuffWho_(USER), typeof LEARN === 'object' && LEARN.words ? Object.keys(LEARN.words).length : ''].join('|');
@@ -166,7 +166,7 @@ function stuffItemsFill_(out) {
 }
 /* THE QUESTIONS Find may ask, in kinds.json's detail order (because: word:derive (least work: code does it, not a person)); a record answers by its detail (the kind's own label for `type`). */
 /* GENERAL BEFORE SPECIFIC, ONE RULE (owner, 7 Dec: no typed order number): a detail with fewer distinct values across every record the viewer
-   may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a detail no record answers last; a tie by the
+   may see comes first (FACET_N_, counted once per build of the records, stuffTasksBuild_), a detail no record answers last; a tie by the
    detail's own name (owner, 13 Dec: never kinds.json's file order; tools/checks/finder-ratchet.js). The Finder's ties and a card's pills both follow it. because: persons+should.once */
 let FACET_N_ = {};
 /* THE VALUES COUNTED BY WHAT CHANGED (owner, 13 Dec: slowness; each step that narrowed the library recounted every detail over every record,
@@ -206,7 +206,7 @@ function facetRecAdd_(c, d) {
   if ((d > 0 && n === 1) || (d < 0 && n === 0)) FACET_C_.rule.forEach((R, f) => { if (R.preSl) (c.sets[f.field] || []).forEach(t => detailBump_(f, t, d)); });
   if (n > 0) S.set(c.sets, n); else S.delete(c.sets);
 }
-/* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffItemsBuild_, tools/learn-paths.js). */
+/* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffTasksBuild_, tools/learn-paths.js). */
 const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
 const stepOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
@@ -471,7 +471,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
       if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.field, v: t, say: t })); return; }
       if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardFieldWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = detailSay_(f, v); if (fs === '') return;
-    const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a detail worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
+    const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a detail worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffTasksBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
     if (!f.attempt && view && view.length > 1 && cardAlike_(f, v, view)) return; /* the score is always said (owner, 7 Dec) */ /* one value over all in view narrows nothing: fixed in all but name. because: should.now */
     /* A VALUE THE PATH FIXED IS NO PILL, under whatever detail it comes again (owner, 7 Dec: 1st Class Maths chosen as the board, said again
@@ -602,7 +602,7 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
    words alone, first letter capital; level, tier and subject join it (never the board: it is its own choice, owner 4 Dec) only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
 /* THE SCREEN'S ONE LIST: every record of a kind with a label, a question with lost maths withheld, a list kind's items as its rows (learn.js listRows_). */
-const screenAll_ = () => listRows_(stuffItemsBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
+const screenAll_ = () => listRows_(stuffTasksBuild_().filter(x => kindOf_(x).label && !lostGlyphs_(x)));
 /* THE KINDS ONE MAY ADD HERE: those of the things shown, or an empty list's own. because: should.once */
 /* THE ONE ADD CONTROL (owner, 11 Dec: "Tasks +" stood as a hand-added choice): one add pill a screen, for the kind most cards in view are of
    (everything is a task), never a pill per kind. tools/checks/one-what.js */
@@ -805,7 +805,7 @@ const DO_ = {
   filter: el => pathGo_({ t: 'add', field: el.dataset.f, value: el.dataset.v }),
   unfilter: el => pathGo_({ t: 'remove', i: Number(el.dataset.i) }),
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
-  answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
+  answer: el => { const x = stuffTasksBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; const k = el.dataset.k, was = LEARN.tried[k]; LEARN.tried[k] = g;
     learnKeep_(k, x, { undo: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; }, again: () => { LEARN.tried[k] = g; learnKeep_(k, x); paint(); },
       back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, taskCore_(x).name || k, g.given, 'back'); } }); paint(); },

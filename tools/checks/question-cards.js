@@ -19,7 +19,7 @@ async function page(o) {
   const pg = await SB.open({ as: 'none', at: '#' + AT, js: P && P[0] === 'js/shell.js' ? P[1] : undefined, ready: () => !!document.querySelector('#s-stuff .card'), timeout: 120000 });
   await SB.settled(pg).catch(() => {});
   /* words that sort before question 1 by themselves (9(a): "A…"), and question 7's own choices, as the held words have them */
-  await pg.evaluate(() => { stuffItemsBuild_().forEach(x => { if (/cube-numbers-9$/.test(x.row_id || '')) x.html = '<p>A square number</p>';
+  await pg.evaluate(() => { stuffTasksBuild_().forEach(x => { if (/cube-numbers-9$/.test(x.row_id || '')) x.html = '<p>A square number</p>';
     if (/cube-numbers-7$/.test(x.row_id || '')) x.choices = '36 | 52 | 100'; }); TRIED_V_++; paint(); });
   await SB.settled(pg).catch(() => {});
   const r = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff .card')].map(c => ({ n: (c.querySelector('[data-f="questionNumber"]') || {}).textContent || '',

@@ -86,11 +86,11 @@ async function page(plant) {
     ready: () => !!document.querySelector('#s-stuff') && typeof ASKS_ === 'object' && !!ASKS_.rows.video, timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => libAct_(x) === 'video' && /^video-/.test(x.id)), x = xs.find(y => y.id === 'video-r1');
+    const xs = stuffTasksBuild_().filter(x => libAct_(x) === 'video' && /^video-/.test(x.id)), x = xs.find(y => y.id === 'video-r1');
     const html = x ? card_(x, null, false, xs, [x]) /* alone: on a list the pill shows only when due today (owner, 13 Dec card spec) */ : '', cards = [...document.querySelectorAll('#s-stuff article.card')].map(c => c.textContent);
     const k = x && learnKeyOf_(x), box = [...document.querySelectorAll('#s-stuff input[data-task]')].find(b => b.dataset.k === k);
     if (box) { box.value = 'done'; learnSubmit_(box); }
-    const y = stuffItemsBuild_().find(z => z.id === 'video-r1');
+    const y = stuffTasksBuild_().find(z => z.id === 'video-r1');
     return { n: xs.length, html, cards, k, box: !!box, done: !!(k && LEARN.tried[k]), got: y ? learnDone_(y, k) : 0 };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

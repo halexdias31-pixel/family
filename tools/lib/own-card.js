@@ -6,7 +6,7 @@
 'use strict';
 const OWN_STEP = `() => {
   if (document.querySelector('#s-stuff .card [data-do="card-tool"][data-t="signout"]')) return 'there';
-  const own = stuffItemsBuild_().find(x => ownCardOf_(x)); if (!own) return 'no own row among the people';
+  const own = stuffTasksBuild_().find(x => ownCardOf_(x)); if (!own) return 'no own row among the people';
   for (const row of document.querySelectorAll('#s-stuff > p.chips:not(:first-child)')) {
     const cs = [...row.querySelectorAll('[data-do="filter"]')]; if (!cs.length) continue;
     const f = cs[0].dataset.f, vs = [].concat(detailOwn_(f, own)).map(String);

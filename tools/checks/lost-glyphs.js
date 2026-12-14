@@ -14,7 +14,7 @@ function faults(read, plant) {
   const box = {}; try { vm.runInNewContext(src + (plant === 'blind' ? '\nlostGlyphs_ = () => false;' : '') + '\nthis.f = lostGlyphs_;', box); } catch (e) { return ['js/learn.js lostGlyphs_ does not load: ' + e.message]; }
   ROWS.forEach(r => { if (box.f(r) !== r.want) out.push('row ' + r.id + (r.want ? ' with a lost glyph is shown' : ' is withheld, though whole')); });
   const sh = plant === 'unasked' ? shell.replace(' && !lostGlyphs_(x)', '') : shell;
-  if (!/stuffItemsBuild_\(\)\.filter\(x => kindOf_\(x\)\.label && !lostGlyphs_\(x\)\)/.test(sh)) out.push("the screen's one list (js/shell.js) does not withhold lost-glyph questions");
+  if (!/stuffTasksBuild_\(\)\.filter\(x => kindOf_\(x\)\.label && !lostGlyphs_\(x\)\)/.test(sh)) out.push("the screen's one list (js/shell.js) does not withhold lost-glyph questions");
   return out;
 }
 module.exports = {

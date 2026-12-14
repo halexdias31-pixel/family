@@ -152,7 +152,7 @@ async function ownTask(w) {
   const until = async (f, n) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await wait(500); } return null; };
   const text = k => w.eval('text_(' + JSON.stringify(k) + ')');
   const pill = t => [...d.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t);
-  const held = () => w.eval('(t => (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
+  const held = () => w.eval('(t => (typeof stuffTasksBuild_ === "function" ? stuffTasksBuild_() : []).some(x => x.kind === "task" && String(x.title || "") === t && !x.deleted))(' + JSON.stringify(title) + ')');
   /* NOTHING IS ADDED ON THE SITE (owner, 13 Dec): the task is made by the one write the Siri address shares (items.gs item write), as data */
   let wrote = null; try { wrote = await ceiling_(FETCH_MS + 30000, 'the task write') /* never waited on for ever */ (w.eval('(K => api({ action: "item", mode: "write", kind: "task", item: { [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || ""), title: ' + JSON.stringify(title) + ' } }).then(r => { if (typeof kindAsks_ === "function") kindAsks_(); return r; }))(KINDS_().task)')); /* then the page asks its kinds again, as the one write's reply does (js/view.js writeItem_) */ /* a new row carries its own id (the kind's id column, newId_), as every writer sends it */ } catch (e) { wrote = { error: String(e) }; }
   if (!wrote) return ['the one write sent nothing for a task'];
@@ -175,11 +175,11 @@ async function ownTask(w) {
   const f0 = w.fetch, gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
     if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
   /* ITS DELETE: nothing is deleted on the site (owner, 13 Dec, no Delete tag); the one write marks it deleted (js/view.js itemDelete_), as Siri's would */
-  w.eval('(t => { const x = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) itemDelete_(x); })(' + JSON.stringify(title) + ')');
+  w.eval('(t => { const x = (typeof stuffTasksBuild_ === "function" ? stuffTasksBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) itemDelete_(x); })(' + JSON.stringify(title) + ')');
   for (let i = 0; i < 40 && held(); i++) { if (i === 10) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
   if (held()) out.push('the task made was not deleted by the one write (' + JSON.stringify(gone).slice(0, 200) + ')');
   /* AND ANY LEFT BY AN EARLIER RUN (one whose Delete failed), deleted the same way: one's own, titled as this check titles them */
-  const left = Number(w.eval('(() => { const me = typeof madeMine_ === "function" ? madeMine_ : () => false; const xs = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : [])'
+  const left = Number(w.eval('(() => { const me = typeof madeMine_ === "function" ? madeMine_ : () => false; const xs = (typeof stuffTasksBuild_ === "function" ? stuffTasksBuild_() : [])'
     + '.filter(x => x.kind === "task" && !x.deleted && /^live-check [0-9a-z]+$/.test(String(x.title || "")) && me(x)); xs.forEach(x => itemDelete_(x)); return xs.length; })()'));
   if (left) { console.log('live-check: ' + left + ' task(s) left by an earlier run deleted'); await wait(8000); }
   w.fetch = f0;

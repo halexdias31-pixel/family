@@ -8,15 +8,15 @@ const PLANTS = { kind: t => t.replace('if (!ask && (!t || learnWire_(x) || !card
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'admin', at: '#', js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
-  for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffItemsBuild_().some(x => x.activity === 'chess'))); i++) await pg.waitForTimeout(500);
+  for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffTasksBuild_().some(x => x.activity === 'chess'))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const O = detailDef_('outOf'), G = detailDef_('got'), all = stuffItemsBuild_().filter(x => learnKeyOf_(x) && (learnAsk_(x) || !learnWire_(x)) && cardDoable_(x)); /* what cannot be done (a person, a place: js/shell.js cardDoable_, from the schema) is not done: no mark (owner, 13 Dec card spec) */
+    const O = detailDef_('outOf'), G = detailDef_('got'), all = stuffTasksBuild_().filter(x => learnKeyOf_(x) && (learnAsk_(x) || !learnWire_(x)) && cardDoable_(x)); /* what cannot be done (a person, a place: js/shell.js cardDoable_, from the schema) is not done: no mark (owner, 13 Dec card spec) */
     const say = x => detailOwn_(O, x).join(), kinds = {};
     all.forEach(x => { const k = x.kind + (learnAsk_(x) ? '/q' : ''); kinds[k] = kinds[k] || { n: 0, scored: 0, of: {} }; kinds[k].n++; if (say(x)) { kinds[k].scored++; kinds[k].of[say(x)] = 1; } });
     const c = all.find(x => x.activity === 'chess' && !LEARN.tried[learnKeyOf_(x)]); let got = null;
     if (c) { const k = learnKeyOf_(c); LEARN.tried[k] = { typed: 'done', ink: '', given: 'done', ok: null, v: 'sent', at: 1797000000000, got: 1, of: 1 }; paint();
-      const y = stuffItemsBuild_().find(z => learnKeyOf_(z) === k); got = y ? detailOwn_(G, y).join() : '(gone)'; }
+      const y = stuffTasksBuild_().find(z => learnKeyOf_(z) === k); got = y ? detailOwn_(G, y).join() : '(gone)'; }
     return { kinds, chess: !!c, got };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

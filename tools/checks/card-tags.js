@@ -26,7 +26,7 @@ function load(read, plant) {
   if (plant === 'away') code = code.replace("pill_('said', { data: { f: a.f }, html: esc(a.say) })", "pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) })");
   const ctx = { kept_: (items, but) => items.filter(x => ctx.STUFF.filters.filter(f => f.value !== ctx.ANY_ && f.field !== but).every(f => x[f.field] === f.value)), STUFF: { filters: [] }, ANY_: '∗', stepNot_: f => /^(id|topic)$/.test(f.field), attemptLast_: f => (f && f.attempt ? 1 : 0), ROW_NOT_: vm.runInNewContext(/^const ROW_NOT_ = (.*);$/m.exec(read('js/view.js'))[1]), /* the page's own */
     stepOrder_: () => FACETS, detailDef_: fd => FACETS.find(f => f.field === fd) || { field: fd }, detailOwn_: (f, x) => (x[f.field] == null || x[f.field] === '' ? [] : [String(x[f.field])]),
-    spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffItemsBuild_: () => ROWS, esc: s => String(s),
+    spellKey_: v => String(v).toLowerCase(), partName_: () => '', chipName_: (a, f, v) => v, stuffTasksBuild_: () => ROWS, esc: s => String(s),
     sayRaw_: o => (o.w === 'one-mark' ? '1 mark' : o.vars.n + ' marks'), doneUnder_: () => false,
     cardNumber_: x => x.question, tickListed_: () => false, learnAsk_: () => true, nameOf_: x => x.paperId + ' Q' + x.question, pill_: (is, o) => JSON.stringify({ do: o.do, data: o.data, text: o.html || o.text }) };
   vm.runInNewContext(code + '\nthis.tags = cardTags_; this.split = cardSplit_; this.fp = filterPill_; this.gap = CARD_WORD_GAP_;', ctx);
@@ -70,7 +70,7 @@ function faults(read, plant) {
   /* the Docket's task is the one card (shell.js card_, its pills cardSplit_'s): the Finder draws the list's rows (learn.js listRows_) by it, no card of its own */
   const cardSrc = (/^const card_ = [\s\S]*?actsPart_\(x\)\] \}\); \};/m.exec(read('js/shell.js')) || [''])[0];
   const shSrc = read('js/shell.js');
-  if (!/listRows_\(stuffItemsBuild_\(\)/.test(shSrc) || !/shown\.map\(\(x, i\) => card_\(x,/.test(shSrc) || !/cardSplit_\(x, L, all, view\)/.test(cardSrc) || /const tickPills_ = |function tickListPart_/.test(read('js/learn.js'))) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js listRows_, js/shell.js paintPath_ and card_)");
+  if (!/listRows_\(stuffTasksBuild_\(\)/.test(shSrc) || !/shown\.map\(\(x, i\) => card_\(x,/.test(shSrc) || !/cardSplit_\(x, L, all, view\)/.test(cardSrc) || /const tickPills_ = |function tickListPart_/.test(read('js/learn.js'))) out.push("the Docket's task is not drawn by the one card with the path's pills (js/learn.js listRows_, js/shell.js paintPath_ and card_)");
   return [...new Set(out)].slice(0, 10);
 }
 module.exports = {

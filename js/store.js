@@ -21,7 +21,7 @@ const getNow_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).c
   if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
 /* THE DATA'S VERSION (owner, 13 Dec: 8 s to show a card; every paint built every record again): moved on by every write to DATA, every load,
-   every save and every entry, so the records built from it (shell.js stuffItemsBuild_) are built once a version. because: should.now */
+   every save and every entry, so the records built from it (shell.js stuffTasksBuild_) are built once a version. because: should.now */
 let STUFF_V_ = 0;
 const stuffDirty_ = () => { STUFF_V_++; };
 const keep_ = (k, v) => { DATA[k] = v; stuffDirty_(); return v; };

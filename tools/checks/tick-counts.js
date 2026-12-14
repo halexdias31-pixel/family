@@ -10,15 +10,15 @@ async function page(plant) {
   /* the address slices-come opens: 1st Class Maths' GCSE questions come in their slices */
   const pg = await SB.open({ as: 'child', at: '#type=Task&category=Questions&exam=GCSE&madeBy=1st+Class+Maths&paperSide=Question&examYear=%E2%88%97&tier=%E2%88%97',
     js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff'), timeout: 90000 });
-  for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffItemsBuild_().some(x => learnAsk_(x) && learnKeyOf_(x)))); i++) await pg.waitForTimeout(500);
+  for (let i = 0; i < 40 && !(await pg.evaluate(() => stuffTasksBuild_().some(x => learnAsk_(x) && learnKeyOf_(x)))); i++) await pg.waitForTimeout(500);
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const F = detailDef_('got'), got = () => stuffItemsBuild_().filter(x => detailOwn_(F, x).length);
-    const x = stuffItemsBuild_().find(y => learnAsk_(y) && learnKeyOf_(y) && !LEARN.tried[learnKeyOf_(y)]), k = x && learnKeyOf_(x);
+    const F = detailDef_('got'), got = () => stuffTasksBuild_().filter(x => detailOwn_(F, x).length);
+    const x = stuffTasksBuild_().find(y => learnAsk_(y) && learnKeyOf_(y) && !LEARN.tried[learnKeyOf_(y)]), k = x && learnKeyOf_(x);
     if (!x) return { none: true };
     const before = got().length, was = detailOwn_(F, x).join();
     LEARN.tried[k] = { typed: '1', ink: '', given: '1', ok: true, v: 'right', at: Date.now() }; paint();
-    const y = stuffItemsBuild_().find(z => learnKeyOf_(z) === k);
+    const y = stuffTasksBuild_().find(z => learnKeyOf_(z) === k);
     return { before, after: got().length, was, now: y ? detailOwn_(F, y).join() : '(gone)' };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

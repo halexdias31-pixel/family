@@ -1,5 +1,5 @@
 /* @family. — tools/checks/build-once.js THE RECORDS ARE BUILT ONCE A VERSION, AND NO READER CHANGES THEM (owner, 13 Dec: 8 s to show a card;
-   every paint built every record again). js/shell.js stuffItemsBuild_ keeps the records it built while the data's version (store.js
+   every paint built every record again). js/shell.js stuffTasksBuild_ keeps the records it built while the data's version (store.js
    STUFF_V_), the answers, the library rows, the kinds and the viewer are the same, so a reader that changed one would change what every later
    paint draws. On made-up pages (jsdom, tools/lib/site-browser.js): a guest at Task › Questions › Maths and a child at Task › Made by me,
    each painted, stepped through the Finder's first choices, then painted three times more: (1) those three paints build no record (nothing
@@ -14,7 +14,7 @@ async function page(plant) {
   for (const [n, as, at] of SCENES) {
     const pg = await SB.open({ as, at, js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff [data-do], #s-stuff .card'), timeout: 120000 });
     await SB.settled(pg);
-    out[n] = await pg.evaluate(() => { paint(); stuffDirty_(); /* a fresh build, fresh records, no reader has seen yet */ const recs = stuffItemsBuild_(), was = recs.map(x => JSON.stringify(x));
+    out[n] = await pg.evaluate(() => { paint(); stuffDirty_(); /* a fresh build, fresh records, no reader has seen yet */ const recs = stuffTasksBuild_(), was = recs.map(x => JSON.stringify(x));
       for (let i = 0; i < 3; i++) { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')][i]; if (b) b.click(); paint(); }
       const n0 = STUFF_BUILD_N_; paint(); paint(); paint(); /* nothing written, nothing tapped: built no more */
       const changed = recs.map((x, i) => (JSON.stringify(x) !== was[i] ? String(x.id || x.title || i) : '')).filter(Boolean);

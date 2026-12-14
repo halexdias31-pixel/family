@@ -12,10 +12,10 @@ function personListPure_(d) {
   return o;
 }
 const personListImg_ = () => { const i = storeImg_(TAB.things, []); return storeImg_(TAB.things, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)); };
-const personListRows_ = t => (t.rows || []).filter(r => S(r.id) && S(r.id)[0] !== '~' && S(r.kind) === 'task' && personListPure_(taskDetails_(storeItemShape_(S(r.kind)), r)));
+const personListRows_ = t => (t.rows || []).filter(r => S(r.id) && S(r.id)[0] !== '~' && S(r.kind) === 'task' && personListPure_(taskDetails_(storeTaskShape_(S(r.kind)), r)));
 function personListJob_() {
   return { parts: [{ tab: TAB.things, read: personListImg_, from: personListRows_,
-    to: r => { const T = storeItemShape_(S(r.kind)), c = taskCells_(T, personListPure_(taskDetails_(T, r))); return { set: c.set, fields: c.fields }; } }],
+    to: r => { const T = storeTaskShape_(S(r.kind)), c = taskCells_(T, personListPure_(taskDetails_(T, r))); return { set: c.set, fields: c.fields }; } }],
     said: l => l.length + ' task(s) whose people (person_id) are written as a real list (each old cell kept in the backup first)' };
 }
 function proofPersonList_() { clearCache(); const n = personListRows_(personListImg_()).length; return n ? n + ' task(s) still hold their people as a comma-joined string' : ''; }

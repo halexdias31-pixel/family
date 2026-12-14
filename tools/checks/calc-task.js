@@ -11,7 +11,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Tool', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => x.activity === 'calculator'), x = xs[0];
+    const xs = stuffTasksBuild_().filter(x => x.activity === 'calculator'), x = xs[0];
     const html = x ? card_(x, null, false, xs, xs) : '';
     const b = document.querySelector('#s-stuff .calc-box'); if (b) { b.value = '2+3*4'; b.dispatchEvent(new Event('input', { bubbles: true })); }
     const out = (document.querySelector('#s-stuff .calc-out') || {}).textContent || '';

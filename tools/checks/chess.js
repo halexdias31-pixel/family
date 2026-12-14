@@ -15,7 +15,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', at: '#type=Task&category=Game', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof chessBoard_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => x.activity === 'chess'), x = xs[0];
+    const xs = stuffTasksBuild_().filter(x => x.activity === 'chess'), x = xs[0];
     const html = x ? card_(x, null, false, xs, xs) : '';
     const tap = i => { const b = document.querySelector('#s-stuff [data-do="chess-sq"][data-sq="' + i + '"]'); if (b) b.click(); return !!b; };
     const say = () => (document.querySelector('#s-stuff .chess-say') || {}).textContent || '';

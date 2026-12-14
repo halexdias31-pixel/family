@@ -6,7 +6,7 @@ const SIGN = { step: '', who: '', pin: [], busy: false, at: '' };
 const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u && u.name) || '';
 /* SIGNING IN IS AN ITEM (owner, 9 Dec): no sign-in screen and no Guest button; the site opens on the Finder for everyone, and People holds a
    "Sign in" item whose one pill (the same as every task's) takes "handle PIN". Signed in, the same item says "Sign out" and takes "sign out".
-   The item is made here, never stored; shell.js stuffItemsBuild_ puts it among the people. because: site.form (one pill, one way) */
+   The item is made here, never stored; shell.js stuffTasksBuild_ puts it among the people. because: site.form (one pill, one way) */
 const SIGN_ITEM_ID = '_sign';
 /* ONE OBJECT WHILE THE VIEWER IS THE SAME (signed in or not), so what is kept of a path's records (view.js keptKept_) stays kept across paints. */
 const SIGN_ITEMS_ = {};
@@ -26,7 +26,7 @@ function signAnswer_(typed, box) {
   if (!m) { SIGN.said = { w: 'sign-in-how' }; paint(); return; }
   const who = m[1], pin = m[2];
   /* SIGNED IN, YOUR OWN CARD (owner, 13 Dec card spec): the site opens People, where one's own card is (the sign item's own type, read as the Finder reads it). */
-  let at = null; try { const si = stuffItemsBuild_().find(signItemOf_), tf = detailDef_('type'), tv = si && tf ? detailOwn_(tf, si)[0] : ''; if (tv) at = [{ field: 'type', value: tv }]; } catch (e) { at = null; }
+  let at = null; try { const si = stuffTasksBuild_().find(signItemOf_), tf = detailDef_('type'), tv = si && tf ? detailOwn_(tf, si)[0] : ''; if (tv) at = [{ field: 'type', value: tv }]; } catch (e) { at = null; }
   /* ONE ROUND TRIP (backend dopost.gs signInWithPayload_): the entry carries the signed-in payload; load() draws from it, asking nothing more. */
   signSend_({ action: 'verifyLogin', email: who, name: who, pin, payload: 1 }, d => {
     const pay = d.payload && typeof d.payload === 'object' ? d.payload : null;

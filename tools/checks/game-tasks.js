@@ -16,7 +16,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#type=Task&category=Game', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_(), games = xs.filter(x => x.category === 'Game'), by = a => xs.find(x => x.activity === a);
+    const xs = stuffTasksBuild_(), games = xs.filter(x => x.category === 'Game'), by = a => xs.find(x => x.activity === a);
     const html = ['flappy', 'emulator', 'chess4'].map(a => (by(a) ? card_(by(a), null, false, xs, xs) : '')).join('\n');
     let S = fbNew_(); for (let i = 0; i < 200 && !S.dead; i++) fbStep_(S, 0.5); const fell = S.dead;
     S = fbNew_(); for (let i = 0; i < 60; i++) { if (i % 20 === 0) fbFlap_(S); fbStep_(S, 0.5); }

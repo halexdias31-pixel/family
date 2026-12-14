@@ -69,7 +69,7 @@ function placeSet_(t, row, values) {
     if (v === '') delete p[k]; else p[k] = v;
     row[f] = storeCellOut_(v); changed.push(f);
   });
-  if (changed.length) { const c = placeItemPure_(p, ''); c.set = S(h.set); storeItemWrite_(img, c); }
+  if (changed.length) { const c = placeItemPure_(p, ''); c.set = S(h.set); storeTaskWrite_(img, c); }
   return changed;
 }
 /* THE PLACES ONE PERSON KEEPS. */
