@@ -28,7 +28,10 @@ function countFile(t, N) {
   let m; STR.lastIndex = 0; while ((m = STR.exec(raw))) { const s = m[1] != null ? m[1] : m[2];
     if (/^[A-Z][a-z’']+(?: [A-Za-z’',&-]+){1,}[.!?…:]?$/.test(s) && !/\b(?:function|return|const)\b/.test(s)) c.words.push(s); }
   const bare = raw.replace(STR, '""').replace(/`(?:[^`\\]|\\.)*`/g, '""').replace(/\/(?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g, '/r/');
-  (bare.match(/(?<![\w.$])(?:\d+\.\d+|\d+e\d+|\d+)(?![\w.])/g) || []).filter(n => !PLAIN.has(n)).forEach(n => c.numbers.push(n));
+  /* A MODULE'S OWN TABLE (owner, 14 Dec: "the constants in one token or settings table per module rather than loose"): the values of a
+     top-level `const NAME_ = { ... };` (a name in capitals, an object of named values) are named once, so not counted; a loose number is. */
+  const loose = bare.replace(/^const [A-Z][A-Z0-9_]*_? = \{[^\n]*\};?$/gm, '');
+  (loose.match(/(?<![\w.$])(?:\d+\.\d+|\d+e\d+|\d+)(?![\w.])/g) || []).filter(n => !PLAIN.has(n)).forEach(n => c.numbers.push(n));
   (raw.match(/\[\s*(?:(?:'[^'\n]*'|"[^"\n]*")\s*,\s*){2,}(?:'[^'\n]*'|"[^"\n]*")\s*,?\s*\]/g) || []).forEach(l => c.lists.push(l.slice(0, 60)));
   const re = /(?:[!=]==?\s*(['"])([^'"\n]+)\1|(['"])([^'"\n]+)\3\s*[!=]==?|\bcase\s+(['"])([^'"\n]+)\5\s*:)/g;
   while ((m = re.exec(raw))) { const v = m[2] || m[4] || m[6]; if (N.has(v)) c.branches.push(v); }

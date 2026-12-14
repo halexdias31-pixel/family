@@ -5,7 +5,7 @@
    tap and a tap, no rules yet). Proven by tools/checks/game-tasks.js. */
 
 /* ---------- FLAPPY BIRD: the bird falls, a tap flaps; pipes come every FB_.spawn frames; a hit ends the round, a tap starts another. */
-const FB_ = { grav: 0.45, flap: -7, gap: 98, pipeW: 42, speed: 2, spawn: 90, w: 300, h: 400 };
+const FB_ = { grav: 0.45, flap: -7, gap: 98, pipeW: 42, speed: 2, spawn: 90, w: 300, h: 400, pipeTop: 40, pipeRoom: 110, scoreY: 42 };
 let FB_RUN_ = null;
 function flappyBoard_() { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
   return '<canvas class="flappy" width="' + FB_.w + '" height="' + FB_.h + '" role="img" aria-label="Flappy Bird"></canvas>';
@@ -13,7 +13,7 @@ function flappyBoard_() { /* a function, not a const: card_ finds an activity's 
 /* ONE ROUND'S STATE, pure (tools/checks/game-tasks.js steps it): a new round, one frame, a flap. */
 const fbNew_ = () => ({ y: FB_.h / 2, vy: 0, pipes: [], score: 0, frame: 0, dead: false });
 const fbStep_ = (S, rnd) => { if (S.dead) return S; S.frame++; S.vy += FB_.grav; S.y += S.vy;
-  if (S.frame % FB_.spawn === 0) S.pipes.push({ x: FB_.w, top: 40 + (rnd == null ? Math.random() : rnd) * (FB_.h - FB_.gap - 110), scored: false });
+  if (S.frame % FB_.spawn === 0) S.pipes.push({ x: FB_.w, top: FB_.pipeTop + (rnd == null ? Math.random() : rnd) * (FB_.h - FB_.gap - FB_.pipeRoom), scored: false });
   S.pipes.forEach(p => { p.x -= FB_.speed; if (!p.scored && p.x + FB_.pipeW < 60) { p.scored = true; S.score++; } });
   S.pipes = S.pipes.filter(p => p.x + FB_.pipeW > 0);
   const r = 9, hit = S.pipes.some(p => 60 + r > p.x && 60 - r < p.x + FB_.pipeW && (S.y - r < p.top || S.y + r > p.top + FB_.gap));
@@ -25,7 +25,7 @@ const fbDraw_ = (c, S) => { const x = c.getContext && c.getContext('2d'); if (!x
   x.fillStyle = css.getPropertyValue('--fill-light'); x.fillRect(0, 0, FB_.w, FB_.h);
   x.fillStyle = css.getPropertyValue('--act'); S.pipes.forEach(p => { x.fillRect(p.x, 0, FB_.pipeW, p.top); x.fillRect(p.x, p.top + FB_.gap, FB_.pipeW, FB_.h); });
   x.fillStyle = css.color; x.beginPath(); x.arc(60, S.y, 9, 0, Math.PI * 2); x.fill();
-  x.font = gameFont_(css, 2); x.textAlign = 'center'; x.fillText(String(S.score), FB_.w / 2, 42); };
+  x.font = gameFont_(css, 2); x.textAlign = 'center'; x.fillText(String(S.score), FB_.w / 2, FB_.scoreY); };
 const fbTap_ = c => { if (!FB_RUN_ || FB_RUN_.c !== c || FB_RUN_.S.dead) { FB_RUN_ = { c, S: fbNew_() };
     const R = FB_RUN_, go = () => { if (FB_RUN_ !== R || !c.isConnected) return; fbStep_(R.S); fbDraw_(c, R.S); if (!R.S.dead) requestAnimationFrame(go); };
     requestAnimationFrame(go); }
@@ -46,8 +46,8 @@ const emuLib_ = () => (window.jsnes ? Promise.resolve(window.jsnes) : new Promis
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('emu-file') || !b.files || !b.files[0]) return;
   if (emuSys_(b.files[0].name) !== 'nes') { emuOther_(b); return; }
   const c = b.closest('.card') && b.closest('.card').querySelector('canvas.emu'), rd = new FileReader(); if (!c) return;
-  rd.onload = () => emuLib_().then(J => { const x = c.getContext('2d'), img = x.createImageData(256, 240);
-    const nes = new J.NES({ onFrame: buf => { for (let i = 0; i < buf.length; i++) { const p = buf[i]; img.data[i * 4] = p & 255; img.data[i * 4 + 1] = (p >> 8) & 255; img.data[i * 4 + 2] = (p >> 16) & 255; img.data[i * 4 + 3] = 255; } x.putImageData(img, 0, 0); } });
+  rd.onload = () => emuLib_().then(J => { const x = c.getContext('2d'), img = x.createImageData(NES_.w, NES_.h);
+    const nes = new J.NES({ onFrame: buf => { for (let i = 0; i < buf.length; i++) { const p = buf[i]; NES_.shifts.forEach((b, k) => { img.data[i * 4 + k] = (p >> b) & NES_.byte; }); img.data[i * 4 + 3] = NES_.byte; } x.putImageData(img, 0, 0); } });
     nes.loadROM(String(rd.result)); const R = EMU_ = { nes, c }; const go = () => { if (EMU_ !== R || !c.isConnected) return; nes.frame(); requestAnimationFrame(go); }; requestAnimationFrame(go); }).catch(() => {});
   rd.readAsBinaryString(b.files[0]); });
 /* THE OTHER SYSTEMS (owner, 13 Dec: back as the older site had them): Game Boy and Color, Advance, N64 and DS, by EmulatorJS (GPL-3.0) and its
@@ -72,11 +72,15 @@ function emuOther_(b) {
 /* ---------- CHESS FOR FOUR (a stub, owner 13 Dec: queued): the 14 × 14 board less its four 3 × 3 corners, four armies (red, blue, yellow,
    green) on chess.js's pieces, played in turn round the board; a tap picks one of the side to move, a tap on another square puts it there.
    No rules yet: any square that is on the board. */
-const C4_N = 14, C4_SIDES = ['red', 'blue', 'yellow', 'green'];
+/* THE CONSOLE'S SCREEN: jsnes's frame size and each pixel's red, green and blue bits (its word: blue high, red low), one byte each */
+const NES_ = { w: 256, h: 240, byte: 255, shifts: [0, 8, 16] };
+/* CHESS FOR FOUR: the board's side; the corners cut away are three squares deep */
+const C4_BOARD_ = { n: 14 };
+const C4_N = C4_BOARD_.n, C4_SIDES = ['red', 'blue', 'yellow', 'green'];
 const c4On_ = i => { const f = i % C4_N, r = Math.floor(i / C4_N); return !((f < 3 || f > 10) && (r < 3 || r > 10)); };
 function c4New_() { const b = Array(C4_N * C4_N).fill(null), back = 'rnbkqbnr'.split(''), put = (sq, p, s) => { b[sq] = { p, s }; };
-  back.forEach((p, k) => { put(13 * C4_N + 3 + k, p, 0); put(12 * C4_N + 3 + k, 'p', 0); put(0 * C4_N + 3 + k, p, 2); put(1 * C4_N + 3 + k, 'p', 2);
-    put((3 + k) * C4_N + 0, p, 1); put((3 + k) * C4_N + 1, 'p', 1); put((3 + k) * C4_N + 13, p, 3); put((3 + k) * C4_N + 12, 'p', 3); });
+  back.forEach((p, k) => { put((C4_N - 1) * C4_N + 3 + k, p, 0); put((C4_N - 2) * C4_N + 3 + k, 'p', 0); put(0 * C4_N + 3 + k, p, 2); put(1 * C4_N + 3 + k, 'p', 2);
+    put((3 + k) * C4_N + 0, p, 1); put((3 + k) * C4_N + 1, 'p', 1); put((3 + k) * C4_N + C4_N - 1, p, 3); put((3 + k) * C4_N + C4_N - 2, 'p', 3); });
   return { b, turn: 0, pick: -1 }; }
 let C4_ = null;
 const C4_GLYPH = [{ k: '\u2654', q: '\u2655', r: '\u2656', b: '\u2657', n: '\u2658', p: '\u2659' }, CH_GLYPH]; /* red and yellow outlined, blue and green filled */
@@ -93,7 +97,7 @@ Object.assign(DO_, { 'chess4-sq': el => { c4Tap_(C4_ = C4_ || c4New_(), Number(e
    above. The maps are public OpenStreetMap data (data/race-maps/, ODbL, LICENSE.md), one file per town, listed in index.json; a place is
    chosen from that list, never from where the player is (no location asked or kept). Arrows steer and drive; off the road the car slows. Its
    one number is the metres driven on the road this round; nothing is kept. */
-const RACE_ = { w: 320, h: 320, scale: 1.5, accel: 0.12, drag: 0.98, grass: 0.9, turn: 0.05, top: 6 };
+const RACE_ = { w: 320, h: 320, scale: 1.5, accel: 0.12, drag: 0.98, grass: 0.9, turn: 0.05, top: 6, carW: 6, carH: 3 };
 let RACE_RUN_ = null, RACE_LIST_ = null;
 function racerBoard_(x) {
   const places = RACE_LIST_ || [];
@@ -115,7 +119,7 @@ const raceDraw_ = (c, R) => { const x = c.getContext && c.getContext('2d'); if (
   x.fillStyle = css.getPropertyValue('--fill-light'); x.fillRect(0, 0, RACE_.w, RACE_.h); x.save(); x.translate(RACE_.w / 2, RACE_.h / 2); x.scale(k, -k); x.translate(-S.x, -S.y);
   x.strokeStyle = css.getPropertyValue('--fill-dark'); x.lineCap = 'round';
   R.roads.forEach(r => { x.lineWidth = r.w; x.beginPath(); r.line.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke(); });
-  x.translate(S.x, S.y); x.rotate(S.a); x.fillStyle = css.getPropertyValue('--act'); x.fillRect(-3, -1.5, 6, 3); x.restore();
+  x.translate(S.x, S.y); x.rotate(S.a); x.fillStyle = css.getPropertyValue('--act'); x.fillRect(-RACE_.carW / 2, -RACE_.carH / 2, RACE_.carW, RACE_.carH); x.restore();
   x.fillStyle = css.color; x.font = gameFont_(css, 1); x.fillText(Math.round(S.m) + ' m', 8, 24); };
 const RACE_KEYS_ = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }, RACE_HELD_ = {};
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = RACE_KEYS_[e.key]; if (!k || !RACE_RUN_ || !RACE_RUN_.c.isConnected) return; e.preventDefault(); RACE_HELD_[k] = t === 'keydown'; }));

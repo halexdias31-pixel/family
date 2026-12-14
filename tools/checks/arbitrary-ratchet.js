@@ -16,6 +16,7 @@ function run(read, tracked, plant) {
 module.exports = { run,
   breaks: [{ what: 'a sentence typed in code', file: 'js/planted.js', text: "const x = () => 'Something went wrong here.';" },
     { what: 'a number typed in code', file: 'js/planted.js', text: 'const LIMIT = 437;' },
+    { what: 'a number in an object not named as the module\'s table', file: 'js/planted.js', text: 'const opts = { size: 437 };' },
     { what: 'a hand list of words', file: 'backend/planted.gs', text: "const L = ['hand one', 'hand two', 'hand three'];" },
     { what: 'a branch on a named value', file: 'js/planted.js', text: "const f = x => x.unit === 'month';" }],
   fail: 'something new was typed by hand in the code (a sentence, a number, a word list or a branch on a named value)',
