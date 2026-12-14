@@ -7,9 +7,10 @@
    - schema.json task declares `book`; tools/split-library.js gives each chapter its book and the book's empty details.
    Planted: each put back. because: should.once+site.form */
 'use strict';
+const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js'), schema = read('data/settings/schema.json'), split = read('tools/split-library.js');
+  let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js').replace(plant && plant.p === 'noun' ? '.noun || a' : '\u0000', '.word || a'), schema = read('data/settings/schema.json'), split = read('tools/split-library.js');
   if (p === 'activity') kinds = kinds.replace('"noun": "info card",\n   "info": true,', '"noun": "info card",');
   if (p === 'noun') kinds = kinds.replace('"noun": "info card",', '"noun": "textbook",');
   if (p === 'kind') kinds = kinds.replace('"kinds": {', '"kinds": {"textbook": {"is": "task"},');
@@ -26,13 +27,15 @@ function run(read, tracked, plant) {
   named(K.kinds).forEach(k => out.push('kinds.json: a kind `' + k + '` for textbooks'));
   named(A).forEach(k => out.push('kinds.json: an activity `' + k + '` for textbooks'));
   named((K.posts || {}).items).forEach(k => out.push('kinds.json posts.items: a door `' + k + '` for textbooks'));
-  if (!/const activityWord_ = a => [^\n]*\.noun \|\| a\)\)\);/.test(view)) out.push('js/view.js activityWord_: an activity is not said by its noun (the info cards would show under another name)');
+  { const aw = (/^const activityWord_ = [^\n]*/m.exec(view) || [''])[0], W = { capFirst_: s => s[0].toUpperCase() + s.slice(1), PLURAL_: s => s + 's', TASK_KINDS: { activity: { content: { noun: 'info card' } } } };
+    try { vm.runInNewContext(aw + '; this.r = activityWord_("content");', W); } catch (e) { W.r = 'throws ' + e.message; }
+    if (W.r !== 'Info cards') out.push('js/view.js activityWord_: an activity is not said by its noun (the info cards would show under another name): ' + W.r); }
   if (!(((S.kinds || {}).task || {}).fields || {}).book) out.push('schema.json task: no `book` field (the step a book is)');
   if (!/\{ book: String\(b\.title \|\| ''\)\.trim\(\), _at: \+r\.chapter \|\| 0 \}/.test(split)) out.push('tools/split-library.js: a chapter does not carry its book and its place in it (`_at`, so chapters keep their order)');
   return out;
 }
 module.exports = { run, fail: 'textbooks are a separate activity, kind or door again', pass: 'every textbook chapter is an info card: an ordinary task, its book a detail',
-  breaks: [{ what: 'the textbooks an activity again', p: 'activity' }, { what: 'a textbook kind', p: 'kind' }, { what: 'a textbook door', p: 'door' },
+  breaks: [{ what: 'the textbooks an activity again', p: 'activity' }, { what: 'an activity not said by its noun', p: 'noun' }, { what: 'a textbook kind', p: 'kind' }, { what: 'a textbook door', p: 'door' },
     { what: 'Textbooks the noun again', p: 'noun' }, { what: 'the choice not said by its noun', p: 'say' }, { what: 'a chapter without its book', p: 'book' }, { what: 'no book field', p: 'schema' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('info-cards: ' + x)); const caught = module.exports.breaks.every(b => run(read, null, b).length);

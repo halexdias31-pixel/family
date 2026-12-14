@@ -6,6 +6,7 @@
 const vm = require('vm');
 function run(read, tracked, plant) {
   const p = plant && plant.p; let kinds = require('../lib/kinds-text.js').text(read), sh = read('js/shell.js');
+  if (p === 'owncard') sh = sh.replace('kindSignsIn_(x.kind) && ', '');
   if (p === 'self') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "find": {"self": true},');
   if (p === 'byname') sh = sh.replace("const kindSignsIn_ = k => { const S", "const kindSignsIn_ = k => k === 'person' || { const S".replace(' || {', ' ? true : (() => {')) ;
   let schema = read('data/settings/schema.json'), sd = read('tools/lib/site-data.js'), cg = read('tools/cards-gen.js');
@@ -27,7 +28,9 @@ function run(read, tracked, plant) {
   const src = (/^const kindSignsIn_ = [^\n]*/m.exec(sh) || [''])[0], C = { TASK_KINDS: { schema: { can: { signIn: 'account' }, kinds: { task: {}, person: { adds: ['account'] }, venue: { adds: ['account'] } } } } };
   try { vm.runInNewContext(src + '; this.r = [kindSignsIn_("person"), kindSignsIn_("venue"), kindSignsIn_("task")].join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'true,true,false') out.push('js/shell.js kindSignsIn_ is not read from the schema (a kind adding the sign-in field): ' + C.r);
-  if (!/const ownCardOf_ = x => !!\(USER && x && kindSignsIn_\(x\.kind\)/.test(sh)) out.push('js/shell.js ownCardOf_ does not read kindSignsIn_');
+  { const oc = (/^const ownCardOf_ = [^\n]*/m.exec(sh) || [''])[0], O = { USER: { personId: 'P1' }, kindSignsIn_: k => k === 'person' };
+    try { vm.runInNewContext(oc + '; this.r = [ownCardOf_({ kind: "person", person_id: "P1" }), ownCardOf_({ kind: "task", person_id: "P1" }), ownCardOf_({ kind: "person", person_id: "P2" })].join();', O); } catch (e) { O.r = 'throws ' + e.message; }
+    if (O.r !== 'true,false,false') out.push('js/shell.js ownCardOf_ does not read kindSignsIn_ (one\'s own card is a kind that signs in, holding one\'s id): ' + O.r); }
   /* A FIELD ONLY THE SITE'S HOLDER SEES, FROM THE SCHEMA (was kinds.json person see.hide.admin): person `note` is `hide: "admin"`, and both
      the phone's kinds (site-data kindsBare) and the backend's (cards-gen TASK_STORE_KINDS) carry it as see.hide.admin. */
   let SC; try { SC = JSON.parse(schema); } catch (e) { return out.concat('schema.json does not parse'); }
@@ -58,7 +61,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a kind keeps a setting the schema derives', pass: 'one\'s own card from the schema (a kind that signs in); no empty kind settings',
-  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }, { what: 'a person\'s note leaked (schema hide dropped)', p: 'leak' }, { what: 'the phone not reading the schema\'s hide', p: 'frontleak' }, { what: 'the words flag dropped', p: 'nowords' }, { what: 'the e-ink plan by kind name', p: 'einkkind' }, { what: 'the PIN not in the one never list', p: 'pinsent' }, { what: 'the schema\'s id rule dropped', p: 'noids' }, { what: 'setting not named by the schema', p: 'nosetting' }, { what: 'the column marks dropped', p: 'nocols' }, { what: 'a list says its needs', p: 'listneed' }, { what: 'list fields back in kinds.json', p: 'listfields' }] };
+  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'one\'s own card not by the kind that signs in', p: 'owncard' }, { what: 'the rule read by kind name', p: 'byname' }, { what: 'a person\'s note leaked (schema hide dropped)', p: 'leak' }, { what: 'the phone not reading the schema\'s hide', p: 'frontleak' }, { what: 'the words flag dropped', p: 'nowords' }, { what: 'the e-ink plan by kind name', p: 'einkkind' }, { what: 'the PIN not in the one never list', p: 'pinsent' }, { what: 'the schema\'s id rule dropped', p: 'noids' }, { what: 'setting not named by the schema', p: 'nosetting' }, { what: 'the column marks dropped', p: 'nocols' }, { what: 'a list says its needs', p: 'listneed' }, { what: 'list fields back in kinds.json', p: 'listfields' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('kind-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('kind-derived: planted break not caught: ' + missed.join(', '));
