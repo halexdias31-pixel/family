@@ -4,7 +4,7 @@
 function shapesOld_() {
   const out = {}, count = (k, fn) => { try { out[k] = fn(); } catch (err) { out[k] = null; } };
   const things = () => { const i = storeImg_(TAB.things, []); return storeImg_(TAB.things, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)).rows.filter(r => S(r.id) && S(r.id)[0] !== '~'); };
-  const fieldsOf = r => itemFields_(storeItemShape_(S(r.kind)), r);
+  const fieldsOf = r => taskDetails_(storeItemShape_(S(r.kind)), r);
   /* the rows the task standard is for: a kind that has one (kinds.json `std`); a person, place or room keeps its own max_students, venue, room */
   const stdRows = () => things().filter(r => LIST_KINDS[S(r.kind)] && LIST_KINDS[S(r.kind)].std);
   /* agreement rows (store-places.gs PLACE_KINDS: read until lesson-money-7dec moved them) */

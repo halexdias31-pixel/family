@@ -221,7 +221,7 @@ function storeRead_(name, kinds) {
   /* THE TASKS WITH THE DOCKET'S OWN ROWS (sign-in profile, 10 Dec): the Docket is read as tasks and its head rows (store-docket.gs docketImg_),
      so the two are brought in the same sheet calls; the rows kept are still only the kinds asked (below). */
   const it = storeImg_(ev ? TAB.events_log : TAB.things, th && kinds.indexOf('task') !== -1 && typeof DOCKET_KIND === 'string' ? kinds.concat(DOCKET_KIND) : kinds);
-  const dOf = r => { if (th) return itemFields_(storeItemShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
+  const dOf = r => { if (th) return taskDetails_(storeItemShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   /* ONLY THE ROWS OF THE KEYS ASKED (a part loaded earlier in this request is not a kind's row). */
   const all = it.rows.filter(r => kinds.indexOf(th ? storeKeyOf_(r) : S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
@@ -232,7 +232,7 @@ function storeRead_(name, kinds) {
   /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
   let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
-    const once = itemsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => itemKey_(x.id, dOf(x)) === itemKey_(y.id, dOf(y)));
+    const once = itemsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => taskKey_(x.id, dOf(x)) === taskKey_(y.id, dOf(y)));
     if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)
     mine = once.rows;
   }
@@ -260,7 +260,7 @@ function storeSave_(t, row, fields) {
   if (fields && th) {
     const v = tabRows_(it.sheet, row._item._row, 1, it.headers.length)[0], fresh = { kind: row._item.kind };
     it.headers.forEach((h, c) => { if (h) fresh[h] = v[c]; });
-    d = itemFields_(storeItemShape_(S(fresh.kind)), fresh);
+    d = taskDetails_(storeItemShape_(S(fresh.kind)), fresh);
     fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
   } else t.headers.forEach(h => { if (row[h] !== undefined) d[h] = storeCellOut_(row[h]); });
   if (th) { storeItemPut_(it, row._item, S(row._item.kind), d); return; }
@@ -296,7 +296,7 @@ function storeSchema_(name, cols) {
   if (!mark) { const gap = (cols || []).filter(c => t.headers.indexOf(c) === -1); return gap.length ? 'in the store, lacking ' + gap.join(', ') : 'in the store, up to date'; }
   const col = 'data';
   let d = {};
-  if (t.moved.th) d = itemFields_(storeItemShape_(S(mark.kind)), mark);
+  if (t.moved.th) d = taskDetails_(storeItemShape_(S(mark.kind)), mark);
   else try { d = JSON.parse(S(mark[col]) || '{}'); } catch (err) { d = {}; }
   const have = d._headers || [], missing = (cols || []).filter(c => have.indexOf(c) === -1);
   if (!missing.length) return 'in the store, up to date';
@@ -330,7 +330,7 @@ function timed_(name, fn) { if (!READ_LOG_) return fn(); const a = Date.now(); t
    kind, never a tab; its tab is the kind's kinds.json `sheet.tab` (through `via`), so a one-table move changes only this layer.
    tools/checks/store-layer.js. because: should.once */
 function storeTabOf_(kind) {
-  const K = itemKind_(kind), sh = K && K.sheet ? (K.sheet.via ? (itemKind_(K.sheet.via) || {}).sheet : K.sheet) : null;
+  const K = taskKind_(kind), sh = K && K.sheet ? (K.sheet.via ? (taskKind_(K.sheet.via) || {}).sheet : K.sheet) : null;
   if (!sh || !sh.tab) throw new Error('no store for the kind ' + kind);
   return sh.tab;
 }

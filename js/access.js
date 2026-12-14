@@ -32,7 +32,7 @@ const roleHides_ = (admin, u = USER) => seeHides_({ admin }, typeof may_ === 'fu
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those details, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
-/* AND ONLY A DETAIL THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
+/* AND ONLY A DETAIL THEIR PART SERVES (js/shared.js partSees_; the backend's taskShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';

@@ -8,7 +8,7 @@ const ITEMS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 const TAB_HEADS = { things: ITEMS_COLS, items: ['id', 'kind', 'data_1'], events_log: ['at', 'who', 'kind', 'what', 'item', 'data'], backup: ['tab', 'id', 'field', 'was'] };
 const storeItemShape_ = k => itemShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its details split into the cells. */
-function storeItemPut_(img, item, kind, d) { setCells(img, item, itemCells_(storeItemShape_(kind), d)); }
+function storeItemPut_(img, item, kind, d) { setCells(img, item, taskCells_(storeItemShape_(kind), d)); }
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its details the inbox's columns, `to` (docket or booking)
    and `status`: not yet applied until the one run applies it as the owner, then applied; a refused row keeps its reason in `result`. No
    separate tab: the old docket_inbox and booking_inbox were read only until inbox-tabs-5dec copied their waiting rows here; never deleted. because: site.holds+owner */
@@ -34,7 +34,7 @@ function inboxItems_(to) {
   if (!sh) return { H: [], rows: [] };
   const img = storeImg_(TAB.things, [INBOX_KIND]), its = [], H = ['result'];
   img.rows.filter(r => S(r.kind) === INBOX_KIND).forEach(r => {
-    const d = itemFields_(storeItemShape_(INBOX_KIND), r);
+    const d = taskDetails_(storeItemShape_(INBOX_KIND), r);
     if (S(d.to) !== to || S(d.status) === INBOX_APPLIED) return;
     Object.keys(d).forEach(k => { const h = k.toLowerCase(); if (H.indexOf(h) < 0) H.push(h); });
     its.push({ r: r, d: d });

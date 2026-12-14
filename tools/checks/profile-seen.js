@@ -8,7 +8,7 @@ let B;
 function faults(text, plant) {
   B = B || require('../lib/backend-vm.js').load();
   const P = plant || {}, out = [];
-  const see = P.see || B.$('(spec, row, v) => taskMaySee_(spec, row, v)'), spec = B.$('itemKind_("person")');
+  const see = P.see || B.$('(spec, row, v) => taskMaySee_(spec, row, v)'), spec = B.$('taskKind_("person")');
   const shared = P.shared || B.$('profileSharedWith_');
   const V = (id, x) => Object.assign({ row: { person_id: id }, id, admin: false, owner: false, child: false, staff: false, family: [] }, x || {});
   const row = { person_id: 'PC', shared_with: ['PP', 'PT'] };

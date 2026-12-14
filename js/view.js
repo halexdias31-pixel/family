@@ -391,11 +391,11 @@ const ACT_ROWS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
 /* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): an item holding a rule's detail (a LEGO set's `set_number`) is named by the
    world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the item. because: word:derive */
-const itemDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.derive) || [];
+const taskDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.derive) || [];
   const d = r ? D.find(x => r[x.field] != null && String(r[x.field]).trim() !== '') : null; if (!d) return null;
   const v = String(r[d.field]).trim(), n = (d.names || {})[v] || {};
   return { name: n.name || '', theme: n.theme || '', word: d.word, link: String(d.link).replace('{' + d.field + '}', encodeURIComponent(v)) }; };
-const nameOf_ = r => ((itemDerived_(r) || {}).name) || r.name || r.title || r.handle || '';
+const nameOf_ = r => ((taskDerived_(r) || {}).name) || r.name || r.title || r.handle || '';
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];
   if (!row || !x) return;
@@ -653,7 +653,7 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
    scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
    choices its items share, never items. because: should.once */
 const ITEM_CORE_SKIP_ = /^(kind|id|name|title|people|person_id|time|start|rrule)$/;
-const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
+const taskCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
   people: listOf_(x.person_id),
   choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
@@ -709,7 +709,7 @@ function taskAnswered_(t, typed) {
   if (!x) return;
   const p = pickKey_(x), said = typed && outcomeOf_(typed).word && outcomeOf_(typed).word !== 'done' ? String(typed).trim() : sayRaw_({ w: 'dk-did' }), /* a done outcome kept as typed (cancelled late, absent) */ was = LEARN.tried[t], held = TICK_HOLD[p];
   const o = { again: () => taskAnswered_(t), back: () => taskAnswered_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
-  if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back', o); }
+  if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, taskCore_(x).name || t, said, 'back', o); }
   else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
   paint();
 }
