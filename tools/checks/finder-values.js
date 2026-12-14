@@ -21,10 +21,10 @@ async function page(plant) {
       const drawn = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.facet.field).map(b => b.dataset.v);
       const offered = c ? nextRowsData_(all, items, c.facet).filter(r => r.f === c.facet.field).flatMap(r => r.v) : [];
       const held = c ? [...new Set([].concat(...items.map(x => detailOwn_(c.facet, x))))] : [];
-      const exact = {}; if (whole) (ITEM_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => detailOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.field] = v.size; });
+      const exact = {}; if (whole) (TASK_KINDS.facets || []).forEach(f => { if (f.active === false) return; const v = new Set(); all.forEach(x => detailOwn_(f, x).forEach(t => v.add(t))); if (v.size) exact[f.field] = v.size; });
       /* OVER EVERY RECORD THAT CAN CARRY IT (owner, 7 Dec): no record outside a facet's kinds (kinds.json: the kind declaring it, those whose
          facetsRead name it) answers it, so counting only those kinds' records skips nothing */
-      const skipped = !whole ? [] : (ITEM_KINDS.facets || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(detailKind_(x)) === -1 && detailOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.field + ' (carried by ' + f.kinds.join(', ') + ')'));
+      const skipped = !whole ? [] : (TASK_KINDS.facets || []).filter(f => f.kinds && f.active !== false).flatMap(f => all.filter(x => f.kinds.indexOf(detailKind_(x)) === -1 && detailOwn_(f, x).length).slice(0, 1).map(x => x.kind + ' answers ' + f.field + ' (carried by ' + f.kinds.join(', ') + ')'));
       return { skipped, field: c ? c.facet.field : '', drawn: JSON.stringify(drawn.slice().sort()) === JSON.stringify(offered.map(String).sort()) ? '' : drawn.join(', ') + ' / ' + offered.join(', '), missing: held.filter(v => offered.indexOf(v) === -1 && c.values.indexOf(v) === -1), counted: !whole || JSON.stringify(DETAIL_N_) === JSON.stringify(exact) };
     }, at === STEPS[0])));
     await pg.close();

@@ -30,7 +30,7 @@ function bundle() {
    events tab's, the things tab's (ITEMS_COLS), and the tabs kept whole on their own (ledger.kept). */
 function declared() {
   const B = BV.load({});
-  return JSON.parse(B.$('JSON.stringify({ where: Object.keys(WHERE), schema: SCHEMA, events: ITEM_STORE_KINDS.events, things: ITEMS_COLS })'));
+  return JSON.parse(B.$('JSON.stringify({ where: Object.keys(WHERE), schema: SCHEMA, events: TASK_STORE_KINDS.events, things: ITEMS_COLS })'));
 }
 declared.kept = () => require('./lib/kinds-src.js').kindsJson().ledger.kept.tabs.filter(t => /^lib_/.test(t));
 

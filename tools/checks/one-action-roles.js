@@ -14,7 +14,7 @@ function run() {
   /* THE OWNER'S OWN DOORS (owner, 9 Dec: no roles): a door whose handler asks ownerOnly_ first is the owner's alone whatever its tier says;
      an taskSave_ cell kind kept in the site's settings (`in: config`) or saved onto a named person (`whose: who`) changes only rows whose
      made_by or shared_with names the writer (items.gs taskMayChange_), and every such row is the owner's: held as admin's too. */
-  const CELL = (gs.match(/const ITEM_CELL_KINDS = (\{[^\n]*\});/) || [])[1], cells = CELL ? JSON.parse(CELL) : {};
+  const CELL = (gs.match(/const TASK_CELL_KINDS = (\{[^\n]*\});/) || [])[1], cells = CELL ? JSON.parse(CELL) : {};
   const guarded = kv => { const e = A.items[kv] || {}, h = e.handler || e.other, k = kv.split(':')[0];
     if (h === 'taskSave_') { const st = (cells[k] || {}).store || {};
       return (st.in === 'config' && /const SK = taskKind_\('setting'\), mine = row => taskMayChange_\('setting'/.test(gs))

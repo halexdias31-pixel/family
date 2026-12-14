@@ -114,7 +114,7 @@ function tabCut_(sh, at) {
 /* A moved kind is the store's alone: its old tab is locked and never read or written again. */
 /* the owner's settled way (data/settings/settings.json choices): choices:records. because: owner */
 function storeMoved_(name) {
-  const K = ITEM_STORE_KINDS, out = [];
+  const K = TASK_STORE_KINDS, out = [];
   (K.moved || []).forEach(k => { const s = K.kinds[k] && K.kinds[k].sheet; if (s && s.tab === name && !s.blob) out.push(k); });
   /* A KIND THAT RIDES ON A MOVED KIND'S TAB (tutor on people) comes with it. */
   if (out.length) Object.keys(K.kinds).forEach(k => { const s = K.kinds[k].sheet; if (s.via && out.indexOf(s.via) !== -1 && out.indexOf(k) === -1) out.push(k); });
@@ -145,7 +145,7 @@ function storeCellOut_(v) {
 }
 /* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, item, data}), the old row whole in `data`; an item kind's in the things tab (store-things.gs). */
 const STORE_MARK = '~moved';
-function storeIsEvents_(kinds) { const s = ITEM_STORE_KINDS.kinds[kinds[0]].sheet; return s.to === 'events' ? s : null; }
+function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].sheet; return s.to === 'events' ? s : null; }
 /* ---------- ONLY THE ROWS A REQUEST ASKS FOR (17 Nov): the items and events tabs are read as their `kind` column first, */
 /* then just the runs of rows of the kinds asked, so a request that wants the venues never reads the health log. One image */
 /* per tab per request, in the request cache (`clearCache` drops it); writes go through it as through any table. */
@@ -212,7 +212,7 @@ function storeImg_(tab, kinds) {
 }
 /* A STORED TAB'S OWN COLUMNS: SCHEMA's, else its kind's kinds.json `sheet.columns`. */
 function storeBase_(name, kinds) {
-  const own = kinds.map(k => ITEM_STORE_KINDS.kinds[k].sheet.columns).find(Boolean) || [];
+  const own = kinds.map(k => TASK_STORE_KINDS.kinds[k].sheet.columns).find(Boolean) || [];
   return (typeof SCHEMA === 'object' && SCHEMA[name]) || own;
 }
 function storeRead_(name, kinds) {
@@ -268,7 +268,7 @@ function storeSave_(t, row, fields) {
   setCells(it, row._item, { at: row[ev.at] ?? '', who: row[ev.who] ?? '', what: ev.what ? row[ev.what] ?? '' : '', item: ev.item ? row[ev.item] ?? '' : '', data: data });
 }
 function storeAdd_(t, obj) {
-  const K = ITEM_STORE_KINDS.kinds, home = t.moved.kinds.find(k => !K[k].sheet.via), sh = K[home].sheet;
+  const K = TASK_STORE_KINDS.kinds, home = t.moved.kinds.find(k => !K[k].sheet.via), sh = K[home].sheet;
   Object.keys(obj).forEach(h => { if (t.headers.indexOf(h) < 0) t.headers.push(h); });
   const id = [].concat(sh.id || []).map(c => S(obj[c])).join(':');
   const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;

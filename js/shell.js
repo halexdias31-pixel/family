@@ -45,11 +45,11 @@ const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0]
   return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || byQn(a, b) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only so much at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
-/* WHAT A DETAIL'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
-const shareOf_ = (f, tasks) => { const ends = ITEM_KINDS.ends || [];
-  if (f.field === 'type') { const end = {}, kinds = {}; tasks.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
+/* WHAT A DETAIL'S VALUES SHARE: a kind its end (TASK_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
+const shareOf_ = (f, tasks) => { const ends = TASK_KINDS.ends || [];
+  if (f.field === 'type') { const end = {}, kinds = {}; tasks.forEach(x => { const e = (TASK_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
     /* an own list with no rows yet (the Docket) stands at its kind's end too. because: persons+site.form */
-    Object.keys(KINDS_()).forEach(k => { const v = kindSay_({ kind: k }), e = (ITEM_KINDS.endOf || {})[k]; if (!end[v] && e) { end[v] = e; (kinds[e] = kinds[e] || new Set()).add(v); } });
+    Object.keys(KINDS_()).forEach(k => { const v = kindSay_({ kind: k }), e = (TASK_KINDS.endOf || {})[k]; if (!end[v] && e) { end[v] = e; (kinds[e] = kinds[e] || new Set()).add(v); } });
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
   /* the ends in should's order (tools/kinds.js endsOf, derived from the kinds' goals), each its own share. because: should.grow */
   /* A PART IN ITS PARENT'S ORDER (details `at`: the column holding its place, a book's in its work). because: site.form */
@@ -59,23 +59,23 @@ const shareOf_ = (f, tasks) => { const ends = ITEM_KINDS.ends || [];
   const web = !!f.web; /* its values are topics of the learning web (declared `web`) */
   return v => { const t = web && topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should.now+persons (a person notices only so much at once) */
     const m = /^(\d{4})-(0[1-9]|1[0-2])\b/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: sayRaw_({ when: m[0] + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) } : null; }; }; /* because: should.now+persons */
-/* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should.now (show only what a person needs now; fewest parts) */
-const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ');
+/* AN END'S NAME: the root's own words for it (TASK_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should.now (show only what a person needs now; fewest parts) */
+const endSay_ = (e, kinds) => (TASK_KINDS.endSay || {})[e] || kinds.join(' · ');
 /* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should.now+persons (a person notices only so much at once) */
 const dayOf_ = t => { const d = new Date(t.slice(0, ISO_DAY_LEN) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, ISO_DAY_LEN) + 'T12:00')) / 864e5); /* because: world:standards */
   return n === 0 ? sayRaw_({ w: 'today' }) : n === 1 ? sayRaw_({ w: 'tomorrow' }) : sayRaw_({ when: d, opts: { weekday: 'short', day: 'numeric', month: 'short' } }); };
 const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!ISO_DAY_START_RE.test(t)) return { k: '~', at: 9e15, say: sayRaw_({ w: 'no-time' }) };
   const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, ISO_DAY_LEN)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : sayRaw_({ when: k + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) }; }; /* because: world:standards */
 /* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed tasks. */
-const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_(ISO_DAY_LEN), timeShare_('YYYY-MM'.length)];
+const cardShare_ = [x => { const e = (TASK_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (TASK_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_(ISO_DAY_LEN), timeShare_('YYYY-MM'.length)];
 let AT = 'stuff';
 /* EVERY KIND (kinds.json `kinds`), the site's one reader (js/access.js and js/view.js read through it too); none before the kinds load. The
-   shared files (js/shared-*.js) keep their own guard: the backend has no ITEM_KINDS, and its jobs lend a KINDS_ of their own. */
-const KINDS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {};
+   shared files (js/shared-*.js) keep their own guard: the backend has no TASK_KINDS, and its jobs lend a KINDS_ of their own. */
+const KINDS_ = () => (typeof TASK_KINDS === 'object' && TASK_KINDS.kinds) || {};
 const kindMap_ = () => ({});
 /* THE LIBRARY, KEYED BY LEARNING ACTIVITY (kinds.json `library`, step 3a): each activity's file, tab, prefix and key. A library row's
    activity is its `activity` when it has one (a task), else its kind (until that kind is folded into task). */
-const LIBS_ = () => (typeof ITEM_KINDS === 'object' && ITEM_KINDS.library) || {};
+const LIBS_ = () => (typeof TASK_KINDS === 'object' && TASK_KINDS.library) || {};
 const libAct_ = x => (x && x.activity && (LIBS_()[x.activity] || KINDS_()[x.activity]) ? x.activity : x && x.kind);
 /* A RECORD'S DEFINITION (owner, 10 Dec: everything is a task): its activity's, when the activity defines its tasks (kinds.json activities.<a> `is`: icon, video), else its kind's. */
 const defOf_ = x => KINDS_()[libAct_(x)] || KINDS_()[x && x.kind];
@@ -104,7 +104,7 @@ const kindItemsWith_ = (K, kept) => { const c = KIND_WITH_.get(kept); if (c && c
 const ROWS_WITH_ = new WeakMap();
 const kindRowsWith_ = (K, kept) => { const ls = ((K.with || {}).lists || []).map(n => DATA[n]).filter(Array.isArray); if (!ls.length) return kept;
   const key = ls[0], c = ROWS_WITH_.get(key); if (c && c.kept === kept && c.ls.length === ls.length && c.ls.every((l, i) => l === ls[i])) return c.rows;
-  const ids = [].concat((K.sheet || {}).id || [], (K.card || {}).id || (ITEM_KINDS.card || {}).id || []), idOf = r => String((r && ids.map(f => r[f]).find(v => v != null && v !== '')) || ''), rows = Array.isArray(kept) ? kept.slice() : [], at = new Map(rows.map((r, i) => [idOf(r), i]));
+  const ids = [].concat((K.sheet || {}).id || [], (K.card || {}).id || (TASK_KINDS.card || {}).id || []), idOf = r => String((r && ids.map(f => r[f]).find(v => v != null && v !== '')) || ''), rows = Array.isArray(kept) ? kept.slice() : [], at = new Map(rows.map((r, i) => [idOf(r), i]));
   ls.forEach(l => l.forEach(r => { const id = idOf(r), i = id ? at.get(id) : undefined; if (i === undefined) { at.set(id, rows.length); rows.push(r); } else rows[i] = Object.assign({}, rows[i], r); }));
   ROWS_WITH_.set(key, { kept, ls, rows }); return rows; };
 /* a row of an activity that defines its tasks is a task carrying that activity (kinds.json activities.<a> `is`). */
@@ -116,7 +116,7 @@ const REC_SEES_ = new WeakMap();
 const recSees_ = x => { const o = REC_SEES_.get(x); if (o !== undefined) return o; const v = !!sees_(x); REC_SEES_.set(x, v); return v; };
 let REC_V_ = ''; /* the build's version of the data, viewer and words (stuffTasksBuild_ sets it): a row's words are put on it when they come (learn.js learnRowsNow_) */
 const recOf_ = (r, k) => { const v = REC_V_ + '|' + k, o = r && typeof r === 'object' ? REC_OF_.get(r) : null; if (o && o.v === v) return o.x;
-  const a = ((ITEM_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); if (r && typeof r === 'object') REC_OF_.set(r, { v, x }); return x; };
+  const a = ((TASK_KINDS.activity || {})[k] || {}).is ? { kind: 'task', activity: k } : { kind: k }; const x = Object.assign({}, seenRow_(r, k), a); REC_SRC_.set(x, r); if (r && typeof r === 'object') REC_OF_.set(r, { v, x }); return x; };
 /* ONE BUILD AT A TIME (owner's screen, 11 Dec: "Maximum call stack size exceeded"): counting the details asks records for their place
    (learn.js tickPlaceOf_), which asks this list; asked again while it is being built, it answers the list as it stands, never builds anew
    (once a build inside a build inside a build, for ever). tools/checks/build-reentry.js. */
@@ -155,7 +155,7 @@ function stuffItemsFill_(out) {
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; in an end, each after another as they came. because: persons */
-  const at = x => (ITEM_KINDS.ends || []).indexOf((ITEM_KINDS.endOf || {})[x.kind]);
+  const at = x => (TASK_KINDS.ends || []).indexOf((TASK_KINDS.endOf || {})[x.kind]);
   /* counted once for each set of records (the same DATA and as many records: a redraw counts nothing), over every record: a sample ranked
      level (3 of its values) beside exam and put it first, leaving GCSE under "Does not matter" (live, 7 Dec). */
   /* A SLICE COME IS COUNTED ALONE (a page recounted every record each time a slice came): records are known by their kind and id; while
@@ -176,8 +176,8 @@ let DETAIL_N_ = {};
    number of values over exactly the records in view. New data, or the answers' rule for a detail changing, counts afresh. because: should.now */
 let DETAIL_C_ = null;
 function facetCount_(out) {
-  const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (ITEM_KINDS.facets || []).filter(f => f.active !== false);
-  const FS = ITEM_KINDS.facets || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
+  const L = typeof learnCounts_ === 'function' ? learnCounts_() : null, tried = !!triedKeys_().length, F = (TASK_KINDS.facets || []).filter(f => f.active !== false);
+  const FS = TASK_KINDS.facets || [], fsig = FS.length + ':' + FS.filter(f => f.active === false).length;
   if (!DETAIL_C_ || DETAIL_C_.data !== DATA || DETAIL_C_.L !== L || DETAIL_C_.tried !== tried || DETAIL_C_.fs !== FS || DETAIL_C_.fsig !== fsig) { /* new details (a kind added) count afresh too */
     const rule = f => { const pre = !!L && (L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried);
       return { pre, preSl: pre || (!!L && (L.sliceLive || L.live || []).indexOf(f.field) === -1 && !((L.tried || []).indexOf(f.field) !== -1 && tried)), plain: facetPlain_(f) }; };
@@ -208,7 +208,7 @@ function detailRecAdd_(c, d) {
 }
 /* A DETAIL READ FROM A COLUMN AS IT IS (no function, money, cut, school, spec or kind): a string its one value, a list each (stuffTasksBuild_, tools/learn-paths.js). */
 const facetPlain_ = f => !f.school && !(f.read && f.read.by === 'fn') && !f.spec && !f.money && !f.cut;
-const stepOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
+const stepOrder_ = () => { const F = (TASK_KINDS.facets || []).filter(f => f.active !== false); /* a detail set `active: false` is never asked. because: should.now */
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the task is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => DETAIL_N_[f.field] || Infinity, last = attemptLast_;
   return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].field < b[0].field ? -1 : a[0].field > b[0].field ? 1 : 0)).map(x => x[0]); };
@@ -225,7 +225,7 @@ const detailCol_ = (f, x) => { let cs = DETAIL_COLS_.get(f); if (!cs) { const v 
 const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDER_.indexOf(v) !== -1 ? 'exam' : 'qualification');
 const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every value of each cell a detail with a `school` sense reads (a list each of its tasks). */
-const schoolWords_ = x => [...new Set([].concat(...(ITEM_KINDS.facets || []).filter(f => f.school).map(f => [].concat(x[f.field] == null ? [] : x[f.field]).map(t => String(t).trim()))).filter(Boolean))];
+const schoolWords_ = x => [...new Set([].concat(...(TASK_KINDS.facets || []).filter(f => f.school).map(f => [].concat(x[f.field] == null ? [] : x[f.field]).map(t => String(t).trim()))).filter(Boolean))];
 const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
@@ -272,7 +272,7 @@ const detailRead_ = (f, w, c) => {
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a task belongs with the end it was made for) */
   return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only so much at once) */
-const detailDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
+const detailDef_ = field => (TASK_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
@@ -371,7 +371,7 @@ function nextRows_(all, tasks, f, listed, pv) { const rows = new Map(), said = n
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other detail as `detailPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
-const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat((ITEM_KINDS.card || {}).hide || [], ((defOf_(x) || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
+const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat((TASK_KINDS.card || {}).hide || [], ((defOf_(x) || {}).card || {}).hide || []).concat(A ? [A.key, A.accept].concat(A.unseen || []) : []); }; /* nothing that marks it is ever on the question, answered or not: the key, its accepts and `unseen` are the mark scheme item's body (kinds.json question answer.side). because: should.grow */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only so much at once) */
 /* A DETAIL WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a detail list. because: persons+should.now */
@@ -403,7 +403,7 @@ const cardLines_ = x => { const l = (((defOf_(x) || {}).card) || {}).lines; retu
 /* WHAT CAN BE DONE, DERIVED (schema.json `can`; docs/schema-plan.md: a person is a task with an account): every task can be done, but a
    record whose schema kind adds the detail that lets it sign in (`can.sign_in`: account) is someone or somewhere, not a task done; an icon,
    a film, chess are tasks and done like any. No kind list, no look (a photo) decides it. tools/checks/card-spec.js */
-const cardDoable_ = x => { const S = ITEM_KINDS.schema || {}, by = (S.can || {}).signIn; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1); };
+const cardDoable_ = x => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn; return !(x && by && (((S.kinds || {})[x.kind] || {}).adds || []).indexOf(by) !== -1); };
 /* EVERY CARD THAT CAN BE ANSWERED OR DONE (owner, 9 Dec: done is a mark, the same everywhere): it has an answer key of its own (a record holding a question is not that question); no kind case. */
 function cardScore_(x) { const ask = typeof learnAsk_ === 'function' && learnAsk_(x), t = typeof learnKeyOf_ === 'function' ? learnKeyOf_(x) : ''; if (!ask && (!t || learnWire_(x) || !cardDoable_(x))) return {}; /* NO MARK ON WHAT CANNOT BE DONE (owner, 13 Dec card spec: never on people) */
   const n = ask ? Math.max(1, Math.round(Number(x.marks) || 1)) : 1, tr = t && LEARN.tried[t];
@@ -424,7 +424,7 @@ const driveOpen_ = id => 'https://drive.google.com/open?id=' + id;
    in the link's place, as a link is. tools/checks/task-files.js */
 const fileTags_ = x => [].concat(x && x.files != null ? (typeof listOf_ === 'function' && !Array.isArray(x.files) ? listOf_(x.files) : x.files) : []).map(v => String(v).trim()).filter(v => /^[\w-]{10,}$/.test(v))
   .map((id, i) => pill_('go', { do: 'link', data: { f: 'files' }, attrs: { href: driveOpen_(id), target: '_blank', rel: 'noopener' }, text: { w: 'task-file', vars: { n: i + 1 } } }));
-const cardRank_ = f => { const O = ITEM_KINDS.cardOrder || {}, L = O.order || [], g = Object.keys(O.of || {}).find(k => (O.of[k] || []).indexOf(f) !== -1) || O.rest; return L.indexOf(g) + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000; /* within a place, the order its `of` lists (a date before how soon) */ };
+const cardRank_ = f => { const O = TASK_KINDS.cardOrder || {}, L = O.order || [], g = Object.keys(O.of || {}).find(k => (O.of[k] || []).indexOf(f) !== -1) || O.rest; return L.indexOf(g) + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000; /* within a place, the order its `of` lists (a date before how soon) */ };
 const tagDetail_ = h => (/data-f="([^"]+)"/.exec(String(h)) || [])[1] || ''; /* a tag's detail, by its data-f */
 const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_(tagDetail_(h)) })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
 /* THE MARK, TWO TAGS (owner, 13 Dec card v4: "0 of 2" is a "0" tag and an "of 2" tag): what was got (0 before any try; none while it waits to be marked), then its total; after the words, before the notes. tools/checks/card-spec.js */
@@ -511,7 +511,7 @@ const cardFilePic_ = x => { const l = String((x && sees_(x, 'link') && x.link) |
 const cardPhoto_ = (x, fs) => photoUrl_([].concat(...[].concat(fs || []).map(f => (sees_(x, f) && x[f] != null && x[f] !== '' ? [].concat(x[f]) : []))).map(String).find(u => /^(https?:\/\/|data\/|\/)/.test(u)) || '');
 /* A KIND THAT SIGNS IN (owner, 9 Dec: kind is just a detail; was kinds.json person find.self): one whose schema kind adds the detail that lets it
    sign in (schema.json `can.sign_in`: account); one's own row of it is one's own card. tools/checks/kind-derived.js */
-const kindSignsIn_ = k => { const S = ITEM_KINDS.schema || {}, by = (S.can || {}).signIn; return !!(by && (((S.kinds || {})[k] || {}).adds || []).indexOf(by) !== -1); };
+const kindSignsIn_ = k => { const S = TASK_KINDS.schema || {}, by = (S.can || {}).signIn; return !!(by && (((S.kinds || {})[k] || {}).adds || []).indexOf(by) !== -1); };
 /* YOUR OWN CARD (owner, 7 Dec; a kind that signs in, kindSignsIn_): the viewer's own row in People, drawn by the one card: Sign out and Change PIN
    are in its one row (kinds.json actions `self`), its body their own details as pills (view.js mePart_). because: persons+should.once */
 const ownCardOf_ = x => !!(USER && x && kindSignsIn_(x.kind) && String(x.person_id || x.personId || '') === String(USER.personId || USER.person_id || '') && String(x.person_id || x.personId || '') !== '');
@@ -523,8 +523,8 @@ const cardPicTag_ = u => pill_('picture', { attrs: { href: u.replace(/([?&]sz=)w
 /* ONE CARD RULE FOR EVERY KIND (owner, 13 Dec card v4; kinds.json details.card): its picture, words and hidden details read alike for every
    kind; a kind's own card (an activity's `play`, `lines`) adds to it. A name the schema says (schema.json kinds.<k>.name: a person's first
    name) is said that way, never more. tools/checks/card-derived.js */
-const cardRule_ = x => Object.assign({}, ITEM_KINDS.card || {}, (defOf_(x) || {}).card || {});
-const cardNameRule_ = x => ((((ITEM_KINDS.schema || {}).kinds || {})[x && x.kind] || {}).name) || null;
+const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, (defOf_(x) || {}).card || {});
+const cardNameRule_ = x => ((((TASK_KINDS.schema || {}).kinds || {})[x && x.kind] || {}).name) || null;
 const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.field) && x[R.field] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
 /* WHICH CARD IS DRAWN BEFORE THE LEAF (owner, 13 Dec: no card before the leaf): only the Sign in task, never a step's records nor one's own card. tools/checks/leaf-cards.js plants on this name. */
 const cardEarly_ = (x, f) => signItemOf_(x);
@@ -551,7 +551,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   /* A FILE PLAYED IN PLACE (owner, 7 Dec: video is a body, as data): each detail the kind's card names in `play` holding an https player address, the one `play` pill. because: should.once */
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the task, chess's board, owner 8 Dec); none, nothing. */
-  const draw = ((ITEM_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
+  const draw = ((TASK_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
   /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (taskCardOf_). */
   const thumb = !u && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
   return taskCardOf_({ look: face ? 'face' : null, photo: thumb ? cardPicTag_(thumb) : u ? cardPicTag_(u) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,

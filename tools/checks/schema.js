@@ -46,9 +46,9 @@ function run(read, tracked, plant) {
     const ks = read('js/kinds.js'), a = ks.indexOf('{'), K = JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).kinds, rows = [];
     Object.keys(K).forEach(k => (K[k].items || []).forEach(x => rows.push({ kind: k === 'person' ? 'person' : 'task', row: x })));
     if (plant && plant.p === 'library') rows.push({ kind: 'task', row: { id: 'x', title: 'x', plantedField: 1 } });
-    /* (3) step 3: js/kinds.js carries the schema as tools/kinds.js draws it from schema.json (ITEM_KINDS.schema), never a hand copy. */
+    /* (3) step 3: js/kinds.js carries the schema as tools/kinds.js draws it from schema.json (TASK_KINDS.schema), never a hand copy. */
     const want = JSON.stringify(require('../kinds.js').schemaOf_()), got = JSON.stringify(JSON.parse(ks.slice(a, ks.indexOf('\n', a)).replace(/;\s*$/, '')).schema || null);
-    if (want !== got) out.push('js/kinds.js ITEM_KINDS.schema is not data/settings/schema.json as tools/kinds.js draws it (run node tools/build.js --fast)');
+    if (want !== got) out.push('js/kinds.js TASK_KINDS.schema is not data/settings/schema.json as tools/kinds.js draws it (run node tools/build.js --fast)');
     /* (4) step 3b: kinds.json never restates a field fact the schema holds: a list.fields entry naming a declared field says no type (it is
        derived, tools/lib/schema.js formFields) unless it differs (an override, a ratchet), and details.price.fields names no money field. */
     const KJ = JSON.parse(require('../lib/kinds-text.js').text(read)), N = require('../lib/names.js');
@@ -69,7 +69,7 @@ function run(read, tracked, plant) {
     if (asLabel.length > LABEL_WORDS) out.push('words.json keys saying a schema field\'s label went up: ' + LABEL_WORDS + ' -> ' + asLabel.length + ' (' + asLabel.join(', ') + '; js/view.js label_ says it)');
     { const A = require('../arbitrary-audit.js'), code = Object.values(A.audit(read, A.tracked()).words).reduce((n, c) => n + c, 0) + (plant && plant.p === 'sentence' ? 1 : 0), total = Object.keys(WJ.words || {}).length + code;
       if (total > WORDS) out.push('the words went up (words.json keys plus sentences typed in code): ' + WORDS + ' -> ' + total); }
-    if (!/^const label_ = \(k, p\) => \{ const o = \(\(ITEM_KINDS\.schema \|\| \{\}\)\.labels/m.test(read('js/view.js'))) out.push('js/view.js label_ does not read schema.json labels first');
+    if (!/^const label_ = \(k, p\) => \{ const o = \(\(TASK_KINDS\.schema \|\| \{\}\)\.labels/m.test(read('js/view.js'))) out.push('js/view.js label_ does not read schema.json labels first');
     /* (5) step 5: who each kind is for is said once, in schema.json sees.audience: kinds.json says no kind's or activity's `audience` and no
        stored kind's see.who (tools/lib/kinds-src.js lays them on as it is read). */
     if (plant && plant.p === 'audience') KJ.kinds.task.audience = ['self'];

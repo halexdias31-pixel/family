@@ -43,7 +43,7 @@ function faults(plant) {
     + ' payload: (() => { try { return getBuild_({}, false, null, () => null, () => {}).payload; } catch (e) { return "threw: " + e.message; } })() });';
   const now = $(ask);
   /* THE OLD READ: venue a moved kind again, and placesTab_ the venues tab as it was. */
-  const was = $('ITEM_STORE_KINDS.moved.push("venue"); const keep = placesTab_; placesTab_ = () => read(TAB.venues); try { return (() => {' + ask + '})(); } finally { placesTab_ = keep; ITEM_STORE_KINDS.moved.pop(); }');
+  const was = $('TASK_STORE_KINDS.moved.push("venue"); const keep = placesTab_; placesTab_ = () => read(TAB.venues); try { return (() => {' + ask + '})(); } finally { placesTab_ = keep; TASK_STORE_KINDS.moved.pop(); }');
   if (/^threw/.test(now) || /^threw/.test(was)) { out.push('a read stopped: ' + now.slice(0, 200) + ' | ' + was.slice(0, 200)); return out; }
   const A = JSON.parse(now), Z = JSON.parse(was);
   if (Z.rows.length !== 4) out.push('the old read did not see the four venue rows: ' + Z.rows.length);
