@@ -56,7 +56,7 @@ function splitGate(name, rows, map, before) {
    split refuses unless data/settings/question-aliases.json says where its answers land. */
 function idsForLife(before, rows) {
   let A = {};
-  try { A = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'data', 'settings', 'question-aliases.json'), 'utf8')).aliases || {}; } catch (e) { A = {}; }
+  try { A = (require('../lib/one-settings.js').values().questionAliases || {}).aliases || {}; } catch (e) { A = {}; }
   const now = new Set((rows || []).map(r => r && String(r.row_id || '')));
   const lost = (before || []).map(r => r && String(r.row_id || '')).filter(id => id && !now.has(id) && !A[id]);
   if (lost.length) throw new Error('tools/content.js library split questions: ' + lost.length + ' part id(s) dropped with no alias (' + lost.slice(0, 8).join(', ')

@@ -53,7 +53,7 @@ const STAGES = ['source', 'spec', 'parts', 'figures', 'keys', 'card', 'import'];
 /* settings.json `levels` (UNIFY NEXT 2, 22 Nov): content.json never copies them; a field it does write wins. */
 const TABLE = (() => {
   const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', f), 'utf8'));
-  const exp = {}; rd('expected-papers.json').forEach(e => { exp[e.spec] = e; });
+  const exp = {}; rd('settings.json').expectedPapers.value.forEach(e => { exp[e.spec] = e; });
   const stage = {}; require('./lib/one-settings.js').values().levels.list.forEach(l => { stage[l.level] = l.stages[0]; });
   /* ONE DEFAULT, NOT 63 COPIES (S4, 30 Nov): a family's papers are question sets unless its card names another type (null: none) */
   const typed = f => { const c = Object.assign({ document_type: 'Question set' }, f.card); if (c.document_type === null) delete c.document_type; return Object.assign({}, f, { card: c }); };
@@ -200,7 +200,7 @@ function card(spec) {
     if (ins.length) console.log('card: ' + d.paper_id + ' is sat with ' + [...new Set(ins.map(i => i.insert_id))].join(', '));
   });
   /* THE QUALIFICATION LIST: a spec code the list has not got is said, with the line that would add it */
-  const exp = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', 'expected-papers.json'), 'utf8'));
+  const exp = require('./lib/one-settings.js').values().expectedPapers;
   docs.forEach(d => {
     const fam = familyOf(d.paper_id);
     if (fam && fam.spec && !exp.some(e => e.spec === fam.spec))
@@ -522,12 +522,12 @@ const FAMILY = {
       + 'questions: base id -> {v version, h hash of its words, kind, idea, tests (fact ids), t its template: words pointing at facts}. No words here.';
     const out = { about: c.reg.about, facts: c.reg.facts, next: c.reg.next, retired: c.reg.retired, questions: c.reg.questions };
     fs.writeFileSync(c.regFile, JSON.stringify(out, null, 0).replace(/,"(?=[^"]+":\[")/g, ',\n"').replace(/\},"(Q-FAM-)/g, '},\n"$1') + '\n');
-    const tf = path.join(ROOT, 'data', 'settings', 'question-ideas.json'), T = JSON.parse(fs.readFileSync(tf, 'utf8'));
+    const G = require('./gen.js'), tf = 'data/settings/settings.json#questionIdeas', T = G.readTarget_(tf);
     const st = T.science.set;
     Object.keys(st).forEach(k => { if (k.startsWith(FAM.sets)) delete st[k]; });
     rows.filter(r => r.kind === 'document').forEach(r => { st[r.paper_id] = c.qs.find(x => c.Q.SET(x.idea) === r.paper_id).idea; });
-    fs.writeFileSync(tf, JSON.stringify(T, null, 1) + '\n');
-    console.log('family: wrote data/questions.json, data-private/questions.json, ' + c.F.FILE + ', data/settings/question-ideas.json science.set');
+    G.writeTarget_(tf, T, {});
+    console.log('family: wrote data/questions.json, data-private/questions.json, ' + c.F.FILE + ', settings.json questionIdeas science.set');
   },
   pack(c) {
     const i = process.argv.indexOf('--ledger'), dir = i === -1 ? null : process.argv[i + 1];

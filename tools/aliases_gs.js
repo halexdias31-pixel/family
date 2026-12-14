@@ -7,7 +7,7 @@ const JS = path.join(ROOT, 'js', 'qaliases.js');
 const B = '/* ---------- QALIAS (generated) ---------- */\n', E = '/* ---------- END QALIAS ---------- */\n';
 
 function mapSrc() {
-  const a = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', 'question-aliases.json'), 'utf8')).aliases || {};
+  const a = (require('./lib/one-settings.js').values().questionAliases || {}).aliases || {};
   const slim = {};
   Object.keys(a).sort().forEach(k => { slim[k] = a[k].slot === undefined ? { to: a[k].to } : { to: a[k].to, slot: a[k].slot, of: a[k].of }; });
   return 'const QALIAS = ' + JSON.stringify(slim) + ';\n';
@@ -23,4 +23,4 @@ function run() {
 module.exports = { want, run };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/question-aliases.json"], "writes": ["js/qaliases.js"]};
+module.exports.io = {"reads": ["data/settings/settings.json"], "writes": ["js/qaliases.js"]};

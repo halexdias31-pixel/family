@@ -175,7 +175,7 @@ const nameOf = item => S(item).split(/\s+—\s+/)[0].trim().toLowerCase();
 /* THE VERDICTS (owner's review, 23 Nov): where an item of a broad card goes, by hand, so a rerun puts it in the same place whatever the scores say.
    data/settings/idea-places.json place: "<book>#<chapter> <field> <sha1 of the item, 12 hex>" -> an idea id, or "stay" (its own card's idea).
    Only a hash: the item's words are private (data-private/). An item with no verdict goes by its score, and the run says how many did. */
-const PLACES = (SD.json('data/settings/idea-places.json') || {}).place || {};
+const PLACES = (require('./one-settings.js').values().ideaPlaces || {}).place || {};
 const placeKey = (k, f, item) => k + ' ' + f + ' ' + require('crypto').createHash('sha1').update(S(item)).digest('hex').slice(0, 12);
 /* `o` (science, tools/lib/sci-ideas.js): prefer (the books whose card is kept first), cands(c) (the ideas a card's items may go to, its own
    first), label(id) (the kept card's new title, '' to keep it), about(r) (an animation's key-word names), min (the least score that moves an item). */
@@ -211,7 +211,7 @@ function merge(rows, words, m, o) {
     FIELDS.forEach(f => items(W(c)[f]).forEach(item => {
       let to = c.idea, how = '';
       const said = PLACES[placeKey(wk(c), f, item)];
-      if (said) { to = said === 'stay' ? c.idea : said; how = 'verdict'; if (!acc[to]) throw new Error('data/settings/idea-places.json puts an item of ' + wk(c) + ' on ' + said + ', which is no idea now'); }
+      if (said) { to = said === 'stay' ? c.idea : said; how = 'verdict'; if (!acc[to]) throw new Error('settings.json ideaPlaces puts an item of ' + wk(c) + ' on ' + said + ', which is no idea now'); }
       else if (cands.length > 1) {
         const iw = [...new Set(wordsOf(item))], sc = id => iw.reduce((t, w) => t + (prof[id].has(w) ? 1 / df[w] : 0), 0);
         const best = cands.slice(1).sort((a, b) => sc(b) - sc(a))[0];

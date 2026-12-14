@@ -9,9 +9,9 @@ const SD = require('./site-data.js');
 const { S } = require('./gen.js');
 const ID = require('./ideas.js');
 
-const TABLE = 'data/settings/question-ideas.json';
+const TABLE = 'data/settings/settings.json#questionIdeas';
 const CODE = require('./patterns.js').SPEC_NUMBER_LEAD;
-const table = () => SD.json(TABLE) || { set: {}, topic: {}, budget: 0 };
+const table = () => require('./one-settings.js').values().questionIdeas || { set: {}, topic: {}, budget: 0 };
 const atoms = v => S(v).split(',').map(s => s.trim()).filter(Boolean);
 
 /* THE MATHS QUESTIONS: question rows whose set is a maths set. */
