@@ -6,7 +6,7 @@
 /* EVERY TEXT CELL STARTS `~`, so the sheet never reads a JSON chunk, an id or a checksum as a number, date or formula. */
 /* A RIGHT ANSWER'S KEYS: letters A.. as 1.., numbers as they are; `|` between the ways that are all right. */
 function choiceKeys_(raw) {
-  return String(raw == null ? '' : raw).split('|').map(w => w.split(',').map(t => (t = t.trim(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 64 : /^\d+$/.test(t) ? +t : 0))
+  return String(raw == null ? '' : raw).split('|').map(w => w.split(',').map(t => (t = t.trim(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 'A'.charCodeAt(0) + 1 : /^\d+$/.test(t) ? +t : 0))
     .filter(n => n > 0)).filter(w => w.length);
 }
 const LIB_MARK = '~';
@@ -79,7 +79,12 @@ const LIB_MIG_KEY = 'LIB_MIGRATION';
 const LIB_STEP_FN = 'libraryCopyStep';
 /* A STEP STOPS STARTING NEW WORK AFTER THIS LONG, inside Apps Script's six minutes. */
 const LIB_STEP_MS = 4 * 60 * 1000;
-const LIB_BATCH = 200;
+/* THE LIBRARY'S OWN SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): rows a batch holds (`batch`), rows checked a pass
+   (`checkPass`), a cache piece (`cacheChunk`) and its life (`cacheS`, the cache's six hours), rows an export and an import hold at most
+   (`exportMax`, `importMax`), how far a Drive walk goes (`walkFolders`, `walkFiles`), the hot rows kept (`hotMax`) and how long a warm-up
+   lasts (`warmHours`). */
+const LIB_ = { batch: 200, checkPass: 500, cacheChunk: 30000, cacheS: 21600, exportMax: 500, importMax: 300, walkFolders: 20, walkFiles: 2000, hotMax: 3000, warmHours: 5 };
+const LIB_BATCH = LIB_.batch;
 /* A COPY THAT FAILS ITS CHECK THREE TIMES STOPS AND SAYS SO, rather than copying for ever. */
 const LIB_TRIES = 3;
 
@@ -181,7 +186,7 @@ function libCopy_(o) {
       /* THE CHECK, A BATCH AT A TIME AND RESUMABLE: every row's id, its checksum, and the checksum of what its cells hold. */
       let bad = '';
       while (f.checked < f.total && !late() && !bad) {
-        const n = Math.min(500, f.total - f.checked);
+        const n = Math.min(LIB_.checkPass, f.total - f.checked);
         const got = sh.getRange(2 + f.checked, 1, n, 3 + LIB_PARTS).getValues();
         for (let i = 0; i < n && !bad; i++) {
           const want = src.items[f.checked + i], have = libRowIn_(got[i]);
@@ -225,8 +230,8 @@ function libCopy_(o) {
 function libGen_() { return S(PropertiesService.getScriptProperties().getProperty('LIB_GEN')) || '0'; }
 function libGenBump_() { PropertiesService.getScriptProperties().setProperty('LIB_GEN', String(Date.now())); }
 /* A VALUE IS 100KB AT MOST, so anything longer is cut — 30,000 characters is under it even at three bytes a character. */
-const LIB_CACHE_CHUNK = 30000;
-const LIB_CACHE_S = 21600;
+const LIB_CACHE_CHUNK = LIB_.cacheChunk;
+const LIB_CACHE_S = LIB_.cacheS;
 function libCachePut_(cache, key, text) {
   const o = {};
   const n = Math.max(1, Math.ceil(text.length / LIB_CACHE_CHUNK));
@@ -321,9 +326,9 @@ function libContent_(ids, fresh) {
 }
 
 /* ---------- THE TOOLS' COPY: out a page at a time, and back in (an admin's, from tools/content.js library) ---------- */
-const LIB_EXPORT_MAX = 500;
+const LIB_EXPORT_MAX = LIB_.exportMax;
 /* ONE PACK, AT MOST THIS MANY ROWS, whichever door it comes by (libPackCheck_). */
-const LIB_IMPORT_MAX = 300;
+const LIB_IMPORT_MAX = LIB_.importMax;
 function libExport_(fileKey, from, count) {
   const def = LIB_FILES[S(fileKey)];
   if (!def) return { error: text_('msg-which-file-one-of', { v1: Object.keys(LIB_FILES).join(', ') }) };
@@ -386,8 +391,8 @@ const LIB_DRIVE_LAST = 'LIB_IMPORT_LAST';
 const LIB_DRIVE_HOURLY = 'libImportHourly';
 const LIB_DRIVE_AUTO = 'LIB_IMPORT_AUTO';
 /* THE WALK DOWN (a subfolder of packs): at most this many folders and files looked at a run; the rest wait for the next. */
-const LIB_DRIVE_WALK_FOLDERS = 20;
-const LIB_DRIVE_WALK_FILES = 2000;
+const LIB_DRIVE_WALK_FOLDERS = LIB_.walkFolders;
+const LIB_DRIVE_WALK_FILES = LIB_.walkFiles;
 
 /* WHO OWNS IT, '' WHEN DRIVE WILL NOT SAY — only this account's own folder and files are read, never one shared with it. */
 const libDriveOwner_ = f => { try { const o = f.getOwner && f.getOwner(); return o ? norm(o.getEmail()) : ''; } catch (err) { return ''; } };
@@ -410,7 +415,7 @@ function libDriveDone_(folder) {
 /* A PAPER'S WORDS AT ONCE (owner, 5 Dec, Mark 2 step 24: a guest waited 4.5 s): the ids people asked for lately are kept (`lb-hot`, newest
    first, LIB_HOT_MAX), and every LIB_WARM_S the keep-awake reads them afresh into the cache, so a paper people use is never cold. The words stay
    in the script's own cache, never public. because: should.now+should.private */
-const LIB_HOT_KEY = 'lb-hot', LIB_HOT_MAX = 3000, LIB_WARM_S = 5 * 3600, LIB_WARM_AT = 'libWarmAt';
+const LIB_HOT_KEY = 'lb-hot', LIB_HOT_MAX = LIB_.hotMax, LIB_WARM_S = LIB_.warmHours * 60 * 60, LIB_WARM_AT = 'libWarmAt';
 function libHotAdd_(cache, ids) {
   try {
     const had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY], old = had ? JSON.parse(had) : [];
