@@ -77,7 +77,7 @@ function book() {
 
 /* THE LEDGER TABS' HEADERS, read from the backend itself (one fact, one place): backend/store-things.gs TAB_HEADS; and the retired tabs'
    (submissions, rooms) as they last stood, for the checks that prove their moves. */
-const HEAD = Object.assign(vm.runInNewContext((src => /const ITEMS_COLS = [^\n]*\n/.exec(src)[0] + /const TAB_HEADS = [^\n]*\n/.exec(src)[0] + 'TAB_HEADS')(fs.readFileSync(path.join(ROOT, 'backend', 'store-things.gs'), 'utf8'))), {
+const HEAD = Object.assign(vm.runInNewContext((src => 'const LEDGER_EVENTS = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).ledger.events) + ';\n' + /const ITEMS_COLS = [^\n]*\n/.exec(src)[0] + /const TAB_HEADS = [^\n]*\n/.exec(src)[0] + 'TAB_HEADS')(fs.readFileSync(path.join(ROOT, 'backend', 'store-things.gs'), 'utf8'))), {
   submissions: ['person_id', 'key', 'label', 'words', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'photos', 'feedback'],
   rooms: ['room_id', 'venue', 'name', 'rate_per_hour', 'concession_rate', 'min_capacity', 'max_capacity', 'availability', 'notes', 'active'] });
 
