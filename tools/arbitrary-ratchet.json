@@ -39,7 +39,6 @@
  "lists": {
   "backend/constants.gs": 1,
   "backend/core.gs": 1,
-  "backend/items.gs": 1,
   "backend/library-machine.gs": 2,
   "js/cards-render.js": 1
  },

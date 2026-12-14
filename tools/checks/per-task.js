@@ -6,7 +6,7 @@
 /* a list detail's values, the one reader both sides run (js/shared-cells.js listOf_) */
 const listOf_ = read => { const c = require('vm').createContext({}); require('vm').runInContext(read('js/shared-cells.js') + ';this.listOf_ = listOf_;', c); return c.listOf_; };
 /* THE ONE SEE RULE'S PIECES in backend/items.gs (videos.js reads them from here). */
-const SEE_CONSTS = ['itemSetWords_', 'sharedOn_'], SEE_FNS = ['taskMaySee_', 'itemPeople_', 'taskOwners_', 'itemSharedWith_'];
+const SEE_CONSTS = ['SET_WORDS_', 'itemSetWords_', 'sharedOn_'], SEE_FNS = ['taskMaySee_', 'itemPeople_', 'taskOwners_', 'itemSharedWith_'];
 const vm = require('vm');
 const fn = (src, name) => { const m = new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n}(\\n|$)').exec(src) || new RegExp('function ' + name + '\\([^\\n]*\\n').exec(src); return m ? m[0] : ''; };
 const line = (src, re) => { const m = re.exec(src); return m ? m[0] : ''; };
