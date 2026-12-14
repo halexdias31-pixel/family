@@ -13,7 +13,8 @@ const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '.
 const { stripGen, stripComments } = require('./ssot-audit.js');
 const CLASSES = ['words', 'numbers', 'lists', 'branches'];
 const PLAIN = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '24', '60', '100', '1000', '1e3', '6e4', '36e5', '864e5', '0.5']);
-const SOURCE = f => (/^js\/[^/]+\.js$/.test(f) || /^backend\/[^/]+\.gs$/.test(f)) && !/^backend\/access-job-/.test(f) && !/-gen(-[\w-]+)?\.gs$/.test(f) && !/^backend\/00-gen/.test(f);
+/* the core's sources, as tools/kind-audit.js reads them, less the generated ones */
+const SOURCE = f => require('./kind-audit.js').SOURCE(f) && !/-gen(-[\w-]+)?\.gs$/.test(f) && !/^backend\/00-gen/.test(f);
 /* the named values a branch could test: the activities and every list value the schema declares */
 function named(read) {
   const S = JSON.parse(read('data/settings/schema.json')), out = new Set(Object.keys(S.activities || {}).filter(a => a !== 'say'));
