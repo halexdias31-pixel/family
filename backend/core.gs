@@ -441,12 +441,12 @@ function recordWrite_(t, row, what, fields) {
 function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id), { said: S(said).slice(0, NOTE_MAX) }); }
 /* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
    who, kind, what, item and data (ids and detail names, never a secret). Nothing else writes a log. because: should+site.holds */
-function recordEvent_(who, kind, what, item, data) {
+function recordEvent_(who, kind, what, task, data) {
   try {
     /* ITS HEADER ONLY (6 Dec, sign-in): an append needs the columns, not the log's whole kind column (storeImg_), 0.6 s on every sign-in. */
     const ev = _cache['~img:' + TAB.events_log] || _cache['~evhead'] || (_cache['~evhead'] = (sh => ({ sheet: sh, headers: sh ? tabHead_(sh) : [] }))(findSheet_(sheetFor_(TAB.events_log))));
     if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
-    const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, item: S(item), data: JSON.stringify(data || {}) };
+    const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, item: S(task), data: JSON.stringify(data || {}) };
     tabAppend_(ev.sheet, [ev.headers.map(h => (cells[h] === undefined ? '' : cells[h]))]);
   } catch (err) { /* the record is extra; what it records has happened */ }
 }
@@ -623,7 +623,7 @@ function delRow(t, row, erase) {
   return true;
 }
 
-/** One entry per tab-and-field, however many rows tried to write it. */
+/** One entry per tab-and-detail, however many rows tried to write it. */
 function missedWrite_(t, field) {
   let tab = '?';
   try { tab = t.sheet.getName(); } catch (err) { /* a sheet with no name is just reported without one */ }

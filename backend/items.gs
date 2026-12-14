@@ -326,13 +326,13 @@ function itemWorldEntities_(title, year) {
     director: names(e, 'P57'), cast: names(e, 'P161') })).map(r => Object.assign(r, { year: isFinite(r.year) ? r.year : '' }));
 }
 /* THE STORED TASK a request names: by its id when sent, else by the kind's `match` columns. */
-function itemFind_(kind, spec, item, body) {
+function itemFind_(kind, spec, task, body) {
   const home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet, ids = [].concat(home.id);
-  const sent = S(body.id) || (ids.length === 1 ? S(item[ids[0]]) : '');
+  const sent = S(body.id) || (ids.length === 1 ? S(task[ids[0]]) : '');
   const rows = taskRows_(kind);
   if (sent) return rows.find(it => it.id === sent) || null;
   if (!spec.match) return null;
-  return rows.find(it => spec.match.every(c => key(it.data[c]) === key(item[c]))) || null;
+  return rows.find(it => spec.match.every(c => key(it.data[c]) === key(task[c]))) || null;
 }
 function itemViewerOf_(body) { return taskViewer_(findPerson('', S(body.personId)) || null); }
 function itemSaveOf_(kind, body, v) {

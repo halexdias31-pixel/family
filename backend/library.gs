@@ -45,9 +45,9 @@ function libCells_(json) {
   return parts;
 }
 /* ONE SHEET ROW FOR ONE TASK, and back. */
-function libRowOut_(item) {
-  const parts = libCells_(item.json);
-  const row = [libCellOut_(item.id), libCellOut_(item.sum), parts.length];
+function libRowOut_(task) {
+  const parts = libCells_(task.json);
+  const row = [libCellOut_(task.id), libCellOut_(task.sum), parts.length];
   for (let i = 0; i < LIB_PARTS; i++) row.push(i < parts.length ? libCellOut_(parts[i]) : '');
   return row;
 }

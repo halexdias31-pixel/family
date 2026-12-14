@@ -245,8 +245,8 @@ const learnSlicesNeed_ = () => learnSlicesAt_().want;
 const learnNextFiles_ = items => { const ix = LEARN.index; if (!ix || !ix.slices) return;
   learnSlicesNeed_().forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } });
   if ((items || []).length <= 60) [...new Set(items.map(x => (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]).filter(Boolean))].slice(0, 8).forEach(g => learnGet_(g)); };
-function learnWant_(items) {
-  if (!asking_('index') && learnNeeded_(items)) { learnLoad_(); return; }
+function learnWant_(tasks) {
+  if (!asking_('index') && learnNeeded_(tasks)) { learnLoad_(); return; }
   const want = learnSlicesNeed_();
   if (!want.length) return;
   /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):

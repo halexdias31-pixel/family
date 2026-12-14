@@ -347,7 +347,7 @@ const rowReal_ = (all, items, f) => { const vs = nextSteps(items).flatMap(g => g
 const homeVals_ = all => { const at = new Map(); all.concat(ownLists_().map(k => ({ kind: k }))).forEach(x => { if (((defOf_(x) || {}).rows || {}).named) return;
   const v = kindSay_(x); if (!v) return; const e = endAt_(x); if (!at.has(v) || e < at.get(v)) at.set(v, e); });
   return [...at].sort((a, b) => a[1] - b[1]); };
-/* THE NEXT ROWS AS DATA: each facet's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
+/* THE NEXT ROWS AS DATA: each step's row, its end, its values in order and the names that differ from them; what nextRows_ draws, and what
    a path's own file holds (learn.js learnPathView_, tools/learn-paths.js). */
 function nextRowsData_(all, items, f) { const out = [];
   (f ? nextSteps(items) : []).forEach(g => g.forEach(({ facet, values }) => { const vs = rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some; if (vs.length < (facet.some ? 1 : 2)) return; /* a detail only some hold (`some`): its one value narrows */ /* A CHOICE ONLY WHERE THERE ARE TWO (owner, 4 Dec): one value is no choice, so no row and no does-not-matter. because: should.now */
