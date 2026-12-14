@@ -5,7 +5,7 @@
    expressions are compared at (odd, unround values no two different forms share), `skew` the step each further variable is moved by
    so no two take the same value, `maxTerms` the most terms an expansion may grow to, `maxDivisorsOf` the largest number whose divisors
    are listed. */
-const MARKING_ = { probes: [[1.37, 0.71, 2.3], [2.19, 1.53, 0.41], [0.63, 3.07, 1.9], [3.41, 0.29, 2.77], [1.11, 2.47, 0.83]], algProbes: [1.37, -0.71, 2.3, 0.41, -1.93, 3.07, 0.83, -2.47, 1.61, 2.89, -0.37, 1.13], skew: 0.173, maxTerms: 500, maxDivisorsOf: 1e6 };
+const MARKING_ = { probes: [[1.37, 0.71, 2.3], [2.19, 1.53, 0.41], [0.63, 3.07, 1.9], [3.41, 0.29, 2.77], [1.11, 2.47, 0.83]], algProbes: [1.37, -0.71, 2.3, 0.41, -1.93, 3.07, 0.83, -2.47, 1.61, 2.89, -0.37, 1.13], skew: 0.173, maxTerms: 500, maxDivisorsOf: 1e6, algKids: ['a', 'b', 'e'], parts: ['a', 'b', '(a)', 'i', 'ai', '(i)'] };
 const statusIds_ = () => Object.keys(WORDS_FILE).filter(k => /^status-/.test(k)).map(k => k.slice('status-'.length));
 /* THE ONE MARK RESULT: marks of outOf, the verdict they make, one line why. A `state` (empty | wait | unmarked) means nothing was marked. */
 function markResult_(marks, outOf, why, more) {
@@ -118,7 +118,7 @@ function markNorm_(s) {
 }
 /* what marking reads in more than one place, said once: invisible characters, a fraction slash, pi spelt out, the plain tags a key is
    written in, the first character of an algebra atom, and the parts of an algebra tree that hold a tree */
-const MARK_INVIS = /[\u200b-\u200d\u2060\ufeff\u00ad]/g, MARK_FRASL = /[\u2044\u2215]/g, MARK_PI = /(^|[^a-z])pi(?![a-z])/g, MARK_TAGS = /<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, MARK_ATOM = /^[\d.a-zπ(√]/, ALG_KIDS = ['a', 'b', 'e'];
+const MARK_INVIS = /[\u200b-\u200d\u2060\ufeff\u00ad]/g, MARK_FRASL = /[\u2044\u2215]/g, MARK_PI = /(^|[^a-z])pi(?![a-z])/g, MARK_TAGS = /<\/?(?:i|b|em|strong|p|br)\b[^>]*>/g, MARK_ATOM = /^[\d.a-zπ(√]/, ALG_KIDS = MARKING_.algKids;
 /* A RAISED RUN IS A POWER, 10⁻¹⁴ as 10^-14 and 10²³ as 10^23, as the keypad stores it. */
 const MARK_SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
 /* The words a unit is spelt in, each to the one symbol markNorm_ keeps (the SI Brochure's names and symbols). because: world:standards */
@@ -225,7 +225,7 @@ function markLeadIn_(id, x, has) {
   if (!x || ['answer', 'accept', 'choice_right', 'choices', 'cells', 'draw_answer'].some(f => (x[f] != null && x[f] !== '') || held.indexOf(f) !== -1)) return false;
   if (/-(?:pre\d*|stem)$/.test(id)) return true;
   const base = id.replace(/-0$/, ''); if (!/\d[a-z]?$/.test(base) || typeof has !== 'function') return false;
-  return ['a', 'b', '(a)', 'i', 'ai', '(i)'].some(p => MARK_PART_.test(p) && has(base + p) && base + p !== id);
+  return MARKING_.parts.some(p => MARK_PART_.test(p) && has(base + p) && base + p !== id);
 }
 /* ---------- ALGEBRA, EXACTLY (owner, 8 Dec; data/settings/owner.json "No AI in marking"): two expressions are the same when their exact
    normal forms are (each read to a ratio of polynomials with whole-number fractions as coefficients: implicit multiplication, powers, brackets,

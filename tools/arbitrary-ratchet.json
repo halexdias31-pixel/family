@@ -48,11 +48,8 @@
   "backend/store-docket.gs": 1,
   "backend/store-shapes.gs": 1,
   "js/cards-render.js": 1,
-  "js/learn.js": 2,
-  "js/mark-draw.js": 1,
-  "js/mark-levels.js": 2,
-  "js/shared-marking.js": 3,
-  "js/shared-time.js": 3
+  "js/learn.js": 1,
+  "js/shared-marking.js": 1
  },
  "branches": {}
 }

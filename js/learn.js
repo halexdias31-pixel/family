@@ -8,7 +8,7 @@
    ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the wait before an index is asked again (`missMs`), the papers kept at hand
    (`papersKept`), a card picture's fallback size (`shotW` by `shotH`), a shared word's most characters (`shareMax`), and how long ink rests
    before it is read (`inkRestMs`). */
-const LEARN_ = { hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500 };
+const LEARN_ = { hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
@@ -639,7 +639,7 @@ const listRowOf_ = o => { const m = o.m == null ? null : o.m, t = o.t || '', k =
   const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); LIST_ROW_.set(o.x, { t, m, row }); return row; };
 /* WHAT IS TO DO NOW FIRST (owner, 11 Dec) and A TASK'S SIDE OF THE DOCKET ORDER (0 today or overdue, 1 later, 2 no date): js/shared-time.js
    tickPassed_ and tickPart_, beside tickRowCmp_ (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
-const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
+const tickDaySay_ = m => sayRaw_({ w: LEARN_.daySays[tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
 /* A TASK'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
 const tickDueAt_ = (x, now) => tickAtOn_(x, tickDueOf_(x, now)); /* js/shared-time.js tickAtOn_, the private address's too */
 /* A TASK'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
