@@ -147,9 +147,9 @@ function stuffItemsFill_(out) {
     if (Array.isArray(rows)) rows.forEach(r => { const x = recOf_(r, k); if (recSees_(x)) out.push(x); });
     /* ONESELF IS ONE OF THE PEOPLE (a kind that signs in, from the schema: kindSignsIn_): the signed-in viewer's own row, from their sign-in when the payload holds none. because: persons */
     if (USER && kindSignsIn_(k) && !out.some(x => x.kind === k && ownCardOf_(x))) out.push(Object.assign({}, USER, { kind: k, [[].concat((K.sheet || {}).id || 'person_id')[0]]: USER.personId || USER.person_id || '' }));
-    /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signItem_). */
+    /* SIGN IN IS ONE OF THE PEOPLE (owner, 9 Dec): everyone, a guest too, sees the Sign in task (Sign out once signed in) in People (sign.js signTask_). */
     /* SIGNED IN, NO SIGN-OUT CARD AMONG THE PEOPLE (owner, 12 Dec: "Sign out" sorted among them): it is a tool on one's own card (kinds.json actions signout). */
-    if (!USER && kindSignsIn_(k)) { const si = signItem_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
+    if (!USER && kindSignsIn_(k)) { const si = signTask_(k, [].concat((K.sheet || {}).id || 'person_id')[0]); REC_SRC_.set(si, si); /* its own row, so what is kept stays kept (view.js nextStepsLib_) */ const at = out.findIndex(x => x.kind === k); /* FIRST UNDER PERSON (owner, 13 Dec card spec) */ out.splice(at === -1 ? out.length : at, 0, si); }
   });
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other task) */
   learnRows_().forEach(r => { const x = recOf_(r, r.kind); if (recSees_(x)) out.push(x); });
@@ -527,8 +527,8 @@ const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, (defOf_(x) || {}
 const cardNameRule_ = x => ((((TASK_KINDS.schema || {}).kinds || {})[x && x.kind] || {}).name) || null;
 const cardName_ = x => { const R = cardNameRule_(x); return R ? String(sees_(x, R.field) && x[R.field] || nameOf_(x) /* a row with none: its name as any card says it */ || '').trim().split(R.show === 'first' && x.bestRate == null /* a place's whole name */ ? /\s+/ : /\n/)[0] : null; };
 /* WHICH CARD IS DRAWN BEFORE THE LEAF (owner, 13 Dec: no card before the leaf): only the Sign in task, never a step's records nor one's own card. tools/checks/leaf-cards.js plants on this name. */
-const cardEarly_ = (x, f) => signItemOf_(x);
-const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return signCard_(x); /* the Sign in task: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+const cardEarly_ = (x, f) => signTaskOf_(x);
+const card_ = (x, same, bare, all, view, tag, o) => { if (signTaskOf_(x)) return signCard_(x); /* the Sign in task: its own pill (sign.js) */ const C = cardRule_(x), own = ownCardOf_(x), face = !!cardNameRule_(x); const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only so much at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and details, its own parts, then its last part (the
@@ -593,13 +593,13 @@ const chipName_ = (all, f, v) => { if (f.field === 'type' || !detailMachine_(f.f
 const chosenOff_ = n => STUFF.filters.filter(f => detailDef_(f.field).spec).reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
 /* EACH VALUE'S PROPER NAMES, read once per list and detail (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();
-const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAMES_.set(all, new Map()).get(all); if (by.has(field)) return by.get(field);
-  const m = new Map(), fd = detailDef_(field); all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); [...new Set(detailOwn_(fd, x))].forEach(v => { const l = m.get(v) || m.set(v, []).get(v); if (l.indexOf(n) === -1) l.push(n); }); });
+const chipNames_ = (all, detail) => { const by = CHIP_NAMES_.get(all) || CHIP_NAMES_.set(all, new Map()).get(all); if (by.has(detail)) return by.get(detail);
+  const m = new Map(), fd = detailDef_(detail); all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); [...new Set(detailOwn_(fd, x))].forEach(v => { const l = m.get(v) || m.set(v, []).get(v); if (l.indexOf(n) === -1) l.push(n); }); });
   /* TWO VALUES, ONE NAME (a Paper 3 of each subject): those names say the subject as well, so each pill differs. because: should.word */
   const said = new Map(); m.forEach(l => { if (l.length === 1) said.set(l[0], (said.get(l[0]) || 0) + 1); });
   if ([...said.values()].some(n => n > 1)) all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); const by = [].concat(x.level || [], x.tier || [], x.subject || []).filter(p => p && n.indexOf(p) === -1 && !STUFF.filters.some(f => f.value === p)); /* never the site's own name (company), never what the path chose. because: site.form */ if (said.get(n) > 1 && by.length)
     [...new Set(detailOwn_(fd, x))].forEach(v => { const l = m.get(v); if (l && l.length === 1 && l[0] === n) l[0] = [...new Set(by)].join(' ') + ', ' + n; }); });
-  by.set(field, m); return m; };
+  by.set(detail, m); return m; };
 /* A TASK'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name; 4 Dec: no "@family GCSE Foundation, …" before every topic): its own
    words alone, first letter capital; level, tier and subject join it (never the board: it is its own choice, owner 4 Dec) only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
@@ -701,7 +701,7 @@ function paintPath_() {
   const pv = asking || door ? null : learnPathView_(), lean = !!pv;
   if (pv && pv !== 'coming' && STUFF.filters.length === STUFF.base.length) (pv.pass || []).forEach(field => STUFF.filters.push({ field, value: ANY_ }));
   if (!lean) learnAdmit_(); /* the slices whose questions are rows: those this address alone fetches (learn.js) */
-  const all = asking || door || lean ? [] : screenAll_(), tasks = lean ? [] : joinedOf_(keptKept_(all)), listed = (tasks.length > 0 && tasks.every(tickListed_)) || (!lean && !tasks.length && ownListChosen_()), real = tasks.filter(x => !signItemOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextStep(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door || lean ? [] : screenAll_(), tasks = lean ? [] : joinedOf_(keptKept_(all)), listed = (tasks.length > 0 && tasks.every(tickListed_)) || (!lean && !tasks.length && ownListChosen_()), real = tasks.filter(x => !signTaskOf_(x)) /* signing in is never split on: it adds no step (owner, 9 Dec) */, f = pv && pv !== 'coming' ? detailDef_(pv.f) : real.length > 1 && !listed ? nextStep(real) : null; /* one person's own list is one plain list, never split by a detail (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   if (!lean) learnWant_(tasks);
   NEXT_WARM_NOT_ = tasks.some(tickListed_); /* a screen with a Docket task in it is never warmed: its choices are worked out on the tap (view.js nextStepsLib_) */
   /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
@@ -716,7 +716,7 @@ function paintPath_() {
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
   const cards = listed ? { some: tasks } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? tasks.filter(x => cardEarly_(x, f)) : [] } /* NO CARD BEFORE THE LEAF (owner, 13 Dec: "none of the actual tasks need to show until the branch is fully completed"): while a step is offered only its choices are drawn; the one exception, the Sign in task (SIGNING IN NEVER WAITS BEHIND A STEP, owner, 10 Dec), is drawn under the row at once; one's own card waits for its branch like any card (owner, 14 Dec: no own-card exception; its Sign out, Change PIN and Siri address are reached through Person's steps). tools/checks/leaf-cards.js */ : rowOf_('cards', tasks.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
-  STUFF.shown = shown.filter(x => !signItemOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many tasks this draw shows as cards (path-walk: none while a detail still splits) */
+  STUFF.shown = shown.filter(x => !signTaskOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many tasks this draw shows as cards (path-walk: none while a detail still splits) */
   learnWords_(shown); learnPrefetch_(tasks, f);
   const coming = learnComing_(tasks, shown); /* because: should.now (show only what a person needs now; fewest parts) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only so much at once) */
@@ -729,9 +729,10 @@ function paintPath_() {
      handle of the account. Signing in and out is the People › Sign in / Sign out item; one's own card is under People. tools/checks/path-steps.js. because: site.form */
   const path = [MARK_()]
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
-    /* A DOES NOT MATTER IS NO PILL (owner, 13 Dec, superseding 7 Dec's "Any year" pill: his own list showed 19 of them): the path holds the
-       real choices only; under it only the next step's choices. tools/checks/any-pill.js. because: site.form */
-    .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? '' /* a Does not matter is no pill (owner, 13 Dec: only the next step's choices at the top, never a row of every Any) */ : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
+    /* A DOES NOT MATTER THE PERSON CHOSE IS A TAG ON THE PATH (owner, 14 Dec, reversing 13 Dec's removal): "Any subject", from the
+       detail's own name (label_), tappable like any path tag to go back to that step. Only a chosen step: one the Finder passed by itself
+       is not theirs, and no row of unchosen Any is ever drawn; the next step's choices stay below. tools/checks/any-pill.js. because: site.form */
+    .concat(STUFF.filters.map((x, i) => i >= STUFF.base.length && x.value !== ANY_ ? '' /* a step the Finder passed by itself is not theirs, so no pill */ : x.value === ANY_ ? (i < STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: sayRaw_({ w: 'any-detail', vars: { detail: label_('', x.field).toLowerCase() } }) }) : '') : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat([waitPill_()]);
   const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN && !window.PAYLOAD_KEPT); /* LOAD BEFORE SHOWING (form). because: site.form */
@@ -816,7 +817,7 @@ const DO_ = {
   retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
   undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the entry pill "Didn't save · tap to retry": the tap again. because: should.now */
   'card-tool': el => cardTool_(el),
-  'item-set': itemSetPerson_,
+  'item-set': taskSetPerson_,
   'item-print': el => printTap_(el), /* print and post, under Share (learn.js printPills_) */
   'item-sheet': el => sheetTap_(el), /* email a sheet to a student, under Share (learn.js sheetPills_) */
   'item-push': () => pushTap_(), /* Docket tasks due now on this phone, under Share (learn.js pushPills_) */

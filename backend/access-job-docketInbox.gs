@@ -3,7 +3,7 @@
    rows into. Its columns are `title`, `replaces`, `delete` and one for EVERY field kinds.json declares for a docket item (LIST_KINDS.docket.fields, the
    one source: a new field is a new column by itself); any other column (`note`, `list`) is ignored. A cell is read as its field's type: a `titles`
    field " | "-separated, a flag yes/no, a number, a date, time or moment as written (a sheet date read as one); every given field is put through
-   listItemTidy_, the site's own save tidy, and a value it would cut, change or drop refuses the whole row (named in the answer, the row left in the
+   listTaskTidy_, the site's own save tidy, and a value it would cut, change or drop refuses the whole row (named in the answer, the row left in the
    tab for the owner); a `steps` cell is written as separate tasks, one item each after its row's (tickFlat_). On every admin page load (setupOnAdminLoad_), if it has rows: the owner's cell is backed up (backup_docket_inbox: time, old
    cell, what changed), then each good row in order: `replaces` (" | ", any case) removes those items, the new one taking the first one's place; a
    title not there is added at the end of the one list ("Docket"; made when missing) with its given fields; a title already there (any case) has
@@ -65,7 +65,7 @@ function docketInboxFrom_(src) {
     const given = {}, why = [];
     FIELDS.forEach(F => { const c = docketInboxCell_(F, r[col(F.f.toLowerCase())]); if (!c) return; if (c.why) why.push(c.why); else given[F.f] = c.v; });
     if (title.length > 300) why.push('title over 300 characters');
-    const tidy = listItemTidy_(LK, Object.assign({}, given), false, 0);
+    const tidy = listTaskTidy_(LK, Object.assign({}, given), false, 0);
     Object.keys(given).forEach(f => { const a = given[f], b = tidy[f], F = LK.fields.find(x => x.f === f);
       const same = Array.isArray(a) ? Array.isArray(b) && b.length === a.length && b.every((x, k) => x === a[k]) : F.type === 'number' ? b === Number(a) : b === a;
       if (!same) why.push(f + ' "' + (Array.isArray(a) ? a.join(' | ') : S(a)) + '" is not a ' + F.type + (F.type === 'number' ? ' from ' + F.min + ' to ' + F.max : '') + (F.max && F.type !== 'number' ? ' (at most ' + F.max + ' characters)' : '') + (F.options ? ' (' + F.options.join(', ') + ')' : '')); });

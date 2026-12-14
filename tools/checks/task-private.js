@@ -1,6 +1,6 @@
 /* @family. — tools/checks/task-private.js EVERY TASK IS PRIVATE TO ITS SET (owner, 9 Dec: what anyone sees comes only from made_by and
    shared_with; a person's own tasks are private; no per-kind or per-activity special case). Run on a book(): through the item door
-   (itemRead_, the read every signed-in payload of tasks goes through), a task of any activity is seen by its made_by, its shared_with and its
+   (taskReadOf_, the read every signed-in payload of tasks goes through), a task of any activity is seen by its made_by, its shared_with and its
    person, never by another signed-in account or a guest; no activity in kinds.json carries a visibility flag of its own (`shared`) and
    taskMaySee_ never reads a row's activity. Through docket:fetch (the read a signed-in page's Tasks come from) each account gets its own Docket rows and
    every task the same rule lets it see. Planted: another account sees an unshared task; own tasks hidden; the Docket the owner's alone; privacy for bookings alone.
@@ -27,7 +27,7 @@ function faults(read, plant) {
     ['J-1', 'task', J('Maths'), 'again', J(['PA']), '', J({ task_id: 'J-1', job_id: 'J-1', activity: 'booking', made_by: 'PA' })]]);
   if (plant && plant.code) $(plant.code);
   const sees = who => $('clearCache(); const v = ' + (who ? 'taskViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'taskViewer_(null)')
-    + '; const r = itemRead_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : "none";');
+    + '; const r = taskReadOf_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : "none";');
   const want = { PA: 'J-1 T-1 T-2 T-3 T-4', PB: 'T-3', PC: 'T-2', '': 'none' };
   Object.keys(want).forEach(p => { const s = sees(p); if (s !== want[p] && !(p === '' && s === '')) out.push((p || 'a guest') + ' sees tasks ' + J(s) + ', not ' + J(want[p])); });
   /* AND THROUGH THEIR TASKS (owner, 10 Dec: his Tasks were empty): the one read a signed-in page asks, docket:fetch (postDocketImport_), gives

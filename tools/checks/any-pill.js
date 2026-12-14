@@ -1,14 +1,16 @@
-/* @family. — tools/checks/any-pill.js A DOES NOT MATTER IS NO PILL (owner, 13 Dec, superseding 7 Dec: "only the next Finder step's choices
-   at the top, not a row of every Any"; his own list showed 19): a fresh load of an address holding a chosen Does not matter (`∗`) shows no
-   "Any <facet>" pill on the path, only the real choices, and under them the next step's choices. Taking a pill off takes that pill alone
-   (js/shell.js pathReduce_). Planted: an Any pill drawn again; taking off a pill takes off another (the reducer). because: site.form */
+/* @family. — tools/checks/any-pill.js A CHOSEN DOES NOT MATTER IS A TAG ON THE PATH (owner, 14 Dec, reversing 13 Dec): a fresh load of an
+   address holding a chosen Does not matter (`∗`) shows "Any <detail>" on the path at the top, one tag for each step the person chose so,
+   never one for an unchosen step (no row of Any); under the path the next step's choices. Taking a tag off takes that tag alone (js/shell.js
+   pathReduce_). Planted: the chosen Does not matter missing from the path; an Any tag for every step; taking off a tag takes off another. because: site.form */
 'use strict';
 const vm = require('vm');
 const AT = '#type=Task&exam=GCSE&subject=%E2%88%97&_guest=1'; /* under Task › GCSE the subject is the next step (every info card has one since 13 Dec; tools/learn-paths.js) */
-const PLANT = t => t.replace("x.value === ANY_ ? ''", "x.value === ANY_ ? pill_('choice', { do: 'unfilter', data: { i }, on: true, text: 'Any ' + x.field })");
+const PLANTS = {
+  missing: t => t.replace("x.value === ANY_ ? (i < STUFF.base.length ? pill_(", "x.value === ANY_ ? (false ? pill_("),
+  every: t => t.replace("x.value === ANY_ ? (i < STUFF.base.length ? pill_(", "true ? (i < STUFF.base.length ? pill_(") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', at: AT, js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff > p.chips:first-child'), timeout: 90000 });
+  const pg = await SB.open({ as: 'none', at: AT, js: plant ? PLANTS[plant] : undefined, ready: () => !!document.querySelector('#s-stuff > p.chips:first-child'), timeout: 90000 });
   await SB.settled(pg);
   const path = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')].map(b => b.textContent.trim()));
   const before = await path(), next = await pg.evaluate(() => document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]').length);
@@ -23,15 +25,17 @@ function faults(read, plant) {
   try { vm.runInNewContext(src + '\nthis.r = pathReduce_;', box); } catch (e) { return ['pathReduce_ does not load: ' + e.message]; }
   const base = [{ field: 'type', value: 'Task' }, { field: 'category', value: '∗' }, { field: 'exam', value: '∗' }], r = box.r({ base, make: '' }, { t: 'remove', i: 1 });
   if (JSON.stringify(r.base.map(f => f.field)) !== '["type","exam"]') out.push('taking a Does not matter pill off took ' + JSON.stringify(r.base) + ', not that pill alone');
-  const ins = [{ plant: '' }, { plant: 'show' }], g = require('../lib/site-browser.js').pages(__filename, ins)[plant === 'show' ? 1 : 0];
+  const ins = [{ plant: '' }, { plant: 'missing' }, { plant: 'every' }], g = require('../lib/site-browser.js').pages(__filename, ins)[{ missing: 1, every: 2 }[plant] || 0];
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
-  if (g.before.some(t => /^Any /.test(t))) out.push('a fresh load of ' + AT + ' shows a Does not matter as a pill on the path: ' + JSON.stringify(g.before));
+  const anys = g.before.filter(t => /^Any /.test(t));
+  if (anys.indexOf('Any subject') === -1) out.push('a fresh load of ' + AT + ' does not show the chosen Does not matter as "Any subject" on the path: ' + JSON.stringify(g.before));
+  if (anys.length !== 1) out.push('the path shows ' + anys.length + ' Any tags, not one for the one step chosen so: ' + JSON.stringify(g.before));
   if (!g.next) out.push('a fresh load of ' + AT + ' offers no next step under the path');
   return out;
 }
 module.exports = {
-  fail: 'a Does not matter is drawn as a pill on the path', pass: 'no Any pill on the path: the real choices, then the next step\'s choices',
-  run: (read, tr, p) => faults(read, p), breaks: [{ what: 'an Any pill drawn again', p: 'show' }, { what: 'taking off a pill takes off another (moved from path-walk: the reducer, tested pure)', p: 'reducer' }],
+  fail: 'a chosen Does not matter is missing from the path, or an unchosen one is drawn', pass: 'a chosen Does not matter is an Any tag on the path, only for chosen steps; the next step\'s choices below',
+  run: (read, tr, p) => faults(read, p), breaks: [{ what: 'a chosen Does not matter missing from the path', p: 'missing' }, { what: 'an Any tag for a step not answered Does not matter', p: 'every' }, { what: 'taking off a pill takes off another (moved from path-walk: the reducer, tested pure)', p: 'reducer' }],
 };
 if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => page(JSON.parse(s).plant).then(o => { process.stdout.write(JSON.stringify(o), () => process.exit(0)); }, e => { console.error(e && e.stack || e); process.exit(1); }));

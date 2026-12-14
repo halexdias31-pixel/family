@@ -11,7 +11,7 @@ function run(read, tracked, plant) {
   let gp = read('backend/store-places.gs'), dg = read('backend/doget.gs'), sh = read('js/shell.js');
   if (p === 'set') gp = gp.replace(".map(S).indexOf(me) !== -1)", '.length >= 0)');
   if (p === 'read') dg = dg.replace('  getPersonRows_(meAsked, payload);\n', '');
-  if (p === 'sign') sh = sh.replace('if (!USER && kindSignsIn_(k)) { const si = signItem_(', 'if (kindSignsIn_(k)) { const si = signItem_(');
+  if (p === 'sign') sh = sh.replace('if (!USER && kindSignsIn_(k)) { const si = signTask_(', 'if (kindSignsIn_(k)) { const si = signTask_(');
   const at = gp.indexOf('function personRowsFor_('), end = gp.indexOf('\n}\n', at) + 2;
   if (at < 0 || end < 0) return ['backend/store-places.gs has no personRowsFor_'];
   const ctx = { S: v => (v == null ? '' : String(v).trim()), PLACE_GOAL_: 'place', jsonOr_: (v, d) => { try { return JSON.parse(v); } catch (e) { return d; } },
@@ -26,7 +26,7 @@ function run(read, tracked, plant) {
   if (b) out.push('a guest is sent things-tab people');
   if (ctx.f(rows, 'PA')[0] && ctx.f(rows, 'PA')[0].first_name !== 'Zed') out.push('a stored person has no name');
   if (!/^  getPersonRows_\(meAsked, payload\);$/m.test(dg)) out.push('backend/doget.gs does not send the things-tab people');
-  if (/if \(kindSignsIn_\(k\)\) \{ const si = signItem_\(/.test(sh)) out.push('signed in, the Sign out item is one of the people');
+  if (/if \(kindSignsIn_\(k\)\) \{ const si = signTask_\(/.test(sh)) out.push('signed in, the Sign out item is one of the people');
   return out;
 }
 module.exports = { run, fail: 'a person kept as a thing is not among the people, or Sign out is', pass: 'a stored person reaches those its set names, and Sign out is no person once signed in',

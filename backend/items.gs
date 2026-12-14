@@ -69,7 +69,7 @@ function itemSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec
 
 /* THE DETAILS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for everyone, */
 /* `see.hide.admin` for all but the owner, and outside `sheet.show` when the kind has one. */
-function itemHidden_(spec, v) {
+function taskHidden_(spec, v) {
   const seen = seeHides_((spec.see || {}).hide, !!v.site);
   return f => {
     if (TASK_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
@@ -83,13 +83,13 @@ function itemHidden_(spec, v) {
    those details of a row that names its maker go to that account only. because: should.private */
 const makerHides_ = (data, f, id) => { const by = S((data || {})[colName_('madeBy')]); return !!by && ((TASK_STORE_KINDS.maker || []).indexOf(f) !== -1) && by !== S(id); };
 function taskShape_(spec, data, v) {
-  const hidden = itemHidden_(spec, v), out = {};
+  const hidden = taskHidden_(spec, v), out = {};
   Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f) && !makerHides_(data, f, v && v.id)) out[f] = data[f]; });
   return out;
 }
 
 /* ---------- THE STORE: `read` hands back a moved kind from the items/events tabs, a kept one (library, facts, notes) from its own tab. */
-function itemIdOf_(sheet, row) {
+function taskIdOf_(sheet, row) {
   const parts = [].concat(sheet.id || []).map(c => S(row[c]));
   return parts.some(p => p === '') ? '' : parts.join(':');
 }
@@ -110,7 +110,7 @@ function taskRows_(kind) {
   const home = sh.via ? taskKind_(sh.via).sheet : sh, homeKind = sh.via || kind;
   /* THE ONE STORE (core.gs `read`): a moved kind's rows come from the items tab, the rest from their own tab, shaped alike. */
   return read(home.tab).rows.map(r => {
-    const id = itemIdOf_(home, r);
+    const id = taskIdOf_(home, r);
     if (!id || itemKindOf_(homeKind, home, r) !== kind) return null;
     const data = home.blob ? (itemBlob_(r, 'content_') || {}) : Object.assign({}, r);
     delete data._row; delete data._item;
@@ -118,8 +118,8 @@ function taskRows_(kind) {
   }).filter(Boolean);
 }
 
-/* ---------- READ: the tasks of a kind this viewer may see, each shaped for them. A blob kind is read by `ids` only (at most LIB_PER_CALL, as readItems). */
-function itemRead_(body, v) {
+/* ---------- READ: the tasks of a kind this viewer may see, each shaped for them. A blob kind is read by `ids` only (at most LIB_PER_CALL, as readTasks). */
+function taskReadOf_(body, v) {
   const kind = S(body.kind), spec = taskKind_(kind);
   if (!spec || spec.sheet.to === 'events') return { error: text_('msg-there-is-no-kind-called', { v1: kind }), why: 'kind' };
   const want = Array.isArray(body.ids) ? body.ids.map(S) : null;
@@ -162,7 +162,7 @@ function taskWrite_(body, v) {
   if (LIST_KINDS[kind] && LIST_KINDS[kind].std) { const nf = taskStdFaults_(given); if (nf.length) return { error: nf.join('; '), why: 'fields' }; }
   const home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet;
   const t = read(home.tab);
-  const id = itemIdOf_(home, given);
+  const id = taskIdOf_(home, given);
   if (!id) return { error: text_('msg-the-item-needs-its', { v1: [].concat(home.id).join(' and ') }), why: 'id' };
   const have = taskRows_(kind).find(it => it.id === id);
   /* DETAILS THE WORLD GIVES (kinds `world`, owner 1 Dec): fetched afresh when the title is new or changed; anything sent for them is dropped. */
@@ -184,9 +184,9 @@ function taskWrite_(body, v) {
   /* MADE BY, STAMPED BY THE ONE SAVE (owner, 9 Dec: recorded automatically on every task, a detail the Finder steps on): a new row of a kind
      with a `made_by` column is its writer's, whatever was sent; an existing row's is never changed. tools/checks/made-by.js. */
   if (t.moved || t.headers.indexOf(MADE_BY_F_()) !== -1) { given = Object.assign({}, given); delete given[MADE_BY_F_()]; if (!have && v.id) given[MADE_BY_F_()] = v.id; }
-  const hidden = itemHidden_(spec, v);
+  const hidden = taskHidden_(spec, v);
   /* THE DETAILS: the kind's own columns (its tab's headers, or what the task already holds), none hidden from this viewer. */
-  /* A DELETE SENT AS A SAVE (js/view.js itemDelete_ on a task one made): its tab given the `deleted` column first, as deletedMark_ does. */
+  /* A DELETE SENT AS A SAVE (js/view.js taskDelete_ on a task one made): its tab given the `deleted` column first, as deletedMark_ does. */
   if (have && given[DELETED_F] !== undefined) deletedColumn_(t);
   const known = t.headers;
   const bad = Object.keys(given).filter(f => known.indexOf(f) === -1 || hidden(f));
@@ -255,7 +255,7 @@ function itemOptions_(name) {
   return [];
 }
 /* THE TASK A REQUEST DESCRIBES: each declared detail from `item` (or the body), validated; given_by filled. */
-function itemFromRequest_(spec, body, v) {
+function taskFromRequest_(spec, body, v) {
   const src = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : body, out = {}, bad = [];
   (spec.fields || []).forEach(F => {
     const by = F.given_by || 'person';
@@ -326,7 +326,7 @@ function itemWorldEntities_(title, year) {
     director: names(e, 'P57'), cast: names(e, 'P161') })).map(r => Object.assign(r, { year: isFinite(r.year) ? r.year : '' }));
 }
 /* THE STORED TASK a request names: by its id when sent, else by the kind's `match` columns. */
-function itemFind_(kind, spec, task, body) {
+function taskFind_(kind, spec, task, body) {
   const home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet, ids = [].concat(home.id);
   const sent = S(body.id) || (ids.length === 1 ? S(task[ids[0]]) : '');
   const rows = taskRows_(kind);
@@ -339,10 +339,10 @@ function itemSaveOf_(kind, body, v) {
   if (Object.prototype.hasOwnProperty.call(TASK_CELL_KINDS, kind)) return itemCellSave_(kind, TASK_CELL_KINDS[kind], body, v);
   const spec = taskKind_(kind);
   if (!spec || !spec.fields) return { error: text_('msg-that-kind-cannot-be-saved-here'), why: 'kind' };
-  if (spec.toggle && !TRUE_(body[spec.toggle])) return itemDeleteOf_(kind, body, v);
-  const made = itemFromRequest_(spec, body, v);
+  if (spec.toggle && !TRUE_(body[spec.toggle])) return taskDeleteOf_(kind, body, v);
+  const made = taskFromRequest_(spec, body, v);
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
-  const task = made.item, have = itemFind_(kind, spec, task, body), home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet;
+  const task = made.item, have = taskFind_(kind, spec, task, body), home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet;
   const idCol = [].concat(home.id)[0];
   if ([].concat(home.id).length === 1 && !S(task[idCol])) task[idCol] = have ? have.id : newId_(spec.idPrefix);
   if (spec.append) { /* A HISTORY KIND (facts): every save is a new row, never an overwrite. */
@@ -354,12 +354,12 @@ function itemSaveOf_(kind, body, v) {
   const out = taskWrite_({ kind, item: task }, v);
   return out.ok ? Object.assign(out, { item: taskShape_(spec, task, v) }) : out;
 }
-function itemDeleteOf_(kind, body, v) {
+function taskDeleteOf_(kind, body, v) {
   const spec = taskKind_(kind);
   if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-deleted-here'), why: 'kind' };
   if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
-  const made = spec.fields ? itemFromRequest_(Object.assign({}, spec, { fields: spec.fields.map(F => Object.assign({}, F, { need: false })) }), body, v).item : {};
-  const have = itemFind_(kind, spec, made, body);
+  const made = spec.fields ? taskFromRequest_(Object.assign({}, spec, { fields: spec.fields.map(F => Object.assign({}, F, { need: false })) }), body, v).item : {};
+  const have = taskFind_(kind, spec, made, body);
   /* ALREADY GONE IS DONE, not an error: two taps, two devices. */
   if (!have) return { ok: true, kind, gone: false };
   if (!taskMayChange_(kind, spec, have.data, v)) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
@@ -422,8 +422,8 @@ function deletedPurge_(force) {
 /* ---------- A KIND STORED IN CELLS (kinds.json `cells`, owner 29 Nov): `store.in` "person" (a column of a person's row) or "config" (key rows of */
 /* the config tab). `store.whose`: "self" (the token's row, or `targetId` when an admin, or a parent for their own child) or a detail naming the */
 /* row (`who`/`whoId`). `store.from`: where the details are in the request ("set" for an object of them; else the body). `store.partial`: only */
-/* the details sent are written. `pre`/`post` name a declared precondition and answer (ITEM_HOOKS_), e.g. the Docket's stale-base check. */
-function itemCellWhose_(spec, body, v) {
+/* the details sent are written. `pre`/`post` name a declared precondition and answer (TASK_HOOKS_), e.g. the Docket's stale-base check. */
+function taskCellWhose_(spec, body, v) {
   const st = spec.store, t = readKind_('person');
   if (st.whose === 'target') {
     /* NAMED BY id (targetId) or by name (target); a name two rows answer to is refused rather than guessed. */
@@ -449,7 +449,7 @@ function itemCellWhose_(spec, body, v) {
   if (!(st.family && mine)) return { error: text_('err-not-authorised'), why: 'owner' };
   return { t, r, other: true };
 }
-const ITEM_HOOKS_ = {
+const TASK_HOOKS_ = {
   /* A PROFILE (post-account.gs): its refusals, its cells, and what waits beside the row; `loose`: its cells are the ones the steps name. */
   profile: { loose: true, ctx: true,
     pre: (it, body, r, v, P) => profilePre_(P, body, r, v),
@@ -487,10 +487,10 @@ const ITEM_HOOKS_ = {
 };
 function itemCellSave_(kind, spec, body, v) {
   if (!taskMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
-  const st = spec.store, H = ITEM_HOOKS_[st.hook || kind] || {};
+  const st = spec.store, H = TASK_HOOKS_[st.hook || kind] || {};
   const src = st.from === 'set' ? (body.set && typeof body.set === 'object' ? body.set : {}) : body;
   const fields = (spec.fields || []).filter(F => !st.partial || src[F.from || F.f] !== undefined);
-  const made = itemFromRequest_(Object.assign({}, spec, { fields }), st.from === 'set' ? { data: src } : body, v);
+  const made = taskFromRequest_(Object.assign({}, spec, { fields }), st.from === 'set' ? { data: src } : body, v);
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
   let it = made.item;
   if (st.in === 'config') {
@@ -509,7 +509,7 @@ function itemCellSave_(kind, spec, body, v) {
     if (Object.keys(it).length) clearCache();
     return H.post ? H.post(it, body, readKind_('setting')) : { success: true, item: it };
   }
-  const w = itemCellWhose_(spec, body, v);
+  const w = taskCellWhose_(spec, body, v);
   if (w.error) return w;
   const P = {};
   const no = H.pre ? H.pre(it, body, w.r, v, P) : '';
@@ -526,9 +526,9 @@ function itemCellSave_(kind, spec, body, v) {
 /* ---------- THE ONE STORE STEP (owner, 29 Nov): what an action that does more than store (a lesson, a place, a room, a waitlist, a work file) */
 /* calls for its storing part, after its own checks: `row` given, its cells set; none, a new row added. The kind's tab (kinds.json `sheet`, or */
 /* `cells` person for a person-row column), every cell's column checked first, nothing written on a miss. '' or the refusal, in words. */
-function itemPut_(kind, row, cells) {
+function taskPut_(kind, row, cells) {
   const cell = Object.prototype.hasOwnProperty.call(TASK_CELL_KINDS, kind) ? TASK_CELL_KINDS[kind] : null, spec = cell ? null : taskKind_(kind);
-  if (!cell && !spec) throw new Error('itemPut_: no kind ' + kind + ' (kinds.json)');
+  if (!cell && !spec) throw new Error('taskPut_: no kind ' + kind + ' (kinds.json)');
   const t = cell ? readKind_(cell.store.in === 'config' ? 'setting' : 'person') : read((spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet).tab);
   /* A CHANGED ROW's columns must be there (setCells would drop a cell unseen); a NEW row takes what its tab has, as addRow always did. */
   const miss = row && !t.moved ? Object.keys(cells).filter(c => t.headers.indexOf(c) < 0) : []; /* a moved kind's row is JSON: any detail */
@@ -548,7 +548,7 @@ function itemPut_(kind, row, cells) {
   return '';
 }
 
-/* THE DOOR HANDLERS kinds.json `posts` names (`taskSave_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
+/* THE DOOR HANDLERS kinds.json `posts` names (`taskSave_`; a read is `taskReadOf_`, above): handed kind:verb, as every door handler is. */
 function taskSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */
 function itemEvent_(body, v) {
@@ -584,7 +584,7 @@ function taskSet_(body, v) {
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
   /* A TASK NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
      `item_id` is the task, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
-  if (!own) { const item = S(body.item), mine = taskRows_('task').find(it => rowItemIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
+  if (!own) { const item = S(body.item), mine = taskRows_('task').find(it => rowTaskIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
     if (mine) return taskSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
     const when = S(body.when), notes = S(body.notes);
@@ -617,9 +617,9 @@ function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const task = S(body.item);
   if (!task) return { error: text_('err-not-found'), why: 'item' };
-  const have = taskRows_('task').find(it => rowItemIdOf_(it.data) === task && pidsOf_(it.data).indexOf(v.id) !== -1);
+  const have = taskRows_('task').find(it => rowTaskIdOf_(it.data) === task && pidsOf_(it.data).indexOf(v.id) !== -1);
   if (have && S(have.data[DELETED_F])) return taskWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
-  if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
+  if (have) return taskDeleteOf_('task', { task_id: have.id }, v);
   return taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || task, item_id: task, person_id: [v.id] } }, v);
 }
 
@@ -652,13 +652,13 @@ function taskAnswer_(body) {
   const v = taskViewer_(row), mode = S(body.mode || 'read');
   /* EACH MODE ITS OWN HANDLER, by name (one table, no mode branched on): print and post (backend/print-post.gs), email a sheet
      (backend/email-sheet.gs), the Docket's due tasks on the phone (backend/push.gs), the e-ink screen's source and its read (backend/eink.gs). */
-  const MODES = { read: itemRead_, write: taskWrite_, event: itemEvent_, set: taskSet_, timeline: itemTimeline_, docket: itemDocket_,
+  const MODES = { read: taskReadOf_, write: taskWrite_, event: itemEvent_, set: taskSet_, timeline: itemTimeline_, docket: itemDocket_,
     print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_ };
   if (Object.prototype.hasOwnProperty.call(MODES, mode)) return MODES[mode](body, v);
   if (mode === 'entries') return entriesOne_(row, body.keys); /* a task's own typed entries, when it is shown (doget.gs) */
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
 }
-/* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readItems/saveItem/deleteItem were, answered by the */
+/* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readTasks/saveItem/deleteItem were, answered by the */
 /* very same handlers (post-learning.gs), so every check, detail and side effect of the old door is kept. */
 function postItem_(body, action, began) {
   const door = S(body.door);

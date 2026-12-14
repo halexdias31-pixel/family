@@ -38,9 +38,9 @@ function answersLocked_(body, none, write) {
 
 
 /* ---------- THE LIBRARY'S WORDS AND ANSWERS (397): a few items at a time, to the token's person; no daily cap (owner, 16 Nov) ---------- */
-/* `libItems` WAS ITS OWN DOOR until 15 Nov (server-path slice 5): readItems reads the library through libItemsReply_ alone. */
+/* `libItems` WAS ITS OWN DOOR until 15 Nov (server-path slice 5): readTasks reads the library through libItemsReply_ alone. */
 
-/* THE LIBRARY READ ITSELF, as a entry object: libItems and readItems both answer through it, so their steps are one. */
+/* THE LIBRARY READ ITSELF, as a entry object: libItems and readTasks both answer through it, so their steps are one. */
 function libItemsReply_(body) {
   /* A GUEST (owner, 15 Nov) reads by the device she says she is — questions too (owner, 17 Nov: kinds.json `see.who: anyone`). */
   const guest = S(body.guest).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX);
@@ -62,17 +62,17 @@ function ownerOnly_(body) { return holdsSite_(findPerson('', S(body && body.pers
 /* A library kind is read by libItems' own steps (signed in, the same reader), so it can never give more than libItems did. */
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
 /* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json library), said once there. because: word:derive (least work: a copy is work that helps nobody) */
-const readItemsLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(f => f.kind === kind);
+const readTasksLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(f => f.kind === kind);
 /* THE TABLE'S ITEM KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`; an insert is made for its questions, so it goes with them. because: persons (a task belongs with the end it was made for) */
 const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 'library', project: 'library', insert: 'question' };
-function readItemsRole_(me) {
+function readTasksRole_(me) {
   return me ? 'member' : 'anyone';
 }
 /* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `taskDoors_` (kinds.json `posts` `items`). */
 /* `self` is your own only; `other` is somebody else's, an admin's alone; `logged` leaves a lens_log row of ids; `blank` lets an admin ask for none (a new person's form). */
 function readItemsOwn_(kind, how, body, began, verb) {
   const me = findPerson('', S(body.personId));
-  const role = readItemsRole_(me);
+  const role = readTasksRole_(me);
   if (!me || !pidOf_(me) || !taskMay_(kind, verb || 'read', role)) return refuse_('err-not-authorised', 'refused');
   const ids = Array.isArray(body.ids) ? body.ids.map(S).filter(Boolean) : [];
   if (ids.length > 1) return jsonOut({ error: text_('msg-one-at-a-time') });
@@ -87,7 +87,7 @@ function readItemsOwn_(kind, how, body, began, verb) {
   const o = { token: body.token, name: b.name, personId: self, targetId: want, target: want };
   if (how.logged && want !== self) {
     const r = readKind_('person').rows.find(x => pidOf_(x) === want);
-    if (r) lensLog_(me, r, 'readItems:' + kind, ['(opened)']);
+    if (r) lensLog_(me, r, 'readTasks:' + kind, ['(opened)']);
   }
   return how.other(o, kind + ':' + (verb || 'read'), began);
 }
@@ -101,10 +101,10 @@ function postReadItems_(body, action, began, verb) {
   const kind = S(body.activity) || S(body.kind);
   const doors = taskDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
-  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: text_('msg-that-kind-cannot-be-read-here'), why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
+  if (verb === 'list' || !readTasksLib_(kind)) return jsonOut({ error: text_('msg-that-kind-cannot-be-read-here'), why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
   const me = who;
-  if (!taskMay_(READ_ITEMS_SHELF[kind], 'read', readItemsRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
-  const pre = readItemsLib_(kind).prefix + ':';
+  if (!taskMay_(READ_ITEMS_SHELF[kind], 'read', readTasksRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
+  const pre = readTasksLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
   if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: text_('msg-every-id-must-be-a', { v1: kind, v2: pre }) });
   const out = libItemsReply_({ personId: body.personId, ids: asked, guest: me ? '' : S(body.device) || 'unknown' });
@@ -117,16 +117,16 @@ function postReadItems_(body, action, began, verb) {
 function itemsWrite_(verb, body, began) {
   const b = Object.assign({}, body);
   delete b.item;
-  return itemDoor_(S(body.item), verb, b, began);
+  return taskDoor_(S(body.item), verb, b, began);
 }
 /* THE ONE DOOR ITSELF: the `item` action's, and every old action name's (kinds.json `item`; tools/permissions.js dopostGs), the request as sent. */
-function itemDoor_(task, verb, body, began) {
+function taskDoor_(task, verb, body, began) {
   const how = taskDoors_()[task + ':' + verb];
   if (!how || !how.self) return jsonOut({ error: text_('msg-that-kind-cannot-be-here-yet', { v1: (verb === 'save' ? 'saved' : 'deleted') }), why: 'kind' });
   const b = Object.assign({}, body, { action: task + ':' + verb });
   const me = findPerson('', S(b.personId));
   /* THE PRIVACY RULES IN ONE PLACE: who may write is the kind:verb's tiers (taskMay_); whose row is the handler's own `self`. */
-  if (!me || !pidOf_(me) || !taskMay_(task, verb, readItemsRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
+  if (!me || !pidOf_(me) || !taskMay_(task, verb, readTasksRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
   return how.self(b, task + ':' + verb, began);
 }
 
