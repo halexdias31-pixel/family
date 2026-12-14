@@ -155,7 +155,7 @@ function lessonPlanPure_(it, endDay) {
 /* THE TUTOR'S YES IN ADVANCE: every hour each occurrence touches is ticked in their availability (`availSet` codes, m09 to su20). Pure. */
 /* THE WEEKLY GRID FAMILIES SEE (a 7-day summary only; booking checks the actual dates, canTakePure_): the gaps in their Docket (owner, 29 Nov: no separate grid): every hour of the week's grid (AVAIL_DAYS x
    AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
-   or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
+   or a lesson they teach. `items` the Docket's tasks, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
 function availFromGapsPure_(items, lessons, nowIso) {
   const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';

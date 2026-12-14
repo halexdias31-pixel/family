@@ -65,7 +65,7 @@ function migrate_(job) {
     const drops = list.filter(x => x.drop);
     drops.forEach(x => recordWrite_({ tab: x.p.tab, headers: x.t.headers }, x.row, 'delete', []));
     /* EACH ROW CUT FROM ITS OWN TAB'S SHEET, bottom first (Mark 2, 37: a job dropping rows of two tabs once cut them all from the first one's
-       sheet). A MOVED TAB'S ROW lives in things at its item's own row, never at its old-tab number. because: should.safe */
+       sheet). A MOVED TAB'S ROW lives in things at its task's own row, never at its old-tab number. because: should.safe */
     const rowOf = x => (x.t.moved ? x.row._item._row : x.row._row);
     /* one cut per tab, by its name (Sheets hands a new object for the same tab each time it is asked). */
     const tabOf = x => x.t.sheet.getName(), tabs = drops.map(tabOf).filter((n, i, l) => l.indexOf(n) === i);

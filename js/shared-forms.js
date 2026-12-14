@@ -14,7 +14,7 @@ const FORM_TESTS = {
   rate: v => Number(v) > 0 && isFinite(Number(v)), /* because: owner (a positive amount of money, nothing more) */
 };
 /* ONE CLASH RULE (owner, 26 Nov: the timetable as a tool, no double-booking): a kind's kinds.json `clash` names its id, name, days, start, end */
-/* and term details; an item sharing a day with another row whose times cross (17:00–18:00 then 18:00–19:00 is fine), the same term or either */
+/* and term details; a task sharing a day with another row whose times cross (17:00–18:00 then 18:00–19:00 is fine), the same term or either */
 /* without one, is refused with the clash named. The phone asks it (storeWrite_), the backend again (items.gs taskWrite_; this same code). */
 const CLASH_DAYS = MON_FIRST_.map(d => d.toLowerCase());
 function clashDays_(v) {

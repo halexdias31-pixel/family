@@ -1,26 +1,26 @@
-/* @family. — js/sign.js SIGNING IN (owner, 9 Dec): the People › Sign in item's one pill takes "handle PIN" and sends the one `verifyLogin`.
+/* @family. — js/sign.js SIGNING IN (owner, 9 Dec): the People › Sign in task's one pill takes "handle PIN" and sends the one `verifyLogin`.
    A PIN lives in that send and SIGN.pin (Change PIN) and nowhere else: never the URL, storage or a log. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const SIGN_WAIT_MS = 30000;
 const SIGN = { step: '', who: '', pin: [], busy: false, at: '' };
 /* A PERSON'S HANDLE AS SHOWN: its name alone, no "@" (owner, 4 Dec); none, their name. because: should.word */
 const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u && u.name) || '';
-/* SIGNING IN IS AN ITEM (owner, 9 Dec): no sign-in screen and no Guest button; the site opens on the Finder for everyone, and People holds a
-   "Sign in" item whose one pill (the same as every task's) takes "handle PIN". Signed in, the same item says "Sign out" and takes "sign out".
-   The item is made here, never stored; shell.js stuffTasksBuild_ puts it among the people. because: site.form (one pill, one way) */
+/* SIGNING IN IS A TASK (owner, 9 Dec): no sign-in screen and no Guest button; the site opens on the Finder for everyone, and People holds a
+   "Sign in" item whose one pill (the same as every task's) takes "handle PIN". Signed in, the same task says "Sign out" and takes "sign out".
+   The task is made here, never stored; shell.js stuffTasksBuild_ puts it among the people. because: site.form (one pill, one way) */
 const SIGN_ITEM_ID = '_sign';
 /* ONE OBJECT WHILE THE VIEWER IS THE SAME (signed in or not), so what is kept of a path's records (view.js keptKept_) stays kept across paints. */
 const SIGN_ITEMS_ = {};
 const signItem_ = (k, idf) => { const at = k + '|' + (idf || '') + '|' + (USER ? 1 : 0);
   return SIGN_ITEMS_[at] || (SIGN_ITEMS_[at] = { kind: k, _sign: true, [idf || 'person_id']: SIGN_ITEM_ID, first_name: sayRaw_({ w: USER ? 'sign-out' : 'sign-in-title' }), handle: '' }); };
 const signItemOf_ = x => !!(x && x._sign);
-/* WHAT WAS TYPED INTO THE ITEM'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
+/* WHAT WAS TYPED INTO THE TASK'S PILL: "handle PIN" signs in (one handle per account: owner, 9 Dec); signed in, "sign out" signs out.
    The PIN is never kept: it goes in the one verifyLogin and the box is emptied. because: persons */
 function signAnswer_(typed, box) {
   /* AS A PHONE'S KEYBOARD TYPES IT (owner, 10 Dec: iPhone): any space (a no-break one, a wide one), wide digits, a full stop the keyboard adds. */
   const v = String(typed || '').normalize('NFKC').replace(/[\s\u00a0\u2000-\u200b\u202f\u205f\u3000\ufeff]+/g, ' ').trim().replace(/[.,;]+$/, '');
   if (SIGN.busy) return; /* one send at a time; the typed text stays in the box, never dropped */
   if (box) box.value = '';
-  SIGN.at = 'item'; /* what the site says next is said on this item (Change PIN says its own on one's own card) */
+  SIGN.at = 'item'; /* what the site says next is said on this task (Change PIN says its own on one's own card) */
   if (USER) { if (/^sign\s*out$/i.test(v)) { pathGo_({ t: 'signout' }); return; } SIGN.said = { w: 'sign-out-how' }; paint(); return; }
   const m = /^@?(\S+)\s+(\d{4})$/.exec(v);
   if (!m) { SIGN.said = { w: 'sign-in-how' }; paint(); return; }
@@ -34,18 +34,18 @@ function signAnswer_(typed, box) {
     window.BOOT_GET = pay ? Promise.resolve({ ok: true, json: () => pay }) : null;
     SIGN.who = handleSay_(USER); if (at) STUFF.base = at; saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve().then(load) /* a throw inside load() is a rejection, never a sign-in stuck busy (owner, 11 Dec) */.catch(e => loadFailed_(String((e && e.message) || e))).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
   });
-  /* SAID AT ONCE (owner, 10 Dec: a slow sign-in looked like nothing): "Signing in…" on the item until the answer or the error replaces it. */
+  /* SAID AT ONCE (owner, 10 Dec: a slow sign-in looked like nothing): "Signing in…" on the task until the answer or the error replaces it. */
   if (SIGN.busy) { SIGN.said = { w: 'signing-in' }; paint(); }
 }
-/* THE ITEM'S CARD: its title, what the site said, the one pill and Submit, as on every task. because: site.form */
+/* THE TASK'S CARD: its title, what the site said, the one pill and Submit, as on every task. because: site.form */
 /* AN ORDINARY CARD (owner, 13 Dec card spec): its picture tag a key, its name tag, its one text tag (how to sign in, or what the site said), the one pill. */
 const signCard_ = x => taskCardOf_({ pic: '\u{1F511}', title: say_({ w: USER ? 'sign-out' : 'sign-in-title' }), html: [
   pill_('line', { text: SIGN.said && SIGN.at === 'item' ? SIGN.said : { w: USER ? 'sign-out-hint' : 'sign-in-how' } }),
   pill_('answer', { html: pill_('line', { html: pill_('box', { attrs: { value: '', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, data: { k: SIGN_ITEM_ID, sign: '1' }, label: { w: USER ? 'sign-out' : 'sign-in-title' }, hint: { w: USER ? 'sign-out-hint' : 'sign-in-hint' } }) }) })].filter(Boolean) }); /* NO SUBMIT TAG (owner, 13 Dec tag rule): the pill takes Enter */
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.sign && e.key === 'Enter') { e.preventDefault(); signAnswer_(t.value, t); } });
-/* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the item's pill). */
+/* A DIGIT KEY: only Change PIN has keys now (sign-in is typed into the task's pill). */
 function signDigit_(d) { if (!SIGN.busy && /^\d$/.test(d) && USER && SIGN.step === 'change') signPinDigit_(d); }
-/* ONE SIGN FLOW (owner, item 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to
+/* ONE SIGN FLOW (owner, point 42): sign in, change PIN, sign out and an ended session share SIGN (one state) and this one way to
    send: busy while it runs; a entry that is not a match is said inline on the path and the digits start again; no answer at all goes through the
    one error path (store.js saved_): "No connection · tap to retry", the tap sends it again. because: should.now (fewest parts: one error, one way out) */
 function signSend_(body, ok, o = {}) {

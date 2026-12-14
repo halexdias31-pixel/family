@@ -23,7 +23,7 @@ function jsonTry_(run, said) {
 /* `postWordsSave_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.words). */
 
 
-/* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov): admin only, by the item table and here; `set` writes POLICY_KEYS only, an empty one reads. */
+/* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov): admin only, by the task table and here; `set` writes POLICY_KEYS only, an empty one reads. */
 /* The answer is the rows themselves (the address whole), for the admin's form; the payload carries only `policyContacts_`. */
 /* `postBusinessSave_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.business). */
 

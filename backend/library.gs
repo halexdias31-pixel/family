@@ -20,7 +20,7 @@ function libDefOf_(typed) {
   const key = Object.keys(LIB_FILES).filter(k => LIB_FILES[k].prefix === m[1])[0];
   return key ? { key: key, def: LIB_FILES[key], id: m[2] } : null;
 }
-/* AN ITEM'S ID IN ITS FILE: the id columns joined by `#` (a content card is `TB-GCSE-STATS#3`). */
+/* A TASK'S ID IN ITS FILE: the id columns joined by `#` (a content card is `TB-GCSE-STATS#3`). */
 function libIdOf_(def, row) {
   const parts = def.id.map(c => S(row && row[c]));
   return parts.every(p => p !== '') ? parts.join('#') : '';
@@ -44,7 +44,7 @@ function libCells_(json) {
   if (parts.length > LIB_PARTS) throw new Error('an item is ' + json.length + ' characters, more than ' + LIB_PARTS + ' cells hold');
   return parts;
 }
-/* ONE SHEET ROW FOR ONE ITEM, and back. */
+/* ONE SHEET ROW FOR ONE TASK, and back. */
 function libRowOut_(item) {
   const parts = libCells_(item.json);
   const row = [libCellOut_(item.id), libCellOut_(item.sum), parts.length];
@@ -137,7 +137,7 @@ function libSource_(def, fetchText) {
   return { items: items };
 }
 
-/* ONE STEP. Writes from where the last step stopped (row 2 + n is item n, always, so writing a row twice writes it the
+/* ONE STEP. Writes from where the last step stopped (row 2 + n is task n, always, so writing a row twice writes it the
    same), then reads every row back and checks its id and checksum against the source before the file counts as done. */
 function libraryCopyStep() { requestFresh_(); return libCopy_({}); }
 function libCopy_(o) {
@@ -220,7 +220,7 @@ function libCopy_(o) {
   }
 }
 
-/* ---------- SERVING: an item's private details, by id, from the cache or the tab ---------- */
+/* ---------- SERVING: a task's private details, by id, from the cache or the tab ---------- */
 /* THE GENERATION: bumped when the copy finishes and on every import, so no cache outlives an edit. */
 function libGen_() { return S(PropertiesService.getScriptProperties().getProperty('LIB_GEN')) || '0'; }
 function libGenBump_() { PropertiesService.getScriptProperties().setProperty('LIB_GEN', String(Date.now())); }
@@ -349,7 +349,7 @@ function libExport_(fileKey, from, count) {
   });
   return { success: true, file: S(fileKey), total: total, from: a, rows: rows };
 }
-/* AN ITEM'S OWN ANSWER AGAINST ITS OWN SHAPE (457): § */
+/* A TASK'S OWN ANSWER AGAINST ITS OWN SHAPE (457): § */
 function libSelfTest_(fileKey, c) {
   if (S(fileKey) !== 'questions' || !c) return null;
   const choices = S(c.choices).split('|').filter(o => S(o));

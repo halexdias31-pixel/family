@@ -233,7 +233,7 @@ function submissionsAppend_(pid, items, sent) {
   const now = new Date(), nowMs = now.getTime();
   const sentMs = Math.floor(Number(sent));
   const skew = isFinite(sentMs) && sentMs > 0 ? nowMs - sentMs : 0;
-  /* THIS PERSON'S PRESSES ALREADY ON THE SHEET, BY ID — once, not a scan of the whole tab per item. */
+  /* THIS PERSON'S PRESSES ALREADY ON THE SHEET, BY ID — once, not a scan of the whole tab per task. */
   const seen = {};
   t.rows.forEach(r => {
     if (key(pidOf_(r)) === key(pid) && eventIdOf_(r)) seen[eventIdOf_(r)] = r;
@@ -275,7 +275,7 @@ function submissionsAppend_(pid, items, sent) {
     /* NO AI MARKS AND NO AI FEEDBACK (owner, 7 Dec: all marking is mechanical, docs/derive.md "One marker"): nothing writes `feedback`. */
     const made = addRow(t, row);
     if (!made) return;
-    /* THE ROW IN MEMORY HOLDS WHAT WAS MEANT, not the apostrophes — and its id, so a second item with the
+    /* THE ROW IN MEMORY HOLDS WHAT WAS MEANT, not the apostrophes — and its id, so a second task with the
        same id in this request is the same press. */
     made.answer = answer;
     made[colName_('eventId')] = id;

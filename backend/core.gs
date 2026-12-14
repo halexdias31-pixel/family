@@ -228,7 +228,7 @@ function storeRead_(name, kinds) {
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
   /* IN THINGS, ONE ROW PER ID (itemsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
-  /* A DOCKET ITEM IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
+  /* A DOCKET TASK IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
   /* A LIBRARY ROW IS A TASK ROW TOO (library-things.gs) but a part of its own (storeParts_): never loaded, never a list's. because: should.private */
   let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
@@ -335,8 +335,8 @@ function storeTabOf_(kind) {
   return sh.tab;
 }
 function readKind_(kind) { return read(storeTabOf_(kind)); }
-/* A ROW AS AN ITEM, one detail at a time (the row<->item mapping): a row's person, by the store's column. */
-/* THE ONE ROW<->ITEM NAME RULE (owner direction, 9 Dec): an item's detail (firstName) is its store column (first_name), said here alone, so a
+/* A ROW AS A TASK, one detail at a time (the row<->task mapping): a row's person, by the store's column. */
+/* THE ONE ROW<->TASK NAME RULE (owner direction, 9 Dec): a task's detail (firstName) is its store column (first_name), said here alone, so a
    one-table move changes only this. Outside the layer a column is asked for by its detail: r[colName_('firstName')] (js/shared-names.js colName_,
    the one rule both sides and the tools take). tools/checks/store-layer.js. */
 const pidOf_ = r => S(r && r.person_id);
@@ -879,7 +879,7 @@ function keepWarmKeepBooked_() {
   return { installed: KEEP_WARM_FN, removed: mine.length };
 }
 
-/* `installWarmTrigger` WAS HERE (361): every five minutes ate the day's script time, nothing called it, and it was a Run-menu item to press by mistake. */
+/* `installWarmTrigger` WAS HERE (361): every five minutes ate the day's script time, nothing called it, and it was a Run-menu choice to press by mistake. */
 
 /* AN EDIT TYPED INTO THE SPREADSHEET IS A CHANGE TO THE SITE, AND UNTIL NOW IT WAS NOT. § */
 
@@ -896,7 +896,7 @@ function onSheetChange(e) {
   requestFresh_();
   try { clearPayloadCache(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
   try { settingsTouched_(); } catch (err) { /* the kept settings end with their TTL */ }
-  /* AN EDIT BY HAND TO A LIBRARY TAB (397): the cached items are forgotten, so the next card opened is the edit. */
+  /* AN EDIT BY HAND TO A LIBRARY TAB (397): the cached tasks are forgotten, so the next card opened is the edit. */
   try { if (e && e.source && /^lib_/.test(e.source.getActiveSheet().getName())) libGenBump_(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
   try { scheduleWarmAfterEdit_(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
 }
@@ -1424,7 +1424,7 @@ function sheetDate(v) {
  * messages on the same afternoon would show the same and could not be told apart.
  */
 
-/* KEPT WHOLE BEFORE IT GOES (owner: backups before any Ledger deletion): rows appended to backup_deleted (when, kind, id, the item as JSON)
+/* KEPT WHOLE BEFORE IT GOES (owner: backups before any Ledger deletion): rows appended to backup_deleted (when, kind, id, the task as JSON)
    and read back; throws, so nothing is cut, when the backup does not read back. */
 function deletedBackup_(lines) {
   if (!lines.length) return;

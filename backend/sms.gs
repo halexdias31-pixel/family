@@ -53,7 +53,7 @@ function smsTest() {
    `subject` is in settings.json `smsNever`, or whose own `subjects` fact names one, is skipped for every reminder (tools/checks/sms-off.js). */
 const SMS_REMINDERS_ON_ = false;
 const smsNorm_ = s => String(s == null ? '' : s).trim().toLowerCase();
-/* PURE: is this person never to be texted? `tasks` are lesson task items ({ subject, people: [person ids] }); `person` their item ({ id, subjects: [] }).
+/* PURE: is this person never to be texted? `tasks` are lesson tasks ({ subject, people: [person ids] }); `person` their task ({ id, subjects: [] }).
    Lists are arrays end to end (tools/checks/real-lists.js): a value that is not one is one value. */
 function smsNeverTexted_(person, tasks, never) {
   const no = (never || []).map(smsNorm_).filter(Boolean), pid = String((person && person.id) || ''), list = v => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);

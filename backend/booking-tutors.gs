@@ -5,7 +5,7 @@ function tutorAvail_(r) {
   const id = pidOf_(r), now = tickIso_(Math.floor(Date.now() / 6e4));
   return availFromGapsPure_(docketTasksOf_(r), id ? tasksWith_(id) : [], now);
 }
-/* THE HOURS A PROFILE SAYS (audit 1 Dec, item 10): only gaps in a Docket the tutor has filled; an empty Docket is no stored hours, so none are said. */
+/* THE HOURS A PROFILE SAYS (audit 1 Dec, point 10): only gaps in a Docket the tutor has filled; an empty Docket is no stored hours, so none are said. */
 function tutorHoursSaid_(r) {
   const id = pidOf_(r), has = docketTasksOf_(r).length || (id && tasksWith_(id).length);
   return has ? tutorAvail_(r) : '';

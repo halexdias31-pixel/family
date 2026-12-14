@@ -1,6 +1,6 @@
 /* @family. — backend/videos-drive.gs VIDEO TASKS FROM ONE DRIVE FOLDER (owner, 7 Dec), the same pattern as the papers' folder (papers-drive.gs).
    Each video file under ONE folder (the Ledger's config tab row key `videos_folder`, CONFIG_PRIVATE: never sent to a phone, never in the
-   repository) is an item of kind `video` (kinds.json), every detail derived from the file: its title and year from its name, its category (the subfolder it is in: owner, 7 Dec),
+   repository) is a task of kind `video` (kinds.json), every detail derived from the file: its title and year from its name, its category (the subfolder it is in: owner, 7 Dec),
    its length, and its type (settings.json `videos`). WHO SEES IT is the row's own `see`, read by the one set rule (items.gs taskMaySee_):
    a file under a folder named in `videos.shared` is the owner's own or freely licensed, so `signedIn`; every other file `owner` (a commercial
    film he downloaded may not be shared). A guest is never sent one: the action needs a signed-in viewer. Drive's own sharing follows the same

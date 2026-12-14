@@ -3,7 +3,7 @@
 const taskJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(String(v)); } catch (err) { return undefined; } };
 /* A KIND'S THING SHAPE (tools/lib/thing.js) as the store splits a row by it. */
 const itemShapeOf_ = th => { const T = th || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };
-/* A ROW'S DETAILS ({h: stored value}, as items' data_1 holds them) AS ITS THINGS CELLS. */
+/* A ROW'S DETAILS ({h: stored value}, as tasks' data_1 holds them) AS ITS THINGS CELLS. */
 function taskCells_(T, d) {
   const rest = Object.assign({}, d), cut = f => { const v = rest[f]; delete rest[f]; return v; };
   const enc = v => (v === undefined ? '' : JSON.stringify(v));
