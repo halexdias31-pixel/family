@@ -7,13 +7,15 @@ const ONE = "return best ? [Object.assign([{ facet: best[0], values: [...new Set
 const ANY = 'if (anyOf.has(facet.field)) return;';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  const view = read('js/view.js').replace(p === 'one' ? ONE : '\0', 'return best ? [Object.assign([{ facet: best[0], values: best[1] }, ...ok.slice(1).map(([facet, values]) => ({ facet, values }))]'), shell = read('js/shell.js').replace(p === 'any' ? ANY : '\0', '');
+  const view = read('js/view.js').replace(p === 'boardco' ? "function boardOf_(x) { const k = String(x.exam_board || '')" : '\0', "function boardOf_(x) { const k = String(x.exam_board || x.company || '')").replace(p === 'one' ? ONE : '\0', 'return best ? [Object.assign([{ facet: best[0], values: best[1] }, ...ok.slice(1).map(([facet, values]) => ({ facet, values }))]'), shell = read('js/shell.js').replace(p === 'any' ? ANY : '\0', '');
   let kinds = read('data/settings/schema.json'); if (p === 'board') kinds = kinds.replace('"from": "boardOf_"', '"from": "sourceOf_"');
   if (view.indexOf(ONE) === -1) out.push('the kinds\' step offers more than one detail (js/view.js nextStepsNow_)');
   if (shell.indexOf(ANY) === -1) out.push('a step can draw Does not matter twice (js/shell.js nextRows_)');
   if (!/"examBoard": \{ "part": "say", "from": "boardOf_"/.test(kinds)) out.push('Exam board is read off the company too, so makers stand beside boards (schema.json exam_board parts examBoard)');
-  if (!/function boardOf_\(x\) \{ const k = String\(x\.exam_board \|\| ''\)/.test(view)) out.push('boardOf_ reads more than exam_board');
+  { const fn = (/^function boardOf_\([^)]*\) \{[^\n]*/m.exec(view) || [''])[0], B = {};
+    try { require('vm').runInNewContext(fn + '; this.r = [boardOf_({ exam_board: "AQA" }).say, boardOf_({ company: "Corbett Maths" }).say].join("|");', B); } catch (e) { B.r = 'throws ' + e.message; }
+    if (B.r !== 'AQA|') out.push('boardOf_ reads more than exam_board (a maker is no board): ' + B.r); }
   return out;
 }
 module.exports = { run, fail: 'a Finder step mixes details', pass: 'one detail per step, one Does not matter, boards are boards',
-  breaks: [{ what: 'kinds step returns every detail', p: 'one' }, { what: 'a second Does not matter', p: 'any' }, { what: 'board read off the company', p: 'board' }] };
+  breaks: [{ what: 'kinds step returns every detail', p: 'one' }, { what: 'a second Does not matter', p: 'any' }, { what: 'board read off the company', p: 'board' }, { what: 'boardOf_ reading the company', p: 'boardco' }] };
