@@ -1,5 +1,5 @@
 /* @family. — tools/checks/task-deadline.js A TASK HAS TWO DATES (owner, 13 Dec, as Google Tasks): `when` (its due, what orders the list and makes it
-   overdue) and `deadline` (the last possible day). js/learn.js tickFacetMore_, run on a made-up task, says its deadline by the same date rule
+   overdue) and `deadline` (the last possible day). js/learn.js tickDetailMore_, run on a made-up task, says its deadline by the same date rule
    (dateTags_) as its when; schema.json declares the task field `deadline` of the date type; the card order puts it right after the due; and the
    order/overdue code (tickSort_, tickDueOf_) never reads it. Its break says the deadline by another rule. A rule of tools/ci.js. */
 'use strict';
@@ -11,7 +11,7 @@ function run(text, tracked, plant) {
   try { vm.runInNewContext(grab(/^const dateTags_ = [^\n]*$/m) + '\nthis.f = dateTags_;', c); } catch (e) { return ['dateTags_ does not run: ' + e.message]; }
   const want = 'Thu \u00b7 7th \u00b7 Jan'; let got = ''; try { got = c.f(Date.UTC(2027, 0, 7) / 6e4); } catch (e) { got = e.message; }
   if (got !== want) out.push('the date rule says "' + got + '", not "' + want + '"');
-  if (!/deadline: dl == null \? '' : \[dateTags_\(dl, x, t0, d0\), dlAt\]/.test(L)) out.push('tickFacetMore_ does not say the deadline by the date rule (dateTags_) and its time');
+  if (!/deadline: dl == null \? '' : \[dateTags_\(dl, x, t0, d0\), dlAt\]/.test(L)) out.push('tickDetailMore_ does not say the deadline by the date rule (dateTags_) and its time');
   if (!/const day = m == null \? ''[^\n]*: dateTags_\(m, x, t0, d0\)/.test(L)) out.push('the when is not said by the same date rule');
   const S = JSON.parse(text('data/settings/schema.json')), f = (S.kinds && S.kinds.task && S.kinds.task.fields || {}).deadline || ((S.task || {}).fields || {}).deadline;
   if (!/deadline/.test(text('data/settings/schema.json'))) out.push('schema.json declares no task field deadline');
