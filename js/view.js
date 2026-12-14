@@ -21,14 +21,14 @@ const sayUnit_ = (n, u) => { try { return sayFmt_(locale_(), u).format(n); } cat
    stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
    leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
    a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list detail ("a|b|c") is never one
-   string: a work's title (WORK_TITLES_, every `w_work` the library holds: The Sign of Four) keeps its published case. sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
+   string: a work's title (WORK_TITLES_, every `w_work` the library holds: The Sign of Four) keeps its published case. sayLines_ makes it a line per task, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
 const SAY_SEP_ = '|';
 /* A NAME IS SAID AS ITS SOURCE WROTE IT (owner, 13 Dec: "investigating small Business", "health and Performance"): never recased at display. tools/checks/no-recase.js */
 /* A SOURCE'S PUBLISHED NAME (js/shared.js SOURCE_NAMES, tools/source-names.js) is said exactly as it publishes it: never recased, its "&" kept. because: should.word */
 const sayPublished_ = s => typeof SOURCE_NAMES === 'object' && Object.values(SOURCE_NAMES).indexOf(String(s)) !== -1;
 const sayTidy_ = s => sayPublished_(s) ? String(s) : (String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
   .replace(/\s*&\s*(?!#?\w+;)/g, ' and ') /* an entity (&#x27;) is never a word */.replace(/\s{2,}/g, ' ')); /* every name: because: site.form */
-/* A LIST DETAIL AS ITS LINES: each item one formatted line (newlines and the separator both end an item). */
+/* A LIST DETAIL AS ITS LINES: each task one formatted line (newlines and the separator both end a task). */
 const sayLines_ = v => String(v == null ? '' : v).split(/\n+|\|/).map(t => t.trim()).filter(Boolean).map(sayTidy_);
 const say_ = v => esc(sayRaw_(v));
 /* TEXT: end */
@@ -60,17 +60,17 @@ function pill_(is, o) {
   if (o.label != null) a['aria-label'] = sayRaw_(o.label);
   if (o.hint != null) a.placeholder = sayRaw_(o.hint);
   const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');
-  /* a raw list given as one string is never shown as one: its items, " · " between. because: site.form */
+  /* a raw list given as one string is never shown as one: its tasks, " · " between. because: site.form */
   const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join)
     : typeof o.text === 'string' && o.text.indexOf(SAY_SEP_) !== -1 ? esc(sayLines_(o.text).join(' \u00b7 ')) : say_(o.text);
   /* THE UNDO BAR (mock-up, 5 Dec): what was done on the left, the bold "Undo" on the right; one pill, two words. because: should.once */
   const bar = a['data-do'] === 'undo' && inner.indexOf(' \u00b7 ') !== -1 ? inner.split(' \u00b7 ').map(t => '<span>' + t + '</span>').join('') : inner;
 
-  /* NO EMPTY PILL, EVER (owner, item 42): a button with no words and no label is not drawn. because: persons (see clearly only what stands out) */
+  /* NO EMPTY PILL, EVER (owner, point 42): a button with no words and no label is not drawn. because: persons (see clearly only what stands out) */
   if (d[0] === 'button' && !String(inner).replace(/<[^>]*>|&nbsp;/g, '').trim() && !a['aria-label']) return '';
   return '<' + d[0] + at + (bar !== inner ? ' aria-label="' + inner + '"' : '') + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + bar + '</' + d[0] + '>');
 }
-/* THE ONE CARD (owner, item 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open details), the body
+/* THE ONE CARD (owner, point 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open details), the body
    (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
    task, as on a question, the answer is the one way to complete it (Submit "done", learn.js learnSubmit_); the circle only shows. A done card greys; a lesson is
    the site's one colour turned green. No screen has a card of its own. because: should.once+site.form+persons (see clearly only what stands out) */
@@ -169,7 +169,7 @@ const attemptLast_ = f => (f && f.attempt ? 1 : 0);
 const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
   || facetValues(items, detailDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
-/* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every item): the answer for the
+/* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every task): the answer for the
    same list on the same path in the same paint is the one already worked out (shell.js FACET_PAINT_ counts paints). */
 let NEXT_FACETS_ = { at: -1, items: null, out: null };
 function nextFacets(items) {
@@ -243,7 +243,7 @@ function nextFacetsNow_(items) {
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(items.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   const scan = full => stepOrder_().forEach(facet => { if (none(facet)) return;
-    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
+    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
@@ -389,8 +389,8 @@ const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y 
    inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` details and its fixed `set`; the kind's rows asked again. because: persons */
 const ACT_ROWS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
-/* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): an item holding a rule's detail (a LEGO set's `set_number`) is named by the
-   world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the item. because: word:derive */
+/* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): a task holding a rule's detail (a LEGO set's `set_number`) is named by the
+   world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the task. because: word:derive */
 const taskDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.derive) || [];
   const d = r ? D.find(x => r[x.field] != null && String(r[x.field]).trim() !== '') : null; if (!d) return null;
   const v = String(r[d.field]).trim(), n = (d.names || {})[v] || {};
@@ -417,13 +417,13 @@ const CARD_TOOL_ = {};
 let CARD_ADDRESS_ = '';
 /* A TASK ONE MADE (owner, 10 Dec: Whose › Made by me): a row of the kind's store (sharedId) whose made_by is this account is one's own too. */
 const madeMine_ = x => !!(USER && x && x.sharedId && [USER.personId, USER.person_id, USER.id].filter(Boolean).map(String).indexOf(String(x.made_by || x.madeBy || '')) !== -1);
-/* ONE'S OWN ITEM: a Docket item held in the viewer's own cell, or a task one made (an `own` tool's condition). because: should.private+persons */
+/* ONE'S OWN TASK: a Docket task held in the viewer's own cell, or a task one made (an `own` tool's condition). because: should.private+persons */
 const ownItem_ = x => !!(USER && x && ((!x.sharedId && listOwnCell_(x)) || madeMine_(x)) );
-/* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
-   the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
+/* DELETE: the task taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
+   the stored cell, and the task is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
 const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
 const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
-/* ONE CHANGE TO ONE'S OWN DOCKET ITEM (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
+/* ONE CHANGE TO ONE'S OWN DOCKET TASK (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
 const itemCellChange_ = (x, items, rows, again) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = items(l.items || []); }); return c; };
@@ -431,7 +431,7 @@ const itemCellChange_ = (x, items, rows, again) => {
   const had = DATA[askKeep_(x.kind)];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
-/* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the item's `deleted` detail (when); the item stays in its cell,
+/* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the task's `deleted` detail (when); the task stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
 const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
     writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
@@ -468,7 +468,7 @@ const cardMeasure_ = on => on === 'ruler'
   ? '<svg viewBox="0 0 160 20" role="img" aria-label="ruler">' + Array.from({ length: 151 }, (_, i) => '<line x1="' + (5 + i) + '" y1="0" x2="' + (5 + i) + '" y2="' + (i % 10 ? (i % 5 ? 4 : 7) : 10) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (5 + i) + '" y="17" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
   : '<svg viewBox="0 0 120 64" role="img" aria-label="protractor"><path d="M10 60 A50 50 0 0 1 110 60 Z" fill="none" stroke="currentColor" stroke-width=".4"/>' + Array.from({ length: 19 }, (_, i) => { const r = Math.PI * i / 18, c = Math.cos(r), sn = Math.sin(r);
     return '<line x1="' + (60 + 50 * c).toFixed(2) + '" y1="' + (60 - 50 * sn).toFixed(2) + '" x2="' + (60 + 45 * c).toFixed(2) + '" y2="' + (60 - 45 * sn).toFixed(2) + '" stroke="currentColor" stroke-width=".3"/><text x="' + (60 + 40 * c).toFixed(2) + '" y="' + (61 - 40 * sn).toFixed(2) + '" font-size="4" text-anchor="middle" fill="currentColor">' + i * 10 + '</text>'; }).join('') + '</svg>';
-/* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json task items,
+/* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json tasks,
    its activity's `draw`) drawn as its typed sum and its answer under it. + - * / ^ and brackets, read by a small parser (never eval).
    tools/checks/calc-task.js */
 function calcPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
@@ -481,7 +481,7 @@ const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/
   const U = () => (t[i] === '-' ? (i++, -U()) : t[i] === '(' ? (i++, ((v) => (i++, v))(P())) : +t[i++]);
   const v = t.length ? P() : NaN; return i === t.length && isFinite(v) ? +v.toPrecision(12) : ''; };
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
-/* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json task items): any text typed or pasted into its one typed pill is shown
+/* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json tasks): any text typed or pasted into its one typed pill is shown
    one word at a time in the pill under it, a word every SPEED_MS_; typed again, it starts again. tools/checks/tool-tasks.js */
 const SPEED_MS_ = 240;
 function speedPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
@@ -649,15 +649,15 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
   if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should.word (each word in one sense only: a task's own word) */
   return { head, when: t.map(cardWhen_) }; };
 /* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
-/* THE ONE ITEM (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
+/* THE ONE TASK (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
    scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
-   choices its items share, never items. because: should.once */
+   choices its tasks share, never items. because: should.once */
 const ITEM_CORE_SKIP_ = /^(kind|id|name|title|people|person_id|time|start|rrule)$/;
 const taskCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
   people: listOf_(x.person_id),
   choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
-/* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): an item with its own answer (a question) is answered by it, every other item by the word done; no kind is marked to be one. because: should.once */
+/* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): a task with its own answer (a question) is answered by it, every other task by the word done; no kind is marked to be one. because: should.once */
 const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* WHAT IT ASKS, SAID (facets.json `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds.json `library` `joined`). because: should.true */
@@ -680,8 +680,8 @@ function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + 
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
   return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
 /* ITS ACTIVITY, AS STORED (owner, 10 Dec: the steps under Task split on the stored `activity`, so practicals and inserts are told from
-   textbooks): the activity the item holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
-   name, else its own key; an item with no activity takes no part in the step. because: word:derive */
+   textbooks): the activity the task holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
+   name, else its own key; a task with no activity takes no part in the step. because: word:derive */
 /* WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answered it): a task's lower-case `category` (the task standard; a
    film says film), else its title's prefix until the standard has moved it (shared-time.js taskArea_), else its stored activity; never two
    details for one question. tools/checks/one-what.js. because: should.once */
@@ -698,11 +698,11 @@ const activityWord_ = a => capFirst_(PLURAL_(String(((ITEM_KINDS.activity || {})
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
-/* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
+/* THE ONE TASK PILL (one core, step c): every task's own pill, a Question's and a Docket task's alike, one mould carrying the task's action
    (taskAct_); a change here shows on every screen. because: should.once+site.form */
 const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.attrs, data: Object.assign({ k, item: taskAct_(x) }, o.data) }));
 /* A TASK ANSWERED DONE (owner.json, Tasks: every task is completed by answering): only Submit "done" calls this (learn.js learnSubmit_),
-   kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
+   kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per task, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};
 function taskAnswered_(t, typed) {
   const x = t && stuffTasksBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));

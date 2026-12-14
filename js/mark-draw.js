@@ -13,7 +13,7 @@ function drawFig_(svg) {
   const s = String(svg || '');
   const m = SVG_VIEWBOX_RE.exec(s);
   const vb = m ? [+m[1], +m[2], +m[3], +m[4]] : [0, 0, 340, 340];
-  /* a figure wrapped whole in one translate (the metric-units dial): its items are in the group's units, so the frame shifts by it */
+  /* a figure wrapped whole in one translate (the metric-units dial): its tasks are in the group's units, so the frame shifts by it */
   const tm = /^<svg\b[^>]*>\s*<g\s+transform\s*=\s*["']\s*translate\(\s*([-\d.eE+]+)(?:[\s,]+([-\d.eE+]+))?\s*\)\s*["']\s*>/.exec(s.trim());
   const shift = tm ? [+tm[1], +(tm[2] || 0)] : [0, 0];
   const labels = [];
@@ -647,7 +647,7 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
   };
 }
 function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
-  /* A RIGHT DRAWING OF THE ANSWER, as strokes the pen would store: the row's own `eg` (figure units) or one made from its items. The checks mark it full and a near miss less. */
+  /* A RIGHT DRAWING OF THE ANSWER, as strokes the pen would store: the row's own `eg` (figure units) or one made from its tasks. The checks mark it full and a near miss less. */
   function example(spec0, fig) {
     const o1 = drawOne_(spec0);
     if (!o1) return [];

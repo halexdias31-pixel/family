@@ -4,7 +4,7 @@
    them. Sent through the one mail door (people.gs mailSend_), which refuses while settings.json mail.send is false: nothing goes out. No
    trigger is installed; the owner runs weeklyEmailAll by hand once he switches mail on. Proven by tools/checks/weekly-email.js. § */
 
-/* ONE PERSON'S WEEK, pure: their items, now (London's 'YYYY-MM-DD HH:MM'), their id; { due: [{ title, at }], shared: [title] }. */
+/* ONE PERSON'S WEEK, pure: their tasks, now (London's 'YYYY-MM-DD HH:MM'), their id; { due: [{ title, at }], shared: [title] }. */
 function weeklyOf_(items, now, pid) {
   const lo = tickMin_(S(now).replace(' ', 'T')), hi = lo + 7 * TICK_DAY_MIN, name = x => S(x && x.title).split('\n')[0];
   const due = [];

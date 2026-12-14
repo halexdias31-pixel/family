@@ -46,7 +46,7 @@ const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolv
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
 /* ONE PENDING LOOK (owner, 13 Dec, replacing "no loading indicator" of 7 Dec): what is coming is the one pending outline (view.js pending_); the entry in words is a retry or what went wrong. tools/checks/no-loading.js, tools/checks/pending-one.js */
 const waitPill_ = () => SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('said', { text: STORE.said }) : '';
-/* UNDO AT THE BOTTOM (item 20): for five seconds after a tap, "Done · Undo" stands under what was changed, at the end of the screen, never in the path. because: should.now */
+/* UNDO AT THE BOTTOM (point 20): for five seconds after a tap, "Done · Undo" stands under what was changed, at the end of the screen, never in the path. because: should.now */
 const undoPill_ = () => (SAVE.undo && Date.now() < SAVE.until ? pill_('row', { html: [pill_('choice', { do: 'undo', text: { w: 'done-undo' } })] }) : '');
 /* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
    back (undo) and the one entry pill says "No connection · tap to retry", which runs the tap again (again). FOR FIVE SECONDS AFTER (owner, 4 Dec)
@@ -57,7 +57,7 @@ const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirt
   const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
   return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
   .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
-/* THE OUTBOX (owner, 8 Dec: "make it instant"): every save a person makes (a tick, an answer, an item set) is shown at once, written here, and
+/* THE OUTBOX (owner, 8 Dec: "make it instant"): every save a person makes (a tick, an answer, a task set) is shown at once, written here, and
    sent behind; no answer (no signal, a cold backend) is no failure yet: it is sent again after 1, 2, 4 … 30 s, and survives a reload (the next
    open sends what is left, then loads again so the screen holds it). Only after OUTBOX_TRIES with no answer, or the backend's own refusal, is
    it failed: the one entry pill says "No connection · tap to retry" and the tap sends every failed one again. Never a token in storage beyond
@@ -141,10 +141,10 @@ const payloadNotMine_ = d => !!(USER && USER.token && d && typeof d === 'object'
 function sessionEnded_() {
   const who = (USER && (USER.email || USER.handle || USER.name)) || '';
   USER = null; saveUser_();
-  if (typeof SIGN === 'object') { SIGN.step = ''; SIGN.at = 'item'; SIGN.who = who; SIGN.pin = []; SIGN.said = { w: 'signed-out-please-sign-in-again' }; } /* said on the People › Sign in item */
+  if (typeof SIGN === 'object') { SIGN.step = ''; SIGN.at = 'item'; SIGN.who = who; SIGN.pin = []; SIGN.said = { w: 'signed-out-please-sign-in-again' }; } /* said on the People › Sign in task */
 }
 /* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
-/* ANSWERS APPLY IN ORDER (owner, item 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the
+/* ANSWERS APPLY IN ORDER (owner, point 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the
    last one applied, or one asked for another viewer, is dropped, so a stale or partial entry never overwrites a fuller, newer one. because: should.now (all shown is true now) */
 const LOADS = { asked: 0, applied: 0, whoIn: null };
 const LOAD_WAIT_MS = 20000;

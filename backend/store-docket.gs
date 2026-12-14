@@ -1,4 +1,4 @@
-/* THE DOCKET AS ROWS (owner, 5 Dec; refactor S3: one kind of thing, one path for data). Each person's Docket item is a task row in things
+/* THE DOCKET AS ROWS (owner, 5 Dec; refactor S3: one kind of thing, one path for data). Each person's Docket task is a task row in things
    (kind `task`, id `docket-…`, `list` "Docket", their `person_id`, its place in an explicit `order`); the rest of the cell (`v`, `plans`,
    `slots`, the lists' own details) is one header row of kind `docket` per person (id: their person_id). Once the job docket-rows-5dec has
    copied every cell and proven the rows rebuild it (MIGRATED_docket-rows-5dec), the cell is read from the rows (core.gs read) and a `todo`
@@ -6,9 +6,9 @@
    The cell itself is never deleted. Find › Tasks never shows these rows (core.gs storeRead_). because: site.holds+should.once */
 /* because: site.holds (the docket's words, said once) */
 const DOCKET_JOB = 'docket-rows-5dec', DOCKET_KIND = 'docket', DOCKET_LIST = 'Docket', DOCKET_ROW_ = 'docket-';
-/* A TASK ROW'S OWN DETAILS; an item's detail of the same name (or one starting with ~) is kept as ~name. */
+/* A TASK ROW'S OWN DETAILS; a task's detail of the same name (or one starting with ~) is kept as ~name. */
 const DOCKET_OWN_ = ['list', 'person_id', 'order', 'keys', 'text_id'];
-/* A PRAYER SAID ONCE (refactor round 1, 5 Dec): an item whose title is a chapter of a work in data/texts, whole (its first line the chapter's
+/* A PRAYER SAID ONCE (refactor round 1, 5 Dec): a task whose title is a chapter of a work in data/texts, whole (its first line the chapter's
    name, the rest its text exactly), is stored as that name and the chapter's id (`text_id`, `prayers/<chapter>`); read, its title is the
    name and the work's text again, so the Docket reads the same. A title that differs in any letter stays as it is. The texts:
    backend/docket-gen-texts.gs (tools/docket-texts.js, from tools/lib/texts.js). because: should.once+site.holds */
@@ -28,7 +28,7 @@ function docketTextNamed_(title) {
 /* A TITLE'S FIRST LINE (its name), and the same as a key: spaces made one, any case (7 Dec: seven jobs each wrote these). because: should.once */
 const titleHead_ = t => String(t == null ? '' : t).replace(/^\s+/, '').split(/\r?\n/)[0].trim();
 const titleKey_ = t => titleHead_(t).replace(/\s+/g, ' ').toLowerCase();
-/* AN ITEM'S OWN ID: the slug of its name, made unique among `used` (which it joins). The one rule docket-ids-7dec and every save use. */
+/* A TASK'S OWN ID: the slug of its name, made unique among `used` (which it joins). The one rule docket-ids-7dec and every save use. */
 function docketIdFor_(x, used) { const b = tickSlug_(titleHead_(x && x.title)) || 'item'; let id = b, k = 2; while (used[id]) id = b + '-' + k++; used[id] = 1; return id; }
 const docketEsc_ = k => (DOCKET_OWN_.indexOf(k) !== -1 || k.charAt(0) === '~' ? '~' + k : k);
 const docketUnesc_ = k => (k.charAt(0) === '~' ? k.slice(1) : k);
@@ -37,7 +37,7 @@ const docketIsRow_ = r => S(r && r.kind) === ITEM_KIND_DETAILS.was[DOCKET_KIND] 
    job (DOCKET_RAW_), and docket-cells-gone-9dec empties it once every person's rows are proven to read the same. */
 let DOCKET_ON_ = null, DOCKET_RAW_ = false;
 function docketRowsOn_() { return !DOCKET_RAW_; }
-/* ONE ITEM AS A TASK ROW'S DETAILS, and back. `keys` only when the store would hand the details back in another order. */
+/* ONE TASK AS A TASK ROW'S DETAILS, and back. `keys` only when the store would hand the details back in another order. */
 function docketFieldsOf_(pid, it, n) {
   const d = {};
   if (!it || typeof it !== 'object' || Array.isArray(it)) d['~raw'] = it === undefined ? null : it;
@@ -45,7 +45,7 @@ function docketFieldsOf_(pid, it, n) {
   const tid = d['~raw'] === undefined ? docketTextOf_(d.title) : '';
   if (tid) { d.title = docketTexts_()[tid].say; d.text_id = tid; }
   /* NO `order`, NO `keys` (refactor 3f, 7 Dec): a row's place among its person's rows is its place in the tab (docketWrite_ writes them in
-     order), and an item's details read back in the shape's order (the cell's text may differ in key order only; taskBase_ is order-blind). */
+     order), and a task's details read back in the shape's order (the cell's text may differ in key order only; taskBase_ is order-blind). */
   d.list = DOCKET_LIST; d.person_id = [pid]; /* a task's people, a list (person-list-13dec) */
   return d;
 }
@@ -57,7 +57,7 @@ function docketTaskOf_(d) {
   if (x) it.title = it.title + '\n' + x.text;
   return it;
 }
-/* THE HEADER: the cell with its list's items left out (`items: []`: they are the person's rows, every one, so a row is never lost past a count);
+/* THE HEADER: the cell with its list's tasks left out (`items: []`: they are the person's rows, every one, so a row is never lost past a count);
    a cell of several lists (an old form) keeps each list's count ({"~n": n}); a cell that is not a Docket is kept as it is (`raw`). */
 function docketHeadOf_(pid, value) {
   let o = null; try { o = JSON.parse(S(value)); } catch (e) { o = null; }
@@ -180,7 +180,7 @@ function docketSameCell_(a, b) {
   let x, y; try { x = JSON.parse(S(a)); y = JSON.parse(S(b)); } catch (e) { return S(a) === S(b); }
   return sameDeepPure_(x, y);
 }
-/* '' when every person's rows rebuild their stored cell and their Docket's items read the same from both; else what differs. */
+/* '' when every person's rows rebuild their stored cell and their Docket's tasks read the same from both; else what differs. */
 function proofDocketRows_() {
   const people = docketRawPeople_(), by = docketAll_(docketImg_()), bad = [];
   people.forEach(p => {
@@ -195,7 +195,7 @@ function proofDocketRows_() {
   return bad.join('; ');
 }
 /* ---------- THE OLD CELLS GO (owner, 9 Dec: the docket folds into ordinary tasks, one store): once every person's rows read the same Docket
-   as their cell (as JSON and as items), each non-empty todo cell is emptied, the whole row backed up first. A person whose rows read
+   as their cell (as JSON and as tasks), each non-empty todo cell is emptied, the whole row backed up first. A person whose rows read
    otherwise stops the job and nothing changes; a re-run with every cell empty is "nothing to do". because: should.once+should.safe */
 const DOCKET_GONE_JOB = 'docket-cells-gone-9dec';
 function docketSameAsCell_(b, todo) {

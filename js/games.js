@@ -1,5 +1,5 @@
 /* @family. — js/games.js GAMES ARE TASKS (owner, 13 Dec: each game its own card under games; bare-bones on the one core). Each a task under
-   Task › Game (kinds.json task items), drawn by the one card_ through its activity's `draw`: Flappy Bird (back from games.js before 1cbc137f,
+   Task › Game (kinds.json tasks), drawn by the one card_ through its activity's `draw`: Flappy Bird (back from games.js before 1cbc137f,
    one canvas, a tap or the space bar, nothing kept), the game console (NES by jsnes, Game Boy to DS by EmulatorJS, fetched only when a game file is chosen; the file is
    the person's own and stays on this device), and chess for four (a stub on chess.js's pieces: four armies on the 14 × 14 board, each move a
    tap and a tap, no rules yet). Proven by tools/checks/game-tasks.js. */

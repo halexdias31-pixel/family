@@ -504,14 +504,14 @@ const tickPassed_ = (m, d0) => (m != null && m < d0 * TICK_DAY_MIN && m % TICK_D
 
 const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);
 const tickDueOfNow_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
-  const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every item is asked, every paint) */
+  const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every task is asked, every paint) */
   const at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null && !(ex && ex.has(m)) && (endM == null || m <= endM))
     .concat(w.start != null && !w.dates.length ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
 /* a time passed before today after what is due today and the overdue day-only tasks (owner, 11 Dec; tools/checks/one-look.js) */
 const tickRowCmp_ = d0 => (a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1];
-/* the items' indexes in the site's order (listRows_'s rows, the same plan, minute and sort). */
+/* the tasks' indexes in the site's order (listRows_'s rows, the same plan, minute and sort). */
 const tickSiteOrder_ = (items, now) => { const d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN);
   return tickPlanIdx_(items, now).map((i, n) => [{ i, m: tickAtOn_(items[i], tickDueOfNow_(items[i], now)) }, n]).sort(tickRowCmp_(d0)).map(([o]) => o.i); };
 /* ONE TASK KIND, TYPED DETAILS (owner, 3 Dec): every task, private or shared (a lesson), has the same details, each of one type, entered by

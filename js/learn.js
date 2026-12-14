@@ -337,7 +337,7 @@ function doneOf_() {
    own rows), with those sent from here and not yet read back (ENTRY_HOLD), each once, newest last. A question's answers are never entries.
    Read here only. tools/checks/pill-entries.js. because: should.once+persons */
 const ENTRY_HOLD = {};
-/* WHAT WAS TYPED, FETCHED PER ITEM WHEN IT IS SHOWN (owner, 12 Dec): sign-in brings only each key's mark (backend doget.gs
+/* WHAT WAS TYPED, FETCHED PER TASK WHEN IT IS SHOWN (owner, 12 Dec): sign-in brings only each key's mark (backend doget.gs
    submissionsWire_); a shown card asks for its own answer and entries once (items.gs mode `entries`, the viewer's own alone), the keys
    of one paint in one call. tools/checks/entries-lazy.js. because: should.now+persons */
 const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askBatch_) */
@@ -417,7 +417,7 @@ function learnHabit_(x) {
   const K = defOf_(x) || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title;
   if (!id || learnAsk_(x)) return null;
   const now = localMinIso_().replace(' ', 'T');
-  /* PAST ITS END IT STAYS AND IS STILL ASKED (owner, 9 Dec: nothing drops out by time; was Mark 2, item 7). */
+  /* PAST ITS END IT STAYS AND IS STILL ASKED (owner, 9 Dec: nothing drops out by time; was Mark 2, point 7). */
   /* ITS OCCURRENCE'S KEY, the one rule (js/shared-time.js tickKey_), the plain-text address's do=done keys by too. because: should.once */
   /* ITS KEY AS IT ALWAYS WAS (owner, 9 Dec: all tasks are equal, no tick lost): a task read from one's own list keys as `habit:docket:` (its `keyKind`). */
   const t = tickKey_(x, x.keyKind || x.kind, id, now, triedKeys_(), tickListed_(x));

@@ -321,7 +321,7 @@ function libImportDrive_(by, auto) {
     libRowsLocked_(() => libDriveLog_(by, name, one));
   }
   } finally { libImportLetGo_(); }
-  /* EVERY CACHED ITEM AND INDEX IS KEYED BY THE GENERATION: a new one and nobody is served the old words. */
+  /* EVERY CACHED TASK AND INDEX IS KEYED BY THE GENERATION: a new one and nobody is served the old words. */
   if (any) libRowsLocked_(() => libGenBump_());
   if (report.failed) report.success = report.imported > 0;
   if (report.failed && !report.imported) report.error = report.files.filter(x => x.error).map(x => x.name + ': ' + x.error).join('; ');

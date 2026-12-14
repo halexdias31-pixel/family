@@ -164,7 +164,7 @@ function docketAsk_(items, now, q, leaves, ctx) {
     if (hit.length > 1) return which(hit);
     const x = hit[0];
     if (r.act === 'share') return out(text_('dk-say-shared', { title: nm(x), who: r.b }), { share: { id: S(x.sharedId || x.id), who: r.b, title: nm(x) } });
-    /* one's own cell item: its `deleted` detail, saved by the Docket's one save; a stored row one made: by the one write (taskWrite_). */
+    /* one's own cell task: its `deleted` detail, saved by the Docket's one save; a stored row one made: by the one write (taskWrite_). */
     if (x.sharedId) return S(x[colName_('madeBy')]) === S(C.me) ? out(text_('dk-say-deleted', { title: nm(x) }), { del: { id: S(x.sharedId) } }) : out(text_('dk-say-not-yours', { title: nm(x) }));
     x[DELETED_F] = new Date(Date.now()).toISOString();
     return out(text_('dk-say-deleted', { title: nm(x) }), { changed: true });

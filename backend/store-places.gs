@@ -30,7 +30,7 @@ const PLACE_KINDS = ['person'];
 function placeImg_() { const img = storeImg_(TAB.things, PLACE_KINDS); img.tab = TAB.things; return img; }
 const storeRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 /* THE ONE PLACE READER (owner, 10 Dec: a place is a person row): the person rows that are places, every one, or the one of this id. Every
-   place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket item's placeId, the venues and pricing through placesTab_) is this. */
+   place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket task's placeId, the venues and pricing through placesTab_) is this. */
 const personRows_ = img => storeRowsOf_(img, 'person');
 const placeRows_ = img => personRows_(img).filter(r => S(r.goal) === PLACE_GOAL_);
 /* THE PEOPLE KEPT IN THE STORE (owner, 12 Dec: a person card shared with him, made with Person +, was never on his People screen): a person row

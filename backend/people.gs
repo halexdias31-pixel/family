@@ -824,7 +824,7 @@ function kidNamesOff_(v, idx) {
     const kind = Object.prototype.toString.call(x);
     if (kind !== '[object Object]' && kind !== '[object Array]') return x;      // a Date, a Blob
     seen.add(x);
-    /* AN ARRAY'S ITEMS ARE WHAT ITS KEY SAYS THEY ARE — `forChildren: ['Thistlebrook']` is names. */
+    /* AN ARRAY'S TASKS ARE WHAT ITS KEY SAYS THEY ARE — `forChildren: ['Thistlebrook']` is names. */
     if (Array.isArray(x)) { for (let n = 0; n < x.length; n++) x[n] = walk(x[n], field); return x; }
     Object.keys(x).forEach(k => {
       const val = walk(x[k], k);

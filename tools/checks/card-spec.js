@@ -15,7 +15,7 @@ function run(read, tracked, plant) {
   if (p === 'onedate') ln = ln.replace(require('../lib/date-tags.js').LINE, "const dateTags_ = (m, x, t0, d0) => fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });");
   if (p === 'nosplit') sh = sh.replace('String(say).split(split)', '[String(say)]');
   if (p === 'ampsplit') sh = sh.replace('split = /\\s+\\u00b7\\s+/;', 'split = /\\s+(?:\\u00b7|&|and)\\s+/;');
-  if (p === 'listone') sh = sh.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every item', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every item');
+  if (p === 'listone') sh = sh.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every task', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every task');
   if (p === 'qualraw') sh = sh.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :');
   if (p === 'qualone') sh = sh.replace("cardParts_v_(v).filter(", "[cardParts_v_(v).join(' | ')].filter(");
   if (p === 'fieldword') sh = sh.replace(' || cardFieldWord_(x, f, v) /*', ' /*');
@@ -48,7 +48,7 @@ function run(read, tracked, plant) {
   const qp = (/^const CARD_PART_NOT_ = [^\n]*\nconst cardParts_v_ = [^\n]*/m.exec(sh) || [''])[0], QP = {};
   try { vm.runInNewContext(qp + '; this.r = cardParts_v_({ subject: "Bible and Theology", level: "Bachelor\'s degree", grade: "", kind: "subject" }).join("|");', QP); } catch (e) { QP.r = 'throws ' + e.message; }
   if (QP.r !== "Bible and Theology|Bachelor's degree" || !/cardParts_v_\(v\)\.filter\([^\n]*?\.forEach\(t => pills\.push/.test(sh)) out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
-  if (!/: detailOwn_\(f, x\)\)\)\(x && x\[f\.field\]\)\)\.forEach\(v => \{ \/\* every item/.test(sh)) out.push('js/shell.js cardSplit_ does not give a list one tag per item');
+  if (!/: detailOwn_\(f, x\)\)\)\(x && x\[f\.field\]\)\)\.forEach\(v => \{ \/\* every task/.test(sh)) out.push('js/shell.js cardSplit_ does not give a list one tag per item');
   const fw = (/^const cardFieldWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
   try { vm.runInNewContext(fw + '; this.r = [cardFieldWord_({ account: {} }, { field: "type" }, "Account"), cardFieldWord_({}, { field: "role" }, "Role"), cardFieldWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false' || !/ \|\| cardFieldWord_\(x, f, v\) \/\*/.test(sh)) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
