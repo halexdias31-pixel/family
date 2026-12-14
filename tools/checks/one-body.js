@@ -11,7 +11,7 @@ function faults(read, plant) {
   const n = files.reduce((k, f) => k + ((f === 'js/view.js' ? view : read(f)).match(/pill_\('card'/g) || []).length, 0);
   if (n !== 1) out.push('a card is drawn by ' + n + ' functions, not the one taskCardOf_');
   const at = view.indexOf("pill_('card'"), fn = view.lastIndexOf('\nconst ', at);
-  if (!/^\nconst taskCardOf_ /.test(view.slice(fn, fn + 18))) out.push("the one `card` pill is not inside taskCardOf_");
+  if (!/^\nconst taskCardOf_ /.test(view.slice(fn, fn + 20))) out.push("the one `card` pill is not inside taskCardOf_");
   /* NO SEPARATE BOX (owner, 6 Dec): where you left off is a pill on its own card in the list, never a card of its own beside the list. */
   const sh = plant === 'box' ? read('js/shell.js').replace('(lo => shown.map(', '[taskCardOf_({ title: "x" })].concat((lo => shown.map(').replace('(leftOff_(shown))', '(leftOff_(shown)))') : read('js/shell.js');
   if (sh.indexOf('coming ? [] : (lo => shown.map((x, i) => card_(x, same, false, all, shown, lo && lo.x === x ? lo.tag : null)))(leftOff_(shown)));') === -1) out.push('the list is not only its cards: a box stands beside it (js/shell.js paint), or where you left off is not on its own card');
