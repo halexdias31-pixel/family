@@ -296,7 +296,7 @@
   {
    "id": "media",
    "area": "Learn and content",
-   "status": "progress",
+   "status": "live",
    "name": "Media",
    "say": "Reels (short portrait videos in his Drive) become media tasks like films, imported the same way (owner, 13 Dec: infrastructure now, not perfect). Later: any file type (music, audio, clips) with one player; icons are media with an image.",
    "where": ""
@@ -416,7 +416,7 @@
   {
    "id": "room-organiser",
    "area": "Docket, food and exercise",
-   "status": "progress",
+   "status": "live",
    "name": "Room organiser",
    "say": "Its own tool, a task under Task › Tool (owner, 13 Dec), possibly a variant of the LEGO verifier later. Rooms and their things from photos or 3D scans.",
    "where": ""
