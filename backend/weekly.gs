@@ -30,7 +30,7 @@ function weeklyEmailAll() {
   let sent = 0;
   readKind_('person').rows.forEach(p => {
     if (!S(p.email) || S(p.weeklyEmail) === 'false' || p.weeklyEmail === false) return;
-    const items = docketItemsOf_(p).concat(sharedTasksOf_(taskViewer_(p))), m = weeklyMail_(weeklyOf_(items, now, pidOf_(p)), S(p.email));
+    const items = docketTasksOf_(p).concat(sharedTasksOf_(taskViewer_(p))), m = weeklyMail_(weeklyOf_(items, now, pidOf_(p)), S(p.email));
     if (m && mailSend_(m)) sent++;
   });
   return sent;

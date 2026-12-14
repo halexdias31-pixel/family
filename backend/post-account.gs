@@ -463,8 +463,8 @@ function taskTidy_(raw) {
   t.lists.forEach(function (L) { L.items = listTidy_(ITEM_KIND_DETAILS.was[DOCKET_KIND], L.items || []); });
   /* A NEW ITEM ITS OWN ID (refactor 3g): once docket-ids-7dec is proven (so no tick is keyed by a title any more), an item saved with no id is
      given one (the slug of its first line, unique in the Docket). because: should.once */
-  if (docketIdsOn_()) { const used = {}; docketItemsAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
-    docketItemsAll_(t).forEach(x => { if (x.id == null || S(x.id) === '') x.id = docketIdFor_(x, used); }); }
+  if (docketIdsOn_()) { const used = {}; docketTasksAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
+    docketTasksAll_(t).forEach(x => { if (x.id == null || S(x.id) === '') x.id = docketIdFor_(x, used); }); }
   return JSON.stringify(t);
 }
 
@@ -544,7 +544,7 @@ function docketTidy_(lists) {
   return all.length ? [{ name: 'Docket', items: listTidy_(ITEM_KIND_DETAILS.was[DOCKET_KIND], all, 'whole') }] : [];
 }
 /* THE OWNER'S ONE LIST'S ITEMS, in order, from their todo cell. */
-/* `docketItemsOf_` is post-booking.gs's, the one copy. */
+/* `docketTasksOf_` is post-booking.gs's, the one copy. */
 /* EVERYONE'S OWN (owner, 1 Dec and 9 Dec: every signed-in person has a Docket, "just like the owner's"): no owner gate; `me` is the token's
    own person, so it reads and writes only their own rows (Roles (d) had put ownerOnly_ here, and every other account's Tasks came back empty). */
 function postDocketImport_(body, action, began) {
@@ -554,7 +554,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });

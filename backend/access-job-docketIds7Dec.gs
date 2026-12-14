@@ -6,7 +6,7 @@
    Backup first; a re-run is "nothing to do". Saves then give a new item its id (taskTidy_, once this job is proven). Proven on a book() by
    tools/checks/docket-ids.js. because: should.once+should.safe */
 const DOCKET_IDS_JOB = 'docket-ids-7dec';
-const docketItemsAll_ = got => cellItems_(got).filter(x => x && typeof x === 'object');
+const docketTasksAll_ = got => cellItems_(got).filter(x => x && typeof x === 'object');
 /* pure: the cell with an id on every item, and the card keys that change ([old, new]); null when every item has one. */
 /* THE SITE'S CARDS (js/view.js reads each line as its picks and plan cards, kinds.json docket.list.each): the backend has no KINDS_, so the
    expansion is lent here for the one read. */
@@ -16,7 +16,7 @@ function docketIdsCards_(items) {
   try { return taskRead_(items); } finally { if (!had) delete globalThis.KINDS_; }
 }
 function docketIdsPure_(got) {
-  const items = docketItemsAll_(got), need = items.filter(x => x.id == null || S(x.id) === '');
+  const items = docketTasksAll_(got), need = items.filter(x => x.id == null || S(x.id) === '');
   if (!need.length) return null;
   const before = docketIdsCards_(items).map(x => (x && (x.id != null && S(x.id) !== '' ? S(x.id) : S(x.title))) || '');
   const used = {}; items.forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
@@ -39,7 +39,7 @@ function docketIdsJob_() {
     said: l => l.length + ' change(s): every Docket item given its own id, its ticks moved to the new key' };
 }
 function proofDocketIds_() {
-  const n = readKind_('person').rows.filter(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } return docketItemsAll_(g).some(x => x.id == null || S(x.id) === ''); }).length;
+  const n = readKind_('person').rows.filter(r => { let g = null; try { g = JSON.parse(S(r.todo)); } catch (e) { g = null; } return docketTasksAll_(g).some(x => x.id == null || S(x.id) === ''); }).length;
   return n ? n + ' person(s) still hold a Docket item with no id' : '';
 }
 let DOCKET_IDS_ON_ = null;

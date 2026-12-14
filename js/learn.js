@@ -561,7 +561,7 @@ function tickOutcome_(x) { try { const k = x._t || learnKeyOf_(x), tr = LEARN.tr
    Overdue; else its own day today or the next; else its weekday. tools/checks/card-order.js */
 const tickDayWord_ = (x, m, t0, d0) => { const d = Math.floor(m / TICK_DAY_MIN), done = typeof learnDone_ === 'function' && learnDone_(x, learnKeyOf_(x)) >= 1;
   return m < t0 && !done ? sayRaw_({ w: 'overdue' }) : d === d0 ? sayRaw_({ w: 'today' }) : d === d0 + 1 ? sayRaw_({ w: 'tomorrow-tag' }) : fmtWhen_(m * 6e4, { weekday: 'short', timeZone: 'UTC' }); };
-const dateTags_ = (m, x, t0, d0) => ['weekday', 'day', 'month'].map(u => (u === 'day' ? dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })) : u === 'weekday' && x ? tickDayWord_(x, m, t0, d0) : fmtWhen_(m * 6e4, { [u]: 'short', timeZone: 'UTC' }))).join(' \u00b7 ');
+const dateTags_ = (m, x, t0, d0) => [x ? tickDayWord_(x, m, t0, d0) : fmtWhen_(m * 6e4, { weekday: 'short', timeZone: 'UTC' }), dayOrd_(+fmtWhen_(m * 6e4, { day: 'numeric', timeZone: 'UTC' })), fmtWhen_(m * 6e4, { month: 'short', timeZone: 'UTC' })].join(' \u00b7 '); /* weekday (a task's own day word), ordinal day, month */
 function tickDetailMore_(x) { const now = localMinIso_(), t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN), m = tickDueAt_(x, now), at = tickAt_(x, now), len = Math.round(Number(taskLen_(x)) || 0);
   const day = m == null ? '' /* EVERY DATED TASK SAYS ITS DATE (owner's Docket order), today's too */ : dateTags_(m, x, t0, d0);
   /* ITS DEADLINE (owner, 13 Dec: two dates, as Google Tasks: `when` when he plans to do it, `deadline` the last possible day): said by the same
@@ -590,7 +590,7 @@ let TICK_NOW_ = [-1, '', 0];
 const tickNow_ = () => { const t = Date.now(); if (TICK_NOW_[0] === FACET_PAINT_ && TICK_NOW_[1] && t - TICK_NOW_[2] < 1000) return TICK_NOW_[1]; TICK_NOW_ = [FACET_PAINT_, localMinIso_(), t]; return TICK_NOW_[1]; }; /* and never older than a second */
 const tickListed_ = x => !!(listOrdered_(x) && (listOwnCell_(x) || tickDueOf_(x, tickNow_()) != null || (typeof madeWhose_ === 'function' && madeWhose_(x).say)));
 /* A TASK'S BODY (owner, 6 Dec: "Opening Trisagion" and "Genesis reading" drawn alike; reading stops cycling, owner 11 Dec): the lines of its
-   own words after its name (the backend gives a `text_id` task its chapter's text under its name, backend/store-docket.gs docketItemOf_),
+   own words after its name (the backend gives a `text_id` task its chapter's text under its name, backend/store-docket.gs docketTaskOf_),
    both by the one body (view.js textBlocks_), headings and paragraphs kept; a body that opens with a heading saying the name drops it, the
    name being the card's plain first line (owner, 7 Dec: "OPENING TRISAGION" in capitals). Drawn by the one card (shell.js card_). because: should.once+persons */
 const tickBody_ = x => { const own = String(x.title || '').split('\n').slice(1), body = textBlocks_(own, false);
