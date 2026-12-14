@@ -13,7 +13,7 @@ const old = i => { if (!i) return null; const n = +i.every; if (n > 0) return n;
   return f && !/BYDAY|UNTIL|COUNT/.test(R)  ? ({ HOURLY: 1, DAILY: 24, WEEKLY: 168 })[f[1]] * k : null; };
 function faults(plant) {
   const out = [], K = JSON.parse(require('../lib/kinds-text.js').text());
-  const list = JSON.parse(JSON.stringify(Object.assign({}, K.details.task, K.kinds.task.list))); if (plant && plant.rule) Object.assign(list.repeatRule, plant.rule);
+  const list = JSON.parse(JSON.stringify(Object.assign({}, K.details.task, require('../lib/kinds-src.js').kindsJson().kinds.task.list))); if (plant && plant.rule) Object.assign(list.repeatRule, plant.rule);
   const src = fs.readFileSync(path.join(ROOT, 'js/shared-time.js'), 'utf8');
   const body = src.slice(src.indexOf('const tickListKind_'), src.indexOf('const tickRep_ ='));
   const cases = [];
