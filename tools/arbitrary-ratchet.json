@@ -11,8 +11,6 @@
   "js/shared-terms.js": 1
  },
  "numbers": {
-  "backend/booking-auth.gs": 5,
-  "backend/booking-places.gs": 1,
   "backend/digest.gs": 1,
   "backend/doget.gs": 3,
   "backend/eink.gs": 1,

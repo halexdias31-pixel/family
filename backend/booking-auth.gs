@@ -5,13 +5,15 @@ function hasPin_(r) { return !!(r && S(r.pin)); }
 /* ---------- A PIN IS STORED SALTED AND HASHED (Y9, owner 30 Nov): `h1$<salt>$<sha256(pepper|salt|pin)>`. The pepper is a
    script property, never on the sheet, so a copy of the people tab alone gives no PIN back; a 4-digit PIN without it is 10,000 guesses. */
 const PIN_HASH_TAG = 'h1$';
+/* One stored property holds at most this many characters of a backup. § */
+const AUTH_STORE_ = { chunk: 8000 };
 function authPepper_() {
   const p = authProps_();
   let v = p.getProperty('PIN_PEPPER');
   if (v) return v;
   /* MADE ONCE, UNDER THE SCRIPT LOCK: two first requests making two peppers would lock out whoever was hashed with the lost one. */
   const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  lock.waitLock(SHARED_SETTINGS.lockWait.block);
   try {
     v = p.getProperty('PIN_PEPPER');
     if (!v) { v = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('PIN_PEPPER', v); }
@@ -62,7 +64,7 @@ function hashPins_() {
   const backup = JSON.stringify(sure.map(r => [pidOf_(r), typeof r.pin === 'number' ? 'n' + r.pin : S(r.pin)]));
   const tag = 'PIN_BACKUP_' + Date.now();
   const props = {};
-  for (let i = 0, n = 0; i < backup.length; i += 8000, n++) props[tag + '_' + n] = backup.slice(i, i + 8000);
+  for (let i = 0, n = 0; i < backup.length; i += AUTH_STORE_.chunk, n++) props[tag + '_' + n] = backup.slice(i, i + AUTH_STORE_.chunk);
   authProps_().setProperties(props);
   let hashed = 0;
   sure.forEach(r => {
@@ -87,7 +89,7 @@ function authPinBackupDrop_(r) {
       parts.forEach((_, n) => p.deleteProperty(tag + '_' + n));
       if (!keep.length) return;
       const text = JSON.stringify(keep), put = {};
-      for (let i = 0, n = 0; i < text.length; i += 8000, n++) put[tag + '_' + n] = text.slice(i, i + 8000);
+      for (let i = 0, n = 0; i < text.length; i += AUTH_STORE_.chunk, n++) put[tag + '_' + n] = text.slice(i, i + AUTH_STORE_.chunk);
       p.setProperties(put);
     });
   } catch (err) { /* the backup is a safety copy; the sign-in stands */ }
