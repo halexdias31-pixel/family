@@ -7,7 +7,7 @@
 'use strict';
 const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 /* TIME IS NOISY (CI runs many checks at once: a 1,000 ms tap here was 5,000 ms there; owner-tap flaked on #2395 and #2399), so the check is on
-   WORK alone, counted in the page within the tap itself: the answers' keys listed (KEYS_MAX a tap) and tickFacet_'s occurrences worked out
+   WORK alone, counted in the page from the tap until the page settles (14 Dec: counted only inside click(), a tap whose paint came a moment later counted 0, so the planted break was caught or not by timing): the answers' keys listed (KEYS_MAX a tap) and tickFacet_'s occurrences worked out
    (FACET_MAX a tap; planted, 70,528). The slowest tap's time is said, never judged (BUDGET_MS is the figure the owner was promised). */
 const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 12000; /* measured 11 Dec: 8,812 (a tap paints more than once) */
 const COUNT = t => t.replace('(TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])', '(window.KEYS_N_ = (window.KEYS_N_ || 0) + 1, TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])')
@@ -23,8 +23,10 @@ async function page(plant, file) {
   for (let round = 0; round < 2 && !(plant && taps.some(x => x[2] > KEYS_MAX || x[3] > FACET_MAX)); round++) {
     const labels = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do]')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 3));
     for (const t of labels) {
-      const m = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; window.KEYS_N_ = 0; window.FACET_N_ = 0; const s = performance.now(); b.click(); return [Math.round(performance.now() - s), window.KEYS_N_, window.FACET_N_]; }, t);
-      if (!m) continue; taps.push([t].concat(m)); if (plant && (m[1] > KEYS_MAX || m[2] > FACET_MAX)) break; await pg.waitForTimeout(200); await pg.evaluate(() => history.back()); await pg.waitForTimeout(200);
+      const m0 = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; window.KEYS_N_ = 0; window.FACET_N_ = 0; const s = performance.now(); b.click(); return Math.round(performance.now() - s); }, t);
+      if (m0 == null) continue;
+      await SB.settled(pg, { timeout: 60000 }).catch(() => {});
+      const m = [m0].concat(await pg.evaluate(() => [window.KEYS_N_, window.FACET_N_])); taps.push([t].concat(m)); if (plant && (m[1] > KEYS_MAX || m[2] > FACET_MAX)) break; await pg.waitForTimeout(200); await pg.evaluate(() => history.back()); await pg.waitForTimeout(200);
     }
   }
   const after = calls.slice(c0); await pg.close(); SB.closeAll && SB.closeAll();
