@@ -460,7 +460,7 @@ const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && S
    tools/checks/task-files.js */
 const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'uploadable' }) } })] });
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('task-upload') || !b.files || !b.files[0] || !switchOn_('taskCreate')) return;
-  const f = b.files[0], k = b.getAttribute('data-k'), x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k), rd = new FileReader();
+  const f = b.files[0], k = b.getAttribute('data-k'), x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k), rd = new FileReader();
   rd.onload = () => reply_(() => api({ action: 'item', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
   rd.readAsDataURL(f); });
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
@@ -534,7 +534,7 @@ function reply_(send, then) {
     .catch(() => { STORE.said = { w: 'not-saved' }; paint(); });
 }
 document.addEventListener('submit', e => {
-  if (e.target && e.target.dataset && e.target.dataset.share != null) { e.preventDefault(); const k = e.target.dataset.share, x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k);
+  if (e.target && e.target.dataset && e.target.dataset.share != null) { e.preventDefault(); const k = e.target.dataset.share, x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
     if (x) { itemShareTyped_(x, e.target.elements.w && e.target.elements.w.value); e.target.reset(); } return; }
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
@@ -569,7 +569,7 @@ const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
    not needed may be left (Any). The detail's name is the pill before them. because: site.form */
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|when|number)$/.test(t) ? []
-    : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
+    : [...new Set(stuffTasksBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
   return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, fieldSay_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
@@ -705,7 +705,7 @@ const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.a
    kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};
 function taskAnswered_(t, typed) {
-  const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
+  const x = t && stuffTasksBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
   if (!x) return;
   const p = pickKey_(x), said = typed && outcomeOf_(typed).word && outcomeOf_(typed).word !== 'done' ? String(typed).trim() : sayRaw_({ w: 'dk-did' }), /* a done outcome kept as typed (cancelled late, absent) */ was = LEARN.tried[t], held = TICK_HOLD[p];
   const o = { again: () => taskAnswered_(t), back: () => taskAnswered_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };

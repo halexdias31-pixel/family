@@ -6,9 +6,9 @@
 const ITEMS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* THE LEDGER TABS' HEADERS, said once: the things tab (above), the old items tab (a row's JSON in data_1) and the one log (core.gs recordEvent_). */
 const TAB_HEADS = { things: ITEMS_COLS, items: ['id', 'kind', 'data_1'], events_log: ['at', 'who', 'kind', 'what', 'item', 'data'], backup: ['tab', 'id', 'field', 'was'] };
-const storeItemShape_ = k => itemShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
+const storeTaskShape_ = k => itemShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its details split into the cells. */
-function storeItemPut_(img, item, kind, d) { setCells(img, item, taskCells_(storeItemShape_(kind), d)); }
+function storeTaskPut_(img, item, kind, d) { setCells(img, item, taskCells_(storeTaskShape_(kind), d)); }
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its details the inbox's columns, `to` (docket or booking)
    and `status`: not yet applied until the one run applies it as the owner, then applied; a refused row keeps its reason in `result`. No
    separate tab: the old docket_inbox and booking_inbox were read only until inbox-tabs-5dec copied their waiting rows here; never deleted. because: site.holds+owner */
@@ -34,21 +34,21 @@ function inboxItems_(to) {
   if (!sh) return { H: [], rows: [] };
   const img = storeImg_(TAB.things, [INBOX_KIND]), its = [], H = ['result'];
   img.rows.filter(r => S(r.kind) === INBOX_KIND).forEach(r => {
-    const d = taskDetails_(storeItemShape_(INBOX_KIND), r);
+    const d = taskDetails_(storeTaskShape_(INBOX_KIND), r);
     if (S(d.to) !== to || S(d.status) === INBOX_APPLIED) return;
     Object.keys(d).forEach(k => { const h = k.toLowerCase(); if (H.indexOf(h) < 0) H.push(h); });
     its.push({ r: r, d: d });
   });
   const rows = its.map(x => H.map(h => { const k = Object.keys(x.d).find(f => f.toLowerCase() === h); return k === undefined || h === 'result' ? '' : x.d[k]; }));
   /* A ROW MARKED: done is applied; any other answer is its reason, the row still waiting. */
-  const mark = (i, r, v) => { const x = its[i], d = Object.assign({}, x.d, { result: v, status: v === INBOX_DONE ? INBOX_APPLIED : INBOX_WAITING }); storeItemPut_(img, x.r, INBOX_KIND, d); x.d = d; };
+  const mark = (i, r, v) => { const x = its[i], d = Object.assign({}, x.d, { result: v, status: v === INBOX_DONE ? INBOX_APPLIED : INBOX_WAITING }); storeTaskPut_(img, x.r, INBOX_KIND, d); x.d = d; };
   return { H: H, rows: rows, mark: mark };
 }
 /* THE ONE MAKE-A-THING WRITE (owner, 4 Dec: a lesson is made as any task is, its set and agreement parts of it; no separate booking write):
    a things row by its cells { id, kind, words, goal, set, time, details }, set in place when that id and kind is held, else added. because: site.holds */
-/* THE THINGS ROW OF ONE KIND AND ID in an image, or undefined (the one lookup: storeItemWrite_ and every job that asks what is held). */
+/* THE THINGS ROW OF ONE KIND AND ID in an image, or undefined (the one lookup: storeTaskWrite_ and every job that asks what is held). */
 function taskHeld_(img, c) { return img.rows.find(r => S(r.kind) === S(c.kind) && S(r.id) === S(c.id)); }
-function storeItemWrite_(img, c) {
+function storeTaskWrite_(img, c) {
   const have = taskHeld_(img, c);
   const cells = { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields };
   if (have) { setCells(img, have, cells); return; }

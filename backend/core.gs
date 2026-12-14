@@ -221,7 +221,7 @@ function storeRead_(name, kinds) {
   /* THE TASKS WITH THE DOCKET'S OWN ROWS (sign-in profile, 10 Dec): the Docket is read as tasks and its head rows (store-docket.gs docketImg_),
      so the two are brought in the same sheet calls; the rows kept are still only the kinds asked (below). */
   const it = storeImg_(ev ? TAB.events_log : TAB.things, th && kinds.indexOf('task') !== -1 && typeof DOCKET_KIND === 'string' ? kinds.concat(DOCKET_KIND) : kinds);
-  const dOf = r => { if (th) return taskDetails_(storeItemShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
+  const dOf = r => { if (th) return taskDetails_(storeTaskShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   /* ONLY THE ROWS OF THE KEYS ASKED (a part loaded earlier in this request is not a kind's row). */
   const all = it.rows.filter(r => kinds.indexOf(th ? storeKeyOf_(r) : S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
@@ -260,10 +260,10 @@ function storeSave_(t, row, fields) {
   if (fields && th) {
     const v = tabRows_(it.sheet, row._item._row, 1, it.headers.length)[0], fresh = { kind: row._item.kind };
     it.headers.forEach((h, c) => { if (h) fresh[h] = v[c]; });
-    d = taskDetails_(storeItemShape_(S(fresh.kind)), fresh);
+    d = taskDetails_(storeTaskShape_(S(fresh.kind)), fresh);
     fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
   } else t.headers.forEach(h => { if (row[h] !== undefined) d[h] = storeCellOut_(row[h]); });
-  if (th) { storeItemPut_(it, row._item, S(row._item.kind), d); return; }
+  if (th) { storeTaskPut_(it, row._item, S(row._item.kind), d); return; }
   const data = JSON.stringify(d);
   setCells(it, row._item, { at: row[ev.at] ?? '', who: row[ev.who] ?? '', what: ev.what ? row[ev.what] ?? '' : '', item: ev.item ? row[ev.item] ?? '' : '', data: data });
 }
@@ -296,12 +296,12 @@ function storeSchema_(name, cols) {
   if (!mark) { const gap = (cols || []).filter(c => t.headers.indexOf(c) === -1); return gap.length ? 'in the store, lacking ' + gap.join(', ') : 'in the store, up to date'; }
   const col = 'data';
   let d = {};
-  if (t.moved.th) d = taskDetails_(storeItemShape_(S(mark.kind)), mark);
+  if (t.moved.th) d = taskDetails_(storeTaskShape_(S(mark.kind)), mark);
   else try { d = JSON.parse(S(mark[col]) || '{}'); } catch (err) { d = {}; }
   const have = d._headers || [], missing = (cols || []).filter(c => have.indexOf(c) === -1);
   if (!missing.length) return 'in the store, up to date';
   d._headers = have.concat(missing);
-  if (t.moved.th) storeItemPut_(t.moved.items, mark, S(mark.kind), d);
+  if (t.moved.th) storeTaskPut_(t.moved.items, mark, S(mark.kind), d);
   else setCell(t.moved.items, mark, col, JSON.stringify(d));
   clearCache();
   return 'in the store: added ' + missing.length + ' column(s): ' + missing.join(', ');

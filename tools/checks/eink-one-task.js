@@ -14,7 +14,7 @@ function faults(read, plant) {
   vm.runInContext(m2[0] + ';this.f = einkSyncOf_;', c);
   const o = JSON.parse(JSON.stringify(c.f({ title: 'Mend the gate\nwith the new hinge' })));
   if (JSON.stringify(o.lines) !== '["Mend the gate"]' || o.words !== 'Mend the gate' || o.kind !== '') out.push('Show on e-ink does not send exactly the chosen task: ' + JSON.stringify(o));
-  if (!/einkSyncOf_\(stuffItemsBuild_\(\)\.find\(r => pickKey_\(r\) === el\.dataset\.k\)/.test(ln)) out.push('the Show on e-ink tap does not send the task it is on (js/learn.js einkTap_)');
+  if (!/einkSyncOf_\(stuffTasksBuild_\(\)\.find\(r => pickKey_\(r\) === el\.dataset\.k\)/.test(ln)) out.push('the Show on e-ink tap does not send the task it is on (js/learn.js einkTap_)');
   const all = ln + read('backend/eink.gs') + read('data/settings/settings.json');
   if (/einkShared_|"account":"eink"/.test(all)) out.push('the e-ink screen is treated as an account again (einkShared_ or settings.json eink.account)');
   return out;

@@ -88,7 +88,7 @@ function learnLoad_() {
 }
 /* THE LIBRARY'S OWN VALUES, COUNTED ONCE AT BUILD (tools/learn-paths.js counts.json; live, 9 Dec: a deep tap counted ~8,500 records over every
    detail, ~1.8 s of a phone's main thread at 4x): for each detail, the values the paper cards and books answer, the same for every viewer (`live`: those an answer or a choice changes, counted as before).
-   stuffItemsBuild_ adds them once and asks those records nothing of these details. LIB_ROW_ holds the records they stand for. */
+   stuffTasksBuild_ adds them once and asks those records nothing of these details. LIB_ROW_ holds the records they stand for. */
 const LIB_ROW_ = new WeakSet(), LEARN_ROW_ = new WeakMap();
 /* EACH SLICE'S QUESTIONS COUNTED AT BUILD TOO (tools/learn-paths.js, <slice>.counts.json beside it): a question row's slice (SLICE_ROW_), and that
    slice's values of each detail not `live`, so a tap that brings a slice adds its values once and asks its questions nothing of them. */
@@ -656,7 +656,7 @@ const TICK_MEET_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.micr
 const tickHost_ = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test(tickHost_(u)) ? u : ''; };
 /* A TASK'S PLACE, a person row by its id (owner, 10 Dec: a place is an account no one signs into): the rows the site holds, never a place list. */
-const tickPlaceOf_ = x => stuffItemsBuild_().find(p => p && p !== x && String(p.id) === String(x.placeId)) || null;
+const tickPlaceOf_ = x => stuffTasksBuild_().find(p => p && p !== x && String(p.id) === String(x.placeId)) || null;
 const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
   const pl = x && x.placeId ? tickPlaceOf_(x) : null;
   const dv = taskDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the task's root (kinds.json `derive`). because: word:derive */
@@ -849,11 +849,11 @@ const einkSyncOf_ = x => { const t = String(cardFace_(x, [], cardHides_(x)).head
   return { op: 'sync', path: pathAddr_().replace(/^#/, ''), kind: '', words: t, lines: [t] }; };
 function einkTap_(el) {
   EINK.said = sayRaw_({ w: 'eink-show' }) + '\u2026'; paint();
-  asked_(() => api(Object.assign({ action: 'item', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffItemsBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
+  asked_(() => api(Object.assign({ action: 'item', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
     EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
 function itemSetPerson_(el) {
-  const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
+  const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
   const now = itemSetOf_(x), out = now.indexOf(p) !== -1;
   const was = ITEM_SET[k], had = k in ITEM_SET; ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
@@ -868,12 +868,12 @@ const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer) asked_
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; const p = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'); if (p) learnSubmit_(p); }, LEARN_INK_REST_MS); } /* NO SUBMIT TAG (owner, 13 Dec tag rule): a drawing is sent once the pen has rested */
 /* A NOTE ON A TASK (owner, 9 Dec: the one pill, a private log): anything typed that is not "done" is kept under that occurrence as an entry
    (done_ with the verdict `said`: not marked, not wrong, no done), shown at once (ENTRY_HOLD), seen only by whoever typed it. */
-function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return; const b = entryKeyOf_(x); if (!b) return;
+function taskSaid_(t, v) { const x = stuffTasksBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r)); if (!x) return; const b = entryKeyOf_(x); if (!b) return;
   const e = { at: Date.now(), words: v, v: 'said' }; (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push(e);
   done_(t, taskCore_(x).name || t, v, 'said', { undo: () => { ENTRY_HOLD[b] = (ENTRY_HOLD[b] || []).filter(y => y !== e); paint(); }, again: () => taskSaid_(t, v) }); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
-    if (TASK_RIGHT_(v) ? !done : done && !v) { if (v) { const r = stuffItemsBuild_().find(y => t === TICK_HOLD[pickKey_(y)] || t === learnKeyOf_(y)), b = r && entryKeyOf_(r); if (b) (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push({ at: Date.now(), words: v, v: 'right' }); } if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t, v); return; } /* right: done, and what was written an entry; cleared: taken back */
+    if (TASK_RIGHT_(v) ? !done : done && !v) { if (v) { const r = stuffTasksBuild_().find(y => t === TICK_HOLD[pickKey_(y)] || t === learnKeyOf_(y)), b = r && entryKeyOf_(r); if (b) (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push({ at: Date.now(), words: v, v: 'right' }); } if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t, v); return; } /* right: done, and what was written an entry; cleared: taken back */
     if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); [].slice.call(document.querySelectorAll('.ans-box')).forEach(box => { if (box.dataset.k === t) box.value = ''; }); } return; } /* not done: a private note, kept under it */
   const v = String(b.value || '').trim(); if (v && b.dataset.k) (ENTRY_HOLD[b.dataset.k] = ENTRY_HOLD[b.dataset.k] || []).push({ at: Date.now(), words: v, v: 'sent' }); /* this answer an attempt at once (owner, 13 Dec tag rule) */
   learnSend_(b.dataset.k); };

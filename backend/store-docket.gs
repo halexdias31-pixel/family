@@ -89,7 +89,7 @@ function docketCellOf_(head, rows) {
 }
 /* EVERY PERSON'S HEADER AND ROWS: { pid: { head: {r, d} | null, rows: [{r, d}] } }. */
 function docketAll_(img) {
-  const T = storeItemShape_('task'), H = storeItemShape_(DOCKET_KIND), by = {};
+  const T = storeTaskShape_('task'), H = storeTaskShape_(DOCKET_KIND), by = {};
   const of = pid => (by[pid] = by[pid] || { head: null, rows: [] });
   img.rows.forEach(r => {
     if (S(r.kind) === DOCKET_KIND) { of(S(r.id)).head = { r: r, d: taskDetails_(H, r) }; return; }
@@ -123,7 +123,7 @@ function docketRead_(t) {
 function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
   if (!b.head && !b.rows.length && S(value) === '') return '';
-  const T = storeItemShape_('task'), want = w.items.map((it, i) => docketFieldsOf_(pid, it, i));
+  const T = storeTaskShape_('task'), want = w.items.map((it, i) => docketFieldsOf_(pid, it, i));
   /* IN PLACE, IN ORDER (refactor 3f): item i is the person's i-th row as it stands in the tab; more items are added after, fewer cut from the end. */
   const old = b.rows.slice().sort((p, q) => Number(p.r._row) - Number(q.r._row)).map(x => ({ x: x, used: false })), at = want.map((d, i) => (old[i] ? (old[i].used = true, old[i]) : null));
   const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, taskCells_(Tk, d));
@@ -134,7 +134,7 @@ function docketWrite_(pid, value, also) {
     const c = cellsOf(S(at[i].x.r.id), 'task', T, d);
     if (!same(at[i].x.r, c)) setCells(img, at[i].x.r, { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields });
   });
-  const hc = cellsOf(pid, DOCKET_KIND, storeItemShape_(DOCKET_KIND), w.head);
+  const hc = cellsOf(pid, DOCKET_KIND, storeTaskShape_(DOCKET_KIND), w.head);
   if (b.head) { if (!same(b.head.r, hc)) setCells(img, b.head.r, { words: hc.words, goal: hc.goal, set: hc.set, time: hc.time, fields: hc.fields }); }
   else adds.unshift(hc);
   if (adds.length) { const H = tabHead_(img.sheet); tabAppend_(img.sheet, adds.map(c => H.map(h => (c[h] === undefined ? '' : c[h]))), true); }
@@ -230,7 +230,7 @@ const docketHeld_ = t => (t && t.moved && t.moved.items && t.moved.items.rows) |
    on its first line, keeps the name as its title and points at the chapter (`text_id`); its text must be the work's exactly, else the job
    stops and nothing changes. A re-run with every prayer pointed at is "nothing to do". because: should.once+should.safe */
 function docketTextsJob_() {
-  const T = () => storeItemShape_('task');
+  const T = () => storeTaskShape_('task');
   const named = r => { const d = taskDetails_(T(), r); return d.text_id != null ? [] : docketTextNamed_(d.title); };
   return { tab: TAB.things, kinds: ['task'],
     from: t => t.rows.filter(r => docketIsRow_(r) && named(r).length).map(r => {
@@ -248,7 +248,7 @@ function docketTextsJob_() {
 }
 /* '' when no Docket row holds a prayer's text in its title and every row's `text_id` is a chapter of the work. */
 function proofDocketTexts_() {
-  const T = storeItemShape_('task'), bad = [];
+  const T = storeTaskShape_('task'), bad = [];
   docketImg_().rows.filter(docketIsRow_).forEach(r => {
     const d = taskDetails_(T, r);
     if (d.text_id != null) { if (!docketTexts_()[S(d.text_id)]) bad.push(S(r.id) + ' points at no chapter (' + S(d.text_id) + ')'); }

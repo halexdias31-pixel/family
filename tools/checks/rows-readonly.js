@@ -1,5 +1,5 @@
 /* @family. — tools/checks/rows-readonly.js NO CODE OUTSIDE THE STORE WRITES INTO THE DATA (owner, 13 Dec: slowness; the records are built once a
-   data version, js/shell.js stuffItemsBuild_, so a row changed in place would be drawn stale until the next change). DATA is written only by
+   data version, js/shell.js stuffTasksBuild_, so a row changed in place would be drawn stale until the next change). DATA is written only by
    js/store.js (keep_, a load), which moves the version. Every other script, comments aside: no `DATA.x = `, no write into a list or a row
    of it (`DATA.x[i].f = `, `DATA[k].f = `), no list changed in place (push, splice, sort, …), no Object.assign onto DATA, and none of those
    through a name given a DATA list (`const L = DATA.x; L.push(…)`). Read only, never run. Planted: a row's field written in place; a list
