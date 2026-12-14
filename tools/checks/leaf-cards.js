@@ -10,7 +10,7 @@ async function page(o) {
   process.env.SITE_DOCKET = 'full';
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: o.as, at: '#' + o.at, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000,
-    js: o.plant ? t => t.replace(PLANT, o.plant === 'own' ? 'items.filter(x => signItemOf_(x) || ownCardOf_(x))' : 'items.filter(x => signItemOf_(x) || (!x.activity && !detailOwn_(f, x).length))') : undefined });
+    js: o.plant ? t => t.replace(PLANT, PLANT.replace(/\)\)$/, ') || ' + (o.plant === 'own' ? 'ownCardOf_(x))' : '(!x.activity && !detailOwn_(f, x).length))'))) : undefined }); /* the step's records, or one's own card, let through again */
   await SB.settled(pg, { timeout: 60000 }).catch(() => {});
   const r = await pg.evaluate(() => ({ chips: document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]').length,
     cards: (STUFF.sel || []).filter(x => !signItemOf_(x)).length /* the records drawn as cards (path-walk reads the same) */ }));
