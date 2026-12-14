@@ -1,1 +1,1 @@
-{"say": "tools/checks/figure-shown.js: how many held questions may still name a figure and show none (lower it as figures are added; never raise it).", "max": 36}
+{"say": "tools/checks/figure-shown.js: how many held questions may still name a figure and show none (lower it as figures are added; never raise it).", "max": 30}
