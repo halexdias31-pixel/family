@@ -88,6 +88,11 @@ async function signIn(w) {
 }
 /* SOMETHING UNDER THE PATH: a part of the screen besides the path's own row. */
 const under = w => [...w.document.querySelectorAll('#s-stuff > *')].slice(1).some(e => e.textContent.trim() || e.querySelector('input, svg, img'));
+/* WHILE IT COMES, THE ONE PENDING ROW (owner, 13 Dec: what is not ready is a blank tag outline until its value comes; js/view.js pending_): a
+   body of pending outlines alone is not empty, but it must turn into the real thing: waited for, with a ceiling (PENDING_MS). */
+const PENDING_MS = 20000;
+const pendingOnly = w => !under(w) && !!w.document.querySelector('#s-stuff .pill.pending');
+const settledBody = async w => { for (let i = 0; i < PENDING_MS / 500 && pendingOnly(w); i++) await wait(500); return under(w) ? '' : pendingOnly(w) ? 'still only the pending outline ' + PENDING_MS / 1000 + ' s after tapping' : 'an empty body after tapping'; };
 async function walk(path, signed, own) {
   const errors = [], vc = new VirtualConsole(); let first = null;
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
@@ -112,7 +117,7 @@ async function walk(path, signed, own) {
     for (let i = 0; i < 40 && !b; i++) { b = find(); if (!b) await wait(500); }
     if (!b) { missed.push('no "' + t + '" to tap' + at); break; }
     b.click(); await wait(2500);
-    if (!under(w)) missed.push('an empty body after tapping "' + t + '"' + at);
+    { const why = await settledBody(w); if (why) missed.push(why + ' "' + t + '"' + at); }
   }
   /* TUTORS ARE REACHABLE (owner, 10 Dec: a tutor is a person, by its `teaches`): under Person, cards drawn and a person who teaches among them. */
   if ((path || [])[0] === 'Person' && !missed.length) for (let k = 0; k < 8; k++) { /* the Sign in card draws at once (#2145): answer every derived step, not just until a first card; a slow paint is waited for */ let any = null; for (let i = 0; i < 10 && !(any = w.document.querySelector('#s-stuff [data-do="filter"][data-any]')) && !w.eval('screenAll_().some(x => x.kind === "person" && Array.isArray(x.teaches) && x.teaches.length) && document.querySelectorAll("#s-stuff article.card").length > 1'); i++) await wait(500); if (!any) break; any.click(); await wait(2500); } /* each derived step answered Does not matter until none is left */
@@ -123,7 +128,7 @@ async function walk(path, signed, own) {
   if (signed && own && !missed.length) missed.push(...(await ownTask(w)).map(m => m + at));
   /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
   for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
-    ps[ps.length - 1].click(); await wait(2500); if (!under(w)) { missed.push('an empty body after taking a path pill off' + at); break; } }
+    ps[ps.length - 1].click(); await wait(2500); { const why = await settledBody(w); if (why) { missed.push(why.replace('tapping', 'taking a path pill off') + at); break; } } }
   /* EVERY BUTTON SHOWS A HAND (owner, 5 Dec): cursor: pointer on every button and link on the screen. */
   const hand = [...w.document.querySelectorAll('#s-stuff button, #s-stuff a[href]')].filter(e => w.getComputedStyle(e).cursor !== 'pointer').length;
   if (hand) missed.push(hand + ' button(s) without a hand cursor' + at);
