@@ -168,7 +168,7 @@ function taskWrite_(body, v) {
   /* DETAILS THE WORLD GIVES (kinds `world`, owner 1 Dec): fetched afresh when the title is new or changed; anything sent for them is dropped. */
   if (spec.world) {
     const wf = (spec.world.fields || []);
-    given = Object.assign({}, given); wf.forEach(f => { if (f !== 'year' || have) delete given[f]; });
+    given = Object.assign({}, given); wf.forEach(f => { if ((spec.world.keep || []).indexOf(f) === -1 || have) delete given[f]; }); /* a new task keeps what its world spec says it may bring (`keep`, e.g. a year to tell two films apart) */
     if (S(given.title) && (!have || S(have.data.title) !== S(given.title))) {
       const got = itemWorld_(spec.world, given);
       if (got.bad) return { error: got.bad, why: 'world' };
