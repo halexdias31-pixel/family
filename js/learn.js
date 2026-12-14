@@ -656,9 +656,9 @@ const TICK_MEET_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.micr
 const tickHost_ = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test(tickHost_(u)) ? u : ''; };
 /* A TASK'S PLACE, a person row by its id (owner, 10 Dec: a place is an account no one signs into): the rows the site holds, never a place list. */
-const tickPlaceOf_ = x => stuffTasksBuild_().find(p => p && p !== x && String(p.id) === String(x.placeId)) || null;
+const tickPlaceOf_ = x => stuffTasksBuild_().find(p => p && p !== x && String(p.id) === String(x.place)) || null; /* its place, the card's id (core-place-14dec) */
 const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
-  const pl = x && x.placeId ? tickPlaceOf_(x) : null;
+  const pl = x && x.place ? tickPlaceOf_(x) : null;
   const dv = taskDerived_(x); if (dv && dv.link) return dv.link; /* a link derived from the task's root (kinds.json `derive`). because: word:derive */
   return [x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
 const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);

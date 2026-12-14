@@ -183,7 +183,7 @@ function lessonLengthsPure_(codes) {
 }
 /* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, link (Online's Google Meet link) }; the minutes to get there are
    worked out (placeLeadsPure_, owner 29 Nov), never typed;
-   kept as a place row of the things tab (store-places.gs), never on the public venues list; a lesson points to it by `placeId`. By id, else
+   kept as a place row of the things tab (store-places.gs), never on the public venues list; a lesson points to it by its `place`. By id, else
    by name (any case). Pure. */
 /* A PLACE'S NAME AS SHOWN: an online place kept for one learner (`learnerId`) is "Online (<their name>)", worked out when shown. */
 function placeNameOf_(p) {
