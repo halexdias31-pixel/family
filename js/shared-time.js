@@ -52,8 +52,8 @@ const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace('
 /* ONE REPEAT RULE (owner, 3 Dec; NO PARTS OF THE DAY, owner, 9 Dec): a task comes back every N hours, days or weeks, or on a calendar rule;
    only exact times and repeats, no morning, afternoon or evening and no day-part cycles. because: should.once+persons (a person does some
    tasks again and again; one rule, one sense) */
-/* THE TASK'S LIST KIND (kinds.json task.list; owner, 9 Dec: all tasks are equal): LIST_KINDS on the backend, ITEM_KINDS on the site; the one reader of it here. */
-const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.task) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).task || {}).list || {});
+/* THE TASK'S LIST KIND (kinds.json task.list; owner, 9 Dec: all tasks are equal): LIST_KINDS on the backend, TASK_KINDS on the site; the one reader of it here. */
+const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.task) || (((typeof TASK_KINDS === 'object' && TASK_KINDS.kinds) || {}).task || {}).list || {});
 const tickRepRule_ = () => (tickListKind_().repeatRule || {});
 /* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each unit, old word and simple RRULE FREQ is a number of hours. */
 /* ONE REPEAT FORMAT (refactor 3c, 7 Dec; docs/derive.md "One repeat format"): { every: N, unit, on } on the task. `unit` hour, day and week

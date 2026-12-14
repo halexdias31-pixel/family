@@ -8,9 +8,9 @@ const PLANT_TYPED = t => t.replace('attemptLast_(a[0]) - attemptLast_(b[0]) || h
 const PLANT_COUNT = t => t.replace('n(a[0]) - n(b[0]) || (a[0].field', '(a[0].field');
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
-  const pg = await SB.open({ as: 'none', ready: () => typeof nextStep === 'function' && typeof ITEM_KINDS === 'object', timeout: 60000, js: plant === 'typed' ? PLANT_TYPED : plant === 'count' ? PLANT_COUNT : undefined });
+  const pg = await SB.open({ as: 'none', ready: () => typeof nextStep === 'function' && typeof TASK_KINDS === 'object', timeout: 60000, js: plant === 'typed' ? PLANT_TYPED : plant === 'count' ? PLANT_COUNT : undefined });
   const got = await pg.evaluate(() => {
-    const F = (ITEM_KINDS.facets || []).filter(f => f.active !== false), by = n => F.find(f => f.field === n);
+    const F = (TASK_KINDS.facets || []).filter(f => f.active !== false), by = n => F.find(f => f.field === n);
     const a = by('exam'), b = by('tier'); if (!a || !b) return { err: 'no exam or tier facet' };
     const was = Object.assign({}, DETAIL_N_), run = (sa, sb, items) => { DETAIL_N_ = { exam: sa, tier: sb }; /* only the two facets weighed: the page's own counts (the door counts its records ahead, js/shell.js nextWarm_) are not what this asks */ const f = nextStep(items); return f ? f.field : ''; };
     const [FD, HI] = SHARED_SETTINGS.levels.list.find(l => l.level === 'GCSE').tiers; /* the register's tiers */

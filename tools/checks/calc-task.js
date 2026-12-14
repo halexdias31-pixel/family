@@ -15,7 +15,7 @@ async function page(plant) {
     const html = x ? card_(x, null, false, xs, xs) : '';
     const b = document.querySelector('#s-stuff .calc-box'); if (b) { b.value = '2+3*4'; b.dispatchEvent(new Event('input', { bubbles: true })); }
     const out = (document.querySelector('#s-stuff .calc-out') || {}).textContent || '';
-    return { n: xs.length, cat: x ? String(x.category || '') : '', html, out, acts: ((ITEM_KINDS.every || []).map(a => a.tap)) };
+    return { n: xs.length, cat: x ? String(x.category || '') : '', html, out, acts: ((TASK_KINDS.every || []).map(a => a.tap)) };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }

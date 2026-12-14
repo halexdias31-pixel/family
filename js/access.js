@@ -7,11 +7,11 @@ const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
 /* A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): the first detail with an `audience` or an `end` whose detail the
    row holds (kinds.json: a person's `teaches`, a place's `bestRate`), whatever its kind; it says who the row opens to, the end its details serve and
    its prices' (`moneyEnd`). One rule keyed on a detail, never a kind. */
-const detailRule_ = x => { if (!x || typeof ITEM_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
-  return (ITEM_KINDS.facets || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
+const detailRule_ = x => { if (!x || typeof TASK_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
+  return (TASK_KINDS.facets || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
 /* SHARED WITH THE GUEST ACCOUNT (data/settings/schema.json `sees`: public = shared with the guest; its token, `sees.guest`, read from the
    schema the build carries, never restated). because: should.once */
-const guestShared_ = x => { const g = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.schema) || {}).guest; return !!(x && g && [].concat(x.sharedWith || x.shared_with || []).indexOf(g) !== -1); };
+const guestShared_ = x => { const g = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).guest; return !!(x && g && [].concat(x.sharedWith || x.shared_with || []).indexOf(g) !== -1); };
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (both from data/settings/schema.json sees.audience, laid on by the build). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = m ? KINDS_()[m.kind] : defOf_(x || {});
   if (guestShared_(x)) return ['anyone']; /* a row shared with the guest account is public (data/settings/schema.json sees.guest: chess) */
@@ -32,11 +32,11 @@ const roleHides_ = (admin, u = USER) => seeHides_({ admin }, typeof may_ === 'fu
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those details, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
-/* AND ONLY A DETAIL THEIR PART SERVES (js/shared.js partSees_; the backend's taskShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
+/* AND ONLY A DETAIL THEIR PART SERVES (js/shared.js partSees_; the backend's taskShape_ is the guard): its end from TASK_KINDS.fieldEnd;
    a party (the viewer's own id named in the row) sees it whole. because: word:shows */
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';
-const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
+const fieldServes_ = (x, f, u = USER) => { const K = (typeof TASK_KINDS === 'object' && TASK_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
   const D = detailRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (detailRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), detailEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
@@ -72,7 +72,7 @@ function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.person
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
 /* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
    one of those details of a task that names its maker is hidden from every other viewer. because: should.private */
-const makerOnly_ = (x, f, u) => { const F = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.schema) || {}).maker || [], by = String(x.made_by || x.madeBy || '');
+const makerOnly_ = (x, f, u) => { const F = ((typeof TASK_KINDS === 'object' && TASK_KINDS.schema) || {}).maker || [], by = String(x.made_by || x.madeBy || '');
   if (F.indexOf(f) === -1 || !by) return false; const me = [(u || {}).personId, (u || {}).person_id, (u || {}).id].filter(Boolean).map(String);
   return me.indexOf(by === '$site' ? siteAccount_() : by) === -1; };
 function sees_(x, field, u = USER) {

@@ -19,7 +19,7 @@ function run(read, tracked, plant) {
   const out = []; let K; try { K = JSON.parse(kinds); } catch (e) { return ['kinds.json does not parse']; }
   const O = (K.details || {}).cardOrder || {};
   if (JSON.stringify(O.order) !== JSON.stringify(['picture', 'name', 'when', 'length', 'people', 'place', 'subject', 'link', 'words', 'done', 'notes', 'share'])) out.push('kinds.json details.cardOrder is not the one order');
-  const src = (/^const cardRank_ = [^\n]*\n(?:const tagDetail_ = [^\n]*\n)?const cardOrdered_ = [^\n]*/m.exec(sh) || [''])[0], C = { ITEM_KINDS: { cardOrder: O } };
+  const src = (/^const cardRank_ = [^\n]*\n(?:const tagDetail_ = [^\n]*\n)?const cardOrdered_ = [^\n]*/m.exec(sh) || [''])[0], C = { TASK_KINDS: { cardOrder: O } };
   const t = f => '<span data-f="' + f + '">' + f + '</span>';
   try { vm.runInNewContext(src + '; this.r = cardOrdered_([' + ['join', 'topic', 'withWho', 'howSoon', 'place', 'length', 'whenDue', 'subject'].map(f => JSON.stringify(t(f))).join(',') + ']).map(h => /data-f="([^"]+)"/.exec(h)[1]).join();', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'whenDue,howSoon,length,withWho,place,topic,subject,join') out.push('js/shell.js cardOrdered_ does not put a card\'s tags in the one order (when, length, people, place, subject, link): ' + C.r);

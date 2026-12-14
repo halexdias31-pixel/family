@@ -22,7 +22,7 @@ function text(read, tracked, plant) {
     L.forEach((line, i) => {
       if (a >= 0 && i >= a && i < b) return;
       const code = line.replace(/\/\*.*?\*\//g, '').replace(/\/\*.*$/, '').replace(/^\s*\*.*$/, '').replace(/\/\/.*$/, '').replace(/'(?:\\.|[^'\\])*'(?!\])/g, "''")
-        .replace(/\b(ITEM_KINDS|v)\.(every|unit)\b/g, '').replace(/\)\.unit\b/g, ')'); FIELD.lastIndex = 0; /* the kinds' own lists and a field's unit are not a repeat */
+        .replace(/\b(TASK_KINDS|v)\.(every|unit)\b/g, '').replace(/\)\.unit\b/g, ')'); FIELD.lastIndex = 0; /* the kinds' own lists and a field's unit are not a repeat */
       if (!FIELD.test(code) || (OK_[f] || []).some(([h]) => line.indexOf(h) >= 0)) return;
       out.push(f + ':' + (i + 1) + ' reads a repeat field outside the one reader (js/shared-time.js repeatRead_): ' + line.trim().slice(0, 120)); });
   });

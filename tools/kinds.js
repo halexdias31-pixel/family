@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @step fast — data/settings/kinds.json (its facets and card actions) -> js/kinds.js because: word:derive (least work: code does it, not a person) */
-/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json and data/settings/schema.json (ITEM_KINDS.schema) (every kind and every facet and its order: SD.facets()). */
+/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json and data/settings/schema.json (TASK_KINDS.schema) (every kind and every facet and its order: SD.facets()). */
 /* Edit the JSON, never js/kinds.js. tools/build.js runs it. */
 'use strict';
 const SD = require('./lib/site-data.js');
@@ -10,7 +10,7 @@ const { main } = require('./lib/gen.js');
 const deriveOf_ = j => (((j.derive || {}).value) || []).map(r => { let rows = []; try { rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', r.from), 'utf8')); } catch (e) { rows = []; }
   return Object.assign({}, r, { names: rows.reduce((o, x) => (x && x[r.field] ? (o[x[r.field]] = { name: x.name || '', theme: x.theme || '' }, o) : o), {}) }); });
 const ROOT = path.resolve(__dirname, '..');
-/* THE ONE SCHEMA, AS THE BROWSER READS IT (docs/schema-plan.md step 3, 13 Dec): data/settings/schema.json drawn into ITEM_KINDS.schema at
+/* THE ONE SCHEMA, AS THE BROWSER READS IT (docs/schema-plan.md step 3, 13 Dec): data/settings/schema.json drawn into TASK_KINDS.schema at
    build, never typed in js/: each kind's fields by the site's own name (js/shared-names.js detailName_: made_by -> madeBy) with its type, its
    list's type (`of`), its master list (`from`), system and secret marks; schema.json `labels` (the few labels the name rule cannot give,
    js/view.js label_), and what a task can do (`can`: the field whose presence gives it) and who sees it (`sees`). tools/checks/schema.js proves the
@@ -168,7 +168,7 @@ function run() {
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   /* EVERY PRICE FIELD (owner, 9 Dec): the price detail's fields (kinds.json `details.price.fields`), hidden from nobody. */
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), settings: ((j.details || {}).setting) || [] /* never added by hand (owner, 13 Dec card spec) */, card: ((j.details || {}).card) || {} /* one card rule for every kind (owner, 13 Dec card v4) */, cardOrder: ((j.details || {}).cardOrder) || {} /* one order on every card (owner, 13 Dec card v4) */, activity: SD.activities(), schema: schemaOf_() }) + ';\n'
+    + 'const TASK_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), library: SD.library().activities || {}, facets: SD.facets(), ends: E.ends, endOf: E.end, endSay: endSay(), routes: routesOf_(j), every: ((j.actions || {}).value) || [], parts: { words: j.parts.words, time: j.parts.time }, derive: deriveOf_(j), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns, pricesOf(j)), moneyEnd: moneyEndsOf(j.kinds || {}), prices: pricesOf(j), settings: ((j.details || {}).setting) || [] /* never added by hand (owner, 13 Dec card spec) */, card: ((j.details || {}).card) || {} /* one card rule for every kind (owner, 13 Dec card v4) */, cardOrder: ((j.details || {}).cardOrder) || {} /* one order on every card (owner, 13 Dec card v4) */, activity: SD.activities(), schema: schemaOf_() }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* EACH TILE'S FACE (owner, 30 Nov): an kinds.json `posts` row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(SD.posts().actions

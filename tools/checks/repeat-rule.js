@@ -21,7 +21,7 @@ function faults(plant) {
     ['', 'FREQ=HOURLY', 'FREQ=DAILY;INTERVAL=2', 'freq=weekly;interval=3', 'FREQ=WEEKLY;BYDAY=MO', 'FREQ=DAILY;COUNT=3', 'FREQ=MONTHLY;BYMONTHDAY=25', 'FREQ=YEARLY'].forEach(rrule =>
       [{}, { learners: ['P1'] }, { tutorId: 'P2' }].forEach(x => cases.push(Object.assign({ repeat: rep, again, every, rrule }, x)))))));
   cases.push(null, undefined);
-  const c = { TICK_DAY_MIN: 1440, ITEM_KINDS: { kinds: { task: { list } } } }; vm.createContext(c);
+  const c = { TICK_DAY_MIN: 1440, TASK_KINDS: { kinds: { task: { list } } } }; vm.createContext(c);
   vm.runInContext(body + ';this.every_ = every_; this.IV = RRULE_INTERVAL_;', c); IV = c.IV; /* the code's own INTERVAL reading */
   const bad = cases.filter(i => c.every_(i) !== old(i));
   if (bad.length) out.push(bad.length + ' case(s) differ, e.g. ' + JSON.stringify(bad[0]));

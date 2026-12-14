@@ -11,7 +11,7 @@
 const ROUTE_UNKNOWN_MIN = 22;
 const routeUnknownPure_ = R => Object.keys(R || {}).reduce((n, k) => (typeof R[k] === 'number' && R[k] > n ? R[k] : n), ROUTE_UNKNOWN_MIN);
 /* HOW A PERSON TRAVELS: schema.json person.fields.travel_mode (laid on the kind by tools/lib/schema.js fieldsInto), its options and default said once there (read when asked, so file order never matters). because: word:derive (least work: a copy is work that helps nobody) */
-const travelModeField_ = () => ITEM_STORE_KINDS.kinds.person.fields[colName_('travelMode')];
+const travelModeField_ = () => TASK_STORE_KINDS.kinds.person.fields[colName_('travelMode')];
 const travelModePure_ = v => { const m = S(v).trim().toLowerCase(), F = travelModeField_(); return F.options.indexOf(m) >= 0 ? m : F.def; };
 const placeWherePure_ = p => [S(p && p.address), S(p && p.postcode)].map(x => x.trim()).filter(Boolean).join(', ');
 /* ONLINE IS A PLACE WITH A MEET LINK, never a name (owner, 4 Dec). */

@@ -118,7 +118,7 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
   const all = [].concat((o.site || {}).facets || [], ...own.map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) }))),
     ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) }))), partFacets());
   return typed(all.concat(ruleFacets(new Set(all.map(f => f.field))).map(f => (f.kinds ? Object.assign(f, { kinds: f.kinds.concat(reads[f.field] || []) }) : f))));; }; /* in the order written; the site orders them by rule (js/shell.js stepOrder_: fewer distinct values first). */
-/* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */
+/* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's TASK_KINDS.kinds carries, each part reassembled (facets()). */
 const OWN_PARTS = ['facets', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */
 /* EVERY POSTED ACTION AND ITEM DOOR (one schema, 30 Nov): kinds.json `posts`, with each kind's own `verbs` as its kind:verb items. */
 function posts() {

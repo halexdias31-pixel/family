@@ -128,8 +128,8 @@ const rows_ = parts => { let out = '', row = [];
   flush(); return out; };
 const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [ROW_END_], parts));
 
-/* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
-const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf || {}, D = typeof detailRule_ === 'function' && detailRule_(x), e = ends.indexOf(D && D.end != null ? D.end /* a detail's own end (access.js detailRule_) */ : E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
+/* A CARD'S END as a place in should's order (TASK_KINDS.ends); a card of no end comes after every end. because: site.form */
+const endAt_ = x => { const ends = TASK_KINDS.ends || [], E = TASK_KINDS.endOf || {}, D = typeof detailRule_ === 'function' && detailRule_(x), e = ends.indexOf(D && D.end != null ? D.end /* a detail's own end (access.js detailRule_) */ : E[libAct_(x)] || E[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
 function answerEnds_(tasks, facet, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
@@ -152,7 +152,7 @@ function nextEndsOf_(path, lib) {
 /* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next tasks they can choose, at once, those for one end in one row ... a row for
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
    each detail not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
-   ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the details in the fixed door order
+   ends of the cards it keeps: TASK_KINDS.ends, tools/kinds.js), the rows in that order, within a row the details in the fixed door order
    (stepOrder_). Returns, for each end, its details with the values they offer. No detail is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
@@ -207,7 +207,7 @@ function nextStepsLib_(items, path, n) {
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, ITEM_KINDS.facets || [], ITEM_KINDS.ends || []]); /* and the details as declared */ } catch (e) { return null; }
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, TASK_KINDS.facets || [], TASK_KINDS.ends || []]); /* and the details as declared */ } catch (e) { return null; }
   if (other.length > 2000) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
 }
@@ -227,7 +227,7 @@ function keptKept_(all) {
   return out;
 }
 function nextStepsNow_(tasks) {
-  const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
+  const asked = STUFF.filters.map(f => f.field), ends = TASK_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some tasks in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every task has one parent only; its address is its parents) */
   const heads = new Set(stepOrder_().map(f => f.under).filter(Boolean));
@@ -238,7 +238,7 @@ function nextStepsNow_(tasks) {
   const lk = tasks.length && tasks.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(tasks.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
   /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
   const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
-  const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
+  const own = lk && new Set(['type'].concat(...(TASK_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
   const probe = [0, tasks.length >> 1, tasks.length - 1].map(i => tasks[i]).filter(Boolean), endAt = tasks.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(tasks.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
@@ -309,7 +309,7 @@ const fieldNames_ = () => detailNames__ || (detailNames__ = new Set(Object.value
    its number in the unit's own words (Intl), never the key. because: world:standards */
 const detailSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
 const detailUnit_ = (k, p) => listDetailOf_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[detailSuffix_(p)] || '');
-const label_ = (k, p) => { const o = ((ITEM_KINDS.schema || {}).labels || {})[colName_(p)]; if (o) return o; /* schema.json `labels`: the few that need a real sentence */
+const label_ = (k, p) => { const o = ((TASK_KINDS.schema || {}).labels || {})[colName_(p)]; if (o) return o; /* schema.json `labels`: the few that need a real sentence */
   const u = detailUnit_(k, p), s = String(p).replace(/([a-z0-9])Id$/, '$1').replace(u === 'pence' ? /Pence$/ : u && detailSuffix_(p) ? new RegExp(detailSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
   return capFirst_(s); };
 const detailWords_ = (k, p, v) => {
@@ -391,7 +391,7 @@ const ACT_ROWS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
 /* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): a task holding a rule's detail (a LEGO set's `set_number`) is named by the
    world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the task. because: word:derive */
-const taskDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.derive) || [];
+const taskDerived_ = r => { const D = (typeof TASK_KINDS === 'object' && TASK_KINDS.derive) || [];
   const d = r ? D.find(x => r[x.field] != null && String(r[x.field]).trim() !== '') : null; if (!d) return null;
   const v = String(r[d.field]).trim(), n = (d.names || {})[v] || {};
   return { name: n.name || '', theme: n.theme || '', word: d.word, link: String(d.link).replace('{' + d.field + '}', encodeURIComponent(v)) }; };
@@ -408,10 +408,10 @@ const actFull_ = form => [].slice.call(form.querySelectorAll('input[name]')).eve
 const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.dataset.new) && !form.querySelector('[type=submit]') && actFull_(form)) form.requestSubmit(); };
 document.addEventListener('change', e => actGo_(e.target && e.target.form));
 /* ONE LIST OF ACTIONS (owner, 6 Dec): a kind's `actions` in kinds.json, in their order (the first the main one), each a route of posts.actions;
-   who may take it is that route's roles (ITEM_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
-const kindActs_ = x => [].concat((defOf_(x) || {}).actions || [], (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || []);
+   who may take it is that route's roles (TASK_KINDS.routes), never a second list, so an action a viewer may not take is simply absent. */
+const kindActs_ = x => [].concat((defOf_(x) || {}).actions || [], (typeof TASK_KINDS === 'object' && TASK_KINDS.every) || []);
 /* AN ACTION THAT IS A TOGGLE (`tap`): the one row draws its pill by the function named here, never a screen by hand (learn.js). */
-/* THE ONE BOTTOM ROW (owner, 7 Dec): after its answer, every card the same pills from kinds.json's one list (ITEM_KINDS.every): Read aloud,
+/* THE ONE BOTTOM ROW (owner, 7 Dec): after its answer, every card the same pills from kinds.json's one list (TASK_KINDS.every): Read aloud,
    Share, Draw; nothing else on a card is a button but its own aid tags (shell.js aidTags_: a ruler, a protractor). A tap opens its tool under the card, again closes it. tools/checks/docket.js. because: should.once+site.form */
 const CARD_TOOL_ = {};
 let CARD_ADDRESS_ = '';
@@ -443,7 +443,7 @@ const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x
 const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => { const at = r.at ? String(localMinIso_(+r.at)).replace(' ', 'T') : '';
   return pill_('line', { html: [at ? pill_('time', { attrs: { datetime: at }, text: at.replace('T', ' ') }) : '', esc(r.words)] }); }) }) : ''; };
 function actsPart_(x) {
-  const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.every) || [];
+  const k = pickKey_(x), on = CARD_TOOL_[k] || '', T = (typeof TASK_KINDS === 'object' && TASK_KINDS.every) || [];
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
@@ -588,7 +588,7 @@ const changePills_ = x => { const k = x.kind, F = detailsOf_(k).find(G => G.f ==
    pills the kind's details that have no value; one tapped, its choices (or a box to type in) follow, picked it is written as any change. because: should.once+site.form */
 /* A SETTING IS NEVER A DETAIL ONE ADDS (owner, 13 Dec card spec): a detail kinds.json lists as a `setting` (travel mode, email switches, multipliers)
    is the site's own, never offered under Add a detail; one list for every kind (kinds.json details.setting). tools/checks/card-valued.js. because: should.once */
-const settingOf_ = f => [].concat(ITEM_KINDS.settings || []).indexOf(f) !== -1;
+const settingOf_ = f => [].concat(TASK_KINDS.settings || []).indexOf(f) !== -1;
 const addDetail_ = (x, k, F) => { const empty = detailsOf_(k).filter(G => !cardValued_(x, G.f) && !settingOf_(G.f)); if (!empty.length) return '';
   return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: label_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
@@ -687,13 +687,13 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
    details for one question. tools/checks/one-what.js. because: should.once */
 function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.keys(LIBS_()).some(k => activityWord_(k) === a); /* a library row's own `category` is its topic, not what it is */
   const c = !lib && x && typeof taskArea_ === 'function' ? taskArea_(x) : ''; return { say: c ? capFirst_(String(c).toLowerCase()) : a }; }
-function activitySay_(x) { let a = x && x.activity; if (!a || !(ITEM_KINDS.activity || {})[a]) a = x && (ITEM_KINDS.activity || {})[x.kind] ? x.kind : '';
+function activitySay_(x) { let a = x && x.activity; if (!a || !(TASK_KINDS.activity || {})[a]) a = x && (TASK_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
   return { say: a ? activityWord_(a) : '' }; }
 /* AN ACTIVITY'S NAME, ONE RULE (owner, 13 Dec: Questions beside Icon and Chess, Texts beside Textbooks): the plural of the one task it holds,
    its kinds.json `noun` (what it is: a set text, a textbook, a chess game), else its key; never a file's or a store's name. because: should.word */
 const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
-const activityWord_ = a => capFirst_(PLURAL_(String(((ITEM_KINDS.activity || {})[a] || {}).noun || a)));
+const activityWord_ = a => capFirst_(PLURAL_(String(((TASK_KINDS.activity || {})[a] || {}).noun || a)));
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),

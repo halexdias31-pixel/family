@@ -133,7 +133,7 @@ tab (the existing `book()` archive pattern) and the PR says how to restore.
    both produce identical `KINDS`. Delete kinds.json/kinds.schema.json only
    when identical. Retire kind-props, kind-ratchet, task-schema.
    *Landed 13 Dec (first half):* `tools/kinds.js` draws schema.json into
-   `ITEM_KINDS.schema` (fields by the site's name, types, labels, can, sees);
+   `TASK_KINDS.schema` (fields by the site's name, types, labels, can, sees);
    `tools/checks/schema.js` proves the copy and ratchets the library (441 -> 2
    violations: icon_type -> topic, icon tradition/century -> tradition/century,
    an icon's marks -> notes, feature_area -> category, feature_status dropped;

@@ -12,17 +12,17 @@ function run(read, tracked, plant) {
   if (p === 'nophoto') kinds = kinds.replace('"photo": ["photo", ', '"photo": [');
   if (p === 'drivelink') sh = sh.replace('(?:file\\/d\\/|open\\?id=)', '(?:open\\?id=)');
   if (p === 'nonotes') kinds = kinds.replace('"body": ["description", "notes"]', '"body": ["description"]');
-  if (p === 'norule') sh = sh.replace('const cardRule_ = x => Object.assign({}, ITEM_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ');
+  if (p === 'norule') sh = sh.replace('const cardRule_ = x => Object.assign({}, TASK_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ');
   const out = []; let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse']; }
   ['person', 'task', 'answer'].forEach(k => { if ((K.kinds[k] || {}).card) out.push('kinds.json ' + k + ' keeps a card setting of its own'); });
   if (/"cardFields"/.test(kinds)) out.push('kinds.json still says cardFields');
   const D = (K.details || {}).card || {};
   if ((D.body || []).indexOf('notes') === -1) out.push('kinds.json details.card.body: a task\'s notes are not shown on every card (owner, 13 Dec)');
   if (!Array.isArray(D.photo) || !Array.isArray(D.hide) || !Array.isArray(D.id)) out.push('kinds.json details.card does not say the picture, hidden and id details for every kind');
-  if (!/const cardRule_ = x => Object\.assign\(\{\}, ITEM_KINDS\.card \|\| \{\}, /.test(sh) || !/C = cardRule_\(x\)/.test(sh)) out.push('js/shell.js card_ does not read the one card rule (details.card)');
-  if (!/\(ITEM_KINDS\.card \|\| \{\}\)\.hide/.test(sh)) out.push('js/shell.js cardHides_ does not hide the one rule\'s hidden details');
+  if (!/const cardRule_ = x => Object\.assign\(\{\}, TASK_KINDS\.card \|\| \{\}, /.test(sh) || !/C = cardRule_\(x\)/.test(sh)) out.push('js/shell.js card_ does not read the one card rule (details.card)');
+  if (!/\(TASK_KINDS\.card \|\| \{\}\)\.hide/.test(sh)) out.push('js/shell.js cardHides_ does not hide the one rule\'s hidden details');
   const src = (/^const cardNameRule_ = [^\n]*\nconst cardName_ = [^\n]*/m.exec(sh) || [''])[0], person = (S.kinds || {}).person || {};
-  const C = { ITEM_KINDS: { schema: { kinds: { person: { name: person.name } } } }, sees_: () => true, nameOf_: x => x.title || '' };
+  const C = { TASK_KINDS: { schema: { kinds: { person: { name: person.name } } } }, sees_: () => true, nameOf_: x => x.title || '' };
   try { vm.runInNewContext(src + '; this.r = [cardName_({ kind: "person", title: "Ada Lovelace" }), cardName_({ kind: "person", title: "Hall Green Hall", bestRate: 9 }), cardName_({ kind: "task", title: "Pay rent" })].join("|");', C); } catch (e) { C.r = 'throws ' + e.message; }
   if (C.r !== 'Ada|Hall Green Hall|') out.push('a person\'s name is not said as the schema says (first name only, a place whole, a task by no rule): ' + C.r);
   /* A PERSON'S PHOTO DETAIL IS ITS PICTURE TAG (owner, 13 Dec: a person's Drive /view photo shown no picture): schema.json person `photo` is
