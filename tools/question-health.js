@@ -39,7 +39,7 @@ function audit(read) {
      counted apart; every class is over the questions the site shows. */
   const hid = x => x._words && (L.lost(x, 'diagram') || L.wordsLost(x)), shown = qs.filter(x => !hid(x));
   const by = {}; Object.keys(CLASSES).forEach(c => { by[c] = shown.filter(x => CLASSES[c](x, L)).map(x => x.row_id); });
-  return { total: qs.length, held: !!held, withheld: qs.filter(hid).map(x => x.row_id), by };
+  return { total: qs.length, held: !!held, wordless: qs.filter(x => !x._words).length, /* questions whose words this machine lacks: a count is held only at none (coverage) */ withheld: qs.filter(hid).map(x => x.row_id), by };
 }
 module.exports = { audit, CLASSES, learnBox };
 if (require.main === module) { const r = audit(), li = process.argv.indexOf('--list');
