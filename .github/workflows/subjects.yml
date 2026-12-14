@@ -1,5 +1,5 @@
 # OUTSIDE FACTS, FETCHED AGAIN BY THEMSELVES (owner, 3 Dec; tools/checks/outside-facts.js): also the dialling codes and the science tables (Wikidata).
-# THE ONE SUBJECT LIST, FROM THE REGULATOR (owner, 30 Nov): weekly, Ofqual's register -> data/settings/subjects-register.json and the
+# THE ONE SUBJECT LIST, FROM THE REGULATOR (owner, 30 Nov): weekly, Ofqual's register -> settings.json subjectsRegister and the
 # SUBJECTS block in js/shared.js (tools/gen.js from its card in data/settings/settings.json sources); committed to main when it changed. Nothing waits on a person.
 name: subjects
 on:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/content.js gen data/settings/subjects-register.json && node tools/subjects.js
+      - run: node tools/content.js gen 'data/settings/settings.json#subjectsRegister' && node tools/subjects.js
       - run: node tools/content.js gen 'data/settings/settings.json#oldestLiving' && node tools/oldest-living.js
       - run: node tools/content.js gen 'data/settings/settings.json#phoneCodes' || echo 'dialling codes kept, Wikidata did not answer'
       # ITS OWN TIME BUDGET (6 Dec): the tool stops fetching at SCIENCE_BUDGET_S and keeps the tables it did not reach; the step's own limit
@@ -30,7 +30,7 @@ jobs:
         timeout-minutes: 13
         continue-on-error: true
       - run: |
-          git add data/settings/subjects-register.json data/settings/settings.json data/science js/shared.js
+          git add data/settings/settings.json data/science js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Subjects: Ofqual's register, weekly (tools/subjects.js)"
           # MAIN MAY HAVE MOVED WHILE THE FETCH RAN (6 Dec: a run's push was rejected): put this one commit on top of it, then push.

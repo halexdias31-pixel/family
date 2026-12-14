@@ -15,14 +15,14 @@ function load(over) {
   Object.keys(S.lists || {}).filter(k => k !== '_about').forEach(k => {
     const L = S.lists[k];
     if (Array.isArray(L)) lists[k] = new Set(L);
-    else if (L && L.source === 'data/settings/subjects-register.json') {
-      try { lists[k] = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, L.source), 'utf8')).subjects || {}).map(s => s.toLowerCase())); } catch (e) { lists[k] = null; }
+    else if (L && L.source === 'data/settings/settings.json#subjectsRegister') {
+      try { lists[k] = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).subjectsRegister.value.subjects || {}).map(s => s.toLowerCase())); } catch (e) { lists[k] = null; }
     } else if (L && L.source === 'data/settings/isced.json') {
       /* a level is '<isced>:<stage>', an isced number, or a stage word (any country), or a register level name */
       try {
         const I = JSON.parse(fs.readFileSync(path.join(ROOT, L.source), 'utf8')), set = new Set(Object.keys(I.levels || {}));
         Object.keys(I.stages || {}).forEach(c => I.stages[c].forEach(s => { set.add(s.stage.toLowerCase()); set.add(s.isced + ':' + s.stage.toLowerCase()); }));
-        try { const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/subjects-register.json'), 'utf8')).subjects || {};
+        try { const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).subjectsRegister.value.subjects || {};
           Object.keys(R).forEach(s => (R[s].levels || []).forEach(l => set.add(l.toLowerCase()))); } catch (e) { /* register absent: stages only */ }
         lists[k] = set;
       } catch (e) { lists[k] = null; }

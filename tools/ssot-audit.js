@@ -63,7 +63,9 @@ function audit(files) {
     else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
     else if (typeof v === 'string' && v.length >= 8 && !/\s/.test(v) && !/^[\w-]+(\/[\w.*-]+)+\.\w+$/.test(v) && !/^[a-z]+$/.test(v) && !KEY_NAME.test(v)) setVals.set('s:' + v, p);
     else if (typeof v === 'number' && Math.abs(v) >= 100 && !/^(?:[1-9]0+|1[05]0*|2[05]0*|360|365|1024|3600|86400)$/.test(String(Math.abs(v)))) setVals.set('n:' + v, p); };
-  walk(settings, 'settings');
+  /* an entry gen fills from a fetched card (tools/lib/one-settings.js genFilled) is a copy of the world's data, never a source; every other entry is */
+  const filled = require('./lib/one-settings.js').genFilled(settings);
+  Object.keys(settings).filter(k => !filled.has(k)).forEach(k => walk(settings[k], 'settings.' + k));
   Object.keys(files).filter(SOURCE).sort().forEach(f => {
     const raw = stripComments(stripGen(files[f]));
     let m; STR.lastIndex = 0;
@@ -92,7 +94,7 @@ function audit(files) {
     Object.keys(keys).filter(k => keys[k] > 1).forEach(k => { for (let i = 0; i < keys[k]; i++) add('word', 'K:' + k, 'key written twice ' + k.trim(), 'data/settings/words.json', 'twice' + i); }); } }
   /* data: each data file's leaves; a fact is one stated in two files */
   Object.keys(files).filter(DATA).sort().forEach(f => { let j; try { j = JSON.parse(files[f]); } catch (e) { return; } if (!j || j.generated || /^GENERATED\b/.test(j._about || '')) return; /* a generated file (its _about says so) is a copy, never a source */
-    const gen = [].concat(j._generated || []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
+    const gen = [].concat(j._generated || [], f === 'data/settings/settings.json' ? [...require('./lib/one-settings.js').genFilled(j)] : []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
     const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p) || gen.some(g => p === g || p.startsWith(g + '.'))) return;
       if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', f, p); v.forEach((x, i) => walk(x, p + '.' + i)); }
       else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
