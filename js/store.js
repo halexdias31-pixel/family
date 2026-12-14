@@ -68,6 +68,17 @@ const keepGet_ = k => { try { return JSON.parse(localStorage.getItem(k) || 'null
 const keepSet_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const keepDrop_ = k => { try { localStorage.removeItem(k); } catch (e) { /* no storage */ } };
 const keepFile_ = (cache, url, o) => caches.open(cache).then(c => c.put(url, new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } })));
+/* WHAT IS ASKED, ONE PLACE (owner, 14 Dec: no request state in globals): a key asked of the network is marked here (askOnce_: true the first
+   time, askDone_ forgets it so it may be asked again), asking_ says whether it is, and askBatch_ gathers the keys asked within one turn into one
+   call (run(keys), at most `most` at a time). tools/checks/one-store.js */
+const ASKS_ = { on: new Set(), batch: {} };
+const asking_ = k => ASKS_.on.has(k);
+const askOnce_ = k => (ASKS_.on.has(k) ? false : (ASKS_.on.add(k), true));
+const askDone_ = k => { ASKS_.on.delete(k); };
+const askCount_ = pre => [...ASKS_.on].filter(k => k.indexOf(pre) === 0).length; /* how many of one sort are asked */
+const askClear_ = pre => [...ASKS_.on].filter(k => k.indexOf(pre) === 0).forEach(askDone_);
+const askBatch_ = (name, k, run, most) => { const b = ASKS_.batch[name]; if (b) { b.push(k); return; } ASKS_.batch[name] = [k];
+  Promise.resolve().then(() => { const keys = ASKS_.batch[name].splice(0, most || 60); delete ASKS_.batch[name]; run(keys); }); };
 const OUTBOX_KEY_ = 'familyOutbox', OUTBOX_TRIES = 6, OUTBOX_WAIT_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 const OUTBOX = { live: {}, timer: null };
 const outboxRead_ = () => { try { const a = JSON.parse(localStorage.getItem(OUTBOX_KEY_) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };

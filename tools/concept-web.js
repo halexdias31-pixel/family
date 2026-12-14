@@ -22,7 +22,7 @@ const { usesOf } = require('./lib/premise-uses.js');
 const MD = require('./lib/defs.js');
 
 const OUT = 'data/settings/concepts.json';
-const PREMISES = 'data/settings/premises.json';
+const PREMISES = 'data/settings/settings.json#premises';
 const COUNTRY = 'uk';
 const leafRef = (country, id) => country + ':' + id;
 
@@ -318,7 +318,7 @@ function counters(d, concepts, asked, links, tc) {
 
 function data() {
   const subs = require('./concept-web-subjects.js').webs();
-  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: require('./lib/qgen-store.js').read('table'), subs, webs: Object.keys(subs).sort().map(k => subs[k]) }; // the subject webs, drafted by tools/concept-web-subjects.js and kept in this one file (Mark 2, 40)
+  return { country: country(), tax: require('./lib/one-settings.js').values().taxonomy, isced: require('./lib/one-settings.js').values().iscedLevels, questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: require('./lib/one-settings.js').values().premises, web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: require('./lib/qgen-store.js').read('table'), subs, webs: Object.keys(subs).sort().map(k => subs[k]) }; // the subject webs, drafted by tools/concept-web-subjects.js and kept in this one file (Mark 2, 40)
 }
 
 /* --prove, always on (CI time flat: one more pass over the paper questions): untag one linked past-paper question and the link must fall;
@@ -387,4 +387,4 @@ function run() {
 module.exports = { templateConcepts, paperLinks, topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/settings.json#qgen", "data/settings/curriculum/**", "data/settings/definitions.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/settings.json", "data/questions.json", "data/settings/settings.json#qgen", "data/settings/curriculum/**", "data/settings/settings.json#webDefinitions"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};

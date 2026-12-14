@@ -98,10 +98,12 @@ function audit(files) {
     /* an entry's own `_generated` (the parts of its value a tool writes from outside) are copies, as a file's are */
     const own = f === 'data/settings/settings.json' ? [].concat(...Object.keys(j).map(k => ((j[k] || {})._generated === true ? [k + '.value'] : [].concat((j[k] || {})._generated || []).map(g => k + '.value.' + g)))) : [];
     const gen = [].concat(j._generated || [], own, f === 'data/settings/settings.json' ? [...require('./lib/one-settings.js').genFilled(j)] : []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
+    /* the one settings file is many entries, each once a file of its own: a fact stated in two entries is stated twice */
+    const at = p => (f === 'data/settings/settings.json' ? f + '#' + p.split('.')[1] : f);
     const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p) || gen.some(g => p === g || p.startsWith(g + '.'))) return;
-      if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', f, p); v.forEach((x, i) => walk(x, p + '.' + i)); }
+      if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', at(p), p); v.forEach((x, i) => walk(x, p + '.' + i)); }
       else if (v && typeof v === 'object') Object.keys(v).forEach(k => walk(v[k], p + '.' + k));
-      else if (typeof v === 'string' && v.length >= 12 && (/ /.test(v) || /^https?:/.test(v))) add('data', 'S:' + v, v, f, p); };
+      else if (typeof v === 'string' && v.length >= 12 && (/ /.test(v) || /^https?:/.test(v))) add('data', 'S:' + v, v, at(p), p); };
     walk(j, ''); });
   const out = [];
   facts.forEach(x => { if (x.kind === 'data' && x.files.size < 2) return; if ((x.kind === 'word' || x.kind === 'logic') && x.at.size < 2) return; const n = x.at.size, need = x.kind === 'setting' || x.kind === 'text' && x.files.has('data/settings/words.json') ? 1 : 2;

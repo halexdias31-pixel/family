@@ -15,7 +15,7 @@ const PAGE = ['                   @1sheet', '   1        Here is a box.', '', ' 
   '', '    3       Work out the volume.                                [5 marks]', 'www.1stclassmaths.com     @1stclassmaths'].join('\n');
 function faults(read, plant) {
   const out = [], P = plant && plant.src ? load(plant.src(read('tools/gen/paper-pdfs.js'))) : require(FILE);
-  const S = JSON.parse(plant && plant.sources ? plant.sources(read('data/settings/sources.json')) : read('data/settings/sources.json'));
+  const S = JSON.parse(plant && plant.sources ? plant.sources(read('data/settings/settings.json')) : read('data/settings/settings.json')).contentSources.value;
   const layout = ((S.list || S.sources || S).find ? (S.list || S.sources || S) : Object.values(S).find(Array.isArray) || []).find(s => s && s.id === '1CM') || {};
   /* THE TEST: a part holding question 2 is caught; a part of its own question is not */
   if (!P.swallowed('Work out the angle.   [2 marks]\n\n    2       Here is a cuboid.\n    2 (a)   Work out BD.   [3 marks]', '1')) out.push('a part that ran on into question 2 is not caught (swallowed)');
@@ -42,4 +42,4 @@ module.exports = { fail: 'an imported part may carry marks it swallowed from lat
     { what: 'mint not refusing', src: t => t.replace("if (got.some(g => g.swallowed)) return", "if (false) return") },
     { what: 'judge keeping a held 66', src: t => t.replace("fix.push([r.row_id, '']);", '') },
     { what: 'no backup before the write', door: t => t.replace('const saved = rows.length ? libMachineBackup_(rows) : { kept: 0 };', 'const saved = { kept: 0 };') },
-    { what: 'the layout rules dropped', sources: t => t.replace('"text": [\n    {\n     "say": "its handle', '"textOff": [\n    {\n     "say": "its handle') }] };
+    { what: 'the layout rules dropped', sources: t => t.replace('"text": [\n     {\n      "say": "its handle', '"textOff": [\n     {\n      "say": "its handle') }] };

@@ -10,8 +10,16 @@ function part(name, old, read) {
   const r = read || own, S = json(r('data/settings/settings.json'));
   return S[name] || json(r(old));
 }
+/* THE CHECKOUT'S OWN FILE, PARSED ONCE PER CHANGE (it holds the build-only tables too, so every reader parsing it afresh slowed the build):
+   kept while its size and time are the same. Frozen: a reader that would change what it reads fails at once, never quietly for the next. */
+let OWN = null;
+const freeze = o => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(freeze); } return o; };
+const top = o => Object.assign({}, o);
+const ownSettings = () => { const f = path.join(ROOT, 'data/settings/settings.json'); let st; try { st = fs.statSync(f); } catch (e) { return {}; }
+  const k = st.mtimeMs + ':' + st.size; if (!OWN || OWN.k !== k) OWN = { k, o: freeze(json(own('data/settings/settings.json'))) }; return OWN.o; };
+let VAL = null;
 module.exports = {
-  settings: read => json((read || own)('data/settings/settings.json')),
+  settings: read => (read ? json(read('data/settings/settings.json')) : top(ownSettings())),
   sources: read => part('sources', 'data/settings/sources.json', read),
   choices: read => part('choices', 'data/settings/choices.json', read),
 };
@@ -28,9 +36,11 @@ module.exports.deriveLevels = (levels, school) => {
     const { level, ...rest } = e; return Object.assign({ level, rung: i + 1, stages: ladder[i].stages.slice() }, rest); }) });
 };
 module.exports.values = read => {
+  if (!read && VAL && (ownSettings(), VAL.k === OWN.k)) return Object.assign({}, VAL.v); /* its own top, the entries shared and frozen */
   const S = module.exports.settings(read), out = {};
   Object.keys(S).forEach(k => { const e = S[k]; out[k] = (e && typeof e === 'object' && !Array.isArray(e) && 'value' in e && k !== 'choices' && k !== 'sources') ? e.value : e; });
-  if (out.levels) out.levels = module.exports.deriveLevels(out.levels, (json((read || own)('data/settings/isced.json')).school || {}).uk);
+  if (out.levels) out.levels = module.exports.deriveLevels(out.levels, (((S.iscedLevels || {}).value || json((read || own)('data/settings/isced.json'))).school || {}).uk);
+  if (!read) { VAL = { k: OWN.k, v: freeze(out) }; return Object.assign({}, out); }
   return out;
 };
 /* A LEVEL'S TIERS, FROM THE REGISTER (settings.json levels): the names in order, and by their paper letter (F, H: the first two). */

@@ -20,5 +20,5 @@ function one(sub) {
 }
 function run() { DF.subjects().forEach(one); }
 module.exports = { run };
-module.exports.io = { reads: ['data/settings/definitions.json', 'data/settings/premises.json', 'data/settings/taxonomy.json'], writes: ['data/web-*.json'] };
+module.exports.io = { reads: ['data/settings/settings.json', 'data/settings/settings.json'], writes: ['data/web-*.json'] };
 main(module, run);

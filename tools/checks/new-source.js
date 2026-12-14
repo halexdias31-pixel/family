@@ -1,5 +1,5 @@
 /* @family. — tools/checks/new-source.js A NEW SOURCE NEEDS ONLY DATA (owner, 8 Dec: one importer). A made-up source, one entry in the shape
-   of data/settings/sources.json and no code of its own, flows through the one pipeline on a made-up web (tools/lib/fetch.js `stub`): its
+   of settings.json contentSources and no code of its own, flows through the one pipeline on a made-up web (tools/lib/fetch.js `stub`): its
    index, subject and spec pages found (tools/gen/regulator-chain.js papers), its listing read into paper ids (tools/lib/board-papers.js),
    each PDF fetched into the reader's cache, split at its own numbers with its mark scheme (tools/gen/paper-pdfs.js read), held by the guards
    (a paper read short of its printed total, or of too few parts, is never made), minted under the one id scheme with its answers'
@@ -79,7 +79,7 @@ function run(read, tracked, plant) {
   return bad;
 }
 module.exports = { run,
-  fail: 'a new source must need only its entry in data/settings/sources.json: found, read, checked, made and packed by the one pipeline',
+  fail: 'a new source must need only its entry in settings.json contentSources: found, read, checked, made and packed by the one pipeline',
   pass: 'a made-up source (data only, a made-up web) is found, split with its mark scheme, held by the guards, minted under the one id scheme and packed',
   breaks: Object.keys(PLANTS).map(k => ({ what: PLANTS[k].what, plant: k })).concat([{ what: 'the papers run calling the worksheet tool by itself',
     yml: require('fs').readFileSync(path.join(ROOT, '.github/workflows/papers.yml'), 'utf8').replace('node tools/import.js sheets --auto', 'node tools/worksheets.js --auto') }]) };
