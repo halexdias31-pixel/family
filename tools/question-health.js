@@ -12,16 +12,16 @@ const fnSrc = (src, name) => { const i = src.indexOf('function ' + name + '('); 
 const lineSrc = (src, name) => { const m = new RegExp('const ' + name + ' = [^\\n]*\\n').exec(src); return m ? m[0] : ''; };
 function learnBox(read) { const ln = read('js/learn.js'), box = {}; vm.runInNewContext(lineSrc(ln, 'learnFigNeed_') + lineSrc(ln, 'learnFigLost_') + fnSrc(ln, 'learnStems_') + '\nthis.lost = learnFigLost_; this.stems = learnStems_;', box); return box; }
 /* THE CLASSES: each a test of one question with its words merged in (x), true when it is broken that way. */
-const NUM = /-?\d+(?:[.,]\d+)?/g;
+const NUM = /-?\d+(?:[.,]\d+)?/g, PIC = /<(?:svg|img|table)\b/i; /* a picture or a table the words hold */
 /* ONE DECODE OF THE ENTITIES A BROWSER WOULD TURN INTO TEXT (the entities package jsdom uses): what is left after it is what a reader sees literally */
 const decode = t => require('entities').decodeHTML(String(t));
 const CLASSES = {
   'no-words': x => !x._words,
-  'empty-text': x => x._words && !/[\p{L}\p{N}]/u.test(decode(strip(x.html))) && !/<svg|<img|<table/i.test(String(x.html || '') + String(x.stem || '') + String(x.diagram || '')),
+  'empty-text': x => x._words && !/\p{L}|\p{N}/u.test(decode(strip(x.html))) && !PIC.test(String(x.html || '') + String(x.stem || '') + String(x.diagram || '')),
   'entities-left': x => x._words && /&(?:#\d+|#x[0-9a-f]+|[a-z]{2,8});|<\/?[a-z]+[ >\/]/i.test(decode(strip(x.html))), /* what a reader sees still holds an entity or a tag: escaped twice */
   'garbled-text': x => x._words && /�|Ã.|â€|\?\?\?/.test(String(x.html || '')),
   'placeholder-text': x => x._words && /\[[^\]]*\b(NOT EXTRACTED|MISSING|TODO|PLACEHOLDER)\b[^\]]*\]/i.test(String(x.html || '') + ' ' + String(x.stem || '')),
-  'missing-content': x => x._words && /\b(circle|tick|underline|shade|cross out|ring)\b[^.?]{0,40}\b(numbers|fractions|words|shapes|decimals|values|ones)\b/i.test(strip(x.html)) && !(x.choices && String(x.choices).trim()) && !/<svg|<img|<table|<ul|<ol/i.test(String(x.html || '') + String(x.stem || '') + String(x.diagram || '')) && (strip(x.html).match(NUM) || []).length < 3,
+  'missing-content': x => x._words && /\b(circle|tick|underline|shade|cross out|ring)\b[^.?]{0,40}\b(numbers|fractions|words|shapes|decimals|values|ones)\b/i.test(strip(x.html)) && !(x.choices && String(x.choices).trim()) && !/<(?:svg|img|table|ul|ol)\b/i.test(String(x.html || '') + String(x.stem || '') + String(x.diagram || '')) && (strip(x.html).match(NUM) || []).length < 3,
   'figure-lost': (x, L) => x._words && L.lost(x, 'diagram'),
   'duplicate-list': x => { if (!x._words) return false; const lists = []; if (typeof x.choices === 'string' && x.choices.trim()) lists.push(x.choices.split(/\s*\|\s*/).filter(Boolean));
     String(x.html || '').replace(/<(ul|ol)[^>]*>([\s\S]*?)<\/\1>/gi, (m, t, b) => { lists.push((b.match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || []).map(strip)); return m; });
