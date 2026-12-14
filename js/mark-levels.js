@@ -380,7 +380,7 @@ const MARK_OPS = {
   /* an exact root only (the square root of 64 is 8; of 50, no key: its rounding is the scheme's) */
   root: m => { const k = /^cube/i.test(m[1]) ? 3 : 2, n = +m[2], r = Math.round(Math.pow(n, 1 / k)); return Math.pow(r, k) === n ? r : null; },
   /* a reciprocal that is a short exact decimal (1/1.6 = 0.625; 1/3: no key) */
-  reciprocal: m => { const n = +m[1]; if (!n) return null; const v = +(1 / n).toPrecision(12); return Number.isInteger(v * 1e6) && Math.abs(v * n - 1) < 1e-12 ? v : null; },
+  reciprocal: m => { const n = +m[1]; if (!n) return null; const v = +(1 / n).toPrecision(12); return v * n === 1 ? v : null; }, /* exact: 1/3 held to 12 figures times 3 is not 1 */
   /* an amount shared in a ratio: every share (in order), the larger or smaller, or the share of the one named as receiving it */
   share: m => { const R = [m[5], m[6], m[7]].filter(Boolean).map(Number), T = R.reduce((a, b) => a + b, 0), amt = +m[4], rest = String(m[8] || '').toLowerCase();
     if (!T) return null; const S = R.map(r => amt * r / T), names = [m[1], m[2], m[3]].filter(Boolean).map(n => n.toLowerCase());
