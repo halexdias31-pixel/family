@@ -292,4 +292,13 @@ async function signInItem(pg, handle, pin, o = {}) {
   if (ok && o.home) { await pg.waitForFunction(() => !!USER, null, { timeout: 60000 }).catch(() => {}); await pg.evaluate(() => { if (USER) pathGo_({ t: 'clear' }); }); }
   return ok;
 }
-module.exports = { NOW, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD };
+/* ONE'S OWN CARD THROUGH PERSON'S STEPS (owner, 14 Dec: no own-card exception; tools/lib/own-card.js): Person opened, then each step's
+   choice that keeps one's own card, until its Sign out is in view. '' when there, else why not. */
+async function ownCard(pg) {
+  const { OWN_STEP, STEPS } = require('./own-card.js');
+  await pg.evaluate(() => { location.hash = 'type=' + encodeURIComponent(kindSay_({ kind: Object.keys(KINDS_()).find(kindSignsIn_) || 'person' })); addrRead_(); paint(); });
+  await settled(pg).catch(() => {}); let r = '';
+  for (let i = 0; i < STEPS; i++) { r = await pg.evaluate(OWN_STEP); if (r === 'there') return ''; if (!/^chose /.test(r)) return r; await settled(pg).catch(() => {}); }
+  return 'not there after ' + STEPS + ' steps (' + r + ')';
+}
+module.exports = { NOW, ownCard, signInItem, shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, settled, pages, USERS, PAYLOAD };
