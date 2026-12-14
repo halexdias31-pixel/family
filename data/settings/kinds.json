@@ -247,6 +247,13 @@
     "category": "Game",
     "sharedWith": ["$guest"]
    }, {
+    "say": "THE HOMETOWN RACER IS A GAME (owner, 13 Dec; back from the older site, bare-bones): a car driven round a real town's streets from public OpenStreetMap maps (data/race-maps/, ODbL), a place chosen from the list, never the player's location (js/games.js racerBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "racer",
+    "title": "Hometown racer",
+    "activity": "racer",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
     "say": "THE SPEED READER IS A TOOL (owner, 13 Dec): one task anyone sees, under Task › Tool; any text typed or pasted is shown one word at a time (js/view.js speedPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
     "from": "data/settings/owner.json",
     "path": "features",
@@ -1199,6 +1206,11 @@
   "chess4": {
    "noun": "board",
    "draw": "chess4Board_",
+   "source": "js/games.js"
+  },
+  "racer": {
+   "noun": "race",
+   "draw": "racerBoard_",
    "source": "js/games.js"
   },
   "speedReader": {

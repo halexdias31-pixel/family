@@ -86,3 +86,38 @@ const c4Tap_ = (G, i) => { if (!c4On_(i)) return G; const c = G.b[i];
   if (G.pick >= 0 && i !== G.pick && !(c && c.s === G.turn)) { G.b[i] = G.b[G.pick]; G.b[G.pick] = null; G.pick = -1; G.turn = (G.turn + 1) % 4; }
   else G.pick = c && c.s === G.turn && i !== G.pick ? i : -1; return G; };
 Object.assign(DO_, { 'chess4-sq': el => { c4Tap_(C4_ = C4_ || c4New_(), Number(el.dataset.sq)); paint(); } });
+
+/* ---------- THE HOMETOWN RACER (owner, 13 Dec: back from the older site, bare-bones): a car driven round a real town's streets, seen from
+   above. The maps are public OpenStreetMap data (data/race-maps/, ODbL, LICENSE.md), one file per town, listed in index.json; a place is
+   chosen from that list, never from where the player is (no location asked or kept). Arrows steer and drive; off the road the car slows. Its
+   one number is the metres driven on the road this round; nothing is kept. */
+const RACE_ = { w: 320, h: 320, scale: 1.5, accel: 0.12, drag: 0.98, grass: 0.9, turn: 0.05, top: 6 };
+let RACE_RUN_ = null, RACE_LIST_ = null;
+function racerBoard_(x) {
+  const places = RACE_LIST_ || [];
+  if (!RACE_LIST_) { RACE_LIST_ = []; get_('data/race-maps/index.json').then(L => { RACE_LIST_ = Array.isArray(L) ? L : []; paint(); }); }
+  return pill_('row', { html: places.map((p, i) => pill_('choice', { attrs: { class: 'race-place' }, data: { i }, on: !!(RACE_RUN_ && RACE_RUN_.i === i), text: String(p.place || '') })).join('') })
+    + '<canvas class="race" width="' + RACE_.w + '" height="' + RACE_.h + '" tabindex="0" role="img" aria-label="' + esc(String((x && x.title) || '')) + '"></canvas>';
+}
+/* A MAP'S ROADS, pure: the file's points (decimetres east, north) joined by each road's indices, in metres. */
+const raceRoads_ = map => { const P = (map && map.pts) || []; return ((map && map.roads) || []).map(r => ({ w: Math.max(3, (r[2] || 60) / 10), line: (r[5] || []).map(i => [P[3 * i] / 10, P[3 * i + 1] / 10]) })).filter(r => r.line.length > 1); };
+/* ON THE ROAD, pure: within half a road's width of one of its segments. */
+const raceOnRoad_ = (roads, x, y) => roads.some(r => r.line.some((a, k) => { const b = r.line[k + 1]; if (!b) return false;
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)), ex = a[0] + t * dx - x, ey = a[1] + t * dy - y;
+  return ex * ex + ey * ey <= (r.w / 2) * (r.w / 2); }));
+/* ONE STEP OF THE CAR, pure: keys held { up, down, left, right }; on the road it keeps its speed, off it slows; the metres on road counted. */
+const raceStep_ = (S, roads, keys) => { if (keys.up) S.v = Math.min(RACE_.top, S.v + RACE_.accel); if (keys.down) S.v = Math.max(-RACE_.top / 2, S.v - RACE_.accel);
+  if (keys.left) S.a += RACE_.turn * Math.sign(S.v || 1); if (keys.right) S.a -= RACE_.turn * Math.sign(S.v || 1);
+  S.x += Math.cos(S.a) * S.v; S.y += Math.sin(S.a) * S.v; const on = raceOnRoad_(roads, S.x, S.y); S.v *= on ? RACE_.drag : RACE_.grass; if (on) S.m += Math.abs(S.v); return S; };
+const raceDraw_ = (c, R) => { const x = c.getContext && c.getContext('2d'); if (!x) return; const css = getComputedStyle(c), k = RACE_.scale, S = R.S;
+  x.fillStyle = css.getPropertyValue('--fill-light') || '#ddd'; x.fillRect(0, 0, RACE_.w, RACE_.h); x.save(); x.translate(RACE_.w / 2, RACE_.h / 2); x.scale(k, -k); x.translate(-S.x, -S.y);
+  x.strokeStyle = css.getPropertyValue('--fill-dark') || '#555'; x.lineCap = 'round';
+  R.roads.forEach(r => { x.lineWidth = r.w; x.beginPath(); r.line.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke(); });
+  x.translate(S.x, S.y); x.rotate(S.a); x.fillStyle = css.getPropertyValue('--act') || '#c33'; x.fillRect(-3, -1.5, 6, 3); x.restore();
+  x.fillStyle = css.color || '#000'; x.font = '700 18px sans-serif'; x.fillText(Math.round(S.m) + ' m', 8, 24); };
+const RACE_KEYS_ = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }, RACE_HELD_ = {};
+['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = RACE_KEYS_[e.key]; if (!k || !RACE_RUN_ || !RACE_RUN_.c.isConnected) return; e.preventDefault(); RACE_HELD_[k] = t === 'keydown'; }));
+/* a place is a choice pill the card's own canvas listens for, like the console's file (no action: nothing is posted). */
+document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('.race-place'); if (!el) return; const i = Number(el.dataset.i), p = (RACE_LIST_ || [])[i], c = el.closest('.card') && el.closest('.card').querySelector('canvas.race'); if (!p || !c) return;
+  get_(String(p.file)).then(map => { const roads = raceRoads_(map); if (!roads.length) return; const R = RACE_RUN_ = { i, c, roads, S: { x: roads[0].line[0][0], y: roads[0].line[0][1], a: 0, v: 0, m: 0 } };
+    const go = () => { if (RACE_RUN_ !== R || !c.isConnected) return; raceStep_(R.S, roads, RACE_HELD_); raceDraw_(c, R); requestAnimationFrame(go); }; requestAnimationFrame(go); }); });
