@@ -207,4 +207,12 @@ function idInto(j, S) {
   if (by) Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k]; if (K && K.sheet && K.sheet.id == null) { const { tab, ...rest } = K.sheet; K.sheet = Object.assign(tab !== undefined ? { tab } : {}, { id: k + by }, rest); } }); /* in its place, after the tab, as it was written */
   return j;
 }
-module.exports = { idInto, findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* A KIND'S STORED COLUMNS ARE ITS SCHEMA FIELDS MARKED `column`, in that order (owner, 9 Dec: kind is just a detail; was kinds.json task
+   sheet.columns): laid on as its sheet's `columns`, the headers a new tab starts from (backend core.gs storeBase_). tools/checks/kind-derived.js */
+function columnsInto(j, S) {
+  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number').sort((a, b) => F[a].column - F[b].column);
+    if (K && K.sheet && !K.sheet.columns && cols.length) { const { tab, id, owner, ...rest } = K.sheet; K.sheet = Object.assign({}, tab !== undefined ? { tab } : {}, id !== undefined ? { id } : {}, owner !== undefined ? { owner } : {}, { columns: cols }, rest); } });
+  return j;
+}
+module.exports = { columnsInto, idInto, findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };

@@ -7,7 +7,7 @@ function faults(read, plant) {
   const out = [];
   let K = {}; try { K = JSON.parse(plant && plant.kinds != null ? plant.kinds : read('data/settings/kinds.json')); } catch (e) { return ['kinds.json does not parse']; }
   const it = plant && plant.items != null ? plant.items : read('backend/items.gs');
-  const t = (K.kinds || {}).task || {};
+  const t = plant && plant.kinds != null ? ((K.kinds || {}).task || {}) : (require('../lib/kinds-src.js').kindsJson().kinds.task || {}); /* the task as every tool reads it: its columns are the schema's (tools/lib/schema.js columnsInto) */
   if (((t.sheet || {}).columns || []).indexOf('made_by') < 0) out.push('the task kind has no made_by column');
   if (!(plant && plant.kinds != null ? (t.facets || []) : require('../lib/site-data.js').facets()).some(f => f.active !== false && /^(made_by|madeByName_\.say)$/.test((f.read || {}).col || '') /* read as it is, or said by name (js/access.js madeByName_) */)) out.push('the Finder cannot step on made by (no task facet on made_by)');
   const w = /function itemWrite_\([\s\S]*?\n}\n/.exec(it);
