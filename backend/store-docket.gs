@@ -127,7 +127,7 @@ function docketWrite_(pid, value, also) {
   /* IN PLACE, IN ORDER (refactor 3f): item i is the person's i-th row as it stands in the tab; more items are added after, fewer cut from the end. */
   const old = b.rows.slice().sort((p, q) => Number(p.r._row) - Number(q.r._row)).map(x => ({ x: x, used: false })), at = want.map((d, i) => (old[i] ? (old[i].used = true, old[i]) : null));
   const cellsOf = (id, kind, Tk, d) => Object.assign({ id: id, kind: kind }, taskCells_(Tk, d));
-  const same = (r, c) => ['words', 'goal', 'set', 'time', 'fields'].every(h => S(r[h]) === S(c[h]));
+  const same = (r, c) => ITEMS_COLS.filter(h => h !== 'id' && h !== 'kind').every(h => S(r[h]) === S(c[h]));
   const adds = [];
   want.forEach((d, i) => {
     if (!at[i]) { adds.push(cellsOf(DOCKET_ROW_ + pid + '-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), 'task', T, d)); return; }
