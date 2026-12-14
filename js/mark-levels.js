@@ -340,7 +340,7 @@ function markEquivKey_(x, given) {
   return Q === null ? null : true;
 }
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
-   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, convert). Only a question whose words carry no markup the pattern
+   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
 /* AN EQUATION IN ONE LETTER ("2x + 3 = 11"), as the difference of its two sides at a value of that letter; null where it is not one (solve, quadratic). */
 const markOneLetter_ = q => { const p = q.split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
@@ -366,6 +366,9 @@ const MARK_OPS = {
     if (co.some(c => !c)) return null; const [[a1, b1, c1], [a2, b2, c2]] = co, d = a1 * b2 - a2 * b1; if (!d) return null;
     return [(-c1 * b2 + c2 * b1) / d, (-a1 * c2 + a2 * c1) / d]; },
   /* a metric amount changed to another metric unit, by the unit rows (`unit` in marking.json) */
+  /* HCF or LCM of whole numbers listed (12, 18 and 21) */
+  common: m => { const ns = String(m[2]).split(/\s*,\s*|\s+and\s+/).map(Number); if (ns.length < 2 || ns.some(n => !Number.isSafeInteger(n) || n < 1)) return null;
+    const g = ns.reduce(markGcd_); return /^highest/i.test(m[1]) ? g : ns.reduce((a, b) => { const l = a / markGcd_(a, b) * b; return Number.isSafeInteger(l) ? l : NaN; }); },
   convert: (m, lines, D) => { const U = {}; (D && D.rows || []).filter(r => r.kind === 'unit').forEach(r => String(r.names).split('/').forEach(n => { U[n.trim()] = r; }));
     const a = U[m[2].toLowerCase()], b = U[m[3].toLowerCase()]; return a && b && a.of === b.of ? +m[1] * a.size / b.size : null; } };
 function markComputed_(html, D) {
