@@ -40,7 +40,7 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
    '' only when that term's dates are not yet published (open-ended, owner 29 Nov). */
 /* MAKE IT A LESSON (makeLesson) WAS HERE: gone (owner, 9 Dec: booking is adding a task, the one form and the one save). */
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
-function docketItemsOf_(p) {
+function docketTasksOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
 }

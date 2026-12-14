@@ -1,13 +1,13 @@
 /* THE TIMED TASKS A PERSON IS ON (owner, 13 Dec: a lesson is a task): its people (person_id) name them. */
 const tasksWith_ = id => taskRows_('task').map(it => it.data).filter(d => !S(d[DELETED_F]) && listOf_(d[colName_('personId')]).map(S).indexOf(S(id)) !== -1 && (whenRead_(d).start || whenRead_(d).dates.length));
-/* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketItemsOf_) and the lessons they teach (availFromGapsPure_). */
+/* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketTasksOf_) and the lessons they teach (availFromGapsPure_). */
 function tutorAvail_(r) {
   const id = pidOf_(r), now = tickIso_(Math.floor(Date.now() / 6e4));
-  return availFromGapsPure_(docketItemsOf_(r), id ? tasksWith_(id) : [], now);
+  return availFromGapsPure_(docketTasksOf_(r), id ? tasksWith_(id) : [], now);
 }
 /* THE HOURS A PROFILE SAYS (audit 1 Dec, item 10): only gaps in a Docket the tutor has filled; an empty Docket is no stored hours, so none are said. */
 function tutorHoursSaid_(r) {
-  const id = pidOf_(r), has = docketItemsOf_(r).length || (id && tasksWith_(id).length);
+  const id = pidOf_(r), has = docketTasksOf_(r).length || (id && tasksWith_(id).length);
   return has ? tutorAvail_(r) : '';
 }
 /* WHAT A TUTOR IS DOING ON THE ACTUAL DATES (owner, 29 Nov: per date, never a weekly pattern): every occurrence, up to `untilDay`, of each

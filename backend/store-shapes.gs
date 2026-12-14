@@ -11,7 +11,7 @@ function shapesOld_() {
   count('agreementRows', () => things().filter(r => S(r.kind) === 'agreement').length);
   /* rows still of kind lesson (lesson-tasks-13dec wrote every one as a task) */
   count('lessonRows', () => things().filter(r => S(r.kind) === 'lesson').length);
-  /* Docket rows with an old `order` or `keys` (store-docket.gs docketOrdered_, docketItemOf_; docket-order-7dec) */
+  /* Docket rows with an old `order` or `keys` (store-docket.gs docketOrdered_, docketTaskOf_; docket-order-7dec) */
   const dock = () => { const all = docketAll_(docketImg_()); return Object.keys(all).map(k => all[k]); };
   count('docketOrder', () => [].concat(...dock().map(b => b.rows)).filter(x => x.d.order !== undefined && x.d.order !== '').length);
   count('docketKeys', () => [].concat(...dock().map(b => b.rows)).filter(x => Array.isArray(x.d.keys)).length);

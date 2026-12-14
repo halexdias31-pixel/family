@@ -41,8 +41,8 @@ function faults(plant) {
   const o3 = JSON.parse(JSON.stringify(o2)); o3.plans[0].from = '2026-12-05'; o3.lists[0].items.unshift(o3.lists[0].items.pop()); steps.push(['a plan and a move', o3]);
   steps.forEach(([what, o]) => { const got = write('POWN', o); if (canon(got) !== canon(JSON.stringify(o))) out.push(what + ': read back ' + got);
     if (rows('POWN') !== o.lists[0].items.length) out.push(what + ': ' + rows('POWN') + ' rows for ' + o.lists[0].items.length + ' items'); });
-  const items = s('return JSON.stringify(docketItemsOf_(read(TAB.people).rows.find(x => x.person_id === "POWN")));');
-  if (canon(items) !== canon(s('return JSON.stringify(docketItemsOf_({ todo: ' + JSON.stringify(JSON.stringify(o3)) + ' }));'))) out.push('docketItemsOf_ reads the rows differently');
+  const items = s('return JSON.stringify(docketTasksOf_(read(TAB.people).rows.find(x => x.person_id === "POWN")));');
+  if (canon(items) !== canon(s('return JSON.stringify(docketTasksOf_({ todo: ' + JSON.stringify(JSON.stringify(o3)) + ' }));'))) out.push('docketTasksOf_ reads the rows differently');
   if (canon(write('PNONE', { v: 1, lists: [{ name: 'Docket', items: [{ title: 'First' }] }] })) !== '{"lists":[{"items":[{"title":"First"}],"name":"Docket"}],"v":1}') out.push('a first Docket did not become rows');
   if (write('POWN', '') !== '' || rows('POWN')) out.push('a cleared Docket kept its rows');
   if (tasks() !== tasksBefore) out.push('Find › Tasks changed after the writes');
