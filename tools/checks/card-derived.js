@@ -31,10 +31,14 @@ function run(read, tracked, plant) {
   const ph = (/^const photoUrl_ = [^\n]*/m.exec(sh) || [''])[0] + '\n' + (/^const cardPhoto_ = [^\n]*/m.exec(sh) || [''])[0], P = { sees_: () => true };
   try { vm.runInNewContext(ph + '; this.r = cardPhoto_({ photo: "https://drive.google.com/file/d/AbC_1-x/view?usp=drive_link" }, ["photo"]);', P); } catch (e) { P.r = 'throws ' + e.message; }
   if (P.r !== 'https://drive.google.com/thumbnail?id=AbC_1-x&sz=w400') out.push('a Drive /view photo link is not read as its picture: ' + P.r);
+  /* A DRIVE FILE LINK IS ITS PICTURE; any other link none (cardFilePic_) */
+  const line = n => (new RegExp('^const ' + n + ' = [^\\n]*', 'm').exec(sh) || [''])[0], fp = line('photoUrl_') + '\n' + line('playHref_') + '\n' + (/^const cardFilePic_ = [^\n]*/m.exec(p === 'nofile' ? sh.replace("? photoUrl_(playHref_(l)) : ''", "? '' : ''") : sh) || [''])[0], F = { sees_: () => true };
+  try { vm.runInNewContext(fp + '; this.r = [cardFilePic_({ link: "https://drive.google.com/file/d/AbC/view" }), cardFilePic_({ link: "https://meet.google.com/abc-defg-hij" }), cardFilePic_({})].join("|");', F); } catch (e) { F.r = 'throws ' + e.message; }
+  if (F.r !== 'https://drive.google.com/thumbnail?id=AbC&sz=w400||') out.push('js/shell.js cardFilePic_: a Drive file link is not its picture, or another link is: ' + F.r);
   return out;
 }
 module.exports = { run, fail: 'a card reads a kind\'s own card settings, or a name is said more fully than the schema says', pass: 'one card rule for every kind (details.card), no per-kind card settings or cardFields; a person\'s first name only, from the schema',
-  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'notes not on every card', p: 'nonotes' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
+  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'notes not on every card', p: 'nonotes' }, { what: 'a Drive file not its picture', p: 'nofile' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('card-derived: planted break not caught: ' + missed.join(', '));
