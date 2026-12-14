@@ -17,6 +17,7 @@ function run(read, tracked, plant) {
   if (p === 'nosetting') schema = schema.replace('"name": {"type": "text", "words": true}', '"name": {"type": "text"}');
   if (p === 'nocols') schema = schema.replace(/, "column": \d+/g, '');
   if (p === 'listneed') kinds = kinds.replace('\n   "list": {', '\n   "list": {\n    "need": ["title"],');
+  if (p === 'listfields') { const o = JSON.parse(kinds); o.kinds.task.list.fields = []; kinds = JSON.stringify(o); }
   if (p === 'frontleak') sd = sd.replace(', schemaSee(k))]));', ', null)]));');
   const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }
   Object.keys(K).forEach(k => { const F = K[k].find, S = K[k].see;
@@ -48,6 +49,8 @@ function run(read, tracked, plant) {
   Object.keys(SC.kinds || {}).forEach(k => { if (((K[k] || {}).sheet || {}).columns) out.push('kinds.json ' + k + ' lists its sheet columns (the schema says them)'); });
   { const F = ((SC.kinds || {}).task || {}).fields || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number'); if (cols.length < 20 || cols.indexOf('task_id') === -1) out.push('schema.json task does not mark its stored columns (column)'); }
   /* A LIST'S STORE AND NEEDS ARE THE KIND'S (its sheet's tab; the schema's required fields: tools/lib/schema.js listInto) */
+  Object.keys(SC.kinds || {}).forEach(k => { const L = (K[k] || {}).list || {}; if (L.fields) out.push('kinds.json ' + k + ' lists its list fields (one schema: schema.json fields with a form)'); });
+  { const F = ((SC.kinds || {}).task || {}).fields || {}; if (Object.keys(F).filter(f => F[f] && F[f].form).length < 40) out.push('schema.json task fields carry no list forms (form)'); }
   Object.keys(K).forEach(k => { const L = K[k].list || {}; if (L.store || L.need) out.push('kinds.json ' + k + ' says its list store or needs (the kind\'s sheet and the schema say them)'); });
   if (p !== 'noreq' && !/"title":\s*\{[^}]*"required": true/.test(schema)) out.push('schema.json task title is not required (a list needs it)');
   if ((K.person || {}).thing) out.push('kinds.json person still says its thing (the schema says its words)');
@@ -55,7 +58,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a kind keeps a setting the schema derives', pass: 'one\'s own card from the schema (a kind that signs in); no empty kind settings',
-  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }, { what: 'a person\'s note leaked (schema hide dropped)', p: 'leak' }, { what: 'the phone not reading the schema\'s hide', p: 'frontleak' }, { what: 'the words flag dropped', p: 'nowords' }, { what: 'the e-ink plan by kind name', p: 'einkkind' }, { what: 'the PIN not in the one never list', p: 'pinsent' }, { what: 'the schema\'s id rule dropped', p: 'noids' }, { what: 'setting not named by the schema', p: 'nosetting' }, { what: 'the column marks dropped', p: 'nocols' }, { what: 'a list says its needs', p: 'listneed' }] };
+  breaks: [{ what: 'find.self back', p: 'self' }, { what: 'the rule read by kind name', p: 'byname' }, { what: 'a person\'s note leaked (schema hide dropped)', p: 'leak' }, { what: 'the phone not reading the schema\'s hide', p: 'frontleak' }, { what: 'the words flag dropped', p: 'nowords' }, { what: 'the e-ink plan by kind name', p: 'einkkind' }, { what: 'the PIN not in the one never list', p: 'pinsent' }, { what: 'the schema\'s id rule dropped', p: 'noids' }, { what: 'setting not named by the schema', p: 'nosetting' }, { what: 'the column marks dropped', p: 'nocols' }, { what: 'a list says its needs', p: 'listneed' }, { what: 'list fields back in kinds.json', p: 'listfields' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('kind-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('kind-derived: planted break not caught: ' + missed.join(', '));
