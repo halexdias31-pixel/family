@@ -172,7 +172,7 @@ function docketRowsJob_() {
         return false;
       });
     },
-    make: row => { withWriteLock_(() => docketWrite_(S(row.person_id), row.todo), { block: true, wait: 30000 }); return ''; },
+    make: row => { withWriteLock_(() => docketWrite_(S(row.person_id), row.todo), { block: true }); return ''; },
     said: l => l.length + " person(s)' Docket copied into rows (each cell kept)" };
 }
 /* the same Docket: deep-equal as JSON, else the same text. */

@@ -70,7 +70,7 @@ function migrate_(job) {
     /* one cut per tab, by its name (Sheets hands a new object for the same tab each time it is asked). */
     const tabOf = x => x.t.sheet.getName(), tabs = drops.map(tabOf).filter((n, i, l) => l.indexOf(n) === i);
     tabs.forEach(n => { const of = drops.filter(x => tabOf(x) === n); tabCut_(of[0].t.sheet, of.map(rowOf)); });
-  }, { block: true, wait: 30000 });
+  }, { block: true });
   POST_WROTE = true;
   clearCache();
   /* READ BACK: every cell set holds what was written. because: should.safe */
