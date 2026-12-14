@@ -4,7 +4,7 @@
    because: owner+should.once */
 'use strict';
 const COMMENT_RE = require('../lib/gen.js').COMMENT_RE;
-const FILES = ['backend/constants.gs', 'data/settings/kinds.json', 'data/settings/words.json', 'tools/lib/payload.json', 'js/view.js', 'js/shell.js', 'js/learn.js'];
+const FILES = ['backend/constants.gs', 'data/settings/schema.json', 'data/settings/words.json', 'tools/lib/payload.json', 'js/view.js', 'js/shell.js', 'js/learn.js'];
 function run(read, tracked, plant) {
   const bad = [];
   FILES.forEach(f => {

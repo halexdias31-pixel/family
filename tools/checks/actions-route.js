@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '../..');
 function run(text, tracked, plant) {
   const files = plant ? plant.files : null, bad = [];
   const read = f => files ? (files[f] || '') : fs.readFileSync(path.join(ROOT, f), 'utf8');
-  const kj = read('data/settings/kinds.json');
+  const kj = require('../lib/kinds-text.js').text(read);
   const gsList = files ? Object.keys(files).filter(f => f.endsWith('.gs')) : fs.readdirSync(path.join(ROOT, 'backend')).filter(f => f.endsWith('.gs')).map(f => 'backend/' + f);
   const jsList = files ? Object.keys(files).filter(f => /^js\/.*\.js$/.test(f)) : fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'kinds.js').map(f => 'js/' + f);
   const gs = gsList.map(read).join('\n');

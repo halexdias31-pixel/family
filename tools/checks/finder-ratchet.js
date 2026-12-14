@@ -16,14 +16,14 @@ function count(kindsText, shellText) {
   n.flags += (shellText.match(SUBJ) || []).length; n.tie = (shellText.match(TIE) || []).filter(d => /a\[1\]\s*-\s*b\[1\]/.test(d)).length; return n;
 }
 function run(text, tracked, plant) {
-  const F = (plant && plant.files) || {}, rd = f => (f in F ? F[f] : text(f)), n = count(rd('data/settings/kinds.json'), rd('js/shell.js')), out = [];
+  const F = (plant && plant.files) || {}, rd = f => (f in F ? F[f] : text(f)), n = count(require('../lib/kinds-text.js').text(rd), rd('js/shell.js')), out = [];
   if (!n) return ['data/settings/kinds.json does not parse'];
   Object.keys(ALLOW).forEach(c => { if (n[c] > ALLOW[c]) out.push('Finder ' + c + ': ' + n[c] + ', more than the ' + ALLOW[c] + ' allowed (derive it from the schema instead)');
     else if (!plant && n[c] < ALLOW[c]) out.push('Finder ' + c + ': only ' + n[c] + ' left: lower ALLOW.' + c + ' in tools/checks/finder-ratchet.js from ' + ALLOW[c] + ' to ' + n[c]); });
   return out;
 }
 const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8'); } catch (e) { return ''; } };
-const K = R('data/settings/kinds.json'), S = R('js/shell.js');
+const K = require('../lib/kinds-text.js').text(R), S = R('js/shell.js');
 const addFacet = f => { try { const k = JSON.parse(K); (k.kinds.task.facets = k.kinds.task.facets || []).push(f); return JSON.stringify(k); } catch (e) { return K; } };
 module.exports = { run, breaks: [
   { what: 'a hand facet entry', files: { 'data/settings/kinds.json': addFacet({ field: 'planted' }) } },

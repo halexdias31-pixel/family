@@ -10,7 +10,7 @@ const ALLOWED_ = f => /^access-job-/.test(f);
 /* A RAW COLUMN NAME: a Ledger column of kinds.json `ledger.columns` in snake case (person_id, date_of_birth), as `.name` or a quoted word.
    Counted on its own ratchet (`columns`): the row<->item mapping moves them into the layer one by one. */
 function columns(read, list) {
-  const K = JSON.parse(read('data/settings/kinds.json')), cols = new Set();
+  const K = JSON.parse(require('../lib/kinds-text.js').text(read)), cols = new Set();
   Object.values((K.ledger || {}).columns || {}).forEach(l => [].concat(l || []).forEach(c => { if (/^[a-z]+(_[a-z0-9]+)+$/.test(c)) cols.add(c); }));
   const re = new RegExp("(?:\\.|['\"])(" + [...cols].join('|') + ")\\b", 'g'), out = [];
   list.filter(f => /^backend\/[^/]+\.gs$/.test(f) && STORE_LAYER.indexOf(f.slice(8)) === -1 && !ALLOWED_(f.slice(8)))
@@ -18,7 +18,7 @@ function columns(read, list) {
   return out;
 }
 function places(read, list, plant) {
-  const K = JSON.parse(read('data/settings/kinds.json')), tabs = new Set();
+  const K = JSON.parse(require('../lib/kinds-text.js').text(read)), tabs = new Set();
   ['kinds', 'stored'].forEach(s => Object.values(K[s] || {}).forEach(v => { const t = v && v.sheet && v.sheet.tab; if (t) tabs.add(t); }));
   /* a tab's name only where the store is asked for it (a read, a sheet, an image): `=== 'events'` (stored as events) or a payload key is a word, not a tab */
   const quoted = new RegExp("\\b(?:read|readCols_|storeImg_|getSheetByName|findSheet_|sheetFor_|tabSheet_|insertSheet)\\(\\s*['\"](" + [...tabs].filter(t => /^\w+$/.test(t)).join('|') + ")['\"]", 'g');

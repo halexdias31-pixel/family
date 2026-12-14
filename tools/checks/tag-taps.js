@@ -15,13 +15,13 @@ async function page(plant) {
 }
 const PAGE_PLANTS = ['', 'noenter'];
 function faults(read, plant) {
-  const out = [], kinds = plant === 'submitback' ? read('data/settings/kinds.json').replace('"value": [{"word": "readable"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "readable"') : read('data/settings/kinds.json');
+  const out = [], kinds = plant === 'submitback' ? require('../lib/kinds-text.js').text(read).replace('"value": [{"word": "readable"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "readable"') : require('../lib/kinds-text.js').text(read);
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
   let sh = read('js/shell.js'), ln = read('js/learn.js');
   if (plant === 'plaintap') sh = sh.replace("pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) }))", "pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) }))");
   if (plant === 'picspan') sh = sh.replace("const cardPicTag_ = u => pill_('picture',", "const cardPicTag_ = u => pill_('photo',");
   if (plant === 'marktap') sh = sh.replace("map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t }))", "map((t, i) => pill_('choice', { do: 'card-tool', data: { f: 'got', t: 'tries' }, text: t }))");
-  let K2 = read('data/settings/kinds.json'); if (plant === 'verbs') K2 = K2.replace('{"word": "shareable", "tap": "share"}', '{"word": "share", "tap": "share"}');
+  let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "shareable", "tap": "share"}', '{"word": "share", "tap": "share"}');
   /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec) */
   if (!/pills: cardAtoms_\(pills\)\.map\(a => pill_\('said', \{ data: \{ f: a\.f \}/.test(sh)) out.push('js/shell.js cardSplit_: a plain value\'s tag is tapped (a description is not)');
   /* A PICTURE: full size */

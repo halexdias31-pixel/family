@@ -20,6 +20,6 @@ function count(j) {
   return { kinds: Object.keys(K).length, props: list.length, list };
 }
 module.exports = { count, FILE, DEPTH };
-if (require.main === module) { const t = fs.readFileSync(path.join(ROOT, FILE), 'utf8'), c = count(t);
+if (require.main === module) { const t = require('./lib/kinds-text.js').text(), c = count(t);
   if (process.argv.includes('--list')) c.list.forEach(p => console.log(p));
   console.log(c.props + ' per-kind properties in ' + c.kinds + ' kinds; kinds.json ' + Buffer.byteLength(t) + ' bytes'); }

@@ -17,7 +17,7 @@ function run(text, tracked, plant) {
   const gs = {}; gsList.forEach(f => { gs[f] = strip(read(f)); });
   const rest = files ? Object.keys(files).filter(f => !f.endsWith('.gs')).map(read)
     : ['js', 'tools'].flatMap(d => walk(path.join(ROOT, d))).filter(f => /\.js$/.test(f) && !/js\/kinds\.js$/.test(f)).map(f => strip(fs.readFileSync(f, 'utf8')))
-      .concat((read('data/settings/kinds.json').match(/"[\w$]+_"/g) || []).join(' '));
+      .concat((require('../lib/kinds-text.js').text(read).match(/"[\w$]+_"/g) || []).join(' '));
   const all = Object.values(gs).concat(rest).join('\n'), bad = [];
   gsList.filter(f => !/access-job-/.test(f)).forEach(f => {
     let m; DECL.lastIndex = 0;

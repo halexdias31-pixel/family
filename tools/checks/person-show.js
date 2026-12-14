@@ -3,7 +3,7 @@
    reads it by indexOf, so order is not behaviour); and kinds.json does not list it again. because: should.once */
 'use strict';
 function run(read, tracked, plant) {
-  const F = JSON.parse(read('tools/fixtures/person-show.json')).show, raw = JSON.parse(read('data/settings/kinds.json')), out = [];
+  const F = JSON.parse(read('tools/fixtures/person-show.json')).show, raw = JSON.parse(require('../lib/kinds-text.js').text(read)), out = [];
   let got = require('../lib/kinds-src.js').kindsJson().kinds.person.sheet.show || [];
   if (plant && plant.drop) got = got.slice(1);
   if (plant && plant.again) raw.kinds.person.sheet.show = ['person_id'];

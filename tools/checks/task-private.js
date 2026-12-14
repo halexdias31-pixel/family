@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 function faults(read, plant) {
   const out = [], R = read || (f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
-  const K = JSON.parse(R('data/settings/kinds.json'));
+  const K = JSON.parse(require('../lib/kinds-text.js').text(R));
   Object.keys(K.activities || {}).filter(a => a !== 'say' && K.activities[a] && Object.prototype.hasOwnProperty.call(K.activities[a], 'shared'))
     .forEach(a => out.push('kinds.json activities.' + a + ' carries a visibility flag of its own (`shared`): every task is seen by its set alone'));
   const items = R('backend/items.gs'), i = items.indexOf('function itemMaySee_'), body = items.slice(i, items.indexOf('\n}', i));

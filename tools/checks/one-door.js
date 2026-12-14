@@ -7,7 +7,7 @@
    report, the machine's and the papers' own keyed imports). */
 const OUTSIDE = new Set(['item', 'verifyLogin', 'clientError', 'libImportMachine', 'papersDrive']);
 function run(text, tracked, plant) {
-  const kj = plant ? plant.files['data/settings/kinds.json'] : text('data/settings/kinds.json'), bad = [];
+  const kj = plant ? plant.files['data/settings/kinds.json'] : require('../lib/kinds-text.js').text(text), bad = [];
   let P; try { P = JSON.parse(kj).posts; } catch (e) { return ['kinds.json does not parse']; }
   const I = P.items || {};
   (P.actions || []).filter(a => a && !a.run && !a.client).forEach(a => {

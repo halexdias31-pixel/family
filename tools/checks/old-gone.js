@@ -8,7 +8,7 @@ function named(read, plant) {
   const out = [], strip = t => t.replace(require('../lib/gen.js').COMMENT_RE, ' ');
   const RE = new RegExp('[\'"](?:xp|credits|avatar|avatar_owned|high_score_\\w*|' + AI.join('|') + ')[\'"]|\\br\\.(?:xp|credits|avatar|avatar_owned|high_score_\\w*)\\b');
   const files = fs.readdirSync(path.join(ROOT, 'backend')).filter(f => f.endsWith('.gs') && f !== 'constants.gs' && f !== 'cards-gen.gs').map(f => 'backend/' + f)
-    .concat(fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'core.js' && f !== 'kinds.js').map(f => 'js/' + f)).concat(['data/settings/kinds.json']);
+    .concat(fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'core.js' && f !== 'kinds.js').map(f => 'js/' + f)).concat(['data/settings/schema.json']);
   files.forEach(f => { let t = read(f); if (plant && plant.file === f) t = t.replace(plant.find, plant.put); const m = strip(t).match(RE); if (m) out.push(f + ' still names ' + m[0]); });
   return out;
 }

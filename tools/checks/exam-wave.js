@@ -7,7 +7,7 @@ function faults(plant) {
   const out = [];
   let q = fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8'); if (plant && plant.row) q += '\n{"row_id":"X","exam_wave":"First wave"}';
   const typed = (q.match(/"exam_wave"\s*:/g) || []).length; if (typed) out.push(typed + ' library row(s) type an exam_wave (the month says the series)');
-  const files = ['data/settings/settings.json', 'data/settings/kinds.json', 'tools/lib/library-schema.js'].map(f => [f, fs.readFileSync(path.join(ROOT, f), 'utf8') + (plant && plant.list && /settings\.json$/.test(f) ? '"exam_wave":["First wave","Second wave"]' : '')]);
+  const files = ['data/settings/settings.json', 'data/settings/schema.json', 'tools/lib/library-schema.js'].map(f => [f, fs.readFileSync(path.join(ROOT, f), 'utf8') + (plant && plant.list && /settings\.json$/.test(f) ? '"exam_wave":["First wave","Second wave"]' : '')]);
   files.forEach(([f, t]) => { if (/["']exam_wave["']\s*:\s*\[|["']First wave["']\s*,\s*["']Second wave["']|"exam_wave",/.test(t)) out.push(f + ' types exam waves (the exam calendar says them)'); });
   const B = require('../lib/backend-vm.js').load({ at: true }), say = m => B.$('(() => seriesOf_(' + JSON.stringify(m) + '))()');
   if (say('6') !== 'Summer' || say('11') !== 'Autumn' || say('5') !== 'Summer') out.push('seriesOf_ no longer gives Summer for May and June, Autumn for November');

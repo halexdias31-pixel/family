@@ -49,7 +49,7 @@ function run(read, tracked, plant) {
     if (want !== got) out.push('js/kinds.js ITEM_KINDS.schema is not data/settings/schema.json as tools/kinds.js draws it (run node tools/build.js --fast)');
     /* (4) step 3b: kinds.json never restates a field fact the schema holds: a list.fields entry naming a declared field says no type (it is
        derived, tools/lib/schema.js formFields) unless it differs (an override, a ratchet), and details.price.fields names no money field. */
-    const KJ = JSON.parse(read('data/settings/kinds.json')), N = require('../lib/names.js');
+    const KJ = JSON.parse(require('../lib/kinds-text.js').text(read)), N = require('../lib/names.js');
     if (plant && plant.p === 'restate') KJ.kinds.task.list.fields.find(d => d.f === 'title').type = 'text';
     let over = 0;
     Object.keys(KJ.kinds || {}).forEach(k => (((KJ.kinds[k] || {}).list || {}).fields || []).forEach(d => { const sp = d && M.kinds.task[N.colName(d.f)]; if (!sp || d.type === undefined) return;

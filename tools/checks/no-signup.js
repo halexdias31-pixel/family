@@ -4,7 +4,7 @@
 'use strict';
 function run(read, tracked, plant) {
   const out = [], get = f => { const t = read(f); return plant && plant.file === f ? plant.edit(t) : t; };
-  const kj = get('data/settings/kinds.json');
+  const kj = get('data/settings/schema.json');
   if (/"name":\s*"(register|sign-create)"/.test(kj)) out.push('kinds.json posts a sign-up action');
   tracked.filter(f => /^backend\/[\w-]+\.gs$/.test(f)).forEach(f => { if (/function postRegister_\(/.test(get(f))) out.push(f + ': a sign-up handler'); });
   tracked.filter(f => /^js\/[\w-]+\.js$/.test(f) && !require('./card-keys-read.js').GEN.test(f)).forEach(f => { const t = get(f);
@@ -16,6 +16,6 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, fail: 'someone can sign up, or the owner cannot make an account', pass: 'nobody signs up; the owner makes accounts',
   breaks: [{ what: 'Create account back', file: 'js/sign.js', edit: t => t + "\nconst X_ = () => pill_('choice', { do: 'sign-create' });" },
-    { what: 'register posted', file: 'data/settings/kinds.json', edit: t => t.replace('"name": "clientError"', '"name": "register"') },
+    { what: 'register posted', file: 'data/settings/schema.json', edit: t => t.replace('"name": "clientError"', '"name": "register"') },
     { what: 'owner path gone', file: 'backend/post-family.gs', edit: t => t.replace("came_from: 'admin'", "came_from: 'x'") },
     { what: 'anyone makes a person', file: 'backend/post-family.gs', edit: t => t.replace(/(function postPersonSave_\(body, action, began\) \{\n)  \{ const no = ownerOnly_\(body\); if \(no\) return no; \}\n/, '$1') }] };

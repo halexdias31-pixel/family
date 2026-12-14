@@ -280,5 +280,3498 @@
     "_about": "A label is the field name in words (people_max -> People max). Only these need a real sentence; one the rule already gives is never written (js/view.js label_, tools/checks/schema.js).",
     "people_max": "Places left", "open": "Open to others", "group": "Group (old)", "unit": "Repeat unit", "until": "Until (time)", "question": "Question number", "paper_side": "Question or mark scheme", "video_year": "Released", "video_category": "Collection"
   },
-  "extract": {"about": "THE ONE EXTRACTION SCHEMA (owner, 6 Dec): every source (a board's site, an uploaded folder, anything later) is a layout only; every paper goes through tools/lib/extract.js and fills these fields. `paper`: facts read ONCE per paper from its first pages (pattern per field, named group = the field), kept once per paper, never on each question. `question`: what each part carries (filled by tools/gen/paper-pdfs.js read()). `file`: the raw PDF stays where it was found, linked by its record (url or the folder's file record, held privately), never stored as text. tools/checks/extract-schema.js holds every source to it.", "paper": {"pcode": "(?<pcode>P\\d{5}R?A)(?=\\d{0,6}\\*|\\b)", "spec": "Paper\\s+[Rr]eference\\s*(?<spec>[0-9A-Z]{4})\\s*/", "tier": "(?<tier>Higher|Foundation)\\s+Tier", "paper": "Paper\\s+[Rr]eference\\s*[0-9A-Z]{4}\\s*/\\s*(?<paper>\\d[FH]?)", "date": "(?<date>(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\s+\\d{1,2}\\s+[A-Z][a-z]+\\s+\\d{4})", "series": "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\s+\\d{1,2}\\s+(?<series>[A-Z][a-z]+\\s+\\d{4})", "time": "Time\\s*(?<time>\\d+\\s*hours?(?:\\s*\\d+\\s*minutes)?|\\d+\\s*minutes)", "total": "total mark for this paper is\\s*(?<total>\\d+)", "calculator": "(?<calculator>You (?:must|may) (?:not )?(?:have|use) a calculator[^.\\n]*|Calculators may (?:not )?be used)", "instructions": "(?<instructions>Instructions[\\s\\S]{0,900}?)(?:\\n\\s*Information|$)", "insert": "(?<insert>[^\\n]*(?:formulae sheet|formulae booklet|insert)[^\\n]*)", "barcode": "\\*(?<barcode>P\\d{5}R?A\\d{0,6})\\*"}, "question": ["id", "place", "marks", "words", "figures", "topic", "answer", "method_marks", "notes"], "page_total": "Total out of (\\d{1,2})\\b", "ms_marks": "\\b(?:[MABPC]\\d|oe|cao|ft|isw|SC\\d?)\\b", "file": ["source", "name", "record"]}
+  "extract": {"about": "THE ONE EXTRACTION SCHEMA (owner, 6 Dec): every source (a board's site, an uploaded folder, anything later) is a layout only; every paper goes through tools/lib/extract.js and fills these fields. `paper`: facts read ONCE per paper from its first pages (pattern per field, named group = the field), kept once per paper, never on each question. `question`: what each part carries (filled by tools/gen/paper-pdfs.js read()). `file`: the raw PDF stays where it was found, linked by its record (url or the folder's file record, held privately), never stored as text. tools/checks/extract-schema.js holds every source to it.", "paper": {"pcode": "(?<pcode>P\\d{5}R?A)(?=\\d{0,6}\\*|\\b)", "spec": "Paper\\s+[Rr]eference\\s*(?<spec>[0-9A-Z]{4})\\s*/", "tier": "(?<tier>Higher|Foundation)\\s+Tier", "paper": "Paper\\s+[Rr]eference\\s*[0-9A-Z]{4}\\s*/\\s*(?<paper>\\d[FH]?)", "date": "(?<date>(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\s+\\d{1,2}\\s+[A-Z][a-z]+\\s+\\d{4})", "series": "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\s+\\d{1,2}\\s+(?<series>[A-Z][a-z]+\\s+\\d{4})", "time": "Time\\s*(?<time>\\d+\\s*hours?(?:\\s*\\d+\\s*minutes)?|\\d+\\s*minutes)", "total": "total mark for this paper is\\s*(?<total>\\d+)", "calculator": "(?<calculator>You (?:must|may) (?:not )?(?:have|use) a calculator[^.\\n]*|Calculators may (?:not )?be used)", "instructions": "(?<instructions>Instructions[\\s\\S]{0,900}?)(?:\\n\\s*Information|$)", "insert": "(?<insert>[^\\n]*(?:formulae sheet|formulae booklet|insert)[^\\n]*)", "barcode": "\\*(?<barcode>P\\d{5}R?A\\d{0,6})\\*"}, "question": ["id", "place", "marks", "words", "figures", "topic", "answer", "method_marks", "notes"], "page_total": "Total out of (\\d{1,2})\\b", "ms_marks": "\\b(?:[MABPC]\\d|oe|cao|ft|isw|SC\\d?)\\b", "file": ["source", "name", "record"]},
+ "model": {
+ "say": "THE MASTER SSOT (owner, 16 Nov, the four step 1): every kind described once. Each kind gives its source, its sheet tab and columns, its Finder label (`find`; the Finder's steps are its declared `facets`, ordered by the nesting rule, never listed), its card (`card`: which field fills the picture slot, which are its tags, which blocks make the body, its tiles), its computed fields (`live`), who may see it and which fields are kept from whom, and its forms (`forms`, drawn by formOf_). Read by js/kinds.js (written from this file by tools/kinds.js) and nothing else: cardOfItem_, item_, formOf_ and may_ all read KINDS.",
+ "hooks": "A card or live entry is a column name, or \"fn(arg, ...)\" naming a global function: args are row (the item's row), live (its computed fields), item, raw, entry (the Find entry), entryRow, pic (its picture), or a JSON literal. A missing function gives the slot's empty value (`lookElse` for look).",
+ "shape": {
+  "id": {
+   "type": "string",
+   "required": true,
+   "say": "The item's own id, never reused (MS-0001, EV-0301 ...)."
+  },
+  "kind": {
+   "type": "string",
+   "required": true,
+   "say": "Which kind of item it is: one of `kinds` below."
+  },
+  "name": {
+   "type": "string",
+   "required": true,
+   "say": "What it is called; the card's first tag."
+  },
+  "tags": {
+   "type": "string[]",
+   "required": true,
+   "say": "Its own words (language, era, genre ...), for search, tag cards and topic pages."
+  },
+  "body": {
+   "type": "block[]",
+   "required": true,
+   "say": "What it says, as renderCard blocks ({ type, ... }); may be empty."
+  },
+  "links": {
+   "type": "string[]",
+   "required": true,
+   "say": "Ids of other items it points at (a manuscript's writings, an event's figures)."
+  }
+ },
+ "derive": {"_about": "WHAT ONE ROOT FIELD GIVES (owner, 6 Dec: refactor and derive): an item holding `field` (any kind, a Docket task alike) is named by the world file's row with that value (`from`, its `name`), and opens `link` with `{field}` filled in, the one action row's link pill saying `word` (js/view.js itemDerived_). Nothing of the set is typed on the item but its number; LEGO's own page offers the manual and the Builder app (world:lego: no LEGO text or image copied). Proven by tools/checks/lego-derived.js.", "value": [{"field": "set_number", "from": "data/lego-sets.json", "link": "https://www.lego.com/service/building-instructions/{set_number}", "word": "lego-instructions"}]},
+ "parts": {"_about": "THE COLUMNS EACH SHARED PART OF A THING MAY BE IN (fact `holds`: its words, and its time), in the order read: a thing's words are the first words column it has, its time the first time column holding a day (js/shared-things.js itemWhen_, tools/lib/thing.js, tools/kinds.js). Said once.", "words": ["name", "title", "heading", "label"], "time": ["when", "start", "date", "at", "time", "datetime", "starts", "due"]},
+ "actions": {"_about": "THE ONE BOTTOM ROW OF EVERY CARD (owner, 7 Dec: after its answer, the same on every card, nothing else): each a tool by its word and `tap` (js/view.js CARD_TOOL_); Submit, on a card that asks for an answer, is the one thing that sends and marks it (owner, 7 Dec), a task as a question (its key 1). Read aloud and Draw (`ask`) only on an item that asks for an answer (a question), derived from the item, never per kind (owner, 11 Dec: no question toolset on a lesson or task; tools/checks/one-look.js). No Calculator and no Ruler (owner, 13 Dec card v4): a question's own aids (its `needs`: a ruler, a protractor) are detail tags on its card (js/shell.js aidTags_), and the calculator is its own task under Task › Tool. Delete, only on an item the viewer owns (their own Docket's, kept in their own cell: todo:save, self), removes it (owner, 7 Dec). No Reply: what is typed into the one pill is kept under the task (owner, 9 Dec). Sign out, Change PIN and Private address for Siri, only on the viewer's own card (`self`: their own row in People), sign out, change the PIN and show their own Docket's private address there (owner, 7 Dec; 12 Dec: Siri, docs/siri.md). tools/checks/docket.js holds every card to this list.", "value": [{"word": "readable", "tap": "read", "ask": true}, {"word": "drawable", "tap": "draw", "ask": true}, {"word": "sign-out", "tap": "signout", "self": true}, {"word": "change-pin", "tap": "pin", "self": true}, {"word": "siri-address", "tap": "address", "self": true}, {"word": "uploadable", "tap": "upload", "own": true, "switch": "taskCreate"}, {"word": "shareable", "tap": "share"}]},
+  "details": {"task": {"std": {"say": "ONE TASK STANDARD (owner, 11 Dec: core fields when, length, price, place and people; place is a venue's person card; a title carries no prefix; one repeat rule): the one table js/shared-time.js taskStd_ reads to bring any task to the standard, on every save (post-account.gs listTidy_) and once over the Ledger (owner approved, 11 Dec). `when` an ISO date or date-time, `repeat` {every, unit, on}, `length` whole minutes, `price` pounds with a booking's own costs under `costs` (its gross, payout and net worked out, never stored: taskMoney_), `place` a person card's id (`home` the task's maker's own card, `out` none), `people` person ids, `category` a lower-case word once the title's prefix. `old` is every key a new save may no longer hold (tools/checks/task-standard.js).", "length": {"minutes": 1, "hours_per_session": 60, "lasts": 1}, "lengthKeep": ["lasts"], "when": ["at", "time", "start_time", "weekday", "session_dates"], "repeat": ["every", "unit", "on"], "renamed": {"price_total": "price", "max_students": "people_max", "open_to_others": "open"}, "placeFrom": ["venue", "room"], "peopleFrom": ["for_children"], "costs": ["tutor_pay", "travel_paid", "admin_profit", "venue_cost", "materials_charge", "materials_cost", "tickets_cost", "card_fees", "discount_type", "discount_value", "discount_code", "discount_absorbed_by"], "derived": ["gross", "tutor_payout", "net_profit"], "home": "home", "out": "out", "none": ["na", "n/a", "none"], "prefixes": {"Stock up": "shopping", "Tool": "tool", "Watch": "film", "Food": "food", "Car": "car", "Exercise": "exercise", "Docket": "docket", "Sync": "sync", "Tax": "tax", "Business": "business", "Money": "money", "Home": "home", "Site": "site", "Self Assessment": "tax"}, "categories": {"Movie": "film"}, "film": "film", "old": ["admin_profit", "at", "card_fees", "discount_absorbed_by", "discount_code", "discount_type", "discount_value", "every", "for_children", "gross", "hours_per_session", "materials_charge", "materials_cost", "max_students", "minutes", "net_profit", "on", "open_to_others", "price_total", "room", "session_dates", "start_time", "tickets_cost", "time", "travel_paid", "tutor_pay", "tutor_payout", "unit", "venue", "venue_cost", "weekday"]}, "say": "A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail; everything is a task): the rules every list of tasks holding a `when` reads, whatever its kind (tools/lib/site-data.js tasked): its repeat rule, its reading plans and its places. Its `own` (a step's own fields) and `kept` (old positions, now worked out from time) are a repeat's, so they are here, never a kind's.", "own": ["id","title","marks","markOn","before","note","course"], "kept": {"fields":["pick","marks","markOn","chose","choseOn"],"say":"POSITION BY TIME (task, 1 Dec; because: world+persons): a reading's bookmark is worked out from ticks or time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)."}, "repeatRule": {"say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec; NO PARTS OF THE DAY, owner, 9 Dec): one table js/shared-time.js repeatRead_ reads, every value a number of hours: `units` (every N of them), the old words (`words`; a word naming an RRULE is a calendar rule), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL); an RRULE holding any of `freqNot` is not a simple repeat.", "units": {"hour": 1, "day": 24, "week": 168}, "words": {"daily": 24, "weekly": 168, "monthly": "FREQ=MONTHLY", "yearly": "FREQ=YEARLY"}, "again": 24, "freq": {"HOURLY": 1, "DAILY": 24, "WEEKLY": 168}, "freqNot": ["BYDAY", "UNTIL", "COUNT"]}, "places": {"say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept as a person row of the things tab whose goal is `place` (backend/store-lessons.gs placeRows_; owner, 10 Dec: a place is an account no one signs into), never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).", "fields": [{"f": "name", "given_by": "person", "type": "text", "max": 80}, {"f": "address", "given_by": "person", "type": "text", "max": 160}, {"f": "postcode", "given_by": "person", "type": "text", "max": 10}, {"f": "link", "type": "text", "max": 300}]}}, "card": {"say": "ONE CARD RULE FOR EVERY KIND (owner, 13 Dec card v4: everything derived; supersedes the per-kind card settings of person, task and answer): `photo` the details a picture is in (any record holding one wears it as its picture tag, none none), `body` the details drawn as its words, `hide` the details never on a card (history, defaults, codes and ids), `id` the details a row is known by. A person's name as the schema says it (schema.json person `name`). js/shell.js card_, tools/checks/card-derived.js.", "photo": ["photo", "photos", "image", "mediaUrl"], "body": ["description", "notes"], "hide": ["id", "again", "dates", "rdate", "exdate", "moved", "learnerId", "learners", "payerId", "tutorId", "placeId", "as", "swaps", "who", "pick", "marks", "markOn", "chose", "choseOn", "weight", "standing", "runs", "lasts", "time", "kind", "at", "wire"], "id": ["personId", "id"]}, "cardOrder": {"say": "ONE ORDER ON EVERY CARD, GENERAL TO SPECIFIC (owner, 13 Dec card v4): each detail in its place in `order`, the same on every card: picture, name, when, length, people, place, subject, link, words, done, notes, share. `of` names the details of each place; any other detail is a subject-place detail (its Finder order kept among them). js/shell.js cardRank_, tools/checks/card-order.js.", "order": ["picture", "name", "when", "length", "people", "place", "subject", "link", "words", "done", "notes", "share"], "of": {"when": ["whenDue", "deadlineOn", "when", "day", "dayOfMonth", "month", "howSoon", "repeat", "released", "examYear", "years", "decade", "era", "century"], "length": ["length", "min_hours"], "people": ["withWho", "personName", "author", "madeBy", "whose", "teaches", "fighter"], "place": ["place", "venueArea", "venueFor"], "link": ["join", "files"]}, "rest": "subject"}, "setting": ["travel_mode", "weekly_email", "bookings_email", "referrals_email", "channel", "subject_mult", "level_mult", "extra_seat_rate"], "settingSay": "A SETTING IS NEVER A DETAIL ONE ADDS (owner, 13 Dec card spec): these details are the site's own settings, kept on a person, never offered under Add a detail (js/view.js settingOf_, tools/checks/card-valued.js).", "_about": "DETAIL RULES (owner, 9 Dec: kind is just a detail): what an item does follows the details it has, read for every kind alike, never kind by kind. tools/lib/kinds-src.js gives every kind (and stored kind) what each rule says, so the code that reads a kind reads it; tools/kind-props.js counts what is still said kind by kind.", "price": {"say": "A PRICE IS A DETAIL (owner, 9 Dec: price is just a detail on a task): an item holding any of these fields, whatever its kind, has a price. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else).", "fields": ["rate", "total", "price_total", "gross", "tutor_payout", "net_profit", "totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence", "rate_per_hour", "extra_seat_rate", "costPerRun", "setupCost", "subject_mult", "level_mult", "cost_per_hour", "bestRate", "price_per_child", "surcharge_per_hour", "total_pence", "lines", "concession_rate", "ticket_child", "ticket_adult", "travel_per_child"]}},
+  "kinds": {
+  "answer": {
+   "is": "record",
+   "say": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each naming whose answer it is (`named`: `kidNames`, the form this viewer is shown that child), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
+   "rows": {
+    "say": "because: persons",
+    "from": [
+     "submissions",
+     "kids"
+    ],
+    "open": [
+     "learnerId",
+     "wire"
+    ],
+    "of": {
+     "field": "wire",
+     "take": [
+      "name",
+      "subject",
+      "level",
+      "key_stage"
+     ]
+    },
+    "named": {
+     "from": [
+      "submissions",
+      "kidNames"
+     ],
+     "field": "learnerId",
+     "as": "who"
+    }
+   },
+   "order": [
+    "at"
+   ],
+   "list": {
+    "fields": [
+     {
+      "f": "learnerId",
+      "type": "text"
+     },
+     {
+      "f": "who",
+      "type": "text"
+     },
+     {
+      "f": "wire",
+      "type": "text"
+     },
+     {
+      "f": "name",
+      "type": "text"
+     },
+     {
+      "f": "subject"
+     },
+     {
+      "f": "level"
+     },
+     {
+      "f": "answer"
+     },
+     {
+      "f": "verdict",
+      "type": "text"
+     },
+     {
+      "f": "feedback",
+      "type": "text"
+     },
+     {
+      "f": "at",
+      "type": "number"
+     }
+    ]
+   }
+  },
+  "person": {
+   "with": {
+    "say": "A TUTOR IS A PERSON (owner, 10 Dec: everything is a task or a person): the backend's public profiles (payload `tutors`) and the places (payload `venues`: a place is an account no one signs into, owner 10 Dec) are this kind's rows too, each joined onto the row of the same id (js/shell.js kindRowsWith_); what makes one a tutor or a place is its details (`teaches`, `bestRate`, `holds`...), never a kind.",
+    "lists": [
+     "tutors",
+     "venues"
+    ]
+   },
+   "is": "record",
+   "verbs": {
+    "read": {
+     "other": "postPersonGet_",
+     "blank": true
+    },
+    "save": {
+     "handler": "postPersonSave_"
+    },
+    "delete": {
+     "handler": "postPersonDelete_"
+    }
+   },
+   "say": "Ledger people tab",
+   "sample": "check/fixture.json everyone",
+   "sheet": {
+    "tab": "people",
+    "owner": [
+     "person_id",
+     "shared_with"
+    ]
+   },
+   "facts": {
+    "say": "WHAT THE OWNER STATES ABOUT A PERSON (owner, 16 Nov): one row a fact, its columns the facts tab's (ledger.columns.facts). `what` is one of `keys`; a value may be a range (\"7-8\"). Values age by themselves: school_year goes up one each 1 September after as_of, age one each year after as_of. Shown on the person's card to staff (tutors) and admins only, never to a child or another family. Sent as backend payload `personFacts`; kept in the items tab as kind `fact` (17 Nov). A PIN is never a fact. because: should",
+    "keys": [
+     "age",
+     "school_year",
+     "course",
+     "board",
+     "set_texts",
+     "school",
+     "subjects",
+     "target_grade",
+     "needs",
+     "business",
+     "ventures",
+     "notes"
+    ],
+    "notLearning": [
+     "business",
+     "ventures",
+     "notes"
+    ]
+   }
+  },
+  "setting": {
+   "is": "thing",
+   "source": "js/me-settings.js",
+   "find": {
+    "entries": {
+     "setting": {},
+     "history": {
+      "say": "History (owner, 18 Nov): every student's card in Settings › Student — pick a day, see its questions, marks and the Sunday email's own summary (`history` action: digestLearners_ + digestSummary_ over one day). js/work-file.js historyCard_."
+     }
+    }
+   }
+  },
+  "task": {
+   "is": "thing",
+   "items": [{
+    "say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the site's own account (`madeBy` `$site`: the person row the data marks as the site's, js/access.js siteAccount_) and seen by that account alone, read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {
+     "status": "idea"
+    },
+    "as": {
+     "id": "feature-{id}",
+     "title": "{name}",
+     "notes": "{say}",
+     "list": "Ideas",
+     "category": "Ideas",
+     "area": "{area}",
+     "madeBy": "$site"
+    }
+   }, {
+    "say": "CHESS, TWO PLAYERS ROUND ONE DEVICE (owner, 8 Dec): one task anyone sees (shared with the guest account, data/settings/schema.json `sees.guest`), its board drawn by its `activity` (details.activity), done as every task is by its one pill, keyed as every task is (task:chess; its records moved there by job chess-key-13dec). Proven by tools/checks/chess.js.",
+    "id": "chess",
+    "title": "Chess",
+    "activity": "chess",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: a general tool is never a card button): one task anyone sees, under Task › Tool, its sum and answer drawn by its `activity` (js/view.js calcPad_). Proven by tools/checks/calc-task.js.",
+    "id": "calculator",
+    "title": "Calculator",
+    "activity": "calculator",
+    "category": "Tool",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "PRINT AND POST IS A TOOL (owner, 13 Dec: not a Share option): one task under Task › Tool asking a printed copy of the papers last chosen in the Finder (js/learn.js printPostPad_, backend/print-post.gs). Proven by tools/checks/share-one.js.",
+    "id": "print-post",
+    "title": "Print and post",
+    "activity": "printPost",
+    "category": "Tool",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE E-INK SCREEN IS A TOOL (owner, 13 Dec: not a Share option): the owner's task under Task › Tool showing the one task last opened on his desk screen (js/learn.js einkPad_, backend/eink.gs). Proven by tools/checks/share-one.js.",
+    "id": "eink",
+    "title": "E-ink screen",
+    "activity": "eink",
+    "category": "Tool",
+    "madeBy": "$site"
+   }, {
+    "say": "FLAPPY BIRD IS A GAME (owner, 13 Dec: each game its own card under games; back from the older site): one task anyone sees, under Task › Game, its canvas drawn by its activity (js/games.js flappyBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "flappy-bird",
+    "title": "Flappy Bird",
+    "activity": "flappy",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE GAME CONSOLE IS A GAME (owner, 13 Dec; the emulators of the older site): a game file the person owns, played on this device by jsnes, never sent (js/games.js emulatorBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "game-console",
+    "title": "Game console",
+    "activity": "emulator",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "CHESS FOR FOUR, A STUB (owner, 13 Dec: queued): four armies on the 14 × 14 board in chess.js's pieces, no rules yet (js/games.js chess4Board_). Proven by tools/checks/game-tasks.js.",
+    "id": "chess-four",
+    "title": "Chess for four",
+    "activity": "chess4",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE HOMETOWN RACER IS A GAME (owner, 13 Dec; back from the older site, bare-bones): a car driven round a real town's streets from public OpenStreetMap maps (data/race-maps/, ODbL), a place chosen from the list, never the player's location (js/games.js racerBoard_). Proven by tools/checks/game-tasks.js.",
+    "id": "racer",
+    "title": "Hometown racer",
+    "activity": "racer",
+    "category": "Game",
+    "sharedWith": ["$guest"]
+   }, {
+    "say": "THE SPEED READER IS A TOOL (owner, 13 Dec): one task anyone sees, under Task › Tool; any text typed or pasted is shown one word at a time (js/view.js speedPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {"id": "speed-reader"},
+    "as": {"id": "speed-reader", "title": "{name}", "activity": "speedReader", "category": "Tool", "sharedWith": ["$guest"]}
+   }, {
+    "say": "THE LEGO VERIFIER IS A TOOL (owner, 13 Dec; in place of the trade-in): a set number and a written parts list (one line each, a part and its count) counted against the set's pieces in data/lego-sets.json, said as got of the set's total (js/view.js legoPad_). Proven by tools/checks/tool-tasks.js. Its name is its idea's (owner.json).",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {"id": "lego-verifier"},
+    "as": {"id": "lego-verifier", "title": "{name}", "activity": "legoVerifier", "category": "Tool", "sharedWith": ["$guest"]}
+   }, {
+    "say": "THE ROOM ORGANISER IS A TOOL (owner, 13 Dec): a stub, the owner's own until it does something (perhaps a variant of the LEGO verifier later). Its name is its idea's (owner.json).",
+    "from": "data/settings/owner.json",
+    "path": "features",
+    "only": {"id": "room-organiser"},
+    "as": {"id": "room-organiser", "title": "{name}", "category": "Tool", "madeBy": "$site"}
+   }, {
+    "say": "GMAIL SYNC IS A TOOL, BUILT SWITCHED OFF (owner, 13 Dec): listed only while settings.json gmailSync.on is true (off); it reads no mail yet. Proven by tools/checks/tool-tasks.js.",
+    "from": "data/settings/settings.json",
+    "path": "gmailSync",
+    "only": {"on": true},
+    "as": {"id": "gmail-sync", "title": "Gmail sync", "category": "Tool", "madeBy": "$site"}
+   }],
+   "list": {
+    "name": "Tasks",
+    "header": {"say":"ONE'S OWN LIST'S STORED HEADER ROW (owner, 9 Dec: the docket kind folded into task; `docket` is only the word its stored rows carry) (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).","in":"things","id":"person_id","fields":["person_id","cell","raw"]},
+    "say": "ONE LIST KIND (UNIFY NEXT 6): kept as rows of the items tab (`tasks`), each write tidied by listTidy_ as it is sent (`save: as-is`, only the fields sent).",
+    "save": "as-is",
+    "order": true,
+    "most": 300
+   },
+   "say": "the owner's tasks (owner, 17 Nov); rows in the items tab",
+   "sheet": {
+    "tab": "tasks",
+    "owner": [
+     "person_id"
+    ]
+   },
+   "find": {
+    "from": "store"
+   },
+   "ask": {
+    "keep": "dockets",
+    "stamp": {
+     "keyKind": "docket"
+    },
+    "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docket:fetch `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site. ONE TASK (owner, 9 Dec: all tasks are equal; \"Docket\" was only a name): the rows read from each person's own list are tasks like any other; `stamp` keeps their keys (`habit:docket:…`) and their save (their own list, `todo:save`) as they were, `keep` names where they are held beside the tasks tab's rows.",
+    "from": [
+     {
+      "item": "docket:fetch",
+      "body": {
+       "read": true
+      },
+      "path": [
+       "todo",
+       "lists",
+       "items"
+      ],
+      "mine": [
+       "todo",
+       "lists",
+       "items"
+      ],
+      "also": [
+       [
+        "birthdays"
+       ],
+       [
+        "dated"
+       ],
+       [
+        "shared"
+       ]
+      ],
+      "flat": true
+     }
+    ]
+   },
+   "order": [
+    "when",
+    "from"
+   ]
+  }
+ },
+ "activities": {
+  "say": "THE ONE ACTIVITY TABLE (owner, 10 Dec: one table, activity to everything said of it): every activity an item may carry (`activity`): what it is kept in, its shelf, its facets, how its body is drawn. `library: true` marks a learning activity (js/shell.js LIBS_). THE LIBRARY, KEYED BY ACTIVITY (owner, 9 Dec; step 3a): each learning activity's library file, Ledger tab, wire prefix, key and private fields, said once here and not on a kind, so a kind folded into task (its rows carrying `activity`) keeps them. `shelf` is the Find shelf a task of that activity stands on until Learn is a step under task (the one temporary Learn rule, js/shell.js kindOf_). `store` says where its private half is kept, never assumed: `tab` on its own Ledger tab (`tab`; the questions, 70 MB, stay there: owner, 10 Dec), `things`, a row of kind task with that activity (backend/library-things.gs), not on a tab of its own. AN ACTIVITY IS A DETAIL (owner, 9 Dec: everything is a task): an item holding `activity` has its body drawn by that activity's `draw`, a global function of the item (js/shell.js card_), whatever its kind; `source` is the file that draws it; `shelf` its Finder door (js/shell.js kindOf_, the one temporary rule, until the top level is derived). tools/checks/one-activity.js fails on a second table.",
+  "question": {
+   "library": true,
+   "store": "tab",
+   "tab": "lib_questions",
+   "name": "questions",
+   "order": 1,
+   "file": "data/questions.json",
+   "prefix": "q",
+   "key": [
+    "row_id"
+   ],
+   "slices": "data/q/index.json",
+   "because": "should",
+   "joined": {
+    "kind": "paper",
+    "say": "THE PAPER'S CARD, NOT COPIED (owner, 17 Nov): these fields are stored once, on the paper's own row (kind document, same paper_id), and joined onto each of its questions as the file is read (js/library.js libJoinPaper_, the backend's copy in cards-gen.gs). A question keeps one only where it differs (an override); null is none though the paper has one. source_id is read as source_id || paper_id, and dropped where it equals paper_id (21 Nov).",
+    "from": "document",
+    "by": "paper_id",
+    "fields": [
+     "name",
+     "subject",
+     "key_stage",
+     "band_type",
+     "band_value",
+     "company",
+     "exam_board",
+     "level",
+     "document_type",
+     "trackable",
+     "printable",
+     "source_url",
+     "year",
+     "paper",
+     "month",
+     "tier",
+     "spec_code",
+     "source_id",
+     "exam_date",
+     "pages",
+     "print_required"
+    ]
+   },
+   "private": [
+    "html",
+    "lead",
+    "diagram",
+    "answer",
+    "accept",
+    "choices",
+    "choice_right",
+    "order_ends",
+    "cells",
+    "mark_words",
+    "draw_answer",
+    "examiner_note",
+    "examiner_report",
+    "guide",
+    "card"
+   ],
+   "is": "thing",
+   "verbs": {
+    "read": {
+     "library": true
+    },
+    "save": {},
+    "delete": {}
+   },
+   "source": "data/questions.json + data-private + Ledger lib_questions",
+   "loader": "js/data.js, js/library.js",
+   "sheet": {
+    "tab": "lib_questions",
+    "columns": [
+     "row_id",
+     "id",
+     "paper_id",
+     "question",
+     "part",
+     "year"
+    ],
+    "id": "id",
+    "blob": true
+   },
+   "find": {
+    "entries": {
+     "question": {},
+     "answer": {}
+    }
+   },
+   "answer": {
+    "because": "should+persons",
+    "key": "answer",
+    "lostGlyphs": [
+     "html",
+     "text",
+     "words",
+     "answer"
+    ],
+    "lostGlyphsSay": "LOST MATHS IS WITHHELD (owner, 6 Dec): an item of a kind answered here whose `lostGlyphs` fields carry a private-use glyph is not shown (js/learn.js lostGlyphs_).",
+    "accept": "accept",
+    "or": "|",
+    "unseen": [
+     "mark_words",
+     "examiner_note",
+     "examiner_report"
+    ],
+    "unseenSay": "WHAT MARKS IT IS NEVER SHOWN ON THE QUESTION (owner, 7 Dec: marking shows only the score): these fields join key and accept, answered or not; they are the mark scheme item's body (`side`).",
+    "side": {
+     "because": "should.grow",
+     "field": "paper_side",
+     "question": "Question",
+     "scheme": "Mark scheme",
+     "shows": [
+      "answer",
+      "mark_words",
+      "examiner_note",
+      "examiner_report"
+     ],
+     "say": "THE MARK SCHEME IS ITS OWN ITEM (owner, 7 Dec): each question whose words hold its key (`lib_has` names `key`) is also a mark scheme item derived from the same row (js/learn.js learnRows_): every field but the private ones, `field` set to `scheme`, its body the `shows` fields. Its words come under the question's own id, so nothing is stored twice. Question and Mark scheme are the exam boards' own words. tools/checks/marking-score.js holds it."
+    },
+    "say": "ANSWERING (owner, 1 Dec: the site fosters learning): a record carrying `key` among its words is asked: the child fills a field and the card checks it against `key` (its words, tags dropped) or any of `accept` split at `or`.",
+    "form": {
+     "because": "persons",
+     "pad": {
+      "field": "answer_type",
+      "is": [
+       "drawing",
+       "annotate"
+      ],
+      "say": "THE DRAWING SURFACE ONLY WHERE THE ANSWER IS DRAWN (owner, 4 Dec): a drawn key, or an answer type named here; every other question is answered by typing."
+     },
+     "say": "ONE ANSWER AREA FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface over the record's `figure`, the same for all; marked only by code: the typed words against `key`/`accept`, the strokes against the record's `drawn` key (its grid read from the figure's own lines, half a square the tolerance). A record whose key the code cannot mark yet is asked all the same: Check keeps the answer unmarked (`sent`) and says so, and code marks it on read once a marker for that key exists (owner, 1 Dec).",
+     "drawn": "draw_answer",
+     "figure": "diagram",
+     "parts": {
+      "because": "site.form",
+      "say": "A QUESTION SHOWN AS ITS OWN PARTS, EACH ONCE, IN THE PAPER'S ORDER (owner, 3 Dec): the shared words over its parts, its own words, its figure, its table, then the answer place; what marks it never: that is the mark scheme item (answer.side). A part whose picture or words an earlier part already shows is not shown again.",
+      "before": [
+       "lead",
+       "html",
+       "diagram",
+       "cells"
+      ]
+     }
+    }
+   },
+   "shape": "Card",
+   "card": {
+    "id": [
+     "row_id",
+     "id"
+    ],
+    "lines": {
+     "say": "WHAT A LEARNER SEES OF IT (owner, 4 Dec): the title, its number, parts and marks; then one small detail line each; no other field is a line",
+     "title": {
+      "number": "question",
+      "parts": [
+       "part"
+      ],
+      "marks": "marks"
+     },
+     "detail": [
+      "topics"
+     ],
+     "proper": [
+      "Pythagoras",
+      "Venn",
+      "Pascal",
+      "Fibonacci",
+      "Euler",
+      "Newton",
+      "Celsius",
+      "Fahrenheit",
+      "Roman"
+     ],
+     "properSay": "a detail line is in sentence case (Calculating with decimals); these proper names keep their capital"
+    },
+    "name": "qCardName_(row)",
+    "tags": [
+     "subject",
+     "exam_board",
+     "level",
+     "key_stage",
+     "year"
+    ],
+    "links": [
+     "paper_id"
+    ],
+    "keep": "qCardKeep_(entry)",
+    "data": "kcQData_(item, entry)",
+    "question": {
+     "stem": "qCardPic_(entry)",
+     "box": {
+      "embed": "qsheet",
+      "look": "qsheet-embed"
+     },
+     "actions": "qCardTiles_(entry)",
+     "parts": {
+      "say": "THE ONE QUESTION CARD'S PARTS, IN ORDER (owner, 22 Nov: the Sunday email draws what the site draws, nothing of its own): the picture, the tags, the stem's words, the part's words, the options of a pick question, what they answered, the verdict, then the answer. The email's card (digest.gs digestCardMaker_) is made in this order and no other; `site` is the element each part is on the site's card, which tools/one-question-card.js holds both to. No name line: the site's card has none (its number and marks are tags).",
+      "order": [
+       "pic",
+       "tags",
+       "stem",
+       "words",
+       "choices",
+       "theirs",
+       "verdict",
+       "answer"
+      ],
+      "site": {
+       "pic": ".kc-pic > *",
+       "tags": ".kc-tags .qtag",
+       "stem": ".qsheet-stem",
+       "words": ".qsheet.qtext",
+       "choices": ".qp-optlist",
+       "theirs": ".qp-ans",
+       "verdict": ".qp-verdict",
+       "answer": ".qans-card"
+      }
+     }
+    },
+    "letter": {
+     "say": "THE QUESTION CARD AS THE SUNDAY EMAIL DRAWS IT (57a-62a): renderCard with an inline ink fills these styles, {token} from the email ink and the sizes here; mail clients read inline styles only.",
+     "labels": {
+      "theirs": "Their answer",
+      "right": "Answer"
+     },
+     "sizes": {
+      "radius": 0,
+      "round": 999,
+      "gap": 14,
+      "rule": "#171717",
+      "small": 12,
+      "body": 16
+     },
+     "cut": 2,
+     "perLine": 60,
+     "cls": {
+      "tag": "gi",
+      "verdict": "gi"
+     },
+     "styles": {
+      "card": "border-bottom:1px solid {rule};border-radius:{radius}",
+      "cell": "padding:{gap}px 0;font-size:{body}px",
+      "pic": "margin:0 0 {gap}px",
+      "tags": "font-size:{small}px;line-height:24px;margin:0 0 {gap}px",
+      "tag": "color:{hue};border:1px solid{edge};border-radius:{round}px;padding:0 6px",
+      "label": "margin-gap-px-0-4px",
+      "box": "border:1px solid {paneLine};border-radius:{round}px;padding:4px 14px;color:{ink}",
+      "value": "margin:0;color:{ink}",
+      "line": "margin:0",
+      "stem": "margin:0 0 10px;color:{dim}",
+      "words": "margin:0",
+      "choices": "margin:{gap}px 0 0",
+      "choice": "margin:0 0 4px;color:{ink}",
+      "pick": "font-size:{small}px;font-weight:bold;color:{tone}",
+      "verdict": "margin:{gap}px 0 0;font-weight:bold;color:{tone}"
+     }
+    }
+   },
+   "thing": {
+    "words": "name"
+   }
+  },
+  "content": {
+   "noun": "info card",
+   "info": true,
+   "info_note": "INFO CARDS (owner, 13 Dec: Textbooks fold into info cards): each textbook chapter is an info card, an ordinary task with text that is read, never edited (its lib_has words, js/shell.js cardWords_, the one way read-only text is shown), found under its subject, level and topic like everything else; its book is a detail (`book`, schema.json task), never a Textbooks activity, kind or door (tools/checks/info-cards.js). Still `content` in the wire id (prefix ct) and the file, so every saved answer and link keeps its key",
+   "library": true,
+   "store": "things",
+   "name": "textbooks",
+   "order": 2,
+   "file": "data/textbooks.json",
+   "prefix": "ct",
+   "key": [
+    "book_id",
+    "chapter"
+   ],
+   "skip": "anim",
+   "private": [
+    "idea",
+    "words",
+    "points",
+    "formulas",
+    "diagram"
+   ]
+  },
+  "practical": {
+   "library": true,
+   "facetsRead": [
+    "madeBy"
+   ],
+   "store": "things",
+   "name": "practicals",
+   "order": 3,
+   "file": "data/practicals.json",
+   "prefix": "pr",
+   "key": [
+    "practical_id"
+   ],
+   "private": [
+    "aim",
+    "outcome",
+    "safety",
+    "maths_link",
+    "equipment",
+    "steps",
+    "notes",
+    "science",
+    "log",
+    "variables",
+    "diagram",
+    "risks"
+   ]
+  },
+  "insert": {
+   "library": true,
+   "store": "things",
+   "name": "inserts",
+   "order": 5,
+   "file": "data/inserts.json",
+   "prefix": "in",
+   "key": [
+    "insert_id"
+   ],
+   "newer": true,
+   "private": [
+    "source_text"
+   ]
+  },
+  "libcard": {
+   "noun": "set text",
+   "library": true,
+   "facetsRead": [
+    "writing",
+    "book",
+    "madeBy"
+   ],
+   "name": "texts",
+   "prefix": "bib",
+   "key": [
+    "_in",
+    "row_id"
+   ],
+   "because": "site.form"
+  },
+  "paper": {
+   "library": true,
+   "facetsRead": [
+    "madeBy"
+   ]
+  },
+  "booking": {
+   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). seen like every task by its made_by, shared_with and person alone (backend/items.gs itemMaySee_, no activity of its own; tools/checks/task-private.js); its money open to everyone on it, no field hidden (owner, 10 Dec: no see.hide.admin). `card`: its receipt card and its letter (the email says the site card), said here once; its `is` makes it a kind of its own name for every tool (tools/lib/kinds-src.js), its rows tasks carrying the activity; the stored kind booking is gone (owner, 10 Dec), its rows moved by booking-task-10dec.",
+   "is": "record",
+   "sheet": {"columns": ["job_id", "subject", "level", "tutor", "venue", "price", "unit", "rate", "weeks", "client", "slots"], "id": "job_id", "owner": ["booked_by", "client_hosts"]},
+   "fields": [{"f": "room", "type": "text", "max": 80}, {"f": "venue", "type": "text", "max": 80}, {"f": "level", "type": "text", "max": 80}],
+   "find": {"entries": {"receipt": {}, "offBooking": {}}},
+   "shape": "Card",
+   "live": {"money": "kcBookingMoney_(row)"},
+   "thing": {"words": "subject"},
+   "card": {
+    "card": "receipt",
+    "id": [
+     "id",
+     "jobId",
+     "job_id"
+    ],
+    "facts": true,
+    "tags": [
+     "subject",
+     "level",
+     "tutor",
+     "venue"
+    ],
+    "record": {
+     "name": [
+      [
+       "subject",
+       "=Session"
+      ],
+      [
+       "level"
+      ]
+     ],
+     "pills": [
+      "=Booking",
+      "subject",
+      "tutor:name",
+      "when",
+      "money.rate"
+     ],
+     "status": {
+      "fact": "paid",
+      "look": {
+       "Unpaid": "is-new"
+      }
+     },
+     "sum": [
+      "who",
+      "weeks",
+      "money.total"
+     ]
+    },
+    "tool": "jobPage_(raw)",
+    "letter": {
+     "say": "THE BOOKING AS AN EMAIL SAYS IT (owner, 23 Nov: EVERY EMAIL CARD IS THE SITE CARD): renderCard with inline \"text\" draws the site card's own parts in the site card's order (`cardSiteParts_`: the record's name, the tags, the pills, the status, the sum), each a bullet line through the words file where `words` says how; a part with no way said is the site's alone (its Booking label, the tutor, the paid pill). A `money.*` part is a price, never said to a child or when prices are off. tools/one-email-card.js holds it.",
+     "bullet": "• ",
+     "aliases": {
+      "say": "A FIELD BY ANOTHER COLUMN'S NAME (unify job J): cardLetterRow_ reads the field, or failing it the first of these the row has (a Jobs row says weekday and start_time).",
+      "day": [
+       "weekday"
+      ],
+      "time": [
+       "start_time"
+      ]
+     },
+     "rows": {
+      "say": "A LETTER THAT SAYS LESS (unify job J): cardLetterRow_(kind, src, name) and the card draw only these of the site card's parts; without a name, every part `words` says.",
+      "cancelled": [
+       "name",
+       "when"
+      ]
+     },
+     "words": {
+      "say": "HOW THE EMAIL SAYS A SITE PART, keyed by the site card's part and never an order of its own: `word` the words file's line, `need` the row's fields, `alone` the field said when the rest are missing.",
+      "name": {
+       "word": "card-subject-level",
+       "need": [
+        "subject",
+        "level"
+       ],
+       "alone": "subject"
+      },
+      "venue": {
+       "need": [
+        "location"
+       ],
+       "alone": "location"
+      },
+      "when": {
+       "word": "card-day-at-time",
+       "need": [
+        "day",
+        "time"
+       ],
+       "date": true,
+       "alone": "any"
+      },
+      "weeks": {
+       "word": "card-dates",
+       "need": [
+        "dates"
+       ]
+      },
+      "money.total": {
+       "word": "card-total",
+       "need": [
+        "price"
+       ],
+       "money": true,
+       "as": {
+        "price": "total"
+       }
+      }
+     }
+    }
+   }
+  },
+  "chess": {
+   "noun": "chess game",
+   "draw": "chessBoard_",
+   "source": "js/chess.js"
+  },
+  "calculator": {
+   "noun": "calculator",
+   "draw": "calcPad_",
+   "source": "js/view.js"
+  },
+  "printPost": {
+   "noun": "printed copy",
+   "draw": "printPostPad_",
+   "source": "js/learn.js"
+  },
+  "eink": {
+   "noun": "desk screen",
+   "draw": "einkPad_",
+   "source": "js/learn.js"
+  },
+  "flappy": {
+   "noun": "game",
+   "draw": "flappyBoard_",
+   "source": "js/games.js"
+  },
+  "emulator": {
+   "noun": "console",
+   "draw": "emulatorBoard_",
+   "source": "js/games.js"
+  },
+  "chess4": {
+   "noun": "board",
+   "draw": "chess4Board_",
+   "source": "js/games.js"
+  },
+  "racer": {
+   "noun": "race",
+   "draw": "racerBoard_",
+   "source": "js/games.js"
+  },
+  "speedReader": {
+   "noun": "speed reader",
+   "draw": "speedPad_",
+   "source": "js/view.js"
+  },
+  "legoVerifier": {
+   "noun": "parts check",
+   "draw": "legoPad_",
+   "source": "js/view.js"
+  },
+  "icon": {
+   "say": "ICONS ARE MEDIA (owner, 9 Dec): each row of data/icons.json (one per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`, a task with activity icon on the media shelf, open to anyone; its picture its master image and its notes its identifying marks (schema.json: no field of its own). Proven by tools/checks/icons.js.",
+   "is": "thing",
+   "thing": {
+    "words": "title"
+   },
+   "find": {
+   },
+   "items": {
+    "from": "data/icons.json",
+    "as": {
+     "id": "icon-{id}",
+     "title": "{title}",
+     "subject": "Religious Studies",
+     "topic": "{subject}",
+     "tradition": "{tradition}",
+     "century": "{century}",
+     "picture": "<img src=\"data/icons/master/{id}.jpg\" alt=\"{title}\" loading=\"lazy\">",
+     "notes": "{marks}"
+    }
+   },
+   "card": {
+    "because": "should",
+    "body": [
+     "notes"
+    ],
+    "hide": [
+     "id",
+     "kind"
+    ]
+   }
+  },
+  "video": {
+   "say": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
+   "is": "thing",
+   "thing": {
+    "words": "title"
+   },
+   "find": {
+   },
+   "ask": {
+    "say": "THE VIDEOS THIS VIEWER MAY SEE, asked by a signed-in viewer only (js/view.js kindAsks_), each row already narrowed by the backend (videosFor_).",
+    "from": [
+     {
+      "item": "video:fetch",
+      "path": [
+       "videos"
+      ]
+     }
+    ]
+   },
+   "list": {
+    "name": "Media",
+    "need": [
+     "title"
+    ],
+    "fields": [
+     {
+      "f": "title",
+      "type": "text"
+     },
+     {
+      "f": "minutes",
+      "type": "number"
+     },
+     {
+      "f": "videoType",
+      "type": "text"
+     },
+     {
+      "f": "videoYear",
+      "type": "text"
+     },
+     {
+      "f": "videoCategory",
+      "type": "text"
+     },
+     {
+      "f": "category",
+      "type": "text"
+     },
+     {
+      "f": "play",
+      "type": "text"
+     },
+     {
+      "f": "see",
+      "type": "text"
+     },
+     {
+      "f": "season",
+      "type": "number"
+     },
+     {
+      "f": "episode",
+      "type": "number"
+     },
+     {
+      "f": "show",
+      "type": "text"
+     },
+     {
+      "f": "subject",
+      "type": "text"
+     }
+    ]
+   },
+   "card": {
+    "because": "should",
+    "play": [
+     "play"
+    ],
+    "hide": [
+     "id",
+     "kind",
+     "minutes",
+     "play",
+     "see",
+     "season",
+     "episode",
+     "show",
+     "videoCategory",
+     "videoType",
+     "videoYear"
+    ]
+   }
+  }
+ },
+ "cells": {
+  "business": {
+   "store": {
+    "in": "config",
+    "from": "set",
+    "partial": true,
+    "note": "The business profile and the policies (owner, 28 Nov)."
+   },
+   "fields": [
+    {
+     "f": "policy_email",
+     "type": "text",
+     "max": 300
+    },
+    {
+     "f": "policy_phone",
+     "type": "text",
+     "max": 300
+    },
+    {
+     "f": "policy_address",
+     "type": "text",
+     "max": 300
+    },
+    {
+     "f": "policy_ico",
+     "type": "text",
+     "max": 300
+    },
+    {
+     "f": "policy_insurer",
+     "type": "text",
+     "max": 300
+    },
+    {
+     "f": "policy_dsl_name",
+     "type": "text",
+     "max": 300
+    },
+    {
+     "f": "policy_deputy_dsl",
+     "type": "text",
+     "max": 300
+    }
+   ]
+  },
+  "listed": {
+   "store": {
+    "in": "person",
+    "whose": "who"
+   },
+   "fields": [
+    {
+     "f": "listed",
+     "from": "on",
+     "type": "flag",
+     "as": [
+      "TRUE",
+      "FALSE"
+     ]
+    }
+   ]
+  },
+  "notify": {
+   "store": {
+    "in": "person",
+    "whose": "self",
+    "family": true
+   },
+   "fields": [
+    {
+     "f": "on",
+     "type": "flag"
+    }
+   ]
+  },
+  "profile": {
+   "store": {
+    "in": "person",
+    "whose": "target"
+   },
+   "fields": [],
+   "say": "A PERSON'S OWN FIELDS (owner, 29 Nov): declared once as the person form groups (PROFILE_EDITABLE, admins also PROFILE_READONLY) and each field's `chars`; a profile save's refusals, cells and after-steps are ITEM_HOOKS_.profile (post-account.gs profilePre_/profileCells_/profileAfter_)."
+  },
+  "say": "KINDS KEPT IN CELLS (owner, 29 Nov: one generic save): `store.in` person (a column of a person's row) or config (key rows); `whose` self (an admin or, with `family`, a parent may name `targetId`) or who (`who`/`whoId`); `from` set reads the fields from the request's `set`; `partial` writes only the fields sent; `hook` names the declared precondition/tidy/answer in items.gs ITEM_HOOKS_. Saved by items.gs itemSave_ (itemCellSave_).",
+  "timetable": {
+   "store": {
+    "in": "person",
+    "whose": "self"
+   },
+   "fields": [
+    {
+     "f": "timetable",
+     "type": "text",
+     "max": 40000,
+     "need": true
+    }
+   ]
+  },
+  "todo": {
+   "store": {
+    "in": "person",
+    "whose": "self"
+   },
+   "fields": [
+    {
+     "f": "todo",
+     "type": "text"
+    }
+   ]
+  },
+  "words": {
+   "store": {
+    "in": "config",
+    "note": "The site's words an admin typed in place over the code's (497), {card|slot: text}. Empty: the code's own words."
+   },
+   "fields": []
+  }
+ },
+ "stored": {
+  "venue": {
+   "say": "THE OLD VENUES TAB'S NAME (owner, 10 Dec: a place is a person row): its rows are place things since venues-places-4dec, read by placesTab_ (backend/store-places.gs) and sent as person rows (payload venues); kept only so the done jobs venues-places-4dec and venues-gone-6dec, and their proofs, still name it.",
+   "sheet": {
+    "tab": "venues",
+    "columns": [
+     "name",
+     "focus",
+     "borough",
+     "city",
+     "tags",
+     "maxCapacity",
+     "bestRate"
+    ],
+    "also": [
+     "rooms"
+    ],
+    "id": "venue_id"
+   },
+   "thing": {
+    "words": "name",
+    "goal": "teaching",
+    "set": [],
+    "time": null
+   }
+  },
+  "answer": {
+   "sheet": {
+    "tab": "answers",
+    "id": [
+     "person_id",
+     "answer_key"
+    ],
+    "owner": [
+     "person_id"
+    ]
+   }
+  },
+  "application": {
+   "sheet": {
+    "tab": "applications",
+    "id": "application_id",
+    "list": {
+     "keep": [],
+     "out": {
+      "id": "application_id",
+      "at": "at ms",
+      "status": "status norm",
+      "statusAt": "status_at ms",
+      "personId": "person_id"
+     },
+     "sort": "-at"
+    },
+    "owner": [
+     "person_id"
+    ]
+   },
+   "groups": {
+    "because": "should",
+    "say": "AN APPLICATION'S STATUSES IN ORDER, AND THE ONES STILL WAITING ON AN ADMIN (constants.gs APPLICATION_STATUSES, APPLICATION_OPEN).",
+    "statuses": [
+     "new",
+     "interview",
+     "approved",
+     "declined"
+    ],
+    "open": [
+     "new",
+     "interview"
+    ]
+   }
+  },
+  "booking_event": {
+   "sheet": {
+    "tab": "events",
+    "to": "events",
+    "at": "at",
+    "who": "actor",
+    "what": "action",
+    "item": "job_id"
+   }
+  },
+  "claude_note": {
+   "sheet": {
+    "tab": "claude_notes",
+    "id": "note_id"
+   }
+  },
+  "client_error": {
+   "sheet": {
+    "tab": "client_errors",
+    "id": "error_id",
+    "list": {
+     "keep": [
+      "error_id"
+     ],
+     "out": {
+      "id": "error_id",
+      "first": "first_at ms",
+      "last": "last_at ms",
+      "count": "count num",
+      "devices": "devices num",
+      "message": "message",
+      "where": "where",
+      "version": "version",
+      "screen": "screen"
+     },
+     "sort": "-last",
+     "max": 50
+    }
+   }
+  },
+  "digest": {
+   "sheet": {
+    "tab": "digest_log",
+    "to": "events",
+    "at": "at",
+    "who": "learner_id",
+    "what": "status",
+    "item": "week_of"
+   }
+  },
+  "exam": {
+   "sheet": {
+    "tab": "exams",
+    "id": "exam_id",
+    "owner": [
+     "person_id"
+    ]
+   }
+  },
+  "fact": {
+   "append": true,
+   "fields": [
+    {
+     "f": "who",
+     "type": "person",
+     "max": 80,
+     "need": true
+    },
+    {
+     "f": "what",
+     "type": "choice",
+     "options": "person.facts.keys",
+     "need": true
+    },
+    {
+     "f": "value",
+     "type": "text",
+     "max": 2000,
+     "need": true
+    },
+    {
+     "f": "as_of",
+     "given_by": "today",
+     "type": "date"
+    }
+   ],
+   "sheet": {
+    "tab": "facts",
+    "id": [
+     "who",
+     "what"
+    ],
+    "owner": [
+     "who"
+    ]
+   }
+  },
+  "family_link": {
+   "sheet": {
+    "tab": "family",
+    "id": "link_id",
+    "owner": [
+     "parent_id",
+     "child_id"
+    ]
+   }
+  },
+  "health": {
+   "sheet": {
+    "tab": "health_log",
+    "to": "events",
+    "at": "at",
+    "who": "device",
+    "what": "version",
+    "item": ""
+   }
+  },
+  "herd_question": {
+   "sheet": {
+    "tab": "herd",
+    "id": "question_id"
+   }
+  },
+  "holiday": {
+   "sheet": {
+    "tab": "holidays",
+    "id": "holiday_id"
+   }
+  },
+  "lens": {
+   "sheet": {
+    "tab": "lens_log",
+    "to": "events",
+    "at": "at",
+    "who": "by_id",
+    "what": "action",
+    "item": "for_id"
+   }
+  },
+  "lib_serve": {
+   "sheet": {
+    "tab": "lib_log",
+    "to": "events",
+    "at": "last_at",
+    "who": "person_id",
+    "what": "served",
+    "item": "day"
+   }
+  },
+  "library_card": {
+   "sheet": {
+    "tab": "library_cards",
+    "id": [
+     "person_id",
+     "library"
+    ],
+    "owner": [
+     "person_id"
+    ]
+   }
+  },
+  "option": {
+   "sheet": {
+    "tab": "options",
+    "id": [
+     "list_name",
+     "value"
+    ]
+   }
+  },
+  "price_rule": {
+   "sheet": {
+    "tab": "pricing",
+    "id": [
+     "kind",
+     "label"
+    ]
+   }
+  },
+  "promo_code": {
+   "sheet": {
+    "tab": "promo_codes",
+    "id": "code"
+   }
+  },
+  "push_token": {
+   "sheet": {
+    "tab": "push_tokens",
+    "id": "token_id"
+   },
+   "groups": {
+    "because": "should+persons",
+    "say": "THE SCRIPT PROPERTIES THAT HOLD THE FIREBASE KEYS (push.gs PUSH_PROPS): set in Apps Script, never in the repository; none set means push is off.",
+    "props": [
+     "FCM_PROJECT_ID",
+     "FCM_CLIENT_EMAIL",
+     "FCM_PRIVATE_KEY"
+    ]
+   }
+  },
+  "qualification": {
+   "sheet": {
+    "tab": "qualifications",
+    "id": [
+     "person_id",
+     "subject",
+     "level"
+    ],
+    "owner": [
+     "person_id"
+    ]
+   }
+  },
+  "reaction": {
+   "sheet": {
+    "tab": "post_reactions",
+    "to": "events",
+    "at": "reacted_on",
+    "who": "person_id",
+    "what": "emoji",
+    "item": "post_id"
+   }
+  },
+  "receipt": {
+   "sheet": {
+    "tab": "receipts",
+    "id": "receipt_id",
+    "owner": [
+     "person_id"
+    ]
+   }
+  },
+  "record": {
+   "sheet": {
+    "tab": "records",
+    "id": "record_id",
+    "list": {
+     "keep": [
+      "title",
+      "active true"
+     ],
+     "out": {
+      "id": "record_id",
+      "category": "category",
+      "title": "title",
+      "provider": "provider",
+      "reference": "reference",
+      "due_on": "due_on iso",
+      "cost": "cost",
+      "link": "link",
+      "notes": "notes",
+      "updated_at": "updated_at when"
+     }
+    }
+   },
+   "groups": {
+    "because": "should",
+    "say": "THE FIELDS A RECORD'S CARD SHOWS ON ITS PAGE (records.gs RECORD_PAGE_FIELDS).",
+    "page": [
+     "category",
+     "title",
+     "provider",
+     "reference",
+     "due_on"
+    ]
+   }
+  },
+  "report": {
+   "sheet": {
+    "tab": "reports",
+    "id": "report_id"
+   }
+  },
+  "room": {
+   "sheet": {
+    "tab": "rooms",
+    "id": "room_id"
+   }
+  },
+  "setting": {
+   "sheet": {
+    "tab": "config",
+    "id": "key"
+   }
+  },
+  "submission": {
+   "sheet": {
+    "tab": "submissions",
+    "to": "events",
+    "at": "submitted_at",
+    "who": "person_id",
+    "what": "verdict",
+    "item": "key"
+   }
+  },
+  "trip": {
+   "sheet": {
+    "tab": "trips",
+    "id": "trip_id"
+   }
+  },
+  "vote": {
+   "sheet": {
+    "tab": "post_votes",
+    "to": "events",
+    "at": "voted_on",
+    "who": "person_id",
+    "what": "choice",
+    "item": "post_id"
+   }
+  }
+ },
+ "ledger": {
+  "columns": {
+   "people": [
+    "person_id",
+    "role",
+    "first_name",
+    "last_name",
+    "handle",
+    "handle_changed_at",
+    "handle_was",
+    "name_was",
+    "email",
+    "phone",
+    "pin",
+    "date_of_birth",
+    "parent_email",
+    "said_child",
+    "verified",
+    "verify_token",
+    "listed",
+    "details_confirmed",
+    "joined_on",
+    "came_from",
+    "invited_by",
+    "referral_code",
+    "photo",
+    "photos",
+    "video",
+    "video_file",
+    "jobs",
+    "headline",
+    "adjective_1",
+    "adjective_2",
+    "adjective_3",
+    "years_experience",
+    "age_min",
+    "age_max",
+    "focus",
+    "dbs_checked",
+    "dbs_checked_on",
+    "dbs_number",
+    "address",
+    "town",
+    "city",
+    "borough",
+    "postcode",
+    "travel_km",
+    "travel_mode",
+    "rate_per_hour",
+    "extra_seat_rate",
+    "subject_mult",
+    "level_mult",
+    "manager",
+    "min_students",
+    "max_students",
+    "min_hours",
+    "max_hours",
+    "pricing_changed_at",
+    "agreement_signed_at",
+    "agreement_version",
+    "children",
+    "favourite_colour",
+    "allows",
+    "language",
+    "exam_small_date",
+    "exam_big_date",
+    "weekly_email",
+    "bookings_email",
+    "posts_email",
+    "referrals_email",
+    "approvals_email",
+    "channel",
+    "friends",
+    "notepad",
+    "todo",
+    "assignments",
+    "timetable"
+   ],
+   "qualifications": [
+    "person_id",
+    "subject",
+    "level",
+    "grade",
+    "institution",
+    "completed",
+    "teach",
+    "can_teach"
+   ],
+   "library_cards": [
+    "person_id",
+    "library",
+    "card_number",
+    "pin"
+   ],
+   "receipts": [
+    "receipt_id",
+    "kind",
+    "job_id",
+    "order_id",
+    "person_id",
+    "issued_on",
+    "total_pence",
+    "currency",
+    "lines",
+    "note"
+   ],
+   "venues": [
+    "venue_id",
+    "name",
+    "focus",
+    "borough",
+    "city",
+    "postcode",
+    "lat",
+    "lng",
+    "town",
+    "photo",
+    "link",
+    "description",
+    "cost_per_hour",
+    "max_students",
+    "min_students",
+    "takes_all_seats",
+    "min_hours",
+    "max_hours",
+    "notice_days",
+    "availability",
+    "tutors_happy_here"
+   ],
+   "jobs": [
+    "job_id",
+    "status",
+    "subject",
+    "level",
+    "service",
+    "weekday",
+    "start_time",
+    "hours_per_session",
+    "venue",
+    "client_hosts",
+    "term_name",
+    "session_dates",
+    "price_total",
+    "tutor_pay",
+    "travel_paid",
+    "admin_profit",
+    "max_students",
+    "open_to_others",
+    "for_children",
+    "split_emails",
+    "stealable",
+    "created_at",
+    "kind",
+    "closes_on",
+    "booked_by",
+    "gross",
+    "tutor_payout",
+    "venue_cost",
+    "materials_charge",
+    "materials_cost",
+    "tickets_cost",
+    "card_fees",
+    "discount_type",
+    "discount_value",
+    "discount_code",
+    "discount_absorbed_by",
+    "net_profit",
+    "priced_at",
+    "format",
+    "practical_id",
+    "trip_id",
+    "slot_codes",
+    "room"
+   ],
+   "events": [
+    "event_id",
+    "at",
+    "job_id",
+    "actor",
+    "role",
+    "action",
+    "target",
+    "message",
+    "request_id"
+   ],
+   "terms": [
+    "term_id",
+    "term_name",
+    "kind",
+    "display_name",
+    "start_date",
+    "end_date",
+    "last_sunday"
+   ],
+   "herd": [
+    "question_id",
+    "question",
+    "sort_order",
+    "active",
+    "notes"
+   ],
+   "facts": [
+    "who",
+    "what",
+    "value",
+    "as_of"
+   ],
+   "pricing": [
+    "kind",
+    "label",
+    "surcharge_per_hour",
+    "note"
+   ],
+   "config": [
+    "key",
+    "value",
+    "what_it_does"
+   ],
+   "options": [
+    "list_name",
+    "value",
+    "sort_order",
+    "focus"
+   ],
+   "rooms": [
+    "room_id",
+    "venue",
+    "name",
+    "rate_per_hour",
+    "concession_rate",
+    "min_capacity",
+    "max_capacity",
+    "availability",
+    "notes",
+    "active"
+   ],
+   "posts": [
+    "approved",
+    "approved_by",
+    "approved_on",
+    "post_id",
+    "author",
+    "image",
+    "image_w",
+    "image_h",
+    "media",
+    "caption",
+    "file_name",
+    "body",
+    "location",
+    "posted_by",
+    "reactions",
+    "poll",
+    "creation_date",
+    "uploaded_date",
+    "posted_on",
+    "pinned",
+    "active"
+   ],
+   "post_reactions": [
+    "reaction_id",
+    "post_id",
+    "person_id",
+    "emoji",
+    "reacted_on"
+   ],
+   "post_votes": [
+    "vote_id",
+    "post_id",
+    "person_id",
+    "choice",
+    "voted_on"
+   ],
+   "push_tokens": [
+    "token_id",
+    "person_id",
+    "token",
+    "device",
+    "off",
+    "added_on"
+   ],
+   "records": [
+    "record_id",
+    "category",
+    "title",
+    "provider",
+    "reference",
+    "due_on",
+    "cost",
+    "link",
+    "notes",
+    "active",
+    "updated_at"
+   ],
+   "family": [
+    "link_id",
+    "parent_id",
+    "child_id",
+    "child_typed",
+    "state",
+    "asked_on",
+    "answered_on"
+   ],
+   "answers": [
+    "person_id",
+    "answer_key",
+    "value",
+    "edited_at",
+    "saved_at"
+   ],
+   "submissions": [
+    "person_id",
+    "key",
+    "label",
+    "words",
+    "answer",
+    "verdict",
+    "submitted_at",
+    "event_id",
+    "pressed_at",
+    "photos",
+    "feedback"
+   ],
+   "reports": [
+    "report_id",
+    "at",
+    "person_id",
+    "question_id",
+    "paper_id",
+    "part",
+    "label",
+    "reason",
+    "note",
+    "finder",
+    "device",
+    "status",
+    "status_at",
+    "kind",
+    "item_id",
+    "reporter_rank",
+    "status_by"
+   ],
+   "claude_notes": [
+    "note_id",
+    "made_at",
+    "made_by",
+    "column",
+    "item_id",
+    "item_label",
+    "note",
+    "status",
+    "done_at"
+   ],
+   "client_errors": [
+    "error_id",
+    "first_at",
+    "last_at",
+    "count",
+    "devices",
+    "message",
+    "where",
+    "version",
+    "screen"
+   ],
+   "health_log": [
+    "at",
+    "version",
+    "rank",
+    "device",
+    "load_ms",
+    "find_ms",
+    "long_tasks",
+    "long_ms",
+    "heap_mb",
+    "errors"
+   ],
+   "lens_log": [
+    "at",
+    "by_id",
+    "for_id",
+    "action",
+    "fields"
+   ],
+   "applications": [
+    "application_id",
+    "at",
+    "person_id",
+    "status",
+    "status_at",
+    "subjects",
+    "qualifications",
+    "dbs_number",
+    "dbs_issued",
+    "dbs_needed",
+    "right_to_work",
+    "experience",
+    "availability",
+    "area",
+    "ref1_name",
+    "ref1_contact",
+    "ref2_name",
+    "ref2_contact",
+    "statement",
+    "cv_link",
+    "consent",
+    "full_name",
+    "phone",
+    "email",
+    "address",
+    "postcode",
+    "dob",
+    "id_doc",
+    "rtw_doc",
+    "qual_docs",
+    "ref1_relationship",
+    "ref1_email",
+    "ref1_phone",
+    "ref2_relationship",
+    "ref2_email",
+    "ref2_phone",
+    "dbs_update_consent",
+    "rate"
+   ],
+   "lib_questions": [
+    "id",
+    "checksum",
+    "parts",
+    "content_1",
+    "content_2",
+    "content_3",
+    "content_4",
+    "content_5",
+    "content_6"
+   ],
+   "lib_projects": [
+    "id",
+    "checksum",
+    "parts",
+    "content_1",
+    "content_2",
+    "content_3",
+    "content_4",
+    "content_5",
+    "content_6"
+   ],
+   "lib_log": [
+    "day",
+    "person_id",
+    "served",
+    "ids",
+    "refused",
+    "last_at"
+   ],
+   "digest_log": [
+    "week_of",
+    "learner_id",
+    "parent_id",
+    "to",
+    "subject",
+    "questions",
+    "status",
+    "at",
+    "note"
+   ],
+   "holidays": [
+    "holiday_id",
+    "name",
+    "date",
+    "year",
+    "kind",
+    "opens_days",
+    "trail_days",
+    "event_name",
+    "venue",
+    "price_per_child",
+    "max_children",
+    "hours",
+    "blurb",
+    "active",
+    "notes"
+   ],
+   "exams": [
+    "exam_id",
+    "person_id",
+    "subject",
+    "label",
+    "exam_date",
+    "kind",
+    "board",
+    "notes",
+    "active"
+   ],
+   "trips": [
+    "trip_id",
+    "name",
+    "focus",
+    "description",
+    "photo",
+    "link",
+    "provider",
+    "price_per_child",
+    "hours",
+    "min_children",
+    "max_children",
+    "venue",
+    "address",
+    "date",
+    "notice_days",
+    "active",
+    "notes",
+    "trip_id",
+    "place",
+    "ticket_child",
+    "ticket_adult",
+    "travel_per_child",
+    "ratio"
+   ],
+   "promo_codes": [
+    "code",
+    "type",
+    "value",
+    "absorbed_by",
+    "max_uses",
+    "used",
+    "expires",
+    "active",
+    "notes"
+   ]
+  },
+  "columnsSay": {
+   "people": "---------- THE PEOPLE TAB, REDESIGNED",
+   "people.person_id": "who they are",
+   "people.name_was": "EVERY WHOLE NAME THEY HAVE HAD BEFORE, newest first — written by `updateProfile` when a name changes, so a child whose surname was corrected after she booked",
+   "people.email": "how to reach them, and how they sign in",
+   "people.said_child": "SAID AT SIGN-UP THAT THEY ARE A CHILD (owner, 4 Dec; fact `persons`): `yes` when `register` was told the account is for one learning (who=student); read by relOfRow_ only while no date of birth is given, the date then deciding.",
+   "people.parent_email": "A GROWN-UP'S ADDRESS, FOR A CHILD WHO HAS NONE — written by `register` when a child makes their own account with no email of their own.",
+   "people.verified": "the account",
+   "people.photo": "the profile a parent reads",
+   "people.video_file": "THE INTRO VIDEO A TUTOR UPLOADED: its Drive file id in the private tutor-videos folder (`postVideoPart_`).",
+   "people.jobs": "CURRENT AND PAST JOBS, one cell of JSON — `jobsIn`/`jobsOut` in core.gs, like the photographs.",
+   "people.age_min": "THE AGES THEY TEACH: a whole number or the word `Adults`, out of `AGE_OPTIONS` — see `ageRefusal_` in people.gs. Not on the pricing page: the age range does not decide a price.",
+   "people.dbs_checked_on": "THE TUTOR'S DBS (10 Nov): when the admin last ran the online check, and the certificate it checks; admin-only (listStaff).",
+   "people.address": "where they are",
+   "people.language": "THE LANGUAGE THEY READ (persons: each reads best in their own): an ISO 639-1 code (pt); blank is their browser's. Sent with the sign-in reply; js/shared-country.js lang_ reads it.",
+   "people.allows": "WHAT A CHILD MAY SEE (persons: a child chooses within what those who look after them allow): a list of Find choices [{field, value}] a carer set (postChildAllows_); blank is no limit. A record answering a field in it, with no allowed value, is not drawn for that child (js/access.js allowedFor_).",
+   "people.travel_mode": "HOW THEY GET ABOUT (owner, 29 Nov): driving, walking, bicycling or transit; a place's minutes to get there are worked out by it (placeLeadsPure_).",
+   "people.rate_per_hour": "what they charge, and when they can teach",
+   "people.subject_mult": "THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov): \"Maths=1.1, GCSE=1.2\", blank or unnamed = 1.",
+   "people.manager": "WHO MANAGES THIS TUTOR (13 Nov): a person id the tutor chooses (an admin may too); blank is the admin. `chainShares_` splits the extra-seat money up it.",
+   "people.children": "a family's and a student's own",
+   "people.weekly_email": "THE WEEKLY PARENT EMAIL, PER PARENT — see backend/digest.gs.",
+   "people.bookings_email": "---------- AND EVERY OTHER EMAIL SOMEBODY MAY TURN OFF, ONE COLUMN EACH — see `NOTIFY_KINDS`",
+   "people.assignments": "ASSIGNMENTS (owner, 18 Nov): the person's own school or uni work, JSON, as `todo` is (post-account.gs assignmentsTidy_).",
+   "people.timetable": "THE TIMETABLE WIDGET'S WEEK — what somebody writes down around their sessions.",
+   "qualifications": "---------- ONE ROW PER QUALIFICATION",
+   "library_cards": "---------- ONE ROW PER LIBRARY CARD",
+   "receipts": "---------- RECEIPTS NAMES IN ONE PLACE (owner, 12 Nov): no tab but people stores a name or handle; an old row's `person_name`/`handle` cell is still read by header as a fallback.",
+   "venues.postcode": "WHERE IT ACTUALLY IS.",
+   "venues.takes_all_seats": "TRUE where a booking takes every seat the tutor holds (owner, 8 Nov: the client's house) — a field, so no code checks a name.",
+   "jobs.price_total": "WHAT IT COST, beside what it earned.",
+   "jobs.open_to_others": "WHO THE SESSION IS FOR, by name, as the parent ticked them at booking. WHETHER A FAMILY THIS ONE HAS NEVER MET MAY ASK TO JOIN, answered by the client at booking.",
+   "jobs.kind": "WHAT KIND OF SESSION THIS IS, and it is the one column that changes the RULES rather than the facts.",
+   "jobs.closes_on": "WHEN THE LIST SHUTS.",
+   "jobs.booked_by": "WHO MADE IT, when that is not the family it is for.",
+   "jobs.gross": "---------- WHAT THE BOOKING EARNS, KEPT AS IT WAS AGREED (docs/history/353)",
+   "jobs.slot_codes": "EVERY BOOKED HOUR as grid codes, `m16,m17,f10` (434) — `weekday`/`start_time` kept only the first run.",
+   "jobs.room": "THE ROOM INSIDE THE VENUE (owner, 7 Nov): staff fill it in after booking; the family only reads it on the card.",
+   "terms.kind": "WHAT KIND of interval it is:",
+   "herd": "---------- HERD MENTALITY'S QUESTIONS",
+   "facts": "A PERSON FACT (kinds.json person.facts.row): `what` one of PERSON_FACT_KEYS (cards-gen.gs), a value may be a range \"7-8\".",
+   "options.focus": "WHAT KIND of thing it is.",
+   "rooms": "ROOMS. A venue is a building; a room is what you actually hire, and Richmond has several at different prices holding different numbers.",
+   "posts": "A `feed` tab lived here. `widgets` WAS HERE — a tab nothing read; the tools and games are `WIDGETS` in js/map.js (379). BRANDING. Key and value, not a column each. ---------- THE REELS, WHICH HAD NO TAB AT ALL THE LAWS — how words are coloured, wherever they appear. POSTS. What the front of the app is:",
+   "posts.approved": "`file_name` is what the caption was taken FROM. WHETHER IT MAY BE SEEN, and it is NOT the same question as `active` below.",
+   "posts.image_w": "THE FIRST PICTURE'S OWN SIZE IN PX (561, U20), so its box is final before the file arrives.",
+   "posts.media": "---------- EVERY PICTURE AND CLIP AFTER THE FIRST, AS ONE LIST",
+   "posts.location": "Where it was taken. Free text — \"Colliers Wood Library\", \"Wandle Park\", \"the Tandem Centre\".",
+   "posts.posted_by": "WHO ACTUALLY PRESSED THE BUTTON, as against whose name is on the post. A post from @family. was still made by a person, and on the day there is more than one admin that is the difference between a record and a shrug.",
+   "posts.reactions": "The emoji THIS post offers, if it should differ from the usual set. Almost always blank — a shared set is what makes the counts mean anything, and a post with its own five is a little world of its own.",
+   "posts.poll": "A POLL, as a comma-separated list of answers:",
+   "posts.creation_date": "WHEN, and it comes from the FILE rather than from whoever typed the row. A photograph has a date already; asking a person to retype it is asking them to get it wrong. THREE DATE COLUMNS, and they are not the same fact.",
+   "post_reactions": "`post_likes` WAS HERE — each like became a 👍 and the tab went with `tidy-old-tabs` (379). A REACTION is a row, like a like and a vote. Same three reasons: you can see who, nobody reacts twice, and somebody can change their mind.",
+   "post_votes": "A VOTE is a row, for the same reasons a like is: you can see who voted, one person cannot vote twice, and somebody can change their mind. A tally in a cell answers none of those.",
+   "push_tokens": "ONE ROW PER DEVICE THAT SAID YES TO NOTIFICATIONS (492). `off`: the kinds this person turned off, the same on each of their rows.",
+   "records": "BUSINESS RECORDS. The business's own paperwork — insurance, tax, registrations, policies, DBS — one row per thing that has a reference, a date it runs out or",
+   "family": "FAMILY LINKS. A parent asks; the child accepts.",
+   "favourites.kind": "resource · venue · tutor · shop · subject · topic · link — whatever the searcher calls it",
+   "answers": "---------- ANSWERS: WHAT THE CHILD DREW, SO IT IS THERE ON THE NEXT DEVICE",
+   "submissions.photos": "PHOTOS OF THE WORKING (501): Drive links, never public, read back by `workingOf` alone.",
+   "submissions.feedback": "THE AI'S WRITTEN FEEDBACK WITH ITS SCORE (owner, 15 Nov): read back to the same person only, like the answer.",
+   "reports": "---------- REPORTS (395, 486), HISTORY SINCE 494: read once into `claude_notes` by `reports-to-notes`, each row then `migrated`. Nothing writes here now. Blank `kind` is a question.",
+   "claude_notes": "---------- NOTES FOR CLAUDE (484, 494): what should change on one thing ---------- `status`: open (or blank), done, pending (a non-admin's, 494) or dismissed; open ones are in the Drive file.",
+   "client_errors": "---------- ERRORS FROM PHONES (O5): one row per distinct message+where+version, counted; never a name, answer or id ----------",
+   "health_log": "---------- HOW THE SITE FELT ON A PHONE (920): one row per sampled visit; a rank and a device class, never a name or id ----------",
+   "lens_log": "---------- THE ADMIN'S LENS: one row per change an admin made to somebody else's settings; `fields` names what, never the values ----------",
+   "applications": "---------- APPLICATIONS TO TEACH (400) ---------- `status` is new, interview, approved or declined, set from the Business column; Approve makes the person Staff.",
+   "applications.full_name": "WHO THEY ARE, THEIR REFEREES IN FULL, THE DBS UPDATE SERVICE TICK AND THE RATE; `*_doc(s)` are links into the private APPLY_FOLDER.",
+   "lib_questions": "---------- THE LIBRARY'S PRIVATE HALF (397): one row per item, its private fields as JSON",
+   "lib_log": "NOW ONLY THE LIBRARY IMPORT'S LOG LINES (person_id `library-import`); the per-person daily tally went with the cap (owner, 16 Nov).",
+   "digest_log": "---------- THE WEEKLY PARENT EMAIL'S RECEIPTS",
+   "holidays": "---------- A CAMPAIGN IS A DESIGN AND A SCHEDULE, AND IT WAS ONLY EVER THE SCHEDULE ---------- THE WORDS, ONE LINE PER ROW ---------- WHAT THE SEARCH ASKS, AND WHAT IT CALLS IT ---------- AND WHAT THE FIRST TWO QUESTIONS ANSWER",
+   "holidays.opens_days": "HOW MANY DAYS BEFORE the date the event goes up, and how long it stays after.",
+   "holidays.event_name": "---------- AND WHAT THE EVENT ACTUALLY IS",
+   "holidays.blurb": "One line under the name — \"an afternoon at the farm, hot chocolate included\".",
+   "holidays.active": "Whether you run something for it.",
+   "exams": "EXAMS. One row per paper, because a student sits several and nobody knows how many in advance — three columns on `people` works until somebody has four, which",
+   "trips": "TRIPS. Deliberately shaped like BOTH the things a trip could turn out to be, because you don't know yet and the columns are the expensive part to change later:",
+   "trips.trip_id": "---------- WHAT A TRIP COSTS TO TAKE, FOR THE BOOKING FORM (docs/history/353)",
+   "promo_codes": "---------- AN ADMIN'S DISCOUNT CODES (docs/history/353)"
+  },
+  "events": {
+   "tab": "events_log",
+   "columns": [
+    "at",
+    "who",
+    "kind",
+    "what",
+    "item",
+    "data"
+   ]
+  },
+  "kept": {
+   "say": "KEPT ON THEIR OWN TABS, ON PURPOSE (17 Nov): the library is 39,000 rows of chunked JSON read a few rows at a time by row number (library.gs libIndex_/libContent_). In the items tab, every request that reads any moved kind would load all of it; on their own tabs they are already one item a row ({id, checksum, parts, content_1..6}), described here by each kind`s sheet. claude_notes is written directly by sessions (facts moved to the store, 17 Nov).",
+   "tabs": [
+    "lib_questions",
+    "lib_projects",
+    "claude_notes"
+   ]
+  },
+  "moved": [
+   "product",
+   "option",
+   "holiday",
+   "qualification",
+   "record",
+   "report",
+   "lens",
+   "health",
+   "lib_serve",
+   "reaction",
+   "vote",
+   "digest",
+   "submission",
+   "booking_event",
+   "person",
+   "receipt",
+   "family_link",
+   "setting",
+   "price_rule",
+   "push_token",
+   "application",
+   "promo_code",
+   "exam",
+   "post",
+   "term",
+   "herd_question",
+   "room",
+   "trip",
+   "answer",
+   "library_card",
+   "client_error",
+   "fact",
+   "food",
+   "exercise",
+   "task",
+   "drive_area",
+   "alert",
+   "hire"
+  ],
+  "movedSay": "THE KINDS KEPT IN THE ITEMS (or events) TAB (owner, 17 Nov): core.gs read/setCell/addRow route a listed kind there; each has a `~moved` marker row holding its columns. Their old tabs are locked and never read. A new kind is listed here and starts with SCHEMA's columns.",
+  "never": [
+   "pin",
+   "verify_token",
+   "token",
+   "card_number",
+   "dbs_number"
+  ],
+  "refs": {
+   "family": {
+    "parent_id": "people",
+    "child_id": "people"
+   },
+   "receipts": {
+    "person_id": "people"
+   },
+   "events": {
+    "actor": "people",
+    "target": "people"
+   },
+   "people": {
+    "invited_by": "people",
+    "manager": "people"
+   },
+   "post_reactions": {
+    "person_id": "people"
+   },
+   "post_votes": {
+    "person_id": "people"
+   },
+   "push_tokens": {
+    "person_id": "people"
+   },
+   "reports": {
+    "person_id": "people"
+   },
+   "applications": {
+    "person_id": "people"
+   },
+   "exams": {
+    "person_id": "people"
+   },
+   "digest_log": {
+    "learner_id": "people",
+    "parent_id": "people"
+   }
+  },
+  "refsSay": "ONE FACT, ONE CELL (owner, 30 Nov): each field here holds only the id of a record in the named tab, and the one write path (core.gs writeGuard_) refuses anything else; the name, label or price is looked up from that record when read. `typed` names the fields that keep what a person typed (free text), the only fields a person's name may be written into; anywhere else a value equal to a person's full name is refused as a copy.",
+  "say": "THE ITEMS AND EVENTS TABS (owner, 16 Nov, go extreme): every Ledger tab is one kind, a card kind's `sheet` above or a storage kind in `stored`; `to` is items unless it says events. An item row is {id, kind, data_1..data_6}: data_1 the row as JSON, or a blob's six chunks. An event row is {at, who, kind, what, item, data}. `id` is a column, or columns joined by ':'. `owner` columns say whose an item is (self and family in `see.who`; staff is a tutor). A non-admin gets only a kind's `sheet.show` columns when it has them, never a `never` column, never a `see.hide.admin` one. Read, written and logged by the one action `item` (backend/items.gs); every other reader asks core.gs `read(tab)`, which routes a moved kind here. A tab with no kind is in `unmapped`.",
+  "typed": {
+   "family": [
+    "child_typed"
+   ],
+   "jobs": [
+    "for_children"
+   ],
+   "events": [
+    "message"
+   ],
+   "people": [
+    "name_was",
+    "handle_was"
+   ],
+   "applications": [
+    "full_name",
+    "email",
+    "phone",
+    "address",
+    "postcode",
+    "dob",
+    "ref1_name",
+    "ref1_contact",
+    "ref1_email",
+    "ref1_phone",
+    "ref2_name",
+    "ref2_contact",
+    "ref2_email",
+    "ref2_phone"
+   ],
+   "digest_log": [
+    "to"
+   ]
+  },
+  "unmapped": {
+   "_README": "the owner's notes on the file itself, not data"
+  }
+ },
+ "site": {
+  "say": "THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind declares (or reads by its kind, read.by) is in that kind's `facets`; the Finder's order is derived from the items in view (js/view.js nextFacetsNow_: nesting, then fewer values), never written."
+ },
+ "tagSet": {
+  "say": "THE ONE TAG SET (owner, 23 Nov, UNIFY AFTER 6): every card that shows tags (Find's cards, the question card, the Sunday email) wears only these kinds of tag, at most one of each, in this order, and never more than settings.json `notice.few`. Each kind is the first of its `fields` (data/settings/facets.json) the thing has. `join` makes the kind's fields one tag (Q1 a i is the one number Q1ai). Left out on purpose: What for / What kind / Which (Learning, Practice, Questions say the same thing three ways), Key stage beside a Level (GCSE and KS4), Answer checked (the library's own bookkeeping), the paper's date and section, and every other facet: those stay Find's filters, not tags. Picked by tagsKept_ (js/find-figures.js), the site's and the email's one picker; tools/one-tag-set.js holds every card to it.",
+  "kinds": [
+   {
+    "kind": "subject",
+    "fields": [
+     "subject",
+     "wReligion"
+    ]
+   },
+   {
+    "kind": "level",
+    "fields": [
+     "level",
+     "keyStage",
+     "schoolYear",
+     "grade"
+    ]
+   },
+   {
+    "kind": "board",
+    "fields": [
+     "examBoard",
+     "madeBy"
+    ]
+   },
+   {
+    "kind": "sort",
+    "fields": [
+     "documentType",
+     "practicalType",
+     "projectType",
+     "boxKind",
+     "mKind",
+     "pcType",
+     "cCategory",
+     "wForm",
+     "profileType",
+     "tool"
+    ]
+   },
+   {
+    "kind": "number",
+    "fields": [
+     "question",
+     "part",
+     "subPart"
+    ],
+    "join": true
+   },
+   {
+    "kind": "marks",
+    "fields": [
+     "marks"
+    ]
+   },
+   {
+    "kind": "price",
+    "fields": [
+     "price"
+    ]
+   }
+  ]
+ },
+ "qengine": {
+  "answer_why": "Every part is answered on one of two faces (owner, 23 Nov: pick merged into type; qtypes.js qtFace_): type, the one box and keypad (a table's blanks, an essay, and options typed by their letters on a letters-only keypad too); draw, the drawing pad, only where the answer IS a drawing. No photo of working (owner, 22 Nov: no more photo marking). Marked by mark_ (find-marking.js), one engine: exact keys, then mechanical rules; never AI.",
+  "buttons": [
+   "qp-check|qp-cells-check|pad-check|qp-noscheme|qp-send:send:Check",
+   "read-aloud:speak:Read aloud",
+   "qt-pen/pen:pen:Pen",
+   "qt-inst/measure:ruler:Measure",
+   "pad-undo:undo:Undo",
+   "qt-calc:calc:Calculator"
+  ],
+  "buttonsWhy": "SEVEN BUTTONS (owner, 24 Nov): Check, Read aloud, Share, Pen, Measure, Undo, Calculator -- one Pen that reads the stroke (a tap a point, a straight stroke a line, a round one a circle or arc, else a curve; it holds the page still while on), one Measure (a ruler, tapped again a protractor). Earlier: EVERY BUTTON SHOWN, THE SAME ON EVERY QUESTION (owner, 23 Nov: \"I don’t like how there’s a button for more buttons. I hate it… I want all to display.\"; replaces 22 Nov six + More). A question part shows every tile in `buttons`, in this order, and nothing else: each entry is `act[|other act][/tool]:icon:label`; a tile the part cannot use here (no figure for the pen, a Non-calculator paper, signed out) is drawn greyed in its own place, so every question carries the same set in the same order. No More, no ⋯, no overflow anywhere on the site; the row wraps like words to fit a 390px phone and an iPad (qtools-row.js qtAll_). `cut` tiles are not drawn on a question at all: Back to top a scroll the page already does. tools/all-buttons.js holds it.",
+  "checkers": [
+   "number",
+   "expression",
+   "points",
+   "choice",
+   "words"
+  ],
+  "cut": [
+   "find-top",
+   "fav"
+  ],
+  "mergedWhy": "Moved (1200): the type is answered on the one page (qtools.js qtRow_), marked by its checker's one marker (find-marking.js mark_, or the pen's DRAW_MARK), its differences data on its QTYPE_PROTOCOL row (keys); check-qmerge.js proves the marks unchanged. coords is a typed pair marked by markAnswer_ (number); hand is drawn (points). table, match and label (cells) and essay (AI only) are not yet.",
+  "phrases": {
+   "typed": "One box on the site's keypad",
+   "pen": "Its figure under the pen, in place on the card: its own, or the stem's (the stem's words carried onto the card above it), else a made-up grid. One figure, no second copy, no Draw switch, no box or keypad; Check under the part's words",
+   "penTiles": [
+    "Figure",
+    "Point",
+    "Line",
+    "Curve",
+    "Shade",
+    "Compass",
+    "Undo",
+    "Check"
+   ],
+   "penPhone": "Finger draws, two fingers pan; the loupe follows the finger",
+   "penPc": "Mouse or stylus on a lazy brush (368); the ruler snaps to the grid"
+  },
+  "phrasesWhy": "Words several types share, written once: a type's field that is or starts with `{name}` reads that phrase (qtypes.js qtPhrase_).",
+  "row": [
+   "read",
+   "measure",
+   "calc"
+  ],
+  "rowWhy": "The tools every question part shows, identically, in this order (owner, 8 Nov), Calculator only where the paper allows one, Make available offline only signed in (owner, 11 Nov); js/qtools.js reads it as QT_ROW.",
+  "types": {
+   "value": {
+    "checker": "number",
+    "moved": true,
+    "face": "type",
+    "label": "Single value",
+    "surface": "{typed}, maths keys",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "accept: the number by value, a band `a to b`, a name in front (`x = 9`) allowed",
+    "tolerance": "as the scheme writes it; a band where it prints one",
+    "wrong": "Not yet, box stays editable",
+    "right": "Correct + marks",
+    "phone": "Keypad, not the phone keyboard",
+    "pc": "Typed; Enter is Check",
+    "need": [
+     "accept"
+    ]
+   },
+   "unit": {
+    "checker": "number",
+    "moved": true,
+    "face": "type",
+    "label": "Value with a unit",
+    "surface": "{typed}, maths keys with the unit row",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "accept: the number, its unit optional unless the scheme needs it (√, π, a rate)",
+    "tolerance": "cm2 = cm² = cm^2; a wrong unit is wrong",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "Unit keys on the pad",
+    "pc": "Typed",
+    "need": [
+     "accept"
+    ]
+   },
+   "fraction": {
+    "checker": "number",
+    "moved": true,
+    "face": "type",
+    "label": "Fraction or mixed number",
+    "surface": "{typed}, stacked as typed",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "accept by value (2/5 = 6/15 = 0.4); `rule: mixed` when the form is asked",
+    "tolerance": "equal value unless simplest/mixed form is asked",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "Fraction key on the pad",
+    "pc": "Typed 1 3/4",
+    "need": [
+     "accept",
+     "formRule"
+    ]
+   },
+   "multi": {
+    "checker": "number",
+    "moved": true,
+    "face": "type",
+    "label": "Several values",
+    "surface": "One box (owner, 20 Nov): the values typed in it with commas or spaces",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "accept list as a set, or `rule:` clauses (count, each, sum, set …)",
+    "tolerance": "order-free unless the scheme orders",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "✓ sends",
+    "pc": "Enter sends",
+    "need": [
+     "accept"
+    ]
+   },
+   "measure": {
+    "checker": "number",
+    "moved": true,
+    "face": "type",
+    "label": "Measure from a figure",
+    "surface": "{typed} beside the figure; a protractor or ruler laid on the figure (385)",
+    "tiles": [
+     "Figure",
+     "Protractor / Ruler (as asked)",
+     "Check"
+    ],
+    "marked": "accept as a band (`a to b`); an angle survives the screen, a length needs a stated scale",
+    "tolerance": "the scheme's ± (often 2 mm / 2°)",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "One finger drags the tool, two turn it, or its round handle; it snaps onto a corner and along an arm",
+    "pc": "Drag; the handle or the wheel turns it; typed",
+    "need": [
+     "accept",
+     "band"
+    ]
+   },
+   "expr": {
+    "checker": "expression",
+    "moved": true,
+    "face": "type",
+    "label": "Expression or equation",
+    "surface": "{typed}, maths keys with letters and powers",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "`rule: expr`/`eqn` by value at six points; a form question (simplify, factorise) matched as written",
+    "tolerance": "any equivalent form unless the form is the question",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "x², √, π keys",
+    "pc": "Typed x^2",
+    "need": [
+     "accept",
+     "exprRule"
+    ]
+   },
+   "coords": {
+    "checker": "number",
+    "moved": true,
+    "face": "type",
+    "label": "Coordinates",
+    "surface": "Two boxes in brackets (362)",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "accept as an ordered pair",
+    "tolerance": "exact; a graph reading as a band",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "Minus key on the pad",
+    "pc": "Typed",
+    "need": [
+     "accept"
+    ]
+   },
+   "draw": {
+    "checker": "points",
+    "moved": true,
+    "face": "draw",
+    "label": "Draw on the figure",
+    "surface": "{pen}: the figure with its frame (grid x,y, number line, or angle round a centre for a clock, dial or pie), every tap snapped to the frame",
+    "tiles": "{penTiles}",
+    "marked": "draw_answer in the one form: points, lines, curves and regions in the frame (find-pen.js drawOne_), one marker, part marks a piece; no AI anywhere (owner, 7 Dec): a shape-only sketch can not be marked yet",
+    "tolerance": "half a step of the frame (a grid square, unless the frame says its step)",
+    "wrong": "Not yet, part marks",
+    "right": "Correct · by the drawing",
+    "phone": "{penPhone}",
+    "pc": "{penPc}",
+    "need": [
+     "draw_answer"
+    ]
+   },
+   "choose1": {
+    "checker": "choice",
+    "moved": true,
+    "face": "type",
+    "label": "Choose one",
+    "surface": "The options listed A, B, C; the one box, its keypad only the option letters",
+    "tiles": [
+     "the options"
+    ],
+    "marked": "choice_right",
+    "tolerance": "none",
+    "wrong": "The tapped option red, the right one shown",
+    "right": "The option gold",
+    "phone": "Tap",
+    "pc": "Click",
+    "need": [
+     "choices",
+     "choice_right"
+    ]
+   },
+   "chooseN": {
+    "checker": "choice",
+    "moved": true,
+    "face": "type",
+    "label": "Choose several",
+    "surface": "The options listed A, B, C; the one box, its keypad only the option letters (A,D: sorted, no repeats); the count to pick is said",
+    "tiles": [
+     "the options"
+    ],
+    "marked": "choice_right, all of them",
+    "tolerance": "order-free",
+    "wrong": "Wrong picks red",
+    "right": "All gold",
+    "phone": "Tap each",
+    "pc": "Click each",
+    "need": [
+     "choices",
+     "choice_right"
+    ]
+   },
+   "match": {
+    "checker": "choice",
+    "moved": false,
+    "face": "type",
+    "label": "Match or sort into groups",
+    "surface": "A table, a box an answer (owner, 23 Nov), or lines drawn on the figure in place (402)",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "cells, each by markAnswer_; or draw_answer `join` (a stroke from one box to its partner)",
+    "tolerance": "a cell holding a list is a set",
+    "wrong": "n of m answers right",
+    "right": "Correct — every answer",
+    "phone": "Each box's keypad",
+    "pc": "Typed; Tab between boxes",
+    "need": [
+     "cells|draw_answer"
+    ]
+   },
+   "order": {
+    "checker": "choice",
+    "moved": true,
+    "face": "type",
+    "label": "Put in order",
+    "surface": "The items listed A, B, C between the two ends (order_ends); the one box, the letters tapped in sequence (B,D,A,C)",
+    "tiles": [
+     "Clear",
+     "Check"
+    ],
+    "marked": "choice_right as the permutation",
+    "tolerance": "none",
+    "wrong": "Not yet",
+    "right": "Correct",
+    "phone": "Tap item, it takes the next slot",
+    "pc": "Click",
+    "need": [
+     "choices",
+     "choice_right",
+     "order_ends"
+    ]
+   },
+   "label": {
+    "checker": "choice",
+    "moved": false,
+    "face": "type",
+    "label": "Label a diagram",
+    "surface": "{pen}, or a table, a box a label",
+    "tiles": "{penTiles}",
+    "marked": "cells (a label per place) or draw_answer `inside`; written labels are not read",
+    "tolerance": "a label inside its region",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "{penPhone}",
+    "pc": "{penPc}",
+    "need": [
+     "draw_answer|cells|accept"
+    ]
+   },
+   "table": {
+    "checker": "number",
+    "moved": true,
+    "face": "type",
+    "label": "Fill table cells",
+    "surface": "The table, each empty cell the one answer box (owner, 23 Nov): the question's own table, or one drawn a row an entry; tapped in any order",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "cells, a cell at a time by markAnswer_ (find-cells.js markCells_); rows (or columns) the child writes whole match the key's in any order, every other cell by its place",
+    "tolerance": "per cell, as value",
+    "wrong": "n of m cells right",
+    "right": "Correct — every cell",
+    "phone": "Each cell's keypad from its own answer",
+    "pc": "Typed; Tab between cells",
+    "need": [
+     "cells"
+    ]
+   },
+   "reason": {
+    "checker": "words",
+    "moved": true,
+    "face": "type",
+    "label": "Explanation or reasoning",
+    "surface": "{typed}, letter keys, wrapping",
+    "tiles": [
+     "Figure",
+     "Check",
+     "AI (only when the rule cannot give every mark)"
+    ],
+    "marked": "mark_words: the verdict and the figure that decides it, a point a mark; AI last",
+    "tolerance": "a No stopped by its own punctuation is the verdict",
+    "wrong": "n of m marks, the missing point not shown",
+    "right": "Full marks",
+    "phone": "Letter keys",
+    "pc": "Typed",
+    "need": [
+     "mark_words|accept"
+    ]
+   },
+   "words": {
+    "checker": "words",
+    "moved": true,
+    "face": "type",
+    "label": "Short words (1–2 marks)",
+    "surface": "{typed}, letter keys",
+    "tiles": [
+     "Figure",
+     "Check"
+    ],
+    "marked": "accept, else mark_words (key words, a point a mark); AI only after",
+    "tolerance": "case, punctuation and a full stop ignored",
+    "wrong": "Not yet",
+    "right": "Correct + marks",
+    "phone": "Letter keys",
+    "pc": "Typed",
+    "need": [
+     "accept|mark_words"
+    ]
+   },
+   "essay": {
+    "checker": "none",
+    "moved": false,
+    "face": "type",
+    "label": "Essay",
+    "surface": "A sheet, word count under it",
+    "tiles": [
+     "Figure",
+     "Check (AI)"
+    ],
+    "marked": "AI against the scheme (answer), clamped to the marks",
+    "tolerance": "the scheme's levels",
+    "wrong": "Marks and one sentence why",
+    "right": "Marks and one sentence why",
+    "phone": "The phone keyboard",
+    "pc": "Typed",
+    "need": [
+     "answer",
+     "marks"
+    ]
+   }
+  },
+  "typesWhy": "THE ONE LIST OF QUESTION TYPES (owner, 17 Nov): each type's face -- type or draw, the only two (owner, 23 Nov; qtypes.js QT_FACES) -- its checker, whether it has moved onto the one page, and its protocol — what the part looks like (surface, tiles), how it is marked and how wrong and right read, its keypad layer, and `need`, what makes a row complete (a field, `a|b` either one, or a named test, qtypes.js QT_NEED). js/qtypes.js reads it as QTYPE_PROTOCOL. ONE DRAWING CANVAS (owner, 23 Nov): the eight draw setups (points, graph, line, numline, shape, shade, construct, hand) are one type, draw.",
+  "why": "The universal question page (roadmap 7, 920): each qtype's shared checker, and whether it has moved onto the one page. Move a type by setting moved: true once its answer check proves the batch."
+ },
+ "posts": {
+  "_about": "EVERY ACTION, ONE ROW EACH (owner, 17 Nov). `name` is what a phone posts (or `?run=` names, with `run: true`); `handler` the backend function it reaches; `roles` who may (owner, 9 Dec: no roles): `anyone` (signed out too) or `signed in`; what is the owner's alone the handler asks (isOwner_), never a tier; `feature` listed in the payload's `features` so a phone can tell what this deploy can do; `arg` a job that takes `&arg=`. A handler still checks WHOSE row it is — the gate only checks who is signed in. `node tools/permissions.js` writes ACTION_ACCESS and RUNNABLE (access.gs), postActions_ (dopost.gs), payloadFeatures_ (get-start.gs), PERMISSIONS (booking.gs) and permissions.json from this; edit here, never there.",
+  "_items": "`items`: what the `item` door (door get/save/delete) answers, by kind:verb — the tiers allowed (permissions.json item rows, itemMay_), the handler for your own (`handler`) and for an admin asking after somebody else (`other`; `logged` leaves a lens_log row, `blank` lets an admin ask for none), `library` read by the library reader (no handler: a library write is the tools` libImport), every kind:verb with a handler is listed in the payload`s `features`. No tiers: refused for everybody. STEP 6 (22 Nov): a plain read, save, delete or list of one kind is an item here; its old action name is a row with `item` (kind:verb) and no tiers or handler of its own, taking the item`s handler and its tiers from the table; The handler is handed kind:verb, by the item door and by the old name alike, and never the old name. The door answers `list` as it does `get`. tools/one-action-roles.js fails the build if any old name is now open wider.",
+  "actions": [
+   {
+    "name": "verifyLogin",
+    "handler": "postVerifyLogin_"
+   },
+   {
+    "name": "clientError",
+    "handler": "postClientError_"
+   },
+   {
+    "name": "item",
+    "handler": "postItem_",
+    "feature": true
+   },
+   {
+    "name": "libImportMachine",
+    "handler": "postLibImportMachine_"
+   },
+   {
+    "name": "papersDrive",
+    "handler": "postPapersDrive_"
+   },
+   {
+    "name": "ensureSchema",
+    "run": true,
+    "handler": "runEnsureSchema_"
+   },
+   {
+    "name": "schemaGaps",
+    "run": true,
+    "handler": "schemaGaps"
+   },
+   {
+    "name": "makeBrandAccount",
+    "run": true,
+    "handler": "makeBrandAccount",
+    "arg": true
+   },
+   {
+    "name": "installTriggers",
+    "run": true,
+    "handler": "installTriggers_"
+   },
+   {
+    "name": "listTriggers",
+    "run": true,
+    "handler": "listTriggers"
+   },
+   {
+    "name": "installSheetWatch",
+    "run": true,
+    "handler": "installSheetWatch_"
+   },
+   {
+    "name": "sheetWatchStatus",
+    "run": true,
+    "handler": "sheetWatchStatus"
+   },
+   {
+    "name": "clearPayloadCache",
+    "run": true,
+    "handler": "runClearPayloadCache_"
+   },
+   {
+    "name": "warmPayload",
+    "run": true,
+    "handler": "warmPayload"
+   },
+   {
+    "name": "checkEverything",
+    "run": true,
+    "handler": "checkEverything"
+   },
+   {
+    "name": "libraryCopyStep",
+    "run": true,
+    "handler": "libraryCopyStep"
+   },
+   {
+    "name": "libraryStatus",
+    "run": true,
+    "handler": "libMigState_"
+   },
+   {
+    "name": "libImportDrive",
+    "run": true,
+    "handler": "runLibImportDrive_"
+   },
+   {
+    "name": "authoriseDrive",
+    "run": true,
+    "handler": "authoriseDrive"
+   },
+   {
+    "name": "checkScopes",
+    "run": true,
+    "handler": "checkScopes"
+   },
+   {
+    "name": "geocode",
+    "run": true,
+    "handler": "geocodeVenues"
+   },
+   {
+    "name": "regeocode",
+    "run": true,
+    "handler": "runRegeocode_"
+   },
+   {
+    "name": "rename",
+    "run": true,
+    "handler": "renameValue_",
+    "arg": true
+   },
+   {
+    "name": "seedOptions",
+    "run": true,
+    "handler": "seedOptions"
+   },
+   {
+    "name": "fillHandles",
+    "run": true,
+    "handler": "fillHandles"
+   },
+   {
+    "name": "tidyOldRows",
+    "run": true,
+    "handler": "migrateOldRows_"
+   },
+   {
+    "name": "renameHandles",
+    "run": true,
+    "handler": "renameHandles_"
+   },
+   {
+    "name": "rerun",
+    "run": true,
+    "handler": "runRerun_",
+    "arg": true
+   },
+   {
+    "name": "hashPins",
+    "run": true,
+    "handler": "hashPins_"
+   },
+   {
+    "name": "forgetPinBackup",
+    "run": true,
+    "handler": "forgetPinBackup_"
+   },
+   {
+    "name": "pad-undo",
+    "client": true,
+    "say": "a tile only (UI derive, owner 29 Nov): drawn on the kinds' cards by kcActRow_, posts nothing",
+    "word": "undo"
+   },
+   {
+    "name": "dk-qadd",
+    "client": true,
+    "say": "a tile only: the Docket's Add task (js/map.js)"
+   },
+   {
+    "name": "dk-qevent",
+    "client": true,
+    "say": "a tile only: the Docket's Add event"
+   },
+   {
+    "name": "dk-qlesson",
+    "client": true,
+    "say": "a tile only: the Docket's Add lesson"
+   },
+   {
+    "name": "business-edit",
+    "client": true,
+    "say": "a tile only: the business profile's editor (business:save checks)",
+    "word": "done"
+   },
+   {
+    "name": "person-edit",
+    "client": true,
+    "say": "a tile only: an admin edits somebody else's details (edit-person)"
+   },
+   {
+    "name": "person-del",
+    "client": true,
+    "say": "a tile only: an admin deletes somebody else's account"
+   },
+   {
+    "name": "pin-show",
+    "client": true,
+    "say": "a tile only: SHOW PIN (452), fetched on the tap by pinShow, admin only on the server too"
+   },
+   {
+    "name": "dk-fsave",
+    "client": true,
+    "say": "a tile only: a Docket line's Save, while it is edited"
+   },
+   {
+    "name": "dk-fclose",
+    "client": true,
+    "say": "a tile only: a Docket line's Close, while it is edited (the same toggle as Edit)"
+   },
+   {
+    "name": "dk-fedit",
+    "client": true,
+    "say": "a tile only: a Docket line's Edit"
+   },
+   {
+    "name": "dk-fdel",
+    "client": true,
+    "say": "a tile only: a Docket line's Delete"
+   },
+   {
+    "name": "dk-mk",
+    "client": true,
+    "say": "a tile only: an event on the Docket made a lesson",
+    "word": "close"
+   },
+   {
+    "name": "qt-pen",
+    "client": true,
+    "say": "a tile only: ONE PEN (owner, 24 Nov): Point, Line, Curve, Shade and Compass are one tile; the stroke is read on lift"
+   },
+   {
+    "name": "qt-inst",
+    "client": true,
+    "say": "a tile only: ONE MEASURE (owner, 24 Nov): a ruler; tapped again, a protractor; again, put away"
+   },
+   {
+    "name": "read-aloud",
+    "client": true,
+    "say": "a tile only: the question read out"
+   },
+   {
+    "name": "qt-calc",
+    "client": true,
+    "say": "a tile only: the calculator, where the paper allows one"
+   },
+   {
+    "name": "qcalc-key",
+    "client": true
+   },
+   {
+    "name": "cut-open",
+    "client": true
+   },
+   {
+    "name": "job-room",
+    "client": true,
+    "word": "save-the-room"
+   },
+   {
+    "name": "sign-digit",
+    "client": true
+   },
+   {
+    "name": "sign-guest",
+    "client": true
+   },
+   {
+    "name": "sign-dot-drop",
+    "client": true
+   },
+   {
+    "name": "hear-it",
+    "client": true,
+    "word": "hear-it",
+    "icon": "speak"
+   },
+   {
+    "name": "bible-go",
+    "client": true,
+    "word": "tile-bible-go",
+    "icon": "open"
+   },
+   {
+    "name": "bible-retry",
+    "client": true,
+    "word": "try-again",
+    "icon": "undo"
+   },
+   {
+    "name": "find-open",
+    "client": true,
+    "word": "tile-find-open",
+    "icon": "search"
+   },
+   {
+    "name": "find-top",
+    "client": true,
+    "icon": "up",
+    "word": "back-to-top"
+   },
+   {
+    "name": "filter-drop",
+    "client": true
+   },
+   {
+    "name": "pad-clear",
+    "client": true,
+    "icon": "bin",
+    "word": "clear"
+   },
+   {
+    "name": "business-save",
+    "client": true,
+    "word": "save"
+   },
+   {
+    "name": "qa-hide",
+    "client": true,
+    "word": "hide-the-answer",
+    "icon": "hide"
+   },
+   {
+    "name": "qa-show",
+    "client": true,
+    "word": "show-the-answer",
+    "icon": "show"
+   },
+   {
+    "name": "q-mag",
+    "client": true
+   },
+   {
+    "name": "lib-retry",
+    "client": true,
+    "icon": "again",
+    "word": "try-again"
+   },
+   {
+    "name": "file-view",
+    "client": true,
+    "icon": "open"
+   },
+   {
+    "name": "spec-practise",
+    "client": true,
+    "word": "practise-this",
+    "icon": "edit"
+   },
+   {
+    "name": "file-view-close",
+    "client": true,
+    "icon": "close",
+    "word": "tile-file-view-close"
+   },
+   {
+    "name": "float-close",
+    "client": true,
+    "word": "close"
+   },
+   {
+    "name": "facet-skip",
+    "client": true
+   },
+   {
+    "name": "facet-pick",
+    "client": true
+   },
+   {
+    "name": "ask-send",
+    "client": true
+   },
+   {
+    "name": "ask-skip",
+    "client": true,
+    "word": "leave-this-empty-for-now"
+   },
+   {
+    "name": "ask-back",
+    "client": true
+   },
+   {
+    "name": "store-edit",
+    "client": true,
+    "icon": "edit"
+   },
+   {
+    "name": "store-tick",
+    "client": true
+   },
+   {
+    "name": "help-done",
+    "client": true,
+    "word": "done",
+    "icon": "tick"
+   },
+   {
+    "name": "dk-addr",
+    "client": true,
+    "icon": "key",
+    "word": "dk-addr-show"
+   },
+   {
+    "name": "dk-addr-new",
+    "client": true,
+    "icon": "again",
+    "word": "dk-addr-new"
+   },
+   {
+    "name": "dk-swap",
+    "client": true
+   },
+   {
+    "name": "dk-pick",
+    "client": true
+   },
+   {
+    "name": "dk-lswap",
+    "client": true,
+    "icon": "tick"
+   },
+   {
+    "name": "dk-mksend",
+    "client": true,
+    "word": "make-it-a-lesson",
+    "icon": "save"
+   },
+   {
+    "name": "card-edit",
+    "client": true,
+    "word": "edit",
+    "icon": "edit"
+   },
+   {
+    "name": "card-save",
+    "client": true,
+    "word": "save",
+    "icon": "save"
+   },
+   {
+    "name": "card-cancel",
+    "client": true,
+    "word": "cancel",
+    "icon": "close"
+   },
+   {
+    "name": "sheet-done",
+    "client": true,
+    "word": "done"
+   },
+   {
+    "name": "person-add",
+    "client": true
+   },
+   {
+    "name": "person-cancel",
+    "client": true,
+    "word": "done"
+   },
+   {
+    "name": "ps-add-child",
+    "client": true,
+    "word": "add-as-my-child",
+    "icon": "join"
+   },
+   {
+    "name": "person-save",
+    "client": true
+   },
+   {
+    "name": "person-edit-done",
+    "client": true,
+    "word": "done"
+   },
+   {
+    "name": "pe-notify",
+    "client": true
+   },
+   {
+    "name": "pa-pick",
+    "client": true
+   },
+   {
+    "name": "pa-unpick",
+    "client": true,
+    "word": "tile-pa-unpick"
+   },
+   {
+    "name": "pa-again",
+    "client": true,
+    "word": "add-another"
+   },
+   {
+    "name": "pa-save",
+    "client": true,
+    "word": "add-them"
+   },
+   {
+    "name": "pe-unlink",
+    "client": true,
+    "word": "tile-pe-unlink"
+   },
+   {
+    "name": "stab-all",
+    "client": true
+   },
+   {
+    "name": "roles-save",
+    "client": true,
+    "icon": "save",
+    "word": "save"
+   },
+   {
+    "name": "notify-pick",
+    "client": true
+   },
+   {
+    "name": "signout",
+    "client": true,
+    "icon": "out",
+    "word": "sign-out"
+   },
+   {
+    "name": "vid-pick",
+    "client": true,
+    "icon": "plus"
+   },
+   {
+    "name": "vid-remove",
+    "client": true,
+    "icon": "bin",
+    "word": "tile-vid-remove"
+   },
+   {
+    "name": "qual-open",
+    "client": true
+   },
+   {
+    "name": "qual-teach",
+    "client": true
+   },
+   {
+    "name": "qual-done",
+    "client": true,
+    "word": "done",
+    "icon": "save"
+   },
+   {
+    "name": "qual-drop",
+    "client": true,
+    "word": "tile-qual-drop",
+    "icon": "bin"
+   },
+   {
+    "name": "mech-parts",
+    "client": true,
+    "word": "parts",
+    "icon": "search"
+   },
+   {
+    "name": "miss-all",
+    "client": true
+   },
+   {
+    "name": "qp-check",
+    "client": true
+   },
+   {
+    "name": "qp-cells-check",
+    "client": true
+   },
+   {
+    "name": "pad-check",
+    "client": true
+   },
+   {
+    "name": "qp-noscheme",
+    "client": true
+   },
+   {
+    "name": "qp-send",
+    "client": true,
+    "word": "save"
+   },
+   {
+    "name": "speed-open",
+    "client": true,
+    "word": "speed-read",
+    "icon": "speed"
+   },
+   {
+    "name": "speed-back",
+    "client": true,
+    "icon": "undo",
+    "word": "back"
+   },
+   {
+    "name": "speed-play",
+    "client": true,
+    "icon": "play",
+    "word": "play"
+   },
+   {
+    "name": "rc-shot-save",
+    "client": true,
+    "word": "save"
+   },
+   {
+    "name": "retry",
+    "client": true,
+    "icon": "again",
+    "word": "try-again"
+   },
+   {
+    "name": "job-leave",
+    "client": true,
+    "word": "withdraw-from-this",
+    "icon": "undo"
+   },
+   {
+    "name": "job-take-seat",
+    "client": true,
+    "word": "take-a-seat",
+    "icon": "join"
+   },
+   {
+    "name": "job-join",
+    "client": true,
+    "word": "ask-to-join",
+    "icon": "join"
+   },
+   {
+    "name": "job-delete",
+    "client": true,
+    "word": "delete",
+    "icon": "bin"
+   },
+   {
+    "name": "intro-play",
+    "client": true,
+    "word": "watch-intro",
+    "icon": "play"
+   },
+   {
+    "name": "set-listed",
+    "client": true
+   },
+   {
+    "name": "words-edit",
+    "client": true,
+    "word": "edit-words",
+    "icon": "edit"
+   },
+   {
+    "name": "words-reset",
+    "client": true,
+    "word": "reset-this-text",
+    "icon": "undo"
+   },
+   {
+    "name": "words-save",
+    "client": true,
+    "icon": "save",
+    "word": "save-words"
+   },
+   {
+    "name": "words-done",
+    "client": true,
+    "icon": "close",
+    "word": "done"
+   },
+   {
+    "name": "wf-save",
+    "client": true,
+    "word": "save-to-file",
+    "icon": "save"
+   },
+   {
+    "name": "wf-pick",
+    "client": true,
+    "word": "scan-a-page",
+    "icon": "photo"
+   },
+   {
+    "name": "wf-x",
+    "client": true,
+    "word": "wf-x"
+   },
+   {
+    "name": "wf-open",
+    "client": true,
+    "word": "tile-wf-open",
+    "icon": "open"
+   },
+   {
+    "name": "wf-del",
+    "client": true,
+    "word": "tile-wf-del",
+    "icon": "bin"
+   },
+   {
+    "name": "wf-see",
+    "client": true,
+    "icon": "doc"
+   },
+   {
+    "name": "work-see",
+    "client": true,
+    "word": "working-photos",
+    "icon": "photo"
+   },
+   {
+    "name": "sign-pin-change",
+    "client": true
+   }
+  ],
+  "features": [
+   "events",
+   "tabs"
+  ],
+  "items": {
+   "profile:save": {
+    "handler": "itemSave_"
+   },
+   "todo:save": {
+    "handler": "itemSave_"
+   },
+   "words:save": {
+    "handler": "itemSave_"
+   },
+   "business:save": {
+    "handler": "itemSave_"
+   },
+   "profile:read": {
+    "handler": "postMyProfile_",
+    "other": "postLensOpen_",
+    "logged": true
+   },
+   "notify:save": {
+    "handler": "itemSave_"
+   },
+   "card:read": {
+    "other": "postGetProfile_"
+   },
+   "listed:save": {
+    "handler": "itemSave_"
+   },
+   "attempt:save": {
+    "was": "submitAnswer",
+    "handler": "postSubmitAnswer_"
+   },
+   "repeat:save": {
+    "was": "docketAgain",
+    "handler": "postDocketAgain_"
+   },
+   "address:fetch": {
+    "handler": "postDocketAddressOf_"
+   },
+   "file:save": {"handler": "postTaskFile_"},
+   "pin:save": {
+    "was": "changePin",
+    "handler": "postChangePin_"
+   },
+   "video:fetch": {
+    "was": "videos",
+    "handler": "postVideos_"
+   },
+   "docket:fetch": {
+    "was": "docketImport",
+    "handler": "postDocketImport_"
+   },
+   "library:export": {
+    "was": "libExport",
+    "handler": "postLibExport_"
+   },
+   "library:import": {
+    "was": "libImport",
+    "handler": "postLibImport_"
+   },
+   "video:part": {
+    "was": "videoPart",
+    "handler": "postVideoPart_"
+   },
+   "library:read": {
+    "library": true
+   },
+   "tools:read": {}
+  }
+ }
+}
 }

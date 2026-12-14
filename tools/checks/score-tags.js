@@ -23,7 +23,7 @@ async function page(plant) {
 }
 function faults(plant, read) {
   const out = [];
-  if (read) { const K = JSON.parse(read('data/settings/kinds.json')), site = ((K.site || {}).facets || []).map(f => f.field);
+  if (read) { const K = JSON.parse(require('../lib/kinds-text.js').text(read)), site = ((K.site || {}).facets || []).map(f => f.field);
     const all = require('../lib/site-data.js').facets(), on = f => all.some(x => x.field === f && !x.kinds && (site.indexOf(f) !== -1 || x.of)); /* a site facet, or a task field's part (schema.json marks: everything is a task) */
     if (!['outOf', 'got'].every(on)) out.push('the score facets are not read for every record (a site facet or a task field part, no kind listed): some cards show none');
     Object.keys(K.kinds || {}).forEach(k => { if ([].concat(K.kinds[k].facetsRead || [], (K.kinds[k].facets || []).map(f => f.field)).some(f => /^(outOf|got)$/.test(f))) out.push('kind ' + k + ' declares its own score facet: one score for every card, no kind case'); }); }

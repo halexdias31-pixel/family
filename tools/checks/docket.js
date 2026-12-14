@@ -152,7 +152,7 @@ function lessons(plant) {
 /* ROW: the one bottom row, in kinds.json and the css, and on every card of the first run */
 const WANT_ROW = ['readable', 'drawable', 'sign-out', 'change-pin', 'siri-address', 'uploadable', 'shareable'];
 function row(read, plant) {
-  const out = [], K = JSON.parse(read('data/settings/kinds.json'));
+  const out = [], K = JSON.parse(require('../lib/kinds-text.js').text(read));
   const words = ((K.actions || {}).value || []).map(a => a.word);
   if (JSON.stringify(words) !== JSON.stringify(WANT_ROW)) out.push('kinds.json actions are not the one row ' + JSON.stringify(WANT_ROW) + ': ' + JSON.stringify(words));
   Object.keys(K.kinds || {}).forEach(k => { if ((K.kinds[k].actions || []).some(a => a && a.route)) out.push('kind ' + k + ' keeps card actions of its own'); });

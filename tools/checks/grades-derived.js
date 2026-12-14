@@ -11,8 +11,8 @@ function faults(plant) {
   const typed = [];
   const scan = (o, p) => { if (Array.isArray(o)) { if (o.length >= 3 && o.every(x => typeof x === 'string' && all.has(x)) && o.some(x => /^[A-E]\*?$|^[DMP]\*?$/.test(x))) typed.push(p); o.forEach((v, i) => scan(v, p + '[' + i + ']')); }
     else if (o && typeof o === 'object') { const ks = Object.keys(o); if (ks.length >= 5 && ks.filter(k => all.has(k)).length >= 5 && ks.some(k => /[A-E]/.test(k))) typed.push(p); ks.forEach(k => scan(o[k], p + '.' + k)); } };
-  ['kinds.json', 'settings.json', 'facets.json'].forEach(f => { const file = path.join(ROOT, 'data/settings', f); if (!fs.existsSync(file)) return; let j = JSON.parse(fs.readFileSync(file, 'utf8')); if (f === 'settings.json') { j = Object.assign({}, j); delete j.gradeScales; } /* the scales' own home */
-    if (plant && plant.typed && f === 'kinds.json') j = Object.assign({}, j, { planted: { grades: { 'A*': 8.5, A: 7, B: 6, C: 4.5, D: 3, E: 2 } } }); scan(j, f); });
+  ['schema.json', 'settings.json', 'facets.json'].forEach(f => { const file = path.join(ROOT, 'data/settings', f); if (!fs.existsSync(file)) return; let j = JSON.parse(fs.readFileSync(file, 'utf8')); if (f === 'settings.json') { j = Object.assign({}, j); delete j.gradeScales; } /* the scales' own home */
+    if (plant && plant.typed && f === 'schema.json') j = Object.assign({}, j, { planted: { grades: { 'A*': 8.5, A: 7, B: 6, C: 4.5, D: 3, E: 2 } } }); scan(j, f); });
   typed.forEach(p => out.push(p + ' types a list or table of grades (data/settings/settings.json gradeScales holds the sources\' scales)'));
   /* a publisher's own scale: the grades its rows carry, never a typed list */
   const pub = {};

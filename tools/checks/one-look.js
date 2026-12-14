@@ -14,7 +14,7 @@ const BASE = /^button, a\[href\], \.pill, input/;
 function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); else if (o && typeof o === 'object') { if (o.field && o.read) out.push(o); Object.values(o).forEach(v => facets(v, out)); } return out; }
 function faults(read, p) {
   const out = [];
-  let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), shell = read('js/shell.js'), learn = read('js/learn.js') + read('js/shared-time.js');
+  let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js'), shell = read('js/shell.js'), learn = read('js/learn.js') + read('js/shared-time.js');
   const css = ['css/010-tokens.css', 'css/020-base.css', 'css/030-card.css'].map(f => [f, read(f)]);
   if (p === 'tools') view = view.replace("(!t.ask || itemAct_(x) === 'answer')", 'true');
   if (p === 'pill') css[2][1] += '\n#s-stuff > p.chips:first-child > * { padding: 0 var(--space); font-size: var(--fs-small); }\n';

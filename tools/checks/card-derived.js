@@ -6,7 +6,7 @@
 'use strict';
 const vm = require('vm');
 function run(read, tracked, plant) {
-  const p = plant && plant.p; let kinds = read('data/settings/kinds.json'), schema = read('data/settings/schema.json'), sh = read('js/shell.js');
+  const p = plant && plant.p; let kinds = require('../lib/kinds-text.js').text(read), schema = read('data/settings/schema.json'), sh = read('js/shell.js');
   if (p === 'kindcard') kinds = kinds.replace('\n  "answer": {', '\n  "answer": {\n   "card": {"hide": ["at"]},');
   if (p === 'whole') schema = schema.replace('"name": { "field": "title", "show": "first"', '"name": { "field": "title", "show": "whole"');
   if (p === 'nophoto') kinds = kinds.replace('"photo": ["photo", ', '"photo": [');

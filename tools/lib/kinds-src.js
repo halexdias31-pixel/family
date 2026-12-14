@@ -3,12 +3,12 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const KINDS = 'data/settings/kinds.json';
+const KINDS = 'data/settings/kinds.json'; /* its old name, kept as the kinds' name in tools/lib/site-data.js json(); the object is schema.json's `model` */
 /* kindsJson(): kinds.json, fresh each call. */
 /* AN ACTIVITY THAT DEFINES ITS ITEMS (owner, 10 Dec: everything is a task; kinds.json activities.<a> with `is`: question, icon, video) is read by
    every tool as a kind of that name (its rows are tasks carrying the activity, js/shell.js recOf_); `kindsRaw` is the file as written. */
 const ACT_ONLY_ = ['shelf', 'say', 'library', 'store', 'tab', 'name', 'order', 'file', 'prefix', 'key', 'private', 'slices', 'joined', 'because', 'skip', 'newer', 'facetsRead'];
-const kindsRaw = root => JSON.parse(fs.readFileSync(path.join(root || ROOT, KINDS), 'utf8'));
+const kindsRaw = root => require('./kinds-text.js').json(root ? f => fs.readFileSync(path.join(root, f), 'utf8') : undefined);
 const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
   /* WHO EACH KIND IS FOR IS THE SCHEMA'S (docs/schema-plan.md step 5): data/settings/schema.json sees.audience, laid on as it is read. */
   { const S = root ? JSON.parse(fs.readFileSync(path.join(root, 'data/settings/schema.json'), 'utf8')) : undefined; require('./schema.js').findInto(j, S); require('./schema.js').audienceInto(j, S); require('./schema.js').canInto(j, S); require('./schema.js').fieldsInto(j, S); require('./schema.js').showInto(j, S); require('./schema.js').idInto(j, S); require('./schema.js').columnsInto(j, S); require('./schema.js').listInto(j, S); }

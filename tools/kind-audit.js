@@ -14,7 +14,7 @@ const SOURCE = f => /^js\/[^/]+\.js$/.test(f) && f !== 'js/kinds.js' || /^backen
 const { stripGen, stripComments } = require('./ssot-audit.js'), strip = t => stripComments(stripGen(t));
 const lineOf = (t, i) => t.slice(0, i).split('\n').length;
 function audit(files) {
-  const KJ = JSON.parse(files['data/settings/kinds.json']), A = KJ.activities || {}, ids = Object.keys(KJ.kinds).concat(Object.keys(A).filter(a => A[a] && A[a].is && A[a].library && !KJ.kinds[a])), /* and each learning activity that defines its items (question: a kind by its name; icon and video are also words of the card's blocks) */ Q = "['\"`](" + ids.join('|') + ")['\"`]", out = [];
+  const KJ = JSON.parse(require('./lib/kinds-text.js').text(f => files[f])), A = KJ.activities || {}, ids = Object.keys(KJ.kinds).concat(Object.keys(A).filter(a => A[a] && A[a].is && A[a].library && !KJ.kinds[a])), /* and each learning activity that defines its items (question: a kind by its name; icon and video are also words of the card's blocks) */ Q = "['\"`](" + ids.join('|') + ")['\"`]", out = [];
   const K = '[\\w.$]*[kK]ind\\b(?:\\(\\))?\\)?';
   const res = [['compare', new RegExp(K + '\\s*[!=]==?\\s*' + Q, 'g')], ['compare', new RegExp(Q + '\\s*[!=]==?\\s*(?:S\\()?' + K, 'g')],
     ['list', new RegExp('\\[\\s*' + Q + '[^\\]]*\\]\\s*\\.\\s*(?:indexOf|includes)\\s*\\(\\s*(?:S\\()?' + K, 'g')]];
@@ -27,7 +27,7 @@ function audit(files) {
   return out;
 }
 /* the tracked files `pick` takes (here: the core's sources and kinds.json; tools/source-audit.js gives its own), each path → its text */
-function trackedFiles(pick) { pick = pick || (f => SOURCE(f) || f === 'data/settings/kinds.json'); const o = {}; require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n')
+function trackedFiles(pick) { pick = pick || (f => SOURCE(f) || f === 'data/settings/schema.json'); const o = {}; require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n')
   .filter(f => f && pick(f) && fs.existsSync(path.join(ROOT, f))).forEach(f => { o[f] = fs.readFileSync(path.join(ROOT, f), 'utf8'); }); return o; }
 module.exports = { audit, trackedFiles, SOURCE };
 if (require.main === module) { const r = audit(trackedFiles()); if (process.argv.includes('--list')) r.forEach(x => console.log(x.at, x.what, x.id, '  ' + x.text)); console.log(r.length + ' kind-name special cases'); }

@@ -16,7 +16,7 @@ function run(read, tracked, plant) {
     let t = read(f); if (plant && plant.file === f) t = plant.edit(t);
     const c = t.replace(nc, '');
     CODE.forEach(([re, what]) => { const m = re.exec(c); if (m) out.push(f + ': ' + what + ' is back (' + c.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') + ')'); }); });
-  let K = {}; { let t = read('data/settings/kinds.json'); if (plant && plant.file === 'data/settings/kinds.json') t = plant.edit(t); try { K = JSON.parse(t); } catch (e) { return out.concat(['kinds.json does not parse']); } }
+  let K = {}; { let t = require('../lib/kinds-text.js').text(read); if (plant && plant.file === 'data/settings/kinds.json') t = plant.edit(t); try { K = JSON.parse(t); } catch (e) { return out.concat(['kinds.json does not parse']); } }
   const T = (K.details || {}).task || {}, F = (((K.kinds || {}).task || {}).list || {}).fields || [];
   ['rotate', 'each'].forEach(k => { if (k in T) out.push('kinds.json details.task.' + k + ' is back'); });
   F.filter(x => x && ['rotate', 'of', 'buys', 'bought'].indexOf(x.f) >= 0).forEach(x => out.push('kinds.json task field `' + x.f + '` is back'));

@@ -184,4 +184,4 @@ function run() {
 module.exports = { run, schemaOf_, holdsKinds, fieldRulesOf, endsOf, fieldEndsOf, moneyEndsOf, pricesOf, servesOf, factsTeaching };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**", "data/settings/schema.json", "js/shared-names.js"], "writes": ["js/kinds.js"]};
+module.exports.io = {"reads": ["data/settings/schema.json", "js/shared-names.js"], "writes": ["js/kinds.js"]};

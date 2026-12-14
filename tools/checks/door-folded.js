@@ -5,7 +5,7 @@
 const vm = require('vm');
 function run(text, tracked, plant) {
   const read = f => (plant && plant.files[f] != null ? plant.files[f] : text(f)), bad = [];
-  const I = JSON.parse(read('data/settings/kinds.json')).posts.items, F = {};
+  const I = JSON.parse(require('../lib/kinds-text.js').text(read)).posts.items, F = {};
   Object.keys(I).forEach(kv => { if (I[kv].was) F[I[kv].was] = kv; });
   ['submitAnswer', 'changePin', 'docketImport'].forEach(n => { if (!F[n]) bad.push('kinds.json: no item says it `was` ' + n); });
   const gen = (read('backend/dopost-gen-actions.gs').match(/function doorFolded_\(\) \{[\s\S]*?\n\}/) || [''])[0];

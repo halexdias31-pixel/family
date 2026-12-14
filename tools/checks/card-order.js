@@ -6,7 +6,7 @@
 'use strict';
 const vm = require('vm');
 function run(read, tracked, plant) {
-  const p = plant && plant.p; let sh = read('js/shell.js'), v = read('js/view.js'), ln = read('js/learn.js'), kinds = read('data/settings/kinds.json');
+  const p = plant && plant.p; let sh = read('js/shell.js'), v = read('js/view.js'), ln = read('js/learn.js'), kinds = require('../lib/kinds-text.js').text(read);
   if (p === 'finder') sh = sh.replace('.sort((a, b) => a.r - b.r || a.i - b.i)', '');
   if (p === 'nolead') sh = sh.replace("lead: [P.parts, play].filter(Boolean)", 'lead: []');
   if (p === 'leadlast') v = v.replace("[].concat(o.lead || [] /*", "[].concat([] /*");

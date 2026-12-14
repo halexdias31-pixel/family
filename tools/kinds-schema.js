@@ -42,4 +42,4 @@ const run = require('./lib/gen.js').stepWrite('kinds-schema', OUT, () => build()
 module.exports = { run, build };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these). */
-module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["data/settings/kinds.schema.json"]};
+module.exports.io = {"reads": ["data/settings/schema.json"], "writes": ["data/settings/kinds.schema.json"]};
