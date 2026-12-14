@@ -1,6 +1,6 @@
 /* @family. — tools/checks/day-ordinal.js THE DAY OF THE MONTH IS AN ORDINAL (owner, 13 Dec: "14th", "1st", "2nd", "3rd", "22nd", not "14"):
    js/learn.js dayOrd_, run on the site's English words (data/settings/words.json day-ord-*), says each day 1..31 as its ordinal; and the
-   `when` type's day part (tickFacetMore_, cards and Finder alike) says its day through it. A rule of tools/ci.js. */
+   `when` type's day part (tickDetailMore_, cards and Finder alike) says its day through it. A rule of tools/ci.js. */
 'use strict';
 const vm = require('vm');
 const WANT = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 11: '11th', 12: '12th', 13: '13th', 14: '14th', 21: '21st', 22: '22nd', 23: '23rd', 31: '31st' };
@@ -11,7 +11,7 @@ function run(text, tracked, plant) {
   const c = { Intl, Map, locale_: () => 'en-GB', sayRaw_: o => String(words[o.w] || '').replace(/\{(\w+)\}/g, (m, k) => o.vars[k]) };
   try { vm.runInNewContext(def + '\nthis.f = dayOrd_;', c); } catch (e) { return ['dayOrd_ does not load: ' + e.message]; }
   Object.keys(WANT).forEach(n => { const got = c.f(+n); if (got !== WANT[n]) out.push('day ' + n + ' said ' + JSON.stringify(got) + ', not ' + WANT[n]); });
-  if (!/u === 'day' \? dayOrd_\(/.test(js)) out.push('the when type\'s day part (js/learn.js tickFacetMore_) does not say its day through dayOrd_');
+  if (!/u === 'day' \? dayOrd_\(/.test(js)) out.push('the when type\'s day part (js/learn.js tickDetailMore_) does not say its day through dayOrd_');
   return out;
 }
 const R = f => { try { return require('fs').readFileSync(require('path').join(__dirname, '..', '..', f), 'utf8'); } catch (e) { return ''; } };

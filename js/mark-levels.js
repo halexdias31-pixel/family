@@ -340,7 +340,7 @@ function markEquivKey_(x, given) {
   return Q === null ? null : true;
 }
 /* A MATHS KEY COMPUTED FROM THE QUESTION'S OWN NUMBERS (docs/derive.md "One wood chipper"): rows of kind `compute` in marking.json, each
-   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, convert). Only a question whose words carry no markup the pattern
+   a pattern over the question's words and an operation (value, percent-of, percent-change, as-percent, fraction-of, solve, quadratic, simultaneous, common, round, convert). Only a question whose words carry no markup the pattern
    could lose (a root, a power or a fraction drawn other than a plain a/b) is computed; otherwise null, and it waits for a scheme. because: owner */
 /* AN EQUATION IN ONE LETTER ("2x + 3 = 11"), as the difference of its two sides at a value of that letter; null where it is not one (solve, quadratic). */
 const markOneLetter_ = q => { const p = q.split('='); if (p.length !== 2) return null; const L = markExprRead_(p[0]), R = markExprRead_(p[1]); if (!L || !R) return null;
@@ -369,6 +369,13 @@ const MARK_OPS = {
   /* HCF or LCM of whole numbers listed (12, 18 and 21) */
   common: m => { const ns = String(m[2]).split(/\s*,\s*|\s+and\s+/).map(Number); if (ns.length < 2 || ns.some(n => !Number.isSafeInteger(n) || n < 1)) return null;
     const g = ns.reduce(markGcd_); return /^highest/i.test(m[1]) ? g : ns.reduce((a, b) => { const l = a / markGcd_(a, b) * b; return Number.isSafeInteger(l) ? l : NaN; }); },
+  /* a number rounded, half up, worked on its digits (3.65 to 1 d.p. is 3.7: no binary fraction in the way) */
+  round: m => { const s = String(m[1]).replace(/,/g, ''), W = { one: 1, two: 2, three: 3, four: 4 }, P = { ten: 10, hundred: 100, thousand: 1000, million: 1e6, 'whole number': 1, integer: 1 };
+    const [ip, fp = ''] = s.split('.'), mag = /[1-9]/.test(ip) ? ip.replace(/^0+/, '').length - 1 : -((/^0*/.exec(fp) || [''])[0].length + 1);
+    let k; if (m[2]) { const step = P[m[2].toLowerCase()] || +m[2].replace(/,/g, ''); if (!(step >= 1) || !/^10*$/.test(String(step))) return null; k = -(String(step).length - 1); }
+    else { const n = W[String(m[3]).toLowerCase()] || +m[3]; k = /^dec/i.test(m[4]) ? n : n - 1 - mag; }
+    if (k >= fp.length) return +s; const D = +(ip + fp), drop = Math.pow(10, fp.length - k); if ((ip + fp).length > 15 || !Number.isSafeInteger(D * 2)) return null; /* whole numbers, held exactly */
+    let q = Math.floor(D / drop); if (2 * (D - q * drop) >= drop) q += 1; return +(q + 'e' + (-k)); },
   convert: (m, lines, D) => { const U = {}; (D && D.rows || []).filter(r => r.kind === 'unit').forEach(r => String(r.names).split('/').forEach(n => { U[n.trim()] = r; }));
     const a = U[m[2].toLowerCase()], b = U[m[3].toLowerCase()]; return a && b && a.of === b.of ? +m[1] * a.size / b.size : null; } };
 function markComputed_(html, D) {

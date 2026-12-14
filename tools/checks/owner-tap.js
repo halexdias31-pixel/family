@@ -2,18 +2,18 @@
    the test account was fine). The owner's payload as the backend builds it on an owner-shaped Ledger (tools/signed-in-cost.mjs: 4,000 answers,
    1,189 reading rows, 100 tasks), opened as the owner (tools/lib/site-browser.js); the Finder's first chips tapped and the slowest tap timed,
    and any backend call a tap made counted. Measured 11 Dec: ~10,000 ms a tap (every record listed every answer's key, per facet, per paint),
-   ~1,700 ms once the keys were listed once per change (js/learn.js triedKeys_), ~1,000 ms once tickFacet_ was kept once a record a paint. Over the counted work, or any call, fails (no clock: tools/checks/owner-tap.js COUNT).
+   ~1,700 ms once the keys were listed once per change (js/learn.js triedKeys_), ~1,000 ms once tickDetail_ was kept once a record a paint. Over the counted work, or any call, fails (no clock: tools/checks/owner-tap.js COUNT).
    Planted: the keys listed afresh at every ask, as before. because: should.now */
 'use strict';
 const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 /* TIME IS NOISY (CI runs many checks at once: a 1,000 ms tap here was 5,000 ms there; owner-tap flaked on #2395 and #2399), so the check is on
-   WORK alone, counted in the page within the tap itself: the answers' keys listed (KEYS_MAX a tap) and tickFacet_'s occurrences worked out
+   WORK alone, counted in the page from the tap until the page settles (14 Dec: counted only inside click(), a tap whose paint came a moment later counted 0, so the planted break was caught or not by timing): the answers' keys listed (KEYS_MAX a tap) and tickDetail_'s occurrences worked out
    (FACET_MAX a tap; planted, 70,528). The slowest tap's time is said, never judged (BUDGET_MS is the figure the owner was promised). */
 const BUDGET_MS = 15000, KEYS_MAX = 3, FACET_MAX = 12000; /* measured 11 Dec: 8,812 (a tap paints more than once) */
 const COUNT = t => t.replace('(TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])', '(window.KEYS_N_ = (window.KEYS_N_ || 0) + 1, TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])')
-  .replace('function tickFacetNow_(x) {', 'function tickFacetNow_(x) { window.FACET_N_ = (window.FACET_N_ || 0) + 1;');
+  .replace('function tickDetailNow_(x) {', 'function tickDetailNow_(x) { window.FACET_N_ = (window.FACET_N_ || 0) + 1;');
 const PLANTS = { keys: t => COUNT(t).replace('const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ?', 'const triedKeys_ = () => (false ?'),
-  facet: t => COUNT(t).replace('if (o && o.k === k) return o.v; const v = tickFacetNow_(x);', 'const v = tickFacetNow_(x);') };
+  facet: t => COUNT(t).replace('if (o && o.k === k) return o.v; const v = tickDetailNow_(x);', 'const v = tickDetailNow_(x);') };
 async function page(plant, file) {
   const SB = require('../lib/site-browser.js'), own = JSON.parse(fs.readFileSync(file, 'utf8')), calls = [];
   const pg = await SB.open({ as: 'admin', payload: JSON.stringify(Object.assign(JSON.parse(SB.PAYLOAD()), own)), js: PLANTS[plant] || COUNT,
@@ -23,8 +23,10 @@ async function page(plant, file) {
   for (let round = 0; round < 2 && !(plant && taps.some(x => x[2] > KEYS_MAX || x[3] > FACET_MAX)); round++) {
     const labels = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-do]')].map(e => e.textContent.trim()).filter(Boolean).slice(0, 3));
     for (const t of labels) {
-      const m = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; window.KEYS_N_ = 0; window.FACET_N_ = 0; const s = performance.now(); b.click(); return [Math.round(performance.now() - s), window.KEYS_N_, window.FACET_N_]; }, t);
-      if (!m) continue; taps.push([t].concat(m)); if (plant && (m[1] > KEYS_MAX || m[2] > FACET_MAX)) break; await pg.waitForTimeout(200); await pg.evaluate(() => history.back()); await pg.waitForTimeout(200);
+      const m0 = await pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(e => e.textContent.trim() === t); if (!b) return null; window.KEYS_N_ = 0; window.FACET_N_ = 0; const s = performance.now(); b.click(); return Math.round(performance.now() - s); }, t);
+      if (m0 == null) continue;
+      await SB.settled(pg, { timeout: 60000 }).catch(() => {});
+      const m = [m0].concat(await pg.evaluate(() => [window.KEYS_N_, window.FACET_N_])); taps.push([t].concat(m)); if (plant && (m[1] > KEYS_MAX || m[2] > FACET_MAX)) break; await pg.waitForTimeout(200); await pg.evaluate(() => history.back()); await pg.waitForTimeout(200);
     }
   }
   const after = calls.slice(c0); await pg.close(); SB.closeAll && SB.closeAll();
@@ -38,15 +40,15 @@ function faults(plant) {
   const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '', file }), encoding: 'utf8', timeout: 170000 });
   try { fs.unlinkSync(file); } catch (e) {}
   let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
-  if (!plant) console.log('owner-tap: slowest tap ' + o.worst + ' ms, keys listed ' + o.keys + ', tickFacet_ worked ' + o.facet + ' (tap ms/keys/facets: ' + o.taps.map(x => x.join(' ')).join(', ') + '); backend calls on taps: ' + o.calls.length);
+  if (!plant) console.log('owner-tap: slowest tap ' + o.worst + ' ms, keys listed ' + o.keys + ', tickDetail_ worked ' + o.facet + ' (tap ms/keys/facets: ' + o.taps.map(x => x.join(' ')).join(', ') + '); backend calls on taps: ' + o.calls.length);
   return (o.keys > KEYS_MAX ? ['a tap as the owner listed the answers\' keys ' + o.keys + ' times, over ' + KEYS_MAX] : [])
-    .concat(o.facet > FACET_MAX ? ['a tap as the owner worked tickFacet_ out ' + o.facet + ' times, over ' + FACET_MAX] : [])
+    .concat(o.facet > FACET_MAX ? ['a tap as the owner worked tickDetail_ out ' + o.facet + ' times, over ' + FACET_MAX] : [])
     .concat(o.calls.length ? ['taps signed in as the owner called the backend: ' + o.calls.join(', ')] : []);
 }
 module.exports = {
-  fail: 'a tap signed in as the owner does too much work or calls the backend', pass: 'a tap signed in as the owner stays within its counted work (keys listed, tickFacet_ worked) and calls nothing',
+  fail: 'a tap signed in as the owner does too much work or calls the backend', pass: 'a tap signed in as the owner stays within its counted work (keys listed, tickDetail_ worked) and calls nothing',
   run: (text, tracked, plant) => faults(plant),
-  breaks: [{ what: 'the answers\' keys listed afresh at every ask', p: 'keys' }, { what: 'tickFacet_ worked out at every ask', p: 'facet' }],
+  breaks: [{ what: 'the answers\' keys listed afresh at every ask', p: 'keys' }, { what: 'tickDetail_ worked out at every ask', p: 'facet' }],
   BUDGET_MS,
 };
 if (require.main === module && process.argv[2] === '--page') {

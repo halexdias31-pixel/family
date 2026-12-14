@@ -1,7 +1,7 @@
 /* @family. — tools/checks/finder-ratchet.js THE FINDER FULLY DERIVED (owner, 13 Dec: "have as many checks as you like to keep everything
    from increasing in arbitrariness and SSOTness"): the Finder's steps should be the details the schema declares for the kinds in view, read
    from the item and ordered by counts alone. Four counts, each only down (above ALLOW fails; below it fails until ALLOW is lowered):
-   `hand` every facet entry written by hand in a kinds.json `facets` list; `fn` those read by a function (read.by fn, e.g. tickFacet_.day);
+   `hand` every facet entry written by hand in a kinds.json `facets` list; `fn` those read by a function (read.by fn, e.g. tickDetail_.day);
    `flags` per-facet special flags (school, primary, money, cut, active, attempt, and code naming the subject facet) that belong as schema
    field types; `renamed` a facet whose name is not its field's (read.by row from another column: a hand-picked name); `tie` the Finder breaking a tie by kinds.json file order (js/shell.js stepOrder_), whose target is 0. A rule of tools/ci.js. */
 'use strict';
@@ -27,7 +27,7 @@ const K = require('../lib/kinds-text.js').text(R), S = R('js/shell.js');
 const addFacet = f => { try { const k = JSON.parse(K); (k.kinds.task.facets = k.kinds.task.facets || []).push(f); return JSON.stringify(k); } catch (e) { return K; } };
 module.exports = { run, breaks: [
   { what: 'a hand facet entry', files: { 'data/settings/kinds.json': addFacet({ field: 'planted' }) } },
-  { what: 'a facet read by a function', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', read: { by: 'fn', col: 'tickFacet_.planted' } }) } },
+  { what: 'a facet read by a function', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', read: { by: 'fn', col: 'tickDetail_.planted' } }) } },
   { what: 'a hand-picked name for a field', files: { 'data/settings/kinds.json': addFacet({ field: 'plantedName', read: { by: 'row', col: 'planted' } }) } },
   { what: 'a per-facet flag', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', money: true }) } },
   { what: 'a tie broken by file order', files: { 'js/shell.js': S + "\nconst stepOrder_ = () => F.sort((a, b) => n(a) - n(b) || a[1] - b[1]).map(x => x[0]);" } }],
