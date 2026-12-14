@@ -40,3 +40,9 @@ function shapesOld_() {
     return o; });
   return out;
 }
+/* A JOB OVER EVERY TASK ROW'S DETAILS (the migrations person-list, site-settings, core-length: said once, in the store layer): the rows, each id once; and the part that
+   writes a row's details as `pure` gives them (null: not this row), its set and its other details in the cells they were in. */
+const migrateTasksImg_ = () => { const i = storeImg_(TAB.things, []); return storeImg_(TAB.things, (i.keyOf || []).filter((k, n, a) => k && a.indexOf(k) === n)); };
+const migrateTaskDetails_ = r => taskDetails_(storeTaskShape_(S(r.kind)), r);
+const migrateTaskPart_ = (pure, from) => ({ tab: TAB.things, read: migrateTasksImg_, from,
+  to: r => { const c = taskCells_(storeTaskShape_(S(r.kind)), pure(migrateTaskDetails_(r))); return { set: c.set, fields: c.fields }; } });

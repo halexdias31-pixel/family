@@ -26,7 +26,7 @@ function faults(plant) {
   const row = id => bk.tabs.things.v.slice(1).find(r => String(r[0]) === id) || [];
   const J = v => { try { return JSON.parse(v); } catch (e) { return null; } };
   if (JSON.stringify(row('PA')) !== JSON.stringify(person)) out.push('a person row changed: ' + JSON.stringify(row('PA')));
-  const d = id => $('clearCache(); const T = storeTaskShape_("task"); const r = coreLengthImg_().rows.find(x => x.id === ' + JSON.stringify(id) + '); return r ? JSON.stringify(taskDetails_(T, r)) : "";');
+  const d = id => $('clearCache(); const T = storeTaskShape_("task"); const r = migrateTasksImg_().rows.find(x => x.id === ' + JSON.stringify(id) + '); return r ? JSON.stringify(taskDetails_(T, r)) : "";');
   const t1 = J(d('T-1')) || {}, t2 = J(d('T-2')) || {}, t3 = J(d('T-3')) || {};
   if (String(t1.length) !== '45' || t1.minutes != null || t1.notes !== 'n') out.push('a task with minutes alone after the job: ' + JSON.stringify(t1));
   if (String(t2.length) !== '60' || t2.minutes != null) out.push('a task with both after the job: ' + JSON.stringify(t2));
