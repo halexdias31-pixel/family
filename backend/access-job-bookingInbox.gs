@@ -108,7 +108,7 @@ function bookingInboxTaskPure_(b) {
     person_id: (b.people || []).map(S).filter((x, i, a) => x && a.indexOf(x) === i) };
   if (rr) item.repeat = f;
   if (end) item.end = end;
-  if (S(b.minutes)) item.minutes = S(b.minutes);
+  if (S(b.minutes)) item.length = S(b.minutes); /* the inbox's column, written under the task's one name (core-length-14dec) */
   if (S(b.place)) item.place = S(b.place);
   if (S(b.price)) item.price = S(b.price);
   return { item };
