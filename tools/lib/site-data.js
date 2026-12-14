@@ -82,7 +82,7 @@ const kinds = () => json('data/settings/kinds.json').kinds;
 /* THE ONE ACTIVITY TABLE (owner, 10 Dec): kinds.json `activities`, every activity an item may carry; library() its learning ones (`library: true`). */
 const activities = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').activities || {}).filter(([k]) => k !== 'say'));
 const library = () => ({ activities: Object.fromEntries(Object.entries(activities()).filter(([, v]) => v.library)) });
-/* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js facetOrder_ orders them by rule); facets(true) as written. */
+/* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js stepOrder_ orders them by rule); facets(true) as written. */
 /* A FIELD'S DERIVED PARTS ARE FACETS (owner, 13 Dec: field types declare their derived parts once): each schema.json field's `parts`, read
    through its kind's one `parts.from` (a task's: js/learn.js tickFacet_), one facet a part, carried by that kind. */
 const partFacets = () => { const S = json('data/settings/schema.json').kinds || {};
@@ -92,7 +92,7 @@ const partFacets = () => { const S = json('data/settings/schema.json').kinds || 
     const T = json('data/settings/schema.json').types || {};
     return [].concat(...Object.keys(F).map(fd => Object.entries(F[fd].parts || {}).map(([name, p]) => { const f = Object.assign({ field: name }, p, { read: Object.assign({ by: 'fn', col: (p.from || from) + (p.part ? '.' + p.part : '') }, p.choose ? { choose: true } : {}), of: fd }, (T[F[fd].type] || {}).last ? { attempt: true } : {}); delete f.part; delete f.from; delete f.choose; return f; }))); })); };
 /* A FACET'S NATURE FROM ITS FIELD'S TYPE (owner, 13 Dec: flags become schema field types, one rule each): a facet on a schema field of type
-   money is a price (`money`: said only where the viewer may see it, js/shell.js facetOwnNow_). */
+   money is a price (`money`: said only where the viewer may see it, js/shell.js detailOwnNow_). */
 const fieldTypes = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => { if (d && d.type && !t[fd]) t[fd] = d.type; })); return t; };
 const FIELD_PROPS = ['school', 'primary', 'cut', 'spec', 'also']; /* a detail's sense (school), its first value alone (primary), its bracketed note cut (cut), its spec after it (spec): said once on the schema field */
 const fieldProps = () => { const S = json('data/settings/schema.json').kinds || {}, t = {}; Object.keys(S).forEach(k => Object.entries(S[k].fields || {}).forEach(([fd, d]) => FIELD_PROPS.forEach(p => { if (d && d[p] != null) (t[fd] = t[fd] || {})[p] = d[p]; }))); return t; };
@@ -117,7 +117,7 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
   Object.keys(acts).forEach(a => [].concat(acts[a].facetsRead || []).forEach(f => { (reads[f] = reads[f] || []).push(a); })); /* an activity's own reads (a folded libcard reads writing, madeBy) */
   const all = [].concat((o.site || {}).facets || [], ...own.map(k => (o.kinds[k].facets || []).map(f => Object.assign({}, f, { kinds: [k].concat(reads[f.field] || []) }))),
     ...Object.keys(acts).map(a => (acts[a].facets || []).map(f => Object.assign({}, f, { kinds: [a].concat(reads[f.field] || []) }))), partFacets());
-  return typed(all.concat(ruleFacets(new Set(all.map(f => f.field))).map(f => (f.kinds ? Object.assign(f, { kinds: f.kinds.concat(reads[f.field] || []) }) : f))));; }; /* in the order written; the site orders them by rule (js/shell.js facetOrder_: fewer distinct values first). */
+  return typed(all.concat(ruleFacets(new Set(all.map(f => f.field))).map(f => (f.kinds ? Object.assign(f, { kinds: f.kinds.concat(reads[f.field] || []) }) : f))));; }; /* in the order written; the site orders them by rule (js/shell.js stepOrder_: fewer distinct values first). */
 /* ONE KIND'S OWN PARTS LEFT OUT (facets): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets()). */
 const OWN_PARTS = ['facets', 'verbs']; /* a kind's `actions` ride with it (view.js kindActs_) */
 /* EVERY POSTED ACTION AND ITEM DOOR (one schema, 30 Nov): kinds.json `posts`, with each kind's own `verbs` as its kind:verb items. */

@@ -43,9 +43,9 @@ const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'obj
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that
    does not answer it is. None is no limit. because: persons (a person notices only a few things at once) */
 const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? u.allows : [];
-  if (!a.length || typeof facetOwn_ !== 'function') return true;
+  if (!a.length || typeof detailOwn_ !== 'function') return true;
   const by = {}; a.forEach(c => { (by[c.field] = by[c.field] || []).push(spellKey_(c.value)); });
-  return Object.keys(by).every(f => { const own = facetOwn_(facetDef_(f), x); return !own.length || own.some(v => by[f].indexOf(spellKey_(v)) !== -1); }); };
+  return Object.keys(by).every(f => { const own = detailOwn_(detailDef_(f), x); return !own.length || own.some(v => by[f].indexOf(spellKey_(v)) !== -1); }); };
 /* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its details. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */
 /* THE SITE'S OWN ACCOUNT (owner, 9 Dec: no roles, every account the same): the person row the data marks as the site's (the backend's

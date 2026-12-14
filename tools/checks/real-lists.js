@@ -3,11 +3,11 @@
    A detail that holds several values is an array end to end (data/settings/schema.json `list`, tools/lib/schema.js listFields: the library
    build, tools/lib/clean.js lists; the Ledger, backend LIST_FIELDS and job lists-real-13dec), and nothing after splits a value at commas:
      (1) no reader in the site, the backend or the library build splits a detail at commas: a split on "," beside a list detail's name or in
-         the facet readers (js/shell.js facetRead_, schoolWords_, the value counter); the one reader of the committed files' comma text is
+         the facet readers (js/shell.js detailRead_, schoolWords_, the value counter); the one reader of the committed files' comma text is
          tools/lib/clean.js lists;
      (2) the KS2 case: the facet reader answers "Animals, including humans" as one value, a list each of its items, a record's own topics
          their first; the library build sends a KS1 and a KS2 paper of that name with levels and topics as arrays, the idea's comma kept.
-   Planted: facetRead_ splitting a string at commas again; the build joining topics. because: should.once+word:word */
+   Planted: detailRead_ splitting a string at commas again; the build joining topics. because: should.once+word:word */
 'use strict';
 const vm = require('vm'), path = require('path');
 const SCAN = f => (/^js\/[^/]+\.js$/.test(f) && !/^js\/(kinds|settings|core|topic-order|shared)\.js$/.test(f)) || (f.indexOf('backend/') === 0 && f.slice(-3) === '.gs' && !/^backend\/(access-job-|cards-gen|00-gen|constants)/.test(f)) || /^tools\/(split-library|lib\/topic-of|lib\/clean)\.js$/.test(f);
@@ -19,10 +19,10 @@ function run(read, tracked, plant) {
   const names = require('../lib/schema.js').listFields().concat(['sharedWith']);
   /* beside a list detail's name, in a facet reader, or a person's id or a quote's subjects and slots (a task's people, a quote's
      parts: carried as lists end to end); the readers learn.js itemSetOf_, shared-levels.js levelsIn_ and shared-time.js taskOverlap_ */
-  const nameRe = new RegExp('\\b(' + names.join('|') + '|pidOf_|pidsOf_|subjects?|slots|slotCodes|levelsIn_|itemSetOf_|taskOverlap_)\\b|facetRead_|schoolWords_|x\\[f\\.field\\]|x\\[facetCol_');
+  const nameRe = new RegExp('\\b(' + names.join('|') + '|pidOf_|pidsOf_|subjects?|slots|slotCodes|levelsIn_|itemSetOf_|taskOverlap_)\\b|detailRead_|schoolWords_|x\\[f\\.field\\]|x\\[detailCol_');
   /* (1) the readers */
   tracked.filter(SCAN).forEach(f => { const lines = txt(f).split('\n'); let inRead = false;
-    lines.forEach((l, i) => { if (/^const facetRead_ = /.test(l)) inRead = true; else if (inRead && /^const /.test(l)) inRead = false;
+    lines.forEach((l, i) => { if (/^const detailRead_ = /.test(l)) inRead = true; else if (inRead && /^const /.test(l)) inRead = false;
       if (f === 'tools/lib/clean.js' && /^\s*has\.forEach\(k => \{ const v = k === 'topics'/.test(l)) return; /* the one reader of the committed comma text */
       if (f === 'js/shared-levels.js' && /^const levelAtoms_ = /.test(l)) return; /* its twin for levels: the committed text, never a list */
       if (/^\s*(\/\*|\*)/.test(l)) return;
@@ -30,15 +30,15 @@ function run(read, tracked, plant) {
   { const by = {}; out.splice(0).forEach(x => { const f = x.split(':')[0]; (by[f] = by[f] || []).push(x); });
     Object.keys(by).forEach(f => { if (by[f].length > (DEBT[f] || 0)) by[f].forEach(x => out.push(x)); }); }
   /* (2a) the facet reader, as the page runs it */
-  const sh = txt('js/shell.js'), a = sh.indexOf('const facetRead_ = '), b = sh.indexOf('\nconst ', a + 10);
-  if (a < 0 || b < 0) out.push('js/shell.js has no facetRead_ to test');
-  else { const ctx = { subjectSplit_: x => ({ subject: x.subject }) }; vm.createContext(ctx); vm.runInContext(sh.slice(a, b) + '\nthis.facetRead_ = facetRead_;', ctx);
-    const R = (f, w, c) => JSON.stringify(Array.from(ctx.facetRead_(f, w, c)));
+  const sh = txt('js/shell.js'), a = sh.indexOf('const detailRead_ = '), b = sh.indexOf('\nconst ', a + 10);
+  if (a < 0 || b < 0) out.push('js/shell.js has no detailRead_ to test');
+  else { const ctx = { subjectSplit_: x => ({ subject: x.subject }) }; vm.createContext(ctx); vm.runInContext(sh.slice(a, b) + '\nthis.detailRead_ = detailRead_;', ctx);
+    const R = (f, w, c) => JSON.stringify(Array.from(ctx.detailRead_(f, w, c)));
     const cases = [[[{ field: 'paperId' }, 'Animals, including humans'], ['Animals, including humans']],
       [[{ field: 'level' }, ['KS1', 'KS2']], ['KS1', 'KS2']],
       [[{ field: 'topic', primary: true }, ['Forces', 'Motion'], 'topics'], ['Forces']],
       [[{ field: 'topic', primary: true }, ['Forces', 'Animals, including humans'], 'topic'], ['Forces', 'Animals, including humans']]];
-    cases.forEach(([args, want]) => { const got = R(...args); if (got !== JSON.stringify(want)) out.push('facetRead_ answers ' + JSON.stringify(args[1]) + ' as ' + got + ', not ' + JSON.stringify(want)); }); }
+    cases.forEach(([args, want]) => { const got = R(...args); if (got !== JSON.stringify(want)) out.push('detailRead_ answers ' + JSON.stringify(args[1]) + ' as ' + got + ', not ' + JSON.stringify(want)); }); }
   /* (2b) the library build: two papers of one name, KS1 and KS2, and an idea whose name holds a comma */
   if (!plant || plant.file !== 'js/shell.js') {
     const L = require('../split-library.js'), C = require('../lib/clean.js');
@@ -56,7 +56,7 @@ function run(read, tracked, plant) {
 }
 module.exports = { run, fail: 'a detail is split at commas, or a list leaves the build as a string', pass: 'every list detail an array; no reader splits a value at commas; "Animals, including humans" one value',
   breaks: [{ what: 'the people line splitting a task\'s person_id again', file: 'js/view.js', from: "people: listOf_(x.person_id),", to: "people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean)," },
-    { what: 'facetRead_ splitting a string at commas', file: 'js/shell.js', from: "const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w])", to: "const l = (Array.isArray(w) ? w : typeof w === 'string' ? w.split(',').map(t => t.trim()) : [w])" },
+    { what: 'detailRead_ splitting a string at commas', file: 'js/shell.js', from: "const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w])", to: "const l = (Array.isArray(w) ? w : typeof w === 'string' ? w.split(',').map(t => t.trim()) : [w])" },
     { what: 'the build joining a question\'s topics', build: s => { Object.values(s.slices).forEach(x => x.rows.forEach(r => { if (Array.isArray(r.topics)) r.topics = r.topics.join(', '); })); return s; } }] };
 if (require.main === module) {
   const fs = require('fs'), ROOT = path.join(__dirname, '../..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');

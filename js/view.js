@@ -134,7 +134,7 @@ const endAt_ = x => { const ends = ITEM_KINDS.ends || [], E = ITEM_KINDS.endOf |
 function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_ && ENDS_NOW_.has(facet)) return ENDS_NOW_.get(facet);
   const at = new Map(); let covered = 0;
-  const A = facetAnswers_(items, facet);
+  const A = detailAnswers_(items, facet);
   items.forEach((x, i) => { const l = A[i]; if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
     l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
   if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
@@ -153,7 +153,7 @@ function nextEndsOf_(path, lib) {
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
    each detail not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
    ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the details in the fixed door order
-   (facetOrder_). Returns, for each end, its details with the values they offer. No detail is picked for the person by any score: the site never chooses
+   (stepOrder_). Returns, for each end, its details with the values they offer. No detail is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
 /* A STEP IS A DETAIL'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of detail names here): a detail is never a step
@@ -167,7 +167,7 @@ const attemptLast_ = f => (f && f.attempt ? 1 : 0);
    its parents). Path-walk seed 313289 (14 Dec): Set texts › writing "Does not matter" left book unasked, so the leaf drew every chapter of
    every work (9.8 MB of cards, 38 s of jsdom) and a loaded CI runner never settled. */
 const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
-  || facetValues(items, facetDef_(f.under)).length < 2;
+  || facetValues(items, detailDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every item): the answer for the
    same list on the same path in the same paint is the one already worked out (shell.js FACET_PAINT_ counts paints). */
@@ -230,7 +230,7 @@ function nextFacetsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some things in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every thing has one parent only; its address is its parents) */
-  const heads = new Set(facetOrder_().map(f => f.under).filter(Boolean));
+  const heads = new Set(stepOrder_().map(f => f.under).filter(Boolean));
   /* A DETAIL EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the details its
@@ -241,10 +241,10 @@ function nextFacetsNow_(items) {
   const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
-  const kindsIn = new Set(items.map(facetKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
-  const scan = full => facetOrder_().forEach(facet => { if (none(facet)) return;
+  const kindsIn = new Set(items.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
+  const scan = full => stepOrder_().forEach(facet => { if (none(facet)) return;
     if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
-    if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
+    if (!full && probe.some(x => !detailOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
@@ -258,15 +258,15 @@ function nextFacetsNow_(items) {
   scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
-  /* ONE ROW (owner, 4 Dec; proven on /next/): one detail, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
+  /* ONE ROW (owner, 4 Dec; proven on /next/): one detail, the first in the door order (stepOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
-  const order = facetOrder_(), rank = f => order.indexOf(f);
+  const order = stepOrder_(), rank = f => order.indexOf(f);
   const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field) || f.some) && (v.length < items.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
   /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
      B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
      one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
-  const vals = new Map(ok.map(([f]) => [f, facetAnswers_(items, f).map(l => new Set(l.map(spellKey_)))]));
+  const vals = new Map(ok.map(([f]) => [f, detailAnswers_(items, f).map(l => new Set(l.map(spellKey_)))]));
   const nests = (A, B) => { const a = vals.get(A), b = vals.get(B), inside = new Map(); let any = false;
     for (let i = 0; i < items.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
       for (const v of b[i]) { if (inside.has(v) && inside.get(v) !== av) return false; inside.set(v, av); any = true; } }

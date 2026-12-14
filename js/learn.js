@@ -100,7 +100,7 @@ const SLICE_NONE_ = Object.freeze([]);
 const learnSliceMv_ = c => c._mv || (c._mv = new Set(c.moves || []));
 const learnSliceAt_ = (c, r) => (c._at || (c._at = new Map(c.ids.map((id, p) => [id, p])))).get(r.row_id);
 function learnSliceAns_(r, f) {
-  const c = learnSliceOf_(r); if (!c || !c.cols || !c.ids || learnSliceMv_(c).has(f.field) || !facetSteady_(f)) return undefined;
+  const c = learnSliceOf_(r); if (!c || !c.cols || !c.ids || learnSliceMv_(c).has(f.field) || !detailSteady_(f)) return undefined;
   const p = learnSliceAt_(c, r); if (p === undefined) return undefined;
   const k = c.cols[f.field]; if (!k) return SLICE_NONE_;
   const j = k[1][p]; if (!j) return SLICE_NONE_; const l = k[0][j - 1]; if (!Object.isFrozen(l)) Object.freeze(l); return l; }
@@ -149,7 +149,7 @@ function learnRowsNow_(use) {
   if (!ix) return asking_('index') ? [] : learnStubs_();
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
-  /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the detail's own name), a list it answers whole (shell.js facetRead_). because: persons */
+  /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the detail's own name), a list it answers whole (shell.js detailRead_). because: persons */
   /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every detail again) */
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
@@ -220,10 +220,10 @@ function learnSlicesAt_() {
      (owner, 7 Dec: Learn › Answer › GCSE › 1st Class Maths held 419 cards, most of no level at all, so their 7 slices were over the limit and
      none came: one paper card was all it showed). because: site.form */
   /* THE CARDS, ONE COPY AN INDEX, AND WHAT A PATH KEEPS OF THEM ONCE A PATH (a paint copied 4,700 cards and asked each its details afresh, ~0.25 s at 4x) */
-  const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js facetOwn_) */
+  const J = libOf_('question').joined || {}, cards = LEARN_CARDS_.get(ix) || LEARN_CARDS_.set(ix, (ix.cards || []).map(c => { const x = Object.assign({}, c, learnKindOf_(J.kind)); REC_SRC_.set(x, x); LIB_ROW_.add(x); return x; })).get(ix); /* each its own row, so what it answers is kept (shell.js detailOwn_) */
   const P = LEARN_PROBE_.get(ix) || LEARN_PROBE_.set(ix, new Map()).get(ix), pk = JSON.stringify(STUFF.filters) + '|' + triedKeys_().length;
-  const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => facetOwn_(f, c).length)));
-  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = facetDef_(f.field), vs = facetOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
+  const S = LEARN_SAID_.get(ix) || LEARN_SAID_.set(ix, {}).get(ix), said = f => (S[f.field] != null ? S[f.field] : (S[f.field] = cards.some(c => detailOwn_(f, c).length)));
+  const fit = c => STUFF.filters.every(f => { if (f.value === ANY_) return true; const F = detailDef_(f.field), vs = detailOwn_(F, c); return vs.length ? vs.some(v => spellKey_(v) === spellKey_(f.value)) : !said(F); });
   const probe = typeof kept_ === 'function' ? (P.get(pk) || P.set(pk, cards.filter(fit)).get(pk)) : [];
   if (P.size > 40) P.delete(P.keys().next().value);
   /* THE LIMIT IS OVER EVERY SLICE THE ADDRESS NEEDS, IN HAND OR NOT (path-walk seed 482109: A-Level › AQA › off fetched the rest of
@@ -527,7 +527,7 @@ const tickAnswer_ = (x, t) => { const v = ''; /* THE WRITABLE TAG IS EMPTY (owne
 const DAY_ORD_ = new Map();
 const dayOrd_ = n => { const l = locale_(); let r = DAY_ORD_.get(l); if (!r) DAY_ORD_.set(l, r = new Intl.PluralRules(l, { type: 'ordinal' })); return sayRaw_({ w: 'day-ord-' + r.select(n), vars: { n: String(n) } }); };
 /* THE DOCKET'S DETAILS (owner, 4 Dec: it narrows by day part and kind), read from the task itself. because: site.form+persons */
-/* a function, not a const: details read by `fn` find it on the page's global object (shell.js facetOwn_), which a const never joins. */
+/* a function, not a const: details read by `fn` find it on the page's global object (shell.js detailOwn_), which a const never joins. */
 /* A TIMED TASK'S TIME OF DAY (owner, 7 Dec: a lesson showed "Any time"): its own `time`, else its start's, else its first date's (a lesson's
    occurrence carries only its date). because: word:time */
 const tickTimeOf_ = x => { const v = HH_MM_RE.test(atOf_(x)) ? atOf_(x) : (w => String(w.start || w.dates[0] || ''))(whenRead_(x)).replace(' ', 'T').slice(11, 16); return HH_MM_RE.test(v) ? v : ''; };

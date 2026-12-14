@@ -4,15 +4,15 @@
    summed as gzip sends it; over BUDGET_KB fails. Learn's first steps are files of their own (tools/learn-paths.js, js/learn.js
    learnPathView_), about 1 KB each; measured 9 Dec: 1 KB, where the library was 230 KB. Then A DEEP TAP (GCSE › Questions, read a while, then
    AQA: four steps, past the files, so the library counts it): how many answers of a record to a facet were worked out on that tap
-   (facetOwnNow_), over ASKED_MAX fails; the library's values counted at build (learn.js learnCounts_), its steady answers kept across
-   paints (shell.js facetSteady_) and the tap's cards asked while the person read (nextWarm_) keep it low. Planted: the library asked at
+   (detailOwnNow_), over ASKED_MAX fails; the library's values counted at build (learn.js learnCounts_), its steady answers kept across
+   paints (shell.js detailSteady_) and the tap's cards asked while the person read (nextWarm_) keep it low. Planted: the library asked at
    Learn, as before; the build's counts not read.
    because: should.now (fetched when a person needs it, and only that) */
 'use strict';
 const { spawnSync } = require('child_process');
 const { gz, served } = require('./first-bytes.js'); /* the same bytes, counted the same way */
 const SLICE_MAX = 60000 /* measured 9 Dec: 23,483 (328,853 with each slice's counts unread) */, BUDGET_KB = 20, ASKED_MAX = 15000; /* measured 9 Dec: 6,625, most of them plain column reads (116,829 with the counts unread) */
-const COUNT = t => t.replace('const facetOwnNow_ = (f, x) => { if (f.school)', 'const facetOwnNow_ = (f, x) => { window.ASKED_N_ = (window.ASKED_N_ || 0) + 1; if (f.school)');
+const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => { if (f.school)', 'const detailOwnNow_ = (f, x) => { window.ASKED_N_ = (window.ASKED_N_ || 0) + 1; if (f.school)');
 const PLANTS = { slice: t => COUNT(t).replace("const learnSliceOf_ = r => {", "const learnSliceOf_ = r => null; const learnSliceOfWas_ = r => {"), lib: t => COUNT(t).replace('const pv = asking || door ? null : learnPathView_()', 'const pv = null'),
   counts: t => COUNT(t).replace('const learnCounts_ = () => (LEARN.index && LEARN.counts) || null;', 'const learnCounts_ = () => null;') };
 async function page(plant) {
