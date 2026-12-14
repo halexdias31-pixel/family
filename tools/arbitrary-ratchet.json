@@ -13,7 +13,6 @@
  "numbers": {
   "backend/booking-auth.gs": 5,
   "backend/booking-places.gs": 1,
-  "backend/booking.gs": 8,
   "backend/digest.gs": 1,
   "backend/doget.gs": 3,
   "backend/eink.gs": 1,
@@ -37,7 +36,7 @@
   "backend/weekly.gs": 1,
   "js/core-price.js": 3,
   "js/mark-draw.js": 87,
-  "js/mark-levels.js": 8,
+  "js/mark-levels.js": 1,
   "js/shared-country.js": 5,
   "js/shared-forms.js": 1,
   "js/shared-names.js": 3,
