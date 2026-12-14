@@ -10,7 +10,7 @@ const quotes = lit => { const s = lit.replace(/\\(.)/g, '$1');
   return /(?<![\w.$])items?(?=\s*[.,)[\]])|[(,]\s*items?\b(?!\s*:|-)/.test(s) && !/\.gs\b/.test(s) && !/^['"`][A-Za-z0-9 ,;:()'`.-]*['"`]$/.test(lit); };
 function count(files) {
   const at = {};
-  Object.keys(files).forEach(f => { const t = files[f].replace(/\/\*[\s\S]*?\*\//g, ''); let m, n = 0; LIT.lastIndex = 0; while ((m = LIT.exec(t))) if (quotes(m[0])) n++; if (n) at[f] = n; });
+  Object.keys(files).forEach(f => { const t = files[f].replace(require('../lib/gen.js').COMMENT_RE, ''); let m, n = 0; LIT.lastIndex = 0; while ((m = LIT.exec(t))) if (quotes(m[0])) n++; if (n) at[f] = n; });
   return at;
 }
 function run(text, tracked, plant) {
