@@ -1,6 +1,6 @@
 /* @family. — tools/checks/card-v4.js CARDS, VERSION 4 (owner approved, 13 Dec; owner.json decisions "Cards"): a card is its details, one rule
    each, each run on made-up cards where it can be: (1) no invented initial: a card with no picture detail has no picture tag (js/view.js
-   itemCard_, js/shell.js card_); (2) a question's name is its words, its number a detail tag (js/shell.js card_); (3) the mark is two tags,
+   taskCardOf_, js/shell.js card_); (2) a question's name is its words, its number a detail tag (js/shell.js card_); (3) the mark is two tags,
    "0" and "of 2", after the words (js/shell.js doneTags_); (4) a question's own aids (its `needs`) are its tags, a ruler or protractor tapped
    (js/shell.js aidTags_); (5) no calculator button (kinds.json actions; the calculator is its own task under Task › Tool); (6) a tag is as
    big as what it holds: no tag made wide but a picture and the typeable notes (css/020-base.css). Planted: each undone. because: should.once+site.form */
@@ -19,7 +19,7 @@ function run(read, tracked, plant) {
   const out = [];
   /* (1) NO INVENTED INITIAL */
   const m = require('./card-spec.js').ITEM_CARD_RE.exec(v), ctx = { pill_: PILL };
-  try { vm.runInNewContext((m ? m[0] : '') + '\nthis.a = itemCard_({ title: "Pay rent", tags: ["<said>Thu</said>"] });', ctx); } catch (e) { return ['js/view.js itemCard_ does not run: ' + e.message]; }
+  try { vm.runInNewContext((m ? m[0] : '') + '\nthis.a = taskCardOf_({ title: "Pay rent", tags: ["<said>Thu</said>"] });', ctx); } catch (e) { return ['js/view.js taskCardOf_ does not run: ' + e.message]; }
   if (/<photo>/.test(ctx.a)) out.push('a card with no picture detail wears an invented picture tag (its initial): ' + ctx.a);
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = '));
   if (/charAt\(0\)\.toUpperCase\(\)/.test(card)) out.push('js/shell.js card_ invents an initial for a face with no photo');

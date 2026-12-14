@@ -491,7 +491,7 @@ const cardAtoms_ = pills => { const said = new Set(), w = t => String(t).toLower
     w(a.say).forEach(k => said.add(k)); return kept ? Object.assign({}, a, { say: kept }) : null; }).filter(Boolean); };
 const cardTags_ = (x, L, all, view) => cardSplit_(x, L, all, view).pills;
 const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolean).join(' \u00b7 ');
-/* ITS NUMBER ("1(a)"), the one card's slot (view.js itemCard_), and ITS MARKS, its title line. because: should.word */
+/* ITS NUMBER ("1(a)"), the one card's slot (view.js taskCardOf_), and ITS MARKS, its title line. because: should.word */
 const cardNumber_ = (x, L) => { const T = L.title || {}; return String(x[T.number] == null ? '' : x[T.number]) + (T.parts || []).map(p => (x[p] == null || x[p] === '' ? '' : '(' + x[p] + ')')).join(''); };
 const cardMarks_ = (x, L) => { const m = Number(x[(L.title || {}).marks]) || 0; return m ? sayRaw_({ w: m === 1 ? 'one-mark' : 'n-marks-say', vars: { n: m } }) : ''; };
 /* A PHOTO, AS DATA (owner, 7 Dec: one card for every kind): a kind whose card names `photo` (kinds.json tutor, venue) is drawn centred, a large
@@ -532,7 +532,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and details, its own parts, then its last part (the
      answer, or the pill that says it is done). because: site.form */
   const P = cardParts_(x, pics);
-  /* THE ONE CARD (view.js itemCard_, item 20): a question's number in the slot, its marks the title; its circle as far as its marks were got
+  /* THE ONE CARD (view.js taskCardOf_, item 20): a question's number in the slot, its marks the title; its circle as far as its marks were got
      (learnDone_), shown on what is answered or ticked. Its answer is typed inside it. because: should.once+site.form */
   const asked = !!learnAsk_(x) || taskOf_(x);
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
@@ -550,11 +550,11 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
   const play = [].concat(C.play || []).filter(f => sees_(x, f) && /^https:\/\//.test(String(x[f] || ''))).map(f => playPill_(String(x[f]), String(x.title || ''))).join('');
   /* A BODY DRAWN BY ITS ACTIVITY (kinds.json details.activity `draw`: a global function of the item, chess's board, owner 8 Dec); none, nothing. */
   const draw = ((ITEM_KINDS.activity || {})[x.activity] || {}).draw, drawn = draw && typeof globalThis[draw] === 'function' ? globalThis[draw](x) : '';
-  /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (itemCard_). */
+  /* ITS PICTURE TAG: a played file's own thumbnail (owner, 13 Dec: a bare "3" said nothing), else its photo; none, no picture tag (taskCardOf_). */
   const thumb = !u && play ? [].concat(C.play).map(f => photoUrl_(playHref_(String(x[f] || '')))).find(t => /\/thumbnail\?/.test(t)) : '';
-  return itemCard_({ look: face ? 'face' : null, photo: thumb ? cardPicTag_(thumb) : u ? cardPicTag_(u) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,
+  return taskCardOf_({ look: face ? 'face' : null, photo: thumb ? cardPicTag_(thumb) : u ? cardPicTag_(u) : null /* no photo, no picture tag (owner, 13 Dec card v4: no invented initial) */,
     tags: (tag ? [sayRaw_(tag)] : []).concat(cardOrdered_([].concat(L && asked && !bare ? [cardNumber_(x, L)].filter(Boolean).map(n => pill_('said', { data: { f: 'questionNumber' }, text: n })) /* A QUESTION'S NUMBER IS A DETAIL (owner, 13 Dec card v4), a description */ : [], sp.pills, bare ? [] : aidTags_(x), tickJoinPill_(x) ? [String(tickJoinPill_(x)).replace(/^<(\w+)/, '<$1 data-f="join"')] : [], fileTags_(x)))), data: (o || {}).data || (x._t ? { at: x._m == null ? '' : x._m, k: x._t } : undefined), title: bare ? '' : named != null ? esc(named) /* a proper name as it is written */ : L || tk ? esc(sp.title || '') /* a listed item: its own name, its times its pills; A QUESTION'S NAME IS ITS WORDS (owner, 13 Dec card v4): no name tag, its number a tag */ : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, lead: [P.parts, play].filter(Boolean) /* its pictures first, in the one order */, html: [
-    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled detail, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
+    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled detail, each a line, inside the one card; done fills its circle (taskCardOf_). because: site.form */
     P.words.length || body.length ? pill_('reading', { join: '', html: P.words.concat(body) }) : '', drawn, tk ? tickBody_(x) : '', bare ? '' : doneTags_(x), /* NO HISTORY ON A CARD (owner, 13 Dec card spec): what was typed before is not listed under it */ /* THE BODY IS CONTENT ONLY (owner, 7 Dec): its own words and parts, never a detail as a "Key: value" line; a fact is a pill or a Finder choice. tools/checks/body-content.js */
     !cardPillHere_(x, view, now) ? (CARD_NO_PILL_.add(x), '') : (CARD_NO_PILL_.delete(x), 0) || tk || taskOf_(x) ? tickAnswer_(x, tk || learnKeyOf_(x)) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* WHERE THE PILL SHOWS (owner, 13 Dec card spec): on every card alone; on a list only on what is due now or today (overdue counts as now; the undated, done any time, count as now): never on what is due on a later day. One rule, no kind case. tools/checks/card-spec.js */
@@ -615,7 +615,7 @@ function paintFailed_(e) {
   if (!paintFailed_.sent) { paintFailed_.sent = true;
     try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'paint: ' + why + ' ' + String((e && e.stack) || '').slice(0, 600), at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (x) { /* the screen says it */ } }
   if (!s) return;
-  try { s.innerHTML = screen_([MARK_()], [ROW_END_], [itemCard_({ title: say_({ w: 'load-failed', vars: { why } }) }), pill_('row', { html: [USER ? pill_('choice', { do: 'reload', text: { w: 'try-again' } }) : '', STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
+  try { s.innerHTML = screen_([MARK_()], [ROW_END_], [taskCardOf_({ title: say_({ w: 'load-failed', vars: { why } }) }), pill_('row', { html: [USER ? pill_('choice', { do: 'reload', text: { w: 'try-again' } }) : '', STUFF.base.length ? pill_('choice', { do: 'unfilter', data: { i: 0 }, text: '@f.' }) : ''].filter(Boolean) })]); }
   catch (x) { s.textContent = why; }
   s.removeAttribute('data-was'); s.removeAttribute('aria-busy');
 }
@@ -755,7 +755,7 @@ function paintPath_() {
      Tasks address) is never shown; the path steps back until something is there. tools/checks/no-empty-door.js. because: should.now+persons */
   if (!busy && !coming && !said && STUFF.filters.length && !(typeof LEARN === 'object' && (!LEARN.index || Object.values(LEARN.slices || {}).some(x => x && x.coming)))) { STUFF.filters.pop(); return paintPath_(); }
   /* THE LOAD FAILED (store.js loadFailed_): its reason and Sign in again, never empty cards. because: should.now+persons */
-  if (USER && window.LOAD_FAILED) parts.unshift(itemCard_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'reload', text: { w: 'try-again' } })); /* Me's own rows ride on its path (signRow_) */
+  if (USER && window.LOAD_FAILED) parts.unshift(taskCardOf_({ title: say_({ w: 'load-failed', vars: { why: window.LOAD_FAILED === 'no-connection' ? say_({ w: 'no-connection' }) : window.LOAD_FAILED } }) }), pill_('choice', { do: 'reload', text: { w: 'try-again' } })); /* Me's own rows ride on its path (signRow_) */
   /* WHILE IT COMES, ITS OUTLINE (owner, 13 Dec, replacing "the path alone" of 6 Dec): the body on its way (busy) or the cards and words still
      coming are the one pending row under the path, the same frame as the tap, never a blank body. tools/checks/pending-one.js. because: should.now */
   /* AND A BODY STILL EMPTY WHILE ITS FILES COME (owner, 13 Dec: a guest's first open drew the path, then nothing for a second while the

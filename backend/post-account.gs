@@ -554,7 +554,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: itemSharedTasks_(taskViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -798,14 +798,14 @@ function docketAddress_(p, post) {
     const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
   }
-  /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (taskWrite_) and the one share (itemSet_), as the site sends them. */
+  /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (taskWrite_) and the one share (taskSet_), as the site sends them. */
   if (r.del) { const w = taskWrite_({ kind: 'task', item: { [[].concat(taskKind_('task').sheet.id)[0]]: r.del.id, [DELETED_F]: new Date(Date.now()).toISOString() } }, taskViewer_(me));
     if (!w || !w.ok) return say(text_('err-docket-saved')); }
   if (r.share) {
     const k = key(r.share.who), same = readKind_('person').rows.filter(p => key(pidOf_(p)) === k || key(p.handle) === k || key(firstNameOf_(p) + ' ' + lastNameOf_(p)) === k);
     if (!same.length) return say(text_('dk-say-no-account', { who: r.share.who }));
     if (same.length > 1) return say(text_('dk-say-which', { list: same.slice(0, 3).map(p => S(p.handle) || pidOf_(p)).join(', ') }));
-    const w = itemSet_({ kind: 'task', id: r.share.id, who: pidOf_(same[0]), words: r.share.title }, taskViewer_(me));
+    const w = taskSet_({ kind: 'task', id: r.share.id, who: pidOf_(same[0]), words: r.share.title }, taskViewer_(me));
     if (!w || !w.ok) return say(S(w && w.error) || text_('err-docket-saved'));
   }
   /* DONE IS THE SITE'S TICK: postSubmitAnswer_ itself (the lock, the write, the flush, an approval's tick), one row, answer 1, right. */
@@ -817,8 +817,8 @@ function docketAddress_(p, post) {
   }
   return say(r.say);
 }
-/* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (itemSharedTasks_), its price to its maker alone. */
-function docketSharedOf_(me) { return itemSharedTasks_(taskViewer_(me)); }
+/* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (sharedTasksOf_), its price to its maker alone. */
+function docketSharedOf_(me) { return sharedTasksOf_(taskViewer_(me)); }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,
    its course, weight, mark and noAI), moved by access.gs assignmentsToDocket27NovRun_; the `assignments` cell, its tool and its three actions went. */

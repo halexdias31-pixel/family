@@ -105,7 +105,7 @@ function bookingGs(rows) {
     + '  return !!r && r.indexOf(role) !== -1;\n'
     + '}\n\n'
     + '/* WHAT THE ITEM DOOR ANSWERS kind:verb WITH: `self` your own, `other` an admin asking after somebody else (`logged` leaves a lens_log row, `blank` may name nobody). */\n'
-    + 'function itemDoors_() {\n  return {\n' + DOORS.map(kv => {
+    + 'function taskDoors_() {\n  return {\n' + DOORS.map(kv => {
       const e = ACTIONS.items[kv], parts = [];
       /* THE HANDLER IS HANDED kind:verb (step 6, 22 Nov), by this door and by the old name alike (dopostGs). */
       if (e.handler) parts.push('self: ' + e.handler);

@@ -4,7 +4,7 @@
    dropped, "done" not accepted, a wrong attempt counted as done. because: should.once */
 'use strict';
 const PLANTS = {
-  nopill: t => t.replace("const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');", "const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'read');"),
+  nopill: t => t.replace("const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');", "const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'read');"),
   nodone: t => t.replace("const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right';", "const TASK_RIGHT_ = v => /^(1)$/i.test(v);"),
   wrongok: t => t.replace("(ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push(e);", "(ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push(e); LEARN.tried[t] = { typed: v, ink: '', given: v, ok: null, at: 1 };"),
 };

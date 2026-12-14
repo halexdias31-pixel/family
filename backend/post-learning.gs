@@ -68,7 +68,7 @@ const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 
 function readItemsRole_(me) {
   return me ? 'member' : 'anyone';
 }
-/* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `itemDoors_` (kinds.json `posts` `items`). */
+/* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `taskDoors_` (kinds.json `posts` `items`). */
 /* `self` is your own only; `other` is somebody else's, an admin's alone; `logged` leaves a lens_log row of ids; `blank` lets an admin ask for none (a new person's form). */
 function readItemsOwn_(kind, how, body, began, verb) {
   const me = findPerson('', S(body.personId));
@@ -99,7 +99,7 @@ function postReadItems_(body, action, began, verb) {
   body = Object.assign({}, body, { personId: who ? pidOf_(who) : '', name: who ? personDisplayName(who) : '' });
   /* A LIBRARY ITEM IS ASKED BY ITS LEARNING ACTIVITY (step 3a: a folded kind is a task with `activity`), else by its kind. */
   const kind = S(body.activity) || S(body.kind);
-  const doors = itemDoors_();
+  const doors = taskDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
   if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: text_('msg-that-kind-cannot-be-read-here'), why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
   const me = who;
@@ -113,7 +113,7 @@ function postReadItems_(body, action, began, verb) {
 }
 
 /* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (taskMay_, permissions.json item rows), then answered */
-/* by its handler in `itemDoors_` (kinds.json `posts` `items`) with the very same request, so the details, checks and logging are that handler's. */
+/* by its handler in `taskDoors_` (kinds.json `posts` `items`) with the very same request, so the details, checks and logging are that handler's. */
 function itemsWrite_(verb, body, began) {
   const b = Object.assign({}, body);
   delete b.item;
@@ -121,7 +121,7 @@ function itemsWrite_(verb, body, began) {
 }
 /* THE ONE DOOR ITSELF: the `item` action's, and every old action name's (kinds.json `item`; tools/permissions.js dopostGs), the request as sent. */
 function itemDoor_(item, verb, body, began) {
-  const how = itemDoors_()[item + ':' + verb];
+  const how = taskDoors_()[item + ':' + verb];
   if (!how || !how.self) return jsonOut({ error: text_('msg-that-kind-cannot-be-here-yet', { v1: (verb === 'save' ? 'saved' : 'deleted') }), why: 'kind' });
   const b = Object.assign({}, body, { action: item + ':' + verb });
   const me = findPerson('', S(b.personId));

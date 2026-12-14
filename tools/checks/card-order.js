@@ -1,7 +1,7 @@
 /* @family. — tools/checks/card-order.js ONE ORDER ON EVERY CARD, AND A VALUE'S PARTS (owner approved, 13 Dec; owner.json decisions "Cards" v4):
    kinds.json details.cardOrder is the one order (picture, name, when, length, people, place, subject, link, words, done, notes, share);
    js/shell.js cardOrdered_, run on made-up tags given out of order, puts them in it (a detail it does not name is a subject-place one);
-   a card's pictures lead it (card_ `lead`, view.js itemCard_); a length's parts are one tag each, each number with its unit (js/learn.js);
+   a card's pictures lead it (card_ `lead`, view.js taskCardOf_); a length's parts are one tag each, each number with its unit (js/learn.js);
    every tool an ordinary tag, Share last (kinds.json actions). Planted: each undone. because: should.once+site.form */
 'use strict';
 const vm = require('vm');

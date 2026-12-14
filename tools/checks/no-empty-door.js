@@ -3,7 +3,7 @@
    something is there (js/shell.js paintPath_). Planted: the old empty look put back. because: should.now+persons */
 'use strict';
 const AT = '#type=Task&whose=Made%20by%20me&_guest=1';
-const PLANT = t => t.replace(/if \(!busy && !coming && !said && STUFF\.filters\.length && [^\n]*?\{ STUFF\.filters\.pop\(\); return paintPath_\(\); \}/, "if (!busy && !said) parts.push(itemCard_({ title: 'Nothing here yet.' }));");
+const PLANT = t => t.replace(/if \(!busy && !coming && !said && STUFF\.filters\.length && [^\n]*?\{ STUFF\.filters\.pop\(\); return paintPath_\(\); \}/, "if (!busy && !said) parts.push(taskCardOf_({ title: 'Nothing here yet.' }));");
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'none', at: AT, js: plant ? PLANT : undefined, ready: () => !!document.querySelector('#s-stuff > p.chips:first-child'), timeout: 90000 });

@@ -2,7 +2,7 @@
    `do=ask&words=<what was said>` (POST only, the token the only key, the same for any person) read by the plain rules below, NO AI: each rule
    one pattern over the words, tried top to bottom, the first that fits wins. Each answer is the site's own path (post-account.gs docketAnswer_):
    next is docketNext_ (tickSiteOrder_), add is the one add (taskStd_), done is the one tick (postSubmitAnswer_), delete is the one delete
-   (the `deleted` detail, by the Docket's save or taskWrite_), share is the one share (items.gs itemSet_: an existing account only). A name is
+   (the `deleted` detail, by the Docket's save or taskWrite_), share is the one share (items.gs taskSet_: an existing account only). A name is
    matched in tiers (the whole name, then a name holding the words, then one holding every word): one task acts, more than one is said back
    (up to three) and nothing changes, none is said. reading keeps a place (below); `exercise` says one line of that task's notes, by the day; `show` answers the top task's card address on its own first line (the Finder's taskName
    detail), so the Shortcut opens it instead of speaking. tools/checks/docket-ask.js; docs/siri.md. because: should.once+persons */
