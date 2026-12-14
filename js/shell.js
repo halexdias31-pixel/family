@@ -42,7 +42,7 @@ const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0]
   return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
-/* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
+/* WHAT A DETAIL'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
 const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
   if (f.field === 'type') { const end = {}, kinds = {}; items.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
     /* an own list with no rows yet (the Docket) stands at its kind's end too. because: persons+site.form */
@@ -164,12 +164,12 @@ function stuffItemsFill_(out) {
 /* THE QUESTIONS Find may ask, in kinds.json's detail order (because: word:derive (least work: code does it, not a person)); a record answers by its detail (the kind's own label for `type`). */
 /* GENERAL BEFORE SPECIFIC, ONE RULE (owner, 7 Dec: no typed order number): a detail with fewer distinct values across every record the viewer
    may see comes first (FACET_N_, counted once per build of the records, stuffItemsBuild_), a detail no record answers last; a tie by the
-   field's own name (owner, 13 Dec: never kinds.json's file order; tools/checks/finder-ratchet.js). The Finder's ties and a card's pills both follow it. because: persons+should.once */
+   detail's own name (owner, 13 Dec: never kinds.json's file order; tools/checks/finder-ratchet.js). The Finder's ties and a card's pills both follow it. because: persons+should.once */
 let FACET_N_ = {};
 /* THE VALUES COUNTED BY WHAT CHANGED (owner, 13 Dec: slowness; each step that narrowed the library recounted every detail over every record,
-   ~17,500 a tap): each facet's values held as counts, each record's own values kept by the record (the same object while the data is, shell.js
+   ~17,500 a tap): each detail's values held as counts, each record's own values kept by the record (the same object while the data is, shell.js
    recOf_), so a new set of records adds the new ones' values and takes back the gone ones'; a slice's values counted at build (learn.js
-   learnSliceSets_) are held while a record of that slice is in view, the library's (learnCounts_) while it is the same. FACET_N_ is every facet's
+   learnSliceSets_) are held while a record of that slice is in view, the library's (learnCounts_) while it is the same. FACET_N_ is every detail's
    number of values over exactly the records in view. New data, or the answers' rule for a detail changing, counts afresh. because: should.now */
 let FACET_C_ = null;
 function facetCount_(out) {
@@ -209,8 +209,8 @@ const facetOrder_ = () => { const F = (ITEM_KINDS.facets || []).filter(f => f.ac
   /* A SCORE COMES LAST (owner, 7 Dec): what was got is said after what the thing is, on every card and in the Finder (declared `attempt`, view.js attemptLast_). */
   const n = f => FACET_N_[f.field] || Infinity, last = attemptLast_;
   return F.map(f => [f]).sort((a, b) => last(a[0]) - last(b[0]) || n(a[0]) - n(b[0]) || (a[0].field < b[0].field ? -1 : a[0].field > b[0].field ? 1 : 0)).map(x => x[0]); };
-/* A FACET'S DETAIL ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
-const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each facet's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
+/* A DETAIL'S DETAIL ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: word:derive (least work: code does it, not a person) */
+const FACET_COLS_ = new Map(), FACET_FN_ = new Map(); /* each detail's candidate columns, worked out once (it was a regex per record per detail). because: should.now */
 const facetCol_ = (f, x) => { let cs = FACET_COLS_.get(f); if (!cs) { const v = n => { const s = colName_(n); return [n, s, s + 's']; }; cs = [...new Set(v(f.field).concat(f.read && f.read.by === 'row' ? v(f.read.col) : []))]; FACET_COLS_.set(f, cs); }
   for (const c of cs) if (x[c] != null && x[c] !== '') return c; return undefined; };
 /* ONE VALUE IS ONE VALUE (owner, 13 Dec: Science › KS2 offered "KS1, Animals, including humans", a paper's name cut at its commas): a detail
@@ -237,7 +237,7 @@ function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && 
 /* ONCE A PAINT (a phone, and every check: a paint asked each of 17,000 records each detail four or five times over, by the row, its ends,
    its values, its nesting and what the path keeps): a record's answer to a detail is kept until the next paint begins (paintPath_), when
    anything it reads (an answer, a tick, the clock) may have changed.
-   Kept on the record itself under a symbol (no detail: Object.keys and JSON never see it), by the facet's own small number. */
+   Kept on the record itself under a symbol (no detail: Object.keys and JSON never see it), by the detail's own small number. */
 let FACET_PAINT_ = 0, FACET_IX_ = 0;
 const FACET_SYM_ = Symbol('facets'), FACET_NO_ = Symbol('facet');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
@@ -259,7 +259,7 @@ const facetOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   if (f.money && x && typeof x === 'object' && !sees_(x, facetCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A DETAIL READ BY A FUNCTION (details `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the thing itself says. because: site.form */
   const fn = f.read && f.read.by === 'fn' && (FACET_FN_.get(f) || (FACET_FN_.set(f, String(f.read.col).split('.')), FACET_FN_.get(f))), c = fn ? null : facetCol_(f, x), w = fn ? (typeof self[fn[0]] === 'function' ? (fn.length > 1 ? (self[fn[0]](x) || {})[fn[1]] : self[fn[0]](x)) : '') : x[c];
-  /* ONE STRING, READ ONCE PER DETAIL (a paint counts every facet's values over 17,000 records, a second a page): what a column's words say is
+  /* ONE STRING, READ ONCE PER DETAIL (a paint counts every detail's values over 17,000 records, a second a page): what a column's words say is
      a function of the words and the detail alone, kept by both; the answer is shared, so it is never changed by whoever asks. */
   if (typeof w === 'string' && !f.whole) { const S = FACET_STR_.get(f) || (FACET_STR_.set(f, new Map()), FACET_STR_.get(f)); let o = S.get(w); if (!o) S.set(w, o = Object.freeze(facetRead_(f, w))); return o; }
   return facetRead_(f, w, c); };
@@ -268,7 +268,7 @@ const facetRead_ = (f, w, c) => {
   const l = (Array.isArray(w) ? w : [typeof w === 'string' ? w.trim() : w]).map(s => (s && typeof s === 'object' && s.subject ? [s.subject, s.level].filter(Boolean).join(' ') : s)) /* a subject taught, said by its subject and level */
     .filter(s => s != null && s !== '' && typeof s !== 'object').map(String).map(s => (f.cut ? s.replace(new RegExp(f.cut), '').trim() : s)).filter(Boolean);
   const m = f.spec ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
-  return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the facet's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only a few things at once) */
+  return f.primary && c && c !== f.field ? m.slice(0, 1) : m; }; /* a record's own list (a question's topics), its first; a list held under the detail's own name (a paper's `topic`: its questions' firsts, learn.js) each of them. because: persons (a person notices only a few things at once) */
 const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: should.grow */
@@ -424,7 +424,7 @@ const cardRank_ = f => { const O = ITEM_KINDS.cardOrder || {}, L = O.order || []
 const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_((/data-f="([^"]+)"/.exec(String(h)) || [])[1] || '') })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
 /* THE MARK, TWO TAGS (owner, 13 Dec card v4: "0 of 2" is a "0" tag and an "of 2" tag): what was got (0 before any try; none while it waits to be marked), then its total; after the words, before the notes. tools/checks/card-spec.js */
 const doneTags_ = x => { const c = cardScore_(x); return c.of ? [c.got || (c.none ? '0' : ''), c.of].filter(Boolean).map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })).join('') : ''; }; /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); attempts stay stored */
-/* A VALUE SAID BY ITS FACET'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
+/* A VALUE SAID BY ITS DETAIL'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
 const facetSay_ = (f, v) => (f.per ? (Number(v) > 0 ? sayRaw_({ w: 'price-per-' + f.per, vars: { price: sayRaw_({ money: Number(v) }) } }) : '')
   : f.count ? (Number(v) > 1 /* a minimum of one is no minimum (owner, 12 Dec: "1+ student 1+ hour" on every card) */ ? sayRaw_({ w: 'plus-' + f.count + (Number(v) === 1 ? '' : 's'), vars: { n: Number(v) } }) : '') : null);
 const CARD_PILL_SAY_ = { question: v => 'Q' + v, marks: v => sayRaw_({ w: +v === 1 ? 'one-mark' : 'n-marks-say', vars: { n: v } }) };
@@ -449,7 +449,7 @@ const cardCounts_ = (f, view) => { let m = CARD_COUNTS_.get(view); if (!m) CARD_
 const cardAlike_ = (f, v, view) => { const c = typeof cardCounts_ === 'function' ? cardCounts_(f, view) : null; if (c) return c.n > 1 && c.by.get(spellKey_(v)) === c.n; const k = spellKey_(v); let n = 0; for (const y of view) { const o = [facetOwn_(f, y)].filter(o => o.length && o.some(w => w != null && w !== ''))[0];
   if (!o) continue; if (!o.some(w => spellKey_(w) === k)) return false; n++; } return n > 1; }; /* stops at the first card holding another value (a long view read only as far as it must be) */
 /* A CARD'S PILLS (owner, 6 Dec): every detail the path left open, each the value alone (one atom, its detail carried so a tap narrows the Finder), no word twice (cardAtoms_). tools/checks/card-tags.js. because: should.once+site.form */
-/* A VALUE THAT IS ONLY A FIELD'S NAME SAYS NOTHING (owner's own card, 13 Dec: a bare "Account"): a value spelt as its own facet's name, or as
+/* A VALUE THAT IS ONLY A DETAIL'S NAME SAYS NOTHING (owner's own card, 13 Dec: a bare "Account"): a value spelt as its own detail's name, or as
    the name of a detail the record holds (its `account`), is no tag. tools/checks/card-spec.js */
 const CARD_PART_NOT_ = /^(kind|id|code)$|_id$|Id$/;
 const cardParts_v_ = v => Object.keys(v).filter(k => !CARD_PART_NOT_.test(k)).map(k => v[k]).filter(w => w != null && typeof w !== 'object' && String(w).trim() !== '').map(w => String(w).trim());
@@ -464,7 +464,7 @@ const cardSplit_ = (x, L, all, view) => { const one = !!view && view.length === 
       /* A VALUE WITH PARTS (owner, 13 Dec: a qualification is its subject a tag and its level a tag, as a date's parts): a
          record held as a value says each of its parts its own tag, in its own order; never a kind word or an id. tools/checks/card-spec.js */
       if (v && typeof v === 'object' && !Array.isArray(v)) { cardParts_v_(v).filter(t => !STUFF.filters.some(c => c.value !== ANY_ && spellKey_(String(c.value)) === spellKey_(t)) /* what the path chose is said once, there */).forEach(t => pills.push({ f: f.field, v: t, say: t })); return; }
-      if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardFieldWord_(x, f, v) /* a value that is only a field's own name says nothing */) return;
+      if (v == null || v === '' || ROW_NOT_.test(String(v)) || (f.default != null && String(f.default) === String(v)) /* NO DEFAULT ON A CARD (owner, 13 Dec card spec) */ || cardFieldWord_(x, f, v) /* a value that is only a detail's own name says nothing */) return;
     const fs = facetSay_(f, v); if (fs === '') return;
     const say = fs != null ? fs : CARD_PILL_SAY_[f.field] ? CARD_PILL_SAY_[f.field](v) : f.read && f.read.by === 'fn' && !/^q/.test(f.field) ? v /* a detail worked out as words (a Docket item's time) is said as it is */ : partName_(f, v) || chipName_(all || stuffItemsBuild_(), f, v);
     if (f.field === CARD_NAME_FIELD_(x)) return; /* its own name is its heading, never a pill */
@@ -625,7 +625,7 @@ function nextWarm_() {
   /* NO DOOR (owner, 9 Dec: the site opens on the Finder for everyone); the home's shelves are warmed as any row's choices. */
   const door = false;
   /* THE FIRST REAL CHOICE OF EVERY ROW IN ONE TURN (live, 9 Dec: sliced, the row under Learn was not ready 1.5 s in, and its first choice is the
-     likeliest tap), and every shelf (a type choice: the first tap a visit makes); the rest AT MOST ~25 MS A TURN (a facet's count at a
+     likeliest tap), and every shelf (a type choice: the first tap a visit makes); the rest AT MOST ~25 MS A TURN (a detail's count at a
      time), so the person's own taps, and the page's own work, come between them. Each is [detail, value, whole]. */
   const firsts = new Set();
   const pills = door ? [...new Set([].concat(...screenAll_().map(x => facetOwn_(facetDef_('type'), x))))].map(v => ['type', v, true])

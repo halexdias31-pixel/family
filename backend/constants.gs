@@ -102,12 +102,12 @@ const TAB = {
 
 
 /* ---------- THE LIBRARY'S PRIVATE HALF, IN THE LEDGER (397) ----------
-   These fields live only in the Ledger, a tab per file; `library-to-ledger` copied them from LIB_SOURCE_COMMIT. */
+   These details live only in the Ledger, a tab per file; `library-to-ledger` copied them from LIB_SOURCE_COMMIT. */
 const LIB_SOURCE_COMMIT = 'a237c8a7e4005e72ca22419579d3ff92722921dd';
 const LIB_SOURCE_RAW = 'https://raw.githubusercontent.com/halexdias31-pixel/family/' + LIB_SOURCE_COMMIT + '/';
 /* `prefix` is the item's id on the wire (`q:<row_id>`); `id` the columns that make it; `skip` a column whose rows stay
    public whole (a teaching animation draws the splash for everybody). Order here is the copy's order. */
-/* LIB_FILES (each library file's tab, id columns and private fields) is written into cards-gen.gs from kinds.json `library` by tools/cards-gen.js. */
+/* LIB_FILES (each library file's tab, id columns and private details) is written into cards-gen.gs from kinds.json `library` by tools/cards-gen.js. */
 /* A CELL HOLDS 50,000 CHARACTERS; an item's JSON is cut at 40,000 into up to six cells (the largest is 87,440). */
 const LIB_PARTS = 6;
 const LIB_CELL = 40000;
@@ -196,11 +196,11 @@ const ON_ = v => S(v) === '' || TRUE_(v);
 /* ---------- AVAILABILITY ---------------------------------------------------------------------
    One cell, "m13,m14,tu09", replacing 77 TRUE/FALSE columns. */
 const AVAIL_DAYS  = SHARED_SETTINGS.days.map(([code, day]) => [code, day.slice(0, 3)]);
-/* ---------- THREE LIBRARY CARDS, AS NINE FORM FIELDS OVER ONE CELL § */
+/* ---------- THREE LIBRARY CARDS, AS NINE FORM DETAILS OVER ONE CELL § */
 /* ONE TEST, EVERY READER. § */
 const LIBRARY_FIELD = /^lib\d+_(name|no|pin)$/;
 
-/* ---------- THE OTHER PHOTOGRAPHS: ONE FIELD, THE CELL ITSELF (owner, 2 Dec: no limits) — links joined by " | ", as many as they give. */
+/* ---------- THE OTHER PHOTOGRAPHS: ONE DETAIL, THE CELL ITSELF (owner, 2 Dec: no limits) — links joined by " | ", as many as they give. */
 const PHOTO_FIELDS = ['photos'];
 const PHOTO_FIELD = /^photos$/;
 
@@ -209,10 +209,10 @@ const PHOTO_FIELD = /^photos$/;
 const PFP_PICTURES = SHARED_SETTINGS.pictures;
 const PFP_CHOICES = PFP_PICTURES.map(p => 'pfp:' + p);
 
-/* ---------- THE QUALIFICATIONS: ONE FIELD, NO LIMIT (owner, 2 Dec: no limits) — a JSON list, each {subject, level, board, grade, received, teach, spec};
+/* ---------- THE QUALIFICATIONS: ONE DETAIL, NO LIMIT (owner, 2 Dec: no limits) — a JSON list, each {subject, level, board, grade, received, teach, spec};
    kept as rows of the `qualifications` tab (qualsIn/qualsOut in core.gs). */
 const QUAL_FIELDS = ['quals'];
-/* ---------- THE JOBS: ONE FIELD, THE CELL ITSELF (owner, 2 Dec: no limits) — a JSON list, each {role, where, from, to (or "now")}. */
+/* ---------- THE JOBS: ONE DETAIL, THE CELL ITSELF (owner, 2 Dec: no limits) — a JSON list, each {role, where, from, to (or "now")}. */
 const JOB_PARTS = PERSON_PARTS.jobs; /* schema.json jobs `parts` */
 const JOB_FIELDS = ['jobs'];
 const JOB_FIELD = /^jobs$/;
@@ -304,8 +304,8 @@ const BRAND_NAME = '@family.';
 
 /* ---------- THE SHEET'S WORDS AND THE APP'S WORDS § */
 
-/* ---------- THE FOUR FIELDS THAT ARE THE QUOTE § */
-/* THE PROFILE FIELD GROUPS ARE kinds/person.json `groups` (KIND_PAGES, cards-gen.gs); none is typed here. because: word:derive (least work: a copy is work that helps nobody) */
+/* ---------- THE FOUR DETAILS THAT ARE THE QUOTE § */
+/* THE PROFILE DETAIL GROUPS ARE kinds/person.json `groups` (KIND_PAGES, cards-gen.gs); none is typed here. because: word:derive (least work: a copy is work that helps nobody) */
 const PERSON_GROUPS = KIND_PAGES.person.groups;
 const PRICING_FIELDS = PERSON_GROUPS.quote;
 /* AN EXTRA SEAT COSTS AT MOST WHAT THE FIRST STUDENT DOES (620): the tutor's share of it, 0 to 1 of the rate. */
@@ -323,13 +323,13 @@ const AGE_OPTIONS = SCHEMA_LISTS.age; /* data/settings/schema.json lists.age */
 const LESSON_FIELDS = PERSON_GROUPS.session;
 const LESSON_OPTIONS = SCHEMA_LISTS.sessionHours;
 
-/* ---------- WHAT A PERSON MAY EDIT: schema.json kinds.person.fields `edit` (PERSON_EDIT, tools/cards-gen.js), a field in PAGE_PARTS_ standing for
+/* ---------- WHAT A PERSON MAY EDIT: schema.json kinds.person.fields `edit` (PERSON_EDIT, tools/cards-gen.js), a detail in PAGE_PARTS_ standing for
    its parts (availability: every hour's slot). because: word:derive (least work: a copy is work that helps nobody) */
 const PAGE_PARTS_ = () => ({ availability: AVAIL_DAYS.reduce((a, [p]) => a.concat(AVAIL_HOURS.map(h => availCode_(p, h))), []) });
 const editOf_ = who => { const parts = PAGE_PARTS_(); return [].concat(...PERSON_EDIT[who].map(f => parts[f] || [f])); };
 /* `RESOURCE_GROUPS` WAS HERE — the seven sections of the admin form that relabelled a paper, and `RESOURCE_EDITABLE` was its flattened allow-list. § */
 
-/* ONE map: which list in `options` fills a field's dropdown. § */
+/* ONE map: which list in `options` fills a detail's dropdown. § */
 const FIELD_OPTIONS = {
   borough: 'borough', city: 'city', town: 'town', focus: 'subject',
   // resources
