@@ -34,7 +34,7 @@ async function page() {
         if (hit && bad.length < 8) bad.push(k + ' ' + pickKey_(x) + ': "' + hit.slice(0, 80) + '"'); }));
       return bad; };
     /* the card list: drawn from what is in view with every collection out, and a paper of the index is one */
-    const lists = (paint, coll) => /rowOf_\('cards', items\.filter\(x => !collection_\(x\)\)/.test(paint) && (LEARN.index.cards || []).slice(0, 5).every(c => coll(Object.assign({}, c, learnKindOf_(libOf_('question').joined.kind))));
+    const lists = (paint, coll) => /rowOf_\('cards', \w+\.filter\(x => !collection_\(x\)\)/.test(paint) && (LEARN.index.cards || []).slice(0, 5).every(c => coll(Object.assign({}, c, learnKindOf_(libOf_('question').joined.kind))));
     const collSrc = 'const collection_ = x => !!x && PARENT_KINDS_().has(libAct_(x));';
     return { kinds: Object.fromEntries(Object.keys(by).map(k => [k, by[k].length])), parents: [...PARENT_KINDS_()],
       real: { bad: bodies(card_), lists: lists(String(paintPath_), collection_) },

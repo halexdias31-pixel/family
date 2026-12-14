@@ -201,11 +201,11 @@ const CARD_BLOCKS = {
   table: b => `<table class="kc-table">${(b.head || []).length ? `<thead><tr>${b.head.map(h => `<th>${cardRuns_(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${
     (b.rows || []).map(r => `<tr>${r.map(c => `<td>${cardRuns_(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
   /* A LIST: plain items, or label–value facts (the one `row` look). */
-  list: b => { const items = b.items || [];
-    if (items.some(x => x && typeof x === 'object' && 'label' in x)) return items.map(x =>
+  list: b => { const tasks = b.items || [];
+    if (tasks.some(x => x && typeof x === 'object' && 'label' in x)) return tasks.map(x =>
       `<div class="row"><span class="k">${esc(x.label)}</span><span class="v${x.tone ? ' ' + esc(x.tone) : ''}">${cardRuns_(x.value)}</span></div>`).join('');
     const tag = b.ordered ? 'ol' : 'ul';
-    return items.length ? `<${tag} class="kc-list${b.look ? ' ' + esc(b.look) : ''}">${items.map(x => `<li>${cardRuns_(x)}</li>`).join('')}</${tag}>` : ''; },
+    return tasks.length ? `<${tag} class="kc-list${b.look ? ' ' + esc(b.look) : ''}">${tasks.map(x => `<li>${cardRuns_(x)}</li>`).join('')}</${tag}>` : ''; },
   answer: cardAnswer_,
   formRow: b => `<label class="kc-form-row"><span class="k">${cardRuns_(b.label || '')}</span>${cardControl_(b.control)}</label>`,
   embed: cardEmbed_,

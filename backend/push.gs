@@ -98,11 +98,11 @@ function pushKeysMake_(fresh) {
 
 /* ---------- WHAT IS DUE NOW (pure): the tasks open now (tickSort_) whose own time has come; each with its once-key and its title. */
 const pushTitle_ = t => S(t).split('\n')[0].replace(/[£$€]\s?\d[\d,]*(\.\d+)?|\b\d[\d,]*(\.\d+)?\s?(p|pence|GBP|gbp)\b/g, '').replace(/\s+/g, ' ').trim().slice(0, PUSH_TITLE_MAX);
-function pushDuePure_(items, now, leaves) {
-  const g = tickSort_(items, now, leaves), day = S(now).slice(0, ISO_DAY_LEN);
-  return g.open.map(i => items[i]).filter(it => it && (tickEv_(it) || S(it.from))).map(it => {
+function pushDuePure_(tasks, now, leaves) {
+  const g = tickSort_(tasks, now, leaves), day = S(now).slice(0, ISO_DAY_LEN);
+  return g.open.map(i => tasks[i]).filter(it => it && (tickEv_(it) || S(it.from))).map(it => {
     const id = S(it.id) || S(it.title).split('\n')[0];
-    return { key: id + '@' + (tickEv_(it) ? S(tickSlot_(it, now)) || day : day), title: pushTitle_(tickTitle_(it, now, items)) };
+    return { key: id + '@' + (tickEv_(it) ? S(tickSlot_(it, now)) || day : day), title: pushTitle_(tickTitle_(it, now, tasks)) };
   }).filter(x => x.title);
 }
 /* THE NEW ONES: those not sent before (today's keys kept, older days dropped). */
@@ -114,9 +114,9 @@ function pushFreshPure_(due, sent, now) {
 /* ONE PERSON'S DOCKET, PLANNED AS THE SITE PLANS IT: their own cell and the lessons in their set. */
 function pushDueOf_(me, now) {
   let got = null; try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
-  const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
+  const lists = got && Array.isArray(got.lists) ? got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   let shared = []; try { shared = docketSharedOf_(me); } catch (e) { shared = []; }
-  return pushDuePure_(items.concat(shared), now, tickLeaves_(items, now));
+  return pushDuePure_(tasks.concat(shared), now, tickLeaves_(tasks, now));
 }
 const pushJson_ = (k, dflt) => { try { return JSON.parse(pushProps_().getProperty(k) || 'null') || dflt; } catch (e) { return dflt; } };
 

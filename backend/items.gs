@@ -125,10 +125,10 @@ function itemRead_(body, v) {
   const want = Array.isArray(body.ids) ? body.ids.map(S) : null;
   const home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet;
   if (home.blob && (!want || want.length > LIB_PER_CALL)) return { error: text_('msg-ask-for-at-most-ids', { v1: LIB_PER_CALL, v2: kind }), why: 'ids' };
-  const items = taskRows_(kind)
+  const tasks = taskRows_(kind)
     .filter(it => (!want || want.indexOf(it.id) !== -1) && taskMaySee_(spec, it.data, v))
     .map(it => ({ id: it.id, kind, data: taskShape_(spec, it.data, v) }));
-  return { ok: true, kind, items };
+  return { ok: true, kind, items: tasks };
 }
 
 /* ---------- WRITE: one task upserted. The kind's `edit` words, else its permissions.json `save` row, else an admin; */
@@ -342,17 +342,17 @@ function itemSaveOf_(kind, body, v) {
   if (spec.toggle && !TRUE_(body[spec.toggle])) return itemDeleteOf_(kind, body, v);
   const made = itemFromRequest_(spec, body, v);
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
-  const item = made.item, have = itemFind_(kind, spec, item, body), home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet;
+  const task = made.item, have = itemFind_(kind, spec, task, body), home = spec.sheet.via ? taskKind_(spec.sheet.via).sheet : spec.sheet;
   const idCol = [].concat(home.id)[0];
-  if ([].concat(home.id).length === 1 && !S(item[idCol])) item[idCol] = have ? have.id : newId_(spec.idPrefix);
+  if ([].concat(home.id).length === 1 && !S(task[idCol])) task[idCol] = have ? have.id : newId_(spec.idPrefix);
   if (spec.append) { /* A HISTORY KIND (facts): every save is a new row, never an overwrite. */
     if (!taskMayWrite_(kind, spec, v)) return { error: text_('err-not-authorised'), why: 'kind' };
-    addRow(read(home.tab), item);
+    addRow(read(home.tab), task);
     clearCache();
-    return { ok: true, kind, made: true, item: taskShape_(spec, item, v) };
+    return { ok: true, kind, made: true, item: taskShape_(spec, task, v) };
   }
-  const out = taskWrite_({ kind, item }, v);
-  return out.ok ? Object.assign(out, { item: taskShape_(spec, item, v) }) : out;
+  const out = taskWrite_({ kind, item: task }, v);
+  return out.ok ? Object.assign(out, { item: taskShape_(spec, task, v) }) : out;
 }
 function itemDeleteOf_(kind, body, v) {
   const spec = taskKind_(kind);
@@ -615,12 +615,12 @@ function itemTimeline_(body, v) {
    is a task shared with them (mode `set` adds them), so it is in both Dockets; no separate messaging. because: should.once (the site does something in one way for all its parts) */
 function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  const item = S(body.item);
-  if (!item) return { error: text_('err-not-found'), why: 'item' };
-  const have = taskRows_('task').find(it => rowItemIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
+  const task = S(body.item);
+  if (!task) return { error: text_('err-not-found'), why: 'item' };
+  const have = taskRows_('task').find(it => rowItemIdOf_(it.data) === task && pidsOf_(it.data).indexOf(v.id) !== -1);
   if (have && S(have.data[DELETED_F])) return taskWrite_({ kind: 'task', item: { task_id: have.id, [DELETED_F]: '' } }, v); /* toggled back: restored */
   if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
-  return taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id] } }, v);
+  return taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || task, item_id: task, person_id: [v.id] } }, v);
 }
 
 /* ---------- THE TASKS SHARED WITH A PERSON (owner, 9 Dec): every task row whose set holds them and someone else, not deleted, in their

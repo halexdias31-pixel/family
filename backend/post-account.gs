@@ -426,20 +426,20 @@ function taskOneList_(t) {
   (Array.isArray(t.slots) ? t.slots : []).forEach(x => { if (x && S(x.name)) slots[S(x.name).trim().toLowerCase()] = (Array.isArray(x.options) ? x.options : [])
     .map(o => S(o && typeof o === 'object' ? o.name : o)).filter(Boolean); });
   const full = it => Object.keys(it).filter(k => it[k] !== '' && it[k] != null && it[k] !== false && !(Array.isArray(it[k]) && !it[k].length)).length;
-  const items = [], at = {};
+  const tasks = [], at = {};
   order.forEach(L => (Array.isArray(L.items) ? L.items : []).forEach(it => {
     if (!it || typeof it !== 'object') return;
     it = Object.assign({}, it);
     const sl = it.slot && slots[S(it.slot).trim().toLowerCase()];
     if (sl && sl.length && !(Array.isArray(it.options) && it.options.length)) it.options = sl.slice();
     const k = S(it.title).trim().toLowerCase();
-    if (!k) return items.push(it);
-    if (at[k] == null) { at[k] = items.length; items.push(it); return; }
-    const o = items[at[k]], win = full(it) > full(o) ? it : o, lose = win === it ? o : it, m = Object.assign({}, lose);
+    if (!k) return tasks.push(it);
+    if (at[k] == null) { at[k] = tasks.length; tasks.push(it); return; }
+    const o = tasks[at[k]], win = full(it) > full(o) ? it : o, lose = win === it ? o : it, m = Object.assign({}, lose);
     Object.keys(win).forEach(f => { const v = win[f]; if (!(v === '' || v == null || (Array.isArray(v) && !v.length)) || m[f] === undefined) m[f] = v; });
-    items[at[k]] = m;
+    tasks[at[k]] = m;
   }));
-  return Object.assign({}, t, { lists: [{ name: 'Docket', items: items }] });
+  return Object.assign({}, t, { lists: [{ name: 'Docket', items: tasks }] });
 }
 function taskOneCell_(raw) {
   let t = null;
@@ -679,9 +679,9 @@ function postDocketAddressOf_(body) {
 /* SIRI'S THREE (owner, 13 Dec: read, tick, add, each one Shortcut of ~3 steps; docs/siri.md). WHAT IS NEXT: the person's tasks in the order
    the site shows them (js/shared-time.js tickSiteOrder_, listRows_'s own plan, minute and sort: one way), those due today or overdue
    (tickPart_ 0) and not ticked for the occurrence in hand (its tick key among their kept keys), standing lines aside. */
-function docketNext_(items, now, tried) {
+function docketNext_(tasks, now, tried) {
   const iso = S(now).replace(' ', 'T'), d0 = Math.floor(tickMin_(iso) / TICK_DAY_MIN), had = new Set((tried || []).map(S));
-  return tickSiteOrder_(items, iso).map(i => items[i]).filter(x => x && x.standing !== true && !S(x[DELETED_F]) && tickPart_(tickAtOn_(x, tickDueOfNow_(x, iso)), d0) === 0
+  return tickSiteOrder_(tasks, iso).map(i => tasks[i]).filter(x => x && x.standing !== true && !S(x[DELETED_F]) && tickPart_(tickAtOn_(x, tickDueOfNow_(x, iso)), d0) === 0
     && !had.has(docketTickKey_(x, now, tried)));
 }
 /* A TASK'S TICK KEY NOW: the site's (tickKey_), a task that lists its dates by today's occurrence (one occurrence path). */
@@ -701,35 +701,35 @@ function docketSayNext_(tasks, now, tried) {
   return text_('dk-say-next', { list: due.slice(0, 3).map(name).join(text_('dk-say-then')) }) + wave;
 }
 /* WHAT A NAME IS LOOKED FOR AMONG (done, read, docket-ask.gs): due now or later today (tickSort_), none deleted. */
-function docketDue_(items, now, leaves) {
-  const g = tickSort_(items, now, leaves);
-  return g.open.concat(g.later.filter(i => g.when[i] != null && g.when[i] < TICK_DAY_MIN)).map(i => items[i]).filter(x => x && !S(x[DELETED_F]));
+function docketDue_(tasks, now, leaves) {
+  const g = tickSort_(tasks, now, leaves);
+  return g.open.concat(g.later.filter(i => g.when[i] != null && g.when[i] < TICK_DAY_MIN)).map(i => tasks[i]).filter(x => x && !S(x[DELETED_F]));
 }
-function docketAnswer_(items, now, q, leaves, ctx) {
+function docketAnswer_(tasks, now, q, leaves, ctx) {
   /* `words` (Siri's add, docs/siri.md) or `what` */
-  if (S(q && q.do).toLowerCase() === 'ask') return docketAsk_(items, now, q, leaves, ctx); /* ONE SHORTCUT, PLAIN WORDS (docket-ask.gs) */
+  if (S(q && q.do).toLowerCase() === 'ask') return docketAsk_(tasks, now, q, leaves, ctx); /* ONE SHORTCUT, PLAIN WORDS (docket-ask.gs) */
   const act = S(q && q.do).toLowerCase(), what = S(q && (q.words != null && S(q.words) ? q.words : q.what)).slice(0, NOTE_MAX), C = ctx || {};
-  const nm = x => S(tickTitle_(x, now, items)).split('\n')[0];
+  const nm = x => S(tickTitle_(x, now, tasks)).split('\n')[0];
   /* TICK THE TOP ONE (owner, 13 Dec): the first of what is next, by the site's own tick key, written by the site's own done path (docketAddress_). */
-  if (act === 'tick') { const x = docketNext_(items, now, C.tried)[0], key = x ? docketTickKey_(x, now, C.tried) : '';
-    if (!x) return { say: text_('dk-say-over', { name: 'Docket' }), items: items, changed: false, done: null };
-    if (!key) return { say: text_('dk-say-no-such', { what: nm(x) }), items: items, changed: false, done: null };
-    return { say: text_('dk-say-done', { title: nm(x) }), items: items, changed: false, done: { key: key, label: nm(x) } }; }
+  if (act === 'tick') { const x = docketNext_(tasks, now, C.tried)[0], key = x ? docketTickKey_(x, now, C.tried) : '';
+    if (!x) return { say: text_('dk-say-over', { name: 'Docket' }), items: tasks, changed: false, done: null };
+    if (!key) return { say: text_('dk-say-no-such', { what: nm(x) }), items: tasks, changed: false, done: null };
+    return { say: text_('dk-say-done', { title: nm(x) }), items: tasks, changed: false, done: { key: key, label: nm(x) } }; }
   let said = '', changed = false, done = null;
   if (act === 'add') {
     if (!what) said = text_('dk-say-what');
     /* IN THE ONE TASK STANDARD (owner, 11 Dec; js/shared-time.js taskStd_): made by the address's person, "Car: book it" in the category car. */
     else { const it = taskStd_(Object.assign({ title: what }, C.me ? { made_by: S(C.me), people: [S(C.me)] } : {}), { home: C.me || '' }).task;
-      items.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
+      tasks.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
   }
   /* DONE AND READ (owner, 7 Dec: Siri, one call each): the task named by its id, else by its spoken name (case and spaces aside), among those due
      now or today (tickSort_: open, or later today); none or more than one is said, never guessed. Done is the site's tick: its occurrence's key
      (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its own lines (reading stops cycling, owner 11 Dec: no passage). Nothing named, read says what is due now. */
   if (act === 'done' || act === 'read') {
-    const due = docketDue_(items, now, leaves);
+    const due = docketDue_(tasks, now, leaves);
     const flat = s => S(s).split('\n')[0].toLowerCase().replace(/\s+/g, ''), id = S(q && q.id);
-    const hit = id ? due.filter(x => S(x.id) === id) : what ? due.filter(x => flat(x.title) === flat(what) || flat(tickTitle_(x, now, items)) === flat(what)) : act === 'read' ? due.slice(0, 1) : [];
-    const name = x => S(tickTitle_(x, now, items)).split('\n')[0];
+    const hit = id ? due.filter(x => S(x.id) === id) : what ? due.filter(x => flat(x.title) === flat(what) || flat(tickTitle_(x, now, tasks)) === flat(what)) : act === 'read' ? due.slice(0, 1) : [];
+    const name = x => S(tickTitle_(x, now, tasks)).split('\n')[0];
     if (!hit.length) said = what || id ? text_('dk-say-no-such', { what: what || id }) : text_('dk-say-which', { list: due.map(name).join(', ') || text_('dk-say-over', { name: 'Docket' }) });
     else if (hit.length > 1) said = text_('dk-say-which', { list: hit.map(name).join(', ') });
     else if (act === 'done') {
@@ -740,11 +740,11 @@ function docketAnswer_(items, now, q, leaves, ctx) {
       const x = hit[0];
       /* its own lines: the title's, then its notes' (a reading task's books, owner 11 Dec). */
       const own = S(x.title).split('\n'), notes = S(x.notes).split('\n').filter(w => S(w).trim()), words = (own.length > 1 ? own.slice(1) : notes.length ? [] : [own[0]]).concat(notes);
-      return { say: [name(x)].concat(words.filter(w => S(w) !== name(x))).join('\n'), items: items, changed: false, done: null };
+      return { say: [name(x)].concat(words.filter(w => S(w) !== name(x))).join('\n'), items: tasks, changed: false, done: null };
     }
-    return { say: said, items: items, changed: false, done: done };
+    return { say: said, items: tasks, changed: false, done: done };
   }
-  return { say: said || docketSayNext_(items, now, C.tried), items: items, changed: changed, done: done };
+  return { say: said || docketSayNext_(tasks, now, C.tried), items: tasks, changed: changed, done: done };
 }
 /* the person's kept answer keys (their entries), for a task asked again and again and a reading's ticks */
 /* a note (verdict `said`: a reading's place, docket-ask.gs) is no done (js/learn.js: nothing stands said), so it is not among them. */
@@ -767,13 +767,13 @@ function docketPlanOf_(withTried, who) {
   if (!me || !pidOf_(me)) return null;
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
-  const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
+  const lists = got && Array.isArray(got.lists) ? got.lists : [], tasks = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
-  const leads = docketLeads_(items, docketNow_());
-  Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
+  const leads = docketLeads_(tasks, docketNow_());
+  Object.keys(leads).forEach(k => { const it = tasks.find(x => x && S(x.id) === k) || tasks[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
      owner is in every set): planned with his own tasks, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
-  return { me: me, got: got, items: items, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
+  return { me: me, got: got, items: tasks, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
 }
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 /* WRITES ONLY BY POST (owner, 13 Dec): doPost hands a form body with `docket` here with `post` true; an open of the address (doGet) that asks
@@ -787,8 +787,8 @@ function docketAddress_(p, post) {
   if (DOCKET_WRITES_.indexOf(act) >= 0 && !post) return say(text_('err-docket-post'));
   const plan = docketPlanOf_(true, who);
   if (!plan) return say(text_('err-docket-owner'));
-  const me = plan.me, got = plan.got, items = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, me: pidOf_(me),
+  const me = plan.me, got = plan.got, tasks = plan.items, shared = plan.shared, tried = plan.tried;
+  const r = docketAnswer_(tasks.concat(shared), docketNow_(), p, docketLeaves_(tasks), { tried: tried, me: pidOf_(me),
     texts: () => fetchSiteThenRaw_('data/texts/index.json', t => JSON.parse(t)).got, said: () => attemptsAll_(pidOf_(me)).filter(x => x.got === 'said') });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {

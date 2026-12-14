@@ -46,7 +46,7 @@ function docketAskMatch_(list, name, nm) {
 /* A TASK'S CARD ON THE SITE: the Finder's taskName detail (js/learn.js tickDetail_ title, its first line). */
 const docketCardLink_ = title => SITE_URL + '#taskName=' + encodeURIComponent(S(title).split('\n')[0]);
 /* NOT DELETED, NOT A STANDING LINE: the tasks a name is looked for among. */
-const docketAskLive_ = items => items.filter(x => x && typeof x === 'object' && !S(x[DELETED_F]) && x.standing !== true);
+const docketAskLive_ = tasks => tasks.filter(x => x && typeof x === 'object' && !S(x[DELETED_F]) && x.standing !== true);
 
 /* ---------- READING WITH ITS PLACE (owner, 14 Dec): the Bible task (one chapter a round) and the Writings task (the works its notes list, one
    a line, a chapter a round) keep their place as ordinary entries on the task (a note, verdict `said`, the one pill's store): "Place: …" the
@@ -85,15 +85,15 @@ function docketReads_(live, nm, C) {
 }
 
 /* Pure, as docketAnswer_ is: { say, items, changed, done, del, share }. `del` and `share` are a shared row's writes, made by docketAddress_. */
-function docketAsk_(items, now, q, leaves, ctx) {
-  const C = ctx || {}, r = docketAskRead_(q && q.words), nm = x => S(tickTitle_(x, now, items)).split('\n')[0];
-  const out = (say, more) => Object.assign({ say: say, items: items, changed: false, done: null }, more || {});
+function docketAsk_(tasks, now, q, leaves, ctx) {
+  const C = ctx || {}, r = docketAskRead_(q && q.words), nm = x => S(tickTitle_(x, now, tasks)).split('\n')[0];
+  const out = (say, more) => Object.assign({ say: say, items: tasks, changed: false, done: null }, more || {});
   const which = hit => out(text_('dk-say-which', { list: hit.slice(0, 3).map(nm).join(', ') }));
-  const pass = p => docketAnswer_(items, now, p, leaves, C);
+  const pass = p => docketAnswer_(tasks, now, p, leaves, C);
   if (r.act === 'next') return pass({ do: '' });
   /* READING (above): give a part (a note "Reading: …"), done (its place, and the round's tick), skip (its place, no tick), go back. */
   if (['reading', 'part', 'skip', 'back', 'tick'].indexOf(r.act) >= 0) {
-    const reads = docketReads_(docketAskLive_(items), nm, C), keyOf = x => docketTickKey_(x, now, C.tried);
+    const reads = docketReads_(docketAskLive_(tasks), nm, C), keyOf = x => docketTickKey_(x, now, C.tried);
     const note = (o, pre, p) => ({ key: keyOf(o.x), words: pre + p.label });
     const give = (o, i) => { const p = o.parts[i]; return out((p.card ? SITE_URL + '#name=' + encodeURIComponent(p.label) + '\n' : '') + text_('dk-say-reading', { part: p.label }), { notes: [note(o, DOCKET_GIVEN_, p)] }); };
     const latest = reads.slice().sort((a, b) => b.st.at - a.st.at)[0];
@@ -124,12 +124,12 @@ function docketAsk_(items, now, q, leaves, ctx) {
   if (r.act === 'tick') return pass({ do: 'tick' });
   if (r.act === 'add') return pass({ do: 'add', words: r.a });
   if (r.act === 'done') {
-    const hit = docketAskMatch_(docketDue_(items, now, leaves), r.a, nm);
+    const hit = docketAskMatch_(docketDue_(tasks, now, leaves), r.a, nm);
     if (!hit.length) return out(text_('dk-say-no-such', { what: r.a }));
     if (hit.length > 1) return which(hit);
     return pass({ do: 'done', id: S(hit[0].id) });
   }
-  const next = docketNext_(docketAskLive_(items), now, C.tried);
+  const next = docketNext_(docketAskLive_(tasks), now, C.tried);
   if (r.act === 'show') {
     if (!next.length) return out(text_('dk-say-over', { name: 'Docket' }));
     return out(docketCardLink_(nm(next[0])) + '\n' + text_('dk-say-show', { title: nm(next[0]) }));
@@ -144,13 +144,13 @@ function docketAsk_(items, now, q, leaves, ctx) {
   /* THE ONE-OFFS: no date, no repeat, not yet ticked (their @once key not among the person's kept keys). */
   if (r.act === 'oneoffs') {
     const had = new Set((C.tried || []).map(S));
-    const one = docketAskLive_(items).filter(x => !repeatRead_(x) && whenRead_(x).start == null && whenRead_(x).day == null && !whenRead_(x).dates.length && !had.has(docketTickKey_(x, now, C.tried)));
+    const one = docketAskLive_(tasks).filter(x => !repeatRead_(x) && whenRead_(x).start == null && whenRead_(x).day == null && !whenRead_(x).dates.length && !had.has(docketTickKey_(x, now, C.tried)));
     return out(one.length ? text_('dk-say-oneoffs', { list: one.map(nm).join(', ') }) : text_('dk-say-oneoffs-none'));
   }
   /* ONE EXERCISE A DAY: the push, pull, legs or core task's notes, one exercise a line; today's is the line the day's number picks, so
      tomorrow says the next one (worked out from the date, nothing kept). */
   if (r.act === 'exercise') {
-    const hit = docketAskMatch_(docketAskLive_(items), r.a.replace(/^leg$/i, 'legs'), nm);
+    const hit = docketAskMatch_(docketAskLive_(tasks), r.a.replace(/^leg$/i, 'legs'), nm);
     if (!hit.length) return out(text_('dk-say-no-task', { what: r.a }));
     if (hit.length > 1) return which(hit);
     const own = S(hit[0].title).split('\n').slice(1), lines = own.concat(S(hit[0].notes).split('\n')).map(w => S(w).trim()).filter(Boolean);
@@ -159,7 +159,7 @@ function docketAsk_(items, now, q, leaves, ctx) {
     return out(text_('dk-say-exercise', { what: nm(hit[0]), ex: lines[((day % lines.length) + lines.length) % lines.length] }));
   }
   if (r.act === 'delete' || r.act === 'share') {
-    const hit = docketAskMatch_(docketAskLive_(items), r.a, nm);
+    const hit = docketAskMatch_(docketAskLive_(tasks), r.a, nm);
     if (!hit.length) return out(text_('dk-say-no-task', { what: r.a }));
     if (hit.length > 1) return which(hit);
     const x = hit[0];

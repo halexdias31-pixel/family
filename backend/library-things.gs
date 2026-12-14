@@ -33,12 +33,12 @@ function libTasks_(def) {
   return out;
 }
 /* WRITES: each task's row put (its old row replaced in place, else appended), under the caller's lock. '' or why not. */
-function libTasksPut_(def, items) {
-  if (!items.length) return '';
+function libTasksPut_(def, tasks) {
+  if (!tasks.length) return '';
   const img = libTaskImg_(def), H = img.headers;
   if (H.indexOf('id') < 0 || H.indexOf('kind') < 0 || H.indexOf('fields') < 0) return 'the things tab has no id, kind or fields column';
   const have = libTasks_(def), add = [];
-  items.forEach(it => {
+  tasks.forEach(it => {
     const c = libTaskCellsPure_(def, it), h = have[it.id];
     if (h) setCells(img, h.row, { words: c.words, fields: c.fields });
     else add.push(H.map(k => (c[k] === undefined ? '' : c[k])));

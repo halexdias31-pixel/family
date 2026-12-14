@@ -38,11 +38,11 @@ function clashMin_(v) {
   if (m[3] === 'pm') h += 12;
   return h * 60 + Number(m[2] || 0);
 }
-function clashOf_(rule, item, rows) {
-  if (!rule || !item) return '';
-  const days = clashDays_(item[rule.days]), s = clashMin_(item[rule.start]), e = clashMin_(item[rule.end]);
+function clashOf_(rule, task, rows) {
+  if (!rule || !task) return '';
+  const days = clashDays_(task[rule.days]), s = clashMin_(task[rule.start]), e = clashMin_(task[rule.end]);
   if (!days.length || s == null || e == null) return '';
-  const term = x => String(x == null ? '' : x).trim().toLowerCase(), t = term(item[rule.term]), id = String(item[rule.id] == null ? '' : item[rule.id]);
+  const term = x => String(x == null ? '' : x).trim().toLowerCase(), t = term(task[rule.term]), id = String(task[rule.id] == null ? '' : task[rule.id]);
   for (const r of rows || []) {
     if (id && String(r[rule.id]) === id) continue;
     const rs = clashMin_(r[rule.start]), re = clashMin_(r[rule.end]), rt = term(r[rule.term]);

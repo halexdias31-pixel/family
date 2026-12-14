@@ -6,9 +6,9 @@
 const PRINT_ = () => (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.print) || {};
 /* A SELECTION'S PAPERS: each record with a paper id, grouped by it in the order met, its rows' ids in order. Records without one (a task, a
    book) are not printed. A paper's name is the first one its rows give. */
-function printPapersOf_(items) {
+function printPapersOf_(tasks) {
   const at = {}, out = [];
-  [].concat(items || []).forEach(x => { const p = x && x.paper_id != null ? String(x.paper_id) : ''; const id = x && x.row_id != null ? String(x.row_id) : '';
+  [].concat(tasks || []).forEach(x => { const p = x && x.paper_id != null ? String(x.paper_id) : ''; const id = x && x.row_id != null ? String(x.row_id) : '';
     if (!p || !id) return;
     if (!at[p]) { at[p] = { paper: p, name: String(x.name || x.title || p).slice(0, 120), rows: [] }; out.push(at[p]); }
     if (!at[p].rows.some(r => r.id === id)) at[p].rows.push({ id, marks: Number(x.marks) || 0 }); });

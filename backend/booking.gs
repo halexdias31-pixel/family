@@ -156,13 +156,13 @@ function lessonPlanPure_(it, endDay) {
 /* THE WEEKLY GRID FAMILIES SEE (a 7-day summary only; booking checks the actual dates, canTakePure_): the gaps in their Docket (owner, 29 Nov: no separate grid): every hour of the week's grid (AVAIL_DAYS x
    AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
    or a lesson they teach. `items` the Docket's tasks, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
-function availFromGapsPure_(items, lessons, nowIso) {
+function availFromGapsPure_(tasks, lessons, nowIso) {
   const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
   const hi = lo + AVAIL_DAYS.length * 1440, to = tickIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[availCode_(pre[(d + 3) % 7], Math.floor((m % 1440) / 60))] = true; } };
-  (items || []).forEach(it => { const st = S(whenRead_(it).start); if (!it || !st) return;
+  (tasks || []).forEach(it => { const st = S(whenRead_(it).start); if (!it || !st) return;
     const allDay = !/T\d\d:\d\d/.test(st), x = allDay ? whenWrite_(Object.assign({}, it), Object.assign(whenRead_(it), { start: st.slice(0, ISO_DAY_LEN) + 'T00:00' })) : it;
     lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(it.minutes) || 60))); });
   (lessons || []).forEach(l => whenRead_(l).dates.forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));

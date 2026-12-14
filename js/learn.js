@@ -24,11 +24,11 @@ const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
   return LEARN_GOT_.get(u); };
 /* WHILE THE ROW OF PAPERS SHOWS, THE FIRST FEW PAPERS' FILES ARE ASKED FOR QUIETLY, so the one chosen opens at once; nothing is drawn
    from them until it is chosen. because: should.now */
-function learnPrefetch_(items, f) {
+function learnPrefetch_(tasks, f) {
   const ix = LEARN.index;
-  if (!ix || !f || f.field !== 'paperId' || LEARN.pre === items.length) return;
-  LEARN.pre = items.length;
-  [...new Set(items.map(x => x.paper_id).filter(v => v != null))].slice(0, 3).forEach(pid => {
+  if (!ix || !f || f.field !== 'paperId' || LEARN.pre === tasks.length) return;
+  LEARN.pre = tasks.length;
+  [...new Set(tasks.map(x => x.paper_id).filter(v => v != null))].slice(0, 3).forEach(pid => {
     const g = (ix.gen || {})[pid], i = (ix.at || {})[pid];
     if (g) learnGet_(g);
     if (i != null && !LEARN.slices[i] && ix.slices && ix.slices[i]) learnGet_(ix.slices[i].file);
@@ -114,7 +114,7 @@ function learnFind_(ix, f) {
   return Object.assign({}, ix, { cards, at, gen });
 }
 /* DOES THE SCREEN NEED THE LIBRARY YET: a step chosen, or a library record in view (a Docket task names a paper). */
-const learnNeeded_ = items => !!(STUFF.filters.length || (items || []).some(x => x && x.paper_id != null && !x._stub));
+const learnNeeded_ = tasks => !!(STUFF.filters.length || (tasks || []).some(x => x && x.paper_id != null && !x._stub));
 /* ONE BARE RECORD PER LIBRARY KIND, for the home's shelves only, until a path asks for the library: the kinds its first rows bring (the
    papers' card kind; the questions come in slices, and the rest of the library with its index: textbooks, texts, practicals and inserts,
    index.slim, each its own `activity` value under Task). Never on a path: once a step
@@ -242,9 +242,9 @@ const learnSlicesNeed_ = () => learnSlicesAt_().want;
    while a next path is worked out ahead (shell.js nextWarmSteps_), the slices its address would fetch, and, once it is down to a few cards,
    their papers' words files, are asked through the one loader, learnGet_ (one request an address), and nothing else: nothing is put in hand
    or drawn until the tap asks them, which then finds them come. Never more than one slice's bytes, as the tap itself. because: should.now */
-const learnNextFiles_ = items => { const ix = LEARN.index; if (!ix || !ix.slices) return;
+const learnNextFiles_ = tasks => { const ix = LEARN.index; if (!ix || !ix.slices) return;
   learnSlicesNeed_().forEach(i => { const f = ix.slices[i] && ix.slices[i].file; if (f) { learnGet_(f); learnGet_(f.replace(/\.json$/, '.counts.json')); } });
-  if ((items || []).length <= 60) [...new Set(items.map(x => (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]).filter(Boolean))].slice(0, 8).forEach(g => learnGet_(g)); };
+  if ((tasks || []).length <= 60) [...new Set(tasks.map(x => (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]).filter(Boolean))].slice(0, 8).forEach(g => learnGet_(g)); };
 function learnWant_(tasks) {
   if (!asking_('index') && learnNeeded_(tasks)) { learnLoad_(); return; }
   const want = learnSlicesNeed_();
@@ -258,8 +258,8 @@ function learnWant_(tasks) {
 }
 /* NOTHING MOVES UNLESS THEY CHOSE IT (owner, 3 Dec: a past paper appeared, then went): while a slice the cards in view need, or the words of
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */
-const learnComing_ = (items, shown) => { const ix = LEARN.index || {};
-  return items.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
+const learnComing_ = (tasks, shown) => { const ix = LEARN.index || {};
+  return tasks.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
     || (shown || []).some(x => asking_('words:' + learnWire_(x))); };
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
@@ -277,7 +277,7 @@ function learnWords_(shown) {
   need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
-  const got = (ids, items) => { ids.forEach(t => { askDone_('words:' + t); if (items || LEARN.again.has(t)) { LEARN.words[t] = (items || {})[t] || {}; if (items && items[t]) keep(t, items[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
+  const got = (ids, tasks) => { ids.forEach(t => { askDone_('words:' + t); if (tasks || LEARN.again.has(t)) { LEARN.words[t] = (tasks || {})[t] || {}; if (tasks && tasks[t]) keep(t, tasks[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
@@ -609,9 +609,9 @@ const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); ret
    tools/checks/docket-one-list.js, docket.js. because: should.once+word:time+persons */
 function listRows_(all) {
   if (!all.some(tickListed_)) return all;
-  const items = all.filter(tickListed_), rest = all.filter(x => !tickListed_(x));
+  const tasks = all.filter(tickListed_), rest = all.filter(x => !tickListed_(x));
   const now = localMinIso_(), got = [], t0 = tickMin_(now), d0 = Math.floor(t0 / TICK_DAY_MIN);
-  tickPlanIdx_(items, now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
+  tickPlanIdx_(tasks, now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = tasks[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x);
     if (!t) return;
     /* TICKING NEVER HIDES (owner's Docket order): a done task stays, its done mark shown (tickAnswer_). */
     /* ONE OCCURRENCE PATH FOR EVERY TASK (owner, 13 Dec: a lesson is just a task; no lesson detection): each task one row, at its occurrence in hand (tickDueAt_: today's first, else its next, else its last). */

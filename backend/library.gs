@@ -123,7 +123,7 @@ function libSource_(def, fetchText) {
   let rows;
   try { rows = JSON.parse(text); } catch (err) { return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' is not whole JSON' }; }
   if (!Array.isArray(rows) || !rows.length) return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' has no rows' };
-  const items = [], seen = {};
+  const tasks = [], seen = {};
   for (let i = 0; i < rows.length; i++) {
     const content = libPrivateOf_(def, rows[i]);
     if (!content) continue;
@@ -132,9 +132,9 @@ function libSource_(def, fetchText) {
     if (seen[id]) return { error: def.file + ' has ' + id + ' twice' };
     seen[id] = 1;
     const json = JSON.stringify(content);
-    items.push({ id: id, json: json, sum: libSum_(json) });
+    tasks.push({ id: id, json: json, sum: libSum_(json) });
   }
-  return { items: items };
+  return { items: tasks };
 }
 
 /* ONE STEP. Writes from where the last step stopped (row 2 + n is task n, always, so writing a row twice writes it the
@@ -266,7 +266,7 @@ function libIndex_(def, sh, gen, cache, fresh) {
 function libContent_(ids, fresh) {
   const gen = libGen_();
   const cache = CacheService.getScriptCache();
-  const items = {}, missing = [];
+  const tasks = {}, missing = [];
   /* because: should.once (a fact from another place is had again from that place: a cache keyed by the library generation) */
   const keyOf = t => 'lb' + gen + ':' + t;
   if (!fresh) libHotAdd_(cache, ids);
@@ -274,7 +274,7 @@ function libContent_(ids, fresh) {
   const need = {};
   ids.forEach(t => {
     const text = hit[keyOf(t)];
-    if (text != null) { try { items[t] = JSON.parse(text); return; } catch (err) { /* a malformed stored value counts as absent */ } }
+    if (text != null) { try { tasks[t] = JSON.parse(text); return; } catch (err) { /* a malformed stored value counts as absent */ } }
     const d = libDefOf_(t);
     if (!d) { missing.push(t); return; }
     (need[d.key] = need[d.key] || []).push(d);
@@ -288,7 +288,7 @@ function libContent_(ids, fresh) {
         let content = null;
         try { content = h && libSum_(h.json) === h.sum ? JSON.parse(h.json) : null; } catch (err) { content = null; }
         if (!content) { missing.push(t); return; }
-        items[t] = content;
+        tasks[t] = content;
         libCachePut_(cache, keyOf(t), h.json);
       });
       return;
@@ -311,13 +311,13 @@ function libContent_(ids, fresh) {
         let content = null;
         try { content = have.id === rows[k].d.id ? JSON.parse(have.json) : null; } catch (err) { content = null; }
         if (!content) { missing.push(t); continue; }
-        items[t] = content;
+        tasks[t] = content;
         libCachePut_(cache, keyOf(t), have.json);
       }
       i = j + 1;
     }
   });
-  return { items: items, missing: missing };
+  return { items: tasks, missing: missing };
 }
 
 /* ---------- THE TOOLS' COPY: out a page at a time, and back in (an admin's, from tools/content.js library) ---------- */
