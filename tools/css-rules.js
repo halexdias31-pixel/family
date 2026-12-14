@@ -134,11 +134,11 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (d.p === 'font-style' && /italic|oblique/.test(d.v) && !r.sel.split(',').every(x => /^(cite|\[lang\$="-Latn"\])$/.test(x.trim()))) say(r, 'a second slant', d); }));
   /* ONE GAP, ONE PAGE WIDTH, ONE LINE HEIGHT (owner, 4 Dec): how every person sees each pill the site shows. because: site.form
      a second gap          a margin or gap other than 0 or --space (the body's auto centring apart)
-     a second page width   the column (--measure) a phone's width in CSS px (320-430), each card that wide; the body held to --page, as many columns as fit (owner, 14 Dec)
+     a second page width   the column (--measure) a phone's width in CSS px (320-430), the body held to it, the same on every screen (owner, 14 Dec)
      a second line height  a line-height but the one pill rule's var(--pill-line), or that rule without it */
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
     if (/^(margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && !(/^body$/.test(r.sel.trim()) && d.p === 'margin') && d.v.split(/\s+/).some(x => !/^(0|var\(--space\)|!important)$/.test(x))) say(r, 'a second gap', d);
-    if (/^body$/.test(r.sel.trim()) && /^(max-)?(width|inline-size)$/.test(d.p) && d.v !== 'var(--page)') say(r, 'a second page width', d);
+    if (/^body$/.test(r.sel.trim()) && /^(max-)?(width|inline-size)$/.test(d.p) && d.v !== 'var(--measure)') say(r, 'a second page width', d);
     if (d.p === 'line-height' && !(d.v === 'var(--pill-line)' && shapedOne(r))) say(r, 'a second line height', d); }));
   { const m = /^(\d+)px$/.exec(String(tokens()['--measure'] || '').trim()); if (!m || +m[1] < 320 || +m[1] > 430) say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'a second page width', { p: '--measure', v: String(tokens()['--measure']) }); }
   { const one = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok)); if (one.length === 1 && !one[0].decls.some(d => d.p === 'line-height' && d.v === 'var(--pill-line)')) say(one[0], 'a second line height', { p: 'line-height', v: 'missing on the one pill rule' }); }
@@ -219,7 +219,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (LITC.test(d.v.replace(VAR_ANY, ' ')) || vars.some(t => chain(t) === 'other')) say(r, 'a third colour', d); }));
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
     if (d.p === 'font-family' || (d.p === 'font' && !INHERIT_INITIAL_RE.test(d.v) && !/var\(--font\)/.test(d.v))) say(r, 'a second face', d);
-    if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|fit-content|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--page)')) say(r, 'a second width share', d);
+    if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|fit-content|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--measure)')) say(r, 'a second width share', d);
     if ((/^overflow(-x|-inline)?$/.test(d.p) && /scroll|auto/.test(d.v)) || (d.p === 'white-space' && /^(pre|nowrap)$/.test(d.v)) || /\d(vw|svw|lvw|dvw)\b/.test(d.v) && /width|inline-size|^left|^right|margin/.test(d.p)) say(r, 'sideways scroll', d);
     /* ONE MARK (owner, 4 Dec): a tick before a done item's title, and a part-done one's (owner, 5 Dec: not done, part done, done). because: site.form */
     if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v) && !(d.v === '"\\2713\\00a0"' && r.sel.split(',').every(x => /^\.(card|item)\[aria-pressed="(true|mixed)"\]/.test(x.trim())) && !tick++)) say(r, 'an icon', d); }));
