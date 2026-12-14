@@ -11,11 +11,13 @@ function run(read, tracked, plant) {
   if (p === 'whole') schema = schema.replace('"name": { "field": "title", "show": "first"', '"name": { "field": "title", "show": "whole"');
   if (p === 'nophoto') kinds = kinds.replace('"photo": ["photo", ', '"photo": [');
   if (p === 'drivelink') sh = sh.replace('(?:file\\/d\\/|open\\?id=)', '(?:open\\?id=)');
+  if (p === 'nonotes') kinds = kinds.replace('"body": ["description", "notes"]', '"body": ["description"]');
   if (p === 'norule') sh = sh.replace('const cardRule_ = x => Object.assign({}, ITEM_KINDS.card || {}, ', 'const cardRule_ = x => Object.assign({}, ');
   const out = []; let K, S; try { K = JSON.parse(kinds); S = JSON.parse(schema); } catch (e) { return ['kinds.json or schema.json does not parse']; }
   ['person', 'task', 'answer'].forEach(k => { if ((K.kinds[k] || {}).card) out.push('kinds.json ' + k + ' keeps a card setting of its own'); });
   if (/"cardFields"/.test(kinds)) out.push('kinds.json still says cardFields');
   const D = (K.details || {}).card || {};
+  if ((D.body || []).indexOf('notes') === -1) out.push('kinds.json details.card.body: a task\'s notes are not shown on every card (owner, 13 Dec)');
   if (!Array.isArray(D.photo) || !Array.isArray(D.hide) || !Array.isArray(D.id)) out.push('kinds.json details.card does not say the picture, hidden and id details for every kind');
   if (!/const cardRule_ = x => Object\.assign\(\{\}, ITEM_KINDS\.card \|\| \{\}, /.test(sh) || !/C = cardRule_\(x\)/.test(sh)) out.push('js/shell.js card_ does not read the one card rule (details.card)');
   if (!/\(ITEM_KINDS\.card \|\| \{\}\)\.hide/.test(sh)) out.push('js/shell.js cardHides_ does not hide the one rule\'s hidden details');
@@ -32,7 +34,7 @@ function run(read, tracked, plant) {
   return out;
 }
 module.exports = { run, fail: 'a card reads a kind\'s own card settings, or a name is said more fully than the schema says', pass: 'one card rule for every kind (details.card), no per-kind card settings or cardFields; a person\'s first name only, from the schema',
-  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
+  breaks: [{ what: 'a kind\'s own card back', p: 'kindcard' }, { what: 'the whole name said', p: 'whole' }, { what: 'the one rule dropped', p: 'norule' }, { what: 'notes not on every card', p: 'nonotes' }, { what: 'a person\'s photo detail not read', p: 'nophoto' }, { what: 'a Drive /view link not read', p: 'drivelink' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('card-derived: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('card-derived: planted break not caught: ' + missed.join(', '));
