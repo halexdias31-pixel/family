@@ -15,7 +15,6 @@
   "backend/booking-places.gs": 1,
   "backend/booking.gs": 8,
   "backend/constants.gs": 8,
-  "backend/core.gs": 14,
   "backend/digest.gs": 1,
   "backend/doget.gs": 3,
   "backend/eink.gs": 1,
@@ -51,7 +50,7 @@
   "js/shell.js": 10,
   "js/sign.js": 1,
   "js/store.js": 7,
-  "js/view.js": 15
+  "js/view.js": 5
  },
  "lists": {
   "backend/constants.gs": 1,

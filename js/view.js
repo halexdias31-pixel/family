@@ -464,10 +464,15 @@ document.addEventListener('change', e => { const b = e.target; if (!b || !b.clas
   rd.onload = () => reply_(() => api({ action: 'item', door: 'save', item: 'file', personId: (USER && USER.personId) || '', task: (x && x.id) || '', name: f.name, mime: f.type, data: String(rd.result).split(',')[1] || '' }));
   rd.readAsDataURL(f); });
 /* A RULER IN CENTIMETRES, THEN A PROTRACTOR IN DEGREES: drawn, never stored. */
-const cardMeasure_ = on => on === 'ruler'
-  ? '<svg viewBox="0 0 160 20" role="img" aria-label="ruler">' + Array.from({ length: 151 }, (_, i) => '<line x1="' + (5 + i) + '" y1="0" x2="' + (5 + i) + '" y2="' + (i % 10 ? (i % 5 ? 4 : 7) : 10) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (5 + i) + '" y="17" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
-  : '<svg viewBox="0 0 120 64" role="img" aria-label="protractor"><path d="M10 60 A50 50 0 0 1 110 60 Z" fill="none" stroke="currentColor" stroke-width=".4"/>' + Array.from({ length: 19 }, (_, i) => { const r = Math.PI * i / 18, c = Math.cos(r), sn = Math.sin(r);
-    return '<line x1="' + (60 + 50 * c).toFixed(2) + '" y1="' + (60 - 50 * sn).toFixed(2) + '" x2="' + (60 + 45 * c).toFixed(2) + '" y2="' + (60 - 45 * sn).toFixed(2) + '" stroke="currentColor" stroke-width=".3"/><text x="' + (60 + 40 * c).toFixed(2) + '" y="' + (61 - 40 * sn).toFixed(2) + '" font-size="4" text-anchor="middle" fill="currentColor">' + i * 10 + '</text>'; }).join('') + '</svg>';
+/* THEIR SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): a ruler `cm` long, its box `w` by `h`, its zero `at` in, its mm
+   ticks `tickMm`, `tickHalf` and `tickCm` tall, its labels at `labelY`; a protractor's box `w` by `h`, its centre `c`, its arc of radius `r`,
+   its ticks from `tick` and its labels at `label`, every `stepDeg` degrees of its `spanDeg`. */
+const MEASURE_ = { ruler: { w: 160, h: 20, at: 5, cm: 15, tickMm: 4, tickHalf: 7, tickCm: 10, labelY: 17 }, protractor: { w: 120, h: 64, c: 60, r: 50, tick: 45, label: 40, stepDeg: 10, spanDeg: 180 } };
+const cardMeasure_ = on => { const R = MEASURE_.ruler, P = MEASURE_.protractor, mm = R.cm * 10, n = P.spanDeg / P.stepDeg;
+  return on === 'ruler'
+  ? '<svg viewBox="0 0 ' + R.w + ' ' + R.h + '" role="img" aria-label="ruler">' + Array.from({ length: mm + 1 }, (_, i) => '<line x1="' + (R.at + i) + '" y1="0" x2="' + (R.at + i) + '" y2="' + (i % 10 ? (i % 5 ? R.tickMm : R.tickHalf) : R.tickCm) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (R.at + i) + '" y="' + R.labelY + '" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
+  : '<svg viewBox="0 0 ' + P.w + ' ' + P.h + '" role="img" aria-label="protractor"><path d="M' + (P.c - P.r) + ' ' + P.c + ' A' + P.r + ' ' + P.r + ' 0 0 1 ' + (P.c + P.r) + ' ' + P.c + ' Z" fill="none" stroke="currentColor" stroke-width=".4"/>' + Array.from({ length: n + 1 }, (_, i) => { const r = Math.PI * i / n, c = Math.cos(r), sn = Math.sin(r);
+    return '<line x1="' + (P.c + P.r * c).toFixed(2) + '" y1="' + (P.c - P.r * sn).toFixed(2) + '" x2="' + (P.c + P.tick * c).toFixed(2) + '" y2="' + (P.c - P.tick * sn).toFixed(2) + '" stroke="currentColor" stroke-width=".3"/><text x="' + (P.c + P.label * c).toFixed(2) + '" y="' + (P.c + 1 - P.label * sn).toFixed(2) + '" font-size="4" text-anchor="middle" fill="currentColor">' + i * P.stepDeg + '</text>'; }).join('') + '</svg>'; };
 /* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json tasks,
    its activity's `draw`) drawn as its typed sum and its answer under it. + - * / ^ and brackets, read by a small parser (never eval).
    tools/checks/calc-task.js */

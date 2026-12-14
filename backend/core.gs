@@ -123,7 +123,7 @@ function storeMoved_(name) {
 /* A VALUE AS SHEETS WOULD HAVE HANDED IT OVER: {"$d": serial} is a Date in the script's time zone; numbers, ticks and text are as stored. */
 function storeCell_(v) {
   if (v && typeof v === 'object' && typeof v.$d === 'number') {
-    const days = Math.floor(v.$d), d = new Date(1899, 11, 30);
+    const days = Math.floor(v.$d), d = new Date(CORE_.sheetsDay0[0], CORE_.sheetsDay0[1], CORE_.sheetsDay0[2]);
     d.setDate(d.getDate() + days);
     d.setMilliseconds(Math.round((v.$d - days) * 864e5));
     return d;
@@ -140,7 +140,7 @@ function storeCellOut_(v) {
     return v;
   }
   if (!(v instanceof Date) || isNaN(v)) return v;
-  const base = new Date(1899, 11, 30), mid = new Date(v.getFullYear(), v.getMonth(), v.getDate());
+  const base = new Date(CORE_.sheetsDay0[0], CORE_.sheetsDay0[1], CORE_.sheetsDay0[2]), mid = new Date(v.getFullYear(), v.getMonth(), v.getDate());
   return { $d: Math.round((mid - base) / 864e5) + (v - mid) / 864e5 };
 }
 /* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, item, data}), the old row whole in `data`; an item kind's in the things tab (store-things.gs). */
@@ -149,7 +149,13 @@ function storeIsEvents_(kinds) { const s = TASK_STORE_KINDS.kinds[kinds[0]].shee
 /* ---------- ONLY THE ROWS A REQUEST ASKS FOR (17 Nov): the items and events tabs are read as their `kind` column first, */
 /* then just the runs of rows of the kinds asked, so a request that wants the venues never reads the health log. One image */
 /* per tab per request, in the request cache (`clearCache` drops it); writes go through it as through any table. */
-const STORE_GAP_ = 40;
+/* THE CORE'S OWN TIMES AND SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): Sheets' day zero (`sheetsDay0`, 30 Dec 1899:
+   a date cell's number counts days from it), the rows a stored tab leaves between kinds (`storeGap`), the cache's longest life (`cacheS`,
+   six hours, its ceiling) and largest piece (`cacheChunk`, under its 100 KB), how long one's own Ledger write counts as known (`ownMs`, its
+   mark kept `ownS`), a signed-in warm-up's span and most (`warmMs`, `warmMax`), the settings kept (`settingsS`), and the year a blank date
+   of birth was once written as (`blankDobYear`). */
+const CORE_ = { sheetsDay0: [1899, 11, 30], storeGap: 40, cacheS: 21600, cacheChunk: 90000, ownMs: 20000, ownS: 600, warmMs: 240000, warmMax: 40, settingsS: 600, blankDobYear: 2000 };
+const STORE_GAP_ = CORE_.storeGap;
 /* A KIND'S PARTS (11 Dec): rows of one kind that only their own reader wants (the library's private halves, tasks with ids `in:...`) are a
    part, keyed `kind/prefix` by their id's prefix. The image's index is each row's key, read from the kind and id columns, so a read of a kind
    loads only its plain rows and a part is loaded only when asked for by its key (storePart_). Any module may name parts (storePartsFrom_). */
@@ -681,8 +687,8 @@ function jsonOut(obj) {
 
 /* THE PAYLOAD CACHE. WHY THE APP IS SLOW, stated plainly: § */
 /* SIX HOURS, WHICH IS THE MAXIMUM THE SERVICE ALLOWS, and not a compromise between freshness and speed — a write invalidates immediately, so freshness is not § */
-const PAYLOAD_TTL  = 21600;    /* seconds — six hours, the CacheService ceiling */
-const CACHE_CHUNK  = 90000;    /* under the 100KB ceiling, with room for the key and the overhead  */
+const PAYLOAD_TTL  = CORE_.cacheS;    /* seconds — six hours, the CacheService ceiling */
+const CACHE_CHUNK  = CORE_.cacheChunk;    /* under the 100KB ceiling, with room for the key and the overhead  */
 const CACHE_TAG    = 'pay:';
 
 function payloadCache_() {
@@ -791,12 +797,12 @@ function ledgerStamp_() {
      the file's time within LEDGER_OWN_MS of it) keeps the stamp it had; any other change is a new one, as before. */
   const kept = c ? c.get('LEDGER_STAMP_KEPT') : null, own = c ? Number(c.get('LEDGER_OWN') || 0) : 0;
   if (at && kept && own && Number(at) >= own - LEDGER_OWN_MS && Number(at) <= own + LEDGER_OWN_MS) at = kept;
-  if (c && at) { try { c.put('LEDGER_STAMP', at, 60); c.put('LEDGER_STAMP_KEPT', at, 21600); } catch (err) { /* the next ask looks again */ } }
+  if (c && at) { try { c.put('LEDGER_STAMP', at, 60); c.put('LEDGER_STAMP_KEPT', at, CORE_.cacheS); } catch (err) { /* the next ask looks again */ } }
   return at;
 }
-const LEDGER_OWN_MS = 20000;
+const LEDGER_OWN_MS = CORE_.ownMs;
 /* THE BACKEND'S OWN WRITE OF ROWS EVERY PAYLOAD READS FRESH (submissionsTouched_): said here, so ledgerStamp_ does not count it as a new Ledger. */
-function ledgerOwnWrite_() { const c = payloadCache_(); if (c) try { c.put('LEDGER_OWN', String(Date.now()), 600); } catch (err) { /* then it counts as a change, as before */ } }
+function ledgerOwnWrite_() { const c = payloadCache_(); if (c) try { c.put('LEDGER_OWN', String(Date.now()), CORE_.ownS); } catch (err) { /* then it counts as a change, as before */ } }
 
 /* THE CACHE IS FILLED BEFORE ANYBODY ASKS, NOT BY THE FIRST PERSON TO ASK. § */
 
@@ -835,7 +841,7 @@ function warmPayload() {
    and kept, exactly as its own sign-in would (doGet `warm`, `asks`), by this trigger, so its next sign-in finds them kept. Each built
    fresh (requestFresh_), as its own request; within WARM_SIGNED_MS. The token is a stand-in, known only inside this run (authWhoIs_'s
    request memo), never stored: the kept copies are keyed by the person, never the token. because: should.now */
-const WARM_SIGNED_MS = 240000, WARM_SIGNED_MAX = 40;
+const WARM_SIGNED_MS = CORE_.warmMs, WARM_SIGNED_MAX = CORE_.warmMax;
 function warmSignedIn_() {
   const t0 = Date.now(), all = authProps_().getProperties(), at = {};
   Object.keys(all).forEach(k => { if (k.indexOf('AUTH_S_') !== 0) return; let v = null; try { v = JSON.parse(all[k]); } catch (err) { v = null; }
@@ -1028,7 +1034,7 @@ function settingsTouched_() {
   try { PropertiesService.getScriptProperties().setProperty('SETTINGS_GEN', String(Date.now())); } catch (err) { /* the TTL ends it */ }
 }
 let SETTINGS_KEPT_ON_ = false;
-const SETTINGS_KEPT_TTL = 600;
+const SETTINGS_KEPT_TTL = CORE_.settingsS;
 const plainOnly_ = v => v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))
   || (Array.isArray(v) ? v.every(plainOnly_) : !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype && Object.keys(v).every(k => plainOnly_(v[k])));
 function settingsKept_(name, build, onlyKept) {
@@ -1363,7 +1369,7 @@ function dobOut(cellValue) {
           : (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}$/.test(S(cellValue)) ? sheetDate(cellValue) : null);
   if (!d) return { dob_d: S(cellValue), dob_m: '', dob_y: '' };
   /* EMPTY MEANS EMPTY (4h, owner 20 Nov): 1 January 2000 is the placeholder a cell was filled with, not a birthday; sent as no date. */
-  if (d.getDate() === 1 && d.getMonth() === 0 && d.getFullYear() === 2000) return { dob_d: '', dob_m: '', dob_y: '' };
+  if (d.getDate() === 1 && d.getMonth() === 0 && d.getFullYear() === CORE_.blankDobYear) return { dob_d: '', dob_m: '', dob_y: '' };
   return { dob_d: String(d.getDate()), dob_m: String(d.getMonth() + 1), dob_y: String(d.getFullYear()) };
 }
 
