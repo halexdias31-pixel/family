@@ -46,6 +46,20 @@ What you can say (your own words are fine; these are the words it listens for):
 | "Delete sort the shed" | Deletes that task (you can only delete your own). |
 | "Share book the boiler with *account name*" | Adds that account to the task's people. The name must be an existing account's exact name. |
 
+### Reading, with your place kept
+
+Your **Bible reading** task (a chapter each round) and your **Writings** task (the works listed in its notes, one per line, a part each round) remember where you are. The place is kept as an ordinary entry on the task, so you can see it on the card.
+
+| Say | It does |
+| --- | --- |
+| "Next reading" / "Give me my Bible reading" / "Give me the Fathers" | Gives the next part after your place. A Bible chapter opens on the site to read; Siri says "Genesis 3. Say done when finished." |
+| "Give me Genesis 3" / "Give me Ignatius to the Romans" | Gives that part by its name. |
+| "Done" (after a reading) | Keeps that part as your place and ticks the task for this round. |
+| "Skip" / "I already did this" | Moves your place on one part, without ticking. |
+| "Go back" | Moves your place back one part. |
+
+The Bible's chapters are in the order of the edition the site shows. A work in your Writings list that the site has no card for is said by its title and part, for example "Ignatius to the Romans, Chapter 3".
+
 A task's name can be part of it ("mark plants done" finds "Water the plants"). If more than one task fits, Siri says up to three of them and changes nothing: say it again with more of the name. If none fits, or no account has that name, Siri says so and changes nothing. Anything else, and Siri says what it can do.
 
 How it works: the address reads what you said by a short fixed list of phrases (backend/docket-ask.gs), no AI. Asking only works as a POST, so opening the address in a browser never changes anything.

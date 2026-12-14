@@ -747,7 +747,8 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   return { say: said || docketSayNext_(items, now, C.tried), items: items, changed: changed, done: done };
 }
 /* the person's kept answer keys (their submissions), for an item asked again and again and a reading's ticks */
-const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid)).map(r => S(r.key)); };
+/* a note (verdict `said`: a reading's place, docket-ask.gs) is no done (js/learn.js: nothing stands said), so it is not among them. */
+const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key', 'verdict']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid) && S(r.verdict) !== 'said').map(r => S(r.key)); };
 const docketNow_ = () => tzNow_('yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
 const docketLeaves_ = items => tickLeaves_(items, docketNow_());
@@ -788,7 +789,8 @@ function docketAddress_(p, post) {
   const plan = docketPlanOf_(true, who);
   if (!plan) return say(text_('err-docket-owner'));
   const me = plan.me, got = plan.got, items = plan.items, shared = plan.shared, tried = plan.tried;
-  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, me: pidOf_(me) });
+  const r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items), { tried: tried, me: pidOf_(me),
+    texts: () => fetchSiteThenRaw_('data/texts/index.json', t => JSON.parse(t)).got, said: () => attemptsAll_(pidOf_(me)).filter(x => x.got === 'said') });
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
@@ -808,8 +810,10 @@ function docketAddress_(p, post) {
     if (!w || !w.ok) return say(S(w && w.error) || text_('err-docket-saved'));
   }
   /* DONE IS THE SITE'S TICK: postSubmitAnswer_ itself (the lock, the write, the flush, an approval's tick), one row, answer 1, right. */
-  if (r.done) {
-    let out = {}; try { out = JSON.parse(S(postSubmitAnswer_({ personId: pidOf_(me), items: [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }], sent: Date.now() }, 'submitAnswer', Date.now()).getContent())); } catch (e) { out = {}; }
+  /* A READING'S PLACE (docket-ask.gs): each note an ordinary entry on the task (verdict `said`), in the same one write as its tick. */
+  const said = (r.notes || []).map(n => ({ id: newId_('s'), key: n.key, answer: n.words, verdict: 'said', at: Date.now(), label: n.words }));
+  if (r.done || said.length) {
+    let out = {}; try { out = JSON.parse(S(postSubmitAnswer_({ personId: pidOf_(me), items: said.concat(r.done ? [{ id: newId_('s'), key: r.done.key, answer: '1', verdict: 'right', at: Date.now(), label: r.done.label }] : []), sent: Date.now() }, 'submitAnswer', Date.now()).getContent())); } catch (e) { out = {}; }
     if (!out.success) return say(text_('err-docket-saved'));
   }
   return say(r.say);

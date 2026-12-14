@@ -4,7 +4,7 @@
    next is docketNext_ (tickSiteOrder_), add is the one add (taskStd_), done is the one tick (postSubmitAnswer_), delete is the one delete
    (the `deleted` detail, by the Docket's save or itemWrite_), share is the one share (items.gs itemSet_: an existing account only). A name is
    matched in tiers (the whole name, then a name holding the words, then one holding every word): one task acts, more than one is said back
-   (up to three) and nothing changes, none is said. `exercise` says one line of that task's notes, by the day; `show` answers the top task's card address on its own first line (the Finder's taskName
+   (up to three) and nothing changes, none is said. reading keeps a place (below); `exercise` says one line of that task's notes, by the day; `show` answers the top task's card address on its own first line (the Finder's taskName
    facet), so the Shortcut opens it instead of speaking. tools/checks/docket-ask.js; docs/siri.md. because: should.once+persons */
 
 /* THE ONE TABLE: [what it does, the pattern over the tidied words]. The pattern's first group is the task's name, the second (share) the account. */
@@ -13,13 +13,17 @@ const DOCKET_ASK_RULES_ = [
   ['share', /^share\s+(.+?)\s+with\s+(.+)$/i],
   ['delete', /^(?:delete|remove)\s+(?:the\s+)?(?:task\s+)?(.+)$/i],
   ['exercise', /\b(push|pull|legs?|core)\s+exercise\b/i],
+  ['skip', /^(?:skip|skip it|i already did (?:this|that|it)|already did it)$/i],
+  ['back', /^(?:go back|back one|previous)$/i],
   ['tick', /^(?:done|tick it|tick|i'?m done|finished)$/i],
   ['done', /^(?:mark|tick off|tick)\s+(.+?)(?:\s+as)?(?:\s+done)?$/i],
   ['done', /^(.+?)\s+(?:is\s+)?done$/i],
+  ['reading', /\b(?:next reading|my reading|bible|fathers|writings)\b/i],
   ['show', /^(?:show|open)\b/i],
   ['left', /\b(?:left|remaining)\b/i],
   ['oneoffs', /\bone[\s-]?offs?\b|\bundated\b/i],
   ['next', /\b(?:tasks?|next|due|to\s?do|docket)\b/i],
+  ['part', /^(?:give me|read me|read)\s+(.+)$/i],
 ];
 /* THE WORDS AS SAID, TIDIED (their case kept, for an add's title; every rule ignores case): Siri's punctuation and a leading "please" or "family" gone. */
 const docketAskTidy_ = w => S(w).replace(/[’‘]/g, "'").replace(/[.,!?;:"]+/g, ' ').replace(/\s+/g, ' ').trim()
@@ -44,6 +48,42 @@ const docketCardLink_ = title => SITE_URL + '#taskName=' + encodeURIComponent(S(
 /* NOT DELETED, NOT A STANDING LINE: the tasks a name is looked for among. */
 const docketAskLive_ = items => items.filter(x => x && typeof x === 'object' && !S(x[DELETED_F]) && x.standing !== true);
 
+/* ---------- READING WITH ITS PLACE (owner, 14 Dec): the Bible task (one chapter a round) and the Writings task (the works its notes list, one
+   a line, a chapter a round) keep their place as ordinary entries on the task (a note, verdict `said`, the one pill's store): "Place: …" the
+   last part done, "Reading: …" the part last given. The parts are the texts' own (data/texts/index.json, the edition the site serves, in its
+   order): a Bible chapter is "Genesis 3", a work's part "Ignatius to the Romans, Chapter 3". A Bible chapter answers its card's address (the
+   Library's `name`), so the Shortcut opens it; a work the site shows no card for is said by its title and part. */
+const DOCKET_READS_ = [{ id: 'bible', task: 'bible', text: 'bible' }, { id: 'writings', task: 'writings', notes: true }];
+const DOCKET_PLACE_ = 'Place: ', DOCKET_GIVEN_ = 'Reading: ';
+/* A NAME AS COMPARED: lower case, letters and digits. */
+const docketFlat_ = v => S(v).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/* A WORK BY ITS NAME among the held texts (English first): { name, parts: [label] }, or null. */
+function docketWork_(texts, name) {
+  const f = docketFlat_, all = (texts && texts.texts) || [];
+  const ts = all.filter(t => S(t.lang) === 'en').concat(all.filter(t => S(t.lang) !== 'en'));
+  for (let i = 0; i < ts.length; i++) { const w = (ts[i].works || []).find(w => f(w.name) === f(name) || f(w.title) === f(name));
+    if (w) return { name: S(w.name), parts: (w.parts || []).map(p => ts[i].id === 'bible' ? S(w.name) + ' ' + S(p[1]) : S(w.name) + ', ' + S(p[0])), card: ts[i].id === 'bible' }; }
+  return null;
+}
+/* A READING TASK'S PARTS, IN ORDER: [{ label, work, card }]. */
+function docketReadParts_(R, x, texts) {
+  const works = R.text ? (((texts && texts.texts) || []).find(t => t.id === R.text) || { works: [] }).works.map(w => S(w.name))
+    : S(x.notes).split('\n').map(w => S(w).trim()).filter(Boolean);
+  return [].concat(...works.map(n => { const w = docketWork_(texts, n); return w && w.parts.length ? w.parts.map(l => ({ label: l, work: w.name, card: w.card })) : [{ label: n, work: n, card: false }]; }));
+}
+/* ITS PLACE AND WHAT WAS LAST GIVEN, from its own entries (newest last): { place (index, -1 none), given (index or -1, given after the place), at }. */
+function docketReadState_(x, parts, said) {
+  const k = 'habit:docket:' + S(x.id) + '@', mine = (said || []).filter(e => S(e.key).indexOf(k) === 0 || S(e.key) === k.slice(0, -1)).sort((a, b) => a.when - b.when);
+  const at = (pre, from) => { for (let i = mine.length - 1; i >= 0; i--) { if (mine[i].when < from) break; const t = S(mine[i].typed); if (t.indexOf(pre) === 0) return { i: parts.findIndex(p => p.label === t.slice(pre.length)), when: mine[i].when }; } return { i: -1, when: 0 }; };
+  const p = at(DOCKET_PLACE_, 0), g = at(DOCKET_GIVEN_, p.when + 1);
+  return { place: p.i, given: g.i, at: mine.length ? mine[mine.length - 1].when : 0 };
+}
+/* THE READING TASKS THE PERSON HAS: [{ R, x, parts, st }], a task found by its name (one match each). */
+function docketReads_(live, nm, C) {
+  return DOCKET_READS_.map(R => { const hit = docketAskMatch_(live, R.task, nm); if (hit.length !== 1) return null;
+    const parts = docketReadParts_(R, hit[0], C.texts ? C.texts() : null); return parts.length ? { R: R, x: hit[0], parts: parts, st: docketReadState_(hit[0], parts, C.said ? C.said() : []) } : null; }).filter(Boolean);
+}
+
 /* Pure, as docketAnswer_ is: { say, items, changed, done, del, share }. `del` and `share` are a shared row's writes, made by docketAddress_. */
 function docketAsk_(items, now, q, leaves, ctx) {
   const C = ctx || {}, r = docketAskRead_(q && q.words), nm = x => S(tickTitle_(x, now, items)).split('\n')[0];
@@ -51,6 +91,36 @@ function docketAsk_(items, now, q, leaves, ctx) {
   const which = hit => out(text_('dk-say-which', { list: hit.slice(0, 3).map(nm).join(', ') }));
   const pass = p => docketAnswer_(items, now, p, leaves, C);
   if (r.act === 'next') return pass({ do: '' });
+  /* READING (above): give a part (a note "Reading: …"), done (its place, and the round's tick), skip (its place, no tick), go back. */
+  if (['reading', 'part', 'skip', 'back', 'tick'].indexOf(r.act) >= 0) {
+    const reads = docketReads_(docketAskLive_(items), nm, C), keyOf = x => docketTickKey_(x, now, C.tried);
+    const note = (o, pre, p) => ({ key: keyOf(o.x), words: pre + p.label });
+    const give = (o, i) => { const p = o.parts[i]; return out((p.card ? SITE_URL + '#name=' + encodeURIComponent(p.label) + '\n' : '') + text_('dk-say-reading', { part: p.label }), { notes: [note(o, DOCKET_GIVEN_, p)] }); };
+    const latest = reads.slice().sort((a, b) => b.st.at - a.st.at)[0];
+    if (r.act === 'reading' && reads.length) {
+      const said = reads.filter(o => (o.R.notes ? /\b(?:writings|fathers)\b/i : /\bbible\b/i).test(r.words));
+      const o = said[0] || docketNext_(reads.map(o => o.x), now, C.tried).map(x => reads.find(o => o.x === x))[0] || reads[0];
+      if (o.st.place + 1 >= o.parts.length) return out(text_('dk-say-read-end', { what: nm(o.x) }));
+      return give(o, o.st.place + 1);
+    }
+    if (r.act === 'part') { const f = docketFlat_;
+      for (let n = 0; n < reads.length; n++) { const o = reads[n], i = o.parts.findIndex(p => f(p.label) === f(r.a));
+        if (i >= 0) return give(o, i);
+        const w = o.parts.map((p, j) => j).filter(j => f(o.parts[j].work) === f(r.a));
+        if (w.length) return give(o, w.indexOf(o.st.place) >= 0 && w.indexOf(o.st.place + 1) >= 0 ? o.st.place + 1 : w[0]); }
+      return out(text_('dk-say-help'));
+    }
+    if (r.act === 'tick' && latest && latest.st.given >= 0) { const o = latest, p = o.parts[o.st.given];
+      return out(text_('dk-say-read-done', { part: p.label }), { notes: [note(o, DOCKET_PLACE_, p)], done: { key: keyOf(o.x), label: nm(o.x) } }); }
+    if (r.act === 'skip' && latest) { const o = latest, i = o.st.given >= 0 ? o.st.given : o.st.place + 1;
+      if (i >= o.parts.length) return out(text_('dk-say-read-end', { what: nm(o.x) }));
+      return out(text_('dk-say-read-skip', { part: o.parts[i].label }), { notes: [note(o, DOCKET_PLACE_, o.parts[i])] }); }
+    if (r.act === 'back' && latest) { const o = latest;
+      if (o.st.place < 0) return out(text_('dk-say-read-start', { what: nm(o.x) }));
+      return out(o.st.place === 0 ? text_('dk-say-read-start', { what: nm(o.x) }) : text_('dk-say-read-back', { part: o.parts[o.st.place - 1].label }),
+        { notes: [{ key: keyOf(o.x), words: o.st.place === 0 ? DOCKET_PLACE_ : DOCKET_PLACE_ + o.parts[o.st.place - 1].label }] }); }
+    if (r.act !== 'tick') return out(text_('dk-say-help'));
+  }
   if (r.act === 'tick') return pass({ do: 'tick' });
   if (r.act === 'add') return pass({ do: 'add', words: r.a });
   if (r.act === 'done') {
