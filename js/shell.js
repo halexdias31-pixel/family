@@ -361,9 +361,10 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
   /* THE HOME ROW IS THE FIRST SPLIT (owner, 10 Dec: derived from stored data): nothing chosen, each of its values in view and each own list
      is a pill, and nothing else. because: should.now+site.form */
   if (!STUFF.filters.length) { rows.clear(); said.clear(); anyOf.clear(); const hv = homeVals_(all);
-    hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v)));
-    /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every value at once. tools/checks/finder-steps.js. because: should.still */
-    if (hv.length) putAny(hv[hv.length - 1][1], { field: 'type' }); }
+    /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO, AND FIRST IN ITS ROW (owner.json Finder; owner, 14 Dec): every value at once.
+       tools/checks/finder-steps.js. because: should.still */
+    if (hv.length) putAny(hv[0][1], { field: 'type' });
+    hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v))); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other detail as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
