@@ -5,6 +5,10 @@
    draws. Tap a piece, then its square; a tap anywhere on a finished board starts a new game. Proven by tools/checks/chess.js. because: persons */
 const CH_START = 'rnbqkbnrpppppppp________________________________PPPPPPPPRNBQKBNR'.split('');
 const CH_WHITE = 'w', CH_BLACK = 'b';
+/* THE BOARD'S SQUARES, BY THEIR OWN NAMES (one table for the module, nothing typed by number): CH_START's length is the board; a square's
+   index is its rank from the top and its file (a-h); the castling squares are named as players name them. */
+const CH_SQUARES = CH_START.length, CH_SIDE = Math.sqrt(CH_SQUARES), CH_FILES = 'abcdefgh';
+const chAt_ = n => (CH_SIDE - +n[1]) * CH_SIDE + CH_FILES.indexOf(n[0]); /* a square's index by its name (chSq_ says the other way) */
 const chIsWhite_ = p => p !== '_' && p === p.toUpperCase();
 const chColourOf_ = p => p === '_' ? null : (chIsWhite_(p) ? CH_WHITE : CH_BLACK);
 /* A position is the board plus the four things you cannot see on it: § */
@@ -18,8 +22,8 @@ function chNewGame_() {
   };
 }
 
-const chFile_ = i => i % 8;
-const chRank_ = i => Math.floor(i / 8);
+const chFile_ = i => i % CH_SIDE;
+const chRank_ = i => Math.floor(i / CH_SIDE);
 const chOnBoard_ = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
 const chIdx_ = (f, r) => r * 8 + f;
 
@@ -88,7 +92,7 @@ function chPseudoMoves_(pos, from) {
 
 /** Is `sq` attacked by `by`? Asked of the king's square to find check. */
 function chAttacked_(pos, sq, by) {
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < CH_SQUARES; i++) {
     const p = pos.board[i];
     if (p === '_' || chColourOf_(p) !== by) continue;
     /* Pawns are the exception: § */
@@ -131,8 +135,8 @@ function chPlay_(pos, m) {
   if (m.double) n.ep = chIdx_(chFile_(m.from), (chRank_(m.from) + chRank_(m.to)) / 2);
 
   // Castling moves the rook too.
-  if (m.castle === 'K') { n.board[63] = '_'; n.board[61] = 'R'; }
-  if (m.castle === 'Q') { n.board[56] = '_'; n.board[59] = 'R'; }
+  if (m.castle === 'K') { n.board[chAt_('h1')] = '_'; n.board[chAt_('f1')] = 'R'; }
+  if (m.castle === 'Q') { n.board[chAt_('a1')] = '_'; n.board[chAt_('d1')] = 'R'; }
   if (m.castle === 'k') { n.board[7]  = '_'; n.board[5]  = 'r'; }
   if (m.castle === 'q') { n.board[0]  = '_'; n.board[3]  = 'r'; }
 
@@ -140,8 +144,8 @@ function chPlay_(pos, m) {
      square — the second is the one implementations forget. */
   if (p === 'K') { n.castle.K = n.castle.Q = false; }
   if (p === 'k') { n.castle.k = n.castle.q = false; }
-  if (m.from === 63 || m.to === 63) n.castle.K = false;
-  if (m.from === 56 || m.to === 56) n.castle.Q = false;
+  if (m.from === chAt_('h1') || m.to === chAt_('h1')) n.castle.K = false;
+  if (m.from === chAt_('a1') || m.to === chAt_('a1')) n.castle.Q = false;
   if (m.from === 7  || m.to === 7)  n.castle.k = false;
   if (m.from === 0  || m.to === 0)  n.castle.q = false;
 
@@ -152,7 +156,7 @@ function chPlay_(pos, m) {
 function chLegalMoves_(pos) {
   const side = pos.turn;
   const out = [];
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < CH_SQUARES; i++) {
     if (pos.board[i] === '_' || chColourOf_(pos.board[i]) !== side) continue;
     for (const m of chPseudoMoves_(pos, i)) {
       if (!chInCheck_(chPlay_(pos, m), side)) out.push(m);
@@ -166,13 +170,13 @@ function chLegalMoves_(pos) {
   const k = chKingSquare_(pos, side);
   const safe = sq => !chAttacked_(pos, sq, them);
   if (!chInCheck_(pos, side)) {
-    if (side === CH_WHITE && k === 60) {
-      if (pos.castle.K && pos.board[61] === '_' && pos.board[62] === '_'
-          && pos.board[63] === 'R' && safe(61) && safe(62))
-        out.push({ from: 60, to: 62, castle: 'K' });
-      if (pos.castle.Q && pos.board[59] === '_' && pos.board[58] === '_' && pos.board[57] === '_'
-          && pos.board[56] === 'R' && safe(59) && safe(58))
-        out.push({ from: 60, to: 58, castle: 'Q' });
+    if (side === CH_WHITE && k === chAt_('e1')) {
+      if (pos.castle.K && pos.board[chAt_('f1')] === '_' && pos.board[chAt_('g1')] === '_'
+          && pos.board[chAt_('h1')] === 'R' && safe(chAt_('f1')) && safe(chAt_('g1')))
+        out.push({ from: chAt_('e1'), to: chAt_('g1'), castle: 'K' });
+      if (pos.castle.Q && pos.board[chAt_('d1')] === '_' && pos.board[chAt_('c1')] === '_' && pos.board[chAt_('b1')] === '_'
+          && pos.board[chAt_('a1')] === 'R' && safe(chAt_('d1')) && safe(chAt_('c1')))
+        out.push({ from: chAt_('e1'), to: chAt_('c1'), castle: 'Q' });
     }
     if (side === CH_BLACK && k === 4) {
       if (pos.castle.k && pos.board[5] === '_' && pos.board[6] === '_'
@@ -198,7 +202,7 @@ const CHESS = { pos: chNewGame_(), pick: -1, promo: null, last: null };
 const CH_GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const CH_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const chSide_ = s => (s === CH_WHITE ? 'White' : 'Black');
-const chSq_ = i => 'abcdefgh'[chFile_(i)] + (8 - chRank_(i));
+const chSq_ = i => CH_FILES[chFile_(i)] + (CH_SIDE - chRank_(i));
 /* THE GAME IS OVER, and why: mate, stalemate, fifty moves, or too little left to mate. */
 function chessEnd_(pos) {
   const end = chOutcome_(pos); if (end) return end;
