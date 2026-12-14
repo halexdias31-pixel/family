@@ -466,7 +466,9 @@ function learnAnswerPart_(x) {
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
-  if (C && (C.marks > 0 || ok === false)) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+  /* ONE SCORE, SAID ON THE PAPER'S MARKS (14 Dec: a scheme read as 34 points said "34 of 34" in the answer and "30 of 30" on the card): the points met over
+     the scheme's, on the question's own marks, never rounded up (never a wrong score); tools/checks/answer-path.js */
+  if (C && (C.marks > 0 || ok === false)) return of > 0 && C.of > 0 && C.of !== of ? { got: Math.floor(C.marks * of / C.of + 1e-9), of } : { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
 /* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
 /* HOW MUCH OF A TASK IS DONE (owner, 5 Dec), 0 to 1, for every screen: a question's marks got over its marks, else its stored verdict
    (doneShare_), else a tick or reading just said (1); nothing tried is 0. because: should.once */
