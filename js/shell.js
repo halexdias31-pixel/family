@@ -547,8 +547,7 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
     !cardPillHere_(x, view, now) ? (CARD_NO_PILL_.add(x), '') : (CARD_NO_PILL_.delete(x), 0) || tk || taskOf_(x) ? tickAnswer_(x, tk || learnKeyOf_(x)) : P.last, own ? mePart_() : '', actsPart_(x)] }); }; /* THE ONE ACTION ROW, last on every card (view.js actsPart_). */
 /* WHERE THE PILL SHOWS (owner, 13 Dec card spec): on every card alone; on a list only on what is due now or today (overdue counts as now; the undated, done any time, count as now): never on what is due on a later day. One rule, no kind case. tools/checks/card-spec.js */
 const CARD_NO_PILL_ = new WeakSet(); /* a card drawn without its pill has no Submit either (view.js actsPart_) */
-const cardPillHere_ = (x, view, now) => { if (!view || view.length < 2) return true; const m = x && '_m' in x ? x._m : typeof tickDueAt_ === 'function' ? tickDueAt_(x, now) : null;
-  return m == null || m < (Math.floor(tickMin_(now) / TICK_DAY_MIN) + 1) * TICK_DAY_MIN; }; /* the undated (a question, an idea) may be done any time: due now */
+const cardPillHere_ = () => true; /* EVERY CARD HAS THE ONE WRITABLE TAG (owner, 13 Dec; was: only what is due today): a dated one-off on a later day too */
 /* NO HEADINGS (owner, 13 Dec; supersedes 7 and 12 Dec): a list is one flat list in the one order (overdue and now first, then by time, the
    undated last: learn.js listRows_); each card's date and time tags say when. A facet kinds.json marks `heading` orders the list, never a step
    nor a card pill, and never a heading row. tools/checks/list-order.js. because: site.form+word:time */

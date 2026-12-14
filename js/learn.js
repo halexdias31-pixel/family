@@ -432,7 +432,7 @@ function learnAnswerPart_(x) {
   if ((!A && !H) || !t) return '';
   if ((LEARN.tried[t] || {}).lazy || (entryKeyOf_(x) && (!learnAsk_(x) || LEARN.tried[t]))) learnFill_(t); /* a question asks only once it has been tried: one untried has no attempts to fetch */ /* its own typed answer and entries, now it is shown */
   const aid = A ? learnMathsAid_(x) : { attrs: {} };
-  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answerable' }, hint: { w: 'answerable' } }) /* THE ANSWER IS A PROPERTY TAG, AN ADJECTIVE (owner, 13 Dec): Answerable */ }),
+  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some things again and again) */
     return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t)] : given(tr)) }); }
@@ -443,7 +443,7 @@ function learnAnswerPart_(x) {
   if (!tr) return pill_('answer', { join: '', attrs: pad ? {} : { style: '--w: 10em' }, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) });
+  return pill_('answer', { join: '', attrs: pad ? {} : { style: '--w: 10em' }, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
@@ -522,8 +522,8 @@ function learnKeep_(t, x, o) {
    answer the word done (any case; 1 still taken). A wrong answer is kept, tried and not done; the box shows the last answer. */
 const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js itemAct_) */
-const tickAnswer_ = (x, t) => { const tr = LEARN.tried[t], v = learnDone_(x, t) >= 1 ? 'done' : tr && tr.ok === false ? tr.given : null;
-  return pill_('answer', { attrs: { style: '--w: 10em' } /* the pill a tag in the row, growing to its end (owner's mock, 13 Dec) */, html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: cardScore_(x).of ? 'answer-place' : 'private-note' }, hint: { w: cardScore_(x).of ? 'type-done' : 'private-note-hint' } }) /* a private note on what cannot be done (a person) */ }) }); };
+const tickAnswer_ = (x, t) => { const v = ''; /* THE WRITABLE TAG IS EMPTY (owner, 13 Dec): what was written is an entry, the mark says done ("1 · of 1") */
+  return pill_('answer', { attrs: { style: '--w: 10em' } /* the pill a tag in the row, growing to its end (owner's mock, 13 Dec) */, html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }) }); };
 /* THE DAY OF THE MONTH AS AN ORDINAL (owner, 13 Dec: "14th", "1st", "22nd", not "14"): the `when` type's day part, one rule for cards and the
    Finder alike: the locale's own ordinal class (Intl.PluralRules, type ordinal) picks the site's word (words.json day-ord-*), so another language
    says its own. tools/checks/day-ordinal.js */
@@ -856,7 +856,7 @@ function itemSetPerson_(el) {
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
 const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
-const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
+const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer) asked_(() => DO_.answer({ dataset: { k: t } })); }; /* every Enter sends: the tag is empty again, so an answer may be given again (owner, 13 Dec) */
 function learnInkSoon_(t) { if (/^scratch:/.test(String(t))) return; /* the Draw tool's own pad: a person's scratch, never sent */ clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; const p = document.querySelector('.ans-pad[data-k="' + CSS.escape(t) + '"]'); if (p) learnSubmit_(p); }, LEARN_INK_REST_MS); } /* NO SUBMIT TAG (owner, 13 Dec tag rule): a drawing is sent once the pen has rested */
 /* A NOTE ON A TASK (owner, 9 Dec: the one pill, a private log): anything typed that is not "done" is kept under that occurrence as an entry
    (done_ with the verdict `said`: not marked, not wrong, no done), shown at once (ENTRY_HOLD), seen only by whoever typed it. */
@@ -865,7 +865,7 @@ function taskSaid_(t, v) { const x = stuffItemsBuild_().find(r => t === TICK_HOL
   done_(t, itemCore_(x).name || t, v, 'said', { undo: () => { ENTRY_HOLD[b] = (ENTRY_HOLD[b] || []).filter(y => y !== e); paint(); }, again: () => taskSaid_(t, v) }); paint(); }
 /* ONLY SUBMIT SENDS (owner, 7 Dec: the answer pill is only where you type): view.js cardTool_ calls this; typing, Enter, leaving the box or lifting the pen send nothing. */
 const learnSubmit_ = b => { if (b.dataset.task) { const t = b.dataset.k, tr = LEARN.tried[t], done = !!tr && tr.ok !== false, v = String(b.value || '').trim();
-    if (TASK_RIGHT_(v) ? !done : done && !v) { if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t, v); return; } /* right: done; cleared: taken back */
+    if (TASK_RIGHT_(v) ? !done : done && !v) { if (v) { const r = stuffItemsBuild_().find(y => t === TICK_HOLD[pickKey_(y)] || t === learnKeyOf_(y)), b = r && entryKeyOf_(r); if (b) (ENTRY_HOLD[b] = ENTRY_HOLD[b] || []).push({ at: Date.now(), words: v, v: 'right' }); } if (tr && !done) delete LEARN.tried[t]; taskAnswered_(t, v); return; } /* right: done, and what was written an entry; cleared: taken back */
     if (v && !TASK_RIGHT_(v)) { taskSaid_(t, v); [].slice.call(document.querySelectorAll('.ans-box')).forEach(box => { if (box.dataset.k === t) box.value = ''; }); } return; } /* not done: a private note, kept under it */
   const v = String(b.value || '').trim(); if (v && b.dataset.k) (ENTRY_HOLD[b.dataset.k] = ENTRY_HOLD[b.dataset.k] || []).push({ at: Date.now(), words: v, v: 'sent' }); /* this answer an attempt at once (owner, 13 Dec tag rule) */
   learnSend_(b.dataset.k); };
