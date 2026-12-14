@@ -195,10 +195,12 @@ function learnStems_(rows, stems, wordsOf, F) {
    a part's: learnStems_) waits unseen, as a question without its words does. tools/checks/figure-shown.js. because: word:shows */
 /* A QUESTION WHOSE WORDS CANNOT BE READ IS NOT SHOWN (owner, 14 Dec: he keeps finding broken questions; tools/question-health.js): words
    that keep a placeholder an import left ("[FUNCTION NOT EXTRACTED]"), or say nothing at all once tags and symbols are taken out (a KS1
-   "\u2610 \u00d7 \u2610 = \u2610" whose cards are not there), with no picture or table of their own, wait unseen, as a lost figure does. because: word:shows */
+   "\u2610 \u00d7 \u2610 = \u2610" whose cards are not there), with no picture or table of their own, or ask to tick or circle one of
+   options that are not there (no choices, list, picture or table), wait unseen, as a lost figure does. because: word:shows */
 const LEARN_PIC_ = /<(?:svg|img|table)\b/i; /* a picture or a table the words hold (tools/question-health.js reads it too) */
 const learnWordsLost_ = x => typeof x.html === 'string' && (/\[[^\]]*\b(NOT EXTRACTED|MISSING|TODO|PLACEHOLDER)\b[^\]]*\]/i.test(x.html + ' ' + String(x.stem || ''))
-  || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || ''))));
+  || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || '')))
+  || (/\b(tick|circle|ring)\s+(one|two|three)\b(?!\s+box)/i.test(x.html.replace(/<[^>]*>/g, '')) && !String(x.choices || '').trim() && !/<(?:ul|ol)\b/i.test(x.html) && !LEARN_PIC_.test(x.html + String(x.stem || '') + String(x.diagram || ''))));
 const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
 const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
