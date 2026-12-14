@@ -11,7 +11,10 @@ function faults(read, plant) {
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => true;');
   if (plant === 'member') it = it.replace('return sharedOn_(taskOwners_(spec, data), v.id) || (', 'return (');
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
-  if (plant === 'price') it = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*), 'price'/, '$1');
+  /* WHAT A SHARED TASK SENDS IS THE SCHEMA'S (kinds.task.fields `shared: true`), exactly what was shared before it was derived (minutes is now length; board and spec were never task details). */
+  const shared = Object.entries(JSON.parse(read('data/settings/schema.json')).kinds.task.fields).filter(([f, v]) => v && v.shared && !(plant === 'price' && f === 'price')).map(([f]) => f).concat(plant === 'more' ? ['pin'] : []);
+  const BEFORE = ['title', 'notes', 'when', 'repeat', 'end', 'length', 'category', 'people', 'place', 'price', 'costs', 'rrule', 'exdate', 'rdate', 'moved', 'link', 'subject', 'level'];
+  if (shared.slice().sort().join() !== BEFORE.slice().sort().join()) out.push('the details a shared task sends changed: ' + shared.filter(f => BEFORE.indexOf(f) < 0).concat(BEFORE.filter(f => shared.indexOf(f) < 0).map(f => '-' + f)).join(', ') + ' (schema.json kinds.task.fields `shared`)');
   if (plant === 'gate') it = it.replace('const linked = !!pid;', 'const linked = !!pid && (!!spec.list || v.admin || pid === v.id || !!itemReach_(v)[pid]);');
   if (plant === 'unknown') it = it.replace('const linked = !!pid;', 'const linked = true;');
   /* A MEMBER SEES AND WRITES; A NON-MEMBER NEITHER (run, not read). */
@@ -30,7 +33,7 @@ function faults(read, plant) {
   /* WHAT A SHARED TASK SENDS: its details, its price like any other (owner, 9 Dec). */
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
-  else { const c = vm.createContext({}); vm.runInContext(S + sf + sr[0] + 'this.f = sharedRowPure_;', c);
+  else { const c = vm.createContext({}); vm.runInContext(S + 'const TASK_SHARED = ' + JSON.stringify(shared) + ';\n' + sf + sr[0] + 'this.f = sharedRowPure_;', c);
     const o = c.f('T1', { title: 'Homework: p. 12', when: '2026-12-12', price: '2500', lesson_pence: '3000', cost: '4', person_id: ['P1', 'P2'] });
     if (o.price !== '2500') out.push('a shared task does not carry its price like any other detail');
     if (o.title !== 'Homework: p. 12' || o.when !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' ) out.push('a shared task is not sent with its title, due and people: ' + JSON.stringify(o)); }
@@ -44,7 +47,7 @@ module.exports = {
   pass: 'a task is shared by account name: members see and edit it, each ticking their own; non-members do not; nobody leaves; no unknown account; its price sent like any detail',
   run: (read, tr, b) => faults(read, b && b.p),
   breaks: [{ what: 'a non-member sees a shared task', p: 'nonmember' }, { what: 'a member does not see it', p: 'member' }, { what: 'one takes oneself off', p: 'self' },
-    { what: 'the price left off a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'sharing gated by a relation', p: 'gate' }],
+    { what: 'the price left off a shared task', p: 'price' }, { what: 'an unknown account let in', p: 'unknown' }, { what: 'sharing gated by a relation', p: 'gate' }, { what: 'a shared task sends a detail it did not before', p: 'more' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
   const f = faults(R); f.forEach(x => console.error('task-sharing: ' + x)); console.log('task-sharing: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

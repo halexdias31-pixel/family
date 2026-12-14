@@ -8,7 +8,7 @@
    ISO time's hours and minutes (characters `hmAt` to `hmEnd`), the wait before an index is asked again (`missMs`), the papers kept at hand
    (`papersKept`), a card picture's fallback size (`shotW` by `shotH`), a shared word's most characters (`shareMax`), and how long ink rests
    before it is read (`inkRestMs`). */
-const LEARN_ = { hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500 };
+const LEARN_ = { hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersKept: 40, shotW: 480, shotH: 320, shareMax: 80, inkRestMs: 1500, daySays: ['today', 'dk-later', 'dk-no-date'] };
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
@@ -172,7 +172,7 @@ function learnRowsNow_(use) {
   const F = learnForm_({ kind: J.kind }).figure || 'diagram';
   learnStems_(out, pre, r => LEARN.words[learnWire_(r)] && bare(LEARN.words[learnWire_(r)]), F).forEach((s, x) => LEARN_STEM_.set(x.row_id, s));
   const wn = Object.keys(LEARN.words).length;
-  return out.concat(out.map(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x) && !learnFigLost_(x, F));
+  return out.concat(out.map(x => { const k = LEARN_SCHEME_.get(x), m = k && k.wn === wn ? k.m : (k ? learnSchemeAgain_(x) : learnScheme_(x)); if (!k || k.wn !== wn) LEARN_SCHEME_.set(x, { wn, m }); if (m && SLICE_ROW_.has(x)) SLICE_ROW_.set(m, SLICE_ROW_.get(x)); return m; }).filter(Boolean)).filter(x => !learnShort_(x) && !learnFigLost_(x, F) && !learnWordsLost_(x));
 }
 /* A QUESTION SHOWS THE PICTURE IT NAMES (owner, 13 Dec: 1st Class Maths "3D Trig and Pythagoras", "Work out the length of AC" with no cube):
    a part's question stem (a preamble row of the same paper and number: its words and its figure) is drawn on the part's card as `stem`, never
@@ -193,6 +193,12 @@ function learnStems_(rows, stems, wordsOf, F) {
 /* A QUESTION THAT NAMES A FIGURE IT CAN NOT SHOW IS NOT SHOWN (owner, 13 Dec: a minted 1st Class Maths card, "Work out the length of AC"
    read off the PDF with no cube): once its words are in, a question whose words refer to a figure and that holds none (its own, its stem's,
    a part's: learnStems_) waits unseen, as a question without its words does. tools/checks/figure-shown.js. because: word:shows */
+/* A QUESTION WHOSE WORDS CANNOT BE READ IS NOT SHOWN (owner, 14 Dec: he keeps finding broken questions; tools/question-health.js): words
+   that keep a placeholder an import left ("[FUNCTION NOT EXTRACTED]"), or say nothing at all once tags and symbols are taken out (a KS1
+   "\u2610 \u00d7 \u2610 = \u2610" whose cards are not there), with no picture or table of their own, wait unseen, as a lost figure does. because: word:shows */
+const LEARN_PIC_ = /<(?:svg|img|table)\b/i; /* a picture or a table the words hold (tools/question-health.js reads it too) */
+const learnWordsLost_ = x => typeof x.html === 'string' && (/\[[^\]]*\b(NOT EXTRACTED|MISSING|TODO|PLACEHOLDER)\b[^\]]*\]/i.test(x.html + ' ' + String(x.stem || ''))
+  || (!/\p{L}|\p{N}/u.test(x.html.replace(/<[^>]*>|&#?\w+;/g, '')) && !LEARN_PIC_.test(x.html + String(x.stem || ''))));
 const learnFigLost_ = (x, F) => typeof x.html === 'string' && learnFigNeed_(x.html) && !/<svg|<img|<table/i.test(x.html + String(x.stem || '')) && !(x[F] && /<svg|<img/i.test(String(x[F])));
 const LEARN_STEM_ = new Map(); /* a part's row id -> its stem row */
 /* THE MARK SCHEME AS ITS OWN TASK (owner, 7 Dec; kinds.json question answer.side): a question whose words hold its key is also a mark scheme
@@ -641,7 +647,7 @@ const listRowOf_ = o => { const m = o.m == null ? null : o.m, t = o.t || '', k =
   const row = Object.assign({}, o.x, o.t ? { _t: o.t } : {}, { _m: m }); LIST_ROW_.set(o.x, { t, m, row }); return row; };
 /* WHAT IS TO DO NOW FIRST (owner, 11 Dec) and A TASK'S SIDE OF THE DOCKET ORDER (0 today or overdue, 1 later, 2 no date): js/shared-time.js
    tickPassed_ and tickPart_, beside tickRowCmp_ (listRows_ sorts by it, day heads by tickPart_). because: word:time+persons */
-const tickDaySay_ = m => sayRaw_({ w: ['today', 'dk-later', 'dk-no-date'][tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
+const tickDaySay_ = m => sayRaw_({ w: LEARN_.daySays[tickPart_(m, Math.floor(tickMin_(localMinIso_()) / TICK_DAY_MIN))] });
 /* A TASK'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
 const tickDueAt_ = (x, now) => tickAtOn_(x, tickDueOf_(x, now)); /* js/shared-time.js tickAtOn_, the private address's too */
 /* A TASK'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat

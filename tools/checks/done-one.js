@@ -10,13 +10,16 @@ const ONE_RE = /function doneOf_\(\) \{[\s\S]*?\n}\n/;
 function reads(read, tracked, plant) {
   const out = [], top = (f, d, e) => f.indexOf(d + '/') === 0 && f.split('/').length === 2 && f.slice(-e.length) === e && f.indexOf('-gen') < 0;
   const files = tracked.filter(f => top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job-') !== 0));
+  /* A SHARED TASK NEVER SENDS A DONE (schema.json kinds.task.fields `shared`, read by items.gs sharedRowPure_ as TASK_SHARED): each person ticks their own. */
+  { const F = JSON.parse(read('data/settings/schema.json')).kinds.task.fields, done = plant === 'shared' ? { shared: true } : F.done;
+    if (done && done.shared) out.push('a shared task sends its done to everyone on it (schema.json kinds.task.fields.done `shared`)'); }
   files.forEach(f => { let s = read(f);
     if (plant === 'second' && f === 'js/learn.js') s = s.replace('const sharedSeed_ = () => learnSeed_();', 'const sharedSeed_ = () => { learnSeed_(); [].concat(DATA.dockets || []).forEach(x => { if (x.done) LEARN.tried[learnKeyOf_(x)] = { v: "sent" }; }); };');
     /* A ROW SAID DONE (owner, 13 Dec: a row's own `done: true` or ended status reads as done, js/learn.js rowDone_) is the one other reader the owner asked for */
     const one = f === 'js/learn.js' ? (ONE_RE.exec(s) || [''])[0] : '', row = f === 'js/learn.js' ? ((/^const rowDone_ = [^\n]*/m.exec(s) || [''])[0]) : '', c = nc(s.replace(one, '').replace(row, ''));
     if (/\.doneOn\b(?![^\n]*\bdelete\b)|['"]doneOn['"]/.test(c.replace(/delete \w+\.doneOn;?/g, ''))) out.push(f + ' reads an item\'s doneOn: done is read only through js/learn.js doneOf_');
     if (/^js\//.test(f) && (/\b(?:x|it|item|row)\.done\b/.test(c) || /submissions[^;\n]{0,12}\.mine\b/.test(c) || /(?<!ctx)\.ticks\b/.test(c))) out.push(f + ' reads a done outside the one reader (js/learn.js doneOf_)');
-    if (/^backend\//.test(f) && /\b(?:data|it\.data|have\.data)\.done\b|\bdata\[['"]done['"]\]|SHARED_FIELDS_ = \[[^\]]*'done'/.test(c)) out.push(f + ' keeps or reads a done on a task row');
+    if (/^backend\//.test(f) && /\b(?:data|it\.data|have\.data)\.done\b|\bdata\[['"]done['"]\]/.test(c)) out.push(f + ' keeps or reads a done on a task row');
   });
   return out;
 }
@@ -60,7 +63,7 @@ module.exports = {
   fail: 'done is stored or read more than one way',
   pass: 'every done is one attempt row per item and occurrence, read by one reader; each person ticks their own',
   run: (read, tracked, b) => reads(read, tracked, b && b.p).concat(book(b, read)),
-  breaks: [{ what: 'a second done store read outside the one reader', p: 'second' }, { what: 'one member\'s done seen as done by another', p: 'pertick' }],
+  breaks: [{ what: 'a second done store read outside the one reader', p: 'second' }, { what: 'one member\'s done seen as done by another', p: 'pertick' }, { what: 'a shared task sending its done', p: 'shared' }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const tr = require('child_process').execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean);

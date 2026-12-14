@@ -3,9 +3,9 @@
    Its parts are the kind's thing shape (tools/lib/thing.js, TASK_STORE_KINDS.kinds[k].thing); each value is held once: in its part's
    column (as JSON, so it reads back exactly) or in `fields`, never both. because: site.holds */
 /* because: site.holds (each task has words, the goal it is for, its set and a time) */
-const ITEMS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
+const ITEMS_COLS = LEDGER_STORE.tasks; /* schema.json ledger.store */
 /* THE LEDGER TABS' HEADERS, said once: the things tab (above), the old items tab (a row's JSON in data_1) and the one log (core.gs recordEvent_). */
-const TAB_HEADS = { things: ITEMS_COLS, items: ['id', 'kind', 'data_1'], events_log: LEDGER_EVENTS.columns, backup: ['tab', 'id', 'field', 'was'] };
+const TAB_HEADS = { things: ITEMS_COLS, items: LEDGER_STORE.items, events_log: LEDGER_EVENTS.columns, backup: ['tab', 'id', 'field', 'was'] };
 const storeTaskShape_ = k => itemShapeOf_((TASK_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its details split into the cells. */
 function storeTaskPut_(img, task, kind, d) { setCells(img, task, taskCells_(storeTaskShape_(kind), d)); }
