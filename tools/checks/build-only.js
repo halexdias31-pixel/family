@@ -8,7 +8,7 @@ function run(text, tracked, plant) {
   const V = require('../lib/one-settings.js').values(), shipped = plant && plant.ship ? V : CG.shipped(V, S);
   only.filter(k => k in shipped).forEach(k => out.push(k + ' is build-only (site: false) but ships in the settings module'));
   if (!only.length) out.push('no entry is marked build-only: the rule has nothing to hold');
-  (tracked || []).filter(f => /^(js\/[^/]+\.js|backend\/[^/]+\.gs)$/.test(f)).forEach(f => { const t = text(f).replace(/\/\*[\s\S]*?\*\//g, '');
+  (tracked || []).filter(f => /^(js\/[^/]+\.js|backend\/[^/]+\.gs)$/.test(f)).forEach(f => { const t = text(f).replace(require('../lib/gen.js').COMMENT_RE, '');
     only.forEach(k => { if (new RegExp('\\b' + k + '\\b').test(t)) out.push(f + ' reads ' + k + ', which is build-only (site: false)'); }); });
   return out;
 }
