@@ -1,4 +1,4 @@
-/* @family. — tools/checks/films-reach.js A FILM IS FOUND BY ITS OWN STEPS (live, 11 Dec: the owner's Drive films reached the page, KIND_ASKED_.video,
+/* @family. — tools/checks/films-reach.js A FILM IS FOUND BY ITS OWN STEPS (live, 11 Dec: the owner's Drive films reached the page, ASKS_.rows.video,
    but no step led to them: Task offered exam first, and films carry no exam). With made-up films in the payload, on the owner's page (jsdom,
    tools/lib/site-browser.js), from Task every step is tapped by a value a film itself carries, never "Does not matter", until film cards show;
    it takes a few taps, and the card opens with its Drive player. Nothing is named: each step is whatever the page derives (js/view.js nextFacetsNow_).
@@ -11,7 +11,7 @@ const PLANTS = { flat: t => t.replace(KINDS, '||') };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'admin', at: '#type=Task', js: PLANTS[plant], answer: q => ((q.action === 'item' && q.item + ':' + q.door === 'video:fetch') ? { success: true, videos: FILMS } : null),
-    ready: () => !!document.querySelector('#s-stuff') && typeof KIND_ASKED_ === 'object' && !!KIND_ASKED_.video, timeout: 90000 });
+    ready: () => !!document.querySelector('#s-stuff') && typeof ASKS_ === 'object' && !!ASKS_.rows.video, timeout: 90000 });
   await SB.settled(pg);
   const taps = [];
   for (let i = 0; i < 6; i++) {
