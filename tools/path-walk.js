@@ -36,7 +36,7 @@ const settle = pg => require('./lib/site-browser.js').settled(pg, { timeout: 400
 const NOW = Date.now();
 /* THE PLANTED BREAKS, each walked on its own fixed walk; every one must fail it. */
 const BREAKS = { 'a chosen paper\'s question row hidden': 'guest,at=type=Task&subject=Maths&category=Questions&madeBy=AQA&exam=GCSE&examYear=2023&month=June,choose=Question,choose=Paper 2 (Calculator)', 'back not read from the address': 'choose=Task,back',
-  /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js facetOrder_, by rule) never changes what it reaches. */
+  /* EACH WALK OPENS ITS ADDRESS (`at=`), so the order the Finder asks in (js/shell.js stepOrder_, by rule) never changes what it reaches. */
   /* A PAPER, THEN A QUESTION (checks on #1653; once a paper named with a full stop, 13 Dec: KS2 papers are named by topic now): a choice its card cannot answer must not put it out. */
   'a choice the paper card cannot answer puts it out': 'choose=Task,at=type=Task&subject=Science&keyStage=KS2,choose=Question,choose=Electricity,choose=7',
   /* FOUR STEPS DEEP (tools/learn-paths.js: the first three steps under Task are files of their own, drawn from no slice), so the library counts it. */

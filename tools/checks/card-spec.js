@@ -15,7 +15,7 @@ function run(read, tracked, plant) {
   if (p === 'onedate') ln = ln.replace(/\[[^\]]*\].map\(u => [^\n]*?\.join\(' \\u00b7 '\)/, "fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })");
   if (p === 'nosplit') sh = sh.replace('String(say).split(split)', '[String(say)]');
   if (p === 'ampsplit') sh = sh.replace('split = /\\s+\\u00b7\\s+/;', 'split = /\\s+(?:\\u00b7|&|and)\\s+/;');
-  if (p === 'listone') sh = sh.replace(': facetOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every item', ': [facetOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every item');
+  if (p === 'listone') sh = sh.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every item', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every item');
   if (p === 'qualraw') sh = sh.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :');
   if (p === 'qualone') sh = sh.replace("cardParts_v_(v).filter(", "[cardParts_v_(v).join(' | ')].filter(");
   if (p === 'fieldword') sh = sh.replace(' || cardFieldWord_(x, f, v) /*', ' /*');
@@ -44,11 +44,11 @@ function run(read, tracked, plant) {
   /* A DATE IS FOUR TAGS; ONE TAG PER VALUE */
   const S = tagSplit(sh);
   if (!S || 'Thu \u00b7 13 \u00b7 Dec \u00b7 09:00'.split(S).length !== 4 || 'Maths & English'.split(S).length !== 1 || 'Bible and Theology'.split(S).length !== 1) out.push('js/shell.js cardSplit_ does not keep a written string one value (only a date\'s worked-out parts split)');
-  if (!/raw\.some\(o => o && typeof o === 'object' && !Array\.isArray\(o\)\) \? raw : facetOwn_/.test(sh)) out.push('js/shell.js cardSplit_ reads a list of records (qualifications) as joined words, not its records');
+  if (!/raw\.some\(o => o && typeof o === 'object' && !Array\.isArray\(o\)\) \? raw : detailOwn_/.test(sh)) out.push('js/shell.js cardSplit_ reads a list of records (qualifications) as joined words, not its records');
   const qp = (/^const CARD_PART_NOT_ = [^\n]*\nconst cardParts_v_ = [^\n]*/m.exec(sh) || [''])[0], QP = {};
   try { vm.runInNewContext(qp + '; this.r = cardParts_v_({ subject: "Bible and Theology", level: "Bachelor\'s degree", grade: "", kind: "subject" }).join("|");', QP); } catch (e) { QP.r = 'throws ' + e.message; }
   if (QP.r !== "Bible and Theology|Bachelor's degree" || !/cardParts_v_\(v\)\.filter\([^\n]*?\.forEach\(t => pills\.push/.test(sh)) out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
-  if (!/: facetOwn_\(f, x\)\)\)\(x && x\[f\.field\]\)\)\.forEach\(v => \{ \/\* every item/.test(sh)) out.push('js/shell.js cardSplit_ does not give a list one tag per item');
+  if (!/: detailOwn_\(f, x\)\)\)\(x && x\[f\.field\]\)\)\.forEach\(v => \{ \/\* every item/.test(sh)) out.push('js/shell.js cardSplit_ does not give a list one tag per item');
   const fw = (/^const cardFieldWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
   try { vm.runInNewContext(fw + '; this.r = [cardFieldWord_({ account: {} }, { field: "type" }, "Account"), cardFieldWord_({}, { field: "role" }, "Role"), cardFieldWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false' || !/ \|\| cardFieldWord_\(x, f, v\) \/\*/.test(sh)) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
@@ -71,7 +71,7 @@ function run(read, tracked, plant) {
   try { vm.runInNewContext(dd + '; this.r = [cardDoable_({ kind: "person" }), cardDoable_({ kind: "task", activity: "icon" })].join();', DC); } catch (e) { DC.r = 'throws ' + e.message; }
   if (DC.r !== 'false,true') out.push('js/shell.js cardDoable_ is not derived from the schema (a person not done, an icon done): ' + DC.r);
   /* ONE VALUE OVER ALL IN VIEW: a blank is no value (the owner's own row among the people he made, tools/fixtures/made-up.js MADE_BY) */
-  const al = (/^const cardAlike_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], { MADE_BY } = require('../fixtures/made-up.js'), AC = { MADE_BY, facetOwn_: (f, y) => (y.made_by ? [y.made_by] : []), spellKey_: w => String(w).toLowerCase() };
+  const al = (/^const cardAlike_ = [^\n]*\n[^\n]*/m.exec(sh) || [''])[0], { MADE_BY } = require('../fixtures/made-up.js'), AC = { MADE_BY, detailOwn_: (f, y) => (y.made_by ? [y.made_by] : []), spellKey_: w => String(w).toLowerCase() };
   try { vm.runInNewContext(al + '; this.r = [cardAlike_({}, MADE_BY[1].made_by, MADE_BY), cardAlike_({}, "P001", MADE_BY.slice(0, 2)), cardAlike_({}, "P001", MADE_BY.concat({ made_by: "P002" }))].join();', AC); } catch (e) { AC.r = 'throws ' + e.message; }
   if (AC.r !== 'true,false,false') out.push('js/shell.js cardAlike_: a value every card holding one shares is still a tag beside a card holding none (' + AC.r + ')');
   if (!/cardAlike_\(f, v, view\)/.test(sh)) out.push('js/shell.js cardSplit_ does not ask cardAlike_');

@@ -3,11 +3,11 @@
    from the item and ordered by counts alone. Four counts, each only down (above ALLOW fails; below it fails until ALLOW is lowered):
    `hand` every facet entry written by hand in a kinds.json `facets` list; `fn` those read by a function (read.by fn, e.g. tickFacet_.day);
    `flags` per-facet special flags (school, primary, money, cut, active, attempt, and code naming the subject facet) that belong as schema
-   field types; `renamed` a facet whose name is not its field's (read.by row from another column: a hand-picked name); `tie` the Finder breaking a tie by kinds.json file order (js/shell.js facetOrder_), whose target is 0. A rule of tools/ci.js. */
+   field types; `renamed` a facet whose name is not its field's (read.by row from another column: a hand-picked name); `tie` the Finder breaking a tie by kinds.json file order (js/shell.js stepOrder_), whose target is 0. A rule of tools/ci.js. */
 'use strict';
 const ALLOW = { hand: 0, fn: 0, flags: 0, tie: 0, renamed: 0 }; /* 13 Dec */
 const FLAGS = ['school', 'primary', 'money', 'cut', 'active', 'attempt'];
-const SUBJ = /f\.field\s*[!=]==\s*'subject'/g, TIE = /const facetOrder_ = [\s\S]*?\.map\(x => x\[0\]\);(?: \};)?/g;
+const SUBJ = /f\.field\s*[!=]==\s*'subject'/g, TIE = /const stepOrder_ = [\s\S]*?\.map\(x => x\[0\]\);(?: \};)?/g;
 function count(kindsText, shellText) {
   const n = { hand: 0, fn: 0, flags: 0, tie: 0, renamed: 0 }; let k; try { k = JSON.parse(kindsText); } catch (e) { return null; }
   (function walk(o) { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(a => { const b = o[a];
@@ -30,6 +30,6 @@ module.exports = { run, breaks: [
   { what: 'a facet read by a function', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', read: { by: 'fn', col: 'tickFacet_.planted' } }) } },
   { what: 'a hand-picked name for a field', files: { 'data/settings/kinds.json': addFacet({ field: 'plantedName', read: { by: 'row', col: 'planted' } }) } },
   { what: 'a per-facet flag', files: { 'data/settings/kinds.json': addFacet({ field: 'planted', money: true }) } },
-  { what: 'a tie broken by file order', files: { 'js/shell.js': S + "\nconst facetOrder_ = () => F.sort((a, b) => n(a) - n(b) || a[1] - b[1]).map(x => x[0]);" } }],
+  { what: 'a tie broken by file order', files: { 'js/shell.js': S + "\nconst stepOrder_ = () => F.sort((a, b) => n(a) - n(b) || a[1] - b[1]).map(x => x[0]);" } }],
   count: () => count(K, S),
   fail: 'the Finder grew more hand-picked: declare the detail in data/settings/schema.json and let the Finder derive it', pass: 'the Finder no more hand-picked than before' };
