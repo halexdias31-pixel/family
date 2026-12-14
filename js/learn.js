@@ -9,7 +9,7 @@ const WORK_TITLES_ = new Set();
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -135,7 +135,7 @@ function learnJoin_(r, card) {
 /* THE LIBRARY'S ROWS, MADE ONCE WHILE IT IS THE SAME (a paint made 17,000 rows afresh each time): kept while the index, the books, the slices
    that have come, the words in hand and those asked for are as they were; any of them changing makes them again. because: should.now */
 let LR_MEMO_ = null;
-function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, LEARN.flying.size].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
+function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* none set (a build counting every slice, tools/learn-paths.js): all in hand */, key = [use.join('.'), LEARN.index, LEARN.books, Object.keys(LEARN.slices).map(k => k + (LEARN.slices[k].coming ? 'c' : '') + (LEARN.slices[k].rows || []).length).join(), Object.keys(LEARN.words).length, askCount_('words:')].map(String).join('|') + (LEARN.index ? '' : LEARN.asked ? 'a' : 'n');
   if (LR_MEMO_ && LR_MEMO_[0] === LEARN.index && LR_MEMO_[1] === LEARN.books && LR_MEMO_[2] === key) return LR_MEMO_[3];
   const r = learnRowsNow_(new Set(use.map(String))); LR_MEMO_ = [LEARN.index, LEARN.books, key, r]; return r; }
 /* ONE ROW A QUESTION, KEPT ACROSS STEPS (owner, 13 Dec: slowness; each step that narrowed the library made every question's row anew, so every
@@ -205,7 +205,7 @@ function learnScheme_(x) {
   return Object.assign(m, { [S.field]: S.scheme, same_as: t.slice(t.indexOf(':') + 1), row_id: t + '|' + S.scheme, id: t + '|' + S.scheme, lib_has: has.join(' ') });
 }
 const learnShort_ = x => { const t = learnWire_(x);
-  return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
+  return !!t && !!LEARN.words[t] && !asking_('words:' + t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return Promise.all([learnGet_(f).then(d => d || learnGet_(f)), learnGet_(f.replace(/\.json$/, '.counts.json'))]).then(([d, c]) => { (LEARN.sliceCounts = LEARN.sliceCounts || {})[i] = c && typeof c === 'object' ? c : null; LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnSlicesAt_() {
@@ -260,7 +260,7 @@ function learnWant_(items) {
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */
 const learnComing_ = (items, shown) => { const ix = LEARN.index || {};
   return items.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
-    || (shown || []).some(x => LEARN.flying.has(learnWire_(x))); };
+    || (shown || []).some(x => asking_('words:' + learnWire_(x))); };
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
   /* a shown part that names a figure held by another part of its question asks for that part's words too (learnRows_ lends its diagram). because: word:shows */
@@ -268,19 +268,19 @@ function learnWords_(shown) {
   if (shown.some(fig)) { const want = new Set(shown.filter(fig).map(r => r.paper_id + '|' + r.question)), ids = new Set(shown.map(learnWire_));
     shown = shown.concat(learnRows_().filter(r => /\bdiagram\b/.test(String(r.lib_has || '')) && want.has(r.paper_id + '|' + r.question) && !ids.has(learnWire_(r)))); }
   { const ids = new Set(shown.map(learnWire_)); shown.forEach(x => { const s = LEARN_STEM_.get(x.row_id); if (s && !ids.has(learnWire_(s))) { ids.add(learnWire_(s)); shown = shown.concat([s]); } }); }
-  const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
+  const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !asking_('words:' + learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
   /* A PAPER'S WORDS KEPT IN THIS BROWSER FOR THIS VERSION OF THE SITE (owner, 4 Dec: a guest waited 4–8 s for a paper's words): asked once, then
      drawn at once on every later visit until the site changes; a convenience only, never the record. because: should.now */
-  const keyOf = t => 'lw:' + (window.LOAD || '') + ':' + t, keep = (t, w) => { try { localStorage.setItem(keyOf(t), JSON.stringify(w)); } catch (_) { /* none */ } };
-  need.slice().forEach(x => { const t = learnWire_(x); let w = null; try { w = JSON.parse(localStorage.getItem(keyOf(t)) || 'null'); } catch (_) { w = null; }
+  const keyOf = t => 'lw:' + (window.LOAD || '') + ':' + t, keep = (t, w) => keepSet_(keyOf(t), w);
+  need.slice().forEach(x => { const t = learnWire_(x); const w = keepGet_(keyOf(t));
     if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
   if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
-  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) { LEARN.words[t] = (items || {})[t] || {}; if (items && items[t]) keep(t, items[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
+  const got = (ids, items) => { ids.forEach(t => { askDone_('words:' + t); if (items || LEARN.again.has(t)) { LEARN.words[t] = (items || {})[t] || {}; if (items && items[t]) keep(t, items[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
-  need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
+  need.forEach(x => { const t = learnWire_(x); askOnce_('words:' + t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
     if (g) (gen[g] = gen[g] || []).push([t, x.same_as || x.row_id]); /* a mark scheme's words are its question's (same_as), under the question's own row in the file (owner, 13 Dec: KS1 Mark scheme › 1 drew nothing) */ else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
@@ -331,18 +331,15 @@ const ENTRY_HOLD = {};
 /* WHAT WAS TYPED, FETCHED PER ITEM WHEN IT IS SHOWN (owner, 12 Dec): sign-in brings only each key's mark (backend doget.gs
    submissionsWire_); a shown card asks for its own answer and entries once (items.gs mode `entries`, the viewer's own alone), the keys
    of one paint in one call. tools/checks/entries-lazy.js. because: should.now+persons */
-const ENTRY_FILL = {}, ENTRY_ASKED = new Set();
-let entryWant_ = null;
+const ENTRY_FILL = {}; /* what was asked is the store's (store.js askOnce_, askBatch_) */
 function learnFill_(t) {
-  if (!t || ENTRY_ASKED.has(t) || !((typeof DATA === 'object' && DATA && DATA.submissions) || {}).for) return;
-  ENTRY_ASKED.add(t); if (entryWant_) { entryWant_.push(t); return; }
-  entryWant_ = [t];
-  Promise.resolve().then(() => { const keys = entryWant_.splice(0, 60); entryWant_ = null;
-    return asked_(() => api({ action: 'item', mode: 'entries', keys })).then(r => { const got = (r && r.items) || {};
-      keys.forEach(k => { const g = got[k]; if (!g) { ENTRY_ASKED.delete(k); return; } ENTRY_FILL[k] = g.entries || [];
+  if (!t || asking_('entry:' + t) || !((typeof DATA === 'object' && DATA && DATA.submissions) || {}).for) return;
+  askOnce_('entry:' + t);
+  askBatch_('entries', t, keys => asked_(() => api({ action: 'item', mode: 'entries', keys })).then(r => { const got = (r && r.items) || {};
+      keys.forEach(k => { const g = got[k]; if (!g) { askDone_('entry:' + k); return; } ENTRY_FILL[k] = g.entries || [];
         const tr = LEARN.tried[k]; if (tr && tr.lazy && g.answer) { const L = String(g.answer).split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '';
           Object.assign(tr, { typed: L.join('\n'), ink, given: g.answer }, g.feedback ? { feedback: g.feedback } : {}); } if (tr) delete tr.lazy; });
-      paint(); }, () => keys.forEach(k => ENTRY_ASKED.delete(k))); });
+      paint(); }, () => keys.forEach(k => askDone_('entry:' + k))));
 }
 const entryKeyOf_ = x => learnKeyOf_(x) || ''; /* a task's key (a Docket line's, chess's), and a question's: its earlier answers are its attempts (owner, 13 Dec tag rule; backend doget.gs entryKey_) */
 function entriesOf_(x) {
@@ -695,7 +692,7 @@ function pushTap_() {
       return navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription().then(old => old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes_(r.key) })))
         .then(sub => asked_(() => api({ action: 'item', mode: 'push', op: 'on', sub: JSON.parse(JSON.stringify(sub)) })))
         .then(o => { if (!o || !o.token) { PUSH.said = (o && o.error) || sayRaw_({ w: 'push-bad-sub' }); return paint(); }
-          return caches.open(PUSH_CACHE_).then(c => c.put(PUSH_KEY_URL_, new Response(JSON.stringify({ api: API, token: o.token }), { headers: { 'Content-Type': 'application/json' } })))
+          return keepFile_(PUSH_CACHE_, PUSH_KEY_URL_, { api: API, token: o.token })
             .then(() => { PUSH.said = o.said || sayRaw_({ w: 'push-on-done' }); paint(); }); });
     });
   }).catch(() => say('push-no-support'));
