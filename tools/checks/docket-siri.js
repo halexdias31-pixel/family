@@ -51,7 +51,7 @@ function whole(plant) {
   const F = require('../fixtures/owner-docket.js'), B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 12, 10, 0) }), out = [];
   if (plant === 'raw') B.$("taskStd_ = it => ({ task: it })");
   const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");
-  if (plant === 'order') re('docketNext_', 'tickSiteOrder_(items, iso).map(i => items[i])', 'items.slice()');
+  if (plant === 'order') re('docketNext_', 'tickSiteOrder_(', '((a) => a.map((_, i) => i))(');
   if (plant === 'path') re('docketAddress_', 'postSubmitAnswer_(', "(b => { submissionsAppend_(b.personId, b.items, b.sent); return { getContent: () => '{\"success\":true}' }; })(");
   if (plant === 'get') re('docketAddress_', '&& !post) return', '&& false) return');
   if (plant === 'anyone') B.$("docketTokenRow_ = eval('(' + String(docketTokenRow_).replace('return pid ?', 'return pid || legacy ? rows.find(r => holdsSite_(r)) : null; return pid ?') + ')')");
@@ -116,7 +116,7 @@ function whole(plant) {
   /* the site draws by the same order: js/learn.js listRows_ takes the plan and the sort from js/shared-time.js */
   let ln = require('fs').readFileSync(require('path').join(__dirname, '../../js/learn.js'), 'utf8');
   if (plant === 'learn') ln = ln.replace('.sort(tickRowCmp_(d0))', '.sort((a, b) => a[1] - b[1])');
-  if (!/tickPlanIdx_\(items, now\)/.test(ln) || !/\.sort\(tickRowCmp_\(d0\)\)/.test(ln)) out.push('js/learn.js listRows_ orders apart from tickSiteOrder_ (tickPlanIdx_, tickRowCmp_)');
+  if (!/tickPlanIdx_\(\w+, now\)/.test(ln) || !/\.sort\(tickRowCmp_\(d0\)\)/.test(ln)) out.push('js/learn.js listRows_ orders apart from tickSiteOrder_ (tickPlanIdx_, tickRowCmp_)');
   const addr = id => { try { return JSON.stringify(B.$('postDocketAddressOf_({ personId: ' + JSON.stringify(id) + ' })')); } catch (e) { return 'threw: ' + e.message; } };
   if (!/\?docket=p77-token"/.test(addr('P077'))) out.push("a person was not shown their own address: " + addr('P077'));
   const own = addr('P001');

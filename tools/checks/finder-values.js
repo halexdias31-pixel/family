@@ -4,7 +4,7 @@
    rank the facets (js/shell.js DETAIL_N_) are the distinct values over every record, never a sample. because: should.now+persons */
 'use strict';
 const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', '#type=Task&category=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
-const PLANTS = { values: t => t.replace('const vals = detailValues(items, facet); if (!vals.length) return;', 'const vals = detailValues(items, facet).slice(0, 2); if (!vals.length) return;'),
+const PLANTS = { values: t => t.replace('const detailValues = (', 'const detailValues = (...a) => detailValuesAll_(...a).slice(0, 2), detailValuesAll_ = ('),
   sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffTasksBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];

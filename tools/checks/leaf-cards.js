@@ -5,12 +5,12 @@
    did), and one's own card before its branch again. A rule of tools/ci.js. */
 'use strict';
 const AT = [['child', 'type=Task'], ['child', 'type=Person']]; /* the made-up child's own uncategorised tasks under Task's category step; Person's first step, with the child's own card among the people */
-const PLANT = "items.filter(x => signItemOf_(x))";
+const PLANT = "const cardEarly_ = (x, f) => signItemOf_(x);";
 async function page(o) {
   process.env.SITE_DOCKET = 'full';
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: o.as, at: '#' + o.at, ready: () => typeof DATA !== 'undefined' && !!document.querySelector('#s-stuff [data-do]'), timeout: 60000,
-    js: o.plant ? t => t.replace(PLANT, o.plant === 'own' ? 'items.filter(x => signItemOf_(x) || ownCardOf_(x))' : 'items.filter(x => signItemOf_(x) || (!x.activity && !detailOwn_(f, x).length))') : undefined });
+    js: o.plant ? t => t.replace(PLANT, o.plant === 'own' ? 'const cardEarly_ = (x, f) => signItemOf_(x) || ownCardOf_(x);' : 'const cardEarly_ = (x, f) => signItemOf_(x) || (!x.activity && !detailOwn_(f, x).length);') : undefined });
   await SB.settled(pg, { timeout: 60000 }).catch(() => {});
   const r = await pg.evaluate(() => ({ chips: document.querySelectorAll('#s-stuff > p.chips:not(:first-child) [data-do="filter"]').length,
     cards: (STUFF.sel || []).filter(x => !signItemOf_(x)).length /* the records drawn as cards (path-walk reads the same) */ }));
