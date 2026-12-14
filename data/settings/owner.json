@@ -375,7 +375,7 @@
   {
    "id": "student-docket",
    "area": "Docket, food and exercise",
-   "status": "progress",
+   "status": "live",
    "name": "Students' phones remember their Docket",
    "say": "Like everyone's, one way for all.",
    "where": ""
@@ -407,7 +407,7 @@
   {
    "id": "tasks-hold-files",
    "area": "Docket, food and exercise",
-   "status": "progress",
+   "status": "built-but-off",
    "name": "Tasks hold files",
    "say": "Infrastructure only (owner, 13 Dec): a task's files (stored in Drive) show as tags you tap to open; an Uploadable property tag (same look as Shareable/Readable) is how a file is added, built but not offered while creating tasks is off. No create-a-task feature yet.",
    "where": ""
@@ -599,7 +599,7 @@
   {
    "id": "one-repeat-rule",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "One repeat rule",
    "say": "Every repeat is a start time plus an interval; daily is every 24 hours. (owner, 11 Dec)",
    "where": ""
@@ -607,7 +607,7 @@
   {
    "id": "done-only-word",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "Done is the only special word",
    "say": "Done is a mark of 1 of 1; late cancellation is done plus a note; other outcome words are notes. (owner, 11 Dec)",
    "where": ""
@@ -615,7 +615,7 @@
   {
    "id": "first-screen-derived",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "First screen derived from the most general detail",
    "say": "The first screen splits on the most general detail, found automatically. (owner, 11 Dec)",
    "where": ""
@@ -623,7 +623,7 @@
   {
    "id": "no-special-account",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "No special account",
    "say": "Owner powers come from settings tasks shared with him, not his email. (owner, 11 Dec)",
    "where": ""
@@ -631,7 +631,7 @@
   {
    "id": "money-is-finder-sum",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "Money totals are a Finder sum",
    "say": "Totals are the Finder summing price over the selection; no money code. (owner, 11 Dec)",
    "where": ""
@@ -647,7 +647,7 @@
   {
    "id": "place-is-person",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "Place is a person card",
    "say": "A task's place points to the venue's own person card, not typed text. (owner, 11 Dec)",
    "where": ""
@@ -655,7 +655,7 @@
   {
    "id": "made-by-shown",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "Made by on every task",
    "say": "Every task records and shows who made it, the same way for everyone. (owner, 11 Dec)",
    "where": ""
@@ -663,7 +663,7 @@
   {
    "id": "local-time",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "Local time",
    "say": "Times always show in the device's local time zone automatically. (owner, 11 Dec)",
    "where": ""
@@ -671,7 +671,7 @@
   {
    "id": "link-file-tags",
    "area": "Speed and stability",
-   "status": "idea",
+   "status": "live",
    "name": "Links and files as tags",
    "say": "A link and a file on a task look and work the same: a tag you tap to open. (owner, 11 Dec)",
    "where": ""
