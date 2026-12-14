@@ -34,7 +34,7 @@ function faults(plant) {
   if (!bk.tabs.backup_core_length_14dec || bk.tabs.backup_core_length_14dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   { const pr = $('clearCache(); return proofCoreLength_();'); if (pr !== '') out.push('the proof does not hold after the job: ' + pr); }
-  if (/item\.minutes\s*=/.test(require('fs').readFileSync(require('path').join(__dirname, '../../backend/access-job-bookingInbox.gs'), 'utf8'))) out.push('the booking inbox writes minutes again');
+  if (/\b\w+\.minutes\s*=/.test(require('fs').readFileSync(require('path').join(__dirname, '../../backend/access-job-bookingInbox.gs'), 'utf8'))) out.push('the booking inbox writes minutes again');
   return out;
 }
 module.exports = { fail: 'a task keeps its old minutes after core-length-14dec', pass: 'a task\'s minutes written as its length on a book(), a person row and other details unchanged, backup first, re-run nothing to do',

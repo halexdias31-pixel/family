@@ -4,7 +4,7 @@
    `item` or `items` (a call's argument, a member read, a parameter list); each check should run the code on made-up records instead, or plant
    its break on something the fault itself names. ALLOW only goes down: above it fails, below it fails until ALLOW is lowered. A rule of tools/ci.js. */
 'use strict';
-const ALLOW = 15;
+const ALLOW = 0;
 const LIT = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|(?<=[(,=:!&|?;{}[]\s*)\/(?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g;
 const quotes = lit => { const s = lit.replace(/\\(.)/g, '$1');
   return /(?<![\w.$])items?(?=\s*[.,)[\]])|[(,]\s*items?\b(?!\s*:|-)/.test(s) && !/\.gs\b/.test(s) && !/^['"`][A-Za-z0-9 ,;:()'`.-]*['"`]$/.test(lit); };
