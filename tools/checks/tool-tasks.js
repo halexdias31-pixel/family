@@ -30,7 +30,7 @@ function faults(read, plant) {
   const out = [];
   if (plant === 'gmailOn') {
     const S = JSON.parse(read('data/settings/settings.json')); S.gmailSync.on = true;
-    const K = JSON.parse(require('../lib/kinds-text.js').text(read)), I = K.kinds.task.items.find(i => i && i.path === 'gmailSync');
+    const K = require('../lib/kinds-src.js').layOn(JSON.parse(require('../lib/kinds-text.js').text(read)), JSON.parse(read('data/settings/schema.json'))), I = K.kinds.task.items.find(i => i && i.path === 'gmailSync');
     return I && [].concat(S.gmailSync).filter(r => Object.entries(I.only || {}).every(([f, v]) => r[f] === v)).length ? ['Gmail sync is listed while switched on (planted)'] : [];
   }
   if (JSON.parse(read('data/settings/settings.json')).gmailSync.on !== false) out.push('Gmail sync is not switched off (settings.json gmailSync.on)');
