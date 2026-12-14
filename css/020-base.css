@@ -7,7 +7,7 @@ pre { white-space: pre-wrap; }
 html { font-size: var(--fs-text); background: var(--bg); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0 auto;
-  max-width: var(--measure);
+  max-width: var(--page);
   padding: calc(var(--space) * 4 + var(--safe-top)) calc(var(--space) * 2 + var(--safe-right)) calc(var(--space) * 4 + var(--safe-bottom)) calc(var(--space) * 2 + var(--safe-left)); /* clear of the status bar's fade. because: persons */
   background: var(--bg);
   color: var(--act);
@@ -20,7 +20,8 @@ img, picture, video, canvas, .face-photo, [style*="background-image"] { border-r
 :is(figure, button, a, .pill, picture, .prof-shot) > :is(img, picture, video, canvas) { border: 0; } /* a picture inside a tag takes that tag's edge, never a second one */ /* EVERY PICTURE A PILL (owner, 10 Dec): the pill's one radius, at most half the shorter side, so a small picture is a pill and a big one keeps the pill's corners. tools/checks/pictures-pill.js. because: site.form */
 p, ul, .card { margin: 0 0 var(--space); }
 .card > div > :not(p.item):not([data-toggles]), .words > :last-child { flex: 0 1 auto; max-width: 100%; min-width: 0; margin-bottom: 0; } /* A TAG IS AS BIG AS WHAT IT HOLDS (owner, 13 Dec card v4): a sentence wraps at the card's edge, no tag is made wide. tools/checks/card-spec.js */
-.card > div > figure, .card > div > .play, .card > div > .ans { flex: 1 1 var(--w, 100%); } /* a picture fills; the typeable notes tag grows to the row's end (the mock's notes…) */
+.card > div > figure, .card > div > .play { flex: 1 1 var(--w, 100%); }
+.card > div > .ans { flex: 0 1 var(--w, var(--ans-w)); } /* EVERY PILL HUGS WHAT IT HOLDS (owner, 14 Dec): the typed place too, its own length, never the row's */ /* a picture fills; the typeable notes tag grows to the row's end (the mock's notes…) */
 /* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
 .chips, .card > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tag-gap); margin: 0 0 var(--tag-gap); }
 form.act, .ans-draw { display: grid; gap: var(--space); margin: 0 0 var(--space); }
@@ -40,13 +41,18 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
 button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; }
 /* A FINGERTIP'S HIT AREA, NOT A BIGGER LOOK (owner, 13 Dec dense tags): a tappable tag's tap reaches --tap tall, centred on it. */
 button::after, a[href]::after { content: ''; position: absolute; inset: var(--tap-reach) 0; }
-input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--space); }
+input:not([type="checkbox"]), textarea, figure { display: block; width: 100%; margin: 0 0 var(--space); }
+.words { display: block; width: fit-content; max-width: 100%; margin: 0 0 var(--space); } /* EVERY PILL HUGS WHAT IT HOLDS (owner, 14 Dec): its words' own width, wrapping at the card's edge */
+/* SEVERAL CARDS SIDE BY SIDE ON A WIDE SCREEN (owner, 14 Dec): the cards in as many phone-wide columns as fit; the path and the steps across the top. */
+#s-stuff { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--measure)), 1fr)); column-gap: var(--space); align-items: start; }
+#s-stuff > :not(.card) { grid-column: var(--span-all); }
+#s-stuff > * { min-width: 0; }
 textarea { field-sizing: content; resize: none; overflow: hidden; }
 /* FILLED: chosen, or said done. because: site.form */
 [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
 :focus-visible { outline: calc(var(--hair) * 2) solid var(--act); outline-offset: calc(var(--hair) * 2); }
 .ans-draw > * { grid-area: 1 / 1; }
-.ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: var(--pen-w); stroke-linecap: round; stroke-linejoin: round; }
 .on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* the pills. because: site.form */
 cite, [lang$="-Latn"] { font-style: italic; }
 #s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 calc(var(--space) * 2); margin: 0 0 var(--space); z-index: 1; box-shadow: 0 var(--hair) 0 var(--act); } /* solid, above what scrolls under it, a hair below (owner, 4 Dec) */ /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */

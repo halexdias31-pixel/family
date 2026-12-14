@@ -313,7 +313,11 @@ const lostGlyphs_ = x => !!x && (((defOf_(x) || {}).answer || {}).lostGlyphs || 
 const NUM_CELL_ = /^\s*-?[\d.,]+\s*$/;
 const numList_ = h => String(h == null ? '' : h).replace(/<table\b[^>]*>\s*(?:<tbody>\s*)?<tr>((?:\s*<td\b[^>]*>[^<]*<\/td>)+)\s*<\/tr>\s*(?:<\/tbody>\s*)?<\/table>/gi, (all, row) => {
   const cs = [...row.matchAll(/<td\b[^>]*>([^<]*)<\/td>/gi)].map(m => m[1]); return cs.length > 1 && cs.every(c => NUM_CELL_.test(c)) ? '<p>' + cs.map(c => c.trim()).join(', ') + '</p>' : all; });
-const learnHtml_ = h => safeHtml_(numList_(h));
+/* and a paragraph that is only numbers apart (8 &nbsp; 24 &nbsp; 27): the same list; never a number written in groups (10 000, 1 000 000) */
+const NUM_RUN_ = /<p>((?:\s|&nbsp;)*-?\d(?:[\d.,]*\d)?(?:(?:\s|&nbsp;)+-?\d(?:[\d.,]*\d)?){2,}(?:\s|&nbsp;)*)<\/p>/g;
+const numRun_ = h => h.replace(NUM_RUN_, (all, run) => { const ns = run.replace(/&nbsp;/g, ' ').trim().split(/\s+/);
+  return ns.slice(1).every(n => /^\d{3}$/.test(n)) ? all : '<p>' + ns.join(', ') + '</p>'; });
+const learnHtml_ = h => safeHtml_(numRun_(numList_(h)));
 /* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record; everyone ticks their own): every done, tick and answer
    is an attempt row keyed by its task and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only, and
    only the person's own (the payload's `submissions.mine`): one person's done is no one else's, on a shared task too. Each is a score out
@@ -442,10 +446,10 @@ function learnAnswerPart_(x) {
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t];
   const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
-  if (!tr) return pill_('answer', { join: '', attrs: pad ? {} : { style: '--w: 10em' }, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
+  if (!tr) return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
-  return pill_('answer', { join: '', attrs: pad ? {} : { style: '--w: 10em' }, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
+  return pill_('answer', { join: '', attrs: pad ? { style: '--w: 100%' } : {}, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
 /* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
@@ -525,7 +529,7 @@ function learnKeep_(t, x, o) {
 const TASK_RIGHT_ = v => outcomeOf_(v).verdict === 'right'; /* a done outcome, the whole entry, any case (owner, 9 Dec: done, cancelled late, absent; js/shared-marking.js outcomeOf_); anything else (cancelled too) is kept under it, not done */
 const taskOf_ = x => !!x && !learnAsk_(x) && itemAct_(x) === 'tick'; /* a `task` kind and a listed task are both 'tick' (view.js itemAct_) */
 const tickAnswer_ = (x, t) => { const v = ''; /* THE WRITABLE TAG IS EMPTY (owner, 13 Dec): what was written is an entry, the mark says done ("1 · of 1") */
-  return pill_('answer', { attrs: { style: '--w: 10em' } /* the pill a tag in the row, growing to its end (owner's mock, 13 Dec) */, html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }) }); };
+  return pill_('answer', { attrs: {} /* the pill a tag in the row, its own length (css --ans-w; owner, 14 Dec: every pill hugs what it holds), once growing to its end (owner's mock, 13 Dec) */, html: pill_('line', { html: pill_('box', { attrs: { value: v }, data: { k: t, task: '1' }, label: { w: 'write' }, hint: { w: 'write' } }) /* ONE WORD FOR THE ONE WRITABLE TAG (owner, 13 Dec) */ }) }); };
 /* THE DAY OF THE MONTH AS AN ORDINAL (owner, 13 Dec: "14th", "1st", "22nd", not "14"): the `when` type's day part, one rule for cards and the
    Finder alike: the locale's own ordinal class (Intl.PluralRules, type ordinal) picks the site's word (words.json day-ord-*), so another language
    says its own. tools/checks/day-ordinal.js */

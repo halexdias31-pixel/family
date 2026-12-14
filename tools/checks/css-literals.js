@@ -4,9 +4,10 @@
    order (z-index), a flex shorthand or an aspect ratio. (tools/checks/derived.js already forbids a literal length or colour; this counts the
    rest.) A ratchet: the count may not rise above tools/css-literals.json `max`; lower it when it falls. because: owner */
 'use strict';
+const ROOT_RE = /:root\s*\{[^}]*\}/g; /* the :root block, where raw values belong */
 const SKIP = /^(content|font-family|z-index|flex|aspect-ratio|grid-area|grid-template-columns)$/;
 function literals(src) {
-  const t = src.replace(require('../lib/gen.js').COMMENT_RE, m => m.replace(/[^\n]/g, ' ')).replace(/:root\s*\{[^}]*\}/g, m => m.replace(/[^\n]/g, ' '));
+  const t = src.replace(require('../lib/gen.js').COMMENT_RE, m => m.replace(/[^\n]/g, ' ')).replace(ROOT_RE, m => m.replace(/[^\n]/g, ' '));
   const out = [];
   t.split('\n').forEach((l, i) => l.replace(/^[^{]*\{/, '').split(';').forEach(d => {
     const m = /^\s*([\w-]+)\s*:\s*(.+)$/.exec(d); if (!m || /^--/.test(m[1]) || SKIP.test(m[1])) return;
@@ -17,7 +18,7 @@ function literals(src) {
   return out;
 }
 function count(read, files) { return files.filter(f => /^css\/[^/]+\.css$/.test(f)).reduce((n, f) => { let s = ''; try { s = read(f); } catch (e) { return n; } return n + literals(s).length; }, 0); }
-module.exports = { literals, fail: 'a raw value written in a css rule: make it a token on :root (css/010-tokens.css) and use var()',
+module.exports = { ROOT_RE, literals, fail: 'a raw value written in a css rule: make it a token on :root (css/010-tokens.css) and use var()',
   pass: 'no more raw css values outside :root than the ratchet',
   run: (read, tracked, plant) => { const files = (tracked || []).concat(plant ? Object.keys(plant.files) : []), r = plant ? f => (plant.files[f] != null ? plant.files[f] : read(f)) : read;
     const n = count(r, [...new Set(files)]), max = JSON.parse(read('tools/css-literals.json')).max;

@@ -19,11 +19,13 @@ const fbStep_ = (S, rnd) => { if (S.dead) return S; S.frame++; S.vy += FB_.grav;
   const r = 9, hit = S.pipes.some(p => 60 + r > p.x && 60 - r < p.x + FB_.pipeW && (S.y - r < p.top || S.y + r > p.top + FB_.gap));
   if (hit || S.y + r > FB_.h || S.y - r < 0) S.dead = true; return S; };
 const fbFlap_ = S => { S.vy = FB_.flap; return S; };
+/* A GAME'S SCORE IN THE PAGE'S OWN TYPE (owner, 14 Dec: every colour and size from the root tokens): bold, the reader's word size times `k`. */
+const gameFont_ = (css, k) => { const fs = getComputedStyle(document.documentElement).fontSize; return css.getPropertyValue('--bold').trim() + ' ' + parseFloat(fs) * k + fs.replace(/[\d.]+/, '') + ' ' + css.fontFamily; };
 const fbDraw_ = (c, S) => { const x = c.getContext && c.getContext('2d'); if (!x) return; const css = getComputedStyle(c);
-  x.fillStyle = css.getPropertyValue('--fill-light') || '#9cf'; x.fillRect(0, 0, FB_.w, FB_.h);
-  x.fillStyle = css.getPropertyValue('--act') || '#3a3'; S.pipes.forEach(p => { x.fillRect(p.x, 0, FB_.pipeW, p.top); x.fillRect(p.x, p.top + FB_.gap, FB_.pipeW, FB_.h); });
-  x.fillStyle = css.color || '#000'; x.beginPath(); x.arc(60, S.y, 9, 0, Math.PI * 2); x.fill();
-  x.font = '700 32px sans-serif'; x.textAlign = 'center'; x.fillText(String(S.score), FB_.w / 2, 42); };
+  x.fillStyle = css.getPropertyValue('--fill-light'); x.fillRect(0, 0, FB_.w, FB_.h);
+  x.fillStyle = css.getPropertyValue('--act'); S.pipes.forEach(p => { x.fillRect(p.x, 0, FB_.pipeW, p.top); x.fillRect(p.x, p.top + FB_.gap, FB_.pipeW, FB_.h); });
+  x.fillStyle = css.color; x.beginPath(); x.arc(60, S.y, 9, 0, Math.PI * 2); x.fill();
+  x.font = gameFont_(css, 2); x.textAlign = 'center'; x.fillText(String(S.score), FB_.w / 2, 42); };
 const fbTap_ = c => { if (!FB_RUN_ || FB_RUN_.c !== c || FB_RUN_.S.dead) { FB_RUN_ = { c, S: fbNew_() };
     const R = FB_RUN_, go = () => { if (FB_RUN_ !== R || !c.isConnected) return; fbStep_(R.S); fbDraw_(c, R.S); if (!R.S.dead) requestAnimationFrame(go); };
     requestAnimationFrame(go); }
@@ -110,11 +112,11 @@ const raceStep_ = (S, roads, keys) => { if (keys.up) S.v = Math.min(RACE_.top, S
   if (keys.left) S.a += RACE_.turn * Math.sign(S.v || 1); if (keys.right) S.a -= RACE_.turn * Math.sign(S.v || 1);
   S.x += Math.cos(S.a) * S.v; S.y += Math.sin(S.a) * S.v; const on = raceOnRoad_(roads, S.x, S.y); S.v *= on ? RACE_.drag : RACE_.grass; if (on) S.m += Math.abs(S.v); return S; };
 const raceDraw_ = (c, R) => { const x = c.getContext && c.getContext('2d'); if (!x) return; const css = getComputedStyle(c), k = RACE_.scale, S = R.S;
-  x.fillStyle = css.getPropertyValue('--fill-light') || '#ddd'; x.fillRect(0, 0, RACE_.w, RACE_.h); x.save(); x.translate(RACE_.w / 2, RACE_.h / 2); x.scale(k, -k); x.translate(-S.x, -S.y);
-  x.strokeStyle = css.getPropertyValue('--fill-dark') || '#555'; x.lineCap = 'round';
+  x.fillStyle = css.getPropertyValue('--fill-light'); x.fillRect(0, 0, RACE_.w, RACE_.h); x.save(); x.translate(RACE_.w / 2, RACE_.h / 2); x.scale(k, -k); x.translate(-S.x, -S.y);
+  x.strokeStyle = css.getPropertyValue('--fill-dark'); x.lineCap = 'round';
   R.roads.forEach(r => { x.lineWidth = r.w; x.beginPath(); r.line.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke(); });
-  x.translate(S.x, S.y); x.rotate(S.a); x.fillStyle = css.getPropertyValue('--act') || '#c33'; x.fillRect(-3, -1.5, 6, 3); x.restore();
-  x.fillStyle = css.color || '#000'; x.font = '700 18px sans-serif'; x.fillText(Math.round(S.m) + ' m', 8, 24); };
+  x.translate(S.x, S.y); x.rotate(S.a); x.fillStyle = css.getPropertyValue('--act'); x.fillRect(-3, -1.5, 6, 3); x.restore();
+  x.fillStyle = css.color; x.font = gameFont_(css, 1); x.fillText(Math.round(S.m) + ' m', 8, 24); };
 const RACE_KEYS_ = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }, RACE_HELD_ = {};
 ['keydown', 'keyup'].forEach(t => document.addEventListener(t, e => { const k = RACE_KEYS_[e.key]; if (!k || !RACE_RUN_ || !RACE_RUN_.c.isConnected) return; e.preventDefault(); RACE_HELD_[k] = t === 'keydown'; }));
 /* a place is a choice pill the card's own canvas listens for, like the console's file (no action: nothing is posted). */

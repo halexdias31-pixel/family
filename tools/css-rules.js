@@ -134,11 +134,11 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (d.p === 'font-style' && /italic|oblique/.test(d.v) && !r.sel.split(',').every(x => /^(cite|\[lang\$="-Latn"\])$/.test(x.trim()))) say(r, 'a second slant', d); }));
   /* ONE GAP, ONE PAGE WIDTH, ONE LINE HEIGHT (owner, 4 Dec): how every person sees each pill the site shows. because: site.form
      a second gap          a margin or gap other than 0 or --space (the body's auto centring apart)
-     a second page width   the column (--measure) a phone's width in CSS px (320-430), the body held to it
+     a second page width   the column (--measure) a phone's width in CSS px (320-430), each card that wide; the body held to --page, as many columns as fit (owner, 14 Dec)
      a second line height  a line-height but the one pill rule's var(--pill-line), or that rule without it */
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
     if (/^(margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && !(/^body$/.test(r.sel.trim()) && d.p === 'margin') && d.v.split(/\s+/).some(x => !/^(0|var\(--space\)|!important)$/.test(x))) say(r, 'a second gap', d);
-    if (/^body$/.test(r.sel.trim()) && /^(max-)?(width|inline-size)$/.test(d.p) && d.v !== 'var(--measure)') say(r, 'a second page width', d);
+    if (/^body$/.test(r.sel.trim()) && /^(max-)?(width|inline-size)$/.test(d.p) && d.v !== 'var(--page)') say(r, 'a second page width', d);
     if (d.p === 'line-height' && !(d.v === 'var(--pill-line)' && shapedOne(r))) say(r, 'a second line height', d); }));
   { const m = /^(\d+)px$/.exec(String(tokens()['--measure'] || '').trim()); if (!m || +m[1] < 320 || +m[1] > 430) say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'a second page width', { p: '--measure', v: String(tokens()['--measure']) }); }
   { const one = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok)); if (one.length === 1 && !one[0].decls.some(d => d.p === 'line-height' && d.v === 'var(--pill-line)')) say(one[0], 'a second line height', { p: 'line-height', v: 'missing on the one pill rule' }); }
@@ -219,7 +219,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (LITC.test(d.v.replace(VAR_ANY, ' ')) || vars.some(t => chain(t) === 'other')) say(r, 'a third colour', d); }));
   all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
     if (d.p === 'font-family' || (d.p === 'font' && !INHERIT_INITIAL_RE.test(d.v) && !/var\(--font\)/.test(d.v))) say(r, 'a second face', d);
-    if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--measure)')) say(r, 'a second width share', d);
+    if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|fit-content|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--page)')) say(r, 'a second width share', d);
     if ((/^overflow(-x|-inline)?$/.test(d.p) && /scroll|auto/.test(d.v)) || (d.p === 'white-space' && /^(pre|nowrap)$/.test(d.v)) || /\d(vw|svw|lvw|dvw)\b/.test(d.v) && /width|inline-size|^left|^right|margin/.test(d.p)) say(r, 'sideways scroll', d);
     /* ONE MARK (owner, 4 Dec): a tick before a done item's title, and a part-done one's (owner, 5 Dec: not done, part done, done). because: site.form */
     if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v) && !(d.v === '"\\2713\\00a0"' && r.sel.split(',').every(x => /^\.(card|item)\[aria-pressed="(true|mixed)"\]/.test(x.trim())) && !tick++)) say(r, 'an icon', d); }));
@@ -296,6 +296,9 @@ const DEMO_ = { tokens: { from: 39, to: 47 }, rules: { from: 55, to: 58 } };
 /* DENSE TAGS (owner approved, 13 Dec: tags small and close everywhere, owner.json Cards): eleven tokens (the tag's type, padding, gap, edge,
    the card's inside and corner, a picture's height and corner, the tap's reach) one rule (the tap's hit area). */
 const DENSE_ = { tokens: { from: 35, to: 46 }, rules: { from: 61, to: 62 } };
+/* ONE LOOK FROM THE ROOT (owner, 14 Dec: every colour and size a root token, every pill hugging its words, several cards side by side on a wide
+   screen): the rules' last raw values named on :root (css-literals max 0), the page as wide as three cards; one raise, then fewer again. */
+const ONE_LOOK_ = { tokens: { from: 46, to: 55 }, rules: { from: 62, to: 67 } };
 /* THE FACE (owner, 7 Dec: the tutor and place cards as his reference design): two rules (the card centred, its round photo); every value derived. */
 const FACE_ = { rules: { from: 48, to: 50 } };
 /* THE ONE SMALL ROW (owner, 7 Dec: the answer pill and the actions one compact row): one rule. */
@@ -330,8 +333,8 @@ function main() {
     /* ONE SET OF LOOKS (site.form, owner 4 Dec): the tokens (custom properties) and the rules may only become fewer. */
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
     const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules === EVERY_CARD_.rules.from ? EVERY_CARD_.rules.to : was.rules === TOPIC_LINE_.rules.from ? TOPIC_LINE_.rules.to : was.rules === DEMO_.rules.from ? DEMO_.rules.to : was.rules === FACE_.rules.from ? FACE_.rules.to : was.rules === ROW_ONE_.rules.from ? ROW_ONE_.rules.to : was.rules === CHESS_.rules.from ? CHESS_.rules.to : was.rules === PICTURES_.rules.from ? PICTURES_.rules.to : was.rules === PRINT_CARDS_.rules.from ? PRINT_CARDS_.rules.to : was.rules;
-    const tcap = was.tokens === DENSE_.tokens.from ? DENSE_.tokens.to : was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
-    const capP = was.rules === PENDING_.rules.from ? PENDING_.rules.to : was.rules === DENSE_.rules.from && was.tokens === DENSE_.tokens.from ? DENSE_.rules.to : cap; /* the pending look's one raise (PENDING_) */
+    const tcap = was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.tokens.to : was.tokens === DENSE_.tokens.from ? DENSE_.tokens.to : was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens === DEMO_.tokens.from ? DEMO_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
+    const capP = was.rules === ONE_LOOK_.rules.from && was.tokens === ONE_LOOK_.tokens.from ? ONE_LOOK_.rules.to : was.rules === PENDING_.rules.from ? PENDING_.rules.to : was.rules === DENSE_.rules.from && was.tokens === DENSE_.tokens.from ? DENSE_.rules.to : cap; /* the pending look's one raise (PENDING_) */
     if (now.tokens > tcap || now.rules > capP) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }
