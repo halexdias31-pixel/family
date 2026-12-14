@@ -141,6 +141,9 @@ function build() {
 }
 /* THE ONE SETTINGS FILE (data/settings/settings.json), as SHARED_SETTINGS in one generated module per side (js/settings.js, backend/00-gen-settings.gs). */
 const { writeIfChanged } = require('./lib/gen.js');
+/* WHAT THE MODULE SHIPS (owner, 14 Dec: one rule): every settings entry but its `_about`s, the build's own lists (choices, sources, emailLook)
+   and any entry marked BUILD-ONLY (`"site": false`: world data only the build reads, such as the subject register), which never reaches a page or the backend. */
+const shipped = (j, raw = require('./lib/one-settings.js').settings()) => JSON.parse(JSON.stringify(j, function (k, v) { return k === '_about' || (this === j && (k === 'choices' || k === 'sources' || k === 'emailLook' || (raw[k] && raw[k].site === false))) ? undefined : v; }));
 function settingsOut() {
   const j = SD.settings();
   /* OUR PICTURES' NAMES (owner, 20 Nov) are settings.json `pictures`, the one list (PFP_PICTURES, PFP_ART's keys). */
@@ -159,7 +162,7 @@ function settingsOut() {
   /* AND HOW LONG A CHANGE TAKES TO BE NOTICED (owner, 3 Dec; because: persons+world:attention): read from the source's own words, "noticed within N s", never typed twice. */
   { const says = require('./lib/one-settings.js').sources()['world:attention'].says, m = /noticed within (\d+(?:\.\d+)?) s\b/.exec(says);
     if (!m) throw new Error('settings.json sources world:attention: no "noticed within N s" in its says'); j.noticeMs = Math.round(+m[1] * 1000); }
-  const body = 'const SHARED_SETTINGS = ' + JSON.stringify(j, function (k, v) { return k === '_about' || (this === j && (k === 'choices' || k === 'sources' || k === 'emailLook')) ? undefined : v; }) + ';\n'
+  const body = 'const SHARED_SETTINGS = ' + JSON.stringify(shipped(j)) + ';\n'
     /* AND THE WORDS (data/settings/words.json through tools/words.js, read by text_): the same module, never a block copied into core.js. */
     + 'const WORDS_FILE = ' + JSON.stringify(require('./words.js').words()) + ';\n';
   /* ONE READ-ONLY MODULE PER SIDE, BUILT, NEVER COMMITTED (js/.gitignore, backend/.gitignore): the site's js/settings.js (bundled first by
@@ -182,7 +185,7 @@ function run() {
   fs.writeFileSync(OUT, body + '/* the code\'s own version (tools/cards-gen.js) */\nconst BACKEND_VERSION = "v-' + h.digest('hex').slice(0, 12) + '";\n');
   console.log('cards-gen: backend/cards-gen.gs written');
 }
-module.exports = { cardTags, run, build, inkOf };
+module.exports = { cardTags, run, build, inkOf, shipped };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/**", "data/word-freq.json", "data/specs.json", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/predicates-fig.js"], "writes": ["js/settings.js", "backend/00-gen-settings.gs", "backend/cards-gen.gs"]};

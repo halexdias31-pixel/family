@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — the one subject list (owner, 30 Nov): data/settings/subjects-register.json (Ofqual, fetched weekly) + every subject the data names mapped onto it -> js/shared.js SUBJECTS */
+/* @step fast — the one subject list (owner, 30 Nov): settings.json subjectsRegister (Ofqual, fetched weekly) + every subject the data names mapped onto it -> js/shared.js SUBJECTS */
 /* @family. — tools/subjects.js THE ONE SUBJECT LIST (owner, 30 Nov): from the regulators, never typed. The ladder has two sources:
      KS1–KS3  the DfE national curriculum: its programmes of study (gov.uk's "national-curriculum" collection, "National curriculum in
               England: <subject> programmes of study"), the subject read from each document's address;
@@ -7,7 +7,7 @@
               ("… GCSE (9-1) in Physics A (Gateway Science)" → Physics).
    A DfE subject the register names under a longer title of its own (Citizenship → Citizenship Studies) is that subject; the display
    name is the register's. Off-ladder subjects come from their own regulator or publisher (`OFF_LADDER`, each with its source).
-   tools/gen.js writes data/settings/subjects-register.json from its card (world:dfe; weekly in CI, .github/workflows/subjects.yml).
+   tools/gen.js writes settings.json subjectsRegister from its card (world:dfe; weekly in CI, .github/workflows/subjects.yml).
    Every build: each subject a question or book is tagged with mapped onto the list mechanically —
      exact (any case); an abbreviation of exactly one listed subject (Maths → Mathematics) is in the list and keeps its name;
      "Subject content – X" → X; a topic name → the one subject that owns the spec-tree nodes of that name (or, for a word, the nodes
@@ -18,8 +18,8 @@
    No mapping → `unmapped` (docs/arbitrary.md counts it), never guessed. -> js/shared.js SUBJECTS block (both sides). because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
-const { ROOT, blockInto, writeIfChanged } = require('./lib/gen.js');
-const SNAP = path.join(ROOT, 'data/settings/subjects-register.json'), SHARED = path.join(ROOT, 'js/shared.js');
+const { ROOT, writeIfChanged } = require('./lib/gen.js');
+const OUT = path.join(ROOT, 'js/shared-subjects.js');
 function trees() {
   const cdir = path.join(ROOT, 'data/settings/curriculum'), out = [];
   fs.readdirSync(cdir).filter(c => fs.statSync(path.join(cdir, c)).isDirectory()).forEach(c => fs.readdirSync(path.join(cdir, c)).filter(f => /\.json$/.test(f)).forEach(f => {
@@ -30,14 +30,26 @@ function trees() {
 }
 
 /* EVERY SUBJECT THE DATA NAMES, mapped onto the list. */
-function build() {
-  const snap = JSON.parse(fs.readFileSync(SNAP, 'utf8')), reg = Object.keys(snap.subjects), low = s => s.toLowerCase();
+/* THE LIST AND ITS SHORT NAMES, from the register and the curriculum only (never the questions, which are built from them): what the question
+   build reads (tools/lib/library-schema.js SUBJECT_LIST) before SUBJECTS is written. */
+function base() {
+  const snap = require('./lib/one-settings.js').values().subjectsRegister, reg = Object.keys(snap.subjects), low = s => s.toLowerCase();
   const says = {};
   /* ONE SUBJECT, TWO SOURCES: the DfE's name is the register's when it is the same words, or the start of exactly one register title. */
   const ladder = (snap.dfe || []).map(d => { const same = reg.find(r => low(r) === low(d)); if (same) return same;
     const longer = reg.filter(r => low(r).startsWith(low(d) + ' ')); if (longer.length === 1) { says[d] = longer[0]; return null; } return d; }).filter(Boolean);
   const list = [...new Set(reg.concat(ladder, snap.offLadder.map(o => o.subject)))].sort(), has = new Map(list.map(l => [low(l), l]));
   const abbrev = s => { if (s.length < 4) return null; const st = low(s).replace(/s$/, ''); const c = list.filter(l => low(l) !== low(s) && low(l.split(' ')[0]).startsWith(st.split(' ')[0]) && l.split(' ').length === s.split(' ').length); return c.length === 1 ? c[0] : null; };
+  return { snap, reg, low, says, ladder, list, has, abbrev };
+}
+function shortOf(b, T) { const { has, low, abbrev } = b;
+  const short = {};
+  Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8'))).filter(k => k[0] !== '_').concat(T.map(t => t.name))
+    .forEach(k => { const a = !has.has(low(k)) && abbrev(k); if (a) short[a] = k.replace(/^./, c => c.toUpperCase()); });
+  return short; }
+const listShort = () => { const b = base(); return { list: b.list, short: shortOf(b, trees()) }; };
+function build() {
+  const { snap, reg, low, says, ladder, list, has, abbrev } = base();
   const canon = s => has.get(low(s)) || says[s] || abbrev(s);
   const T = trees(), by = {}; T.forEach(t => t.nodes.forEach(n => { by[n.id] = Object.assign({ tree: t }, n); }));
   const clean = s => String(s || '').replace(/^Subject content\s*[–-]\s*/i, '').trim();
@@ -73,17 +85,17 @@ function build() {
   /* A TOPIC NAME WHOSE EVERY SET IS PLACED IS MAPPED THROUGH ITS SETS. */
   for (let i = unmapped.length - 1; i >= 0; i--) { const ps = Object.keys(papers).filter(p => papers[p] === unmapped[i]); if (ps.length && ps.every(p => bySet[p])) unmapped.splice(i, 1); }
   /* THE CURRICULUM'S OWN SHORT NAMES (taxonomy.json and the spec trees) that abbreviate exactly one listed subject. */
-  const short = {};
-  Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8'))).filter(k => k[0] !== '_').concat(T.map(t => t.name))
-    .forEach(k => { const a = !has.has(low(k)) && abbrev(k); if (a) short[a] = k.replace(/^./, c => c.toUpperCase()); });
-  const body = '/* GENERATED by tools/subjects.js from data/settings/subjects-register.json (DfE KS1–KS3, Ofqual KS4 up, off-ladder from their own sources):\n   the one subject list, every other subject name the data uses mapped onto it (`says`), a generated set the register splits (`papers`),\n   the curriculum\'s own short names (`short`); `unmapped` waits for its source. Never edit by hand. */\n'
+  const short = shortOf({ has, low, abbrev }, T);
+  const body = '/* GENERATED by tools/subjects.js from settings.json subjectsRegister (DfE KS1–KS3, Ofqual KS4 up, off-ladder from their own sources):\n   the one subject list, every other subject name the data uses mapped onto it (`says`), a generated set the register splits (`papers`),\n   the curriculum\'s own short names (`short`); `unmapped` waits for its source. Never edit by hand. */\n'
     + 'const SUBJECTS = ' + JSON.stringify({ list, says, papers: bySet, short, unmapped }) + ';\n'
     + '/* A ROW\'S SUBJECT, ON THE ONE LIST: its set\'s, else its mapped name, else itself. */\nfunction subjectOn_(s, paper) { const t = String(s == null ? \'\' : s).trim(); return (paper && SUBJECTS.papers[paper]) || SUBJECTS.says[t] || t; }\n';
-  writeIfChanged(SHARED, blockInto(fs.readFileSync(SHARED, 'utf8'), '/* SUBJECTS:start */', '/* SUBJECTS:end */', body));
+  /* ITS OWN BUILT PIECE (js/shared-subjects.js, never committed: js/.gitignore), found by the shared*.js glob on both sides, so the register's names
+     live once, in settings.json, and are never typed again in a tracked file (tools/checks/settings-once.js). */
+  writeIfChanged(OUT, body);
   console.log(`subjects: ${list.length} listed, ${Object.keys(says).length} mapped, ${Object.keys(bySet).length} sets placed, ${unmapped.length} unmapped${unmapped.length ? ' (' + unmapped.join(', ') + ')' : ''}`);
   return { list, says, papers: bySet, short, unmapped };
 }
 async function run() { return build(); }
-module.exports = { run, build };
-module.exports.io = { reads: ['data/settings/subjects-register.json', 'data/settings/curriculum/**', 'data/settings/taxonomy.json', 'data/questions.json', 'data/textbooks.json'], writes: ['js/shared.js#SUBJECTS'] };
+module.exports = { run, build, listShort };
+module.exports.io = { reads: ['data/settings/settings.json', 'data/settings/curriculum/**', 'data/settings/taxonomy.json', 'data/questions.json', 'data/textbooks.json'], writes: ['js/shared-subjects.js'] };
 if (require.main === module) Promise.resolve(build()).catch(e => { console.error('subjects: ' + (e.stack || e)); process.exit(1); });

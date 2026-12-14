@@ -90,9 +90,9 @@ function serve() {
 const browser = () => Promise.resolve(null);
 const wait = ms => new Promise(o => setTimeout(o, ms));
 async function poll(fn, timeout, every) {
-  const t0 = Date.now();
+  const t0 = performance.now();
   for (;;) { let v; try { v = await fn(); } catch (e) { v = false; } if (v) return v;
-    if (Date.now() - t0 > timeout) throw new Error('timed out after ' + timeout + 'ms'); await wait(every || 100); }
+    if (performance.now() - t0 > timeout) throw new Error('timed out after ' + timeout + 'ms'); await wait(every || 100); }
 }
 
 /* THE PAGE: a Playwright-shaped handle on one jsdom window. */
@@ -116,7 +116,7 @@ function page(dom, net) {
     waitForFunction: (fn, arg, o) => poll(() => call(fn, arg), (o && o.timeout) || 30000, (o && o.polling) || 100),
     waitForTimeout: ms => wait(ms),
     /* quiet for 500 ms, looked at every 100 ms (not a whole half second per look) */
-    waitForLoadState: (s, o) => { let quiet = 0; return poll(() => { quiet = net.n ? 0 : quiet || Date.now(); return !net.n && Date.now() - quiet >= 500; }, (o && o.timeout) || 30000, 100); },
+    waitForLoadState: (s, o) => { let quiet = 0; return poll(() => { quiet = net.n ? 0 : quiet || performance.now(); return !net.n && performance.now() - quiet >= 500; }, (o && o.timeout) || 30000, 100); },
     locator: sel => handle(() => [...d.querySelectorAll(sel)]),
     getByText: t => handle(() => [...d.body.querySelectorAll('*')].filter(e => (e.textContent || '').trim() === t && ![...e.children].some(c => (c.textContent || '').trim() === t))),
     keyboard: {
@@ -141,7 +141,7 @@ function page(dom, net) {
    words     false: the library without its words (the repository's files)
    answer    q => object|null: the backend's answer to one call, by its body (else the payload)
    show      the library switch flipped in every script;  js  every script as this check rewrites it */
-async function open(opts) { const T0 = Date.now(); const pg = await open0(opts); if (process.env.SB_TRACE) require('fs').appendFileSync(process.env.SB_TRACE, [require('path').basename(process.argv[1]), process.argv[2] || '', Date.now() - T0, process.pid].join('\t') + '\n'); return pg; }
+async function open(opts) { const T0 = performance.now(); const pg = await open0(opts); if (process.env.SB_TRACE) require('fs').appendFileSync(process.env.SB_TRACE, [require('path').basename(process.argv[1]), process.argv[2] || '', Math.round(performance.now() - T0), process.pid].join('\t') + '\n'); return pg; }
 async function open0(opts) {
   const o = opts || {}, { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
   await serve();
@@ -249,12 +249,12 @@ const done = () => (shared ? Promise.resolve() : closeAll());
 /* SETTLED, NOT WAITED FOR (CI's three minutes: a fixed second and a half after every tap, in every check, was most of the run): nothing in
    flight, no slice of the library still coming, and the screen the same for `quiet` ms; up to `timeout`. A check waits for the page, not a clock. */
 async function settled(pg, o) {
-  const quiet = (o && o.quiet) || 300, until = Date.now() + ((o && o.timeout) || 15000); let was = null, since = Date.now();
-  while (Date.now() < until) {
+  const quiet = (o && o.quiet) || 300, until = performance.now() + ((o && o.timeout) || 15000); let was = null, since = performance.now();
+  while (performance.now() < until) {
     const now = await pg.evaluate(() => [document.body ? document.body.innerHTML.length + ':' + (document.querySelector('#s-stuff') || document.body).textContent.length : '',
       typeof LEARN === 'object' && LEARN.slices ? Object.values(LEARN.slices).some(s => s && s.coming) : false].join('|'));
     const busy = pg.pending() > 0 || /\|true$/.test(now);
-    if (busy || now !== was) { was = now; since = Date.now(); } else if (Date.now() - since >= quiet) return true;
+    if (busy || now !== was) { was = now; since = performance.now(); } else if (performance.now() - since >= quiet) return true;
     await wait(50);
   }
   /* NEVER SETTLED IS A FAILURE, SAID (9 Dec: a walk went on and compared a half-loaded screen when this returned quietly) */

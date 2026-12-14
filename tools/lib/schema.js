@@ -15,14 +15,14 @@ function load(over) {
   Object.keys(S.lists || {}).filter(k => k !== '_about').forEach(k => {
     const L = S.lists[k];
     if (Array.isArray(L)) lists[k] = new Set(L);
-    else if (L && L.source === 'data/settings/subjects-register.json') {
-      try { lists[k] = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, L.source), 'utf8')).subjects || {}).map(s => s.toLowerCase())); } catch (e) { lists[k] = null; }
+    else if (L && L.source === 'data/settings/settings.json#subjectsRegister') {
+      try { lists[k] = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).subjectsRegister.value.subjects || {}).map(s => s.toLowerCase())); } catch (e) { lists[k] = null; }
     } else if (L && L.source === 'data/settings/isced.json') {
       /* a level is '<isced>:<stage>', an isced number, or a stage word (any country), or a register level name */
       try {
         const I = JSON.parse(fs.readFileSync(path.join(ROOT, L.source), 'utf8')), set = new Set(Object.keys(I.levels || {}));
         Object.keys(I.stages || {}).forEach(c => I.stages[c].forEach(s => { set.add(s.stage.toLowerCase()); set.add(s.isced + ':' + s.stage.toLowerCase()); }));
-        try { const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/subjects-register.json'), 'utf8')).subjects || {};
+        try { const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).subjectsRegister.value.subjects || {};
           Object.keys(R).forEach(s => (R[s].levels || []).forEach(l => set.add(l.toLowerCase()))); } catch (e) { /* register absent: stages only */ }
         lists[k] = set;
       } catch (e) { lists[k] = null; }
@@ -207,4 +207,21 @@ function idInto(j, S) {
   if (by) Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k]; if (K && K.sheet && K.sheet.id == null) { const { tab, ...rest } = K.sheet; K.sheet = Object.assign(tab !== undefined ? { tab } : {}, { id: k + by }, rest); } }); /* in its place, after the tab, as it was written */
   return j;
 }
-module.exports = { idInto, findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* A KIND'S STORED COLUMNS ARE ITS SCHEMA FIELDS MARKED `column`, in that order (owner, 9 Dec: kind is just a detail; was kinds.json task
+   sheet.columns): laid on as its sheet's `columns`, the headers a new tab starts from (backend core.gs storeBase_). tools/checks/kind-derived.js */
+function columnsInto(j, S) {
+  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number').sort((a, b) => F[a].column - F[b].column);
+    if (K && K.sheet && !K.sheet.columns && cols.length) { const { tab, id, owner, ...rest } = K.sheet; K.sheet = Object.assign({}, tab !== undefined ? { tab } : {}, id !== undefined ? { id } : {}, owner !== undefined ? { owner } : {}, { columns: cols }, rest); } });
+  return j;
+}
+/* A LIST'S OWN STORE AND NEEDS ARE THE KIND'S (owner, 9 Dec: kind is just a detail; was kinds.json task list.store, list.need): a list kind
+   is kept in its sheet's tab (list.store.tab), and needs the schema's `required` fields (list.need). tools/checks/kind-derived.js */
+function listInto(j, S) {
+  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}; if (!K || !K.list) return;
+    if (!K.list.store && K.sheet && K.sheet.tab) K.list.store = { tab: K.sheet.tab };
+    if (!K.list.need) { const need = Object.keys(F).filter(f => F[f] && F[f].required === true); if (need.length) K.list.need = need; } });
+  return j;
+}
+module.exports = { listInto, columnsInto, idInto, findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };

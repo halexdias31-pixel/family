@@ -11,7 +11,8 @@
 const fs = require('fs'), path = require('path');
 const { ROOT } = require('../lib/gen.js');
 const { globRe: re, walkFiles: walk } = require('../lib/gen.js');
-const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+/* a file, or one settings entry's value ('file#key', as tools/gen.js writes it) */
+const read = f => { const [file, key] = f.split('#'), o = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')); return key ? o[key].value : o; };
 /* the card's source: one file, or every file a glob names, as a list */
 const source = from => /\*/.test(from) ? walk(from.split('/').slice(0, from.split('/').findIndex(s => /\*/.test(s))).join('/')).filter(f => re(from).test(f)).sort().map(read) : read(from);
 /* every entry a path reaches: { k: [keys at each *], p: [values at each *], v: the last value } */

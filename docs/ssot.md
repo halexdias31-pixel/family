@@ -30,7 +30,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | email-look.json | root for the mail palette (D1 checked: a design of its own, mail cannot read var(); only its page black equals --dark, and its greys, gold, green and red have no site token) |
 | facts.json, premises.json, definitions.json, settings.json `laws`, countries.json, settings.json `londonBoroughs`, settings.json `phoneCodes`, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, default-pictures.json, curriculum/rules.json | root |
 | isced.json | root (UNESCO); see D4 |
-| concepts.json, views/uk.json, english-words.json, qgen-derived.json, qgen-english.json, qgen-facts.json, qgen-ranges.json, subjects-register.json, settings.json oldestLiving, taxonomy.json | derived (each says GENERATED, by its tool) |
+| concepts.json, views/uk.json, english-words.json, qgen-derived.json, qgen-english.json, qgen-facts.json, qgen-ranges.json, settings.json subjectsRegister, settings.json oldestLiving, taxonomy.json | derived (each says GENERATED, by its tool) |
 | qgen.json | root (templates) |
 
 ## CSS
@@ -100,7 +100,7 @@ hand-picked value below is to be derived from its root, one per PR, each with a 
 | Bottom-row actions | the card's action row | one data list (#8) | to do |
 | Grade options | typed option lists | each scale's source: GCSE 1–9 (Ofqual), BTEC Pass/Merit/Distinction (Pearson), A-level A–E, a publisher's own scale read by its importer (1st Class Maths about 1–8) | done (data/settings/settings.json `gradeScales`; publishers' from their rows; check grades-derived) |
 | resource_type | typed per item | the item's provenance: what the importer read it as (question paper, mark scheme, exercise) | no such field in the repo (Ledger-only; waits on the Ledger move) |
-| company | typed per item | the source's own published name (site title or organisation), never a URL | done (data/settings/source-names.json from each site's title; check source-names) |
+| company | typed per item | the source's own published name (site title or organisation), never a URL | done (settings.json sourceNames from each site's title; check source-names) |
 | link_category | typed per link | the link's own content type | no such field in the repo (removed in 30bff809; Ledger-only if anywhere) |
 | exam_wave | typed per item | the exam calendar | done (series from the month, js/shared-levels.js seriesOf_; check exam-wave) |
 | The 7-day lesson window | js/learn.js tickListPart_ | the Docket's one boundary (today, then the rest) | done (today's each, then the next; check docket) |

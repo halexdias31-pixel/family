@@ -17,8 +17,8 @@ async function page(plant) {
   body.asks = { 'docket:fetch': { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: TASK }] }] } },
     'video:fetch': { success: true, videos: [] } };
   const answer = q => (!q.action ? body : null), delay = () => SLOW_MS;
-  const shown = async pg => { const T = Date.now() + 30000;
-    while (Date.now() < T) {
+  const shown = async pg => { const T = performance.now() + 30000;
+    while (performance.now() < T) {
       const r = await pg.evaluate(t => { const s = document.getElementById('s-stuff'); if (!s) return false;
         if ([...s.querySelectorAll('.card .ans-box[data-task]')].some(b => (b.closest('.card').textContent || '').indexOf(t) !== -1)) return true;
         /* her Docket is Task › Made by me (owner, 9 Dec: one's own list is reached by the Whose step) */
@@ -28,16 +28,16 @@ async function page(plant) {
       if (r) return true; await pg.waitForTimeout(50); }
     return false; };
   const P = PLANTS[plant];
-  let t0 = Date.now();
+  let t0 = performance.now();
   const a = await SB.open({ as: 'child', js: P, answer, delay, ready: false, settle: 0 });
-  const coldOk = await shown(a), cold = Date.now() - t0;
+  const coldOk = await shown(a), cold = performance.now() - t0;
   await a.waitForFunction(() => window.PAYLOAD_IN === true, null, { timeout: 30000 }).catch(() => {});
   await a.waitForTimeout(300);
   const kept = await a.evaluate(() => localStorage.getItem('familyData'));
   await a.close();
-  t0 = Date.now();
+  t0 = performance.now();
   const b = await SB.open({ as: 'child', js: P, answer, delay, seed: kept ? { familyData: kept } : {}, ready: false, settle: 0 });
-  const warmOk = await shown(b), warm = Date.now() - t0;
+  const warmOk = await shown(b), warm = performance.now() - t0;
   await b.evaluate(() => pathGo_({ t: 'signout' })); await b.waitForTimeout(300);
   const after = await b.evaluate(() => localStorage.getItem('familyData'));
   const errors = b.errors.slice(); await b.close(); SB.closeAll && SB.closeAll();

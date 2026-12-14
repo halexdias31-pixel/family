@@ -59,7 +59,7 @@ async function scenes(plant) {
       await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {}); await pg.evaluate(() => new Promise(r => setTimeout(r, 0)));
       out.race = Object.assign(await state(pg), { n }); await pg.close(); },
   };
-  await Promise.all((plant && plant.only ? plant.only : Object.keys(S)).map(k => { const t = Date.now(); return S[k]().then(() => { if (process.env.SIGN_TIMES) console.error(k, Date.now() - t); }); }));
+  await Promise.all((plant && plant.only ? plant.only : Object.keys(S)).map(k => { const t = performance.now(); return S[k]().then(() => { if (process.env.SIGN_TIMES) console.error(k, performance.now() - t); }); }));
   return out; /* the one server is closed once every plant's scenes are done (a run that closed it early cut the others' files off) */
 }
 /* THE CLEAN RUN AND EVERY PLANTED BREAK, AT ONCE: one child process walks them side by side (each its own pages), and each run() reads its own. */
