@@ -88,7 +88,7 @@ const FILES = {
   questions: {
     cols: ['row_id', 'paper_id', 'question', 'kind', 'same_as', 'section', 'active', 'name', 'subject', 'key_stage', 'band_type',
       'band_value', 'tier', 'source_url', 'trackable', 'printable', 'company', 'exam_board', 'year', 'level',
-      'paper', 'month', 'document_type', 'source_id', 'html', 'part', 'marks', 'answer_type', 'function_verified', 'answer',
+      'paper', 'month', 'document_type', 'source_id', 'html', 'part', 'subpart', 'marks', 'answer_type', 'function_verified', 'answer',
       'accept', 'lead', 'figure', 'diagram', 'diagram_twin', 'diagram_twin_wh', 'examiner_note', 'examiner_report', 'guide',
       'needs_print', 'pages', 'pages_checked', 'topics', 'print_required', 'mark_words', 'diagram_by', 'surface',
       'draw_answer', 'verified', 'choices', 'choice_right', 'order_ends', 'uses', 'sort_order', 'needs', 'cells',

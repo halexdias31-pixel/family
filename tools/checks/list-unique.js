@@ -2,17 +2,17 @@
    Geometry – position and direction showed eight cards numbered 1, eight numbered 2 …, and two questions twice): the site's own generated
    questions (tools/lib/qgen.js emit), grouped as the site lists them (by their set's name, one list however many sets share it): within a list
    no question number (with its part) is used twice and no question's words are shown twice; and for every public library row the build
-   holds (data/questions.json), within its own paper, a ratchet (PAPER_REPEATS) on numbers its import read without their parts. Planted: each set numbered from 1 again; a repeated question let through. because: owner */
+   holds (data/questions.json), within its own paper, held at 0 (PAPER_REPEATS). Planted: each set numbered from 1 again; a repeated question let through. because: owner */
 'use strict';
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..', '..');
-/* IMPORTED PAPERS' NUMBERS USED TWICE (14 Dec: 254 in 28 papers, AQA 7037 and others: a question's parts read without their letters, so two rows
-   say "1"). A ratchet: only ever lower it as those imports are read again with their parts. The site's own lists are held at 0. */
-const PAPER_REPEATS = 254;
+/* IMPORTED PAPERS' NUMBERS USED TWICE (14 Dec: 254 in 28 papers, AQA 7037 and others: an old import told parts apart only by a -N on the row id; their `subpart` now
+   says it, derived from that id, data/questions.json). Held at 0, as the site's own lists are. */
+const PAPER_REPEATS = 0;
 function lists(rows, words, byPaper) {
   const name = {}, out = [], by = new Map();
   rows.forEach(r => { if (r.kind === 'document') name[r.paper_id] = r.name || r.paper_id; });
   rows.filter(r => r.kind === 'question').forEach(r => { const n = byPaper ? r.paper_id : name[r.paper_id] || r.paper_id, L = by.get(n) || by.set(n, { nums: new Map(), said: new Map() }).get(n);
-    const k = String(r.question) + (r.part ? '(' + r.part + ')' : ''); if (r.question != null) { if (L.nums.has(k)) out.push(n + ': number ' + k + ' used twice (' + L.nums.get(k) + ', ' + r.row_id + ')'); else L.nums.set(k, r.row_id); }
+    const k = String(r.question) + (r.part ? '(' + r.part + ')' : '') + (r.subpart ? '(' + r.subpart + ')' : ''); if (r.question != null) { if (L.nums.has(k)) out.push(n + ': number ' + k + ' used twice (' + L.nums.get(k) + ', ' + r.row_id + ')'); else L.nums.set(k, r.row_id); }
     const w = words && words[r.row_id] && String(words[r.row_id].html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (w) { if (L.said.has(w)) out.push(n + ': the same question twice (' + L.said.get(w) + ', ' + r.row_id + '): ' + w.slice(0, 60)); else L.said.set(w, r.row_id); } });
   return out;

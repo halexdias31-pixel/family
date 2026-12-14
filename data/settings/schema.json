@@ -764,7 +764,8 @@
      "title": {
       "number": "question",
       "parts": [
-       "part"
+       "part",
+       "subpart"
       ],
       "marks": "marks"
      },
