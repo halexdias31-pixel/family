@@ -504,7 +504,7 @@
    "area": "Sending and printing",
    "status": "built",
    "name": "Print and post live",
-   "say": "Any Finder selection printed and posted via Lulu; the owner pays through his Lulu account. His test keys are done (owner, 13 Dec); being wired. A tool, a task under Task › Tool, not a Share option (owner, 13 Dec): it asks for the papers last chosen in the Finder.",
+   "say": "Any Finder selection printed and posted via Lulu; the owner pays through his Lulu account. His test keys are done (owner, 13 Dec); every call goes to Lulu's sandbox only (a LULU_API that is not a sandbox host is refused) until he switches settings.json print `live` on, his call alone. A tool, a task under Task › Tool, not a Share option (owner, 13 Dec): it asks for the papers last chosen in the Finder.",
    "where": "docs/print-post.md"
   },
   {

@@ -9,7 +9,7 @@
    host is written in the code (the base is the property's alone). Each break is planted and must be caught. because: owner+should.true */
 'use strict';
 const V = () => require('../lib/backend-vm.js');
-const BASE = 'https://lulu.invalid'; /* a stand-in base: the check never names a real host, and nothing leaves this process */
+const BASE = 'https://api.sandbox.lulu.invalid'; /* a stand-in sandbox base: the check never names a real host, and nothing leaves this process */
 function faults(read, plant) {
   const out = [], props = {}, calls = [], files = {}, cache = {};
   let n = 0;
@@ -51,7 +51,11 @@ function faults(read, plant) {
   /* (1) no LULU_API: refused, nothing fetched */
   const off = JSON.parse($('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', itemViewer_(' + kid + ')));') || '{}');
   if (off.why !== 'print-off' || calls.length) out.push('with LULU_API unset the order still ran (' + JSON.stringify(off).slice(0, 120) + ', ' + calls.length + ' fetches)');
-  props.LULU_API = BASE; props.LULU_CLIENT_KEY = 'k'; props.LULU_CLIENT_SECRET = 's';
+  /* (1b) a base that is not a sandbox (owner, 14 Dec: sandbox only until he switches print live): refused, nothing fetched */
+  props.LULU_API = 'https://api.lulu.invalid'; props.LULU_CLIENT_KEY = 'k'; props.LULU_CLIENT_SECRET = 's';
+  const live = JSON.parse($('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', itemViewer_(' + kid + ')));') || '{}');
+  if (live.why !== 'print-off' || calls.length) out.push('a LULU_API that is not Lulu\'s sandbox was called while print is not live (' + JSON.stringify(live).slice(0, 120) + ', ' + calls.length + ' fetches)');
+  props.LULU_API = BASE;
 
   /* (2) a child asks */
   const r = $('return JSON.stringify(printAnswer_(' + JSON.stringify(ask) + ', itemViewer_(' + kid + ')));');
@@ -115,6 +119,7 @@ module.exports = {
   fail: 'print and post broke: a price could reach a child, the base is not LULU_API alone, or an order does not move as the owner said',
   pass: 'print and post: one bundle, the owner approves by his tick, Lulu stubbed, no price to the child',
   breaks: [
+    { what: 'a live base taken while print is not live', code: 'printSandboxPure_ = function () { return true; };' },
     { what: 'the base hard-coded', code: 'luluBase_ = function () { return "https://api.lulu.com"; };' },
     { what: 'the child told the price', code: 'const __t = printTell_; printTell_ = function (o) { __t(o); __tasks[o.myTask].notes += " ~£" + (o.cost && o.cost.amount); }; const __a = printAsk_; printAsk_ = function (b, v) { const r = __a(b, v); Object.values(__tasks).filter(t => String(t.person_id) === v.id).forEach(t => { t.notes += " £12.34"; }); return r; };' },
     { what: 'always coil bound', code: 'printBinding_ = function (p) { return p > 0 ? "coil" : null; };' },
