@@ -16,7 +16,7 @@ const OVERRIDES = 2;
    ("Answer", the answer box's word, aliased by act-answer and your-answer). Lower these when a count drops. */
 /* ONE WORDS TOTAL (owner, 14 Dec): words.json keys plus the sentences still typed in code (tools/arbitrary-audit.js `words`), so moving a
    sentence from code into words.json is neutral and reusing an existing key lowers it. Lower WORDS when the total drops. */
-const WORDS = 563, LABEL_WORDS = 1;
+const WORDS = 562, LABEL_WORDS = 1;
 const GOOD_TASK = { id: 'T-0001', title: 'Made-up lesson', when: '2026-01-05T16:00', length: 60, price: 12.5, place: 'home',
   people: ['P-0002'], category: 'lesson', madeBy: 'P-0001', repeat: { every: 1, unit: 'week', on: ['MO'] }, notes: 'a\nb',
   files: ['abc123'], link: 'https://example.com', costs: { tutor_pay: 8 }, subject: 'Mathematics', level: 'GCSE Higher',

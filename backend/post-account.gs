@@ -141,7 +141,7 @@ function profileRowNo_(r, has, wanted, fields, priceAsked) {
   /* ---------- AN ADDRESS IS WHAT SIGNS IN TO THIS ACCOUNT § */
   if (wanted.indexOf('email') !== -1 && fields.email !== undefined) {
     if (!norm(fields.email) && norm(r.email)) {
-      return ('Your email address is what you sign in with, so it cannot be left empty.');
+      return (text_('msg-email-empty'));
     }
     const mailNo = emailRefusal_(fields.email, r);
     if (mailNo) return (mailNo);
