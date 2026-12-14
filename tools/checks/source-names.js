@@ -1,5 +1,5 @@
 /* @family. — tools/checks/source-names.js A SOURCE BY ITS OWN PUBLISHED NAME, NEVER A URL (owner, 7 Dec): each name in
-   data/settings/source-names.json is the part of that site's own title its address spells (tools/source-names.js nameOf), never typed; and on
+   settings.json sourceNames is the part of that site's own title its address spells (tools/source-names.js nameOf), never typed; and on
    the page the source pills say those names exactly ("1st Class Maths", "Corbettmaths", "Physics & Maths Tutor"), never recased, never a URL. because: should.word+world */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
@@ -12,7 +12,7 @@ async function page(plant) {
   await pg.close(); SB.closeAll && SB.closeAll(); return said;
 }
 function faults(plant) {
-  const out = [], j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/source-names.json'), 'utf8')), { nameOf } = require('../source-names.js');
+  const out = [], j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).sourceNames.value, { nameOf } = require('../source-names.js');
   const names = Object.assign({}, j.names); if (plant && plant.typed) names['Corbett Maths'] = { title: names['Corbett Maths'].title, name: 'Corbett Maths' };
   Object.keys(j.sites).forEach(k => { const n = names[k]; if (!n) out.push(k + ' has a site but no published name (run node tools/source-names.js --fetch)');
     else if (nameOf(n.title, j.sites[k]) !== n.name) out.push(k + ' is named ' + JSON.stringify(n.name) + ', which its own title (' + JSON.stringify(n.title) + ') does not spell'); });
