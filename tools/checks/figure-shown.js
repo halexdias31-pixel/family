@@ -25,6 +25,7 @@ function faults(read, plant) {
   let ln = read('js/learn.js');
   if (plant === 'stem') ln = ln.replace("const w = wordsOf(s); if (!w) return;", "return;");
   if (plant === 'shown') ln = ln.replace(' && !learnFigLost_(x, F)', '');
+  if (plant === 'below') ln = ln.replace(".replace(/(?<=[a-z] )shown below\\b(?=[\\s\\S]{0,160}?\\d)/g, '')", ".replace(/shown below/gi, '')");
   if (plant === 'words') ln = ln.replace("const learnFigNeed_ = t => {", "const learnFigNeed_ = t => { return false;");
   let L; try { L = load(ln); } catch (e) { return [e.message]; }
   const out = [], P = 'W-X-cube', svg = '<svg viewBox="0 0 10 10"></svg>';
@@ -33,11 +34,14 @@ function faults(read, plant) {
     { row_id: 'Q-X-1b', paper_id: P, question: '1', html: '<p>Work out the length of <i>CE</i>.</p>' },
     { row_id: 'Q-X-2', paper_id: P, question: '2', html: '<p>The diagram shows a prism. Work out its volume.</p>' },
     { row_id: 'Q-X-3', paper_id: P, question: '3', html: '<p>Work out 3 + 4</p>' },
-    { row_id: 'Q-X-4', paper_id: P, question: '4', html: '<p>Work out the length of AC giving your answer to 1 decimal place.</p><p>Answer cm</p>' }]; /* a minted card: its words read off the PDF, plain */
+    { row_id: 'Q-X-4', paper_id: P, question: '4', html: '<p>Work out the length of AC giving your answer to 1 decimal place.</p><p>Answer cm</p>' }, /* a minted card: its words read off the PDF, plain */
+    /* SHOWN BELOW (14 Dec): words written after it are what is shown (a working, a ratio); "Shown below is a 2p coin" names a picture */
+    { row_id: 'Q-X-5', paper_id: P, question: '5', html: '<p>Phil works out the mean. His working is shown below.</p><p>3 + 5 + 7 = 15</p><p>What mistake has he made?</p>' },
+    { row_id: 'Q-X-6', paper_id: P, question: '6', html: '<p>Shown below is a 2 pence coin.</p><p>Each 2 pence coin is 0.185cm thick. How tall is a tower of 450 coins?</p>' }];
   const stems = [{ row_id: 'S-Q-X-1', paper_id: P, question: '1' }];
   const miss = missing(L, rows, stems, words, 'diagram');
   rows.slice(0, 2).forEach(x => { if (x.diagram !== svg) out.push(x.row_id + ' is not shown its stem\'s figure'); if (!/is a cube/.test(x.stem || '')) out.push(x.row_id + ' is not shown its stem\'s words'); if (/<!--/.test(x.stem || '')) out.push(x.row_id + '\'s stem shows its note'); });
-  if (miss.join() !== 'Q-X-2,Q-X-4') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
+  if (miss.join() !== 'Q-X-2,Q-X-4,Q-X-6') out.push('a question naming a figure with none is not found (found: ' + (miss.join() || 'none') + ')');
   if (!/!learnShort_\(x\) && !learnFigLost_\(x, F\)/.test(ln)) out.push('js/learn.js learnRowsNow_ still shows a question that names a figure it can not show');
   if (plant) return out;
   /* THE HELD WORDS, where they are here */
@@ -54,4 +58,4 @@ function faults(read, plant) {
   return out;
 }
 module.exports = { fail: 'a question refers to a figure (a diagram, labelled points) and shows no picture', pass: 'every question that names a figure is shown one (its own, its stem\'s or its part\'s)',
-  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }] };
+  run: (read, tracked, plant) => faults(read, plant && plant.p), breaks: [{ what: 'no stem lent', p: 'stem' }, { what: 'the words not read', p: 'words' }, { what: 'a question with no figure shown all the same', p: 'shown' }, { what: 'every "shown below" read as words: Shown below is a 2p coin, with no coin, shown', p: 'below' }] };
