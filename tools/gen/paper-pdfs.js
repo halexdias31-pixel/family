@@ -599,7 +599,7 @@ function newRows(pid, got, cards, sheet) {
        ("can not be marked yet", never a wrong score). A handwritten answer only confirms a computed key or, where its source trusts reads
        twice alike, stands where none was computed (handKey); a read twice alike that disagrees leaves it unmarked */
     if (g) { let rule = MI.sheetRule({ row_id: r.row_id, kind: 'question', html: w.html, answer: w.answer });
-      if (hand && hand.has(r.row_id)) { const h = hand.get(r.row_id), k = MI.handKey(w, h.reads, rule, h.specks, sheet.hand.trust); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (newRows.hand = newRows.hand || []).push([r.row_id, h.reads, k.why]); }
+      if (hand && hand.has(r.row_id)) { const h = hand.get(r.row_id), k = MI.handKey(w, h.reads, rule); rule = k.rule; if (k.answer && !w.answer) w.answer = k.answer; (newRows.hand = newRows.hand || []).push([r.row_id, h.reads, k.why]); }
       if (rule && !w.accept) w.accept = rule; }
     return Object.assign(w, { card: JSON.stringify(r) }); });
 }
