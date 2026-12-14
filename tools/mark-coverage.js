@@ -5,7 +5,7 @@
    of a type not read), the gaps. Run by hand: `node tools/mark-coverage.js [type]` lists that type's misses. because: owner */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.join(__dirname, '..');
-const box = { module: undefined, WORDS_FILE: {} };
+const box = { module: undefined, WORDS_FILE: {}, TASK_KINDS: { answers: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8')).qengine.answers.details } };
 vm.runInNewContext(['js/shared-marking.js', 'js/mark-levels.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\nthis.R = markRule_; this.O = markRulesOf_; this.S = markRuleSelf_; this.T = markTypeRule_; this.E = markExprKey_; this.L = markLeadIn_;', box);
 const D = { rows: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/marking.json'), 'utf8')), freq: new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.map((w, i) => [w, i])) };
 /* LEVELS AND PEEL mark an essay, not a key: one is markable when its type's rule set is held (its own scheme text is no essay to score). */
