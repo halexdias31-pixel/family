@@ -66,6 +66,8 @@ function kindParts() {
     /* ONE FACT, ONE CELL (owner, 30 Nov): kinds.json `ledger.refs` (fields holding an id) and `ledger.typed` (free text), read by core.gs writeGuard_. */
     + 'const LEDGER_REFS = ' + JSON.stringify(L.refs || {}) + ';\n'
     + 'const LEDGER_TYPED = ' + JSON.stringify(L.typed || {}) + ';\n'
+    /* THE EVENTS TAB (schema.json `ledger.events`): its name and columns, read by store-things.gs TAB_HEADS. */
+    + 'const LEDGER_EVENTS = ' + JSON.stringify(L.events || {}) + ';\n'
     /* THE LEDGER'S LIST DETAILS (data/settings/schema.json, tools/lib/schema.js listFields: a task's and a person's `list` fields): stored and sent as arrays. */
     + 'const LIST_FIELDS = ' + JSON.stringify(require('./lib/schema.js').listFields(null, ['task', 'person'])) + ';\n'
     /* THE MASTER LISTS GIVEN AS VALUES (data/settings/schema.json `lists`: age, sessionHours…), for the backend to offer and check. */
