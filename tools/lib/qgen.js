@@ -17,14 +17,14 @@ const DR = require('./qgen-draw.js');
 const PU = require('./premise-uses.js');
 const PREM = (SD.json('data/settings/premises.json') || { premises: [] }).premises;
 
-const TABLE = 'data/settings/qgen.json';
+const TABLE = 'data/settings/settings.json#qgen';
 /* THE TEMPLATES SERVED (27 Nov; Mark 2, 40: the made ones found by name, no hand list): qgen.json's hand ones, less those any made
    data/settings/qgen-*.json `retired` (a derived template asks the same thing: least dynamic wins), each slot's range laid over by any made
    file's `ranges` (tools/qgen-ranges.js: read from the papers of the topics it teaches), then every made file's `templates` (tools/spec-formulas.js
    from the government documents' equations, tools/english-words.js from Appendix 1, tools/spec-facts.js from the facts tables). */
-const MADE = () => fs.readdirSync(path.join(ROOT, 'data/settings')).filter(f => /^qgen-[a-z]+\.json$/.test(f)).sort().map(f => SD.json('data/settings/' + f) || {});
+const QS = require('./qgen-store.js'), MADE = () => QS.made();
 function table() {
-  const T = SD.json(TABLE), M = MADE(), gone = Object.assign({}, ...M.map(m => m.retired || {})), RG = Object.assign({}, ...M.map(m => m.ranges || {}));
+  const T = QS.read('table'), M = MADE(), gone = Object.assign({}, ...M.map(m => m.retired || {})), RG = Object.assign({}, ...M.map(m => m.ranges || {}));
   const ranged = t => RG[t.id] ? Object.assign({}, t, { vars: Object.assign({}, t.vars, Object.fromEntries(Object.entries(RG[t.id]).filter(([k]) => t.vars && t.vars[k]))) }) : t;
   return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).map(ranged).concat(...M.map(m => m.templates || [])) };
 }

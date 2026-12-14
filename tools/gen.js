@@ -59,17 +59,21 @@ function cards(S) {
   return out;
 }
 /* A CARD'S TARGET: a data file, or one entry of the one settings file (`<file>#<key>`, owner.json: "the settings files become one schema
-   plus the owner's own values"), read as that entry's `value` and written back into its own line, every other entry untouched. */
+   plus the owner's own values"), read as that entry's `value` and written back over its own lines, every other entry untouched. AN ENTRY IS ONE
+   LINE, OR, OVER BIG characters, PRETTY-PRINTED (owner, 14 Dec: one rule, so a large table stays readable and its diffs small). Returns whether it changed. */
+const BIG = 20000;
 const splitTarget_ = f => { const i = f.indexOf('#'); return i < 0 ? [f, ''] : [f.slice(0, i), f.slice(i + 1)]; };
 function readTarget_(f) { const [file, key] = splitTarget_(f); let o = null; try { o = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')); } catch (e) { return null; /* a glob, or none kept yet */ }
   return key ? ((o || {})[key] || {}).value || null : o; }
+const entryText_ = (key, e) => { const one = JSON.stringify(e); return ' ' + JSON.stringify(key) + ': ' + (one.length <= BIG ? one : JSON.stringify(e, null, 1).split('\n').join('\n ')); };
 function writeTarget_(f, v, c) { const [file, key] = splitTarget_(f), full = path.join(ROOT, file);
-  if (!key) return fs.writeFileSync(full, JSON.stringify(v, null, c.indent == null ? 1 : c.indent) + '\n');
+  if (!key) { const t = JSON.stringify(v, null, (c || {}).indent == null ? 1 : c.indent) + '\n', was = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null; if (t !== was) fs.writeFileSync(full, t); return t !== was; }
   const t = fs.readFileSync(full, 'utf8'), o = JSON.parse(t); if (!o[key]) throw new Error('gen: ' + file + ' has no entry ' + key);
   const L = t.split('\n'), head = ' ' + JSON.stringify(key) + ': ', n = L.findIndex(l => l.indexOf(head) === 0);
-  if (n < 0) throw new Error('gen: ' + file + ' entry ' + key + ' is not on one line');
-  L[n] = head + JSON.stringify(Object.assign({}, o[key], { value: v })) + (/,\s*$/.test(L[n]) ? ',' : '');
-  fs.writeFileSync(full, L.join('\n')); }
+  if (n < 0) throw new Error('gen: ' + file + ' entry ' + key + ' does not start a line');
+  let m = n + 1; while (m < L.length && !/^ "[^"]+":/.test(L[m]) && !/^}\s*$/.test(L[m])) m++;
+  const comma = /,\s*$/.test(L[m - 1]) ? ',' : '', out = L.slice(0, n).concat(entryText_(key, Object.assign({}, o[key], { value: v })) + comma, L.slice(m)).join('\n');
+  if (out !== t) fs.writeFileSync(full, out); return out !== t; }
 async function run(files) {
   const C = cards(sources());
   /* GEN_KEEP=1 (apps-script.yml): the build's live reads are skipped and the committed files stand, so the backend's hash moves only with a commit */

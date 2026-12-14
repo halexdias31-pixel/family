@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 
-const OUT = 'data/settings/qgen-facts.json';
+const QS = require('./lib/qgen-store.js'), OUT = QS.target('facts');
 const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const q = s => "'" + String(s).replace(/'/g, '’') + "'";
 const pick = (k, list) => 'nth(' + k + ', ' + list.map(q).join(', ') + ')';
@@ -71,7 +71,7 @@ function build() {
     ['neutralis', 'combustion', 'displacement', 'thermal decomposition', 'oxidation', 'precipitat', 'electrolysis', 'polymeris', 'types of (chemical )?reactions?']));
   /* THE UNITS (the GCSE documents' Appendix 2 names and symbols, the quantities' units solved by tools/spec-formulas.js): one form per unit,
      its rows the quantities measured in it, bound to the statements naming one of them */
-  const D = J('data/settings/qgen-derived.json'), U = require('./spec-formulas.js').readSources('uk').units, name = {};
+  const D = QS.read('derived'), U = require('./spec-formulas.js').readSources('uk').units, name = {};
   U.named.forEach(u => { name[u.symbol] = u.name; }); Object.keys(U.base).forEach(n => { name[U.base[n]] = n; });
   const ascii = s => s.replace(/²/g, '^2').replace(/³/g, '^3'), plain = s => s.replace(/²/g, '2').replace(/³/g, '3');
   const byUnit = {}; Object.keys(D.quantities).sort().forEach(k => { const u = D.quantities[k].unit; if (u && !/[|']/.test(k)) (byUnit[u] = byUnit[u] || []).push(k); });
@@ -126,12 +126,12 @@ function build() {
     generated: 'tools/spec-facts.js', rules: F.map(f => f.rule), templates: F.map(f => f.t) };
 }
 /* rules.json's rules with these (tools/spec-tree.js) */
-function withFacts(RU) { let D; try { D = J(OUT); } catch (e) { D = { rules: [] }; } return Object.assign({}, RU, { rules: RU.rules.concat(D.rules.map(r => ({ subject: r.subject, any: r.any, none: r.none, skills: r.skills }))) }); }
+function withFacts(RU) { let D; D = QS.read('facts') || { rules: [] }; return Object.assign({}, RU, { rules: RU.rules.concat(D.rules.map(r => ({ subject: r.subject, any: r.any, none: r.none, skills: r.skills }))) }); }
 
 function run() {
-  const d = build(), wrote = writeIfChanged(path.join(ROOT, OUT), JSON.stringify(d, null, 1) + '\n');
+  const d = build(), wrote = QS.write('facts', d);
   console.log('spec-facts: ' + d.templates.length + ' fact forms from the facts tables (' + d.templates.map(t => t.id + ' ' + (t.vars.i[1] + 1)).join(', ') + '); ' + OUT + (wrote ? ' written' : ' unchanged'));
 }
 main(module, run);
 module.exports = { run, build, withFacts, OUT };
-module.exports.io = { reads: ['data/chemistry/*.json', 'data/science/*.json', 'data/settings/qgen-derived.json', 'data/settings/curriculum/*/sources/*.tsv'], writes: ['data/settings/qgen-facts.json'] };
+module.exports.io = { reads: ['data/chemistry/*.json', 'data/science/*.json', 'data/settings/settings.json#qgenDerived', 'data/settings/curriculum/*/sources/*.tsv'], writes: ['data/settings/settings.json#qgenFacts'] };

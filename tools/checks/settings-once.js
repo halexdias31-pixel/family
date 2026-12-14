@@ -13,7 +13,7 @@ function faults(read, tracked, plant) {
   (function walk(v) {
     if (typeof v === 'string') { if (v.length >= 12 && !/^https?:/.test(v)) vals.add(v); return; }
     if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (!SKIP.has(k)) walk(v[k]); });
-  })(S);
+  })(Object.fromEntries(Object.entries(S).filter(([, e]) => !(e && e.site === false)))); /* a BUILD-ONLY entry (site: false) never reaches the code (tools/checks/build-only.js), so nothing there could read it instead */
   const got = new Set();
   tracked.filter(f => /^(js\/[^/]+\.js|backend\/[^/]+\.gs)$/.test(f)).forEach(f => {
     let s = read(f);

@@ -65,7 +65,8 @@ function audit(files) {
     else if (typeof v === 'number' && Math.abs(v) >= 100 && !/^(?:[1-9]0+|1[05]0*|2[05]0*|360|365|1024|3600|86400)$/.test(String(Math.abs(v)))) setVals.set('n:' + v, p); };
   /* an entry gen fills from a fetched card (tools/lib/one-settings.js genFilled) is a copy of the world's data, never a source; every other entry is */
   const filled = require('./lib/one-settings.js').genFilled(settings);
-  Object.keys(settings).filter(k => !filled.has(k)).forEach(k => walk(settings[k], 'settings.' + k));
+  /* and a BUILD-ONLY entry (site: false, tools/checks/build-only.js: no page or backend reads it) is data for the build, never a setting the code could read instead */
+  Object.keys(settings).filter(k => !filled.has(k) && !(settings[k] && settings[k].site === false)).forEach(k => walk(settings[k], 'settings.' + k));
   Object.keys(files).filter(SOURCE).sort().forEach(f => {
     const raw = stripComments(stripGen(files[f]));
     let m; STR.lastIndex = 0;
@@ -95,7 +96,7 @@ function audit(files) {
   /* data: each data file's leaves; a fact is one stated in two files */
   Object.keys(files).filter(DATA).sort().forEach(f => { let j; try { j = JSON.parse(files[f]); } catch (e) { return; } if (!j || j.generated || /^GENERATED\b/.test(j._about || '')) return; /* a generated file (its _about says so) is a copy, never a source */
     /* an entry's own `_generated` (the parts of its value a tool writes from outside) are copies, as a file's are */
-    const own = f === 'data/settings/settings.json' ? [].concat(...Object.keys(j).map(k => [].concat((j[k] || {})._generated || []).map(g => k + '.value.' + g))) : [];
+    const own = f === 'data/settings/settings.json' ? [].concat(...Object.keys(j).map(k => ((j[k] || {})._generated === true ? [k + '.value'] : [].concat((j[k] || {})._generated || []).map(g => k + '.value.' + g)))) : [];
     const gen = [].concat(j._generated || [], own, f === 'data/settings/settings.json' ? [...require('./lib/one-settings.js').genFilled(j)] : []).map(k => '.' + k); /* a file's parts a tool writes from outside (its `_generated`) are copies, never sources */
     const walk = (v, p) => { if (/(^|\.)(_about|because|_[a-z]+)$/.test(p) || gen.some(g => p === g || p.startsWith(g + '.'))) return;
       if (Array.isArray(v)) { if (v.length >= 3 && v.every(x => typeof x === 'string' && x.length <= 40) && new Set(v).size >= 3) add('data', 'L:' + [...new Set(v)].sort().join('|'), '[' + v.join(', ') + ']', f, p); v.forEach((x, i) => walk(x, p + '.' + i)); }
