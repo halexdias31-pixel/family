@@ -193,8 +193,8 @@ function renameValue_(arg) {
   clearCache();
   const out = { from: from, to: to, changed: changed, merged: merged,
                 note: changed.length
-                  ? (merged.length ? 'Renamed and merged. Reload the site to see it.'
-                                   : 'Reload the site to see it.')
+                  ? (merged.length ? text_('msg-renamed-merged') + ' ' + text_('msg-reload-to-see')
+                                   : text_('msg-reload-to-see'))
                   : 'Nothing held that value — check the spelling.' };
   Logger.log(JSON.stringify(out, null, 2));
   return out;
@@ -375,14 +375,14 @@ function dpTutors_(add) {
       }
       if (!N(r.rate_per_hour)) {
         add('stops bookings', personDisplayName(r) + ' has no hourly rate',
-            'No preference never picks them, and they cannot be booked by name at a price.');
+            text_('dp-no-rate'));
       }
     }
     /* Email is how everybody finds out anything. Without one, every notification this system
        sends to that person is thrown away silently. */
     if (!S(r.email)) {
       add('nobody is told', personDisplayName(r) + ' (' + role + ') has no email address',
-          'Every message the site sends them is discarded.');
+          text_('dp-no-email'));
     }
   });
 }
@@ -392,7 +392,7 @@ function dpPlaceHours_(add) {
     if (!S(r.name)) return;
     if (!Object.keys(availSet(r.availability)).length) {
       add('stops bookings', S(r.name) + ' has no open hours',
-          'It will never appear as bookable.');
+          text_('dp-place-no-hours'));
     }
   });
 }
@@ -433,7 +433,7 @@ function dpDrive_(add, deep) {
   /* ---------- THIS USED TO RUN ON EVERY ADMIN PAGE LOAD § */
   const folder = deep ? getPostFolder() : null;
   if (deep && !folder) {
-    add('no posts can be made', 'There is no posts folder',
+    add('no posts can be made', text_('dp-no-posts-folder'),
         'Add `posts_folder` to the config tab with the id from the folder URL.');
   } else if (deep) {
     try {
@@ -442,7 +442,7 @@ function dpDrive_(add, deep) {
     } catch (err) {
       /* Not "no posts can be made" — the scan still works, and posting by dropping files into the folder is a complete route. § */
       add('one way of posting is unavailable',
-          'This deployment can read the posts folder but not write to it',
+          text_('dp-posts-read-only'),
           'Posting still works: put photographs in the folder and press ⟳ on the Posts screen. '
           + 'To upload from inside the app, appsscript.json must list .../auth/drive; then run '
           + 'authoriseDrive from the editor and accept the prompt, ticking every box; only when '
@@ -474,7 +474,7 @@ function dpAdmin_(add, deep) {
   if (!brand) {
     add('nobody can sign in as it', 'There is no account called ' + ADMIN_NAME,
         'Run makeBrandAccount(\'0000\') from the editor with a PIN of your own choosing. '
-        + 'Do it BEFORE removing admin from anybody else, or nobody can reach the controls.');
+        + text_('dp-admin-first'));
   /* `hasPin_`, NOT `S(brand.pin)`. § */
   } else if (!hasPin_(brand)) {
     add('nobody can sign in as it', ADMIN_NAME + ' has no PIN',
@@ -485,7 +485,7 @@ function dpAdmin_(add, deep) {
   }
   const admins = read(TAB.people).rows.filter(r => holdsSite_(r) && hasPin_(r));
   if (!admins.length) {
-    add('locked out', 'No account with the admin role has a PIN',
+    add('locked out', text_('dp-no-admin-pin'),
         'Nothing on the site can be edited by anybody. Fix a PIN on an admin row in the sheet.');
   }
 }
@@ -545,7 +545,7 @@ function checkEverything() {
     say('  → ' + (sc.verdict || sc.error));
   } catch (err) { say('  could not check: ' + err); }
 
-  say(''); say('If a tab says MISSING, open the site once as an admin.');
+  say(''); say(text_('setup-tab-missing'));
   say('If the tabs are all there and the site still looks old, the DEPLOYMENT is old —'); say('Deploy → New deployment, not Save.');
   return out.join('\n');
 }
@@ -614,7 +614,7 @@ function checkScopes() {
         + 'not the same as this token holding it: save appsscript.json, run authoriseDrive from '
         + 'the EDITOR and accept the prompt, then deploy a NEW version — the version is what '
         + 'carries the manifest, so authorising without redeploying changes nothing here.'
-      : 'This deployment holds everything it needs.',
+      : text_('setup-scopes-held'),
   };
 }
 
@@ -658,8 +658,8 @@ function authoriseDrive() {
   catch (err) { whole = ''; }
   if (whole !== 'NOT_REQUIRED') {
     stop.push(whole === 'REQUIRED'
-      ? 'Apps Script says some of the permissions the manifest lists are still not allowed'
-      : 'Apps Script could not say whether every permission is allowed');
+      ? text_('setup-perms-not-allowed')
+      : text_('setup-perms-unknown'));
   }
   /* AND DRIVE BY ITS WHOLE NAME, from the token itself. Unanswerable is not counted against it:
      asking needs `script.external_request`, and a token without that has already failed above. */

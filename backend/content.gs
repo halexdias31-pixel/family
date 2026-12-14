@@ -27,8 +27,8 @@ function geocodeVenues_(force) {
   if (!want.length) {
     return { placed: 0, alreadyPlaced: t.rows.filter(r => N(r.lat) && N(r.lng)).length,
              noPostcode: noPostcode,
-             note: noPostcode.length ? 'Fill in a postcode for those and run it again.'
-                                     : 'Every venue with a postcode already has coordinates.' };
+             note: noPostcode.length ? text_('msg-geo-fill-postcode')
+                                     : text_('msg-geo-all-placed') };
   }
 
   let placed = 0;
@@ -97,9 +97,8 @@ function driveFix_() {
   return {
     consent: consent,
     say: (consent
-      ? 'Open the consent link and press Allow, ticking every box; then run authoriseDrive in the '
-        + 'Apps Script editor'
-      : 'In the Apps Script editor run authoriseDrive and press Allow, ticking every box')
+      ? text_('msg-drive-fix-consent')
+      : text_('msg-drive-fix-editor'))
       + '. Only when its last line says READY: Deploy → Manage deployments → edit → Version: New '
       + 'version → Deploy. the authoriseDrive log says READY when it has worked.',
   };

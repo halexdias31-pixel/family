@@ -7,7 +7,7 @@
    rest openers, `variedLength`), the word frequency rank past which a word is rare (`rareRank`), the words under which an answer is short
    (`shortWords`), a level's share kept just below the next (`below1`) and its narrowest band (`minBand`), the digits a number is held
    exactly in (`digitsExact`), and a point's words said (`saysMax`). */
-const LEVELS_ = { variedLength: 0.6, rareRank: 3000, shortWords: 40, below1: 0.999, minBand: 0.01, digitsExact: 15, saysMax: 80 };
+const LEVELS_ = { variedLength: 0.6, rareRank: 3000, shortWords: 40, below1: 0.999, minBand: 0.01, digitsExact: 15, saysMax: 80, probe: 'An answer.' };
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
@@ -433,7 +433,7 @@ function markAlgebraKey_(x, D) {
    wrong score): the key's words before its explanation, the key, or a plain accept must get full marks by the rule. An essay's rule (levels,
    PEEL) marks an essay, not a key, and stands when its type's rule set is held. because: owner */
 function markRuleSelf_(rule, x, A, D) {
-  if (/^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(rule)) return !!markRule_(rule, 'An answer.', x, A ? A.or : '|', D, '');
+  if (/^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(rule)) return !!markRule_(rule, LEVELS_.probe, x, A ? A.or : '|', D, '');
   const key = x && x[A ? A.key : 'answer'], forms = [String(key || '').split(/&mdash;|—/)[0], key].concat(
     /* a key computed from the question's own numbers (markTypeRule_, tools/lib/mark-import.js) with no scheme key: its own values are its key */
     key == null && /^\s*rule:\s*count \d+,\s*(?:each|at 1) eq /i.test(rule) ? [[...String(rule).matchAll(/\beq (-?[\d.]+(?:e-?\d+)?)/g)].map(m => m[1]).join(', ')] : key == null && /^\s*rule:\s*(?:equiv|simplest)\s/i.test(rule) ? [String(rule).replace(/^\s*rule:\s*(?:equiv|simplest(?:\s+(?:simplify|expand|factori[sz]e))?)\s+/i, '')] : []).concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
