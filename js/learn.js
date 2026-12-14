@@ -667,9 +667,9 @@ const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TIC
    pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
    they are in its set, pressed to add or take them out; only people already linked (no user search). A task no one owns (a tutor) is shared
    as a task naming it (tasks.gs taskSet_), so it is in both Dockets. because: should+persons */
-const ITEM_SET = {};
+const TASK_SET = {};
 const taskOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
-const taskSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = listOf_;
+const taskSetOf_ = x => { const k = pickKey_(x); if (k in TASK_SET) return TASK_SET[k]; const me = USER && USER.personId, list = listOf_;
   if (taskOwned_(x)) return list(x.person_id);
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
@@ -856,9 +856,9 @@ function taskSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
   const now = taskSetOf_(x), out = now.indexOf(p) !== -1;
-  const was = ITEM_SET[k], had = k in ITEM_SET; ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
+  const was = TASK_SET[k], had = k in TASK_SET; TASK_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
   saved_(outbox_({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
-    { undo: () => { if (had) ITEM_SET[k] = was; else delete ITEM_SET[k]; }, again: () => taskSetPerson_(el), back: () => taskSetPerson_(el) });
+    { undo: () => { if (had) TASK_SET[k] = was; else delete TASK_SET[k]; }, again: () => taskSetPerson_(el), back: () => taskSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
