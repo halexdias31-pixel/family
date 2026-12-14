@@ -80,7 +80,7 @@ function marker(read, plant) {
   if (P2[plant]) lv = lv.replace(P2[plant][0], P2[plant][1]);
   /* (the stored verdict is read again in the one entry, js/mark-levels.js markAnswer_) */
   if (plant === 'stored') lv = lv.replace("if (verdict === 'right') return true;\n  /* A STORED", "if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';\n  /* A STORED");
-  if (plant === 'bullets') lv = lv.replace(/\n\s*if \(typed\.trim\(\) && markCheck_\(x, typed\.split\('\\n'\)\[0\], A\)\) return [^\n]*/, '');
+  if (plant === 'bullets') lv = lv.replace(/\n\s*if \((?:!unequal && )?typed\.trim\(\) && markCheck_\(x, typed\.split\('\\n'\)\[0\], A\)\) return [^\n]*/, '');
   const box = { module: undefined, WORDS_FILE: {} };
   vm.runInNewContext(mk + '\n' + lv + '\nconst learnAsk_ = x => (' + JSON.stringify(A) + '); const learnDrawKey_ = x => null; const learnForm_ = x => ({});\n' +
     'const learnMarkData_ = () => ({ rows: ' + read('data/settings/marking.json') + ', freq: new Map(' + JSON.stringify(JSON.parse(read('data/word-freq.json')).words) + '.map((w, i) => [w, i])) });\n' +
