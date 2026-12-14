@@ -7,7 +7,7 @@ const kindSee_ = k => ((KINDS_()[k] || {}).see || {});
 /* A DETAIL THAT OPENS ITS ROW (owner, 10 Dec: everything is a task or a person): the first detail with an `audience` or an `end` whose detail the
    row holds (kinds.json: a person's `teaches`, a place's `bestRate`), whatever its kind; it says who the row opens to, the end its details serve and
    its prices' (`moneyEnd`). One rule keyed on a detail, never a kind. */
-const fieldRule_ = x => { if (!x || typeof ITEM_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
+const detailRule_ = x => { if (!x || typeof ITEM_KINDS !== 'object') return null; const h = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
   return (ITEM_KINDS.facets || []).find(f => (f.audience || f.end != null) && h(x[f.field])) || null; };
 /* SHARED WITH THE GUEST ACCOUNT (data/settings/schema.json `sees`: public = shared with the guest; its token, `sees.guest`, read from the
    schema the build carries, never restated). because: should.once */
@@ -15,7 +15,7 @@ const guestShared_ = x => { const g = ((typeof ITEM_KINDS === 'object' && ITEM_K
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (both from data/settings/schema.json sees.audience, laid on by the build). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = m ? KINDS_()[m.kind] : defOf_(x || {});
   if (guestShared_(x)) return ['anyone']; /* a row shared with the guest account is public (data/settings/schema.json sees.guest: chess) */
-  const D = fieldRule_(x); if (D && D.audience) return [].concat(D.audience); /* a detail's audience (fieldRule_: a listed profile, anyone) */
+  const D = detailRule_(x); if (D && D.audience) return [].concat(D.audience); /* a detail's audience (detailRule_: a listed profile, anyone) */
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
    one row — it is a library row (its activity a library's, kinds.json `library`); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each task in its set). because: should.private */
@@ -37,8 +37,8 @@ const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length)
 /* THE VIEWER'S PART (owner, 9 Dec: no roles, every account the same): the owner (`admin`, sent all), else a `member`, signed out none (the guest's). */
 const viewerPart_ = (u = USER) => !u ? '' : typeof may_ === 'function' && may_('site', u) ? 'admin' : 'member';
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, a = typeof libAct_ === 'function' ? libAct_(x || {}) : (x || {}).kind, k = (K.endOf || {})[a] != null ? a : (x || {}).kind;
-  const D = fieldRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (fieldRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
-  return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
+  const D = detailRule_(x), spec = { end: D && D.end != null ? D.end /* a detail serves its own end (detailRule_: a public profile, teaching) */ : (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {}, moneyEnd: D && D.moneyEnd ? D.moneyEnd /* and its prices as it says (a public price: offer) */ : (K.moneyEnd || {})[k] || '' }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
+  return partyTo_(x, ids) || partSees_(viewerPart_(u), detailEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that
    does not answer it is. None is no limit. because: persons (a person notices only so much at once) */

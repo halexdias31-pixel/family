@@ -63,7 +63,7 @@ const priceFields_ = () => (typeof ITEM_STORE_KINDS === 'object' && ITEM_STORE_K
    the owner. Prices are hidden from nobody (owner, 9 Dec: children see prices like everyone else). because: should.private+owner */
 const seeHides_ = (hide, admin) => (!admin && (hide || {}).admin) || [];
 /* A DETAIL'S END: its own (tools/kinds.js fieldEndsOf), else a price detail's the kind's money end (an exchange or an offer), else the kind's. */
-const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f]
+const detailEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f]
   : (spec || {}).moneyEnd && priceFields_().indexOf(f) !== -1 ? spec.moneyEnd : (spec || {}).end || ''; };
 const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.serves || {})[part || 'guest'];
   return !end || !sv || sv.indexOf(end) !== -1; };

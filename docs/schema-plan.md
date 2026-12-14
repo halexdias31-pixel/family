@@ -158,7 +158,7 @@ tab (the existing `book()` archive pattern) and the PR says how to restore.
    chess-key-13dec (backup first, proven live), then its `key` went. The library is at 0 schema violations.
    *Second part (13 Dec):* tools/checks/sees-matrix.js captured who sees what (142 rows x guest/self/parent/tutor/site holder, and all 31
    permissions rows) before any move and holds it byte for byte. Then, each fact once in schema.json: `sees.audience.kinds` (8 kinds and
-   activities), `sees.audience.stored` (29 stored kinds' see.who), `sees.audience.details` (teaches, bestRate: fieldRule_), `can.posts`
+   activities), `sees.audience.stored` (29 stored kinds' see.who), `sees.audience.details` (teaches, bestRate: detailRule_), `can.posts`
    (56 action/item/verb roles, behind can_/guestMay_). tools/lib/kinds-src.js lays them on as kinds.json is read (tools/lib/schema.js
    audienceInto, canInto); permissions.json and the backend gates came out byte-identical; tools/checks/schema.js fails any restatement.
    Left for later steps: the access code still reads kinds' audience words (self/parent/tutor) rather than made_by/shared_with/people alone.

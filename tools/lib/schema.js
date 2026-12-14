@@ -121,7 +121,7 @@ function listFields(M, kinds) {
   return [...out].sort();
 }
 
-/* A FIELD'S FORM TYPE, DERIVED (step 3b, 13 Dec): the site's form words (js/view.js fieldsOf_: text, number, when, titles, repeat, object,
+/* A FIELD'S FORM TYPE, DERIVED (step 3b, 13 Dec): the site's form words (js/view.js detailsOf_: text, number, when, titles, repeat, object,
    flag, date) from the schema's one type, so kinds.json `list.fields` never restates a declared field's type: a list is titles (tags), money a
    number in GBP, minutes a number, a datetime a when; the rest text. formOf(spec) -> { type, unit? }. */
 const FORM_ = { list: 'titles', money: 'number', minutes: 'number', number: 'number', datetime: 'when', date: 'date', repeat: 'repeat', object: 'object', bool: 'flag' };

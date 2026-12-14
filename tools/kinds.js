@@ -62,17 +62,17 @@ const pricesOf = j => { const F = require('./lib/schema.js').load().kinds.task, 
   Object.keys(F).forEach(f => { const s = F[f]; if (s.type === 'money') m.push(f); if (s.type === 'object' && s.of === 'money') m.push(...(s.keys || [])); });
   return [...new Set(m.concat((((j || {}).details || {}).price || {}).fields || []))]; };
 /* EACH KIND'S MONEY END: a price field it holds is an exchange when its rows name their parties, else an offer (js/shared-country.js
-   fieldEnd_ gives it to any price field the kind does not end by name). */
+   detailEnd_ gives it to any price field the kind does not end by name). */
 const moneyEndsOf = K => { const out = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {};
   out[k] = [].concat(sh.owner || []).length > 0 || !!(v.store || (v.list || {}).store) ? 'exchange' : 'offer'; }); return out; };
 function fieldEndsOf(K, end, cols, prices) {
-  const fieldsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], (cols || {})[sh.tab] || [], sh.show || [], sh.id || [], sh.owner || [],
+  const detailsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], (cols || {})[sh.tab] || [], sh.show || [], sh.id || [], sh.owner || [],
     Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).admin || []))]; };
   const open = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, t = (v.sheet || {}).tab; if (t && [].concat(v.audience || []).indexOf('anyone') !== -1)
     ((v.sheet || {}).show || []).forEach(f => { (open[t] = open[t] || new Set()).add(f); }); });
   const out = {};
   Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {}, money = prices || [], own = {}, money0 = moneyEndsOf({ [k]: v })[k];
-    fieldsOf(v).forEach(f => {
+    detailsOf(v).forEach(f => {
       const link = String(f).replace(/_ids?$/, '');
       const e = [].concat(sh.id || [], sh.owner || []).indexOf(f) !== -1 || /_id$/.test(f) && !K[link] || (open[sh.tab] && open[sh.tab].has(f)) ? ''
         : money.indexOf(f) !== -1 ? money0
