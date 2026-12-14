@@ -142,7 +142,7 @@ function learnRows_() { const use = LEARN.use || Object.keys(LEARN.slices) /* no
    record and count was worked out again): a slice row joined with its card once (kept while its card is the same), and its mark scheme made
    once while the words in hand are the same; the rows are the same objects step after step, so what is kept on them stays kept. because: should.now */
 const LEARN_JOINED_ = new WeakMap(), LEARN_SCHEME_ = new WeakMap();
-/* a question's mark scheme made again (new words came): its side field cleared, as when it was first made, then made. */
+/* a question's mark scheme made again (new words came): its side detail cleared, as when it was first made, then made. */
 const learnSchemeAgain_ = x => { const A = (defOf_(x) || {}).answer, S = A && A.side; if (S && x[S.field] === S.question) delete x[S.field]; return learnScheme_(x); };
 function learnRowsNow_(use) {
   const ix = LEARN.index;
@@ -445,7 +445,7 @@ function learnAnswerPart_(x) {
   /* MARKING SHOWS ONLY THE SCORE (owner, 7 Dec): what was given and the got pill; never the key or how it is marked (that is the mark scheme task, learnScheme_). because: should.grow */
   return pill_('answer', { join: '', attrs: pad ? {} : { style: '--w: 10em' }, html: [pad ? learnPad_(x, t) : '', box(true)].concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) }); /* AFTER ENTER THE TAG IS EMPTY AGAIN (owner, 13 Dec): what was written is an attempt (entries), the mark says the score */
 }
-/* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
+/* THE MARKS GOT, IN THE ENTRY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+owner */
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C && (C.marks > 0 || ok === false)) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
@@ -471,7 +471,7 @@ function learnGiven_(el, x) {
    for its key exists; null while none does — no verdict is made up. The answer is `typed\nink`, as learnGiven_ sends it. because: word:shows (a false thing shown makes a person know less), learn */
 function learnMarkOf_(x, given, verdict) {
   const A = learnAsk_(x);
-  /* a typed answer: the one marker (js/mark-levels.js markAnswer_), as an emailed sheet's reply is marked. because: owner */
+  /* a typed answer: the one marker (js/mark-levels.js markAnswer_), as an emailed sheet's entry is marked. because: owner */
   if (A && !x[learnForm_(x).drawn]) return markAnswer_(x, given, verdict, A, learnMarkData_());
   if (verdict === 'right') return true;
   /* a drawn answer: the geometric marker, where its own example scores */
@@ -512,7 +512,7 @@ const learnPenAt_ = e => { const P = learnPen_; if (!P || e.pointerId !== P.id) 
 document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const t = learnPen_.pad.dataset.k; learnPen_ = null; learnInkSoon_(t); } })); /* the pen lifted ends the stroke. because: should.grow (a person answers by drawing) */
 /* AN ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
-   their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: word:shows */
+   their entries (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: word:shows */
 function learnKeep_(t, x, o) {
   const tr = LEARN.tried[t];
   if (!tr) return;
@@ -544,7 +544,7 @@ function tickFacetNow_(x) { if (!tickListed_(x)) return x && '_m' in x ? { day: 
   const now = localMinIso_(), d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN), dm = '_m' in x ? x._m : tickDueAt_(x, now);
   return { day: tickDaySay_(dm),
     /* THE CARD'S PILLS (owner, 6 Dec: every detail a pill, kinds.json taskName..withWho): its name, day and time to its end, length, how far off,
-       place, people (its subject is the site's own subject facet, read from the row); each read from the task, never stored. because: should.once+word:time */
+       place, people (its subject is the site's own subject detail, read from the row); each read from the task, never stored. because: should.once+word:time */
     outcome: tickOutcome_(x),
     ...tickFacetMore_(x) }; }
 /* AN OCCURRENCE'S OUTCOME, A FINDER STEP (owner, 9 Dec): the outcome word its typer's own latest entry is (done, cancelled late, absent, cancelled); a note or nothing is none. Read, never stored. */
@@ -749,7 +749,7 @@ function itemPills_(x) {
 /* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
    papers, "Ask for a printed copy" (and with mark schemes) asks for the whole selection as one bundle (backend/print-post.gs, the one action
    `item`, mode print). Once asked, its step is said instead (requested, approved, printing, posted with tracking), from the requester's own
-   task (item_id print:<key>) or the reply; never a price (children never see prices: the price is on the owner's task alone). On the owner's
+   task (item_id print:<key>) or the entry; never a price (children never see prices: the price is on the owner's task alone). On the owner's
    own "Approve print" task, Decline (his tick approves it). because: should.once+owner */
 const PRINT_SAID = {};
 const printSel_ = () => printPapersOf_(TOOL_FROM_.sel);
@@ -799,7 +799,7 @@ const printTap_ = el => (el.dataset.op === 'ask' ? printAskTap_(el) : el.dataset
 /* EMAIL A SHEET UNDER SHARE (owner, 8 Dec, queue 3: no new buttons, as "Ask for a printed copy"): on any card of a Finder selection that holds
    papers or worksheets, the owner alone sees "Email to a student"; tapped, the people he looks after or teaches (sharePeople_) as choices; one
    chosen, the backend (backend/email-sheet.gs, the one action `item`, mode sheet) emails them the sheet with its PDF. Then it says so, and
-   "Mark the emailed answers" reads the replies and keeps each answer marked on their record. because: should.once+owner */
+   "Mark the emailed answers" reads the entries and keeps each answer marked on their record. because: should.once+owner */
 const SHEET = { pick: '', said: {}, id: {} };
 function sheetPills_(x) {
   if (!USER || !x || x.paper_id == null || !may_('site')) return [];
@@ -816,7 +816,7 @@ const sheetAsk_ = (key, body) => asked_(() => api(Object.assign({ action: 'item'
 function sheetTap_(el) {
   const key = el.dataset.key, op = el.dataset.op;
   if (op === 'pick') { SHEET.pick = key; paint(); return; }
-  if (op === 'replies') { sheetAsk_(key, { op, id: SHEET.id[key] || '' }); /* none: every send's new replies */ return; }
+  if (op === 'replies') { sheetAsk_(key, { op, id: SHEET.id[key] || '' }); /* none: every send's new entries */ return; }
   const papers = printSel_(); if (!papers.length) return;
   SHEET.pick = ''; SHEET.said[key] = sayRaw_({ w: 'sheet-sending' }); paint();
   sheetAsk_(key, { op: 'send', who: el.dataset.p, papers, words: (STUFF.filters || []).map(f => f && f.value).filter(v => typeof v === 'string' && v !== ANY_).join(' \u203a ') });

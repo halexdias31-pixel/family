@@ -32,7 +32,7 @@ function doGet(e) {
     /* `?quota=1`: last night's percentages of the daily limits, numbers only (nightly.gs quotaNightly; tools/quota.js warns in CI). */
     /* `?cards=machine`: the minted cards, from the Ledger (library-machine.gs libMachineCards_), for the deploy's build; public cards only. */
     if (S(p.cards) === 'machine') return jsonRaw_(JSON.stringify(libMachineCards_()));
-    /* `?cards=has`: each row's fields that hold words, by name alone (library-machine.gs libMachineHas_), for the deploy's `lib_has`. */
+    /* `?cards=has`: each row's details that hold words, by name alone (library-machine.gs libMachineHas_), for the deploy's `lib_has`. */
     if (S(p.cards) === 'has') return jsonRaw_(JSON.stringify(libMachineHas_()));
     /* `?jobs=proven`: the one-off jobs that are done (setup.gs jobsProven_), stripped at deploy by tools/jobs-proven.js. */
     if (S(p.jobs) === 'proven') return jsonRaw_(JSON.stringify(jobsProven_()));
@@ -87,11 +87,11 @@ function doGet(e) {
   } finally { SETTINGS_KEPT_ON_ = false; }
 }
 
-/* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME REPLY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as
+/* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME ENTRY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as
    its own POST would be (dopost.gs postRun_: the one gate, the net, the handler) and laid on as `asks.<kind:verb>`, never in the kept body, so
-   the open waits for one round trip, not three. A reply that is not in is asked for by the site as before. because: should.now */
+   the open waits for one round trip, not three. A entry that is not in is asked for by the site as before. because: should.now */
 /* AN HOUR (10 Dec: kept 300 s, the asks built after a deploy were gone before the first sign-in): the key already changes with any write, the
-   Ledger's own stamp, the viewer's submissions and the day. */
+   Ledger's own stamp, the viewer's entries and the day. */
 const GET_ASKS_TTL = 3600;
 /* AND THE VIDEOS (owner, 10 Dec: profiled after sign-in, video:fetch was the page's one request beyond the payload). */
 const GET_ASKS_ = [{ ask: 'docket:fetch', body: { read: true } }, { ask: 'video:fetch', body: {} }];
@@ -101,7 +101,7 @@ function getAsks_(out, p, askedBy_) {
   const cb = JSONP_CB, asks = {};
   JSONP_CB = '';
   /* KEPT PER VIEWER (owner, 8 Dec: speed): each ask's answer is kept GET_ASKS_TTL s under the payload's own generation and this viewer's
-     submissions stamp, so any write the payload would see (a new generation, the Ledger changed by hand, their own tick) asks again. */
+     entries stamp, so any write the payload would see (a new generation, the Ledger changed by hand, their own tick) asks again. */
   const pid = pidOf_(viewer), key = 'asks|' + payloadGen_() + '|' + BACKEND_VERSION + '|' + pid + '|' + submissionsStamp_(pid) + '|' + new Date().toDateString() + '|';
   GET_ASKS_.forEach(a => {
     try {
@@ -122,7 +122,7 @@ function getAsks_(out, p, askedBy_) {
   return jsonRaw_((tail[1] ? raw.slice(raw.indexOf('(') + 1, -2) : raw).slice(0, -1) + ',"asks":' + JSON.stringify(asks) + '}');
 }
 
-/* THE STORED ANSWER: the cache key for this viewer, and the reply itself when a kept copy may be sent. */
+/* THE STORED ANSWER: the cache key for this viewer, and the entry itself when a kept copy may be sent. */
 function getCached_(p, askedBy_, mark) {
   /* ---------- THE ANSWER FROM LAST TIME, IF THERE IS ONE § */
   /* THE TOKEN'S PERSON, NOT THE URL'S — see `payloadKey_`. Resolving it here costs one digest and
@@ -138,7 +138,7 @@ function getCached_(p, askedBy_, mark) {
   if (cacheKey && !warming) {
     const kept = cacheGet_(cacheKey);
     /* ---------- A HIT SAYS SO § */
-    /* AND THIS VIEWER'S SUBMISSIONS AND FILMS, FRESH — the stored body has neither (`payloadWithFresh_`). */
+    /* AND THIS VIEWER'S ENTRIES AND FILMS, FRESH — the stored body has neither (`payloadWithFresh_`). */
     if (kept) { mark('cache'); return { cacheKey, hit: jsonRaw_(payloadWithFresh_(kept, freshFor_(cacheViewer), true)) }; }
   }
   return { cacheKey, hit: null };
@@ -261,7 +261,7 @@ function getKeepAndSend_(payload, cacheKey) {
   }
   return jsonOut(payload);
 }
-/* ---------- `payload.family`, BUILT FOR ONE VIEWER — AND FOR THE SIGN-IN REPLY § */
+/* ---------- `payload.family`, BUILT FOR ONE VIEWER — AND FOR THE SIGN-IN ENTRY § */
 function familyOf_(me) {
   const out = { familyFor: '', family: [] };
   if (!me || !pidOf_(me)) return out;
@@ -288,7 +288,7 @@ function familyOf_(me) {
   return out;
 }
 
-/* ---------- THE STORED BODY, WITH THIS VIEWER'S SUBMISSIONS (AND AN ADMIN'S FILMS) LAID ON § */
+/* ---------- THE STORED BODY, WITH THIS VIEWER'S ENTRIES (AND AN ADMIN'S FILMS) LAID ON § */
 function submissionsNow_(viewer) {
   try { return submissionsFor_(viewer); }
   catch (err) { return { for: '', mine: {} }; }
@@ -356,7 +356,7 @@ function submissionsTouched_(pid) {
 }
 /* ONE ATTEMPT RECORD (refactor 3h, 7 Dec; docs/derive.md): a press, whatever it answered (a question, a Docket tick), is one record
    { id, who, key, typed, got, when, came, feedback }: what was entered, the verdict, when it was pressed and when it reached the sheet. The
-   submissions rows are its store; every reader takes attempts through attemptsAll_. because: should.once */
+   entries rows are its store; every reader takes attempts through attemptsAll_. because: should.once */
 function attemptOf_(r) {
   const came = answerAtMs_(r[colName_('submittedAt')]);
   return { id: eventIdOf_(r), who: pidOf_(r), key: S(r.key), typed: S(r.answer), got: S(r.verdict), when: answerAtMs_(r[colName_('pressedAt')]) || came, came: came, feedback: S(r.feedback) };

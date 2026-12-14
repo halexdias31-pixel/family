@@ -385,10 +385,10 @@ function markRuleSelf_(rule, x, A, D) {
 const markRulesOf_ = (x, A) => String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').map(s => s.trim()).filter(s => /^rule:/i.test(s) && !/^rule:\s*(?:expr|eqn)\b/i.test(s));
 /* CAN THE CODE MARK IT (ONE DECISION, owner 9 Dec: one path per job): a typed key, a rule the engine reads, or the rule its question type gives.
    The site (js/learn.js learnMarkable_, which adds drawn keys) and the importer (tools/lib/mark-import.js markable) both ask here; held by
-   tools/checks/one-markable.js. `A`: the question's ask (its key and accept fields); none: answer and accept. */
+   tools/checks/one-markable.js. `A`: the question's ask (its key and accept details); none: answer and accept. */
 const markKeyed_ = (x, A, D) => !!x && (x[A ? A.key : 'answer'] != null || !!markRulesOf_(x, A).length || !!markTypeRule_(x, D));
 /* THE ONE MARKER'S ENTRY FOR A TYPED ANSWER (owner, 9 Dec: one marker; no AI in marking; never a wrong score): the site (js/learn.js
-   learnMarkOf_) and an emailed sheet's reply (js/shared-print.js sheetMarkPure_) both mark here. `A` the question's ask (key, accept, or);
+   learnMarkOf_) and an emailed sheet's entry (js/shared-print.js sheetMarkPure_) both mark here. `A` the question's ask (key, accept, or);
    `D` the marking data (null until loaded, or where none is held: levels and PEEL rules are then not read). markAnswer_ gives true (right),
    false (wrong) or null ("Can not be marked yet"). because: owner */
 function markCheck_(x, given, A) { return markTyped_(given, x[A.key], x[A.accept], A.or); }

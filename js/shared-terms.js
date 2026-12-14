@@ -85,7 +85,7 @@ function bookableSpaces() {
 function spaceFor(label) {
   const want = norm(label);
   const all = bookableSpaces();
-  /* An older saved "At home" answer is the venue row marked `takes_all_seats`, found by its field. */
+  /* An older saved "At home" answer is the venue row marked `takes_all_seats`, found by its detail. */
   if (want === norm('At home')) return all.find(x => x.takesAllSeats) || null;
   return all.find(x => norm(x.label) === want) || null;
 }

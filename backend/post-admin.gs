@@ -4,7 +4,7 @@
 /* checker ticks (1050) */
 
 
-/* ONE WRAPPER FOR A HANDLER THAT MAY THROW: its reply as JSON, or the error said after `said`. */
+/* ONE WRAPPER FOR A HANDLER THAT MAY THROW: its entry as JSON, or the error said after `said`. */
 function jsonTry_(run, said) {
   try { return jsonOut(run()); } catch (err) { return jsonOut({ error: S(said) + S(err && err.message || err) }); }
 }

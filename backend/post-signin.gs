@@ -13,7 +13,7 @@
 function postVerifyLogin_(body, action, began) {
   const t0 = readKind_('person');
   /* `probe` WITH NO PIN: only whether an account answers to the name or email, so Find's PIN step can offer Make an account (owner, 15 Nov). */
-  /* No PIN is checked and no attempt is counted; it says no more than a wrong PIN's reply already does. */
+  /* No PIN is checked and no attempt is counted; it says no more than a wrong PIN's entry already does. */
   if (body.probe === true) {
     const n = identityRows_(t0.rows, S(body.email || body.name)).rows.length;
     return jsonOut({ success: false, probe: true, known: n > 0 });

@@ -7,7 +7,7 @@
    A job: { tab, kinds?, from, to, write?, make?, said? } or { parts: [{ tab, kinds?, from, to, write?, make? }], said? }
      read()         the tab's rows when it is not one read() knows (an old tab outside WHERE)
      from(t)        the rows of t to change (t = read(tab), or storeImg_(tab, kinds) for stored kinds)
-     to(row, t)     { field: value } to set (undefined removes the field); null deletes the row; {} leaves it
+     to(row, t)     { detail: value } to set (undefined removes the detail); null deletes the row; {} leaves it
      write(row, set, t)  how the set is written when it is not cell by cell (a stored JSON cell): '' or why not
      make(row)      the row stays; something is made from it (after the backup holds the row): '' or why not
      said(list)     the job's own words for what it did */
@@ -40,7 +40,7 @@ function migrate_(job) {
     });
   });
   if (!list.length) return 'nothing to do'; // because: persons (the owner reads what the job did; sheet rows count from the header, 1)
-  /* THE BACKUP FIRST: one line per old value (tab, id, field, was); a line already held is not added again; nothing changes until all read back. because: should.safe */
+  /* THE BACKUP FIRST: one line per old value (tab, id, detail, was); a line already held is not added again; nothing changes until all read back. because: should.safe */
   const H = TAB_HEADS.backup, bk = tabSheet_(job.backup, H);
   const lines = [].concat(...list.map(x => (x.drop || x.make ? [[x.p.tab, migrateKey_(x.row), '*', migrateCells_(x.t, x.row)]]
     : x.f.map(k => [x.p.tab, migrateKey_(x.row), k, S(x.row[k])]))));

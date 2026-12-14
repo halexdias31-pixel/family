@@ -6,7 +6,7 @@
    deploy and the papers run read them from it into the build (tools/machine-cards.js). Nothing else, and only from a caller holding the CI
    key. The key is never stored: the deploy writes only its hash (CI_KEY_HASH, backend/ci-key.gs, made from the deploy's own credentials and
    never committed), so it changes whenever those do. The rows then go in through the one importer (libImport_: checked, written, read
-   back, all or nothing), which replaces the hand-made words; `accept` and every field not sent are kept. */
+   back, all or nothing), which replaces the hand-made words; `accept` and every detail not sent are kept. */
 function postLibImportMachine_(body) {
   return jsonTry_(() => {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
@@ -91,7 +91,7 @@ function libMachineBackup_(rows) {
 }
 
 /* ONE ROW THE DOOR TAKES: a question's words (and its card, when new), or a new paper's document card alone. A card is the public card
-   only: its own id, a P- paper, values text or numbers, no private field (no words ride in on a card). */
+   only: its own id, a P- paper, values text or numbers, no private detail (no words ride in on a card). */
 function libMachineRowOk_(r) {
   /* the answer rides when its mark scheme was read; without one (owner, 7 Dec) the words come alone and the answer attaches later, by id */
   const id = String(r.id), words = typeof r.html === 'string' && r.html && (r.answer == null || (typeof r.answer === 'string' && !!r.answer));
@@ -112,7 +112,7 @@ function libMachineInsertOk_(r) {
     /^INS-[A-Z0-9-]+$/.test(String(r.id)) && typeof r.source_text === 'string' && !!r.source_text.trim();
 }
 
-/* WHICH WORDS EACH ROW HOLDS, from their source (`?cards=has`): { id: its fields that hold words, in the library's order }, the names alone
+/* WHICH WORDS EACH ROW HOLDS, from their source (`?cards=has`): { id: its details that hold words, in the library's order }, the names alone
    (the same list a card's public `lib_has` says), so the deploy brings a held card's `lib_has` up to what the Ledger holds once an import
    adds a key (tools/machine-cards.js). No words leave. because: word:derive (least work: code does it, not a person) */
 function libMachineHas_() {

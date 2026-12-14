@@ -1,5 +1,5 @@
-/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextFacets` — every field that
-   splits what is left, one row per end — and every record's card part not drawn by its kind is its field, shown as `sees_` allows
+/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextFacets` — every detail that
+   splits what is left, one row per end — and every record's card part not drawn by its kind is its detail, shown as `sees_` allows
    (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
 /* ONE MAKER OF WORDS (site.form, owner 4 Dec): every word, name, time, number, mark and label the site shows passes through say_ and nothing
@@ -20,7 +20,7 @@ const sayUnit_ = (n, u) => { try { return sayFmt_(locale_(), u).format(n); } cat
 /* ONE FORMAT OF SHOWN WORDS (owner, 4 Dec phone: "everything|A ∩ B — …", "P6 Sets, …", "Venn Diagrams & Set Notation"; axioms.json site): every
    stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
    leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
-   a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list field ("a|b|c") is never one
+   a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list detail ("a|b|c") is never one
    string: a work's title (WORK_TITLES_, every `w_work` the library holds: The Sign of Four) keeps its published case. sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
 const SAY_SEP_ = '|';
 /* A NAME IS SAID AS ITS SOURCE WROTE IT (owner, 13 Dec: "investigating small Business", "health and Performance"): never recased at display. tools/checks/no-recase.js */
@@ -28,14 +28,14 @@ const SAY_SEP_ = '|';
 const sayPublished_ = s => typeof SOURCE_NAMES === 'object' && Object.values(SOURCE_NAMES).indexOf(String(s)) !== -1;
 const sayTidy_ = s => sayPublished_(s) ? String(s) : (String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
   .replace(/\s*&\s*(?!#?\w+;)/g, ' and ') /* an entity (&#x27;) is never a word */.replace(/\s{2,}/g, ' ')); /* every name: because: site.form */
-/* A LIST FIELD AS ITS LINES: each item one formatted line (newlines and the separator both end an item). */
+/* A LIST DETAIL AS ITS LINES: each item one formatted line (newlines and the separator both end an item). */
 const sayLines_ = v => String(v == null ? '' : v).split(/\n+|\|/).map(t => t.trim()).filter(Boolean).map(sayTidy_);
 const say_ = v => esc(sayRaw_(v));
 /* TEXT: end */
 
 /* ONE MAKER OF PILLS (site.form, owner 4 Dec: "every part the site shows is made by one maker of pills, in one layout, with one set of looks"):
    pill_(is, o) is the one place visible markup is made. `is` names the part (a choice, a said pill, a typed place, a reading, a figure, a
-   table, a reply, a row, a card ...) and that alone sets its element and its look; o.text goes through say_, o.html is parts this maker already
+   table, a entry, a row, a card ...) and that alone sets its element and its look; o.text goes through say_, o.html is parts this maker already
    made (or a record's own markup made safe by safeHtml_), o.do/o.data/o.on/o.attrs its data. tools/checks/one-pill.js proves no other code makes
    an element or sets a class or a style. (pills) because: site.form */
 /* PILL: begin */
@@ -70,7 +70,7 @@ function pill_(is, o) {
   if (d[0] === 'button' && !String(inner).replace(/<[^>]*>|&nbsp;/g, '').trim() && !a['aria-label']) return '';
   return '<' + d[0] + at + (bar !== inner ? ' aria-label="' + inner + '"' : '') + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + bar + '</' + d[0] + '>');
 }
-/* THE ONE CARD (owner, item 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open facets), the body
+/* THE ONE CARD (owner, item 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open details), the body
    (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
    task, as on a question, the answer is the one way to complete it (Submit "done", learn.js learnSubmit_); the circle only shows. A done card greys; a lesson is
    the site's one colour turned green. No screen has a card of its own. because: should.once+site.form+persons (see clearly only what stands out) */
@@ -141,7 +141,7 @@ function answerEnds_(items, facet, endAt) {
   return { at, covered };
 }
 /* EACH FACET'S ENDS, KEPT BY PATH under the same key as the next choices (nextFacetsLib_), so the warm-up (shell.js nextWarm_) can work them
-   out one facet a turn, never holding the page for the whole count; ENDS_NOW_ is the path's while its choices are worked out. */
+   out one detail a turn, never holding the page for the whole count; ENDS_NOW_ is the path's while its choices are worked out. */
 const NEXT_ENDS_ = new Map(); let ENDS_NOW_ = null;
 function nextEndsOf_(path, lib) {
   let e = NEXT_ENDS_.get(path);
@@ -151,29 +151,29 @@ function nextEndsOf_(path, lib) {
 }
 /* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
-   each facet not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
-   ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the facets in the fixed door order
-   (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
+   each detail not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
+   ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the details in the fixed door order
+   (facetOrder_). Returns, for each end, its details with the values they offer. No detail is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
-/* A STEP IS A FIELD'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of field names here): a facet is never a step
+/* A STEP IS A FIELD'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of detail names here): a detail is never a step
    when its declaration says so (`step: false`: a date, a calculator note), when its values are topics of the learning web (`web`: found
-   through the web), or when its field names an id the facet does not say in words (a name ending Id/_id, read as it is). because: should.now */
+   through the web), or when its detail names an id the detail does not say in words (a name ending Id/_id, read as it is). because: should.now */
 const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.field) && !(f.read && f.read.by === 'fn')));
-/* WHAT IS GOT COMES AFTER WHAT THE THING IS (owner, 7 Dec): a facet about the viewer's attempt (`attempt`, declared) is asked and said last. */
+/* WHAT IS GOT COMES AFTER WHAT THE THING IS (owner, 7 Dec): a detail about the viewer's attempt (`attempt`, declared) is asked and said last. */
 const attemptLast_ = f => (f && f.attempt ? 1 : 0);
 /* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen, or once its parent no longer splits what is in view (one
    paper in view: its questions are the next split). because: site.form (every thing has one parent only; its address is its parents) */
 const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && c.value !== ANY_)
   || facetValues(items, facetDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
-/* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every facet over every item): the answer for the
+/* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every item): the answer for the
    same list on the same path in the same paint is the one already worked out (shell.js FACET_PAINT_ counts paints). */
 let NEXT_FACETS_ = { at: -1, items: null, out: null };
 function nextFacets(items) {
   if (typeof FACET_PAINT_ !== 'number') return nextFacetsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
   const path = JSON.stringify(STUFF.filters);
-  const n = typeof FACET_N_ === 'object' ? FACET_N_ : null; /* the counts that order the facets are asked too */
+  const n = typeof FACET_N_ === 'object' ? FACET_N_ : null; /* the counts that order the details are asked too */
   if (NEXT_FACETS_.items === items && NEXT_FACETS_.at === FACET_PAINT_ && NEXT_FACETS_.path === path && NEXT_FACETS_.n === n) return NEXT_FACETS_.out;
   const lib = nextFacetsLib_(items, path, n);
   const was = lib && NEXT_FACETS_LIB_.get(path);
@@ -186,7 +186,7 @@ function nextFacets(items) {
     if (NEXT_FACETS_LIB_.size > 12) NEXT_FACETS_LIB_.delete(NEXT_FACETS_LIB_.keys().next().value); }
   return out;
 }
-/* ACROSS PAINTS, FOR THE LIBRARY (live, 9 Dec: a tap on Learn worked the next choices out over ~16,000 questions and 88 facets afresh, 1.2-1.5 s
+/* ACROSS PAINTS, FOR THE LIBRARY (live, 9 Dec: a tap on Learn worked the next choices out over ~16,000 questions and 88 details afresh, 1.2-1.5 s
    of a phone's main thread): kept by path (the last 12; shell.js nextWarm_ fills the next taps' while the person reads); while every record in view is a library row (learn.js learnRows_, the same row objects) or a payload row (known by what it says), none a
    Docket task, the path, the viewer,
    the payload rows' words, the counts, the viewer's answers (LEARN.tried) and the minute are all the same, the choices are the ones worked out last time.
@@ -205,12 +205,12 @@ function nextFacetsLib_(items, path, n) {
   /* A PAYLOAD ROW (an icon, a film) IS KNOWN BY WHAT IT SAYS, never by which copy holds it (live, 9 Dec: a return visit's fresh payload, the same
      rows in new objects, threw the head start away mid-read and the next tap took 1-1.9 s): the same words keep it; a row changed, added or gone
      is a new key. So are the counts and the viewer, by what they say. */
-  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, ITEM_KINDS.facets || [], ITEM_KINDS.ends || []]); /* and the facets as declared */ } catch (e) { return null; }
+  let said = ''; try { said = JSON.stringify([LEARN.tried || {}, other, n || null, typeof USER === 'undefined' ? null : USER, ITEM_KINDS.facets || [], ITEM_KINDS.ends || []]); /* and the details as declared */ } catch (e) { return null; }
   if (other.length > 2000) return null;
   return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
 }
 /* WHAT THE PATH KEEPS, KEPT TOO (live, 9 Dec: after the next choices were kept, a tap's 0.2-0.4 s was mostly kept_ asking each of ~16,000
-   records its facets again, the Answer pill's words read afresh per record): under the same key as the next choices (nextFacetsLib_: the
+   records its details again, the Answer pill's words read afresh per record): under the same key as the next choices (nextFacetsLib_: the
    library rows themselves, any other row by its words, the answers, the viewer, the minute), by path, the places in the list that the path
    keeps are the ones it kept last time. tools/checks/finder-keep.js. because: should.now */
 const KEPT_LIB_ = new Map();
@@ -226,22 +226,22 @@ function keptKept_(all) {
 }
 function nextFacetsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
-  /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: facets `under`); a parent that some things in view
+  /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some things in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every thing has one parent only; its address is its parents) */
   const heads = new Set(facetOrder_().map(f => f.under).filter(Boolean));
-  /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
+  /* A DETAIL EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
-  /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
+  /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the details its
      own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a thing belongs with the end it was made for) */
   const lk = items.length && items.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
-  /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its field: a task's place, said from its place card; schema.json parts, every record's) */
+  /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
   const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
   const own = lk && new Set(['type'].concat(...(ITEM_KINDS.facets || []).filter(f => (f.kinds || []).some(k => lk.indexOf(k) !== -1) || (f.of === f.field && lf.has(f.of))).map(f => f.field)));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
-  /* A FACET NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
+  /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(items.map(facetKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   const scan = full => facetOrder_().forEach(facet => { if (none(facet)) return;
-    if (facet.heading /* a facet that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
+    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
@@ -256,14 +256,14 @@ function nextFacetsNow_(items) {
   scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
-  /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
+  /* ONE ROW (owner, 4 Dec; proven on /next/): one detail, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
   const order = facetOrder_(), rank = f => order.indexOf(f);
   const ok = [...by].filter(([f, v]) => !stepNot_(f) && (v.length >= 2 || heads.has(f.field) || f.some) && (v.length < items.length || f.under || f.attempt || heads.has(f.field)) /* a value per card is a name, never a step, unless it is a parent of parts or a part itself (declared `under`) */ && !v.some(x => ROW_NOT_.test(x)));
-  /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): facet A comes before B when every value of
-     B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other facet holds inside
-     one of its values; facets that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
+  /* GENERAL BEFORE SPECIFIC, BY NESTING (owner, 7 Dec: subject ⊃ board ⊃ tier ⊃ paper ⊃ question): detail A comes before B when every value of
+     B falls inside one value of A among the cards in view (and not the other way round); the first asked is one no other detail holds inside
+     one of its values; details that do not nest go by the build order. because: persons (find one by choosing, in turn, what it shares) */
   const vals = new Map(ok.map(([f]) => [f, facetAnswers_(items, f).map(l => new Set(l.map(spellKey_)))]));
   const nests = (A, B) => { const a = vals.get(A), b = vals.get(B), inside = new Map(); let any = false;
     for (let i = 0; i < items.length; i++) { if (!b[i].size) continue; if (a[i].size !== 1) return false; const av = [...a[i]][0];
@@ -285,25 +285,25 @@ function nextFacetsNow_(items) {
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
 const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
 
-/* ANY OTHER PART IS A FIELD (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
+/* ANY OTHER PART IS A DETAIL (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
-   A FIELD'S NAME IS ITS OWN NAME, SAID BY ONE RULE, label_ (owner, 9 Dec: no hand-written step or field label; docs/schema-plan.md step 4: schema.json
+   A FIELD'S NAME IS ITS OWN NAME, SAID BY ONE RULE, label_ (owner, 9 Dec: no hand-written step or detail label; docs/schema-plan.md step 4: schema.json
    `labels` the only exceptions, no words.json key saying a label the rule gives, tools/checks/schema.js): its words split at each capital, a
    trailing Id or unit dropped; a name that reads badly is renamed, never labelled (tools/checks/step-names.js); a sum in pence (its schema `unit`, else a name ending Pence) is
    money in the settings' currency (fmtMoney_); a date or moment is said in the place's locale (Intl, locale_). because: world:standards */
 const fieldDef_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).fields) || []).find(d => d.f === p) || {};
 const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
 /* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
-   code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of field names (the record's or any schema's) — known by the name's and the value's shape, never a field list. because: word:notice (a person can notice only a few things at once) */
+   code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of detail names (the record's or any schema's) — known by the name's and the value's shape, never a detail list. because: word:notice (a person can notice only a few things at once) */
 const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
   return /(^|_)ids?$|^kind$/i.test(p) || /[a-z]Ids?$/.test(p) || BOOL_WORD_RE.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
     || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r))
     || /^[a-z0-9]+(-[a-z0-9]+)+([,\s]+[a-z0-9]+(-[a-z0-9]+)+)*$/.test(s) || /^[a-z0-9-]+:[^\s:]+([,\s]+[a-z0-9-]+:[^\s:]+)*$/i.test(s)
     || (/^[a-z_]+([,\s]+[a-z_]+)*$/.test(s) && s.split(/[,\s]+/).some(w => fieldNames_().has(w) || (!!r && w in r && w !== p))); };
-/* Every field name any kind's schema declares: a value that is only these names ("html lead answer") lists fields, a machine's note. */
+/* Every detail name any kind's schema declares: a value that is only these names ("html lead answer") lists details, a machine's note. */
 let fieldNames__ = null;
 const fieldNames_ = () => fieldNames__ || (fieldNames__ = new Set(Object.values(KINDS_()).flatMap(d => (((d || {}).list || {}).fields || []).map(f => f.f)).filter(Boolean)));
-/* A NUMBER WITH A UNIT IS ONE FIELD (settings.json `units`): a name ending in a unit's word (sizeGb) is that unit, its name said without it and
+/* A NUMBER WITH A UNIT IS ONE DETAIL (settings.json `units`): a name ending in a unit's word (sizeGb) is that unit, its name said without it and
    its number in the unit's own words (Intl), never the key. because: world:standards */
 const fieldSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
 const fieldUnit_ = (k, p) => fieldDef_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[fieldSuffix_(p)] || '');
@@ -325,7 +325,7 @@ const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null 
   || (Array.isArray(v) && !v.length) || fieldNested_(v) || !sees_(Object.assign({}, r, { kind: k }), p) ? null
   : { type: 'text', f: p, text: label_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
 
-/* A NESTED VALUE IS ITS OWN PILLS (form: each named thing a pill saying itself): an object's fields, and each object in a list, drawn by the
+/* A NESTED VALUE IS ITS OWN PILLS (form: each named thing a pill saying itself): an object's details, and each object in a list, drawn by the
    same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: site.form+should.word */
 const fieldNested_ = v => v != null && typeof v === 'object' && (!Array.isArray(v) || v.some(x => x != null && typeof x === 'object'));
 const fieldParts_ = (p, r, k) => { const v = r && r[p];
@@ -357,8 +357,8 @@ function kindAsks_(tag) {
     
     .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(askKeep_(k), [].concat(...ls).filter(r => r && typeof r === 'object').map(r => Object.assign({}, r, K[k].ask.stamp || {}))); }))).then(() => { kindMake_(); sharedSeed_(); paint(); }); /* a shared task's one done, as it now stands */
 }
-/* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
-   `open`; each row wears the fields `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
+/* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named detail of
+   `open`; each row wears the details `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
    worked out on each draw, never stored. because: word:derive (least work: a copy is work that helps nobody) */
 function kindRows_(R) {
   let at = [[askPath_(DATA, R.from)[0], {}]]; /* because: word:derive (least work: a copy is work that helps nobody) */
@@ -368,10 +368,10 @@ function kindRows_(R) {
   const of = R.of || {}, by = of.field ? new Map(learnRows_().map(x => [learnWire_(x), x])) : new Map();
   return at.filter(([v]) => v && typeof v === 'object').map(([v, o]) => { const r = Object.assign({}, v, o), x = by.get(r[of.field]);
     (of.take || []).forEach(f => { if (x && x[f] != null && r[f] == null) r[f] = x[f]; });
-    /* `named`: the field `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons (what is known about a person is shown only to them and those who look after them) */
+    /* `named`: the detail `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons (what is known about a person is shown only to them and those who look after them) */
     if (nm && r[nm.as] == null && nm.map && nm.map[r[nm.field]] != null) r[nm.as] = nm.map[r[nm.field]]; return r; });
 }
-/* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
+/* A RECORD'S TIME (kinds.json `order`: its first detail that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
 /* NOW TO THE MINUTE (ISO, UTC), made once a minute: a sort asks timeOf_ twice a comparison. because: word:time */
 let NOW_MIN_ = [NaN, ''];
 const nowMinute_ = () => { const m = Math.floor(Date.now() / 6e4); if (m !== NOW_MIN_[0]) NOW_MIN_ = [m, new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN)]; return NOW_MIN_[1]; };
@@ -384,11 +384,11 @@ function timeOf_(x) {
 }
 /* IN TIME: a timed record before an untimed one, the timed by their time. because: word:time (things are in a place at a time, and change takes time) */
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
-/* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a form whose
-   inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
+/* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` detail and not its `unless`, for a viewer who `may_` its `who`, a form whose
+   inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` details and its fixed `set`; the kind's rows asked again. because: persons */
 const ACT_ROWS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
-/* WHAT ONE ROOT FIELD GIVES (kinds.json `derive`, owner 6 Dec): an item holding a rule's field (a LEGO set's `set_number`) is named by the
+/* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): an item holding a rule's detail (a LEGO set's `set_number`) is named by the
    world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the item. because: word:derive */
 const itemDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.derive) || [];
   const d = r ? D.find(x => r[x.field] != null && String(r[x.field]).trim() !== '') : null; if (!d) return null;
@@ -437,7 +437,7 @@ const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x
   const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
   itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => itemDelete_(x)); };
-/* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Reply button, no reply store, no messaging between people): what
+/* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Entry button, no entry store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
 const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => { const at = r.at ? String(localMinIso_(+r.at)).replace(' ', 'T') : '';
   return pill_('line', { html: [at ? pill_('time', { attrs: { datetime: at }, text: at.replace('T', ' ') }) : '', esc(r.words)] }); }) }) : ''; };
@@ -455,7 +455,7 @@ const cardToolPart_ = (x, k, on) => on === 'address' ? pill_('form', { html: [pi
 /* A SWITCH OF settings.json (`value.on`); none named, on. Switched off is the default: a missing switch is off. */
 const switchOn_ = name => !name || !!(((typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS[name]) || {}).value || {}).on;
 /* UPLOADABLE (owner, 13 Dec: built, not offered while adding is off): a file chosen under one's own task goes to the file door
-   (kinds.json posts file:save, backend postTaskFile_), which keeps it in Drive and answers its id; the one reply pill says how it went.
+   (kinds.json posts file:save, backend postTaskFile_), which keeps it in Drive and answers its id; the one entry pill says how it went.
    tools/checks/task-files.js */
 const uploadPart_ = x => pill_('form', { html: [pill_('typed', { attrs: { type: 'file', class: 'task-upload', 'data-k': pickKey_(x), 'aria-label': sayRaw_({ w: 'uploadable' }) } })] });
 document.addEventListener('change', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('task-upload') || !b.files || !b.files[0] || !switchOn_('taskCreate')) return;
@@ -523,10 +523,10 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
   const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
-/* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
+/* ONE ENTRY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
    because: should.oneway+should.word */
-/* choices:reply */
+/* choices:entry */
 function reply_(send, then) {
   STORE.said = null;
   return asked_(send).then(d => { const ok = !!(d && (d.ok || d.success)); STORE.said = ok ? (d.warn ? String(d.warn) : { w: 'saved' }) : d && d.error ? String(d.error) : { w: 'not-saved' }; if (ok && then) then(d); paint(); })
@@ -544,17 +544,17 @@ document.addEventListener('submit', e => {
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
   reply_(() => api(body), () => { Object.keys(ACT_CHOSEN_).forEach(c => { if (c.indexOf(form.dataset.act + ':') === 0) delete ACT_CHOSEN_[c]; }); kindAsks_(); });
 });
-/* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
-   copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
+/* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` detail becomes this kind's row, its details
+   copied by `map` (this detail: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
 function kindMake_() {
   const K = KINDS_(), rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
   Object.keys(K).filter(k => K[k].make).forEach(k => { keep_(k + 's', [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
     .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {}))))))); });
 }
-/* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a thing is made by picking its kind, then each of its typed fields by
+/* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a thing is made by picking its kind, then each of its typed details by
    picking (kinds.json `list.fields`, else the kind's `fields`: a choice its options, a date the next days, a flag yes or no, words the values
-   already held, else typed); the thing exists once its last field is filled, sent as the one action `item` (mode write). A thing is changed by
-   tapping one of its field pills and picking the new value, the same picker, the same write: tasks, lessons, a person's own fields (their
+   already held, else typed); the thing exists once its last detail is filled, sent as the one action `item` (mode write). A thing is changed by
+   tapping one of its detail pills and picking the new value, the same picker, the same write: tasks, lessons, a person's own details (their
    settings) alike. No per-kind form. tools/checks/one-make.js. because: should.oneway+site.form */
 const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
   const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
@@ -564,7 +564,7 @@ const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(
 /* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
 const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
   return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
-/* THE PICKS FOR ONE FIELD: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a field
+/* THE PICKS FOR ONE DETAIL: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a detail
    not needed may be left (Any). The field's name is the pill before them. because: site.form */
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|when|number)$/.test(t) ? []
@@ -573,10 +573,10 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
     + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: (t === 'when' ? ['date', 'datetime-local'] : [t === 'number' ? 'number' : t === 'date' ? 'date' : 'text']).map(ty => /* a when: its day, or its day and time (owner, 9 Dec: a lesson is a task with a time) */
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
-/* THE ONE WRITE, its answer said by the one reply (reply_). because: persons (knows the one thing they want by choosing) */
+/* THE ONE WRITE, its answer said by the one entry (reply_). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());
-/* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
-/* A RECORD'S FIELDS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each field the one card, its pill row
+/* CHANGE: on a chosen thing a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
+/* A RECORD'S DETAILS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each detail the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
    A CARD SHOWS ONLY DETAILS THAT HAVE A VALUE (owner, 10 Dec): a detail with none is no row, never an empty row said as unset (tools/checks/card-valued.js). because: should.once+site.form */
 const cardValued_ = (x, f) => x[f] != null && x[f] !== '';
@@ -584,7 +584,7 @@ const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f ===
   return fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_({ tags: [label_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
       text: fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join('') + addDetail_(x, k, F); };
 /* ADD A DETAIL (owner, 10 Dec: any record may carry any detail its kind allows): every card one may change ends in one control, its
-   pills the kind's fields that have no value; one tapped, its choices (or a box to type in) follow, picked it is written as any change. because: should.once+site.form */
+   pills the kind's details that have no value; one tapped, its choices (or a box to type in) follow, picked it is written as any change. because: should.once+site.form */
 /* A SETTING IS NEVER A DETAIL ONE ADDS (owner, 13 Dec card spec): a detail kinds.json lists as a `setting` (travel mode, email switches, multipliers)
    is the site's own, never offered under Add a detail; one list for every kind (kinds.json details.setting). tools/checks/card-valued.js. because: should.once */
 const settingOf_ = f => [].concat(ITEM_KINDS.settings || []).indexOf(f) !== -1;
@@ -597,14 +597,14 @@ const pickTyped_ = t => { const v = String(t.value).trim(); const k = (MAKE_.at 
   if (v) changeSet_(t.dataset.f, typed_(k, t.dataset.f, v)); };
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.mk && e.keyCode === 13) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
 document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.mk) pickTyped_(t); });
-/* SETTINGS ARE THE PERSON'S OWN FIELDS (owner, 4 Dec): with their handle chosen, their own record's fields (kinds/person.json `fields`: their
-   one channel, how they travel, which emails) are pills, changed as any field is (changePills_); no settings area of its own. because: should.oneway+persons */
+/* SETTINGS ARE THE PERSON'S OWN DETAILS (owner, 4 Dec): with their handle chosen, their own record's details (kinds/person.json `fields`: their
+   one channel, how they travel, which emails) are pills, changed as any detail is (changePills_); no settings area of its own. because: should.oneway+persons */
 const mePart_ = () => { if (!USER || !mayEdit_('person')) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
   return changePills_(x); };
-/* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
-   the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
+/* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a detail
+   the schema types date, time or moment) the next actual occurrences, worked from the rule; every other detail waits behind a tap. A detail
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */
-/* the heading is the kind's first needed field (`list.need`), else the record's proper name; a field is part of the rule by its schema (`rule`). */
+/* the heading is the kind's first needed detail (`list.need`), else the record's proper name; a detail is part of the rule by its schema (`rule`). */
 const cardHead_ = x => { const n = (((defOf_(x) || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: word:word (the site uses each word in one sense only) */
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (things are in a place at a time, and change takes time) */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
@@ -621,13 +621,13 @@ function cardNext_(x) {
 }
 const cardWhen_ = o => sayRaw_({ when: o.m * 6e4, opts: Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
   o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' }) }); /* because: world:standards */
-/* THE FACE: the heading and its times (`· 14:00`); THE REST: every other field, as `fieldPart_` draws it, the heading's and the rule's never. */
-/* WHAT IS THE SAME ON EVERY CARD IN VIEW CARRIES NOTHING (least-noticing): those fields are dropped from each card (the chips already say them),
-   and a card whose heading is one of them is titled by the shortest field that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only a few things at once) */
+/* THE FACE: the heading and its times (`· 14:00`); THE REST: every other detail, as `fieldPart_` draws it, the heading's and the rule's never. */
+/* WHAT IS THE SAME ON EVERY CARD IN VIEW CARRIES NOTHING (least-noticing): those details are dropped from each card (the chips already say them),
+   and a card whose heading is one of them is titled by the shortest detail that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only a few things at once) */
 const cardSame_ = xs => { if (xs.length < 2) return [];
   return Object.keys(xs[0]).filter(p => xs[0][p] != null && typeof xs[0][p] !== 'object' && xs.every(x => String(x[p]) === String(xs[0][p]))); };
 /* NO TWO SIBLINGS SAY ONE NAME (owner, 3 Dec: Hiring was a row of identical Lesson pills): cards in view whose headings are alike are each
-   named further by what tells them apart, who, what and when, the fields that differ among them, as `fieldPart_` says them (never a price:
+   named further by what tells them apart, who, what and when, the details that differ among them, as `fieldPart_` says them (never a price:
    a price is no name). Set by paint for the cards it draws. because: should.word (each word in one sense only: a thing's own word) */
 let CARD_TWINS_ = new Map();
 const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
@@ -635,7 +635,7 @@ const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
   by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should.word (each word in one sense only: a thing's own word) */
     const ps = [...new Set([].concat(...g.map(x => Object.keys(x))))].filter(p => fieldDef_(g[0].kind, p).unit !== 'pence' && !/pence$/i.test(p)
       && cardHides_(g[0]).indexOf(p) === -1 && g.some(x => String(x[p]) !== String(g[0][p])));
-    /* the fewest fields, in order, that make every name in the group its own. because: should.now (fewest things) */
+    /* the fewest details, in order, that make every name in the group its own. because: should.now (fewest things) */
     const say = (x, n) => [h].concat(ps.slice(0, n).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => b.text)).join(' · ');
     let n = 1; while (n < ps.length && new Set(g.map(x => say(x, n))).size < g.length) n++;
     if (ps.length) g.forEach(x => out.set(x, say(x, n))); });

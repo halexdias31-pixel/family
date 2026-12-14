@@ -12,7 +12,7 @@ function bookingTabs_() {
   return [Object.assign({}, t, { rows: t.rows.filter(r => S(r.activity) === BOOKING_ACTIVITY) })];
 }
 const bookingRows_ = () => [].concat(...bookingTabs_().map(t => t.rows));
-/* A BOOKING'S DECLARED FIELDS (its venue, room and level, each held to its max). */
+/* A BOOKING'S DECLARED DETAILS (its venue, room and level, each held to its max). */
 const bookingFields_ = () => (ITEM_KIND_DETAILS.fields || {})[BOOKING_ACTIVITY] || [];
 
 /* ---------- EVENTS § */
@@ -105,7 +105,7 @@ function capacityOfPerson_(name) {
   return p ? N(p[colName_('maxStudents')]) : 0;
 }
 
-/* A VENUE WHOSE ROW SAYS `takes_all_seats` (owner, 8 Nov: the client's house) — a field, not a name; same as `takesAllSeats_` on the phone. */
+/* A VENUE WHOSE ROW SAYS `takes_all_seats` (owner, 8 Nov: the client's house) — a detail, not a name; same as `takesAllSeats_` on the phone. */
 function takesAllSeats_(loc) {
   const v = S(loc) ? spaceOf_(loc).venue : null;
   return !!v && TRUE_(v[colName_('takesAllSeats')]);
