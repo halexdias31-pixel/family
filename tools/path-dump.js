@@ -27,7 +27,7 @@ const AS = arg('--as', ''), DEPTH = +arg('--depth', 8), SLICES = +arg('--slices'
         const by = new Map(); items.forEach(x => { let v = []; try { v = [].concat(detailOwn_(f, x) || []); } catch (e) {} (v.length ? v : ['∅']).forEach(w => { w = String(w); if (!by.has(w)) by.set(w, []); by.get(w).push(x); }); });
         if (by.size < 2 && by.has('∅')) { out.push(path.join(' › ') + ' => ' + items.map(id).sort().join(' ')); return; }
         [...by.keys()].sort().forEach(v => { const was = STUFF.filters.slice(); STUFF.filters.push({ field: f.field, value: v }); walk(by.get(v), path.concat(f.field + '=' + v), d + 1); STUFF.filters = was; }); };
-      const all = joinedOf_(kept_(stuffItemsBuild_().filter(x => kindOf_(x).label))).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x)));
+      const all = joinedOf_(kept_(stuffTasksBuild_().filter(x => kindOf_(x).label))).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x)));
       walk(all, [], 0); return out; }, DEPTH);
     lines.forEach(l => console.log(as + ' ' + l));
     /* EACH LOADED LIBRARY ROW'S ANSWERS, AS COUNTS (the slices sit behind the library's own path, not in the records walked above): per facet,

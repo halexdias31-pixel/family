@@ -38,7 +38,7 @@ async function page(plant, only) {
     return { rows, labels: [...S.querySelectorAll('.day')].map(n => n.textContent.trim()), chips: [...S.querySelectorAll('[data-do]')].map(b => b.textContent.trim()) }; });
   const first = await read();
   /* EVERYTHING IS A TASK: a question among the Docket's rows takes the one order by its own `due` (made-up questions) */
-  const due = await pg.evaluate(d => listRows_(stuffItemsBuild_().concat([{ id: 'Q-none', kind: 'question', title: 'Q undated' }, { id: 'Q-due', kind: 'question', title: 'Q due', when: d }]))
+  const due = await pg.evaluate(d => listRows_(stuffTasksBuild_().concat([{ id: 'Q-none', kind: 'question', title: 'Q undated' }, { id: 'Q-due', kind: 'question', title: 'Q due', when: d }]))
     .filter(x => x._m !== undefined).map(x => ({ title: String(x.title || '').split('\n')[0], m: x._m, day: (tickDetail_(x) || {}).day || '' })), day(1));
   if (only) { await pg.close(); SB.closeAll && SB.closeAll(); return { first, due, only: true }; } /* a break that shows as drawn: no taps */
   const tapped = await pg.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff .card .ans-box[data-task]')].find(b => /Pay the window cleaner/.test(b.closest('.card').textContent)); if (b) { b.value = ((b.closest('.card').querySelector('[data-f="got"]') || {}).textContent === (b.closest('.card').querySelector('[data-f="outOf"]') || { textContent: '' }).textContent.replace(/\D+/g, '')) ? '' : 'done'; /* the tag is empty; done is the mark (owner, 13 Dec) */ b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } return !!b; });

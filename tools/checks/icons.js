@@ -12,9 +12,9 @@ async function page(plant) {
   const pg = await SB.open({ as: 'none', at: '#subject=Religious%20Studies&topic=Feast', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const xs = stuffItemsBuild_().filter(x => libAct_(x) === 'icon' && /^icon-/.test(x.id)), x = xs.find(y => y.id === 'icon-christ_pantokrator');
+    const xs = stuffTasksBuild_().filter(x => libAct_(x) === 'icon' && /^icon-/.test(x.id)), x = xs.find(y => y.id === 'icon-christ_pantokrator');
     const html = x ? card_(x, null, false, xs, [x]) /* the icon alone: on a list the pill shows only when due today (owner, 13 Dec card spec) */ : '';
-    const kept = kept_(stuffItemsBuild_()).map(y => y.kind + ':' + y.id);
+    const kept = kept_(stuffTasksBuild_()).map(y => y.kind + ':' + y.id);
     return { n: xs.length, rs: xs.filter(y => y.subject === 'Religious Studies').length, html, kept };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

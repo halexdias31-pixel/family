@@ -24,14 +24,14 @@ async function walk() {
   learnLoad_(); for (let i = 0; i < 600 && !LEARN.index; i++) await new Promise(r => setTimeout(r, 100));
   if (!LEARN.index) throw new Error('the library did not come');
   /* THE LIBRARY'S VALUES OF EACH FACET (counts.json, learn.js learnCounts_): over the cards and books as the Finder builds them
-     (recOf_, as stuffItemsBuild_), and each slice's over its questions (<slice>.counts.json, learn.js learnSliceSets_); every record asked again (the cards,
+     (recOf_, as stuffTasksBuild_), and each slice's over its questions (<slice>.counts.json, learn.js learnSliceSets_); every record asked again (the cards,
      the books and a sample of slices) with an answer to each and with each exam chosen. A facet whose answer on any record any of these changes, or a price,
      `moves` (asked afresh each paint, as before); one that moves, or has over 500 values among the cards, is `live` (counted as before). */
   LEARN.use = null; /* every slice in hand is counted, whatever the address (js/learn.js learnRows_) */
   const facets = (ITEM_KINDS.facets || []).filter(f => f.active !== false), n = LEARN.index.slices.length;
   for (let i = 0; i < n; i += 8) await Promise.all(Array.from({ length: Math.min(8, n - i) }, (_, j) => learnSlice_(i + j)));
   const hash = (h, s) => { for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return Math.imul(h ^ 2, 0x01000193) >>> 0; };
-  const look1 = keep => { FACET_PAINT_++; const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, REC_SRC_.get(x)]) /* the records as stuffItemsBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
+  const look1 = keep => { FACET_PAINT_++; const col = {}; const recs = learnRows_().map(r => recOf_(r, r.kind)).filter(x => sees_(x)).map(x => [x, REC_SRC_.get(x)]) /* the records as stuffTasksBuild_ makes them, without its own count */.filter(([, r]) => LIB_ROW_.has(r) || SLICE_ROW_.has(r)), per = {}, o = {}, sl = {};
     facets.forEach(f => { let h = 0x811c9dc5; const v = keep && new Set(); recs.forEach(([x, r]) => { if (f.kinds && f.kinds.indexOf(detailKind_(x)) === -1) return; /* no record outside a facet's kinds answers it (tools/checks/finder-values.js) */
       const l = detailOwn_(f, x); if (!keep) h = hash(h, l.join('\u0001'));
       if (keep && SLICE_ROW_.has(r)) { const i = SLICE_ROW_.get(r), c = (col[i] = col[i] || { ids: new Map(), f: {} }); if (!c.ids.has(r.row_id)) c.ids.set(r.row_id, c.ids.size);

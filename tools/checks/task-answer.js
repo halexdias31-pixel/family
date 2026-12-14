@@ -13,7 +13,7 @@ async function page(plant) {
   const pg = await SB.open({ as: 'child', at: '#type=Task&category=Chess%20games', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff') && typeof card_ === 'function' && typeof learnSubmit_ === 'function', timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => {
-    const x = stuffItemsBuild_().find(r => r.activity === 'chess'), t = x && learnKeyOf_(x);
+    const x = stuffTasksBuild_().find(r => r.activity === 'chess'), t = x && learnKeyOf_(x);
     const html = x ? card_(x, null, false, [x], [x]) : '';
     const send = v => { const b = document.createElement('input'); b.dataset.task = '1'; b.dataset.k = t; b.value = v; learnSubmit_(b); return learnDone_(x, t); };
     const wrong = send('nope'), tried = !LEARN.tried[t] && entriesOf_(x).some(e => e.words === 'nope'), right = send('Done'), shown = /data-f="got"[^>]*>1</.test(card_(x, null, false, [x], [x])) /* done is the mark "1 · of 1" (owner, 13 Dec: the tag is empty) */, back = send('');

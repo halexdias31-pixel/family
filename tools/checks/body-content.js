@@ -20,7 +20,7 @@ async function page() {
   const P = { lines: String(PLANTS.lines), paper: String(PLANTS.paper) };
   const r = await pg.evaluate(P => {
     const ev = s => (0, eval)('(' + s + ')'), plant = p => ev(P[p]);
-    const all = stuffItemsBuild_().concat(learnRows_()), by = {};
+    const all = stuffTasksBuild_().concat(learnRows_()), by = {};
     all.forEach(x => { const a = x && libAct_(x); if (a) (by[a] = by[a] || []).length < 40 && by[a].push(x); }); /* by its activity: a folded paper is a task carrying it */
     /* each card in the company of its own kind's sample (its pills are not what is checked here, and against all 17,000 held records each
        card took a quarter of a second); a planted run tries 3 of each kind */

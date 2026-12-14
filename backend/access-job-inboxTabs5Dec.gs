@@ -37,8 +37,8 @@ function inboxTabsMake_(T, t, r) {
   const d = inboxTabsFields_(r, t.headers || []);
   if (!d) return '';
   const img = storeImg_(TAB.things, [INBOX_KIND]);
-  const cells = taskCells_(storeItemShape_(INBOX_KIND), Object.assign({}, d, { to: T.to, status: INBOX_WAITING }));
-  storeItemWrite_(img, Object.assign({ id: inboxTabsId_(T.to, d), kind: INBOX_KIND }, cells));
+  const cells = taskCells_(storeTaskShape_(INBOX_KIND), Object.assign({}, d, { to: T.to, status: INBOX_WAITING }));
+  storeTaskWrite_(img, Object.assign({ id: inboxTabsId_(T.to, d), kind: INBOX_KIND }, cells));
   return '';
 }
 function proofInboxTabs_() {

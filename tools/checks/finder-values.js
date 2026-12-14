@@ -5,7 +5,7 @@
 'use strict';
 const STEPS = ['#type=Task&_guest=1', '#type=Task&category=Questions&_guest=1', '#type=Task&category=Questions&exam=GCSE&_guest=1', '#type=Task&subject=Maths&_guest=1'];
 const PLANTS = { values: t => t.replace('const vals = facetValues(items, facet); if (!vals.length) return;', 'const vals = facetValues(items, facet).slice(0, 2); if (!vals.length) return;'),
-  sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffItemsBuild_) over a sample */
+  sample: t => t.replace('out.forEach(x => { if (!C.recs.has(x))', 'out.slice(0, 300).forEach(x => { if (!C.recs.has(x))') }; /* the counting (js/shell.js stuffTasksBuild_) over a sample */
 async function page(plant) {
   const SB = require('../lib/site-browser.js'), res = [];
   /* a planted run opens only the page its break shows on: the counts on the first; values cut short where a choice has many (GCSE's boards) */
@@ -17,7 +17,7 @@ async function page(plant) {
     await pg.evaluate(() => learnLoad_()); await pg.waitForFunction(() => !!LEARN.index && STORE.flying === 0, null, { timeout: 60000 });
     /* the counts and what can carry them are of every record, the same at every step (a guest's): proven once, on the first */
     res.push(Object.assign({ at }, await pg.evaluate(whole => {
-      FACET_PAINT_++; const all = stuffItemsBuild_(), items = kept_(all), g = nextFacets(items)[0] || [], c = g[0];
+      FACET_PAINT_++; const all = stuffTasksBuild_(), items = kept_(all), g = nextFacets(items)[0] || [], c = g[0];
       const drawn = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !b.dataset.any && c && b.dataset.f === c.facet.field).map(b => b.dataset.v);
       const offered = c ? nextRowsData_(all, items, c.facet).filter(r => r.f === c.facet.field).flatMap(r => r.v) : [];
       const held = c ? [...new Set([].concat(...items.map(x => detailOwn_(c.facet, x))))] : [];

@@ -56,7 +56,7 @@ async function page(seed, now, plant, docket, lessons) {
   const lcards = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff article[data-k]')].filter(e => /:(?:shared-)?L11(?:@|$)/.test(e.getAttribute('data-k'))).map(e => [...e.querySelectorAll('.pill, [class*=pill]')].map(p => p.textContent.trim()).filter(Boolean).concat([e.textContent.replace(/\s+/g, ' ')])));
   /* row: what each card lets one tap */
   /* the items built once, each card's found by its key (was built again per card) */
-  const tools = await pg.evaluate(() => { const byK = new Map(); stuffItemsBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
+  const tools = await pg.evaluate(() => { const byK = new Map(); stuffTasksBuild_().forEach(y => { const k = pickKey_(y); if (!byK.has(k)) byK.set(k, y); }); return [...document.querySelectorAll('#s-stuff .card')].map(c => { const k = (c.querySelector('[data-do="card-tool"]') || { dataset: {} }).dataset.k, x = byK.get(k) || {};
     return { own: !!x.keyKind && !x.sharedId, ask: !!c.querySelector('.ans-box'), q: itemAct_(x) === 'answer', does: [...c.querySelectorAll('[data-do]')].filter(b => b !== c).map(b => b.dataset.do + (b.dataset.t ? ':' + b.dataset.t : '')) }; }); });
   const read = () => pg.evaluate(() => [...document.querySelectorAll('#s-stuff article.card')].map(c => ({ k: c.getAttribute('data-k'),
     title: (c.querySelector('p.item > .name') || {}).textContent || '', /* its name tag (owner, 13 Dec card spec) */
@@ -64,7 +64,7 @@ async function page(seed, now, plant, docket, lessons) {
     area: (c.querySelector('[data-f="category"]') || {}).textContent || '', said: [...c.querySelectorAll('p.item > :not([data-f="category"]):not(.name)')].map(p => p.textContent.trim().toLowerCase()) })));
   /* the one boundary, read off the screen in order: each card's side (day, by its row) and each heading */
   const heads = await pg.evaluate(() => {
-    const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffItemsBuild_()).filter(x => x._t), F = detailDef_('day'), byK = new Map(rows.map(x => [x._t, x]));
+    const later = sayRaw_({ w: 'dk-later' }), none = sayRaw_({ w: 'dk-no-date' }), rows = listRows_(stuffTasksBuild_()).filter(x => x._t), F = detailDef_('day'), byK = new Map(rows.map(x => [x._t, x]));
     const seq = [...document.querySelectorAll('#s-stuff > *, #s-stuff .day, #s-stuff article.card')].filter((e, i, a) => a.indexOf(e) === i)
       .map(e => (e.matches('article.card') ? { card: e.dataset.k || '', day: byK.has(e.dataset.k) ? (detailOwn_(F, byK.get(e.dataset.k))[0] || '') : '', pill: !!e.querySelector('[data-f="day"]') }
         : /\bday\b/.test(e.className) ? { head: e.textContent.trim() } : null)).filter(Boolean);
