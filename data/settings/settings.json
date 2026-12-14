@@ -1,5 +1,6 @@
 {
  "_about": "THE ONE SETTINGS FILE (owner, 16 Nov: single source of truth): values the site and the backend must agree on. tools/cards-gen.js --write copies it as SHARED_SETTINGS into js/core.js and backend/constants.gs; edit here, never there. Never an id, a secret or anybody's data.",
+ "oldestLiving": {"_about":"THE OLDEST LIVING PERSON'S BIRTH DATE (owner, 30 Nov): a world fact, never picked; filled weekly by tools/gen.js from its card (world:wikipedia), never typed. tools/oldest-living.js turns its year into js/shared.js BIRTH_YEAR_MIN.","value":{"source":"en.wikipedia.org/wiki/List_of_oldest_living_people","born":"26 September 1910","rows":55},"unit":"a birth date (D Month YYYY) and the rows read","limits":"filled by tools/gen.js","because":"world","source":"https://en.wikipedia.org/wiki/List_of_oldest_living_people","uses":"tools/oldest-living.js BIRTH_YEAR_MIN"},
  "phoneCodes": {"_about":"THE PHONE CODES A FORM OFFERS (owner: one cell, a code and a number): the countries offered, in the order shown, the first the default (a person's choice); each code is Wikidata P474 (country calling code, ITU-T E.164), filled by tools/gen.js from its card (world:wikidata), never typed. The backend reads the codes as OPTION_SOURCES.phoneCodes (tools/cards-gen.js).","value":{"countries":[{"iso":"GB","code":"+44"},{"iso":"US","code":"+1"},{"iso":"IE","code":"+353"},{"iso":"FR","code":"+33"},{"iso":"DE","code":"+49"},{"iso":"ES","code":"+34"},{"iso":"IT","code":"+39"},{"iso":"PT","code":"+351"},{"iso":"PL","code":"+48"},{"iso":"RO","code":"+40"},{"iso":"IN","code":"+91"},{"iso":"PK","code":"+92"},{"iso":"NG","code":"+234"},{"iso":"ZA","code":"+27"},{"iso":"AU","code":"+61"},{"iso":"AE","code":"+971"},{"iso":"NL","code":"+31"},{"iso":"BE","code":"+32"},{"iso":"CH","code":"+41"},{"iso":"SE","code":"+46"},{"iso":"TR","code":"+90"},{"iso":"BD","code":"+880"},{"iso":"CN","code":"+86"},{"iso":"PH","code":"+63"}]},"unit":"country (ISO 3166-1) and its calling code","limits":"each code Wikidata P474, filled by tools/gen.js","because":"world:wikidata","source":"https://www.wikidata.org/wiki/Property:P474","uses":"tools/cards-gen.js OPTION_SOURCES.phoneCodes"},
  "londonBoroughs": {"_about":"LONDON'S LOCAL AUTHORITIES (owner, 30 Nov: boroughs from the official list): the 32 London boroughs and the City of London, as the London Government Act 1963 and the ONS name them (https://www.ons.gov.uk, local authority districts, region London). A source fact, copied once; the borough dropdown is this list (tools/cards-gen.js OPTION_SOURCES).","value":["Barking and Dagenham","Barnet","Bexley","Brent","Bromley","Camden","City of London","Croydon","Ealing","Enfield","Greenwich","Hackney","Hammersmith and Fulham","Haringey","Harrow","Havering","Hillingdon","Hounslow","Islington","Kensington and Chelsea","Kingston upon Thames","Lambeth","Lewisham","Merton","Newham","Redbridge","Richmond upon Thames","Southwark","Sutton","Tower Hamlets","Waltham Forest","Wandsworth","Westminster"],"unit":"London local authority","limits":"the ONS names, as the London Government Act 1963 sets them","because":"world:gov-uk","uses":"tools/cards-gen.js OPTION_SOURCES.boroughs (the borough dropdown)"},
  "gradeScales": {"_about":"EACH GRADE SCALE FROM ITS OUTSIDE SOURCE (owner, 7 Dec: no typed option lists). The regulators' and awarding bodies' own scales, highest first, each citing where it is published. A publisher's own scale (1st Class Maths, Corbettmaths: about 1-8) is not here: it is the set of grades its own rows carry, as its importer read them from its site (tools/checks/grades-derived.js derives it).","value":{"GCSE":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/gcse-new-grading-scale-factsheets","grades":["9","8","7","6","5","4","3","2","1","U"]},"A-Level":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A*","A","B","C","D","E","U"]},"AS":{"source":"Ofqual","cite":"https://www.gov.uk/government/publications/your-qualification-our-regulation-gcse-as-and-a-level-reforms","grades":["A","B","C","D","E","U"]},"BTEC":{"source":"Pearson","cite":"https://qualifications.pearson.com/en/qualifications/btec-nationals.html","grades":["D*","D","M","P","U"],"say":{"D*":"Distinction*","D":"Distinction","M":"Merit","P":"Pass","U":"Unclassified"}}},"unit":"grade scale, highest first","limits":"each with its source and a citation (https)","because":"world:gov-uk","uses":"tools/checks/grades-derived.js"},
@@ -718,21 +719,20 @@
      "source": "Wikipedia",
      "licence": "CC BY-SA 4.0",
      "data": {
-       "data/settings/oldest-living.json": "tools/gen.js",
+       "data/settings/settings.json#oldestLiving": "tools/gen.js",
        "data/figures.json": "fixed: each figure as Wikipedia gave it on the day, its URLs on each row",
        "data/manuscripts.json": "fixed: each manuscript as Wikipedia gave it on the day, its URLs on each row",
        "data/timeline.json": "fixed: each event as Wikipedia gave it on the day, its URLs on each row",
        "data/mechanics/models.json": "fixed: each model as Wikipedia gave it on the day, named on each row"
      },
      "gen": {
-       "data/settings/oldest-living.json": {
+       "data/settings/settings.json#oldestLiving": {
          "shape": "rows",
          "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List_of_oldest_living_people&prop=wikitext&format=json&section=1",
          "text": "parse.wikitext.*",
          "row": "^\\|\\s*(\\d{1,2} [A-Z][a-z]+ (\\d{4}))\\s*$",
          "says": "each row of the list (reliably sourced, kept current by its editors) has a plain D Month YYYY birth cell; the earliest is the oldest living person",
          "out": {
-           "_about": "GENERATED by tools/oldest-living.js --fetch; never edit by hand.",
            "source": "en.wikipedia.org/wiki/List_of_oldest_living_people",
            "born": "$earliest",
            "rows": "$count"
