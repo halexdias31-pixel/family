@@ -6,7 +6,7 @@
    - the anonymised owner Docket (tools/fixtures/owner-docket.js) repeats, counts, occurs and picks (tickNth_) the same before and after;
    - a booking's money worked out (taskMoney_) is what was stored, and the machine reads a standard booking by its standard names as it read the old (booking.gs
      bookingDatesOf_, bookingAt_, bookingPlace_, bookingHours_, bookingCost_);
-   - the one save (post-account.gs listTidy_) stores no old key, and backend items.gs itemWrite_ refuses a task still not standard.
+   - the one save (post-account.gs listTidy_) stores no old key, and backend items.gs taskWrite_ refuses a task still not standard.
    Planted: a converter that changes nothing; a repeat reader blind to `repeat` { every, unit }. because: should.once+should.safe */
 'use strict';
 const NOWS = ['2026-12-07 07:30', '2026-12-07 15:00', '2026-12-08 23:30', '2026-12-14 09:00', '2026-12-28 13:00'];
@@ -64,7 +64,7 @@ function faults(plant) {
   /* THE ONE SAVE stores nothing old. */
   const saved = JSON.parse($('return JSON.stringify(listTidy_("task", ' + JSON.stringify(OLD.slice(0, 7).map(x => Object.assign({ made_by: 'POWN' }, x))) + ', "as-is").map(taskStdFaults_).filter(f => f.length));'));
   if (saved.length) out.push('the one save stores the old: ' + JSON.stringify(saved));
-  if (!/taskStdFaults_\(given\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'backend', 'items.gs'), 'utf8'))) out.push('itemWrite_ does not refuse a task still not standard');
+  if (!/taskStdFaults_\(given\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'backend', 'items.gs'), 'utf8'))) out.push('taskWrite_ does not refuse a task still not standard');
   return out.slice(0, 12);
 }
 module.exports = { fail: 'a task is not brought to the one standard, or reads differently once it is', pass: 'every old task shape brought to the standard, read the same, and no save stores the old',

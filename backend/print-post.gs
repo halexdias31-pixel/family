@@ -114,7 +114,7 @@ const printNotesPure_ = (step, tracking) => text_('print-' + (PRINT_STEPS.indexO
 /* THE REQUESTER'S TASK MOVES WITH THE ORDER. */
 function printTell_(o) {
   const who = findPerson('', o.who);
-  if (who && o.myTask) itemWrite_({ kind: 'task', item: { task_id: o.myTask, notes: printNotesPure_(o.step, o.tracking) } }, itemViewer_(who));
+  if (who && o.myTask) taskWrite_({ kind: 'task', item: { task_id: o.myTask, notes: printNotesPure_(o.step, o.tracking) } }, taskViewer_(who));
 }
 
 /* A SELECTION AS SENT (js/shared-print.js printPapersOf_), held to its shape: print and post and an emailed sheet read it the same. */
@@ -140,8 +140,8 @@ function printAsk_(body, v) {
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
   const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
     cost, file: file.getId(), step: 'requested', at: new Date().toISOString() };
-  const mine = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), item_id: 'print:' + key, person_id: [v.id] } }, v);
-  const his = itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, item_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, itemViewer_(owner));
+  const mine = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: 'Printed copy: ' + papers.length + (papers.length === 1 ? ' paper' : ' papers'), notes: printNotesPure_('requested'), item_id: 'print:' + key, person_id: [v.id] } }, v);
+  const his = taskWrite_({ kind: 'task', item: { task_id: newId_('T'), title: printTitlePure_(papers.length, pages, cost), notes: 'Tick to approve; Share, Decline to decline. ' + id, item_id: 'print:' + id + '@' + file.getId(), person_id: [pidOf_(owner)] } }, taskViewer_(owner));
   o.myTask = S(mine && (mine.id || (mine.item && mine.item.task_id))); o.ownerTask = S(his && (his.id || (his.item && his.item.task_id)));
   printKeep_(o);
   return { ok: true, key, step: o.step, said: printNotesPure_(o.step) };
@@ -173,7 +173,7 @@ function printDecline_(o) {
   return { ok: true, step: o.step };
 }
 /* THE OWNER'S TASK GOES ONCE HE HAS DECIDED. */
-function printDone_(o) { const owner = siteHolderRow_(); if (owner && o.ownerTask) itemDeleteOf_('task', { task_id: o.ownerTask }, itemViewer_(owner)); }
+function printDone_(o) { const owner = siteHolderRow_(); if (owner && o.ownerTask) itemDeleteOf_('task', { task_id: o.ownerTask }, taskViewer_(owner)); }
 function printStatus_(o) {
   if (!o) return { error: text_('err-not-found'), why: 'order' };
   if (o.job && o.step !== 'posted' && o.step !== 'declined') {

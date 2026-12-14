@@ -59,7 +59,7 @@ function json(rel) {
 }
 /* WHO SEES AN ITEM, FROM RELATIONSHIPS (owner, 29 Nov): a kind declares `audience`, the relationships to an item's subject (its `sheet.owner` */
 /* columns) that see it: self, parent (family_link), tutor, signedIn (any account), anyone (a guest too), owner (the one owner, no other admin). */
-/* An admin sees every item but an owner one. `see.who` is DERIVED here, in the words the site and backend read (itemMaySee_); never hand-written. */
+/* An admin sees every item but an owner one. `see.who` is DERIVED here, in the words the site and backend read (taskMaySee_); never hand-written. */
 /* Prices are no relationship, and hidden from nobody (owner, 9 Dec). */
 const { seeWhoOf } = require('./schema.js'); /* one statement (step 5) */
 /* A TASK WITH A WHEN (owner, 9 Dec: kind is just a detail): kinds.json `details.task`, the rules every list of tasks holding a `when` reads

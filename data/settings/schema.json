@@ -452,11 +452,11 @@
     "maker": {"_about": "MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price): these fields of a task are sent and drawn only to the account in its made_by; those it is shared with, the people it names and a guest never see them. A task naming no maker keeps them open as before. backend/items.gs itemShape_ and sharedRowPure_, js/access.js sees_; held by tools/checks/sees-matrix.js and sees-matrix-backend.js.", "fields": ["price", "costs"]},
     "secret_fields": "only the person and accounts the person task is shared with",
     "private": {
-      "_about": "PRIVATE SYSTEM RECORDS (owner: they stay made_by-only even when they name a person): rows of these stored kinds are sent only to the account that made them; shared_with, the person they name and a share with the guest never open them (backend/items.gs itemMaySee_, ITEM_STORE_KINDS kinds' `private`, tools/cards-gen.js).",
+      "_about": "PRIVATE SYSTEM RECORDS (owner: they stay made_by-only even when they name a person): rows of these stored kinds are sent only to the account that made them; shared_with, the person they name and a share with the guest never open them (backend/items.gs taskMaySee_, ITEM_STORE_KINDS kinds' `private`, tools/cards-gen.js).",
       "stored": ["push_token", "submission", "vote", "lib_serve", "reaction"]
     },
     "public": {
-      "_about": "SHARED WITH EVERYONE (owner: the whole site is open to anyone; questions are just tasks shared to everyone): the content kinds whose every row is shared with the guest account, one rule rather than a `$guest` on each row. A guest and every account see them. `kinds` are kinds and activities, `stored` the stored kinds; tools/lib/schema.js audienceInto lays them on as audience anyone. A single row of any kind is public the same way when its shared_with holds `guest` (chess; backend/items.gs itemMaySee_, js/access.js guestShared_).",
+      "_about": "SHARED WITH EVERYONE (owner: the whole site is open to anyone; questions are just tasks shared to everyone): the content kinds whose every row is shared with the guest account, one rule rather than a `$guest` on each row. A guest and every account see them. `kinds` are kinds and activities, `stored` the stored kinds; tools/lib/schema.js audienceInto lays them on as audience anyone. A single row of any kind is public the same way when its shared_with holds `guest` (chess; backend/items.gs taskMaySee_, js/access.js guestShared_).",
       "kinds": ["setting", "question", "icon", "video"],
       "stored": ["herd_question", "holiday", "option", "qualification", "room", "trip", "venue"]
     },
@@ -962,7 +962,7 @@
    ]
   },
   "booking": {
-   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). seen like every task by its made_by, shared_with and person alone (backend/items.gs itemMaySee_, no activity of its own; tools/checks/task-private.js); its money open to everyone on it, no field hidden (owner, 10 Dec: no see.hide.admin). `card`: its receipt card and its letter (the email says the site card), said here once; its `is` makes it a kind of its own name for every tool (tools/lib/kinds-src.js), its rows tasks carrying the activity; the stored kind booking is gone (owner, 10 Dec), its rows moved by booking-task-10dec.",
+   "say": "A BOOKING IS A TASK (owner, 10 Dec: booking a lesson is adding a task): a task with activity booking, once kind booking (job booking-task-10dec). seen like every task by its made_by, shared_with and person alone (backend/items.gs taskMaySee_, no activity of its own; tools/checks/task-private.js); its money open to everyone on it, no field hidden (owner, 10 Dec: no see.hide.admin). `card`: its receipt card and its letter (the email says the site card), said here once; its `is` makes it a kind of its own name for every tool (tools/lib/kinds-src.js), its rows tasks carrying the activity; the stored kind booking is gone (owner, 10 Dec), its rows moved by booking-task-10dec.",
    "is": "record",
    "sheet": {"columns": ["job_id", "subject", "level", "tutor", "venue", "price", "unit", "rate", "weeks", "client", "slots"], "id": "job_id", "owner": ["booked_by", "client_hosts"]},
    "fields": [{"f": "room", "type": "text", "max": 80}, {"f": "venue", "type": "text", "max": 80}, {"f": "level", "type": "text", "max": 80}],
@@ -1161,7 +1161,7 @@
    }
   },
   "video": {
-   "say": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs itemMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
+   "say": "MEDIA (owner, 9 Dec: media is a task holding a file of any type, an image, a video or audio; the same idea as tasks hold files): VIDEO TASKS (owner, 7 Dec): each video file in ONE Drive folder (the Ledger's config row `videos_folder`, CONFIG_PRIVATE) is an item by itself, read by the backend action `videos` (backend/videos-drive.gs videosFor_). Every field is derived from the file, never typed: its title and year from the file name, its folder path, its length, and its type (data/settings/settings.json `videos`: a folder named for a type, else tall is a reel, else long is a movie). Who sees each one is its own `see` (items.gs taskMaySee_, the one set rule): a file under a folder named in `videos.shared` is the owner's own or freely licensed and goes to anyone signed in; every other file is the owner's alone; a guest is never sent one. Drawn by the one card (its `play` field the Drive player), done as a task is (its answer the word done). And each row of data/icons.json (one row per Eastern Orthodox icon; pictures data/icons/master, public domain, data/icons-LICENSE.md), read at build into `items`.",
    "is": "thing",
    "thing": {
     "words": "title"
@@ -1340,7 +1340,7 @@
    "fields": [],
    "say": "A PERSON'S OWN FIELDS (owner, 29 Nov): declared once as the person form groups (PROFILE_EDITABLE, admins also PROFILE_READONLY) and each field's `chars`; a profile save's refusals, cells and after-steps are ITEM_HOOKS_.profile (post-account.gs profilePre_/profileCells_/profileAfter_)."
   },
-  "say": "KINDS KEPT IN CELLS (owner, 29 Nov: one generic save): `store.in` person (a column of a person's row) or config (key rows); `whose` self (an admin or, with `family`, a parent may name `targetId`) or who (`who`/`whoId`); `from` set reads the fields from the request's `set`; `partial` writes only the fields sent; `hook` names the declared precondition/tidy/answer in items.gs ITEM_HOOKS_. Saved by items.gs itemSave_ (itemCellSave_).",
+  "say": "KINDS KEPT IN CELLS (owner, 29 Nov: one generic save): `store.in` person (a column of a person's row) or config (key rows); `whose` self (an admin or, with `family`, a parent may name `targetId`) or who (`who`/`whoId`); `from` set reads the fields from the request's `set`; `partial` writes only the fields sent; `hook` names the declared precondition/tidy/answer in items.gs ITEM_HOOKS_. Saved by items.gs taskSave_ (itemCellSave_).",
   "timetable": {
    "store": {
     "in": "person",
@@ -2977,7 +2977,7 @@
  },
  "posts": {
   "_about": "EVERY ACTION, ONE ROW EACH (owner, 17 Nov). `name` is what a phone posts (or `?run=` names, with `run: true`); `handler` the backend function it reaches; `roles` who may (owner, 9 Dec: no roles): `anyone` (signed out too) or `signed in`; what is the owner's alone the handler asks (isOwner_), never a tier; `feature` listed in the payload's `features` so a phone can tell what this deploy can do; `arg` a job that takes `&arg=`. A handler still checks WHOSE row it is — the gate only checks who is signed in. `node tools/permissions.js` writes ACTION_ACCESS and RUNNABLE (access.gs), postActions_ (dopost.gs), payloadFeatures_ (get-start.gs), PERMISSIONS (booking.gs) and permissions.json from this; edit here, never there.",
-  "_items": "`items`: what the `item` door (door get/save/delete) answers, by kind:verb — the tiers allowed (permissions.json item rows, itemMay_), the handler for your own (`handler`) and for an admin asking after somebody else (`other`; `logged` leaves a lens_log row, `blank` lets an admin ask for none), `library` read by the library reader (no handler: a library write is the tools` libImport), every kind:verb with a handler is listed in the payload`s `features`. No tiers: refused for everybody. STEP 6 (22 Nov): a plain read, save, delete or list of one kind is an item here; its old action name is a row with `item` (kind:verb) and no tiers or handler of its own, taking the item`s handler and its tiers from the table; The handler is handed kind:verb, by the item door and by the old name alike, and never the old name. The door answers `list` as it does `get`. tools/one-action-roles.js fails the build if any old name is now open wider.",
+  "_items": "`items`: what the `item` door (door get/save/delete) answers, by kind:verb — the tiers allowed (permissions.json item rows, taskMay_), the handler for your own (`handler`) and for an admin asking after somebody else (`other`; `logged` leaves a lens_log row, `blank` lets an admin ask for none), `library` read by the library reader (no handler: a library write is the tools` libImport), every kind:verb with a handler is listed in the payload`s `features`. No tiers: refused for everybody. STEP 6 (22 Nov): a plain read, save, delete or list of one kind is an item here; its old action name is a row with `item` (kind:verb) and no tiers or handler of its own, taking the item`s handler and its tiers from the table; The handler is handed kind:verb, by the item door and by the old name alike, and never the old name. The door answers `list` as it does `get`. tools/one-action-roles.js fails the build if any old name is now open wider.",
   "actions": [
    {
     "name": "verifyLogin",
@@ -3692,16 +3692,16 @@
   ],
   "items": {
    "profile:save": {
-    "handler": "itemSave_"
+    "handler": "taskSave_"
    },
    "todo:save": {
-    "handler": "itemSave_"
+    "handler": "taskSave_"
    },
    "words:save": {
-    "handler": "itemSave_"
+    "handler": "taskSave_"
    },
    "business:save": {
-    "handler": "itemSave_"
+    "handler": "taskSave_"
    },
    "profile:read": {
     "handler": "postMyProfile_",
@@ -3709,13 +3709,13 @@
     "logged": true
    },
    "notify:save": {
-    "handler": "itemSave_"
+    "handler": "taskSave_"
    },
    "card:read": {
     "other": "postGetProfile_"
    },
    "listed:save": {
-    "handler": "itemSave_"
+    "handler": "taskSave_"
    },
    "attempt:save": {
     "was": "submitAnswer",

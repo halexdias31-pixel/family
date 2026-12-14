@@ -22,7 +22,7 @@ function faults(read, plant) {
       { person_id: 'POWN', first_name: 'Made', email: 'owner@example.invalid', role: 'admin' }, { person_id: 'PTEEN', handle: 'teen', email: 'teen@example.invalid', role: 'student' }];
     globalThis.__subs = [];
     read = () => ({ rows: ppl }); findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null;
-    holdsSite_ = r => !!r && r.person_id === 'POWN'; itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
+    holdsSite_ = r => !!r && r.person_id === 'POWN'; taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
     withWriteLock_ = fn => { fn(); }; clearCache = () => {}; submissionsTouched_ = () => {};
     submissionsAppend_ = (pid, items) => { items.forEach(it => __subs.push(Object.assign({ pid }, it))); return { wrote: items.length, saved: {} }; };
     const C = { 'q:Q-1': { html: '<p>Work out 3&frasl;4 + 1&frasl;8 and 2^3</p>', answer: '9', accept: 'nine', mark_words: 'B1 SECRET-MW' },
@@ -34,7 +34,7 @@ function faults(read, plant) {
       const m = __mail.messages.find(x => path.indexOf('messages/' + x.id) === 0); return { internalDate: '1765180800000', payload: { mimeType: 'multipart/alternative', parts: [{ mimeType: 'text/plain', body: { data: m.data } }] } }; };`);
   if (plant && plant.code) $(plant.code);
   const papers = [{ paper: 'P-MADE', name: 'Made-up Worksheet', rows: [1, 2, 3, 4, 5].map(i => ({ id: 'Q-' + i, marks: i === 2 ? 2 : 1 })) }];
-  const call = (who, b) => { const r = $('return JSON.stringify(sheetAnswer_(' + JSON.stringify(b) + ', itemViewer_(findPerson("", "' + who + '"))));'); try { return JSON.parse(r); } catch (e) { return { threw: r }; } };
+  const call = (who, b) => { const r = $('return JSON.stringify(sheetAnswer_(' + JSON.stringify(b) + ', taskViewer_(findPerson("", "' + who + '"))));'); try { return JSON.parse(r); } catch (e) { return { threw: r }; } };
 
   /* (1) only the owner */
   const no = call('PTEEN', { op: 'send', who: 'PKID', papers });

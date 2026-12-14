@@ -2,7 +2,7 @@
    shared_with; a person's own tasks are private; no per-kind or per-activity special case). Run on a book(): through the item door
    (itemRead_, the read every signed-in payload of tasks goes through), a task of any activity is seen by its made_by, its shared_with and its
    person, never by another signed-in account or a guest; no activity in kinds.json carries a visibility flag of its own (`shared`) and
-   itemMaySee_ never reads a row's activity. Through docket:fetch (the read a signed-in page's Tasks come from) each account gets its own Docket rows and
+   taskMaySee_ never reads a row's activity. Through docket:fetch (the read a signed-in page's Tasks come from) each account gets its own Docket rows and
    every task the same rule lets it see. Planted: another account sees an unshared task; own tasks hidden; the Docket the owner's alone; privacy for bookings alone.
    because: should.once+should.private */
 'use strict';
@@ -13,8 +13,8 @@ function faults(read, plant) {
   const K = JSON.parse(require('../lib/kinds-text.js').text(R));
   Object.keys(K.activities || {}).filter(a => a !== 'say' && K.activities[a] && Object.prototype.hasOwnProperty.call(K.activities[a], 'shared'))
     .forEach(a => out.push('kinds.json activities.' + a + ' carries a visibility flag of its own (`shared`): every task is seen by its set alone'));
-  const items = R('backend/items.gs'), i = items.indexOf('function itemMaySee_'), body = items.slice(i, items.indexOf('\n}', i));
-  if (/activity/.test(body)) out.push('itemMaySee_ reads a row\'s activity: no activity is seen differently');
+  const items = R('backend/items.gs'), i = items.indexOf('function taskMaySee_'), body = items.slice(i, items.indexOf('\n}', i));
+  if (/activity/.test(body)) out.push('taskMaySee_ reads a row\'s activity: no activity is seen differently');
   const L = require('../lib/docket-rows.js'), x = L.book(), $ = x.$, J = JSON.stringify, H = require('../lib/backend-vm.js').HEAD;
   x.mk('things', [H.things,
     ['PA', 'person', J('Ann'), 'own', J(['PA', '']), '', J({ role: 'admin', last_name: 'Made', handle: 'ann_calm1' })],
@@ -26,7 +26,7 @@ function faults(read, plant) {
     ['T-4', 'task', J('Read'), 'again', J(['PA']), '', J({ task_id: 'T-4', made_by: 'PA', activity: 'reading' })],
     ['J-1', 'task', J('Maths'), 'again', J(['PA']), '', J({ task_id: 'J-1', job_id: 'J-1', activity: 'booking', made_by: 'PA' })]]);
   if (plant && plant.code) $(plant.code);
-  const sees = who => $('clearCache(); const v = ' + (who ? 'itemViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'itemViewer_(null)')
+  const sees = who => $('clearCache(); const v = ' + (who ? 'taskViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'taskViewer_(null)')
     + '; const r = itemRead_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : "none";');
   const want = { PA: 'J-1 T-1 T-2 T-3 T-4', PB: 'T-3', PC: 'T-2', '': 'none' };
   Object.keys(want).forEach(p => { const s = sees(p); if (s !== want[p] && !(p === '' && s === '')) out.push((p || 'a guest') + ' sees tasks ' + J(s) + ', not ' + J(want[p])); });
@@ -45,8 +45,8 @@ function faults(read, plant) {
 module.exports = { fail: 'every task (any activity) is seen only by its made_by, shared_with and person',
   pass: 'every task, of any activity, seen by its made_by, shared_with and person alone; no activity has a visibility flag of its own',
   run: (read, tracked, plant) => faults(read, plant),
-  breaks: [{ what: 'another signed-in account sees an unshared task', code: 'const seen0 = itemMaySee_; itemMaySee_ = (s, d, v) => !!(v && v.row) || seen0(s, d, v);' },
-    { what: 'own tasks hidden (only tasks shared with two or more reach Tasks)', code: 'itemSharedTasks_ = v => (!v || !v.row) ? [] : itemRows_("task").filter(it => !S(it.data[DELETED_F]) && sharedOn_(itemOwners_(itemKind_("task"), it.data), v.id) && itemOwners_(itemKind_("task"), it.data).length > 1).map(it => sharedRowPure_(it.id, it.data));' },
+  breaks: [{ what: 'another signed-in account sees an unshared task', code: 'const seen0 = taskMaySee_; taskMaySee_ = (s, d, v) => !!(v && v.row) || seen0(s, d, v);' },
+    { what: 'own tasks hidden (only tasks shared with two or more reach Tasks)', code: 'itemSharedTasks_ = v => (!v || !v.row) ? [] : itemRows_("task").filter(it => !S(it.data[DELETED_F]) && sharedOn_(taskOwners_(itemKind_("task"), it.data), v.id) && taskOwners_(itemKind_("task"), it.data).length > 1).map(it => sharedRowPure_(it.id, it.data));' },
     { what: 'the Docket the owner\'s alone', code: 'const imp0 = postDocketImport_; postDocketImport_ = (b, a, t) => ownerOnly_(b) || imp0(b, a, t);' },
-    { what: 'privacy for bookings alone', code: 'const seen0 = itemMaySee_; itemMaySee_ = (s, d, v) => (!!(v && v.row) && S(d && d.activity) !== "booking") || seen0(s, d, v);' }] };
+    { what: 'privacy for bookings alone', code: 'const seen0 = taskMaySee_; taskMaySee_ = (s, d, v) => (!!(v && v.row) && S(d && d.activity) !== "booking") || seen0(s, d, v);' }] };
 if (require.main === module) { const f = faults(); f.forEach(y => console.error('task-private: ' + y)); console.log('task-private: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }
