@@ -44,6 +44,43 @@
         "needs":     { "type": "list", "of": "text", "say": "What a practical needs." }
       } },
     "task": {
+      "ask": {
+        "keep": "dockets",
+        "stamp": {
+         "keyKind": "docket"
+        },
+        "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docket:fetch `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site. ONE TASK (owner, 9 Dec: all tasks are equal; \"Docket\" was only a name): the rows read from each person's own list are tasks like any other; `stamp` keeps their keys (`habit:docket:…`) and their save (their own list, `todo:save`) as they were, `keep` names where they are held beside the tasks tab's rows.",
+        "from": [
+         {
+          "item": "docket:fetch",
+          "body": {
+           "read": true
+          },
+          "path": [
+           "todo",
+           "lists",
+           "items"
+          ],
+          "mine": [
+           "todo",
+           "lists",
+           "items"
+          ],
+          "also": [
+           [
+            "birthdays"
+           ],
+           [
+            "dated"
+           ],
+           [
+            "shared"
+           ]
+          ],
+          "flat": true
+         }
+        ]
+       },
       "items": [{
         "say": "IDEAS ARE THE OWNER'S OWN TASKS (owner, 9 Dec: idea seedlings are just his tasks, no kind of their own): each feature of data/settings/owner.json whose status is `idea` is one task in the list Ideas, made by the site's own account (`madeBy` `$site`: the person row the data marks as the site's, js/access.js siteAccount_) and seen by that account alone, read at build; ticked by its one pill, never hidden. Proven by tools/checks/owner.js.",
         "from": "data/settings/owner.json",
@@ -278,6 +315,18 @@
       }
     },
     "person": {
+      "verbs": {
+        "read": {
+         "other": "postPersonGet_",
+         "blank": true
+        },
+        "save": {
+         "handler": "postPersonSave_"
+        },
+        "delete": {
+         "handler": "postPersonDelete_"
+        }
+       },
       "with": {
         "say": "A TUTOR IS A PERSON (owner, 10 Dec: everything is a task or a person): the backend's public profiles (payload `tutors`) and the places (payload `venues`: a place is an account no one signs into, owner 10 Dec) are this kind's rows too, each joined onto the row of the same id (js/shell.js kindRowsWith_); what makes one a tutor or a place is its details (`teaches`, `bestRate`, `holds`...), never a kind.",
         "lists": [
@@ -539,18 +588,6 @@
    }
   },
   "person": {
-   "verbs": {
-    "read": {
-     "other": "postPersonGet_",
-     "blank": true
-    },
-    "save": {
-     "handler": "postPersonSave_"
-    },
-    "delete": {
-     "handler": "postPersonDelete_"
-    }
-   },
    "say": "Ledger people tab"
   },
   "setting": {
@@ -567,43 +604,6 @@
    "say": "the owner's tasks (owner, 17 Nov); rows in the items tab",
    "find": {
     "from": "store"
-   },
-   "ask": {
-    "keep": "dockets",
-    "stamp": {
-     "keyKind": "docket"
-    },
-    "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docket:fetch `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site. ONE TASK (owner, 9 Dec: all tasks are equal; \"Docket\" was only a name): the rows read from each person's own list are tasks like any other; `stamp` keeps their keys (`habit:docket:…`) and their save (their own list, `todo:save`) as they were, `keep` names where they are held beside the tasks tab's rows.",
-    "from": [
-     {
-      "item": "docket:fetch",
-      "body": {
-       "read": true
-      },
-      "path": [
-       "todo",
-       "lists",
-       "items"
-      ],
-      "mine": [
-       "todo",
-       "lists",
-       "items"
-      ],
-      "also": [
-       [
-        "birthdays"
-       ],
-       [
-        "dated"
-       ],
-       [
-        "shared"
-       ]
-      ],
-      "flat": true
-     }
-    ]
    }
   }
  },
