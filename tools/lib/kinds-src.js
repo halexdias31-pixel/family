@@ -10,6 +10,9 @@ const KINDS = 'data/settings/kinds.json'; /* its old name, kept as the kinds' na
 const ACT_ONLY_ = ['shelf', 'say', 'library', 'store', 'tab', 'name', 'order', 'file', 'prefix', 'key', 'private', 'slices', 'joined', 'because', 'skip', 'newer', 'facetsRead'];
 const kindsRaw = root => require('./kinds-text.js').json(root ? f => fs.readFileSync(path.join(root, f), 'utf8') : undefined);
 const kindsJson = root => { const j = kindsRaw(root), A = j.activities || {};
+  /* WHAT THE SITE HOLDS IT AS IS DERIVED (owner, 14 Dec, One schema; settings.json holds: thing, record): a kind the Finder finds (its own
+     `find`) is a thing; one it never offers is a record. Never typed per kind. */
+  Object.keys(j.kinds || {}).forEach(k => { const K = j.kinds[k]; if (K && !('is' in K)) j.kinds[k] = Object.assign({ is: K.find ? 'thing' : 'record' }, K); });
   /* WHO EACH KIND IS FOR IS THE SCHEMA'S (docs/schema-plan.md step 5): data/settings/schema.json sees.audience, laid on as it is read. */
   { const S = root ? JSON.parse(fs.readFileSync(path.join(root, 'data/settings/schema.json'), 'utf8')) : undefined; require('./schema.js').findInto(j, S); require('./schema.js').audienceInto(j, S); require('./schema.js').canInto(j, S); require('./schema.js').fieldsInto(j, S); require('./schema.js').showInto(j, S); require('./schema.js').idInto(j, S); require('./schema.js').columnsInto(j, S); require('./schema.js').listInto(j, S); }
   Object.keys(A).filter(a => a !== 'say' && A[a] && A[a].is && !(j.kinds || {})[a]).forEach(a => { j.kinds[a] = Object.fromEntries(Object.entries(A[a]).filter(([p]) => ACT_ONLY_.indexOf(p) === -1)); });
