@@ -37,7 +37,7 @@ function run(read, tracked, plant) {
   if (((((SC.kinds || {}).person || {}).fields || {}).first_name || {}).words !== true || !/T\.words \|\| schemaWords\(k\) \|\|/.test(read('tools/lib/thing.js'))) out.push('a person\'s words are not read from the schema field marked words');
   /* THE E-INK SCREEN'S LIVE PLAN: every kind that is one's own ordered list (`list.order`), never a kind's own `eink` (tools/cards-gen.js). */
   if (Object.keys(K).some(k => K[k].eink !== undefined) || !/filter\(\(\[, v\]\) => \(v\.list \|\| \{\}\)\.order\)\.map\(\(\[k\]\) => \[k, 'plan'\]\)/.test(cg)) out.push('the e-ink live plan is a kind\'s own setting, not one rule (a kind\'s own ordered list)');
-  /* NEVER SENT, ONE LIST (ledger.never: a PIN for every kind, items.gs itemHidden_): no kind repeats it in its own sheet. */
+  /* NEVER SENT, ONE LIST (ledger.never: a PIN for every kind, items.gs taskHidden_): no kind repeats it in its own sheet. */
   if (Object.keys(K).some(k => ((K[k].sheet || {}).never))) out.push('a kind repeats ledger.never in its own sheet.never');
   if ((JSON.parse(kinds).ledger || {}).never.indexOf('pin') === -1) out.push('ledger.never does not hold the PIN');
   /* A KIND'S ROW ID FROM THE SCHEMA (ids.suffix: person_id, task_id; tools/lib/schema.js idInto, laid on as kinds.json is read). */

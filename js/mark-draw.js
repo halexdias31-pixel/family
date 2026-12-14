@@ -661,7 +661,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
   function example(spec0, fig) {
     const o1 = drawOne_(spec0);
     if (!o1) return [];
-    const spec = Object.assign(drawFrameSpec_(o1), { eg: o1.eg, items: o1.pieces.map(drawItemOf_).filter(Boolean) });
+    const spec = Object.assign(drawFrameSpec_(o1), { eg: o1.eg, items: o1.pieces.map(drawTaskOf_).filter(Boolean) });
     const F = frameOf(spec, fig), vb = F.vb, out = [];
     /* A NUMBER LINE WITH NO y OF ITS OWN: drawn on the line, just above its numbers (so a finger can draw it on the canvas) */
     const ly = (fig.labels || []).map(l => l[2]).sort((p, q) => p - q), lineY = !F.grid && F.u[1] === 1 && ly.length ? ly[ly.length >> 1] - F.sq * 0.75 : null;
@@ -815,10 +815,10 @@ function drawOne_(spec) {
   return out;
 }
 /* A PIECE AS THE GEOMETRY ITS READER TAKES (`drawKinds1_` to 5_): the form's one way back */
-function drawItemOf_(p) {
+function drawTaskOf_(p) {
   if (!p) return null;
   if (p.any) {
-    const it = { k: 'any', of: p.any.map(drawItemOf_).filter(Boolean) };
+    const it = { k: 'any', of: p.any.map(drawTaskOf_).filter(Boolean) };
     Object.keys(p).forEach(f => { if (f !== 'is' && f !== 'any' && f !== 'or') it[f] = p[f]; });
     return it;
   }
@@ -847,7 +847,7 @@ function drawMarker_() {
   const KIND = Object.assign({}, drawKinds1_(g), drawKinds2_(g), drawKinds3_(g), drawKinds4_(g), drawKinds5_(g));
   /* ONE PIECE, read by its kind's reader at the one tolerance */
   function one(p, ink, F, tol) {
-    const it = drawItemOf_(p);
+    const it = drawTaskOf_(p);
     if (it && it.k === 'any') {
       const rs = p.any.map(o => one(o, ink, F, tol)), hit = rs.find(r => r.ok);
       return hit || { ok: false, ex: q => rs.some(r => r.ex(q)) };
@@ -950,7 +950,7 @@ function padGrid_(svg) {
    where the key gives nothing the marker reads (a sketch, an unknown piece): "Can not be marked yet". because: owner */
 function markDrawn_(ink, key, svg, marks) {
   const one = drawOne_(key); if (!one || !one.pieces.length) return null;
-  const known = p => { const it = drawItemOf_(p); return !!it && it.k !== 'sketch' && (it.k !== 'any' || (p.any || []).every(known)) && (!p.or || known(p.or)); };
+  const known = p => { const it = drawTaskOf_(p); return !!it && it.k !== 'sketch' && (it.k !== 'any' || (p.any || []).every(known)) && (!p.or || known(p.or)); };
   if (!one.pieces.every(known)) return null;
   const strokes = String(ink || '').split(';').filter(Boolean).map(s => [].concat(...s.trim().split(/\s+/).map(p => p.split(',').map(n => +n * 0.34))));
   const r = DRAW_MARK.mark(strokes, one, drawFig_(svg), marks); return r && { marks: r.got, of: r.of, each: r.each, met: [], missed: [] };

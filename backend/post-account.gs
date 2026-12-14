@@ -84,7 +84,7 @@ function profileSent_(fields, allowed, sent, HOUR) {
 }
 
 /* THE ROW AND WHO IS EDITING IT, or `fail` in words. */
-/* `profileWho_` WAS HERE: whose profile is items.gs itemCellWhose_ (`whose: target`). */
+/* `profileWho_` WAS HERE: whose profile is items.gs taskCellWhose_ (`whose: target`). */
 
 /* A PACKED COLUMN OR AN OWN TAB THE SENT DETAILS NEED AND THE SHEET LACKS, in words, or "". */
 function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
@@ -193,7 +193,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
 }
 
 /* `postUpdateProfile_` WAS HERE: a profile is the one generic save (items.gs taskSave_, kinds.json cells.profile: whose row, the write, the
-   admin's lens log); what a profile save does beyond storing is these three declared steps (ITEM_HOOKS_.profile). Its details are declared
+   admin's lens log); what a profile save does beyond storing is these three declared steps (TASK_HOOKS_.profile). Its details are declared
    once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each detail's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
@@ -348,7 +348,7 @@ function taskBase_(cell) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return s.length.toString(36) + '.' + h.toString(36);
 }
-/* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
+/* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition TASK_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each detail's type and size, what a task needs.
    `whole` makes every task whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the task
@@ -363,11 +363,11 @@ function listTidy_(kind, tasks, how) {
   if (whole && L.most) rows = rows.slice(0, L.most);
   /* ONE TASK STANDARD (owner, 11 Dec): every save of a task brought to the standard first (js/shared-time.js taskStd_), so nothing old is stored anew. */
   if (L.std) rows = rows.map(it => taskStd_(it, { home: it && (it[MADE_BY_F_()] || pidOf_(it)) }).task);
-  rows = rows.map((it, n) => listItemTidy_(L, it, whole, n));
+  rows = rows.map((it, n) => listTaskTidy_(L, it, whole, n));
   if (whole && L.need) rows = rows.filter(it => L.need.some(f => it[f]));
   return rows;
 }
-function listItemTidy_(L, it, whole, n) {
+function listTaskTidy_(L, it, whole, n) {
   if (!whole && (!it || typeof it !== 'object')) return it;
   it = it && typeof it === 'object' ? it : {};
   const out = whole ? {} : Object.assign({}, it), cut = (F, v) => (F.max ? S(v).slice(0, F.max) : S(v));
@@ -472,7 +472,7 @@ function taskTidy_(raw) {
 /* `postSaveTimetable_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.timetable). */
 
 /* ---------- WHICH EMAILS YOU WANT: ONE TICK ON THE NOTIFICATIONS CARD § */
-/* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.notify, ITEM_HOOKS_.notify). */
+/* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.notify, TASK_HOOKS_.notify). */
 
 
 /* ---------- A TUTOR'S INTRO VIDEO, IN 4 MB PARTS (8 Nov): Apps Script cannot hold 100 MB, so each part goes on to a Drive resumable upload. */
@@ -822,7 +822,7 @@ function docketSharedOf_(me) { return sharedTasksOf_(taskViewer_(me)); }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,
    its course, weight, mark and noAI), moved by access.gs assignmentsToDocket27NovRun_; the `assignments` cell, its tool and its three actions went. */
-/* A CHOICE KEPT AS A WORD (listItemTidy_'s `word`): lowercase, hyphens for spaces. */
+/* A CHOICE KEPT AS A WORD (listTaskTidy_'s `word`): lowercase, hyphens for spaces. */
 const assignWord_ = v => norm(S(v).trim()).replace(/[\s_]+/g, '-');
 
 /* AN AVAILABILITY SLOT'S NAME (a day's id and an hour, "m09"), said once (dopost.gs reads it too). */

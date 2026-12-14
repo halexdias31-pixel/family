@@ -30,12 +30,12 @@ function faults(read, plant) {
   const lim = $('return bookingFields_().map(F => F.f + ":" + F.max).sort().join(" ");');
   if (lim !== 'level:80 room:80 venue:80') out.push('a booking\'s declared fields are not read from activities.booking: ' + lim);
   const sees = who => $('clearCache(); const v = ' + (who ? 'taskViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'taskViewer_(null)')
-    + '; const r = itemRead_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : JSON.stringify(r);');
+    + '; const r = taskReadOf_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : JSON.stringify(r);');
   ['PO', 'PK', 'PS'].forEach(p => { const s = sees(p); if (!/J-1/.test(s)) out.push(p + ' (on the booking) does not see it among tasks: ' + s); });
   const rex = sees('PX');
   if (/J-1/.test(rex)) out.push('a signed-in account not on the booking sees it among tasks: ' + rex);
   if (/J-1/.test(sees(''))) out.push('a guest sees a booking');
-  const pay = $('clearCache(); const r = itemRead_({ kind: "task", ids: ["J-1"] }, taskViewer_(readKind_("person").rows.find(r => r.person_id === "PS"))); return String(((r.items || [])[0] || { data: {} }).data.tutor_pay);');
+  const pay = $('clearCache(); const r = taskReadOf_({ kind: "task", ids: ["J-1"] }, taskViewer_(readKind_("person").rows.find(r => r.person_id === "PS"))); return String(((r.items || [])[0] || { data: {} }).data.tutor_pay);');
   if (pay !== '40') out.push('the money is not open to someone on the booking: ' + pay);
   return out;
 }

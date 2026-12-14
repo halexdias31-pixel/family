@@ -234,7 +234,7 @@ const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); retur
 /* A STEP'S OWN DETAILS (kinds.json docket list.own): what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
 const tickSlug_ = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* ONE TASK SCHEMA, ONE VALIDATOR (refactor 3a, 7 Dec): the schema is kinds.json docket.list `fields` (each `f` and `type`); taskFaults_ is
-   the one check on write (backend tasks.gs ITEM_HOOKS_.todo refuses a cell with any): a task that is not an object, or has no title.
+   the one check on write (backend tasks.gs TASK_HOOKS_.todo refuses a cell with any): a task that is not an object, or has no title.
    The rest is flagged, never refused, so nothing of the owner's is lost (taskFlags_): a date, time or moment not in its form, a number
    that is not one, a list that is not a list, a key the schema does not name.
    taskRead_ is the one place old forms become the current one on read: nested steps flat (tickFlat_),
