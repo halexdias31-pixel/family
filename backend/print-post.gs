@@ -18,6 +18,11 @@
 
 const PRINT_PROP_ = 'PRINT:';
 const PRINT_TOKEN_PATH_ = '/auth/realms/glasstree/protocol/openid-connect/token';
+/* PRINT AND POST'S OWN LIMITS, ONE TABLE (owner, 14 Dec: a module's numbers named once): a token kept for Lulu's `expires_in` (`tokenS` when
+   it says none), at most `tokenMaxS` (the script cache's longest); a sent page at most `htmlMax` characters; a selection at most `papers`
+   papers of `rows` rows, a paper's id and a row's id `idMax` characters, a name `nameMax`; Lulu's title `titleMax`; an error said in
+   `saidMax`; an order's id in base `idBase` (letters and digits). */
+const PRINT_LIMITS_ = { tokenS: 3600, tokenMaxS: 21600, htmlMax: 20e6, papers: 40, rows: 400, idMax: 80, nameMax: 120, titleMax: 250, saidMax: 300, idBase: 36 };
 
 /* ---------- LULU ---------- */
 /* THE BASE, ONLY FROM THE SCRIPT PROPERTY: unset, print and post is off (an error naming it, never a default host). AND ONLY LULU'S SANDBOX
@@ -40,7 +45,7 @@ function luluToken_() {
     headers: { Authorization: 'Basic ' + Utilities.base64Encode(id + ':' + secret) }, payload: 'grant_type=client_credentials' });
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (e) { j = {}; }
   if (!j.access_token) throw new Error('lulu: no token (' + res.getResponseCode() + ')');
-  cache.put('lulu-token:' + base, j.access_token, Math.max(60, Math.min(21600, (Number(j.expires_in) || 3600) - 60)));
+  cache.put('lulu-token:' + base, j.access_token, Math.max(60, Math.min(PRINT_LIMITS_.tokenMaxS, (Number(j.expires_in) || PRINT_LIMITS_.tokenS) - 60)));
   return j.access_token;
 }
 /* ONE CALL: JSON in, JSON out; an answer that is not 2xx is an error carrying Lulu's own words. */
@@ -49,7 +54,7 @@ function luluCall_(method, path, body) {
     headers: { Authorization: 'Bearer ' + luluToken_(), 'Cache-Control': 'no-cache' }, payload: body == null ? undefined : JSON.stringify(body) });
   const code = res.getResponseCode(), text = res.getContentText();
   let j = null; try { j = JSON.parse(text); } catch (e) { j = null; }
-  if (code < 200 || code > 299) throw new Error('lulu ' + path + ' ' + code + ': ' + S(text).slice(0, 300));
+  if (Math.floor(code / 100) !== 2) throw new Error('lulu ' + path + ' ' + code + ': ' + S(text).slice(0, PRINT_LIMITS_.saidMax)); /* any 2xx is an answer */
   return j || {};
 }
 /* THE PRODUCT FOR A PAGE COUNT (settings.json print.pod), or null over the cap. */
@@ -82,7 +87,7 @@ function printCost_(pages, ship) {
    The page sends the selection drawn by the one card function (js/learn.js printHtml_ → js/shell.js card_) with the site's stylesheet and
    its @media print set (A4, each paper from a new page). Here it is made safe, each picture inlined as a data: address (the converter fetches
    nothing), and Apps Script's own converter writes the PDF (Blob.getAs). because: should.once */
-const PRINT_HTML_MAX_ = 20e6;
+const PRINT_HTML_MAX_ = PRINT_LIMITS_.htmlMax;
 /* NOTHING THAT COULD RUN: scripts, frames, forms and handlers out. Pure. */
 function printSafePure_(html) { return String(html == null ? '' : html).slice(0, PRINT_HTML_MAX_).replace(/<(script|iframe|object|embed|form)\b[\s\S]*?<\/\1\s*>/gi, '')
   .replace(/<(script|iframe|object|embed|link|meta http-equiv)\b[^>]*>/gi, '').replace(HTML_ON_RE, '').replace(/javascript:/gi, ''); }
@@ -119,9 +124,9 @@ function printTell_(o) {
 
 /* A SELECTION AS SENT (js/shared-print.js printPapersOf_), held to its shape: print and post and an emailed sheet read it the same. */
 function printPapersIn_(body) {
-  return (Array.isArray(body.papers) ? body.papers : []).slice(0, PRINT_().papersMax || 40).map(p => ({
-    paper: S(p && p.paper).slice(0, 80), name: S(p && p.name).slice(0, 120) || S(p && p.paper).slice(0, 80),
-    rows: (Array.isArray(p && p.rows) ? p.rows : []).slice(0, 400).map(r => ({ id: S(r && r.id).slice(0, 80), marks: Number(r && r.marks) || 0 })).filter(r => /^[\w.:-]+$/.test(r.id)) }))
+  return (Array.isArray(body.papers) ? body.papers : []).slice(0, PRINT_().papersMax || PRINT_LIMITS_.papers).map(p => ({
+    paper: S(p && p.paper).slice(0, PRINT_LIMITS_.idMax), name: S(p && p.name).slice(0, PRINT_LIMITS_.nameMax) || S(p && p.paper).slice(0, PRINT_LIMITS_.idMax),
+    rows: (Array.isArray(p && p.rows) ? p.rows : []).slice(0, PRINT_LIMITS_.rows).map(r => ({ id: S(r && r.id).slice(0, PRINT_LIMITS_.idMax), marks: Number(r && r.marks) || 0 })).filter(r => /^[\w.:-]+$/.test(r.id)) }))
     .filter(p => p.paper && p.rows.length);
 }
 function printAsk_(body, v) {
@@ -133,7 +138,7 @@ function printAsk_(body, v) {
   const home = printHomeOf_(v.row), ship = home && printShipTo_(home);
   if (!ship) return { error: text_('print-no-address'), why: 'address' };
   if (!S(body.html)) return { error: text_('print-nothing'), why: 'html' };
-  const id = 'PR' + Date.now().toString(36), pdf = printPdf_(body.html, id), pages = Math.max(pdf.pages, P.minPages || 2);
+  const id = 'PR' + Date.now().toString(PRINT_LIMITS_.idBase), pdf = printPdf_(body.html, id), pages = Math.max(pdf.pages, P.minPages || 2);
   if (!printBinding_(pages)) return { error: text_('print-too-long', { n: pages, max: P.capPages }), why: 'pages' };
   const file = DriveApp.createFile(pdf.blob);
   const cost = printCost_(pages, ship), owner = siteHolderRow_();
@@ -159,7 +164,7 @@ function printApprove_(o) {
   const link = f => { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); return 'https://drive.google.com/uc?export=download&id=' + f.getId(); };
   const owner = siteHolderRow_();
   const job = luluCall_('post', '/print-jobs/', { contact_email: S(owner && owner.email), external_id: o.id, shipping_level: PRINT_().shipping,
-    line_items: [{ external_id: o.id, title: (BRAND_NAME + ' ' + o.papers.map(p => p.name).join(', ')).slice(0, 250), quantity: 1, pod_package_id: pod,
+    line_items: [{ external_id: o.id, title: (BRAND_NAME + ' ' + o.papers.map(p => p.name).join(', ')).slice(0, PRINT_LIMITS_.titleMax), quantity: 1, pod_package_id: pod,
       printable_normalization: { cover: { source_url: link(cover) }, interior: { source_url: link(DriveApp.getFileById(o.file)) } } }],
     shipping_address: Object.assign({}, ship, { email: ship.email || S(owner && owner.email) }) });
   o.cover = cover.getId(); o.job = S(job.id); o.lulu = S(job.status && job.status.name); o.step = 'approved';
@@ -211,6 +216,6 @@ function printAnswer_(body, v) {
     return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'op' };
   } catch (e) {
     const m = S(e && e.message || e);
-    return /^print-off/.test(m) ? { error: text_('print-off'), why: 'print-off' } : { error: m.slice(0, 300), why: 'lulu' };
+    return /^print-off/.test(m) ? { error: text_('print-off'), why: 'print-off' } : { error: m.slice(0, PRINT_LIMITS_.saidMax), why: 'lulu' };
   }
 }
