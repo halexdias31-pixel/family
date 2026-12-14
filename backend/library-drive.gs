@@ -150,9 +150,9 @@ function libPackApply_(parsed, memo, step) {
   const keys = Object.keys(parsed.plan);
   /* PLAN EVERYTHING FIRST, so a refusal leaves the Ledger untouched. */
   for (let k = 0; k < keys.length; k++) {
-    const key = keys[k], def = LIB_FILES[key], th = libInThings_(def);
+    const key = keys[k], def = LIB_FILES[key], th = libInTasks_(def);
     /* A FILE KEPT IN THINGS (library-things.gs): its rows by id, no sheet of its own. */
-    const held = th ? libThings_(def) : null, sh = th ? null : libSheet_(def, 0);
+    const held = th ? libTasks_(def) : null, sh = th ? null : libSheet_(def, 0);
     const at = index[key] = th ? Object.fromEntries(Object.keys(held).map(id => [id, 1])) : libIndex_(def, sh, '', null);
     let foot = th ? 0 : Math.max(1, sh.getLastRow());
     const c = counts[key] = { added: 0, replaced: 0, same: 0, deleted: 0 };
@@ -190,7 +190,7 @@ function libPackApply_(parsed, memo, step) {
     for (let i = 0; i < writes.length; i += LIB_ROWS_PER_LOCK) {
       run(() => {
         const ths = writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => w.th);
-        keys.forEach(key => { const of = ths.filter(w => w.key === key); if (of.length) { const why = libThingsPut_(LIB_FILES[key], of.map(w => w.item)); if (why) throw new Error(why); } });
+        keys.forEach(key => { const of = ths.filter(w => w.key === key); if (of.length) { const why = libTasksPut_(LIB_FILES[key], of.map(w => w.item)); if (why) throw new Error(why); } });
         writes.slice(i, i + LIB_ROWS_PER_LOCK).filter(w => !w.th).forEach(w => { libSheet_(LIB_FILES[w.key], w.row); w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_(w.item)]); });
         try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
       });
@@ -199,7 +199,7 @@ function libPackApply_(parsed, memo, step) {
     for (let i = 0; i < writes.length && !bad; i++) {
       const w = writes[i];
       if (w.th) {
-        const got = (back[w.key] = back[w.key] || libThings_(LIB_FILES[w.key]))[w.item.id];
+        const got = (back[w.key] = back[w.key] || libTasks_(LIB_FILES[w.key]))[w.item.id];
         if (!got) bad = w.item.id + ' is not in things';
         else if (got.sum !== w.item.sum) bad = w.item.id + ' has the wrong checksum';
         else if (libSum_(got.json) !== w.item.sum) bad = w.item.id + ' does not read back as it was written';
@@ -215,8 +215,8 @@ function libPackApply_(parsed, memo, step) {
     const blank = new Array(3 + LIB_PARTS).fill('');
     let restored = true;
     run(() => keys.forEach(key => { const of = writes.filter(w => w.th && w.key === key); if (!of.length) return;
-      try { libThingsPut_(LIB_FILES[key], of.filter(w => w.prev).map(w => ({ id: w.item.id, json: w.prev.json, sum: w.prev.sum })));
-        libThingsCut_(LIB_FILES[key], of.filter(w => !w.prev).map(w => w.item.id)); } catch (err) { restored = false; } }));
+      try { libTasksPut_(LIB_FILES[key], of.filter(w => w.prev).map(w => ({ id: w.item.id, json: w.prev.json, sum: w.prev.sum })));
+        libTasksCut_(LIB_FILES[key], of.filter(w => !w.prev).map(w => w.item.id)); } catch (err) { restored = false; } }));
     run(() => writes.filter(w => !w.th).forEach(w => {
       try { w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([w.prevCells || blank]); } catch (err) { restored = false; }
     }));
@@ -232,7 +232,7 @@ function libPackApply_(parsed, memo, step) {
     if (!gone.length) return;
     const why = libMayEmpty_(Object.keys(pub).length, parsed.declared[key], unreleased, gone.length);
     if (why) { flagged.push(def.tab + ': ' + gone.length + ' rows not in ' + def.file + ' left — ' + why); return; }
-    if (libInThings_(def)) { run(() => libThingsCut_(def, gone)); counts[key].emptied = gone.length; return; }
+    if (libInTasks_(def)) { run(() => libTasksCut_(def, gone)); counts[key].emptied = gone.length; return; }
     const sh = libSheet_(def, 0), blank = new Array(3 + LIB_PARTS).fill('');
     for (let i = 0; i < gone.length; i += LIB_ROWS_PER_LOCK) run(() => gone.slice(i, i + LIB_ROWS_PER_LOCK).forEach(id => sh.getRange(at[id], 1, 1, 3 + LIB_PARTS).setValues([blank])));
     counts[key].emptied = gone.length;
