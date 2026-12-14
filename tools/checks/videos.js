@@ -8,8 +8,8 @@
 /* a list detail's values, the one reader both sides run (js/shared-cells.js listOf_) */
 const listOf_ = () => { const c = require('vm').createContext({}); require('vm').runInContext(require('fs').readFileSync(require('path').join(__dirname, '../../js/shared-cells.js'), 'utf8') + ';this.listOf_ = listOf_;', c); return c.listOf_; };
 const vm = require('vm');
-const REEL = { id: 'video-r1', kind: 'task', activity: 'video', title: 'Sunset walk', videoType: 'Reel', videoYear: '2024', videoCategory: 'Reels', minutes: 1, see: 'signedIn', play: 'https://drive.google.com/file/d/r1abcdefghij/preview' };
-const MOVIE = { id: 'video-m1', kind: 'task', activity: 'video', title: 'Home movie', videoType: 'Movie', videoYear: '2019', videoCategory: 'shared', minutes: 52, see: 'signedIn', play: 'https://drive.google.com/file/d/m1abcdefghij/preview' };
+const REEL = { id: 'video-r1', kind: 'task', activity: 'video', title: 'Sunset walk', videoType: 'Reel', videoYear: '2024', videoCategory: 'Reels', length: 1, see: 'signedIn', play: 'https://drive.google.com/file/d/r1abcdefghij/preview' };
+const MOVIE = { id: 'video-m1', kind: 'task', activity: 'video', title: 'Home movie', videoType: 'Movie', videoYear: '2019', videoCategory: 'shared', length: 52, see: 'signedIn', play: 'https://drive.google.com/file/d/m1abcdefghij/preview' };
 const PLANTS = {
   tall: t => t.replace("w && h > w ? 'Reel'", "w && h < w ? 'Reel'"),
   leak: t => t.replace('.filter(r => taskMaySee_(', '.filter(r => true || taskMaySee_('),

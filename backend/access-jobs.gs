@@ -16,6 +16,10 @@ const MIGRATIONS = [
   { id: 'site-settings-category-13dec', proof: () => proofSiteSettings_(), backups: ['backup_site_settings_13dec'], retry: true,
     what: 'the site\'s settings task given category Settings, nothing else changed (its old cell kept in the backup first)',
     change: () => siteSettingsJob_() },
+  /* A TASK'S LENGTH UNDER ITS ONE NAME (owner, 11 Dec: length is a core detail): a task's old `minutes` written as `length` (backup first). */
+  { id: 'core-length-14dec', proof: () => proofCoreLength_(), backups: ['backup_core_length_14dec'], retry: true,
+    what: 'every task\'s old minutes written as its length, the one name, nothing else changed (each old cell kept in the backup first)',
+    change: () => coreLengthJob_() },
   /* A JOB GOES ONCE PROVEN LIVE (owner, 13 Dec: fewest parts): its entry and its own file are deleted; the runner keeps no list of them. Its
      MIGRATED_<id> script property stays, so an id is never reused: name a new job with its date. Every job up to 12 Dec ran, was proven and is cut; so are lists-real-13dec and lesson-tasks-13dec. */
 ];

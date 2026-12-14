@@ -33,7 +33,7 @@ function videoRowOf_(f, path, V) {
   const type = named || (w && h > w ? 'Reel' : ep ? V.other : min >= V.movieMinutes ? 'Movie' : V.other);
   const shared = low.some(p => (V.shared || []).indexOf(p) !== -1);
   return { id: 'video-' + f.id, kind: 'task', activity: 'video', title, category: (V.category || {})[type] || String(type).toLowerCase(), videoType: type, videoYear: yr, videoCategory: shows.length ? String(shows[shows.length - 1]) : '',
-    minutes: min, see: shared ? 'signedIn' : 'owner', play: videoPlayUrl_(f.id), file: f.id,
+    length: min, see: shared ? 'signedIn' : 'owner', play: videoPlayUrl_(f.id), file: f.id,
     season: ep ? ep.season : '', episode: ep ? ep.episode : '', show: ep && shows.length ? String(shows[shows.length - 1]) : '' };
 }
 
