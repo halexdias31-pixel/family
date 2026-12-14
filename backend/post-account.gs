@@ -681,7 +681,7 @@ function postDocketAddressOf_(body) {
    (tickPart_ 0) and not ticked for the occurrence in hand (its tick key among their kept keys), standing lines aside. */
 function docketNext_(items, now, tried) {
   const iso = S(now).replace(' ', 'T'), d0 = Math.floor(tickMin_(iso) / TICK_DAY_MIN), had = new Set((tried || []).map(S));
-  return tickSiteOrder_(items, iso).map(i => items[i]).filter(x => x && x.standing !== true && tickPart_(tickAtOn_(x, tickDueOfNow_(x, iso)), d0) === 0
+  return tickSiteOrder_(items, iso).map(i => items[i]).filter(x => x && x.standing !== true && !S(x[DELETED_F]) && tickPart_(tickAtOn_(x, tickDueOfNow_(x, iso)), d0) === 0
     && !had.has(docketTickKey_(x, now, tried)));
 }
 /* AN ITEM'S TICK KEY NOW: the site's (tickKey_), a task that lists its dates by today's occurrence (one occurrence path). */
@@ -700,8 +700,14 @@ function docketSayNext_(items, now, tried) {
   const wave = len > 0 ? ' ' + (due.length > 1 ? text_('dk-say-wave', { n: due.length, len: docketLen_(len) }) : text_('dk-say-wave-one', { len: docketLen_(len) })) : '';
   return text_('dk-say-next', { list: due.slice(0, 3).map(name).join(text_('dk-say-then')) }) + wave;
 }
+/* WHAT A NAME IS LOOKED FOR AMONG (done, read, docket-ask.gs): due now or later today (tickSort_), none deleted. */
+function docketDue_(items, now, leaves) {
+  const g = tickSort_(items, now, leaves);
+  return g.open.concat(g.later.filter(i => g.when[i] != null && g.when[i] < TICK_DAY_MIN)).map(i => items[i]).filter(x => x && !S(x[DELETED_F]));
+}
 function docketAnswer_(items, now, q, leaves, ctx) {
   /* `words` (Siri's add, docs/siri.md) or `what` */
+  if (S(q && q.do).toLowerCase() === 'ask') return docketAsk_(items, now, q, leaves, ctx); /* ONE SHORTCUT, PLAIN WORDS (docket-ask.gs) */
   const act = S(q && q.do).toLowerCase(), what = S(q && (q.words != null && S(q.words) ? q.words : q.what)).slice(0, NOTE_MAX), C = ctx || {};
   const nm = x => S(tickTitle_(x, now, items)).split('\n')[0];
   /* TICK THE TOP ONE (owner, 13 Dec): the first of what is next, by the site's own tick key, written by the site's own done path (docketAddress_). */
@@ -720,7 +726,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
      now or today (tickSort_: open, or later today); none or more than one is said, never guessed. Done is the site's tick: its occurrence's key
      (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its own lines (reading stops cycling, owner 11 Dec: no passage). Nothing named, read says what is due now. */
   if (act === 'done' || act === 'read') {
-    const g = tickSort_(items, now, leaves), due = g.open.concat(g.later.filter(i => g.when[i] != null && g.when[i] < TICK_DAY_MIN)).map(i => items[i]).filter(Boolean);
+    const due = docketDue_(items, now, leaves);
     const flat = s => S(s).split('\n')[0].toLowerCase().replace(/\s+/g, ''), id = S(q && q.id);
     const hit = id ? due.filter(x => S(x.id) === id) : what ? due.filter(x => flat(x.title) === flat(what) || flat(tickTitle_(x, now, items)) === flat(what)) : act === 'read' ? due.slice(0, 1) : [];
     const name = x => S(tickTitle_(x, now, items)).split('\n')[0];
@@ -772,7 +778,7 @@ function docketPlanOf_(withTried, who) {
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 /* WRITES ONLY BY POST (owner, 13 Dec): doPost hands a form body with `docket` here with `post` true; an open of the address (doGet) that asks
    to tick, add or mark done changes nothing and says so. The token is the only key. */
-const DOCKET_WRITES_ = ['add', 'done', 'tick'];
+const DOCKET_WRITES_ = ['add', 'ask', 'done', 'tick']; /* `ask` may write, so it too is a POST */
 function docketAddress_(p, post) {
   const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
   const who = S(p.docket) ? docketTokenRow_(p.docket) : null;
@@ -790,6 +796,16 @@ function docketAddress_(p, post) {
     if (cell.length > DOCKET_CELL_MAX) return say(text_('err-docket-saved'));
     const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
+  }
+  /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (itemWrite_) and the one share (itemSet_), as the site sends them. */
+  if (r.del) { const w = itemWrite_({ kind: 'task', item: { [[].concat(itemKind_('task').sheet.id)[0]]: r.del.id, [DELETED_F]: new Date(Date.now()).toISOString() } }, itemViewer_(me));
+    if (!w || !w.ok) return say(text_('err-docket-saved')); }
+  if (r.share) {
+    const k = key(r.share.who), same = readKind_('person').rows.filter(p => key(pidOf_(p)) === k || key(p.handle) === k || key(firstNameOf_(p) + ' ' + lastNameOf_(p)) === k);
+    if (!same.length) return say(text_('dk-say-no-account', { who: r.share.who }));
+    if (same.length > 1) return say(text_('dk-say-which', { list: same.slice(0, 3).map(p => S(p.handle) || pidOf_(p)).join(', ') }));
+    const w = itemSet_({ kind: 'task', id: r.share.id, who: pidOf_(same[0]), words: r.share.title }, itemViewer_(me));
+    if (!w || !w.ok) return say(S(w && w.error) || text_('err-docket-saved'));
   }
   /* DONE IS THE SITE'S TICK: postSubmitAnswer_ itself (the lock, the write, the flush, an approval's tick), one row, answer 1, right. */
   if (r.done) {
