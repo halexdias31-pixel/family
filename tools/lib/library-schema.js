@@ -27,7 +27,7 @@ const LEVEL_TABLE = () => app().LEVEL_TABLE;
    in js/shared.js with the curriculum's own short names (Maths): a subject cell holds one of these, never a paper's name, a heading
    ("Subject content – Biology") or a topic. because: word:derive (least work: code does it, not a person) */
 let SUBJ = null;
-const SUBJECT_LIST = () => SUBJ || (SUBJ = (S => new Set(S.list.concat(Object.values(S.short || {}))))(JSON.parse(/const SUBJECTS = (\{.*\});/.exec(require('fs').readFileSync(require('path').join(ROOT, 'js/shared-subjects.js'), 'utf8'))[1])));
+const SUBJECT_LIST = () => SUBJ || (SUBJ = (S => new Set(S.list.concat(Object.values(S.short || {}))))(require('../subjects.js').listShort()));
 const levelsIn = cell => Array.from(app().levelsIn(cell));
 const LEVELS = () => LEVEL_TABLE().map(l => l.level);
 const levelEntry = name => LEVEL_TABLE().find(l => l.level === name) || null;
