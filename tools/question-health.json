@@ -1,14 +1,12 @@
 {
  "say": "tools/checks/question-health.js: each broken class's count of the questions the site shows (node tools/question-health.js); lower a number as a class is fixed, never raise one.",
  "max": {
-  "empty-text": 1,
   "entities-left": 0,
   "garbled-text": 0,
-  "placeholder-text": 3,
   "missing-content": 0,
-  "figure-lost": 44,
-  "duplicate-list": 1,
-  "no-key": 114,
+  "figure-lost": 0,
+  "duplicate-list": 0,
+  "no-key": 112,
   "choices-not-drawn": 0
  }
 }
