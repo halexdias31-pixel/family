@@ -215,4 +215,13 @@ function columnsInto(j, S) {
     if (K && K.sheet && !K.sheet.columns && cols.length) { const { tab, id, owner, ...rest } = K.sheet; K.sheet = Object.assign({}, tab !== undefined ? { tab } : {}, id !== undefined ? { id } : {}, owner !== undefined ? { owner } : {}, { columns: cols }, rest); } });
   return j;
 }
-module.exports = { columnsInto, idInto, findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
+/* A LIST'S OWN STORE AND NEEDS ARE THE KIND'S (owner, 9 Dec: kind is just a detail; was kinds.json task list.store, list.need): a list kind
+   is kept in its sheet's tab (list.store.tab), and needs the schema's `required` fields (list.need). tools/checks/kind-derived.js */
+function listInto(j, S) {
+  const SK = ((S || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/schema.json'), 'utf8'))).kinds) || {};
+  Object.keys(SK).forEach(k => { const K = (j.kinds || {})[k], F = SK[k].fields || {}; if (!K || !K.list) return;
+    if (!K.list.store && K.sheet && K.sheet.tab) K.list.store = { tab: K.sheet.tab };
+    if (!K.list.need) { const need = Object.keys(F).filter(f => F[f] && F[f].required === true); if (need.length) K.list.need = need; } });
+  return j;
+}
+module.exports = { listInto, columnsInto, idInto, findInto, showInto, fieldsInto, canInto, AUDIENCE_WORDS, seeWhoOf, audienceInto, formOf, formFields, listFields, load, validate, checkValue, ledgerRow, tally, total, shape, snake };
