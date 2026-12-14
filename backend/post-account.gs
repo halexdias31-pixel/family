@@ -343,10 +343,10 @@ function profileMailSaid_(out, mail, r, adminEditing) {
    order has the same base. */
 const taskCanon_ = v => (Array.isArray(v) ? v.map(taskCanon_) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = taskCanon_(v[k]), o), {}) : v);
 function taskBase_(cell) {
-  let h = 2166136261, s = String(cell == null ? '' : cell);
+  let h = ACCT_.fnvBasis, s = String(cell == null ? '' : cell);
   try { const j = JSON.parse(s); if (j && typeof j === 'object') s = JSON.stringify(taskCanon_(j)); } catch (e) { /* the text as it is */ }
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-  return s.length.toString(36) + '.' + h.toString(36);
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, ACCT_.fnvPrime) >>> 0; }
+  return s.length.toString(ACCT_.idBase) + '.' + h.toString(ACCT_.idBase);
 }
 /* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition TASK_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
@@ -521,7 +521,7 @@ function postVideoPart_(body, action, began) {
     const res = urlFetch_(st.url, { method: 'put', muteHttpExceptions: true, payload: bytes,
       contentType: mime, headers: { 'Content-Range': 'bytes ' + st.at + '-' + end + '/' + size } });
     const code = res.getResponseCode();
-    if (code === 308) { st.at = end + 1; cache.put(ck, JSON.stringify(st), 21600); return jsonOut({ success: true, part, parts, at: st.at }); }
+    if (code === ACCT_.resumeIncomplete) { st.at = end + 1; cache.put(ck, JSON.stringify(st), ACCT_.cacheS); return jsonOut({ success: true, part, parts, at: st.at }); }
     if (code !== 200 && code !== 201) return jsonOut({ error: text_('msg-drive-refused-part-of-try-again', { v1: (part + 1), v2: parts, v3: code }) });
     cache.remove(ck);
     const id = S(JSON.parse(res.getContentText() || '{}').id);
@@ -537,7 +537,12 @@ function postVideoPart_(body, action, began) {
 
 /* ---------- DOCKET (owner, 18 Nov): named lists of tasks to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
    and the sign-in entry sends back to that person alone. The import loads whole lists at once: your own, or anybody's for the admin. */
-const DOCKET_CELL_MAX = 49000;
+/* THE ACCOUNT DOOR'S OWN NUMBERS, ONE TABLE (owner, 14 Dec: a module's numbers named once): FNV-1a's 32-bit offset basis and prime
+   (`fnvBasis`, `fnvPrime`) for a cell's fingerprint, written in base `idBase`; Drive's "resume incomplete" answer to an upload part
+   (`resumeIncomplete`, 308) and how long a part's place is kept (`cacheS`); a Docket cell's most characters (`cellMax`, under the
+   sheet's 50,000); how far ahead dated tasks are laid (`aheadDays`); the placeholder year a blank date of birth was written in (`blankYear`). */
+const ACCT_ = { fnvBasis: 2166136261, fnvPrime: 16777619, idBase: 36, resumeIncomplete: 308, cacheS: 21600, cellMax: 49000, aheadDays: 400, blankYear: 2000 };
+const DOCKET_CELL_MAX = ACCT_.cellMax;
 /* ONE LIST (owner, 25 Nov night): whatever lists come, their tasks are one list, "Docket", in their order, each made whole by the one tidy. */
 function docketTidy_(lists) {
   const all = [].concat(...(Array.isArray(lists) ? lists : []).map(l => (Array.isArray(l && l.items) ? l.items : [])));
@@ -584,7 +589,7 @@ function docketDated_() {
 /* BOOKING A PLACE BEFORE A LESSON (owner, 6 Dec, round 2): a place whose own details hold `book_days` (no column of its own) is booked that
    many days before the next lesson there; the task is that day, worked out on each read, never stored. because: persons+word:time */
 function docketBookings_() {
-  const places = allPlaces_(), now = docketNow_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN);
+  const places = allPlaces_(), now = docketNow_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + ACCT_.aheadDays * TICK_DAY_MIN).slice(0, ISO_DAY_LEN);
   return bookItemsPure_(placedTasks_().map(d => { const pl = placeFindPure_(places, S(d.place), '');
     return pl ? { id: S(d.task_id), place: placeNameOf_(pl), days: pl.book_days, next: (lessonOccurPure_(d, S(d.end) || far).find(a => S(a).slice(0, ISO_MIN_LEN) >= now.slice(0, ISO_MIN_LEN).replace(' ', 'T')) || '').slice(0, ISO_DAY_LEN) } : null; }).filter(Boolean), today);
 }
@@ -597,7 +602,7 @@ function bookItemsPure_(lessons, today) {
 /* Pure. A date `n` years on (29 February to 1 March in a common year, as a birthday). */
 const yearsOnPure_ = (iso, n) => { const y = +iso.slice(0, 4) + n, m = +iso.slice(5, 7), d = +iso.slice(8, 10); return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, ISO_DAY_LEN); };
 function datedItemsPure_(tutors, lessons, today) {
-  const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => ISO_DAY_RE.test(S(v)) && S(v) !== '2000-01-01';
+  const Y = Math.floor(+SHARED_SETTINGS.dbsYears) || 0, day = v => ISO_DAY_RE.test(S(v)) && S(v) !== ACCT_.blankYear + '-01-01';
   return (Y ? (tutors || []).filter(t => t && t.id && t.first && day(t.dbs)).map(t => whenWrite_({ id: 'dbs-' + t.id, title: text_('dk-dbs-renew', { name: t.first }) }, { start: yearsOnPure_(t.dbs, Y) })) : [])
     /* ONE LAST LESSON PER LEARNER, SUBJECT AND DAY (owner, 6 Dec: one learner's Monday and Tuesday Maths, both ending 18 Dec, said it twice): the
        item says who and what ends, so two lessons that end together are one. */
@@ -613,11 +618,11 @@ function birthdayPeoplePure_(rows, links, me, owner) {
     (ids[p] || owner); });
 }
 function birthdayItemsPure_(people, today) {
-  return people.filter(p => p && p.id && p.first && ISO_DAY_RE.test(p.dob) && p.dob !== '2000-01-01').map(p => {
+  return people.filter(p => p && p.id && p.first && ISO_DAY_RE.test(p.dob) && p.dob !== ACCT_.blankYear + '-01-01').map(p => {
     const y = +p.dob.slice(0, 4), md = p.dob.slice(5), ty = +today.slice(0, 4);
     const on = yr => new Date(Date.UTC(yr, +md.slice(0, 2) - 1, +md.slice(3))).toISOString().slice(0, ISO_DAY_LEN); /* 29 Feb → 1 Mar in a common year */
     const at = on(ty) >= today ? ty : ty + 1;
-    return whenWrite_(Object.assign(repeatWrite_({ id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }) },
+    return whenWrite_(Object.assign(repeatWrite_({ id: 'birthday-' + p.id, title: text_(y === ACCT_.blankYear ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }) },
       { parts: null, rule: 'FREQ=YEARLY' }), { ahead: 0 }), { start: on(at) }); /* a yearly rule from the next birthday (owner, 13 Dec: never a past one, 4 Dec 2026 shown on the 13th), by the one repeat writer */
   });
 }
