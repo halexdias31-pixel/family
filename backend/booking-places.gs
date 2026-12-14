@@ -62,7 +62,7 @@ function placeLeads_(events) {
   if (r.asked) withWriteLock_(() => {
     clearCache();
     routesPut_(o.row, r.routes);
-  }, { wait: 5000, busy: () => null });
+  }, { busy: () => null });
   return r.leads;
 }
 /* EVERY EVENT WITH A PLACE on these days (yyyy-mm-dd): each lesson's occurrences ('L:<id>@<at>') and the owner's Docket events with a placeId

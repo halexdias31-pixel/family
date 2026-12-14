@@ -242,9 +242,9 @@ function libPackApply_(parsed, memo, step) {
 
 /* A FEW ROWS UNDER THE WRITE LOCK, then it is let go (S5): waiting for it, never failing for it, since the import lock is already held. */
 const LIB_ROWS_PER_LOCK = 20;
-function libRowsLocked_(fn) { return withWriteLock_(fn, { block: true, wait: 30000, keepPayload: true }); }
+function libRowsLocked_(fn) { return withWriteLock_(fn, { block: true, keepPayload: true }); }
 /* the tools' push, as before, marks the payload written */
-function libRowsLockedPush_(fn) { return withWriteLock_(fn, { block: true, wait: 30000 }); }
+function libRowsLockedPush_(fn) { return withWriteLock_(fn, { block: true }); }
 
 /* ONE IMPORT AT A TIME, without holding the write lock: a script property with an end time, taken and dropped under the write lock.
    A run that dies leaves it to lapse (LIB_IMPORT_HOLD_MS, past Apps Script's six-minute limit). */

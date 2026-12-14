@@ -810,7 +810,7 @@ const KEEP_BOOKED = [
   { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
   { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it is proven (its proof held, or a re-run did nothing)', when: {} },
-  { id: 'docket-inbox', fn: () => withWriteLock_(() => asOwner_(docketInboxRun_), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }, // because: persons (the owner reads what each job does)
+  { id: 'docket-inbox', fn: () => withWriteLock_(() => asOwner_(docketInboxRun_), { busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }, // because: persons (the owner reads what each job does)
   /* BOOKING INBOX (owner, 3 Dec): booking_inbox rows booked as the owner through postAddLesson_, whose lessonKeep_ takes the write lock itself. */
   { id: 'booking-inbox', fn: () => asOwner_(bookingInboxRun_), what: 'booking_inbox rows booked as the owner (the site\'s own write path)', when: {}, everyLoad: true }
 ];
@@ -848,7 +848,7 @@ function backupSeenOld_(props, all, name) {
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
   MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && !m.proof && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
-    const again = withWriteLock_(() => m.run(), { wait: 5000, busy: () => null });
+    const again = withWriteLock_(() => m.run(), { busy: () => null });
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
     props.setProperty('VERIFIED_' + m.id, new Date().toISOString()); all['VERIFIED_' + m.id] = '1';
   });

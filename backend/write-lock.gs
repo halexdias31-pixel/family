@@ -3,7 +3,7 @@
 
 /* THE HOLD: `fn` runs under the script lock and its answer is returned; a lock not had answers `opts.busy()`
    (default refuse_('err-busy', 'busy')). opts:
-     wait        ms to try for the lock (5000);
+     wait        ms to try for the lock (settings.json lockWait: `try`, or `block` for a blocking hold);
      block       waitLock, and a lock not had goes ahead unlocked (the lock lapses on its own; the old behaviour);
      keepPayload true: a write made inside leaves the stored payload standing (POST_WROTE put back after the release, even on a throw);
                  'after': the same, but only once `fn` has returned. */
@@ -14,8 +14,9 @@ function withWriteLock_(fn, opts) {
   const o = opts || {};
   if (WRITE_LOCK_DEPTH_ > 0) { WRITE_LOCK_DEPTH_++; try { return fn(); } finally { WRITE_LOCK_DEPTH_--; } }
   const lock = LockService.getScriptLock();
-  if (o.block) { try { lock.waitLock(o.wait || 5000); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
-  else if (!lock.tryLock(o.wait || 5000)) return o.busy ? o.busy() : refuse_('err-busy', 'busy');
+  const W = (typeof SHARED_SETTINGS === 'object' && SHARED_SETTINGS.lockWait) || {};
+  if (o.block) { try { lock.waitLock(o.wait || W.block); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
+  else if (!lock.tryLock(o.wait || W.try)) return o.busy ? o.busy() : refuse_('err-busy', 'busy');
   const wroteBefore = POST_WROTE;
   let out;
   WRITE_LOCK_DEPTH_++;
