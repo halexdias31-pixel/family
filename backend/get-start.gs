@@ -77,7 +77,7 @@ function getPayloadHead_(behind, migrated, cfg) {
   return payload;
 }
 
-/* The lists the site reads, empty until filled below, and the fixed field lists. */
+/* The lists the site reads, empty until filled below, and the fixed detail lists. */
 function getPayloadLists_() {
   const payload = {
     tutors: [], students: [], venues: [], clientClasses: [], liveJobs: [],
@@ -97,7 +97,7 @@ function getPayloadLists_() {
     kinds: [],
     phoneCodes: PHONE_CODES, /* profileFields, clientFields, studentFields went (13 Dec): the page layouts went, and the site read none */
     /* `resourceFields` AND `resourceOptions` WERE HERE — the admin form that relabelled a document, built from the server's own allow-list so it could not offer a § */
-    /* The admin forms' field lists (venue, post, shop, trip, room, link), `options`, `availGrid`, `multiSelect`, `pricingRows` and `galleryError` went in 433: nothing read them. */
+    /* The admin forms' detail lists (venue, post, shop, trip, room, link), `options`, `availGrid`, `multiSelect`, `pricingRows` and `galleryError` went in 433: nothing read them. */
     /* `resourceInUse` WAS HERE. § */
     profileReadonly: PROFILE_READONLY,
   };
@@ -169,7 +169,7 @@ function getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, placesTab) {
 }
 
 
-/* field -> its option list for the edit forms, the code's fixed lists over the sheet's. */
+/* detail -> its option list for the edit forms, the code's fixed lists over the sheet's. */
 function payloadValidations_(opts) {
   const out = {};
   Object.keys(FIELD_OPTIONS).forEach(f => {

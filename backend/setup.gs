@@ -56,7 +56,7 @@ function fillHandles() {
     out.filled++;
   });
   clearCache();
-  /* THE COUNTS, NOT JUST THE LISTS, because a reader scanning a JSON reply reads a number and skims
+  /* THE COUNTS, NOT JUST THE LISTS, because a reader scanning a JSON entry reads a number and skims
      an array — and `noEmail: []` and a missing key look alike at a glance. */
   out.missingEmail = out.noEmail.length;
   out.missingFirstName = out.noFirstName.length;

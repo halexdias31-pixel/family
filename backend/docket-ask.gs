@@ -5,7 +5,7 @@
    (the `deleted` detail, by the Docket's save or itemWrite_), share is the one share (items.gs itemSet_: an existing account only). A name is
    matched in tiers (the whole name, then a name holding the words, then one holding every word): one task acts, more than one is said back
    (up to three) and nothing changes, none is said. reading keeps a place (below); `exercise` says one line of that task's notes, by the day; `show` answers the top task's card address on its own first line (the Finder's taskName
-   facet), so the Shortcut opens it instead of speaking. tools/checks/docket-ask.js; docs/siri.md. because: should.once+persons */
+   detail), so the Shortcut opens it instead of speaking. tools/checks/docket-ask.js; docs/siri.md. because: should.once+persons */
 
 /* THE ONE TABLE: [what it does, the pattern over the tidied words]. The pattern's first group is the task's name, the second (share) the account. */
 const DOCKET_ASK_RULES_ = [
@@ -43,7 +43,7 @@ function docketAskMatch_(list, name, nm) {
   for (let i = 0; i < tiers.length; i++) { const hit = list.filter(tiers[i]); if (hit.length) return hit; }
   return [];
 }
-/* A TASK'S CARD ON THE SITE: the Finder's taskName facet (js/learn.js tickFacet_ title, its first line). */
+/* A TASK'S CARD ON THE SITE: the Finder's taskName detail (js/learn.js tickFacet_ title, its first line). */
 const docketCardLink_ = title => SITE_URL + '#taskName=' + encodeURIComponent(S(title).split('\n')[0]);
 /* NOT DELETED, NOT A STANDING LINE: the tasks a name is looked for among. */
 const docketAskLive_ = items => items.filter(x => x && typeof x === 'object' && !S(x[DELETED_F]) && x.standing !== true);

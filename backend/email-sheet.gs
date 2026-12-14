@@ -4,10 +4,10 @@
               emailOf_) whose cards are the sheet (js/shared-print.js sheetEmailPure_: numbered questions with marks, fractions and powers set,
               tables, a working box and an answer line each; never what marks it), asking for the answers one per line, crediting the source,
               with the printable PDF (backend/print-post.gs, never the mark scheme). To the person's own email, else a parent's.
-     replies  the replies to a send, read from the owner's Gmail (backend/inbox.gs, read only), each answer marked by the one marker
+     entries  the entries to a send, read from the owner's Gmail (backend/inbox.gs, read only), each answer marked by the one marker
               (js/shared-print.js sheetMarkPure_ → js/mark-levels.js markAnswer_, the site's one marker) and kept on the student's done record as an answer in
               the site is (dopost.gs submissionsAppend_); one the code cannot mark is kept unmarked ("Can not be marked yet").
-   A send is a Script Property SHEET:<id> (no new tab): who, where, the papers, the replies already read. No price anywhere. because: should.once+owner */
+   A send is a Script Property SHEET:<id> (no new tab): who, where, the papers, the entries already read. No price anywhere. because: should.once+owner */
 
 const SHEET_PROP_ = 'SHEET:';
 const sheetProps_ = () => PropertiesService.getScriptProperties();
@@ -20,7 +20,7 @@ function sheetEmailOf_(row) {
   return p ? S(p.email) : '';
 }
 const sheetWho_ = row => S(row && row.handle) || firstNameOf_(row) || S(row && row.title);
-/* THE EMAIL ITSELF (pure but for the words): subject with its tag, the sheet's cards, how to reply, the source. */
+/* THE EMAIL ITSELF (pure but for the words): subject with its tag, the sheet's cards, how to entry, the source. */
 function sheetMailPure_(id, papers, content, words) {
   const what = S(words).slice(0, 200) || papers.map(p => p.name).join(', '), sheet = sheetEmailPure_(papers, content, text_, SITE_URL);
   return emailOf_({ subject: what + ' ' + sheetTag_(id), heading: what, cards: sheet.cards,
@@ -59,7 +59,7 @@ function sheetRepliesOp_(body) {
 const sheetSends_ = () => { const all = sheetProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(SHEET_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); };
 /* THE MARKER'S DATA, as the site loads it (backend/cards-gen.gs MARK_DATA, built from marking.json and word-freq.json): levels and PEEL rules read */
 const sheetMarkData_ = () => ({ rows: MARK_DATA.rows, freq: new Map(MARK_DATA.words.map((w, i) => [w, i])) }); /* (made per call: no state kept across requests) */
-/* ONE SEND'S NEW REPLIES, marked and kept on the student's record; the answers kept. */
+/* ONE SEND'S NEW ENTRIES, marked and kept on the student's record; the answers kept. */
 function sheetReadOne_(o) {
   const list = inboxGet_('messages?q=' + encodeURIComponent('subject:"' + sheetTag_(o.id) + '" -from:me') + '&maxResults=20').messages || [];
   const fresh = list.filter(m => o.read.indexOf(S(m.id)) === -1);

@@ -40,7 +40,7 @@ function answersLocked_(body, none, write) {
 /* ---------- THE LIBRARY'S WORDS AND ANSWERS (397): a few items at a time, to the token's person; no daily cap (owner, 16 Nov) ---------- */
 /* `libItems` WAS ITS OWN DOOR until 15 Nov (server-path slice 5): readItems reads the library through libItemsReply_ alone. */
 
-/* THE LIBRARY READ ITSELF, as a reply object: libItems and readItems both answer through it, so their steps are one. */
+/* THE LIBRARY READ ITSELF, as a entry object: libItems and readItems both answer through it, so their steps are one. */
 function libItemsReply_(body) {
   /* A GUEST (owner, 15 Nov) reads by the device she says she is — questions too (owner, 17 Nov: kinds.json `see.who: anyone`). */
   const guest = S(body.guest).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX);
@@ -113,7 +113,7 @@ function postReadItems_(body, action, began, verb) {
 }
 
 /* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (itemMay_, permissions.json item rows), then answered */
-/* by its handler in `itemDoors_` (kinds.json `posts` `items`) with the very same request, so the fields, checks and logging are that handler's. */
+/* by its handler in `itemDoors_` (kinds.json `posts` `items`) with the very same request, so the details, checks and logging are that handler's. */
 function itemsWrite_(verb, body, began) {
   const b = Object.assign({}, body);
   delete b.item;

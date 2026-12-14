@@ -1,7 +1,7 @@
 /* @family. — backend/library-things.gs THE LIBRARY'S PRIVATE HALF IN THE ONE THINGS STORE (owner, 9 Dec; step 3a: the lib_* tabs move into
    the one things store, one learning activity a PR). A library file whose activity says `store: things` (kinds.json `library.activities`,
-   LIB_FILES `store`) keeps each item's private fields as one things row of kind `task`: its id the item's id on the wire (`in:<insert_id>`),
-   its fields `{ activity, sum, content }` (the content as JSON, its SHA-256 beside it, asked again of what is read). These rows are the
+   LIB_FILES `store`) keeps each item's private details as one things row of kind `task`: its id the item's id on the wire (`in:<insert_id>`),
+   its details `{ activity, sum, content }` (the content as JSON, its SHA-256 beside it, asked again of what is read). These rows are the
    library's, never a list's: the one read of tasks passes them over (core.gs storeRead_), so no list or payload carries them; they are served
    only by libContent_, an item at a time, as the tab's rows were. because: should.once+should.private */
 const LIB_THING_KIND_ = 'task';

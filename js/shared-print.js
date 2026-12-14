@@ -49,12 +49,12 @@ function printText_(html) {
 /* ---------- EMAIL A SHEET (owner, 8 Dec, queue 3: docs/owner-queue.md): the owner sends any Finder selection of papers or worksheets to a
    student, under the card's Share (js/learn.js sheetPills_). The email reproduces the sheet (numbered questions with their marks, fractions
    and powers set as on the site, tables, a working box and an answer line each), asks for the answers one per line, credits the source and
-   carries the printable PDF (backend/print-post.gs, never with the mark scheme). The reply is marked by the one marker (js/mark-levels.js
+   carries the printable PDF (backend/print-post.gs, never with the mark scheme). The entry is marked by the one marker (js/mark-levels.js
    markAnswer_, the site's one marker) and kept as an answer in the site is. Pure here: the backend (backend/email-sheet.gs) sends and reads. because: should.once */
-/* WHAT OF A QUESTION THE EMAIL SHOWS: these fields of its words alone (kinds.json question form.parts.before, its words), never what marks it
+/* WHAT OF A QUESTION THE EMAIL SHOWS: these details of its words alone (kinds.json question form.parts.before, its words), never what marks it
    (kinds.json question answer: key, accept, unseen): the key cannot reach a child because it is never read. */
 const SHEET_SHOWS = ['lead', 'html'];
-/* THE SUBJECT'S TAG: a reply keeps it, so the reply finds its send. */
+/* THE SUBJECT'S TAG: a entry keeps it, so the entry finds its send. */
 const SHEET_TAG = /\[ES([a-z0-9]{4,24})\]/i;
 const sheetTag_ = id => '[ES' + id + ']';
 /* AN EMAIL READS NO STYLESHEET: each look js/shared-typeset.js gives (css/030-card.css .frac, .vec) said inline, a table ruled. */
@@ -90,7 +90,7 @@ function sheetEmailPure_(papers, content, say, base) {
   return { cards, n: cards.length };
 }
 /* A REPLY'S ANSWERS BY NUMBER: "1) 9", "1. 9", "1: 9", "Q1 9" or "Question 1: 9"; with no numbered line, each line in turn is the next
-   answer. The quoted email (lines from "On … wrote:", "From:", or starting ">") is not the reply. */
+   answer. The quoted email (lines from "On … wrote:", "From:", or starting ">") is not the entry. */
 function sheetReplyPure_(text) {
   const mine = [];
   for (const l of String(text == null ? '' : text).replace(/\r/g, '').split('\n')) {

@@ -183,7 +183,7 @@ function markAccepts_(given, key, accept, or) {
     return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNums_(g).some(n => Math.abs(n - +p) < 1e-9)
       : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) : false); });
 }
-/* A TYPED ANSWER, RIGHT OR WRONG, the one way (owner, 8 Dec: an emailed sheet's reply is marked as an answer in the site is; js/learn.js
+/* A TYPED ANSWER, RIGHT OR WRONG, the one way (owner, 8 Dec: an emailed sheet's entry is marked as an answer in the site is; js/learn.js
    learnCheck_ and backend/email-sheet.gs both ask this): the key or an accept as plain words, else the scheme's forms (markAccepts_). */
 const markPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim();
 /* A KEY'S OWN ANSWER (owner: never a wrong score): the key, its words before its explanation (`<b>coordinator</b> &mdash; the brain…`), and
@@ -206,7 +206,7 @@ function markTyped_(given, key, accept, or) {
    says whether a row is held. because: owner */
 const MARK_PART_ = /^(?:\(?[a-z]\)?(?:\(?(?:i{1,3}|iv|v|vi{0,3}|ix|x)\)?)?|\(?(?:i{1,3}|iv|v|vi{0,3}|ix|x)\)?)$/;
 function markLeadIn_(id, x, has) {
-  id = String(id || ''); const held = String(x && x.lib_has || '').split(/\s+/); /* a row whose words are not in yet: the fields it has */
+  id = String(id || ''); const held = String(x && x.lib_has || '').split(/\s+/); /* a row whose words are not in yet: the details it has */
   if (!x || ['answer', 'accept', 'choice_right', 'choices', 'cells', 'draw_answer'].some(f => (x[f] != null && x[f] !== '') || held.indexOf(f) !== -1)) return false;
   if (/-(?:pre\d*|stem)$/.test(id)) return true;
   const base = id.replace(/-0$/, ''); if (!/\d[a-z]?$/.test(base) || typeof has !== 'function') return false;

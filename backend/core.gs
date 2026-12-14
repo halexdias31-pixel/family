@@ -217,7 +217,7 @@ function storeBase_(name, kinds) {
 }
 function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), th = !ev, col = 'data';
-  /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its fields joined back from its parts. */
+  /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its details joined back from its parts. */
   /* THE TASKS WITH THE DOCKET'S OWN ROWS (sign-in profile, 10 Dec): the Docket is read as tasks and its head rows (store-docket.gs docketImg_),
      so the two are brought in the same sheet calls; the rows kept are still only the kinds asked (below). */
   const it = storeImg_(ev ? TAB.events_log : TAB.things, th && kinds.indexOf('task') !== -1 && typeof DOCKET_KIND === 'string' ? kinds.concat(DOCKET_KIND) : kinds);
@@ -253,7 +253,7 @@ function storeRead_(name, kinds) {
   return { sheet: it.sheet, headers, rows, moved: { name, kinds, items: it, ev, th, marks } };
 }
 /* `fields` named: only those change, laid over the row AS THE SHEET HOLDS IT NOW (read fresh), so two requests that each */
-/* change a different field of one row (a PIN and a photo) both land, as two cell writes on the old tab did. */
+/* change a different detail of one row (a PIN and a photo) both land, as two cell writes on the old tab did. */
 function storeSave_(t, row, fields) {
   const it = t.moved.items, ev = t.moved.ev, th = t.moved.th;
   let d = {};
@@ -306,7 +306,7 @@ function storeSchema_(name, cols) {
   clearCache();
   return 'in the store: added ' + missing.length + ' column(s): ' + missing.join(', ');
 }
-/* WHICH EVENT ROWS ARE TRIMMED, AND THE FIELD THAT DATES EACH: data/settings/settings.json `storeTrim`. because: site.holds */
+/* WHICH EVENT ROWS ARE TRIMMED, AND THE DETAIL THAT DATES EACH: data/settings/settings.json `storeTrim`. because: site.holds */
 const STORE_TRIM_KINDS = Object.keys(SHARED_SETTINGS.storeTrim);
 function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
@@ -335,8 +335,8 @@ function storeTabOf_(kind) {
   return sh.tab;
 }
 function readKind_(kind) { return read(storeTabOf_(kind)); }
-/* A ROW AS AN ITEM, one field at a time (the row<->item mapping): a row's person, by the store's column. */
-/* THE ONE ROW<->ITEM NAME RULE (owner direction, 9 Dec): an item's field (firstName) is its store column (first_name), said here alone, so a
+/* A ROW AS AN ITEM, one detail at a time (the row<->item mapping): a row's person, by the store's column. */
+/* THE ONE ROW<->ITEM NAME RULE (owner direction, 9 Dec): an item's detail (firstName) is its store column (first_name), said here alone, so a
    one-table move changes only this. Outside the layer a column is asked for by its detail: r[colName_('firstName')] (js/shared-names.js colName_,
    the one rule both sides and the tools take). tools/checks/store-layer.js. */
 const pidOf_ = r => S(r && r.person_id);
@@ -351,7 +351,7 @@ function readKindCols_(kind, cols) { return readCols_(storeTabOf_(kind), cols); 
 const storeThings_ = kinds => storeImg_(TAB.things, kinds);
 const storeEvents_ = kinds => storeImg_(TAB.events_log, kinds);
 /* ONE PERSON'S EVENT ROWS OF THESE KINDS, NOT THE WHOLE LOG (13 Dec, instant: a cold sign-in read every answer row of everyone to build one
-   person's): the log's `who` column read once a request, then only the `data` cells of that person's rows, a span per run; each row's fields
+   person's): the log's `who` column read once a request, then only the `data` cells of that person's rows, a span per run; each row's details
    as storeRead_ gives them. Never put in the image (its rows are whole rows). null when the log has no `who` or `data` column: read it all. */
 function storeEventsOf_(kinds, who) {
   const img = storeImg_(TAB.events_log, []), wc = img.headers.indexOf('who'), dc = img.headers.indexOf('data');
@@ -421,7 +421,7 @@ function readCols_(name, cols) {
 }
 
 /* EVERY RECORD OF WHAT A PERSON CHOSE, SAID OR MADE (holds; owner, 3 Dec, step b): each write a signed-in person makes also appends one
-   row to events_log: when, who, `write`, what (set, add, delete), which thing (tab:id) and the fields it touched (their names, never their
+   row to events_log: when, who, `write`, what (set, add, delete), which thing (tab:id) and the details it touched (their names, never their
    values: the value stays in its one cell). each record is one more, never in place of one. because: site.holds */
 /* A ROW DELETED IS KEPT AS A RECORD, WHOLE (because: site.holds: the site has every record of what a person chose, said or made for all time, but
    when the law says it must not): its cells, all but a secret's (a PIN, a token), go into the events_log row of the delete, whoever or
@@ -440,7 +440,7 @@ function recordWrite_(t, row, what, fields) {
    what `migrated` or `failed`, which job (its id), and its own words, so anyone who reads the Ledger sees what moved. because: site.holds */
 function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id), { said: S(said).slice(0, NOTE_MAX) }); }
 /* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
-   who, kind, what, item and data (ids and field names, never a secret). Nothing else writes a log. because: should+site.holds */
+   who, kind, what, item and data (ids and detail names, never a secret). Nothing else writes a log. because: should+site.holds */
 function recordEvent_(who, kind, what, item, data) {
   try {
     /* ITS HEADER ONLY (6 Dec, sign-in): an append needs the columns, not the log's whole kind column (storeImg_), 0.6 s on every sign-in. */
@@ -498,9 +498,9 @@ function cellSafe_(v) {
 }
 
 /* ---------- SEVERAL CELLS OF ONE ROW, IN AS FEW CALLS AS THE COLUMNS ALLOW § */
-/* ONE FACT, ONE CELL, AT THE MOMENT OF WRITING (owner, 30 Nov): a field kinds.json `ledger.refs` types as a reference takes only ids of
-   records that exist in its tab; any other field of any tab but people refuses a value that is a person's full name (a copy of the fact the
-   person record owns), except the `ledger.typed` fields that keep what someone typed. A refused write throws, and nothing is written. */
+/* ONE FACT, ONE CELL, AT THE MOMENT OF WRITING (owner, 30 Nov): a detail kinds.json `ledger.refs` types as a reference takes only ids of
+   records that exist in its tab; any other detail of any tab but people refuses a value that is a person's full name (a copy of the fact the
+   person record owns), except the `ledger.typed` details that keep what someone typed. A refused write throws, and nothing is written. */
 function writeGuard_(t, values) {
   const tab = t && t.tab;
   if (!tab || !values) return;
@@ -583,7 +583,7 @@ function sameCell_(have, want) {
   return ((have === undefined || have === null) ? '' : String(have)) === w;
 }
 
-/** Append a record. Fields not in the tab are dropped rather than shifting the row. */
+/** Append a record. Details not in the tab are dropped rather than shifting the row. */
 function addRow(t, obj) {
   if (!t.sheet) return null;
   writeGuard_(t, obj);
@@ -632,7 +632,7 @@ function missedWrite_(t, field) {
   }
 }
 
-/* THE ONE EXIT. Every reply in this file goes through here, which is why the check belongs here rather than in fifty handlers that would each have to remember it. § */
+/* THE ONE EXIT. Every entry in this file goes through here, which is why the check belongs here rather than in fifty handlers that would each have to remember it. § */
 /* ---------- SET BY THE WRITES THEMSELVES § */
 let POST_WROTE = false;
 
@@ -766,7 +766,7 @@ function clearPayloadCache() {
 
 /* ---------- `retirePayloadOf_` WAS HERE — RETIRING A FEW PEOPLE'S PAYLOADS, NOT EVERYBODY'S § */
 /** The generation number, which prefixes every key — see `clearPayloadCache`. */
-/* ASKED ONCE A REQUEST (sign-in profile, 10 Dec: the payload, its asks and the submissions each asked again, three property and nine cache
+/* ASKED ONCE A REQUEST (sign-in profile, 10 Dec: the payload, its asks and the entries each asked again, three property and nine cache
    reads of the same answer): kept in the request's own cache, dropped by clearCache and by clearPayloadCache's new generation. because: should.now */
 function payloadGen_() {
   if (_cache['~payGen'] !== undefined) return _cache['~payGen'];
@@ -785,7 +785,7 @@ function ledgerStamp_() {
   if (had) return had;
   let at = '';
   try { at = String(DriveApp.getFileById(ledgerId_()).getLastUpdated().getTime()); } catch (err) { at = ''; }
-  /* OUR OWN FRESH-ONLY WRITE IS NO NEW COPY (owner, 8 Dec: "unusable because it loads so slowly"): a tick or an answer (submissions, sent fresh
+  /* OUR OWN FRESH-ONLY WRITE IS NO NEW COPY (owner, 8 Dec: "unusable because it loads so slowly"): a tick or an answer (entries, sent fresh
      on every payload by `freshFor_`, `keepPayload: 'after'`) changed the file's time too, so every child's tick threw away every viewer's kept
      payload within the minute and the next open built it again (2-3 s more). A change the backend's own such write explains (`ledgerOwnWrite_`,
      the file's time within LEDGER_OWN_MS of it) keeps the stamp it had; any other change is a new one, as before. */
@@ -992,7 +992,7 @@ function sheetWatchStatus() {
   };
 }
 
-/** The reply, from a body that is already JSON. Wrapped exactly as `jsonOut` wraps one. */
+/** The entry, from a body that is already JSON. Wrapped exactly as `jsonOut` wraps one. */
 function jsonRaw_(body) {
   if (JSONP_CB && JS_NAME_RE.test(JSONP_CB)) {
     return ContentService.createTextOutput(JSONP_CB + '(' + body + ');')
@@ -1170,7 +1170,7 @@ function ownRows_(tab, r) {
   return read(tab).rows.filter(x => S(x.person_id) === pid);
 }
 
-/* ---------- THE OTHER PHOTOGRAPHS AND THE JOBS: ONE FIELD EACH, THE CELL ITSELF, NO LIMIT (owner, 2 Dec) ---------- */
+/* ---------- THE OTHER PHOTOGRAPHS AND THE JOBS: ONE DETAIL EACH, THE CELL ITSELF, NO LIMIT (owner, 2 Dec) ---------- */
 const photosList_ = v => S(v).split('|').map(x => x.trim()).filter((x, i, all) => x && all.indexOf(x) === i);
 function photosOut(cellValue) { return { photos: photosList_(cellValue).join(' | ') }; }
 function photosIn(fields) { return photosList_(fields.photos).join(' | '); }
@@ -1248,7 +1248,7 @@ function placesWrites_(p, chosen, placeRows) {
 /* because: world:isced (qualification levels in their ladder order) */
 /* A PERSON'S QUALIFICATIONS ARE FACTS ON THE PERSON (owner-approved SSOT merge, 7 Dec): facts rows { who, what: "qualification", value: the
    row's columns as JSON }, in the order written; quals-facts-7dec moved every person's (the old rows are read no more). The
-   list the form, the tutor card and its facets read (qualsOut, teachesOf_, qualsParts) is the same either way. because: should.once */
+   list the form, the tutor card and its details read (qualsOut, teachesOf_, qualsParts) is the same either way. because: should.once */
 /* a fact is one per person and `what` (kinds.json fact id who:what), so each qualification's `what` is "qualification:<subject>:<level>",
    as its row's id was (person_id, subject, level); a second of the same subject and level gets ":2". */
 const QUAL_FACT = 'qualification';

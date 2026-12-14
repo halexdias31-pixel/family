@@ -77,8 +77,8 @@ function libPublicIds_(def, memo) {
   return memo[def.file];
 }
 
-/* THE ONE PACK VALIDATOR — a pack {version: 1, made, note, files: {questions: [{id, …private fields}]}, cards?, public?}, as text
-   (a Drive file) or an object (the tools' post), CHECKED BEFORE A CELL IS TOUCHED: its shape, every field private, every value text,
+/* THE ONE PACK VALIDATOR — a pack {version: 1, made, note, files: {questions: [{id, …private details}]}, cards?, public?}, as text
+   (a Drive file) or an object (the tools' post), CHECKED BEFORE A CELL IS TOUCHED: its shape, every detail private, every value text,
    a number or null, at most LIB_IMPORT_MAX rows. `public` is what the repository's public file held when the pack was made (libMayEmpty_). */
 function libPackCheck_(pack) {
   let d = pack;

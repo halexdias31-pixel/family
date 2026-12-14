@@ -25,7 +25,7 @@ function libIdOf_(def, row) {
   const parts = def.id.map(c => S(row && row[c]));
   return parts.every(p => p !== '') ? parts.join('#') : '';
 }
-/* THE PRIVATE FIELDS A ROW HAS, in LIB_FILES order — an empty cell kept as one, so the copy is the row exactly. Null when it has none. */
+/* THE PRIVATE DETAILS A ROW HAS, in LIB_FILES order — an empty cell kept as one, so the copy is the row exactly. Null when it has none. */
 function libPrivateOf_(def, row) {
   if (!row || (def.skip && S(row[def.skip]))) return null;
   const out = {};
@@ -107,7 +107,7 @@ function libStepBook_() {
   ScriptApp.newTrigger(LIB_STEP_FN).timeBased().after(60 * 1000).create();
 }
 
-/* THE SOURCE: the file as it was at LIB_SOURCE_COMMIT — every row with a private field, as {id, json, sum}. */
+/* THE SOURCE: the file as it was at LIB_SOURCE_COMMIT — every row with a private detail, as {id, json, sum}. */
 function libSource_(def, fetchText) {
   /* A FILE WITH NO PRIVATE ROW AT THE PINNED COMMIT (`newer`) is copied as nothing; its tab is filled by import. */
   if (def.newer) return { items: [] };
@@ -220,7 +220,7 @@ function libCopy_(o) {
   }
 }
 
-/* ---------- SERVING: an item's private fields, by id, from the cache or the tab ---------- */
+/* ---------- SERVING: an item's private details, by id, from the cache or the tab ---------- */
 /* THE GENERATION: bumped when the copy finishes and on every import, so no cache outlives an edit. */
 function libGen_() { return S(PropertiesService.getScriptProperties().getProperty('LIB_GEN')) || '0'; }
 function libGenBump_() { PropertiesService.getScriptProperties().setProperty('LIB_GEN', String(Date.now())); }
