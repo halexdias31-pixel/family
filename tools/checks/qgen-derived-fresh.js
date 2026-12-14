@@ -8,7 +8,7 @@ function run(text, tracked, plant) {
   const SF = require('../spec-formulas.js'), opt = {};
   if (plant && plant.drop) { const RU = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/rules.json'), 'utf8'));
     RU.rules = RU.rules.filter(r => !(r.subject === 'science' && (r.any || []).includes(plant.drop))); opt.rules = RU; }
-  const made = SF.fileText(SF.build(opt)), held = fs.readFileSync(path.join(ROOT, SF.OUT), 'utf8');
+  const made = JSON.stringify(SF.build(opt)), held = JSON.stringify(require('../lib/qgen-store.js').read('derived'));
   if (made === held) return [];
   const a = JSON.parse(held), b = JSON.parse(made), gone = a.templates.filter(t => !b.templates.some(u => u.id === t.id)).map(t => t.id);
   return [SF.OUT + ' is not what tools/spec-formulas.js makes from the current rules (' + gone.length + ' template(s) would go' + (gone.length ? ': ' + gone.slice(0, 4).join(', ') : '') + ')'];

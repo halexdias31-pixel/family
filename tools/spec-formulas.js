@@ -28,7 +28,7 @@ const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 const SR = require('./spec-read.js');
 
-const OUT = 'data/settings/qgen-derived.json';
+const QS = require('./lib/qgen-store.js'), OUT = QS.target('derived');
 const HAND_SI = country => path.join(SR.DIR, country, SR.SRC, 'hand-si.json');
 const BASE = ['m', 'kg', 's', 'A', 'K', 'mol'];           /* the six base symbols as the documents print them, in their order */
 const RANGE = [2, 300], PART = [5, 95];                    /* whole numbers drawn; a part of a whole (efficiency) in hundredths */
@@ -363,7 +363,7 @@ function retiredOf(hand, made, eqs, V, U, names) {
 function build(opt) {
   opt = opt || {};
   const country = 'uk', S = readSources(country, opt), U = solveUnits(S), V = unitsShown(S, U), T = templatesOf(S, U, V);
-  const hand = (opt.qgen || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/qgen.json'), 'utf8'))).templates;
+  const hand = (opt.qgen || QS.read('table')).templates;
   /* TAUGHT: an equation's templates are kept only when a statement at a generated level (the live science.json `gen.level`) asks for it —
      by the derived rule, or by a rules.json rule naming its template (or a hand template it retires). The rest are listed, not served. */
   const retired = retiredOf(hand, T.made, S.eqs.map(e => (e.skip ? null : termsOf(e))), V, U, S.units.named);
@@ -402,7 +402,7 @@ function build(opt) {
 const fileText = d => JSON.stringify(d, null, 1) + '\n';
 
 /* FOR tools/spec-tree.js AND tools/lib/qgen.js: the derived file as stored (or none), the rule table with the derived rules and retired skills mapped. */
-function stored() { try { return JSON.parse(fs.readFileSync(path.join(ROOT, OUT), 'utf8')); } catch (e) { return { templates: [], rules: [], retired: {} }; } }
+function stored() { return QS.read('derived') || { templates: [], rules: [], retired: {} }; }
 function withDerived(RU, D) {
   D = D || stored();
   const gone = D.retired || {}, fam = D.retired_family || {}, map = ids => [...new Set([].concat(...ids.map(x => fam[x] || (gone[x] ? [gone[x]] : [x]))))];
@@ -413,7 +413,7 @@ const retire = (id, D) => ((D || stored()).retired || {})[id] || id;   /* one id
 function run() {
   const d = build();
   if (d.clash) throw new Error('spec-formulas: ' + d.clash);
-  const wrote = writeIfChanged(path.join(ROOT, OUT), fileText(d));
+  const wrote = QS.write('derived', d);
   const used = d.equations.filter(e => !e.skip).length;
   console.log('spec-formulas: ' + d.equations.length + ' equations read from the documents (' + used + ' used, ' + d.skipped.filter((x, i, a) => a.findIndex(y => y.equation === x.equation) === i).length + ' not: '
     + [...new Set(d.skipped.map(x => x.equation + ' — ' + x.why))].join('; ') + '), ' + d.templates.length + ' derived templates, ' + Object.keys(d.retired).length + ' hand template(s) retired ('
@@ -423,4 +423,4 @@ function run() {
 main(module, run);
 module.exports = { run, build, fileText, readSources, solveUnits, unitsShown, linesOf, readEquation, termsOf, headOf, unitText, parseUnit, atomDims, sameDims, withDerived, retire, stored, OUT, BASE, FRAME, ERRORS };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/qgen.json", "data/settings/curriculum/**", "!data/settings/curriculum/*/headings.json", "!data/settings/curriculum/*/sources/tree-*.json"], "writes": ["data/settings/qgen-derived.json"]};
+module.exports.io = {"reads": ["data/settings/settings.json#qgen", "data/settings/curriculum/**", "!data/settings/curriculum/*/headings.json", "!data/settings/curriculum/*/sources/tree-*.json"], "writes": ["data/settings/settings.json#qgenDerived"]};
