@@ -928,7 +928,7 @@ function wants_(r, kind) {
   if (!K || K.always || !K.col) return true;
   return notifyCellOn_(r, K);
 }
-/* A BLANK CELL IS ITS FIELD'S DEFAULT (schema.json person.fields `def`): the person's own setting, never their role (owner, 9 Dec: no roles). */
+/* A BLANK CELL IS ITS DETAIL'S DEFAULT (schema.json person.fields `def`): the person's own setting, never their role (owner, 9 Dec: no roles). */
 function notifyCellOn_(r, K) {
   const v = S(r && r[K.col]);
   if (v !== '') return TRUE_(v);

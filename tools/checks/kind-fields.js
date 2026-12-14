@@ -3,7 +3,7 @@
    tools/lib/schema.js fieldsInto. because: should.once */
 'use strict';
 function run(read, tracked, plant) {
-  const KJ = JSON.parse(require('../lib/kinds-text.js').text(read)), K = KJ.kinds || {}, LC = (KJ.ledger || {}).columns || {};
+  const KJ = require('../lib/kinds-src.js').layOn(JSON.parse(require('../lib/kinds-text.js').text(read)), JSON.parse(read('data/settings/schema.json'))), K = KJ.kinds || {}, LC = (KJ.ledger || {}).columns || {};
   if (plant && plant.back) K.person.fields = { travel_mode: { def: 'driving' } };
   if (plant && plant.forms) K.task.forms = { x: { fields: [] } };
   if (plant && plant.pages) K.person.pages = { tutor: { About: ['first_name'] } };

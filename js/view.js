@@ -140,7 +140,7 @@ function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
   return { at, covered };
 }
-/* EACH FACET'S ENDS, KEPT BY PATH under the same key as the next choices (nextFacetsLib_), so the warm-up (shell.js nextWarm_) can work them
+/* EACH DETAIL'S ENDS, KEPT BY PATH under the same key as the next choices (nextFacetsLib_), so the warm-up (shell.js nextWarm_) can work them
    out one detail a turn, never holding the page for the whole count; ENDS_NOW_ is the path's while its choices are worked out. */
 const NEXT_ENDS_ = new Map(); let ENDS_NOW_ = null;
 function nextEndsOf_(path, lib) {
@@ -156,7 +156,7 @@ function nextEndsOf_(path, lib) {
    (facetOrder_). Returns, for each end, its details with the values they offer. No detail is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
-/* A STEP IS A FIELD'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of detail names here): a detail is never a step
+/* A STEP IS A DETAIL'S OWN MEANING, DECLARED ONCE (owner, 8 Dec: "derived, not arbitrary"; no list of detail names here): a detail is never a step
    when its declaration says so (`step: false`: a date, a calculator note), when its values are topics of the learning web (`web`: found
    through the web), or when its detail names an id the detail does not say in words (a name ending Id/_id, read as it is). because: should.now */
 const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.field) && !(f.read && f.read.by === 'fn')));
@@ -289,7 +289,7 @@ const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null
 
 /* ANY OTHER PART IS A DETAIL (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
-   A FIELD'S NAME IS ITS OWN NAME, SAID BY ONE RULE, label_ (owner, 9 Dec: no hand-written step or detail label; docs/schema-plan.md step 4: schema.json
+   A DETAIL'S NAME IS ITS OWN NAME, SAID BY ONE RULE, label_ (owner, 9 Dec: no hand-written step or detail label; docs/schema-plan.md step 4: schema.json
    `labels` the only exceptions, no words.json key saying a label the rule gives, tools/checks/schema.js): its words split at each capital, a
    trailing Id or unit dropped; a name that reads badly is renamed, never labelled (tools/checks/step-names.js); a sum in pence (its schema `unit`, else a name ending Pence) is
    money in the settings' currency (fmtMoney_); a date or moment is said in the place's locale (Intl, locale_). because: world:standards */
@@ -566,7 +566,7 @@ const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(
 const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
   return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
 /* THE PICKS FOR ONE DETAIL: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a detail
-   not needed may be left (Any). The field's name is the pill before them. because: site.form */
+   not needed may be left (Any). The detail's name is the pill before them. because: site.form */
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|when|number)$/.test(t) ? []
     : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];

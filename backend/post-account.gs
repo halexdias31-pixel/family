@@ -194,7 +194,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
 
 /* `postUpdateProfile_` WAS HERE: a profile is the one generic save (items.gs itemSave_, kinds.json cells.profile: whose row, the write, the
    admin's lens log); what a profile save does beyond storing is these three declared steps (ITEM_HOOKS_.profile). Its details are declared
-   once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each field's `chars`, askProps_). */
+   once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each detail's `chars`, askProps_). */
 /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
 function profilePre_(P, body, r, v) {
   const t = readKind_('person'), iAmAdmin = !!v.site, adminEditing = pidOf_(r) !== v.id;
@@ -209,7 +209,7 @@ function profilePre_(P, body, r, v) {
   if (columnsNo) return columnsNo;
   const valueNo = profileValueRefusal_(fields, allowed, S_.dobSent, S_.photosSent);
   if (valueNo) return valueNo;
-  /* A TEXT FIELD'S LONGEST (`chars`, kinds.json `fields`, the same number the box stops at): refused, not cut. */
+  /* A TEXT DETAIL'S LONGEST (`chars`, kinds.json `fields`, the same number the box stops at): refused, not cut. */
   const tooLong = Object.keys(fields).find(f => askProps_(f).chars && S(fields[f]).length > askProps_(f).chars);
   if (tooLong) return nothingSaved_('That is too long: at most ' + askProps_(tooLong).chars + ' characters (' + tooLong.replace(/_/g, ' ') + ').');
   const wanted = Object.keys(fields)
@@ -350,7 +350,7 @@ function taskBase_(cell) {
 }
 /* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
-   declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
+   declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each detail's type and size, what an item needs.
    `whole` makes every item whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
    No done state (owner, 1 Dec): a past one-off stays on the Docket, open (owner, 9 Dec), never written. */

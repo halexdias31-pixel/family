@@ -17,7 +17,7 @@ function run(read, tracked, plant) {
   if (p === 'nosetting') schema = schema.replace('"name": {"type": "text", "words": true}', '"name": {"type": "text"}');
   if (p === 'nocols') schema = schema.replace(/, "column": \d+/g, '');
   if (p === 'listneed') kinds = kinds.replace('\n   "list": {', '\n   "list": {\n    "need": ["title"],');
-  if (p === 'listfields') { const o = JSON.parse(kinds); o.kinds.task.list.fields = []; kinds = JSON.stringify(o); }
+  if (p === 'listfields') { const o = JSON.parse(kinds); (o.kinds.task.list = o.kinds.task.list || {}).fields = []; kinds = JSON.stringify(o); }
   if (p === 'frontleak') sd = sd.replace(', schemaSee(k))]));', ', null)]));');
   const out = []; let K; try { K = JSON.parse(kinds).kinds; } catch (e) { return ['kinds.json does not parse']; }
   Object.keys(K).forEach(k => { const F = K[k].find, S = K[k].see;
@@ -49,9 +49,9 @@ function run(read, tracked, plant) {
   Object.keys(SC.kinds || {}).forEach(k => { if (((K[k] || {}).sheet || {}).columns) out.push('kinds.json ' + k + ' lists its sheet columns (the schema says them)'); });
   { const F = ((SC.kinds || {}).task || {}).fields || {}, cols = Object.keys(F).filter(f => F[f] && typeof F[f].column === 'number'); if (cols.length < 20 || cols.indexOf('task_id') === -1) out.push('schema.json task does not mark its stored columns (column)'); }
   /* A LIST'S STORE AND NEEDS ARE THE KIND'S (its sheet's tab; the schema's required fields: tools/lib/schema.js listInto) */
-  Object.keys(SC.kinds || {}).forEach(k => { const L = (K[k] || {}).list || {}; if (L.fields) out.push('kinds.json ' + k + ' lists its list fields (one schema: schema.json fields with a form)'); });
+  Object.keys(SC.kinds || {}).forEach(k => { const L = Object.assign({}, ((SC.kinds || {})[k] || {}).list, (K[k] || {}).list); if (L.fields) out.push('kinds.json ' + k + ' lists its list fields (one schema: schema.json fields with a form)'); });
   { const F = ((SC.kinds || {}).task || {}).fields || {}; if (Object.keys(F).filter(f => F[f] && F[f].form).length < 40) out.push('schema.json task fields carry no list forms (form)'); }
-  Object.keys(K).forEach(k => { const L = K[k].list || {}; if (L.store || L.need) out.push('kinds.json ' + k + ' says its list store or needs (the kind\'s sheet and the schema say them)'); });
+  Object.keys(K).forEach(k => { const L = Object.assign({}, ((SC.kinds || {})[k] || {}).list, K[k].list); if (L.store || L.need) out.push('kinds.json ' + k + ' says its list store or needs (the kind\'s sheet and the schema say them)'); });
   if (p !== 'noreq' && !/"title":\s*\{[^}]*"required": true/.test(schema)) out.push('schema.json task title is not required (a list needs it)');
   if ((K.person || {}).thing) out.push('kinds.json person still says its thing (the schema says its words)');
   if (((K.person || {}).see || {}).hide) out.push('kinds.json person still says see.hide (the schema says it)');

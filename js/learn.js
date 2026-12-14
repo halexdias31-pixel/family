@@ -149,7 +149,7 @@ function learnRowsNow_(use) {
   if (!ix) return asking_('index') ? [] : learnStubs_();
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* only an active question is asked. because: should.grow (a retired question is not asked of a person) */
-  /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the facet's own name), a list it answers whole (shell.js facetRead_). because: persons */
+  /* a paper's topics, from their places in index.topics (tools/split-library.js), held as its `topic` (the detail's own name), a list it answers whole (shell.js facetRead_). because: persons */
   /* each card's row made once an index (a slice's coming made every card's row afresh, and asked it every detail again) */
   const out = (ix.cards || []).filter(on).map(c => LEARN_ROW_.get(c) || LEARN_ROW_.set(c, Object.assign({}, c, learnKindOf_(J.kind), c.tops ? { topic: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {})).get(c));
   LEARN.books.filter(on).forEach(r => out.push(r));
