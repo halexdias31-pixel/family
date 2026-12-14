@@ -86,7 +86,7 @@ function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.r
 function fmtMoney_(n, style, c) {
   const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency, ...(Math.abs(v) % 1 ? {} : { minimumFractionDigits: 0, maximumFractionDigits: 0 }) }).format(Math.abs(v));
   /* PENCE ONLY WHEN NOT ZERO (owner, 4 Dec): a number of money as £40, £12.50. because: should.word */
-  return style === 'hour' ? m + '/h' : m;
+  return m + ({ hour: '/h' }[style] || ''); /* a rate's own suffix, by its style */
 }
 /* THE DAYS OF THE WEEK AS THE RECORDS NAME THEM (Intl, en: keys, never on screen; fmtDay_ writes a day in the person's language): 4 Jan 1970 was a Sunday, day 3 after the epoch. because: world:standards */
 const WEEKDAYS_ = Array.from({ length: 7 }, (_, i) => new Date((i + 3) * 864e5).toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' }));
@@ -117,10 +117,8 @@ const fmtDmy_ = v => { /* choices:format */
   return d ? fmtDmy_(d) : s;
 };
 function fmtDate_(v, style, b) {
-  if (style === 'time') return fmtTime_(v);
-  if (style === 'day') return fmtDay_(v);
-  if (style === 'hours') return fmtHours_(v, b);
-  return fmtDmy_(v);
+  /* EACH STYLE ITS OWN FORMATTER, by name (no style branched on); any other is the date as day, month, year. */
+  return ({ time: () => fmtTime_(v), day: () => fmtDay_(v), hours: () => fmtHours_(v, b) }[style] || (() => fmtDmy_(v)))();
 }
 /* A DATE AS `yyyy-mm-dd`, its local day: the one form a date picker speaks (site and backend). */
 function isoDate_(v) {

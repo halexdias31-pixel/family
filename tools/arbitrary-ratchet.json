@@ -81,10 +81,9 @@
   "js/shared-time.js": 3
  },
  "branches": {
-  "backend/items.gs": 2,
+  "backend/items.gs": 1,
   "js/cards-render.js": 1,
   "js/learn.js": 1,
-  "js/mark-levels.js": 1,
-  "js/shared-country.js": 2
+  "js/mark-levels.js": 1
  }
 }

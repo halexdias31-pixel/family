@@ -650,17 +650,12 @@ function itemAnswer_(body) {
   const row = S(body.token) ? authWhoIs_(body.token) : null;
   if (S(body.token) && !row) return errOf_('err-sign-in-again', 'signed-out');
   const v = taskViewer_(row), mode = S(body.mode || 'read');
-  if (mode === 'read') return itemRead_(body, v);
-  if (mode === 'write') return taskWrite_(body, v);
-  if (mode === 'event') return itemEvent_(body, v);
-  if (mode === 'set') return itemSet_(body, v);
-  if (mode === 'timeline') return itemTimeline_(body, v);
-  if (mode === 'docket') return itemDocket_(body, v);
+  /* EACH MODE ITS OWN HANDLER, by name (one table, no mode branched on): print and post (backend/print-post.gs), email a sheet
+     (backend/email-sheet.gs), the Docket's due items on the phone (backend/push.gs), the e-ink screen's source and its read (backend/eink.gs). */
+  const MODES = { read: itemRead_, write: taskWrite_, event: itemEvent_, set: itemSet_, timeline: itemTimeline_, docket: itemDocket_,
+    print: printAnswer_, sheet: sheetAnswer_, push: pushAnswer_, eink: einkAnswer_ };
+  if (Object.prototype.hasOwnProperty.call(MODES, mode)) return MODES[mode](body, v);
   if (mode === 'entries') return entriesOne_(row, body.keys); /* an item's own typed entries, when it is shown (doget.gs) */
-  if (mode === 'print') return printAnswer_(body, v); /* print and post (backend/print-post.gs) */
-  if (mode === 'sheet') return sheetAnswer_(body, v); /* email a sheet to a student, and mark the entry (backend/email-sheet.gs) */
-  if (mode === 'push') return pushAnswer_(body, v); /* Docket items due now, on the phone (backend/push.gs) */
-  if (mode === 'eink') return einkAnswer_(body, v); /* the e-ink screen's source and its read (backend/eink.gs) */
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
 }
 /* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readItems/saveItem/deleteItem were, answered by the */
