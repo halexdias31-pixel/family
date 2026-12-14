@@ -20,4 +20,4 @@ The model is owner.json's; this page only fixes its words. Code, comments and wo
 
 ## Later (data migrations, not renames)
 
-These Ledger names keep the old words until a backed-up owner job moves them: the tabs `things`, `items`, `lib_*`, `submissions`; columns and stored keys `item`, `item_id`, `fields`, `set`; the backend action `item` and its `door` modes; CSS class `.item`; pill actions `item-push`, `item-set`, `item-link`, `item-image`; widely shared function names (`itemWrite_`, `itemAct_`, `stuffItemsBuild_`...) wait for the files they live in to be quiet.
+These Ledger names keep the old words until a backed-up owner job moves them: the tabs `things`, `items`, `lib_*`, `submissions`; columns and stored keys `item`, `item_id`, `fields`, `set`; the backend action `item` and its `door` modes; CSS class `.item`; pill actions `item-push`, `item-set`, `item-link`, `item-image`; widely shared function names (`itemAct_`, `stuffItemsBuild_`...) wait for the files they live in to be quiet.

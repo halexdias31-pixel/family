@@ -23,7 +23,7 @@ function signInRow_(t0, r, body, by) {
     /* ---------- A WRONG ADDRESS AND A WRONG PIN SAY DIFFERENT THINGS NOW § */
     return jsonOut({ success: false, why: 'wrong-pin',
       /* `by` IS WHICH DOOR WAS USED, not whether the row has an address: § */
-      error: (by ? by === 'handle' : !norm(r.email)) ? text_('msg-wrong-pin-handle') : 'Wrong PIN for that email address.' });
+      error: (by ? by === 'handle' : !norm(r.email)) ? text_('msg-wrong-pin-handle') : text_('msg-wrong-pin-email') });
   }
   /* ---------- A ROW WITH NO ID IS GIVEN ONE BEFORE A SESSION IS MADE FOR IT § */
   if (!pidOf_(r)) {

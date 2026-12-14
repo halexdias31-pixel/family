@@ -5,7 +5,7 @@
 
 /* ---------- AN ANSWER SENT, KEPT AS AN EVENT § */
 function postSubmitAnswer_(body, action, began) {
-  return answersLocked_(body, 'No answer to send.', pid => {
+  return answersLocked_(body, text_('msg-no-answer'), pid => {
     /* FRESH ROWS UNDER THE LOCK. A copy read before the lock was taken is the copy the other
        request was about to change — and the ids already written are what this asks of it. */
     const out = submissionsAppend_(pid, body.items, body.sent);
@@ -73,7 +73,7 @@ function readItemsRole_(me) {
 function readItemsOwn_(kind, how, body, began, verb) {
   const me = findPerson('', S(body.personId));
   const role = readItemsRole_(me);
-  if (!me || !pidOf_(me) || !itemMay_(kind, verb || 'read', role)) return refuse_('err-not-authorised', 'refused');
+  if (!me || !pidOf_(me) || !taskMay_(kind, verb || 'read', role)) return refuse_('err-not-authorised', 'refused');
   const ids = Array.isArray(body.ids) ? body.ids.map(S).filter(Boolean) : [];
   if (ids.length > 1) return jsonOut({ error: text_('msg-one-at-a-time') });
   const self = pidOf_(me), want = ids[0] || '';
@@ -103,7 +103,7 @@ function postReadItems_(body, action, began, verb) {
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
   if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: text_('msg-that-kind-cannot-be-read-here'), why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
   const me = who;
-  if (!itemMay_(READ_ITEMS_SHELF[kind], 'read', readItemsRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
+  if (!taskMay_(READ_ITEMS_SHELF[kind], 'read', readItemsRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
   const pre = readItemsLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
   if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: text_('msg-every-id-must-be-a', { v1: kind, v2: pre }) });
@@ -112,7 +112,7 @@ function postReadItems_(body, action, began, verb) {
   return jsonOut(out);
 }
 
-/* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (itemMay_, permissions.json item rows), then answered */
+/* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (taskMay_, permissions.json item rows), then answered */
 /* by its handler in `itemDoors_` (kinds.json `posts` `items`) with the very same request, so the details, checks and logging are that handler's. */
 function itemsWrite_(verb, body, began) {
   const b = Object.assign({}, body);
@@ -125,8 +125,8 @@ function itemDoor_(item, verb, body, began) {
   if (!how || !how.self) return jsonOut({ error: text_('msg-that-kind-cannot-be-here-yet', { v1: (verb === 'save' ? 'saved' : 'deleted') }), why: 'kind' });
   const b = Object.assign({}, body, { action: item + ':' + verb });
   const me = findPerson('', S(b.personId));
-  /* THE PRIVACY RULES IN ONE PLACE: who may write is the kind:verb's tiers (itemMay_); whose row is the handler's own `self`. */
-  if (!me || !pidOf_(me) || !itemMay_(item, verb, readItemsRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
+  /* THE PRIVACY RULES IN ONE PLACE: who may write is the kind:verb's tiers (taskMay_); whose row is the handler's own `self`. */
+  if (!me || !pidOf_(me) || !taskMay_(item, verb, readItemsRole_(me))) return refuse_('err-not-authorised', 'not-allowed');
   return how.self(b, item + ':' + verb, began);
 }
 

@@ -29,13 +29,13 @@ function faults(read, plant) {
   if (rows !== 'J-1') out.push('bookingRows_ does not hand back exactly the booking tasks: ' + rows);
   const lim = $('return bookingFields_().map(F => F.f + ":" + F.max).sort().join(" ");');
   if (lim !== 'level:80 room:80 venue:80') out.push('a booking\'s declared fields are not read from activities.booking: ' + lim);
-  const sees = who => $('clearCache(); const v = ' + (who ? 'itemViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'itemViewer_(null)')
+  const sees = who => $('clearCache(); const v = ' + (who ? 'taskViewer_(readKind_("person").rows.find(r => r.person_id === "' + who + '"))' : 'taskViewer_(null)')
     + '; const r = itemRead_({ kind: "task" }, v); return r.items ? r.items.map(i => i.id).sort().join(" ") : JSON.stringify(r);');
   ['PO', 'PK', 'PS'].forEach(p => { const s = sees(p); if (!/J-1/.test(s)) out.push(p + ' (on the booking) does not see it among tasks: ' + s); });
   const rex = sees('PX');
   if (/J-1/.test(rex)) out.push('a signed-in account not on the booking sees it among tasks: ' + rex);
   if (/J-1/.test(sees(''))) out.push('a guest sees a booking');
-  const pay = $('clearCache(); const r = itemRead_({ kind: "task", ids: ["J-1"] }, itemViewer_(readKind_("person").rows.find(r => r.person_id === "PS"))); return String(((r.items || [])[0] || { data: {} }).data.tutor_pay);');
+  const pay = $('clearCache(); const r = itemRead_({ kind: "task", ids: ["J-1"] }, taskViewer_(readKind_("person").rows.find(r => r.person_id === "PS"))); return String(((r.items || [])[0] || { data: {} }).data.tutor_pay);');
   if (pay !== '40') out.push('the money is not open to someone on the booking: ' + pay);
   return out;
 }
@@ -43,5 +43,5 @@ module.exports = { fail: 'every booking reader goes through booking.gs bookingTa
   pass: 'one booking reader (bookingTabs_: the tasks with activity booking; no stored kind booking); a booking task seen by its maker, person and shared_with with its money, never by another account or a guest',
   run: (read, tracked, plant) => faults(read, plant),
   breaks: [{ what: 'a reader back on the store by kind', reader: true },
-    { what: 'a booking seen by every signed-in account', code: 'const seen0 = itemMaySee_; itemMaySee_ = (s, d, v) => !!(v && v.row) || seen0(s, d, v);' }] };
+    { what: 'a booking seen by every signed-in account', code: 'const seen0 = taskMaySee_; taskMaySee_ = (s, d, v) => !!(v && v.row) || seen0(s, d, v);' }] };
 if (require.main === module) { const f = faults(); f.forEach(y => console.error('booking-readers: ' + y)); console.log('booking-readers: ' + (f.length ? 'FAIL' : module.exports.pass)); process.exit(f.length ? 1 : 0); }

@@ -73,14 +73,14 @@ async function signIn(w) {
   if (reqs.length > SIGNED_MAX_REQUESTS) return 'sign-in: ' + reqs.length + ' backend requests before the payload was in (at most ' + SIGNED_MAX_REQUESTS + ')';
   if (tIn - t0 > SIGNED_MAX_S * 1000) return 'sign-in: the payload took ' + sec(tIn) + ' (at most ' + SIGNED_MAX_S + ' s)';
   /* SIGNED IN ON PERSON, THE SCREEN IS LIVE (owner, 11 Dec: his iPhone kept Person's step row, nothing under it, and no tap did anything):
-     a card is drawn under the row once the payload is in, the screen is not busy, and a step's tap changes it (tools/checks/signed-person.js on made-up pages). */
-  await wait(1500);
-  const live = w.eval('(s => s && !s.hasAttribute("aria-busy") && !s.hasAttribute("data-was") && s.querySelectorAll("[class*=card]").length > 0)(document.getElementById("s-stuff"))');
-  if (!live) return 'sign-in: signed in on Person, nothing drawn under the row or the screen stayed busy (' + w.document.getElementById('s-stuff').textContent.replace(/\s+/g, ' ').slice(0, 160) + ')';
-  const was = w.document.getElementById('s-stuff').innerHTML + w.location.hash;
-  w.eval('(b => b && b.click())([...document.querySelectorAll("#s-stuff [data-do=filter], #s-stuff [data-do=unfilter]")].pop())');
-  await wait(1500);
-  if (w.document.getElementById('s-stuff').innerHTML + w.location.hash === was) return 'sign-in: signed in on Person, a step tap did not change the screen';
+     one's own card is reached through Person's steps like any card (owner, 14 Dec: no own-card exception; tools/lib/own-card.js), each
+     step's tap changing the screen, until its Sign out is in view (tools/checks/signed-person.js on made-up pages). */
+  { const { OWN_STEP, STEPS } = require('./lib/own-card.js'); let r = '';
+    for (let i = 0; i < STEPS; i++) { await wait(1500); const was = w.document.getElementById('s-stuff').innerHTML + w.location.hash;
+      r = w.eval('(' + OWN_STEP + ')()'); if (r === 'there') break;
+      if (!/^chose /.test(r)) return 'sign-in: signed in on Person, one\'s own card not reached through its steps: ' + r + ' (' + w.document.getElementById('s-stuff').textContent.replace(/\s+/g, ' ').slice(0, 160) + ')';
+      await wait(1500); if (w.document.getElementById('s-stuff').innerHTML + w.location.hash === was) return 'sign-in: signed in on Person, a step tap (' + r + ') did not change the screen'; }
+    if (r !== 'there') return 'sign-in: signed in on Person, one\'s own card not reached in ' + STEPS + ' steps (' + r + ')'; }
   SESSION = w.localStorage.getItem('familyUser') || '';
   w.eval('pathGo_({ t: "clear" })'); /* back to the home, where the walk starts */
   await wait(3000);

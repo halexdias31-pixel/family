@@ -43,7 +43,7 @@ function emailRefusal_(want, me) {
     if (mine && key(pidOf_(r)) === mine) return false;      // your own row is not a clash
     return !!norm(r.email) && norm(r.email) === mail;
   });
-  return clash ? 'That e-mail address is already on another account.' : '';
+  return clash ? text_('msg-email-on-another') : '';
 }
 
 /* ONE FUNCTION THAT SAYS WHY A HANDLE IS REFUSED, OR NOTHING AT ALL. § */
@@ -58,7 +58,7 @@ function handleTrouble_(want, me, wordsOnly) {
   /* ---------- TWO FORMS, AND WHICH ONE EACH LINE BELOW USES IS THE WHOLE OF IT § */
   const shown = String(want == null ? '' : want).trim();
   const raw = shown.toLowerCase();
-  if (!raw) return 'Type the name you want.';
+  if (!raw) return text_('msg-type-name');
   if (!HANDLE_SHAPE.test(raw)) {
     return text_('handle-shape');
   }
@@ -376,9 +376,9 @@ function managerRefusal_(me, asked) {
   if (!me || !asked || !Object.prototype.hasOwnProperty.call(asked, MANAGER_FIELD)) return '';
   const want = S(asked[MANAGER_FIELD]);
   if (!want || want === S(me[MANAGER_FIELD])) return '';
-  if (key(want) === key(pidOf_(me))) return 'You cannot be your own manager.';
+  if (key(want) === key(pidOf_(me))) return text_('msg-own-manager');
   const row = readKind_('person').rows.find(r => key(pidOf_(r)) === key(want));
-  if (!teaches_(row)) return 'Your manager has to be one of the tutors.';
+  if (!teaches_(row)) return text_('msg-manager-tutor');
   return '';
 }
 
@@ -960,7 +960,7 @@ function notifyOf_(r) {
 
 /* ---------- AN ALERT IS A SHARED THING (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one thing of the
    `alert` kind (kinds/alert.json), its set the person (the owner's own alerts, sent to no row, his), so it is in their list with all the
-   other things they see (items.gs itemMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
+   other things they see (items.gs taskMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
    how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
    and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
    because: site.holds+persons */
@@ -1080,11 +1080,11 @@ function adminPersonRefusal_(t, body, r) {
   if (!first || !last) return 'A first name and a last name, please.';
   if (email && !(r && norm(r.email) === norm(email)) && !FORM_TESTS.email(email)) return text_('email-does-not-look-right');
   const mine = x => !!r && pidOf_(x) === pidOf_(r);
-  if (email && t.rows.some(x => !mine(x) && norm(x.email) === norm(email))) return 'Somebody else already has that email address.';
+  if (email && t.rows.some(x => !mine(x) && norm(x.email) === norm(email))) return text_('msg-email-taken');
   const clash = findPerson((first + ' ' + last).trim());
   if (clash && !mine(clash)) return 'There is already somebody called ' + first + ' ' + last + '.';
   const dob = adminDobFields_(body.dob);
-  if (!dob) return 'The date of birth is not a date.';
+  if (!dob) return text_('msg-dob-not-date');
   const dobSaid = dobRefusal_(dob);
   if (dobSaid) return dobSaid;
   return '';
@@ -1105,7 +1105,7 @@ function siteHolders_() {
   if (_cache.siteHolders_) return _cache.siteHolders_;
   let t = null;
   try { t = readKind_('task').rows.find(x => S(x.task_id) === SITE_TASK) || null; } catch (err) { t = null; }
-  return (_cache.siteHolders_ = t ? itemOwners_(itemKind_('task'), t).map(key) : []);
+  return (_cache.siteHolders_ = t ? taskOwners_(itemKind_('task'), t).map(key) : []);
 }
 function holdsSite_(r) { const me = r ? key(pidOf_(r)) : ''; return !!me && siteHolders_().indexOf(me) !== -1; }
 /* THE FIRST PERSON WHO HOLDS THE SITE'S SETTINGS TASK, or null: the one lookup every "whose places, whose Docket, whose print" asks (was five copies). because: should.once */

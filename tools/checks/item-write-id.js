@@ -1,5 +1,5 @@
 /* @family. — tools/checks/item-write-id.js A NEW ROW CARRIES ITS ID (live, 13 Dec: live-check's task was refused "The item needs its task_id"):
-   the backend's one write (items.gs itemWrite_) finds a row by its kind's id column; that column is the schema's (ids.suffix, laid on by
+   the backend's one write (items.gs taskWrite_) finds a row by its kind's id column; that column is the schema's (ids.suffix, laid on by
    tools/lib/schema.js idInto: task_id), and every writer of a new row sends it, live-check's test task included (newId_ on the kind's
    sheet.id). Planted: the id rule not laid on; live-check's task sent with no id. because: should.true */
 'use strict';

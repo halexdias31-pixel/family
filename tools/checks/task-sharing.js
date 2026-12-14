@@ -9,7 +9,7 @@ function faults(read, plant) {
   const out = [];
   let it = read('backend/items.gs'), pa = read('backend/post-account.gs'), ln = read('js/learn.js');
   if (plant === 'nonmember') it = it.replace("const sharedOn_ = (people, me) => !!S(me) && people.map(S).indexOf(S(me)) !== -1;", 'const sharedOn_ = (people, me) => true;');
-  if (plant === 'member') it = it.replace('return sharedOn_(itemOwners_(spec, data), v.id) || (', 'return (');
+  if (plant === 'member') it = it.replace('return sharedOn_(taskOwners_(spec, data), v.id) || (', 'return (');
   if (plant === 'self') it = it.replace("  if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };\n", '');
   if (plant === 'price') it = it.replace(/(const SHARED_FIELDS_ = \[[^\]]*), 'price'/, '$1');
   if (plant === 'gate') it = it.replace('const linked = !!pid;', 'const linked = !!pid && (!!spec.list || v.admin || pid === v.id || !!itemReach_(v)[pid]);');
@@ -21,12 +21,12 @@ function faults(read, plant) {
     if (c.f(['P1', 'P2'], 'P9')) out.push('a person not on a shared task may see or write it (items.gs sharedOn_)');
     if (!c.f(['P1', 'P2'], 'P2')) out.push('a person on a shared task may not see it (items.gs sharedOn_)');
     if (c.f(['P1'], '')) out.push('a signed-out viewer counts as on a task (items.gs sharedOn_)'); }
-  if (it.indexOf('function itemSharedWith_(spec, data, v, via) { return sharedOn_(itemOwners_(spec, data), v.id) || (') < 0) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
-  if (!/if \(!itemMayChange_\(kind, spec, next, v\) \|\| \(have && !itemMayChange_\(kind, spec, have\.data, v\)\)\)/.test(it) || !/if \(LIST_KINDS\[kind\] \|\| [^\n]*return itemOwners_\(spec, data \|\| \{\}\);/.test(it)) out.push('itemWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
+  if (it.indexOf('function itemSharedWith_(spec, data, v, via) { return sharedOn_(taskOwners_(spec, data), v.id) || (') < 0) out.push('the one sharing question (itemSharedWith_) does not let the people on a task see it');
+  if (!/if \(!taskMayChange_\(kind, spec, next, v\) \|\| \(have && !taskMayChange_\(kind, spec, have\.data, v\)\)\)/.test(it) || !/if \(LIST_KINDS\[kind\] \|\| [^\n]*return taskOwners_\(spec, data \|\| \{\}\);/.test(it)) out.push('taskWrite_ no longer holds a write to the people on the item (a member writes; a non-member is refused)');
   /* NOBODY TAKES THEMSELVES OFF; AN UNKNOWN ACCOUNT IS REFUSED; A TASK IS SHARED WITH ANYONE. */
   if (it.indexOf("if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };") < 0) out.push('a person may take themselves off a shared task (items.gs itemSet_)');
   if (it.indexOf('const person = findPerson(who, who), pid = person ? pidOf_(person) : \'\';') < 0 || it.indexOf('const linked = !!pid;') < 0) out.push('itemSet_ does not refuse an account that does not exist, or does not share a task with anyone by account name');
-  { const m = /function itemSet_\(body, v\) \{[\s\S]*?\n}\n/.exec(it); if (!m || /itemReach_|itemViewer_\(person\)|acceptedParents|childrenOf/.test(m[0])) out.push('sharing is gated by a relation (itemSet_ lets only linked people be added; owner.json: anyone shares any task with any account)'); }
+  { const m = /function itemSet_\(body, v\) \{[\s\S]*?\n}\n/.exec(it); if (!m || /itemReach_|taskViewer_\(person\)|acceptedParents|childrenOf/.test(m[0])) out.push('sharing is gated by a relation (itemSet_ lets only linked people be added; owner.json: anyone shares any task with any account)'); }
   /* WHAT A SHARED TASK SENDS: its details, its price like any other (owner, 9 Dec). */
   const sf = line(it, /const SHARED_FIELDS_ = [^\n]*\n/), sr = /function sharedRowPure_[\s\S]*?\n}\n/.exec(it);
   if (!sf || !sr) out.push('backend/items.gs has no sharedRowPure_ (what a shared task sends)');
@@ -35,7 +35,7 @@ function faults(read, plant) {
     if (o.price !== '2500') out.push('a shared task does not carry its price like any other detail');
     if (o.title !== 'Homework: p. 12' || o.when !== '2026-12-12' || JSON.stringify(o.people) !== '["P1","P2"]' ) out.push('a shared task is not sent with its title, due and people: ' + JSON.stringify(o)); }
   /* ONE DONE FOR ALL (owner.json: anyone on a shared task ticks it done): the one attempt record, tools/checks/done-one.js. */
-  if (pa.indexOf('shared: itemSharedTasks_(itemViewer_(me))') < 0) out.push('a task shared with a person is not in their Docket (post-account.gs postDocketImport_ `shared`)');
+  if (pa.indexOf('shared: itemSharedTasks_(taskViewer_(me))') < 0) out.push('a task shared with a person is not in their Docket (post-account.gs postDocketImport_ `shared`)');
   if (ln.indexOf('sharePart_(x)') < 0 || ln.indexOf("data: { share: pickKey_(x) }") < 0) out.push('the one card has no box to share a task by account name (js/learn.js sharePart_)');
   return out;
 }

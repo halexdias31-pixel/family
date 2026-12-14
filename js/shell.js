@@ -364,9 +364,10 @@ function nextRows_(all, items, f, listed, pv) { const rows = new Map(), said = n
   /* THE HOME ROW IS THE FIRST SPLIT (owner, 10 Dec: derived from stored data): nothing chosen, each of its values in view and each own list
      is a pill, and nothing else. because: should.now+site.form */
   if (!STUFF.filters.length) { rows.clear(); said.clear(); anyOf.clear(); const hv = homeVals_(all);
-    hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v)));
-    /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO (owner.json Finder): every value at once. tools/checks/finder-steps.js. because: should.still */
-    if (hv.length) putAny(hv[hv.length - 1][1], { field: 'type' }); }
+    /* DOES NOT MATTER ON EVERY STEP, THE FIRST TOO, AND FIRST IN ITS ROW (owner.json Finder; owner, 14 Dec): every value at once.
+       tools/checks/finder-steps.js. because: should.still */
+    if (hv.length) putAny(hv[0][1], { field: 'type' });
+    hv.forEach(([v, e]) => put(e, filterPill_(all, { field: 'type' }, v))); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other detail as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key is never drawn on it (its mark scheme item draws it). because: should.grow */
@@ -712,7 +713,7 @@ function paintPath_() {
   /* EVERY DETAIL IN TURN (owner, 6 Dec: the Finder uniform; this replaces "a paper chosen shows all its questions", 4 Dec): while any detail
      still splits what is in view (a question's number, its part, sub-part, marks too), its row is the step and no card is drawn; the cards
      show only at the path's end. because: site.form */
-  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(x => signItemOf_(x) || ownCardOf_(x)) : [] } /* NO CARD BEFORE THE LEAF (owner, 13 Dec: "none of the actual tasks need to show until the branch is fully completed"): while a step is offered only its choices are drawn; the exceptions, the Sign in item (SIGNING IN NEVER WAITS BEHIND A STEP, owner, 10 Dec) and one's own card once signed in (its Sign out and Change PIN; owner: signed in, one stays on Person), are drawn under the row at once. tools/checks/leaf-cards.js */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
+  const cards = listed ? { some: items } /* A LIST IS SHOWN WHOLE, in its plan's order (one's own list, never a step) */ : f ? { some: STUFF.filters.length ? items.filter(x => signItemOf_(x)) : [] } /* NO CARD BEFORE THE LEAF (owner, 13 Dec: "none of the actual tasks need to show until the branch is fully completed"): while a step is offered only its choices are drawn; the one exception, the Sign in item (SIGNING IN NEVER WAITS BEHIND A STEP, owner, 10 Dec), is drawn under the row at once; one's own card waits for its branch like any card (owner, 14 Dec: no own-card exception; its Sign out, Change PIN and Siri address are reached through Person's steps). tools/checks/leaf-cards.js */ : rowOf_('cards', items.filter(x => !collection_(x)), pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* kind by kind (tutors, then places) */
   STUFF.shown = shown.filter(x => !signItemOf_(x)).length; /* signing in is not the path's end (it never waits behind a step) */ STUFF.sel = shown; if (typeof toolFrom_ === 'function') toolFrom_(shown); /* the selection in view: what Ask for a printed copy prints (learn.js printPills_) */ /* how many things this draw shows as cards (path-walk: none while a detail still splits) */
   learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */

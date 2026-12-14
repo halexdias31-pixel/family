@@ -1,7 +1,7 @@
 /* @family. — backend/videos-drive.gs VIDEO TASKS FROM ONE DRIVE FOLDER (owner, 7 Dec), the same pattern as the papers' folder (papers-drive.gs).
    Each video file under ONE folder (the Ledger's config tab row key `videos_folder`, CONFIG_PRIVATE: never sent to a phone, never in the
    repository) is an item of kind `video` (kinds.json), every detail derived from the file: its title and year from its name, its category (the subfolder it is in: owner, 7 Dec),
-   its length, and its type (settings.json `videos`). WHO SEES IT is the row's own `see`, read by the one set rule (items.gs itemMaySee_):
+   its length, and its type (settings.json `videos`). WHO SEES IT is the row's own `see`, read by the one set rule (items.gs taskMaySee_):
    a file under a folder named in `videos.shared` is the owner's own or freely licensed, so `signedIn`; every other file `owner` (a commercial
    film he downloaded may not be shared). A guest is never sent one: the action needs a signed-in viewer. Drive's own sharing follows the same
    rule (videoShareSync_): a shared file is readable by link, so its player plays for any signed-in viewer; any other file is made private
@@ -108,9 +108,9 @@ function videosAll_() {
 /* THE ROWS THIS VIEWER MAY SEE (the one set rule, each row's own `see`); a guest none. */
 function videosFor_(viewerRow, rows) {
   if (!viewerRow) return [];
-  const v = itemViewer_(viewerRow), own = v.site ? v.id : videosOwner_(); /* the owner asking is himself, no second read */
+  const v = taskViewer_(viewerRow), own = v.site ? v.id : videosOwner_(); /* the owner asking is himself, no second read */
   /* A FILE NOT SHARED IS THE OWNER'S (his Drive): made by him, so plain sharing sends it to him alone (owner, 9 Dec: no role sees more). */
-  return (rows || videosAll_()).filter(r => itemMaySee_({ see: { who: r.see }, sheet: {} }, r.see === 'owner' ? Object.assign({ [colName_('madeBy')]: own }, r) : r, v));
+  return (rows || videosAll_()).filter(r => taskMaySee_({ see: { who: r.see }, sheet: {} }, r.see === 'owner' ? Object.assign({ [colName_('madeBy')]: own }, r) : r, v));
 }
 function videosOwner_() {
   try { const r = siteHolderRow_(); return r ? pidOf_(r) : ''; } catch (err) { return ''; }

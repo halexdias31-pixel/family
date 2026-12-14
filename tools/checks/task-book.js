@@ -1,6 +1,6 @@
 /* @family. — tools/checks/task-book.js BOOKING IS ADDING A TASK (owner, 9 Dec, data/settings/owner.json decisions): any task may have a day
    and time (`when`), a length (`length`, whole minutes; ONE TASK STANDARD, owner 11 Dec), an `end`, a `place` and a `price`, asked by the one make (js/view.js fieldsOf_ over kinds.json
-   task `list.fields`) and kept by the one save (backend/items.gs itemWrite_); a price is a plain detail (owner, 9 Dec: children may see prices); `lesson:make` is gone; the booking inbox writes a task by the one save; a person on two overlapping timed
+   task `list.fields`) and kept by the one save (backend/items.gs taskWrite_); a price is a plain detail (owner, 9 Dec: children may see prices); `lesson:make` is gone; the booking inbox writes a task by the one save; a person on two overlapping timed
    tasks is warned (js/shared-time.js taskOverlap_), never refused. Made-up people and rows only. because: should.once+word:time+persons */
 'use strict';
 let B;
@@ -22,7 +22,7 @@ function faults(read, plant) {
   if (/function postMakeLesson_/.test(bk) || JSON.stringify(K.posts || {}).indexOf('lesson:make') >= 0) out.push('lesson:make (postMakeLesson_) is still a second way to book');
   /* THE INBOX WRITES A TASK */
   const ib = plant.inbox || read('backend/access-job-bookingInbox.gs');
-  if (/postAddLesson_\(/.test(ib) || ib.indexOf("itemWrite_({ kind: 'task', item: task.item }") < 0) out.push('the booking inbox does not book through the one task save');
+  if (/postAddLesson_\(/.test(ib) || ib.indexOf("taskWrite_({ kind: 'task', item: task.item }") < 0) out.push('the booking inbox does not book through the one task save');
   const mk = plant.task || $('bookingInboxTaskPure_'), got = mk({ start: '2026-12-10T16:00', minutes: '60', repeat: 'RRULE:FREQ=WEEKLY;BYDAY=TH;UNTIL=20270301', place: 'Made-up Hall', subject: 'Maths', learner: 'Kid Madeup', people: ['PO', 'PK', 'PO'], price: '3500' });
   const it = got.item || {};
   if (it.when !== '2026-12-10T16:00' || it.repeat !== 'weekly' || it.end !== '2027-03-01' || it.place !== 'Made-up Hall' || it.price !== '3500' || JSON.stringify(it.person_id) !== '["PO","PK"]') out.push('a booking row is not one task with its time, repeat, end, place, price and people: ' + JSON.stringify(got));
@@ -37,7 +37,7 @@ function faults(read, plant) {
   if (ov(Object.assign({}, a, { end: '2026-12-12' }), [b('PK', '2026-12-17T16:30')], now)) out.push('a repeat past its end is warned of');
   if (ov(a, [b('PK', '2026-12-17')], now)) out.push('an untimed task (a day only) is warned of');
   const it2 = plant.items || read('backend/items.gs');
-  if (it2.indexOf('const warn = LIST_KINDS[kind] ? taskWarn_(kind, ') < 0 || !/Object\.assign\(\{ ok: true, kind, id, made: !have \}, warn \? \{ warn \} : \{\}\)/.test(it2)) out.push('the one save does not warn of an overlap (backend/items.gs itemWrite_)');
+  if (it2.indexOf('const warn = LIST_KINDS[kind] ? taskWarn_(kind, ') < 0 || !/Object\.assign\(\{ ok: true, kind, id, made: !have \}, warn \? \{ warn \} : \{\}\)/.test(it2)) out.push('the one save does not warn of an overlap (backend/items.gs taskWrite_)');
   return out;
 }
 const fs = require('fs'), path = require('path'), rd = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');

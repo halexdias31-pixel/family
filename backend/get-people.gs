@@ -242,7 +242,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
 /* ---------- `payload.personFacts` (kinds.json person.facts): the facts of each person whose profile is shared with the viewer (their own
    included), by the one sharing question (profileSharedWith_); no role or relation opens one (owner, 9 Dec). Signed out, none (null).
    A fact whose `what` is not on PERSON_FACT_KEYS (generated from kinds.json) is dropped. tools/checks/profile-seen.js. */
-function profileSharedWith_(viewer, r) { const me = key(pidOf_(viewer || {})); return !!me && itemOwners_(itemKind_('person'), r || {}).map(key).indexOf(me) !== -1; }
+function profileSharedWith_(viewer, r) { const me = key(pidOf_(viewer || {})); return !!me && taskOwners_(itemKind_('person'), r || {}).map(key).indexOf(me) !== -1; }
 function factsFor_(viewer) {
   if (!viewer || !pidOf_(viewer)) return null;
   const mine = {};

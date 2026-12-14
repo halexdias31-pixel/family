@@ -1,6 +1,6 @@
 /* @family. — tools/checks/made-by.js MADE BY ON EVERY TASK (owner, 9 Dec: "made by" is recorded automatically on every task, and the Finder can
    step on it). The task kind keeps a `made_by` column and a Finder facet on it (kinds.json task `facets`, `find`); the one save
-   (backend/items.gs itemWrite_) stamps a new row's `made_by` with its writer, whatever was sent, and never changes an existing row's. Each
+   (backend/items.gs taskWrite_) stamps a new row's `made_by` with its writer, whatever was sent, and never changes an existing row's. Each
    break is planted and must be caught. because: should.once+persons */
 'use strict';
 function faults(read, plant) {
@@ -10,11 +10,11 @@ function faults(read, plant) {
   const t = plant && plant.kinds != null ? ((K.kinds || {}).task || {}) : (require('../lib/kinds-src.js').kindsJson().kinds.task || {}); /* the task as every tool reads it: its columns are the schema's (tools/lib/schema.js columnsInto) */
   if (((t.sheet || {}).columns || []).indexOf('made_by') < 0) out.push('the task kind has no made_by column');
   if (!(plant && plant.kinds != null ? (t.facets || []) : require('../lib/site-data.js').facets()).some(f => f.active !== false && /^(made_by|madeByName_\.say)$/.test((f.read || {}).col || '') /* read as it is, or said by name (js/access.js madeByName_) */)) out.push('the Finder cannot step on made by (no task facet on made_by)');
-  const w = /function itemWrite_\([\s\S]*?\n}\n/.exec(it);
-  if (!w) out.push('backend/items.gs has no itemWrite_');
+  const w = /function taskWrite_\([\s\S]*?\n}\n/.exec(it);
+  if (!w) out.push('backend/items.gs has no taskWrite_');
   else {
     if (it.indexOf("const MADE_BY_F_ = () => colName_('madeBy');") < 0) out.push('items.gs: MADE_BY_F is not made_by');
-    if (!/delete given\[MADE_BY_F_\(\)\]; if \(!have && v\.id\) given\[MADE_BY_F_\(\)\] = v\.id;/.test(w[0])) out.push('itemWrite_ does not stamp a new task\'s made_by with its writer (or lets one be sent or changed)');
+    if (!/delete given\[MADE_BY_F_\(\)\]; if \(!have && v\.id\) given\[MADE_BY_F_\(\)\] = v\.id;/.test(w[0])) out.push('taskWrite_ does not stamp a new task\'s made_by with its writer (or lets one be sent or changed)');
   }
   return out;
 }
@@ -23,7 +23,7 @@ module.exports = {
   pass: 'every new task is stamped made_by its writer by the one save, never changed after; the Finder steps on it',
   run: (read, tracked, plant) => faults(read, plant),
   breaks: [
-    { what: 'made-by missing on a new task', items: "const MADE_BY_F_ = () => colName_('madeBy');\nfunction itemWrite_(body, v) {\n}\n" },
+    { what: 'made-by missing on a new task', items: "const MADE_BY_F_ = () => colName_('madeBy');\nfunction taskWrite_(body, v) {\n}\n" },
     { what: 'no made_by column', kinds: JSON.stringify({ kinds: { task: { sheet: { columns: ['task_id'] }, facets: [], find: {} } } }) }],
 };
 if (require.main === module) { const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');

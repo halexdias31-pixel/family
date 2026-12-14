@@ -12,12 +12,12 @@ const REEL = { id: 'video-r1', kind: 'task', activity: 'video', title: 'Sunset w
 const MOVIE = { id: 'video-m1', kind: 'task', activity: 'video', title: 'Home movie', videoType: 'Movie', videoYear: '2019', videoCategory: 'shared', minutes: 52, see: 'signedIn', play: 'https://drive.google.com/file/d/m1abcdefghij/preview' };
 const PLANTS = {
   tall: t => t.replace("w && h > w ? 'Reel'", "w && h < w ? 'Reel'"),
-  leak: t => t.replace('.filter(r => itemMaySee_(', '.filter(r => true || itemMaySee_('),
+  leak: t => t.replace('.filter(r => taskMaySee_(', '.filter(r => true || taskMaySee_('),
   noplay: t => t.replace('const play = [].concat(C.play || [])', 'const play = [].concat([])'),
   nosubmit: t => t.replace("if (TASK_RIGHT_(v) ? !done : done && !v) {", 'if (false) {'),
   noreels: t => t.replace("[reels, ['reels']]", "[reels, []]"),
 };
-/* THE BACKEND'S OWN CODE, in a box: videos-drive.gs and the one set rule (items.gs itemMaySee_). */
+/* THE BACKEND'S OWN CODE, in a box: videos-drive.gs and the one set rule (items.gs taskMaySee_). */
 function backend(read, plant) {
   const out = [], P = PLANTS[plant] || (t => t), items = read('backend/items.gs');
   const { SEE_CONSTS, SEE_FNS } = require('./per-task.js');
@@ -26,7 +26,7 @@ function backend(read, plant) {
   const people = [{ person_id: 'P000', owner: true }, { person_id: 'P001' }, { person_id: 'P-E1' }];
   const box = { listOf_: listOf_(), S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: require('../lib/names.js').colName,
     readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '',
-    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.admin, site: !!row.owner }) };
+    taskViewer_: row => ({ row, id: row.person_id, admin: !!row.admin, site: !!row.owner }) };
   try { vm.runInNewContext(rule + '\n' + P(read('backend/videos-drive.gs')) + '\n' + require('../lib/url-fetch-src.js')(read) + '\nthis.row = videoRowOf_; this.for_ = videosFor_;', box); } catch (e) { return ['backend/videos-drive.gs does not load: ' + e.message]; }
   const V = JSON.parse(read('data/settings/settings.json')).videos;
   const a = box.row({ id: 'AAAAAAAAAA1', name: 'Sunset_walk (2024).mp4', videoMediaMetadata: { width: 1080, height: 1920, durationMillis: 45000 } }, ['shared'], V);
@@ -61,7 +61,7 @@ function nested(rule, src, V) {
   const kept = {}, people = [{ person_id: 'P000', owner: true }, { person_id: 'P-E1' }];
   const box = { listOf_: listOf_(), S: x => (x == null ? '' : String(x)), norm: x => String(x == null ? '' : x).trim().toLowerCase(), colName_: require('../lib/names.js').colName,
     readKind_: () => ({ rows: people }), holdsSite_: r => !!r && !!r.owner, pidOf_: r => (r && r.person_id) || '', Logger: { log: () => {} },
-    itemViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, site: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
+    taskViewer_: row => ({ row, id: row.person_id, admin: !!row.owner, site: !!row.owner }), LIB_DRIVE_WALK_FOLDERS: 20, DRIVE_FILES_API: 'https://drive/files',
     DRIVE_ID_RE: /^[A-Za-z0-9_-]{4,}$/, config: () => ({ videos_folder: 'root', reels_folder: 'REELROOT' }), VIDEOS_FOLDER_KEY: 'videos_folder', REELS_FOLDER_KEY: 'reels_folder', SHARED_SETTINGS: { videos: V },
     ScriptApp: { getOAuthToken: () => 't' }, cacheGet_: k => kept[k] || '', cachePut_: (k, b) => { kept[k] = b; },
     CacheService: { getScriptCache: () => ({ get: () => null, put: (k, b) => { if (b.length > 100000) throw new Error('Argument too large'); } }) },

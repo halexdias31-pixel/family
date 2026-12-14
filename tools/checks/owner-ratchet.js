@@ -27,8 +27,8 @@ function job(code) {
   mk('items', [V.HEAD.items]); mk('events_log', [V.HEAD.events_log]);
   if (code) B.$(code);
   const $ = c => B.$('(() => {' + c + '})()');
-  const made = $('const me = read(TAB.people).rows.find(x => x.person_id === "POWN"); const o = itemWrite_({ kind: "task", item: { task_id: SITE_TASK, title: "Site settings", person_id: "PSHR" } }, itemViewer_(me)); return o && o.error ? S(o.error) : "";');
-  const holds = JSON.parse($('clearCache(); const o = {}; read(TAB.people).rows.forEach(r => { o[r.person_id] = [holdsSite_(r), itemViewer_(r).site].join("/"); }); return JSON.stringify(o);'));
+  const made = $('const me = read(TAB.people).rows.find(x => x.person_id === "POWN"); const o = taskWrite_({ kind: "task", item: { task_id: SITE_TASK, title: "Site settings", person_id: "PSHR" } }, taskViewer_(me)); return o && o.error ? S(o.error) : "";');
+  const holds = JSON.parse($('clearCache(); const o = {}; read(TAB.people).rows.forEach(r => { o[r.person_id] = [holdsSite_(r), taskViewer_(r).site].join("/"); }); return JSON.stringify(o);'));
   return { made, holds };
 }
 function run(text, tracked, plant) {

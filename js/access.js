@@ -68,7 +68,7 @@ function madeByName_(x, u = USER) { const id = String((x && (x.made_by || x.made
   return { say: p ? fmtName_(p) : '' }; }
 function madeWhose_(x, u = USER) { if (!u || !x) return {}; const me = [u.personId, u.person_id, u.id].filter(Boolean).map(String);
   const mine = (typeof listOwnCell_ === 'function' && listOwnCell_(x) && !x.sharedId) || (x.madeBy && me.indexOf(madeByOf_(x)) !== -1) || (!!x.made_by && me.indexOf(String(x.made_by)) !== -1)
-    || (typeof itemOwned_ === 'function' && itemOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
+    || (typeof taskOwned_ === 'function' && taskOwned_(x) && listOf_(x.person_id).some(p => me.indexOf(p) !== -1));
   return mine ? { say: text_('made-mine') } : x.sharedId ? { say: text_('made-shared') } : {}; }
 /* MONEY SEEN BY ITS MAKER ALONE (owner, 13 Dec: the client and the tutor should not see the price; data/settings/schema.json sees.maker):
    one of those details of an item that names its maker is hidden from every other viewer. because: should.private */
