@@ -79,6 +79,7 @@
 {"kind":"compute","op":"expand","pattern":"^(?:expand|multiply out)(?:\\s+and\\s+simplify(?:\\s+fully)?|\\s+fully)?\\s*:?\\s*(.+?)\\s*\\.?$","says":"brackets to expand: the polynomial collected (rule: simplest expand)"},
 {"kind":"compute","op":"factorise","pattern":"^factori[sz]e(?:\\s+fully|\\s+completely)?\\s*:?\\s*(.+?)\\s*\\.?$","says":"an expression to factorise: common factors out, then rational roots (rule: simplest factorise)"},
 {"kind":"compute","op":"expression","pattern":"^(?!.*(?:in the form|simplif|factori|expand|show that|prove|partial fraction|vector|identity|subject|equation)).*\\b(?:an expression|n ?th term)\\b","says":"an expression or nth term asked for: the scheme's key in any equal simplified form (rule: simplest tidy)"},
+{"kind":"compute","op":"common","pattern":"^(?:find|work out|write down|calculate)\\s+the\\s+(highest common factor|lowest common multiple)(?:\\s*\\((?:hcf|lcm)\\))?\\s+of\\s+(\\d+(?:\\s*,\\s*\\d+)*\\s*,?\\s+and\\s+\\d+)\\s*\\.?$","says":"the highest common factor or lowest common multiple of whole numbers"},
 {"kind":"compute","op":"convert","pattern":"^(?:change|convert)\\s+(\\d+(?:\\.\\d+)?)\\s*([a-z]+)\\s+(?:in)?to\\s+([a-z]+)\\s*\\.?$","says":"a metric amount in another metric unit"},
 {"kind":"unit","of":"length","names":"mm/millimetre/millimetres/millimeter/millimeters","size":0.001,"says":"SI Brochure, the metric prefixes"},
 {"kind":"unit","of":"length","names":"cm/centimetre/centimetres/centimeter/centimeters","size":0.01,"says":"SI Brochure, the metric prefixes"},
