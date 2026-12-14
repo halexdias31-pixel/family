@@ -36,3 +36,9 @@ module.exports.values = read => {
 /* A LEVEL'S TIERS, FROM THE REGISTER (settings.json levels): the names in order, and by their paper letter (F, H: the first two). */
 module.exports.tiers = (level = 'GCSE', read) => ((module.exports.values(read).levels || { list: [] }).list.find(l => l.level === level) || {}).tiers || [];
 module.exports.tierByLetter = (level, read) => { const t = module.exports.tiers(level, read); return { F: t[0], H: t[1] }; };
+/* THE ENTRIES GEN FILLS (owner, 14 Dec): a settings.json entry that some card's `gen` names as its target ('data/settings/settings.json#<key>',
+   tools/gen.js) is the world's data written by the code from a fetched card, a copy, never typed by hand; every other entry is. One rule, read by
+   the checks that tell typed from fetched (tools/checks/subjects-derived.js, tools/ssot-audit.js). */
+module.exports.genFilled = S => { const out = new Set();
+  (function walk(o, k) { if (o && typeof o === 'object') Object.keys(o).forEach(c => { if (k === 'gen') { const m = /^data\/settings\/settings\.json#(\w+)$/.exec(c); if (m) out.add(m[1]); } walk(o[c], c); }); })(S);
+  return out; };

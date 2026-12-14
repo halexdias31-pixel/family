@@ -29,7 +29,7 @@
     "currency": ["GBP"],
     "age": ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "Adults"],
     "sessionHours": ["1", "2", "3", "4", "5", "6"],
-    "subject": { "source": "data/settings/subjects-register.json" },
+    "subject": { "source": "data/settings/settings.json#subjectsRegister" },
     "level": { "source": "data/settings/isced.json" }
   },
   "ids": { "suffix": "_id", "say": "A KIND'S ROW ID (owner, 9 Dec: kind is just a detail): its name and this suffix (person_id, task_id), its sheet's id column; tools/lib/schema.js idInto lays it on as kinds.json is read." },
