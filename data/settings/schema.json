@@ -194,7 +194,7 @@
       "say": "Everything is a task: a lesson, a question, a book, a film, an idea, a setting, a person, a place.",
       "id_prefix": "T",
       "find": "EVERY DETAIL THE SCHEMA DECLARES IS A STEP (owner, 13 Dec: no arbitrary steps): a field is a Finder step of its kind when its value is a word from a set (type word, a repeat, or a list of words), it is not the system's own (`system`), and, beyond a task, it is a shown detail (`show`); free text, ids, times and money are never steps by this rule (tools/lib/site-data.js ruleFacets). `find` on a field adds a step's extras.",
-      "parts": { "from": "tickFacet_", "say": "DERIVED PARTS (owner, 13 Dec: a date is weekday, day, month and time tags): a field's `parts` are words worked out from it (its day, time, how soon; its length; who else; its outcome), each a Finder step and a card pill, all worked out in one place (js/learn.js tickFacet_) and read by one rule (tools/lib/site-data.js facets)." },
+      "parts": { "from": "tickDetail_", "say": "DERIVED PARTS (owner, 13 Dec: a date is weekday, day, month and time tags): a field's `parts` are words worked out from it (its day, time, how soon; its length; who else; its outcome), each a Finder step and a card pill, all worked out in one place (js/learn.js tickDetail_) and read by one rule (tools/lib/site-data.js facets)." },
       "core": ["title", "when", "length", "price", "place", "people", "category", "made_by", "repeat", "notes", "files", "link"],
       "fields": {
         "id":        { "type": "id", "system": true, "form": {"at":  0, "max":  40, "say":  "the item's id (S4, 30 Nov): made once (js/map.js tickNewId_), never its place in the list"} },

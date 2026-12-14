@@ -84,7 +84,7 @@ const activities = () => Object.fromEntries(Object.entries(json('data/settings/k
 const library = () => ({ activities: Object.fromEntries(Object.entries(activities()).filter(([, v]) => v.library)) });
 /* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in the order written (no typed number: js/shell.js stepOrder_ orders them by rule); facets(true) as written. */
 /* A FIELD'S DERIVED PARTS ARE FACETS (owner, 13 Dec: field types declare their derived parts once): each schema.json field's `parts`, read
-   through its kind's one `parts.from` (a task's: js/learn.js tickFacet_), one facet a part, carried by that kind. */
+   through its kind's one `parts.from` (a task's: js/learn.js tickDetail_), one facet a part, carried by that kind. */
 const partFacets = () => { const S = json('data/settings/schema.json').kinds || {};
   return [].concat(...Object.keys(S).map(k => { const from = (S[k].parts || {}).from, F = S[k].fields || {}; if (!from) return [];
     /* EVERYTHING IS A TASK (owner, 13 Dec): a part applies to every record that carries it, no kind listed; a part may name its own reader

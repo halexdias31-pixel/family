@@ -43,7 +43,7 @@ function docketAskMatch_(list, name, nm) {
   for (let i = 0; i < tiers.length; i++) { const hit = list.filter(tiers[i]); if (hit.length) return hit; }
   return [];
 }
-/* A TASK'S CARD ON THE SITE: the Finder's taskName detail (js/learn.js tickFacet_ title, its first line). */
+/* A TASK'S CARD ON THE SITE: the Finder's taskName detail (js/learn.js tickDetail_ title, its first line). */
 const docketCardLink_ = title => SITE_URL + '#taskName=' + encodeURIComponent(S(title).split('\n')[0]);
 /* NOT DELETED, NOT A STANDING LINE: the tasks a name is looked for among. */
 const docketAskLive_ = items => items.filter(x => x && typeof x === 'object' && !S(x[DELETED_F]) && x.standing !== true);
