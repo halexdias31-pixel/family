@@ -118,7 +118,7 @@ function docketRead_(t) {
   });
   return t;
 }
-/* THE ONE WRITE: a person's `todo` as their rows. An unchanged item keeps its row (its order set if it moved); a changed one is set in
+/* THE ONE WRITE: a person's `todo` as their rows. An unchanged task keeps its row (its order set if it moved); a changed one is set in
    place; the rest added or removed. Two items with the same title are two rows, never merged. Returns the cell as now read. */
 function docketWrite_(pid, value, also) {
   const img = docketImg_(), b = docketAll_(img)[pid] || { head: null, rows: [] }, w = docketHeadOf_(pid, value);
