@@ -39,7 +39,10 @@ const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0]
   const src = v => (v && typeof v === 'object' && typeof v._at === 'number' ? v._at : Infinity);
   /* CENTURIES IN TIME'S ORDER (owner, 13 Dec: "9th BC" sat among the AD centuries): an ordinal century, BC before AD, counted back. tools/checks/era-order.js. because: world */
   const era = v => { const m = /^(\d+)(?:st|nd|rd|th)\b(.*)$/i.exec(String(v)); return m ? (/\bBC\b/i.test(m[2]) ? -Number(m[1]) : Number(m[1])) : null; };
-  return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
+  /* A QUESTION IN ITS PAPER'S ORDER (owner, 14 Dec: 9(a) and 9(b) before 1): by its number, then its part (cardNumber_), never by its words. */
+  const qn = v => { const L = v && typeof v === 'object' && cardLines_(v), m = L && /^(\d+)(.*)$/.exec(cardNumber_(v, L)); return m ? [Number(m[1]), m[2]] : null; };
+  const byQn = (a, b) => { const p = qn(a), q = qn(b); return p && q ? p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0) : 0; };
+  return l.slice().sort((a, b) => (at(a) - at(b)) || (src(a) - src(b)) || byQn(a, b) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || (era(say(a)) != null && era(say(b)) != null ? era(say(a)) - era(say(b)) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A DETAIL'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
@@ -422,7 +425,8 @@ const driveOpen_ = id => 'https://drive.google.com/open?id=' + id;
 const fileTags_ = x => [].concat(x && x.files != null ? (typeof listOf_ === 'function' && !Array.isArray(x.files) ? listOf_(x.files) : x.files) : []).map(v => String(v).trim()).filter(v => /^[\w-]{10,}$/.test(v))
   .map((id, i) => pill_('go', { do: 'link', data: { f: 'files' }, attrs: { href: driveOpen_(id), target: '_blank', rel: 'noopener' }, text: { w: 'task-file', vars: { n: i + 1 } } }));
 const cardRank_ = f => { const O = ITEM_KINDS.cardOrder || {}, L = O.order || [], g = Object.keys(O.of || {}).find(k => (O.of[k] || []).indexOf(f) !== -1) || O.rest; return L.indexOf(g) + (((O.of || {})[g] || []).indexOf(f) + 1) / 1000; /* within a place, the order its `of` lists (a date before how soon) */ };
-const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_((/data-f="([^"]+)"/.exec(String(h)) || [])[1] || '') })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
+const tagDetail_ = h => (/data-f="([^"]+)"/.exec(String(h)) || [])[1] || ''; /* a tag's detail, by its data-f */
+const cardOrdered_ = tags => tags.map((h, i) => ({ h, i, r: cardRank_(tagDetail_(h)) })).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.h);
 /* THE MARK, TWO TAGS (owner, 13 Dec card v4: "0 of 2" is a "0" tag and an "of 2" tag): what was got (0 before any try; none while it waits to be marked), then its total; after the words, before the notes. tools/checks/card-spec.js */
 const doneTags_ = x => { const c = cardScore_(x); return c.of ? [c.got || (c.none ? '0' : ''), c.of].filter(Boolean).map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t })).join('') : ''; }; /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); attempts stay stored */
 /* A VALUE SAID BY ITS DETAIL'S DATA (kinds.json `per`: a price per hour; `count`: "1+ student"); nothing said for none. */
@@ -532,6 +536,10 @@ const card_ = (x, same, bare, all, view, tag, o) => { if (signItemOf_(x)) return
      (learnDone_), shown on what is answered or ticked. Its answer is typed inside it. because: should.once+site.form */
   const asked = !!learnAsk_(x) || taskOf_(x);
   const sp = bare ? { title: '', pills: [] } : cardSplit_(x, L, all, view);
+  /* ITS NUMBER ONCE (owner, 14 Dec: "1" and "Q1", "9(a)" and "Q9" on every card): where the card says its number with its parts (cardNumber_), the
+     details that number is made of are not said again as tags. */
+  const numF = L && asked && !bare && cardNumber_(x, L) ? [(L.title || {}).number].concat((L.title || {}).parts || []) : [];
+  if (numF.length) sp.pills = sp.pills.filter(h => numF.indexOf(tagDetail_(h)) === -1);
   /* ITS NAME: its own (a person's handle as they write it); a kind with a photo, its name detail as written (`first`: the first name only). */
   const named = own ? handleSay_(USER) : face ? cardName_(x) : null;
   /* A LISTED ITEM (a Docket task, a lesson): its key (`o.t`, else its own), its body its words (learn.js tickBody_), its last part the tick
@@ -566,8 +574,10 @@ const leftOff_ = shown => { const L = shown.length > 1 && cardLines_(shown[0]), 
 const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.before || [], ans = learnAnswerPart_(x), shown = [];
   const rank = f => (f === 'stem' ? -1 /* its question's stem first (learn.js learnStems_) */ : B.indexOf(f) === -1 ? B.length : B.indexOf(f));
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
-  const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
-  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) || cardInline_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list detail a line per item (view.js sayLines_). because: site.form */
+  /* A QUESTION'S CHOICES ARE ITS CONTENT (owner, 14 Dec: "Circle all the cube numbers" drawn with no numbers): its `choices` drawn after its words, as a list. */
+  const opts = learnAsk_(x) && typeof x.choices === 'string' && x.choices.trim() && cardHides_(x).indexOf('choices') === -1 && sees_(x, 'choices') ? ['choices'] : [];
+  const fields = (x.html ? ['html'] : []).concat(opts, cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  const draw = f => { const h = f === 'choices' && opts.length ? pill_('line', { text: x.choices.split(/\s*\|\s*/).filter(Boolean).join(', ') }) /* a list, comma-separated (numList_) */ : f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) || cardInline_(x[f]) ? learnHtml_(x[f]) : sayLines_(x[f]).map(t => pill_('line', { text: t })).join(''); /* a list detail a line per item (view.js sayLines_). because: site.form */
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
   const drawn = fields.map(draw).filter(Boolean);

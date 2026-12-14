@@ -308,7 +308,12 @@ function learnCheck_(x, given) {
 const LOST_GLYPH_ = /[\ue000-\uf8ff]/;
 const lostGlyphs_ = x => !!x && (((defOf_(x) || {}).answer || {}).lostGlyphs || []).some(f => LOST_GLYPH_.test(String(x[f] == null ? '' : x[f])));
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
-const learnHtml_ = h => safeHtml_(h);
+/* A LIST OF NUMBERS SAID AS A LIST (owner, 14 Dec: "6 8 11 14 16 18 25 27" read as one number): a table of one row whose every cell is a number
+   is written as those numbers, comma-separated, each as it was (no value changed). One rule for every question. */
+const NUM_CELL_ = /^\s*-?[\d.,]+\s*$/;
+const numList_ = h => String(h == null ? '' : h).replace(/<table\b[^>]*>\s*(?:<tbody>\s*)?<tr>((?:\s*<td\b[^>]*>[^<]*<\/td>)+)\s*<\/tr>\s*(?:<\/tbody>\s*)?<\/table>/gi, (all, row) => {
+  const cs = [...row.matchAll(/<td\b[^>]*>([^<]*)<\/td>/gi)].map(m => m[1]); return cs.length > 1 && cs.every(c => NUM_CELL_.test(c)) ? '<p>' + cs.map(c => c.trim()).join(', ') + '</p>' : all; });
+const learnHtml_ = h => safeHtml_(numList_(h));
 /* THE ONE READER OF DONE (owner, 9 Dec: one way to store done, the attempt record; everyone ticks their own): every done, tick and answer
    is an attempt row keyed by its task and occurrence (js/shared-time.js tickKey_; written by done_ alone, js/view.js). Read here only, and
    only the person's own (the payload's `submissions.mine`): one person's done is no one else's, on a shared task too. Each is a score out
