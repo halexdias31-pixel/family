@@ -53,7 +53,11 @@ const undoPill_ = () => (SAVE.undo && Date.now() < SAVE.until ? pill_('row', { h
    the one entry pill is "Done · Undo", which takes the tap back (back). because: should.now+world (change takes time) */
 const SAVE = { again: null, undo: null, until: 0 };
 /* A SAVE ALREADY SHOWN IS NO WAIT (owner, 5 Dec: a tick blanked the Docket): its request counts in WAIT.shown, so the screen stays and no dots show. because: should.now */
-const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirty_, stuffDirty_); if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + 5000; setTimeout(waitPaint_, 5050); }
+/* THE STORE'S OWN TIMES AND SIZES, ONE TABLE (owner, 14 Dec: a module's numbers named once): how long an undo is offered (`undoMs`), the
+   pause before an outbox reload (`reloadMs`) and before a wait is said (`waitMs`), how much of a failure is kept (`failSaid`), and the
+   base a queued id is written in (`idBase`). */
+const STORE_ = { undoMs: 5000, reloadMs: 300, waitMs: 500, failSaid: 200, idBase: 36 };
+const saved_ = (p, o = {}) => { stuffDirty_(); Promise.resolve(p).then(stuffDirty_, stuffDirty_); if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + STORE_.undoMs; setTimeout(waitPaint_, STORE_.undoMs + STORE_.waitMs / 10); }
   const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
   return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
   .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
@@ -102,14 +106,14 @@ function outboxSend_(e, first) {
 }
 function outbox_(body) {
   if (guestUnkept_(body)) return apiSend_(body);
-  const e = { id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), p: USER ? USER.personId || '' : '', b: body, n: 0 };
+  const e = { id: 'o' + Date.now().toString(STORE_.idBase) + Math.random().toString(STORE_.idBase).slice(2, 7), p: USER ? USER.personId || '' : '', b: body, n: 0 };
   outboxWrite_(outboxRead_().concat(e));
   const own = new Promise(ok => { OUTBOX.live[e.id] = ok; });
   outboxSend_(e, WAIT.asked); /* the first try is the person's own wait (api), the later ones never */
   return own;
 }
 /* a save a past visit left, now in: the screen is loaded again (once for a run of them) so it holds it. */
-const outboxReload_ = () => { clearTimeout(OUTBOX.timer); OUTBOX.timer = setTimeout(() => { if (typeof load === 'function') load(); }, 300); };
+const outboxReload_ = () => { clearTimeout(OUTBOX.timer); OUTBOX.timer = setTimeout(() => { if (typeof load === 'function') load(); }, STORE_.reloadMs); };
 /* WHAT A PAST VISIT LEFT (or a tap on retry): this person's own entries sent again, oldest first; another person's are never sent. */
 function outboxFlush_(failedOnly) {
   const me = USER ? USER.personId || '' : '';
@@ -121,7 +125,7 @@ const outboxRetry_ = () => { STORE.said = null; SAVE.again = null; outboxFlush_(
 function api(body) {
   stuffDirty_(); /* a request may change what is shown; its entry too */
   if (!WAIT.asked) return apiSend_(body).finally(stuffDirty_);
-  if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
+  if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, STORE_.waitMs);
   return apiSend_(body).finally(() => { stuffDirty_(); WAIT.n--; waitPaint_(); });
 }
 function apiSend_(body) {
@@ -211,7 +215,7 @@ function load() {
 /* THE PERMISSIONS ROWS AS THE ONE TABLE can_ READS: { kind: { action: { role: allowed } } }. */
 const permsOf_ = p => (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
 function loadFailed_(why) {
-  window.LOAD_FAILED = String(why || 'error').slice(0, 200); window.PAYLOAD_IN = true; window.PAYLOAD_KEPT = false;
+  window.LOAD_FAILED = String(why || 'error').slice(0, STORE_.failSaid); window.PAYLOAD_IN = true; window.PAYLOAD_KEPT = false;
   /* AND TOLD TO THE LOG (backend postClientError_), once per open: what failed and where, never a token. */
   if (!loadFailed_.sent) { loadFailed_.sent = true;
     try { get_(API_USE, { method: 'POST', cache: 'no-store', body: JSON.stringify({ action: 'clientError', personId: USER ? USER.personId || '' : '', what: 'load: ' + window.LOAD_FAILED, at: location.hash, ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* the screen says it already */ } }
