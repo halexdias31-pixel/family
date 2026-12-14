@@ -76,7 +76,5 @@
   "js/shared-print.js": 1,
   "js/shared-time.js": 3
  },
- "branches": {
-  "js/mark-levels.js": 1
- }
+ "branches": {}
 }
