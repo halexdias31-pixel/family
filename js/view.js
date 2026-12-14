@@ -575,7 +575,7 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
 /* THE ONE WRITE, its answer said by the one entry (reply_). because: persons (knows the one thing they want by choosing) */
-const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());
+const writeItem_ = (k, task) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item: task }), () => kindAsks_());
 /* CHANGE: on a chosen task a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S DETAILS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each detail the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.

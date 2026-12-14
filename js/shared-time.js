@@ -256,12 +256,12 @@ function taskFlags_(it, fields, kept) {
     else if (F.type === 'titles' && !Array.isArray(v) && typeof v !== 'string') out.push(F.f + ' is not a list'); });
   return out.concat(Object.keys(it).filter(k => !known[k] && k.charAt(0) !== '_' && k !== 'line').map(k => k + ' is not in the schema'));
 }
-function taskRead_(items) {
-  return (tickFlat_((Array.isArray(items) ? items : []).map(it => { if (!it || typeof it !== 'object') return it;
+function taskRead_(tasks) {
+  return (tickFlat_((Array.isArray(tasks) ? tasks : []).map(it => { if (!it || typeof it !== 'object') return it;
     const o = Object.assign({}, it); Object.keys(TASK_OLD_).forEach(k => { if (k in o) { if (o[TASK_OLD_[k]] == null) o[TASK_OLD_[k]] = o[k]; delete o[k]; } }); return o; })));
 }
-function tickFlat_(items) {
-  return [].concat(...(Array.isArray(items) ? items : []).map(x => {
+function tickFlat_(tasks) {
+  return [].concat(...(Array.isArray(tasks) ? tasks : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
     const S = x.steps.map(String).filter(s => s.trim()), head = Object.assign({}, x), when = {};
     delete head.steps;
@@ -461,10 +461,10 @@ function tickSort_(items, now, leaves) {
   g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
   return g;
 }
-function tickLeaves_(items, now) {
+function tickLeaves_(tasks, now) {
   const t0 = tickMin_(String(now || '').slice(0, ISO_DAY_LEN)), out = [];
   if (t0 == null) return out;
-  (Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +taskLen_(it) || 0);
+  (Array.isArray(tasks) ? tasks : []).forEach(it => { const n = Math.max(0, +taskLen_(it) || 0);
     if (tickEv_(it) && n && it.place !== 'home') tickOccur_(it, t0 - n, t0 + 8 * TICK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
   return out;
 }
@@ -478,7 +478,7 @@ function tickOption_(it, now) {
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = 1; /* tickCount_ counts the repeat's own occurrences */
   return (tickTurn_(o.map(x => ({ name: String(x) })), Math.floor(tickCount_(it, now) / N)) || {}).name || ''; /* its options in turn (tickTurn_). because: should.once */
 }
-function tickTitle_(it, now, items) {
+function tickTitle_(it, now, tasks) {
   const o = tickOption_(it, now);
   return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
 }
@@ -488,8 +488,8 @@ function tickWhen_(at, now) {
   const d = Math.floor(at / TICK_DAY_MIN), m = at % TICK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
   return text_('dk-from', { at: (d ? fmtWhen_(Date.UTC(2024, 0, 1 + wd), { weekday: 'short', timeZone: 'UTC' }) + ' ' : '') + fmtMin_(m) });
 }
-function tickNowNextOf_(items, now, leaves) {
-  const g = tickSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: tickTitle_(items[i], now, items), tags });
+function tickNowNextOf_(tasks, now, leaves) {
+  const g = tickSort_(tasks, now, leaves), row = (i, tags) => ({ at: String(i), title: tickTitle_(tasks[i], now, tasks), tags });
   const nm = tickListKind_().name || text_('docket'); /* the one list's name (kinds.json task list: Tasks) */
   return { name: nm, head: nm,
     rows: g.open.map(i => row(i, g.when[i] != null ? [tickWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [tickWhen_(g.when[i], now)]))) };
@@ -498,7 +498,7 @@ function tickNowNextOf_(items, now, leaves) {
    person's own order, tickOrder_), then each row's due minute (tickDueOfNow_, a task's own time added: tickAtOn_) sorted by tickRowCmp_:
    today and overdue, then later, then undated (tickPart_); a time passed before today after what is due now (tickPassed_). js/learn.js
    listRows_ draws by it; the private address (backend/post-account.gs docketNext_) speaks by it. tools/checks/docket-siri.js. because: should.once */
-const tickPlanIdx_ = (items, now) => { const g = tickSort_(items, now, []); return tickOrder_(items, g.standing.concat(g.open, g.later), now); };
+const tickPlanIdx_ = (tasks, now) => { const g = tickSort_(tasks, now, []); return tickOrder_(tasks, g.standing.concat(g.open, g.later), now); };
 const tickAtOn_ = (x, m) => { const tm = HH_MM_PARTS_RE.exec(atOf_(x)); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
 const tickPassed_ = (m, d0) => (m != null && m < d0 * TICK_DAY_MIN && m % TICK_DAY_MIN !== 0 ? 1 : 0);
 
@@ -540,8 +540,8 @@ const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(),
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
 const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's task, its words and time) */
 const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
-function tickUnparent_(items) {
-  const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
+function tickUnparent_(tasks) {
+  const L = (Array.isArray(tasks) ? tasks : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
   for (let i = 0; i < L.length; i++) { const x = L[i], b = x && typeof x === 'object' && TICK_COPY_.some(f => x[f] != null) ? tickBare_(x) : null; let j = i + 1;
     while (b && j < L.length && L[j] && tickBare_(L[j]) === b) j++;
     if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { /* a parent and two steps or more. because: site.holds+persons (each person's task, its words and time) */ L.slice(i + 1, j).forEach(y => { TICK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }

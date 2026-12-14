@@ -354,12 +354,12 @@ function taskBase_(cell) {
    `whole` makes every task whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the task
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
    No done state (owner, 1 Dec): a past one-off stays on the Docket, open (owner, 9 Dec), never written. */
-function listTidy_(kind, items, how) {
+function listTidy_(kind, tasks, how) {
   const L = LIST_KINDS[kind];
   if (!L) throw new Error('listTidy_: ' + kind + ' is not a list kind (kinds.json `list`)');
   how = how || L.save;
   const whole = how === 'whole';
-  let rows = Array.isArray(items) ? items : [];
+  let rows = Array.isArray(tasks) ? tasks : [];
   if (whole && L.most) rows = rows.slice(0, L.most);
   /* ONE TASK STANDARD (owner, 11 Dec): every save of a task brought to the standard first (js/shared-time.js taskStd_), so nothing old is stored anew. */
   if (L.std) rows = rows.map(it => taskStd_(it, { home: it && (it[MADE_BY_F_()] || pidOf_(it)) }).task);
@@ -693,8 +693,8 @@ function docketTickKey_(x, now, tried) {
 const docketLen_ = n => { const h = Math.floor(n / 60), m = Math.round(n % 60), w = (k, v) => text_(v === 1 ? k + '1' : k, { n: v });
   return [h ? w('dk-len-h', h) : '', m ? w('dk-len-m', m) : ''].filter(Boolean).join(' ' + text_('and') + ' '); };
 /* WHAT SIRI SAYS ON A READ: the next three by name, then how long all that is due now takes (the sum of their known lengths, taskLen_). */
-function docketSayNext_(items, now, tried) {
-  const due = docketNext_(items, now, tried), name = x => S(tickTitle_(x, now, items)).split('\n')[0];
+function docketSayNext_(tasks, now, tried) {
+  const due = docketNext_(tasks, now, tried), name = x => S(tickTitle_(x, now, tasks)).split('\n')[0];
   if (!due.length) return text_('dk-say-over', { name: 'Docket' });
   const len = due.reduce((a, x) => a + Math.max(0, +taskLen_(x) || 0), 0);
   const wave = len > 0 ? ' ' + (due.length > 1 ? text_('dk-say-wave', { n: due.length, len: docketLen_(len) }) : text_('dk-say-wave-one', { len: docketLen_(len) })) : '';
@@ -751,7 +751,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
 const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key', 'verdict']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid) && S(r.verdict) !== 'said').map(r => S(r.key)); };
 const docketNow_ = () => tzNow_('yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
-const docketLeaves_ = items => tickLeaves_(items, docketNow_());
+const docketLeaves_ = tasks => tickLeaves_(tasks, docketNow_());
 /* The same length and every character compared, so a near miss takes as long as a far one. */
 function docketSame_(a, b) {
   a = S(a); b = S(b);

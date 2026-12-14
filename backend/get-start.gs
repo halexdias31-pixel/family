@@ -107,7 +107,7 @@ function getPayloadLists_() {
 /* The dropdowns, surcharges and the admin's public settings. */
 function getPayloadSite_(cfg, opts, sur, placesTab) {
   const payload = {
-    // field -> its option list, in the shape the edit forms already read. Built from the
+    // detail -> its option list, in the shape the edit forms already read. Built from the
     // `options` tab, so every form and every booking dropdown share one source. Editing a list
     // there takes effect on the next load: nothing to rebuild, nothing to go stale.
     validations: payloadValidations_(opts),
