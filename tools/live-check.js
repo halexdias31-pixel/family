@@ -174,11 +174,11 @@ async function ownTask(w) {
   /* EVERY DELETE'S ANSWER SEEN ON THE WIRE, so a refusal is said */
   const f0 = w.fetch, gone = []; w.fetch = (u, o) => { const r = f0(u, o); let q = {}; try { q = JSON.parse((o && o.body) || '{}'); } catch (e) {}
     if (q.mode === 'write' && q.kind === 'task' && q.item && q.item.deleted) r.then(x => (x.clone ? x.clone() : x).json()).then(j => { gone.push(j || {}); }, e => { gone.push({ error: String(e) }); }); return r; };
-  /* ITS DELETE, on its card (else, the task never drawn, the same function the pill calls, so nothing is left behind) */
+  /* ITS DELETE, on its card while a card offers one (since 13 Dec none does), else the same function the tag called, so nothing is left behind */
   { const more = card() && card().querySelector('[data-do="card-tool"][data-t="more"]'); if (more && !card().querySelector('[data-t="delete"]')) { more.click(); await new Promise(r => setTimeout(r, 300)); } } /* the tools behind the more tag (owner, 13 Dec card spec) */
   const del = card() && card().querySelector('[data-do="card-tool"][data-t="delete"]');
   if (del) del.click();
-  else { if (card()) out.push('no Delete on the card of a task one made');
+  else { /* NO DELETE ON A CARD (owner, 13 Dec card spec, #88b7a7d0): the task made is taken away by the same function, so nothing is left behind */
     w.eval('(t => { const x = (typeof stuffItemsBuild_ === "function" ? stuffItemsBuild_() : []).find(y => y.kind === "task" && String(y.title || "") === t); if (x) itemDelete_(x); })(' + JSON.stringify(title) + ')'); }
   for (let i = 0; i < 40 && held(); i++) { if (i === 10) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
   if (held()) out.push('the task made was not deleted by its Delete (' + JSON.stringify(gone).slice(0, 200) + ')');
