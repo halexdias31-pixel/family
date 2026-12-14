@@ -659,7 +659,7 @@ function docketTokenRow_(given) {
   Object.keys(all).forEach(k => { if (k.indexOf(DOCKET_TOKEN_KEY) !== 0 || !docketSame_(given, all[k])) return;
     if (k === DOCKET_TOKEN_KEY) legacy = true; else pid = k.slice(DOCKET_TOKEN_KEY.length + 1); });
   const rows = readKind_('person').rows;
-  return pid ? rows.find(r => key(pidOf_(r)) === key(pid)) || null : legacy ? docketOwnerRow_() || null : null;
+  return pid ? rows.find(r => key(pidOf_(r)) === key(pid)) || null : legacy ? siteHolderRow_() || null : null;
 }
 /* address:fetch: the signed-in person's own address (made the first time; `renew` makes a new one, the old one then answers nothing). */
 function postDocketAddressOf_(body) {
@@ -667,7 +667,7 @@ function postDocketAddressOf_(body) {
   if (!me || !pidOf_(me)) return refuse_('err-not-signed-in', 'not-signed-in');
   const P = PropertiesService.getScriptProperties(), k = docketTokenKey_(pidOf_(me));
   let tok = TRUE_(body.renew) ? '' : S(P.getProperty(k));
-  const first = key(pidOf_(docketOwnerRow_() || {})) === key(pidOf_(me)); /* the first address made, the owner's (DOCKET_TOKEN) */
+  const first = key(pidOf_(siteHolderRow_() || {})) === key(pidOf_(me)); /* the first address made, the owner's (DOCKET_TOKEN) */
   if (!tok && !TRUE_(body.renew) && first) tok = S(P.getProperty(DOCKET_TOKEN_KEY));
   if (!tok) { tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); P.setProperty(k, tok); if (first) P.deleteProperty(DOCKET_TOKEN_KEY); }
   const url = webAppUrl_();
@@ -762,9 +762,8 @@ function docketSame_(a, b) {
 /* THE OWNER'S DOCKET AS ITS PLAN READS IT (one read for the private address and the e-ink screen, backend/eink.gs): his row, his cell, its tasks
    (each event's `lead` worked out, never saved), the lessons in his set (shared, never saved into his cell) and, when asked, his kept answer keys.
    null when there is no owner. `who`, a person's row, plans theirs instead (the private address of each, postDocketAddressOf_). */
-const docketOwnerRow_ = () => readKind_('person').rows.find(r => holdsSite_(r));
 function docketPlanOf_(withTried, who) {
-  const me = who || docketOwnerRow_();
+  const me = who || siteHolderRow_();
   if (!me || !pidOf_(me)) return null;
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }

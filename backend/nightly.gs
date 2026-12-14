@@ -35,7 +35,7 @@ function nightlyKeepBooked_() {
 function safetyOwner_() {
   let a = '';
   try { a = S(Session.getEffectiveUser().getEmail()); } catch (err) { a = ''; }
-  if (a.indexOf('@') < 1) { try { const r = readKind_('person').rows.find(holdsSite_); a = S(r && r.email); } catch (err) { a = ''; } }
+  if (a.indexOf('@') < 1) { try { const r = siteHolderRow_(); a = S(r && r.email); } catch (err) { a = ''; } }
   return a;
 }
 

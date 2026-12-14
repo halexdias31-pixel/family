@@ -113,7 +113,7 @@ function videosFor_(viewerRow, rows) {
   return (rows || videosAll_()).filter(r => itemMaySee_({ see: { who: r.see }, sheet: {} }, r.see === 'owner' ? Object.assign({ [colName_('madeBy')]: own }, r) : r, v));
 }
 function videosOwner_() {
-  try { const r = readKind_('person').rows.find(x => holdsSite_(x)); return r ? pidOf_(r) : ''; } catch (err) { return ''; }
+  try { const r = siteHolderRow_(); return r ? pidOf_(r) : ''; } catch (err) { return ''; }
 }
 
 /* THE ACTION `videos` (kinds.json posts: signed in only; js/view.js kindAsks_ asks it for the kind's `ask`). */

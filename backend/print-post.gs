@@ -103,7 +103,6 @@ const printProps_ = () => PropertiesService.getScriptProperties();
 function printOrder_(id) { try { return JSON.parse(printProps_().getProperty(PRINT_PROP_ + id) || 'null'); } catch (e) { return null; } }
 function printKeep_(o) { printProps_().setProperty(PRINT_PROP_ + o.id, JSON.stringify(o)); return o; }
 function printOrders_() { const all = printProps_().getProperties() || {}; return Object.keys(all).filter(k => k.indexOf(PRINT_PROP_) === 0).map(k => { try { return JSON.parse(all[k]); } catch (e) { return null; } }).filter(Boolean); }
-const printOwnerRow_ = () => readKind_('person').rows.find(r => holdsSite_(r)) || null;
 /* THE OWNER'S TASK TITLE (his Docket alone): what, how long, and Lulu's price. */
 const printTitlePure_ = (papers, pages, cost) => 'Approve print: ' + papers + (papers === 1 ? ' paper, ' : ' papers, ') + pages + ' pages, ~' + (cost ? '£' + Number(cost.amount).toFixed(2) : '£?');
 /* THE REQUESTER'S WORDS (their own task's notes): the step, and the tracking once posted. Never a price. */
@@ -133,7 +132,7 @@ function printAsk_(body, v) {
   const id = 'PR' + Date.now().toString(36), pdf = printPdf_(body.html, id), pages = Math.max(pdf.pages, P.minPages || 2);
   if (!printBinding_(pages)) return { error: text_('print-too-long', { n: pages, max: P.capPages }), why: 'pages' };
   const file = DriveApp.createFile(pdf.blob);
-  const cost = printCost_(pages, ship), owner = printOwnerRow_();
+  const cost = printCost_(pages, ship), owner = siteHolderRow_();
   if (!owner) return { error: text_('err-not-found'), why: 'owner' };
   const o = { id, key, who: v.id, home: pidOf_(home), papers: papers.map(p => ({ paper: p.paper, name: p.name, rows: p.rows.length })), ms, pages,
     cost, file: file.getId(), step: 'requested', at: new Date().toISOString() };
@@ -154,7 +153,7 @@ function printApprove_(o) {
   const cover = DriveApp.createFile(printPdf_('<!doctype html><html><head><meta charset="utf-8"><style>@page { size: ' + cw + 'pt ' + ch + 'pt; margin: 36pt; } body { font-family: sans-serif; text-align: right; }</style></head><body><h1>'
     + esc(BRAND_NAME) + '</h1><p>' + esc(o.papers.map(p => p.name).join(', ')) + '</p></body></html>', o.id + '-cover').blob);
   const link = f => { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); return 'https://drive.google.com/uc?export=download&id=' + f.getId(); };
-  const owner = printOwnerRow_();
+  const owner = siteHolderRow_();
   const job = luluCall_('post', '/print-jobs/', { contact_email: S(owner && owner.email), external_id: o.id, shipping_level: PRINT_().shipping,
     line_items: [{ external_id: o.id, title: (BRAND_NAME + ' ' + o.papers.map(p => p.name).join(', ')).slice(0, 250), quantity: 1, pod_package_id: pod,
       printable_normalization: { cover: { source_url: link(cover) }, interior: { source_url: link(DriveApp.getFileById(o.file)) } } }],
@@ -170,7 +169,7 @@ function printDecline_(o) {
   return { ok: true, step: o.step };
 }
 /* THE OWNER'S TASK GOES ONCE HE HAS DECIDED. */
-function printDone_(o) { const owner = printOwnerRow_(); if (owner && o.ownerTask) itemDeleteOf_('task', { task_id: o.ownerTask }, itemViewer_(owner)); }
+function printDone_(o) { const owner = siteHolderRow_(); if (owner && o.ownerTask) itemDeleteOf_('task', { task_id: o.ownerTask }, itemViewer_(owner)); }
 function printStatus_(o) {
   if (!o) return { error: text_('err-not-found'), why: 'order' };
   if (o.job && o.step !== 'posted' && o.step !== 'declined') {

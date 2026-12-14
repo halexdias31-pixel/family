@@ -1108,6 +1108,8 @@ function siteHolders_() {
   return (_cache.siteHolders_ = t ? itemOwners_(itemKind_('task'), t).map(key) : []);
 }
 function holdsSite_(r) { const me = r ? key(pidOf_(r)) : ''; return !!me && siteHolders_().indexOf(me) !== -1; }
+/* THE FIRST PERSON WHO HOLDS THE SITE'S SETTINGS TASK, or null: the one lookup every "whose places, whose Docket, whose print" asks (was five copies). because: should.once */
+const siteHolderRow_ = () => readKind_('person').rows.find(r => holdsSite_(r)) || null;
 
 /* A PERSON'S AGE TODAY in whole years from their date of birth; null when none is given. */
 function personAge_(r) {
