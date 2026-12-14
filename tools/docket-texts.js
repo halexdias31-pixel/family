@@ -2,7 +2,7 @@
 /* @step fast — data/texts (the Prayers work) -> backend/docket-gen-texts.gs, the texts a Docket item points at by id. because: should.once */
 /* @family. — tools/docket-texts.js A PRAYER IS SAID ONCE (refactor round 1, 5 Dec): a Docket item that is a prayer keeps its name as its title
    and points at its chapter of the work "Prayers" (data/texts/prayers) by id, `prayers/<chapter>`; the backend shows the whole text from here
-   (backend/store-docket.gs docketItemOf_). Read through tools/lib/texts.js, the one reader of texts. */
+   (backend/store-docket.gs docketTaskOf_). Read through tools/lib/texts.js, the one reader of texts. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const T = require('./lib/texts.js'), { ROOT } = require('./lib/gen.js');

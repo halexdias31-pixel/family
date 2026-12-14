@@ -14,7 +14,7 @@ function faults(plant) {
   x.bk.tabs.things.v.push(x.person('B', 'PTWO', TWO).slice(), x.person('C', 'PRAW', 'not json').slice(), x.person('D', 'PNONE').slice());
   const f = L().on($); if (f) return [f];
   if (plant && plant.code) $(plant.code);
-  const lists = () => JSON.parse($('clearCache(); return JSON.stringify(read(TAB.people).rows.map(r => [r.person_id, docketItemsOf_(r)]));'));
+  const lists = () => JSON.parse($('clearCache(); return JSON.stringify(read(TAB.people).rows.map(r => [r.person_id, docketTasksOf_(r)]));'));
   const cells = () => JSON.parse($('return JSON.stringify(docketRawPeople_().map(p => [p.pid, S(p.todo)]));'));
   /* a person whose rows read otherwise: the job stops, nothing emptied */
   const t = x.bk.tabs.things.v, i = t.findIndex(r => r[1] === 'task' && String(r[0]).indexOf('docket-PTWO-') === 0), keep = t[i].slice();
