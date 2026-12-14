@@ -89,7 +89,6 @@
   "js/cards-render.js": 1,
   "js/learn.js": 1,
   "js/mark-levels.js": 1,
-  "js/shared-country.js": 2,
-  "js/shared-time.js": 3
+  "js/shared-country.js": 2
  }
 }
