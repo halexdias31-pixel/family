@@ -3,6 +3,11 @@
    level bands ("Level 3 7-9 marks"), its indicative points (the bullets after "indicative content" / "may include"), each point's own because: owner
    alternatives ("/", " or "), and what its level descriptors ask of form (quotation, paragraphs, development). No per-question code: a because: owner (the site checks only by marks a person can read)
    scheme gives these or the question stays "Can't be marked yet". Accuracy is refined later; every decision here is the scheme's. because: owner (the site checks only by marks a person can read) */
+/* THE LEVELS MARKER'S OWN NUMBERS, ONE TABLE (owner, 14 Dec: a module's numbers named once): how much of "varied" is sentence length (the
+   rest openers, `variedLength`), the word frequency rank past which a word is rare (`rareRank`), the words under which an answer is short
+   (`shortWords`), a level's share kept just below the next (`below1`) and its narrowest band (`minBand`), the digits a number is held
+   exactly in (`digitsExact`), and a point's words said (`saysMax`). */
+const LEVELS_ = { variedLength: 0.6, rareRank: 3000, shortWords: 40, below1: 0.999, minBand: 0.01, digitsExact: 15, saysMax: 80, probe: 'An answer.' };
 const HTML_ENTITY_RE = /&[a-z]+;|&#\d+;/g; /* a named or numbered HTML entity, said once (tools read it: tools/lib/site-re.js) */
 const STD_FORM_RE = /^(-?[\d.]+)\s*[×x]\s*10\^(-?\d+)$/; /* a number in standard form (a × 10^n), said once */
 const markLines_ = h => String(h == null ? '' : h).replace(/<\s*li[^>]*>/gi, '\n• ').replace(/<\s*(br|\/p|\/li|\/div|\/tr)[^>]*>/gi, '\n')
@@ -210,12 +215,12 @@ function levelsSignals_(raw, key, rows, F, source) {
   s.paras = String(raw).split(/\n\s*\n|\n(?=\s*\S)/).filter(p => (p.match(/[A-Za-z]+/g) || []).length >= 8).length;
   const lens = sents.map(t => (t.match(/[A-Za-z']+/g) || []).length).filter(n => n), mean = lens.reduce((a, b) => a + b, 0) / Math.max(1, lens.length);
   const sd = Math.sqrt(lens.reduce((a, b) => a + (b - mean) * (b - mean), 0) / Math.max(1, lens.length)), openers = new Set(sents.map(t => (t.match(/[A-Za-z']+/) || [''])[0].toLowerCase()));
-  s.varied = lens.length >= 3 ? Math.min(1, sd / Math.max(1, mean)) * 0.6 + Math.min(1, openers.size / lens.length) * 0.4 : 0;
+  s.varied = lens.length >= 3 ? Math.min(1, sd / Math.max(1, mean)) * LEVELS_.variedLength + Math.min(1, openers.size / lens.length) * (1 - LEVELS_.variedLength) : 0;
   s.punct = [/;/, /:/, /[—–]|\s-\s/, /\?/, /!/, /["“”]/, /\(/, /\.\.\.|…/, /,/].filter(r => r.test(text)).length;
   s.demarc = sents.length ? sents.filter(t => /^["“‘']?[A-Z0-9]/.test(t)).length / sents.length - (text.match(/(^|\s)i(?=[\s',.])/g) || []).length / Math.max(1, sents.length) : 0;
   if (F) { const lw = words.filter((w, i) => !(/^[A-Z]/.test(w) && i > 0)).map(w => w.toLowerCase().replace(/[’']s?$/, '').replace(/[’'-]/g, '')), known = lw.filter(w => levelsKnown_(w, F));
     s.spell = lw.length ? known.length / lw.length : 0;
-    const content = [...new Set(known.filter(w => w.length > 3 && !LEVELS_GLUE.has(w)))]; s.rare = content.length ? content.filter(w => (F.get(w) || 0) > 3000).length / content.length : 0; }
+    const content = [...new Set(known.filter(w => w.length > 3 && !LEVELS_GLUE.has(w)))]; s.rare = content.length ? content.filter(w => (F.get(w) || 0) > LEVELS_.rareRank).length / content.length : 0; }
   return s;
 }
 const levelsWeights_ = spec => String(spec || '').split(';').map(t => /^\s*([a-z]+)\s+([\d.]+)\s*@\s*([\d.]+)\s*$/i.exec(t)).filter(Boolean).map(m => ({ sig: m[1], w: +m[2], at: +m[3] }));
@@ -228,10 +233,10 @@ function levelsScore_(sig, row) {
   wts.forEach(w => { const sh = levelsShare_(sig, w); if (sh === null) return; got += w.w * sh; tot += w.w; (sh >= 1 ? met : missed).push(w.sig); });
   const share = tot ? got / tot : 0, cuts = String(row.cuts || '0.1 0.3 0.5 0.7').split(/\s+/).map(Number), n = cuts.length;
   /* the descriptors' caps: too short to show the skill is the lowest level; no quotation from the source is the second at most */
-  let cap = 4; if (sig.words < (+row.short || 40)) cap = 1; if (/quote|inlines/.test(row.weights) && !sig.quote) cap = Math.min(cap, 2); if (n > 4 && cap < 4) cap = Math.round(cap * n / 4);
+  let cap = 4; if (sig.words < (+row.short || LEVELS_.shortWords)) cap = 1; if (/quote|inlines/.test(row.weights) && !sig.quote) cap = Math.min(cap, 2); if (n > 4 && cap < 4) cap = Math.round(cap * n / 4);
   let level = 0; cuts.forEach((c, i) => { if (share >= c) level = i + 1; }); if (!sig.words) level = 0; level = Math.min(level, cap);
   const of = +row.of || 0, band = of / n; let mark = 0;
-  if (level) { const lo = cuts[level - 1], hi = level < n ? cuts[level] : 1, into = Math.max(0, Math.min(0.999, (share - lo) / Math.max(0.01, hi - lo)));
+  if (level) { const lo = cuts[level - 1], hi = level < n ? cuts[level] : 1, into = Math.max(0, Math.min(LEVELS_.below1, (share - lo) / Math.max(LEVELS_.minBand, hi - lo)));
     mark = Math.min(of, Math.floor((level - 1) * band) + 1 + Math.floor(into * (Math.round(level * band) - Math.floor((level - 1) * band))));
     if (level < n && share >= hi) mark = Math.round(level * band); }
   return { ao: row.ao, of, level, mark, met, missed };
@@ -376,7 +381,7 @@ const MARK_OPS = {
     const [ip, fp = ''] = s.split('.'), mag = /[1-9]/.test(ip) ? ip.replace(/^0+/, '').length - 1 : -((/^0*/.exec(fp) || [''])[0].length + 1);
     let k; if (m[2]) { const step = P[m[2].toLowerCase()] || +m[2].replace(/,/g, ''); if (!(step >= 1) || !/^10*$/.test(String(step))) return null; k = -(String(step).length - 1); }
     else { const n = W[String(m[3]).toLowerCase()] || +m[3]; k = /^dec/i.test(m[4]) ? n : n - 1 - mag; }
-    if (k >= fp.length) return +s; const D = +(ip + fp), drop = Math.pow(10, fp.length - k); if ((ip + fp).length > 15 || !Number.isSafeInteger(D * 2)) return null; /* whole numbers, held exactly */
+    if (k >= fp.length) return +s; const D = +(ip + fp), drop = Math.pow(10, fp.length - k); if ((ip + fp).length > LEVELS_.digitsExact || !Number.isSafeInteger(D * 2)) return null; /* whole numbers, held exactly */
     let q = Math.floor(D / drop); if (2 * (D - q * drop) >= drop) q += 1; return +(q + 'e' + (-k)); },
   /* an exact root only (the square root of 64 is 8; of 50, no key: its rounding is the scheme's) */
   root: m => { const k = /^cube/i.test(m[1]) ? 3 : 2, n = +m[2], r = Math.round(Math.pow(n, 1 / k)); return Math.pow(r, k) === n ? r : null; },
@@ -428,7 +433,7 @@ function markAlgebraKey_(x, D) {
    wrong score): the key's words before its explanation, the key, or a plain accept must get full marks by the rule. An essay's rule (levels,
    PEEL) marks an essay, not a key, and stands when its type's rule set is held. because: owner */
 function markRuleSelf_(rule, x, A, D) {
-  if (/^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(rule)) return !!markRule_(rule, 'An answer.', x, A ? A.or : '|', D, '');
+  if (/^\s*rule:\s*(?:levels|peel|quote|length|accuracy)\b/i.test(rule)) return !!markRule_(rule, LEVELS_.probe, x, A ? A.or : '|', D, '');
   const key = x && x[A ? A.key : 'answer'], forms = [String(key || '').split(/&mdash;|—/)[0], key].concat(
     /* a key computed from the question's own numbers (markTypeRule_, tools/lib/mark-import.js) with no scheme key: its own values are its key */
     key == null && /^\s*rule:\s*count \d+,\s*(?:each|at 1) eq /i.test(rule) ? [[...String(rule).matchAll(/\beq (-?[\d.]+(?:e-?\d+)?)/g)].map(m => m[1]).join(', ')] : key == null && /^\s*rule:\s*(?:equiv|simplest)\s/i.test(rule) ? [String(rule).replace(/^\s*rule:\s*(?:equiv|simplest(?:\s+(?:simplify|expand|factori[sz]e))?)\s+/i, '')] : []).concat(String(x && x[A ? A.accept : 'accept'] || '').split(A ? A.or : '|').filter(a => !/^\s*rule:/i.test(a)))
@@ -505,7 +510,7 @@ function markMethod_(scheme, typed, of) {
   const re = /\bM(\d)\b(?:\s*,?\s*dependent)?\s+for\s+([\s\S]*?)(?=;|\.\s|\b[MAB]\d\b|$)/g; let m;
   while ((m = re.exec(text))) { const calcs = []; let c; MARK_CALC.lastIndex = 0;
     while ((c = MARK_CALC.exec(m[2]))) calcs.push({ a: +c[1], op: c[2] === 'x' || c[2] === '*' ? '×' : c[2] === '/' ? '÷' : c[2], b: +c[3], r: c[4] != null ? +c[4] : null });
-    if (calcs.length) pts.push({ m: +m[1], calcs, says: m[2].trim().slice(0, 80) }); }
+    if (calcs.length) pts.push({ m: +m[1], calcs, says: m[2].trim().slice(0, LEVELS_.saysMax) }); }
   if (!pts.length) return null;
   const g = String(typed || '').replace(/−/g, '-').replace(/\*/g, '×').replace(/(\d)\s*x\s*(?=\d)/g, '$1×').replace(/\//g, '÷').replace(/\s+/g, '');
   const shows = k => { const esc = n => String(n).replace('.', '\\.'), sym = k.op === '×' ? '×' : k.op === '÷' ? '÷' : k.op === '+' ? '\\+' : '-';

@@ -42,7 +42,7 @@ function drawFig_(svg) {
    `exBand` how far round a drawn mark (times the
    tolerance) its "ex" highlight reaches; `minRun` the shortest straight run read as a line (squares); `fitStretch` the heights a sketch on an
    unnumbered axis is fitted at (times its own height). */
-const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4] };
+const MARK_DRAW_ = { kite: 0.08, areaTol: 0.08, niceSteps: [1, 2, 2.5, 5, 10], simplify: 0.15, stepTol: 0.3, arrowBack: 0.6, arrowWide: 0.45, vb: 340, ends: 1.6, dialReach: 1.6, cover: 0.85, coverFrom: 0.15, coverTo: 0.85, same: 0.06, sides: 0.07, cross: 0.2, exBand: 1.5, minRun: 1.5, fitStretch: [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4], inkRun: 0.4, minuteHand: 0.8, hourHand: 0.5, lineLift: 1.5, ringR: 0.35 };
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / HALF_TURN;
@@ -369,7 +369,7 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
     },
     radius(it, ink, F, tol) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
-      const S = straights(ink, r * 0.4);
+      const S = straights(ink, r * MARK_DRAW_.inkRun);
       const rim = p => Math.abs(near(p, c) - r) <= tol;
       const hit = S.find(s => it.dia ? rim(s[0]) && rim(s[1]) && dSeg(c, s[0], s[1]) <= tol
         : (near(s[0], c) <= tol && rim(s[1])) || (near(s[1], c) <= tol && rim(s[0])));
@@ -443,7 +443,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
       const hands = [];
       rays(ink, c, r, 0.3, 0.2).sort((a, b) => b.L - a.L).forEach(h => { if (!hands.some(o => Math.abs(((o.g - h.g + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN) < 5)) hands.push(h); });
       const off = (a, b) => Math.abs(((a - b + FULL_TURN + HALF_TURN) % FULL_TURN) - HALF_TURN);
-      const mi = (it.min % 60) * 6, hr = ((it.h % 12) * (FULL_TURN / 12) + it.min * 0.5) % FULL_TURN;
+      const mi = (it.min % 60) * (FULL_TURN / 60), hr = ((it.h % 12) * (FULL_TURN / 12) + it.min * (FULL_TURN / 12 / 60)) % FULL_TURN;
       const ok = hands.length === 2 && off(hands[0].g, mi) <= (it.mtol || 6) && off(hands[1].g, hr) <= (it.htol || 9) && hands[0].L > hands[1].L * 1.05;
       return { ok: ok, ex: q => near(q, c) <= r * 1.05 };
     },
@@ -464,7 +464,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
     },
     scale(it, ink, F, tol) {
       const a = F.v(it.a), b = F.v(it.b);
-      const S = straights(ink, F.sq * 0.4).sort((p, q) => near(q[0], q[1]) - near(p[0], p[1]));
+      const S = straights(ink, F.sq * MARK_DRAW_.inkRun).sort((p, q) => near(q[0], q[1]) - near(p[0], p[1]));
       const dots = ink.filter(s => s.size <= F.sq * 0.6).map(s => [s.c, s.c]);
       const s = S[0] || dots[0];
       if (!s) return { ok: false, ex: () => false };
@@ -538,7 +538,7 @@ function drawKinds4_(g) { const { near, dPoly, inside, dirOf, dDir, latSnap, con
     },
     /* A BOX PLOT: the box's three upright lines at the quartiles and the median, the whiskers out to the least and greatest -- at whatever height it is drawn */
     box(it, ink, F, tol) {
-      const S = straights(ink, F.sq * 0.4), up = S.filter(s => dDir(dirOf(s[0], s[1]), QUARTER_TURN) <= 8), across = S.filter(s => dDir(dirOf(s[0], s[1]), 0) <= 8);
+      const S = straights(ink, F.sq * MARK_DRAW_.inkRun), up = S.filter(s => dDir(dirOf(s[0], s[1]), QUARTER_TURN) <= 8), across = S.filter(s => dDir(dirOf(s[0], s[1]), 0) <= 8);
       const X = v => F.v([v, 0])[0], v = it.v;
       const atUp = x => up.some(s => Math.abs((s[0][0] + s[1][0]) / 2 - x) <= tol);
       const ends = across.map(s => [Math.min(s[0][0], s[1][0]), Math.max(s[0][0], s[1][0])]);
@@ -574,7 +574,7 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
     /* AREA: the closed shapes drawn inside a box, their areas added (a pictogram's symbols) */
     area(it, ink, F) {
       const box = it.in.map(F.v), inBox = p => p[0] >= Math.min(box[0][0], box[1][0]) && p[0] <= Math.max(box[0][0], box[1][0]) && p[1] >= Math.min(box[0][1], box[1][1]) && p[1] <= Math.max(box[0][1], box[1][1]);
-      const P = polygons(ink, F, F.sq * 0.4).filter(p => p.every(inBox));
+      const P = polygons(ink, F, F.sq * MARK_DRAW_.inkRun).filter(p => p.every(inBox));
       const A = P.reduce((t, p) => t + area(p.map(F.f)), 0);
       return { ok: Math.abs(A - it.want) <= (it.rtol || MARK_DRAW_.areaTol) * it.want, ex: inBox };
     },
@@ -701,7 +701,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
       if (it.k === 'interval') {
         const one = it.b == null, way = one ? Math.sign(it.to || 1) : 1, a = F.v([it.a, 0]);
         const room = way * Math.sign(F.u[0]) > 0 ? vb[0] + vb[2] - a[0] : a[0] - vb[0], run = Math.max(q * 2.5, Math.min(q * 5, room - q * 1.5));
-        const b = one ? [a[0] + way * Math.sign(F.u[0]) * run, a[1]] : F.v([it.b, 0]), y = it.y != null ? F.v([0, it.y])[1] : lineY != null ? lineY : a[1] - q * 1.5, r = q * 0.35;
+        const b = one ? [a[0] + way * Math.sign(F.u[0]) * run, a[1]] : F.v([it.b, 0]), y = it.y != null ? F.v([0, it.y])[1] : lineY != null ? lineY : a[1] - q * MARK_DRAW_.lineLift, r = q * MARK_DRAW_.ringR;
         const d = Math.sign(b[0] - a[0]);
         put([[a[0] + d * r, y], [b[0] - (one ? 0 : d * r), y]]);
         if (one) put([[b[0] - d * q * MARK_DRAW_.arrowBack, y - q * MARK_DRAW_.arrowWide], [b[0], y], [b[0] - d * q * MARK_DRAW_.arrowBack, y + q * MARK_DRAW_.arrowWide]]);
@@ -726,7 +726,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const o = it.rel === 'perp' ? [0, 0] : [-d[1] / L * q * 3, d[0] / L * q * 3], h = q * 2.5;
         put([[m[0] + o[0] - u[0] * h, m[1] + o[1] - u[1] * h], [m[0] + o[0] + u[0] * h, m[1] + o[1] + u[1] * h]]);
       }
-      if (it.k === 'clock') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put([c, at(c, (it.min % 60) * 6, r * 0.8)]); put([c, at(c, ((it.h % 12) * (FULL_TURN / 12) + it.min * 0.5) % FULL_TURN, r * 0.5)]); }
+      if (it.k === 'clock') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put([c, at(c, (it.min % 60) * (FULL_TURN / 60), r * MARK_DRAW_.minuteHand)]); put([c, at(c, ((it.h % 12) * (FULL_TURN / 12) + it.min * (FULL_TURN / 12 / 60)) % FULL_TURN, r * MARK_DRAW_.hourHand)]); }
       if (it.k === 'dial') {
         const c = F.v(it.c), r = Math.abs(it.r * F.u[0]), span = (it.a[1] - it.a[0] + FULL_TURN) % FULL_TURN || FULL_TURN;
         const g = it.a[0] + (it.want - it.v[0]) / (it.v[1] - it.v[0]) * span;
@@ -734,7 +734,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
       }
       if (it.k === 'scale') {
         const a = F.v(it.a), b = F.v(it.b), t = (it.want - it.v[0]) / (it.v[1] - it.v[0]), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-        put([[p[0], p[1] - q * 1.5], p]);
+        put([[p[0], p[1] - q * MARK_DRAW_.lineLift], p]);
       }
       if (it.k === 'pie') {
         const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);

@@ -992,7 +992,7 @@ function sheetWatchStatus() {
     generation: payloadGen_(),
     triggers: names,
     verdict: (names.onSheetChange || 0) > 0
-      ? 'Edits typed into the spreadsheet retire the stored payload straight away.'
+      ? text_('msg-edits-watched')
       : 'NOT WATCHING — an edit typed into the spreadsheet will not show on the site for up to six '
         + 'hours. Open /exec?triggers=1 (it is also installed by itself after a deploy).',
   };

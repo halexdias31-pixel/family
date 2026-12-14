@@ -29,7 +29,7 @@ function door(read, plant) {
   const out = [], made = [], P = PLANTS[plant] || (t => t), src = read('backend/post-account.gs');
   const fn = (src.match(/^function postTaskFile_\([\s\S]*?\n\}/m) || [''])[0];
   if (!fn) return ['no file door (backend/post-account.gs postTaskFile_)'];
-  const box = { S: v => (v == null ? '' : String(v)), TAG_MAX: 200, TASK_FILE_MAX_B64: 1e6, pidOf_: r => r.person_id, findPerson: (n, id) => (id === 'P1' ? { person_id: 'P1' } : null),
+  const box = { S: v => (v == null ? '' : String(v)), TAG_MAX: 200, TASK_FILE_MAX_B64: 1e6, pidOf_: r => r.person_id, FOLDERS_: {}, findPerson: (n, id) => (id === 'P1' ? { person_id: 'P1' } : null),
     refuse_: (k, why) => ({ error: k, why }), Utilities: { newBlob: (d, m, n) => ({ n }), base64Decode: s => s },
     propFolder_: () => ({ createFile: b => { made.push(b); return { getId: () => 'NEWFILE0000001' }; } }) };
   const run = on => { box.SHARED_SETTINGS = { taskCreate: { value: { on } } }; vm.runInNewContext(P(fn) + '\nthis.r = postTaskFile_({ personId: "P1", data: "aGk=", name: "a.txt", task: "t1" });', box); return box.r; };

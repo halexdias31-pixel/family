@@ -1,4 +1,6 @@
 /* @family. — doGet's payload: people, family, venues, campaigns and highlights (the colour rules text is painted with). Called from doGet in doget.gs (1140). */
+/* How much each highlight counts when two could colour the same word. § */
+const PEOPLE_ = { weight: { hash: 30, at: 30, subjects: 20, levels: 20, wearables: 15, venues: 20, tutors: 20, clients: 10 } };
 
 /* People into tutors and students. */
 /* ONE TUTOR CARD, AS SENT. */
@@ -43,7 +45,7 @@ function tutorOut_(r, i, name, listed, qp, placesTab) {
     quals: qp.map(qualSentence_),
     qualsParts: qp,
     /* words alone, no mark before them. because: site.form */
-    actionText: 'Watch Intro',
+    actionText: text_('watch-intro'),
     /* THE ROW'S OWN DETAILS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
     ...tutorCardOf_(r)
   };
@@ -150,7 +152,7 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
       focus: focusOf_(r.focus),
       subtitle: S(r.borough) || S(r.city) || 'London',
       image: S(r.photo), link: S(r.link), description: S(r.description),
-      bestRate: rate, actionText: 'Book Session',
+      bestRate: rate, actionText: text_('act-book-session'),
       tags: [S(r.town), rate > 0 ? '+£' + rate + '/h' : ''].filter(Boolean),
       /* One is the floor everywhere. A blank minimum used to mean zero, so a venue nobody had
          filled in offered "0 students" and a tutor with no limits offered a session of no hours
@@ -225,16 +227,16 @@ function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
   /* If the tab is empty — a fresh sheet, or somebody cleared it — the highlights that were asked for stand in. § */
   if (!payload.highlights.length) {
     payload.highlights = [
-      { kind: 'prefix', match: '#', colour: 'blue',      weight: 30 },
-      { kind: 'prefix', match: '@', colour: 'blue-soft', weight: 30 },
+      { kind: 'prefix', match: '#', colour: 'blue',      weight: PEOPLE_.weight.hash },
+      { kind: 'prefix', match: '@', colour: 'blue-soft', weight: PEOPLE_.weight.at },
       /* THREE COLOURS, THREE QUESTIONS, and that is the whole set: § */
-      { kind: 'list',   match: 'subjects', colour: 'green',  weight: 20 },
+      { kind: 'list',   match: 'subjects', colour: 'green',  weight: PEOPLE_.weight.subjects },
       /* THE LEVEL, pink. The fourth fact a booking is made of and the last one still uncoloured: § */
-      { kind: 'list',   match: 'levels',   colour: 'pink',   weight: 20 },
-      { kind: 'list',   match: 'wearables', colour: 'blue-soft', weight: 15 },
-      { kind: 'list',   match: 'venues',   colour: 'purple', weight: 20 },
-      { kind: 'list',   match: 'tutors',   colour: 'red',    weight: 20 },
-      { kind: 'list',   match: 'clients',  colour: 'dim',    weight: 10 },
+      { kind: 'list',   match: 'levels',   colour: 'pink',   weight: PEOPLE_.weight.levels },
+      { kind: 'list',   match: 'wearables', colour: 'blue-soft', weight: PEOPLE_.weight.wearables },
+      { kind: 'list',   match: 'venues',   colour: 'purple', weight: PEOPLE_.weight.venues },
+      { kind: 'list',   match: 'tutors',   colour: 'red',    weight: PEOPLE_.weight.tutors },
+      { kind: 'list',   match: 'clients',  colour: 'dim',    weight: PEOPLE_.weight.clients },
     ];
   }
 }
