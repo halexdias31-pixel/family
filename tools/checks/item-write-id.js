@@ -14,10 +14,12 @@ function run(read, tracked, plant) {
   /* live-check's own task (ownTask) runs whole: every name it uses is its own (live, 13 Dec: "f0 is not defined" after the write) */
   const ot = (/^async function ownTask\(w\) \{[\s\S]*?\n\}\n/m.exec(p === 'nof0' ? lc.replace('const f0 = w.fetch, gone = [];', 'const gone = [];') : lc) || [''])[0];
   if (/\bf0\(/.test(ot) && !/const f0 = /.test(ot)) out.push('tools/live-check.js ownTask uses f0 without its own (a ReferenceError live)');
+  /* after the write the page asks its kinds again, so the task made comes back (live, 14 Dec: made, then not found) */
+  if (!/kindAsks_\(\); return r; \}\)\)\(KINDS_\(\)\.task\)/.test(p === 'noask' ? lc.replace('if (typeof kindAsks_ === "function") kindAsks_(); ', '') : lc)) out.push('tools/live-check.js does not ask the kinds again after its write: the task made is never seen');
   return out;
 }
 module.exports = { run, fail: 'a new row is written without the id the backend finds it by', pass: 'the task\'s id column is the schema\'s task_id and every new row (live-check\'s too) carries it',
-  breaks: [{ what: 'the id rule not laid on', p: 'noid' }, { what: 'live-check\'s task with no id', p: 'lcbare' }, { what: 'ownTask without its f0', p: 'nof0' }] };
+  breaks: [{ what: 'the id rule not laid on', p: 'noid' }, { what: 'live-check\'s task with no id', p: 'lcbare' }, { what: 'ownTask without its f0', p: 'nof0' }, { what: 'no refetch after the write', p: 'noask' }] };
 if (require.main === module) { const f = require('fs'), path = require('path'), read = x => f.readFileSync(path.join(__dirname, '../..', x), 'utf8');
   const o = run(read); o.forEach(x => console.error('item-write-id: ' + x)); const missed = module.exports.breaks.filter(b => !run(read, null, b).length).map(b => b.what);
   if (missed.length) console.error('item-write-id: planted break not caught: ' + missed.join(', '));
