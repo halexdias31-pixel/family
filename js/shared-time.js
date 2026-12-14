@@ -61,7 +61,11 @@ const REPEAT_UNITS_ = () => ((tickListKind_().fields || []).find(F => F.f === 'u
    the task, the old top-level `every`, `unit` and `on` still read until the Ledger's tasks are all standard (taskStd_). */
 const repeatObj_ = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const repeatOn_ = i => (i = repeatSrc_(i), Array.isArray(i && i.on) ? i.on : i && i.on != null && i.on !== '' ? String(i.on).split(',') : []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
-const repeatCal_ = i => (i = repeatSrc_(i), !!(i && i.unit && (i.unit === 'month' || (i.unit === 'week' && repeatOn_(i).length))));
+/* A UNIT'S KIND FROM THE ONE UNIT TABLE (schema.json details.task.repeatRule `units`, hours each; the units offered are the schema's unit list):
+   a unit with no fixed hours (a month) is a calendar unit; the unit as long as an RRULE week (`freq` WEEKLY) takes days of the week. No unit named. */
+const repeatHoursOf_ = u => +((tickRepRule_().units || {})[u]) || 0;
+const repeatByDay_ = u => repeatHoursOf_(u) > 0 && repeatHoursOf_(u) === +((tickRepRule_().freq || {}).WEEKLY);
+const repeatCal_ = i => (i = repeatSrc_(i), !!(i && i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0 && (!repeatHoursOf_(i.unit) || (repeatByDay_(i.unit) && repeatOn_(i).length))));
 /* ONE REPEAT, ONE READER (owner, 9 Dec: "Repeat is ONE detail any task can have, the same everywhere"): repeatRead_ is the only reader of a
    task's repeat (its `every`, `unit`, `on`, and the old `rrule`, `repeat`, `again`); repeatWrite_ the only writer. It gives null (no repeat)
    or { hours, min, rule }: a fixed repeat every `hours` hours (`min` minutes: unit hour, day, week), or a calendar
@@ -77,8 +81,8 @@ function repeatRead_(i) {
   const N = Math.max(1, Math.floor(+i.every) || 1), cal = repeatCal_(i);
   /* the one add-task form's monthly and yearly (kinds.json task repeat) are calendar rules (a word naming an RRULE, repeatRule.words), read here like any. */
   const wr = (w => (/^FREQ=/.test(w) ? w : ''))(String((Q.words || {})[String(i.repeat || '').toLowerCase()] || ''));
-  const rule = i.rrule ? String(i.rrule) : wr ? wr : !cal ? '' : i.unit === 'month' ? 'FREQ=MONTHLY' + (N > 1 ? ';INTERVAL=' + N : '') + (on.length ? ';BYMONTHDAY=' + on.join(',') : '')
-    : 'FREQ=WEEKLY' + (N > 1 ? ';INTERVAL=' + N : '') + ';BYDAY=' + on.join(',');
+  const rule = i.rrule ? String(i.rrule) : wr ? wr : !cal ? '' : 'FREQ=' + String(i.unit).toUpperCase() + 'LY' + (N > 1 ? ';INTERVAL=' + N : '')
+    + (repeatByDay_(i.unit) ? ';BYDAY=' + on.join(',') : on.length ? ';BYMONTHDAY=' + on.join(',') : ''); /* the RRULE's own FREQ word for the unit (MONTHLY, WEEKLY) */
   let hours = null;
   if (i.unit && REPEAT_UNITS_().indexOf(String(i.unit)) >= 0) hours = cal ? null : N * (U((Q.units || {})[i.unit]) || 0);
   else if (+i.every > 0) hours = +i.every;
