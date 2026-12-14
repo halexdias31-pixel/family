@@ -87,7 +87,10 @@ const textBlocks_ = (lines, numbered) => { const out = []; let cur = null; const
     else { cur = { p: l }; out.push(cur); }
     if (!/^[a-z]/.test(next)) cur = null; });
   return out; };
-const textBody_ = blocks => pill_('reading', { join: '', html: blocks.map(b => (b.h ? pill_('head', { text: b.h }) : pill_('line', { text: b.p }))) });
+/* A TEXT ENDS AT A SENTENCE END (owner, 13 Dec: notes cut mid-word, "cleans", "slee"): a text that stops mid-sentence after a sentence that
+   ended is shown to that end; one with no sentence end is shown whole. One rule for every text tag (textBody_, a card's body). tools/checks/card-text.js */
+const sentenceEnd_ = t => { const s = String(t == null ? '' : t), m = /[\s\S]*[.!?\u2026]["'\u201d\u2019)\]]*(?=\s|$)/.exec(s); return m && /[^.!?\u2026"'\u201d\u2019)\]\s]\s*$/.test(s) ? m[0] : s; };
+const textBody_ = blocks => pill_('reading', { join: '', html: blocks.map((b, i) => (b.h ? pill_('head', { text: b.h }) : pill_('line', { text: i === blocks.length - 1 ? sentenceEnd_(b.p) : b.p }))) });
 /* ITS TAGS (owner, 6 Dec: derived from the path): o.tags, small pills on the title line, each a fact said once (shell.js cardTags_). */
 const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.tags || []) /* no code or id on a card (owner, 13 Dec card spec) */.filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
   /* ONE RULE FOR EVERY CARD (owner, 13 Dec card spec, owner.json decisions): one row of tags: its picture tag (o.photo, or the icon given, o.pic; none for none), its name tag (bold), then its tags. tools/checks/card-spec.js */
@@ -411,10 +414,9 @@ const kindActs_ = x => [].concat((defOf_(x) || {}).actions || [], (typeof ITEM_K
    Share, Draw; nothing else on a card is a button but its own aid tags (shell.js aidTags_: a ruler, a protractor). A tap opens its tool under the card, again closes it. tools/checks/docket.js. because: should.once+site.form */
 const CARD_TOOL_ = {};
 let CARD_ADDRESS_ = '';
-/* ONE'S OWN ITEM (owner, 7 Dec: Delete on one's own Docket tasks only): a Docket item held in the viewer's own cell, where their role may save it
-   (permissions `todo:save`, self). because: should.private+persons */
 /* A TASK ONE MADE (owner, 10 Dec: Whose › Made by me): a row of the kind's store (sharedId) whose made_by is this account is one's own too. */
 const madeMine_ = x => !!(USER && x && x.sharedId && [USER.personId, USER.person_id, USER.id].filter(Boolean).map(String).indexOf(String(x.made_by || x.madeBy || '')) !== -1);
+/* ONE'S OWN ITEM: a Docket item held in the viewer's own cell, or a task one made (an `own` tool's condition). because: should.private+persons */
 const ownItem_ = x => !!(USER && x && ((!x.sharedId && listOwnCell_(x)) || madeMine_(x)) );
 /* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
    the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
@@ -444,7 +446,7 @@ function actsPart_(x) {
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
-  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (t.tap !== 'delete' || ownItem_(x)) /* Delete only on one's own */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
+  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
@@ -517,8 +519,6 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
   if (t === 'address' || t === 'address-new') { if (t === 'address' && CARD_TOOL_[k] === 'address') { CARD_TOOL_[k] = ''; paint(); return; }
     CARD_TOOL_[k] = 'address'; CARD_ADDRESS_ = ''; paint();
     asked_(() => api({ action: 'item', item: 'address', door: 'fetch', personId: USER.personId || '', renew: t === 'address-new' })).then(r => { CARD_ADDRESS_ = (r && r.address) || (r && r.error) || ''; paint(); }).catch(() => {}); return; }
-  /* SUBMIT (owner, 7 Dec): the one thing that sends what was typed or drawn in the card's answer pill and marks it; a task's key is 1. */
-  if (t === 'delete') { const x = (typeof stuffItemsBuild_ === 'function' ? stuffItemsBuild_() : []).find(y => pickKey_(y) === k); if (x) itemDelete_(x); return; }
   if (t === 'read') { const c = el.closest('.card'), sp = window.speechSynthesis; if (!sp) return; if (sp.speaking) { sp.cancel(); return; }
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
   const was = CARD_TOOL_[k] || ''; 

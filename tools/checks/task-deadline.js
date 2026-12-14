@@ -5,14 +5,14 @@
 'use strict';
 const vm = require('vm');
 function run(text, tracked, plant) {
-  const out = []; let L = text('js/learn.js'); if (plant && plant.other) L = L.replace("deadline: dl == null ? '' : [dateTags_(dl)", "deadline: dl == null ? '' : [String(x.deadline)");
+  const out = []; let L = text('js/learn.js'); if (plant && plant.other) L = L.replace("deadline: dl == null ? '' : [dateTags_(dl, x, t0, d0)", "deadline: dl == null ? '' : [String(x.deadline)");
   const grab = re => (re.exec(L) || [''])[0];
   const c = { fmtWhen_: (ms, o) => new Intl.DateTimeFormat('en-GB', o).format(new Date(ms)), dayOrd_: n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th') };
   try { vm.runInNewContext(grab(/^const dateTags_ = [^\n]*$/m) + '\nthis.f = dateTags_;', c); } catch (e) { return ['dateTags_ does not run: ' + e.message]; }
   const want = 'Thu \u00b7 7th \u00b7 Jan'; let got = ''; try { got = c.f(Date.UTC(2027, 0, 7) / 6e4); } catch (e) { got = e.message; }
   if (got !== want) out.push('the date rule says "' + got + '", not "' + want + '"');
-  if (!/deadline: dl == null \? '' : \[dateTags_\(dl\), dlAt\]/.test(L)) out.push('tickFacetMore_ does not say the deadline by the date rule (dateTags_) and its time');
-  if (!/const day = m == null \? ''[^\n]*: dateTags_\(m\)/.test(L)) out.push('the when is not said by the same date rule');
+  if (!/deadline: dl == null \? '' : \[dateTags_\(dl, x, t0, d0\), dlAt\]/.test(L)) out.push('tickFacetMore_ does not say the deadline by the date rule (dateTags_) and its time');
+  if (!/const day = m == null \? ''[^\n]*: dateTags_\(m, x, t0, d0\)/.test(L)) out.push('the when is not said by the same date rule');
   const S = JSON.parse(text('data/settings/schema.json')), f = (S.kinds && S.kinds.task && S.kinds.task.fields || {}).deadline || ((S.task || {}).fields || {}).deadline;
   if (!/deadline/.test(text('data/settings/schema.json'))) out.push('schema.json declares no task field deadline');
   if (!/"whenDue", "deadlineOn"/.test(text('data/settings/kinds.json'))) out.push('the card order does not put the deadline right after the due');

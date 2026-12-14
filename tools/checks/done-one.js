@@ -12,7 +12,8 @@ function reads(read, tracked, plant) {
   const files = tracked.filter(f => top(f, 'js', '.js') || (top(f, 'backend', '.gs') && f.indexOf('backend/access-job-') !== 0));
   files.forEach(f => { let s = read(f);
     if (plant === 'second' && f === 'js/learn.js') s = s.replace('const sharedSeed_ = () => learnSeed_();', 'const sharedSeed_ = () => { learnSeed_(); [].concat(DATA.dockets || []).forEach(x => { if (x.done) LEARN.tried[learnKeyOf_(x)] = { v: "sent" }; }); };');
-    const one = f === 'js/learn.js' ? (ONE_RE.exec(s) || [''])[0] : '', c = nc(s.replace(one, ''));
+    /* A ROW SAID DONE (owner, 13 Dec: a row's own `done: true` or ended status reads as done, js/learn.js rowDone_) is the one other reader the owner asked for */
+    const one = f === 'js/learn.js' ? (ONE_RE.exec(s) || [''])[0] : '', row = f === 'js/learn.js' ? ((/^const rowDone_ = [^\n]*/m.exec(s) || [''])[0]) : '', c = nc(s.replace(one, '').replace(row, ''));
     if (/\.doneOn\b(?![^\n]*\bdelete\b)|['"]doneOn['"]/.test(c.replace(/delete \w+\.doneOn;?/g, ''))) out.push(f + ' reads an item\'s doneOn: done is read only through js/learn.js doneOf_');
     if (/^js\//.test(f) && (/\b(?:x|it|item|row)\.done\b/.test(c) || /submissions[^;\n]{0,12}\.mine\b/.test(c) || /(?<!ctx)\.ticks\b/.test(c))) out.push(f + ' reads a done outside the one reader (js/learn.js doneOf_)');
     if (/^backend\//.test(f) && /\b(?:data|it\.data|have\.data)\.done\b|\bdata\[['"]done['"]\]|SHARED_FIELDS_ = \[[^\]]*'done'/.test(c)) out.push(f + ' keeps or reads a done on a task row');
