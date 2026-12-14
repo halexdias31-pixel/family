@@ -30,7 +30,7 @@ Each place a value is stated, marked **root** (said here and nowhere else), **de
 | email-look.json | root for the mail palette (D1 checked: a design of its own, mail cannot read var(); only its page black equals --dark, and its greys, gold, green and red have no site token) |
 | facts.json, premises.json, definitions.json, settings.json `laws`, countries.json, settings.json `londonBoroughs`, settings.json `phoneCodes`, marking.json, content.json, expected-papers.json, idea-places.json, question-aliases.json, question-ideas.json, default-pictures.json, curriculum/rules.json | root |
 | isced.json | root (UNESCO); see D4 |
-| concepts.json, views/uk.json, english-words.json, qgen-derived.json, qgen-english.json, qgen-facts.json, qgen-ranges.json, subjects-register.json, oldest-living.json, taxonomy.json | derived (each says GENERATED, by its tool) |
+| concepts.json, views/uk.json, english-words.json, qgen-derived.json, qgen-english.json, qgen-facts.json, qgen-ranges.json, subjects-register.json, settings.json oldestLiving, taxonomy.json | derived (each says GENERATED, by its tool) |
 | qgen.json | root (templates) |
 
 ## CSS
