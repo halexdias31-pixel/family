@@ -18,11 +18,11 @@ const ITEMS = () => [
   { id: 'T1', title: 'Mend the gate' },
   { id: 'T2', title: 'Call  Mum' }, { id: 'T3', title: 'call mum' },
   { id: 'T4', title: 'Pray\nOur Father\nAmen' },
-  { id: 'L9', title: 'Lesson Maths', learners: ['P-E1'], tutorId: 'P002', when: { start: '2026-11-13T16:00', dates: ['2026-11-13T16:00', '2026-11-20T16:00'] }, minutes: 60, subject: 'Maths', rrule: 'FREQ=WEEKLY' },
-  { id: 'R1', title: 'Read: Bible', every: 1, minutes: 5 }, { id: 'R2', title: 'Read: Short', every: 1 }];
+  { id: 'L9', title: 'Lesson Maths', learners: ['P-E1'], tutorId: 'P002', when: { start: '2026-11-13T16:00', dates: ['2026-11-13T16:00', '2026-11-20T16:00'] }, length: 60, subject: 'Maths', rrule: 'FREQ=WEEKLY' },
+  { id: 'R1', title: 'Read: Bible', every: 1, length: 5 }, { id: 'R2', title: 'Read: Short', every: 1 }];
 /* A MADE-UP PERSON'S TASKS ON 12 DEC 10:00, in an order that is not the site's */
-const SIRI = [{ id: 's3', title: 'Post the parcel', when: '2026-12-12', time: '15:00', minutes: 10 }, { id: 's5', title: 'Sort the shed' },
-  { id: 's2', title: 'Pay the cleaner', when: '2026-12-12', time: '11:00', minutes: 20 }, { id: 's1', title: 'Water the plants', when: '2026-12-11', minutes: 5 },
+const SIRI = [{ id: 's3', title: 'Post the parcel', when: '2026-12-12', time: '15:00', length: 10 }, { id: 's5', title: 'Sort the shed' },
+  { id: 's2', title: 'Pay the cleaner', when: '2026-12-12', time: '11:00', length: 20 }, { id: 's1', title: 'Water the plants', when: '2026-12-11', length: 5 },
   { id: 's4', title: 'Book the boiler', when: '2026-12-19' }];
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 10, 20, 10, 0) }), out = [];

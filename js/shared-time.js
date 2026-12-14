@@ -136,8 +136,8 @@ const taskArea_ = it => { if (it && it.category) return String(it.category); con
    maker), `nameToId` a person's id from a name (else none), `people` the ids it is for when it names none. Returns { task, changed, left }.
    tools/checks/task-standard.js. because: should.once */
 const TASK_STD_ = () => tickListKind_().std || {};
-/* LENGTH, whole minutes: `length`, else the old `minutes` (read until the Ledger is standard). */
-const taskLen_ = it => { const v = it && (it.length != null && it.length !== '' ? it.length : it.minutes); return v == null || v === '' || !isFinite(+v) ? null : Math.max(0, +v); };
+/* LENGTH, whole minutes: `length`, its one name (core-length-14dec moved every old `minutes`; the Ledger holds none, 14 Dec). */
+const taskLen_ = it => { const v = it && it.length; return v == null || v === '' || !isFinite(+v) ? null : Math.max(0, +v); };
 /* A BOOKING'S TOTALS, worked out, never stored (owner, 11 Dec): gross is its price; the payout its tutor's pay; net what is left after every cost. */
 function taskMoney_(it) {
   const c = (it && repeatObj_(it.costs) ? it.costs : it) || {}, n = v => (v === '' || v == null || !isFinite(+v) ? 0 : +v);

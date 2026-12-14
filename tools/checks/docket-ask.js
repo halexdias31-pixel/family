@@ -9,13 +9,13 @@
    because: should.once+persons */
 'use strict';
 const TASKS = [
-  { id: 'a1', title: 'Water the plants', when: '2026-12-11', minutes: 5 },
-  { id: 'a2', title: 'Pray\nOur Father\nAmen', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', minutes: 10 },
-  { id: 'a3', title: 'Stretch', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', minutes: 15 },
+  { id: 'a1', title: 'Water the plants', when: '2026-12-11', length: 5 },
+  { id: 'a2', title: 'Pray\nOur Father\nAmen', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', length: 10 },
+  { id: 'a3', title: 'Stretch', repeat: { every: 8, unit: 'hour' }, start: '2026-12-01T00:00', length: 15 },
   { id: 'a4', title: 'Call the bank' }, { id: 'a5', title: 'Call the vet' },
   { id: 'a6', title: 'Book the boiler', when: '2026-12-19' }, { id: 'a7', title: 'Sort the shed' },
   { id: 'e1', title: 'Push', notes: 'Press-ups\nDips\nPike press' }, { id: 'e2', title: 'Core', notes: 'Plank' },
-  { id: 'a8', title: 'Weekly review', repeat: { every: 1, unit: 'week', on: ['SA'] }, start: '2026-12-05T09:00', minutes: 30 }];
+  { id: 'a8', title: 'Weekly review', repeat: { every: 1, unit: 'week', on: ['SA'] }, start: '2026-12-05T09:00', length: 30 }];
 function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: Date.UTC(2026, 11, 12, 10, 0) }), out = [];
   const re = (fn, a, b) => B.$(fn + " = eval('(' + String(" + fn + ").replace(" + JSON.stringify(a) + ", " + JSON.stringify(b) + ") + ')')");

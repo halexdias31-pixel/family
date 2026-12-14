@@ -274,7 +274,6 @@
         "item_id": { "type": "ref", "system": true, "column": 8 },
         "replies": { "type": "list", "of": "text", "system": true, "column": 9, "form": {"at":  47, "max":  2000, "say":  "THE OLD REPLY STORE, read by no code (owner, 9 Dec: replies are entries typed into the one pill, kept in the attempt record): each old line converted by job replies-entries-9dec, then cut; kept here only so no save drops one before the job has run"} },
         "end": { "type": "date", "column": 10, "form": {"at":  7, "typed":  "date", "as":  "end", "say":  "AN END DATE (Mark 2, item 7): a repeat comes back no later than this day; none, it never ends (js/shared-time.js tickEnd_)", "because":  "site.holds"} },
-        "minutes": { "type": "number", "system": true, "column": 11, "form": {"at":  15, "given_by":  "old", "min":  0, "max":  1440, "say":  "OLD NAME (owner, 11 Dec: one task standard): hands-on minutes, now `length`; read (js/shared-time.js taskLen_) until the Ledger is standard, never written anew (taskStd_)"} },
         "year": { "type": "number", "column": 19, "form": {"at":  19, "min":  0, "max":  3000, "say":  "a film's (or any work's) year, once the start of its notes"} },
         "by": { "type": "text", "system": true, "column": 20, "form": {"at":  20, "max":  120, "say":  "a film's director (or any work's maker), once the start of its notes"} },
         "open": { "type": "bool", "system": true, "column": 23, "form": {"at":  23, "say":  "others may join it (once a booking's `open_to_others`)"} },
