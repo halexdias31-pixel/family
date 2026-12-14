@@ -11,7 +11,7 @@ function faults(read, tracked, plant) {
     let s = read(f); if (plant && plant.file === f) s += plant.add;
     const m = GONE.exec(s); if (m) out.push(f + ' names ' + m[0] + ': a task picks no rows through the Finder (turn a `list`)');
   });
-  let k = read('data/settings/kinds.json'); if (plant && plant.file === 'data/settings/kinds.json') k += plant.add;
+  let k = require('../lib/kinds-text.js').text(read); if (plant && plant.file === 'data/settings/kinds.json') k += plant.add;
   if (/"f":\s*"select"/.test(k)) out.push('data/settings/kinds.json holds a `select` field again');
   return out;
 }

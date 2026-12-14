@@ -5,7 +5,7 @@
    whose parts cannot be read says them in its own `thing` ({words, set, time}). Its other fields are its own typed fields. because: site.holds */
 'use strict';
 /* the columns of each shared part are said once, in kinds.json `parts`. */
-const { words, time } = require('../../data/settings/kinds.json').parts, PART = { words, time };
+const { words, time } = require('./kinds-text.js').json().parts, PART = { words, time };
 const colsOf = K => { const sh = K.sheet || {}, f = Array.isArray(K.fields) ? K.fields.map(x => x.f) : Object.keys(K.fields || {});
   return [].concat(sh.columns || [], f, ((K.list || {}).fields || []).map(x => x.f)); };
 /* itemOf(K, end): { words, goal, set, time } for one kind; a part that cannot be read is ''. */

@@ -5,7 +5,7 @@
 'use strict';
 const vm = require('vm');
 function run(read, tracked, plant) {
-  const p = plant && plant.p; let kinds = read('data/settings/kinds.json'), sh = read('js/shell.js');
+  const p = plant && plant.p; let kinds = require('../lib/kinds-text.js').text(read), sh = read('js/shell.js');
   if (p === 'self') kinds = kinds.replace('\n  "person": {', '\n  "person": {\n   "find": {"self": true},');
   if (p === 'byname') sh = sh.replace("const kindSignsIn_ = k => { const S", "const kindSignsIn_ = k => k === 'person' || { const S".replace(' || {', ' ? true : (() => {')) ;
   let schema = read('data/settings/schema.json'), sd = read('tools/lib/site-data.js'), cg = read('tools/cards-gen.js');

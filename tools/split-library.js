@@ -147,5 +147,5 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, find ' + (fs.statSync(path.join(OUT, 'find.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 module.exports = { run, split, FACETS, slug, tierOf, findColumns, FIND_DROP };
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/schema.json', 'data/settings/settings.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json', 'data/texts/aqa-*/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();

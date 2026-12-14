@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 function faults(plant) {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')), out = [];
+  const j = JSON.parse(require('../lib/kinds-text.js').text()), out = [];
   if (plant && plant.edit) plant.edit(j);
   if (!j.activities || typeof j.activities !== 'object') return ['kinds.json has no `activities` table'];
   const names = Object.keys(j.activities).filter(k => k !== 'say');

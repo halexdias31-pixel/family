@@ -43,7 +43,7 @@ function faults(plant) {
   if (g.any.field !== 'gizmoColour') out.push('"Does not matter" for maker should leave colour next: got ' + (g.any.field || 'nothing'));
   if (g.label !== 'Gizmo maker') out.push('a step is not named by its own field (a hand label was read): ' + g.label);
   if (g.plain !== 'Gizmo colour') out.push('a field with no words is not said by its own name: ' + g.plain);
-  const K = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8'));
+  const K = JSON.parse(require('../lib/kinds-text.js').text());
   if (plant && plant.list) K.kinds.task.find = Object.assign({}, K.kinds.task.find, { facets: ['type', 'subject'] });
   if (plant && plant.label) K.kinds.question.facets[0].label = 'grade';
   [].concat((K.site || {}).facets || [], ...Object.values(K.kinds).map(k => k.facets || [])).forEach(f => { if (f && 'label' in f) out.push(f.field + ': a facet names its label (' + f.label + '); its name is its field\'s own name'); });

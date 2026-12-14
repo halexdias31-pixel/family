@@ -24,7 +24,7 @@ function run(read, tracked, plant) {
   const src = get('backend/sms.gs') + '\n' + require('../lib/url-fetch-src.js')(read);
   /* NO ROUTE IN */
   tracked.filter(f => /^backend\/[\w-]+\.gs$/.test(f) && f !== 'backend/sms.gs').forEach(f => { if (/\bsms(Send_|Test)\b/.test(get(f))) out.push(f + ' reaches the text sender'); });
-  if (/\bsms(Send_|Test)\b|"name":\s*"sms/i.test(get('data/settings/kinds.json'))) out.push('kinds.json names a texting action');
+  if (/\bsms(Send_|Test)\b|"name":\s*"sms/i.test(require('../lib/kinds-text.js').text(get))) out.push('kinds.json names a texting action');
   if (/function\s+do(Get|Post)\b|function\s+\w*Nightly\b/.test(src)) out.push('sms.gs has a web or nightly entry');
   /* NO NUMBERS OR TOKENS WRITTEN IN */
   if (/\+\d{7,}|AC[0-9a-f]{32}|\b[0-9a-f]{32}\b/i.test(src)) out.push('sms.gs holds a hard-coded number, SID or token');

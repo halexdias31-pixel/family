@@ -5,7 +5,7 @@
 'use strict';
 function faults(read, plant) {
   const out = [];
-  let K = {}; try { K = JSON.parse(plant && plant.kinds != null ? plant.kinds : read('data/settings/kinds.json')); } catch (e) { return ['kinds.json does not parse']; }
+  let K = {}; try { K = JSON.parse(plant && plant.kinds != null ? plant.kinds : require('../lib/kinds-text.js').text(read)); } catch (e) { return ['kinds.json does not parse']; }
   const it = plant && plant.items != null ? plant.items : read('backend/items.gs');
   const t = plant && plant.kinds != null ? ((K.kinds || {}).task || {}) : (require('../lib/kinds-src.js').kindsJson().kinds.task || {}); /* the task as every tool reads it: its columns are the schema's (tools/lib/schema.js columnsInto) */
   if (((t.sheet || {}).columns || []).indexOf('made_by') < 0) out.push('the task kind has no made_by column');

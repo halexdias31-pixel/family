@@ -4,7 +4,7 @@
 'use strict';
 const GEN = /^js\/(core|kinds)\.js$/;
 function run(read, tracked, plant) {
-  let K = {}; try { K = JSON.parse(read('data/settings/kinds.json')).kinds || {}; } catch (e) { return ['kinds.json does not parse']; }
+  let K = {}; try { K = JSON.parse(require('../lib/kinds-text.js').text(read)).kinds || {}; } catch (e) { return ['kinds.json does not parse']; }
   if (plant && plant.key) K = Object.assign({}, K, { zz: { card: { [plant.key]: 1 } } });
   const src = tracked.filter(f => (/^js\/[\w-]+\.js$/.test(f) && !GEN.test(f)) || /^backend\/[\w-]+\.gs$/.test(f) || /^tools\/(build|lib\/[\w-]+)\.js$/.test(f)).map(read).join('\n');
   const keys = new Set(); Object.values(K).forEach(k => Object.keys((k && k.card) || {}).forEach(c => keys.add(c)));

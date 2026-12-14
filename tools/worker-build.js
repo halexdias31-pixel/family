@@ -41,5 +41,5 @@ async function run() {
   fs.writeFileSync(path.join(gen, 'backend.mjs'), bundle());
   fs.writeFileSync(path.join(mig, '0001_ledger.sql'), SCHEMA.migrationSql(SCHEMA.tabsOf(declared())));
 }
-module.exports = { run, bundle, io: { reads: ['backend/**', 'js/**', 'data/settings/kinds.json'], writes: ['worker/gen/**', 'worker/migrations/**'] } };
+module.exports = { run, bundle, io: { reads: ['backend/**', 'js/**', 'data/settings/schema.json'], writes: ['worker/gen/**', 'worker/migrations/**'] } };
 if (require.main === module) run().catch(e => { console.error(e); process.exit(1); });

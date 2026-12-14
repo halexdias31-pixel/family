@@ -9,7 +9,7 @@
 'use strict';
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), schema = read('data/settings/schema.json'), split = read('tools/split-library.js');
+  let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js'), schema = read('data/settings/schema.json'), split = read('tools/split-library.js');
   if (p === 'activity') kinds = kinds.replace('"noun": "info card",\n   "info": true,', '"noun": "info card",');
   if (p === 'noun') kinds = kinds.replace('"noun": "info card",', '"noun": "textbook",');
   if (p === 'kind') kinds = kinds.replace('"kinds": {', '"kinds": {"textbook": {"is": "task"},');

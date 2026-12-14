@@ -24,7 +24,7 @@ function faults(read, plant) {
       let fn = ''; for (let j = i; j >= 0; j--) { const m = /^(?:const|let|function)\s+([\w$]+)/.exec(lines[j]); if (m) { fn = m[1]; break; } }
       const ok = ALLOWED.some(a => a.file === f && (a.in ? a.in === fn : l.indexOf(a.has) !== -1));
       if (!ok) out.push(f + ':' + (i + 1) + ' (' + (fn || 'top level') + ') draws a card of its own, not through card_'); }); });
-  let kinds = read('data/settings/kinds.json'); if (plant === 'data') kinds = PLANTS.data(kinds);
+  let kinds = require('../lib/kinds-text.js').text(read); if (plant === 'data') kinds = PLANTS.data(kinds);
   const K = JSON.parse(kinds).kinds || {};
   Object.keys(K).forEach(k => { if ((K[k].card || {}).face) out.push('kind ' + k + "'s card names a face of its own (draw its photo, name and body by card data)"); });
   /* ONE CARD RULE (owner, 13 Dec card v4): the photo and body are the site's one card data (kinds.json details.card), never a kind's; tools/checks/card-derived.js */

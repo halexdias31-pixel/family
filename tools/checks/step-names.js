@@ -11,7 +11,7 @@
 const fs = require('fs'), path = require('path');
 function faults(plant) {
   const R = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'), J = f => JSON.parse(R(f));
-  const W = J('data/settings/words.json'), K = J('data/settings/kinds.json'), S = J('data/settings/settings.json'), out = [];
+  const W = J('data/settings/words.json'), K = require('../lib/kinds-text.js').json(), S = J('data/settings/settings.json'), out = [];
   let view = R('js/view.js');
   if (plant === 'word') W.words['field-subject'] = 'Topic area';
   if (plant === 'facet') K.site.facets[0].label = 'Score';

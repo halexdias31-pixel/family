@@ -15,7 +15,7 @@ function run(text, tracked, plant) {
   if (!/const day = m == null \? ''[^\n]*: dateTags_\(m, x, t0, d0\)/.test(L)) out.push('the when is not said by the same date rule');
   const S = JSON.parse(text('data/settings/schema.json')), f = (S.kinds && S.kinds.task && S.kinds.task.fields || {}).deadline || ((S.task || {}).fields || {}).deadline;
   if (!/deadline/.test(text('data/settings/schema.json'))) out.push('schema.json declares no task field deadline');
-  if (!/"whenDue", "deadlineOn"/.test(text('data/settings/kinds.json'))) out.push('the card order does not put the deadline right after the due');
+  if (!/"whenDue", "deadlineOn"/.test(require('../lib/kinds-text.js').text(text))) out.push('the card order does not put the deadline right after the due');
   ['tickSort_', 'tickDueOf_'].forEach(n => { const m = new RegExp('(?:const ' + n + ' = |function ' + n + '\\()[\\s\\S]*?\\n}', 'm').exec(L + text('js/shell.js')); if (m && /deadline/.test(m[0])) out.push(n + ' reads the deadline (it is shown, never what orders)'); });
   return out;
 }

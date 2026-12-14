@@ -4,7 +4,7 @@
 'use strict';
 const P = require('../kind-props.js');
 function run(text, tracked, plant) {
-  const max = JSON.parse(text('tools/kind-props.json')).max, j = JSON.parse(text(P.FILE));
+  const max = JSON.parse(text('tools/kind-props.json')).max, j = JSON.parse(require('../lib/kinds-text.js').text(text));
   if (plant && plant.edit) plant.edit(j);
   const n = P.count(j).props, out = [];
   if (n > max) out.push('kinds.json says ' + n + ' things kind by kind, above tools/kind-props.json max ' + max + ': make it a detail rule every kind reads (kinds.json `details`)');

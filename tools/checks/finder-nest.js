@@ -34,7 +34,7 @@ function faults(plant) {
   if (g.tierHolds !== 'tier') out.push('every exam lies inside one tier, but ' + (g.tierHolds || 'nothing') + ' was offered first (exam typed first)');
   if (g.crossA !== 'exam' || g.crossB !== 'tier') out.push('of two facets that do not nest, the one with fewer values was not first (' + g.crossA + ', ' + g.crossB + ')');
   if (g.crossTie !== g.written) out.push('two facets with as many values did not fall to the field name (' + g.crossTie + ')');
-  const K = require('fs').readFileSync(require('path').join(__dirname, '../../data/settings/kinds.json'), 'utf8') + (plant && plant.number ? '\n{"field": "x", "sort_order": 1}' : '');
+  const K = require('../lib/kinds-text.js').text() + (plant && plant.number ? '\n{"field": "x", "sort_order": 1}' : '');
   const typed = (K.match(/"sort_order"\s*:\s*-?[0-9.]+/g) || []).length; if (typed) out.push('kinds.json types ' + typed + ' order number(s) (sort_order) again');
   return out;
 }

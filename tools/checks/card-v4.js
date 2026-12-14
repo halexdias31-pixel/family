@@ -8,7 +8,7 @@
 const vm = require('vm');
 const PILL = (is, o) => '<' + is + (o && o.data && o.data.t ? ' t=' + o.data.t : '') + '>' + (o.html != null ? [].concat(o.html).filter(Boolean).join('') : o.text != null ? String(o.text) : '') + '</' + is + '>';
 function run(read, tracked, plant) {
-  const p = plant && plant.p; let v = read('js/view.js'), sh = read('js/shell.js'), kinds = read('data/settings/kinds.json'), css = read('css/020-base.css');
+  const p = plant && plant.p; let v = read('js/view.js'), sh = read('js/shell.js'), kinds = require('../lib/kinds-text.js').text(read), css = read('css/020-base.css');
   if (p === 'initial') v = v.replace("pic = o.photo || (o.pic ? pill_('photo', { text: o.pic }) : '')", "pic = o.photo || (plain ? pill_('photo', { text: o.pic || Array.from(plain)[0].toUpperCase() }) : '')");
   if (p === 'qname') sh = sh.replace("esc(sp.title || '')", "esc(sp.title || (L && asked ? cardNumber_(x, L) : ''))");
   if (p === 'markone') sh = sh.replace("[c.got || (c.none ? '0' : ''), c.of].filter(Boolean)", "[[c.got || (c.none ? '0' : ''), c.of].filter(Boolean).join(' ')]");

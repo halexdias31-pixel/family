@@ -11,7 +11,7 @@
 function facets(o, out) { if (Array.isArray(o)) o.forEach(v => facets(v, out)); else if (o && typeof o === 'object') { if (typeof o.field === 'string' && ('read' in o || 'active' in o)) out.push(o); Object.values(o).forEach(v => facets(v, out)); } return out; }
 function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
-  let kinds = read('data/settings/kinds.json'), view = read('js/view.js'), shell = read('js/shell.js');
+  let kinds = require('../lib/kinds-text.js').text(read), view = read('js/view.js'), shell = read('js/shell.js');
   if (p === 'pin') view = view.replace('const best = ok.sort(', "const pin = /^(type|kindEnd|activity)$/; const best = ok.sort(");
   if (p === 'deleted') shell += "\nconst deletedPill_ = () => pill_('choice', { do: 'filter', data: { f: 'deleted' }, text: { w: 'deleted' } });";
   if (p === 'add') view += "\nconst makePill_ = k => pill_('choice', { do: 'make', data: { k } });";
