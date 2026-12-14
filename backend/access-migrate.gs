@@ -1,4 +1,4 @@
-/* @family. — access-migrate.gs ONE SAFE CHANGE (owner, 4 Dec: one way for each kind of work; a new thing of that kind is data, not new code).
+/* @family. — access-migrate.gs ONE SAFE CHANGE (owner, 4 Dec: one way for each kind of work; a new task of that kind is data, not new code).
    Every one-off job that changes stored facts is a data entry in MIGRATIONS (backend/access-jobs.gs) with `change: () => <job>` and one
    `backups` tab, run by migrate_: the old values backed up in that tab, read back, then written, then read back; the backup expires by itself
    once the job is proven (setup.gs backupsExpire_). A re-run with nothing left says "nothing to do". No access-job file has its own backup or expiry // because: persons (the owner reads what the job did; sheet rows count from the header, 1)

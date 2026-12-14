@@ -12,7 +12,7 @@ function taskKind_(kind) {
 }
 
 /* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
-   (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
+   (accepted links, carer to child only: a child is not in the set of a carer's own tasks), and, on first need, those they teach. */
 function taskViewer_(row) {
   if (!row) return { row: null, id: '', site: false, family: [], children: null, reach: null };
   const id = pidOf_(row), cares = []; /* no relations (owner, 9 Dec) */
@@ -176,7 +176,7 @@ function taskWrite_(body, v) {
     }
   }
   /* A NEW ITEM OF A KIND WITH AN OWNER, NONE NAMED, IS ITS WRITER'S (the archive, owner 27 Nov): the store form never asks whose it is. */
-  /* THE ONE THING SHAPE (owner, 4 Dec; fact `site`): a new row is stored with its words (its kind's `thing.words`, tools/lib/thing.js). because: site.holds */
+  /* THE ONE TASK SHAPE (owner, 4 Dec; fact `site`): a new row is stored with its words (its kind's `thing.words`, tools/lib/thing.js). because: site.holds */
   const words = (spec.thing || {}).words;
   if (!have && words && t.headers.indexOf(words) !== -1 && !S(given[words])) return { error: text_('err-needs-words'), why: 'words' };
   const own = (spec.sheet.owner || [])[0];
@@ -568,22 +568,22 @@ function itemEvent_(body, v) {
   return { ok: true, kind, at: ev.at };
 }
 
-/* ---------- ONE WAY TO SHARE AND TO JOIN (owner, 4 Dec): sharing a thing, or joining a lesson or a family, is adding a person to its set
+/* ---------- ONE WAY TO SHARE AND TO JOIN (owner, 4 Dec): sharing a task, or joining a lesson or a family, is adding a person to its set
    (its kind's first `owner` column, a comma list), and leaving is taking them out; written by the one write (taskWrite_), so who may
-   change the set is who may change the thing. No separate share, invite, claim or link door. because: should.once */
+   change the set is who may change the task. No separate share, invite, claim or link door. because: should.once */
 function taskSet_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = taskKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
   if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   /* AN ACCOUNT, BY ITS NAME (owner, 9 Dec: you type the account name; a place or a device, the e-ink screen, may have one): its id or its
-     handle, an existing account only; any thing is shared with any account (owner.json Sharing, 9 Dec: anyone can share any task with anyone); no relation gate. */
+     handle, an existing account only; any task is shared with any account (owner.json Sharing, 9 Dec: anyone can share any task with anyone); no relation gate. */
   const person = findPerson(who, who), pid = person ? pidOf_(person) : '';
   const linked = !!pid;
   if (!linked) return { error: text_(pid ? 'msg-nobody-by-that-id-is-on' : 'msg-no-account-by-that-name'), why: 'who' };
-  /* NOBODY TAKES THEMSELVES OFF A SHARED THING (owner, 9 Dec). */
+  /* NOBODY TAKES THEMSELVES OFF A SHARED TASK (owner, 9 Dec). */
   if (body.out === true && key(pid) === key(v.id)) return { error: text_('msg-you-cannot-leave-a-shared-task'), why: 'self' };
-  /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
-     `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
+  /* A TASK NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
+     `item_id` is the task, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
   if (!own) { const item = S(body.item), mine = taskRows_('task').find(it => rowItemIdOf_(it.data) === item && pidsOf_(it.data).indexOf(v.id) !== -1);
     if (mine) return taskSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
     if (body.out === true) return { ok: true };
@@ -610,9 +610,9 @@ function itemTimeline_(body, v) {
   return { ok: true, who, rows };
 }
 
-/* ---------- ONE DO-LATER LIST (owner, 4 Dec): any thing (a question set, a reading, a lesson) is put on the person's Docket by one toggle on
-   it: a task whose `item_id` is that thing, in their set; toggled again, it comes off. A message is the same: asking the owner or a tutor
-   is a task shared with them (mode `set` adds them), so it is in both Dockets; no separate messaging. because: should.once (the site does a thing in one way for all its parts) */
+/* ---------- ONE DO-LATER LIST (owner, 4 Dec): any task (a question set, a reading, a lesson) is put on the person's Docket by one toggle on
+   it: a task whose `item_id` is that task, in their set; toggled again, it comes off. A message is the same: asking the owner or a tutor
+   is a task shared with them (mode `set` adds them), so it is in both Dockets; no separate messaging. because: should.once (the site does something in one way for all its parts) */
 function itemDocket_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const item = S(body.item);

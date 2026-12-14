@@ -18,7 +18,7 @@ const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap
   const D = fieldRule_(x); if (D && D.audience) return [].concat(D.audience); /* a detail's audience (fieldRule_: a listed profile, anyone) */
   if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
 /* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
-   one row — it is a library row (its activity a library's, kinds.json `library`); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each thing in its set). because: should.private */
+   one row — it is a library row (its activity a library's, kinds.json `library`); never a kind with an audience of its own (a question, a child's answer), nor one that names its own set (a person's films: one library, each task in its set). because: should.private */
 /* A LIBRARY ROW FOLDED INTO TASK (step 3a: a task carrying a library `activity`) opens as the library does, not as a person's task. */
 const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guestMay_(x.kind, role)
   || (!!x.activity && typeof LIBS_ === 'function' && !!LIBS_()[x.activity] && guestMay_('library', role))
@@ -41,7 +41,7 @@ const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'obj
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that
-   does not answer it is. None is no limit. because: persons (a person notices only a few things at once) */
+   does not answer it is. None is no limit. because: persons (a person notices only so much at once) */
 const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? u.allows : [];
   if (!a.length || typeof detailOwn_ !== 'function') return true;
   const by = {}; a.forEach(c => { (by[c.field] = by[c.field] || []).push(spellKey_(c.value)); });

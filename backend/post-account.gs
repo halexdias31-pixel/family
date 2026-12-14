@@ -415,7 +415,7 @@ function listItemTidy_(L, it, whole, n) {
    kept where it has none; an old-shape item naming a `slot` and holding no `options` gets that slot's option names. The rest of the cell (`slots`
    with their notes) is left as it was. Every docket write folds through this (taskTidy_, and core.gs setCell/setCells for the `todo` detail), so the
    two-list shape, from an old cached page or any stale writer, is never stored again. tools/docket-before.js checks it. */
-/* because: should.once (fewest things: the docket as one list) */
+/* because: should.once (fewest parts: the docket as one list) */
 function taskOneList_(t) {
   if (!t || typeof t !== 'object' || !Array.isArray(t.lists)) return t;
   const lists = t.lists.filter(L => L && typeof L === 'object');
@@ -535,7 +535,7 @@ function postVideoPart_(body, action, began) {
 }
 
 
-/* ---------- DOCKET (owner, 18 Nov): named lists of things to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
+/* ---------- DOCKET (owner, 18 Nov): named lists of tasks to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
    and the sign-in entry sends back to that person alone. The import loads whole lists at once: your own, or anybody's for the admin. */
 const DOCKET_CELL_MAX = 49000;
 /* ONE LIST (owner, 25 Nov night): whatever lists come, their items are one list, "Docket", in their order, each made whole by the one tidy. */
@@ -623,7 +623,7 @@ function birthdayItemsPure_(people, today) {
 }
 
 /* NO END, CHOSEN BY THE PERSON (owner, 3 Dec; kinds.json docket `do` docketAgain): one of their own items, by its id, made one done again and
-   again with no end (`again`), or made to end again; nothing else in the cell changes. because: persons (a body needs things again and again, with no end; each adult chooses their own way) */
+   again with no end (`again`), or made to end again; nothing else in the cell changes. because: persons (a body needs some tasks again and again, with no end; each adult chooses their own way) */
 function docketAgainPure_(raw, id, on) {
   let t = null; try { t = JSON.parse(raw); } catch (e) { return null; }
   if (!t || !Array.isArray(t.lists)) return null;
