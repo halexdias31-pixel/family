@@ -26,6 +26,8 @@ function run(read, tracked, plant) {
   const ROOT = process.env.LIB_ROOT || path.join(__dirname, '../..');
   if (!fs.existsSync(path.join(ROOT, 'data-private/questions.json'))) return [];
   const r = require('../question-health.js').audit(read), max = JSON.parse(read('tools/question-health.json')).max, out = [];
+  /* COVERAGE (14 Dec): the counts hold only where the local words cover every question; a partial copy reports and does not fail (a full library pull is its home) */
+  if (r.wordless) { console.log('question-health: words for ' + (r.total - r.wordless) + ' of ' + r.total + ' questions here, so not held: ' + Object.keys(max).map(c => c + ' ' + (r.by[c] || []).length).join(', ')); return out; }
   Object.keys(max).forEach(c => { const n = (r.by[c] || []).length;
     if (n > max[c]) out.push(c + ': ' + n + ' questions, above the ' + max[c] + ' allowed (' + (r.by[c] || []).slice(0, 5).join(', ') + ')');
     else if (!plant && n < max[c]) out.push(c + ': only ' + n + ' left: lower tools/question-health.json from ' + max[c] + ' to ' + n); });
