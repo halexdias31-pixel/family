@@ -263,6 +263,10 @@ function emit(T, E, rows0) {
     at.get(k).list.push({ b: x.b, d: PU.depth(x.t, PREM) });
   });
   const ideas = new Map();
+  /* ONE LIST, ONE COUNT (owner, 14 Dec: Geometry – position and direction showed eight cards numbered 1, eight numbered 2, and the same question
+     twice): sets that share a name are one list on the site, so their questions are numbered on through the list, and a question whose words
+     a set of that name has already shown is not made again. tools/checks/list-unique.js */
+  const count = new Map(), shown = new Map();
   groups.forEach(({ e, node, list: L }) => {
     /* A SET'S QUESTIONS IN THE WEB'S ORDER (owner 29 Nov): the template standing on fewer premises first (tools/lib/premise-uses.js depth), file order between equals */
     const list = L.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.d - b.d || a.i - b.i).map(x => x.b);
@@ -274,9 +278,11 @@ function emit(T, E, rows0) {
     rows.push(Object.assign({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: said.name, subject: subjectOf(node, e, c), key_stage: R.key_stage,
       band_type: R.band_type, band_value: R.band_value, level: R.level, tier: R === c.row ? tierOf(n, c) : R.tier, company: COMPANY, document_type: 'Question set',
       trackable: 'True', printable: 'False', active: 'True' }, said.objective ? { objective: said.objective } : {}));
-    let k = 0;
+    const seen = shown.get(said.name) || shown.set(said.name, new Set()).get(said.name);
     list.forEach(t => fixed(t, D).forEach((q, j) => {
-      const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
+      const said1 = String(q.text).replace(/\s+/g, ' ').trim(); if (seen.has(said1)) return; seen.add(said1); /* the words as shown */
+      count.set(said.name, (count.get(said.name) || 0) + 1);
+      const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(count.get(said.name)), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
         active: 'True', lib_has: t.scheme ? 'html answer scheme_points' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
