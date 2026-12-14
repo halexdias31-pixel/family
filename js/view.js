@@ -275,12 +275,12 @@ function nextFacetsNow_(items) {
   const held = f => ok.some(([g]) => g !== f && (f.under === g.field || (nests(g, f) && !nests(f, g) && g.under !== f.field)));
   /* THE ONE GENERALITY RULE (owner, 11 Dec: general to specific, one detail per step, no hand-pinned order): of the details that do not nest
      inside another, the first asked is the one that splits the cards in view into the fewest, most even groups covering the most cards:
-     first the detail most cards answer, then the evenest split (its groups' entropy over the most it could be), then the fewest groups; a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
+     first the detail most cards answer, then the fewest groups (owner, 14 Dec: Info cards ask subject before book), then the evenest split (its groups' entropy over the most it could be); a kind, an activity or whose come first only when the cards say so. tools/checks/finder-steps.js. because: persons */
   const split = new Map(ok.map(([f]) => { const n = new Map(); let got = 0; vals.get(f).forEach(s => { if (s.size) got++; s.forEach(v => n.set(v, (n.get(v) || 0) + 1 / s.size)); });
     const p = [...n.values()].map(c => c / (got || 1)), h = -p.reduce((a, q) => a + (q > 0 ? q * Math.log2(q) : 0), 0);
     return [f, { cover: got / (items.length || 1), even: n.size > 1 ? h / Math.log2(n.size) : 0, groups: n.size }]; }));
   const lone = f => (split.get(f).groups === 1 && !f.some ? 0 : 1); /* a step of one option asks nothing: it is passed first (shell.js rowReal_), whoever holds it */
-  const gen = (a, b) => { const x = split.get(a), y = split.get(b); return lone(a) - lone(b) || y.cover - x.cover || y.even - x.even || x.groups - y.groups; };
+  const gen = (a, b) => { const x = split.get(a), y = split.get(b); return lone(a) - lone(b) || y.cover - x.cover || x.groups - y.groups || y.even - x.even; };
   const best = ok.sort((a, b) => attemptLast_(a[0]) - attemptLast_(b[0]) || held(a[0]) - held(b[0]) || gen(a[0], b[0]) || rank(a[0]) - rank(b[0]))[0];
   return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }], { end: (groups.find(g => g.some(c => c.facet === best[0])) || { end: 0 }).end })] : [];
 }
@@ -433,7 +433,7 @@ const itemCellChange_ = (x, items, rows, again) => {
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
 /* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the item's `deleted` detail (when); the item stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
-const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs itemWrite_) */
+const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
     writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
   const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
@@ -562,7 +562,7 @@ const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields
   return l.filter(F => F && F.f && own.indexOf(colName_(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
 /* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
 const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(v) ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v);
-/* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
+/* WHO MAY CHANGE A KIND (nothing is added on the site, owner 13 Dec): signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs taskMayWrite_). */
 const mayEdit_ = k => { const K = KINDS_()[k] || {}, who = (K.edit || {}).who;
   return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
 /* THE PICKS FOR ONE DETAIL: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a detail

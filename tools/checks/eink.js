@@ -21,10 +21,10 @@ function backendFaults(plant) {
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $(`const ppl = [{ person_id: 'POWN', first_name: 'Made', role: 'admin' }, { person_id: 'PTUT', first_name: 'Made', role: 'tutor' }];
     findPerson = (a, id) => ppl.find(p => p.person_id === (id || a)) || null; holdsSite_ = r => !!r && r.person_id === 'POWN';
-    itemViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: false });
+    taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: false });
     docketPlanOf_ = () => ({ items: ${JSON.stringify(ITEMS)}, shared: [] });`);
   if (plant && plant.code) $(plant.code);
-  const call = (who, b) => { const r = $('return JSON.stringify(einkAnswer_(' + JSON.stringify(b) + ', itemViewer_(findPerson("", "' + who + '"))));'); try { return JSON.parse(r); } catch (e) { return { threw: r }; } };
+  const call = (who, b) => { const r = $('return JSON.stringify(einkAnswer_(' + JSON.stringify(b) + ', taskViewer_(findPerson("", "' + who + '"))));'); try { return JSON.parse(r); } catch (e) { return { threw: r }; } };
   const screen = key => $('return doGet({ parameter: { eink: ' + JSON.stringify(key) + ' } }).getContent();');
   const E = JSON.parse($('return JSON.stringify(SHARED_SETTINGS.eink || null);') || 'null');
   if (!E || !(E.lines > 0) || !(E.refreshMinutes > 0)) { out.push('settings.json eink (lines, refreshMinutes) is not in the backend\'s SHARED_SETTINGS'); return out; }

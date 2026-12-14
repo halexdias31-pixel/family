@@ -12,13 +12,13 @@ function run() {
   const table = re => { const m = gs.match(re); if (!m) { bad.push('backend/: no ' + re); return {}; } return new Function('return ' + m[1])(); };
   const P = table(/const PERMISSIONS = (\{[\s\S]*?\n\});/), IP = table(/const ITEM_PERMISSIONS = (\{[\s\S]*?\n\});/);
   /* THE OWNER'S OWN DOORS (owner, 9 Dec: no roles): a door whose handler asks ownerOnly_ first is the owner's alone whatever its tier says;
-     an itemSave_ cell kind kept in the site's settings (`in: config`) or saved onto a named person (`whose: who`) changes only rows whose
-     made_by or shared_with names the writer (items.gs itemMayChange_), and every such row is the owner's: held as admin's too. */
+     an taskSave_ cell kind kept in the site's settings (`in: config`) or saved onto a named person (`whose: who`) changes only rows whose
+     made_by or shared_with names the writer (items.gs taskMayChange_), and every such row is the owner's: held as admin's too. */
   const CELL = (gs.match(/const ITEM_CELL_KINDS = (\{[^\n]*\});/) || [])[1], cells = CELL ? JSON.parse(CELL) : {};
   const guarded = kv => { const e = A.items[kv] || {}, h = e.handler || e.other, k = kv.split(':')[0];
-    if (h === 'itemSave_') { const st = (cells[k] || {}).store || {};
-      return (st.in === 'config' && /const SK = itemKind_\('setting'\), mine = row => itemMayChange_\('setting'/.test(gs))
-        || (st.whose === 'who' && /return S\(r\[colName_\('madeBy'\)\]\) && itemMayChange_\('person', itemKind_\('person'\), r, v\)/.test(gs)); }
+    if (h === 'taskSave_') { const st = (cells[k] || {}).store || {};
+      return (st.in === 'config' && /const SK = itemKind_\('setting'\), mine = row => taskMayChange_\('setting'/.test(gs))
+        || (st.whose === 'who' && /return S\(r\[colName_\('madeBy'\)\]\) && taskMayChange_\('person', itemKind_\('person'\), r, v\)/.test(gs)); }
     return !!h && new RegExp('function ' + h + '\\(body, action, began\\) \\{\\n  \\{ const no = ownerOnly_\\(body\\); if \\(no\\) return no; \\}').test(gs); };
   Object.keys(IP).forEach(kv => { if (guarded(kv)) IP[kv] = ['admin']; });
   const names = src => new Set([...((src || '').matchAll(/^\s*'?([\w:]+)'?:/mg))].map(m => m[1]));
@@ -31,7 +31,7 @@ function run() {
      asker's own rows alone, so every signed-in account may ask. */
   const MEANT_WIDER = { videos: ['member', 'child', 'admin'], docketImport: ['member', 'child', 'admin'] };
   /* A LIBRARY ROW IS ITS MAKER'S (owner, 9 Dec: made_by decides, never a role): any signed-in person may save or delete one, and the
-     one write (itemWrite_) keeps each to the rows whose made_by names them. */
+     one write (taskWrite_) keeps each to the rows whose made_by names them. */
   const MEANT_WIDER_ITEMS = Object.fromEntries(['question', 'content', 'practical'].flatMap(k => [[k + ':save', ['member']], [k + ':delete', ['member']]]));
   /* NOBODY SIGNS UP (owner.json decisions, People, 9 Dec): `register` is gone on purpose; tools/checks/no-signup.js holds it gone. */
   /* BOOKING IS ADDING A TASK (owner, 9 Dec): `makeLesson` (lesson:make), never called by the site, is gone; a lesson is a task with a time, place and price. */

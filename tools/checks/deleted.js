@@ -18,7 +18,7 @@ function faults(plant) {
     + 'const todo = JSON.stringify({ lists: [{ name: "Docket", items: [{ id: "d1", title: "old", deleted: ' + JSON.stringify(iso(40)) + ' }, { id: "d2", title: "new", deleted: ' + JSON.stringify(iso(1)) + ' }, { id: "d3", title: "kept" }] }] });'
     + 'globalThis.__t = { sheet: {}, headers: ["task_id", "person_id", "title", "deleted"], rows }; globalThis.__p = { sheet: {}, headers: ["person_id", "todo"], rows: [{ _row: 2, person_id: "P1", todo }] };'
     + 'Object.keys(ITEM_STORE_KINDS.kinds).forEach(k => { delete ITEM_STORE_KINDS.kinds[k]; }); ITEM_STORE_KINDS.kinds.zz = { sheet: { tab: "x", id: "task_id", owner: ["person_id"] } };'
-    + 'read = n => (n === "x" ? __t : __p); readKind_ = k => (k === "zz" ? __t : __p); clearCache = () => {}; itemMayWrite_ = () => true; itemHidden_ = () => () => false;'
+    + 'read = n => (n === "x" ? __t : __p); readKind_ = k => (k === "zz" ? __t : __p); clearCache = () => {}; taskMayWrite_ = () => true; itemHidden_ = () => () => false;'
     + 'itemRows_ = k => __t.rows.map(r => ({ id: r.task_id, kind: k, data: Object.assign({}, r), _row: r }));'
     + 'delRow = (t, r) => { __log.push("cut " + (r.task_id || r.person_id) + " backed " + __bk.map(l => l[2]).join("|")); t.rows.splice(t.rows.indexOf(r), 1); return true; };'
     + 'setCells = (t, r, v) => { __log.push("set " + r.task_id + " " + JSON.stringify(v)); Object.assign(r, v); return Object.keys(v); };'
@@ -33,7 +33,7 @@ function faults(plant) {
   if (/cut C/.test(log1) || !/set C \{"deleted":"20/.test(log1)) out.push('a delete cut the row or set no deleted time: ' + del + ' ' + log1);
   /* 2. a save of a deleted item restores it */
   $('__t.rows[2].deleted = "' + iso(2) + '"; __log.length = 0;');
-  const saved = $('return JSON.stringify(itemWrite_({ kind: "zz", item: { task_id: "C", title: "c2" } }, { admin: true, id: "P1", row: {} }));');
+  const saved = $('return JSON.stringify(taskWrite_({ kind: "zz", item: { task_id: "C", title: "c2" } }, { admin: true, id: "P1", row: {} }));');
   if (!/"deleted":""/.test((JSON.parse($('return JSON.stringify(__log);') || '[]')).join('\n'))) out.push('a save of a deleted item did not restore it: ' + saved + ' ' + $('return JSON.stringify(__log);'));
   /* 3. the purge: only past 30 days, backed up first */
   $('__log.length = 0; __t.rows[2].deleted = "";');
