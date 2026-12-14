@@ -162,9 +162,11 @@ function nextEndsOf_(path, lib) {
 const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.field) && !(f.read && f.read.by === 'fn')));
 /* WHAT IS GOT COMES AFTER WHAT THE THING IS (owner, 7 Dec): a detail about the viewer's attempt (`attempt`, declared) is asked and said last. */
 const attemptLast_ = f => (f && f.attempt ? 1 : 0);
-/* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen, or once its parent no longer splits what is in view (one
-   paper in view: its questions are the next split). because: site.form (every thing has one parent only; its address is its parents) */
-const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && c.value !== ANY_)
+/* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen (a part named on its own, `alone`, once its parent is
+   answered "Does not matter" too: any work's books; a question number means nothing without its paper), or once its parent no longer splits what is in view (one paper in view: its questions are the next split). because: site.form (every thing has one parent only; its address is
+   its parents). Path-walk seed 313289 (14 Dec): Set texts › writing "Does not matter" left book unasked, so the leaf drew every chapter of
+   every work (9.8 MB of cards, 38 s of jsdom) and a loaded CI runner never settled. */
+const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
   || facetValues(items, facetDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 /* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every item): the answer for the
