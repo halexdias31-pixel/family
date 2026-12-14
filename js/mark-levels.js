@@ -201,8 +201,9 @@ function levelsSignals_(raw, key, rows, F, source) {
   s.quote = s.inlines = new Set(qIn).size;
   s.term = new Set(has(text, levelsList_(rows, key.terms || 'language'))).size;
   ['analysis', 'evaluate', 'compare', 'imagery'].forEach(n => { const L = levelsList_(rows, n); s[n] = sents.filter(t => has(t, L).length).length; });
-  /* an indicative point is covered when half its content words (four letters up) stand in the answer */
-  s.content = key.points.filter(p => p.some(w => { const cw = levelsWords_(levelsPlain_(w)).filter(t => t.length >= 4 && !LEVELS_GLUE.has(t));
+  /* an indicative point is covered when half its content words (four letters up) stand in the answer; with no points there is nothing to
+     measure, so no content signal (its weight then counts for nothing, as a signal never measured) */
+  if (key.points.length) s.content = key.points.filter(p => p.some(w => { const cw = levelsWords_(levelsPlain_(w)).filter(t => t.length >= 4 && !LEVELS_GLUE.has(t));
     return cw.length && cw.filter(t => low.indexOf(' ' + t) >= 0).length >= Math.ceil(cw.length / 2); })).length;
   s.points = key.points.length;
   s.words = words.length;
@@ -222,7 +223,7 @@ const levelsShare_ = (sig, wt) => { const v = sig[wt.sig]; if (v === undefined) 
   return wt.sig === 'spell' || wt.sig === 'demarc' ? Math.max(0, Math.min(1, (v - wt.at) / (1 - wt.at))) : Math.max(0, Math.min(1, v / wt.at)); };
 /* ONE OBJECTIVE'S LEVEL AND MARK, and each criterion met or not. */
 function levelsScore_(sig, row) {
-  const wts = levelsWeights_(row.weights).filter(w => !(w.sig === 'content' && !sig.points)), met = [], missed = [];
+  const wts = levelsWeights_(row.weights), met = [], missed = [];
   let got = 0, tot = 0;
   wts.forEach(w => { const sh = levelsShare_(sig, w); if (sh === null) return; got += w.w * sh; tot += w.w; (sh >= 1 ? met : missed).push(w.sig); });
   const share = tot ? got / tot : 0, cuts = String(row.cuts || '0.1 0.3 0.5 0.7').split(/\s+/).map(Number), n = cuts.length;

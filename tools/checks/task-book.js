@@ -29,7 +29,7 @@ function faults(read, plant) {
   if (!mk({ start: '2026-12-10T16:00', repeat: 'FREQ=WEEKLY;BYDAY=MO,TH' }).why) out.push('a repeat a task cannot say (two weekdays) is booked anyway');
   /* ONE DOUBLE-BOOKING RULE, ANY TASK */
   const ov = plant.overlap || $('taskOverlap_'), now = '2026-12-09T09:00';
-  const a = { task_id: 'A', title: 'Maths', person_id: ['PO', 'PK'], when: '2026-12-10T16:00', minutes: 60, repeat: 'weekly' };
+  const a = { task_id: 'A', title: 'Maths', person_id: ['PO', 'PK'], when: '2026-12-10T16:00', length: 60, repeat: 'weekly' };
   const b = (p, w, x) => Object.assign({ task_id: 'B', title: 'Piano', person_id: p, when: w }, x || {});
   if (!ov(a, [b('PK', '2026-12-17T16:30')], now)) out.push('two overlapping timed tasks of one person (a repeat\'s second week) are not warned of');
   if (ov(a, [b('PX', '2026-12-17T16:30')], now)) out.push('tasks of different people are warned of');
