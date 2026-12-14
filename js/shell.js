@@ -247,6 +247,12 @@ function kindSay_(x) { const n = ((defOf_(x) || {}).rows || {}).named; if (n && 
    anything it reads (an answer, a tick, the clock) may have changed.
    Kept on the record itself under a symbol (no detail: Object.keys and JSON never see it), by the detail's own small number. */
 let DETAIL_PAINT_ = 0, FACET_IX_ = 0;
+/* WHAT A RECORD ANSWERS IS KEPT WHILE NOTHING IT READS HAS CHANGED (owner: slow once signed in; 14 Dec, a Task tap as the owner worked a record's
+   details out ~497,000 times, every library record's answer-moved details again at each paint and each step warmed ahead): kept by its data and
+   viewer (stuffKey_), the answers (TRIED_V_) and the minute (a time detail: Today, This week), asked once a paint; never by the paint alone. */
+let DETAIL_VER_ = '', DETAIL_VER_AT_ = '';
+const detailVer_ = () => { const at = DETAIL_PAINT_ + ':' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + ':' + (typeof STUFF_V_ === 'number' ? STUFF_V_ : ''); /* an answer or new data between paints counts at once */
+  if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_() + '|' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
 const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('facet');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
@@ -260,9 +266,12 @@ const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFroze
   const src = (detailPure_(f) || detailSteady_(f)) && REC_SRC_.get(x);
   if (src && (detailPure_(f) || LIB_ROW_.has(src) || SLICE_ROW_.has(src))) { let p = DETAIL_PURE_.get(src); if (!p || p.u !== USER) DETAIL_PURE_.set(src, p = Object.assign([], { u: USER })); const o = p[i]; if (o !== undefined) return o; const b = SLICE_ROW_.has(src) && typeof learnSliceAns_ === 'function' ? learnSliceAns_(src, f) : undefined; return (p[i] = b !== undefined ? b : detailOwnNow_(f, x)); }
   let s = x[DETAIL_SYM_];
-  if (!s) { s = { at: DETAIL_PAINT_, v: [] }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
-  else if (s.at !== DETAIL_PAINT_) { s.at = DETAIL_PAINT_; s.v = []; }
-  const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); };
+  if (!s) { s = { at: '', v: [], pat: -1, p: [] }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
+  /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
+     (the answer, the clock), a school's or a price is asked again each paint, as ever (tools/checks/tick-counts.js). */
+  if (detailPure_(f)) { const ver = detailVer_(); if (s.at !== ver) { s.at = ver; s.v = []; } const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }
+  if (s.pat !== DETAIL_PAINT_) { s.pat = DETAIL_PAINT_; s.p = []; }
+  const o = s.p[i]; return o !== undefined ? o : (s.p[i] = detailOwnNow_(f, x)); };
 const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   if (f.money && x && typeof x === 'object' && !sees_(x, detailCol_(f, x) || f.field)) return []; /* a price only where the viewer may see it (no price to a child) */
   /* A DETAIL READ BY A FUNCTION (details `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column: what the task itself says. because: site.form */

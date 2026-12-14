@@ -1,0 +1,42 @@
+/* @family. — tools/checks/tap-work.js A TAP, SIGNED IN AS THE OWNER, DOES NO WORK ALREADY DONE (owner: slow once signed in; 14 Dec, on the
+   owner-shaped made-up Ledger, tools/signed-in-cost.mjs: Task 515,455 records' details worked out, Task again 449,619, Task › Questions 259,270):
+   every listed row is the same object while its record and occurrence are (learn.js listRowOf_), and what any record answers is kept while its data, viewer, answers and minute are
+   (shell.js detailVer_). So after the first look a tap works out again only the
+   details a function reads (an answer, the clock, which still go each paint): Task again and Task › Questions at most AGAIN_MAX details each. Work is counted, never time (CI's clock is noisy).
+   Planted: every listed row made afresh; what a record answers asked again every paint. because: should.now */
+'use strict';
+const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
+const AGAIN_MAX = { Task2: 300000, Questions: 200000 }; /* 14 Dec: 229,219 and 141,095 (before: 449,619 and 259,270); lower them as they fall */
+const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => {', 'const detailOwnNow_ = (f, x) => { window.DN_ = (window.DN_ || 0) + 1;');
+const PLANTS = {
+  rows: t => COUNT(t).replace('if (k && k.t === t && k.m === m) return k.row;', ''),
+  paint: t => COUNT(t).replace("if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_()", "if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = DETAIL_PAINT_ + stuffKey_()"),
+};
+async function page(plant, file) {
+  const SB = require('../lib/site-browser.js'), own = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const pg = await SB.open({ as: 'admin', payload: JSON.stringify(Object.assign(JSON.parse(SB.PAYLOAD()), own)), js: PLANTS[plant] || COUNT,
+    answer: q => (own.asks && q.action === 'item' && own.asks[q.item + ':' + q.door]) || null,
+    ready: () => window.PAYLOAD_IN === true && !!document.querySelector('#s-stuff [data-do]'), timeout: 90000, settle: 2000 });
+  const n = {};
+  for (const step of ['Task', 'clear', 'Task', 'Questions']) {
+    await pg.evaluate(t => { window.DN_ = 0; if (t === 'clear') { pathGo_({ t: 'clear' }); return; } const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(e => e.textContent.trim() === t); if (b) b.click(); }, step);
+    await SB.settled(pg, { timeout: 60000 }).catch(() => {});
+    n[step + (n[step] != null ? '2' : '')] = await pg.evaluate(() => window.DN_ || 0);
+  }
+  await pg.close(); return n;
+}
+function run(text, tracked, plant) {
+  const file = path.join(os.tmpdir(), 'tap-work-' + process.pid + '.json');
+  const d = spawnSync(process.execPath, [path.join(__dirname, '..', 'signed-in-cost.mjs')], { env: Object.assign({}, process.env, { SIGNED_COST_DUMP: file }), encoding: 'utf8', timeout: 60000 });
+  if (!fs.existsSync(file)) return ['the owner-shaped payload was not made: ' + String(d.stderr || d.stdout).slice(0, 300)];
+  const r = spawnSync(process.execPath, [__filename, '--page'], { input: JSON.stringify({ plant: plant ? plant.p : '', file }), encoding: 'utf8', timeout: 170000 });
+  try { fs.unlinkSync(file); } catch (e) {}
+  let o; try { o = JSON.parse(r.stdout); } catch (e) { return ['the page did not open: ' + String(r.stderr || r.stdout).slice(0, 300)]; }
+  if (!plant) console.log('tap-work: details worked out ' + JSON.stringify(o));
+  return Object.keys(AGAIN_MAX).filter(k => o[k] > AGAIN_MAX[k]).map(k => k.replace('2', ' again') + ': ' + o[k] + ' details worked out, over ' + AGAIN_MAX[k]);
+}
+if (require.main === module && process.argv[2] === '--page') {
+  let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const o = JSON.parse(s); page(o.plant, o.file).then(x => process.stdout.write(JSON.stringify(x), () => process.exit(0)), e => { console.error(e && e.stack || e); process.exit(1); }); });
+}
+module.exports = { run, fail: 'a tap as the owner works out again what nothing changed', pass: 'after the first look, a tap as the owner works out only what changed',
+  breaks: [{ what: 'every listed row made afresh', p: 'rows' }, { what: 'a record\'s answers asked again every paint', p: 'paint' }] };
