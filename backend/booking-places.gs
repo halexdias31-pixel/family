@@ -79,7 +79,7 @@ function placeEventsOn_(days, docketItems) {
 }
 /* EVERY TASK AT A PLACE AND A TIME (owner, 13 Dec: a lesson is just a task with people and money): the task rows, not deleted, whose place
    and when are set. because: should.once */
-const placedTasks_ = () => itemRows_('task').map(it => Object.assign({ task_id: it.id }, it.data)).filter(d => !S(d[DELETED_F]) && S(d.place) && (whenRead_(d).start || whenRead_(d).dates.length));
+const placedTasks_ = () => taskRows_('task').map(it => Object.assign({ task_id: it.id }, it.data)).filter(d => !S(d[DELETED_F]) && S(d.place) && (whenRead_(d).start || whenRead_(d).dates.length));
 /* THE OWNER'S DOCKET EVENTS' LEADS TODAY (by their place in the list): what tickSort_ reads as `lead`, worked out, never stored. */
 function docketLeads_(items, now) {
   const day = ISO_DAY_START_RE.test(S(now)) ? S(now).slice(0, ISO_DAY_LEN) : tickIso_(Math.floor(Date.now() / 6e4)).slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)

@@ -17,8 +17,8 @@ function run() {
   const CELL = (gs.match(/const ITEM_CELL_KINDS = (\{[^\n]*\});/) || [])[1], cells = CELL ? JSON.parse(CELL) : {};
   const guarded = kv => { const e = A.items[kv] || {}, h = e.handler || e.other, k = kv.split(':')[0];
     if (h === 'taskSave_') { const st = (cells[k] || {}).store || {};
-      return (st.in === 'config' && /const SK = itemKind_\('setting'\), mine = row => taskMayChange_\('setting'/.test(gs))
-        || (st.whose === 'who' && /return S\(r\[colName_\('madeBy'\)\]\) && taskMayChange_\('person', itemKind_\('person'\), r, v\)/.test(gs)); }
+      return (st.in === 'config' && /const SK = taskKind_\('setting'\), mine = row => taskMayChange_\('setting'/.test(gs))
+        || (st.whose === 'who' && /return S\(r\[colName_\('madeBy'\)\]\) && taskMayChange_\('person', taskKind_\('person'\), r, v\)/.test(gs)); }
     return !!h && new RegExp('function ' + h + '\\(body, action, began\\) \\{\\n  \\{ const no = ownerOnly_\\(body\\); if \\(no\\) return no; \\}').test(gs); };
   Object.keys(IP).forEach(kv => { if (guarded(kv)) IP[kv] = ['admin']; });
   const names = src => new Set([...((src || '').matchAll(/^\s*'?([\w:]+)'?:/mg))].map(m => m[1]));

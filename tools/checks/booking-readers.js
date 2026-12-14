@@ -13,7 +13,7 @@ function faults(read, plant) {
   fs.readdirSync(path.join(ROOT, 'backend')).filter(f => /\.gs$/.test(f) && f !== 'cards-gen.gs').map(f => 'backend/' + f).forEach(f => {
     let s = R(f);
     if (plant && plant.reader && f === 'backend/doget.gs') s = s.replace('bookingRows_()', "readKind_('booking').rows");
-    if (ALLOWED.indexOf(f) < 0 && /readKind_\(\s*['"]booking['"]\s*\)|itemKind_\(\s*['"]booking['"]\s*\)/.test(s)) out.push(f + ' reads bookings past the one reader (booking.gs bookingTabs_)');
+    if (ALLOWED.indexOf(f) < 0 && /readKind_\(\s*['"]booking['"]\s*\)|taskKind_\(\s*['"]booking['"]\s*\)/.test(s)) out.push(f + ' reads bookings past the one reader (booking.gs bookingTabs_)');
   });
   const L = require('../lib/docket-rows.js'), x = L.book(), $ = x.$, J = JSON.stringify, H = require('../lib/backend-vm.js').HEAD;
   x.mk('things', [H.things,

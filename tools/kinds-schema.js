@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /* @step fast — kinds.json fields -> data/settings/kinds.schema.json (JSON Schema, owner meta 29 Nov) because: word:derive (least work: code does it, not a person) */
 /* @family. — tools/kinds-schema.js JSON SCHEMA FOR THE KINDS (owner meta, 29 Nov: standard formats): each kind's declared fields (kinds.json `fields`, `list.fields`) -> data/settings/kinds.schema.json, generated, never typed. */
-/* kinds.json stays the one source; the save-time check (backend/items.gs itemField_) reads the same declarations; this is their standard (draft 2020-12) form for any outside tool. */
+/* kinds.json stays the one source; the save-time check (backend/items.gs taskDetail_) reads the same declarations; this is their standard (draft 2020-12) form for any outside tool. */
 'use strict';
 const path = require('path');
 const { ROOT, read, writeIfChanged, main } = require('./lib/gen.js');
 const T = require('./lib/thing.js');
 const OUT = 'data/settings/kinds.schema.json';
-/* ONE FIELD, BY ITS kinds.json TYPE (the types itemField_ knows). */
+/* ONE FIELD, BY ITS kinds.json TYPE (the types taskDetail_ knows). */
 function prop(F) {
   const t = F.type || 'text', o = {};
   if (t === 'number') { o.type = 'number'; if (F.min !== undefined) o.minimum = F.min; if (F.max !== undefined) o.maximum = F.max; }

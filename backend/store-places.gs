@@ -2,7 +2,7 @@
    a task, so no lesson rows are left: lesson-tasks-13dec wrote each as a task). One row of the things tab each: words its name; set whose
    place it is; online when it has a Meet link (placeOnlinePure_). Every place reader and writer goes through this file: allPlaces_,
    placesOf_, placeSet_, placesTab_, routesOf_, routesPut_; and the person rows a viewer is given (personRowsFor_). because: site.holds+should.once */
-const jsonOr_ = (v, d) => { const x = itemJson_(v); return x === undefined ? d : x; };
+const jsonOr_ = (v, d) => { const x = taskJson_(v); return x === undefined ? d : x; };
 
 /* A PLACE IS A PERSON ROW (owner, 10 Dec: a place is an account no one signs into): one place, kept by `owner`, as its things row of kind
    person, its goal `place` (what makes it one, as `teaches` makes a tutor), its set [its own id, the owner] as a person's [person_id,
@@ -12,7 +12,7 @@ function placeItemPure_(p, owner) {
   const o = Object.assign({}, p), name = o.name; delete o.name; delete o.lead;
   return { id: S(p.id), kind: 'person', words: name === undefined ? '' : JSON.stringify(name), goal: PLACE_GOAL_, set: JSON.stringify([S(p.id), owner ? S(owner) : null]), time: '', fields: JSON.stringify(o) };
 }
-function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = itemJson_(r.words); if (w !== undefined) o.name = w; return o; }
+function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = taskJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
    link as `link` (online when it is a Meet link; owner, 9 Dec: one link detail, no `meet`), every other cell under its own name, blanks left out. Pure. */
 const VENUE_AS_PLACE = { venue_id: 'id', town: 'address' }; // because: site.holds (the venues columns said in the place words)
