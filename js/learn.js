@@ -669,7 +669,7 @@ const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TIC
    as a task naming it (tasks.gs taskSet_), so it is in both Dockets. because: should+persons */
 const ITEM_SET = {};
 const taskOwned_ = x => [].concat((((defOf_(x) || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
-const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = listOf_;
+const taskSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = listOf_;
   if (taskOwned_(x)) return list(x.person_id);
   const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const sharePeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
@@ -741,15 +741,15 @@ const taskShareable_ = x => !!(USER && x && x.id != null && (x.sharedId || !!(de
 const sharedChange_ = x => (x.sharedId && typeof changePills_ === 'function' ? [changePills_(Object.assign({}, x, { kind: 'task', id: x.sharedId, task_id: x.sharedId }))] : []);
 const sharePart_ = x => (taskShareable_(x) ? [].concat(x.sharedId && (x.people || []).length ? [pill_('said', { text: (x.people || []).join(', ') })] : [], sharedChange_(x),
   [pill_('form', { data: { share: pickKey_(x) }, html: [pill_('typed', { attrs: { name: 'w', enterkeyhint: 'send', maxlength: 80, autocomplete: 'off' }, label: { w: 'share-add-account' }, hint: { w: 'share-add-account' } }), pill_('send', { text: { w: 'share' } })] })]) : []);
-function itemShareTyped_(x, who) {
+function taskShareTyped_(x, who) {
   who = String(who || '').trim(); if (!who || !taskShareable_(x)) return;
   const k = pickKey_(x), own = !!x.sharedId || taskOwned_(x);
-  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => itemShareTyped_(x, who) });
+  saved_(outbox_({ action: 'item', mode: 'set', kind: x.sharedId ? 'task' : x.kind, id: x.sharedId || x.id, item: own ? '' : k, words: nameOf_(x), when: whenRead_(x).day || '', notes: x.notes || '', who }), { again: () => taskShareTyped_(x, who) });
 }
 function itemPills_(x) {
   const ppl = USER && x && x.id && (taskOwned_(x) || !learnAsk_(x)) ? sharePeople_() : [], pr = [].concat(...SHARE_PARTS_.map(f => f(x))), typed = sharePart_(x);
   if (!ppl.length && !pr.length && !typed.length) return '';
-  const k = pickKey_(x), set = itemSetOf_(x);
+  const k = pickKey_(x), set = taskSetOf_(x);
   return pill_('row', { data: { toggles: true }, html: (ppl.length ? [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) : []).concat(pr) }) + typed.join('');
 }
 /* PRINT AND POST UNDER SHARE (owner, 8 Dec: no new buttons; docs/print-post.md, data/settings/owner.json): on any card of a Finder selection that holds
@@ -852,13 +852,13 @@ function einkTap_(el) {
   asked_(() => api(Object.assign({ action: 'item', mode: 'eink' }, el.dataset.op === 'renew' ? { op: 'renew' } : einkSyncOf_(stuffTasksBuild_().find(r => pickKey_(r) === el.dataset.k) || {})))).then(r => {
     EINK.said = r && (r.error || r.said) || ''; if (r && r.key) EINK.key = r.key; paint(); }, () => { EINK.said = ''; STORE.said = { w: 'no-connection-retry' }; paint(); });
 }
-function itemSetPerson_(el) {
+function taskSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffTasksBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
-  const now = itemSetOf_(x), out = now.indexOf(p) !== -1;
+  const now = taskSetOf_(x), out = now.indexOf(p) !== -1;
   const was = ITEM_SET[k], had = k in ITEM_SET; ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
   saved_(outbox_({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: taskOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
-    { undo: () => { if (had) ITEM_SET[k] = was; else delete ITEM_SET[k]; }, again: () => itemSetPerson_(el), back: () => itemSetPerson_(el) });
+    { undo: () => { if (had) ITEM_SET[k] = was; else delete ITEM_SET[k]; }, again: () => taskSetPerson_(el), back: () => taskSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */

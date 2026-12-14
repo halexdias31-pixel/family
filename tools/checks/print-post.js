@@ -40,7 +40,7 @@ function faults(read, plant) {
     holdsSite_ = r => !!r && r.person_id === 'POWN'; taskViewer_ = row => ({ row, id: row ? row.person_id : '', admin: holdsSite_(row), site: holdsSite_(row), child: !!row && row.role === 'student' });
     newId_ = p => p + Object.keys(__tasks).length;
     taskWrite_ = (b, v) => { const t = b.item; __tasks[t.task_id] = Object.assign({}, __tasks[t.task_id] || {}, t, { by: v.id }); return { ok: true, kind: 'task', id: t.task_id }; };
-    itemDeleteOf_ = (k, b) => { __gone.push(b.task_id); delete __tasks[b.task_id]; return { ok: true }; };
+    taskDeleteOf_ = (k, b) => { __gone.push(b.task_id); delete __tasks[b.task_id]; return { ok: true }; };
     libContent_ = ids => ({ items: Object.fromEntries(ids.map(t => [t, { html: '<p>Work out 3 &times; 4 &le; &pi;r<sup>2</sup></p>', answer: '12', mark_words: 'B1 cao' }])), missing: [] });`);
   if (plant && plant.code) $(plant.code);
   const kid = 'findPerson("", "PKID")', own = 'findPerson("", "POWN")';

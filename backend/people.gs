@@ -978,7 +978,7 @@ function alert_(person, kind, msg) {
     try {
       /* A NOTICE IS A SHARED TASK IN THE PERSON'S LIST (owner, 4 Dec): no notifications place; the notice is one task, its set the person, in their `notices` list. because: should.oneway+site.holds */
       const cap = f => ((((taskKind_('task') || {}).list || {}).fields || (taskKind_('task') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
-      itemPut_('task', null, whenSet_({ task_id: Utilities.getUuid(), person_id: [pidOf_(p)], list: NOTICE_LIST_,
+      taskPut_('task', null, whenSet_({ task_id: Utilities.getUuid(), person_id: [pidOf_(p)], list: NOTICE_LIST_,
         title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), notes: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('notes')) }, { day: Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') }));
     } catch (err) { /* the list is best-effort here; the channel still carries it */ }
   }
