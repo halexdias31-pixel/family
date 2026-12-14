@@ -51,7 +51,7 @@ function mapsMinutes_(from, to, mode) {
 }
 /* THE OWNER WHOSE PLACES THESE ARE: the site's owner; their home, mode and cached routes. */
 function routeOwner_() {
-  const R = readKind_('person').rows, row = R.find(r => holdsSite_(r)) || null;
+  const row = siteHolderRow_();
   return row ? { row, home: placeWherePure_(row), mode: travelModePure_(row[colName_('travelMode')]), routes: routesOf_(row) } : null;
 }
 /* THE LEADS FOR THESE EVENTS, any new pair asked once and kept in the owner's cell. */
