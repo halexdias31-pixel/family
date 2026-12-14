@@ -31,7 +31,7 @@ function faults(read, plant) {
   /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); AN ACTION IS A PROPERTY TAG, AN ADJECTIVE (Shareable, Readable, Drawable) */
   if (!/const doneTags_ = [^\n]*pill_\('said'/.test(sh) || /pill_\('choice'[^\n]*t: 'tries'/.test(sh)) out.push('the mark is tapped (a description is not)');
   { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['shareable', 'readable', 'drawable'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action is a property tag named as an adjective)'); }); }
-  if (!/label: \{ w: 'answerable' \}, hint: \{ w: 'answerable' \}/.test(ln)) out.push('js/learn.js: the answer tag is not Answerable');
+  if (!/label: \{ w: 'write' \}, hint: \{ w: 'write' \}/.test(ln)) out.push('js/learn.js: the answer tag does not say the one word (Write…)');
   /* A LINK: opens */
   if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
   /* ONE LOOK: an action tag looks as every tag (no small, muted action row) */

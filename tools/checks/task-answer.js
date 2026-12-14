@@ -16,7 +16,7 @@ async function page(plant) {
     const x = stuffItemsBuild_().find(r => r.activity === 'chess'), t = x && learnKeyOf_(x);
     const html = x ? card_(x, null, false, [x], [x]) : '';
     const send = v => { const b = document.createElement('input'); b.dataset.task = '1'; b.dataset.k = t; b.value = v; learnSubmit_(b); return learnDone_(x, t); };
-    const wrong = send('nope'), tried = !LEARN.tried[t] && entriesOf_(x).some(e => e.words === 'nope'), right = send('Done'), shown = /value="done"/.test(card_(x, null, false, [x], [x])), back = send('');
+    const wrong = send('nope'), tried = !LEARN.tried[t] && entriesOf_(x).some(e => e.words === 'nope'), right = send('Done'), shown = /data-f="got"[^>]*>1</.test(card_(x, null, false, [x], [x])) /* done is the mark "1 · of 1" (owner, 13 Dec: the tag is empty) */, back = send('');
     return { pill: !!t && html.indexOf('data-task=') !== -1, wrong, tried, right, shown, back };
   });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;

@@ -22,6 +22,7 @@
   "task-file": "File {n}",
   "drawable": "Drawable",
   "answerable": "Answerable",
+  "write": "Write\u2026",
   "share-link": "Copy the link",
   "share-image": "Share as image",
   "share-image-failed": "The image could not be made on this device.",
