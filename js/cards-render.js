@@ -231,8 +231,9 @@ const CARD_BLOCKS = {
   media: b => { const u = String(b.src || ''), look = b.look ? ` class="${esc(b.look)}"` : '', name = esc(b.title || '');
     /* A PICTURE MAY ALSO BE A TYPED http LINK OR ONE THIS PHONE JUST CROPPED (`data:image/`). */
     if (!/^(https:|data\/|docs\/|[\w-]+\.(png|jpe?g|svg|webp|gif)$)/i.test(u) && !(b.kind === 'image' && /^(http:|data:image\/)/i.test(u))) return '';
-    if (b.kind === 'video') return `<video${look} src="${esc(u)}" controls playsinline preload="metadata"></video>`;
-    if (b.kind === 'image') return `<img${look} src="${esc(u)}" alt="${name}"${b.async ? ' decoding="async"' : ''}>`;
+    /* EACH KIND OF FILE ITS OWN ELEMENT, by name (no kind branched on); any other is framed. */
+    const els = { video: () => `<video${look} src="${esc(u)}" controls playsinline preload="metadata"></video>`, image: () => `<img${look} src="${esc(u)}" alt="${name}"${b.async ? ' decoding="async"' : ''}>` };
+    if (Object.prototype.hasOwnProperty.call(els, b.kind)) return els[b.kind]();
     return `<iframe${look} src="${esc(u)}" title="${name}" loading="lazy" allow="${esc(b.allow || 'encrypted-media; picture-in-picture')}"${b.full ? ' allowfullscreen' : ''}></iframe>`; },
   /* A DRAWING AS DATA: shapes `{ el, a: { attrs }, text, kids }`, each a vector element of a fixed set, every value escaped. */
   drawing: b => cardDraw_(b.node),

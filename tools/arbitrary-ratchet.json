@@ -77,8 +77,6 @@
   "js/shared-time.js": 3
  },
  "branches": {
-  "backend/items.gs": 1,
-  "js/cards-render.js": 1,
   "js/mark-levels.js": 1
  }
 }
