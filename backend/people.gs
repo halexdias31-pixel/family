@@ -164,7 +164,7 @@ function handleLetters_(v) {
 
 /* WHERE A PERSON FIRST SHOWS UP when their row has no joined_on: every tab whose columns (SCHEMA, kinds.json ledger) name a person and a
    date, [tab, its person columns, its dated columns]; a row marks each person it names at each of its dates. Derived, not listed.
-   because: world (a thing on a row was there at the row's time) + should (least work: said once, in the schema) */
+   because: world (a task on a row was there at the row's time) + should (least work: said once, in the schema) */
 const HANDLE_ACTIVITY = Object.keys(SCHEMA).filter(t => t !== 'people').map(t => [t,
   SCHEMA[t].filter(c => /^(person|parent|child)_id$/.test(c)), SCHEMA[t].filter(c => /_(at|on)$|^at$/.test(c))])
   .filter(x => x[1].length && x[2].length);
@@ -824,7 +824,7 @@ function kidNamesOff_(v, idx) {
     const kind = Object.prototype.toString.call(x);
     if (kind !== '[object Object]' && kind !== '[object Array]') return x;      // a Date, a Blob
     seen.add(x);
-    /* AN ARRAY'S ITEMS ARE WHAT ITS KEY SAYS THEY ARE — `forChildren: ['Thistlebrook']` is names. */
+    /* AN ARRAY'S TASKS ARE WHAT ITS KEY SAYS THEY ARE — `forChildren: ['Thistlebrook']` is names. */
     if (Array.isArray(x)) { for (let n = 0; n < x.length; n++) x[n] = walk(x[n], field); return x; }
     Object.keys(x).forEach(k => {
       const val = walk(x[k], k);
@@ -958,9 +958,9 @@ function notifyOf_(r) {
   return { to: S(r && r.email), held: addressPending_(r), kinds: kinds };
 }
 
-/* ---------- AN ALERT IS A SHARED THING (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one thing of the
+/* ---------- AN ALERT IS A SHARED TASK (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one task of the
    `alert` kind (kinds/alert.json), its set the person (the owner's own alerts, sent to no row, his), so it is in their list with all the
-   other things they see (items.gs taskMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
+   other tasks they see (items.gs taskMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
    how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
    and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
    because: site.holds+persons */

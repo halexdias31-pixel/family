@@ -115,10 +115,10 @@ if (process.argv[2] === '--breaks') {
     await settle(pg);
     if (!(await under(pg))) bad.push('an empty body after: ' + did.join(' › '));
     /* EVERY FACET IN TURN (owner, 6 Dec): no thing's card is drawn while a facet still splits what is in view; the cards are the path's end. */
-    const early = await pg.evaluate(() => { if (typeof nextFacet !== 'function') return '';
+    const early = await pg.evaluate(() => { if (typeof nextStep !== 'function') return '';
       /* SEED 5951 (13 Dec): signed out, Task's row came from the library's path file (js/shell.js paintPath_ `lean`) while the walk counted the records in hand without it: the page's own view is the truth then */
       if (typeof learnPathView_ === 'function' && (() => { try { const v = learnPathView_(); return v && v !== 'coming'; } catch (e) { return false; } })()) return '';
-      const items = joinedOf_(kept_(stuffTasksBuild_().filter(x => kindOf_(x).label))).filter(x => typeof signItemOf_ !== 'function' || !signItemOf_(x)) /* the Sign in item is never split on (js/shell.js paintPath_ `real`) */, f = nextFacet(items);
+      const items = joinedOf_(kept_(stuffTasksBuild_().filter(x => kindOf_(x).label))).filter(x => typeof signItemOf_ !== 'function' || !signItemOf_(x)) /* the Sign in item is never split on (js/shell.js paintPath_ `real`) */, f = nextStep(items);
       const cards = (STUFF.sel || []).filter(x => !(typeof signItemOf_ === 'function' && signItemOf_(x))).length; /* no card before the leaf, but the Sign in item (owner, 13 Dec; one's own card waits too, owner 14 Dec) */
       if (!f || /^(type|kindEnd)$/.test(f.field)) return '';
       if (cards) return f.field + ' still splits ' + items.length + ' things, yet ' + cards + ' card(s) drawn';

@@ -1,7 +1,7 @@
 /* @family. — tools/checks/films-reach.js A FILM IS FOUND BY ITS OWN STEPS (live, 11 Dec: the owner's Drive films reached the page, ASKS_.rows.video,
    but no step led to them: Task offered exam first, and films carry no exam). With made-up films in the payload, on the owner's page (jsdom,
    tools/lib/site-browser.js), from Task every step is tapped by a value a film itself carries, never "Does not matter", until film cards show;
-   it takes a few taps, and the card opens with its Drive player. Nothing is named: each step is whatever the page derives (js/view.js nextFacetsNow_).
+   it takes a few taps, and the card opens with its Drive player. Nothing is named: each step is whatever the page derives (js/view.js nextStepsNow_).
    Planted: a task's the generality rule dropped, as a kind is. because: should.now+persons */
 'use strict';
 const FILMS = ['Notflix kids', 'Notflix adults', 'Documentaries'].map((c, i) => ({ id: 'video-f' + i, kind: 'task', activity: 'video', category: 'film',

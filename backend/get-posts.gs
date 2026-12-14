@@ -17,7 +17,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* AND THE VIEWER'S OWN FLAGS (owner, 16 Nov), so each flag tile is drawn on or off. */
   try { payload.myFlags = meAsked ? myFlags_(meAsked[colName_('personId')]) : []; } catch (err) { payload.myFlags = []; }
 
-  /* NO SPOTLIGHT (form: a pill only if choosing it does a thing; should: the site never chooses for a person): nothing is put in front of everybody. */
+  /* NO SPOTLIGHT (form: a pill only if choosing it does something; should: the site never chooses for a person): nothing is put in front of everybody. */
 
   /* THE DAYS NOBODY IS TAUGHT — bank holidays and INSET days. § */
 

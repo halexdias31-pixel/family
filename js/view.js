@@ -1,4 +1,4 @@
-/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextFacets` — every detail that
+/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextSteps` — every detail that
    splits what is left, one row per end — and every record's card part not drawn by its kind is its detail, shown as `sees_` allows
    (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
@@ -21,14 +21,14 @@ const sayUnit_ = (n, u) => { try { return sayFmt_(locale_(), u).format(n); } cat
    stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
    leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
    a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list detail ("a|b|c") is never one
-   string: a work's title (WORK_TITLES_, every `w_work` the library holds: The Sign of Four) keeps its published case. sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
+   string: a work's title (WORK_TITLES_, every `w_work` the library holds: The Sign of Four) keeps its published case. sayLines_ makes it a line per task, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
 const SAY_SEP_ = '|';
 /* A NAME IS SAID AS ITS SOURCE WROTE IT (owner, 13 Dec: "investigating small Business", "health and Performance"): never recased at display. tools/checks/no-recase.js */
 /* A SOURCE'S PUBLISHED NAME (js/shared.js SOURCE_NAMES, tools/source-names.js) is said exactly as it publishes it: never recased, its "&" kept. because: should.word */
 const sayPublished_ = s => typeof SOURCE_NAMES === 'object' && Object.values(SOURCE_NAMES).indexOf(String(s)) !== -1;
 const sayTidy_ = s => sayPublished_(s) ? String(s) : (String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
   .replace(/\s*&\s*(?!#?\w+;)/g, ' and ') /* an entity (&#x27;) is never a word */.replace(/\s{2,}/g, ' ')); /* every name: because: site.form */
-/* A LIST DETAIL AS ITS LINES: each item one formatted line (newlines and the separator both end an item). */
+/* A LIST DETAIL AS ITS LINES: each task one formatted line (newlines and the separator both end a task). */
 const sayLines_ = v => String(v == null ? '' : v).split(/\n+|\|/).map(t => t.trim()).filter(Boolean).map(sayTidy_);
 const say_ = v => esc(sayRaw_(v));
 /* TEXT: end */
@@ -41,11 +41,11 @@ const say_ = v => esc(sayRaw_(v));
 /* PILL: begin */
 const PILL_IS_ = { pending: ['span', { class: ['pill', 'pending'], 'aria-hidden': 'true' }], choice: ['button'], send: ['button', { type: 'submit' }], said: ['span', { class: 'pill' }], mark: ['span', { class: ['pill', 'logo'] }],
   name: ['input', { class: 'sign-box', type: 'text', autocomplete: 'username', enterkeyhint: 'go' }], lang: ['button', { class: 'lang-pick' }],
-  box: ['input', { class: 'ans-box', type: 'text' }], 'long-box': ['textarea', { class: 'ans-box' }], answer: ['div', { class: 'ans' }], key: ['div', { class: 'ans-key' }], under: ['div', { class: 'ans-fig' }], go: ['a'], /* the pills. because: site.form */
+  box: ['input', { class: 'ans-box', type: 'text' }], 'long-box': ['textarea', { class: 'ans-box', rows: '1' }], answer: ['div', { class: 'ans' }], key: ['div', { class: 'ans-key' }], under: ['div', { class: 'ans-fig' }], go: ['a'], /* the pills. because: site.form */
   typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], head: ['h3', { class: 'head' }], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
   row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
-  body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
+  body: ['div'], photo: ['span', { class: 'face-photo', 'aria-hidden': 'true' }], picture: ['a', { class: ['pill', 'face-photo'], target: '_blank', rel: 'noopener' }], /* a picture tag: tapped, full size (shell.js cardPicTag_) */ title: ['p', { class: 'item' }], 'name-tag': ['span', { class: ['pill', 'name'] }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (taskCardOf_). because: site.form */
   play: ['a', { class: 'play', target: '_blank', rel: 'noopener' }], /* a file's picture; a tap plays it in its own player (kinds.json card `play`: a video task; shell.js playPill_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 /* WHAT IS NOT READY YET (owner, 13 Dec: every tap answers in the same frame): `n` blank tag outlines, gently pulsing (css .pill.pending), in a
@@ -60,17 +60,17 @@ function pill_(is, o) {
   if (o.label != null) a['aria-label'] = sayRaw_(o.label);
   if (o.hint != null) a.placeholder = sayRaw_(o.hint);
   const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');
-  /* a raw list given as one string is never shown as one: its items, " · " between. because: site.form */
+  /* a raw list given as one string is never shown as one: its tasks, " · " between. because: site.form */
   const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join)
     : typeof o.text === 'string' && o.text.indexOf(SAY_SEP_) !== -1 ? esc(sayLines_(o.text).join(' \u00b7 ')) : say_(o.text);
   /* THE UNDO BAR (mock-up, 5 Dec): what was done on the left, the bold "Undo" on the right; one pill, two words. because: should.once */
   const bar = a['data-do'] === 'undo' && inner.indexOf(' \u00b7 ') !== -1 ? inner.split(' \u00b7 ').map(t => '<span>' + t + '</span>').join('') : inner;
 
-  /* NO EMPTY PILL, EVER (owner, item 42): a button with no words and no label is not drawn. because: persons (see clearly only what stands out) */
+  /* NO EMPTY PILL, EVER (owner, point 42): a button with no words and no label is not drawn. because: persons (see clearly only what stands out) */
   if (d[0] === 'button' && !String(inner).replace(/<[^>]*>|&nbsp;/g, '').trim() && !a['aria-label']) return '';
   return '<' + d[0] + at + (bar !== inner ? ' aria-label="' + inner + '"' : '') + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + bar + '</' + d[0] + '>');
 }
-/* THE ONE CARD (owner, item 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open details), the body
+/* THE ONE CARD (owner, point 20, 5 Dec; 6 Dec: no left slot): one row of pills (its time, its open details), the body
    (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
    task, as on a question, the answer is the one way to complete it (Submit "done", learn.js learnSubmit_); the circle only shows. A done card greys; a lesson is
    the site's one colour turned green. No screen has a card of its own. because: should.once+site.form+persons (see clearly only what stands out) */
@@ -92,7 +92,7 @@ const textBlocks_ = (lines, numbered) => { const out = []; let cur = null; const
 const sentenceEnd_ = t => { const s = String(t == null ? '' : t), m = /[\s\S]*[.!?\u2026]["'\u201d\u2019)\]]*(?=\s|$)/.exec(s); return m && /[^.!?\u2026"'\u201d\u2019)\]\s]\s*$/.test(s) ? m[0] : s; };
 const textBody_ = blocks => pill_('reading', { join: '', html: blocks.map((b, i) => (b.h ? pill_('head', { text: b.h }) : pill_('line', { text: i === blocks.length - 1 ? sentenceEnd_(b.p) : b.p }))) });
 /* ITS TAGS (owner, 6 Dec: derived from the path): o.tags, small pills on the title line, each a fact said once (shell.js cardTags_). */
-const itemCard_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.tags || []) /* no code or id on a card (owner, 13 Dec card spec) */.filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
+const taskCardOf_ = o => { const head = [].concat(o.badge ? [o.badge] : [], o.slot ? [o.slot] : [], o.tags || []) /* no code or id on a card (owner, 13 Dec card spec) */.filter(Boolean).map(t => (String(t).charAt(0) === '<' ? t : pill_('said', { text: t }))).filter(t => !o.title || t.replace(/<[^>]*>/g, '').trim() !== String(o.title).replace(/<[^>]*>/g, '').trim()).join(' '), s = /* a fact once: no pill says the title again */ o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0));
   /* ONE RULE FOR EVERY CARD (owner, 13 Dec card spec, owner.json decisions): one row of tags: its picture tag (o.photo, or the icon given, o.pic; none for none), its name tag (bold), then its tags. tools/checks/card-spec.js */
   const plain = o.title ? String(o.title).replace(/<[^>]*>/g, '').trim() : '', pic = o.photo || (o.pic ? pill_('photo', { text: o.pic }) : '') /* NO INVENTED INITIAL (owner, 13 Dec card v4): no picture detail, no picture tag */, name = o.title ? pill_('name-tag', { html: o.title }) : '';
   const ring = ''; /* NO TICK RING, NO DONE LOOK (owner, 7 Dec): the score pills say it (shell.js cardScore_); the answer pill does it */
@@ -117,7 +117,7 @@ const pillGrow_ = t => { t.style.height = 'auto'; t.style.height = t.scrollHeigh
 /* PILL: end */
 
 /* ONE LAYOUT (site.form, owner 4 Dec): every screen is screen_(path, row, parts): the path's pills, then the one row of next choices (a next
-   row only when it has no more area), then the thing's parts. A part that is pills only joins the row; ROW_END_ ends one. No other code lays
+   row only when it has no more area), then the task's parts. A part that is pills only joins the row; ROW_END_ ends one. No other code lays
    out a screen. tools/checks/one-screen.js. (pills) because: site.form */
 const ROW_END_ = '\u0000';
 const PILLS_ONLY_ = /^(?:\s|<p class="chips">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill(?: [a-z-]+)*"[^>]*>[^<]*<\/span>)*$/;
@@ -140,7 +140,7 @@ function answerEnds_(items, facet, endAt) {
   if (ENDS_NOW_) ENDS_NOW_.set(facet, { at, covered });
   return { at, covered };
 }
-/* EACH DETAIL'S ENDS, KEPT BY PATH under the same key as the next choices (nextFacetsLib_), so the warm-up (shell.js nextWarm_) can work them
+/* EACH DETAIL'S ENDS, KEPT BY PATH under the same key as the next choices (nextStepsLib_), so the warm-up (shell.js nextWarm_) can work them
    out one detail a turn, never holding the page for the whole count; ENDS_NOW_ is the path's while its choices are worked out. */
 const NEXT_ENDS_ = new Map(); let ENDS_NOW_ = null;
 function nextEndsOf_(path, lib) {
@@ -149,7 +149,7 @@ function nextEndsOf_(path, lib) {
   NEXT_ENDS_.delete(path); NEXT_ENDS_.set(path, e); if (NEXT_ENDS_.size > 12) NEXT_ENDS_.delete(NEXT_ENDS_.keys().next().value);
   return e.ends;
 }
-/* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
+/* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next tasks they can choose, at once, those for one end in one row ... a row for
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
    each detail not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
    ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the details in the fixed door order
@@ -160,32 +160,32 @@ function nextEndsOf_(path, lib) {
    when its declaration says so (`step: false`: a date, a calculator note), when its values are topics of the learning web (`web`: found
    through the web), or when its detail names an id the detail does not say in words (a name ending Id/_id, read as it is). because: should.now */
 const stepNot_ = f => !!f && (f.step === false || !!f.web || (/(^id|Id|_id)$/.test(f.field) && !(f.read && f.read.by === 'fn')));
-/* WHAT IS GOT COMES AFTER WHAT THE THING IS (owner, 7 Dec): a detail about the viewer's attempt (`attempt`, declared) is asked and said last. */
+/* WHAT IS GOT COMES AFTER WHAT THE TASK IS (owner, 7 Dec): a detail about the viewer's attempt (`attempt`, declared) is asked and said last. */
 const attemptLast_ = f => (f && f.attempt ? 1 : 0);
 /* A PART UNDER ITS PARENT (`under`, declared): asked once its parent is chosen (a part named on its own, `alone`, once its parent is
-   answered "Does not matter" too: any work's books; a question number means nothing without its paper), or once its parent no longer splits what is in view (one paper in view: its questions are the next split). because: site.form (every thing has one parent only; its address is
+   answered "Does not matter" too: any work's books; a question number means nothing without its paper), or once its parent no longer splits what is in view (one paper in view: its questions are the next split). because: site.form (every task has one parent only; its address is
    its parents). Path-walk seed 313289 (14 Dec): Set texts › writing "Does not matter" left book unasked, so the leaf drew every chapter of
    every work (9.8 MB of cards, 38 s of jsdom) and a loaded CI runner never settled. */
 const underOpen_ = (f, items) => !f.under || STUFF.filters.some(c => c.field === f.under && (c.value !== ANY_ || f.alone))
-  || facetValues(items, detailDef_(f.under)).length < 2;
+  || detailValues(items, detailDef_(f.under)).length < 2;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
-/* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every item): the answer for the
-   same list on the same path in the same paint is the one already worked out (shell.js FACET_PAINT_ counts paints). */
-let NEXT_FACETS_ = { at: -1, items: null, out: null };
-function nextFacets(items) {
-  if (typeof FACET_PAINT_ !== 'number') return nextFacetsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
+/* ONCE A PAINT FOR ONE LIST (the row, its one real choice and its rows each asked it again, every detail over every task): the answer for the
+   same list on the same path in the same paint is the one already worked out (shell.js DETAIL_PAINT_ counts paints). */
+let NEXT_STEPS_ = { at: -1, items: null, out: null };
+function nextSteps(items) {
+  if (typeof DETAIL_PAINT_ !== 'number') return nextStepsNow_(items); /* no paints to count (a check's own sandbox): asked afresh */
   const path = JSON.stringify(STUFF.filters);
-  const n = typeof FACET_N_ === 'object' ? FACET_N_ : null; /* the counts that order the details are asked too */
-  if (NEXT_FACETS_.items === items && NEXT_FACETS_.at === FACET_PAINT_ && NEXT_FACETS_.path === path && NEXT_FACETS_.n === n) return NEXT_FACETS_.out;
-  const lib = nextFacetsLib_(items, path, n);
-  const was = lib && NEXT_FACETS_LIB_.get(path);
+  const n = typeof DETAIL_N_ === 'object' ? DETAIL_N_ : null; /* the counts that order the details are asked too */
+  if (NEXT_STEPS_.items === items && NEXT_STEPS_.at === DETAIL_PAINT_ && NEXT_STEPS_.path === path && NEXT_STEPS_.n === n) return NEXT_STEPS_.out;
+  const lib = nextStepsLib_(items, path, n);
+  const was = lib && NEXT_STEPS_LIB_.get(path);
   if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) {
-    NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out: was.out }; return was.out; }
+    NEXT_STEPS_ = { at: DETAIL_PAINT_, items, path, n, out: was.out }; return was.out; }
   ENDS_NOW_ = lib ? nextEndsOf_(path, lib) : null;
-  let out; try { out = nextFacetsNow_(items); } finally { ENDS_NOW_ = null; }
-  NEXT_FACETS_ = { at: FACET_PAINT_, items, path, n, out };
-  if (lib) { NEXT_FACETS_LIB_.delete(path); NEXT_FACETS_LIB_.set(path, { key: lib.key, src: lib.src, out });
-    if (NEXT_FACETS_LIB_.size > 12) NEXT_FACETS_LIB_.delete(NEXT_FACETS_LIB_.keys().next().value); }
+  let out; try { out = nextStepsNow_(items); } finally { ENDS_NOW_ = null; }
+  NEXT_STEPS_ = { at: DETAIL_PAINT_, items, path, n, out };
+  if (lib) { NEXT_STEPS_LIB_.delete(path); NEXT_STEPS_LIB_.set(path, { key: lib.key, src: lib.src, out });
+    if (NEXT_STEPS_LIB_.size > 12) NEXT_STEPS_LIB_.delete(NEXT_STEPS_LIB_.keys().next().value); }
   return out;
 }
 /* ACROSS PAINTS, FOR THE LIBRARY (live, 9 Dec: a tap on Learn worked the next choices out over ~16,000 questions and 88 details afresh, 1.2-1.5 s
@@ -194,13 +194,13 @@ function nextFacets(items) {
    the payload rows' words, the counts, the viewer's answers (LEARN.tried) and the minute are all the same, the choices are the ones worked out last time.
    Anything else in view (a Docket, a person, a lesson) is asked afresh each paint, as before. tools/checks/finder-keep.js. because: should.now */
 const PAYLOAD_ROW_ = {}; /* a payload row's place in the list; its words are in the key */
-const NEXT_FACETS_LIB_ = new Map(); /* by path, the last 12 */
+const NEXT_STEPS_LIB_ = new Map(); /* by path, the last 12 */
 const sameSrc_ = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
-function nextFacetsLib_(items, path, n) {
+function nextStepsLib_(items, path, n) {
   if (typeof learnRows_ !== 'function' || typeof REC_SRC_ !== 'object') return null;
   const rows = learnRows_(); if (!rows.length || !items.length) return null;
-  const mine = nextFacetsLib_.rows === rows ? nextFacetsLib_.set : (nextFacetsLib_.set = new Set(rows));
-  nextFacetsLib_.rows = rows;
+  const mine = nextStepsLib_.rows === rows ? nextStepsLib_.set : (nextStepsLib_.set = new Set(rows));
+  nextStepsLib_.rows = rows;
   const src = new Array(items.length), other = [];
   for (let i = 0; i < items.length; i++) { const x = items[i], r = REC_SRC_.get(x); if (!r || (typeof tickListed_ === 'function' && tickListed_(x))) return null;
     if (mine.has(r)) src[i] = r; else { src[i] = PAYLOAD_ROW_; other.push(r); } }
@@ -212,12 +212,12 @@ function nextFacetsLib_(items, path, n) {
   return { src, key: [path, rows, said, Math.floor(Date.now() / 60000)] };
 }
 /* WHAT THE PATH KEEPS, KEPT TOO (live, 9 Dec: after the next choices were kept, a tap's 0.2-0.4 s was mostly kept_ asking each of ~16,000
-   records its details again, the Answer pill's words read afresh per record): under the same key as the next choices (nextFacetsLib_: the
+   records its details again, the Answer pill's words read afresh per record): under the same key as the next choices (nextStepsLib_: the
    library rows themselves, any other row by its words, the answers, the viewer, the minute), by path, the places in the list that the path
    keeps are the ones it kept last time. tools/checks/finder-keep.js. because: should.now */
 const KEPT_LIB_ = new Map();
 function keptKept_(all) {
-  const path = JSON.stringify(STUFF.filters), lib = typeof nextFacetsLib_ === 'function' ? nextFacetsLib_(all, path, null) : null;
+  const path = JSON.stringify(STUFF.filters), lib = typeof nextStepsLib_ === 'function' ? nextStepsLib_(all, path, null) : null;
   if (!lib) return kept_(all);
   const was = KEPT_LIB_.get(path);
   if (was && was.key.every((v, i) => v === lib.key[i]) && sameSrc_(was.src, lib.src)) return was.ix.map(i => all[i]);
@@ -226,15 +226,15 @@ function keptKept_(all) {
   if (KEPT_LIB_.size > 12) KEPT_LIB_.delete(KEPT_LIB_.keys().next().value);
   return out;
 }
-function nextFacetsNow_(items) {
+function nextStepsNow_(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
-  /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some things in view
-     answer and some do not is a choice too, since choosing it shows not all. because: site.form (every thing has one parent only; its address is its parents) */
+  /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: details `under`); a parent that some tasks in view
+     answer and some do not is a choice too, since choosing it shows not all. because: site.form (every task has one parent only; its address is its parents) */
   const heads = new Set(stepOrder_().map(f => f.under).filter(Boolean));
   /* A DETAIL EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the details its
-     own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a thing belongs with the end it was made for) */
+     own declared `facets` (and its kind) are asked, derived from the declarations, never listed. because: should.now+persons (a task belongs with the end it was made for) */
   const lk = items.length && items.every(x => libAct_(x) === (x && x.kind) && ((defOf_(x) || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null; /* a folded library row (a task with a library activity) is no list's own */
   /* and a detail the list itself declares (its `list.fields`) said through its own reader (a part named as its detail: a task's place, said from its place card; schema.json parts, every record's) */
   const lf = lk && new Set([].concat(...lk.map(k => (((KINDS_()[k] || {}).list || {}).fields || []).map(f => f.f))));
@@ -243,7 +243,7 @@ function nextFacetsNow_(items) {
   /* A DETAIL NO KIND IN VIEW CAN CARRY (its `kinds`, kinds.json; tools/checks/finder-values.js proves no other record answers it) is no choice here, asked of no card */
   const kindsIn = new Set(items.map(detailKind_)), none = f => !!f.kinds && !f.kinds.some(k => kindsIn.has(k));
   const scan = full => stepOrder_().forEach(facet => { if (none(facet)) return;
-    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (item 20). because: site.form */
+    if (facet.heading /* a detail that orders a list (no heading row, owner 13 Dec) is never a step */ || (own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && stepNot_(facet)) || !underOpen_(facet, items)) return; /* a part only under a REAL parent: "Does not matter" for subject left the options of every subject (Fashion and Textiles, Product Design, Synergy) as Learn's whole row (point 20). because: site.form */
     if (!full && probe.some(x => !detailOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
@@ -251,14 +251,14 @@ function nextFacetsNow_(items) {
     /* A DETAIL ONLY SOME ITEMS HOLD (declared `some`: whose it is, owner 9 Dec) is a choice even with one value, while it narrows. */
     const some = facet.some && covered && covered < items.length;
     if ((at.size < 2 && !some && !(heads.has(facet.field) && covered < items.length)) || (covered < 2 && !some) || (!full && covered < items.length) || facetWhy_(items, facet)) return;
-    const vals = facetValues(items, facet); if (!vals.length) return;
+    const vals = detailValues(items, facet); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
   });
   scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
-  /* ONE ROW (owner, 4 Dec; proven on /next/): one detail, the first in the door order (stepOrder_) then the fewest distinct values (2 or more, fewer than the things);
+  /* ONE ROW (owner, 4 Dec; proven on /next/): one detail, the first in the door order (stepOrder_) then the fewest distinct values (2 or more, fewer than the tasks);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
   const order = stepOrder_(), rank = f => order.indexOf(f);
@@ -285,7 +285,7 @@ function nextFacetsNow_(items) {
   return best ? [Object.assign([{ facet: best[0], values: [...new Set(best[1])] }], { end: (groups.find(g => g.some(c => c.facet === best[0])) || { end: 0 }).end })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
-const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
+const nextStep = items => ((nextSteps(items)[0] || [])[0] || {}).facet || null;
 
 /* ANY OTHER PART IS A DETAIL (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
@@ -296,7 +296,7 @@ const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null
 const fieldDef_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).fields) || []).find(d => d.f === p) || {};
 const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
 /* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
-   code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of detail names (the record's or any schema's) — known by the name's and the value's shape, never a detail list. because: word:notice (a person can notice only a few things at once) */
+   code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of detail names (the record's or any schema's) — known by the name's and the value's shape, never a detail list. because: word:notice (a person can notice only so much at once) */
 const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
   return /(^|_)ids?$|^kind$/i.test(p) || /[a-z]Ids?$/.test(p) || BOOL_WORD_RE.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
     || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r))
@@ -327,7 +327,7 @@ const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null 
   || (Array.isArray(v) && !v.length) || fieldNested_(v) || !sees_(Object.assign({}, r, { kind: k }), p) ? null
   : { type: 'text', f: p, text: label_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
 
-/* A NESTED VALUE IS ITS OWN PILLS (form: each named thing a pill saying itself): an object's details, and each object in a list, drawn by the
+/* A NESTED VALUE IS ITS OWN PILLS (form: each named value a pill saying itself): an object's details, and each object in a list, drawn by the
    same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: site.form+should.word */
 const fieldNested_ = v => v != null && typeof v === 'object' && (!Array.isArray(v) || v.some(x => x != null && typeof x === 'object'));
 const fieldParts_ = (p, r, k) => { const v = r && r[p];
@@ -372,7 +372,7 @@ function kindRows_(R) {
     /* `named`: the detail `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons (what is known about a person is shown only to them and those who look after them) */
     if (nm && r[nm.as] == null && nm.map && nm.map[r[nm.field]] != null) r[nm.as] = nm.map[r[nm.field]]; return r; });
 }
-/* A RECORD'S TIME (kinds.json `order`: its first detail that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
+/* A RECORD'S TIME (kinds.json `order`: its first detail that holds one); a list of times gives its next from now, else its last. because: word:time (everything is in a place at a time, and change takes time) */
 /* NOW TO THE MINUTE (ISO, UTC), made once a minute: a sort asks timeOf_ twice a comparison. because: word:time */
 let NOW_MIN_ = [NaN, ''];
 const nowMinute_ = () => { const m = Math.floor(Date.now() / 6e4); if (m !== NOW_MIN_[0]) NOW_MIN_ = [m, new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN)]; return NOW_MIN_[1]; };
@@ -383,14 +383,14 @@ function timeOf_(x) {
     if (v != null && v !== '' && typeof v !== 'object') return String(v); }
   return '';
 }
-/* IN TIME: a timed record before an untimed one, the timed by their time. because: word:time (things are in a place at a time, and change takes time) */
+/* IN TIME: a timed record before an untimed one, the timed by their time. because: word:time (everything is in a place at a time, and change takes time) */
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
 /* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` detail and not its `unless`, for a viewer who `may_` its `who`, a form whose
    inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` details and its fixed `set`; the kind's rows asked again. because: persons */
 const ACT_ROWS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
-/* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): an item holding a rule's detail (a LEGO set's `set_number`) is named by the
-   world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the item. because: word:derive */
+/* WHAT ONE ROOT DETAIL GIVES (kinds.json `derive`, owner 6 Dec): a task holding a rule's detail (a LEGO set's `set_number`) is named by the
+   world file's row and opens the rule's link with the value filled in; nothing but the root is kept on the task. because: word:derive */
 const taskDerived_ = r => { const D = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.derive) || [];
   const d = r ? D.find(x => r[x.field] != null && String(r[x.field]).trim() !== '') : null; if (!d) return null;
   const v = String(r[d.field]).trim(), n = (d.names || {})[v] || {};
@@ -417,13 +417,13 @@ const CARD_TOOL_ = {};
 let CARD_ADDRESS_ = '';
 /* A TASK ONE MADE (owner, 10 Dec: Whose › Made by me): a row of the kind's store (sharedId) whose made_by is this account is one's own too. */
 const madeMine_ = x => !!(USER && x && x.sharedId && [USER.personId, USER.person_id, USER.id].filter(Boolean).map(String).indexOf(String(x.made_by || x.madeBy || '')) !== -1);
-/* ONE'S OWN ITEM: a Docket item held in the viewer's own cell, or a task one made (an `own` tool's condition). because: should.private+persons */
+/* ONE'S OWN TASK: a Docket task held in the viewer's own cell, or a task one made (an `own` tool's condition). because: should.private+persons */
 const ownItem_ = x => !!(USER && x && ((!x.sharedId && listOwnCell_(x)) || madeMine_(x)) );
-/* DELETE: the item taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
-   the stored cell, and the item is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
+/* DELETE: the task taken out of the viewer's own Docket cell, saved as every Docket save is (todo:save, its base); a stale base is answered with
+   the stored cell, and the task is taken out of that one. The screen changes at once; a failed save puts it back. because: persons */
 const itemCellKey_ = x => String(x.line != null ? x.line : x.id != null ? x.id : String(x.title || '').split('\n')[0]);
 const itemCellSame_ = key => it => it && String(it.id != null ? it.id : String(it.title || '').split('\n')[0]) === key;
-/* ONE CHANGE TO ONE'S OWN DOCKET ITEM (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
+/* ONE CHANGE TO ONE'S OWN DOCKET TASK (Delete): `items` changes the cell's list, `rows` the rows on screen; the screen changes at once,
    the one save sends it, a failed save puts it back. because: should.once */
 const itemCellChange_ = (x, items, rows, again) => {
   const cut = raw => { let c = {}; try { c = typeof raw === 'string' ? JSON.parse(raw) : JSON.parse(JSON.stringify(raw || {})); } catch (e) { c = {}; } (c.lists || []).forEach(l => { l.items = items(l.items || []); }); return c; };
@@ -431,7 +431,7 @@ const itemCellChange_ = (x, items, rows, again) => {
   const had = DATA[askKeep_(x.kind)];
   D.todo = JSON.stringify(cut(was)); if (Array.isArray(had)) keep_(askKeep_(x.kind), rows(had)); paint();
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
-/* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the item's `deleted` detail (when); the item stays in its cell,
+/* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the task's `deleted` detail (when); the task stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
 const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
     writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
@@ -447,7 +447,7 @@ function actsPart_(x) {
   /* SHARE AND THE MORE TAG AT THE END OF THE ROW (owner, 13 Dec card spec): Submit (where an answer is asked) and Share always; the rest of the
      tools behind the more tag (⋯), shown once it or one of them is on. The row is drawn into the card's one row of tags (css/030-card.css). tools/checks/card-spec.js */
   /* EVERY TOOL AN ORDINARY TAG (owner, 13 Dec card v4): no more tag, no row of its own; Share last, in the one order (kinds.json actions). */
-  const may = t => (!t.ask || itemAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
+  const may = t => (!t.ask || taskAct_(x) === 'answer') /* a question's tools only where a question is asked (kinds.json `ask`) */ && (!t.self || ownCardOf_(x)) /* Sign out, Change PIN: only on one's own card */ && (!t.own || ownItem_(x)) && switchOn_(t.switch) /* Uploadable: one's own, and only while adding is on (settings.json taskCreate) */;
   const row = pill_('row', { data: { toggles: true }, html: T.filter(may).map(t => pill_('choice', { do: 'card-tool', data: { k, t: t.tap }, on: on === t.tap || (t.tap === 'ruler' && on === 'protractor') || (t.tap === 'pin' && SIGN.step === 'change'), text: { w: t.word } })) });
   return row + (ownCardOf_(x) && SIGN.step === 'change' ? pinPart_() : '') + (on ? cardToolPart_(x, k, on) : '');
 }
@@ -468,7 +468,7 @@ const cardMeasure_ = on => on === 'ruler'
   ? '<svg viewBox="0 0 160 20" role="img" aria-label="ruler">' + Array.from({ length: 151 }, (_, i) => '<line x1="' + (5 + i) + '" y1="0" x2="' + (5 + i) + '" y2="' + (i % 10 ? (i % 5 ? 4 : 7) : 10) + '" stroke="currentColor" stroke-width=".2"/>' + (i % 10 ? '' : '<text x="' + (5 + i) + '" y="17" font-size="5" text-anchor="middle" fill="currentColor">' + i / 10 + '</text>')).join('') + '</svg>'
   : '<svg viewBox="0 0 120 64" role="img" aria-label="protractor"><path d="M10 60 A50 50 0 0 1 110 60 Z" fill="none" stroke="currentColor" stroke-width=".4"/>' + Array.from({ length: 19 }, (_, i) => { const r = Math.PI * i / 18, c = Math.cos(r), sn = Math.sin(r);
     return '<line x1="' + (60 + 50 * c).toFixed(2) + '" y1="' + (60 - 50 * sn).toFixed(2) + '" x2="' + (60 + 45 * c).toFixed(2) + '" y2="' + (60 - 45 * sn).toFixed(2) + '" stroke="currentColor" stroke-width=".3"/><text x="' + (60 + 40 * c).toFixed(2) + '" y="' + (61 - 40 * sn).toFixed(2) + '" font-size="4" text-anchor="middle" fill="currentColor">' + i * 10 + '</text>'; }).join('') + '</svg>';
-/* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json task items,
+/* THE CALCULATOR IS ITS OWN TASK (owner, 13 Dec card v4: never a card button; Task › Tool): the task `calculator` (kinds.json tasks,
    its activity's `draw`) drawn as its typed sum and its answer under it. + - * / ^ and brackets, read by a small parser (never eval).
    tools/checks/calc-task.js */
 function calcPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
@@ -481,7 +481,7 @@ const calcOf_ = s => { const t = String(s).replace(/×/g, '*').replace(/÷/g, '/
   const U = () => (t[i] === '-' ? (i++, -U()) : t[i] === '(' ? (i++, ((v) => (i++, v))(P())) : +t[i++]);
   const v = t.length ? P() : NaN; return i === t.length && isFinite(v) ? +v.toPrecision(12) : ''; };
 document.addEventListener('input', e => { const b = e.target; if (!b || !b.classList || !b.classList.contains('calc-box')) return; const o = b.parentNode.querySelector('.calc-out'); if (o) o.textContent = '= ' + calcOf_(b.value); });
-/* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json task items): any text typed or pasted into its one typed pill is shown
+/* THE SPEED READER IS A TOOL (owner, 13 Dec; Task › Tool, kinds.json tasks): any text typed or pasted into its one typed pill is shown
    one word at a time in the pill under it, a word every SPEED_MS_; typed again, it starts again. tools/checks/tool-tasks.js */
 const SPEED_MS_ = 240;
 function speedPad_(x) { /* a function, not a const: card_ finds an activity's `draw` on the page's global object */
@@ -524,7 +524,7 @@ const cardTool_ = el => { const k = el.dataset.k, t = el.dataset.t;
     const words = c ? [...c.querySelectorAll('.card > div > :not(.item):not(.chips):not(form)')].map(n => n.textContent).join('. ') : ''; if (words.trim()) sp.speak(new SpeechSynthesisUtterance(words)); return; }
   const was = CARD_TOOL_[k] || ''; 
   CARD_TOOL_[k] = t === 'ruler' ? (was === 'ruler' ? 'protractor' : was === 'protractor' ? '' : 'ruler') : was === t ? '' : t; paint(); };
-/* ONE ENTRY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
+/* ONE ENTRY PILL (owner, 4 Dec): every answer the site gives to a task a person sent (waiting, saved, refused, not
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
    because: should.oneway+should.word */
 /* choices:entry */
@@ -552,9 +552,9 @@ function kindMake_() {
   Object.keys(K).filter(k => K[k].make).forEach(k => { keep_(k + 's', [].concat(ASKS_.rows[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
     .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {}))))))); });
 }
-/* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a thing is made by picking its kind, then each of its typed details by
+/* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a task is made by picking its kind, then each of its typed details by
    picking (kinds.json `list.fields`, else the kind's `fields`: a choice its options, a date the next days, a flag yes or no, words the values
-   already held, else typed); the thing exists once its last detail is filled, sent as the one action `item` (mode write). A thing is changed by
+   already held, else typed); the task exists once its last detail is filled, sent as the one action `item` (mode write). A task is changed by
    tapping one of its detail pills and picking the new value, the same picker, the same write: tasks, lessons, a person's own details (their
    settings) alike. No per-kind form. tools/checks/one-make.js. because: should.oneway+site.form */
 const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
@@ -576,13 +576,13 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
 const MAKE_ = { got: {}, at: null, change: '' };
 /* THE ONE WRITE, its answer said by the one entry (reply_). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());
-/* CHANGE: on a chosen thing a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
+/* CHANGE: on a chosen task a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S DETAILS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each detail the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
    A CARD SHOWS ONLY DETAILS THAT HAVE A VALUE (owner, 10 Dec): a detail with none is no row, never an empty row said as unset (tools/checks/card-valued.js). because: should.once+site.form */
 const cardValued_ = (x, f) => x[f] != null && x[f] !== '';
 const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
-  return fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_({ tags: [label_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
+  return fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => taskCardOf_({ tags: [label_(k, G.f), pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
       text: fieldSay_(k, G.f, x[G.f]) })], html: [F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join('') + addDetail_(x, k, F); };
 /* ADD A DETAIL (owner, 10 Dec: any record may carry any detail its kind allows): every card one may change ends in one control, its
    pills the kind's details that have no value; one tapped, its choices (or a box to type in) follow, picked it is written as any change. because: should.once+site.form */
@@ -590,7 +590,7 @@ const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f ===
    is the site's own, never offered under Add a detail; one list for every kind (kinds.json details.setting). tools/checks/card-valued.js. because: should.once */
 const settingOf_ = f => [].concat(ITEM_KINDS.settings || []).indexOf(f) !== -1;
 const addDetail_ = (x, k, F) => { const empty = fieldsOf_(k).filter(G => !cardValued_(x, G.f) && !settingOf_(G.f)); if (!empty.length) return '';
-  return itemCard_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: label_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
+  return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: label_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
@@ -604,61 +604,61 @@ const mePart_ = () => { if (!USER || !mayEdit_('person')) return ''; const x = O
   return changePills_(x); };
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a detail
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other detail waits behind a tap. A detail
-   the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */
+   the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only so much at once) */
 /* the heading is the kind's first needed detail (`list.need`), else the record's proper name; a detail is part of the rule by its schema (`rule`). */
 const cardHead_ = x => { const n = (((defOf_(x) || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: word:word (the site uses each word in one sense only) */
-const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (things are in a place at a time, and change takes time) */
+const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (everything is in a place at a time, and change takes time) */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
 /* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js tickOccur_), a daily HH:MM its next today or
-   tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: word:time (things are in a place at a time, and change takes time) */
-const CARD_NEXT_ = 2; /* because: word:time (things are in a place at a time, and change takes time) */
+   tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: word:time (everything is in a place at a time, and change takes time) */
+const CARD_NEXT_ = 2; /* because: word:time (everything is in a place at a time, and change takes time) */
 function cardNext_(x) {
   const now = tickMin_(new Date().toISOString()), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
-  if (whenRead_(x).start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
+  if (whenRead_(x).start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (everything is in a place at a time, and change takes time) */
   else { const w = whenRead_(x); [{ v: w.dates.concat(w.day != null ? [w.day] : []) }].concat(cardTimes_(x.kind).filter(f => f !== 'when' && WHEN_OLD_.indexOf(f) < 0).map(f => ({ v: x[f] }))).forEach(({ v: V }) => [].concat(V == null ? [] : V).forEach(v => { const hm = HH_MM_PARTS_RE.exec(String(v)); /* because: world:standards */
     const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); } /* because: world:standards */
-  const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
+  const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (everything is in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }
 const cardWhen_ = o => sayRaw_({ when: o.m * 6e4, opts: Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
   o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' }) }); /* because: world:standards */
 /* THE FACE: the heading and its times (`· 14:00`); THE REST: every other detail, as `fieldPart_` draws it, the heading's and the rule's never. */
 /* WHAT IS THE SAME ON EVERY CARD IN VIEW CARRIES NOTHING (least-noticing): those details are dropped from each card (the chips already say them),
-   and a card whose heading is one of them is titled by the shortest detail that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only a few things at once) */
+   and a card whose heading is one of them is titled by the shortest detail that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only so much at once) */
 const cardSame_ = xs => { if (xs.length < 2) return [];
   return Object.keys(xs[0]).filter(p => xs[0][p] != null && typeof xs[0][p] !== 'object' && xs.every(x => String(x[p]) === String(xs[0][p]))); };
 /* NO TWO SIBLINGS SAY ONE NAME (owner, 3 Dec: Hiring was a row of identical Lesson pills): cards in view whose headings are alike are each
    named further by what tells them apart, who, what and when, the details that differ among them, as `fieldPart_` says them (never a price:
-   a price is no name). Set by paint for the cards it draws. because: should.word (each word in one sense only: a thing's own word) */
+   a price is no name). Set by paint for the cards it draws. because: should.word (each word in one sense only: a task's own word) */
 let CARD_TWINS_ = new Map();
 const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
   xs.forEach(x => { const h = head(x); by.set(h, (by.get(h) || []).concat([x])); });
-  by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should.word (each word in one sense only: a thing's own word) */
+  by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should.word (each word in one sense only: a task's own word) */
     const ps = [...new Set([].concat(...g.map(x => Object.keys(x))))].filter(p => fieldDef_(g[0].kind, p).unit !== 'pence' && !/pence$/i.test(p)
       && cardHides_(g[0]).indexOf(p) === -1 && g.some(x => String(x[p]) !== String(g[0][p])));
-    /* the fewest details, in order, that make every name in the group its own. because: should.now (fewest things) */
+    /* the fewest details, in order, that make every name in the group its own. because: should.now (fewest parts) */
     const say = (x, n) => [h].concat(ps.slice(0, n).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => b.text)).join(' · ');
     let n = 1; while (n < ps.length && new Set(g.map(x => say(x, n))).size < g.length) n++;
     if (ps.length) g.forEach(x => out.set(x, say(x, n))); });
   return out; };
-/* THE FACE: its heading (a twin's named further), and its times. because: should.word (each word in one sense only: a thing's own word) */
+/* THE FACE: its heading (a twin's named further), and its times. because: should.word (each word in one sense only: a task's own word) */
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
   let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
-    .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only a few things at once) */
-  if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should.word (each word in one sense only: a thing's own word) */
+    .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only so much at once) */
+  if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should.word (each word in one sense only: a task's own word) */
   return { head, when: t.map(cardWhen_) }; };
 /* the owner's settled way (data/settings/settings.json choices): choices:order. because: owner */
-/* THE ONE ITEM (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
+/* THE ONE TASK (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
    scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
-   choices its items share, never items. because: should.once */
+   choices its tasks share, never items. because: should.once */
 const ITEM_CORE_SKIP_ = /^(kind|id|name|title|people|person_id|time|start|rrule)$/;
 const taskCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
   people: listOf_(x.person_id),
   choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
-/* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): an item with its own answer (a question) is answered by it, every other item by the word done; no kind is marked to be one. because: should.once */
-const itemAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
+/* EVERYTHING IS A TASK, COMPLETED BY ANSWERING (owner, 9 Dec: kind is just a detail): a task with its own answer (a question) is answered by it, every other task by the word done; no kind is marked to be one. because: should.once */
+const taskAct_ = x => (x && learnAsk_(x) ? 'answer' : 'tick');
 /* WHAT IT ASKS, SAID (facets.json `activity`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
 /* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds.json `library` `joined`). because: should.true */
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(LIBS_()).some(q => (KINDS_()[q] || {}).answer && (LIBS_()[q].joined || {}).kind === k);
@@ -680,8 +680,8 @@ function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + 
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
   return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
 /* ITS ACTIVITY, AS STORED (owner, 10 Dec: the steps under Task split on the stored `activity`, so practicals and inserts are told from
-   textbooks): the activity the item holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
-   name, else its own key; an item with no activity takes no part in the step. because: word:derive */
+   textbooks): the activity the task holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
+   name, else its own key; a task with no activity takes no part in the step. because: word:derive */
 /* WHAT IS THIS, ONE DETAIL (owner, 11 Dec: kind, activity and category all answered it): a task's lower-case `category` (the task standard; a
    film says film), else its title's prefix until the standard has moved it (shared-time.js taskArea_), else its stored activity; never two
    details for one question. tools/checks/one-what.js. because: should.once */
@@ -690,7 +690,7 @@ function categorySay_(x) { const a = activitySay_(x).say, lib = !!a && Object.ke
 function activitySay_(x) { let a = x && x.activity; if (!a || !(ITEM_KINDS.activity || {})[a]) a = x && (ITEM_KINDS.activity || {})[x.kind] ? x.kind : '';
   const q = Object.keys(LIBS_()).find(k => (LIBS_()[k].joined || {}).kind === a); if (q) a = q;
   return { say: a ? activityWord_(a) : '' }; }
-/* AN ACTIVITY'S NAME, ONE RULE (owner, 13 Dec: Questions beside Icon and Chess, Texts beside Textbooks): the plural of the one thing it holds,
+/* AN ACTIVITY'S NAME, ONE RULE (owner, 13 Dec: Questions beside Icon and Chess, Texts beside Textbooks): the plural of the one task it holds,
    its kinds.json `noun` (what it is: a set text, a textbook, a chess game), else its key; never a file's or a store's name. because: should.word */
 const PLURAL_ = w => (/(s|x|z|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
 const activityWord_ = a => capFirst_(PLURAL_(String(((ITEM_KINDS.activity || {})[a] || {}).noun || a)));
@@ -698,11 +698,11 @@ const activityWord_ = a => capFirst_(PLURAL_(String(((ITEM_KINDS.activity || {})
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(outbox_({ action: 'item', door: 'save', item: 'attempt', personId: USER.personId, sent: Date.now(),
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
-/* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
-   (itemAct_); a change here shows on every screen. because: should.once+site.form */
-const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.attrs, data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
+/* THE ONE TASK PILL (one core, step c): every task's own pill, a Question's and a Docket task's alike, one mould carrying the task's action
+   (taskAct_); a change here shows on every screen. because: should.once+site.form */
+const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.attrs, data: Object.assign({ k, item: taskAct_(x) }, o.data) }));
 /* A TASK ANSWERED DONE (owner.json, Tasks: every task is completed by answering): only Submit "done" calls this (learn.js learnSubmit_),
-   kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
+   kept with its time through done_ and filled at once; cleared and submitted, taken back (`back`). No tap of its own. The key a tap said is held per task, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};
 function taskAnswered_(t, typed) {
   const x = t && stuffTasksBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));

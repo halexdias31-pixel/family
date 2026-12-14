@@ -1,25 +1,25 @@
 /* @family. — tools/checks/one-card.js ONE CARD FOR EVERY ITEM (owner, 7 Dec: "ONE card renderer for every item; delete every other card path"):
-   in the site's code (js/, its bundle's sources), every call of the one card (view.js itemCard_) is inside js/shell.js card_, or is one of the
+   in the site's code (js/, its bundle's sources), every call of the one card (view.js taskCardOf_) is inside js/shell.js card_, or is one of the
    named cards that draw no item (the sign-in form, "Nothing here yet", the load-failed notice, one's own fields as rows). A kind draws its
    photo, name and body by its data (kinds.json card `photo`, `name`, `first`, `body`), never a card of its own: no kind's card names a `face`.
    The Docket's task is drawn by it too (owner, 7 Dec: tickPills_ folded into card_); no item path is left outside it.
    tools/checks/body-content.js draws every kind held through card_. Planted: a tutor's card of its own back; a kind's `face` back. because: should.once */
 'use strict';
-/* where itemCard_ may be called: the one card, then the cards that draw no item, each by the function or line it is in */
+/* where taskCardOf_ may be called: the one card, then the cards that draw no item, each by the function or line it is in */
 const ALLOWED = [
   { file: 'js/shell.js', in: 'card_', why: 'the one card' },
   { file: 'js/sign.js', in: 'signCard_', why: 'the sign-in form: no item' },
   { file: 'js/shell.js', has: "w: 'load-failed'", why: 'the load failed: no item' },
-  { file: 'js/view.js', has: 'fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => itemCard_(', why: "one's own fields, each a row to change: no item" },
-  { file: 'js/view.js', has: "return itemCard_({ tags: [pill_('said', { text: { w: 'add-detail' } })]", why: 'the one add-a-detail control under the fields: no item' }];
+  { file: 'js/view.js', has: 'fieldsOf_(k).filter(G => cardValued_(x, G.f)).map(G => taskCardOf_(', why: "one's own fields, each a row to change: no item" },
+  { file: 'js/view.js', has: "return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })]", why: 'the one add-a-detail control under the fields: no item' }];
 const PLANTS = {
-  face: t => t.replace('/* THE ONE CARD FOR EVERY ITEM', "const tutorCard_ = x => itemCard_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY ITEM"),
+  face: t => t.replace('/* THE ONE CARD FOR EVERY TASK', "const tutorCard_ = x => taskCardOf_({ look: 'face', title: esc(x.title) });\n/* THE ONE CARD FOR EVERY TASK"),
   data: t => t.replace('\n  "answer": {', '\n  "answer": {\n   "card": {"face": {"photo": ["image"]}},') };
 function faults(read, plant) {
   const out = [], files = ['js/shell.js', 'js/view.js', 'js/learn.js', 'js/sign.js', 'js/store.js', 'js/access.js', 'js/core.js'];
   files.forEach(f => { let src; try { src = read(f); } catch (e) { return; } if (plant === 'face' && f === 'js/shell.js') src = PLANTS.face(src);
     const lines = src.split('\n');
-    lines.forEach((l, i) => { if (!/itemCard_\(/.test(l) || /^const itemCard_ = /.test(l)) return;
+    lines.forEach((l, i) => { if (!/taskCardOf_\(/.test(l) || /^const taskCardOf_ = /.test(l)) return;
       /* the function a line is in: the nearest top-level `const name =` or `function name(` at or above it */
       let fn = ''; for (let j = i; j >= 0; j--) { const m = /^(?:const|let|function)\s+([\w$]+)/.exec(lines[j]); if (m) { fn = m[1]; break; } }
       const ok = ALLOWED.some(a => a.file === f && (a.in ? a.in === fn : l.indexOf(a.has) !== -1));

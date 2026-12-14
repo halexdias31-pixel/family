@@ -241,7 +241,7 @@ function makeBrandAccount(pin) {
   const row = addRow(t, {
     person_id: newId_('P'),
     first_name: name, last_name: '', handle: name,
-    /* NO `pin` HERE. It used to be `pin: String(pin)` — the brand account's PIN sitting in a spreadsheet cell in plain sight, which is the whole thing `authSetPin_` § */
+    /* NO `pin` HERE. It used to be `pin: String(pin)` — the brand account's PIN sitting in a spreadsheet cell in plain sight, which is the whole point `authSetPin_` § */
     email: email,
     /* Blank, not PENDING. An account waiting on a confirmation link nobody is going to send
        cannot log in, and the error it gives says nothing about why. */
@@ -652,7 +652,7 @@ function authoriseDrive() {
     }
   }
 
-  /* EVERY PERMISSION THE MANIFEST LISTS, asked of Apps Script rather than of a list kept here — a second copy of the manifest's scopes would be one more thing to § */
+  /* EVERY PERMISSION THE MANIFEST LISTS, asked of Apps Script rather than of a list kept here — a second copy of the manifest's scopes would be one more fact to § */
   let whole = '';
   try { whole = String(ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL).getAuthorizationStatus()); }
   catch (err) { whole = ''; }
@@ -800,7 +800,7 @@ function autoMigrate_() {
    Schema and run-once jobs (cheap when nothing is pending), and the Sunday email's hour, checked at most
    every ten minutes. Never throws. */
 const SETUP_CHECK_MS = 10 * 60 * 1000;
-/* A SCHEMA OR JOB THAT FAILED IS TRIED AGAIN AFTER THIS LONG (a page load sooner waits): long enough that one bad run cannot slow every load. because: word:notice (a person can notice only a few things at once) */
+/* A SCHEMA OR JOB THAT FAILED IS TRIED AGAIN AFTER THIS LONG (a page load sooner waits): long enough that one bad run cannot slow every load. because: word:notice (a person can notice only so much at once) */
 const SETUP_RETRY_MS = 2 * 60 * 1000;
 /* THE KEEP-BOOKED JOBS, one table: run on admin load (FAILED_<id> on error), shown on the setup card, and named in setupTriggerWhen_. */
 const KEEP_BOOKED = [
@@ -879,7 +879,7 @@ function backupJobRanAt_() {
 function setupOnAdminLoad_() {
   try {
     const props = PropertiesService.getScriptProperties(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
-    if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: word:notice (a person can notice only a few things at once)
+    if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: word:notice (a person can notice only so much at once)
     props.setProperty('SETUP_BOOKED_AT', String(Date.now()));
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t));
     ScriptApp.newTrigger(SETUP_RUN_FN).timeBased().after(1000).create();

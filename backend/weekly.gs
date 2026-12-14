@@ -1,10 +1,10 @@
 /* @family. — backend/weekly.gs THE WEEKLY EMAIL, REBUILT ON THE ONE CORE (owner, 13 Dec: queued, sending switched off). For each person, what
    is theirs this week: their tasks due in the next seven days (their own Docket's and every task they may see by the one set rule,
-   items.gs itemSharedTasks_), each occurrence by the one occurrence reader (js/shared-time.js tickOccur_), and the tasks others shared with
+   items.gs sharedTasksOf_), each occurrence by the one occurrence reader (js/shared-time.js tickOccur_), and the tasks others shared with
    them. Sent through the one mail door (people.gs mailSend_), which refuses while settings.json mail.send is false: nothing goes out. No
    trigger is installed; the owner runs weeklyEmailAll by hand once he switches mail on. Proven by tools/checks/weekly-email.js. § */
 
-/* ONE PERSON'S WEEK, pure: their items, now (London's 'YYYY-MM-DD HH:MM'), their id; { due: [{ title, at }], shared: [title] }. */
+/* ONE PERSON'S WEEK, pure: their tasks, now (London's 'YYYY-MM-DD HH:MM'), their id; { due: [{ title, at }], shared: [title] }. */
 function weeklyOf_(items, now, pid) {
   const lo = tickMin_(S(now).replace(' ', 'T')), hi = lo + 7 * TICK_DAY_MIN, name = x => S(x && x.title).split('\n')[0];
   const due = [];
@@ -30,7 +30,7 @@ function weeklyEmailAll() {
   let sent = 0;
   readKind_('person').rows.forEach(p => {
     if (!S(p.email) || S(p.weeklyEmail) === 'false' || p.weeklyEmail === false) return;
-    const items = docketTasksOf_(p).concat(itemSharedTasks_(taskViewer_(p))), m = weeklyMail_(weeklyOf_(items, now, pidOf_(p)), S(p.email));
+    const items = docketTasksOf_(p).concat(sharedTasksOf_(taskViewer_(p))), m = weeklyMail_(weeklyOf_(items, now, pidOf_(p)), S(p.email));
     if (m && mailSend_(m)) sent++;
   });
   return sent;

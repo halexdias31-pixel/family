@@ -38,32 +38,27 @@ function sheetRule(row) {
   const rule = ruleAtImport(Object.assign({}, row, { html }));
   return /^rule: count \d/.test(rule) && P.length !== 1 ? '' : rule;
 }
-/* A HANDWRITTEN ANSWER, TAKEN ONLY WHERE IT IS SURE (owner, 8 Dec: never a wrong score; data/settings/sources.json `solutions.read:
-   "handwritten"`, read by tools/hand-read.py): the ink above a question's answer line read twice, from two preprocessings. It becomes the key
-   only (1) where it equals the key computed from the question's own numbers (two sources, one mechanical), or (2) where there is no computed key
-   and both reads are the same plain number for a question that asks for a number, where the source trusts that (`trust` holds "twice"). Where both reads agree on a number that is NOT its computed
-   key, neither stands ("can not be marked yet"): one of them is wrong and nothing says which. Anything else changes nothing.
-   Returns { rule, answer, why }: the rule the row carries ('' none), the answer read ('' none), and why. */
+/* A HANDWRITTEN ANSWER, TAKEN ONLY WHERE THE SITE'S OWN WORKING AGREES (owner, 8 Dec: never a wrong score; 14 Dec hard rule: no AI, and a read
+   only where it agrees with the site's own working; data/settings/sources.json `solutions.read: "handwritten"`, read by tools/hand-read.py):
+   the ink above a question's answer line, read twice from two preprocessings, becomes the key only where a read equals the key the site
+   computed from the question's own numbers. Where both reads agree on a number that is NOT its computed key, neither stands ("can not be
+   marked yet"): one of them is wrong and nothing says which. With nothing computed, no read is ever a key. Returns { rule, answer, why }. */
 const HAND_NUM = /^-?\d+(?:\.\d+)?$/;
 const handOf = s => String(s || '').replace(/[\u2212\u2013\u2014]/g, '-').replace(/\s+/g, '').replace(/^[a-z]=/i, '');
 /* a question whose answer is a number: none that asks for an expression, a reason, a drawing or a form other than a number */
 const wantsNumber = row => !/\b(?:simplify|expand|factori[sz]e|express|expression|explain|show that|give a reason|reason|draw|plot|sketch|complete|prove|describe|make \w+ the subject|inequalit|ratio|formula|write down an? (?:equation|expression|rule)|nth term|coordinates?|vector|tick|circle|shade|which)\b/i
   .test(String(row && row.html || '').replace(/<[^>]+>/g, ' '));
-function handKey(row, reads, rule, specks, trust) {
+function handKey(row, reads, rule) {
   const r = (reads || []).map(handOf), num = r.filter(s => HAND_NUM.test(s)), twice = r.length === 2 && r[0] === r[1] && HAND_NUM.test(r[0]);
-  /* a small mark apart in the ink (a decimal point written as a dot, "6·5" read "65") the reads did not keep: the reads alone are not sure */
-  const dotLost = +specks > 0 && !/\./.test(r[0] || '');
   const comp = /^rule: count 1, each eq (-?[\d.]+(?:e-?\d+)?)$/.exec(String(rule || ''));
   if (comp) { const v = +comp[1], is = s => Math.abs(+s - v) <= 1e-9 * Math.max(1, Math.abs(v));
     if (num.some(is)) return { rule, answer: String(v), why: 'read agrees with its computed key' };
     if (twice) return { rule: '', answer: '', why: 'read twice as ' + r[0] + ' but its computed key is ' + v + ': neither stands' };
     return { rule, answer: '', why: 'read does not agree; its computed key stands' }; }
   if (rule) return { rule, answer: '', why: 'its own rule stands' };
-  /* the second way is the source's to allow (`solutions.trust` holds "twice"): two reads by one engine are not two sources */
-  if (twice && trust && !trust.includes('twice')) return { rule: '', answer: '', why: 'read twice alike, but this source trusts only its computed keys' };
-  if (twice && dotLost) return { rule: '', answer: '', why: 'read twice alike, but a mark apart in the ink (a decimal point?) is not in the read' };
-  if (twice && wantsNumber(row)) return { rule: 'rule: count 1, each eq ' + +r[0], answer: r[0], why: 'read twice alike, a number' };
-  return { rule: '', answer: '', why: twice ? 'read twice alike, but the question asks for no number' : r.some(Boolean) ? 'reads differ or are no number' : 'nothing read' };
+  /* NOTHING COMPUTED, NOTHING AWARDED (owner, 14 Dec hard rule: a handwritten read only where it agrees with the site's own working): two reads
+     by one engine agreeing with each other are not the site's working, so a read with no computed key to agree with is never a key. */
+  return { rule: '', answer: '', why: r.some(Boolean) ? 'nothing computed for the read to agree with' : 'nothing read' };
 }
 /* THE SHEET'S HANDWRITTEN ANSWERS (tools/hand-read.py; the sheet's own PDF gives the question numbers and where its answer lines are), read once a file and kept beside it (<pdf>.hand.json): [{q, k, reads}]; null where the
    reader can not run here (no tesseract), so the sheet comes as it did, unmarked where nothing else decides */

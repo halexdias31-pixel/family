@@ -1,7 +1,7 @@
 /* @family. — tools/checks/one-card-fast.js A LIST OF ONE CARD DRAWS AS FAST AS A LIST OF TWO (owner, 13 Dec: slowness is the top complaint;
    a list showing one card asked every item of its kind, thousands, which details are open, on every draw: a second a paint). On a made-up
    child's page (jsdom, tools/lib/site-browser.js) at Task › Shared with me, one card (the lesson task shared with her), one paint asks
-   pathFacets_ (the one "what is open" reader) of at most the cards in view, not of their siblings. Counted, never timed. Planted: the
+   pathSteps_ (the one "what is open" reader) of at most the cards in view, not of their siblings. Counted, never timed. Planted: the
    card's siblings asked again. because: should.now */
 'use strict';
 const MAX_ = 2; /* the cards in view (one) and a margin for the Finder's own step over them */
@@ -10,8 +10,8 @@ async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'child', at: '#type=Task&whose=Shared%20with%20me', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card'), timeout: 90000 });
   await SB.settled(pg);
-  const r = await pg.evaluate(() => { paint(); TRIED_V_++; /* the answers changed: what is kept for the load is asked afresh */ const P = window.pathFacets_; let asked = 0; window.pathFacets_ = i => { asked = Math.max(asked, (i || []).length); return P(i); };
-    paint(); window.pathFacets_ = P; return { asked, cards: document.querySelectorAll('#s-stuff .card').length }; });
+  const r = await pg.evaluate(() => { paint(); TRIED_V_++; /* the answers changed: what is kept for the load is asked afresh */ const P = window.pathSteps_; let asked = 0; window.pathSteps_ = i => { asked = Math.max(asked, (i || []).length); return P(i); };
+    paint(); window.pathSteps_ = P; return { asked, cards: document.querySelectorAll('#s-stuff .card').length }; });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
 const PAGE_PLANTS = ['', 'sibs'];

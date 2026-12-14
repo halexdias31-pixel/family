@@ -140,8 +140,8 @@ function markPoints_(body, given, of) {
     if (hit) { got += weight; met.push(pt); } else missed.push(pt); });
   return { marks: Math.min(max, got), of: max, met, missed };
 }
-/* SET and ORDERED: the answer's items (split at commas, new lines and arrows), each spelt one way (`spell h~heads t~tails`); a set is every listed
-   item once and nothing more, an ordered list is one accept's items in its order. */
+/* SET and ORDERED: the answer's tasks (split at commas, new lines and arrows), each spelt one way (`spell h~heads t~tails`); a set is every listed
+   item once and nothing more, an ordered list is one accept's tasks in its order. */
 function markItems_(body, given, x, kind, or) {
   const cl = body.split(/\s*,\s*/), spell = {};
   cl.slice(1).forEach(c => { const m = /^\s*spell\s+(.*)$/i.exec(c); if (m) m[1].split(/\s+/).forEach(g => { const s = g.toLowerCase().split('~'); s.forEach(t => { spell[t] = s[0]; }); }); });

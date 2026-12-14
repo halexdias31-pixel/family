@@ -47,7 +47,7 @@ const whenOk_ = v => { const m = t => TASK_FORM_.moment.test(String(t).replace('
   return m(v); };
 /* ONE REPEAT RULE (owner, 3 Dec; NO PARTS OF THE DAY, owner, 9 Dec): a task comes back every N hours, days or weeks, or on a calendar rule;
    only exact times and repeats, no morning, afternoon or evening and no day-part cycles. because: should.once+persons (a person does some
-   things again and again; one rule, one sense) */
+   tasks again and again; one rule, one sense) */
 /* THE TASK'S LIST KIND (kinds.json task.list; owner, 9 Dec: all tasks are equal): LIST_KINDS on the backend, ITEM_KINDS on the site; the one reader of it here. */
 const tickListKind_ = () => ((typeof LIST_KINDS === 'object' && LIST_KINDS.task) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).task || {}).list || {});
 const tickRepRule_ = () => (tickListKind_().repeatRule || {});
@@ -102,7 +102,7 @@ function repeatWrite_(x, r) {
   return x; }
 /* THE ANCHOR RULE (owner, 9 Dec), the one place: the minute the occurrence in force at `now` began, for a fixed repeat; null when none
    (no repeat, a calendar rule, or before its start). From the chosen start; with none, from 00:00 of the day (a period that is a whole number
-   of days, or divides the day, runs on from 1970-01-01 00:00, the same thing). */
+   of days, or divides the day, runs on from 1970-01-01 00:00, the same). */
 const repeatAnchor_ = (x, P, t) => { const s = tickMin_(whenRead_(x).start); return s != null ? s : P % TICK_DAY_MIN === 0 || TICK_DAY_MIN % P === 0 ? 0 : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN; };
 function repeatSrc_(i) { return i && repeatObj_(i.repeat) ? Object.assign({}, i, { repeat: '' }, i.repeat) : i; }
 function repeatAt_(x, now) {
@@ -223,11 +223,11 @@ function taskStdFaults_(it) {
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
 /* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
-   start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (things are in a place at a time) */
+   start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (everything is in a place at a time) */
 /* ONE END FOR EVERYTHING (owner, 7 Dec: a lesson that has ended is over, whatever dates it still lists): a lesson's `end` bounds it as a task's does. */
 const tickEnd_ = i => { const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : ISO_DAY_RE.test(v) ? m + TICK_DAY_MIN - 1 : m; };
 const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); return e != null && t != null && t > e; };
-/* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own task"): each thing a person does is its own task, so a task's `steps` are read as
+/* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own task"): each task a person does is its own task, so a task's `steps` are read as
    tasks of their own straight after it, in the plan's order: each its full text as its title and every other detail of the task (its repeat is its own property),
    Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
@@ -265,7 +265,7 @@ function tickFlat_(items) {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
     const S = x.steps.map(String).filter(s => s.trim()), head = Object.assign({}, x), when = {};
     delete head.steps;
-    Object.keys(x).forEach(f => { if (!(f in head) || (tickListKind_().own || []).indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's thing, its words and time) */
+    Object.keys(x).forEach(f => { if (!(f in head) || (tickListKind_().own || []).indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's task, its words and time) */
     return S.map((s, i) => Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when));
   }));
 }
@@ -436,7 +436,7 @@ function tickSort_(items, now, leaves) {
      one away over a `stay` task's end. Where one does, the out task goes just before the stay task, or the stay task just after it, whichever
      finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
   const plc = i => items[i].place;
-  /* because: word:place (he cannot be out while a thing at home is still running: one place at a time) */
+  /* because: word:place (he cannot be out while a task at home is still running: one place at a time) */
   const span = o => { let c = t, fin = t; const ends = [], outs = [];
     o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && lasts_(it)) ends.push([i, c + m + lasts_(it)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
       c += m; fin = Math.max(fin, c + lasts_(it)); });
@@ -504,29 +504,29 @@ const tickPassed_ = (m, d0) => (m != null && m < d0 * TICK_DAY_MIN && m % TICK_D
 
 const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0 ? 0 : 1);
 const tickDueOfNow_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
-  const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every item is asked, every paint) */
+  const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every task is asked, every paint) */
   const at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null && !(ex && ex.has(m)) && (endM == null || m <= endM))
     .concat(w.start != null && !w.dates.length ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
 /* a time passed before today after what is due today and the overdue day-only tasks (owner, 11 Dec; tools/checks/one-look.js) */
 const tickRowCmp_ = d0 => (a, b) => tickPart_(a[0].m, d0) - tickPart_(b[0].m, d0) || tickPassed_(a[0].m, d0) - tickPassed_(b[0].m, d0) || (a[0].m == null ? 0 : a[0].m) - (b[0].m == null ? 0 : b[0].m) || a[1] - b[1];
-/* the items' indexes in the site's order (listRows_'s rows, the same plan, minute and sort). */
+/* the tasks' indexes in the site's order (listRows_'s rows, the same plan, minute and sort). */
 const tickSiteOrder_ = (items, now) => { const d0 = Math.floor(tickMin_(now) / TICK_DAY_MIN);
   return tickPlanIdx_(items, now).map((i, n) => [{ i, m: tickAtOn_(items[i], tickDueOfNow_(items[i], now)) }, n]).sort(tickRowCmp_(d0)).map(([o]) => o.i); };
 /* ONE TASK KIND, TYPED DETAILS (owner, 3 Dec): every task, private or shared (a lesson), has the same details, each of one type, entered by
-   picking; `words` (stored as `title`) is the only free text. [name, stored detail, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
+   picking; `words` (stored as `title`) is the only free text. [name, stored detail, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's task, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the owner sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
 const tickTypedOf_ = () => (tickListKind_().fields || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed details, each person's task reads them from docket.json. because: site.holds+persons */
 const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
-  date: v => ISO_DAY_RE.test(String(v)), when: v => whenOk_(v), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
+  date: v => ISO_DAY_RE.test(String(v)), when: v => whenOk_(v), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's task, its words and time) */
   minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= TICK_DAY_MIN && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
-  people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
+  people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's task, its words and time) */
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
-  pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's thing, its words and time) */
+  pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's task, its words and time) */
 /* A DETAIL HOLDS ONLY ITS TYPE: the typed details of `it` that do not ([name, why]). because: should.word (one sense only) */
 const tickTypeBad_ = it => tickTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !TICK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
@@ -538,13 +538,13 @@ const tickEverySay_ = v => { const R = String(v == null ? '' : v).toUpperCase(),
   return n === L ? text_('rep-daily') : n === W ? text_('rep-weekly') : n % W === 0 ? text_('rep-weeks', { n: n / W }) : n % L === 0 ? text_('rep-days', { n: n / L }) : text_('rep-hours', { n }); }; /* because: site.holds+persons */
 /* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its details into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
-const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
+const TICK_COPY_ = ['marks', 'markOn']; /* because: site.holds+persons (each person's task, its words and time) */
 const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
 function tickUnparent_(items) {
   const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
   for (let i = 0; i < L.length; i++) { const x = L[i], b = x && typeof x === 'object' && TICK_COPY_.some(f => x[f] != null) ? tickBare_(x) : null; let j = i + 1;
     while (b && j < L.length && L[j] && tickBare_(L[j]) === b) j++;
-    if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { /* a parent and two steps or more. because: site.holds+persons (each person's thing, its words and time) */ L.slice(i + 1, j).forEach(y => { TICK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }
+    if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { /* a parent and two steps or more. because: site.holds+persons (each person's task, its words and time) */ L.slice(i + 1, j).forEach(y => { TICK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }
   return out;
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
@@ -552,9 +552,9 @@ function tickUnparent_(items) {
 /* choices:docket-order */
 function tickOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(now);
-  const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
+  const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a task at its time. because: site.holds+persons */
     return it && HH_MM_RE.test(atOf_(it)) ? tickMin_((whenRead_(it).day || day) + 'T' + atOf_(it)) : null; };
-  const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
+  const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's task, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
 }
 /* THE OLD FORM INTO THE TYPED DETAILS (owner, 3 Dec), pure: { task, left } where `left` says each value that did not parse and was kept as words.
@@ -563,17 +563,17 @@ function tickOrder_(items, shown, now) {
 function tickTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => HH_MM_RE.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
-  { const w = whenRead_(x); if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(w.day || '')))) { whenWrite_(x, Object.assign(w, { day: m[1] })); if (!atOf_(x)) x.at = m[2]; } } /* because: site.holds+persons (each person's thing, its words and time) */
+  { const w = whenRead_(x); if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(w.day || '')))) { whenWrite_(x, Object.assign(w, { day: m[1] })); if (!atOf_(x)) x.at = m[2]; } } /* because: site.holds+persons (each person's task, its words and time) */
   const n = repeatSrc_(x).unit ? null : repeatRead_(x); if (n && n.hours != null && !n.rule) repeatWrite_(x, n);
-  else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
-  ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !atOf_(x)) x.at = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
+  else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's task, its words and time) */
+  ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !atOf_(x)) x.at = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's task, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
-  if (x.note != null && x.note !== '') { const u = url.exec(String(x.note)); if (u && !x.link) x.link = u[0]; const r = String(x.note).replace(url, '').trim(); if (r) { words.push(r); left.push('note "' + r + '"'); } delete x.note; } /* because: site.holds+persons (each person's thing, its words and time) */
+  if (x.note != null && x.note !== '') { const u = url.exec(String(x.note)); if (u && !x.link) x.link = u[0]; const r = String(x.note).replace(url, '').trim(); if (r) { words.push(r); left.push('note "' + r + '"'); } delete x.note; } /* because: site.holds+persons (each person's task, its words and time) */
   delete x.before; /* an internal ordering key, never words (owner, 4 Dec). because: should.word */
-  ['course'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
+  ['course'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; }); /* because: site.holds+persons (each person's task, its words and time) */
   let w = words.filter(Boolean).join('\n'); /* a new line between kinds, never a dash (owner, 4 Dec). */ const u = url.exec(w); if (u) { if (!x.link) x.link = u[0]; w = w.replace(url, '').replace(/\s+/g, ' ').trim(); }
   x.title = w;
-  tickTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !TICK_TYPE_OK[tickTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } }); /* because: site.holds+persons (each person's thing, its words and time) */
+  tickTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !TICK_TYPE_OK[tickTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } }); /* because: site.holds+persons (each person's task, its words and time) */
   return { task: x, left };
 }
 

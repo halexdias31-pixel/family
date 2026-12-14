@@ -2,7 +2,7 @@
    `do=ask&words=` run as doPost runs it (tools/lib/backend-vm.js, made-up tasks and accounts only). Each command does the site's own thing:
    what's next is the site's order; what's left is the repeating tasks due now and their length; one-offs are the undated, unticked ones; add
    saves the task standard; "mark … done" ticks by the one done path (postSubmitAnswer_) and "done" the top one; delete marks the one `deleted`
-   detail (a cell item by the Docket's save, a stored row by taskWrite_); share goes through itemSet_ with an existing account; show answers the
+   detail (a cell item by the Docket's save, a stored row by taskWrite_); share goes through taskSet_ with an existing account; show answers the
    top task's card address first; anything else says what it can do. Two tasks a name fits are said back and nothing changes; an unknown
    account shares nothing; a GET never writes; a wrong token is refused. Planted: the first of two names taken, a delete with no match taken
    anyway, a GET that asks, share to anyone typed, show with no address, what's left counting every task, a rule table that matches nothing.
@@ -43,7 +43,7 @@ function faults(plant) {
     submissionsAppend_ = (pid, rows) => { rows.forEach(r => __ticks.push(pid + ' ' + r.key)); return { wrote: rows.length }; };
     docketLeads_ = () => ({}); readKindCols_ = () => ({ rows: __ticks.map(k => ({ person_id: k.split(' ')[0], key: k.split(' ')[1] })) });
     docketSharedOf_ = () => [{ id: 'shared-T9', sharedId: 'T9', title: 'Fix the fence', made_by: 'P088' }, { id: 'shared-T8', sharedId: 'T8', title: 'Paint the hall', made_by: 'P077' }];
-    itemSet_ = (b, v) => { __shares.push(v.id + ' ' + b.kind + ' ' + b.id + ' ' + b.who); return { ok: true }; };
+    taskSet_ = (b, v) => { __shares.push(v.id + ' ' + b.kind + ' ' + b.id + ' ' + b.who); return { ok: true }; };
     taskWrite_ = (b, v) => { __writes.push(v.id + ' ' + b.kind + ' ' + b.item.task_id + ' ' + (b.item.deleted ? 'deleted' : '')); return { ok: true }; };
   })()`);
   const cell = () => JSON.parse(B.$("__rows[0].todo")).lists[0].items;

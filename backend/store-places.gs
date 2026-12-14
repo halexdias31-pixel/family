@@ -30,7 +30,7 @@ const PLACE_KINDS = ['person'];
 function placeImg_() { const img = storeImg_(TAB.things, PLACE_KINDS); img.tab = TAB.things; return img; }
 const storeRowsOf_ = (img, kind) => img.rows.filter(r => S(r.kind) === kind && S(r.id) && S(r.id)[0] !== '~');
 /* THE ONE PLACE READER (owner, 10 Dec: a place is a person row): the person rows that are places, every one, or the one of this id. Every
-   place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket item's placeId, the venues and pricing through placesTab_) is this. */
+   place read (allPlaces_, placeSet_, placesOf_, a lesson's or a Docket task's placeId, the venues and pricing through placesTab_) is this. */
 const personRows_ = img => storeRowsOf_(img, 'person');
 const placeRows_ = img => personRows_(img).filter(r => S(r.goal) === PLACE_GOAL_);
 /* THE PEOPLE KEPT IN THE STORE (owner, 12 Dec: a person card shared with him, made with Person +, was never on his People screen): a person row
@@ -43,7 +43,7 @@ function personRowsFor_(rows, viewerId) {
 }
 const placeRowById_ = (img, id) => (S(id) ? placeRows_(img).find(r => S(r.id) === S(id)) : undefined);
 
-/* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
+/* EVERY PLACE: the place rows (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
 function allPlaces_() { return placeRows_(placeImg_()).map(placeJoinPure_); }
 /* THE PLACES IN THE VENUES COLUMNS (refactor round 1: one place reader): each place that came from a venue (`venue`) as its venues row was
    read, venuePlacePure_ undone (id the venue_id, address the town), each cell as the sheet hands it (storeCellOut_), every
@@ -58,7 +58,7 @@ function placesTab_() {
   const cols = SCHEMA.venues;
   return { sheet: true, tab: 'places', headers: cols.slice(), rows: allPlaces_().filter(p => p.venue).map(p => venueRowPure_(p, cols)) };
 }
-/* THE ONE WRITE OF A VENUES CELL: onto its place thing (a blank cell left out, as venuePlacePure_ does); the cells that changed. */
+/* THE ONE WRITE OF A VENUES CELL: onto its place row (a blank cell left out, as venuePlacePure_ does); the cells that changed. */
 function placeSet_(t, row, values) {
   const img = placeImg_(), h = placeRowById_(img, row && row.venue_id);
   if (!h) return [];

@@ -1,5 +1,5 @@
 /* @family. — tools/checks/glossary.js ONE WORD PER IDEA (owner, 12 Dec; docs/glossary.md): a banned synonym (item, thing, facet, field,
-   submission, reply, author, creator) counted as a word in tracked js/, backend/ and data/settings/words.json (camelCase split, so itemAct_
+   submission, reply, author, creator) counted as a word in tracked js/, backend/ and data/settings/words.json (camelCase split, so taskAct_
    counts as item). tools/glossary-ratchet.json `allow` holds each word's count; more than that fails, so new code says the chosen word. When a
    rename lowers a count, lower the number there too (a ratchet: it only goes down). Ledger tab and column names stay until their data job. */
 'use strict';

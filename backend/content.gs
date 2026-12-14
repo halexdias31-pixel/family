@@ -162,7 +162,7 @@ function getPostFolder() {
 }
 
 /* ---------- ONE REPORT RULE (486): a row's kind, item, state and weight, old rows included ---------- */
-/* WHAT IS MARKED (494): every item with an open note for Claude, as `kind|id` — sent to everybody as `reportedItems`, no names in it. */
+/* WHAT IS MARKED (494): every task with an open note for Claude, as `kind|id` — sent to everybody as `reportedItems`, no names in it. */
 function reportedItems_() {
   const out = [];
   claudeNotesOpen_().forEach(n => { if (/\|/.test(n.itemId) && out.indexOf(n.itemId) === -1) out.push(n.itemId); });

@@ -14,7 +14,7 @@ function faults(read, plant) {
   if (plant === 'noadd') code = code.replace("if (!empty.length) return '';", "return '';");
   if (plant === 'alladd') code = code.replace('const empty = fieldsOf_(k).filter(G => !cardValued_(x, G.f) && !settingOf_(G.f));', 'const empty = fieldsOf_(k);');
   const ctx = { MAKE_: { change: '' }, ITEM_KINDS: { settings: ['channel'] }, fieldsOf_: () => ['name', 'phone', 'email', 'travel', 'channel'].map(f => ({ f })), label_: (k, f) => f, fieldSay_: (k, f, v) => String(v),
-    pill_: (is, o) => (o.html ? o.html.join('') : '[' + (o.do ? o.do + ':' : '') + (typeof o.text === 'object' ? JSON.stringify(o.text) : o.text) + ']'), pickPart_: (k, F) => '<pick ' + F.f + '>', itemCard_: o => '<card>' + o.tags.join(' ') + (o.html || []).join('') + '</card>' };
+    pill_: (is, o) => (o.html ? o.html.join('') : '[' + (o.do ? o.do + ':' : '') + (typeof o.text === 'object' ? JSON.stringify(o.text) : o.text) + ']'), pickPart_: (k, F) => '<pick ' + F.f + '>', taskCardOf_: o => '<card>' + o.tags.join(' ') + (o.html || []).join('') + '</card>' };
   let out; try { vm.runInNewContext(code + '\nR = { kind: "person", name: "A", phone: "", email: null, travel: "bus", channel: "" }; this.got = changePills_(R); MAKE_.change = "email"; this.picked = changePills_(R);', ctx); out = ctx.got; } catch (e) { return ['changePills_ does not run: ' + e.message]; }
   const bad = [], rows = out.split('<card>').length - 1;
   const cards = out.split('<card>').slice(1), add = cards.filter(c => /add-detail/.test(c));

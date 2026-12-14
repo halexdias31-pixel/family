@@ -350,8 +350,8 @@ function taskBase_(cell) {
 }
 /* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs taskSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its tasks one shape,
-   declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each detail's type and size, what an item needs.
-   `whole` makes every item whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
+   declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each detail's type and size, what a task needs.
+   `whole` makes every task whole, each detail in its declared order and shape (the import, an assignment's save); `as-is` keeps what the task
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
    No done state (owner, 1 Dec): a past one-off stays on the Docket, open (owner, 9 Dec), never written. */
 function listTidy_(kind, items, how) {
@@ -404,18 +404,18 @@ function listItemTidy_(L, it, whole, n) {
     else if (k !== v && v !== '') { if (k === '' || k === F.def) delete out[F.f]; else out[F.f] = k; }
   });
   /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
-     from time (js/shared.js tickCount_); a whole save carries the item's values through as they came, no code sets them. */
+     from time (js/shared.js tickCount_); a whole save carries the task's values through as they came, no code sets them. */
   if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
-/* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's items through the one tidy, as the docket saves (`as-is`). */
+/* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's tasks through the one tidy, as the docket saves (`as-is`). */
 /* THE ONE LIST, EVERY DETAIL KEPT (owner, 28 Nov: the two-list shape came back on the live cell and the plan's job could not run): a cell of more than
    one list, or one list not named "Docket", is folded into one list "Docket": "Every 8 hours" first, "@ Desk" next, any other after, in their order;
-   an item whose title (trimmed, any case) came already is merged into it, the one with more filled details winning each detail it holds, the other's
+   a task whose title (trimmed, any case) came already is merged into it, the one with more filled details winning each detail it holds, the other's
    kept where it has none; an old-shape item naming a `slot` and holding no `options` gets that slot's option names. The rest of the cell (`slots`
    with their notes) is left as it was. Every docket write folds through this (taskTidy_, and core.gs setCell/setCells for the `todo` detail), so the
    two-list shape, from an old cached page or any stale writer, is never stored again. tools/docket-before.js checks it. */
-/* because: should.once (fewest things: the docket as one list) */
+/* because: should.once (fewest parts: the docket as one list) */
 function taskOneList_(t) {
   if (!t || typeof t !== 'object' || !Array.isArray(t.lists)) return t;
   const lists = t.lists.filter(L => L && typeof L === 'object');
@@ -447,7 +447,7 @@ function taskOneCell_(raw) {
   const o = taskOneList_(t);
   return o === t ? raw : JSON.stringify(o);
 }
-/* A DOCKET CELL REFUSED ON WRITE (refactor 3a): '' when the cell sent adds no item failing the one validator (js/shared-time.js taskFaults_),
+/* A DOCKET CELL REFUSED ON WRITE (refactor 3a): '' when the cell sent adds no task failing the one validator (js/shared-time.js taskFaults_),
    else what is wrong with the first, so nothing is saved. An old item already stored as it is never blocks a save (it is flagged, not lost). */
 const taskCellBad_ = raw => { let t = null; try { t = JSON.parse(raw); } catch (e) { return []; }
   return [].concat(...((t && Array.isArray(t.lists)) ? t.lists : []).map(L => (L && Array.isArray(L.items) ? L.items : []))).map(it => [it, taskFaults_(it)]).filter(x => x[1].length); };
@@ -461,7 +461,7 @@ function taskTidy_(raw) {
   if (!t || !Array.isArray(t.lists)) return raw;
   t = taskOneList_(t);
   t.lists.forEach(function (L) { L.items = listTidy_(ITEM_KIND_DETAILS.was[DOCKET_KIND], L.items || []); });
-  /* A NEW ITEM ITS OWN ID (refactor 3g): once docket-ids-7dec is proven (so no tick is keyed by a title any more), an item saved with no id is
+  /* A NEW TASK ITS OWN ID (refactor 3g): once docket-ids-7dec is proven (so no tick is keyed by a title any more), a task saved with no id is
      given one (the slug of its first line, unique in the Docket). because: should.once */
   if (docketIdsOn_()) { const used = {}; docketTasksAll_(t).forEach(x => { if (x.id != null && S(x.id) !== '') used[S(x.id)] = 1; });
     docketTasksAll_(t).forEach(x => { if (x.id == null || S(x.id) === '') x.id = docketIdFor_(x, used); }); }
@@ -535,15 +535,15 @@ function postVideoPart_(body, action, began) {
 }
 
 
-/* ---------- DOCKET (owner, 18 Nov): named lists of things to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
+/* ---------- DOCKET (owner, 18 Nov): named lists of tasks to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
    and the sign-in entry sends back to that person alone. The import loads whole lists at once: your own, or anybody's for the admin. */
 const DOCKET_CELL_MAX = 49000;
-/* ONE LIST (owner, 25 Nov night): whatever lists come, their items are one list, "Docket", in their order, each made whole by the one tidy. */
+/* ONE LIST (owner, 25 Nov night): whatever lists come, their tasks are one list, "Docket", in their order, each made whole by the one tidy. */
 function docketTidy_(lists) {
   const all = [].concat(...(Array.isArray(lists) ? lists : []).map(l => (Array.isArray(l && l.items) ? l.items : [])));
   return all.length ? [{ name: 'Docket', items: listTidy_(ITEM_KIND_DETAILS.was[DOCKET_KIND], all, 'whole') }] : [];
 }
-/* THE OWNER'S ONE LIST'S ITEMS, in order, from their todo cell. */
+/* THE OWNER'S ONE LIST'S TASKS, in order, from their todo cell. */
 /* `docketTasksOf_` is post-booking.gs's, the one copy. */
 /* EVERYONE'S OWN (owner, 1 Dec and 9 Dec: every signed-in person has a Docket, "just like the owner's"): no owner gate; `me` is the token's
    own person, so it reads and writes only their own rows (Roles (d) had put ownerOnly_ here, and every other account's Tasks came back empty). */
@@ -554,7 +554,7 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = pidOf_(me);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: itemSharedTasks_(taskViewer_(me)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), leads: docketLeads_(docketTasksOf_(me), docketNow_()), birthdays: holdsSite_(me) ? docketBirthdays_(me) : [], dated: holdsSite_(me) ? docketDated_() : [], shared: sharedTasksOf_(taskViewer_(me)) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -572,7 +572,7 @@ function docketBirthdays_(me) {
   return birthdayItemsPure_(ps.map(p => ({ id: pidOf_(p), first: firstNameOf_(p).trim(), dob: isoDate_(p[colName_('dateOfBirth')]) })),
     docketNow_().slice(0, ISO_DAY_LEN));
 }
-/* DATED FACTS AS DOCKET ITEMS (owner, 6 Dec, round 2: a person's or a place's dates are Docket items, birthdays the model): worked out from
+/* DATED FACTS AS DOCKET TASKS (owner, 6 Dec, round 2: a person's or a place's dates are Docket tasks, birthdays the model): worked out from
    the details each time the owner's Docket is read, never stored. A tutor's DBS renewal, `dbsYears` (settings.json) after `dbs_checked_on`; a
    lesson's last day (its `end`, the end of its agreement), from today on. No money in either. because: persons+word:time */
 function docketDated_() {
@@ -582,13 +582,13 @@ function docketDated_() {
     .concat(docketBookings_());
 }
 /* BOOKING A PLACE BEFORE A LESSON (owner, 6 Dec, round 2): a place whose own details hold `book_days` (no column of its own) is booked that
-   many days before the next lesson there; the item is that day, worked out on each read, never stored. because: persons+word:time */
+   many days before the next lesson there; the task is that day, worked out on each read, never stored. because: persons+word:time */
 function docketBookings_() {
   const places = allPlaces_(), now = docketNow_(), today = now.slice(0, ISO_DAY_LEN), far = tickIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN);
   return bookItemsPure_(placedTasks_().map(d => { const pl = placeFindPure_(places, S(d.place), '');
     return pl ? { id: S(d.task_id), place: placeNameOf_(pl), days: pl.book_days, next: (lessonOccurPure_(d, S(d.end) || far).find(a => S(a).slice(0, ISO_MIN_LEN) >= now.slice(0, ISO_MIN_LEN).replace(' ', 'T')) || '').slice(0, ISO_DAY_LEN) } : null; }).filter(Boolean), today);
 }
-/* Pure. One item per lesson whose place says `book_days` (a whole number of days, 1 or more) and which has a next one: `days` before it. */
+/* Pure. One task per lesson whose place says `book_days` (a whole number of days, 1 or more) and which has a next one: `days` before it. */
 function bookItemsPure_(lessons, today) {
   return (lessons || []).filter(l => l && l.id && l.place && Math.floor(+l.days) >= 1 && ISO_DAY_RE.test(S(l.next)) && l.next >= today).map(l => {
     const d = new Date(Date.UTC(+l.next.slice(0, 4), +l.next.slice(5, 7) - 1, +l.next.slice(8, 10) - Math.floor(+l.days))).toISOString().slice(0, ISO_DAY_LEN);
@@ -622,8 +622,8 @@ function birthdayItemsPure_(people, today) {
   });
 }
 
-/* NO END, CHOSEN BY THE PERSON (owner, 3 Dec; kinds.json docket `do` docketAgain): one of their own items, by its id, made one done again and
-   again with no end (`again`), or made to end again; nothing else in the cell changes. because: persons (a body needs things again and again, with no end; each adult chooses their own way) */
+/* NO END, CHOSEN BY THE PERSON (owner, 3 Dec; kinds.json docket `do` docketAgain): one of their own tasks, by its id, made one done again and
+   again with no end (`again`), or made to end again; nothing else in the cell changes. because: persons (a body needs some tasks again and again, with no end; each adult chooses their own way) */
 function docketAgainPure_(raw, id, on) {
   let t = null; try { t = JSON.parse(raw); } catch (e) { return null; }
   if (!t || !Array.isArray(t.lists)) return null;
@@ -674,7 +674,7 @@ function postDocketAddressOf_(body) {
   if (!url) return refuse_('err-docket-saved', 'no-url');
   return { success: true, address: url + '?docket=' + tok };
 }
-/* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
+/* Pure: the one list's tasks (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
    { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 /* SIRI'S THREE (owner, 13 Dec: read, tick, add, each one Shortcut of ~3 steps; docs/siri.md). WHAT IS NEXT: the person's tasks in the order
    the site shows them (js/shared-time.js tickSiteOrder_, listRows_'s own plan, minute and sort: one way), those due today or overdue
@@ -684,7 +684,7 @@ function docketNext_(items, now, tried) {
   return tickSiteOrder_(items, iso).map(i => items[i]).filter(x => x && x.standing !== true && !S(x[DELETED_F]) && tickPart_(tickAtOn_(x, tickDueOfNow_(x, iso)), d0) === 0
     && !had.has(docketTickKey_(x, now, tried)));
 }
-/* AN ITEM'S TICK KEY NOW: the site's (tickKey_), a task that lists its dates by today's occurrence (one occurrence path). */
+/* A TASK'S TICK KEY NOW: the site's (tickKey_), a task that lists its dates by today's occurrence (one occurrence path). */
 function docketTickKey_(x, now, tried) {
   const iso = S(now).replace(' ', 'T'), lo = Math.floor(tickMin_(iso) / TICK_DAY_MIN) * TICK_DAY_MIN, at = whenRead_(x).dates.length ? tickOccur_(x, lo, lo + TICK_DAY_MIN)[0] : null;
   return tickKey_(x, 'docket', S(x.id) || S(x.title).split('\n')[0], iso, tried || [], true, at == null ? null : at);
@@ -722,7 +722,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
     else { const it = taskStd_(Object.assign({ title: what }, C.me ? { made_by: S(C.me), people: [S(C.me)] } : {}), { home: C.me || '' }).task;
       items.push(it); changed = true; said = text_('dk-say-added', { title: S(it.title), name: 'Docket' }); }
   }
-  /* DONE AND READ (owner, 7 Dec: Siri, one call each): the item named by its id, else by its spoken name (case and spaces aside), among those due
+  /* DONE AND READ (owner, 7 Dec: Siri, one call each): the task named by its id, else by its spoken name (case and spaces aside), among those due
      now or today (tickSort_: open, or later today); none or more than one is said, never guessed. Done is the site's tick: its occurrence's key
      (tickKey_, a lesson's today's occurrence), answer 1, right. Read is its own lines (reading stops cycling, owner 11 Dec: no passage). Nothing named, read says what is due now. */
   if (act === 'done' || act === 'read') {
@@ -746,7 +746,7 @@ function docketAnswer_(items, now, q, leaves, ctx) {
   }
   return { say: said || docketSayNext_(items, now, C.tried), items: items, changed: changed, done: done };
 }
-/* the person's kept answer keys (their entries), for an item asked again and again and a reading's ticks */
+/* the person's kept answer keys (their entries), for a task asked again and again and a reading's ticks */
 /* a note (verdict `said`: a reading's place, docket-ask.gs) is no done (js/learn.js: nothing stands said), so it is not among them. */
 const docketTried_ = pid => { const t = readKindCols_('submission', [colName_('personId'), 'key', 'verdict']); return (t.rows || []).filter(r => key(pidOf_(r)) === key(pid) && S(r.verdict) !== 'said').map(r => S(r.key)); };
 const docketNow_ = () => tzNow_('yyyy-MM-dd HH:mm');
@@ -772,7 +772,7 @@ function docketPlanOf_(withTried, who) {
   const leads = docketLeads_(items, docketNow_());
   Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
   /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
-     owner is in every set): planned with his own items, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
+     owner is in every set): planned with his own tasks, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
   return { me: me, got: got, items: items, shared: docketSharedOf_(me), tried: withTried ? docketTried_(pidOf_(me)) : [] };
 }
 /* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
@@ -798,14 +798,14 @@ function docketAddress_(p, post) {
     const out = JSON.parse(postSavePerson_({ personId: pidOf_(me) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));
   }
-  /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (taskWrite_) and the one share (itemSet_), as the site sends them. */
+  /* A STORED ROW'S DELETE AND ANY SHARE (docket-ask.gs): the one write (taskWrite_) and the one share (taskSet_), as the site sends them. */
   if (r.del) { const w = taskWrite_({ kind: 'task', item: { [[].concat(taskKind_('task').sheet.id)[0]]: r.del.id, [DELETED_F]: new Date(Date.now()).toISOString() } }, taskViewer_(me));
     if (!w || !w.ok) return say(text_('err-docket-saved')); }
   if (r.share) {
     const k = key(r.share.who), same = readKind_('person').rows.filter(p => key(pidOf_(p)) === k || key(p.handle) === k || key(firstNameOf_(p) + ' ' + lastNameOf_(p)) === k);
     if (!same.length) return say(text_('dk-say-no-account', { who: r.share.who }));
     if (same.length > 1) return say(text_('dk-say-which', { list: same.slice(0, 3).map(p => S(p.handle) || pidOf_(p)).join(', ') }));
-    const w = itemSet_({ kind: 'task', id: r.share.id, who: pidOf_(same[0]), words: r.share.title }, taskViewer_(me));
+    const w = taskSet_({ kind: 'task', id: r.share.id, who: pidOf_(same[0]), words: r.share.title }, taskViewer_(me));
     if (!w || !w.ok) return say(S(w && w.error) || text_('err-docket-saved'));
   }
   /* DONE IS THE SITE'S TICK: postSubmitAnswer_ itself (the lock, the write, the flush, an approval's tick), one row, answer 1, right. */
@@ -817,8 +817,8 @@ function docketAddress_(p, post) {
   }
   return say(r.say);
 }
-/* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (itemSharedTasks_), its price to its maker alone. */
-function docketSharedOf_(me) { return itemSharedTasks_(taskViewer_(me)); }
+/* THE TASKS `me` IS ON (owner, 13 Dec: a lesson is just a task): every task they may see (sharedTasksOf_), its price to its maker alone. */
+function docketSharedOf_(me) { return sharedTasksOf_(taskViewer_(me)); }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,
    its course, weight, mark and noAI), moved by access.gs assignmentsToDocket27NovRun_; the `assignments` cell, its tool and its three actions went. */

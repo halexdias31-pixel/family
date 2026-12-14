@@ -1,4 +1,4 @@
-/* @family. — tools/checks/card-spec.js ONE RULE SET FOR EVERY CARD (owner approved, 13 Dec; owner.json decisions "Cards"): js/view.js itemCard_,
+/* @family. — tools/checks/card-spec.js ONE RULE SET FOR EVERY CARD (owner approved, 13 Dec; owner.json decisions "Cards"): js/view.js taskCardOf_,
    run on made-up cards, draws one row of tags: the picture tag first (a photo given, else the name's initial, or the icon given), then the
    name tag, then the card's tags, and no title line of its own; js/sign.js draws Sign in as an ordinary card (a key picture tag, its name
    tag, a text tag saying how). The rest of the spec (PR 2, owner 13 Dec): a date is four tags (weekday, day, month, time) and "A & B" one tag
@@ -9,13 +9,13 @@
 'use strict';
 const vm = require('vm');
 const tagSplit = sh => { try { return vm.runInNewContext((/split = (\/[^\n]*?\/);/.exec(sh) || [])[1] || 'null'); } catch (e) { return null; } }; /* js/shell.js cardSplit_'s one tag split (tools/checks/card-order.js reads it too) */
-const ITEM_CARD_RE = /^const itemCard_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m; /* js/view.js itemCard_, whole (tools/checks/card-v4.js reads it too) */
+const ITEM_CARD_RE = /^const taskCardOf_ = [\s\S]*?\n  return pill_\('card'[^\n]*\n[^\n]*$/m; /* js/view.js taskCardOf_, whole (tools/checks/card-v4.js reads it too) */
 function run(read, tracked, plant) {
   const p = plant && plant.p; let v = read('js/view.js'), sg = read('js/sign.js'), sh = read('js/shell.js'), ln = read('js/learn.js'), css = read('css/030-card.css') + read('css/020-base.css');
   if (p === 'onedate') ln = ln.replace(require('../lib/date-tags.js').LINE, "const dateTags_ = (m, x, t0, d0) => fmtWhen_(m * 6e4, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });");
   if (p === 'nosplit') sh = sh.replace('String(say).split(split)', '[String(say)]');
   if (p === 'ampsplit') sh = sh.replace('split = /\\s+\\u00b7\\s+/;', 'split = /\\s+(?:\\u00b7|&|and)\\s+/;');
-  if (p === 'listone') sh = sh.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every item', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every item');
+  if (p === 'listone') sh = sh.replace(': detailOwn_(f, x)))(x && x[f.field])).forEach(v => { /* every task', ': [detailOwn_(f, x)[0]]))(x && x[f.field])).forEach(v => { /* every task');
   if (p === 'qualraw') sh = sh.replace("raw.some(o => o && typeof o === 'object' && !Array.isArray(o)) ? raw :", 'false ? raw :');
   if (p === 'qualone') sh = sh.replace("cardParts_v_(v).filter(", "[cardParts_v_(v).join(' | ')].filter(");
   if (p === 'fieldword') sh = sh.replace(' || cardFieldWord_(x, f, v) /*', ' /*');
@@ -33,9 +33,9 @@ function run(read, tracked, plant) {
   if (p === 'line') v = v.replace("[pic, name, head].filter(Boolean)", "[head].filter(Boolean)").replace("pill_('title', { html: [", "o.title ? pill_('line', { html: o.title }) : '', pill_('title', { html: [");
   if (p === 'nopic') v = v.replace("[pic, name, head]", "[name, head]");
   if (p === 'nokey') sg = sg.replace("pic: '\\u{1F511}', ", '');
-  const m = ITEM_CARD_RE.exec(v); if (!m) return ['js/view.js itemCard_ not found'];
+  const m = ITEM_CARD_RE.exec(v); if (!m) return ['js/view.js taskCardOf_ not found'];
   const ctx = { pill_: (is, o) => '<' + is + '>' + (o.html != null ? [].concat(o.html).filter(Boolean).join('') : o.text != null ? String(o.text) : '') + '</' + is + '>' };
-  try { vm.runInNewContext(m[0] + '\nthis.a = itemCard_({ title: "Pay rent", tags: ["<said>Thu</said>", "<said>0 of 1</said>"] }); this.b = itemCard_({ title: "Sign in", pic: "K" });', ctx); } catch (e) { return ['itemCard_ does not run: ' + e.message]; }
+  try { vm.runInNewContext(m[0] + '\nthis.a = taskCardOf_({ title: "Pay rent", tags: ["<said>Thu</said>", "<said>0 of 1</said>"] }); this.b = taskCardOf_({ title: "Sign in", pic: "K" });', ctx); } catch (e) { return ['taskCardOf_ does not run: ' + e.message]; }
   const out = [];
   if (!/^<card><body><title><name-tag>Payrent<\/name-tag><said>Thu<\/said><said>0of1<\/said><\/title><\/body><\/card>$/.test(ctx.a.replace(/\s+/g, ''))) out.push('a card is not one row of tags (its picture if it has one, name, then its tags): ' + ctx.a);
   if (!/<title><photo>K<\/photo><name-tag>Signin<\/name-tag>/.test(ctx.b.replace(/\s+/g, ''))) out.push('a card given an icon does not wear it as its picture tag: ' + ctx.b);
@@ -48,7 +48,7 @@ function run(read, tracked, plant) {
   const qp = (/^const CARD_PART_NOT_ = [^\n]*\nconst cardParts_v_ = [^\n]*/m.exec(sh) || [''])[0], QP = {};
   try { vm.runInNewContext(qp + '; this.r = cardParts_v_({ subject: "Bible and Theology", level: "Bachelor\'s degree", grade: "", kind: "subject" }).join("|");', QP); } catch (e) { QP.r = 'throws ' + e.message; }
   if (QP.r !== "Bible and Theology|Bachelor's degree" || !/cardParts_v_\(v\)\.filter\([^\n]*?\.forEach\(t => pills\.push/.test(sh)) out.push('js/shell.js cardSplit_: a value with parts (a qualification) is not one tag per part: ' + QP.r);
-  if (!/: detailOwn_\(f, x\)\)\)\(x && x\[f\.field\]\)\)\.forEach\(v => \{ \/\* every item/.test(sh)) out.push('js/shell.js cardSplit_ does not give a list one tag per item');
+  if (!/: detailOwn_\(f, x\)\)\)\(x && x\[f\.field\]\)\)\.forEach\(v => \{ \/\* every task/.test(sh)) out.push('js/shell.js cardSplit_ does not give a list one tag per item');
   const fw = (/^const cardFieldWord_ = [^\n]*/m.exec(sh) || [''])[0], FW = { spellKey_: w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '') };
   try { vm.runInNewContext(fw + '; this.r = [cardFieldWord_({ account: {} }, { field: "type" }, "Account"), cardFieldWord_({}, { field: "role" }, "Role"), cardFieldWord_({ account: {} }, { field: "subject" }, "Bible and Theology")].join();', FW); } catch (e) { FW.r = 'throws ' + e.message; }
   if (FW.r !== 'true,true,false' || !/ \|\| cardFieldWord_\(x, f, v\) \/\*/.test(sh)) out.push('js/shell.js cardSplit_ keeps a value that is only a field\'s own name ("Account"): ' + FW.r);
@@ -58,7 +58,7 @@ function run(read, tracked, plant) {
   const card = sh.slice(sh.indexOf('const card_ = '), sh.indexOf('const cardPillHere_ = ')); /* card_, up to the pill's rule after it */
   if (!card || /entriesPart_\(/.test(card)) out.push('js/shell.js card_ lists what was typed before (history) on the card');
   if (!/!\/\^\(id\|code\)\$\|_id\$\/\.test\(f\.field\)/.test(sh)) out.push('js/shell.js cardSplit_ may draw an id or code as a tag');
-  if (/o\.code \?/.test(v)) out.push('js/view.js itemCard_ draws a code tag');
+  if (/o\.code \?/.test(v)) out.push('js/view.js taskCardOf_ draws a code tag');
   /* WHERE THE PILL SHOWS: alone always; on a list only when due now or today */
   const ph = (/^const cardPillHere_ = [^\n]*/m.exec(sh) || [''])[0], C = { TICK_DAY_MIN: 1440, tickMin_: () => 1440 * 10 + 600, tickDueAt_: x => x.m };
   try { vm.runInNewContext(ph + '; this.r = [cardPillHere_({}, [1], 0), cardPillHere_({ m: null }, [1, 2], 0), cardPillHere_({ m: 1440 * 10 + 1200 }, [1, 2], 0), cardPillHere_({ m: 1440 * 9 }, [1, 2], 0), cardPillHere_({ m: 1440 * 12 }, [1, 2], 0)].join();', C); } catch (e) { C.r = 'throws ' + e.message; }

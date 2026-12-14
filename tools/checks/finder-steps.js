@@ -23,7 +23,7 @@ async function page(plant) {
     ITEM_KINDS.kinds.gizmo = { is: 'thing', find: { label: 'Gizmos' }, audience: ['anyone'], see: { who: 'anyone' }, items };
     ITEM_KINDS.facets.push({ field: 'gizmoMaker', kinds: ['gizmo'] }, { field: 'gizmoModel', kinds: ['gizmo'] }, { field: 'gizmoColour', kinds: ['gizmo'] },
       { field: 'gizmoShape', kinds: ['gizmo'] }, { field: 'gizmoSize', kinds: ['gizmo'], under: 'gizmoShape' });
-    FACET_PAINT_++; paint(); });
+    DETAIL_PAINT_++; paint(); });
   await SB.settled(pg);
   const look = () => pg.evaluate(() => { const bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')], by = {};
     bs.forEach(b => { if (b.dataset.v !== '∗') by[b.dataset.f] = (by[b.dataset.f] || 0) + 1; });
