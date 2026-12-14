@@ -342,7 +342,7 @@ const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
 /* `also` (kinds.json): more paths read from the same answer, after `path` (the Docket's birthdays). `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
-/* AN ASK IS ONE ITEM DOOR (kinds.json `item`: kind:verb, backend itemDoor_), keyed by it; an old `action` is read as it was. */
+/* AN ASK IS ONE ITEM DOOR (kinds.json `item`: kind:verb, backend taskDoor_), keyed by it; an old `action` is read as it was. */
 const askKey_ = a => a.item || a.action, askBody_ = a => (a.item ? { action: 'item', item: a.item.split(':')[0], door: a.item.split(':')[1] } : { action: a.action });
 /* WHERE A KIND'S ASKED ROWS ARE HELD (kinds.json `ask.keep`, beside the rows of its own tab; else <kind>s), each wearing the ask's `stamp`
    (a task read from one's own list keeps its old key and its save: `keyKind`). because: should.once */
@@ -433,11 +433,11 @@ const itemCellChange_ = (x, tasks, rows, again) => {
   saved_(asked_(() => send(D.base || '', was)).then(r => (r && r.stale ? send(r.base, r.todo) : r)).then(r => { if (r && r.base) D.base = r.base; return r; }), { undo: () => { D.todo = was; if (Array.isArray(had)) keep_(askKeep_(x.kind), had); paint(); }, again }); };
 /* DELETE (owner, 13 Dec: never shown again, no restore on the site): sets the task's `deleted` detail (when); the task stays in its cell,
    kept by no path (shell.js kept_), until backend/items.gs deletedPurge_ cuts it, a backup first. The one save, no new action. tools/checks/deleted.js. */
-const itemDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
-    writeItem_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
+const taskDelete_ = x => { if (madeMine_(x)) { const K = defOf_(x) || KINDS_()[x.kind] || {}; /* a stored row: its `deleted` detail by the one write (items.gs taskWrite_) */
+    writeTask_(x.kind, { [[].concat((K.sheet || {}).id)[0]]: x.sharedId, [DELETED_F_]: new Date().toISOString() }); return; }
   const same = itemCellSame_(itemCellKey_(x)), mine = r => same({ id: r.line != null ? r.line : r.id, title: r.title });
   const mark = it => Object.assign({}, it, { [DELETED_F_]: new Date().toISOString() });
-  itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => itemDelete_(x)); };
+  itemCellChange_(x, its => its.map(it => (same(it) ? mark(it) : it)), rows => rows.map(r => (mine(r) ? mark(r) : r)), () => taskDelete_(x)); };
 /* THE ONE PILL'S ENTRIES UNDER A TASK (owner, 9 Dec: a private log; no Entry button, no entry store, no messaging between people): what
    this person typed into this occurrence's pill, each an attempt in the one store, read only through js/learn.js entriesOf_, newest last. */
 const entriesPart_ = x => { const R = entriesOf_(x); return R.length ? pill_('reading', { join: '', html: R.map(r => { const at = r.at ? String(localMinIso_(+r.at)).replace(' ', 'T') : '';
@@ -535,7 +535,7 @@ function reply_(send, then) {
 }
 document.addEventListener('submit', e => {
   if (e.target && e.target.dataset && e.target.dataset.share != null) { e.preventDefault(); const k = e.target.dataset.share, x = (typeof stuffTasksBuild_ === 'function' ? stuffTasksBuild_() : []).find(y => pickKey_(y) === k);
-    if (x) { itemShareTyped_(x, e.target.elements.w && e.target.elements.w.value); e.target.reset(); } return; }
+    if (x) { taskShareTyped_(x, e.target.elements.w && e.target.elements.w.value); e.target.reset(); } return; }
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
   e.preventDefault();
@@ -575,7 +575,7 @@ const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => p
       pill_('typed', { attrs: { type: ty, enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: label_(k, F.f), label: label_(k, F.f) })) })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '' };
 /* THE ONE WRITE, its answer said by the one entry (reply_). because: persons (knows the one thing they want by choosing) */
-const writeItem_ = (k, task) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item: task }), () => kindAsks_());
+const writeTask_ = (k, task) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item: task }), () => kindAsks_());
 /* CHANGE: on a chosen task a person may change, every detail is a pill; tapped, its picks follow; picked, it is written. */
 /* A RECORD'S DETAILS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each detail the one card, its pill row
    its label then its value, the pill to tap to change it (owner, 6 Dec: pills only), and its choices under it while chosen.
@@ -592,7 +592,7 @@ const settingOf_ = f => [].concat(TASK_KINDS.settings || []).indexOf(f) !== -1;
 const addDetail_ = (x, k, F) => { const empty = detailsOf_(k).filter(G => !cardValued_(x, G.f) && !settingOf_(G.f)); if (!empty.length) return '';
   return taskCardOf_({ tags: [pill_('said', { text: { w: 'add-detail' } })], html: [pill_('row', { data: { acts: true }, html: empty.map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: !!F && G.f === F.f, text: label_(k, G.f) })) }), F && empty.some(G => G.f === F.f) ? pickPart_(k, F, 'change-v') : ''] }); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && defOf_(x); if (!K) return; const idc = [].concat(K.sheet.id)[0];
-  const task = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, task); };
+  const task = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeTask_(x.kind, task); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
 const pickTyped_ = t => { const v = String(t.value).trim(); const k = (MAKE_.at || {}).kind;
   if (v) changeSet_(t.dataset.f, typed_(k, t.dataset.f, v)); };
@@ -672,13 +672,13 @@ const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|I
 function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');
   return { subject: subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, '')), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
 /* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
-const itemNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
+const taskNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
 function itemYear_(x) { return { say: /^\d{4}$/.test(String(x.year || '')) ? String(x.year) : '' }; }
-function itemMonth_(x) { const m = +x.month; return { say: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : itemNameDate_(x)[2] || '' }; }
-function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + ' ' + d[2] : '' }; }
+function itemMonth_(x) { const m = +x.month; return { say: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : taskNameDate_(x)[2] || '' }; }
+function itemDate_(x) { const d = taskNameDate_(x); return { day: d[1] ? d[1] + ' ' + d[2] : '' }; }
 /* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
 function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
-  return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
+  return { say: x.paper_id != null && !taskNameDate_(x)[1] ? n : '' }; }
 /* ITS ACTIVITY, AS STORED (owner, 10 Dec: the steps under Task split on the stored `activity`, so practicals and inserts are told from
    textbooks): the activity the task holds (a question's paper card is the questions' own: kinds.json question `joined`), said by its library's
    name, else its own key; a task with no activity takes no part in the step. because: word:derive */

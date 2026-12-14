@@ -73,8 +73,8 @@ function dopostGs() {
   const was = {}; Object.keys(ACTIONS.items).forEach(kv => { if (ACTIONS.items[kv].was) was[ACTIONS.items[kv].was] = kv; });
   return '/* AN OLD ACTION NAME → ITS ITEM DOOR (kinds.json posts.items `was`), read by postRun_ so a page or outbox from before still saves. */\n'
     + 'function doorFolded_() {\n  return ' + JSON.stringify(was) + ';\n}\n'
-    + '/* EVERY ACTION BY NAME → its handler (backend/post-*.gs); an old name folded into the one door (kinds.json `item`) goes through it (itemDoor_). An action with no handler here answers `Unknown action`. */\n'
-    + 'function postActions_() {\n  return {\n' + POSTS.filter(a => a.handler).map(a => '    ' + a.name + ': ' + (a.item ? "(b, a, g) => itemDoor_('" + a.item.split(':')[0] + "', '" + a.item.split(':')[1] + "', b, g)" : a.handler) + ',').join('\n') + '\n  };\n}\n';
+    + '/* EVERY ACTION BY NAME → its handler (backend/post-*.gs); an old name folded into the one door (kinds.json `item`) goes through it (taskDoor_). An action with no handler here answers `Unknown action`. */\n'
+    + 'function postActions_() {\n  return {\n' + POSTS.filter(a => a.handler).map(a => '    ' + a.name + ': ' + (a.item ? "(b, a, g) => taskDoor_('" + a.item.split(':')[0] + "', '" + a.item.split(':')[1] + "', b, g)" : a.handler) + ',').join('\n') + '\n  };\n}\n';
 }
 const DOORS = Object.keys(ACTIONS.items).filter(kv => ACTIONS.items[kv].handler || ACTIONS.items[kv].other);
 function featuresGs() {

@@ -1,5 +1,5 @@
 /* @family. — tools/checks/task-schema.js ONE TASK SCHEMA, ONE VALIDATOR (refactor 3a, 7 Dec): run as the backend runs (tools/lib/backend-vm.js),
-   the Docket save (items.gs ITEM_HOOKS_.todo `pre`, post-account.gs taskCellFaults_) refuses a cell that adds an item with no title or one
+   the Docket save (items.gs TASK_HOOKS_.todo `pre`, post-account.gs taskCellFaults_) refuses a cell that adds an item with no title or one
    that is not an object, and saves one whose odd old items were already stored (flagged, never lost); taskFlags_ names a bad date and a key
    the schema (kinds.json docket.list fields) does not hold, and not a good number or repeat word; taskRead_ is the one migration on read
    (`options` read as `list`, nested steps flat). because: should.once */
@@ -8,7 +8,7 @@ function faults(plant) {
   const B = require('../lib/backend-vm.js').load({ at: true }), $ = c => B.$('(() => {' + c + '})()'), out = [];
   if (plant && plant.code) $(plant.code);
   const cell = items => JSON.stringify({ v: 1, lists: [{ name: 'Docket', items }] });
-  const pre = (now, was) => $('return JSON.stringify(ITEM_HOOKS_.todo.pre({ todo: ' + JSON.stringify(cell(now)) + ' }, { base: taskBase_(' + JSON.stringify(cell(was)) + ') }, { todo: ' + JSON.stringify(cell(was)) + ' }));');
+  const pre = (now, was) => $('return JSON.stringify(TASK_HOOKS_.todo.pre({ todo: ' + JSON.stringify(cell(now)) + ' }, { base: taskBase_(' + JSON.stringify(cell(was)) + ') }, { todo: ' + JSON.stringify(cell(was)) + ' }));');
   if (pre([{ title: 'Walk' }, { title: '' }], [{ title: 'Walk' }]) === '""') out.push('an item with no title was saved');
   if (pre([{ title: 'Walk' }, 'junk'], [{ title: 'Walk' }]) === '""') out.push('an item that is not an object was saved');
   if (pre([{ title: 'Walk', every: '8h' }, { title: '', note: 'old' }], [{ title: '', note: 'old' }]) !== '""') out.push('a save was blocked by an old item already stored: ' + pre([{ title: 'Walk' }, { title: '', note: 'old' }], [{ title: '', note: 'old' }]));

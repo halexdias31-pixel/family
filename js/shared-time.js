@@ -3,6 +3,10 @@
 /* A DATE OR DATE-TIME (seconds and zone past the minute read past) AS MINUTES SINCE 1970: the one reader of a stamp. */
 const tickMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim().slice(0, ISO_MIN_LEN)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
 /* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */
+/* THE REPEATS' OWN BOUNDS, ONE TABLE (owner, 14 Dec: a module's numbers named once): how far ahead a task's next times are looked for
+   (`aheadDays`), the most months a monthly rule walks (`monthsMax`, two hundred years) and the most steps any rule takes (`stepsMax`), and
+   how many days of busy blocks are laid (`busyDays`). */
+const TICK_ = { aheadDays: 400, monthsMax: 2400, stepsMax: 20000, busyDays: 120 };
 const TICK_DAY_MIN = 24 * 60, TICK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
 const tickIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const tickEv_ = i => !!i && tickMin_(whenRead_(i).start) != null;
@@ -234,7 +238,7 @@ const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(now); retur
 /* A STEP'S OWN DETAILS (kinds.json docket list.own): what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
 const tickSlug_ = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* ONE TASK SCHEMA, ONE VALIDATOR (refactor 3a, 7 Dec): the schema is kinds.json docket.list `fields` (each `f` and `type`); taskFaults_ is
-   the one check on write (backend tasks.gs ITEM_HOOKS_.todo refuses a cell with any): a task that is not an object, or has no title.
+   the one check on write (backend tasks.gs TASK_HOOKS_.todo refuses a cell with any): a task that is not an object, or has no title.
    The rest is flagged, never refused, so nothing of the owner's is lost (taskFlags_): a date, time or moment not in its form, a number
    that is not one, a list that is not a list, a key the schema does not name.
    taskRead_ is the one place old forms become the current one on read: nested steps flat (tickFlat_),
@@ -292,7 +296,7 @@ function tickOccur_(it, from, to, o) {
   const keep = (m, how) => { if (ex.has(m)) return; if (span && (how === 'rdate' ? m > rdateTo : how !== 'one' && m > ruleTo)) return;
     const n = moved[m] != null ? moved[m] : m; if ((span || (n >= from && n <= to && (end == null || n <= end))) && !seen.has(n)) { seen.add(n); got.push(n); } };
   const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
-  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
+  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 7 * TICK_DAY_MIN * step : 0, far = to + 31 * TICK_DAY_MIN;
   const rp = rruleOf_(it) ? null : repeatRead_(it), P = rp && rp.min; /* the one repeat reader (repeatRead_) */
   /* A LESSON'S BOOKED DATES ARE ITS DATES (owner's lessons, 6 Dec): one that lists `dates` meets on those (moved, cancelled kept as listed),
      never also on its rule, and none after its end; one place says it for the Docket and its order (learn.js reads the same). because: word:time+should.once */
@@ -301,7 +305,7 @@ function tickOccur_(it, from, to, o) {
      last day): from the start's month, every INTERVAL months, at the start's time of day; a day the month lacks (the 31st in April) is no
      occurrence, as RFC 5545 says; -1 is always the month's own last day (28 or 29 February). because: word:time+world:standards */
     const d0 = new Date(s * 6e4), tod = s % TICK_DAY_MIN, md = (r.BYMONTHDAY || String(d0.getUTCDate())).split(',').map(x => Math.floor(+x)).filter(x => x && Math.abs(x) <= 31);
-    for (let k = 0, n = 0; k < 2400; k += step) {
+    for (let k = 0, n = 0; k < TICK_.monthsMax; k += step) {
       const y = d0.getUTCFullYear(), mo = d0.getUTCMonth() + k, len = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), first = Date.UTC(y, mo, 1) / 6e4;
       if (first > far || (until != null && first > until)) break;
       let stop = false;
@@ -327,9 +331,9 @@ function tickOccur_(it, from, to, o) {
   else {
     const d0 = Math.floor(s / TICK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * TICK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
     const base = wk ? mon * TICK_DAY_MIN + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * TICK_DAY_MIN - base) / gap));
-    for (let k = skip, n = 0; k < skip + 20000; k++) {
+    for (let k = skip, n = 0; k < skip + TICK_.stepsMax; k++) {
       const b = base + k * gap;
-      if (b > far || (until != null && b > until + 10080)) break;
+      if (b > far || (until != null && b > until + 7 * TICK_DAY_MIN)) break;
       let stop = false;
       for (const d of ds) {
         const m = b + d * TICK_DAY_MIN;
@@ -347,7 +351,7 @@ function tickOccur_(it, from, to, o) {
 function tickSlot_(it, now) {
   const t = tickMin_(now), d0 = t == null ? null : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   if (t == null) return '';
-  const o = tickOccur_(it, d0, t + 400 * TICK_DAY_MIN), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
+  const o = tickOccur_(it, d0, t + TICK_.aheadDays * TICK_DAY_MIN), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
   return cur != null ? tickIso_(cur) : next != null ? tickIso_(next) : '';
 }
 /* because: persons (what he needs now comes first) */
@@ -458,7 +462,7 @@ function tickSort_(tasks, now, leaves) {
     for (; k < o.length; k++) { if (k >= lo && run + mins(tasks[o[k]]) > ev[e]) break; run += mins(tasks[o[k]]); }
     o.splice(k, 0, e); lo = k + 1; });
   g.open = o;
-  g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
+  g.later.sort((a, b) => (g.when[a] == null ? Infinity : g.when[a]) - (g.when[b] == null ? Infinity : g.when[b]) || a - b);
   return g;
 }
 function tickLeaves_(tasks, now) {
@@ -506,7 +510,7 @@ const tickPart_ = (m, d0) => (m == null ? 2 : Math.floor(m / TICK_DAY_MIN) <= d0
 const tickDueOfNow_ = (x, now) => { const t = tickMin_(now), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   const w = whenRead_(x), ex = x.exdate ? new Set([].concat(x.exdate).map(tickMin_)) : null, endM = tickEnd_(x); /* a listed date cancelled or past its end is none (read cheaply: every task is asked, every paint) */
   const at = w.dates.concat(w.day != null && !tickRep_(x) ? [w.day] : []).map(v => tickMin_(v)).filter(m => m != null && !(ex && ex.has(m)) && (endM == null || m <= endM))
-    .concat(w.start != null && !w.dates.length ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
+    .concat(w.start != null && !w.dates.length ? tickOccur_(x, d0 - TICK_.aheadDays * TICK_DAY_MIN, t + TICK_.aheadDays * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
 /* a time passed before today after what is due today and the overdue day-only tasks (owner, 11 Dec; tools/checks/one-look.js) */
@@ -586,7 +590,7 @@ function tickKey_(x, kind, id, now, tried, listed, occ) {
   let o = occ != null ? tickIso_(occ) : null;
   if (o == null) {
     if (x.again) { const p = 'habit:' + kind + ':' + id + '@n'; o = 'n' + [].concat(tried || []).filter(k => String(k).indexOf(p) === 0).length; }
-    else if (s != null && rruleOf_(x)) { const oc = tickOccur_(x, s, m), f = oc.length ? null : tickOccur_(x, s, m + 400 * TICK_DAY_MIN)[0]; o = oc.length ? tickIso_(oc[oc.length - 1]) : f != null ? tickIso_(f) : null; }
+    else if (s != null && rruleOf_(x)) { const oc = tickOccur_(x, s, m), f = oc.length ? null : tickOccur_(x, s, m + TICK_.aheadDays * TICK_DAY_MIN)[0]; o = oc.length ? tickIso_(oc[oc.length - 1]) : f != null ? tickIso_(f) : null; }
     else if (tickRep_(x)) { const a = repeatAt_(x, now); /* an occurrence is its exact start (owner, 9 Dec: only exact times) */ o = tickIso_(a != null ? a : repeatAnchor_(x, repeatRead_(x).min, m)); }
     else if (listed) o = 'once';
   }
@@ -600,7 +604,7 @@ function tickKey_(x, kind, id, now, tried, listed, occ) {
 function taskOverlap_(task, rows, now, days) {
   const set = x => listOf_(x && x.person_id), start = x => { const w = whenRead_(x), tm = atOf_(x);
     return w.start != null ? w.start : w.day != null && HH_MM_RE.test(tm) ? String(w.day).slice(0, ISO_DAY_LEN) + 'T' + tm : null; };
-  const t0 = tickMin_(now), t1 = t0 + (days || 120) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
+  const t0 = tickMin_(now), t1 = t0 + (days || TICK_.busyDays) * TICK_DAY_MIN, spans = x => { const s = start(x); if (s == null) return [];
     const len = Math.max(1, +taskLen_(x) || 0), y = Object.assign({}, x, { when: s }); /* `when` is read first (whenRead_) */
     return tickOccur_(y, t0 - len, t1).map(m => [m, m + len]); };
   const me = set(task), mine = spans(task), id = String(task.task_id || task.id || '');

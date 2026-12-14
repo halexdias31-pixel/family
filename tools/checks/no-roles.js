@@ -42,7 +42,7 @@ function faults(text, plant) {
       o[k] = [taskMaySee_(spec, d, v), taskMayWrite_(k, spec, v)].join('/'); });
     authWhoIs_ = t => (t === 'TOK' ? me : null);
     Object.keys(PERMISSIONS).forEach(a => { o['gate ' + a] = accessDenied(a, { token: 'TOK', personId: '${pid}' }) || 'ok'; });
-    Object.keys(taskDoors_()).forEach(kv => { const [i, vb] = kv.split(':'); o['door ' + kv] = String(taskMay_(i, vb, readItemsRole_(me))); });
+    Object.keys(taskDoors_()).forEach(kv => { const [i, vb] = kv.split(':'); o['door ' + kv] = String(taskMay_(i, vb, readTasksRole_(me))); });
     return JSON.stringify(o);`));
   let plain;
   try { plain = ask('PPLN'); } catch (e) { return ['the made-up book does not run: ' + e.message]; }
