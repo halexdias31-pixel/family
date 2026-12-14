@@ -252,7 +252,7 @@ const pdfTextOf = (file, src) => {
   const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length);
   if (!bare.some(Boolean)) return keep(file, withMaths(file, t, src));
   const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return keep(file, withMaths(file, fs.readFileSync(ocr, 'utf8'), src));
-  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'scan-'));
   try {
     const out = pages.map((p, i) => { if (!bare[i]) return p;
       execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', '-f', String(i + 1), '-l', String(i + 1), '-singlefile', file, path.join(tmp, 'p')]);

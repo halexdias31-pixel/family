@@ -52,7 +52,7 @@ function main() {
     const r = layout.sources.map(s => read(s, x.name, have, held)).find(r => r.paper_id) || { name: x.name, why: 'no source reads it' };
     if (!r.paper_id) { console.log('skip  ' + x.name + ': ' + r.why); continue; }
     const k = r.paper_id + '|' + r.role; if (seen.has(k)) { console.log('dup   ' + x.name + ' = ' + seen.get(k)); continue; } seen.set(k, x.name);
-    console.log(r.role + '    ' + r.paper_id + '  <- ' + x.name + (r.scanned ? '  (no text layer: OCR)' : ''));
+    console.log(r.role + '    ' + r.paper_id + '  <- ' + x.name + (r.scanned ? '  (no text layer: read from the image)' : ''));
     if (have) {
       fs.mkdirSync(CACHE, { recursive: true });
       const to = path.join(CACHE, r.paper_id + (r.role === 'ms' ? '.ms' : '') + '.pdf');
