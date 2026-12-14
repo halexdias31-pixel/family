@@ -84,7 +84,7 @@ const LIB_BATCH = 200;
 const LIB_TRIES = 3;
 
 /* THE FILES THE COPY FILLS: those still on a tab of their own (a file kept in things, library-things.gs, is filled by its move job and by import). */
-const libCopyKeys_ = () => Object.keys(LIB_FILES).filter(k => !libInThings_(LIB_FILES[k]));
+const libCopyKeys_ = () => Object.keys(LIB_FILES).filter(k => !libInTasks_(LIB_FILES[k]));
 function libMigState_() {
   try { const st = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_MIG_KEY) || 'null'); if (st && st.files) return st; } catch (err) { /* a malformed stored value counts as absent */ }
   return { files: {} };
@@ -281,8 +281,8 @@ function libContent_(ids, fresh) {
   });
   Object.keys(need).forEach(key => {
     const def = LIB_FILES[key];
-    if (libInThings_(def)) {
-      const all = libThings_(def);
+    if (libInTasks_(def)) {
+      const all = libTasks_(def);
       need[key].forEach(d => {
         const t = def.prefix + ':' + d.id, h = all[d.id];
         let content = null;
@@ -327,8 +327,8 @@ const LIB_IMPORT_MAX = 300;
 function libExport_(fileKey, from, count) {
   const def = LIB_FILES[S(fileKey)];
   if (!def) return { error: text_('msg-which-file-one-of', { v1: Object.keys(LIB_FILES).join(', ') }) };
-  if (libInThings_(def)) {
-    const all = libThings_(def), ids = Object.keys(all), a0 = Math.max(0, Math.floor(Number(from) || 0));
+  if (libInTasks_(def)) {
+    const all = libTasks_(def), ids = Object.keys(all), a0 = Math.max(0, Math.floor(Number(from) || 0));
     const n0 = Math.max(0, Math.min(LIB_EXPORT_MAX, Math.floor(Number(count) || LIB_EXPORT_MAX), ids.length - a0));
     return { success: true, file: S(fileKey), total: ids.length, from: a0, rows: ids.slice(a0, a0 + n0).map(id => {
       let content = null; try { content = JSON.parse(all[id].json); } catch (err) { content = null; }
