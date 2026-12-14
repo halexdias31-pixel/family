@@ -23,7 +23,7 @@ const CELLS = [[H(1) + 'C       10;\n\n                  R. if more than one loz
   [H(1) + 'A / B    either;\n\n                  R. if more than one lozenge shaded' + T, 1, null],
   [H(1) + 'IF num < 2 OR num > 20 THEN\n\n                  R. if more than one lozenge shaded' + T, 1, null],
   ['            3 marks for AO2 (apply)                                                 3\n\n                  C       10;\n\n                  R. if more than one lozenge shaded' + T, 3, null]];
-const CELLS_OF = read => ((JSON.parse(read('data/settings/sources.json')).sources.find(s => s.read && s.read.cells) || {}).read || {}).cells;
+const CELLS_OF = read => ((JSON.parse(read('data/settings/settings.json')).contentSources.value.sources.find(s => s.read && s.read.cells) || {}).read || {}).cells;
 function faults(read, p) {
   const out = [];
   let src = read('tools/lib/ms-flow.js'), pp = read('tools/gen/paper-pdfs.js');

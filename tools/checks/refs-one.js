@@ -9,7 +9,7 @@ function faults(read) {
   J('data/settings/settings.json').contentPipeline.value.families.forEach(f => { const c = f.card || {}; R.FIELDS.forEach(k => { if (c[k] != null) one(k, c[k], f.family + ' ' + k); });
     if (c.band_type === 'stage' && c.band_value != null) one('level', c.band_value, f.family + ' band_value'); });
   J('data/settings/settings.json').expectedPapers.value.forEach(e => { one('subject', e.subject, e.spec + ' subject'); one('level', e.level, e.spec + ' level'); });
-  (J('data/settings/sources.json').sources || []).forEach(s => ((s.days || {}).pages || []).forEach(p => (p.series || []).forEach(x => { if (x.tier != null) one('tier', x.tier, s.id + ' ' + x.code + ' tier'); })));
+  (J('data/settings/settings.json').contentSources.value.sources || []).forEach(s => ((s.days || {}).pages || []).forEach(p => (p.series || []).forEach(x => { if (x.tier != null) one('tier', x.tier, s.id + ' ' + x.code + ' tier'); })));
   if (R.name('subject', 'english-language', read) !== 'English Language') out.push('english-language does not show as English Language');
   return out;
 }

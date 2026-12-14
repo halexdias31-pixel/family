@@ -114,7 +114,7 @@ function heldKeys(papers, questions) {
 
 async function main() {
   const countries = require('../lib/one-settings.js').values().examCountries;
-  /* the boards, and every other source of papers, are entries of data/settings/sources.json (kind paper) */
+  /* the boards, and every other source of papers, are entries of settings.json contentSources (kind paper) */
   countries.boards = require('../lib/sources.js').load().boards();
   const c = countries.countries[COUNTRY];
   if (!c) throw new Error('no country ' + COUNTRY + ' in settings.json examCountries');
@@ -122,7 +122,7 @@ async function main() {
   /* --board=ID: that board's papers found again from its own pages, every other line of the chain kept as it is (a new board, or one whose
      pages changed, without fetching the whole country again) */
   const only = (process.argv.find(a => a.startsWith('--board=')) || '').slice(8);
-  if (only) { const b = (countries.boards || {})[only]; if (!b) throw new Error('no paper source ' + only + ' in data/settings/sources.json');
+  if (only) { const b = (countries.boards || {})[only]; if (!b) throw new Error('no paper source ' + only + ' in settings.json contentSources');
     /* (`as` "*": a second source of several boards' papers, each read into its own board's ids: every id it gives is its own) */
     const was = JSON.parse(fs.readFileSync(out, 'utf8')), mine = x => b.as === '*' || x.paper_id.startsWith('P-' + (b.as || b.id) + '-'), got = await papers({ [only]: b }, was.qualifications || []);
     /* A SECOND SOURCE OF ANOTHER BOARD'S TESTS (`as`: the SATs Papers Guide's copies of the STA's): it only adds a paper and role the chain lacks,

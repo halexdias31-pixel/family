@@ -1,5 +1,5 @@
 /* @family. — tools/checks/medly-papers.js MEDLY'S GCSE AND A-LEVEL PAPERS, ONE LAYOUT, NEVER A PAPER TWICE (owner, 8 Dec: permission from Medly).
-   (1) the MEDLY layout (data/settings/sources.json) reads a page as Medly prints it into the boards' own ids: a label naming its paper
+   (1) the MEDLY layout (settings.json contentSources) reads a page as Medly prints it into the boards' own ids: a label naming its paper
    ("(1MA1/1H)", "1BI0/1F", OCR's "(J351/01)"), Edexcel maths and combined science where the label does not (the page's subject and the
    label's paper and tier), each row's question paper, insert and mark scheme; a specimen paper and a malformed code are left out.
    (2) heldKey: one paper under any id of its series (a June Paper 1 held as 05; 1SC0/1BH held as P-1SC0-2406-1H by its printed code).
@@ -32,7 +32,7 @@ function run(read, tracked, plant) {
   const bad = [], J = s => JSON.parse(read(s));
   const SRC = require(path.join(__dirname, '../lib/sources.js')).load(read), B = plant.boards || SRC.boards(), b = B.MEDLY;
   /* (1) the layout */
-  if (!b) return ['no MEDLY source in data/settings/sources.json'];
+  if (!b) return ['no MEDLY source in settings.json contentSources'];
   const g = got(b);
   if (g !== WANT.split('|').sort().join('|')) bad.push('the MEDLY layout reads ' + g + ', want ' + WANT);
   const one = BP.files(b, PAGE, require('../lib/made-up.js').PAPERS_SITE).find(f => f.role === 'qp' && /2406/.test(f.paper_id));

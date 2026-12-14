@@ -22,13 +22,13 @@ function names(json) {
   return [...set];
 }
 function audit(files) {
-  const ns = names(files['data/settings/sources.json']), word = new RegExp('(?<![\\w@])(' + ns.filter(n => /^[\w @&-]+$/.test(n)).join('|') + ')(?!\\w)', 'i'), out = [];
+  const ns = names(JSON.stringify(JSON.parse(files['data/settings/settings.json']).contentSources.value)), word = new RegExp('(?<![\\w@])(' + ns.filter(n => /^[\w @&-]+$/.test(n)).join('|') + ')(?!\\w)', 'i'), out = [];
   /* a literal: '…', "…", `…`, or a regex /…/ after an operator or bracket */
   const LIT = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|(?<=(?:[(,=:!&|?;{}[>]|\breturn)\s*)\/(?![*/])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[gimsuy]*/g;
   Object.keys(files).filter(SOURCE).sort().forEach(f => { const t = stripComments(files[f]); let m; LIT.lastIndex = 0;
     while ((m = LIT.exec(t))) { const w = word.exec(m[0]); if (w) out.push({ id: w[1].toUpperCase(), at: f + ':' + lineOf(t, m.index), text: m[0].slice(0, 80) }); } });
   return out;
 }
-const trackedFiles = () => require('./kind-audit.js').trackedFiles(f => SOURCE(f) || f === 'data/settings/sources.json');
+const trackedFiles = () => require('./kind-audit.js').trackedFiles(f => SOURCE(f) || f === 'data/settings/settings.json');
 module.exports = { audit, trackedFiles, SOURCE, IMPORTER, names };
 if (require.main === module) { const r = audit(trackedFiles()); if (process.argv.includes('--list')) r.forEach(x => console.log(x.at, x.id, '  ' + x.text)); console.log(r.length + ' source-name special cases'); }

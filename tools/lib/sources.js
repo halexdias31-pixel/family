@@ -5,11 +5,11 @@
    check is given) stands for the disk. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const FILE = 'data/settings/sources.json', ROOT = path.join(__dirname, '..', '..');
+const FILE = 'data/settings/settings.json#contentSources', ROOT = path.join(__dirname, '..', '..');
 const META = ['kind', 'permission', 'publisher', 'read', 'spec_code']; /* (how its papers read and its spec codes: the importer's, not the layout's) */
 const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 function load(read) {
-  const S = JSON.parse((read || disk)(FILE)), list = S.sources || [];
+  const S = JSON.parse((read || disk)('data/settings/settings.json')).contentSources.value, list = S.sources || [];
   /* A SERIES' TIER BY ITS ID (tools/lib/refs.js: settings.json levels' tiers are the one definition); a series with no name is named by its tier */
   const R = require('./refs.js');
   list.forEach(s => ((s.days || {}).pages || []).forEach(p => (p.series || []).forEach(x => { if (x.tier != null) x.tier = R.name('tier', x.tier, read && (f => { try { return read(f); } catch (e) { return disk(f); } })); if (x.name == null) x.name = x.tier; })));
