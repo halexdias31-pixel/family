@@ -34,6 +34,8 @@ const CASES = [
   [Q('<p>Write <i>x</i><sup>2</sup> + 6<i>x</i> + 11 in the form (<i>x</i> + <i>a</i>)<sup>2</sup> + <i>b</i></p>', '(<i>x</i> + 3)<sup>2</sup> + 2'), 'x^2 + 6x + 11', false],
   [Q('<p>Write <i>x</i><sup>2</sup> + 6<i>x</i> + 11 in the form (<i>x</i> + <i>a</i>)<sup>2</sup> + <i>b</i></p>', '(<i>x</i> + 3)<sup>2</sup> + 2'), '(x + 3)² + 2', true],
   [Q('<p>Factorise 6<i>x</i> + 3</p>', '3(2x + 1)', 'rule: simplest factorise 6x + 3'), '3(2x + 1) + 1', false],
+  [Q('<p>Simplify 2<i>x</i><sup>2</sup>/8</p>', 'x^2/4', 'rule: simplest simplify x^2/4'), 'x^2/4 + 1', false],
+  [Q('<p>Simplify 2<i>x</i><sup>2</sup>/8</p>', 'x^2/4', 'rule: simplest simplify x^2/4'), 'x^2/4', true],
   [Q('<p>How far did the car go?</p>', '35 m'), '35m', true],
   [Q('<p>How far did the car go?</p>', '35 m'), '70m/2', false],
 ];

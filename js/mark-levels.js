@@ -460,6 +460,7 @@ function markAnswer_(x, given, verdict, A, D) {
   if (!g.trim()) return false;
   const eq = A.key === 'answer' ? markEquivKey_(x, g) : undefined; if (eq !== undefined) return eq; /* an algebra answer: equal, unequal, or one it can not decide */
   if (markCheck_(x, g.split('\n')[0], A)) return true;
+  if (markNumAmong_(g.split('\n')[0], x[A.key], x[A.accept], A.or)) return null; /* the key's number among others (35 + 1, 35 or 36): can not be marked yet, never a wrong score */
   return markKeyFirm_(x[A.key], x[A.accept], A.or) ? false : null; /* unlike a key that is not firm: can not be marked yet, never a wrong score */
 }
 if (typeof module !== 'undefined') module.exports = { markAnswer_, markEquivKey_, markCriteria_, markCheck_, markKeyed_, markAlgebraKey_, markExprKey_, markScheme_, markByScheme_, markRule_, markRulesOf_, markRuleSelf_, markTypeRule_, markComputed_, markLevels_ };
