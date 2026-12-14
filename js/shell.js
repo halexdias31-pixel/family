@@ -251,8 +251,8 @@ let DETAIL_PAINT_ = 0, FACET_IX_ = 0;
    details out ~497,000 times, every library record's answer-moved details again at each paint and each step warmed ahead): kept by its data and
    viewer (stuffKey_), the answers (TRIED_V_) and the minute (a time detail: Today, This week), asked once a paint; never by the paint alone. */
 let DETAIL_VER_ = '', DETAIL_VER_AT_ = '';
-const detailVer_ = () => { const at = DETAIL_PAINT_ + ':' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + ':' + (typeof STUFF_V_ === 'number' ? STUFF_V_ : ''); /* an answer or new data between paints counts at once */
-  if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_() + '|' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
+const detailVer_ = () => { const at = DETAIL_PAINT_ + ':' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + ':' + (typeof TRIED_V_ === 'number' ? TRIED_V_ : '') + ':' + (typeof STUFF_V_ === 'number' ? STUFF_V_ : ''); /* an answer or new data between paints counts at once */
+  if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_() + '|' + (typeof ANS_V_ === 'number' ? ANS_V_ : '') + '|' + stuffWho_(USER) + '|' + Math.floor(Date.now() / 6e4); } return DETAIL_VER_; };
 const DETAIL_SYM_ = Symbol('facets'), DETAIL_NO_ = Symbol('facet');
 /* A DETAIL THAT READS ONLY THE RECORD (its column, cut, split or first word; no function, school stage, price or viewer): its answer is the
    row's own, kept with the row it was made from (recOf_) for as long as the row lives and the viewer is the same, across paints. */
@@ -269,7 +269,7 @@ const detailOwn_ = (f, x) => { if (!x || typeof x !== 'object' || Object.isFroze
   if (!s) { s = { at: '', v: [], pat: -1, p: [] }; Object.defineProperty(x, DETAIL_SYM_, { value: s, writable: true, configurable: true, enumerable: false }); } /* defined once a record (never enumerable: a copy made by Object.assign starts its own) */
   /* A DETAIL THAT READS ONLY THE RECORD is kept while the record's data, viewer, answers and minute are (detailVer_); one read by a function
      (the answer, the clock), a school's or a price is asked again each paint, as ever (tools/checks/tick-counts.js). */
-  if (detailPure_(f)) { const ver = detailVer_(); if (s.at !== ver) { s.at = ver; s.v = []; } const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }
+  if (!f.school && !f.money) { const ver = detailVer_(); /* a function-read detail too: its inputs (answers, marking data, rows) all move detailVer_ */ if (s.at !== ver) { s.at = ver; s.v = []; } const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }
   if (s.pat !== DETAIL_PAINT_) { s.pat = DETAIL_PAINT_; s.p = []; }
   const o = s.p[i]; return o !== undefined ? o : (s.p[i] = detailOwnNow_(f, x)); };
 const detailOwnNow_ = (f, x) => { if (f.school) return schoolOwn_(f, x);

@@ -2,14 +2,15 @@
    owner-shaped made-up Ledger, tools/signed-in-cost.mjs: Task 515,455 records' details worked out, Task again 449,619, Task › Questions 259,270):
    every listed row is the same object while its record and occurrence are (learn.js listRowOf_), and what any record answers is kept while its data, viewer, answers and minute are
    (shell.js detailVer_). So after the first look a tap works out again only the
-   details a function reads (an answer, the clock, which still go each paint): Task again and Task › Questions at most AGAIN_MAX details each. Work is counted, never time (CI's clock is noisy).
+   details a function reads (an answer, the clock, which still go each paint): the first Task, Task again and Task › Questions at most AGAIN_MAX details each. Work is counted, never time (CI's clock is noisy).
    Planted: every listed row made afresh; what a record answers asked again every paint. because: should.now */
 'use strict';
 const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
-const AGAIN_MAX = { Task2: 300000, Questions: 200000 }; /* 14 Dec: 229,219 and 141,095 (before: 449,619 and 259,270); lower them as they fall */
+const AGAIN_MAX = { Task: 560000, Task2: 60000, Questions: 60000 }; /* 14 Dec: first Task 514,262; again 26,448 and 24,193 once answers and marking data carry one version (ANS_V_; before: 229,219 and 141,095); lower them as they fall */
 const COUNT = t => t.replace('const detailOwnNow_ = (f, x) => {', 'const detailOwnNow_ = (f, x) => { window.DN_ = (window.DN_ || 0) + 1;');
 const PLANTS = {
   rows: t => COUNT(t).replace('if (k && k.t === t && k.m === m) return k.row;', ''),
+  once: t => COUNT(t).replace("const o = s.v[i]; return o !== undefined ? o : (s.v[i] = detailOwnNow_(f, x)); }", "return detailOwnNow_(f, x); }"),
   paint: t => COUNT(t).replace("if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = stuffKey_()", "if (DETAIL_VER_AT_ !== at) { DETAIL_VER_AT_ = at; DETAIL_VER_ = DETAIL_PAINT_ + stuffKey_()"),
 };
 async function page(plant, file) {
@@ -39,4 +40,4 @@ if (require.main === module && process.argv[2] === '--page') {
   let s = ''; process.stdin.on('data', c => { s += c; }).on('end', () => { const o = JSON.parse(s); page(o.plant, o.file).then(x => process.stdout.write(JSON.stringify(x), () => process.exit(0)), e => { console.error(e && e.stack || e); process.exit(1); }); });
 }
 module.exports = { run, fail: 'a tap as the owner works out again what nothing changed', pass: 'after the first look, a tap as the owner works out only what changed',
-  breaks: [{ what: 'every listed row made afresh', p: 'rows' }, { what: 'a record\'s answers asked again every paint', p: 'paint' }] };
+  breaks: [{ what: 'every listed row made afresh', p: 'rows' }, { what: 'a record\'s answers asked again every paint', p: 'paint' }, { what: 'a record\'s answers never kept, even on the first look', p: 'once' }] };

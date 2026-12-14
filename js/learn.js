@@ -12,9 +12,10 @@ const LEARN_ = { hex: 16, idBase: 36, hmAt: 11, hmEnd: 16, missMs: 2000, papersK
 const WORK_TITLES_ = new Set();
 /* THE ANSWERS' KEYS, LISTED ONCE PER CHANGE (owner, 11 Dec: signed in as the owner, 4,000 answers, a tap took ~10 s: every record asked
    Object.keys of every answer, per detail, per paint). Every write to LEARN.tried moves TRIED_V_ (the Proxy), so triedKeys_ is never stale. */
+let ANS_V_ = 0; /* answers and marking data: one version, moved by every answer written and every marking load */
 let TRIED_V_ = 0, TRIED_K_ = [-1, []];
 const triedKeys_ = () => (TRIED_K_[0] === TRIED_V_ ? TRIED_K_[1] : (TRIED_K_ = [TRIED_V_, Object.keys(LEARN.tried)])[1]);
-const LEARN = { again: new Set(), index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; return true; } }), paths: {} };
+const LEARN = { again: new Set(), index: null, books: [], slices: {}, words: {}, tried: new Proxy({}, { set: (t, k, v) => { t[k] = v; TRIED_V_++; ANS_V_++; return true; }, deleteProperty: (t, k) => { delete t[k]; TRIED_V_++; ANS_V_++; return true; } }), paths: {} };
 const libOf_ = a => LIBS_()[a] || {};
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(LIBS_()).find(k => libOf_(k).name === name);
@@ -497,8 +498,8 @@ let LEARN_MARK_DATA = null;
 function learnMarkData_() {
   /* through the one loader (store.js get_, learnGet_), never a fetch of its own (tools/checks/one-fetch.js). */
   if (!LEARN_MARK_DATA && typeof fetch === 'function') { const M = LEARN_MARK_DATA = { rows: null, freq: null };
-    learnGet_('data/settings/marking.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) LEARN_MARK_DATA = null; } else M.rows = j; });
-    learnGet_('data/word-freq.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) LEARN_MARK_DATA = null; } else M.freq = new Map((j.words || []).map((w, i) => [w, i])); }); }
+    learnGet_('data/settings/marking.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) { LEARN_MARK_DATA = null; ANS_V_++; } } else { M.rows = j; ANS_V_++; } });
+    learnGet_('data/word-freq.json').then(j => { if (j == null) { if (LEARN_MARK_DATA === M) { LEARN_MARK_DATA = null; ANS_V_++; } } else { M.freq = new Map((j.words || []).map((w, i) => [w, i])); ANS_V_++; } }); }
   return LEARN_MARK_DATA && LEARN_MARK_DATA.rows && LEARN_MARK_DATA.freq ? LEARN_MARK_DATA : null;
 }
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
