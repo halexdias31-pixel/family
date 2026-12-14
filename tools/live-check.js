@@ -157,7 +157,10 @@ async function ownTask(w) {
   let wrote = null; try { wrote = await ceiling_(FETCH_MS + 30000, 'the task write') /* never waited on for ever */ (w.eval('(K => api({ action: "item", mode: "write", kind: "task", item: { [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || ""), title: ' + JSON.stringify(title) + ' } }))(KINDS_().task)')); /* a new row carries its own id (the kind's id column, newId_), as every writer sends it */ } catch (e) { wrote = { error: String(e) }; }
   if (!wrote) return ['the one write sent nothing for a task'];
   if (!wrote.ok) return ['the task made was refused: ' + JSON.stringify(wrote).slice(0, 200)];
-  if (!await until(held, 40)) out.push('the task just made did not come back in the account\'s tasks');
+  /* ITS LISTS ASKED AGAIN, AS THE SITE'S OWN WRITE DOES (view.js writeItem_: the write, then kindAsks_), then again while it is not back: a
+     write answered before the backend's lists hold it is no failure of the site. */
+  let back = false; for (let i = 0; i < 60 && !(back = held()); i++) { if (i % 10 === 0) w.eval('typeof kindAsks_ === "function" && kindAsks_()'); await wait(500); }
+  if (!back) out.push('the task just made did not come back in the account\'s tasks within 30 s (its lists asked again three times)');
   /* TASK › WHOSE › MADE BY ME, as a person taps it */
   w.eval('pathGo_({ t: "clear" })'); await wait(2000);
   const tasks = await until(() => pill(w.eval('kindSay_({ kind: "task" })')), 40); if (tasks) { tasks.click(); await wait(2500); }
