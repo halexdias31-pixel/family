@@ -49,8 +49,25 @@ const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.j
 const fastAt = process.argv.indexOf('--fast');
 const PICK = fastAt < 0 ? null : new Set(FAST.concat(String(process.argv[fastAt + 1] || '').split(',').filter(Boolean)));
 if (PICK) [...PICK].forEach(n => { if (ORDER.indexOf(n) < 0) throw new Error('build --fast: no step ' + n); });
+/* NO STALE OUTPUT (14 Dec: a reused worktree kept an old build's SOURCE_NAMES block in js/shared.js beside the new js/shared-sources.js, and
+   the page stopped on a name declared twice): before any step runs, every tracked file a step writes whole is put back as committed (the
+   steps that run write it again; one that does not run serves it as committed), and in a file written by parts, a generated block
+   (NAME:start ... NAME:end, in comment markers) that no step declares (`file#NAME`) is taken out. Never a file no step writes: sources are untouched. */
+function unstale_() {
+  const ROOT = path.join(__dirname, '..'), whole = [], parts = {}, inPlace = new Set();
+  STEPS.forEach(n => { const f = path.join(__dirname, n + '.js'); ((fs.existsSync(f) && require(f).io) || { writes: [] }).writes.forEach(w => {
+    const [p, part] = w.split('#'); if (part) (parts[p] = parts[p] || new Set()).add(part); else whole.push(p); });
+    ((fs.existsSync(f) && require(f).io) || { reads: [] }).reads.forEach(r => inPlace.add(r.split('#')[0])); }); /* a file a step names to read is a source it edits in place (manifest.webmanifest), never put back */
+  const r = spawnSync('git', ['ls-files', '-m'], { cwd: ROOT, encoding: 'utf8' }); if (r.status !== 0) return;
+  const changed = r.stdout.split('\n').filter(Boolean).filter(f => !parts[f] && !inPlace.has(f) && whole.some(g => globRe_(g).test(f)));
+  if (changed.length) { spawnSync('git', ['checkout', '--'].concat(changed), { cwd: ROOT }); console.log('build: ' + changed.length + ' generated file(s) put back as committed before the steps'); }
+  Object.keys(parts).forEach(p => { const file = path.join(ROOT, p); if (!fs.existsSync(file) || /\.json$/.test(p)) return;
+    const was = fs.readFileSync(file, 'utf8'), now = was.replace(/\n?\/\*\s*([A-Z][A-Z0-9_-]*):start\s*\*\/[\s\S]*?\/\*\s*\1:end\s*\*\//g, (m, n) => (parts[p].has(n) ? m : ''));
+    if (now !== was) { fs.writeFileSync(file, now); console.log('build: ' + p + ': a block no step writes taken out'); } });
+}
 (async () => {
   const t0 = Date.now();
+  unstale_();
   /* ONE SERVER AND ONE BROWSER PER ENGINE for every browser check (tools/lib/site-browser.js), closed once at the end. */
   const SB = require('./lib/site-browser.js');
   SB.share();
