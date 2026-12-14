@@ -4,26 +4,26 @@
    Planted: Enter not saving; Submit back. because: should.once+site.form */
 'use strict';
 const vm = require('vm');
-const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); } });", "e.preventDefault(); } });") };
+const PLANTS = { noenter: t => t.replace("e.preventDefault(); learnSubmit_(b); } });", "e.preventDefault(); } });"),
+  plaintap: t => t.replace("pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) }))", "pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.say }, html: esc(a.say) }))") };
 async function page(plant) {
   const SB = require('../lib/site-browser.js');
   const pg = await SB.open({ as: 'family', at: '#type=Task&whose=Made%20by%20me', js: PLANTS[plant], ready: () => !!document.querySelector('#s-stuff .card .ans-box[data-task]'), timeout: 90000 });
   await SB.settled(pg);
   const r = await pg.evaluate(() => { const b = document.querySelector('#s-stuff .card .ans-box[data-task]'), k = b && b.dataset.k; if (!b) return { none: true };
-    b.value = 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return { k, tried: !!LEARN.tried[k], submits: document.querySelectorAll('#s-stuff [data-t="submit"]').length }; });
+    const said = document.querySelectorAll('#s-stuff .card [data-f]').length, tapped = document.querySelectorAll('#s-stuff .card [data-do="filter"]').length;
+    b.value = 'done'; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return { k, tried: !!LEARN.tried[k], submits: document.querySelectorAll('#s-stuff [data-t="submit"]').length, said, tapped }; });
   await pg.close(); SB.closeAll && SB.closeAll(); return r;
 }
-const PAGE_PLANTS = ['', 'noenter'];
+const PAGE_PLANTS = ['', 'noenter', 'plaintap'];
 function faults(read, plant) {
   const out = [], kinds = plant === 'submitback' ? require('../lib/kinds-text.js').text(read).replace('"value": [{"word": "readable"', '"value": [{"word": "submit", "tap": "submit"}, {"word": "readable"') : require('../lib/kinds-text.js').text(read);
   if ((((JSON.parse(kinds).actions) || {}).value || []).some(a => a.tap === 'submit')) out.push('kinds.json actions: a Submit tag on every card (a typeable tag saves on Enter)');
   let sh = read('js/shell.js'), ln = read('js/learn.js');
-  if (plant === 'plaintap') sh = sh.replace("pills: cardAtoms_(pills).map(a => pill_('said', { data: { f: a.f }, html: esc(a.say) }))", "pills: cardAtoms_(pills).map(a => pill_('choice', { do: 'filter', data: { f: a.f, v: a.v }, html: esc(a.say) }))");
   if (plant === 'picspan') sh = sh.replace("const cardPicTag_ = u => pill_('picture',", "const cardPicTag_ = u => pill_('photo',");
   if (plant === 'marktap') sh = sh.replace("map((t, i) => pill_('said', { data: { f: i === 0 && t !== c.of ? 'got' : 'outOf' }, text: t }))", "map((t, i) => pill_('choice', { do: 'card-tool', data: { f: 'got', t: 'tries' }, text: t }))");
   let K2 = require('../lib/kinds-text.js').text(read); if (plant === 'verbs') K2 = K2.replace('{"word": "shareable", "tap": "share"}', '{"word": "share", "tap": "share"}');
   /* A PLAIN VALUE IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec) */
-  if (!/pills: cardAtoms_\(pills\)\.map\(a => pill_\('said', \{ data: \{ f: a\.f \}/.test(sh)) out.push('js/shell.js cardSplit_: a plain value\'s tag is tapped (a description is not)');
   /* A PICTURE: full size */
   const pt = (/^const cardPicTag_ = [^\n]*/m.exec(sh) || [''])[0], P = { pill_: (is, o) => is + ' ' + JSON.stringify(o.attrs), sayRaw_: () => 'Full size' };
   try { vm.runInNewContext(pt + '; this.r = cardPicTag_("https://drive.google.com/thumbnail?id=A&sz=w400");', P); } catch (e) { P.r = 'throws ' + e.message; }
@@ -31,23 +31,24 @@ function faults(read, plant) {
   /* THE MARK IS A DESCRIPTION, NOT TAPPED (owner, 13 Dec); AN ACTION IS A PROPERTY TAG, AN ADJECTIVE (Shareable, Readable, Drawable) */
   if (!/const doneTags_ = [^\n]*pill_\('said'/.test(sh) || /pill_\('choice'[^\n]*t: 'tries'/.test(sh)) out.push('the mark is tapped (a description is not)');
   { const A = ((JSON.parse(K2).actions || {}).value || []).map(a => a.word); ['shareable', 'readable', 'drawable'].forEach(w => { if (A.indexOf(w) === -1) out.push('kinds.json actions: no ' + w + ' (an action is a property tag named as an adjective)'); }); }
-  if (!/label: \{ w: 'write' \}, hint: \{ w: 'write' \}/.test(ln)) out.push('js/learn.js: the answer tag does not say the one word (Write…)');
   /* A LINK: opens */
   if (!/^const tickJoinPill_ = [^\n]*/m.test(ln) || !/pill_\('go'|href/.test((/^const tickJoinPill_ = [^\n]*\n?[^\n]*/m.exec(ln) || [''])[0])) out.push('js/learn.js tickJoinPill_: a link tag does not open its link');
   /* ONE LOOK: an action tag looks as every tag (no small, muted action row) */
+  if (!/label: \{ w: 'write' \}, hint: \{ w: 'write' \}/.test(ln)) out.push('js/learn.js: the answer tag does not say the one word (Write…)');
   let css = read('css/030-card.css'); if (plant === 'actsmall') css = css.replace('.card > div > p:not(.item):not([data-toggles]) {', '.card > div > p:not(.item) {');
   if (!/\.card > div > \.item, \.card > div > p\.chips\[data-toggles\] \{ margin: 0; \}/.test(css) /* the one ink and weight, no look of its own (owner, 14 Dec; tools/checks/ink-one.js) */ || !/\.card > div > p:not\(\.item\):not\(\[data-toggles\]\) \{/.test(css)) out.push('css/030-card.css: an action tag (Read aloud, Draw, Share) does not look as every tag');
   /* A QUESTION'S ATTEMPTS: its earlier answers kept as a task's entries, one store */
   if (plant === 'qnoattempt') ln = ln.replace("const entryKeyOf_ = x => learnKeyOf_(x) || '';", "const entryKeyOf_ = x => (learnAsk_(x) ? '' : learnKeyOf_(x) || '');");
   if (!/const entryKeyOf_ = x => learnKeyOf_\(x\) \|\| '';/.test(ln) || !/\(ENTRY_HOLD\[b\.dataset\.k\] = ENTRY_HOLD\[b\.dataset\.k\] \|\| \[\]\)\.push\(\{ at: Date\.now\(\), words: v, v: 'sent' \}\)/.test(ln)) out.push('js/learn.js: a question\'s answers are not its attempts (entries, one store)');
-  if (['plaintap', 'picspan', 'marktap', 'verbs', 'actsmall', 'qnoattempt'].indexOf(plant) !== -1) return out;
+  if (['picspan', 'marktap', 'verbs', 'actsmall', 'qnoattempt'].indexOf(plant) !== -1) return out;
   const sg = read('js/sign.js');
   if (/t: 'submit'/.test(sg) || !/t\.dataset\.sign && e\.key === 'Enter'\) \{ e\.preventDefault\(\); signAnswer_\(t\.value, t\);/.test(sg)) out.push('js/sign.js: the Sign in card has a Submit tag, or its pill does not take Enter');
   if (plant === 'submitback') return out;
   const g = require('../lib/site-browser.js').pages(__filename, PAGE_PLANTS.map(p => ({ plant: p })))[PAGE_PLANTS.indexOf(plant || '')];
   if (!g || g.error) return out.concat('the page did not open: ' + ((g && g.error) || ''));
   if (g.none) out.push('no task pill on the Docket');
-  else { if (!g.tried) out.push('a task\'s pill typed "done" and Enter does not mark it'); if (g.submits) out.push('a card still shows a Submit tag'); }
+  else { if (!g.tried) out.push('a task\'s pill typed "done" and Enter does not mark it'); if (g.submits) out.push('a card still shows a Submit tag');
+    if (!g.said || g.tapped) out.push('js/shell.js cardSplit_: a plain value\'s tag is tapped (a description is not): ' + g.tapped + ' of ' + g.said); }
   return out;
 }
 module.exports = { fail: 'a typeable tag does not save on Enter, or a Submit tag is back', pass: 'a typeable tag saves on Enter (a task marked done), no Submit tag anywhere, Sign in takes Enter',
