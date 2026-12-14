@@ -8,7 +8,7 @@ function run(read, tracked, plant) {
   const p = plant && plant.p, out = [];
   (tracked || []).filter(f => /^js\/[\w-]+\.js$/.test(f) && f !== 'js/store.js' && !/^js\/shared-/.test(f) && !/^js\/(kinds|settings|words-lang)\.js$/.test(f)).forEach(f => {
     let s = read(f); if (p === 'keep' && f === 'js/shell.js') s += "\nconst x_ = () => localStorage.getItem('x');"; if (p === 'fetch' && f === 'js/learn.js') s += "\nconst y_ = () => fetch('/y');";
-    s.split('\n').forEach((l, i) => { const c = l.replace(/\/\*[\s\S]*?\*\//g, ''); if (WAYS.test(c)) out.push(f + ':' + (i + 1) + ' keeps or fetches outside js/store.js: ' + c.trim().slice(0, 100)); }); });
+    s.split('\n').forEach((l, i) => { const c = l.replace(require('../lib/gen.js').COMMENT_RE, ''); if (WAYS.test(c)) out.push(f + ':' + (i + 1) + ' keeps or fetches outside js/store.js: ' + c.trim().slice(0, 100)); }); });
   return out;
 }
 module.exports = { run, fail: 'something keeps or fetches outside the one store path (js/store.js)', pass: 'only js/store.js keeps in the browser or asks the network',
