@@ -6,7 +6,7 @@ const USAGE = `
 
   <what> is one of
     <module.py>            a transcription module (tools/content/specs/…, or one beside the PDFs): its rows are the spec
-    <family>               every module the family's row in data/settings/content.json names (e.g. P-<board>-7408-)
+    <family>               every module the family's row in settings.json contentPipeline names (e.g. P-<board>-7408-)
     library:<paper_id>     a paper already in the library, re-run from its card and its words (data-private/)
     <spec.json>            a spec this pipeline wrote before (data-private/specs/)
 
@@ -67,7 +67,7 @@ const TABLE = (() => {
     R.FIELDS.forEach(k => { if (o[k] != null) o[k] = R.name(k, o[k]); });
     if (o.band_type === 'stage' && o.band_value != null) o.band_value = R.name('level', o.band_value); return o; };
   Object.values(exp).forEach(e => { e.subject = R.name('subject', e.subject); e.level = R.name('level', e.level); });
-  return rd('content.json').families.map(f => Object.assign({}, f, f.card ? { card: named(f.card) } : {})).map(typed).map(ofSource).map(f => {
+  return rd('settings.json').contentPipeline.value.families.map(f => Object.assign({}, f, f.card ? { card: named(f.card) } : {})).map(typed).map(ofSource).map(f => {
     const e = f.spec && exp[f.spec];
     if (!e) return f;
     const from = { subject: e.subject, level: e.level, exam_board: e.board, company: e.board };
@@ -121,8 +121,8 @@ function specs(what) {
   if (/\.json$/.test(what)) return [JSON.parse(fs.readFileSync(what, 'utf8'))];
   if (/\.py$/.test(what)) return [fromModule(what)];
   const fam = TABLE.find(f => f.family === what);
-  if (!fam) throw new Error(what + ' is not a module, a spec, library:<paper_id> or a family in data/settings/content.json');
-  if (!fam.specs) throw new Error(what + ' names no transcription modules in data/settings/content.json — re-run its papers as library:<paper_id>');
+  if (!fam) throw new Error(what + ' is not a module, a spec, library:<paper_id> or a family in settings.json contentPipeline');
+  if (!fam.specs) throw new Error(what + ' names no transcription modules in settings.json contentPipeline — re-run its papers as library:<paper_id>');
   const dir = path.join(ROOT, path.dirname(fam.specs)), re = new RegExp('^' + path.basename(fam.specs).replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
   return fs.readdirSync(dir).filter(f => re.test(f)).sort().map(f => fromModule(path.join(dir, f)));
 }

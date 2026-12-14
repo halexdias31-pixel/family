@@ -15,7 +15,7 @@ const SD = require('./site-data.js');
 const ROOT = path.join(__dirname, '..', '..');
 const DR = require('./qgen-draw.js');
 const PU = require('./premise-uses.js');
-const PREM = (SD.json('data/settings/premises.json') || { premises: [] }).premises;
+const PREM = (require('./one-settings.js').values().premises || { premises: [] }).premises;
 
 const TABLE = 'data/settings/settings.json#qgen';
 /* THE TEMPLATES SERVED (27 Nov; Mark 2, 40: the made ones found by name, no hand list): qgen.json's hand ones, less those any made

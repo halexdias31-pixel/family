@@ -1,6 +1,6 @@
 /* @family. — tools/lib/import.js THE IMPORTER'S SHARED STEPS (UNIFY NEXT 5, 22 Nov): every source that reaches data/questions.json,
    data/inserts.json or data-private/ comes through tools/content.js, and the steps it is made of live once, here. A source is a step
-   list in data/settings/content.json `sources` (papers: source → spec → parts → figures → card → import; mark schemes: cells →
+   list in settings.json contentPipeline `sources` (papers: source → spec → parts → figures → card → import; mark schemes: cells →
    answers → words; key packs: validate → apply; inserts: sheets → write). A tool that writes data/questions.json or data-private/
    itself fails tools/one-helper.js: it takes cards()/writeCards()/words()/writeWords() here.
    Words stay in data-private and the PDFs outside the repository (docs/library.md). */
@@ -101,10 +101,10 @@ function checkPack(pack) {
 }
 
 /* ---------- RUN A SOURCE'S STEP LIST: data/settings/content.json `sources` ---------- */
-const SOURCES = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', 'content.json'), 'utf8')).sources || {};
+const SOURCES = () => (require('./one-settings.js').values().contentPipeline || {}).sources || {};
 async function run(source, steps, ctx, only) {
   const list = (SOURCES()[source] || {}).steps;
-  if (!list) throw new Error('no source ' + source + ' in data/settings/content.json sources — ' + Object.keys(SOURCES()).join(', '));
+  if (!list) throw new Error('no source ' + source + ' in settings.json contentPipeline sources — ' + Object.keys(SOURCES()).join(', '));
   const bad = (only || []).filter(s => !list.includes(s));
   if (bad.length) throw new Error(source + ' has no step ' + bad.join(', ') + ' — ' + list.join(', '));
   for (const s of list) {

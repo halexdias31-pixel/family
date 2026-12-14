@@ -110,4 +110,4 @@ function webs() { const out = {}; SUBJECTS().forEach(sub => { const D = draft(su
 
 module.exports = { run, draft, webs };
 main(module, run);
-module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/definitions.json'], writes: ['docs/concept-web-premises.md'] };
+module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/settings.json'], writes: ['docs/concept-web-premises.md'] };
