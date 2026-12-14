@@ -64,7 +64,7 @@
   "Cloudflare (built, parked; switch only if Apps Script limits hurt and the owner approves the $5/month plan)."
  ],
  "decisions": [
-  "Finder: the site always opens at the most general Finder step, signed in or not, and goes general to specific (owner, 10 Dec).",
+  "Finder: the site always opens at the most general Finder step, signed in or not, and goes general to specific (owner, 10 Dec); of details that cover the same cards, the one with fewer groups is asked first, before the evener split (owner, 14 Dec: Info cards ask subject first, then level).",
   "Tasks: overdue one-offs stay at the top (owner, 10 Dec).",
   "Privacy: people under 18 keep showing by first name only, for now (owner, 10 Dec).",
   "Attendance (owner, 9 Dec; reconciled 11 Dec): there is no attendance feature and no outcome words. \"done\" is the only special word (any case): done is a mark of 1 of 1, like a question. A late cancellation is done plus a note. Anything else typed (\"absent\", \"cancelled\", how it went) is just a note. Each entry is seen only by the person who typed it (the tutor).",
